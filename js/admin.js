@@ -1040,13 +1040,19 @@ function renderMatchStart(msg) {
   };
 }
 // Copy guard: drop anything that repeats 8+ words (or 12+ Chinese characters) of the book in a row.
-function shinglesOf(text) {
-  const t = String(text || '').toLowerCase(), set = new Set();
-  const w = t.match(/[a-z0-9']+/g) || []; for (let i = 0; i + 8 <= w.length; i++) set.add(w.slice(i, i + 8).join(' '));
-  const c = (t.match(/[㐀-鿿]/g) || []).join(''); for (let i = 0; i + 12 <= c.length; i++) set.add(c.slice(i, i + 12));
-  return set;
+// Copy guard (relaxed 2 Dec 2026): a run of 12+ words (or 20+ Chinese characters) that also appears in the book.
+// Runs the book itself repeats 3+ times are stock instructions ("Fill in the blanks with…"), not the author's content.
+const RUN_W = 12, RUN_C = 20;
+function shinglesOf(text, counts) {
+  const t = String(text || '').toLowerCase(), out = counts || new Set();
+  const add = (k) => (counts ? counts.set(k, (counts.get(k) || 0) + 1) : out.add(k));
+  const w = t.match(/[a-z0-9']+/g) || []; for (let i = 0; i + RUN_W <= w.length; i++) add(w.slice(i, i + RUN_W).join(' '));
+  const c = (t.match(/[㐀-鿿]/g) || []).join(''); for (let i = 0; i + RUN_C <= c.length; i++) add(c.slice(i, i + RUN_C));
+  return out;
 }
-const copies = (text, book) => { for (const k of shinglesOf(text)) if (book.has(k)) return true; return false; };
+function bookShingles(text) { const m = shinglesOf(text, new Map()); return new Set([...m].filter(([, n]) => n < 3).map(([k]) => k)); }
+// the matching run ('' if none), so the review can show what was too close
+const copies = (text, book) => { for (const k of shinglesOf(text)) if (book.has(k)) return k; return ''; };
 const qText = (q) => [q.stem, ...(q.options || []), ...((q.parts || []).flatMap((p) => [p.prompt, ...(p.mark_scheme || [])])), q.explanation].filter(Boolean).join(' ');
 const recipeText = (title, rc, grade) => [`${title}`, `Level: ${grade}${rc.theme ? ` · Topic: ${rc.theme}` : ''}`,
   'What this chapter teaches:', ...rc.skills.map((k) => `- ${k.name}: ${k.detail}`),
@@ -1057,7 +1063,7 @@ async function renderMatchMake() {
   app.innerHTML = `<header><h1>Making the matching book</h1></header>${MSTEPS(2)}
     <div class="card"><h2>${esc(m.series)}</h2><div class="progress"><i id="bar" style="width:0%"></i></div><p class="hint" id="pmsg">Reading chapter 1…</p>
     <p class="hint" style="margin:0">Keep this page open. About a minute per chapter. Nothing is published until you review it.</p></div>`;
-  const book = shinglesOf(d.pageTexts.join('\n'));
+  const book = bookShingles(d.pageTexts.join('\n'));
   const kind = guessKind(m.subject), items = starterItems({ kind, lang: m.lang, level: m.grade });
   let next = 0, done = 0, made = 0, dropped = 0;
   const tag = Date.now().toString(36).slice(-4);
@@ -1084,7 +1090,8 @@ async function renderMatchMake() {
       let gen = null; try { gen = await aiApi('generate', { title: u.title, text: u.ours, items: batch, kind, bookLevel: m.grade, lang: m.lang, avoid: u.qs.map((q) => q.stem || '').slice(0, 20) }); } catch (e) { u.why.error++; continue; }
       await Promise.all(((gen && gen.questions) || []).map(async (q, k) => {
         if (q.figure || !okQ(q)) { u.why.shape++; return; }
-        if (copies(qText(q), book)) { dropped++; u.why.copy++; return; }
+        const cp = copies(qText(q), book);
+        if (cp) { dropped++; u.why.copy++; if (u.notes.length < 6) u.notes.push(`${(q.stem || (q.parts[0] || {}).prompt || '').slice(0, 90)} → same words as the book: “${cp}”`); return; }
         try {
           const v = await aiApi('verify', { title: u.title, text: u.ours, question: q });
           if (v.passed) u.qs.push({ ...q, id: `m${tag}${i}${r}${k}` });
@@ -1113,7 +1120,7 @@ function renderMatchReview(msg) {
       ${u.recipe ? `<ul style="margin:6px 0 8px 18px;padding:0">${u.recipe.skills.map((k) => `<li><b>${esc(k.name)}</b>: ${esc(k.detail)}</li>`).join('')}</ul>
         ${u.recipe.formats.length ? `<p class="hint" style="margin:0 0 6px">Formats in the book: ${esc(u.recipe.formats.join('; '))}</p>` : ''}
         ${(u.recipe.mix || []).length ? `<p class="hint" style="margin:0 0 6px">Question mix: ${esc(u.recipe.mix.map((x) => `${{ mcq: 'multiple choice', short: 'short answer', structured: 'multi-part', essay: 'writing' }[x.type]} (${x.format})`).join(' · '))}</p>` : ''}
-        ${(u.notes || []).length ? `<p class="hint" style="margin:0 0 6px">Why some were dropped (the checker's notes):<br>${u.notes.map((x) => esc(x)).join('<br>')}</p>` : ''}
+        ${(u.notes || []).length ? `<p class="hint" style="margin:0 0 6px">Why some were dropped:<br>${u.notes.map((x) => esc(x)).join('<br>')}</p>` : ''}
         ${u.qs.slice(0, 3).map((q) => `<div style="border:1px solid #DCE2EE;border-radius:10px;padding:8px 10px;margin:6px 0">${q.diagram ? diagramSVG(q.diagram) : ''}<b>${esc(q.stem || (q.parts[0] || {}).prompt || '')}</b>${q.options ? `<ol type="A" style="margin:4px 0 0 18px;padding:0">${q.options.map((o, k) => `<li ${'ABCD'[k] === q.correct_option ? 'style="font-weight:700;color:#1E7A50"' : ''}>${esc(o)}</li>`).join('')}</ol>` : ''}${(q.parts || []).length ? `<div class="hint" style="margin:4px 0 0">${q.parts.map((p) => `${esc(p.prompt)} (${p.marks})`).join(' · ')}</div>` : ''}</div>`).join('')}` : ''}
     </details>`).join('')}
     ${msg ? `<div class="err">${esc(msg)}</div>` : ''}
