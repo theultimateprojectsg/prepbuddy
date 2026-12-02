@@ -1106,6 +1106,7 @@ async function renderDetails(existing, cat) {
       <label>Licence<select id="licence">${LICENCES.map((l) => `<option ${b.licence === l ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
       <label>Book code<input id="code" value="${esc(b.code || '')}" ${existing ? 'disabled' : ''} placeholder="made automatically"></label>
     </div>
+    ${existing && existing.match ? `<label>Schools that use it (one per line). Remove a school when it stops using this book; the book stays for the others.<textarea id="schools" rows="4">${esc((existing.match.schools || []).join('\n'))}</textarea></label>` : ''}
     <label>Credit line (shown to students)<input id="credit" placeholder="e.g. OpenStax Biology 2e, CC BY-NC-SA 4.0. Access for free at openstax.org." value="${esc(b.credit || '')}"></label>
     ${existing ? '' : `<label class="check"><input type="checkbox" id="starter" ${d && d.units.length <= 60 ? 'checked' : ''}> Make starter questions now: 4 checked questions per chapter, so students can start straight away (about ${Math.max(1, Math.round((d ? d.units.length : 0) * 25 / 3 / 60))} min for ${d ? d.units.length : 0} chapters).</label>`}
     ${existing ? '' : `<label class="check"><input type="checkbox" id="rights" required> I have the right to share this book with every PrepBuddy student.</label>`}
@@ -1123,6 +1124,7 @@ async function renderDetails(existing, cat) {
     try {
       if (existing) {
         btn.textContent = 'Saving…';
+        if (existing.match && $('schools')) details.match = { ...existing.match, schools: $('schools').value.split('\n').map((x) => x.trim()).filter(Boolean).slice(0, 200) };
         await adminApi({ action: 'update', id: existing.id, changes: details });
         return renderLibrary(`Saved “${details.title}”. The library updates in about 1–2 minutes.`);
       }
