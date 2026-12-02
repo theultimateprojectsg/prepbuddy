@@ -114,13 +114,14 @@ async function renderLibrary(note) {
   shell('library', `<header><h1>Library</h1></header>
   ${note ? `<div class="ok">${esc(note)}</div>` : ''}
   <div class="card">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h2>Books in the library (${cat.length})</h2><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="addMatch">Make a matching book</button><button class="btn ghost" id="add">Add an open-licence book</button></span></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h2>Books in the library (${cat.length})</h2><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="addMatch">Make a matching book</button><button class="btn ghost" id="add">Add an open-licence book</button>${cat.some((b) => (b.gaps || []).length) ? `<button class="btn ghost" id="gaps">Formats we can’t make yet (${new Set(cat.flatMap((b) => (b.gaps || []).map((g) => g.format.toLowerCase()))).size})</button>` : ''}</span></div>
     <div>${cat.map((b) => `<div class="row" data-id="${esc(b.id)}"><div class="meta"><b>${esc(b.title)}</b><span>${b.match ? `Matches ${esc(b.match.series)} · ${esc(b.match.city)} · ` : ''}${esc(b.subject || '')}${b.level ? ' · ' + esc(b.level) : ''} · ${b.units.length} chapters · code ${esc(b.code)}${b.match && b.match.schools && b.match.schools.length ? ` · ${b.match.schools.length} school${b.match.schools.length === 1 ? '' : 's'}` : ''}</span></div>
       <div class="acts">${b.starter ? '<span class="fam on" title="PrepBuddy’s own starter book: always in the families’ library">Families: always</span>' : `<button class="fam ${b.families ? 'on' : ''}" data-fam="${esc(b.id)}" title="Which families can find and add this book in the app’s library">Who can find it: <b>${b.families === true ? 'All families' : Array.isArray(b.families) ? `${b.families.length} famil${b.families.length === 1 ? 'y' : 'ies'}` : 'Hidden'}</b></button>`}${b.questionCount ? `<span class="hint" style="align-self:center">${b.questionCount} questions</span>` : ''}${b.questionCount ? `<button class="link" data-review="${esc(b.id)}">Review questions</button>` : ''}<button class="link" data-starter="${esc(b.id)}">${b.questionCount ? 'Add more questions' : 'Add starter questions'}</button><button class="link" data-edit="${esc(b.id)}">Edit details</button><button class="link red" data-remove="${esc(b.id)}">Remove</button></div></div>`).join('') || '<p class="muted">No books yet.</p>'}</div>
   </div>
   <p class="hint">Changes go live in about 1–2 minutes, while Vercel updates the site. Students who already added a book keep their copy. Families only find PrepBuddy’s starter books plus books set to “All families”, or to a list of families that includes theirs.</p>`);
   $('add').onclick = () => renderUpload();
   $('addMatch').onclick = () => renderMatchStart();
+  if ($('gaps')) $('gaps').onclick = () => renderGaps(cat);
   app.querySelectorAll('[data-edit]').forEach((b) => (b.onclick = () => renderDetails(cat.find((x) => x.id === b.dataset.edit), cat)));
   app.querySelectorAll('[data-review]').forEach((b) => (b.onclick = () => renderBank(cat.find((x) => x.id === b.dataset.review))));
   app.querySelectorAll('[data-starter]').forEach((b) => (b.onclick = async () => {
@@ -1118,6 +1119,15 @@ async function renderMatchMake() {
 }
 // "· 7 failed the answer check · 1 badly formed": why a chapter has fewer questions than asked for
 const dropTxt = (u) => { const w = u.why || {}; return [w.check && `${w.check} failed the answer check`, w.shape && `${w.shape} badly formed`, w.copy && `${w.copy} too close to the book`, w.error && `${w.error} AI errors`].filter(Boolean).map((x) => ` · ${x}`).join(''); };
+// formats the AI found in a book's chapters that PrepBuddy can't make yet, merged across chapters
+function gapsOf(units) {
+  const m = new Map();
+  units.forEach((u, i) => ((u.recipe || {}).missing || []).forEach((x) => {
+    const k = x.format.toLowerCase(), g = m.get(k) || { format: x.format, needs: x.needs, count: 0, chapters: [] };
+    g.count += x.count; if (!g.chapters.includes(i + 1)) g.chapters.push(i + 1); m.set(k, g);
+  }));
+  return [...m.values()].sort((a, b) => b.count - a.count).slice(0, 15);
+}
 function renderMatchReview(msg) {
   const d = draft, m = d.match, ok = d.units.filter((u) => u.recipe);
   const total = ok.reduce((a, u) => a + u.qs.length, 0);
@@ -1125,11 +1135,13 @@ function renderMatchReview(msg) {
   <div class="card">
     <h2>${esc(m.series)}</h2>
     <p class="hint" style="margin:0">${m.city === 'SG' ? 'Singapore' : 'Hong Kong'} · ${esc(m.grade)} ${esc(m.subject)} · ${ok.length} of ${d.units.length} chapters · ${total} original questions${d.dropped ? ` · ${d.dropped} dropped because they repeated the book` : ''}${m.schools.length ? ` · schools: ${esc(m.schools.join(', '))}` : ''}</p>
+    ${gapsOf(d.units).length ? `<div class="err" style="background:#FFF6E5;color:#7A4A00;border-color:#F2C46D"><b>Formats in this book PrepBuddy can’t make yet:</b> ${esc(gapsOf(d.units).map((g) => `${g.format} (${g.count} in ${g.chapters.length} chapter${g.chapters.length === 1 ? '' : 's'})`).join(' · '))}. Questions for those are left out for now. They’re saved with the book, and listed under Library → “Formats we can’t make yet”.</div>` : ''}
     <p class="hint">Skills taught = what the AI found the chapter teaches (open a chapter to check them). Every question is answered again by a second AI and dropped if it disagrees with the answer key or the question is unclear; “Add more questions” in the Library tops up later. Only what you see here is published (no book text).</p>
     ${d.units.map((u, i) => `<details class="chap" ${i === 0 ? 'open' : ''}><summary><b>${i + 1}. ${esc(u.title)}</b> <span class="hint" style="margin:0">${u.recipe ? `${u.recipe.skills.length} skills taught · ${u.qs.length} question${u.qs.length === 1 ? '' : 's'} passed${dropTxt(u)}` : `<span style="color:#B3261E">failed: ${esc(u.err || 'unknown')}</span>`}</span></summary>
       ${u.recipe ? `<ul style="margin:6px 0 8px 18px;padding:0">${u.recipe.skills.map((k) => `<li><b>${esc(k.name)}</b>: ${esc(k.detail)}</li>`).join('')}</ul>
         ${u.recipe.formats.length ? `<p class="hint" style="margin:0 0 6px">Formats in the book: ${esc(u.recipe.formats.join('; '))}</p>` : ''}
         ${(u.recipe.mix || []).length ? `<p class="hint" style="margin:0 0 6px">Question mix: ${esc(u.recipe.mix.map((x) => `${{ mcq: 'multiple choice', short: 'short answer', structured: 'multi-part', essay: 'writing', match: 'matching', order: 'put in order', select: 'tap all that fit', sort: 'sort into groups', drawchoice: 'pick the drawing' }[x.type]} (${x.format})`).join(' · '))}</p>` : ''}
+        ${(u.recipe.missing || []).length ? `<p class="hint" style="margin:0 0 6px;color:#9A5B00">Can’t make yet: ${esc(u.recipe.missing.map((x) => `${x.format} (${x.count}; needs ${x.needs})`).join(' · '))}</p>` : ''}
         ${(u.notes || []).length ? `<p class="hint" style="margin:0 0 6px">Why some were dropped:<br>${u.notes.map((x) => esc(x)).join('<br>')}</p>` : ''}
         ${u.qs.slice(0, 3).map((q) => `<div style="border:1px solid #DCE2EE;border-radius:10px;padding:8px 10px;margin:6px 0">${q.diagram ? diagramSVG(q.diagram) : ''}<b>${esc(q.stem || (q.parts[0] || {}).prompt || '')}</b>${q.options ? `<ol type="A" style="margin:4px 0 0 18px;padding:0">${q.options.map((o, k) => `<li ${'ABCD'[k] === q.correct_option ? 'style="font-weight:700;color:#1E7A50"' : ''}>${esc(o)}</li>`).join('')}</ol>` : ''}${(q.parts || []).length ? `<div class="hint" style="margin:4px 0 0">${q.parts.map((p) => `${esc(p.prompt)} (${p.marks})`).join(' · ')}</div>` : ''}</div>`).join('')}` : ''}
     </details>`).join('')}
@@ -1143,6 +1155,22 @@ function renderMatchReview(msg) {
     try { const entry = await publishMatch(); renderLibrary(`Published “${entry.title}” (code ${entry.code}) with ${entry.questionCount} questions. It's hidden: use “Who can find it” to show it to the right families. It appears in about 1–2 minutes.`); }
     catch (err) { renderMatchReview(err.message); }
   };
+}
+// Library → "Formats we can't make yet": every gap across the library, most common first, with a copy-to-Claude button
+function renderGaps(cat) {
+  const m = new Map();
+  for (const b of cat) for (const g of b.gaps || []) {
+    const k = g.format.toLowerCase(), x = m.get(k) || { format: g.format, needs: g.needs, count: 0, books: [] };
+    x.count += g.count; x.books.push(`${b.title} (ch. ${g.chapters.join(', ')})`); m.set(k, x);
+  }
+  const list = [...m.values()].sort((a, b) => b.count - a.count);
+  const text = `PrepBuddy formats we can't make yet (from ${cat.filter((b) => (b.gaps || []).length).length} books):\n` + list.map((g, i) => `${i + 1}. ${g.format}: about ${g.count} exercises. Needs: ${g.needs}. In: ${g.books.join('; ')}`).join('\n');
+  app.innerHTML = `<header><h1>Formats we can’t make yet</h1><button class="btn ghost small" id="back">Library →</button></header>
+  <div class="card"><p class="hint" style="margin:0 0 8px">Found by the AI while reading each matching book. Those exercises are left out until PrepBuddy can make them. Copy the list and send it to Claude to have them built; then use “Add more questions” on the books.</p>
+  ${list.map((g) => `<div class="row"><div class="meta"><b>${esc(g.format)}</b><span>About ${g.count} exercises · needs ${esc(g.needs)}</span><span>${esc(g.books.join(' · '))}</span></div></div>`).join('')}
+  <div style="display:flex;gap:10px;margin-top:12px"><button class="btn" id="copy">Copy the list for Claude</button></div><div id="msg"></div></div>`;
+  $('back').onclick = () => renderLibrary();
+  $('copy').onclick = async () => { try { await navigator.clipboard.writeText(text); $('msg').innerHTML = '<div class="ok">Copied. Paste it into your chat with Claude.</div>'; } catch (e) { $('msg').innerHTML = `<textarea rows="8" style="width:100%">${esc(text)}</textarea>`; } };
 }
 async function publishMatch() {
   const d = draft, m = d.match, units = d.units.filter((u) => u.recipe);
@@ -1162,6 +1190,7 @@ async function publishMatch() {
     licence: m.open || 'My own material', credit: m.open ? `${m.credit ? `Adapted from ${m.credit}. ` : ''}${m.open === 'Public domain' ? '' : `Licensed under ${m.open}. `}Changes: rewritten as PrepBuddy practice.` : `Original PrepBuddy practice that follows the chapters of ${m.series}. Independent: not affiliated with or endorsed by its publisher.`,
     lang: m.lang, pageCount: 0, addedAt: new Date().toISOString().slice(0, 10), questionCount: qc, families: false,
     match: { city: m.city, grade: m.grade, series: m.series, schools: m.schools },
+    ...(gapsOf(units).length ? { gaps: gapsOf(units) } : {}),
     units: units.map((u, i) => ({ id: `u${i}`, title: u.title.trim(), chapter: null, ...((u.recipe.mix || []).length >= 4 ? { mix: u.recipe.mix } : {}) })),
   };
   await adminApi({ action: 'publish', entry, files: out });

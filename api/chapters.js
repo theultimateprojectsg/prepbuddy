@@ -27,6 +27,14 @@ WITHOUT the book. Copyright rules (strict):
   the app cannot draw circles, solids, clocks, pie charts or pictures of objects.
 - Formats describe the KIND of exercise generically, never its content. The mix copies the SHAPE of the book's exercises
   (type, number of blanks or parts, level), never their content.
+- Under "missing", list the chapter's exercise formats PrepBuddy cannot make yet. PrepBuddy can make: pick one of 4
+  (text or 4 drawings), typed short answers and multi-part written answers with working, writing tasks, matching,
+  put in order, tap all that fit, sort into groups, tables in the question; and it can draw: labelled polygons (with
+  grids, shading, dashed lines, angle arcs, equal-side marks, nets), bar and line graphs, bar models, number lines,
+  double number lines, fraction bars, clocks, rulers, measuring jugs, thermometers, weighing scales, sums in vertical
+  form, long division, cuboids, joined cuboids, triangular prisms, cylinders, circles (radius, sectors, polygon inside),
+  pie charts and band graphs. Anything else (other pictures, or answering by drawing, colouring, dragging, measuring
+  with a real ruler) goes under "missing". Leave it empty if everything is covered.
 Write in the language named in the request.`;
 
 // mode 'match' (admin matching books): the school textbook's own chapters, exactly as its contents page lists them,
@@ -67,7 +75,9 @@ module.exports = handler(async (body, usage) => {
       key_words: (Array.isArray(out.key_words) ? out.key_words : []).map((w) => str(w, 40)).filter(Boolean).slice(0, 15),
       notes: str(out.notes, 4000),
       mix: (Array.isArray(out.mix) ? out.mix : []).filter((m) => m && ['mcq', 'short', 'structured', 'essay', 'match', 'order', 'select', 'sort', 'drawchoice'].includes(m.type))
-        .map((m) => ({ type: m.type, level: Math.max(1, Math.min(4, Math.round(Number(m.level) || 2))), format: str(m.format, 160) })).slice(0, 8),
+        .map((m) => ({ type: m.type, level: Math.max(1, Math.min(4, Math.round(Number(m.level) || 2))), format: str(m.format, 160), ...(m.diagram && m.diagram !== 'none' ? { diagram: str(m.diagram, 20) } : {}) })).slice(0, 8),
+      missing: (Array.isArray(out.missing) ? out.missing : []).filter((x) => x && x.format).slice(0, 8)
+        .map((x) => ({ format: str(x.format, 140), needs: str(x.needs, 160), count: Math.max(1, Math.min(50, Math.round(Number(x.count) || 1))) })),
     } };
   }
   const n = Math.max(1, Math.min(5000, Number(body.pageCount) || 1));
