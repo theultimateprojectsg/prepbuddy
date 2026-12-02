@@ -39,10 +39,12 @@ export function diagramSVG(d) {
 }
 
 function shapeSVG(d) {
-  const W = 320, H = 240, PAD = 34;
+  const PAD = 34, W = 320;
   const all = [...d.shapes.flatMap((s) => s.points), ...(d.side_labels || []).flatMap((l) => [l.from, l.to]), ...(d.labels || []).map((l) => l.at)].filter(pt);
   const xs = all.map((p) => p[0]), ys = all.map((p) => p[1]);
   const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  // the picture's height follows the shapes (no big empty bands above and below wide figures)
+  const H = Math.round(Math.max(130, Math.min(260, (y1 - y0) / Math.max(1e-9, x1 - x0) * (W - 2 * PAD) + 2 * PAD)));
   const k = Math.min((W - 2 * PAD) / Math.max(1e-9, x1 - x0 || 1), (H - 2 * PAD) / Math.max(1e-9, y1 - y0 || 1));
   const ox = (W - (x1 - x0) * k) / 2, oy = (H - (y1 - y0) * k) / 2;
   const X = (x) => ox + (x - x0) * k, Y = (y) => H - oy - (y - y0) * k; // y up, like maths
@@ -96,7 +98,12 @@ function shapeSVG(d) {
     if (!pt(l.from) || !pt(l.to)) continue;
     const mx = (X(l.from[0]) + X(l.to[0])) / 2, my = (Y(l.from[1]) + Y(l.to[1])) / 2;
     let nx = -(Y(l.to[1]) - Y(l.from[1])), ny = X(l.to[0]) - X(l.from[0]); const ln = Math.hypot(nx, ny) || 1; nx /= ln; ny /= ln;
-    if (nx * (mx - cx) + ny * (my - cy) < 0) { nx = -nx; ny = -ny; }
+    // outward from the shape this side belongs to (not the middle of the whole picture, which puts the right side of a
+    // left-hand shape inside it)
+    const own = d.shapes.find((sh) => sh.points.some((q) => q[0] === l.from[0] && q[1] === l.from[1]) && sh.points.some((q) => q[0] === l.to[0] && q[1] === l.to[1]))
+      || d.shapes.find((sh) => { const qx = sh.points.map((q) => q[0]), qy = sh.points.map((q) => q[1]); const mxx = (l.from[0] + l.to[0]) / 2, myy = (l.from[1] + l.to[1]) / 2; return mxx >= Math.min(...qx) && mxx <= Math.max(...qx) && myy >= Math.min(...qy) && myy <= Math.max(...qy); });
+    const ccx = own ? own.points.reduce((a, q) => a + X(q[0]), 0) / own.points.length : cx, ccy = own ? own.points.reduce((a, q) => a + Y(q[1]), 0) / own.points.length : cy;
+    if (nx * (mx - ccx) + ny * (my - ccy) < 0) { nx = -nx; ny = -ny; }
     // upright sides: text beside the line (start/end anchored); flat sides: centred above or below
     const side = Math.abs(nx) > 0.7, anchor = side ? (nx > 0 ? 'start' : 'end') : 'middle';
     const tx = side ? mx + nx * 7 : mx + nx * 12, ty = side ? my + ny * 7 + 4 : my + (ny > 0 ? 17 : -7);
@@ -140,12 +147,22 @@ function chartSVG(d) {
   return `<svg class="qdiag" viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${Math.min(640, W + 60)}px" role="img" aria-label="${esc(d.title || (d.kind === 'bar' ? 'Bar graph' : 'Line graph'))}">${out.join('')}</svg>`;
 }
 
+// text that must fit inside a width: one line, else two lines split at a space, else smaller (never spilling out)
+function fitText(t, cx, cy, w) {
+  const wid = (str, f) => str.length * f * 0.58;
+  const T = (str, y, f) => `<text x="${cx.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" font-size="${f}" fill="${INK}">${esc(str)}</text>`;
+  for (const f of [11.5, 10.5]) if (wid(t, f) <= w) return T(t, cy + f / 3, f);
+  const sp = t.indexOf(' ');
+  if (sp > 0) { const a = t.slice(0, sp), b = t.slice(sp + 1); for (const f of [10.5, 9.5, 8.5]) if (Math.max(wid(a, f), wid(b, f)) <= w) return T(a, cy - f * 0.2, f) + T(b, cy + f * 0.85, f); }
+  const f = Math.max(7, Math.min(11.5, w / (t.length * 0.58)));
+  return T(t, cy + f / 3, +f.toFixed(1));
+}
 // The bar model: one row per bar (label on the left), parts drawn to scale, braces above/below a row or on the right
 // across several rows (a total).
 function modelSVG(d) {
   const braces = (d.braces || []).filter((b) => b && Array.isArray(b.rows) && b.text);
   const right = braces.some((b) => b.side === 'right');
-  const W = 380, LW = Math.max(70, 12 + 7.2 * Math.max(...d.bars.map((b) => String(b.label || '').slice(0, 12).length))), RW = right ? 66 : 14, BH = 26, GAP = 12, BR = 28;
+  const W = 380, LW = Math.max(70, 12 + 7.2 * Math.max(...d.bars.map((b) => String(b.label || '').slice(0, 12).length))), RW = right ? 66 : 14, BH = 30, GAP = 12, BR = 28;
   const total = (b) => b.parts.reduce((a, p) => a + p.size, 0);
   const k = (W - LW - RW) / Math.max(...d.bars.map(total));
   const out = [], rowY = [];
@@ -164,7 +181,7 @@ function modelSVG(d) {
     for (const p of b.parts) {
       const w = p.size * k;
       out.push(`<rect x="${x.toFixed(1)}" y="${yy}" width="${w.toFixed(1)}" height="${BH}" fill="${p.shaded ? SOFT : '#fff'}" stroke="${INK}" stroke-width="1.4"/>`);
-      if (p.text) out.push(`<text x="${(x + w / 2).toFixed(1)}" y="${yy + BH / 2 + 4}" text-anchor="middle" font-size="11.5" fill="${INK}">${esc(String(p.text).slice(0, 14))}</text>`);
+      if (p.text) out.push(fitText(String(p.text).slice(0, 14), x + w / 2, yy + BH / 2, w - 4));
       x += w;
     }
   });
