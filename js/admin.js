@@ -115,12 +115,13 @@ async function renderLibrary(note) {
   <div class="card">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h2>Books in the library (${cat.length})</h2><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="addMatch">Make a matching book</button><button class="btn ghost" id="add">Add an open-licence book</button></span></div>
     <div>${cat.map((b) => `<div class="row" data-id="${esc(b.id)}"><div class="meta"><b>${esc(b.title)}</b><span>${b.match ? `Matches ${esc(b.match.series)} · ${esc(b.match.city)} · ` : ''}${esc(b.subject || '')}${b.level ? ' · ' + esc(b.level) : ''} · ${b.units.length} chapters · code ${esc(b.code)}${b.match && b.match.schools && b.match.schools.length ? ` · ${b.match.schools.length} school${b.match.schools.length === 1 ? '' : 's'}` : ''}</span></div>
-      <div class="acts">${b.starter ? '<span class="fam on" title="PrepBuddy’s own starter book: always in the families’ library">Families: always</span>' : `<button class="fam ${b.families ? 'on' : ''}" data-fam="${esc(b.id)}" title="Which families can find and add this book in the app’s library">Who can find it: <b>${b.families === true ? 'All families' : Array.isArray(b.families) ? `${b.families.length} famil${b.families.length === 1 ? 'y' : 'ies'}` : 'Hidden'}</b></button>`}${b.questionCount ? `<span class="hint" style="align-self:center">${b.questionCount} questions</span>` : ''}<button class="link" data-starter="${esc(b.id)}">${b.questionCount ? 'Add more questions' : 'Add starter questions'}</button><button class="link" data-edit="${esc(b.id)}">Edit details</button><button class="link red" data-remove="${esc(b.id)}">Remove</button></div></div>`).join('') || '<p class="muted">No books yet.</p>'}</div>
+      <div class="acts">${b.starter ? '<span class="fam on" title="PrepBuddy’s own starter book: always in the families’ library">Families: always</span>' : `<button class="fam ${b.families ? 'on' : ''}" data-fam="${esc(b.id)}" title="Which families can find and add this book in the app’s library">Who can find it: <b>${b.families === true ? 'All families' : Array.isArray(b.families) ? `${b.families.length} famil${b.families.length === 1 ? 'y' : 'ies'}` : 'Hidden'}</b></button>`}${b.questionCount ? `<span class="hint" style="align-self:center">${b.questionCount} questions</span>` : ''}${b.questionCount ? `<button class="link" data-review="${esc(b.id)}">Review questions</button>` : ''}<button class="link" data-starter="${esc(b.id)}">${b.questionCount ? 'Add more questions' : 'Add starter questions'}</button><button class="link" data-edit="${esc(b.id)}">Edit details</button><button class="link red" data-remove="${esc(b.id)}">Remove</button></div></div>`).join('') || '<p class="muted">No books yet.</p>'}</div>
   </div>
   <p class="hint">Changes go live in about 1–2 minutes, while Vercel updates the site. Students who already added a book keep their copy. Families only find PrepBuddy’s starter books plus books set to “All families”, or to a list of families that includes theirs.</p>`);
   $('add').onclick = () => renderUpload();
   $('addMatch').onclick = () => renderMatchStart();
   app.querySelectorAll('[data-edit]').forEach((b) => (b.onclick = () => renderDetails(cat.find((x) => x.id === b.dataset.edit), cat)));
+  app.querySelectorAll('[data-review]').forEach((b) => (b.onclick = () => renderBank(cat.find((x) => x.id === b.dataset.review))));
   app.querySelectorAll('[data-starter]').forEach((b) => (b.onclick = async () => {
     const book = cat.find((x) => x.id === b.dataset.starter);
     try { const n = await starterFor(book); renderLibrary(`Added ${n} starter questions to “${book.title}”. Students get them in about 1–2 minutes.`); }
@@ -910,6 +911,63 @@ function renderChapters(openSplit = -1) {
   if (d.match) $('next').textContent = 'Next: make the matching book';
 }
 
+/* ---------- review a library book's shared questions (2 Dec 2026) ----------
+   Every question in the book's bank with its answer; tick the bad ones and delete them. Phones that already have the
+   book drop them at their next library check (the catalog's rev is bumped); a child's own record of a deleted question goes too. */
+// questions write tables as markdown (| a | b |): show them as real tables
+const mdText = (t) => {
+  const out = [], lines = esc(t).split('\n'); let tbl = [];
+  const cells = (l) => l.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
+  const flush = () => { if (!tbl.length) return; const body = tbl.filter((l) => !/^\s*\|[\s:|-]+\|\s*$/.test(l));
+    out.push(`<table style="border-collapse:collapse;margin:6px 0;white-space:normal">${body.map((l, k) => `<tr>${cells(l).map((c) => `<${k ? 'td' : 'th'} style="border:1px solid #DCE2EE;padding:3px 10px;text-align:left">${c}</${k ? 'td' : 'th'}>`).join('')}</tr>`).join('')}</table>`); tbl = []; };
+  for (const l of lines) { if (/^\s*\|.*\|\s*$/.test(l)) tbl.push(l); else { flush(); out.push(l); } }
+  flush(); return out.join('\n').replace(/\n?(<table)/g, '$1').replace(/(<\/table>)\n?/g, '$1');
+};
+const TYPE_NAME = { mcq: 'Multiple choice', graph: 'Pick the graph', short: 'Short answer', structured: 'Multi-part', essay: 'Writing' };
+async function renderBank(book, note) {
+  app.innerHTML = `<header><h1>Questions</h1><button class="btn ghost small" id="back">Library →</button></header><div class="card"><p class="hint">Loading…</p></div>`;
+  $('back').onclick = () => renderLibrary();
+  const r = await fetch(`library/${book.id}/questions.json?t=${Date.now()}`, { cache: 'no-store' });
+  const bank = r.ok ? await r.json().catch(() => ({})) : {};
+  const del = new Set();
+  const qHTML = (q, uid) => {
+    const key = `${uid}|${q.id}`;
+    return `<div class="qrev" style="border:1px solid #DCE2EE;border-radius:10px;padding:10px 12px;margin:8px 0">
+      <label class="check" style="float:right;margin:0;font-weight:600;color:#B3261E"><input type="checkbox" data-del="${esc(key)}"> Delete</label>
+      <div class="hint" style="margin:0 0 4px">${esc(TYPE_NAME[q.type] || q.type)} · level ${esc(q.level || '?')}</div>
+      ${q.stem ? `<div style="white-space:pre-wrap"><b>${mdText(q.stem)}</b></div>` : ''}
+      ${Array.isArray(q.options) && q.options.length ? `<ol type="A" style="margin:6px 0 0 20px;padding:0">${q.options.map((o, k) => `<li ${'ABCD'[k] === q.correct_option ? 'style="font-weight:700;color:#1E7A50"' : ''}>${esc(o)}${'ABCD'[k] === q.correct_option ? ' ✓' : ''}</li>`).join('')}</ol>` : ''}
+      ${(q.parts || []).map((p) => `<div style="margin-top:6px"><div style="white-space:pre-wrap">${p.label ? `<b>${esc(p.label)}</b> ` : ''}${mdText(p.prompt)} <span class="hint">(${esc(p.marks)} mark${p.marks === 1 ? '' : 's'})</span></div>${(p.mark_scheme || []).length ? `<div class="hint" style="margin:2px 0 0">Answer: ${esc(p.mark_scheme.join(' · '))}</div>` : ''}</div>`).join('')}
+      ${q.explanation ? `<div class="hint" style="margin:6px 0 0">Why: ${esc(q.explanation)}</div>` : ''}
+    </div>`;
+  };
+  const total = Object.entries(bank).filter(([k]) => !k.startsWith('_')).reduce((a, [, l]) => a + l.length, 0);
+  app.innerHTML = `<header><h1>Questions</h1><button class="btn ghost small" id="back">Library →</button></header>
+  ${note ? `<div class="ok">${esc(note)}</div>` : ''}
+  <div class="card">
+    <h2>${esc(book.title)}</h2>
+    <p class="hint" style="margin:0">${total} shared questions, with answers. Tick any that are wrong or unclear and press Delete. Families who already have the book lose them at their next library check; questions each child's app writes later aren't listed here (bad ones show under Reports).</p>
+    ${book.units.map((u, i) => { const l = bank[u.id] || []; return `<details ${i === 0 ? 'open' : ''}><summary><b>${i + 1}. ${esc(u.title)}</b> <span class="hint" style="margin:0">${l.length} question${l.length === 1 ? '' : 's'}</span></summary>${l.map((q) => qHTML(q, u.id)).join('') || '<p class="hint">None yet.</p>'}</details>`; }).join('')}
+    <div id="msg"></div>
+    <button class="btn" id="delgo" disabled style="background:#B3261E">Delete 0 questions</button>
+  </div>`;
+  $('back').onclick = () => renderLibrary();
+  app.querySelectorAll('[data-del]').forEach((c) => (c.onchange = () => { c.checked ? del.add(c.dataset.del) : del.delete(c.dataset.del); $('delgo').disabled = !del.size; $('delgo').textContent = `Delete ${del.size} question${del.size === 1 ? '' : 's'}`; }));
+  $('delgo').onclick = async () => {
+    if (!confirm(`Delete ${del.size} question${del.size === 1 ? '' : 's'} from “${book.title}”?`)) return;
+    $('delgo').disabled = true; $('delgo').textContent = 'Deleting…';
+    try {
+      const next = { ...bank }, removed = new Set(Array.isArray(bank._removed) ? bank._removed : []);
+      for (const key of del) { const [uid, qid] = key.split('|'); next[uid] = (next[uid] || []).filter((q) => String(q.id) !== qid); removed.add(qid); }
+      next._removed = [...removed].slice(-2000);
+      const n = Object.entries(next).filter(([k]) => !k.startsWith('_')).reduce((a, [, l]) => a + l.length, 0);
+      const { sha } = await adminApi({ action: 'blob', content: b64(JSON.stringify(next)) });
+      await adminApi({ action: 'bank', id: book.id, sha, count: n, bump: true });
+      renderBank({ ...book, questionCount: n }, `Deleted ${del.size}. The library updates in about 1–2 minutes.`);
+    } catch (err) { $('msg').innerHTML = `<div class="err">${esc(err.message)}</div>`; $('delgo').disabled = false; $('delgo').textContent = `Delete ${del.size} questions`; }
+  };
+}
+
 /* ---------- a matching book (2 Dec 2026) ----------
    The admin uploads a textbook PrepBuddy owns. The PDF stays in this browser. For each chapter the AI writes a "recipe"
    (skills, level, formats, our own teaching notes); questions are then written from the recipe, never from the book.
@@ -1226,7 +1284,7 @@ async function makeBank(entry, units, existing = {}) {
   if (!made) throw new Error('no questions passed the check');
   $('pmsg').textContent = 'Publishing the questions…';
   const { sha } = await adminApi({ action: 'blob', content: b64(JSON.stringify(bank)) });
-  const total = Object.values(bank).reduce((a, l) => a + l.length, 0);
+  const total = Object.entries(bank).filter(([k]) => !k.startsWith('_')).reduce((a, [, l]) => a + l.length, 0);
   await adminApi({ action: 'bank', id: entry.id, sha, count: total });
   return made;
 }

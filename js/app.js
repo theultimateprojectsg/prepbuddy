@@ -336,6 +336,12 @@ async function refreshLibBooks() {
     // add any new starter questions from the book's bank (keeps the student's own questions and stats)
     const qr = await fetch(`library/${e.id}/questions.json`, { cache: 'no-cache' }).catch(() => null);
     const bank = qr && qr.ok ? await qr.json().catch(() => ({})) : {};
+    // questions the admin deleted from the book's bank (2 Dec 2026) are taken off this device too
+    const gone = new Set((Array.isArray(bank._removed) ? bank._removed : []).map((x) => String(x)));
+    if (gone.size) for (const u of e.units) {
+      const ex = await getQs(b.id, u.id), keep = ex.filter((q) => !gone.has(String(q.id).split(':').pop()) || !String(q.id).startsWith(`${b.id}:${u.id}:`));
+      if (keep.length !== ex.length) await setQs(b.id, u.id, keep);
+    }
     for (const u of e.units) {
       const add = (bank[u.id] || []).map((q) => ({ ...q, id: `${b.id}:${u.id}:${q.id}`, section: u.title, pages: q.pages || (u.startPage ? `${u.startPage}-${u.endPage}` : undefined) }));
       if (!add.length) continue;

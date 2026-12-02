@@ -98,7 +98,7 @@ module.exports = async (req, res) => {
       if (!safeId(body.id) || typeof body.sha !== 'string') throw err(400, 'Bad question bank.');
       const n = Math.max(0, Math.round(Number(body.count) || 0));
       const commit = await commitWith({ files: [{ path: `library/${body.id}/questions.json`, sha: body.sha }], message: `Library: ${n} starter questions for ${body.id}`,
-        change: (cat) => cat.map((x) => (x.id === body.id ? { ...x, questionCount: n } : x)) });
+        change: (cat) => cat.map((x) => (x.id === body.id ? { ...x, questionCount: n, ...(body.bump ? { rev: (x.rev || 1) + 1 } : {}) } : x)) });
       out = { ok: true, commit };
     } else if (body.action === 'pilot') {
       const P = require('../lib/pilot');
