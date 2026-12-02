@@ -1035,7 +1035,10 @@ function renderMatchStart(msg) {
       show(92, 'Finding the chapters with AI…');
       let units = book.units, method = book.method;
       // the PDF's own bookmarks are the publisher's chapter list: keep them; otherwise the AI reads the contents page
-      if (method !== 'bookmarks' || units.length > 40) try {
+      // the contents page, read and checked page by page: the same book always gives the same chapters
+      const fromContents = book.contents ? unitsFromStarts(book.pageTexts, book.contents.list) : [];
+      if (fromContents.length >= 3) { units = fromContents; method = 'contents'; }
+      else if (method !== 'bookmarks' || units.length > 40) try {
         const r = await aiApi('chapters', { mode: 'match', title: file.name, text: book.outline, pageCount: book.pageCount, lang: meta.lang });
         const t = unitsFromStarts(book.pageTexts, r.chapters || []);
         const chars = (us) => us.reduce((a, u) => a + u.text.length, 0);

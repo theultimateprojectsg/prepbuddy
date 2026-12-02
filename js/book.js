@@ -53,7 +53,8 @@ export async function readBook(data, onProgress = () => {}) {
   try { const meta = await pdf.getMetadata(); title = (meta && meta.info && meta.info.Title) || null; } catch (e) {}
   try { await task.destroy(); } catch (e) {}
   const pageTexts = pages.map(joinLines);
-  return { title, pageCount: n, method, units, pageTexts, outline: outlineOf(raw, pages, units, method) };
+  let contents = null; try { contents = contentsChapters(raw, pages); } catch (e) {}
+  return { title, pageCount: n, method, units, pageTexts, contents, outline: outlineOf(raw, pages, units, method) };
 }
 
 /* ---------- chapter tidy-up and editing ----------
@@ -73,15 +74,57 @@ function outlineOf(raw, pages, units, method) {
   out.push((method === 'bookmarks' ? '\nTHE PDF\'S OWN BOOKMARKS:\n' : '\nCURRENT CHAPTER GUESS:\n') + units.map((u) => `- "${u.title}" pages ${u.startPage}-${u.endPage}`).join('\n'));
   out.push('\nEVERY PAGE (PDF page, printed page number if found, first lines):');
   const per = Math.max(60, Math.min(220, Math.floor(60000 / Math.max(1, pages.length))));
+  const cc = contentsChapters(raw, pages);
+  if (cc) out.push('\nCHAPTERS READ FROM THE CONTENTS PAGE (checked against the pages; PDF page = printed page + ' + cc.offset + '):\n' + cc.list.map((c) => `- "${c.title}" starts on PDF page ${c.start}`).join('\n'));
   pages.forEach((lines, i) => {
-    const r = raw[i] || [];
-    const edge = [...r.slice(0, 2), ...r.slice(-2)].map((l) => l.trim());
-    // page numbers: "12", or written as a little sum like "12 = □ × □" (some Japanese-style books)
-    const sum = [edge[0], edge[edge.length - 1]].filter(Boolean).map((l) => l.match(/^(\d{1,4})\s*[=÷×−+\-]/) || l.match(/[=÷×−+\-]\s*(\d{1,4})$/)).find(Boolean);
-    const num = ((sum && sum[1]) || edge.find((l) => /^\d{1,4}$/.test(l)) || (edge.join(' ').match(/(?:^|\s)(\d{1,4})(?:\s|$)/) || [])[1] || '');
-    out.push(`p${i + 1}${num ? ` (printed ${num})` : ''}: ${lines.slice(0, 3).join(' | ').slice(0, per)}`);
+    const num = printedOf(raw[i]);    out.push(`p${i + 1}${num ? ` (printed ${num})` : ''}: ${lines.slice(0, 3).join(' | ').slice(0, per)}`);
   });
   return out.join('\n');
+}
+
+// The printed page number on a page: a bare number at the top or bottom, or one written as a little sum ("12 = □ × □").
+function printedOf(r = []) {
+  const edge = [...r.slice(0, 2), ...r.slice(-2)].map((l) => l.trim());
+  // page numbers: "12", or written as a little sum like "12 = □ × □" (some Japanese-style books)
+  const sum = [edge[0], edge[edge.length - 1]].filter(Boolean).map((l) => l.match(/^(\d{1,4})\s*[=÷×−+\-]/) || l.match(/[=÷×−+\-]\s*(\d{1,4})$/)).find(Boolean);
+  const num = ((sum && sum[1]) || edge.find((l) => /^\d{1,4}$/.test(l)) || (edge.join(' ').match(/(?:^|\s)(\d{1,4})(?:\s|$)/) || [])[1] || '');
+  return num;
+}
+
+// Chapters straight from the contents page, when it can be read reliably: top-level lines "Title 106" (not "(1) …"),
+// turned into PDF pages with the book's page offset, and kept only if the title really appears on that page.
+// The same book then always gives the same chapters, with no AI guessing.
+export function contentsChapters(raw, pages) {
+  const toc = [];
+  for (let i = 0; i < Math.min(pages.length, 20); i++) if (pages[i].some((l) => /^(table of )?contents\b(?!\s+[a-z])|^目\s*[錄录]/i.test(l.trim()) && l.trim().length <= 40)) toc.push(i);
+  if (!toc.length) return null;
+  // the offset most pages agree on
+  const votes = new Map(); let numbered = 0;
+  raw.forEach((r, i) => { const n = Number(printedOf(r)); if (n > 0) { numbered++; const o = i + 1 - n; votes.set(o, (votes.get(o) || 0) + 1); } });
+  const [offset, count] = [...votes].sort((a, b) => b[1] - a[1])[0] || [0, 0];
+  const byNum = new Map(); raw.forEach((r, i) => { const n = Number(printedOf(r)); if (n > 0) byNum.set(n, [...(byNum.get(n) || []), i + 1]); });
+  if (count < 8 || count < numbered * 0.3) return null;
+  const tocPages = [toc[0], toc[0] + 1].filter((i) => i < pages.length && (i === toc[0] || toc.includes(i) || pages[i].filter((l) => /\s\d{1,4}$/.test(l.trim())).length >= 5));
+  const words = (t) => (t.toLowerCase().match(/[a-z]{3,}|[\u3400-\u9fff]/g) || []).filter((w) => !['the', 'and', 'for', 'with'].includes(w));
+  const cand = [];
+  for (const i of tocPages) for (const line of pages[i]) {
+    const m = line.trim().match(/^(?![(（\d])(.{3,80}?)[\s.·…]+(\d{1,4})$/);
+    if (!m || words(m[1]).length < 1) continue;
+    // where that printed page is in the PDF: the page carrying that number, else by the usual offset
+    // (some PDFs have chapters out of printed order), and the title must be on it (or the page next to it)
+    const ws = words(m[1]), n = Number(m[2]);
+    const has = (p) => { if (p < 1 || p > pages.length) return false; const t = pages[p - 1].join(' ').toLowerCase(); return ws.filter((w) => t.includes(w)).length >= Math.ceil(ws.length * 0.7); };
+    const tries = [...(byNum.get(n) || []), ...(byNum.get(n + 1) || []).map((p) => p - 1), ...(byNum.get(n - 1) || []).map((p) => p + 1), n + offset, n + offset + 1, n + offset - 1];
+    const after = tocPages[tocPages.length - 1] + 1, oneWord = ws.length < 2;
+    // one-word titles ("Volume") only on the exact page, so a stray word elsewhere can't pass; then a heading line
+    // that starts with the title ("Amount per Unit Quantity 2") anywhere after the contents
+    const key = (t) => t.toLowerCase().replace(/[^a-z\u3400-\u9fff]/g, '');
+    const heading = () => { const k = key(m[1]); for (let p = after + 1; p <= pages.length; p++) if (pages[p - 1].some((l) => key(l).startsWith(k) && key(l).length <= k.length + 2)) return p; };
+    const hit = (oneWord ? [...(byNum.get(n) || []), n + offset] : tries).find((p) => p > after && has(p)) || (oneWord ? undefined : heading());
+    if (hit) cand.push({ title: m[1].trim().replace(/\s+/g, ' '), start: hit });
+  }
+  const list = cand.sort((a, b) => a.start - b.start).filter((c, k, a) => k === 0 || c.start !== a[k - 1].start);
+  return list.length >= 3 ? { offset, list } : null;
 }
 
 // Units from a list of chapter starts: [{ title, start, skip }] (start = PDF page number).
