@@ -1269,9 +1269,14 @@ async function makeBank(entry, units, existing = {}) {
   const lang = entry.lang || 'en';
   const one = async (u) => {
     if (!u.text || u.text.length < 300) return;
-    let gen = null;
-    for (let t = 1; t <= 2 && !gen; t++) { try { gen = await aiApi('generate', { title: u.title, text: u.text, items: starterItems(entry), kind: entry.kind, bookLevel: entry.level || '', lang }); } catch (e) { if (t === 2) return; } }
-    const qs = (gen && gen.questions) || [];
+    // matching books: each chapter's own mix (types and formats from its textbook), 4 per request; others: the standard 4
+    const batches = Array.isArray(u.mix) && u.mix.length >= 4 ? [u.mix.slice(0, 4), u.mix.slice(4, 8)].filter((b) => b.length) : [starterItems(entry)];
+    const qs = [];
+    for (const items of batches) {
+      let gen = null;
+      for (let t = 1; t <= 2 && !gen; t++) { try { gen = await aiApi('generate', { title: u.title, text: u.text, items, kind: entry.kind, bookLevel: entry.level || '', lang, avoid: [...(existing[u.id] || []), ...qs].map((q) => q.stem || '').slice(-30) }); } catch (e) { /* try again once */ } }
+      qs.push(...((gen && gen.questions) || []));
+    }
     const passed = [];
     await Promise.all(qs.map(async (q, k) => {
       if (q.figure || !okQ(q)) return;
@@ -1285,13 +1290,13 @@ async function makeBank(entry, units, existing = {}) {
   $('pmsg').textContent = 'Publishing the questions…';
   const { sha } = await adminApi({ action: 'blob', content: b64(JSON.stringify(bank)) });
   const total = Object.entries(bank).filter(([k]) => !k.startsWith('_')).reduce((a, [, l]) => a + l.length, 0);
-  await adminApi({ action: 'bank', id: entry.id, sha, count: total });
+  await adminApi({ action: 'bank', id: entry.id, sha, count: total, bump: true }); // phones that already have the book get the new questions
   return made;
 }
 // For a book already in the library: fetch its chapters and make the bank.
 async function starterFor(book) {
   app.innerHTML = `<header><h1>Starter questions</h1></header><div class="card"><p class="hint">Downloading the chapters…</p></div>`;
-  const units = await Promise.all(book.units.map(async (u) => { const r = await fetch(`library/${book.id}/${u.id}.txt`); return { id: u.id, title: u.title, text: r.ok ? await r.text() : '' }; }));
+  const units = await Promise.all(book.units.map(async (u) => { const r = await fetch(`library/${book.id}/${u.id}.txt`); return { id: u.id, title: u.title, text: r.ok ? await r.text() : '', mix: u.mix }; }));
   const qr = await fetch(`library/${book.id}/questions.json?t=${Date.now()}`, { cache: 'no-store' });
   const existing = qr.ok ? await qr.json().catch(() => ({})) : {};
   return makeBank(book, units, existing);
