@@ -26,6 +26,7 @@ export function diagramOK(d) {
     : d.shape === 'blocks' ? Array.isArray(d.blocks) && d.blocks.length > 0 && d.blocks.every((b) => b && ['x', 'y', 'z', 'l', 'w', 'h'].every((k) => num(b[k])) && b.l > 0 && b.w > 0 && b.h > 0)
     : ['cuboid', 'prism'].includes(d.shape) && [d.length, d.width, d.height].every((v) => num(v) && v > 0);
   if (d.kind === 'circle') return true;
+  if (d.kind === 'placevalue') return Array.isArray(d.columns) && Array.isArray(d.counts) && d.columns.length >= 2 && d.columns.length === d.counts.length && d.counts.every((v) => num(v));
   if (d.kind === 'pie') return Array.isArray(d.categories) && Array.isArray(d.values) && d.values.length >= 2 && d.categories.length === d.values.length && d.values.every((v) => num(v) && v >= 0);
   if (d.kind === 'band') return Array.isArray(d.categories) && Array.isArray(d.bands) && d.bands.length > 0 && d.bands.every((b) => b && Array.isArray(b.values) && b.values.length === d.categories.length && b.values.every((v) => num(v) && v >= 0));
   if (d.kind === 'bar' || d.kind === 'line') return Array.isArray(d.categories) && Array.isArray(d.values) && d.categories.length >= 2 && d.categories.length === d.values.length && d.values.every(num);
@@ -34,7 +35,7 @@ export function diagramOK(d) {
 
 export function diagramSVG(d) {
   if (!diagramOK(d)) return '';
-  return ({ shape: shapeSVG, model: modelSVG, numberline: numberlineSVG, fraction: fractionSVG, clock: clockSVG, measure: measureSVG, dnl: dnlSVG, column: columnSVG, longdiv: longdivSVG, solid: solidSVG, circle: circleSVG, pie: pieSVG, band: bandSVG })[d.kind]?.(d) ?? chartSVG(d);
+  return ({ shape: shapeSVG, model: modelSVG, numberline: numberlineSVG, fraction: fractionSVG, clock: clockSVG, measure: measureSVG, dnl: dnlSVG, column: columnSVG, longdiv: longdivSVG, solid: solidSVG, circle: circleSVG, pie: pieSVG, band: bandSVG, placevalue: placevalueSVG })[d.kind]?.(d) ?? chartSVG(d);
 }
 
 function shapeSVG(d) {
@@ -54,7 +55,7 @@ function shapeSVG(d) {
   const P = (p) => `${X(p[0]).toFixed(1)} ${Y(p[1]).toFixed(1)}`;
   for (const s of d.shapes) {
     const closed = s.closed !== false && s.points.length >= 3;
-    out.push(`<path d="M${s.points.map(P).join(' L')}${closed ? ' Z' : ''}" fill="${s.shaded && closed ? SOFT : 'none'}" stroke="${INK}" stroke-width="${s.dashed ? 1.3 : 1.8}" stroke-linejoin="round"${s.dashed ? ' stroke-dasharray="5 4"' : ''}/>`);
+    out.push(`<path d="M${s.points.map(P).join(' L')}${closed ? ' Z' : ''}" fill="${s.shaded && closed ? SOFT : 'none'}"${d.grid ? ' fill-opacity="0.6"' : ''} stroke="${INK}" stroke-width="${s.dashed ? 1.3 : 1.8}" stroke-linejoin="round"${s.dashed ? ' stroke-dasharray="5 4"' : ''}/>`);
   }
   // angle arcs: at a vertex, between the rays to two other points, with the size or a letter
   for (const a of d.angles || []) {
@@ -444,4 +445,20 @@ function bandSVG(d) {
   if (d.title) out.push(`<text x="${(L + W - R) / 2}" y="16" text-anchor="middle" font-size="13" font-weight="700" fill="${INK}">${esc(d.title)}</text>`);
   const H = top + d.bands.length * (BH + 14);
   return `<svg class="qdiag" viewBox="0 0 ${W} ${H}" width="100%" style="max-width:500px" role="img" aria-label="${esc(d.title || 'Band graph')}">${out.join('')}</svg>`;
+}
+
+// place value chart: { columns: ['Thousands', 'Hundreds', 'Tens', 'Ones', 'Tenths'], counts: [1, 4, 5, 6, 0], show: 'counters'|'digits', hidden: [index] }
+function placevalueSVG(d) {
+  const n = d.columns.length, cw = Math.max(64, Math.min(90, 420 / n)), W = n * cw + 2, H = 150, out = [];
+  const hid = new Set(d.hidden || []);
+  d.columns.forEach((c, i) => {
+    const x = 1 + i * cw;
+    out.push(`<rect x="${x}" y="1" width="${cw}" height="28" fill="${SOFT}" stroke="${INK}" stroke-width="1.2"/><rect x="${x}" y="29" width="${cw}" height="${H - 30}" fill="#fff" stroke="${INK}" stroke-width="1.2"/>`);
+    out.push(`<text x="${x + cw / 2}" y="20" text-anchor="middle" font-size="${String(c).length > 9 ? 10 : 11.5}" font-weight="600" fill="${INK}">${esc(String(c).slice(0, 12))}</text>`);
+    const k = Math.max(0, Math.min(9, Math.round(d.counts[i] || 0)));
+    if (hid.has(i)) { out.push(`<text x="${x + cw / 2}" y="${29 + (H - 30) / 2 + 8}" text-anchor="middle" font-size="24" font-weight="700" fill="#2F6FD6">?</text>`); return; }
+    if (d.show === 'digits') { out.push(`<text x="${x + cw / 2}" y="${29 + (H - 30) / 2 + 9}" text-anchor="middle" font-size="26" fill="${INK}">${k}</text>`); return; }
+    for (let j = 0; j < k; j++) { const cx = x + cw / 2 + ((j % 3) - 1) * 18, cy = 46 + Math.floor(j / 3) * 34; out.push(`<circle cx="${cx}" cy="${cy}" r="8" fill="${COLS[i % 8]}" stroke="${INK}" stroke-width="1.1"/>`); }
+  });
+  return `<svg class="qdiag" viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${Math.min(520, W * 1.3)}px" role="img" aria-label="Place value chart">${out.join('')}</svg>`;
 }

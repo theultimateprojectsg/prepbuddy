@@ -33,7 +33,8 @@ WITHOUT the book. Copyright rules (strict):
   grids, shading, dashed lines, angle arcs, equal-side marks, nets), bar and line graphs, bar models, number lines,
   double number lines, fraction bars, clocks, rulers, measuring jugs, thermometers, weighing scales, sums in vertical
   form, long division, cuboids, joined cuboids, triangular prisms, cylinders, circles (radius, sectors, polygon inside),
-  pie charts and band graphs. Anything else (other pictures, or answering by drawing, colouring, dragging, measuring
+  pie charts, band graphs, place value charts with counters, and several shapes together (patterns of joined copies,
+  rectangles of unit squares on a grid). Anything else (other pictures, or answering by drawing, colouring, dragging, measuring
   with a real ruler) goes under "missing". Leave it empty if everything is covered.
   Do NOT list: (1) hands-on classroom activities that are not test questions (folding or cutting paper, counters or
   blocks, games, measuring real objects, constructing with a compass or protractor, group discussion); (2) anything an
