@@ -1240,5 +1240,73 @@
    }
   ],
   "families": true
+ },
+ {
+  "id": "match-sg-p5-pearson-math-makes-sen-sjpw",
+  "code": "MAT-P5MACY",
+  "title": "Pearson - Math Makes Sense Primary 5 · PrepBuddy practice",
+  "subject": "Mathematics",
+  "level": "P5",
+  "kind": "maths",
+  "publisher": "PrepBuddy",
+  "licence": "My own material",
+  "credit": "Original PrepBuddy practice that follows the chapters of Pearson - Math Makes Sense Primary 5. Independent: not affiliated with or endorsed by its publisher.",
+  "lang": "en",
+  "pageCount": 0,
+  "addedAt": "2026-12-02",
+  "questionCount": 46,
+  "families": false,
+  "match": {
+   "city": "SG",
+   "grade": "P5",
+   "series": "Pearson - Math Makes Sense Primary 5",
+   "schools": [
+    "A Primary School",
+    "B Primary School",
+    "C Primary School"
+   ]
+  },
+  "units": [
+   {
+    "id": "u0",
+    "title": "Unit 1 Patterns and Equations",
+    "chapter": null
+   },
+   {
+    "id": "u1",
+    "title": "Unit 2 Whole Numbers",
+    "chapter": null
+   },
+   {
+    "id": "u2",
+    "title": "Unit 3 Multiplying and Dividing Whole Numbers",
+    "chapter": null
+   },
+   {
+    "id": "u3",
+    "title": "Unit 4 Measurement",
+    "chapter": null
+   },
+   {
+    "id": "u4",
+    "title": "Unit 5 Fractions and Decimals",
+    "chapter": null
+   },
+   {
+    "id": "u5",
+    "title": "Unit 6 Geometry",
+    "chapter": null
+   },
+   {
+    "id": "u6",
+    "title": "Unit 7 Statistics and Probability",
+    "chapter": null
+   },
+   {
+    "id": "u7",
+    "title": "Unit 8 Transformations",
+    "chapter": null
+   }
+  ]
  }
 ]
