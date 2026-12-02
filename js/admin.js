@@ -999,7 +999,13 @@ function renderMatchStart(msg) {
     <label>Textbook series and volume<input id="m-series" required value="${esc(m.series || '')}" placeholder="e.g. Primary Longman Elect 5A (2nd edition)"></label>
     <label>Schools that use it (one per line)<textarea id="m-schools" rows="3" placeholder="e.g. ABC Primary School">${esc((m.schools || []).join('\n'))}</textarea></label>
     <label>The textbook (PDF)<input type="file" id="m-file" accept="application/pdf,.pdf" required></label>
-    <label class="check"><input type="checkbox" id="m-own" required> PrepBuddy owns this copy. I understand only original questions and notes are published, never the book.</label>
+    <label class="check"><input type="checkbox" id="m-open" ${m.open ? 'checked' : ''}> This book has an open licence (CC BY, CC BY-SA or public domain): no copying check</label>
+    <div id="m-openbox" ${m.open ? '' : 'hidden'}>
+      <div class="grid2"><label>Licence<select id="m-lic">${['CC BY 4.0', 'CC BY-SA 4.0', 'Public domain'].map((l) => `<option ${m.open === l ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+      <label>Credit (title, author, where it's from)<input id="m-credit" value="${esc(m.credit || '')}" placeholder="e.g. “Maths 5” by Jo Tan, from openbooks.example, CC BY 4.0"></label></div>
+      <p class="hint" style="margin:0">Not for “NC” (non-commercial) or “ND” (no changes) licences: PrepBuddy is a paid service and rewrites the material. The credit shows with the book.</p>
+    </div>
+    <label class="check" id="m-ownrow" ${m.open ? 'hidden' : ''}><input type="checkbox" id="m-own" ${m.open ? '' : 'required'}> PrepBuddy owns this copy. I understand only original questions and notes are published, never the book.</label>
     ${msg ? `<div class="err">${esc(msg)}</div>` : ''}
     <div id="prog" hidden><div class="progress"><i id="bar" style="width:0%"></i></div><p class="hint" id="pmsg"></p></div>
     <button class="btn" id="m-go">Read the book</button>
@@ -1010,11 +1016,14 @@ function renderMatchStart(msg) {
   // the teaching language follows the subject where it's fixed (languages, and everything in Singapore); HK Maths/Science/Humanities: the school decides
   const setLang = () => { const hit = (SUBJECTS[$('m-city').value] || []).find(([x]) => x === $('m-subject').value); if (hit && hit[1]) $('m-lang').value = hit[1]; };
   $('m-city').onchange = fillSubjects; $('m-subject').onchange = setLang; fillSubjects();
+  $('m-open').onchange = () => { const o = $('m-open').checked; $('m-openbox').hidden = !o; $('m-ownrow').hidden = o; $('m-own').required = !o; $('m-credit').required = o && $('m-lic').value !== 'Public domain'; };
+  $('m-lic').onchange = $('m-open').onchange;
   $('mf').onsubmit = async (e) => {
     e.preventDefault();
     const file = $('m-file').files[0]; if (!file) return;
     const meta = { city: $('m-city').value, grade: $('m-grade').value, subject: $('m-subject').value.trim(), lang: $('m-lang').value, series: $('m-series').value.trim(),
-      schools: $('m-schools').value.split('\n').map((x) => x.trim()).filter(Boolean).slice(0, 200) };
+      schools: $('m-schools').value.split('\n').map((x) => x.trim()).filter(Boolean).slice(0, 200),
+      ...($('m-open').checked ? { open: $('m-lic').value, credit: $('m-credit').value.trim().slice(0, 300) } : {}) };
     lastMatch = meta;
     $('prog').hidden = false; $('m-go').disabled = true;
     const show = (pct, t) => { $('bar').style.width = pct + '%'; $('pmsg').textContent = t; };
@@ -1063,7 +1072,7 @@ async function renderMatchMake() {
   app.innerHTML = `<header><h1>Making the matching book</h1></header>${MSTEPS(2)}
     <div class="card"><h2>${esc(m.series)}</h2><div class="progress"><i id="bar" style="width:0%"></i></div><p class="hint" id="pmsg">Reading chapter 1…</p>
     <p class="hint" style="margin:0">Keep this page open. About a minute per chapter. Nothing is published until you review it.</p></div>`;
-  const book = bookShingles(d.pageTexts.join('\n'));
+  const book = m.open ? new Set() : bookShingles(d.pageTexts.join('\n')); // open-licence books: no copying check
   const kind = guessKind(m.subject), items = starterItems({ kind, lang: m.lang, level: m.grade });
   let next = 0, done = 0, made = 0, dropped = 0;
   const tag = Date.now().toString(36).slice(-4);
@@ -1149,7 +1158,7 @@ async function publishMatch() {
   const qc = Object.values(bank).reduce((a, l) => a + l.length, 0);
   const entry = {
     id, code, title: `${m.series} · PrepBuddy practice`, subject: m.subject, level: m.grade, kind: guessKind(m.subject), publisher: 'PrepBuddy',
-    licence: 'My own material', credit: `Original PrepBuddy practice that follows the chapters of ${m.series}. Independent: not affiliated with or endorsed by its publisher.`,
+    licence: m.open || 'My own material', credit: m.open ? `${m.credit ? `Adapted from ${m.credit}. ` : ''}${m.open === 'Public domain' ? '' : `Licensed under ${m.open}. `}Changes: rewritten as PrepBuddy practice.` : `Original PrepBuddy practice that follows the chapters of ${m.series}. Independent: not affiliated with or endorsed by its publisher.`,
     lang: m.lang, pageCount: 0, addedAt: new Date().toISOString().slice(0, 10), questionCount: qc, families: false,
     match: { city: m.city, grade: m.grade, series: m.series, schools: m.schools },
     units: units.map((u, i) => ({ id: `u${i}`, title: u.title.trim(), chapter: null, ...((u.recipe.mix || []).length >= 4 ? { mix: u.recipe.mix } : {}) })),
