@@ -35,6 +35,9 @@ WITHOUT the book. Copyright rules (strict):
   form, long division, cuboids, joined cuboids, triangular prisms, cylinders, circles (radius, sectors, polygon inside),
   pie charts and band graphs. Anything else (other pictures, or answering by drawing, colouring, dragging, measuring
   with a real ruler) goes under "missing". Leave it empty if everything is covered.
+- In the mix, keep practice quick where the book's exercise is quick: one-step items (conversions, single calculations,
+  reading a scale, facts) are mcq or short. Use structured with working only for the book's multi-step problems.
+  Aim for roughly a third mcq (or match/select/order) in maths and science chapters.
 Write in the language named in the request.`;
 
 // mode 'match' (admin matching books): the school textbook's own chapters, exactly as its contents page lists them,

@@ -10782,6 +10782,14 @@ function partsGot(q) {
 // Short fill-in answers ("Answer: 1081", "cried (spelling…)", "Answer: no. …") are checked on the device:
 // no AI call, instant and free. Only full marks, or a plain number that's simply a different number, are decided
 // here; anything else (a sentence, units, another wording) still goes to the AI marker.
+// A part answered in one short line: a 1-mark answer with one plain accepted answer that doesn't ask for working
+// (e.g. "3.25 kg = ____ g" → 3250). It gets a one-line box, no maths keypad, and is marked on the device.
+const ASKS_WORK = /show|working|explain|why|how do you know|describe|give a reason|列式|說明|解釋/i;
+function oneLine(p) {
+  if (p.options) return false;
+  if (p.blank) return true;
+  return p.marks === 1 && (p.mark_scheme || []).length === 1 && !ASKS_WORK.test(p.prompt || '') && !!acceptedOf(String(p.mark_scheme[0]).replace(/^[A-Z]\d:\s*/, ''));
+}
 const normAns = (t) => { let x = String(t || '').toLowerCase().replace(/[‘’'"“”]/g, '').replace(/\s+/g, ' ').trim().replace(/[.!?。]+$/, '').trim();
   if (/^\d{1,3}([ ,]\d{3})+(\.\d+)?$/.test(x)) x = x.replace(/[\s,]/g, ''); return x; }; // 10 810 / 10,810 → 10810
 const isNum = (x) => /^-?\d+(\.\d+)?$/.test(x);
@@ -10800,7 +10808,7 @@ function acceptedOf(line) {
 const choiceMark = (p, a) => { const ok = normAns(a) === normAns(p.options[p.answer]); return { awarded: ok ? [0] : [], feedback: ok ? 'Correct.' : `The answer is: ${p.options[p.answer]}` }; };
 function localMark(q, answers) {
   if (q.type === 'essay' || !q.parts || !q.parts.length) return null;
-  if (!q.parts.every((p) => p.options || (p.blank && p.marks === 1 && (p.mark_scheme || []).length === 1))) return null;
+  if (!q.parts.every((p) => p.options || (oneLine(p) && p.marks === 1 && (p.mark_scheme || []).length === 1))) return null;
   const parts = [];
   for (let k = 0; k < q.parts.length; k++) {
     if (q.parts[k].options) { parts.push(choiceMark(q.parts[k], answers[k])); continue; }
@@ -10836,7 +10844,7 @@ async function markAnswer(sess, idx) {
       sess.marks[idx] = await api('mark', { title: q.section, text, question: qForServer(q), figure: figB64(q), answers, inks: inks.some(Boolean) ? inks.map((x) => (x ? x.split(',')[1] : null)) : undefined, kind: await kindOfId(q.id), lang: langOf(q.stem + ' ' + q.parts.map((p) => p.prompt).join(' ')) });
       if (sess.marks[idx] && sess.marks[idx].parts) q.parts.forEach((p, k) => { // multiple choice and exact one-word answers: checked here, never left to the AI
         if (p.options) sess.marks[idx].parts[k] = choiceMark(p, answers[k]);
-        else if (p.blank && p.marks === 1 && (p.mark_scheme || []).length === 1) { const acc = acceptedOf(p.mark_scheme[0]); if (acc && acc.includes(normAns(answers[k]))) sess.marks[idx].parts[k] = { awarded: [0], feedback: 'Correct.' }; }
+        else if (oneLine(p) && p.marks === 1 && (p.mark_scheme || []).length === 1) { const acc = acceptedOf(String(p.mark_scheme[0]).replace(/^[A-Z]\d:\s*/, '')); if (acc && acc.includes(normAns(answers[k]))) sess.marks[idx].parts[k] = { awarded: [0], feedback: 'Correct.' }; }
       });
     } catch (e) {
       if (e !== 'done') sess.marks[idx] = { error: e.status === 0 ? 'You seem to be offline, so the AI could not mark this.' : 'The AI marker is not available right now.' };
@@ -10891,7 +10899,7 @@ function writtenBody(q, revealed) {
       <select id="a${k}" data-k="${k}" class="msel"><option value="">${q.layout === 'order' ? 'Choose…' : q.layout === 'sort' ? 'Choose a group…' : 'Match with…'}</option>${p.options.map((o) => `<option ${ans[k] === o ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></div>`;
       if (p.options) return `<div class="part"><div class="ph"><span>${esc(p.label)} ${esc(p.prompt)}</span><span class="mk">${p.marks} mark${p.marks > 1 ? 's' : ''}</span></div>
       <div class="ropts" role="radiogroup">${p.options.map((o, i) => `<button type="button" role="radio" aria-checked="${ans[k] === o}" class="ropt ${ans[k] === o ? 'on' : ''}" data-opt="${k}:${i}">${p.options.length > 2 ? `<b>${'ABCD'[i]}</b> ` : ''}${esc(o)}</button>`).join('')}</div></div>`;
-      if (p.blank && !essay && !maths) return `<div class="part"><label class="ph${GENERIC_ASK.test(p.prompt) ? ' generic' : ''}" for="a${k}"><span>${esc(p.label)} ${esc(p.prompt)}</span><span class="mk">${p.marks} mark${p.marks > 1 ? 's' : ''}</span></label>
+      if (oneLine(p) && !essay) return `<div class="part"><label class="ph${GENERIC_ASK.test(p.prompt) ? ' generic' : ''}" for="a${k}"><span>${esc(p.label)} ${esc(p.prompt)}</span><span class="mk">${p.marks} mark${p.marks > 1 ? 's' : ''}</span></label>
       <input id="a${k}" data-k="${k}" class="blank-in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your answer" value="${esc(ans[k])}"></div>`;
       return `<div class="part">
       <label class="ph${GENERIC_ASK.test(p.prompt) ? ' generic' : ''}" for="a${k}"><span>${esc(p.label)} ${esc(p.prompt)}</span><span class="mk">${p.marks} mark${p.marks > 1 ? 's' : ''}</span></label>
@@ -10902,7 +10910,7 @@ function writtenBody(q, revealed) {
       <textarea id="a${k}" data-k="${k}" class="${essay ? 'essay' : ''}" placeholder="${essay ? 'Write your answer here' : maths ? 'Show your working, one step per line' : 'Type, or tap the microphone on your keyboard to speak'}">${esc(ans[k])}</textarea>
       ${essay ? `<span class="hint" id="wc">${wordCount(ans[k])} words</span>` : ''}`}</div>`;
     }).join('');
-    const main = `${stem}${q.layout === 'select' ? `<div class="selgrid">${parts}</div><p class="hint">Tap every one that fits. Tap again to undo.</p>` : parts}${q.layout ? '' : essay ? `<p class="hint">Marked on ${(q.rubric || []).map((r) => esc(r.criterion)).join(', ')}.</p>` : `<p class="hint ahint">${q.parts.every((p) => p.blank) ? (kindSync(q.id) === 'maths' ? (maths ? 'Type or handwrite your answer. Showing your working helps Buddy see where it went wrong.' : 'Write just the answer. Units like cm² can be typed as cm2.') : 'Check your spelling: it counts.') : maths ? 'Method marks are given for correct working, even if the final answer is wrong.' : 'Aim for one clear point per mark.'}</p>`}`;
+    const main = `${stem}${q.layout === 'select' ? `<div class="selgrid">${parts}</div><p class="hint">Tap every one that fits. Tap again to undo.</p>` : parts}${q.layout ? '' : essay ? `<p class="hint">Marked on ${(q.rubric || []).map((r) => esc(r.criterion)).join(', ')}.</p>` : `<p class="hint ahint">${q.parts.every((p) => oneLine(p)) ? (kindSync(q.id) === 'maths' ? (maths && !q.parts.every((p) => oneLine(p)) ? 'Type or handwrite your answer. Showing your working helps Buddy see where it went wrong.' : 'Write just the answer. Units like cm² can be typed as cm2.') : 'Check your spelling: it counts.') : maths ? 'Method marks are given for correct working, even if the final answer is wrong.' : 'Aim for one clear point per mark.'}</p>`}`;
     const footer = `<div class="${isExam() ? 'qx-foot' : 'pad stack g8'}" style="${isExam() ? '' : 'padding-top:0'}"><button class="btn" id="check">${isExam() ? nextLabel() : 'Mark my answer'}</button>${isExam() ? '' : '<button class="btn-sm quiet" id="skip" style="align-self:center">I don’t know this one. Show me the answer</button><span class="hint" style="text-align:center">It goes into your Mistake book so you can try it again later.</span>'}</div>`;
     return { main, footer, bind() {
       const grab = () => {
@@ -11324,7 +11332,7 @@ function renderSummary() {
               acc = acc.split(/\s+or\s+|\s*\/\s*|，|,\s*/).filter((v) => v && v.replace(/\s/g, '') !== ans.replace(/\s/g, '')).join(' · ');
             } else rest.push([t, !!tk[pi] && !!tk[pi][j]]);
           });
-          if (!ans && p.blank && rest.length) ans = rest.shift()[0];
+          if (!ans && oneLine(p) && rest.length) ans = rest.shift()[0];
           const mine = String(my[pi] || '').trim();
           const partOK = full || (tk[pi] && p.mark_scheme.length && p.mark_scheme.every((_, j) => tk[pi][j])) || (ans && mine && (norm(mine) === norm(ans) || acc.split(' · ').some((a) => a && norm(a) === norm(mine))));
           let h = '';
