@@ -35,6 +35,11 @@ WITHOUT the book. Copyright rules (strict):
   form, long division, cuboids, joined cuboids, triangular prisms, cylinders, circles (radius, sectors, polygon inside),
   pie charts and band graphs. Anything else (other pictures, or answering by drawing, colouring, dragging, measuring
   with a real ruler) goes under "missing". Leave it empty if everything is covered.
+  Do NOT list: (1) hands-on classroom activities that are not test questions (folding or cutting paper, counters or
+  blocks, games, measuring real objects, constructing with a compass or protractor, group discussion); (2) anything an
+  existing type can test the same skill with: a "draw" or "construct" task becomes pick-the-drawing, "shade or circle the
+  ones that…" becomes tap all that fit, "read the graph" uses the drawings above. List only kinds of written test
+  question that none of these can stand in for.
 - In the mix, keep practice quick where the book's exercise is quick: one-step items (conversions, single calculations,
   reading a scale, facts) are mcq or short. Use structured with working only for the book's multi-step problems.
   Aim for roughly a third mcq (or match/select/order) in maths and science chapters.
