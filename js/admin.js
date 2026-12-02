@@ -924,7 +924,7 @@ const mdText = (t) => {
   for (const l of lines) { if (/^\s*\|.*\|\s*$/.test(l)) tbl.push(l); else { flush(); out.push(l); } }
   flush(); return out.join('\n').replace(/\n?(<table)/g, '$1').replace(/(<\/table>)\n?/g, '$1');
 };
-const TYPE_NAME = { mcq: 'Multiple choice', graph: 'Pick the graph', short: 'Short answer', structured: 'Multi-part', essay: 'Writing', match: 'Matching', order: 'Put in order' };
+const TYPE_NAME = { mcq: 'Multiple choice', graph: 'Pick the graph', short: 'Short answer', structured: 'Multi-part', essay: 'Writing', match: 'Matching', order: 'Put in order', select: 'Tap all that fit', sort: 'Sort into groups', drawchoice: 'Pick the drawing' };
 async function renderBank(book, note) {
   app.innerHTML = `<header><h1>Questions</h1><button class="btn ghost small" id="back">Library →</button></header><div class="card"><p class="hint">Loading…</p></div>`;
   $('back').onclick = () => renderLibrary();
@@ -938,6 +938,7 @@ async function renderBank(book, note) {
       <div class="hint" style="margin:0 0 4px">${esc(TYPE_NAME[q.layout || q.type] || q.type)} · level ${esc(q.level || '?')}${q.format ? ` · <i>${esc(q.format)}</i>` : ''}</div>
       ${q.diagram ? `<div style="background:#fff;border:1px solid #DCE2EE;border-radius:10px;padding:6px;margin:4px 0">${diagramSVG(q.diagram)}</div>` : ''}
       ${q.stem ? `<div style="white-space:pre-wrap"><b>${mdText(q.stem)}</b></div>` : ''}
+      ${(q.option_diagrams || []).length === 4 ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0">${q.option_diagrams.map((d, k) => `<div style="border:1px solid ${'ABCD'[k] === q.correct_option ? '#1E7A50' : '#DCE2EE'};border-radius:8px;padding:4px"><b>${'ABCD'[k]}${'ABCD'[k] === q.correct_option ? ' ✓' : ''}</b>${diagramSVG(d)}</div>`).join('')}</div>` : ''}
       ${Array.isArray(q.options) && q.options.length ? `<ol type="A" style="margin:6px 0 0 20px;padding:0">${q.options.map((o, k) => `<li ${'ABCD'[k] === q.correct_option ? 'style="font-weight:700;color:#1E7A50"' : ''}>${esc(o)}${'ABCD'[k] === q.correct_option ? ' ✓' : ''}</li>`).join('')}</ol>` : ''}
       ${(q.parts || []).map((p) => `<div style="margin-top:6px"><div style="white-space:pre-wrap">${p.label ? `<b>${esc(p.label)}</b> ` : ''}${mdText(p.prompt)} <span class="hint">(${esc(p.marks)} mark${p.marks === 1 ? '' : 's'})</span></div>${(p.mark_scheme || []).length ? `<div class="hint" style="margin:2px 0 0">Answer: ${esc(p.mark_scheme.join(' · '))}</div>` : ''}</div>`).join('')}
       ${q.explanation ? `<div class="hint" style="margin:6px 0 0">Why: ${esc(q.explanation)}</div>` : ''}
@@ -1128,7 +1129,7 @@ function renderMatchReview(msg) {
     ${d.units.map((u, i) => `<details class="chap" ${i === 0 ? 'open' : ''}><summary><b>${i + 1}. ${esc(u.title)}</b> <span class="hint" style="margin:0">${u.recipe ? `${u.recipe.skills.length} skills taught · ${u.qs.length} question${u.qs.length === 1 ? '' : 's'} passed${dropTxt(u)}` : `<span style="color:#B3261E">failed: ${esc(u.err || 'unknown')}</span>`}</span></summary>
       ${u.recipe ? `<ul style="margin:6px 0 8px 18px;padding:0">${u.recipe.skills.map((k) => `<li><b>${esc(k.name)}</b>: ${esc(k.detail)}</li>`).join('')}</ul>
         ${u.recipe.formats.length ? `<p class="hint" style="margin:0 0 6px">Formats in the book: ${esc(u.recipe.formats.join('; '))}</p>` : ''}
-        ${(u.recipe.mix || []).length ? `<p class="hint" style="margin:0 0 6px">Question mix: ${esc(u.recipe.mix.map((x) => `${{ mcq: 'multiple choice', short: 'short answer', structured: 'multi-part', essay: 'writing', match: 'matching', order: 'put in order' }[x.type]} (${x.format})`).join(' · '))}</p>` : ''}
+        ${(u.recipe.mix || []).length ? `<p class="hint" style="margin:0 0 6px">Question mix: ${esc(u.recipe.mix.map((x) => `${{ mcq: 'multiple choice', short: 'short answer', structured: 'multi-part', essay: 'writing', match: 'matching', order: 'put in order', select: 'tap all that fit', sort: 'sort into groups', drawchoice: 'pick the drawing' }[x.type]} (${x.format})`).join(' · '))}</p>` : ''}
         ${(u.notes || []).length ? `<p class="hint" style="margin:0 0 6px">Why some were dropped:<br>${u.notes.map((x) => esc(x)).join('<br>')}</p>` : ''}
         ${u.qs.slice(0, 3).map((q) => `<div style="border:1px solid #DCE2EE;border-radius:10px;padding:8px 10px;margin:6px 0">${q.diagram ? diagramSVG(q.diagram) : ''}<b>${esc(q.stem || (q.parts[0] || {}).prompt || '')}</b>${q.options ? `<ol type="A" style="margin:4px 0 0 18px;padding:0">${q.options.map((o, k) => `<li ${'ABCD'[k] === q.correct_option ? 'style="font-weight:700;color:#1E7A50"' : ''}>${esc(o)}</li>`).join('')}</ol>` : ''}${(q.parts || []).length ? `<div class="hint" style="margin:4px 0 0">${q.parts.map((p) => `${esc(p.prompt)} (${p.marks})`).join(' · ')}</div>` : ''}</div>`).join('')}` : ''}
     </details>`).join('')}

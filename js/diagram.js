@@ -19,13 +19,22 @@ export function diagramOK(d) {
   if (d.kind === 'fraction') return Array.isArray(d.fractions) && d.fractions.length > 0 && d.fractions.every((b) => b && num(b.parts) && b.parts >= 1);
   if (d.kind === 'clock') return num(d.hour) && num(d.minute);
   if (d.kind === 'measure') return ['ruler', 'jug', 'thermometer', 'scale'].includes(d.instrument) && num(d.min) && num(d.max) && d.max > d.min && num(d.step) && d.step > 0 && (d.max - d.min) / d.step <= 40 && num(d.value);
+  if (d.kind === 'dnl') return Array.isArray(d.points) && d.points.length > 0 && d.points.every((p) => p && num(p.at));
+  if (d.kind === 'column') return Array.isArray(d.lines) && d.lines.length > 0 && d.lines.every((l) => l && l.text != null);
+  if (d.kind === 'longdiv') return d.divisor != null && d.dividend != null;
+  if (d.kind === 'solid') return d.shape === 'cylinder' ? num(d.radius) && num(d.height) && d.radius > 0 && d.height > 0
+    : d.shape === 'blocks' ? Array.isArray(d.blocks) && d.blocks.length > 0 && d.blocks.every((b) => b && ['x', 'y', 'z', 'l', 'w', 'h'].every((k) => num(b[k])) && b.l > 0 && b.w > 0 && b.h > 0)
+    : ['cuboid', 'prism'].includes(d.shape) && [d.length, d.width, d.height].every((v) => num(v) && v > 0);
+  if (d.kind === 'circle') return true;
+  if (d.kind === 'pie') return Array.isArray(d.categories) && Array.isArray(d.values) && d.values.length >= 2 && d.categories.length === d.values.length && d.values.every((v) => num(v) && v >= 0);
+  if (d.kind === 'band') return Array.isArray(d.categories) && Array.isArray(d.bands) && d.bands.length > 0 && d.bands.every((b) => b && Array.isArray(b.values) && b.values.length === d.categories.length && b.values.every((v) => num(v) && v >= 0));
   if (d.kind === 'bar' || d.kind === 'line') return Array.isArray(d.categories) && Array.isArray(d.values) && d.categories.length >= 2 && d.categories.length === d.values.length && d.values.every(num);
   return false;
 }
 
 export function diagramSVG(d) {
   if (!diagramOK(d)) return '';
-  return ({ shape: shapeSVG, model: modelSVG, numberline: numberlineSVG, fraction: fractionSVG, clock: clockSVG, measure: measureSVG })[d.kind]?.(d) ?? chartSVG(d);
+  return ({ shape: shapeSVG, model: modelSVG, numberline: numberlineSVG, fraction: fractionSVG, clock: clockSVG, measure: measureSVG, dnl: dnlSVG, column: columnSVG, longdiv: longdivSVG, solid: solidSVG, circle: circleSVG, pie: pieSVG, band: bandSVG })[d.kind]?.(d) ?? chartSVG(d);
 }
 
 function shapeSVG(d) {
@@ -45,7 +54,23 @@ function shapeSVG(d) {
   const P = (p) => `${X(p[0]).toFixed(1)} ${Y(p[1]).toFixed(1)}`;
   for (const s of d.shapes) {
     const closed = s.closed !== false && s.points.length >= 3;
-    out.push(`<path d="M${s.points.map(P).join(' L')}${closed ? ' Z' : ''}" fill="${s.shaded && closed ? SOFT : 'none'}" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/>`);
+    out.push(`<path d="M${s.points.map(P).join(' L')}${closed ? ' Z' : ''}" fill="${s.shaded && closed ? SOFT : 'none'}" stroke="${INK}" stroke-width="${s.dashed ? 1.3 : 1.8}" stroke-linejoin="round"${s.dashed ? ' stroke-dasharray="5 4"' : ''}/>`);
+  }
+  // angle arcs: at a vertex, between the rays to two other points, with the size or a letter
+  for (const a of d.angles || []) {
+    if (!pt(a.at) || !pt(a.from) || !pt(a.to)) continue;
+    const c = [X(a.at[0]), Y(a.at[1])], u = Math.atan2(Y(a.from[1]) - c[1], X(a.from[0]) - c[0]), v = Math.atan2(Y(a.to[1]) - c[1], X(a.to[0]) - c[0]);
+    let dv = v - u; while (dv <= -Math.PI) dv += 2 * Math.PI; while (dv > Math.PI) dv -= 2 * Math.PI;
+    const r = 17, p1 = [c[0] + r * Math.cos(u), c[1] + r * Math.sin(u)], p2 = [c[0] + r * Math.cos(u + dv), c[1] + r * Math.sin(u + dv)], m = u + dv / 2;
+    out.push(`<path d="M${p1[0].toFixed(1)} ${p1[1].toFixed(1)}A${r} ${r} 0 0 ${dv > 0 ? 1 : 0} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}" fill="none" stroke="#2F6FD6" stroke-width="1.5"/>`);
+    if (a.text) out.push(`<text x="${(c[0] + 32 * Math.cos(m)).toFixed(1)}" y="${(c[1] + 32 * Math.sin(m) + 4).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="600" fill="${INK}">${esc(String(a.text).slice(0, 8))}</text>`);
+  }
+  // equal-side marks: 1-3 short ticks across the middle of a side
+  for (const t of d.ticks || []) {
+    if (!pt(t.from) || !pt(t.to)) continue;
+    const a = [X(t.from[0]), Y(t.from[1])], b = [X(t.to[0]), Y(t.to[1])], len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / len, uy = (b[1] - a[1]) / len, n = Math.max(1, Math.min(3, Math.round(t.count || 1)));
+    for (let i = 0; i < n; i++) { const o = (i - (n - 1) / 2) * 5, mx = (a[0] + b[0]) / 2 + ux * o, my = (a[1] + b[1]) / 2 + uy * o;
+      out.push(`<path d="M${(mx - uy * 6).toFixed(1)} ${(my + ux * 6).toFixed(1)}L${(mx + uy * 6).toFixed(1)} ${(my - ux * 6).toFixed(1)}" stroke="${INK}" stroke-width="1.4"/>`); }
   }
   // right-angle marks at square corners of closed shapes
   if (d.right_angle_marks) for (const s of d.shapes) {
@@ -254,4 +279,169 @@ function measureSVG(d) {
   out.push(`<path d="M${c} ${c}L${(c + Math.sin(a) * (r - 14)).toFixed(1)} ${(c - Math.cos(a) * (r - 14)).toFixed(1)}" stroke="#E2554B" stroke-width="3" stroke-linecap="round"/><circle cx="${c}" cy="${c}" r="5" fill="${INK}"/>`);
   if (unit) out.push(`<text x="${S - 4}" y="${S - 6}" text-anchor="end" font-size="13" font-weight="600" fill="${INK}">${unit}</text>`);
   return `<svg class="qdiag" viewBox="0 0 ${S} ${S}" width="100%" style="max-width:260px" role="img" aria-label="Weighing scale">${out.join('')}</svg>`;
+}
+
+// ---------- double number lines, column sums, solids, circles, pie and band graphs (2 Dec 2026) ----------
+// dnl:     { top_label, bottom_label, end, step, points: [{ at, top, bottom }] }   two quantities on parallel lines
+// column:  { lines: [{ text, sign, rule }] }                                      a sum written in vertical form
+// longdiv: { divisor, dividend, quotient, steps: [{ text, rule }] }
+// solid:   { shape: 'cuboid'|'blocks'|'prism'|'cylinder', length, width, height, labels: {length, width, height},
+//            blocks: [{ x, y, z, l, w, h }], edge_labels: [{ from: [x,y,z], to: [x,y,z], text }], radius, dims: { length, width, height, radius } }
+// circle:  { radius_label, show: 'radius'|'diameter'|'none', sectors, polygon, sector_labels: [{ angle, text }] }
+// pie:     { title, categories, values }          band: { title, categories, bands: [{ label, values }] }
+const COLS = ['#7FA6E8', '#F2B66D', '#8FD3A8', '#E9909B', '#B59BE0', '#9CCFE0', '#E7D27A', '#C9C9C9'];
+// a category named after a colour is drawn in that colour (a "Red" slice is red)
+const NAMED = { red: '#E2554B', blue: '#5B8DEF', green: '#5DBB7A', yellow: '#F2D24B', orange: '#F29A4B', purple: '#9B6FD6', pink: '#EF8FB8', black: '#444', white: '#FFFFFF', grey: '#BBBBBB', gray: '#BBBBBB', brown: '#A0703C' };
+const colOf = (name, i) => NAMED[String(name || '').trim().toLowerCase()] || COLS[i % 8];
+
+function dnlSVG(d) {
+  const W = 360, L = 84, R = 22, y1 = 42, y2 = 88, H = 122;
+  const pts = (d.points || []).filter((p) => num(p.at));
+  const end = num(d.end) && d.end > 0 ? d.end : Math.max(1, ...pts.map((p) => p.at));
+  const X = (v) => L + v / end * (W - L - R), out = [];
+  out.push(`<rect x="${L}" y="${y1 - 9}" width="${W - L - R}" height="12" fill="${SOFT}" stroke="${INK}" stroke-width="1.2"/>`);
+  out.push(`<path d="M${L} ${y2}H${W - R + 8}" stroke="${INK}" stroke-width="1.6"/>`);
+  if (num(d.step) && d.step > 0 && end / d.step <= 40) for (let v = 0; v <= end + 1e-9; v += d.step) out.push(`<path d="M${X(v).toFixed(1)} ${y2 - 4}V${y2 + 4}" stroke="${INK}" stroke-width="1"/>`);
+  out.push(`<text x="${L - 8}" y="${y1}" text-anchor="end" font-size="12.5" font-weight="600" fill="${INK}">${esc(String(d.top_label || '').slice(0, 16))}</text>`);
+  out.push(`<text x="${L - 8}" y="${y2 + 4}" text-anchor="end" font-size="12.5" font-weight="600" fill="${INK}">${esc(String(d.bottom_label || '').slice(0, 16))}</text>`);
+  for (const p of [{ at: 0, top: '0', bottom: '0' }, ...pts]) {
+    const x = X(p.at).toFixed(1);
+    out.push(`<path d="M${x} ${y1 - 12}V${y2 + 6}" stroke="${INK}" stroke-width="1" stroke-dasharray="${p.at ? '3 3' : ''}"/>`);
+    if (p.top != null && p.top !== '') out.push(`<text x="${x}" y="${y1 - 16}" text-anchor="middle" font-size="14" font-weight="${p.top === '?' ? 700 : 400}" fill="${INK}">${esc(String(p.top).slice(0, 10))}</text>`);
+    if (p.bottom != null && p.bottom !== '') out.push(`<text x="${x}" y="${y2 + 20}" text-anchor="middle" font-size="14" font-weight="${p.bottom === '?' ? 700 : 400}" fill="${INK}">${esc(String(p.bottom).slice(0, 10))}</text>`);
+  }
+  return `<svg class="qdiag" viewBox="0 0 ${W} ${H}" width="100%" style="max-width:500px" role="img" aria-label="Double number line">${out.join('')}</svg>`;
+}
+
+// vertical sums in a grid of digit cells, right-aligned; "?" or "□" shows as an empty box
+const cellRow = (s) => [...String(s)].filter((c) => c !== ' ');
+function digitCells(chars, xRight, y, cw, out) {
+  chars.slice().reverse().forEach((c, i) => {
+    const x = xRight - (i + 1) * cw;
+    if (c === '?' || c === '□') out.push(`<rect x="${x + 3}" y="${y - 17}" width="${cw - 6}" height="22" rx="3" fill="#fff" stroke="#2F6FD6" stroke-width="1.4"/>`);
+    else out.push(`<text x="${x + cw / 2}" y="${y}" text-anchor="middle" font-size="19" font-family="ui-monospace,Menlo,Consolas,monospace" fill="${INK}">${esc(c)}</text>`);
+  });
+}
+function columnSVG(d) {
+  const lines = d.lines.slice(0, 10), cw = 20, width = Math.max(...lines.map((l) => cellRow(l.text).length)) + 1;
+  const W = width * cw + 30, xr = W - 10, out = [];
+  let y = 28;
+  for (const l of lines) {
+    if (l.sign) out.push(`<text x="${xr - width * cw + cw / 2}" y="${y}" text-anchor="middle" font-size="19" fill="${INK}">${esc(String(l.sign).slice(0, 1))}</text>`);
+    digitCells(cellRow(l.text), xr, y, cw, out);
+    if (l.rule) out.push(`<path d="M${xr - width * cw} ${y + 7}H${xr}" stroke="${INK}" stroke-width="1.6"/>`);
+    y += 30;
+  }
+  return `<svg class="qdiag" viewBox="0 0 ${W} ${y - 8}" width="100%" style="max-width:${W * 1.4}px" role="img" aria-label="Sum in vertical form">${out.join('')}</svg>`;
+}
+function longdivSVG(d) {
+  const cw = 20, dv = cellRow(d.divisor), dd = cellRow(d.dividend), q = cellRow(d.quotient || ''), steps = (d.steps || []).slice(0, 10);
+  const x0 = dv.length * cw + 16, W = x0 + (dd.length + 1) * cw + 10, xr = x0 + dd.length * cw + 6, out = [];
+  digitCells(q, xr, 26, cw, out);
+  out.push(`<path d="M${x0 - 4} ${36}H${xr + 4}M${x0 - 4} 36q8 14 0 28" fill="none" stroke="${INK}" stroke-width="1.6"/>`);
+  digitCells(dv, x0 - 8, 58, cw, out); digitCells(dd, xr, 58, cw, out);
+  let y = 88;
+  for (const s of steps) { digitCells(cellRow(s.text), xr - (s.shift || 0) * cw, y, cw, out); if (s.rule) out.push(`<path d="M${xr - (s.shift || 0) * cw - cellRow(s.text).length * cw - 4} ${y + 7}H${xr - (s.shift || 0) * cw + 2}" stroke="${INK}" stroke-width="1.4"/>`); y += 30; }
+  return `<svg class="qdiag" viewBox="0 0 ${W} ${y - 8}" width="100%" style="max-width:${W * 1.4}px" role="img" aria-label="Long division">${out.join('')}</svg>`;
+}
+
+// solids in oblique view: depth drawn up and to the right at half scale
+function solidSVG(d) {
+  const out = [], K = 0.5, C = Math.cos(Math.PI / 6), S = Math.sin(Math.PI / 6);
+  const pj = (x, y, z) => [x + z * K * C, y + z * K * S]; // y up
+  let polys = [], labels = [];
+  const box = (b) => {
+    const { x, y, z, l, w, h } = b, P = (a, bb, c) => pj(x + a, y + bb, z + c);
+    // visible faces: front (z=0), top (y=h), right (x=l); painted back to front
+    polys.push({ k: -(z + w) - y * 0.01 + x * 0.001, faces: [[P(0, 0, 0), P(l, 0, 0), P(l, h, 0), P(0, h, 0)], [P(0, h, 0), P(l, h, 0), P(l, h, w), P(0, h, w)], [P(l, 0, 0), P(l, 0, w), P(l, h, w), P(l, h, 0)]],
+      hidden: [[P(0, 0, w), P(l, 0, w)], [P(0, 0, w), P(0, h, w)], [P(0, 0, 0), P(0, 0, w)]] });
+  };
+  if (d.shape === 'cuboid' || d.shape === 'blocks') {
+    const blocks = d.shape === 'cuboid' ? [{ x: 0, y: 0, z: 0, l: d.length, w: d.width, h: d.height }] : d.blocks;
+    blocks.forEach(box);
+    if (d.shape === 'cuboid') {
+      const lb = d.dims || {};
+      labels.push([[0, 0, 0], [d.length, 0, 0], lb.length ?? '', 'below'], [[d.length, 0, 0], [d.length, 0, d.width], lb.width ?? '', 'right'], [[d.length, 0, d.width], [d.length, d.height, d.width], lb.height ?? '', 'right']);
+    }
+  } else if (d.shape === 'prism') { // triangular prism lying on a rectangle: base triangle width × height, length going back
+    const b = d.width, h = d.height, L = d.length, A = pj(0, 0, 0), B = pj(b, 0, 0), T = pj(b / 2, h, 0), A2 = pj(0, 0, L), B2 = pj(b, 0, L), T2 = pj(b / 2, h, L);
+    polys.push({ k: 0, faces: [[B, B2, T2, T], [A, B, T]], hidden: [[A, A2], [A2, B2], [A2, T2]] });
+    const lb = d.dims || {};
+    labels.push([[0, 0, 0], [b, 0, 0], lb.width ?? '', 'below'], [[b, 0, 0], [b, 0, L], lb.length ?? '', 'right'], [[b / 2, 0, 0], [b / 2, h, 0], lb.height ?? '', 'inside']);
+  }
+  const all = [];
+  if (d.shape === 'cylinder') {
+    const r = d.radius, h = d.height, ry = r * 0.35, W = 260, H = 240, k = Math.min(170 / (2 * r), 170 / (h + 2 * ry)), cx = W / 2, top = (H - (h + 2 * ry) * k) / 2 + ry * k, bot = top + h * k;
+    out.push(`<path d="M${cx - r * k} ${top}V${bot}A${r * k} ${ry * k} 0 0 0 ${cx + r * k} ${bot}V${top}" fill="#fff" stroke="${INK}" stroke-width="1.8"/>`);
+    out.push(`<path d="M${cx - r * k} ${bot}A${r * k} ${ry * k} 0 0 1 ${cx + r * k} ${bot}" fill="none" stroke="${INK}" stroke-width="1.2" stroke-dasharray="4 3"/>`);
+    out.push(`<ellipse cx="${cx}" cy="${top}" rx="${r * k}" ry="${ry * k}" fill="${SOFT}" stroke="${INK}" stroke-width="1.8"/>`);
+    const lb = d.dims || {};
+    if (lb.radius) out.push(`<path d="M${cx} ${top}H${cx + r * k}" stroke="${INK}" stroke-width="1.2"/><circle cx="${cx}" cy="${top}" r="2.5" fill="${INK}"/><text x="${cx + r * k / 2}" y="${top - 6}" text-anchor="middle" font-size="12.5" fill="${INK}">${esc(lb.radius)}</text>`);
+    if (lb.height) out.push(`<text x="${cx + r * k + 8}" y="${(top + bot) / 2 + 4}" font-size="12.5" fill="${INK}">${esc(lb.height)}</text>`);
+    return `<svg class="qdiag" viewBox="0 0 ${W} ${H}" width="100%" style="max-width:300px" role="img" aria-label="Cylinder">${out.join('')}</svg>`;
+  }
+  for (const p of polys) for (const f of p.faces) all.push(...f); for (const p of polys) for (const s of p.hidden) all.push(...s);
+  for (const e of d.edge_labels || []) if (Array.isArray(e.from) && Array.isArray(e.to)) { labels.push([e.from, e.to, e.text, 'auto']); }
+  const xs = all.map((p) => p[0]), ys = all.map((p) => p[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const W = 320, H = 240, PAD = 40, k = Math.min((W - 2 * PAD) / (x1 - x0 || 1), (H - 2 * PAD) / (y1 - y0 || 1));
+  const ox = (W - (x1 - x0) * k) / 2, oy = (H - (y1 - y0) * k) / 2;
+  const X = (p) => (ox + (p[0] - x0) * k).toFixed(1), Y = (p) => (H - oy - (p[1] - y0) * k).toFixed(1);
+  polys.sort((a, b) => a.k - b.k).forEach((p) => p.faces.forEach((f, i) => out.push(`<path d="M${f.map((q) => `${X(q)} ${Y(q)}`).join(' L')} Z" fill="${['#fff', SOFT, '#E3ECFB'][i] || '#fff'}" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/>`)));
+  // hidden edges dashed on top (a single solid; joined blocks would show inner edges, so not for those)
+  if (d.shape !== 'blocks') for (const p of polys) for (const s of p.hidden) out.push(`<path d="M${X(s[0])} ${Y(s[0])}L${X(s[1])} ${Y(s[1])}" stroke="${INK}" stroke-width="1.1" stroke-dasharray="4 3"/>`);
+  if (d.shape === 'prism') { const a = pj(d.width / 2, 0, 0), b = pj(d.width / 2, d.height, 0); out.push(`<path d="M${X(a)} ${Y(a)}L${X(b)} ${Y(b)}" stroke="${INK}" stroke-width="1.1" stroke-dasharray="4 3"/>`); }
+  const cx = W / 2, cy = H / 2;
+  for (const [a, b, text, side] of labels) {
+    if (!text) continue;
+    const A = pj(...a), B = pj(...b), mx = (+X(A) + +X(B)) / 2, my = (+Y(A) + +Y(B)) / 2;
+    const dx = side === 'below' ? 0 : side === 'right' ? 12 : side === 'inside' ? 6 : (mx > cx ? 12 : -12), dy = side === 'below' ? 18 : side === 'auto' ? (my > cy ? 16 : -8) : 4;
+    out.push(`<text x="${(mx + dx).toFixed(1)}" y="${(my + dy).toFixed(1)}" text-anchor="${side === 'below' ? 'middle' : dx < 0 ? 'end' : 'start'}" font-size="12.5" fill="${INK}">${esc(String(text).slice(0, 12))}</text>`);
+  }
+  return `<svg class="qdiag" viewBox="0 0 ${W} ${H}" width="100%" style="max-width:380px" role="img" aria-label="Solid">${out.join('')}</svg>`;
+}
+
+function circleSVG(d) {
+  const S = 240, c = S / 2, r = 90, out = [`<circle cx="${c}" cy="${c}" r="${r}" fill="#fff" stroke="${INK}" stroke-width="2"/>`, `<circle cx="${c}" cy="${c}" r="2.8" fill="${INK}"/>`];
+  const at = (deg, rr = r) => [c + Math.sin(deg * Math.PI / 180) * rr, c - Math.cos(deg * Math.PI / 180) * rr];
+  const n = Math.round(d.sectors || 0), pg = Math.round(d.polygon || 0);
+  if (n >= 2) for (let i = 0; i < n; i++) { const [x, y] = at(i * 360 / n); out.push(`<path d="M${c} ${c}L${x.toFixed(1)} ${y.toFixed(1)}" stroke="${INK}" stroke-width="1.2"/>`); }
+  if (pg >= 3) out.push(`<path d="M${Array.from({ length: pg }, (_, i) => at(i * 360 / pg).map((v) => v.toFixed(1)).join(' ')).join(' L')} Z" fill="none" stroke="#2F6FD6" stroke-width="1.8"/>`);
+  if (d.show === 'radius') { const [x, y] = at(90); out.push(`<path d="M${c} ${c}L${x} ${y}" stroke="#2F6FD6" stroke-width="2"/>`); }
+  if (d.show === 'diameter') { const [x1, y1] = at(270), [x2, y2] = at(90); out.push(`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="#2F6FD6" stroke-width="2"/>`); }
+  if (d.radius_label && d.show !== 'none') out.push(`<text x="${d.show === 'radius' ? c + r / 2 : c}" y="${c - 8}" text-anchor="middle" font-size="13" font-weight="600" fill="${INK}">${esc(String(d.radius_label).slice(0, 12))}</text>`);
+  for (const l of d.sector_labels || []) if (num(l.angle)) { const [x, y] = at(l.angle, r * 0.55); out.push(`<text x="${x.toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="middle" font-size="12.5" font-weight="600" fill="${INK}">${esc(String(l.text || '').slice(0, 8))}</text>`); }
+  return `<svg class="qdiag" viewBox="0 0 ${S} ${S}" width="100%" style="max-width:280px" role="img" aria-label="Circle">${out.join('')}</svg>`;
+}
+
+function pieSVG(d) {
+  const S = 260, c = 130, r = 96, tot = d.values.reduce((a, v) => a + v, 0) || 1, out = [];
+  let a0 = 0;
+  d.values.forEach((v, i) => {
+    const a1 = a0 + v / tot * 360, P = (a, rr = r) => [c + Math.sin(a * Math.PI / 180) * rr, c + 14 - Math.cos(a * Math.PI / 180) * rr];
+    const [x0, y0] = P(a0), [x1, y1] = P(a1), [lx, ly] = P((a0 + a1) / 2, r * 0.62);
+    out.push(v / tot >= 0.999 ? `<circle cx="${c}" cy="${c + 14}" r="${r}" fill="${colOf(d.categories[i], i)}" stroke="${INK}" stroke-width="1.3"/>`
+      : `<path d="M${c} ${c + 14}L${x0.toFixed(1)} ${y0.toFixed(1)}A${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}Z" fill="${colOf(d.categories[i], i)}" stroke="${INK}" stroke-width="1.3"/>`);
+    out.push(`<text x="${lx.toFixed(1)}" y="${(ly + 4).toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="600" fill="${INK}">${esc(String(d.categories[i]).slice(0, 12))}</text>`);
+    a0 = a1;
+  });
+  if (d.title) out.push(`<text x="${c}" y="14" text-anchor="middle" font-size="13" font-weight="700" fill="${INK}">${esc(d.title)}</text>`);
+  return `<svg class="qdiag" viewBox="0 0 ${S} ${S + 16}" width="100%" style="max-width:300px" role="img" aria-label="${esc(d.title || 'Pie chart')}">${out.join('')}</svg>`;
+}
+
+function bandSVG(d) {
+  const W = 440, L = 70, R = 14, BH = 34, top = d.title ? 46 : 26, out = [];
+  const X = (p) => L + p / 100 * (W - L - R);
+  for (let p = 0; p <= 100; p += 10) out.push(`<text x="${X(p).toFixed(1)}" y="${top - 8}" text-anchor="middle" font-size="10" fill="${INK}">${p}</text><path d="M${X(p).toFixed(1)} ${top - 4}V${top}" stroke="${INK}"/>`);
+  d.bands.forEach((b, i) => {
+    const y = top + i * (BH + 14), tot = b.values.reduce((a, v) => a + v, 0) || 1; let p0 = 0;
+    out.push(`<text x="${L - 8}" y="${y + BH / 2 + 4}" text-anchor="end" font-size="12" font-weight="600" fill="${INK}">${esc(String(b.label || '').slice(0, 10))}</text>`);
+    b.values.forEach((v, k) => { const p1 = p0 + v / tot * 100, w = X(p1) - X(p0);
+      out.push(`<rect x="${X(p0).toFixed(1)}" y="${y}" width="${w.toFixed(1)}" height="${BH}" fill="${colOf(d.categories[k], k)}" stroke="${INK}" stroke-width="1.2"/>`);
+      if (w > 30) out.push(`<text x="${(X(p0) + w / 2).toFixed(1)}" y="${y + BH / 2 + 4}" text-anchor="middle" font-size="10.5" fill="${INK}">${esc(String(d.categories[k] || '').slice(0, Math.max(3, Math.floor(w / 6))))}</text>`);
+      p0 = p1; });
+  });
+  if (d.title) out.push(`<text x="${(L + W - R) / 2}" y="16" text-anchor="middle" font-size="13" font-weight="700" fill="${INK}">${esc(d.title)}</text>`);
+  const H = top + d.bands.length * (BH + 14);
+  return `<svg class="qdiag" viewBox="0 0 ${W} ${H}" width="100%" style="max-width:500px" role="img" aria-label="${esc(d.title || 'Band graph')}">${out.join('')}</svg>`;
 }

@@ -66,7 +66,7 @@ module.exports = handler(async (body, usage) => {
       theme: str(out.theme, 80),
       key_words: (Array.isArray(out.key_words) ? out.key_words : []).map((w) => str(w, 40)).filter(Boolean).slice(0, 15),
       notes: str(out.notes, 4000),
-      mix: (Array.isArray(out.mix) ? out.mix : []).filter((m) => m && ['mcq', 'short', 'structured', 'essay', 'match', 'order'].includes(m.type))
+      mix: (Array.isArray(out.mix) ? out.mix : []).filter((m) => m && ['mcq', 'short', 'structured', 'essay', 'match', 'order', 'select', 'sort', 'drawchoice'].includes(m.type))
         .map((m) => ({ type: m.type, level: Math.max(1, Math.min(4, Math.round(Number(m.level) || 2))), format: str(m.format, 160) })).slice(0, 8),
     } };
   }

@@ -7760,7 +7760,7 @@ async function renderProgress(PO = {}) {
       const longQ = withQ.filter(([, q]) => len(q) >= Math.max(cut, 220)).map(([e]) => e), shortQ = withQ.filter(([, q]) => len(q) < cut).map(([e]) => e);
       if (longQ.length >= 12 && shortQ.length >= 12) { const al = accP(longQ), as = accP(shortQ);
         if (as - al >= 20) add(52, card(PT('Tip', '小貼士'), 'blue', PT('Long questions are harder for you', '長題目比較難'), PT(`${al}% on long, wordy questions vs ${as}% on short ones. Underline the key words and what it’s asking before answering.`, `長題目 ${al}%，短題目 ${as}%。作答前先劃出關鍵字和題目要求。`), '', { ev: bars([[PT('Short questions', '短題目'), as, 'good'], [PT('Long questions', '長題目'), al, 'low']], PT('Last 30 days, first tries', '過去 30 日，第一次作答')), lead: PT('Tip:', '小貼士：'), why: PT('Underline the key words and what it’s asking before you answer.', '作答前先劃出關鍵字和題目要求。') }), false, ['blue', PT('Long questions are harder', '長題目比較難'), PT(`${al}% on long questions vs ${as}% on short ones.`, `長題目 ${al}%，短題目 ${as}%。`)]); }
-      const fig = withQ.filter(([, q]) => q.figure || q.diagram || (q.graphs && q.graphs.length)).map(([e]) => e), nof = withQ.filter(([, q]) => !(q.figure || q.diagram || (q.graphs && q.graphs.length))).map(([e]) => e);
+      const fig = withQ.filter(([, q]) => q.figure || q.diagram || q.option_diagrams || (q.graphs && q.graphs.length)).map(([e]) => e), nof = withQ.filter(([, q]) => !(q.figure || q.diagram || (q.graphs && q.graphs.length))).map(([e]) => e);
       if (fig.length >= 8 && nof.length >= 20) { const af = accP(fig), an = accP(nof), tu = topUnit(fig);
         if (an - af >= 25) add(50, card(PT('Tip', '小貼士'), 'blue', PT('Diagram questions are a weak spot', '圖表題是弱項'), PT(`${af}% on questions with a diagram vs ${an}% without. Read the labels and units on the diagram first.`, `有圖的題目 ${af}%，沒有圖的 ${an}%。先看清圖上的標籤和單位。`), btn(PT('Practise diagram questions', '練習圖表題'), () => { const dq = [...QM.values()].filter((q) => (q.figure || q.diagram || (q.graphs && q.graphs.length)) && !blocked(q)).sort((x, y) => ((local.stats[x.id] || {}).last ?? 0.5) - ((local.stats[y.id] || {}).last ?? 0.5)); runSet(dq.slice(0, 20), PT('Diagram questions', '圖表題'), 'weak')(); }, 'pv-btn soft'), { ev: bars([[PT('Without a diagram', '沒有圖'), an, 'good'], [PT('With a diagram', '有圖'), af, 'low']], PT('Last 30 days, first tries', '過去 30 日，第一次作答')), why: PT('Read the labels and units on the diagram before the question.', '先看清圖上的標籤和單位，再看題目。'), act: [PT('Practise diagram questions', '練習圖表題'), PT('Up to 20, weakest first', '最多 20 題，先做最弱的')] }), false, ['blue', PT('Diagram questions are a weak spot', '圖表題是弱項'), PT(`${af}% with a diagram vs ${an}% without.`, `有圖 ${af}%，沒有圖 ${an}%。`)]); }
     }
@@ -8666,9 +8666,9 @@ async function renderPrint(book, units, paper, mins, existing) {
   const total = qs.reduce((s, q) => s + marksOf(q), 0);
   const lines = (n) => `<div class="lines">${'<div></div>'.repeat(n)}</div>`;
   const mcq = (q, n) => `<div class="pq"><div class="pqh"><b>${n}.</b><span class="pm">1 mark</span></div>${figHTML(q, 'pfig')}${q.type === 'graph' ? graphStem(q) : renderStem(q.stem, 'pstem')}
-    ${q.type === 'graph' ? graphOptions(q, true) : `<ol type="A" class="popts">${(q.options || []).map((o) => `<li>${esc(o)}</li>`).join('')}</ol>`}</div>`;
+    ${q.type === 'graph' ? graphOptions(q, true) : (q.option_diagrams || []).length === 4 ? `<div class="pgraphs">${q.option_diagrams.map((d, k) => `<div><b>${'ABCD'[k]}</b>${diagramSVG(d)}</div>`).join('')}</div>` : `<ol type="A" class="popts">${(q.options || []).map((o) => `<li>${esc(o)}</li>`).join('')}</ol>`}</div>`;
   const written = (q, n) => `<div class="pq"><div class="pqh"><b>${n}.</b><span class="pm">${marksOf(q)} mark${marksOf(q) === 1 ? '' : 's'}</span></div>${figHTML(q, 'pfig')}${q.stem ? renderStem(writtenStem(q), 'pstem') : ''}
-    ${q.layout && (q.parts[0] || {}).options ? `<ol type="A" class="popts">${q.parts[0].options.map((o) => `<li>${esc(o)}</li>`).join('')}</ol>${q.parts.map((p) => `<div class="ppart"><span>${esc(p.prompt)}</span><span>__________</span></div>`).join('')}`
+    ${q.layout === 'select' ? `<p class="pstem">${q.parts.map((p) => `☐ ${esc(p.prompt)}`).join('&nbsp;&nbsp;&nbsp; ')}</p>` : q.layout && (q.parts[0] || {}).options ? `<ol type="A" class="popts">${q.parts[0].options.map((o) => `<li>${esc(o)}</li>`).join('')}</ol>${q.parts.map((p) => `<div class="ppart"><span>${esc(p.prompt)}</span><span>__________</span></div>`).join('')}`
       : q.parts.map((p) => `<div class="ppart"><span>${esc(p.label)} ${esc(p.prompt)}</span><span class="pm">(${p.marks})</span></div>${lines(Math.max(2, p.marks + 1))}`).join('')}</div>`;
   const draw = () => {
     const who = (local.name || '').trim();
@@ -10445,7 +10445,7 @@ function renderQuestion() {
   const body = choiceType(q) ? mcqBody(q, S.phase === 'revealed') : writtenBody(q, S.phase === 'revealed');
   $app.innerHTML = header() + `
   <main class="stack g18 qpaper" style="flex:1;padding:14px 20px 20px">
-    ${qKindBar()}${qWhere(q)}<div class="chips">${S.mode === 'dse' ? `<span class="chip sec">${S.i < S.sectionA ? 'Section A' : 'Section B'}</span>` : ''}<span class="chip" title="${esc(LEVEL[q.level] || '')}">${LANG === 'zh' ? '程度' : 'Level'} ${q.level}<span class="hide-sm"> · ${LEVEL[q.level]}</span></span><span class="chip grey">${q.passage ? PT('Reading', '閱讀') : q.layout ? (q.layout === 'match' ? PT('Matching', '配對') : PT('Put in order', '排序')) : isPrimaryKid() && LANG !== 'zh' ? { mcq: 'Pick one', graph: 'Pick one', short: 'Short answer', structured: 'Long answer', essay: 'Writing' }[q.type] || TYPE[q.type] : TYPE[q.type]} · ${marksOf(q)} mark${marksOf(q) > 1 ? 's' : ''}</span>${readAloudOn() ? `<button class="chip say" id="sayq" aria-label="${LANG === 'zh' ? '讀出題目' : 'Read the question to me'}" title="${LANG === 'zh' ? '讀出題目' : 'Read the question to me'}">🔊</button>` : ''}${S.review ? '<span class="chip grey">Review</span>' : ''}${q.recap ? '<span class="chip recap" title="Done before. A quick recap while the next new question is checked">Quick recap</span>' : ''}</div>
+    ${qKindBar()}${qWhere(q)}<div class="chips">${S.mode === 'dse' ? `<span class="chip sec">${S.i < S.sectionA ? 'Section A' : 'Section B'}</span>` : ''}<span class="chip" title="${esc(LEVEL[q.level] || '')}">${LANG === 'zh' ? '程度' : 'Level'} ${q.level}<span class="hide-sm"> · ${LEVEL[q.level]}</span></span><span class="chip grey">${q.passage ? PT('Reading', '閱讀') : q.layout ? ({ match: PT('Matching', '配對'), order: PT('Put in order', '排序'), select: PT('Tap all that fit', '選出所有'), sort: PT('Sort into groups', '分類') }[q.layout] || '') : isPrimaryKid() && LANG !== 'zh' ? { mcq: 'Pick one', graph: 'Pick one', short: 'Short answer', structured: 'Long answer', essay: 'Writing' }[q.type] || TYPE[q.type] : TYPE[q.type]} · ${marksOf(q)} mark${marksOf(q) > 1 ? 's' : ''}</span>${readAloudOn() ? `<button class="chip say" id="sayq" aria-label="${LANG === 'zh' ? '讀出題目' : 'Read the question to me'}" title="${LANG === 'zh' ? '讀出題目' : 'Read the question to me'}">🔊</button>` : ''}${S.review ? '<span class="chip grey">Review</span>' : ''}${q.recap ? '<span class="chip recap" title="Done before. A quick recap while the next new question is checked">Quick recap</span>' : ''}</div>
     ${DEV ? `<div class="dev-pass"><span>DEV · finish at</span>${[60, 80, 100].map((r) => `<button type="button" data-devpass="${r}">${r}%</button>`).join('')}</div>` : ''}${devAnsHTML(q, S.phase === 'revealed')}${body.main}
     ${preTutorOK(q) && !preTutorInSide(q) ? (tutorFolded(q) ? tutorCTA(LANG === 'zh' ? '不明白？問 Buddy' : 'Stuck? Ask Buddy') : preTutorHTML(q)) : ''}
   </main>
@@ -10748,13 +10748,16 @@ function mcqBody(q, revealed) {
     if (revealed) { if (L === q.correct_option) cls = 'right'; else if (L === picked) cls = 'wrong'; } else if (L === picked) cls = 'picked';
     if (!revealed && showAns() && L === q.correct_option) cls += ' devans';
     const dot = revealed && L === q.correct_option ? ICON.check : L;
+    if (Array.isArray(q.option_diagrams) && q.option_diagrams.length === 4) {
+      return `<button class="opt gopt ${cls}" data-opt="${L}" ${revealed ? 'disabled' : ''} aria-pressed="${L === picked}" aria-label="Option ${L}: ${esc(o)}"><span class="dot">${dot}</span>${diagramSVG(q.option_diagrams[k])}${revealed ? `<span class="gcap">${esc(o)}</span>` : ''}</button>`;
+    }
     if (q.type === 'graph') {
       return `<button class="opt gopt ${cls}" data-opt="${L}" ${revealed ? 'disabled' : ''} aria-pressed="${L === picked}" aria-label="Graph ${L}: ${esc(o)}"><span class="dot">${dot}</span>${graphSVG((q.graphs || [])[k] || {}, sc, `Graph ${L}: ${o}`)}${revealed ? `<span class="gcap">${esc(o)}</span>` : ''}</button>`;
     }
     return `<button class="opt ${cls}" data-opt="${L}" ${revealed ? 'disabled' : ''} aria-pressed="${L === picked}"><span class="dot">${dot}</span><span>${esc(o)}</span></button>`;
   }).join('');
   const right = picked === q.correct_option;
-  const main = `${figHTML(q)}${renderStem(q.stem, 'q')}<div class="${q.type === 'graph' ? 'ggrid' : 'stack g10'}">${opts}</div>`;
+  const main = `${figHTML(q)}${renderStem(q.stem, 'q')}<div class="${q.type === 'graph' || (q.option_diagrams || []).length === 4 ? 'ggrid' : 'stack g10'}">${opts}</div>`;
   let footer = '';
   if (revealed) footer = `<div class="sheet"><span class="verdict ${right ? 'ok' : 'no'}">${right ? 'Correct' : picked ? `Not quite. The answer is ${q.correct_option}.` : `No answer. The answer is ${q.correct_option}.`}</span>${feedbackBits(q)}<button class="btn" id="next">${nextLabel()}</button></div>`;
   else if (isExam()) footer = `<div class="qx-foot"><button class="btn" id="next" ${picked ? '' : 'disabled'}>${nextLabel()}</button></div>`;
@@ -10883,8 +10886,9 @@ function writtenBody(q, revealed) {
       // a one-word blank (cloze, proofreading line, verb form): a one-line box, no handwriting pad
       // (a maths blank like "47 × 23" gets the full box instead: type with the maths keys, or handwrite)
       // matching / ordering: one drop-down per item (all share the same choices)
+      if (q.layout === 'select') return `<button type="button" class="selchip ${ans[k] === 'Yes' ? 'on' : ''}" data-sel="${k}" aria-pressed="${ans[k] === 'Yes'}">${esc(p.prompt)}</button>`;
       if (p.options && q.layout) return `<div class="part mrow"><label class="mlab" for="a${k}">${esc(p.prompt)}</label>
-      <select id="a${k}" data-k="${k}" class="msel"><option value="">${q.layout === 'order' ? 'Choose…' : 'Match with…'}</option>${p.options.map((o) => `<option ${ans[k] === o ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></div>`;
+      <select id="a${k}" data-k="${k}" class="msel"><option value="">${q.layout === 'order' ? 'Choose…' : q.layout === 'sort' ? 'Choose a group…' : 'Match with…'}</option>${p.options.map((o) => `<option ${ans[k] === o ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></div>`;
       if (p.options) return `<div class="part"><div class="ph"><span>${esc(p.label)} ${esc(p.prompt)}</span><span class="mk">${p.marks} mark${p.marks > 1 ? 's' : ''}</span></div>
       <div class="ropts" role="radiogroup">${p.options.map((o, i) => `<button type="button" role="radio" aria-checked="${ans[k] === o}" class="ropt ${ans[k] === o ? 'on' : ''}" data-opt="${k}:${i}">${p.options.length > 2 ? `<b>${'ABCD'[i]}</b> ` : ''}${esc(o)}</button>`).join('')}</div></div>`;
       if (p.blank && !essay && !maths) return `<div class="part"><label class="ph${GENERIC_ASK.test(p.prompt) ? ' generic' : ''}" for="a${k}"><span>${esc(p.label)} ${esc(p.prompt)}</span><span class="mk">${p.marks} mark${p.marks > 1 ? 's' : ''}</span></label>
@@ -10898,7 +10902,7 @@ function writtenBody(q, revealed) {
       <textarea id="a${k}" data-k="${k}" class="${essay ? 'essay' : ''}" placeholder="${essay ? 'Write your answer here' : maths ? 'Show your working, one step per line' : 'Type, or tap the microphone on your keyboard to speak'}">${esc(ans[k])}</textarea>
       ${essay ? `<span class="hint" id="wc">${wordCount(ans[k])} words</span>` : ''}`}</div>`;
     }).join('');
-    const main = `${stem}${parts}${q.layout ? '' : essay ? `<p class="hint">Marked on ${(q.rubric || []).map((r) => esc(r.criterion)).join(', ')}.</p>` : `<p class="hint ahint">${q.parts.every((p) => p.blank) ? (kindSync(q.id) === 'maths' ? (maths ? 'Type or handwrite your answer. Showing your working helps Buddy see where it went wrong.' : 'Write just the answer. Units like cm² can be typed as cm2.') : 'Check your spelling: it counts.') : maths ? 'Method marks are given for correct working, even if the final answer is wrong.' : 'Aim for one clear point per mark.'}</p>`}`;
+    const main = `${stem}${q.layout === 'select' ? `<div class="selgrid">${parts}</div><p class="hint">Tap every one that fits. Tap again to undo.</p>` : parts}${q.layout ? '' : essay ? `<p class="hint">Marked on ${(q.rubric || []).map((r) => esc(r.criterion)).join(', ')}.</p>` : `<p class="hint ahint">${q.parts.every((p) => p.blank) ? (kindSync(q.id) === 'maths' ? (maths ? 'Type or handwrite your answer. Showing your working helps Buddy see where it went wrong.' : 'Write just the answer. Units like cm² can be typed as cm2.') : 'Check your spelling: it counts.') : maths ? 'Method marks are given for correct working, even if the final answer is wrong.' : 'Aim for one clear point per mark.'}</p>`}`;
     const footer = `<div class="${isExam() ? 'qx-foot' : 'pad stack g8'}" style="${isExam() ? '' : 'padding-top:0'}"><button class="btn" id="check">${isExam() ? nextLabel() : 'Mark my answer'}</button>${isExam() ? '' : '<button class="btn-sm quiet" id="skip" style="align-self:center">I don’t know this one. Show me the answer</button><span class="hint" style="text-align:center">It goes into your Mistake book so you can try it again later.</span>'}</div>`;
     return { main, footer, bind() {
       const grab = () => {
@@ -10916,10 +10920,12 @@ function writtenBody(q, revealed) {
       }));
       $app.querySelectorAll('textarea, input.blank-in').forEach((t) => (t.oninput = grab));
       $app.querySelectorAll('select.msel').forEach((t) => (t.onchange = grab));
+      $app.querySelectorAll('[data-sel]').forEach((b) => (b.onclick = () => { grab(); const k = +b.dataset.sel; S.answers[S.i][k] = S.answers[S.i][k] === 'Yes' ? 'No' : 'Yes'; const y = window.scrollY; renderQuestion(); window.scrollTo(0, y); }));
       $app.querySelectorAll('[data-opt]').forEach((b) => (b.onclick = () => { grab(); const [k, i] = b.dataset.opt.split(':').map(Number); S.answers[S.i][k] = q.parts[k].options[i]; const y = window.scrollY; renderQuestion(); window.scrollTo(0, y); }));
       bindPassage(q);
       document.getElementById('check').onclick = () => {
         grab();
+        if (q.layout === 'select') S.answers[S.i] = S.answers[S.i].map((a) => a || 'No'); // not tapped = not picked
         if (isExam()) return advance();
         S.phase = 'revealed'; markAnswer(S, S.i); renderQuestion();
       };
