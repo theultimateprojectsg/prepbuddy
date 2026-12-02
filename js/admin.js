@@ -1021,8 +1021,9 @@ function renderMatchStart(msg) {
       const book = await readBook(new Uint8Array(await file.arrayBuffer()), (i, n, t) => show(Math.round(90 * i / n), t || `Reading page ${i} of ${n}`));
       show(92, 'Finding the chapters with AI…');
       let units = book.units, method = book.method;
-      try {
-        const r = await aiApi('chapters', { title: file.name, text: book.outline, pageCount: book.pageCount });
+      // the PDF's own bookmarks are the publisher's chapter list: keep them; otherwise the AI reads the contents page
+      if (method !== 'bookmarks' || units.length > 40) try {
+        const r = await aiApi('chapters', { mode: 'match', title: file.name, text: book.outline, pageCount: book.pageCount, lang: meta.lang });
         const t = unitsFromStarts(book.pageTexts, r.chapters || []);
         const chars = (us) => us.reduce((a, u) => a + u.text.length, 0);
         if (t.length >= 2 && t.length <= 150 && chars(t) >= 0.6 * chars(units)) { units = t; method = 'ai'; }

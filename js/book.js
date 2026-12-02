@@ -53,24 +53,24 @@ export async function readBook(data, onProgress = () => {}) {
   try { const meta = await pdf.getMetadata(); title = (meta && meta.info && meta.info.Title) || null; } catch (e) {}
   try { await task.destroy(); } catch (e) {}
   const pageTexts = pages.map(joinLines);
-  return { title, pageCount: n, method, units, pageTexts, outline: outlineOf(raw, pages, units) };
+  return { title, pageCount: n, method, units, pageTexts, outline: outlineOf(raw, pages, units, method) };
 }
 
 /* ---------- chapter tidy-up and editing ----------
    The outline gives the AI what it needs to fix chapter names: the contents pages, and for every page its
    printed page number and first lines. */
-function outlineOf(raw, pages, units) {
+function outlineOf(raw, pages, units, method) {
   const out = [];
   const toc = [];
   for (let i = 0; i < Math.min(pages.length, 20); i++) {
-    if (pages[i].some((l) => /^(table of )?contents$|^目\s*錄$|^目\s*录$/i.test(l.trim()))) toc.push(i);
+    if (pages[i].some((l) => /^(table of )?contents\b(?!\s+[a-z])|^目\s*[錄录]/i.test(l.trim()) && l.trim().length <= 40)) toc.push(i);
   }
   if (toc.length) {
     let t = '';
     for (let i = toc[0]; i < Math.min(pages.length, toc[0] + 6) && t.length < 9000; i++) t += `\n[PDF page ${i + 1}]\n` + pages[i].join('\n');
     out.push('CONTENTS PAGES:' + t.slice(0, 9000));
   }
-  out.push('\nCURRENT CHAPTER GUESS:\n' + units.map((u) => `- "${u.title}" pages ${u.startPage}-${u.endPage}`).join('\n'));
+  out.push((method === 'bookmarks' ? '\nTHE PDF\'S OWN BOOKMARKS:\n' : '\nCURRENT CHAPTER GUESS:\n') + units.map((u) => `- "${u.title}" pages ${u.startPage}-${u.endPage}`).join('\n'));
   out.push('\nEVERY PAGE (PDF page, printed page number if found, first lines):');
   const per = Math.max(60, Math.min(220, Math.floor(60000 / Math.max(1, pages.length))));
   pages.forEach((lines, i) => {

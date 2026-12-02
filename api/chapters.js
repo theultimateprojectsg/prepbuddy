@@ -27,6 +27,21 @@ WITHOUT the book. Copyright rules (strict):
   (type, number of blanks or parts, level), never their content.
 Write in the language named in the request.`;
 
+// mode 'match' (admin matching books): the school textbook's own chapters, exactly as its contents page lists them,
+// so the same book always gives the same chapters (stronger model, temperature 0).
+const MATCH_RULES = `You are now listing the chapters of a primary-school textbook so that practice can follow it chapter by chapter.
+Below the request is an outline of the book: its contents pages (if found), the PDF's own bookmarks or the app's first
+guess, and the first lines of every PDF page.
+- Use the book's own top-level chapters (often called Unit, Chapter, Topic, Lesson, 單元, 第一課), exactly as listed on the
+  contents page, one entry per chapter, in order. Do not merge short chapters or split long ones; ignore page counts.
+- Do not list sub-sections (e.g. "Part A", "1.2", lesson pages inside a unit) as chapters.
+- Titles are the headings as printed, with their numbers (e.g. "Unit 3 Fractions"), in the book's own language.
+- start_page is the PDF page number (the "pN" in the outline). Printed page numbers often differ from PDF page numbers by a
+  constant offset: work out the offset from a page whose printed number you can see, convert the contents-page numbers,
+  and check each chapter's first page really shows its heading.
+- Also return entries marked skip for the front matter (cover, contents, preface) and any back matter (glossary, answers,
+  index) so those pages are left out.
+- If there is no contents page, use the chapter headings printed on the pages themselves.`;
 module.exports = handler(async (body, usage) => {
   if (body.mode === 'recipe') {
     const grade = String(body.grade || '').slice(0, 20), city = body.city === 'SG' ? 'Singapore (MOE syllabus)' : 'Hong Kong (EDB curriculum)';
@@ -52,13 +67,13 @@ module.exports = handler(async (body, usage) => {
   }
   const n = Math.max(1, Math.min(5000, Number(body.pageCount) || 1));
   const out = await callTool({
-    system: RULES,
+    system: body.mode === 'match' ? MATCH_RULES : RULES,
     sectionBlock: sectionBlock(body.title || 'Book outline', body.text),
     instruction: `The book has ${n} PDF pages. List its chapters.`,
     toolName: 'save_chapters',
     maxTokens: 6000,
     usage,
-    step: 'check',
+    ...(body.mode === 'match' ? { step: 'write', temperature: 0 } : { step: 'check' }),
   });
   const chapters = (Array.isArray(out.chapters) ? out.chapters : [])
     .map((c) => ({ title: String(c.title || '').slice(0, 140), start: Math.round(Number(c.start_page)), skip: !!c.skip }))
