@@ -23,7 +23,8 @@ WITHOUT the book. Copyright rules (strict):
   numbers and scenarios from it. Describe skills and ideas in your own words.
 - The notes must use your own new examples (new names, new numbers, new sentences) and stay at the book's grade level.
 - Key words are single subject terms only (no phrases from the book's texts).
-- Formats describe the KIND of exercise generically, never its content.
+- Formats describe the KIND of exercise generically, never its content. The mix copies the SHAPE of the book's exercises
+  (type, number of blanks or parts, level), never their content.
 Write in the language named in the request.`;
 
 module.exports = handler(async (body, usage) => {
@@ -45,6 +46,8 @@ module.exports = handler(async (body, usage) => {
       theme: str(out.theme, 80),
       key_words: (Array.isArray(out.key_words) ? out.key_words : []).map((w) => str(w, 40)).filter(Boolean).slice(0, 15),
       notes: str(out.notes, 4000),
+      mix: (Array.isArray(out.mix) ? out.mix : []).filter((m) => m && ['mcq', 'short', 'structured', 'essay'].includes(m.type))
+        .map((m) => ({ type: m.type, level: Math.max(1, Math.min(4, Math.round(Number(m.level) || 2))), format: str(m.format, 160) })).slice(0, 8),
     } };
   }
   const n = Math.max(1, Math.min(5000, Number(body.pageCount) || 1));

@@ -34,6 +34,7 @@ module.exports = handler(async (body, usage) => {
     p56: { structured: '2-4 parts totalling 4-6 marks', short: '1-3 marks' } }[bd] || { structured: '2-4 parts totalling 4-8 marks', short: '2-3 marks' };
   const wanted = items.map((it, i) =>
     `${i + 1}. A level ${it.level} ${TYPES[it.type]} ${it.figure && figures.length && it.type !== 'graph' ? 'FIGURE ' : ''}question. Level ${it.level} means: ${levelText(it.level, body.learner || (g ? { grade: g } : null)) || LEVELS[it.level]}` +
+    (it.format ? ` Follow this format (shape only; all content must be new): ${String(it.format).slice(0, 160)}.` : '') +
     (it.type === 'structured' ? ` Give a short scenario or data in the stem, then ${SIZE.structured}.` : '') +
     (it.type === 'short' ? ` One part, ${SIZE.short}.` : '') +
     (it.type === 'essay' ? ' One part holding the writing task (genre, purpose, audience, about 200-400 words), with a rubric.' : '') +

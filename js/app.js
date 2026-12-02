@@ -9887,7 +9887,11 @@ function ensureFill(book, unit, want, types = 'mix', par = PARALLEL, adapt = fal
   const key = `${book.id}:${unit.id}:${types}${diff === 'auto' ? '' : ':' + diff}`;
   if (jobs.has(key)) { const j = jobs.get(key); j.want = Math.max(j.want, j.made + want); j.par = Math.max(j.par, par); if (j.spawn) j.spawn(); return j; }
   const kp = KIND_PLANS[kindOfBook(book)];
-  const job = { want, made: 0, error: null, done: false, listeners: new Set(), plan: gradePlan((kp && kp[types]) || PLANS[types] || PLAN, types), par, adapt, diff };
+  // matching books (2 Dec 2026): each chapter carries the mix of question types and formats its textbook uses
+  // multiple-choice-only or written-only requests (some practice levels, chapter tests, mock exams) use the book's formats of that kind
+  const ownOf = (pick) => { const m = Array.isArray(unit.mix) && unit.mix.length >= 4 ? unit.mix.filter(pick) : []; return m.length ? m.map((x) => [x.level, x.type, x.format]) : null; };
+  const own = types === 'mix' ? ownOf(() => true) : types === 'mcq' ? ownOf((x) => x.type === 'mcq') : types === 'written' ? ownOf((x) => x.type !== 'mcq') : null;
+  const job = { want, made: 0, error: null, done: false, listeners: new Set(), plan: own || gradePlan((kp && kp[types]) || PLANS[types] || PLAN, types), par, adapt, diff };
   jobs.set(key, job);
   job.promise = doFill(book, unit, job)
     .catch((e) => { job.error = e; if (e.status === 401) { local.code = ''; saveLocal(); } })
@@ -9912,7 +9916,7 @@ async function doFill(book, unit, job) {
       const slot = started; started += BATCH;
       const d = job.adapt ? levelShift(book.id, unit.id) : 0;
       const R = DIFF_RANGE[job.diff];
-      const items = Array.from({ length: BATCH }, (_, k) => job.plan[(slot + k) % job.plan.length]).map(([level, type]) => ({ level: R ? Math.max(R[0], Math.min(R[1], level)) : type === 'essay' ? level : shiftLevel(level, d), type }));
+      const items = Array.from({ length: BATCH }, (_, k) => job.plan[(slot + k) % job.plan.length]).map(([level, type, format]) => ({ level: R ? Math.max(R[0], Math.min(R[1], level)) : type === 'essay' ? level : shiftLevel(level, d), type, ...(format ? { format } : {}) }));
       const avoid = existing.map((q) => (q.stem + ' ' + (q.parts || []).map((p) => p.prompt).join(' ')).slice(0, 200));
       const batchNo = Math.floor(slot / BATCH);
       const focus = { part: (batchNo % job.par) + 1, of: job.par };

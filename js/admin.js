@@ -1005,8 +1005,11 @@ async function renderMatchMake() {
     // notes: drop any sentence that repeats the book
     rc.notes = rc.notes.split(/(?<=[.!?。！？])\s*/).filter((x) => !copies(x, book)).join(' ');
     u.recipe = rc; u.ours = recipeText(u.title, rc, m.grade);
+    // the chapter's own mix (shaped like the book's exercises), else the standard one; 4 per request
+    const mix = (rc.mix || []).length >= 4 ? rc.mix.slice(0, 8) : [...items, ...items];
     for (let b = 0; b < 2; b++) {
-      let gen = null; try { gen = await aiApi('generate', { title: u.title, text: u.ours, items, kind, bookLevel: m.grade, lang: m.lang, avoid: u.qs.map((q) => q.stem || '').slice(0, 20) }); } catch (e) { continue; }
+      const batch = mix.slice(b * 4, b * 4 + 4); if (!batch.length) break;
+      let gen = null; try { gen = await aiApi('generate', { title: u.title, text: u.ours, items: batch, kind, bookLevel: m.grade, lang: m.lang, avoid: u.qs.map((q) => q.stem || '').slice(0, 20) }); } catch (e) { continue; }
       await Promise.all(((gen && gen.questions) || []).map(async (q, k) => {
         if (q.figure || !okQ(q)) return;
         if (copies(qText(q), book)) { dropped++; return; }
@@ -1030,7 +1033,8 @@ function renderMatchReview(msg) {
     <p class="hint">Check the skills match the chapter and a few questions read well. Only what you see here is published (no book text).</p>
     ${d.units.map((u, i) => `<details class="chap" ${i === 0 ? 'open' : ''}><summary><b>${i + 1}. ${esc(u.title)}</b> <span class="hint" style="margin:0">${u.recipe ? `${u.recipe.skills.length} skills · ${u.qs.length} questions` : `<span style="color:#B3261E">failed: ${esc(u.err || 'unknown')}</span>`}</span></summary>
       ${u.recipe ? `<ul style="margin:6px 0 8px 18px;padding:0">${u.recipe.skills.map((k) => `<li><b>${esc(k.name)}</b>: ${esc(k.detail)}</li>`).join('')}</ul>
-        ${u.recipe.formats.length ? `<p class="hint" style="margin:0 0 6px">Formats: ${esc(u.recipe.formats.join('; '))}</p>` : ''}
+        ${u.recipe.formats.length ? `<p class="hint" style="margin:0 0 6px">Formats in the book: ${esc(u.recipe.formats.join('; '))}</p>` : ''}
+        ${(u.recipe.mix || []).length ? `<p class="hint" style="margin:0 0 6px">Question mix: ${esc(u.recipe.mix.map((x) => `${{ mcq: 'multiple choice', short: 'short answer', structured: 'multi-part', essay: 'writing' }[x.type]} (${x.format})`).join(' · '))}</p>` : ''}
         ${u.qs.slice(0, 3).map((q) => `<div style="border:1px solid #DCE2EE;border-radius:10px;padding:8px 10px;margin:6px 0"><b>${esc(q.stem || (q.parts[0] || {}).prompt || '')}</b>${q.options ? `<ol type="A" style="margin:4px 0 0 18px;padding:0">${q.options.map((o, k) => `<li ${'ABCD'[k] === q.correct_option ? 'style="font-weight:700;color:#1E7A50"' : ''}>${esc(o)}</li>`).join('')}</ol>` : ''}${(q.parts || []).length ? `<div class="hint" style="margin:4px 0 0">${q.parts.map((p) => `${esc(p.prompt)} (${p.marks})`).join(' · ')}</div>` : ''}</div>`).join('')}` : ''}
     </details>`).join('')}
     ${msg ? `<div class="err">${esc(msg)}</div>` : ''}
@@ -1062,7 +1066,7 @@ async function publishMatch() {
     licence: 'My own material', credit: `Original PrepBuddy practice that follows the chapters of ${m.series}. Independent: not affiliated with or endorsed by its publisher.`,
     lang: m.lang, pageCount: 0, addedAt: new Date().toISOString().slice(0, 10), questionCount: qc, families: false,
     match: { city: m.city, grade: m.grade, series: m.series, schools: m.schools },
-    units: units.map((u, i) => ({ id: `u${i}`, title: u.title.trim(), chapter: null })),
+    units: units.map((u, i) => ({ id: `u${i}`, title: u.title.trim(), chapter: null, ...((u.recipe.mix || []).length >= 4 ? { mix: u.recipe.mix } : {}) })),
   };
   await adminApi({ action: 'publish', entry, files: out });
   draft = null;
