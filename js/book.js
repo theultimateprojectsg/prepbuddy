@@ -76,7 +76,9 @@ function outlineOf(raw, pages, units, method) {
   pages.forEach((lines, i) => {
     const r = raw[i] || [];
     const edge = [...r.slice(0, 2), ...r.slice(-2)].map((l) => l.trim());
-    const num = (edge.find((l) => /^\d{1,4}$/.test(l)) || (edge.join(' ').match(/(?:^|\s)(\d{1,4})(?:\s|$)/) || [])[1] || '');
+    // page numbers: "12", or written as a little sum like "12 = □ × □" (some Japanese-style books)
+    const sum = [edge[0], edge[edge.length - 1]].filter(Boolean).map((l) => l.match(/^(\d{1,4})\s*[=÷×−+\-]/) || l.match(/[=÷×−+\-]\s*(\d{1,4})$/)).find(Boolean);
+    const num = ((sum && sum[1]) || edge.find((l) => /^\d{1,4}$/.test(l)) || (edge.join(' ').match(/(?:^|\s)(\d{1,4})(?:\s|$)/) || [])[1] || '');
     out.push(`p${i + 1}${num ? ` (printed ${num})` : ''}: ${lines.slice(0, 3).join(' | ').slice(0, per)}`);
   });
   return out.join('\n');
