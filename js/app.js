@@ -10790,7 +10790,9 @@ function oneLine(p) {
   if (p.blank) return true;
   return p.marks === 1 && (p.mark_scheme || []).length === 1 && !ASKS_WORK.test(p.prompt || '') && !!acceptedOf(String(p.mark_scheme[0]).replace(/^[A-Z]\d:\s*/, ''));
 }
-const normAns = (t) => { let x = String(t || '').toLowerCase().replace(/[‘’'"“”]/g, '').replace(/\s+/g, ' ').trim().replace(/[.!?。]+$/, '').trim();
+// fractions written as LaTeX in mark schemes ("$7\frac{5}{12}$") compare with what a child types ("7 5/12")
+const plainFrac = (t) => String(t || '').replace(/(\d+)\s*\\[dt]?frac\{(\d+)\}\{(\d+)\}/g, '$1 $2/$3').replace(/\\[dt]?frac\{(\d+)\}\{(\d+)\}/g, '$1/$2').replace(/\$/g, '').replace(/\s*[⁄∕]\s*/g, '/');
+const normAns = (t) => { let x = plainFrac(t).toLowerCase().replace(/[‘’'"“”]/g, '').replace(/\s+/g, ' ').trim().replace(/[.!?。]+$/, '').trim();
   if (/^\d{1,3}([ ,]\d{3})+(\.\d+)?$/.test(x)) x = x.replace(/[\s,]/g, ''); return x; }; // 10 810 / 10,810 → 10810
 const isNum = (x) => /^-?\d+(\.\d+)?$/.test(x);
 function acceptedOf(line) {
@@ -10900,7 +10902,7 @@ function writtenBody(q, revealed) {
       if (p.options) return `<div class="part"><div class="ph"><span>${esc(p.label)} ${esc(p.prompt)}</span><span class="mk">${p.marks} mark${p.marks > 1 ? 's' : ''}</span></div>
       <div class="ropts" role="radiogroup">${p.options.map((o, i) => `<button type="button" role="radio" aria-checked="${ans[k] === o}" class="ropt ${ans[k] === o ? 'on' : ''}" data-opt="${k}:${i}">${p.options.length > 2 ? `<b>${'ABCD'[i]}</b> ` : ''}${esc(o)}</button>`).join('')}</div></div>`;
       if (oneLine(p) && !essay) return `<div class="part"><label class="ph${GENERIC_ASK.test(p.prompt) ? ' generic' : ''}" for="a${k}"><span>${esc(p.label)} ${esc(p.prompt)}</span><span class="mk">${p.marks} mark${p.marks > 1 ? 's' : ''}</span></label>
-      <input id="a${k}" data-k="${k}" class="blank-in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your answer" value="${esc(ans[k])}"></div>`;
+      <input id="a${k}" data-k="${k}" class="blank-in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${/frac|\d\/\d/.test((p.mark_scheme || []).join(' ')) ? 'e.g. 3/4 or 2 1/4' : 'Your answer'}" value="${esc(ans[k])}"></div>`;
       return `<div class="part">
       <label class="ph${GENERIC_ASK.test(p.prompt) ? ' generic' : ''}" for="a${k}"><span>${esc(p.label)} ${esc(p.prompt)}</span><span class="mk">${p.marks} mark${p.marks > 1 ? 's' : ''}</span></label>
       <div class="ansmode" role="radiogroup" aria-label="How to answer"><button role="radio" aria-checked="${!ink.on}" class="${ink.on ? '' : 'on'}" data-hand="${k}:0">${ICON.keys} Type</button><button role="radio" aria-checked="${ink.on}" class="${ink.on ? 'on' : ''}" data-hand="${k}:1">${ICON.pen} Write by hand</button></div>

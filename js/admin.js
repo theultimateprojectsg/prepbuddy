@@ -954,9 +954,11 @@ async function renderBank(book, note) {
     ${book.units.map((u, i) => { const l = bank[u.id] || []; return `<details ${i === 0 ? 'open' : ''}><summary><b>${i + 1}. ${esc(u.title)}</b> <span class="hint" style="margin:0">${l.length} question${l.length === 1 ? '' : 's'}</span></summary>${(u.mix || []).length ? `<p class="hint" style="margin:6px 0">Formats for this chapter (from the textbook): ${esc(u.mix.map((x) => `${TYPE_NAME[x.type] || x.type} – ${x.format}`).join(' · '))}</p>` : (book.match ? '<p class="hint" style="margin:6px 0">No formats saved for this chapter (made before formats were captured).</p>' : '')}${l.map((q) => qHTML(q, u.id)).join('') || '<p class="hint">None yet.</p>'}</details>`; }).join('')}
     <div id="msg"></div>
     <button class="btn" id="delgo" disabled style="background:#B3261E">Delete 0 questions</button>
+    <button class="btn ghost" id="replaceall" style="margin-left:8px">Replace all with a fresh set</button>
   </div>`;
   $('back').onclick = () => renderLibrary();
   app.querySelectorAll('[data-del]').forEach((c) => (c.onchange = () => { c.checked ? del.add(c.dataset.del) : del.delete(c.dataset.del); $('delgo').disabled = !del.size; $('delgo').textContent = `Delete ${del.size} question${del.size === 1 ? '' : 's'}`; }));
+  $('replaceall').onclick = () => { if (confirm(`Replace all ${total} questions in “${book.title}” with a fresh set made with the latest rules? Families lose the old ones at their next library check.`)) starterFor(book, true); };
   $('delgo').onclick = async () => {
     if (!confirm(`Delete ${del.size} question${del.size === 1 ? '' : 's'} from “${book.title}”?`)) return;
     $('delgo').disabled = true; $('delgo').textContent = 'Deleting…';
@@ -1364,11 +1366,13 @@ async function makeBank(entry, units, existing = {}) {
   return made;
 }
 // For a book already in the library: fetch its chapters and make the bank.
-async function starterFor(book) {
+async function starterFor(book, replace = false) {
   app.innerHTML = `<header><h1>Starter questions</h1></header><div class="card"><p class="hint">Downloading the chapters…</p></div>`;
   const units = await Promise.all(book.units.map(async (u) => { const r = await fetch(`library/${book.id}/${u.id}.txt`); return { id: u.id, title: u.title, text: r.ok ? await r.text() : '', mix: u.mix }; }));
   const qr = await fetch(`library/${book.id}/questions.json?t=${Date.now()}`, { cache: 'no-store' });
-  const existing = qr.ok ? await qr.json().catch(() => ({})) : {};
+  let existing = qr.ok ? await qr.json().catch(() => ({})) : {};
+  // replace: every current question is marked removed (phones drop them at their next library check) and a fresh set is made
+  if (replace) existing = { _removed: [...new Set([...(existing._removed || []), ...Object.entries(existing).filter(([k]) => !k.startsWith('_')).flatMap(([, l]) => l.map((q) => String(q.id)))])].slice(-2000) };
   return makeBank(book, units, existing);
 }
 
