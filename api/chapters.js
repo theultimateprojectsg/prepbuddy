@@ -24,7 +24,7 @@ WITHOUT the book. Copyright rules (strict):
 - The notes must use your own new examples (new names, new numbers, new sentences) and stay at the book's grade level.
 - Key words are single subject terms only (no phrases from the book's texts).
 - Formats describe the KIND of exercise generically, never its content.
-Write in the book's language (Traditional Chinese as used in Hong Kong for Chinese books; British English otherwise).`;
+Write in the language named in the request.`;
 
 module.exports = handler(async (body, usage) => {
   if (body.mode === 'recipe') {
@@ -32,7 +32,7 @@ module.exports = handler(async (body, usage) => {
     const out = await callTool({
       system: RECIPE_RULES,
       sectionBlock: sectionBlock(body.title || 'Chapter', body.text),
-      instruction: `This chapter is from a ${grade} ${String(body.subject || '').slice(0, 40)} textbook used in ${city}${body.series ? ` (${String(body.series).slice(0, 80)})` : ''}. Describe what it teaches.`,
+      instruction: `This chapter is from a ${grade} ${String(body.subject || '').slice(0, 40)} textbook used in ${city}${body.series ? ` (${String(body.series).slice(0, 80)})` : ''}. Describe what it teaches. Write in ${({ 'zh-HK': 'Traditional Chinese as used in Hong Kong schools (standard written Chinese)', 'zh-SG': 'Simplified Chinese as used in Singapore schools', ms: 'standard Malay as used in Singapore schools', ta: 'standard written Tamil as used in Singapore schools' })[body.lang] || 'British English'}.`,
       toolName: 'save_recipe',
       maxTokens: 4000,
       usage,

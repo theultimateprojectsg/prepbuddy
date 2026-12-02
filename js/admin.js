@@ -916,7 +916,12 @@ function renderChapters(openSplit = -1) {
    Only the recipe notes and our questions are published, never the book's text. Families at the linked schools get
    practice in the same chapter order, labelled "not affiliated with the publisher". */
 const MSTEPS = (k) => `<div class="steps">${['1. Upload', '2. Check chapters', '3. Make', '4. Review & publish'].map((s, i) => `<span class="${i === k ? 'on' : ''}">${s}</span>`).join('')}</div>`;
-const SUBJECTS = ['English', 'Maths', 'Science', 'Chinese Language 中國語文', 'Humanities', 'General Studies 常識'];
+// Tested subjects from the official lists (checked 2 Dec 2026). HK: General Studies is being replaced by Primary Science
+// and Primary Humanities (P1 & P4 from 2025/26, P2 & P5 from 2026/27, all levels by 2027/28). SG: PSLE subjects; Science from P3.
+const SUBJECTS = {
+  HK: [['Chinese Language 中國語文', 'zh-HK'], ['English Language', 'en'], ['Mathematics 數學', ''], ['Primary Science 小學科學', ''], ['Primary Humanities 小學人文', ''], ['General Studies 常識', '']],
+  SG: [['English Language', 'en'], ['Mathematics', 'en'], ['Science', 'en'], ['Chinese Language', 'zh-SG'], ['Higher Chinese Language', 'zh-SG'], ['Malay Language', 'ms'], ['Tamil Language', 'ta']],
+};
 let lastMatch = {};
 function renderMatchStart(msg) {
   const m = lastMatch;
@@ -928,8 +933,8 @@ function renderMatchStart(msg) {
       <label>Grade<select id="m-grade">${['P1', 'P2', 'P3', 'P4', 'P5', 'P6'].map((g) => `<option ${(m.grade || 'P5') === g ? 'selected' : ''}>${g}</option>`).join('')}</select></label>
     </div>
     <div class="grid2">
-      <label>Subject<input id="m-subject" list="m-subjects" required value="${esc(m.subject || '')}" placeholder="e.g. English"><datalist id="m-subjects">${SUBJECTS.map((x) => `<option>${esc(x)}</option>`).join('')}</datalist></label>
-      <label>Taught in<select id="m-lang"><option value="en" ${m.lang !== 'zh-HK' ? 'selected' : ''}>English</option><option value="zh-HK" ${m.lang === 'zh-HK' ? 'selected' : ''}>Chinese 中文</option></select></label>
+      <label>Subject<select id="m-subject" required></select></label>
+      <label>Taught in<select id="m-lang"><option value="en" ${m.lang !== 'zh-HK' ? 'selected' : ''}>English</option><option value="zh-HK" ${m.lang === 'zh-HK' ? 'selected' : ''}>Chinese 中文</option><option value="zh-SG" ${m.lang === 'zh-SG' ? 'selected' : ''}>Chinese, simplified (Singapore) 华文</option><option value="ms" ${m.lang === 'ms' ? 'selected' : ''}>Malay</option><option value="ta" ${m.lang === 'ta' ? 'selected' : ''}>Tamil</option></select></label>
     </div>
     <label>Textbook series and volume<input id="m-series" required value="${esc(m.series || '')}" placeholder="e.g. Primary Longman Elect 5A (2nd edition)"></label>
     <label>Schools that use it (one per line)<textarea id="m-schools" rows="3" placeholder="e.g. ABC Primary School">${esc((m.schools || []).join('\n'))}</textarea></label>
@@ -940,6 +945,11 @@ function renderMatchStart(msg) {
     <button class="btn" id="m-go">Read the book</button>
   </form>`;
   $('back').onclick = () => renderLibrary();
+  const fillSubjects = () => { const list = SUBJECTS[$('m-city').value] || SUBJECTS.HK, cur = $('m-subject').value || m.subject;
+    $('m-subject').innerHTML = list.map(([x]) => `<option ${x === cur ? 'selected' : ''}>${esc(x)}</option>`).join(''); setLang(); };
+  // the teaching language follows the subject where it's fixed (languages, and everything in Singapore); HK Maths/Science/Humanities: the school decides
+  const setLang = () => { const hit = (SUBJECTS[$('m-city').value] || []).find(([x]) => x === $('m-subject').value); if (hit && hit[1]) $('m-lang').value = hit[1]; };
+  $('m-city').onchange = fillSubjects; $('m-subject').onchange = setLang; fillSubjects();
   $('mf').onsubmit = async (e) => {
     e.preventDefault();
     const file = $('m-file').files[0]; if (!file) return;
