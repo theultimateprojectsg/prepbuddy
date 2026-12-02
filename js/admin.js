@@ -113,12 +113,13 @@ async function renderLibrary(note) {
   shell('library', `<header><h1>Library</h1></header>
   ${note ? `<div class="ok">${esc(note)}</div>` : ''}
   <div class="card">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h2>Books in the library (${cat.length})</h2><button class="btn" id="add">Add a textbook</button></div>
-    <div>${cat.map((b) => `<div class="row" data-id="${esc(b.id)}"><div class="meta"><b>${esc(b.title)}</b><span>${esc(b.subject || '')}${b.level ? ' · ' + esc(b.level) : ''} · ${b.units.length} chapters · code ${esc(b.code)}</span></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h2>Books in the library (${cat.length})</h2><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="addMatch">Make a matching book</button><button class="btn ghost" id="add">Add an open-licence book</button></span></div>
+    <div>${cat.map((b) => `<div class="row" data-id="${esc(b.id)}"><div class="meta"><b>${esc(b.title)}</b><span>${b.match ? `Matches ${esc(b.match.series)} · ${esc(b.match.city)} · ` : ''}${esc(b.subject || '')}${b.level ? ' · ' + esc(b.level) : ''} · ${b.units.length} chapters · code ${esc(b.code)}${b.match && b.match.schools && b.match.schools.length ? ` · ${b.match.schools.length} school${b.match.schools.length === 1 ? '' : 's'}` : ''}</span></div>
       <div class="acts">${b.starter ? '<span class="fam on" title="PrepBuddy’s own starter book: always in the families’ library">Families: always</span>' : `<button class="fam ${b.families ? 'on' : ''}" data-fam="${esc(b.id)}" title="Which families can find and add this book in the app’s library">Who can find it: <b>${b.families === true ? 'All families' : Array.isArray(b.families) ? `${b.families.length} famil${b.families.length === 1 ? 'y' : 'ies'}` : 'Hidden'}</b></button>`}${b.questionCount ? `<span class="hint" style="align-self:center">${b.questionCount} questions</span>` : ''}<button class="link" data-starter="${esc(b.id)}">${b.questionCount ? 'Add more questions' : 'Add starter questions'}</button><button class="link" data-edit="${esc(b.id)}">Edit details</button><button class="link red" data-remove="${esc(b.id)}">Remove</button></div></div>`).join('') || '<p class="muted">No books yet.</p>'}</div>
   </div>
   <p class="hint">Changes go live in about 1–2 minutes, while Vercel updates the site. Students who already added a book keep their copy. Families only find PrepBuddy’s starter books plus books set to “All families”, or to a list of families that includes theirs.</p>`);
   $('add').onclick = () => renderUpload();
+  $('addMatch').onclick = () => renderMatchStart();
   app.querySelectorAll('[data-edit]').forEach((b) => (b.onclick = () => renderDetails(cat.find((x) => x.id === b.dataset.edit), cat)));
   app.querySelectorAll('[data-starter]').forEach((b) => (b.onclick = async () => {
     const book = cat.find((x) => x.id === b.dataset.starter);
@@ -885,7 +886,7 @@ function renderChapters(openSplit = -1) {
     ${d.hidden.length ? `<h3>Hidden (${d.hidden.length})</h3><div>${d.hidden.map((u, i) => `<div class="row"><div class="meta"><b>${esc(u.title)}</b><span>pp. ${u.startPage}–${u.endPage}</span></div><button class="link" data-show="${i}">Show</button></div>`).join('')}</div>` : ''}
   </div>
   <button class="btn" id="next" ${d.units.length ? '' : 'disabled'}>Next: book details</button>`;
-  $('back').onclick = () => { draft = null; renderUpload(); };
+  $('back').onclick = () => { const m = draft && draft.match; draft = null; m ? renderMatchStart() : renderUpload(); };
   const pageText = (a, b) => d.pageTexts.slice(a - 1, b).join('\n\n');
   app.querySelectorAll('[data-title]').forEach((inp) => (inp.oninput = () => { d.units[+inp.dataset.title].title = inp.value; }));
   app.querySelectorAll('[data-merge]').forEach((b) => (b.onclick = () => {
@@ -905,7 +906,157 @@ function renderChapters(openSplit = -1) {
   };
   app.querySelectorAll('[data-hide]').forEach((b) => (b.onclick = () => { d.hidden.push(...d.units.splice(+b.dataset.hide, 1)); renderChapters(); }));
   app.querySelectorAll('[data-show]').forEach((b) => (b.onclick = () => { d.units.push(...d.hidden.splice(+b.dataset.show, 1)); d.units.sort((x, y) => x.startPage - y.startPage); renderChapters(); }));
-  $('next').onclick = () => { if (d.units.some((u) => !u.title.trim())) return alert('Every chapter needs a name.'); renderDetails(null); };
+  $('next').onclick = () => { if (d.units.some((u) => !u.title.trim())) return alert('Every chapter needs a name.'); d.match ? renderMatchMake() : renderDetails(null); };
+  if (d.match) $('next').textContent = 'Next: make the matching book';
+}
+
+/* ---------- a matching book (2 Dec 2026) ----------
+   The admin uploads a textbook PrepBuddy owns. The PDF stays in this browser. For each chapter the AI writes a "recipe"
+   (skills, level, formats, our own teaching notes); questions are then written from the recipe, never from the book.
+   Only the recipe notes and our questions are published, never the book's text. Families at the linked schools get
+   practice in the same chapter order, labelled "not affiliated with the publisher". */
+const MSTEPS = (k) => `<div class="steps">${['1. Upload', '2. Check chapters', '3. Make', '4. Review & publish'].map((s, i) => `<span class="${i === k ? 'on' : ''}">${s}</span>`).join('')}</div>`;
+const SUBJECTS = ['English', 'Maths', 'Science', 'Chinese Language 中國語文', 'Humanities', 'General Studies 常識'];
+let lastMatch = {};
+function renderMatchStart(msg) {
+  const m = lastMatch;
+  app.innerHTML = `<header><h1>Make a matching book</h1><button class="btn ghost small" id="back">Library →</button></header>${MSTEPS(0)}
+  <form class="card" id="mf">
+    <p class="hint" style="margin:0">Upload a textbook PrepBuddy owns. The PDF stays in this browser and is never published. For each chapter Buddy works out what it teaches, then writes <b>original</b> questions in the same chapter order. Only those are published.</p>
+    <div class="grid2">
+      <label>City<select id="m-city"><option value="HK" ${m.city !== 'SG' ? 'selected' : ''}>Hong Kong</option><option value="SG" ${m.city === 'SG' ? 'selected' : ''}>Singapore</option></select></label>
+      <label>Grade<select id="m-grade">${['P1', 'P2', 'P3', 'P4', 'P5', 'P6'].map((g) => `<option ${(m.grade || 'P5') === g ? 'selected' : ''}>${g}</option>`).join('')}</select></label>
+    </div>
+    <div class="grid2">
+      <label>Subject<input id="m-subject" list="m-subjects" required value="${esc(m.subject || '')}" placeholder="e.g. English"><datalist id="m-subjects">${SUBJECTS.map((x) => `<option>${esc(x)}</option>`).join('')}</datalist></label>
+      <label>Taught in<select id="m-lang"><option value="en" ${m.lang !== 'zh-HK' ? 'selected' : ''}>English</option><option value="zh-HK" ${m.lang === 'zh-HK' ? 'selected' : ''}>Chinese 中文</option></select></label>
+    </div>
+    <label>Textbook series and volume<input id="m-series" required value="${esc(m.series || '')}" placeholder="e.g. Primary Longman Elect 5A (2nd edition)"></label>
+    <label>Schools that use it (one per line)<textarea id="m-schools" rows="3" placeholder="e.g. ABC Primary School">${esc((m.schools || []).join('\n'))}</textarea></label>
+    <label>The textbook (PDF)<input type="file" id="m-file" accept="application/pdf,.pdf" required></label>
+    <label class="check"><input type="checkbox" id="m-own" required> PrepBuddy owns this copy. I understand only original questions and notes are published, never the book.</label>
+    ${msg ? `<div class="err">${esc(msg)}</div>` : ''}
+    <div id="prog" hidden><div class="progress"><i id="bar" style="width:0%"></i></div><p class="hint" id="pmsg"></p></div>
+    <button class="btn" id="m-go">Read the book</button>
+  </form>`;
+  $('back').onclick = () => renderLibrary();
+  $('mf').onsubmit = async (e) => {
+    e.preventDefault();
+    const file = $('m-file').files[0]; if (!file) return;
+    const meta = { city: $('m-city').value, grade: $('m-grade').value, subject: $('m-subject').value.trim(), lang: $('m-lang').value, series: $('m-series').value.trim(),
+      schools: $('m-schools').value.split('\n').map((x) => x.trim()).filter(Boolean).slice(0, 200) };
+    lastMatch = meta;
+    $('prog').hidden = false; $('m-go').disabled = true;
+    const show = (pct, t) => { $('bar').style.width = pct + '%'; $('pmsg').textContent = t; };
+    try {
+      const { readBook, unitsFromStarts } = await import('./book.js');
+      const book = await readBook(new Uint8Array(await file.arrayBuffer()), (i, n, t) => show(Math.round(90 * i / n), t || `Reading page ${i} of ${n}`));
+      show(92, 'Finding the chapters with AI…');
+      let units = book.units, method = book.method;
+      try {
+        const r = await aiApi('chapters', { title: file.name, text: book.outline, pageCount: book.pageCount });
+        const t = unitsFromStarts(book.pageTexts, r.chapters || []);
+        const chars = (us) => us.reduce((a, u) => a + u.text.length, 0);
+        if (t.length >= 2 && t.length <= 150 && chars(t) >= 0.6 * chars(units)) { units = t; method = 'ai'; }
+      } catch (err) { /* keep the reader's own split */ }
+      units.forEach((u) => { delete u.figures; }); // no pictures from the book
+      draft = { fileName: file.name, title: meta.series, pageCount: book.pageCount, pageTexts: book.pageTexts, units, hidden: [], lang: meta.lang, method, match: meta };
+      renderChapters();
+    } catch (err) { renderMatchStart(err.message || 'That PDF could not be read.'); }
+  };
+}
+// Copy guard: drop anything that repeats 8+ words (or 12+ Chinese characters) of the book in a row.
+function shinglesOf(text) {
+  const t = String(text || '').toLowerCase(), set = new Set();
+  const w = t.match(/[a-z0-9']+/g) || []; for (let i = 0; i + 8 <= w.length; i++) set.add(w.slice(i, i + 8).join(' '));
+  const c = (t.match(/[㐀-鿿]/g) || []).join(''); for (let i = 0; i + 12 <= c.length; i++) set.add(c.slice(i, i + 12));
+  return set;
+}
+const copies = (text, book) => { for (const k of shinglesOf(text)) if (book.has(k)) return true; return false; };
+const qText = (q) => [q.stem, ...(q.options || []), ...((q.parts || []).flatMap((p) => [p.prompt, ...(p.mark_scheme || [])])), q.explanation].filter(Boolean).join(' ');
+const recipeText = (title, rc, grade) => [`${title}`, `Level: ${grade}${rc.theme ? ` · Topic: ${rc.theme}` : ''}`,
+  'What this chapter teaches:', ...rc.skills.map((k) => `- ${k.name}: ${k.detail}`),
+  rc.formats.length ? `Question formats used for this chapter: ${rc.formats.join('; ')}` : '',
+  rc.key_words.length ? `Key words: ${rc.key_words.join(', ')}` : '', '', 'Teaching notes:', rc.notes].filter((x) => x !== '').join('\n');
+async function renderMatchMake() {
+  const d = draft, m = d.match, units = d.units;
+  app.innerHTML = `<header><h1>Making the matching book</h1></header>${MSTEPS(2)}
+    <div class="card"><h2>${esc(m.series)}</h2><div class="progress"><i id="bar" style="width:0%"></i></div><p class="hint" id="pmsg">Reading chapter 1…</p>
+    <p class="hint" style="margin:0">Keep this page open. About a minute per chapter. Nothing is published until you review it.</p></div>`;
+  const book = shinglesOf(d.pageTexts.join('\n'));
+  const kind = guessKind(m.subject), items = starterItems({ kind, lang: m.lang, level: m.grade });
+  let next = 0, done = 0, made = 0, dropped = 0;
+  const tag = Date.now().toString(36).slice(-4);
+  const one = async (u, i) => {
+    u.recipe = null; u.qs = [];
+    let rc = null;
+    for (let t = 1; t <= 2 && !rc; t++) { try { rc = (await aiApi('chapters', { mode: 'recipe', title: u.title, text: u.text, grade: m.grade, subject: m.subject, series: m.series, city: m.city, lang: m.lang })).recipe; } catch (e) { if (t === 2) { u.err = e.message; return; } } }
+    if (!rc || !rc.skills.length) { u.err = 'No skills found'; return; }
+    // notes: drop any sentence that repeats the book
+    rc.notes = rc.notes.split(/(?<=[.!?。！？])\s*/).filter((x) => !copies(x, book)).join(' ');
+    u.recipe = rc; u.ours = recipeText(u.title, rc, m.grade);
+    for (let b = 0; b < 2; b++) {
+      let gen = null; try { gen = await aiApi('generate', { title: u.title, text: u.ours, items, kind, bookLevel: m.grade, lang: m.lang, avoid: u.qs.map((q) => q.stem || '').slice(0, 20) }); } catch (e) { continue; }
+      await Promise.all(((gen && gen.questions) || []).map(async (q, k) => {
+        if (q.figure || !okQ(q)) return;
+        if (copies(qText(q), book)) { dropped++; return; }
+        try { const v = await aiApi('verify', { title: u.title, text: u.ours, question: q }); if (v.passed) u.qs.push({ ...q, id: `m${tag}${i}${b}${k}` }); } catch (e) {}
+      }));
+    }
+    made += u.qs.length;
+  };
+  const worker = async () => { while (next < units.length) { const i = next++; await one(units[i], i); done++; $('bar').style.width = `${Math.round(100 * done / units.length)}%`; $('pmsg').textContent = `Chapter ${done} of ${units.length} · ${made} questions ready${dropped ? ` · ${dropped} dropped for copying the book` : ''}`; } };
+  await Promise.all(Array.from({ length: Math.min(3, units.length) }, worker));
+  d.dropped = dropped;
+  renderMatchReview();
+}
+function renderMatchReview(msg) {
+  const d = draft, m = d.match, ok = d.units.filter((u) => u.recipe);
+  const total = ok.reduce((a, u) => a + u.qs.length, 0);
+  app.innerHTML = `<header><h1>Review the matching book</h1><button class="btn ghost small" id="back">Back to chapters</button></header>${MSTEPS(3)}
+  <div class="card">
+    <h2>${esc(m.series)}</h2>
+    <p class="hint" style="margin:0">${m.city === 'SG' ? 'Singapore' : 'Hong Kong'} · ${esc(m.grade)} ${esc(m.subject)} · ${ok.length} of ${d.units.length} chapters · ${total} original questions${d.dropped ? ` · ${d.dropped} dropped because they repeated the book` : ''}${m.schools.length ? ` · schools: ${esc(m.schools.join(', '))}` : ''}</p>
+    <p class="hint">Check the skills match the chapter and a few questions read well. Only what you see here is published (no book text).</p>
+    ${d.units.map((u, i) => `<details class="chap" ${i === 0 ? 'open' : ''}><summary><b>${i + 1}. ${esc(u.title)}</b> <span class="hint" style="margin:0">${u.recipe ? `${u.recipe.skills.length} skills · ${u.qs.length} questions` : `<span style="color:#B3261E">failed: ${esc(u.err || 'unknown')}</span>`}</span></summary>
+      ${u.recipe ? `<ul style="margin:6px 0 8px 18px;padding:0">${u.recipe.skills.map((k) => `<li><b>${esc(k.name)}</b>: ${esc(k.detail)}</li>`).join('')}</ul>
+        ${u.recipe.formats.length ? `<p class="hint" style="margin:0 0 6px">Formats: ${esc(u.recipe.formats.join('; '))}</p>` : ''}
+        ${u.qs.slice(0, 3).map((q) => `<div style="border:1px solid #DCE2EE;border-radius:10px;padding:8px 10px;margin:6px 0"><b>${esc(q.stem || (q.parts[0] || {}).prompt || '')}</b>${q.options ? `<ol type="A" style="margin:4px 0 0 18px;padding:0">${q.options.map((o, k) => `<li ${'ABCD'[k] === q.correct_option ? 'style="font-weight:700;color:#1E7A50"' : ''}>${esc(o)}</li>`).join('')}</ol>` : ''}${(q.parts || []).length ? `<div class="hint" style="margin:4px 0 0">${q.parts.map((p) => `${esc(p.prompt)} (${p.marks})`).join(' · ')}</div>` : ''}</div>`).join('')}` : ''}
+    </details>`).join('')}
+    ${msg ? `<div class="err">${esc(msg)}</div>` : ''}
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="btn" id="pub" ${ok.length ? '' : 'disabled'}>Publish (hidden from families until you choose who)</button><button class="btn ghost" id="redo">Make it again</button></div>
+  </div>`;
+  $('back').onclick = () => renderChapters();
+  $('redo').onclick = () => renderMatchMake();
+  $('pub').onclick = async (e) => {
+    e.target.disabled = true; e.target.textContent = 'Publishing…';
+    try { const entry = await publishMatch(); renderLibrary(`Published “${entry.title}” (code ${entry.code}) with ${entry.questionCount} questions. It's hidden: use “Who can find it” to show it to the right families. It appears in about 1–2 minutes.`); }
+    catch (err) { renderMatchReview(err.message); }
+  };
+}
+async function publishMatch() {
+  const d = draft, m = d.match, units = d.units.filter((u) => u.recipe);
+  const cat = await catalog();
+  const sub = m.subject.replace(/[^A-Za-z]/g, '').toUpperCase().slice(0, 3) || 'BK';
+  let code = `${sub}-${m.grade}M${rand(3)}`; while (cat.some((b) => b.code === code)) code = `${sub}-${m.grade}M${rand(3)}`;
+  const slug = `match-${m.city}-${m.grade}-${m.series}`.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 34);
+  const id = `${slug}-${rand(4, 'abcdefghjkmnpqrstuvwxyz23456789')}`;
+  const bank = {}; units.forEach((u, i) => { if (u.qs.length) bank[`u${i}`] = u.qs; });
+  // ONLY our own words: the recipe notes per chapter and our questions. Never the book's page text.
+  const files = [...units.map((u, i) => ({ path: `library/${id}/u${i}.txt`, content: u.ours })), { path: `library/${id}/questions.json`, content: JSON.stringify(bank) }];
+  const out = [];
+  for (const f of files) { const { sha } = await adminApi({ action: 'blob', content: b64(f.content) }); out.push({ path: f.path, sha }); }
+  const qc = Object.values(bank).reduce((a, l) => a + l.length, 0);
+  const entry = {
+    id, code, title: `${m.series} · PrepBuddy practice`, subject: m.subject, level: m.grade, kind: guessKind(m.subject), publisher: 'PrepBuddy',
+    licence: 'My own material', credit: `Original PrepBuddy practice that follows the chapters of ${m.series}. Independent: not affiliated with or endorsed by its publisher.`,
+    lang: m.lang, pageCount: 0, addedAt: new Date().toISOString().slice(0, 10), questionCount: qc, families: false,
+    match: { city: m.city, grade: m.grade, series: m.series, schools: m.schools },
+    units: units.map((u, i) => ({ id: `u${i}`, title: u.title.trim(), chapter: null })),
+  };
+  await adminApi({ action: 'publish', entry, files: out });
+  draft = null;
+  return entry;
 }
 
 /* ---------- details (new book, or editing one already in the library) ---------- */

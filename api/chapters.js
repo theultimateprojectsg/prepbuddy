@@ -14,7 +14,39 @@ its contents pages (if found), the app's first guess at chapters, and the first 
 - Cover every page in order. Mark cover, contents, preface, index, glossary, answers, references and blank pages as skip.
 - If the book has no headings at all, return sensible ranges with short descriptive titles taken from the pages' content.`;
 
+// mode 'recipe' (admin, 2 Dec 2026): read ONE chapter of a textbook the admin owns and describe what it teaches.
+// The book's text is used only for this step; nothing from it is saved except this description in our own words.
+const RECIPE_RULES = `You are helping PrepBuddy make ORIGINAL practice that follows the chapters of a school textbook.
+Read the textbook chapter in the section and describe what it teaches, so that new questions can be written later
+WITHOUT the book. Copyright rules (strict):
+- Never copy the book: no sentences, passages, dialogues, poems, examples, exercises, names of characters, or specific
+  numbers and scenarios from it. Describe skills and ideas in your own words.
+- The notes must use your own new examples (new names, new numbers, new sentences) and stay at the book's grade level.
+- Key words are single subject terms only (no phrases from the book's texts).
+- Formats describe the KIND of exercise generically, never its content.
+Write in the book's language (Traditional Chinese as used in Hong Kong for Chinese books; British English otherwise).`;
+
 module.exports = handler(async (body, usage) => {
+  if (body.mode === 'recipe') {
+    const grade = String(body.grade || '').slice(0, 20), city = body.city === 'SG' ? 'Singapore (MOE syllabus)' : 'Hong Kong (EDB curriculum)';
+    const out = await callTool({
+      system: RECIPE_RULES,
+      sectionBlock: sectionBlock(body.title || 'Chapter', body.text),
+      instruction: `This chapter is from a ${grade} ${String(body.subject || '').slice(0, 40)} textbook used in ${city}${body.series ? ` (${String(body.series).slice(0, 80)})` : ''}. Describe what it teaches.`,
+      toolName: 'save_recipe',
+      maxTokens: 4000,
+      usage,
+      force: true,
+    });
+    const str = (x, n) => String(x || '').trim().slice(0, n);
+    return { recipe: {
+      skills: (Array.isArray(out.skills) ? out.skills : []).map((k) => ({ name: str(k && k.name, 120), detail: str(k && k.detail, 400) })).filter((k) => k.name).slice(0, 12),
+      formats: (Array.isArray(out.formats) ? out.formats : []).map((f) => str(f, 160)).filter(Boolean).slice(0, 8),
+      theme: str(out.theme, 80),
+      key_words: (Array.isArray(out.key_words) ? out.key_words : []).map((w) => str(w, 40)).filter(Boolean).slice(0, 15),
+      notes: str(out.notes, 4000),
+    } };
+  }
   const n = Math.max(1, Math.min(5000, Number(body.pageCount) || 1));
   const out = await callTool({
     system: RULES,

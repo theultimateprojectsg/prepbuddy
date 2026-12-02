@@ -337,7 +337,7 @@ async function refreshLibBooks() {
     const qr = await fetch(`library/${e.id}/questions.json`, { cache: 'no-cache' }).catch(() => null);
     const bank = qr && qr.ok ? await qr.json().catch(() => ({})) : {};
     for (const u of e.units) {
-      const add = (bank[u.id] || []).map((q) => ({ ...q, id: `${b.id}:${u.id}:${q.id}`, section: u.title, pages: q.pages || `${u.startPage}-${u.endPage}` }));
+      const add = (bank[u.id] || []).map((q) => ({ ...q, id: `${b.id}:${u.id}:${q.id}`, section: u.title, pages: q.pages || (u.startPage ? `${u.startPage}-${u.endPage}` : undefined) }));
       if (!add.length) continue;
       const existing = await getQs(b.id, u.id); const have = new Set(existing.map((q) => q.id));
       const fresh = add.filter((q) => !have.has(q.id));
@@ -5680,7 +5680,7 @@ async function addFromLibrary(entry, btn, opts = {}) {
       }
       const existing = await getQs(id, u.id);
       const have = new Set(existing.map((q) => q.id));
-      const ready = (bank[u.id] || []).map((q) => ({ ...q, id: `${id}:${u.id}:${q.id}`, section: u.title, pages: q.pages || `${u.startPage}-${u.endPage}` }))
+      const ready = (bank[u.id] || []).map((q) => ({ ...q, id: `${id}:${u.id}:${q.id}`, section: u.title, pages: q.pages || (u.startPage ? `${u.startPage}-${u.endPage}` : undefined) }))
         .filter((q) => !have.has(q.id));
       if (ready.length) await setQs(id, u.id, existing.concat(ready));
       done++;
