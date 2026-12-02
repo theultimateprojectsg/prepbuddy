@@ -463,5 +463,176 @@
     "endPage": 13
    }
   ]
+ },
+ {
+  "id": "match-sg-p5-math-px32",
+  "code": "MAT-P5MWWM",
+  "title": "Math · PrepBuddy practice",
+  "subject": "Mathematics",
+  "level": "P5",
+  "kind": "maths",
+  "publisher": "PrepBuddy",
+  "licence": "CC BY 4.0",
+  "credit": "Adapted from Math 5. Licensed under CC BY 4.0. Changes: rewritten as PrepBuddy practice.",
+  "lang": "en",
+  "pageCount": 0,
+  "addedAt": "2026-12-02",
+  "questionCount": 16,
+  "families": false,
+  "match": {
+   "city": "SG",
+   "grade": "P5",
+   "series": "Math",
+   "schools": [
+    "A School"
+   ]
+  },
+  "units": [
+   {
+    "id": "u0",
+    "title": "Decimal Numbers and Whole Numbers",
+    "chapter": null,
+    "mix": [
+     {
+      "type": "structured",
+      "level": 1,
+      "format": "fill in the missing multipliers in an expanded-form expression for a decimal with one decimal place (several blanks)"
+     },
+     {
+      "type": "mcq",
+      "level": 1,
+      "format": "state the result of multiplying a decimal by 10 (one-step calculation)"
+     },
+     {
+      "type": "mcq",
+      "level": 2,
+      "format": "choose the correct place value rule for multiplying by 100"
+     },
+     {
+      "type": "short",
+      "level": 2,
+      "format": "write one-hundredth of a decimal number (one-step calculation)"
+     },
+     {
+      "type": "structured",
+      "level": 3,
+      "format": "show-your-working problem: a number is multiplied by 10 then by 100, find the original number"
+     },
+     {
+      "type": "structured",
+      "level": 3,
+      "format": "convert a measurement to a smaller unit as a decimal, with working in two steps"
+     },
+     {
+      "type": "mcq",
+      "level": 2,
+      "format": "identify the error in a vertical addition of decimals (pick the correct explanation)"
+     },
+     {
+      "type": "structured",
+      "level": 4,
+      "format": "calculate a sum in an unfamiliar numeral system and explain how carrying works, with working"
+     }
+    ]
+   },
+   {
+    "id": "u1",
+    "title": "Multiplication of Decimal Numbers",
+    "chapter": null,
+    "mix": [
+     {
+      "type": "mcq",
+      "level": 1,
+      "format": "quick single multiplication of a whole number by a decimal, pick one of four answers"
+     },
+     {
+      "type": "structured",
+      "level": 2,
+      "format": "fill in the blanks in a scaling chain, multiply by 10 and divide by 10 to find a decimal product"
+     },
+     {
+      "type": "structured",
+      "level": 2,
+      "format": "word problem with a price per unit and a decimal quantity, show working and estimate first",
+      "diagram": "model"
+     },
+     {
+      "type": "mcq",
+      "level": 2,
+      "format": "vertical multiplication of two decimals, pick the correct product from four options"
+     },
+     {
+      "type": "structured",
+      "level": 3,
+      "format": "area of a rectangle with decimal sides, estimate then calculate in vertical form",
+      "diagram": "shape"
+     },
+     {
+      "type": "mcq",
+      "level": 3,
+      "format": "fill in the sign (greater than, equal, less than) by comparing a product with the multiplicand"
+     },
+     {
+      "type": "structured",
+      "level": 3,
+      "format": "use calculation rules to compute mentally and show each step"
+     },
+     {
+      "type": "select",
+      "level": 4,
+      "format": "tap all the decimal products that are correct when the decimal point is placed correctly"
+     }
+    ]
+   },
+   {
+    "id": "u2",
+    "title": "Amount per Unit Quantity",
+    "chapter": null,
+    "mix": [
+     {
+      "type": "mcq",
+      "level": 1,
+      "format": "mean of a short list of values, one correct answer from four"
+     },
+     {
+      "type": "mcq",
+      "level": 2,
+      "format": "compare two rates per unit, choose which is greater"
+     },
+     {
+      "type": "structured",
+      "level": 3,
+      "format": "word problem: population density of a region with working and rounding to whole numbers, plus a comparison"
+     },
+     {
+      "type": "mcq",
+      "level": 2,
+      "format": "unit rate from a table with one unit and several units, pick the value"
+     },
+     {
+      "type": "structured",
+      "level": 3,
+      "format": "missing day's value from a target average over a week, show your working",
+      "diagram": "model"
+     },
+     {
+      "type": "short",
+      "level": 2,
+      "format": "amount per unit from a total and a time, give the answer in a whole number"
+     },
+     {
+      "type": "structured",
+      "level": 4,
+      "format": "compare two situations with different groups and areas, show working and state which is more crowded",
+      "diagram": "shape"
+     },
+     {
+      "type": "structured",
+      "level": 3,
+      "format": "mean from a frequency table of values and counts, show working and round to one decimal place"
+     }
+    ]
+   }
+  ]
  }
 ]
