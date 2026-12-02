@@ -917,8 +917,11 @@ function renderChapters(openSplit = -1) {
    Every question in the book's bank with its answer; tick the bad ones and delete them. Phones that already have the
    book drop them at their next library check (the catalog's rev is bumped); a child's own record of a deleted question goes too. */
 // questions write tables as markdown (| a | b |): show them as real tables
+// blanks ("? × 10", "□", "[A]") shown as boxes, as in the app
+const QBOX = 'display:inline-block;min-width:1.4em;height:1.2em;border:2px solid #2F6FD6;border-radius:4px;vertical-align:-.2em;color:#2F6FD6;font-size:.85em;text-align:center;line-height:1.1em';
+const boxText = (h) => h.replace(/□|\[([A-F])\]|(^|[\s(=+\-−×÷])\?(?=[\s)=+\-−×÷,]|$)/gm, (m, letter, lead) => `${lead || ''}<span style="${QBOX}">${letter || ''}</span>`);
 const mdText = (t) => {
-  const out = [], lines = esc(t).split('\n'); let tbl = [];
+  const out = [], lines = boxText(esc(t)).split('\n'); let tbl = [];
   const cells = (l) => l.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
   const flush = () => { if (!tbl.length) return; const body = tbl.filter((l) => !/^\s*\|[\s:|-]+\|\s*$/.test(l));
     out.push(`<table style="border-collapse:collapse;margin:6px 0;white-space:normal">${body.map((l, k) => `<tr>${cells(l).map((c) => `<${k ? 'td' : 'th'} style="border:1px solid #DCE2EE;padding:3px 10px;text-align:left">${c}</${k ? 'td' : 'th'}>`).join('')}</tr>`).join('')}</table>`); tbl = []; };

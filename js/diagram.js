@@ -145,7 +145,7 @@ function chartSVG(d) {
 function modelSVG(d) {
   const braces = (d.braces || []).filter((b) => b && Array.isArray(b.rows) && b.text);
   const right = braces.some((b) => b.side === 'right');
-  const W = 380, LW = 70, RW = right ? 66 : 14, BH = 26, GAP = 12, BR = 28;
+  const W = 380, LW = Math.max(70, 12 + 7.2 * Math.max(...d.bars.map((b) => String(b.label || '').slice(0, 12).length))), RW = right ? 66 : 14, BH = 26, GAP = 12, BR = 28;
   const total = (b) => b.parts.reduce((a, p) => a + p.size, 0);
   const k = (W - LW - RW) / Math.max(...d.bars.map(total));
   const out = [], rowY = [];

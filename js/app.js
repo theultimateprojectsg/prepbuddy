@@ -11565,8 +11565,30 @@ function tidyMathIn(root) {
   const nodes = []; while (w.nextNode()) nodes.push(w.currentNode);
   for (const n of nodes) { const v = n.nodeValue; if (v.includes('$') || v.includes('{,}')) { const t = tidyMath(v); if (t !== v) n.nodeValue = t; } }
 }
+// Blanks in question text ("52.6 = ? × 10", "□", "[A]") drawn as boxes, so they stand out from the numbers (3 Dec 2026).
+const BLANK_RE = /□|\[([A-F])\]|(^|[\s(=+\-−×÷])\?(?=[\s)=+\-−×÷,]|$)/g;
+const QTEXT = '.stem, .q, .q-ctx, .ask, .givens li, .part .ph, .mprompt, .mlab, .pstem, .ppart, .opt, .qrev';
+function boxBlanks(root) {
+  const els = [...(root.matches && root.matches(QTEXT) ? [root] : []), ...root.querySelectorAll(QTEXT)];
+  for (const el of els) {
+    const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.parentElement && n.parentElement.closest('svg, .katex, .qbox, input, textarea, button.selchip') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
+    const nodes = []; while (walk.nextNode()) nodes.push(walk.currentNode);
+    for (const n of nodes) {
+      const v = n.nodeValue; if (v.includes('$')) continue;
+      BLANK_RE.lastIndex = 0; if (!BLANK_RE.test(v)) continue;
+      const frag = document.createDocumentFragment(); let last = 0; BLANK_RE.lastIndex = 0; let m;
+      while ((m = BLANK_RE.exec(v))) {
+        const lead = m[2] || ''; frag.append(v.slice(last, m.index) + lead);
+        const b = document.createElement('span'); b.className = 'qbox'; b.textContent = m[1] || ''; b.setAttribute('aria-label', m[1] ? `box ${m[1]}` : 'blank'); frag.append(b);
+        last = m.index + m[0].length;
+      }
+      frag.append(v.slice(last)); n.replaceWith(frag);
+    }
+  }
+}
 function renderMath(root) {
   if (!root || root.nodeType !== 1) return;
+  try { boxBlanks(root); } catch (e) {}
   if (/\$|\{,\}/.test(root.textContent || '')) tidyMathIn(root);
   if (!window.renderMathInElement) return;
   if (!/\$|\\\(/.test(root.textContent || '')) return;
