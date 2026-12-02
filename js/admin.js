@@ -1064,15 +1064,22 @@ async function renderMatchMake() {
     // notes: drop any sentence that repeats the book
     rc.notes = rc.notes.split(/(?<=[.!?。！？])\s*/).filter((x) => !copies(x, book)).join(' ');
     u.recipe = rc; u.ours = recipeText(u.title, rc, m.grade);
-    // the chapter's own mix (shaped like the book's exercises), else the standard one; 4 per request
+    // the chapter's own mix (shaped like the book's exercises), else the standard one; 4 per request.
+    // Many drafts fail the independent answer check, so keep going (up to 4 requests) until the chapter has 6.
     const mix = (rc.mix || []).length >= 4 ? rc.mix.slice(0, 8) : [...items, ...items];
-    for (let b = 0; b < 2; b++) {
-      const batch = mix.slice(b * 4, b * 4 + 4); if (!batch.length) break;
-      let gen = null; try { gen = await aiApi('generate', { title: u.title, text: u.ours, items: batch, kind, bookLevel: m.grade, lang: m.lang, avoid: u.qs.map((q) => q.stem || '').slice(0, 20) }); } catch (e) { continue; }
+    const batches = [mix.slice(0, 4), mix.slice(4, 8)].filter((b) => b.length);
+    u.why = { check: 0, shape: 0, copy: 0, error: 0 }; u.notes = [];
+    for (let r = 0; r < 4 && u.qs.length < 6; r++) {
+      const batch = batches[r % batches.length];
+      let gen = null; try { gen = await aiApi('generate', { title: u.title, text: u.ours, items: batch, kind, bookLevel: m.grade, lang: m.lang, avoid: u.qs.map((q) => q.stem || '').slice(0, 20) }); } catch (e) { u.why.error++; continue; }
       await Promise.all(((gen && gen.questions) || []).map(async (q, k) => {
-        if (q.figure || !okQ(q)) return;
-        if (copies(qText(q), book)) { dropped++; return; }
-        try { const v = await aiApi('verify', { title: u.title, text: u.ours, question: q }); if (v.passed) u.qs.push({ ...q, id: `m${tag}${i}${b}${k}` }); } catch (e) {}
+        if (q.figure || !okQ(q)) { u.why.shape++; return; }
+        if (copies(qText(q), book)) { dropped++; u.why.copy++; return; }
+        try {
+          const v = await aiApi('verify', { title: u.title, text: u.ours, question: q });
+          if (v.passed) u.qs.push({ ...q, id: `m${tag}${i}${r}${k}` });
+          else { u.why.check++; if (u.notes.length < 4) u.notes.push(`${(q.stem || (q.parts[0] || {}).prompt || '').slice(0, 90)} → ${(v.problems || []).join('; ').slice(0, 200)}`); }
+        } catch (e) { u.why.error++; }
       }));
     }
     made += u.qs.length;
@@ -1082,6 +1089,8 @@ async function renderMatchMake() {
   d.dropped = dropped;
   renderMatchReview();
 }
+// "· 7 failed the answer check · 1 badly formed": why a chapter has fewer questions than asked for
+const dropTxt = (u) => { const w = u.why || {}; return [w.check && `${w.check} failed the answer check`, w.shape && `${w.shape} badly formed`, w.copy && `${w.copy} too close to the book`, w.error && `${w.error} AI errors`].filter(Boolean).map((x) => ` · ${x}`).join(''); };
 function renderMatchReview(msg) {
   const d = draft, m = d.match, ok = d.units.filter((u) => u.recipe);
   const total = ok.reduce((a, u) => a + u.qs.length, 0);
@@ -1089,11 +1098,12 @@ function renderMatchReview(msg) {
   <div class="card">
     <h2>${esc(m.series)}</h2>
     <p class="hint" style="margin:0">${m.city === 'SG' ? 'Singapore' : 'Hong Kong'} · ${esc(m.grade)} ${esc(m.subject)} · ${ok.length} of ${d.units.length} chapters · ${total} original questions${d.dropped ? ` · ${d.dropped} dropped because they repeated the book` : ''}${m.schools.length ? ` · schools: ${esc(m.schools.join(', '))}` : ''}</p>
-    <p class="hint">Check the skills match the chapter and a few questions read well. Only what you see here is published (no book text).</p>
-    ${d.units.map((u, i) => `<details class="chap" ${i === 0 ? 'open' : ''}><summary><b>${i + 1}. ${esc(u.title)}</b> <span class="hint" style="margin:0">${u.recipe ? `${u.recipe.skills.length} skills · ${u.qs.length} questions` : `<span style="color:#B3261E">failed: ${esc(u.err || 'unknown')}</span>`}</span></summary>
+    <p class="hint">Skills taught = what the AI found the chapter teaches (open a chapter to check them). Every question is answered again by a second AI and dropped if it disagrees with the answer key or the question is unclear; “Add more questions” in the Library tops up later. Only what you see here is published (no book text).</p>
+    ${d.units.map((u, i) => `<details class="chap" ${i === 0 ? 'open' : ''}><summary><b>${i + 1}. ${esc(u.title)}</b> <span class="hint" style="margin:0">${u.recipe ? `${u.recipe.skills.length} skills taught · ${u.qs.length} question${u.qs.length === 1 ? '' : 's'} passed${dropTxt(u)}` : `<span style="color:#B3261E">failed: ${esc(u.err || 'unknown')}</span>`}</span></summary>
       ${u.recipe ? `<ul style="margin:6px 0 8px 18px;padding:0">${u.recipe.skills.map((k) => `<li><b>${esc(k.name)}</b>: ${esc(k.detail)}</li>`).join('')}</ul>
         ${u.recipe.formats.length ? `<p class="hint" style="margin:0 0 6px">Formats in the book: ${esc(u.recipe.formats.join('; '))}</p>` : ''}
         ${(u.recipe.mix || []).length ? `<p class="hint" style="margin:0 0 6px">Question mix: ${esc(u.recipe.mix.map((x) => `${{ mcq: 'multiple choice', short: 'short answer', structured: 'multi-part', essay: 'writing' }[x.type]} (${x.format})`).join(' · '))}</p>` : ''}
+        ${(u.notes || []).length ? `<p class="hint" style="margin:0 0 6px">Why some were dropped (the checker's notes):<br>${u.notes.map((x) => esc(x)).join('<br>')}</p>` : ''}
         ${u.qs.slice(0, 3).map((q) => `<div style="border:1px solid #DCE2EE;border-radius:10px;padding:8px 10px;margin:6px 0"><b>${esc(q.stem || (q.parts[0] || {}).prompt || '')}</b>${q.options ? `<ol type="A" style="margin:4px 0 0 18px;padding:0">${q.options.map((o, k) => `<li ${'ABCD'[k] === q.correct_option ? 'style="font-weight:700;color:#1E7A50"' : ''}>${esc(o)}</li>`).join('')}</ol>` : ''}${(q.parts || []).length ? `<div class="hint" style="margin:4px 0 0">${q.parts.map((p) => `${esc(p.prompt)} (${p.marks})`).join(' · ')}</div>` : ''}</div>`).join('')}` : ''}
     </details>`).join('')}
     ${msg ? `<div class="err">${esc(msg)}</div>` : ''}
