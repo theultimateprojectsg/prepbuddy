@@ -9955,6 +9955,7 @@ async function doFill(book, unit, job) {
         try { v = await api('verify', { title, text, question: qForServer(q), figure: figB64(q) }); }
         catch (e) { if (e.status === 401) { stop = true; throw e; } return; }
         if (!v.passed || !usable(q)) return;
+        if (v.level) q.level = v.level; // the checker's level, when the label was wrong
         q.id = `${book.id}:${unit.id}:${uid()}`;
         q.section = title;
         q.pages = unit.startPage ? `${unit.startPage}-${unit.endPage}` : '';
@@ -10308,7 +10309,7 @@ async function makeDrill(q, idea, types, n = 2) {
   const gen = await api('generate', { title, text, items, avoid, target: idea, kind: await kindOfId(q.id), bookLevel: await levelOfId(q.id), lang: langOf(text) });
   const checked = await Promise.all((gen.questions || []).map((x) =>
     api('verify', { title, text, question: x }).then((v) => ({ x, v })).catch((e) => { if (e.status === 401) throw e; return { x, v: { passed: false } }; })));
-  const passed = checked.filter((c) => c.v.passed && usable(c.x)).map((c) => c.x);
+  const passed = checked.filter((c) => c.v.passed && usable(c.x)).map((c) => (c.v.level ? Object.assign(c.x, { level: c.v.level }) : c.x));
   passed.forEach((x) => { x.id = `${bookId}:${unitId}:${uid()}`; x.section = title; x.pages = q.pages; x.drillOf = q.id; });
   if (passed.length) {
     await addToBank(bookId, unitId, passed);

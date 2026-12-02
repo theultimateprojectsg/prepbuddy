@@ -1110,7 +1110,7 @@ async function renderMatchMake() {
         if (cp) { dropped++; u.why.copy++; if (u.notes.length < 6) u.notes.push(`${(q.stem || (q.parts[0] || {}).prompt || '').slice(0, 90)} → same words as the book: “${cp}”`); return; }
         try {
           const v = await aiApi('verify', { title: u.title, text: u.ours, question: q });
-          if (v.passed) u.qs.push({ ...q, id: `m${tag}${i}${r}${k}` });
+          if (v.passed) u.qs.push({ ...q, ...(v.level ? { level: v.level } : {}), id: `m${tag}${i}${r}${k}` });
           else { u.why.check++; if (u.notes.length < 4) u.notes.push(`${(q.stem || (q.parts[0] || {}).prompt || '').slice(0, 90)} → ${(v.problems || []).join('; ').slice(0, 200)}`); }
         } catch (e) { u.why.error++; }
       }));
@@ -1352,7 +1352,7 @@ async function makeBank(entry, units, existing = {}) {
     const passed = [];
     await Promise.all(qs.map(async (q, k) => {
       if (q.figure || !okQ(q)) return;
-      try { const v = await aiApi('verify', { title: u.title, text: u.text, question: q }); if (v.passed) passed.push({ ...q, id: `s${tag}${k}` }); } catch (e) {}
+      try { const v = await aiApi('verify', { title: u.title, text: u.text, question: q }); if (v.passed) passed.push({ ...q, ...(v.level ? { level: v.level } : {}), id: `s${tag}${k}` }); } catch (e) {}
     }));
     if (passed.length) { bank[u.id] = [...(bank[u.id] || []), ...passed]; made += passed.length; }
   };

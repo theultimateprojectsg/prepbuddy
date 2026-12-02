@@ -1,6 +1,6 @@
 // POST /api/verify
 // body: { title, text, question }
-// returns: { passed: boolean, problems: [string] }
+// returns: { passed: boolean, problems: [string], level?: the level it really is (relabel the question) }
 // Two independent passes: answer blind (without the key), then judge the key against the section.
 
 const { VERIFY_SYSTEM, callTool, sectionBlock, questionForChecker, formatProblems, handler, httpError } = require('../lib/claude');
@@ -37,11 +37,13 @@ module.exports = handler(async (body, usage) => {
   });
   if (!check.key_correct) problems.push('answer key disputed');
   if (!check.unambiguous) problems.push('ambiguous');
-  if (!check.level_ok) problems.push('level mismatch');
+  // a wrong level label is not a reason to throw a good question away: it is relabelled instead (3 Dec 2026)
+  const lv = Math.round(Number(check.actual_level));
+  const level = !check.level_ok && lv >= 1 && lv <= 4 && lv !== q.level ? lv : undefined;
   if (check.self_contained === false) problems.push('not self-contained');
   if (check.fully_specified === false) problems.push('missing a condition (could be read another way)');
   if (fig.length && check.figure_complete === false) problems.push('figure cut off or unreadable');
   if (problems.length && check.problems) problems.push('checker notes: ' + check.problems);
 
-  return { passed: problems.length === 0, problems };
+  return { passed: problems.length === 0, problems, ...(level ? { level } : {}) };
 });
