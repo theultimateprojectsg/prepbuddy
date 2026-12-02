@@ -46,12 +46,15 @@ guess, and the first lines of every PDF page.
 - If there is no contents page, use the chapter headings printed on the pages themselves.`;
 module.exports = handler(async (body, usage) => {
   if (body.mode === 'recipe') {
+    // pages of the chapter that have diagrams (looked at only, never saved): to see which pictures its exercises use
+    const pics = (Array.isArray(body.images) ? body.images : []).filter((x) => typeof x === 'string' && x.length < 900000).slice(0, 4);
     const grade = String(body.grade || '').slice(0, 20), city = body.city === 'SG' ? 'Singapore (MOE syllabus)' : 'Hong Kong (EDB curriculum)';
     const out = await callTool({
       system: RECIPE_RULES,
       sectionBlock: sectionBlock(body.title || 'Chapter', body.text),
-      instruction: `This chapter is from a ${grade} ${String(body.subject || '').slice(0, 40)} textbook used in ${city}${body.series ? ` (${String(body.series).slice(0, 80)})` : ''}. Describe what it teaches. Write in ${({ 'zh-HK': 'Traditional Chinese as used in Hong Kong schools (standard written Chinese)', 'zh-SG': 'Simplified Chinese as used in Singapore schools', ms: 'standard Malay as used in Singapore schools', ta: 'standard written Tamil as used in Singapore schools' })[body.lang] || 'British English'}.`,
+      instruction: `This chapter is from a ${grade} ${String(body.subject || '').slice(0, 40)} textbook used in ${city}${body.series ? ` (${String(body.series).slice(0, 80)})` : ''}. Describe what it teaches.${pics.length ? ` The ${pics.length} attached image(s) are pages of this chapter that have diagrams: look at them ONLY to see which kinds of pictures its examples and exercises use (bar models, shapes, graphs and so on) and set each mix item's diagram to match. Never copy anything from them.` : ''} Write in ${({ 'zh-HK': 'Traditional Chinese as used in Hong Kong schools (standard written Chinese)', 'zh-SG': 'Simplified Chinese as used in Singapore schools', ms: 'standard Malay as used in Singapore schools', ta: 'standard written Tamil as used in Singapore schools' })[body.lang] || 'British English'}.`,
       toolName: 'save_recipe',
+      images: pics,
       maxTokens: 4000,
       usage,
       force: true,

@@ -3,6 +3,8 @@
 // d = { kind: 'shape', shapes: [{ points: [[x, y]…], shaded, closed }], side_labels: [{ from, to, text }],
 //       labels: [{ at, text }], grid, right_angle_marks, not_to_scale }
 //   | { kind: 'bar' | 'line', title, x_label, y_label, categories: [..], values: [..], hidden: [index…] }
+//   | { kind: 'model', bars: [{ label, parts: [{ size, text, shaded }] }], braces: [{ rows: [from, to], start, end, text, side }] }
+//     (the Singapore bar model: rows of bars split into parts, with braces for totals and differences)
 
 const INK = '#1B2540', SOFT = '#C9D8F5', GRID = '#DCE2EE';
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -12,13 +14,14 @@ const pt = (p) => Array.isArray(p) && p.length >= 2 && num(p[0]) && num(p[1]);
 export function diagramOK(d) {
   if (!d || typeof d !== 'object') return false;
   if (d.kind === 'shape') return Array.isArray(d.shapes) && d.shapes.length > 0 && d.shapes.every((s) => s && Array.isArray(s.points) && s.points.length >= 2 && s.points.every(pt));
+  if (d.kind === 'model') return Array.isArray(d.bars) && d.bars.length > 0 && d.bars.every((b) => b && Array.isArray(b.parts) && b.parts.length > 0 && b.parts.every((p) => p && num(p.size) && p.size > 0));
   if (d.kind === 'bar' || d.kind === 'line') return Array.isArray(d.categories) && Array.isArray(d.values) && d.categories.length >= 2 && d.categories.length === d.values.length && d.values.every(num);
   return false;
 }
 
 export function diagramSVG(d) {
   if (!diagramOK(d)) return '';
-  return d.kind === 'shape' ? shapeSVG(d) : chartSVG(d);
+  return d.kind === 'shape' ? shapeSVG(d) : d.kind === 'model' ? modelSVG(d) : chartSVG(d);
 }
 
 function shapeSVG(d) {
@@ -105,4 +108,51 @@ function chartSVG(d) {
   if (d.y_label) out.push(`<text transform="translate(13 ${(T + H - B) / 2}) rotate(-90)" text-anchor="middle" font-size="11.5" font-weight="600" fill="${INK}">${esc(d.y_label)}</text>`);
   if (d.title) out.push(`<text x="${(L + W - R) / 2}" y="17" text-anchor="middle" font-size="13" font-weight="700" fill="${INK}">${esc(d.title)}</text>`);
   return `<svg class="qdiag" viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${Math.min(640, W + 60)}px" role="img" aria-label="${esc(d.title || (d.kind === 'bar' ? 'Bar graph' : 'Line graph'))}">${out.join('')}</svg>`;
+}
+
+// The bar model: one row per bar (label on the left), parts drawn to scale, braces above/below a row or on the right
+// across several rows (a total).
+function modelSVG(d) {
+  const braces = (d.braces || []).filter((b) => b && Array.isArray(b.rows) && b.text);
+  const right = braces.some((b) => b.side === 'right');
+  const W = 380, LW = 70, RW = right ? 66 : 14, BH = 26, GAP = 12, BR = 28;
+  const total = (b) => b.parts.reduce((a, p) => a + p.size, 0);
+  const k = (W - LW - RW) / Math.max(...d.bars.map(total));
+  const out = [], rowY = [];
+  let y = 8;
+  d.bars.forEach((b, i) => {
+    if (braces.some((x) => x.side === 'above' && x.rows[0] === i)) y += BR;
+    rowY[i] = y; y += BH;
+    if (braces.some((x) => x.side === 'below' && (x.rows[1] ?? x.rows[0]) === i)) y += BR;
+    y += GAP;
+  });
+  const H = y;
+  d.bars.forEach((b, i) => {
+    const yy = rowY[i];
+    out.push(`<text x="${LW - 8}" y="${yy + BH / 2 + 4}" text-anchor="end" font-size="12.5" font-weight="600" fill="${INK}">${esc(String(b.label || '').slice(0, 12))}</text>`);
+    let x = LW;
+    for (const p of b.parts) {
+      const w = p.size * k;
+      out.push(`<rect x="${x.toFixed(1)}" y="${yy}" width="${w.toFixed(1)}" height="${BH}" fill="${p.shaded ? SOFT : '#fff'}" stroke="${INK}" stroke-width="1.4"/>`);
+      if (p.text) out.push(`<text x="${(x + w / 2).toFixed(1)}" y="${yy + BH / 2 + 4}" text-anchor="middle" font-size="11.5" fill="${INK}">${esc(String(p.text).slice(0, 14))}</text>`);
+      x += w;
+    }
+  });
+  const hBrace = (x1, x2, yb, dir) => { const m = (x1 + x2) / 2, r = Math.min(6, (x2 - x1) / 4), e = yb + dir * 6, t = yb + dir * 11;
+    return `M${x1} ${yb} Q${x1} ${e} ${x1 + r} ${e} L${m - r} ${e} Q${m} ${e} ${m} ${t} Q${m} ${e} ${m + r} ${e} L${x2 - r} ${e} Q${x2} ${e} ${x2} ${yb}`; };
+  for (const b of braces) {
+    const r0 = Math.max(0, Math.min(d.bars.length - 1, b.rows[0])), r1 = Math.max(r0, Math.min(d.bars.length - 1, b.rows[1] ?? r0));
+    if (b.side === 'right') {
+      const x = LW + Math.max(...d.bars.slice(r0, r1 + 1).map(total)) * k + 6, y1 = rowY[r0], y2 = rowY[r1] + BH, m = (y1 + y2) / 2;
+      out.push(`<path d="M${x} ${y1} Q${x + 6} ${y1} ${x + 6} ${y1 + 6} L${x + 6} ${m - 6} Q${x + 6} ${m} ${x + 11} ${m} Q${x + 6} ${m} ${x + 6} ${m + 6} L${x + 6} ${y2 - 6} Q${x + 6} ${y2} ${x} ${y2}" fill="none" stroke="${INK}" stroke-width="1.3"/>`);
+      out.push(`<text x="${x + 15}" y="${m + 4}" font-size="12.5" font-weight="600" fill="${INK}">${esc(String(b.text).slice(0, 14))}</text>`);
+      continue;
+    }
+    if (!num(b.start) || !num(b.end) || b.end <= b.start) continue;
+    const up = b.side !== 'below', row = up ? r0 : r1, yb = up ? rowY[row] - 3 : rowY[row] + BH + 3, dir = up ? -1 : 1;
+    const x1 = LW + b.start * k, x2 = LW + b.end * k;
+    out.push(`<path d="${hBrace(x1, x2, yb, dir)}" fill="none" stroke="${INK}" stroke-width="1.3"/>`);
+    out.push(`<text x="${((x1 + x2) / 2).toFixed(1)}" y="${up ? yb - 14 : yb + 22}" text-anchor="middle" font-size="12.5" font-weight="600" fill="${INK}">${esc(String(b.text).slice(0, 16))}</text>`);
+  }
+  return `<svg class="qdiag" viewBox="0 0 ${W} ${H}" width="100%" style="max-width:460px" role="img" aria-label="Bar model">${out.join('')}</svg>`;
 }

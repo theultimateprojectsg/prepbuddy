@@ -5,7 +5,7 @@
 const { GRADES, band } = require('../lib/learner');
 const { levelText, langNote, kindNote, primaryEnRules, KIND_RULES, LEVELS, GEN_SYSTEM, FIGURE_RULES, DIAGRAM_RULES, cleanDiagram, callTool, sectionBlock, handler, httpError } = require('../lib/claude');
 
-const DRAW = { shape: 'a labelled shape (kind "shape")', bar: 'a bar graph (kind "bar")', line: 'a line graph (kind "line")' };
+const DRAW = { shape: 'a labelled shape (kind "shape")', bar: 'a bar graph (kind "bar")', line: 'a line graph (kind "line")', model: 'a bar model (kind "model")' };
 const TYPES = { mcq: 'MCQ', graph: 'CHOOSE-THE-GRAPH', short: 'SHORT-ANSWER', structured: 'STRUCTURED', essay: 'ESSAY (extended writing)' };
 
 module.exports = handler(async (body, usage) => {

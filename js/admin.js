@@ -1030,8 +1030,11 @@ function renderMatchStart(msg) {
         const chars = (us) => us.reduce((a, u) => a + u.text.length, 0);
         if (t.length >= 2 && t.length <= 150 && chars(t) >= 0.6 * chars(units)) { units = t; method = 'ai'; }
       } catch (err) { /* keep the reader's own split */ }
-      units.forEach((u) => { delete u.figures; }); // no pictures from the book
-      draft = { fileName: file.name, title: meta.series, pageCount: book.pageCount, pageTexts: book.pageTexts, units, hidden: [], lang: meta.lang, method, match: meta };
+      // Pages with diagrams are kept in this browser only, so the AI can SEE which kinds of pictures each chapter uses
+      // (bar models, shapes, graphs). They are never saved or published: matching books carry no pictures from the book.
+      const pics = {}; book.units.forEach((u) => (u.figures || []).forEach((f) => { if (f.img) pics[f.page] = f.img; }));
+      units.forEach((u) => { delete u.figures; });
+      draft = { fileName: file.name, title: meta.series, pageCount: book.pageCount, pageTexts: book.pageTexts, units, hidden: [], lang: meta.lang, method, match: meta, pics };
       renderChapters();
     } catch (err) { renderMatchStart(err.message || 'That PDF could not be read.'); }
   };
@@ -1058,10 +1061,15 @@ async function renderMatchMake() {
   const kind = guessKind(m.subject), items = starterItems({ kind, lang: m.lang, level: m.grade });
   let next = 0, done = 0, made = 0, dropped = 0;
   const tag = Date.now().toString(36).slice(-4);
+  // up to 4 of the chapter's diagram pages, spread through it (JPEG base64; looked at, never kept)
+  const picsOf = (u) => { const ps = Object.keys(d.pics || {}).map(Number).filter((p) => p >= u.startPage && p <= u.endPage).sort((a, b) => a - b);
+    const pick = ps.length <= 4 ? ps : [0, 1, 2, 3].map((k) => ps[Math.round(k * (ps.length - 1) / 3)]);
+    let room = 3200000; // keep the request well under the server's 4.5 MB limit
+    return pick.map((p) => d.pics[p].split(',')[1]).filter((x) => x && x.length < 900000 && (room -= x.length) >= 0); };
   const one = async (u, i) => {
     u.recipe = null; u.qs = [];
     let rc = null;
-    for (let t = 1; t <= 2 && !rc; t++) { try { rc = (await aiApi('chapters', { mode: 'recipe', title: u.title, text: u.text, grade: m.grade, subject: m.subject, series: m.series, city: m.city, lang: m.lang })).recipe; } catch (e) { if (t === 2) { u.err = e.message; return; } } }
+    for (let t = 1; t <= 2 && !rc; t++) { try { rc = (await aiApi('chapters', { mode: 'recipe', title: u.title, text: u.text, grade: m.grade, subject: m.subject, series: m.series, city: m.city, lang: m.lang, images: picsOf(u) })).recipe; } catch (e) { if (t === 2) { u.err = e.message; return; } } }
     if (!rc || !rc.skills.length) { u.err = 'No skills found'; return; }
     // notes: drop any sentence that repeats the book
     rc.notes = rc.notes.split(/(?<=[.!?。！？])\s*/).filter((x) => !copies(x, book)).join(' ');
