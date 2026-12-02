@@ -23,6 +23,8 @@ WITHOUT the book. Copyright rules (strict):
   numbers and scenarios from it. Describe skills and ideas in your own words.
 - The notes must use your own new examples (new names, new numbers, new sentences) and stay at the book's grade level.
 - Key words are single subject terms only (no phrases from the book's texts).
+- For maths, say in each mix item whether it needs a picture the app can draw (a labelled shape, a bar graph or a line graph);
+  the app cannot draw circles, solids, clocks, pie charts or pictures of objects.
 - Formats describe the KIND of exercise generically, never its content. The mix copies the SHAPE of the book's exercises
   (type, number of blanks or parts, level), never their content.
 Write in the language named in the request.`;

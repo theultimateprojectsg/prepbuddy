@@ -1,0 +1,108 @@
+// Diagrams the AI describes as numbers and the app draws (2 Dec 2026): labelled shapes, bar graphs and line graphs.
+// The AI never draws: it gives coordinates and values, so the picture is always neat and the checker can read it.
+// d = { kind: 'shape', shapes: [{ points: [[x, y]…], shaded, closed }], side_labels: [{ from, to, text }],
+//       labels: [{ at, text }], grid, right_angle_marks, not_to_scale }
+//   | { kind: 'bar' | 'line', title, x_label, y_label, categories: [..], values: [..], hidden: [index…] }
+
+const INK = '#1B2540', SOFT = '#C9D8F5', GRID = '#DCE2EE';
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const num = (x) => typeof x === 'number' && Number.isFinite(x);
+const pt = (p) => Array.isArray(p) && p.length >= 2 && num(p[0]) && num(p[1]);
+
+export function diagramOK(d) {
+  if (!d || typeof d !== 'object') return false;
+  if (d.kind === 'shape') return Array.isArray(d.shapes) && d.shapes.length > 0 && d.shapes.every((s) => s && Array.isArray(s.points) && s.points.length >= 2 && s.points.every(pt));
+  if (d.kind === 'bar' || d.kind === 'line') return Array.isArray(d.categories) && Array.isArray(d.values) && d.categories.length >= 2 && d.categories.length === d.values.length && d.values.every(num);
+  return false;
+}
+
+export function diagramSVG(d) {
+  if (!diagramOK(d)) return '';
+  return d.kind === 'shape' ? shapeSVG(d) : chartSVG(d);
+}
+
+function shapeSVG(d) {
+  const W = 320, H = 240, PAD = 34;
+  const all = [...d.shapes.flatMap((s) => s.points), ...(d.side_labels || []).flatMap((l) => [l.from, l.to]), ...(d.labels || []).map((l) => l.at)].filter(pt);
+  const xs = all.map((p) => p[0]), ys = all.map((p) => p[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const k = Math.min((W - 2 * PAD) / Math.max(1e-9, x1 - x0 || 1), (H - 2 * PAD) / Math.max(1e-9, y1 - y0 || 1));
+  const ox = (W - (x1 - x0) * k) / 2, oy = (H - (y1 - y0) * k) / 2;
+  const X = (x) => ox + (x - x0) * k, Y = (y) => H - oy - (y - y0) * k; // y up, like maths
+  const out = [];
+  // a square grid behind (area by counting squares, shapes on a grid)
+  if (d.grid && x1 - x0 <= 30 && y1 - y0 <= 30) {
+    for (let x = Math.floor(x0); x <= Math.ceil(x1); x++) out.push(`<line x1="${X(x)}" y1="${Y(Math.floor(y0))}" x2="${X(x)}" y2="${Y(Math.ceil(y1))}" stroke="${GRID}" stroke-width="1"/>`);
+    for (let y = Math.floor(y0); y <= Math.ceil(y1); y++) out.push(`<line x1="${X(Math.floor(x0))}" y1="${Y(y)}" x2="${X(Math.ceil(x1))}" y2="${Y(y)}" stroke="${GRID}" stroke-width="1"/>`);
+  }
+  const P = (p) => `${X(p[0]).toFixed(1)} ${Y(p[1]).toFixed(1)}`;
+  for (const s of d.shapes) {
+    const closed = s.closed !== false && s.points.length >= 3;
+    out.push(`<path d="M${s.points.map(P).join(' L')}${closed ? ' Z' : ''}" fill="${s.shaded && closed ? SOFT : 'none'}" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/>`);
+  }
+  // right-angle marks at square corners of closed shapes
+  if (d.right_angle_marks) for (const s of d.shapes) {
+    if (s.closed === false || s.points.length < 3) continue;
+    const n = s.points.length;
+    // orientation of the shape (screen coordinates), so inside (reflex) corners get no mark
+    const area = s.points.reduce((a, p, i) => { const q = s.points[(i + 1) % n]; return a + X(p[0]) * Y(q[1]) - X(q[0]) * Y(p[1]); }, 0);
+    s.points.forEach((p, i) => {
+      const a = s.points[(i + n - 1) % n], b = s.points[(i + 1) % n];
+      const u = [X(a[0]) - X(p[0]), Y(a[1]) - Y(p[1])], v = [X(b[0]) - X(p[0]), Y(b[1]) - Y(p[1])];
+      const lu = Math.hypot(...u), lv = Math.hypot(...v); if (!lu || !lv) return;
+      if (Math.abs((u[0] * v[0] + u[1] * v[1]) / (lu * lv)) > 0.02) return;
+      const turn = (X(p[0]) - X(a[0])) * (Y(b[1]) - Y(p[1])) - (Y(p[1]) - Y(a[1])) * (X(b[0]) - X(p[0]));
+      if (turn * area < 0) return; // a reflex corner
+      const m = 9, c = [X(p[0]), Y(p[1])], e1 = [c[0] + u[0] / lu * m, c[1] + u[1] / lu * m], e2 = [c[0] + v[0] / lv * m, c[1] + v[1] / lv * m];
+      out.push(`<path d="M${e1[0].toFixed(1)} ${e1[1].toFixed(1)} L${(e1[0] + e2[0] - c[0]).toFixed(1)} ${(e1[1] + e2[1] - c[1]).toFixed(1)} L${e2[0].toFixed(1)} ${e2[1].toFixed(1)}" fill="none" stroke="${INK}" stroke-width="1.2"/>`);
+    });
+  }
+  // side labels sit just outside the middle of the side (away from the shapes' centre)
+  const cx = X((x0 + x1) / 2), cy = Y((y0 + y1) / 2);
+  for (const l of d.side_labels || []) {
+    if (!pt(l.from) || !pt(l.to)) continue;
+    const mx = (X(l.from[0]) + X(l.to[0])) / 2, my = (Y(l.from[1]) + Y(l.to[1])) / 2;
+    let nx = -(Y(l.to[1]) - Y(l.from[1])), ny = X(l.to[0]) - X(l.from[0]); const ln = Math.hypot(nx, ny) || 1; nx /= ln; ny /= ln;
+    if (nx * (mx - cx) + ny * (my - cy) < 0) { nx = -nx; ny = -ny; }
+    // upright sides: text beside the line (start/end anchored); flat sides: centred above or below
+    const side = Math.abs(nx) > 0.7, anchor = side ? (nx > 0 ? 'start' : 'end') : 'middle';
+    const tx = side ? mx + nx * 7 : mx + nx * 12, ty = side ? my + ny * 7 + 4 : my + (ny > 0 ? 17 : -7);
+    out.push(`<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="${anchor}" font-size="12.5" fill="${INK}">${esc(l.text)}</text>`);
+  }
+  for (const l of d.labels || []) if (pt(l.at)) out.push(`<text x="${X(l.at[0]).toFixed(1)}" y="${(Y(l.at[1]) + 4).toFixed(1)}" text-anchor="middle" font-size="12.5" font-weight="600" fill="${INK}">${esc(l.text)}</text>`);
+  if (d.not_to_scale) out.push(`<text x="${W - 4}" y="${H - 4}" text-anchor="end" font-size="10" font-style="italic" fill="#5B6478">Not drawn to scale</text>`);
+  return `<svg class="qdiag" viewBox="0 0 ${W} ${H}" width="100%" style="max-width:420px" role="img" aria-label="Figure for this question">${out.join('')}</svg>`;
+}
+
+// a tidy axis: 0 to a round number, 4-6 steps of 1, 2, 5, 10, 20, 25, 50…
+function niceAxis(max) {
+  const raw = Math.max(1, max) / 5, mag = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => s >= raw) || 10 * mag;
+  return { step, top: Math.ceil(max / step) * step || step };
+}
+
+function chartSVG(d) {
+  const n = d.categories.length, W = Math.max(300, 46 * n + 70), H = 240, L = 50, R = 12, T = d.title ? 28 : 12, B = 46;
+  const hidden = new Set((d.hidden || []).filter(Number.isInteger));
+  const { step, top } = niceAxis(Math.max(...d.values));
+  const Y = (v) => H - B - v / top * (H - B - T), bw = (W - L - R) / n;
+  const out = [];
+  for (let v = 0; v <= top + 1e-9; v += step) {
+    out.push(`<line x1="${L}" y1="${Y(v).toFixed(1)}" x2="${W - R}" y2="${Y(v).toFixed(1)}" stroke="${GRID}" stroke-width="1"/>`);
+    out.push(`<text x="${L - 6}" y="${(Y(v) + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="${INK}">${+v.toFixed(2)}</text>`);
+  }
+  const mid = (i) => L + bw * (i + 0.5);
+  if (d.kind === 'bar') {
+    d.values.forEach((v, i) => { if (!hidden.has(i)) out.push(`<rect x="${(mid(i) - bw * 0.32).toFixed(1)}" y="${Y(v).toFixed(1)}" width="${(bw * 0.64).toFixed(1)}" height="${(Y(0) - Y(v)).toFixed(1)}" fill="#7FA6E8" stroke="${INK}" stroke-width="1"/>`); });
+  } else {
+    const pts = d.values.map((v, i) => [i, v]).filter(([i]) => !hidden.has(i));
+    out.push(`<path d="${pts.map(([i, v], k) => `${k ? 'L' : 'M'}${mid(i).toFixed(1)} ${Y(v).toFixed(1)}`).join(' ')}" fill="none" stroke="#2F6FD6" stroke-width="2.2" stroke-linejoin="round"/>`);
+    pts.forEach(([i, v]) => out.push(`<circle cx="${mid(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="3.2" fill="#2F6FD6"/>`));
+  }
+  out.push(`<path d="M${L} ${T - 4}V${H - B}H${W - R}" fill="none" stroke="${INK}" stroke-width="1.4"/>`);
+  d.categories.forEach((c, i) => out.push(`<text x="${mid(i).toFixed(1)}" y="${H - B + 16}" text-anchor="middle" font-size="11" fill="${INK}">${esc(String(c).slice(0, 14))}</text>`));
+  if (d.x_label) out.push(`<text x="${(L + W - R) / 2}" y="${H - 8}" text-anchor="middle" font-size="11.5" font-weight="600" fill="${INK}">${esc(d.x_label)}</text>`);
+  if (d.y_label) out.push(`<text transform="translate(13 ${(T + H - B) / 2}) rotate(-90)" text-anchor="middle" font-size="11.5" font-weight="600" fill="${INK}">${esc(d.y_label)}</text>`);
+  if (d.title) out.push(`<text x="${(L + W - R) / 2}" y="17" text-anchor="middle" font-size="13" font-weight="700" fill="${INK}">${esc(d.title)}</text>`);
+  return `<svg class="qdiag" viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${Math.min(640, W + 60)}px" role="img" aria-label="${esc(d.title || (d.kind === 'bar' ? 'Bar graph' : 'Line graph'))}">${out.join('')}</svg>`;
+}

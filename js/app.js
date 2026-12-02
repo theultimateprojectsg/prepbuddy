@@ -3,6 +3,7 @@ import * as store from './store.js';
 import { DEMO_ID, installDemo, removeDemo } from './demo.js';
 import { buildReport, encodeReport, headline, weekTone, minutesOf, skillsHTML, REPORT_CSS, reportHTML, strongerHTML } from './report.js';
 import * as PG from './progress.js';
+import { diagramSVG } from './diagram.js';
 import { initLang, setLang, watch, LANG, LOCALE, setTranslator } from './i18n.js';
 import { startVoice, voiceSupported } from './voice.js';
 import { logoSVG, buddySVG, buddyFace, buddyFire } from './buddy.js';
@@ -7759,9 +7760,9 @@ async function renderProgress(PO = {}) {
       const longQ = withQ.filter(([, q]) => len(q) >= Math.max(cut, 220)).map(([e]) => e), shortQ = withQ.filter(([, q]) => len(q) < cut).map(([e]) => e);
       if (longQ.length >= 12 && shortQ.length >= 12) { const al = accP(longQ), as = accP(shortQ);
         if (as - al >= 20) add(52, card(PT('Tip', '小貼士'), 'blue', PT('Long questions are harder for you', '長題目比較難'), PT(`${al}% on long, wordy questions vs ${as}% on short ones. Underline the key words and what it’s asking before answering.`, `長題目 ${al}%，短題目 ${as}%。作答前先劃出關鍵字和題目要求。`), '', { ev: bars([[PT('Short questions', '短題目'), as, 'good'], [PT('Long questions', '長題目'), al, 'low']], PT('Last 30 days, first tries', '過去 30 日，第一次作答')), lead: PT('Tip:', '小貼士：'), why: PT('Underline the key words and what it’s asking before you answer.', '作答前先劃出關鍵字和題目要求。') }), false, ['blue', PT('Long questions are harder', '長題目比較難'), PT(`${al}% on long questions vs ${as}% on short ones.`, `長題目 ${al}%，短題目 ${as}%。`)]); }
-      const fig = withQ.filter(([, q]) => q.figure || (q.graphs && q.graphs.length)).map(([e]) => e), nof = withQ.filter(([, q]) => !(q.figure || (q.graphs && q.graphs.length))).map(([e]) => e);
+      const fig = withQ.filter(([, q]) => q.figure || q.diagram || (q.graphs && q.graphs.length)).map(([e]) => e), nof = withQ.filter(([, q]) => !(q.figure || q.diagram || (q.graphs && q.graphs.length))).map(([e]) => e);
       if (fig.length >= 8 && nof.length >= 20) { const af = accP(fig), an = accP(nof), tu = topUnit(fig);
-        if (an - af >= 25) add(50, card(PT('Tip', '小貼士'), 'blue', PT('Diagram questions are a weak spot', '圖表題是弱項'), PT(`${af}% on questions with a diagram vs ${an}% without. Read the labels and units on the diagram first.`, `有圖的題目 ${af}%，沒有圖的 ${an}%。先看清圖上的標籤和單位。`), btn(PT('Practise diagram questions', '練習圖表題'), () => { const dq = [...QM.values()].filter((q) => (q.figure || (q.graphs && q.graphs.length)) && !blocked(q)).sort((x, y) => ((local.stats[x.id] || {}).last ?? 0.5) - ((local.stats[y.id] || {}).last ?? 0.5)); runSet(dq.slice(0, 20), PT('Diagram questions', '圖表題'), 'weak')(); }, 'pv-btn soft'), { ev: bars([[PT('Without a diagram', '沒有圖'), an, 'good'], [PT('With a diagram', '有圖'), af, 'low']], PT('Last 30 days, first tries', '過去 30 日，第一次作答')), why: PT('Read the labels and units on the diagram before the question.', '先看清圖上的標籤和單位，再看題目。'), act: [PT('Practise diagram questions', '練習圖表題'), PT('Up to 20, weakest first', '最多 20 題，先做最弱的')] }), false, ['blue', PT('Diagram questions are a weak spot', '圖表題是弱項'), PT(`${af}% with a diagram vs ${an}% without.`, `有圖 ${af}%，沒有圖 ${an}%。`)]); }
+        if (an - af >= 25) add(50, card(PT('Tip', '小貼士'), 'blue', PT('Diagram questions are a weak spot', '圖表題是弱項'), PT(`${af}% on questions with a diagram vs ${an}% without. Read the labels and units on the diagram first.`, `有圖的題目 ${af}%，沒有圖的 ${an}%。先看清圖上的標籤和單位。`), btn(PT('Practise diagram questions', '練習圖表題'), () => { const dq = [...QM.values()].filter((q) => (q.figure || q.diagram || (q.graphs && q.graphs.length)) && !blocked(q)).sort((x, y) => ((local.stats[x.id] || {}).last ?? 0.5) - ((local.stats[y.id] || {}).last ?? 0.5)); runSet(dq.slice(0, 20), PT('Diagram questions', '圖表題'), 'weak')(); }, 'pv-btn soft'), { ev: bars([[PT('Without a diagram', '沒有圖'), an, 'good'], [PT('With a diagram', '有圖'), af, 'low']], PT('Last 30 days, first tries', '過去 30 日，第一次作答')), why: PT('Read the labels and units on the diagram before the question.', '先看清圖上的標籤和單位，再看題目。'), act: [PT('Practise diagram questions', '練習圖表題'), PT('Up to 20, weakest first', '最多 20 題，先做最弱的')] }), false, ['blue', PT('Diagram questions are a weak spot', '圖表題是弱項'), PT(`${af}% with a diagram vs ${an}% without.`, `有圖 ${af}%，沒有圖 ${an}%。`)]); }
     }
   }
   // 13. wins: a chapter that jumped this week, chapters newly mastered
@@ -9895,7 +9896,7 @@ function ensureFill(book, unit, want, types = 'mix', par = PARALLEL, adapt = fal
   const kp = KIND_PLANS[kindOfBook(book)];
   // matching books (2 Dec 2026): each chapter carries the mix of question types and formats its textbook uses
   // multiple-choice-only or written-only requests (some practice levels, chapter tests, mock exams) use the book's formats of that kind
-  const ownOf = (pick) => { const m = Array.isArray(unit.mix) && unit.mix.length >= 4 ? unit.mix.filter(pick) : []; return m.length ? m.map((x) => [x.level, x.type, x.format]) : null; };
+  const ownOf = (pick) => { const m = Array.isArray(unit.mix) && unit.mix.length >= 4 ? unit.mix.filter(pick) : []; return m.length ? m.map((x) => [x.level, x.type, x.format, x.diagram]) : null; };
   const own = types === 'mix' ? ownOf(() => true) : types === 'mcq' ? ownOf((x) => x.type === 'mcq') : types === 'written' ? ownOf((x) => x.type !== 'mcq') : null;
   const job = { want, made: 0, error: null, done: false, listeners: new Set(), plan: own || gradePlan((kp && kp[types]) || PLANS[types] || PLAN, types), par, adapt, diff };
   jobs.set(key, job);
@@ -9922,7 +9923,7 @@ async function doFill(book, unit, job) {
       const slot = started; started += BATCH;
       const d = job.adapt ? levelShift(book.id, unit.id) : 0;
       const R = DIFF_RANGE[job.diff];
-      const items = Array.from({ length: BATCH }, (_, k) => job.plan[(slot + k) % job.plan.length]).map(([level, type, format]) => ({ level: R ? Math.max(R[0], Math.min(R[1], level)) : type === 'essay' ? level : shiftLevel(level, d), type, ...(format ? { format } : {}) }));
+      const items = Array.from({ length: BATCH }, (_, k) => job.plan[(slot + k) % job.plan.length]).map(([level, type, format, diagram]) => ({ level: R ? Math.max(R[0], Math.min(R[1], level)) : type === 'essay' ? level : shiftLevel(level, d), type, ...(format ? { format } : {}), ...(diagram && diagram !== 'none' ? { diagram } : {}) }));
       const avoid = existing.map((q) => (q.stem + ' ' + (q.parts || []).map((p) => p.prompt).join(' ')).slice(0, 200));
       const batchNo = Math.floor(slot / BATCH);
       const focus = { part: (batchNo % job.par) + 1, of: job.par };
@@ -10571,7 +10572,8 @@ function cropFigure(pageUrl, box) {
     im.src = pageUrl;
   });
 }
-const figHTML = (q, cls = 'qfig') => (q.figure && q.figure.img ? `<figure class="${cls}"><img src="${q.figure.img}" alt="Diagram for this question"></figure>` : '');
+const figHTML = (q, cls = 'qfig') => (q.figure && q.figure.img ? `<figure class="${cls}"><img src="${q.figure.img}" alt="Diagram for this question"></figure>`
+  : q.diagram ? `<figure class="${cls}">${diagramSVG(q.diagram)}</figure>` : ''); // a drawn diagram (js/diagram.js)
 
 // On a laptop the answer panel sits beside the question, so Next and "Report a problem" go under the question
 // itself (where the eye already is) instead of at the bottom of the side panel.

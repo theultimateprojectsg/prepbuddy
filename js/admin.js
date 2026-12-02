@@ -1,6 +1,7 @@
 // PrepBuddy admin: add textbooks to the shared library, edit their details, or remove them.
 // Publishing saves the files to the GitHub repo in one commit (via /api/admin); Vercel then updates the site.
 
+import { diagramSVG } from './diagram.js';
 import { fit, LEVEL_B } from './progress.js';
 import { decodeReport } from './report.js';
 const $ = (id) => document.getElementById(id);
@@ -935,6 +936,7 @@ async function renderBank(book, note) {
     return `<div class="qrev" style="border:1px solid #DCE2EE;border-radius:10px;padding:10px 12px;margin:8px 0">
       <label class="check" style="float:right;margin:0;font-weight:600;color:#B3261E"><input type="checkbox" data-del="${esc(key)}"> Delete</label>
       <div class="hint" style="margin:0 0 4px">${esc(TYPE_NAME[q.type] || q.type)} · level ${esc(q.level || '?')}${q.format ? ` · <i>${esc(q.format)}</i>` : ''}</div>
+      ${q.diagram ? `<div style="background:#fff;border:1px solid #DCE2EE;border-radius:10px;padding:6px;margin:4px 0">${diagramSVG(q.diagram)}</div>` : ''}
       ${q.stem ? `<div style="white-space:pre-wrap"><b>${mdText(q.stem)}</b></div>` : ''}
       ${Array.isArray(q.options) && q.options.length ? `<ol type="A" style="margin:6px 0 0 20px;padding:0">${q.options.map((o, k) => `<li ${'ABCD'[k] === q.correct_option ? 'style="font-weight:700;color:#1E7A50"' : ''}>${esc(o)}${'ABCD'[k] === q.correct_option ? ' ✓' : ''}</li>`).join('')}</ol>` : ''}
       ${(q.parts || []).map((p) => `<div style="margin-top:6px"><div style="white-space:pre-wrap">${p.label ? `<b>${esc(p.label)}</b> ` : ''}${mdText(p.prompt)} <span class="hint">(${esc(p.marks)} mark${p.marks === 1 ? '' : 's'})</span></div>${(p.mark_scheme || []).length ? `<div class="hint" style="margin:2px 0 0">Answer: ${esc(p.mark_scheme.join(' · '))}</div>` : ''}</div>`).join('')}
@@ -1104,7 +1106,7 @@ function renderMatchReview(msg) {
         ${u.recipe.formats.length ? `<p class="hint" style="margin:0 0 6px">Formats in the book: ${esc(u.recipe.formats.join('; '))}</p>` : ''}
         ${(u.recipe.mix || []).length ? `<p class="hint" style="margin:0 0 6px">Question mix: ${esc(u.recipe.mix.map((x) => `${{ mcq: 'multiple choice', short: 'short answer', structured: 'multi-part', essay: 'writing' }[x.type]} (${x.format})`).join(' · '))}</p>` : ''}
         ${(u.notes || []).length ? `<p class="hint" style="margin:0 0 6px">Why some were dropped (the checker's notes):<br>${u.notes.map((x) => esc(x)).join('<br>')}</p>` : ''}
-        ${u.qs.slice(0, 3).map((q) => `<div style="border:1px solid #DCE2EE;border-radius:10px;padding:8px 10px;margin:6px 0"><b>${esc(q.stem || (q.parts[0] || {}).prompt || '')}</b>${q.options ? `<ol type="A" style="margin:4px 0 0 18px;padding:0">${q.options.map((o, k) => `<li ${'ABCD'[k] === q.correct_option ? 'style="font-weight:700;color:#1E7A50"' : ''}>${esc(o)}</li>`).join('')}</ol>` : ''}${(q.parts || []).length ? `<div class="hint" style="margin:4px 0 0">${q.parts.map((p) => `${esc(p.prompt)} (${p.marks})`).join(' · ')}</div>` : ''}</div>`).join('')}` : ''}
+        ${u.qs.slice(0, 3).map((q) => `<div style="border:1px solid #DCE2EE;border-radius:10px;padding:8px 10px;margin:6px 0">${q.diagram ? diagramSVG(q.diagram) : ''}<b>${esc(q.stem || (q.parts[0] || {}).prompt || '')}</b>${q.options ? `<ol type="A" style="margin:4px 0 0 18px;padding:0">${q.options.map((o, k) => `<li ${'ABCD'[k] === q.correct_option ? 'style="font-weight:700;color:#1E7A50"' : ''}>${esc(o)}</li>`).join('')}</ol>` : ''}${(q.parts || []).length ? `<div class="hint" style="margin:4px 0 0">${q.parts.map((p) => `${esc(p.prompt)} (${p.marks})`).join(' · ')}</div>` : ''}</div>`).join('')}` : ''}
     </details>`).join('')}
     ${msg ? `<div class="err">${esc(msg)}</div>` : ''}
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="btn" id="pub" ${ok.length ? '' : 'disabled'}>Publish (hidden from families until you choose who)</button><button class="btn ghost" id="redo">Make it again</button></div>

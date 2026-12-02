@@ -3,7 +3,7 @@
 // returns: { parts: [{ awarded: [index into mark_scheme], marks, feedback }], tip }
 //      or, for an essay: { essay: { criteria: [{ criterion, max, score, feedback }], improvements, tip }, total }
 
-const { HAND_RULES, langNote, MARK_RULES, MARK_KIND, ESSAY_RULES, callTool, sectionBlock, handler, httpError } = require('../lib/claude');
+const { HAND_RULES, langNote, MARK_RULES, MARK_KIND, ESSAY_RULES, callTool, sectionBlock, handler, httpError, diagramText } = require('../lib/claude');
 
 module.exports = handler(async (body, usage) => {
   const q = body.question;
@@ -49,7 +49,7 @@ module.exports = handler(async (body, usage) => {
   const out = await callTool({
     system: MARK_RULES + (MARK_KIND[body.kind] ? '\n' + MARK_KIND[body.kind] : '') + (hand ? '\n\n' + HAND_RULES : ''),
     sectionBlock: sectionBlock(body.title, body.text),
-    instruction: `<question>\n${q.stem ? q.stem + '\n\n' : ''}${partsText}\n</question>\n\nMark each part. In "awarded", list the numbers of the mark-scheme points earned.${langNote(body.lang, 'mark')}`,
+    instruction: `<question>\n${q.diagram ? diagramText(q.diagram) + '\n\n' : ''}${q.stem ? q.stem + '\n\n' : ''}${partsText}\n</question>\n\nMark each part. In "awarded", list the numbers of the mark-scheme points earned.${langNote(body.lang, 'mark')}`,
     toolName: 'mark',
     maxTokens: hand ? 3500 : 2000,
     usage,
