@@ -15,13 +15,17 @@ export function diagramOK(d) {
   if (!d || typeof d !== 'object') return false;
   if (d.kind === 'shape') return Array.isArray(d.shapes) && d.shapes.length > 0 && d.shapes.every((s) => s && Array.isArray(s.points) && s.points.length >= 2 && s.points.every(pt));
   if (d.kind === 'model') return Array.isArray(d.bars) && d.bars.length > 0 && d.bars.every((b) => b && Array.isArray(b.parts) && b.parts.length > 0 && b.parts.every((p) => p && num(p.size) && p.size > 0));
+  if (d.kind === 'numberline') return num(d.start) && num(d.end) && d.end > d.start && num(d.step) && d.step > 0 && (d.end - d.start) / d.step <= 60;
+  if (d.kind === 'fraction') return Array.isArray(d.fractions) && d.fractions.length > 0 && d.fractions.every((b) => b && num(b.parts) && b.parts >= 1);
+  if (d.kind === 'clock') return num(d.hour) && num(d.minute);
+  if (d.kind === 'measure') return ['ruler', 'jug', 'thermometer', 'scale'].includes(d.instrument) && num(d.min) && num(d.max) && d.max > d.min && num(d.step) && d.step > 0 && (d.max - d.min) / d.step <= 40 && num(d.value);
   if (d.kind === 'bar' || d.kind === 'line') return Array.isArray(d.categories) && Array.isArray(d.values) && d.categories.length >= 2 && d.categories.length === d.values.length && d.values.every(num);
   return false;
 }
 
 export function diagramSVG(d) {
   if (!diagramOK(d)) return '';
-  return d.kind === 'shape' ? shapeSVG(d) : d.kind === 'model' ? modelSVG(d) : chartSVG(d);
+  return ({ shape: shapeSVG, model: modelSVG, numberline: numberlineSVG, fraction: fractionSVG, clock: clockSVG, measure: measureSVG })[d.kind]?.(d) ?? chartSVG(d);
 }
 
 function shapeSVG(d) {
@@ -155,4 +159,99 @@ function modelSVG(d) {
     out.push(`<text x="${((x1 + x2) / 2).toFixed(1)}" y="${up ? yb - 14 : yb + 22}" text-anchor="middle" font-size="12.5" font-weight="600" fill="${INK}">${esc(String(b.text).slice(0, 16))}</text>`);
   }
   return `<svg class="qdiag" viewBox="0 0 ${W} ${H}" width="100%" style="max-width:460px" role="img" aria-label="Bar model">${out.join('')}</svg>`;
+}
+
+// ---------- number lines, fraction bars, clocks, measuring instruments (2 Dec 2026) ----------
+// numberline: { start, end, step, minor (small divisions per step), number_labels: 'all'|'ends'|'none', tick_labels: [text per major tick], points: [{ at, text }] }
+// fraction:   { fractions: [{ parts, shaded, label }] }   (every bar is the same whole)
+// clock:      { hour, minute }
+// measure:    { instrument: 'ruler'|'jug'|'thermometer'|'scale', min, max, step, minor, value, unit, start, label }
+const fmt = (v) => String(+(+v).toFixed(6));
+const majors = (a, b, st) => { const out = []; if (!(st > 0)) return out; const n = Math.round((b - a) / st); for (let i = 0; i <= n && i <= 60; i++) out.push(a + i * st); return out; };
+
+function numberlineSVG(d) {
+  const W = 420, H = 96, L = 24, R = 24, Yl = 54;
+  const X = (v) => L + (v - d.start) / (d.end - d.start) * (W - L - R);
+  const out = [`<path d="M${L - 10} ${Yl}H${W - R + 10}" stroke="${INK}" stroke-width="1.6"/>`,
+    `<path d="M${W - R + 4} ${Yl - 5}L${W - R + 12} ${Yl}L${W - R + 4} ${Yl + 5}" fill="none" stroke="${INK}" stroke-width="1.6"/>`];
+  const M = majors(d.start, d.end, d.step), minor = Math.max(0, Math.min(10, Math.round(d.minor || 0)));
+  M.forEach((v, i) => {
+    out.push(`<path d="M${X(v).toFixed(1)} ${Yl - 9}V${Yl + 9}" stroke="${INK}" stroke-width="1.5"/>`);
+    const lab = Array.isArray(d.tick_labels) && d.tick_labels[i] != null ? String(d.tick_labels[i])
+      : d.number_labels === 'none' ? '' : d.number_labels === 'ends' && i && i < M.length - 1 ? '' : fmt(v);
+    if (lab) out.push(`<text x="${X(v).toFixed(1)}" y="${Yl + 26}" text-anchor="middle" font-size="12" fill="${INK}">${esc(lab.slice(0, 8))}</text>`);
+    if (minor > 1 && i < M.length - 1) for (let k = 1; k < minor; k++) { const x = X(v + k * d.step / minor); out.push(`<path d="M${x.toFixed(1)} ${Yl - 5}V${Yl + 5}" stroke="${INK}" stroke-width="1"/>`); }
+  });
+  for (const p of d.points || []) if (num(p.at)) {
+    const x = X(p.at);
+    out.push(`<path d="M${x.toFixed(1)} ${Yl - 30}V${Yl - 13}M${(x - 4).toFixed(1)} ${Yl - 18}L${x.toFixed(1)} ${Yl - 12}L${(x + 4).toFixed(1)} ${Yl - 18}" fill="none" stroke="#2F6FD6" stroke-width="1.6"/>`);
+    out.push(`<text x="${x.toFixed(1)}" y="${Yl - 35}" text-anchor="middle" font-size="13" font-weight="700" fill="${INK}">${esc(String(p.text || '').slice(0, 8))}</text>`);
+  }
+  return `<svg class="qdiag" viewBox="0 0 ${W} ${H}" width="100%" style="max-width:480px" role="img" aria-label="Number line">${out.join('')}</svg>`;
+}
+
+function fractionSVG(d) {
+  const W = 380, LW = 64, BH = 30, GAP = 12, out = [];
+  d.fractions.forEach((b, i) => {
+    const y = 8 + i * (BH + GAP), n = Math.max(1, Math.min(24, Math.round(b.parts))), w = (W - LW - 10) / n, sh = Math.max(0, Math.min(n, Math.round(b.shaded || 0)));
+    out.push(`<text x="${LW - 8}" y="${y + BH / 2 + 4}" text-anchor="end" font-size="12.5" font-weight="600" fill="${INK}">${esc(String(b.label || '').slice(0, 10))}</text>`);
+    for (let k = 0; k < n; k++) out.push(`<rect x="${(LW + k * w).toFixed(1)}" y="${y}" width="${w.toFixed(1)}" height="${BH}" fill="${k < sh ? '#7FA6E8' : '#fff'}" stroke="${INK}" stroke-width="1.4"/>`);
+  });
+  const H = 8 + d.fractions.length * (BH + GAP);
+  return `<svg class="qdiag" viewBox="0 0 ${W} ${H}" width="100%" style="max-width:440px" role="img" aria-label="Fraction bars">${out.join('')}</svg>`;
+}
+
+function clockSVG(d) {
+  const S = 200, c = S / 2, r = 86, out = [`<circle cx="${c}" cy="${c}" r="${r}" fill="#fff" stroke="${INK}" stroke-width="2.5"/>`];
+  for (let k = 0; k < 60; k++) {
+    const a = k * Math.PI / 30, big = k % 5 === 0, r1 = big ? r - 9 : r - 5;
+    out.push(`<path d="M${(c + Math.sin(a) * r1).toFixed(1)} ${(c - Math.cos(a) * r1).toFixed(1)}L${(c + Math.sin(a) * (r - 1)).toFixed(1)} ${(c - Math.cos(a) * (r - 1)).toFixed(1)}" stroke="${INK}" stroke-width="${big ? 2 : 1}"/>`);
+  }
+  for (let h = 1; h <= 12; h++) { const a = h * Math.PI / 6; out.push(`<text x="${(c + Math.sin(a) * (r - 22)).toFixed(1)}" y="${(c - Math.cos(a) * (r - 22) + 5).toFixed(1)}" text-anchor="middle" font-size="15" font-weight="600" fill="${INK}">${h}</text>`); }
+  const hand = (deg, len, wdt) => { const a = deg * Math.PI / 180; return `<path d="M${c} ${c}L${(c + Math.sin(a) * len).toFixed(1)} ${(c - Math.cos(a) * len).toFixed(1)}" stroke="${INK}" stroke-width="${wdt}" stroke-linecap="round"/>`; };
+  out.push(hand(((d.hour % 12) + d.minute / 60) * 30, r * 0.5, 5), hand(d.minute * 6, r * 0.78, 3), `<circle cx="${c}" cy="${c}" r="4.5" fill="${INK}"/>`);
+  return `<svg class="qdiag" viewBox="0 0 ${S} ${S}" width="100%" style="max-width:240px" role="img" aria-label="Clock">${out.join('')}</svg>`;
+}
+
+function measureSVG(d) {
+  const M = majors(d.min, d.max, d.step), minor = Math.max(0, Math.min(10, Math.round(d.minor || 0))), unit = esc(String(d.unit || '').slice(0, 8));
+  const ticks = []; M.forEach((v, i) => { ticks.push([v, true]); if (minor > 1 && i < M.length - 1) for (let k = 1; k < minor; k++) ticks.push([v + k * d.step / minor, false]); });
+  const f = (v) => (v - d.min) / (d.max - d.min), out = [];
+  if (d.instrument === 'ruler') {
+    const W = 440, H = 120, L = 20, R = 20, top = 62, X = (v) => L + f(v) * (W - L - R);
+    out.push(`<rect x="${L - 10}" y="${top}" width="${W - L - R + 20}" height="44" rx="3" fill="#FFF6D6" stroke="${INK}" stroke-width="1.4"/>`);
+    for (const [v, big] of ticks) out.push(`<path d="M${X(v).toFixed(1)} ${top}V${top + (big ? 14 : 8)}" stroke="${INK}" stroke-width="${big ? 1.4 : 1}"/>`);
+    M.forEach((v) => out.push(`<text x="${X(v).toFixed(1)}" y="${top + 28}" text-anchor="middle" font-size="11" fill="${INK}">${fmt(v)}</text>`));
+    if (unit) out.push(`<text x="${W - R}" y="${top + 40}" text-anchor="end" font-size="10.5" fill="${INK}">${unit}</text>`);
+    const s = num(d.start) ? d.start : d.min;
+    out.push(`<rect x="${X(s).toFixed(1)}" y="${top - 26}" width="${(X(d.value) - X(s)).toFixed(1)}" height="18" rx="9" fill="#7FA6E8" stroke="${INK}" stroke-width="1.3"/>`);
+    out.push(`<path d="M${X(s).toFixed(1)} ${top - 8}V${top}M${X(d.value).toFixed(1)} ${top - 8}V${top}" stroke="${INK}" stroke-dasharray="2 2"/>`);
+    if (d.label) out.push(`<text x="${((X(s) + X(d.value)) / 2).toFixed(1)}" y="${top - 32}" text-anchor="middle" font-size="12" font-weight="600" fill="${INK}">${esc(String(d.label).slice(0, 20))}</text>`);
+    return `<svg class="qdiag" viewBox="0 0 ${W} ${H}" width="100%" style="max-width:500px" role="img" aria-label="Ruler">${out.join('')}</svg>`;
+  }
+  if (d.instrument === 'jug' || d.instrument === 'thermometer') {
+    const jug = d.instrument === 'jug', W = 220, H = 280, top = 30, bot = jug ? 250 : 220, x0 = jug ? 70 : 96, w = jug ? 90 : 18;
+    const Y = (v) => bot - f(v) * (bot - top);
+    if (jug) {
+      out.push(`<rect x="${x0}" y="${Y(d.value).toFixed(1)}" width="${w}" height="${(bot - Y(d.value)).toFixed(1)}" fill="#BFE0F7"/>`);
+      out.push(`<path d="M${x0} ${top - 12}V${bot}H${x0 + w}V${top - 12}M${x0 + w} ${top + 20}c34 0 34 90 0 90" fill="none" stroke="${INK}" stroke-width="2"/>`);
+    } else {
+      out.push(`<rect x="${x0}" y="${top - 12}" width="${w}" height="${bot - top + 12}" rx="9" fill="#fff" stroke="${INK}" stroke-width="2"/><circle cx="${x0 + w / 2}" cy="${bot + 16}" r="17" fill="#E2554B" stroke="${INK}" stroke-width="2"/>`);
+      out.push(`<rect x="${x0 + 5}" y="${Y(d.value).toFixed(1)}" width="${w - 10}" height="${(bot + 6 - Y(d.value)).toFixed(1)}" fill="#E2554B"/>`);
+    }
+    const tx = jug ? x0 : x0 + w;
+    for (const [v, big] of ticks) out.push(`<path d="M${tx} ${Y(v).toFixed(1)}h${(jug ? 1 : 1) * (big ? 14 : 8)}" stroke="${INK}" stroke-width="${big ? 1.4 : 1}"/>`);
+    M.forEach((v) => out.push(`<text x="${jug ? x0 - 6 : x0 + w + 20}" y="${(Y(v) + 4).toFixed(1)}" text-anchor="${jug ? 'end' : 'start'}" font-size="11" fill="${INK}">${fmt(v)}</text>`));
+    if (unit) out.push(`<text x="${jug ? x0 - 6 : x0 + w + 20}" y="${top - 16}" text-anchor="${jug ? 'end' : 'start'}" font-size="11.5" font-weight="600" fill="${INK}">${unit}</text>`);
+    return `<svg class="qdiag" viewBox="0 0 ${W} ${H}" width="100%" style="max-width:260px" role="img" aria-label="${jug ? 'Measuring jug' : 'Thermometer'}">${out.join('')}</svg>`;
+  }
+  // weighing scale: a dial, 0 at the top, going clockwise once round
+  const S = 220, c = S / 2, r = 90, A = (v) => f(v) * 2 * Math.PI * 0.9;
+  out.push(`<circle cx="${c}" cy="${c}" r="${r}" fill="#fff" stroke="${INK}" stroke-width="2.5"/>`);
+  for (const [v, big] of ticks) { const a = A(v), r1 = r - (big ? 12 : 7); out.push(`<path d="M${(c + Math.sin(a) * r1).toFixed(1)} ${(c - Math.cos(a) * r1).toFixed(1)}L${(c + Math.sin(a) * (r - 2)).toFixed(1)} ${(c - Math.cos(a) * (r - 2)).toFixed(1)}" stroke="${INK}" stroke-width="${big ? 1.6 : 1}"/>`); }
+  M.forEach((v) => { const a = A(v); out.push(`<text x="${(c + Math.sin(a) * (r - 25)).toFixed(1)}" y="${(c - Math.cos(a) * (r - 25) + 4).toFixed(1)}" text-anchor="middle" font-size="11" fill="${INK}">${fmt(v)}</text>`); });
+  const a = A(d.value);
+  out.push(`<path d="M${c} ${c}L${(c + Math.sin(a) * (r - 14)).toFixed(1)} ${(c - Math.cos(a) * (r - 14)).toFixed(1)}" stroke="#E2554B" stroke-width="3" stroke-linecap="round"/><circle cx="${c}" cy="${c}" r="5" fill="${INK}"/>`);
+  if (unit) out.push(`<text x="${S - 4}" y="${S - 6}" text-anchor="end" font-size="13" font-weight="600" fill="${INK}">${unit}</text>`);
+  return `<svg class="qdiag" viewBox="0 0 ${S} ${S}" width="100%" style="max-width:260px" role="img" aria-label="Weighing scale">${out.join('')}</svg>`;
 }

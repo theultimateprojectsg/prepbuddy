@@ -5,8 +5,8 @@
 const { GRADES, band } = require('../lib/learner');
 const { levelText, langNote, kindNote, primaryEnRules, KIND_RULES, LEVELS, GEN_SYSTEM, FIGURE_RULES, DIAGRAM_RULES, cleanDiagram, callTool, sectionBlock, handler, httpError } = require('../lib/claude');
 
-const DRAW = { shape: 'a labelled shape (kind "shape")', bar: 'a bar graph (kind "bar")', line: 'a line graph (kind "line")', model: 'a bar model (kind "model")' };
-const TYPES = { mcq: 'MCQ', graph: 'CHOOSE-THE-GRAPH', short: 'SHORT-ANSWER', structured: 'STRUCTURED', essay: 'ESSAY (extended writing)' };
+const DRAW = { shape: 'a labelled shape (kind "shape")', bar: 'a bar graph (kind "bar")', line: 'a line graph (kind "line")', model: 'a bar model (kind "model")', numberline: 'a number line (kind "numberline")', fraction: 'fraction bars (kind "fraction")', clock: 'a clock (kind "clock")', measure: 'a measuring instrument (kind "measure")' };
+const TYPES = { match: 'MATCHING', order: 'PUT-IN-ORDER', mcq: 'MCQ', graph: 'CHOOSE-THE-GRAPH', short: 'SHORT-ANSWER', structured: 'STRUCTURED', essay: 'ESSAY (extended writing)' };
 
 module.exports = handler(async (body, usage) => {
   const items = Array.isArray(body.items) ? body.items.slice(0, 4) : [];
@@ -39,6 +39,8 @@ module.exports = handler(async (body, usage) => {
     (DRAW[it.diagram] && it.type !== 'graph' ? ` It needs a picture: give ${DRAW[it.diagram]} in "diagram".` : '') +
     (it.type === 'structured' ? ` Give a short scenario or data in the stem, then ${SIZE.structured}.` : '') +
     (it.type === 'short' ? ` One part, ${SIZE.short}.` : '') +
+    (it.type === 'match' ? ' The student matches each item on the left to one on the right. Give 3-6 pairs in "pairs" (left, its right match); every right item different and only one sensible match each. The stem says what to match. Leave "parts" empty.' : '') +
+    (it.type === 'order' ? ' The student puts 3-6 items in order. Give them in "sequence" in the CORRECT order; the stem says the rule (e.g. "Arrange from the smallest to the largest."), and only one order is correct. Leave "parts" empty.' : '') +
     (it.type === 'essay' ? ' One part holding the writing task (genre, purpose, audience, about 200-400 words), with a rubric.' : '') +
     (it.type === 'graph' ? ' The student picks which of 4 sketch graphs correctly shows a relationship the section describes ' +
       '(e.g. enzyme activity against temperature, population against time). Give the 4 graphs in "graphs" with identical axes and ' +
@@ -72,7 +74,30 @@ module.exports = handler(async (body, usage) => {
     images: items.some((it) => it.figure) ? figures : [],
   });
 
+  // matching and ordering (2 Dec 2026) become multi-part questions whose parts are choices (marked on the device):
+  // match: one part per left item, choosing from all the right items; order: one part per position.
+  const shuffle = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+  const ORD = ['1st', '2nd', '3rd', '4th', '5th', '6th'];
+  const asChoices = (q, type) => {
+    const S = (x) => String(x ?? '').trim().slice(0, 120);
+    if (type === 'match') {
+      const pairs = (Array.isArray(q.pairs) ? q.pairs : []).map((p) => p && [S(p.left), S(p.right)]).filter((p) => p && p[0] && p[1]).slice(0, 6);
+      const rights = pairs.map((p) => p[1]);
+      if (pairs.length < 3 || new Set(rights).size !== rights.length) return null;
+      const opts = shuffle(rights);
+      return { ...q, type: 'structured', layout: 'match', pairs: undefined, parts: pairs.map(([l, r]) => ({ label: '', prompt: l, marks: 1, options: opts, answer: opts.indexOf(r), mark_scheme: [r] })) };
+    }
+    const seq = (Array.isArray(q.sequence) ? q.sequence : []).map(S).filter(Boolean).slice(0, 6);
+    if (seq.length < 3 || new Set(seq).size !== seq.length) return null;
+    let opts = shuffle(seq); if (opts.every((x, k) => x === seq[k])) opts = [...opts.slice(1), opts[0]]; // never already in order
+    return { ...q, type: 'structured', layout: 'order', sequence: undefined, parts: seq.map((x, k) => ({ label: '', prompt: ORD[k], marks: 1, options: opts, answer: opts.indexOf(x), mark_scheme: [x] })) };
+  };
   const questions = (out.questions || []).slice(0, items.length).map((q, i) => {
+    if (items[i].type === 'match' || items[i].type === 'order') {
+      const c = asChoices(q, items[i].type);
+      return c && { ...c, level: items[i].level, options: undefined, correct_option: undefined, graphs: undefined, rubric: undefined, figure: undefined,
+        format: items[i].format ? String(items[i].format).slice(0, 160) : undefined, diagram: cleanDiagram(q.diagram) || undefined };
+    }
     let type = items[i].type;
     // A graph request the section couldn't support comes back as an ordinary MCQ.
     if (type === 'graph' && !(Array.isArray(q.graphs) && q.graphs.length === 4)) type = 'mcq';
@@ -93,5 +118,5 @@ module.exports = handler(async (body, usage) => {
       figure: items[i].figure && type !== 'graph' && q.figure && Number(q.figure.image) >= 1 && Number(q.figure.image) <= figures.length ? q.figure : undefined,
     };
   });
-  return { questions };
+  return { questions: questions.filter(Boolean) };
 });
