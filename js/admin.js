@@ -934,7 +934,7 @@ async function renderBank(book, note) {
     const key = `${uid}|${q.id}`;
     return `<div class="qrev" style="border:1px solid #DCE2EE;border-radius:10px;padding:10px 12px;margin:8px 0">
       <label class="check" style="float:right;margin:0;font-weight:600;color:#B3261E"><input type="checkbox" data-del="${esc(key)}"> Delete</label>
-      <div class="hint" style="margin:0 0 4px">${esc(TYPE_NAME[q.type] || q.type)} · level ${esc(q.level || '?')}</div>
+      <div class="hint" style="margin:0 0 4px">${esc(TYPE_NAME[q.type] || q.type)} · level ${esc(q.level || '?')}${q.format ? ` · <i>${esc(q.format)}</i>` : ''}</div>
       ${q.stem ? `<div style="white-space:pre-wrap"><b>${mdText(q.stem)}</b></div>` : ''}
       ${Array.isArray(q.options) && q.options.length ? `<ol type="A" style="margin:6px 0 0 20px;padding:0">${q.options.map((o, k) => `<li ${'ABCD'[k] === q.correct_option ? 'style="font-weight:700;color:#1E7A50"' : ''}>${esc(o)}${'ABCD'[k] === q.correct_option ? ' ✓' : ''}</li>`).join('')}</ol>` : ''}
       ${(q.parts || []).map((p) => `<div style="margin-top:6px"><div style="white-space:pre-wrap">${p.label ? `<b>${esc(p.label)}</b> ` : ''}${mdText(p.prompt)} <span class="hint">(${esc(p.marks)} mark${p.marks === 1 ? '' : 's'})</span></div>${(p.mark_scheme || []).length ? `<div class="hint" style="margin:2px 0 0">Answer: ${esc(p.mark_scheme.join(' · '))}</div>` : ''}</div>`).join('')}
@@ -947,7 +947,7 @@ async function renderBank(book, note) {
   <div class="card">
     <h2>${esc(book.title)}</h2>
     <p class="hint" style="margin:0">${total} shared questions, with answers. Tick any that are wrong or unclear and press Delete. Families who already have the book lose them at their next library check; questions each child's app writes later aren't listed here (bad ones show under Reports).</p>
-    ${book.units.map((u, i) => { const l = bank[u.id] || []; return `<details ${i === 0 ? 'open' : ''}><summary><b>${i + 1}. ${esc(u.title)}</b> <span class="hint" style="margin:0">${l.length} question${l.length === 1 ? '' : 's'}</span></summary>${l.map((q) => qHTML(q, u.id)).join('') || '<p class="hint">None yet.</p>'}</details>`; }).join('')}
+    ${book.units.map((u, i) => { const l = bank[u.id] || []; return `<details ${i === 0 ? 'open' : ''}><summary><b>${i + 1}. ${esc(u.title)}</b> <span class="hint" style="margin:0">${l.length} question${l.length === 1 ? '' : 's'}</span></summary>${(u.mix || []).length ? `<p class="hint" style="margin:6px 0">Formats for this chapter (from the textbook): ${esc(u.mix.map((x) => `${TYPE_NAME[x.type] || x.type} – ${x.format}`).join(' · '))}</p>` : (book.match ? '<p class="hint" style="margin:6px 0">No formats saved for this chapter (made before formats were captured).</p>' : '')}${l.map((q) => qHTML(q, u.id)).join('') || '<p class="hint">None yet.</p>'}</details>`; }).join('')}
     <div id="msg"></div>
     <button class="btn" id="delgo" disabled style="background:#B3261E">Delete 0 questions</button>
   </div>`;

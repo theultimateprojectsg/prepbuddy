@@ -80,6 +80,7 @@ module.exports = handler(async (body, usage) => {
       ...q,
       level: items[i].level,
       type,
+      format: items[i].format ? String(items[i].format).slice(0, 160) : undefined, // the textbook format it was written to
       options: choice ? q.options : undefined,
       correct_option: choice ? q.correct_option : undefined,
       graphs: type === 'graph' ? q.graphs : undefined,
