@@ -580,5 +580,891 @@
     "endPage": 13
    }
   ]
+ },
+ {
+  "id": "match-sg-p5-math-aqzg",
+  "code": "MAT-P5MH7T",
+  "title": "Math · PrepBuddy practice",
+  "subject": "Mathematics",
+  "level": "P5",
+  "kind": "maths",
+  "publisher": "PrepBuddy",
+  "licence": "CC BY 4.0",
+  "credit": "Adapted from Mbvh. Licensed under CC BY 4.0. Changes: rewritten as PrepBuddy practice.",
+  "lang": "en",
+  "pageCount": 0,
+  "addedAt": "2026-12-02",
+  "questionCount": 65,
+  "families": false,
+  "match": {
+   "city": "SG",
+   "grade": "P5",
+   "series": "Math",
+   "schools": []
+  },
+  "gaps": [
+   {
+    "format": "draw a congruent triangle or quadrilateral with a compass and protractor, then check it",
+    "needs": "drawing by the student (answering by drawing)",
+    "count": 6,
+    "chapters": [
+     4
+    ]
+   },
+   {
+    "format": "measure the lengths and angles of a given shape with a real ruler and protractor, then write the sum",
+    "needs": "measuring with a real ruler or protractor",
+    "count": 4,
+    "chapters": [
+     4
+    ]
+   },
+   {
+    "format": "draw the net of a prism or cylinder on squared paper, or sketch a solid by hand",
+    "needs": "drawing (answering by drawing a net or sketch) as the response method",
+    "count": 4,
+    "chapters": [
+     14
+    ]
+   },
+   {
+    "format": "Read a circle graph and state the percentage of a sector, or draw a pie graph from a table of counts",
+    "needs": "a pie graph is drawable, but answering by drawing or colouring the sectors is not; a pie chart option choice works",
+    "count": 4,
+    "chapters": [
+     15
+    ]
+   },
+   {
+    "format": "use a sieve or grid to cross out multiples of primes up to 100 by shading or striking out numbers",
+    "needs": "a new way to answer by crossing out or colouring cells in a number grid (drawing or dragging interaction)",
+    "count": 3,
+    "chapters": [
+     7
+    ]
+   },
+   {
+    "format": "construct a regular hexagon with a compass and ruler on paper",
+    "needs": "answering by drawing with compass and ruler on the page",
+    "count": 3,
+    "chapters": [
+     13
+    ]
+   },
+   {
+    "format": "Plot a rate on a double number line or ruler and mark a fraction of a wall or tape by shading",
+    "needs": "answering by shading a model or dragging a marker on a bar would be new; a bar model with a typed answer works",
+    "count": 3,
+    "chapters": [
+     15
+    ]
+   },
+   {
+    "format": "Read a number shown on a place value chart and draw the counters or blocks for it",
+    "needs": "a new kind of picture (base-ten blocks) and drawing to answer",
+    "count": 2,
+    "chapters": [
+     1
+    ]
+   },
+   {
+    "format": "Compare the place value system with the Egyptian-style numeral system by writing each number in both ways",
+    "needs": "a new kind of picture (numeral symbols) and a way to write the numeral symbols",
+    "count": 2,
+    "chapters": [
+     1
+    ]
+   },
+   {
+    "format": "tear, fold or cut out angles of a paper triangle to show the angles make a straight line",
+    "needs": "a physical activity with paper, not an app question",
+    "count": 2,
+    "chapters": [
+     4
+    ]
+   },
+   {
+    "format": "put coloured counters, tiles or cards into rectangles to find divisors by arranging objects",
+    "needs": "a new kind of picture showing rectangles of square tiles (grid of unit squares that the student fills or counts)",
+    "count": 2,
+    "chapters": [
+     7
+    ]
+   },
+   {
+    "format": "circle the multiples of a number in a printed table and say how they line up",
+    "needs": "a way to answer by circling cells in a number table (tap-to-select on a grid could cover this)",
+    "count": 2,
+    "chapters": [
+     7
+    ]
+   },
+   {
+    "format": "skip-count and clap game activities with groups of pupils",
+    "needs": "classroom activity with no written answer; cannot be practised on the app",
+    "count": 2,
+    "chapters": [
+     7
+    ]
+   },
+   {
+    "format": "measure lengths of rope or wire with a real ruler or balance and record the readings",
+    "needs": "a real measuring activity with physical objects; PrepBuddy cannot record real measurements",
+    "count": 2,
+    "chapters": [
+     12
+    ]
+   },
+   {
+    "format": "draw the pattern of a parallelogram or triangle grown by joining copies and then find areas",
+    "needs": "a new kind of picture showing congruent shapes joined together; the shape tool only draws single outlines",
+    "count": 2,
+    "chapters": [
+     12
+    ]
+   }
+  ],
+  "units": [
+   {
+    "id": "u0",
+    "title": "Decimal Numbers and Whole Numbers",
+    "chapter": null,
+    "mix": [
+     {
+      "type": "structured",
+      "level": 1,
+      "format": "Fill in the blanks to complete a place value expansion (e.g. digit times power of ten, sum of parts)"
+     },
+     {
+      "type": "structured",
+      "level": 1,
+      "format": "Complete a place value table by writing a number in the correct columns and read off the digit values"
+     },
+     {
+      "type": "short",
+      "level": 1,
+      "format": "Multiply or divide a decimal by 10 or 100 and give the new number (short answer)"
+     },
+     {
+      "type": "short",
+      "level": 2,
+      "format": "Find one-tenth or one-hundredth of a given number (short answer)"
+     },
+     {
+      "type": "structured",
+      "level": 2,
+      "format": "Convert a measurement to a different unit written in brackets (several parts)"
+     },
+     {
+      "type": "structured",
+      "level": 3,
+      "format": "Find the original number from a stated result after a chain of multiplications and divisions (word problem with working)"
+     },
+     {
+      "type": "mcq",
+      "level": 2,
+      "format": "Decide whether a vertical addition of decimals is correct and explain why (true/false with reason)"
+     },
+     {
+      "type": "structured",
+      "level": 3,
+      "format": "Multi-step word problem: repeated addition of a decimal length, then convert to a new total (show working)"
+     }
+    ]
+   },
+   {
+    "id": "u1",
+    "title": "Multiplication of Decimal Numbers",
+    "chapter": null,
+    "mix": [
+     {
+      "type": "structured",
+      "level": 1,
+      "format": "Calculate products of a decimal and a whole number in vertical form, several short sums"
+     },
+     {
+      "type": "mcq",
+      "level": 2,
+      "format": "Estimate a product by choosing the range it lies between"
+     },
+     {
+      "type": "mcq",
+      "level": 2,
+      "format": "Fill in the blank sign (larger, smaller or equal) for a multiplication by a decimal, without calculating"
+     },
+     {
+      "type": "structured",
+      "level": 3,
+      "format": "Calculate the product of two decimals in vertical form, with the decimal point placed by counting places"
+     },
+     {
+      "type": "structured",
+      "level": 3,
+      "format": "Show-your-working word problem: cost of a given length at a price per metre, with a check by estimation"
+     },
+     {
+      "type": "structured",
+      "level": 3,
+      "format": "Find the area of a rectangle with decimal sides, expressed in square metres, with working",
+      "diagram": "shape"
+     },
+     {
+      "type": "structured",
+      "level": 4,
+      "format": "Calculate using a calculation rule (regrouping or splitting a factor), showing each step"
+     },
+     {
+      "type": "structured",
+      "level": 4,
+      "format": "Explain which of two methods is easier for a given decimal calculation and why, with working"
+     }
+    ]
+   },
+   {
+    "id": "u2",
+    "title": "Amount per Unit Quantity",
+    "chapter": null,
+    "mix": [
+     {
+      "type": "structured",
+      "level": 2,
+      "format": "show-your-working word problem: find the mean of daily counts over five days and state the unit"
+     },
+     {
+      "type": "mcq",
+      "level": 3,
+      "format": "compare two groups of different sizes by finding the amount per unit and choose the more crowded one"
+     },
+     {
+      "type": "structured",
+      "level": 3,
+      "format": "complete a unit-quantity table: find the value for one unit, then find the total for a larger number of units",
+      "diagram": "model"
+     },
+     {
+      "type": "mcq",
+      "level": 2,
+      "format": "pick the correct division for the amount per 1 unit from a given total and number of units"
+     },
+     {
+      "type": "structured",
+      "level": 3,
+      "format": "multi-part word problem: find cost for one item, then cost for several items, then how many items for a given total"
+     },
+     {
+      "type": "structured",
+      "level": 4,
+      "format": "find the missing day's value so that the mean reaches a stated target, showing working"
+     },
+     {
+      "type": "short",
+      "level": 3,
+      "format": "compare two rates per minute and state which machine works faster, showing working"
+     },
+     {
+      "type": "structured",
+      "level": 2,
+      "format": "calculate the mean from a frequency-style table of counts per day, then state the mean as a decimal"
+     }
+    ]
+   },
+   {
+    "id": "u3",
+    "title": "Congruence and Angles of Figures",
+    "chapter": null,
+    "mix": [
+     {
+      "type": "structured",
+      "level": 2,
+      "format": "find the missing angle in a triangle with a labelled diagram, with working and a reason",
+      "diagram": "shape"
+     },
+     {
+      "type": "select",
+      "level": 1,
+      "format": "tick all the sets of measurements that are enough to draw one unique congruent triangle"
+     },
+     {
+      "type": "structured",
+      "level": 3,
+      "format": "find the unknown angles in a quadrilateral split by a diagonal, showing working",
+      "diagram": "shape"
+     },
+     {
+      "type": "mcq",
+      "level": 2,
+      "format": "choose the statement about corresponding sides or angles in congruent figures"
+     },
+     {
+      "type": "order",
+      "level": 2,
+      "format": "put the steps for drawing a congruent triangle with a compass and protractor in order"
+     },
+     {
+      "type": "short",
+      "level": 3,
+      "format": "explain why opposite angles of a parallelogram are equal, using congruent triangles formed by a diagonal",
+      "diagram": "shape"
+     },
+     {
+      "type": "structured",
+      "level": 3,
+      "format": "complete a table of polygons with number of triangles from one vertex and the angle sum, then find the sum for a larger polygon"
+     },
+     {
+      "type": "mcq",
+      "level": 4,
+      "format": "decide which of several drawn triangles is congruent to a given triangle, after flipping or turning",
+      "diagram": "shape"
+     }
+    ]
+   },
+   {
+    "id": "u4",
+    "title": "Division of Decimal Numbers",
+    "chapter": null,
+    "mix": [
+     {
+      "type": "short",
+      "level": 3,
+      "format": "Show-your-working word problem: find the amount for 1 unit from a total and a decimal quantity"
+     },
+     {
+      "type": "structured",
+      "level": 2,
+      "format": "Fill in the missing number or expression in a division or multiplication statement"
+     },
+     {
+      "type": "structured",
+      "level": 2,
+      "format": "Vertical form division sums with decimal divisors, set out in a column",
+      "diagram": "column"
+     },
+     {
+      "type": "structured",
+      "level": 3,
+      "format": "Division with remainder: give the whole groups and the leftover amount with units"
+     },
+     {
+      "type": "structured",
+      "level": 3,
+      "format": "Round the quotient to a given place, showing the working to one extra place"
+     },
+     {
+      "type": "mcq",
+      "level": 3,
+      "format": "Compare two results or two costs and say which is cheaper or greater"
+     },
+     {
+      "type": "structured",
+      "level": 3,
+      "format": "Estimate first, then calculate the exact answer and check it is reasonable"
+     },
+     {
+      "type": "structured",
+      "level": 4,
+      "format": "Scaling by decimal multiples: a drawn length is a decimal multiple of a given length",
+      "diagram": "shape"
+     }
+    ]
+   },
+   {
+    "id": "u5",
+    "title": "Volume",
+    "chapter": null,
+    "mix": [
+     {
+      "type": "mcq",
+      "level": 2,
+      "format": "choose the correct volume formula for a rectangular prism and apply it to given dimensions",
+      "diagram": "solid"
+     },
+     {
+      "type": "structured",
+      "level": 3,
+      "format": "show-your-working word problem: find the volume of a box and compare it with another box",
+      "diagram": "solid"
+     },
+     {
+      "type": "structured",
+      "level": 2,
+      "format": "fill in the blanks for unit conversions between cm³ and m³ and between mL, L and cm³"
+     },
+     {
+      "type": "mcq",
+      "level": 3,
+      "format": "identify which net or development folds into a box with given dimensions",
+      "diagram": "shape"
+     },
+     {
+      "type": "structured",
+      "level": 3,
+      "format": "find the volume of a solid made of joined cuboids by splitting it into prisms and adding",
+      "diagram": "solid"
+     },
+     {
+      "type": "short",
+      "level": 3,
+      "format": "calculate a volume with decimal dimensions and state the answer in cm³ and m³",
+      "diagram": "solid"
+     },
+     {
+      "type": "structured",
+      "level": 4,
+      "format": "a tank filled with water: work out how many buckets are needed and justify with working"
+     },
+     {
+      "type": "short",
+      "level": 2,
+      "format": "explain why a cube's volume is found by side × side × side and state the volume of a named cube"
+     }
+    ]
+   },
+   {
+    "id": "u6",
+    "title": "Multiples and Divisors",
+    "chapter": null,
+    "mix": [
+     {
+      "type": "structured",
+      "level": 2,
+      "format": "list the first 5 multiples of each of two given numbers (two parts, no working needed)"
+     },
+     {
+      "type": "structured",
+      "level": 3,
+      "format": "find the first 3 common multiples of a pair of numbers, then the least common multiple (two parts)"
+     },
+     {
+      "type": "structured",
+      "level": 3,
+      "format": "list all divisors of two numbers and state the greatest common divisor (show-your-working)"
+     },
+     {
+      "type": "structured",
+      "level": 3,
+      "format": "word problem: identical boxes stacked in two different heights, find the smallest equal total height and how many boxes in each stack (show working, several par",
+      "diagram": "model"
+     },
+     {
+      "type": "structured",
+      "level": 3,
+      "format": "word problem: identical squares fitted into a rectangle with no gaps, find the largest possible side length (show working)",
+      "diagram": "shape"
+     },
+     {
+      "type": "mcq",
+      "level": 2,
+      "format": "pick the prime number from four given numbers, with the reason"
+     },
+     {
+      "type": "select",
+      "level": 2,
+      "format": "tap all the even numbers from a list of whole numbers"
+     },
+     {
+      "type": "structured",
+      "level": 4,
+      "format": "express a number as a product of prime numbers and use it to find the greatest common divisor of two numbers (show working, two parts)"
+     }
+    ]
+   },
+   {
+    "id": "u7",
+    "title": "Fractions",
+    "chapter": null,
+    "mix": [
+     {
+      "type": "structured",
+      "level": 1,
+      "format": "Fill in the missing numerator or denominator to make equivalent fractions (several blanks)"
+     },
+     {
+      "type": "mcq",
+      "level": 1,
+      "format": "Compare two fractions with unlike denominators and choose the correct inequality sign"
+     },
+     {
+      "type": "structured",
+      "level": 2,
+      "format": "Find the least common multiple of two denominators and rewrite both fractions with that common denominator, then compare"
+     },
+     {
+      "type": "short",
+      "level": 2,
+      "format": "Reduce a fraction to its simplest form and state the greatest common factor used"
+     },
+     {
+      "type": "structured",
+      "level": 2,
+      "format": "Convert decimals to fractions and fractions to decimals in a list of blanks"
+     },
+     {
+      "type": "select",
+      "level": 2,
+      "format": "Sort or tick all numbers that are whole numbers, exact decimals, or non-terminating decimals when written as fractions divided out"
+     },
+     {
+      "type": "order",
+      "level": 3,
+      "format": "Put a set of mixed numbers, decimals and fractions in order from smallest to largest after converting them",
+      "diagram": "numberline"
+     },
+     {
+      "type": "structured",
+      "level": 3,
+      "format": "Word problem: share a quantity equally among a number of people, give the share as a fraction, then as a decimal, with working shown",
+      "diagram": "fraction"
+     }
+    ]
+   },
+   {
+    "id": "u8",
+    "title": "Addition and Subtraction of Fractions",
+    "chapter": null,
+    "mix": [
+     {
+      "type": "structured",
+      "level": 2,
+      "format": "fill in the blanks of a worked method converting mixed numbers to improper fractions and then subtracting"
+     },
+     {
+      "type": "structured",
+      "level": 1,
+      "format": "calculate a fraction sum with different denominators, show the common denominator step",
+      "diagram": "fraction"
+     },
+     {
+      "type": "short",
+      "level": 1,
+      "format": "add two proper fractions with unlike denominators and simplify the answer"
+     },
+     {
+      "type": "short",
+      "level": 2,
+      "format": "subtract two mixed numbers where borrowing is needed"
+     },
+     {
+      "type": "structured",
+      "level": 3,
+      "format": "word problem about lengths of ribbon: find the total, show working and state the unit"
+     },
+     {
+      "type": "mcq",
+      "level": 2,
+      "format": "pick the correct simplified answer to a mixed-number addition"
+     },
+     {
+      "type": "structured",
+      "level": 4,
+      "format": "judge whether a given fraction equation is correct and explain the error in a written reason"
+     },
+     {
+      "type": "structured",
+      "level": 3,
+      "format": "word problem about volumes of liquid: find the difference between two containers, show working and state the unit"
+     }
+    ]
+   },
+   {
+    "id": "u9",
+    "title": "Area of Figures",
+    "chapter": null,
+    "mix": [
+     {
+      "type": "structured",
+      "level": 2,
+      "format": "find the area of a figure from labelled lengths, showing working",
+      "diagram": "shape"
+     },
+     {
+      "type": "mcq",
+      "level": 2,
+      "format": "choose the correct area formula for a rhombus from four options"
+     },
+     {
+      "type": "structured",
+      "level": 3,
+      "format": "fill in the missing diagonal given the area and the other diagonal"
+     },
+     {
+      "type": "structured",
+      "level": 3,
+      "format": "word problem about a rhombus-shaped tile, show-your-working steps"
+     },
+     {
+      "type": "mcq",
+      "level": 3,
+      "format": "pick the correct calculation for a rhombus with labelled diagonals",
+      "diagram": "shape"
+     },
+     {
+      "type": "structured",
+      "level": 4,
+      "format": "compare two methods for the same rhombus and explain why both give the same area",
+      "diagram": "shape"
+     },
+     {
+      "type": "structured",
+      "level": 3,
+      "format": "find the area of a quadrilateral with perpendicular diagonals, where half-lengths are labelled",
+      "diagram": "shape"
+     },
+     {
+      "type": "short",
+      "level": 2,
+      "format": "explain in one or two sentences why multiplying the diagonals and halving gives the area of a rhombus"
+     }
+    ]
+   },
+   {
+    "id": "u10",
+    "title": "Multiplication and Division of Fractions",
+    "chapter": null,
+    "mix": [
+     {
+      "type": "structured",
+      "level": 1,
+      "format": "fill in the missing numbers in a rule showing how fraction × whole number is calculated (two blanks in the numerator, one in the denominator, one final answer)"
+     },
+     {
+      "type": "structured",
+      "level": 1,
+      "format": "calculate a list of fraction × whole number expressions, showing working (four short items)"
+     },
+     {
+      "type": "structured",
+      "level": 2,
+      "format": "calculate a list of fraction ÷ whole number expressions where the numerator is not divisible by the whole number, showing working"
+     },
+     {
+      "type": "structured",
+      "level": 2,
+      "format": "word problem: a container holds a fraction of a litre each day; write an expression for the total over several days and calculate"
+     },
+     {
+      "type": "structured",
+      "level": 2,
+      "format": "word problem: a fraction of a length is shared equally into several pieces; write an expression and calculate the length of each piece",
+      "diagram": "model"
+     },
+     {
+      "type": "structured",
+      "level": 3,
+      "format": "mixed number × whole number word problem: find the total mass of several equal pieces, using the improper fraction method and a check by estimation"
+     },
+     {
+      "type": "structured",
+      "level": 3,
+      "format": "mixed number ÷ whole number: split the mixed number into a whole part and a fraction part and complete each step of the working"
+     },
+     {
+      "type": "structured",
+      "level": 3,
+      "format": "area of a rectangle with fractional length and whole-number width, showing the calculation",
+      "diagram": "shape"
+     }
+    ]
+   },
+   {
+    "id": "u11",
+    "title": "Proportions",
+    "chapter": null,
+    "mix": [
+     {
+      "type": "structured",
+      "level": 1,
+      "format": "complete a table of values for two quantities that change together, then answer which quantities change and which stay the same"
+     },
+     {
+      "type": "structured",
+      "level": 2,
+      "format": "fill in the missing values in a table of multiples and state the rule in words"
+     },
+     {
+      "type": "short",
+      "level": 2,
+      "format": "write a mathematical sentence linking two quantities using a letter or box for each quantity"
+     },
+     {
+      "type": "structured",
+      "level": 3,
+      "format": "show-your-working word problem: find the total cost from a unit price, then find the cost for a new number of items"
+     },
+     {
+      "type": "mcq",
+      "level": 2,
+      "format": "decide which pair of quantities is directly proportional, choosing one of four statements"
+     },
+     {
+      "type": "structured",
+      "level": 3,
+      "format": "a table of heights for stacked identical blocks on a base; find the increase per block and the total height for a given number, and say whether the height is pr",
+      "diagram": "line"
+     },
+     {
+      "type": "structured",
+      "level": 3,
+      "format": "a table of time and distance for a moving lift; find the rate per second and use it to find the height for a longer time",
+      "diagram": "line"
+     },
+     {
+      "type": "structured",
+      "level": 4,
+      "format": "explain whether the area of a parallelogram or triangle is proportional to its base or height when the height is fixed, showing the table and reasoning",
+      "diagram": "shape"
+     }
+    ]
+   },
+   {
+    "id": "u12",
+    "title": "Regular Polygons and Circles",
+    "chapter": null,
+    "mix": [
+     {
+      "type": "mcq",
+      "level": 1,
+      "format": "fill in the blank with a number or term, short answer",
+      "diagram": "shape"
+     },
+     {
+      "type": "short",
+      "level": 2,
+      "format": "investigation questions asking the student to explain a pattern in words"
+     },
+     {
+      "type": "structured",
+      "level": 2,
+      "format": "table completion with ratio and pattern"
+     },
+     {
+      "type": "structured",
+      "level": 3,
+      "format": "show-your-working word problem with a decimal multiplier"
+     },
+     {
+      "type": "short",
+      "level": 3,
+      "format": "reverse calculation: find the missing measurement from a given result"
+     },
+     {
+      "type": "structured",
+      "level": 3,
+      "format": "construction or drawing instructions followed by a written property",
+      "diagram": "shape"
+     },
+     {
+      "type": "mcq",
+      "level": 4,
+      "format": "comparison of two lengths with a difference to calculate"
+     },
+     {
+      "type": "structured",
+      "level": 4,
+      "format": "show-your-working word problem with a decimal multiplier"
+     }
+    ]
+   },
+   {
+    "id": "u13",
+    "title": "Solids",
+    "chapter": null,
+    "mix": [
+     {
+      "type": "mcq",
+      "level": 1,
+      "format": "identify the solid from a short description of its bases and faces (choose one of 4)"
+     },
+     {
+      "type": "structured",
+      "level": 2,
+      "format": "complete a table of vertices, edges and faces for prisms with different base shapes (fill in the blanks)"
+     },
+     {
+      "type": "mcq",
+      "level": 2,
+      "format": "choose the correct description of a prism's bases, side faces and height from four statements"
+     },
+     {
+      "type": "structured",
+      "level": 2,
+      "format": "name a solid, then count its faces and edges and say which faces are parallel (multi-part)",
+      "diagram": "solid"
+     },
+     {
+      "type": "short",
+      "level": 3,
+      "format": "describe the net of a prism or cylinder in words (short answer)"
+     },
+     {
+      "type": "structured",
+      "level": 3,
+      "format": "find the width of the side face of a cylinder using 3.14, rounded to the nearest hundredth (show working, multi-part)",
+      "diagram": "solid"
+     },
+     {
+      "type": "structured",
+      "level": 3,
+      "format": "decimal division list in context: divide whole numbers by decimals and decimals by whole numbers (plain sums, several parts)"
+     },
+     {
+      "type": "short",
+      "level": 4,
+      "format": "reasoning: explain why a given number of vertices, edges or faces fits a prism with a new base shape, and check a claimed pattern"
+     }
+    ]
+   },
+   {
+    "id": "u14",
+    "title": "Rates and Graphs",
+    "chapter": null,
+    "mix": [
+     {
+      "type": "structured",
+      "level": 2,
+      "format": "Fill in the rate or percentage for each row of a table (decimal, percentage and count columns)"
+     },
+     {
+      "type": "structured",
+      "level": 3,
+      "format": "Show-your-working word problem: find a rate from two quantities, then state which is larger"
+     },
+     {
+      "type": "structured",
+      "level": 3,
+      "format": "Show-your-working problem: find a compared quantity from a base and a percentage, with 1% worked first",
+      "diagram": "model"
+     },
+     {
+      "type": "structured",
+      "level": 3,
+      "format": "Show-your-working problem: find the whole from a part and its percentage",
+      "diagram": "model"
+     },
+     {
+      "type": "mcq",
+      "level": 2,
+      "format": "Convert a decimal to a percentage and choose the correct option from four"
+     },
+     {
+      "type": "structured",
+      "level": 3,
+      "format": "Read a band graph showing parts of a total and find the number in each part",
+      "diagram": "band"
+     },
+     {
+      "type": "mcq",
+      "level": 3,
+      "format": "Read a circle graph and choose the correct percentage for one sector",
+      "diagram": "pie"
+     },
+     {
+      "type": "structured",
+      "level": 4,
+      "format": "Compare rates of a total where the compared quantity exceeds the base, giving a percentage above 100%"
+     }
+    ]
+   }
+  ]
  }
 ]
