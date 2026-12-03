@@ -128,7 +128,7 @@ async function renderLibrary(note) {
   app.querySelectorAll('[data-review]').forEach((b) => (b.onclick = () => renderBank(cat.find((x) => x.id === b.dataset.review))));
   app.querySelectorAll('[data-starter]').forEach((b) => (b.onclick = async () => {
     const book = cat.find((x) => x.id === b.dataset.starter);
-    try { const n = await starterFor(book); renderLibrary(`Added ${n} starter questions to “${book.title}”. Students get them in about 1–2 minutes.`); }
+    try { const n = await starterFor(book); renderBank(book, `Made ${n} starter questions. They’re marked “To review” below: approve the good ones so children get them.`); }
     catch (e) { renderLibrary(); alert(`Starter questions didn’t finish: ${e.message}`); }
   }));
   // Families only see books switched on here (and PrepBuddy's starter books). Only for books you have the right to share.
@@ -1001,7 +1001,7 @@ ${waiting ? '<button class="btn" id="okgo" disabled style="background:#1E7A50">A
     });
     showDel();
   }));
-  $('replaceall').onclick = () => { if (confirm(`Replace all ${total} questions in “${book.title}” with a fresh set made with the latest rules? Families lose the old ones at their next library check.`)) starterFor(book, true); };
+  $('replaceall').onclick = () => { if (confirm(`Replace all ${total} questions in “${book.title}” with a fresh set made with the latest rules? Families lose the old ones at their next library check, and the new ones wait for your approval here.`)) starterFor(book, true).then((n) => renderBank(book, `Made ${n} fresh questions. They’re marked “To review” below: approve the good ones so children get them.`)).catch((e) => { renderBank(book); alert(`That didn’t finish: ${e.message}`); }); };
   $('delgo').onclick = async () => {
     if (!confirm(`Delete ${del.size} question${del.size === 1 ? '' : 's'} from “${book.title}”?`)) return;
     $('delgo').disabled = true; $('delgo').textContent = 'Deleting…';
@@ -1200,7 +1200,7 @@ function renderMatchReview(msg) {
   $('redo').onclick = () => renderMatchMake();
   $('pub').onclick = async (e) => {
     e.target.disabled = true; e.target.textContent = 'Publishing…';
-    try { const entry = await publishMatch(); renderLibrary(`Published “${entry.title}” (code ${entry.code}) with ${entry.questionCount} questions. It's hidden: use “Who can find it” to show it to the right families. It appears in about 1–2 minutes.`); }
+    try { const entry = await publishMatch(); renderLibrary(`Published “${entry.title}” (code ${entry.code}) with ${entry.questionCount} questions, all waiting for approval: open its Questions page to approve them. It's hidden: use “Who can find it” to show it to the right families. It appears in about 1–2 minutes.`); }
     catch (err) { renderMatchReview(err.message); }
   };
 }
@@ -1227,7 +1227,8 @@ async function publishMatch() {
   let code = `${sub}-${m.grade}M${rand(3)}`; while (cat.some((b) => b.code === code)) code = `${sub}-${m.grade}M${rand(3)}`;
   const slug = `match-${m.city}-${m.grade}-${m.series}`.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 34);
   const id = `${slug}-${rand(4, 'abcdefghjkmnpqrstuvwxyz23456789')}`;
-  const bank = {}; units.forEach((u, i) => { if (u.qs.length) bank[`u${i}`] = u.qs; });
+  // 3 Dec 2026 (Philip): a new book's questions start in the to-review pile; children get them once approved
+  const bank = {}; units.forEach((u, i) => { if (u.qs.length) bank[`u${i}`] = u.qs.map((q) => ({ ...q, pending: true })); });
   // ONLY our own words: the recipe notes per chapter and our questions. Never the book's page text.
   const files = [...units.map((u, i) => ({ path: `library/${id}/u${i}.txt`, content: u.ours })), { path: `library/${id}/questions.json`, content: JSON.stringify(bank) }];
   const out = [];
@@ -1458,7 +1459,7 @@ async function renderSupply(cat) {
     catch (e) { renderLibrary(); alert(`That didn’t finish: ${e.message}`); }
   }));
 }
-async function starterFor(book, replace = false, only = null, pending = false) {
+async function starterFor(book, replace = false, only = null, pending = true) {
   app.innerHTML = `<header><h1>Starter questions</h1></header><div class="card"><p class="hint">Downloading the chapters…</p></div>`;
   const units = await Promise.all(book.units.filter((u) => !only || only.has(u.id)).map(async (u) => { const r = await fetch(`library/${book.id}/${u.id}.txt`); return { id: u.id, title: u.title, text: r.ok ? await r.text() : '', mix: u.mix }; }));
   const qr = await fetch(`library/${book.id}/questions.json?t=${Date.now()}`, { cache: 'no-store' });
