@@ -114,7 +114,7 @@ async function renderLibrary(note) {
   shell('library', `<header><h1>Library</h1></header>
   ${note ? `<div class="ok">${esc(note)}</div>` : ''}
   <div class="card">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h2>Books in the library (${cat.length})</h2><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="addMatch">Make a matching book</button><button class="btn ghost" id="add">Add an open-licence book</button>${cat.some((b) => (b.gaps || []).length) ? `<button class="btn ghost" id="gaps">Formats we can’t make yet (${new Set(cat.flatMap((b) => (b.gaps || []).map((g) => g.format.toLowerCase()))).size})</button>` : ''}</span></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h2>Books in the library (${cat.length})</h2><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="addMatch">Make a matching book</button><button class="btn ghost" id="add">Add an open-licence book</button><button class="btn ghost" id="supply">Question supply</button>${cat.some((b) => (b.gaps || []).length) ? `<button class="btn ghost" id="gaps">Formats we can’t make yet (${new Set(cat.flatMap((b) => (b.gaps || []).map((g) => g.format.toLowerCase()))).size})</button>` : ''}</span></div>
     <div>${cat.map((b) => `<div class="row" data-id="${esc(b.id)}"><div class="meta"><b>${esc(b.title)}</b><span>${b.match ? `Matches ${esc(b.match.series)} · ${esc(b.match.city)} · ` : ''}${esc(b.subject || '')}${b.level ? ' · ' + esc(b.level) : ''} · ${b.units.length} chapters · code ${esc(b.code)}${b.match && b.match.schools && b.match.schools.length ? ` · ${b.match.schools.length} school${b.match.schools.length === 1 ? '' : 's'}` : ''}</span></div>
       <div class="acts">${b.starter ? '<span class="fam on" title="PrepBuddy’s own starter book: always in the families’ library">Families: always</span>' : `<button class="fam ${b.families ? 'on' : ''}" data-fam="${esc(b.id)}" title="Which families can find and add this book in the app’s library">Who can find it: <b>${b.families === true ? 'All families' : Array.isArray(b.families) ? `${b.families.length} famil${b.families.length === 1 ? 'y' : 'ies'}` : 'Hidden'}</b></button>`}${b.questionCount ? `<span class="hint" style="align-self:center">${b.questionCount} questions</span>` : ''}${b.questionCount ? `<button class="link" data-review="${esc(b.id)}">Review questions</button>` : ''}<button class="link" data-starter="${esc(b.id)}">${b.questionCount ? 'Add more questions' : 'Add starter questions'}</button><button class="link" data-edit="${esc(b.id)}">Edit details</button><button class="link red" data-remove="${esc(b.id)}">Remove</button></div></div>`).join('') || '<p class="muted">No books yet.</p>'}</div>
   </div>
@@ -122,6 +122,8 @@ async function renderLibrary(note) {
   $('add').onclick = () => renderUpload();
   $('addMatch').onclick = () => renderMatchStart();
   if ($('gaps')) $('gaps').onclick = () => renderGaps(cat);
+  if ($('supply')) { $('supply').onclick = () => renderSupply(cat);
+    supplyRows(cat).then((rows) => { const low = rows.filter((r) => r.pct >= 0.5).length; const b = $('supply'); if (b && low) { b.textContent = `Question supply · ${low} running low`; b.classList.add('warn'); } }).catch(() => {}); }
   app.querySelectorAll('[data-edit]').forEach((b) => (b.onclick = () => renderDetails(cat.find((x) => x.id === b.dataset.edit), cat)));
   app.querySelectorAll('[data-review]').forEach((b) => (b.onclick = () => renderBank(cat.find((x) => x.id === b.dataset.review))));
   app.querySelectorAll('[data-starter]').forEach((b) => (b.onclick = async () => {
@@ -1387,9 +1389,45 @@ async function makeBank(entry, units, existing = {}) {
   return made;
 }
 // For a book already in the library: fetch its chapters and make the bank.
-async function starterFor(book, replace = false) {
+// Library → Question supply (3 Dec 2026): for each chapter, how many library questions it has and how many the
+// furthest-ahead child has already used (from the pilot families' devices), so more can be made and reviewed
+// before a chapter runs out. Children who use them all get old ones back, and big chapters get no AI extras.
+async function supplyRows(cat) {
+  if (!PILOT) { PILOT = await adminApi({ action: 'pilot' }); PILOT.at = Date.now(); }
+  const snaps = Object.values(PILOT.activity || {}).flat().filter((x) => x && x.used);
+  const rows = [];
+  for (const b of cat) {
+    let bank = {}; try { const r = await fetch(`library/${b.id}/questions.json?t=${Date.now()}`, { cache: 'no-store' }); if (r.ok) bank = await r.json(); } catch (e) {}
+    for (const u of b.units || []) {
+      const n = (bank[u.id] || []).length, uses = snaps.map((x) => ((x.used || {})[b.id] || {})[u.id] || 0);
+      const max = Math.max(0, ...uses), kids = uses.filter((x) => x > 0).length;
+      rows.push({ b, u, n, max, kids, pct: n ? Math.min(1, max / n) : max ? 1 : 0 });
+    }
+  }
+  return rows;
+}
+async function renderSupply(cat) {
+  shell('library', `<header><h1>Question supply</h1><button class="btn ghost small" id="back">Library →</button></header><div class="card"><p class="hint">Loading what the families have used…</p></div>`);
+  $('back').onclick = () => renderLibrary();
+  let rows; try { rows = await supplyRows(cat); } catch (e) { app.querySelector('.card').innerHTML = `<div class="err">${esc(e.message)}</div>`; return; }
+  const tag = (r) => r.pct >= 0.8 ? '<span class="tag bad">Running out</span>' : r.pct >= 0.5 ? '<span class="tag warn">Getting low</span>' : r.kids ? '<span class="tag ok">Plenty</span>' : '<span class="tag">Not started</span>';
+  const books = cat.filter((b) => rows.some((r) => r.b === b && r.kids));
+  app.querySelector('.card').outerHTML = `<div class="card"><p class="hint" style="margin-top:0">For each chapter: the questions it has, and how many the child furthest ahead has already done (from the pilot families’ phones, updated when they open PrepBuddy). Make more and review them before a chapter runs out. A child who has done them all gets old ones back (missed ones first), so nothing breaks, but it gets repetitive.</p>
+    ${books.length ? books.map((b) => { const rs = rows.filter((r) => r.b === b), low = rs.filter((r) => r.pct >= 0.5);
+      return `<h2>${esc(b.title)}</h2><div class="pl-tablewrap"><table class="pl-table"><thead><tr><th>Chapter</th><th>Questions</th><th>Most done by one child</th><th>Children</th><th></th><th></th></tr></thead><tbody>
+      ${rs.map((r) => `<tr><td>${esc(r.u.title)}</td><td>${r.n}</td><td>${r.max} (${Math.round(100 * r.pct)}%)</td><td>${r.kids}</td><td>${tag(r)}</td><td>${r.pct >= 0.5 ? `<button class="btn small" data-more="${esc(b.id)}|${esc(r.u.id)}">Make more</button>` : ''}</td></tr>`).join('')}</tbody></table></div>
+      ${low.length > 1 ? `<p><button class="btn" data-more="${esc(b.id)}|${low.map((r) => esc(r.u.id)).join(',')}">Make more for all ${low.length} low chapters</button></p>` : ''}`; }).join('')
+    : '<p class="hint">No family has practised a library book yet (or their phones haven’t synced since this was added).</p>'}
+    <p class="hint">New questions go into the book straight away. Review them in the book’s Questions page.</p></div>`;
+  app.querySelectorAll('[data-more]').forEach((x) => (x.onclick = async () => {
+    const [id, us] = x.dataset.more.split('|'), book = cat.find((b) => b.id === id), ids = new Set(us.split(','));
+    try { const n = await starterFor(book, false, ids); renderLibrary(`Added ${n} questions to “${book.title}”. Review them in its Questions page.`); }
+    catch (e) { renderLibrary(); alert(`That didn’t finish: ${e.message}`); }
+  }));
+}
+async function starterFor(book, replace = false, only = null) {
   app.innerHTML = `<header><h1>Starter questions</h1></header><div class="card"><p class="hint">Downloading the chapters…</p></div>`;
-  const units = await Promise.all(book.units.map(async (u) => { const r = await fetch(`library/${book.id}/${u.id}.txt`); return { id: u.id, title: u.title, text: r.ok ? await r.text() : '', mix: u.mix }; }));
+  const units = await Promise.all(book.units.filter((u) => !only || only.has(u.id)).map(async (u) => { const r = await fetch(`library/${book.id}/${u.id}.txt`); return { id: u.id, title: u.title, text: r.ok ? await r.text() : '', mix: u.mix }; }));
   const qr = await fetch(`library/${book.id}/questions.json?t=${Date.now()}`, { cache: 'no-store' });
   let existing = qr.ok ? await qr.json().catch(() => ({})) : {};
   // replace: every current question is marked removed (phones drop them at their next library check) and a fresh set is made

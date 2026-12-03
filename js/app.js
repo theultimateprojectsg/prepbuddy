@@ -4826,6 +4826,18 @@ async function pilotSnap() {
     const es = log.filter((e) => e.q && e.q.startsWith(b.id + ':')), g = es.reduce((x, e) => x + (e.g || 0), 0), m = es.reduce((x, e) => x + (e.m || 0), 0);
     bk.push({ title: b.title, subject: b.subject || '', level: b.level || '', chapters: b.units.length, pct, q: es.length, acc: m ? Math.round(100 * g / m) : null });
   }
+  // Question supply (3 Dec 2026): for each library book, how many of its library questions per chapter this child
+  // has already seen, so the admin can make more before a chapter runs out
+  const used = {};
+  for (const b of books.filter((x) => String(x.id).startsWith('lib-')).slice(0, 12)) {
+    const cid = String(b.id).slice(4);
+    try {
+      const r = await fetch(`library/${cid}/questions.json`); if (!r.ok) continue;
+      const bank = await r.json(), out = {};
+      for (const [uid, list] of Object.entries(bank)) { if (uid.startsWith('_') || !Array.isArray(list)) continue; const n = list.filter((q) => local.stats[`${b.id}:${uid}:${q.id}`]).length; if (n) out[uid] = n; }
+      if (Object.keys(out).length) used[cid] = out;
+    } catch (e) {}
+  }
   const g = log.reduce((x, e) => x + (e.g || 0), 0), m = log.reduce((x, e) => x + (e.m || 0), 0);
   const st = starsOn() || local.stars ? starState() : null;
   const why = {};
@@ -4853,7 +4865,7 @@ async function pilotSnap() {
     ua: /Mobi|Android|iPhone/i.test(navigator.userAgent) ? 'phone' : /iPad|Tablet/i.test(navigator.userAgent) ? 'tablet' : 'computer',
     first: log.length ? log[0].t : null, last: log.length ? log[log.length - 1].t : null,
     total: { q: log.length, acc: m ? Math.round(100 * g / m) : null, min: minutesOf(log) },
-    days, hours, wdays, modes, books: bk, fx: local.fx || {}, streak, best,
+    days, hours, wdays, modes, books: bk, used, fx: local.fx || {}, streak, best,
     sess: (local.sess || []).filter((x) => x.t >= since).slice(-150),
     goal: local.goal || null, usage,
     stars: st ? { on: starsOn(), bal: st.bal, total: st.total, why, redeemed: (st.redeemed || []).length, rewards: (st.rewards || []).length, rushedQ: st.rushedQ || 0, capDays: st.capDays || 0, badges: Object.keys(st.badges || {}).length } : null,
