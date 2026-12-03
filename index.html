@@ -4571,6 +4571,16 @@ main.today .greet .gr-row{padding:0!important}
 .td-tiles .td-tile:last-child:nth-child(odd)>:first-child{grid-row:1/3}
 .td-tiles .td-tile:last-child:nth-child(odd) b{margin:0!important;align-self:end}
 .td-tiles .td-tile:last-child:nth-child(odd) span[data-raw]{align-self:start}
+/* Results: Buddy is talking — a speech bubble with a tail pointing at Buddy */
+.mo-say{align-items:flex-start;gap:14px}
+.mo-bub{border-radius:16px!important;background:#F4F6FB}
+.mo-bub::before{content:'';position:absolute;left:-7px;top:19px;width:12px;height:12px;background:#F4F6FB;border-left:1px solid #E4E9F7;border-bottom:1px solid #E4E9F7;transform:rotate(45deg);border-bottom-left-radius:3px}
+.mo-say .mo-bub{animation:mobub .35s cubic-bezier(.2,1.5,.4,1) .15s both;transform-origin:0 26px}
+@keyframes mobub{0%{transform:scale(.6);opacity:0}100%{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.mo-say .mo-bub{animation:none}}
+.mo-sayb{background:none!important;border:0!important;width:56px!important;height:56px!important}
+.mo-sayb>*{width:56px!important;height:56px!important}
+.mo-bub::before{left:-8px;top:20px;width:14px;height:14px}
 </style>
 </head>
 <body>
