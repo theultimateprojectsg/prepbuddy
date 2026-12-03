@@ -8831,7 +8831,7 @@ function inSetCheer(q, got) {
   sfx(right ? (msg && n >= 3 ? 'combo' : 'right') : 'wrong');
   if (msg) cheerBubble(msg, right && n >= 3);
 }
-function cheerBubble(text, hot) {
+function cheerBubble(text, hot, ms) {
   document.querySelectorAll('.cheer-bub').forEach((x) => x.remove());
   const b = document.createElement('div'); b.className = `cheer-bub${hot ? ' hot' : ''}`; b.setAttribute('role', 'status');
   const [t, sub] = Array.isArray(text) ? text : [text, ''];
@@ -8841,6 +8841,7 @@ function cheerBubble(text, hot) {
   // 3 Dec 2026 (Philip): it stays until tapped, or until the next question
   b.insertAdjacentHTML('beforeend', `<button type="button" class="cb-x" aria-label="${PT('Close', '關閉')}">✕</button>`);
   b.onclick = () => { b.classList.remove('on'); setTimeout(() => b.remove(), 300); };
+  if (ms) setTimeout(() => { if (b.isConnected) b.onclick(); }, ms);
 }
 // ---------- sounds and a little buzz: right, wrong, a run of right answers, and celebrations ----------
 // Made on the fly with Web Audio (no files to load). Off with one switch in Settings; a short buzz on phones that support it.
@@ -10414,8 +10415,8 @@ function skipLater() {
     Object.keys(o).forEach((key) => { const k = +key; if (!Number.isInteger(k)) { n[key] = o[key]; return; } n[k < i ? k : k === i ? last : k - 1] = o[key]; }); return n; };
   S.answers = remap(S.answers); S.chat = remap(S.chat); S.ink = remap(S.ink); S.chg = remap(S.chg);
   S.qShown = null; S.phase = 'answer';
-  toast(PT('Moved to the end. You’ll see it again before you finish.', '已移到最後，完成前會再出現。'));
   renderQuestion();
+  cheerBubble([PT('Skipped for now ⏭', '稍後再做 ⏭'), PT('It’s moved to the end. You’ll see it again before you finish.', '已移到最後，完成前會再出現。')], false, 3500);
 }
 function viewBarHTML() {
   if (!S || !S.view) return '';
@@ -10730,7 +10731,8 @@ function qCardHead(q) {
   // a one-part written question: its question line belongs on the card too (the answer box stays below)
   if (!choiceType(q) && (q.parts || []).length === 1 && S.phase !== 'revealed') {
     const ph = $app.querySelector('main.qpaper .part > .ph');
-    if (ph) { const ask = document.createElement('p'); ask.className = 'qh-ask'; { const sp = (ph.querySelector('span') || ph).cloneNode(true); sp.querySelectorAll('.plab').forEach((b) => b.remove()); ask.innerHTML = sp.innerHTML.replace(/^\s*\(a\)\s*/, '').trim(); } card.appendChild(ask); ph.classList.add('qh-moved'); }
+    if (ph) { const ask = document.createElement('p'); ask.className = 'qh-ask'; { const sp = (ph.querySelector('span') || ph).cloneNode(true); sp.querySelectorAll('.plab').forEach((b) => b.remove()); ask.innerHTML = sp.innerHTML.replace(/^\s*\(a\)\s*/, '').trim(); } const words = (t) => (String(t).toLowerCase().match(/[a-z0-9.]+/g) || []).filter((w) => w.length > 2), inStem = new Set(words(card.textContent)), aw = words(ask.textContent);
+      if (!(aw.length && aw.filter((w) => inStem.has(w)).length / aw.length >= 0.85)) card.appendChild(ask); ph.classList.add('qh-moved'); } // the stem already asks it: don't say it twice
   }
 }
 function liftActions() {
