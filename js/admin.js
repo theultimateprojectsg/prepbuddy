@@ -931,6 +931,12 @@ const mdText = (t) => {
   flush(); return out.join('\n').replace(/\n?(<table)/g, '$1').replace(/(<\/table>)\n?/g, '$1');
 };
 const TYPE_NAME = { mcq: 'Multiple choice', graph: 'Pick the graph', short: 'Short answer', structured: 'Multi-part', essay: 'Writing', match: 'Matching', order: 'Put in order', select: 'Tap all that fit', sort: 'Sort into groups', drawchoice: 'Pick the drawing' };
+// The app draws maths with KaTeX; this review page shows the same simple notation as plain text ($\text{km}^2$ → km²)
+const SUP = { 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹', '-': '⁻' };
+const latexPlain = (h) => String(h).replace(/\$([^$<]{1,80})\$/g, (m, x) => x
+  .replace(/\\(?:text|mathrm|mathbf)\{([^}]*)\}/g, '$1').replace(/\\[dt]?frac\{([^}]*)\}\{([^}]*)\}/g, '$1/$2')
+  .replace(/\^\{?(-?\d+)\}?/g, (n, d) => [...d].map((c) => SUP[c] || c).join(''))
+  .replace(/\\times/g, '×').replace(/\\div/g, '÷').replace(/\\cdot/g, '·').replace(/\\pi/g, 'π').replace(/\\(?:,|;|quad| )/g, ' ').replace(/[{}]/g, ''));
 async function renderBank(book, note) {
   app.innerHTML = `<header><h1>Questions</h1><button class="btn ghost small" id="back">Library →</button></header><div class="card"><p class="hint">Loading…</p></div>`;
   $('back').onclick = () => renderLibrary();
@@ -939,7 +945,7 @@ async function renderBank(book, note) {
   const del = new Set(), ok = new Set();
   const qHTML = (q, uid) => {
     const key = `${uid}|${q.id}`;
-    return `<div class="qrev" style="border:1px solid #DCE2EE;border-radius:10px;padding:10px 12px;margin:8px 0">
+    return latexPlain(`<div class="qrev" style="border:1px solid #DCE2EE;border-radius:10px;padding:10px 12px;margin:8px 0">
       <label class="check" style="float:right;margin:0;font-weight:600;color:#B3261E"><input type="checkbox" data-del="${esc(key)}" data-unit="${esc(uid)}" data-written="${q.type === 'mcq' || q.type === 'graph' || q.layout ? 0 : 1}"> Delete</label>
       ${q.pending ? `<label class="check" style="float:right;margin:0 14px 0 0;font-weight:600;color:#137A4B"><input type="checkbox" data-ok="${esc(key)}"> Approve</label><span class="tag warn" style="float:left;margin:0 8px 4px 0">To review</span>` : ''}
       <div class="hint" style="margin:0 0 4px">${esc(TYPE_NAME[q.layout || q.type] || q.type)} · level ${esc(q.level || '?')}${q.format ? ` · <i>${esc(q.format)}</i>` : ''}</div>
@@ -949,7 +955,7 @@ async function renderBank(book, note) {
       ${Array.isArray(q.options) && q.options.length ? `<ol type="A" style="margin:6px 0 0 20px;padding:0">${q.options.map((o, k) => `<li ${'ABCD'[k] === q.correct_option ? 'style="font-weight:700;color:#1E7A50"' : ''}>${esc(o)}${'ABCD'[k] === q.correct_option ? ' ✓' : ''}</li>`).join('')}</ol>` : ''}
       ${(q.parts || []).map((p) => `<div style="margin-top:6px"><div style="white-space:pre-wrap">${p.label ? `<b>${esc(p.label)}</b> ` : ''}${mdText(p.prompt)} <span class="hint">(${esc(p.marks)} mark${p.marks === 1 ? '' : 's'})</span></div>${(p.mark_scheme || []).length ? `<div class="hint" style="margin:2px 0 0">Answer: ${esc(p.mark_scheme.join(' · '))}</div>` : ''}</div>`).join('')}
       ${q.explanation ? `<div class="hint" style="margin:6px 0 0">Why: ${esc(q.explanation)}</div>` : ''}
-    </div>`;
+    </div>`);
   };
   const total = Object.entries(bank).filter(([k]) => !k.startsWith('_')).reduce((a, [, l]) => a + l.length, 0);
   const waiting = Object.entries(bank).filter(([k]) => !k.startsWith('_')).reduce((a, [, l]) => a + l.filter((q) => q.pending).length, 0);
