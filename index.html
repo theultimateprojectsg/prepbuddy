@@ -4525,7 +4525,9 @@ main.today .greet .gr-row{padding:0!important}
 
 /* question footer (Mark / Skip / Buddy): room at the bottom so the last button never sits under the phone's gesture bar */
 @media (max-width:1023px){ body:has(main.qpaper) .app>.pad.stack{padding-bottom:calc(24px + env(safe-area-inset-bottom))!important} }
-.qcard .qh-pill.qh-kind{background:#E8EDFB;border-color:#C9D3F0;color:var(--accent)}
+.qpaper .qcard>.qkind.qstrip{flex-wrap:wrap!important;row-gap:4px}
+.qpaper .qcard>.qkind.qstrip .qs-kind{flex:0 0 100%;font:800 10.5px var(--ui);font-style:normal;letter-spacing:.06em;text-transform:uppercase;color:#8A6400}
+.qpaper .qcard>.qkind.qstrip .qs-kind::before{content:'● ';color:#E8A93B}
 </style>
 </head>
 <body>

@@ -10654,7 +10654,9 @@ function renderQuestion() {
   ${body.footer}${/class="sheet/.test(body.footer) ? '' : qSide(q)}`;
   qCardHead(q);
   // Phones: the subject and chapter become a strip across the top of the question card
-  { const c = $app.querySelector('main.qpaper .qcard'), k = $app.querySelector('main.qpaper > .qkind'); if (c && k && phoneQ()) { k.classList.add('qstrip'); c.prepend(k); } }
+  { const c = $app.querySelector('main.qpaper .qcard'), k = $app.querySelector('main.qpaper > .qkind'); if (c && k && phoneQ()) { k.classList.add('qstrip'); c.prepend(k);
+      // a set that isn't plain practice says so on a small second line of the strip (one row of pills stays one row)
+      const kd = sessKind(S); if (kd && kd !== PT('Practice', '練習') && !isExam() && S.book && S.book.subject && k.querySelector('b.subj')) k.insertAdjacentHTML('beforeend', `<em class="qs-kind">${esc(kd)}</em>`); } }
   fitKind();
   // Phones: Mark my answer comes straight after the answer, then Buddy underneath
   if (phoneQ() && S.phase !== 'revealed') { const chk = document.getElementById('check') || document.getElementById('later'), t = document.getElementById('tutorOpen') || document.querySelector('main .tutor.pre'); if (chk && t && !chk.closest('main')) chk.parentElement.appendChild(t); }
@@ -10814,7 +10816,6 @@ function qCardHead(q) {
   head.innerHTML = `<div class="qh-top"><span class="qh-num">${LANG === 'zh' ? `第 ${S.i + 1} 題` : `Question ${S.i + 1}`}</span>
     <span class="qh-meta">
       ${[...old.querySelectorAll('.chip.sec')].map((c) => `<span class="qh-pill sec">${esc(c.textContent)}</span>`).join('')}
-      ${(() => { const k = S && sessKind(S); return k && k !== PT('Practice', '練習') && !isExam() && S.book && S.book.subject ? `<span class="qh-pill qh-kind">${esc(k)}</span>` : ''; })()}
       <span class="qh-pill qh-lv lv${lv}" title="${esc(LEVEL[q.level] || '')}"><span class="bars" aria-hidden="true">${[1, 2, 3, 4].map((k) => `<i class="${k <= lv ? 'on' : ''}"></i>`).join('')}</span>${LANG === 'zh' ? `程度 ${lv}` : `Lv ${lv}`}</span>
       <span class="qh-pill qh-type"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${QH_ICON[kind]}</svg>${esc(typeName.split('·')[0].trim())}<b>${m} ${LANG === 'zh' ? '分' : `mark${m > 1 ? 's' : ''}`}</b></span>
     </span></div>`;
