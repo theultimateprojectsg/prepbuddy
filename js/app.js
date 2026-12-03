@@ -10584,6 +10584,20 @@ function liftActions() {
     // Phones: once answered, keep "Next" fixed at the bottom of the screen so there's no scrolling past the explanation.
     const nx = $app.querySelector(':scope > .sheet > #next');
     if (nx) { const bar = document.createElement('div'); bar.className = 'qnext-fixed'; bar.appendChild(nx); $app.appendChild(bar); }
+    // the result opens as a panel over the bottom of the screen; the question keeps room to scroll above it,
+    // the answer just picked stays in view, and the panel can be lowered to look at the question again
+    const sheet = $app.querySelector(':scope > .sheet'), main = $app.querySelector(':scope > main.qpaper');
+    if (nx && sheet && main && sheet.querySelector('.verdict')) {
+      sheet.classList.add('fbsheet');
+      const grip = document.createElement('button'); grip.type = 'button'; grip.className = 'fbgrip'; grip.textContent = PT('Hide', '收起');
+      grip.onclick = () => { const m = sheet.classList.toggle('min'); grip.textContent = m ? PT('Show answer', '顯示答案') : PT('Hide', '收起'); sheet.scrollTop = 0; };
+      sheet.prepend(grip);
+      setTimeout(() => {
+        main.style.paddingBottom = `${sheet.offsetHeight + 12}px`;
+        const pick = main.querySelector('.opt.picked, .opt.right, .opt.wrong, .opt[aria-pressed="true"]') || main.querySelector('.part:last-of-type');
+        if (pick) { const r = pick.getBoundingClientRect(), room = window.innerHeight - sheet.offsetHeight - 12; if (r.bottom > room) window.scrollBy({ top: r.bottom - room, behavior: 'smooth' }); }
+      }, 60);
+    }
     return;
   }
   const main = $app.querySelector(':scope > main.qpaper'), sheet = $app.querySelector(':scope > .sheet');
