@@ -10497,6 +10497,9 @@ function graphOptions(q, print) {
    flag some for later, and change answers until "Finish". */
 const LATER_IC = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l8 7-8 7z"/><path d="M17 5v14"/></svg>';
 const laterOK = () => !!S && !isExam() && !S.review && !S.view && S.phase !== 'revealed' && S.i < S.qs.length - 1;
+// Skip for now: live when there's a later question to swap to; greyed out on the last one so the bar stays put
+const laterShow = () => !!S && !isExam() && !S.review && !S.view && S.phase !== 'revealed';
+const laterBtn = () => laterOK() ? `<button class="btn-skip" id="later" type="button" title="It moves to the end of the set">${LATER_IC}${PT('Skip for now', '稍後再做')}</button>` : laterShow() ? `<button class="btn-skip" id="later" type="button" disabled title="This is the last question">${LATER_IC}${PT('Skip for now', '稍後再做')}</button>` : '';
 const canLookBack = () => !!S && !isExam() && !S.review && S.i > 0;
 function skipLater() {
   if (!laterOK()) return;
@@ -11097,7 +11100,7 @@ function mcqBody(q, revealed) {
   let footer = '';
   if (revealed) footer = `<div class="sheet"><span class="verdict ${right ? 'ok' : 'no'}">${right ? 'Correct' : picked ? `Not quite. The answer is ${q.correct_option}.` : `No answer. The answer is ${q.correct_option}.`}</span>${feedbackBits(q)}<button class="btn" id="next">${nextLabel()}</button></div>`;
   else if (isExam()) footer = `<div class="qx-foot"><button class="btn" id="next" ${picked ? '' : 'disabled'}>${nextLabel()}</button></div>`;
-  else if (laterOK()) footer = `<div class="pad stack g8" style="padding-top:0"><button class="btn-skip" id="later" type="button">${LATER_IC}${PT('Skip for now', '稍後再做')}</button></div>`;
+  else if (laterShow()) footer = `<div class="pad stack g8" style="padding-top:0">${laterBtn()}</div>`;
   return { main, footer, bind() {
     $app.querySelectorAll('[data-opt]').forEach((b) => (b.onclick = () => {
       if (S.answers[S.i] && S.answers[S.i] !== b.dataset.opt) { S.chg = S.chg || {}; if (!(S.i in S.chg)) S.chg[S.i] = S.answers[S.i]; } // second-guessing: keep the first choice
@@ -11252,7 +11255,7 @@ function writtenBody(q, revealed) {
       ${essay ? `<span class="hint" id="wc">${wordCount(ans[k])} words</span>` : ''}`}</div>`;
     }).join('');
     const main = `${stem}${q.layout === 'select' ? `<div class="selgrid">${parts}</div><p class="hint">Tap every one that fits. Tap again to undo.</p>` : parts}${q.layout ? '' : essay ? `<p class="hint">Marked on ${(q.rubric || []).map((r) => esc(r.criterion)).join(', ')}.</p>` : `<p class="hint ahint">${q.parts.every((p) => oneLine(p)) ? (kindSync(q.id) === 'maths' ? (maths && !q.parts.every((p) => oneLine(p)) ? 'Type or handwrite your answer. Showing your working helps Buddy see where it went wrong.' : 'Write just the answer. Units like cm² can be typed as cm2.') : 'Check your spelling: it counts.') : maths ? 'Method marks are given for correct working, even if the final answer is wrong.' : 'Aim for one clear point per mark.'}</p>`}`;
-    const footer = `<div class="${isExam() ? 'qx-foot' : 'pad stack g8'}" style="${isExam() ? '' : 'padding-top:0'}"><button class="btn" id="check">${isExam() ? nextLabel() : 'Mark my answer'}</button>${isExam() ? '' : '<div class="skiprow">'+(laterOK() ? `<button class="btn-skip" id="later" type="button" title="It moves to the end of the set">${LATER_IC}Skip for now</button>` : '')+'<button class="btn-skip" id="skip" type="button" title="It goes into your Mistake book so you can try it again later"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>Show answer</button></div>'}</div>`;
+    const footer = `<div class="${isExam() ? 'qx-foot' : 'pad stack g8'}" style="${isExam() ? '' : 'padding-top:0'}"><button class="btn" id="check">${isExam() ? nextLabel() : 'Mark my answer'}</button>${isExam() ? '' : '<div class="skiprow">'+laterBtn()+'<button class="btn-skip" id="skip" type="button" title="It goes into your Mistake book so you can try it again later"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>Show answer</button></div>'}</div>`;
     return { main, footer, bind() {
       const grab = () => {
         const prev = S.answers[S.i] || [];
