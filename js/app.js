@@ -5197,8 +5197,8 @@ function awardSession(qs, pct) {
   if (qs.length >= 3 && passed && !rushed) { s.sets = (s.sets || 0) + 1; add(1, 'set', ST('Finished a set', '完成一組練習')); }
   if (qs.length >= 5 && trusted && pct >= 80 && !rushed) add(1, 'score', ST('Scored 80% or more', '得分 80% 或以上'));
   S.starNote = qs.length < 3 ? '' : rushed
-    ? ST('No stars for this set: the answers came too fast. Take your time to read each question and stars come back.', '這組沒有星星：答得太快了。慢慢讀清楚每一題，就可以再賺星星。')
-    : !passed ? ST(`Score ${STAR_PASS}% or more to earn a star for a set. Fix the ones you missed and try again!`, `得分 ${STAR_PASS}% 或以上才可以賺到星星。改正錯題再試一次吧！`) : '';
+    ? ST('No star this time: slow down and read each question to earn stars.', '這次沒有星星：慢慢讀清楚每一題就可以賺星星。')
+    : !passed ? ST(`Get ${STAR_PASS}% or more to earn a star. Fix the ones you missed and try again!`, `得分 ${STAR_PASS}% 或以上才可以賺到星星。改正錯題再試一次吧！`) : '';
   if (S.fixedNow) add(S.fixedNow, 'fix', ST(`Fixed ${S.fixedNow} mistake${S.fixedNow > 1 ? 's' : ''}`, `改正了 ${S.fixedNow} 題錯題`));
   if (S.mode === 'spaced' && !rushed && onceToday('reviews')) add(1, 'reviews', ST('Did today’s reviews', '完成今日溫習'));
   if (S.test && trusted && pct >= 80) {
@@ -11688,7 +11688,7 @@ function renderSummary() {
   const H = '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="3"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>';
   // Results show the side menu (as part of Books, or Today) and a back button, so it's clear where to go next.
   document.querySelectorAll('.toast').forEach((x) => x.remove());
-  $app.innerHTML = `<div class="topbar"><button class="backbtn" id="back">${ICON.back}<span>${S.book ? 'Chapters' : 'Home'}</span></button></div>
+  $app.innerHTML = `<div class="topbar rtop2"><button class="backbtn" id="back" aria-label="${S.book ? 'Back to chapters' : 'Home'}">${ICON.back}</button><b class="rtop-t">${PT('Results', '結果')}</b><span class="rtop-sp"></span></div>
   <main class="pad results" data-view="${S.book ? 'books' : 'home'}">
     <div class="r-left">
     ${willMoment ? (() => {
