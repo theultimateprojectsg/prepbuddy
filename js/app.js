@@ -10624,6 +10624,15 @@ function bindTutorCTA(q, cls) {
 const sessKind = (s) => (s.reading ? PT('Reading', '閱讀') : s.test ? PT('Chapter test', '章節測驗') : s.mode === 'dse' || s.mode === 'mock' ? PT('Mock exam', '模擬考試')
   : s.mode === 'spaced' ? PT('Review', '溫習') : s.mode === 'mistakes' || s.mode === 'drill' || s.mode === 'retry' ? PT('Fixing mistakes', '改正錯題') : s.check ? PT('“Still there?” check', '「還記得嗎？」檢查')
   : s.diff === 'hard' || s.diff === 'apply' || s.diff === 'analyse' ? PT('Harder questions', '較深題目') : PT('Practice', '練習'));
+// a set that isn't plain practice gets a small icon beside "Question N"; tapping it says what kind of set this is (3 Dec 2026)
+const setKindInfo = () => {
+  if (!S || isExam() || S.test || S.reading) return null;
+  if (S.mode === 'mistakes' || S.mode === 'drill' || S.mode === 'retry') return ['🔧', PT('Fixing mistakes', '改正錯題'), PT('These are questions you got wrong before. Get them right now and they stop pulling your chapter down.', '這些是你之前答錯的題目。現在答對，就不會再拖低這一章。')];
+  if (S.mode === 'spaced') return ['🗓️', PT('Review', '溫習'), PT('Questions from earlier, brought back just before you’d forget them.', '之前做過的題目，在快忘記前再溫一次。')];
+  if (S.check) return ['🔁', PT('“Still there?” check', '「還記得嗎？」檢查'), PT('A quick check that you still remember this chapter.', '快速檢查你是否還記得這一章。')];
+  if (S.diff === 'hard' || S.diff === 'apply' || S.diff === 'analyse') return ['💪', PT('Harder questions', '較深題目'), PT('Tougher questions. They grow your % faster.', '較難的題目，百分比升得更快。')];
+  return null;
+};
 const sessWhere = (s) => { const us = s.units || (s.book && s.qs ? s.book.units.filter((u) => s.qs.some((q) => qUnit(q.id)[1] === u.id)) : []);
   return us.length === 1 ? shortTitle(us[0].title) : us.length ? PT(`${us.length} chapters`, `${us.length} 章`) : ''; };
 // "PRACTICE · Unit 1 · Talking about the past" above every question, so the child always knows what they're doing
@@ -10653,10 +10662,9 @@ function renderQuestion() {
   </main>
   ${body.footer}${/class="sheet/.test(body.footer) ? '' : qSide(q)}`;
   qCardHead(q);
+  { const ki = document.getElementById('qkindic'), kk = setKindInfo(); if (ki && kk) ki.onclick = () => { document.querySelectorAll('.cheer-bub').forEach((x) => x.remove()); cheerBubble([`${kk[0]} ${kk[1]}`, kk[2]], false, 5000); }; }
   // Phones: the subject and chapter become a strip across the top of the question card
-  { const c = $app.querySelector('main.qpaper .qcard'), k = $app.querySelector('main.qpaper > .qkind'); if (c && k && phoneQ()) { k.classList.add('qstrip'); c.prepend(k);
-      // a set that isn't plain practice says so on a small second line of the strip (one row of pills stays one row)
-      const kd = sessKind(S); if (kd && kd !== PT('Practice', '練習') && !isExam() && S.book && S.book.subject && k.querySelector('b.subj')) k.insertAdjacentHTML('beforeend', `<em class="qs-kind">${esc(kd)}</em>`); } }
+  { const c = $app.querySelector('main.qpaper .qcard'), k = $app.querySelector('main.qpaper > .qkind'); if (c && k && phoneQ()) { k.classList.add('qstrip'); c.prepend(k); } }
   fitKind();
   // Phones: Mark my answer comes straight after the answer, then Buddy underneath
   if (phoneQ() && S.phase !== 'revealed') { const chk = document.getElementById('check') || document.getElementById('later'), t = document.getElementById('tutorOpen') || document.querySelector('main .tutor.pre'); if (chk && t && !chk.closest('main')) chk.parentElement.appendChild(t); }
@@ -10816,6 +10824,7 @@ function qCardHead(q) {
   head.innerHTML = `<div class="qh-top"><span class="qh-num">${LANG === 'zh' ? `第 ${S.i + 1} 題` : `Question ${S.i + 1}`}</span>
     <span class="qh-meta">
       ${[...old.querySelectorAll('.chip.sec')].map((c) => `<span class="qh-pill sec">${esc(c.textContent)}</span>`).join('')}
+      ${(() => { const kk = setKindInfo(); return kk ? `<button type="button" class="qh-kindic" id="qkindic" aria-label="${esc(kk[1])}">${kk[0]}</button>` : ''; })()}
       <span class="qh-pill qh-lv lv${lv}" title="${esc(LEVEL[q.level] || '')}"><span class="bars" aria-hidden="true">${[1, 2, 3, 4].map((k) => `<i class="${k <= lv ? 'on' : ''}"></i>`).join('')}</span>${LANG === 'zh' ? `程度 ${lv}` : `Lv ${lv}`}</span>
       <span class="qh-pill qh-type"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${QH_ICON[kind]}</svg>${esc(typeName.split('·')[0].trim())}<b>${m} ${LANG === 'zh' ? '分' : `mark${m > 1 ? 's' : ''}`}</b></span>
     </span></div>`;
