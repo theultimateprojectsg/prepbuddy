@@ -10459,7 +10459,7 @@ function renderQuestion() {
     ${preTutorOK(q) && !preTutorInSide(q) ? (tutorFolded(q) ? tutorCTA(LANG === 'zh' ? '不明白？問 Buddy' : 'Stuck? Ask Buddy') : preTutorHTML(q)) : ''}
   </main>
   ${body.footer}${/class="sheet/.test(body.footer) ? '' : qSide(q)}`;
-  qCardHead(q);
+  qCardHead(q); fitKind();
   liftActions();
   bindCommon(q);
   body.bind && body.bind();
@@ -10598,6 +10598,13 @@ const QH_ICON = {
   order: '<path d="M7 4v16M4 17l3 3 3-3M14 6h6M14 12h4M14 18h2"/>',
   tap: '<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/><path d="M5 7l2 2 3-4"/>',
 };
+// shrink the chapter title (down to 13px) so it stays on one line beside the practice label
+function fitKind() {
+  const t = document.querySelector('.qpaper .qkind>span'); if (!t) return;
+  t.style.fontSize = ''; let px = parseFloat(getComputedStyle(t).fontSize) || 16;
+  while (t.scrollWidth > t.clientWidth + 1 && px > 13) { px -= 0.5; t.style.fontSize = px + 'px'; }
+}
+window.addEventListener('resize', () => fitKind());
 function qCardHead(q) {
   const card = $app.querySelector('main.qpaper .qcard'), old = $app.querySelector('main.qpaper > .chips');
   if (!card || !old) return;
