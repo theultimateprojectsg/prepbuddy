@@ -6013,7 +6013,7 @@ async function renderBook(bookId) {
     return `<button class="crow ${on ? 'picked' : ''}" data-unit="${esc(u.id)}" aria-pressed="${on}" data-name="${esc(String(u.title).toLowerCase())}" title="${u.startPage ? `pp. ${u.startPage}–${u.endPage}` : ''}${sh > 0 ? ' · harder questions now' : sh < 0 ? ' · more basics first' : ''}">
       <span class="box ${on ? 'on' : ''}" aria-hidden="true">${on ? ICON.check : ''}</span>
       <span class="ct" data-raw>${esc(cleanTitle(u.title))}</span>
-      <span class="cp2"><b style="color:${c.done ? pctColour(c.pct) : 'var(--muted-2)'}">${c.done ? `${c.pct}%` : '–'}</b><small>${masteryLabel(c.done ? c.pct : 0)}</small></span><span class="cgo" aria-hidden="true">›</span>
+      <span class="cp2">${c.done ? `<b style="color:${pctColour(c.pct)}">${c.pct}%</b>` : ''}<small>${masteryLabel(c.done ? c.pct : 0)}</small></span><span class="cgo" aria-hidden="true">›</span>
     </button>`;
   };
   const listHTML = grouped
@@ -10535,7 +10535,7 @@ function navPatch(q) {
   // practice: skip for now (written questions have it in the footer; multiple choice gets its own)
   const lt = document.getElementById('later'); if (lt) lt.onclick = skipLater;
   const pv = document.getElementById('qprev');
-  if (pv) pv.onclick = () => { if (!S.view) S.view = { from: S.i, phase: S.phase }; S.i--; S.phase = 'revealed'; renderQuestion(); };
+  if (pv && !pv.disabled) pv.onclick = () => { if (!S.view) S.view = { from: S.i, phase: S.phase }; S.i--; S.phase = 'revealed'; renderQuestion(); };
   if (S.view) {
     const end = () => { S.i = S.view.from; S.phase = S.view.phase; S.view = null; renderQuestion(); };
     $app.querySelectorAll('[data-viewend]').forEach((b) => (b.onclick = end));
@@ -10582,7 +10582,7 @@ function header() {
     ? `<div class="psegs" role="progressbar" aria-valuenow="${S.i}" aria-valuemin="0" aria-valuemax="${n}">${Array.from({ length: n }, (_, k) => `<i class="${seg(k)}"></i>`).join('')}</div>`
     : `<div class="progress" role="progressbar" aria-valuenow="${S.i}" aria-valuemin="0" aria-valuemax="${n}"><i style="width:${pct}%"></i></div>`;
   return `<div class="topbar qtop">
-    ${canLookBack() ? `<button class="backbtn qprev" id="qprev" type="button" aria-label="${PT('Look at the last question', '看上一題')}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>` : ''}
+    ${canLookBack() ? `<button class="backbtn qprev" id="qprev" type="button" aria-label="${PT('Look at the last question', '看上一題')}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>` : S && !isExam() && !S.review ? `<button class="backbtn qprev" id="qprev" type="button" disabled aria-label="${PT('Look at the last question', '看上一題')}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>` : ''}
     ${bar}
     <span class="count">${S.deadline && !S.review ? '<span class="timer" id="timer"></span><button class="btn-sm quiet addtime" id="addtime" title="Add 5 minutes">+5 min</button>' : `<span id="count">${S.i + 1} / ${n}</span>`}</span>
     <button class="backbtn qexit" id="quit" data-kind="${exam ? 'exam' : 'practice'}" aria-label="${PT('Stop and leave', '停止並離開')}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>${PT('Exit', '離開')}</span></button>
@@ -10837,7 +10837,7 @@ function qCardHead(q) {
   // a one-part written question: its question line belongs on the card too (the answer box stays below)
   if (!choiceType(q) && (q.parts || []).length === 1 && S.phase !== 'revealed') {
     const ph = $app.querySelector('main.qpaper .part > .ph');
-    if (ph) { const ask = document.createElement('p'); ask.className = 'qh-ask'; { const sp = (ph.querySelector('span') || ph).cloneNode(true); sp.querySelectorAll('.plab').forEach((b) => b.remove()); ask.innerHTML = sp.innerHTML.replace(/^\s*\(a\)\s*/, '').trim(); } const words = (t) => (String(t).toLowerCase().match(/[a-z0-9.]+/g) || []).filter((w) => w.length > 2), inStem = new Set(words(card.textContent)), aw = words(ask.textContent);
+    if (ph && !ph.classList.contains('generic')) { const ask = document.createElement('p'); ask.className = 'qh-ask'; { const sp = (ph.querySelector('span') || ph).cloneNode(true); sp.querySelectorAll('.plab').forEach((b) => b.remove()); ask.innerHTML = sp.innerHTML.replace(/^\s*\(a\)\s*/, '').trim(); } const words = (t) => (String(t).toLowerCase().match(/[a-z0-9.]+/g) || []).filter((w) => w.length > 2), inStem = new Set(words(card.textContent)), aw = words(ask.textContent);
       if (!(aw.length && aw.filter((w) => inStem.has(w)).length / aw.length >= 0.85)) card.appendChild(ask); ph.classList.add('qh-moved'); } // the stem already asks it: don't say it twice
   }
 }
@@ -11332,7 +11332,7 @@ function writtenBody(q, revealed) {
   } };
 }
 
-const GENERIC_ASK = /^(write|show) (your|the)\b/i; // "Write your answer.": an instruction, not the question
+const GENERIC_ASK = /^((write|show) (your|the)\b|(your |the )?answer\s*[:.]?\s*$)/i; // "Write your answer.": an instruction, not the question
 const wordCount = (t) => { const x = String(t || '').trim(); if (!x) return 0; const cjk = (x.match(/[㐀-鿿]/g) || []).length; return cjk > 20 ? cjk : x.split(/\s+/).length; };
 const kindSync = (qid) => bookKinds.get(String(qid || '').split(':')[0]) || 'science';
 const MATH_KEYS = ['²', '³', '√', 'π', '×', '÷', '±', '≤', '≥', '≠', '≈', '°', 'θ', '½', '⁻¹', '(', ')', 'sin', 'cos', 'tan', 'log'];

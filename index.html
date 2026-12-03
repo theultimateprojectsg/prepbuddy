@@ -4171,8 +4171,6 @@ main.today .greet .gr-row{padding:0!important}
   .fbsheet .rbox{opacity:.8}
   body.fb-good .qnext-fixed{background:#E9F8EF;border-top-color:transparent}
   body.fb-bad .qnext-fixed{background:#FFF1EF;border-top-color:transparent}
-  body.fb-good .qnext-fixed .btn{background:#2BB673;border-color:#1E9A5C;box-shadow:0 4px 0 #1E9A5C}
-  body.fb-bad .qnext-fixed .btn{background:#E5534B;border-color:#C23B33;box-shadow:0 4px 0 #C23B33}
 }
 @keyframes qpop{0%{transform:scale(1)}40%{transform:scale(1.04)}100%{transform:scale(1)}}
 @keyframes qshake{0%,100%{transform:none}25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
@@ -4458,7 +4456,7 @@ main.today .greet .gr-row{padding:0!important}
   .bk2-ring small{font-size:11px!important}
   .bk2 .btn.boost.bk2-boost{padding:9px 14px!important}
   .bk2 .btn.boost.bk2-boost b{font-size:15.5px}
-  .bk2 .btn.boost.bk2-boost small{-webkit-line-clamp:1!important;font-size:12px}
+  .bk2 .btn.boost.bk2-boost small{-webkit-line-clamp:2!important;font-size:12px}
   .chtools p{font-size:15px!important}.chtools .btn-sm{min-height:34px;padding:0 12px;font-size:13px}
   .bk-buddy{margin:-2px 0 0}.bkb-face svg{width:40px;height:40px}
   .bkb-bub{padding:7px 11px 8px}.bkb-bub small{font-size:10px}.bkb-bub p{font-size:13px;line-height:1.4}
@@ -4551,11 +4549,28 @@ main.today .greet .gr-row{padding:0!important}
 .mo-v2 .mo-lines li{background:none;border:0;border-radius:0;padding:9px 12px}
 .mo-v2 .mo-lines li+li{border-top:1px solid #E4E9F7}
 
-/* Second button on results: a real, chunky button (tinted, with the same raised bottom edge as Skip), not a text-looking outline */
-.mo-btns .btn.ghost,main.results .rbtns2 .btn.ghost{background:#EEF2FC;color:#26357A;border:2px solid #C9D5F5;border-bottom-width:4px;font-weight:700}
-.mo-btns .btn.ghost:active,main.results .rbtns2 .btn.ghost:active{transform:translateY(1px);border-bottom-width:3px}
-.mo-btns .btn:not(.ghost),main.results .rbtns2 .btn:not(.ghost){border-bottom:4px solid #18225A}
-.mo-btns .btn:not(.ghost):active,main.results .rbtns2 .btn:not(.ghost):active{transform:translateY(1px);border-bottom-width:3px}
+
+/* ONE BUTTON RULE (review, 3 Dec): main = flat navy; second = white with a navy outline; small extras = light outline. No raised edges. */
+.btn.ghost{background:#FFFFFF!important;color:#26357A!important;border:1.5px solid #26357A!important;box-shadow:none!important;font-weight:700}
+.btn-skip{border:1.5px solid #C9D2EA;border-bottom-width:1.5px;color:#26357A}
+.btn-skip:active{transform:translateY(1px);border-bottom-width:1.5px}
+.btn-skip:disabled{opacity:.45;border-bottom-width:1.5px}
+#rbox .btn-sm.quiet,#rbox #report{background:#fff!important;border:1.5px solid #C9D2EA!important;border-radius:999px!important;color:#26357A!important;font-weight:600!important;padding:6px 14px!important;min-height:34px}
+/* Answer boxes stand out from the grid paper: white, clear outline */
+.qpaper .ansbox{background:#fff!important;border:1.5px solid #C9D2EA!important;border-radius:14px}
+.qpaper .ansbox:focus-within{border-color:var(--accent)!important}
+.qpaper .part textarea:not(.essay){background:#fff!important;border:1.5px solid #C9D2EA!important}
+.qpaper .part textarea:not(.essay):focus{border-color:var(--accent)!important;outline:none}
+#qprev:disabled{opacity:.35;cursor:default}
+/* Progress: the parent links are small extras, not two big navy buttons */
+.pv-topb{display:flex!important;flex-wrap:wrap;gap:8px!important;width:auto!important}
+.pv-topb button,.pv-topb a,.pv-topbtn{width:auto!important;flex:none!important;min-height:36px!important;padding:6px 14px!important;border-radius:999px!important;background:#fff!important;color:#26357A!important;border:1.5px solid #C9D2EA!important;font-size:13.5px!important;font-weight:600!important;box-shadow:none!important}
+.pv-topb svg{width:15px;height:15px}
+/* Today: the odd last tile spans the row but keeps the tile's title-over-subtitle look */
+.td-tiles .td-tile:last-child:nth-child(odd){display:grid!important;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:12px;row-gap:2px;align-items:center;min-height:0}
+.td-tiles .td-tile:last-child:nth-child(odd)>:first-child{grid-row:1/3}
+.td-tiles .td-tile:last-child:nth-child(odd) b{margin:0!important;align-self:end}
+.td-tiles .td-tile:last-child:nth-child(odd) span[data-raw]{align-self:start}
 </style>
 </head>
 <body>
