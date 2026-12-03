@@ -3937,6 +3937,11 @@ function renderSettings(sec) {
       <button class="btn-sm danger" id="sdevfresh" style="align-self:flex-start">Start fresh as a test family</button>
     </section>
     <section class="card stack g10" style="padding:16px;border:1.5px dashed #C9D3EE">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><b style="font-size:16px">DEV · Finish-at buttons</b>
+        <button class="switch ${showPass() ? 'on' : ''}" id="sshowpass" role="switch" aria-checked="${showPass()}" aria-label="Finish-at buttons"><i></i></button></div>
+      <span class="muted" style="font-size:14px;line-height:1.5">The 60% · 80% · 100% buttons on questions that finish a set at that score in one tap. Off by default.</span>
+    </section>
+    <section class="card stack g10" style="padding:16px;border:1.5px dashed #C9D3EE">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><b style="font-size:16px">DEV · Show answers</b>
         <button class="switch ${showAns() ? 'on' : ''}" id="sshowans" role="switch" aria-checked="${showAns()}" aria-label="Show answers"><i></i></button></div>
       <span class="muted" style="font-size:14px;line-height:1.5">Marks the right option and shows the mark scheme on every question, for quick testing. Only you see this, on this device.</span>
@@ -4059,6 +4064,7 @@ function renderSettings(sec) {
   $app.querySelectorAll('[data-pv]').forEach((b) => (b.onclick = () => { local.planPreview = b.dataset.pv; saveLocal(); renderSettings(sec); renderTabs(); }));
   $app.querySelectorAll('[data-devskip]').forEach((b) => (b.onclick = () => devSkip(+b.dataset.devskip)));
   { const fr = document.getElementById('sdevfresh'); if (fr) fr.onclick = async () => { if (await confirmLeave({ title: 'Start fresh as a test family?', body: 'Everything on this device is deleted, then a ready-made family is set up.', stay: 'Cancel', leave: 'Start fresh' })) devQuickSetup(); }; }
+  { const sp = document.getElementById('sshowpass'); if (sp) sp.onclick = () => { try { localStorage.setItem('pb.devpass', showPass() ? '0' : '1'); } catch (e) {} sp.classList.toggle('on', showPass()); sp.setAttribute('aria-checked', String(showPass())); toast(showPass() ? 'Finish-at buttons shown' : 'Finish-at buttons hidden'); }; }
   { const sa = document.getElementById('sshowans'); if (sa) sa.onclick = () => { try { localStorage.setItem('pb.showans', showAns() ? '0' : '1'); } catch (e) {} sa.classList.toggle('on', showAns()); sa.setAttribute('aria-checked', String(showAns())); toast(showAns() ? 'Answers shown on this device' : 'Answers hidden'); }; }
   { const nr = document.getElementById('snorush'); if (nr) nr.onclick = () => { try { localStorage.setItem('pb.norush', rushOff() ? '0' : '1'); } catch (e) {} nr.classList.toggle('on', !rushOff()); nr.setAttribute('aria-checked', String(!rushOff())); toast(rushOff() ? 'Too-fast check off on this device' : 'Too-fast check on'); }; }
   if (document.getElementById('ssound')) document.getElementById('ssound').onclick = (e) => { local.soundOn = !soundOn(); saveLocal(); const b = e.currentTarget; b.classList.toggle('on', soundOn()); b.setAttribute('aria-checked', soundOn()); if (soundOn()) sfx('right'); };
@@ -5055,6 +5061,7 @@ function checkBadges(extra) {
 // Stars for a finished set (called once, from the results screen).
 // testing only (developer mode): switch the speed check off on this device
 // testing only (developer mode): show the answer on every question
+const showPass = () => { try { return DEV && localStorage.getItem('pb.devpass') === '1'; } catch (e) { return false; } }; // DEV: the 60/80/100% finish buttons
 const showAns = () => { try { return DEV && localStorage.getItem('pb.showans') === '1'; } catch (e) { return false; } };
 // testing only: wipe this device and start as a ready-made family (P4, starter books, a Science test on Units 1-3 in 11 days)
 function devQuickSetup() {
@@ -10448,7 +10455,7 @@ function renderQuestion() {
   $app.innerHTML = header() + `
   <main class="stack g18 qpaper" style="flex:1;padding:14px 20px 20px">
     ${qKindBar()}${qWhere(q)}<div class="chips">${S.mode === 'dse' ? `<span class="chip sec">${S.i < S.sectionA ? 'Section A' : 'Section B'}</span>` : ''}<span class="chip" title="${esc(LEVEL[q.level] || '')}">${LANG === 'zh' ? '程度' : 'Level'} ${q.level}<span class="hide-sm"> · ${LEVEL[q.level]}</span></span><span class="chip grey">${q.passage ? PT('Reading', '閱讀') : q.layout ? ({ match: PT('Matching', '配對'), order: PT('Put in order', '排序'), select: PT('Tap all that fit', '選出所有'), sort: PT('Sort into groups', '分類') }[q.layout] || '') : isPrimaryKid() && LANG !== 'zh' ? { mcq: 'Pick one', graph: 'Pick one', short: 'Short answer', structured: 'Long answer', essay: 'Writing' }[q.type] || TYPE[q.type] : TYPE[q.type]} · ${marksOf(q)} mark${marksOf(q) > 1 ? 's' : ''}</span>${readAloudOn() ? `<button class="chip say" id="sayq" aria-label="${LANG === 'zh' ? '讀出題目' : 'Read the question to me'}" title="${LANG === 'zh' ? '讀出題目' : 'Read the question to me'}">🔊</button>` : ''}${S.review ? '<span class="chip grey">Review</span>' : ''}${q.recap ? '<span class="chip recap" title="Done before. A quick recap while the next new question is checked">Quick recap</span>' : ''}</div>
-    ${DEV ? `<div class="dev-pass"><span>DEV · finish at</span>${[60, 80, 100].map((r) => `<button type="button" data-devpass="${r}">${r}%</button>`).join('')}</div>` : ''}${devAnsHTML(q, S.phase === 'revealed')}${body.main}
+    ${showPass() ? `<div class="dev-pass"><span>DEV · finish at</span>${[60, 80, 100].map((r) => `<button type="button" data-devpass="${r}">${r}%</button>`).join('')}</div>` : ''}${devAnsHTML(q, S.phase === 'revealed')}${body.main}
     ${preTutorOK(q) && !preTutorInSide(q) ? (tutorFolded(q) ? tutorCTA(LANG === 'zh' ? '不明白？問 Buddy' : 'Stuck? Ask Buddy') : preTutorHTML(q)) : ''}
   </main>
   ${body.footer}${/class="sheet/.test(body.footer) ? '' : qSide(q)}`;
