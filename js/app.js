@@ -10434,7 +10434,7 @@ const sessKind = (s) => (s.reading ? PT('Reading', '閱讀') : s.test ? PT('Chap
 const sessWhere = (s) => { const us = s.units || (s.book && s.qs ? s.book.units.filter((u) => s.qs.some((q) => qUnit(q.id)[1] === u.id)) : []);
   return us.length === 1 ? shortTitle(us[0].title) : us.length ? PT(`${us.length} chapters`, `${us.length} 章`) : ''; };
 // "PRACTICE · Unit 1 · Talking about the past" above every question, so the child always knows what they're doing
-const qKindBar = () => (S && S.mode !== 'spaced' ? `<p class="qkind">${sessWhere(S) ? `<span data-raw>${esc(sessWhere(S))}</span>` : ''}<b>${sessKind(S)}</b></p>` : ''); // chapter first, then what kind of practice
+const qKindBar = () => (S && S.mode !== 'spaced' ? `<p class="qkind"><b>${sessKind(S)}</b>${sessWhere(S) ? `<span data-raw>${esc(sessWhere(S))}</span>` : ''}</p>` : ''); // chapter first, then what kind of practice
 function qWhere(q) {
   if (!S || S.mode === 'unit' || S.mode === 'dse') return '';
   const c = QCTX.get(q.id); if (!c) return '';
@@ -10985,7 +10985,7 @@ function writtenBody(q, revealed) {
       if (p.options) return `<div class="part"><div class="ph"><span>${esc(p.label)} ${esc(p.prompt)}</span><span class="mk">${p.marks} mark${p.marks > 1 ? 's' : ''}</span></div>
       <div class="ropts" role="radiogroup">${p.options.map((o, i) => `<button type="button" role="radio" aria-checked="${ans[k] === o}" class="ropt ${ans[k] === o ? 'on' : ''}" data-opt="${k}:${i}">${p.options.length > 2 ? `<b>${'ABCD'[i]}</b> ` : ''}${esc(o)}</button>`).join('')}</div></div>`;
       if (oneLine(p) && !essay) return `<div class="part"><label class="ph${GENERIC_ASK.test(p.prompt) ? ' generic' : ''}" for="a${k}"><span>${esc(p.label)} ${esc(p.prompt)}</span><span class="mk">${p.marks} mark${p.marks > 1 ? 's' : ''}</span></label>
-      <input id="a${k}" data-k="${k}" class="blank-in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${/frac|\d\/\d/.test((p.mark_scheme || []).join(' ')) ? 'e.g. 3/4 or 2 1/4' : 'Your answer'}" value="${esc(ans[k])}"></div>`;
+      <div class="ansbox"><svg class="ans-ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><input id="a${k}" data-k="${k}" class="blank-in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${/frac|\d\/\d/.test((p.mark_scheme || []).join(' ')) ? 'e.g. 3/4 or 2 1/4' : 'Your answer'}" value="${esc(ans[k])}"></div></div>`;
       return `<div class="part">
       <label class="ph${GENERIC_ASK.test(p.prompt) ? ' generic' : ''}" for="a${k}"><span>${esc(p.label)} ${esc(p.prompt)}</span><span class="mk">${p.marks} mark${p.marks > 1 ? 's' : ''}</span></label>
       <div class="ansmode" role="radiogroup" aria-label="How to answer"><button role="radio" aria-checked="${!ink.on}" class="${ink.on ? '' : 'on'}" data-hand="${k}:0">${ICON.keys} Type</button><button role="radio" aria-checked="${ink.on}" class="${ink.on ? 'on' : ''}" data-hand="${k}:1">${ICON.pen} Write by hand</button></div>

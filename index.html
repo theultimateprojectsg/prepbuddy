@@ -4234,7 +4234,6 @@ main.today .greet .gr-row{padding:0!important}
 
 /* Phones (3 Dec 2026, Philip): smaller, cleaner type on the question screen, and a pale warm question card */
 @media (max-width:1023px){
-  .qpaper .qkind{justify-content:space-between}
   .qpaper .qkind>span{font-size:13px}
   .qpaper .qkind>b{font-size:10.5px;padding:2px 8px}
   .qpaper .q,.qpaper .stemblock .q,.qpaper .qcard .q-ctx,.qpaper .qcard .givens{font-size:15.5px!important;line-height:1.45!important}
@@ -4247,6 +4246,21 @@ main.today .greet .gr-row{padding:0!important}
   .qpaper .qcard{background:#FFF8E8!important;border:1.5px solid #F3DDA6!important;box-shadow:0 10px 26px rgba(160,110,20,.10)!important}
   .qpaper .qcard .qh-ask{border-top-color:#EFD9A6}
 }
+
+/* 3 Dec 2026 (Philip): practice label first, everything left-aligned; the answer box looks like the option cards */
+.qpaper .qkind{flex-direction:column;align-items:flex-start;gap:5px;flex-wrap:nowrap;margin:2px 0 12px}
+.qpaper .qkind>span{display:block;-webkit-line-clamp:1;white-space:nowrap;text-overflow:ellipsis;max-width:100%}
+.qcard .qh-top{justify-content:flex-start}
+.qcard .qh-meta{margin-left:0;justify-content:flex-start}
+.ansbox{display:flex;align-items:center;gap:10px;max-width:460px;background:#fff;border:2px solid #E3E7F1;border-bottom-width:4px;border-radius:16px;padding:4px 14px;transition:border-color .15s,box-shadow .15s,background .15s}
+.ansbox .ans-ic{flex:none;color:#A3ADC8;transition:color .15s}
+.part .ansbox input.blank-in{flex:1;min-width:0;max-width:none;border:0!important;background:transparent!important;box-shadow:none!important;outline:none;padding:10px 0!important;margin:0;font-weight:700;color:var(--ink)}
+.part .ansbox input.blank-in::placeholder{font-weight:500;color:#A3ADC8}
+.ansbox:focus-within{border-color:var(--accent);box-shadow:0 0 0 4px rgba(61,90,254,.12)}
+.ansbox:focus-within .ans-ic,.ansbox:has(input:not(:placeholder-shown)) .ans-ic{color:var(--accent)}
+.ansbox:has(input:not(:placeholder-shown)){border-color:#B9C5EE;background:#F7F9FF}
+.hint.ahint{margin-top:-4px;font-size:13px;line-height:1.4;display:flex;gap:6px;align-items:flex-start}
+.hint.ahint::before{content:'💡';font-size:12px;line-height:1.5}
 </style>
 </head>
 <body>
