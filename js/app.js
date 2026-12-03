@@ -11361,7 +11361,7 @@ function advance() {
     S.flags = null;
     S.qs.forEach((q, k) => { if (isMcqLike(q)) { S.got[k] = S.answers[k] === q.correct_option ? 1 : 0; record(q, S.got[k]); } });
     S.review = true; S.i = 0; S.phase = 'revealed'; stopTimer(); S.examEnd = Date.now();
-    toast('Time to review. Tick the points you made in written answers.');
+    toast(PT('Time to review your answers.', '來看看你的答案。'));
     return renderQuestion();
   }
   renderSummary();
