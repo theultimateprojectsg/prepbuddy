@@ -5974,8 +5974,8 @@ async function renderBook(bookId) {
     const pages = u.startPage ? (u.endPage && u.endPage !== u.startPage ? `pp. ${u.startPage}–${u.endPage}` : `p. ${u.startPage}`) : '';
     return `<button class="crow rich ${on ? 'picked' : ''}${u.id === hereId ? ' here' : ''}" data-unit="${esc(u.id)}" aria-pressed="${on}" data-name="${esc(String(u.title).toLowerCase())}">
       <span class="box ${on ? 'on' : ''}" aria-hidden="true">${on ? ICON.check : ''}</span>
-      <span class="cbody">${u.id === hereId ? `<span class="c-here">${PT('Up next', '下一步')}</span>` : ''}<span class="ct" data-raw>${esc(cleanTitle(u.title))}</span>
-        <span class="cmeta">${[pages, c.done ? `${c.done} question${c.done === 1 ? '' : 's'} answered` : 'Not started yet'].filter(Boolean).join(' · ')}</span>
+      <span class="cbody"><span class="ct" data-raw>${esc(cleanTitle(u.title))}</span>
+        <span class="cmeta">${u.id === hereId ? `<span class="c-here">${PT('Up next', '下一步')}</span>` : ''}${[pages, c.done ? `${c.done} question${c.done === 1 ? '' : 's'} answered` : 'Not started yet'].filter(Boolean).join(' · ')}</span>
         <span class="cbar" aria-hidden="true"><i style="width:${c.pct}%;background:${pctColour(c.pct)}"></i></span></span>
       <span class="cp" style="color:${c.done ? pctColour(c.pct) : 'var(--muted-2)'}">${c.cracked ? `<span class="crack" title="${LANG === 'zh' ? `由 ${c.earned}% 退了下來：快速檢查就能贏回` : `Slipped from ${c.earned}%: a quick check wins it back`}">🍂</span>` : ''}${c.pct}%<small>${LANG === 'zh' ? '準備' : 'ready'}</small></span>
     </button>`;

@@ -4444,6 +4444,31 @@ main.today .greet .gr-row{padding:0!important}
 .bktop{position:relative}.bktop .bkmore{margin-left:auto}.bktop .bk-where{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:6px}
 .bk-lvl{font:800 10.5px var(--ui);letter-spacing:.05em;color:var(--ink);background:#fff;border:1.5px solid #DCE2EE;padding:2px 8px;border-radius:7px}
 .bktop .rc-subj{font-size:11px;padding:4px 9px}
+
+/* book page, compact (3 Dec 2026): less height everywhere on phones */
+@media (max-width:1023px){
+  .bktop{padding-top:10px}.bktop .backbtn{height:38px!important}.bktop .bkmore{width:38px!important}
+  .bookpage{gap:10px!important;padding-top:0!important}
+  .bookpage .bk-main{gap:10px!important}
+  .bk2{padding:12px 14px!important;gap:10px!important}
+  .bk2 .bk-cover{width:40px!important;height:48px!important;min-width:40px}
+  .bk2-info h1{font-size:16px!important}.bk2-info p{font-size:12.5px!important;margin-top:2px!important}
+  .bk2-ring .ring{width:58px!important;height:58px!important}.bk2-ring .ring span{width:46px!important;height:46px!important;font-size:14px!important}
+  .bk2-ring small{font-size:11px!important}
+  .bk2 .btn.boost.bk2-boost{padding:9px 14px!important}
+  .bk2 .btn.boost.bk2-boost b{font-size:15.5px}
+  .bk2 .btn.boost.bk2-boost small{-webkit-line-clamp:1!important;font-size:12px}
+  .chtools p{font-size:15px!important}.chtools .btn-sm{min-height:34px;padding:0 12px;font-size:13px}
+  .bk-buddy{margin:-2px 0 0}.bkb-face svg{width:40px;height:40px}
+  .bkb-bub{padding:7px 11px 8px}.bkb-bub small{font-size:10px}.bkb-bub p{font-size:13px;line-height:1.4}
+  .crow.rich{padding:10px 12px!important;min-height:0!important}
+  .crow.rich .cbody{gap:2px!important}
+  .crow.rich .ct{font-size:15px!important}
+  .crow.rich .cmeta{display:flex;align-items:center;gap:6px;font-size:12px}
+  .crow.rich .cbar{margin-top:5px!important;height:5px!important}
+  .crow.rich .cp{font-size:17px}.crow.rich .cp small{font-size:11px}
+  .c-here{margin:0!important;padding:2px 6px!important;font-size:9.5px!important}
+}
 </style>
 </head>
 <body>
