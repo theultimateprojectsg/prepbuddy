@@ -4593,6 +4593,34 @@ main.today .greet .gr-row{padding:0!important}
 .mo-v2 .mo-sline{position:static!important}
 .mo-v2 .mo-sline>b,.mo-v2 .mo-sline>span:not(.mo-star),.mo-v2 .mo-dots{position:relative;z-index:2}
 .mo-v2 .mo-star{z-index:3}
+/* Plan to 100% (redesign 3 Dec): kicker + chapter, a journey bar with the steps on it, a timeline of steps */
+.tl .tp-h{padding:18px 18px 10px;align-items:flex-start}
+.tl .tp-h .tp-kick{font:800 12px var(--ui);letter-spacing:.06em;text-transform:uppercase;color:#8A5A00}
+.tl .tp-h b{font-size:21px;line-height:1.25}
+.tl .tp-body{padding:0 18px 18px}
+.tp-jr{background:#FFF8E8;border:1.5px solid #F3DDA6;border-radius:16px;padding:12px 14px 10px;display:flex;flex-direction:column;gap:8px}
+.tp-jr-top{display:flex;justify-content:space-between;align-items:baseline;font:600 14px var(--ui);color:var(--text-2)}
+.tp-jr-top b{font:800 22px var(--ui);color:var(--ink)}
+.tp-jr-goal b{color:#0E6E4D}
+.tp-jr-bar{position:relative;height:10px;border-radius:999px;background:#EFE6CF;margin:2px 6px 16px}
+.tp-jr-bar>i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:#2BB673}
+.tp-jr-bar>s{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#fff;border:2.5px solid #26357A;text-decoration:none}
+.tp-jr-bar>s em{position:absolute;top:16px;left:50%;transform:translateX(-50%);font:800 11px var(--ui);font-style:normal;color:#26357A}
+.tp-jr-sub{margin:0;font-size:14px;color:var(--text-2)}
+.tp-jr-sub b{color:var(--ink)}
+.tl-list{gap:0!important;position:relative}
+.tl-i{position:relative;align-items:flex-start!important;flex-wrap:wrap;border:0!important;background:none!important;padding:10px 4px!important;border-radius:0}
+.tl-i:not(:last-child)::before{content:'';position:absolute;left:17px;top:42px;bottom:-8px;width:2px;background:#E4E8F5}
+.tl-i.now{background:#F3F6FF!important;border:1.5px solid #4C6FFF!important;border-radius:16px!important;padding:12px!important;margin-bottom:4px}
+.tl-i.now::before{display:none}
+.tl-i.now+.tl-i::after{content:'';position:absolute;left:17px;top:-6px;height:16px;width:2px;background:#E4E8F5}
+.tl-n{position:relative;z-index:1;margin-top:1px}
+.tl-i:not(.now) .tl-n{background:#fff;border:2px solid #D6DEF5}
+.tl-t b{font-size:15.5px!important}
+.tl-t small{font-size:13px;color:#6B7390}
+.tl-t .tl-un{color:#3A4AA8;font-weight:600}
+.tl-to{flex:none;align-self:center;padding:4px 10px;border-radius:999px;background:#E6F5EE;color:#1E7A50;font:800 13px var(--ui);white-space:nowrap}
+.tl-go{flex:1 0 100%;margin-top:10px;min-height:46px;padding:10px!important}
 </style>
 </head>
 <body>
