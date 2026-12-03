@@ -6030,7 +6030,7 @@ async function renderBook(bookId) {
       ${hp < 100 ? `<button class="btn boost bk2-boost"><b>${ICON.target} ${PT('Get me closer to 100%', '帶我更接近 100%')}</b>${hs[0] ? `<small data-raw>${esc(`${LANG === 'zh' ? '下一步：' : 'Next: '}${trStep(hs[0].text)}`)}</small>` : ''}</button>` : ''}
     </section>`;
   $app.innerHTML = `
-    <div class="topbar rtop2 bktop"><button class="backbtn bkback" id="bkback" aria-label="${PT('Back to my books', '返回我的課本')}">${ICON.back}<span>${PT('Books', '課本')}</span></button><span class="rtop-t bk-where">${book.subject ? `<span class="rc-subj" style="background:${subjectColour(book.subject, book.title)}">${esc(subj(book.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths'))}</span>` : ''}${book.level ? `<span class="bk-lvl">${esc(book.level)}</span>` : ''}</span><button class="backbtn bkmore" id="bkmore" aria-label="${PT('More', '更多')}"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div>
+    <div class="topbar rtop2 bktop"><button class="backbtn bkback" id="bkback" aria-label="${PT('Back to my books', '返回我的課本')}">${ICON.back}<span>${PT('Books', '課本')}</span></button><span class="rtop-t bk-where">${book.subject ? `<span class="rc-subj" style="background:${subjectColour(book.subject, book.title)}">${esc(subj(book.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths'))}</span>` : ''}${book.level ? `<span class="bk-lvl">${esc(book.level)}</span>` : ''}</span><button class="backbtn bkmore" id="bkmore" aria-label="${PT('About this book', '關於這本書')}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r="1.1" fill="currentColor" stroke="none"/></svg></button></div>
     <div class="bookpage">
   <div class="bk-head-m">${head}</div>
   <main class="bk-main stack g14">
@@ -6084,7 +6084,7 @@ async function renderBook(bookId) {
   document.getElementById('bkmore').onclick = () => {
     const w = document.createElement('div'); w.className = 'cdlg-wrap';
     w.innerHTML = `<div class="cdlg bkmenu" role="dialog" aria-modal="true"><button class="mo-x" id="bmx" aria-label="${PT('Close', '關閉')}">✕</button>
-      <b class="bkm-t" data-raw>${esc(book.title)}</b><p class="bkm-c">${book.library
+      <small class="bkm-l">${PT('About this book', '關於這本書')}</small><b class="bkm-t" data-raw>${esc(book.title)}</b><p class="bkm-c">${book.library
       ? `From the PrepBuddy library · book code ${esc(book.code)}${book.credit ? `<br>Source: ${esc(book.credit)}` : ''}`
       : `Uploaded by you · ${book.pageCount} pages · chapters found from ${book.method === 'ai' ? 'the contents page and headings, checked by AI' : book.method === 'bookmarks' ? 'the book’s bookmarks' : book.method === 'headings' ? 'numbered headings' : '8-page blocks (no headings found)'}`}</p>
       <button class="bkm-rm" id="bmrm"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>${PT('Remove from my textbooks', '從我的課本移除')}</button></div>`;
