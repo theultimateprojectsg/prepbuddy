@@ -4231,6 +4231,22 @@ main.today .greet .gr-row{padding:0!important}
 }
 .qcard .qh-ask{margin:2px 0 0;font-size:17px;line-height:1.42;font-weight:600;color:var(--ink);padding-top:10px;border-top:1px dashed #E3E7F1}
 .part>.ph.qh-moved{display:none}
+
+/* Phones (3 Dec 2026, Philip): smaller, cleaner type on the question screen, and a pale warm question card */
+@media (max-width:1023px){
+  .qpaper .qkind{justify-content:space-between}
+  .qpaper .qkind>span{font-size:13px}
+  .qpaper .qkind>b{font-size:10.5px;padding:2px 8px}
+  .qpaper .q,.qpaper .stemblock .q,.qpaper .qcard .q-ctx,.qpaper .qcard .givens{font-size:15.5px!important;line-height:1.45!important}
+  .qpaper .qcard .qh-ask{font-size:15.5px}
+  .qpaper .part .ph{font-size:15px;line-height:1.4}
+  .qpaper .part .ph .mk{font-size:12.5px}
+  .qpaper .part input.blank-in{font-size:16px;min-height:46px;padding:10px 12px}
+  .qpaper .part textarea{font-size:16px}
+  .qpaper .opt{font-size:15px}
+  .qpaper .qcard{background:#FFF8E8!important;border:1.5px solid #F3DDA6!important;box-shadow:0 10px 26px rgba(160,110,20,.10)!important}
+  .qpaper .qcard .qh-ask{border-top-color:#EFD9A6}
+}
 </style>
 </head>
 <body>

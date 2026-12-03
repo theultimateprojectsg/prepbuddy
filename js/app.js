@@ -10427,7 +10427,7 @@ const sessKind = (s) => (s.reading ? PT('Reading', '閱讀') : s.test ? PT('Chap
 const sessWhere = (s) => { const us = s.units || (s.book && s.qs ? s.book.units.filter((u) => s.qs.some((q) => qUnit(q.id)[1] === u.id)) : []);
   return us.length === 1 ? shortTitle(us[0].title) : us.length ? PT(`${us.length} chapters`, `${us.length} 章`) : ''; };
 // "PRACTICE · Unit 1 · Talking about the past" above every question, so the child always knows what they're doing
-const qKindBar = () => (S && S.mode !== 'spaced' ? `<p class="qkind"><b>${sessKind(S)}</b>${sessWhere(S) ? `<span data-raw>${esc(sessWhere(S))}</span>` : ''}</p>` : '');
+const qKindBar = () => (S && S.mode !== 'spaced' ? `<p class="qkind">${sessWhere(S) ? `<span data-raw>${esc(sessWhere(S))}</span>` : ''}<b>${sessKind(S)}</b></p>` : ''); // chapter first, then what kind of practice
 function qWhere(q) {
   if (!S || S.mode === 'unit' || S.mode === 'dse') return '';
   const c = QCTX.get(q.id); if (!c) return '';
@@ -11060,7 +11060,9 @@ const GENERIC_ASK = /^(write|show) (your|the)\b/i; // "Write your answer.": an i
 const wordCount = (t) => { const x = String(t || '').trim(); if (!x) return 0; const cjk = (x.match(/[㐀-鿿]/g) || []).length; return cjk > 20 ? cjk : x.split(/\s+/).length; };
 const kindSync = (qid) => bookKinds.get(String(qid || '').split(':')[0]) || 'science';
 const MATH_KEYS = ['²', '³', '√', 'π', '×', '÷', '±', '≤', '≥', '≠', '≈', '°', 'θ', '½', '⁻¹', '(', ')', 'sin', 'cos', 'tan', 'log'];
-const mathKeys = (id) => `<div class="mathkb" role="toolbar" aria-label="Maths symbols">${MATH_KEYS.map((k) => `<button type="button" data-mk="${k}" data-for="${id}">${k}</button>`).join('')}</div>`;
+// primary school (P3-P6) needs only the symbols it uses; no sin, cos, log, π, θ
+const PRIMARY_KEYS = ['×', '÷', '=', '²', '³', '½', '(', ')', '°', '≤', '≥'];
+const mathKeys = (id) => `<div class="mathkb" role="toolbar" aria-label="Maths symbols">${(isPrimaryKid() ? PRIMARY_KEYS : MATH_KEYS).map((k) => `<button type="button" data-mk="${k}" data-for="${id}">${k}</button>`).join('')}</div>`;
 function bindMathKeys() {
   $app.querySelectorAll('[data-mk]').forEach((b) => {
     b.onmousedown = (e) => e.preventDefault(); // keep the cursor in the answer box
