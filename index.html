@@ -4381,6 +4381,25 @@ main.today .greet .gr-row{padding:0!important}
 .mo-v2 .mo-card{position:relative}
 /* 3 Dec 2026 (Philip): the answer panel opens tall (most of the screen); swipe down to see the question again */
 @media (max-width:1023px){.app>.sheet.fbsheet{max-height:calc(100dvh - 96px)}.app>.sheet.fbsheet:not(.min){min-height:min(62dvh,560px)}}
+
+/* results page (3 Dec 2026): in line with the question card and the results pop-up */
+.rcard{background:#FFF8E8;border:1.5px solid #F3DDA6;border-radius:22px;overflow:hidden;box-shadow:0 10px 26px rgba(160,110,20,.10)}
+.rc-strip{display:flex;align-items:center;gap:8px;padding:10px 14px;background:#FCEBC4;border-bottom:1px solid #F0D79A;font:800 14.5px var(--ui);color:#4A3A12;min-width:0}
+.rc-strip>span[data-raw]{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.rc-subj{flex:none;font:800 10.5px var(--ui);letter-spacing:.05em;text-transform:uppercase;color:#fff;padding:3px 8px;border-radius:7px}
+.rc-body{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 16px 16px;text-align:center}
+.rc-kind{font:800 11px var(--ui);letter-spacing:.05em;text-transform:uppercase;color:#fff;background:var(--accent);padding:4px 9px;border-radius:8px}
+.rc-score{display:flex;align-items:baseline;gap:8px;margin:2px 0 0}.rc-score b{font:800 44px/1 var(--ui);color:var(--ink)}.rc-score span{font:800 17px var(--ui);color:var(--ink)}
+.rc-dots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding:7px 10px;background:#fff;border-radius:999px;max-width:300px}
+.rc-dots i{width:14px;height:14px;border-radius:50%;background:#DCE2EE}.rc-dots i.ok{background:#2BB673}.rc-dots i.part{background:#F29A3A}.rc-dots i.no{background:#E5534B}
+.rc-marks{font-size:13px;color:var(--muted);font-weight:600}
+.results .ractions,.results .rbtns2{width:100%;align-self:stretch}.results .rbtns2{display:flex;flex-direction:column;gap:8px}.results .rbtns2 .btn{width:100%}
+.results .rlist h2{font:800 17px var(--ui);margin:6px 0 8px}
+.rrows{display:flex;flex-direction:column;gap:8px}
+.rrows .rrow{background:#fff;border:1.5px solid #E6EAF4;border-left-width:5px;border-radius:16px;box-shadow:0 3px 10px rgba(38,53,122,.05);padding:12px 12px 12px 10px}
+.rrows .rrow.right{border-left-color:#2BB673}.rrows .rrow.half{border-left-color:#F29A3A}.rrows .rrow.miss{border-left-color:#E5534B}
+.rrows .rnum{width:auto;font:800 11px var(--ui);color:var(--accent);background:#EEF1FB;border-radius:7px;padding:3px 7px}
+.rrows .rmark{border-radius:999px;font-size:12.5px;padding:3px 9px}
 </style>
 </head>
 <body>

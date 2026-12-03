@@ -11691,7 +11691,17 @@ function renderSummary() {
   $app.innerHTML = `<div class="topbar"><button class="backbtn" id="back">${ICON.back}<span>${S.book ? 'Chapters' : 'Home'}</span></button></div>
   <main class="pad results" data-view="${S.book ? 'books' : 'home'}">
     <div class="r-left">
-    ${willMoment ? `<section class="rhero rslim ${band}">
+    ${willMoment ? (() => {
+      // 3 Dec 2026 (Philip): the same look as the question card and the results card: subject strip, "N of M right", a dot per question
+      const us = S.units && S.units.length === 1 ? shortTitle(S.units[0].title) : S.title;
+      const pill = S.book && S.book.subject ? `<span class="rc-subj" style="background:${subjectColour(S.book.subject, S.book.title)}">${esc(subj(S.book.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths'))}</span>` : '';
+      const dots = qs.length <= 20 ? `<div class="rc-dots" aria-hidden="true">${qs.map((q, k) => `<i class="${(S.got[k] || 0) >= marksOf(q) ? 'ok' : (S.got[k] || 0) > 0 ? 'part' : 'no'}"></i>`).join('')}</div>` : '';
+      return `<section class="rcard"><div class="rc-strip">${pill}<span data-raw>${esc(us)}</span></div>
+        <div class="rc-body"><span class="rc-kind">${esc(sessKind(S))}</span>
+          <p class="rc-score"><b>${nRight}</b><span>${PT(`of ${qs.length} right`, `／${qs.length} 答對`)}</span></p>${dots}
+          ${total !== qs.length || nPart ? `<small class="rc-marks">${PT(`${got} of ${total} mark${total === 1 ? '' : 's'}${nPart ? ` · ${nPart} partly right` : ''}`, `${total} 分中得 ${got} 分`)}</small>` : ''}
+          ${sections}${starsOn() && S.starNote ? `<p class="starnote">${starSVG(16)} ${esc(S.starNote)}</p>` : ''}</div></section>`;
+    })() : false ? `<section class="rhero rslim ${band}">
       <div class="rslim-row"><div class="ring ${band}" style="--p:${pct}" role="img" aria-label="${pct}%"><span>${pct}%</span></div>
         <div class="rslim-t"><span class="rmeta">${esc(S.title)}</span><b>${PT(`${got} of ${total} mark${total === 1 ? '' : 's'}`, `${total} 分中得 ${got} 分`)}</b>
         <small>${PT(`${nRight} right${nPart ? ` · ${nPart} partly` : ''} · ${nMiss} missed`, `答對 ${nRight}${nPart ? ` · 部分 ${nPart}` : ''} · 答錯 ${nMiss}`)}</small></div></div>
@@ -11718,7 +11728,7 @@ function renderSummary() {
     </div>
     <section class="rlist"><h2>Your answers</h2>
       ${S.mode === 'spaced' ? `<p class="hint" style="margin:0 0 8px;line-height:1.5">Questions you got right come back later and later. The ones you missed come back tomorrow.</p>` : ''}
-      <div class="card">${list}</div><div class="rbtns2 rend">${missed.length ? `<button class="btn rfixb" data-retry>${LANG === 'zh' ? `改正答錯的 ${missed.length} 題` : `Fix the ${missed.length} you missed`}</button>` : ''}</div></section>
+      <div class="rrows">${list}</div></section>
     </main>`;
   $app.querySelectorAll('.rrow.rtog').forEach((r) => { const t = (e) => { if (e.target.closest('.rfix')) return; const o = r.classList.toggle('open'); r.setAttribute('aria-expanded', String(o)); };
     r.onclick = t; r.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); t(e); } }; });
