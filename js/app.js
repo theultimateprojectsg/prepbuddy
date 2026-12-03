@@ -5292,7 +5292,7 @@ async function moment(o) {
   if (o.sel && !document.querySelector(o.sel)) return; // the screen it belongs to has gone
   if (o.view && (!view || view.name !== o.view)) return;
   if (o.sess && S !== o.sess) return; // a newer set has started: this one's numbers are out of date
-  const w = document.createElement('div'); w.className = 'cdlg-wrap pp-pop mo-pop';
+  const w = document.createElement('div'); w.className = `cdlg-wrap pp-pop mo-pop${o.dots ? ' mo-v2' : ''}`;
   const conf = o.confetti ? `<div class="confetti" aria-hidden="true">${Array.from({ length: 26 }, (_, i) => `<i style="left:${(i * 41) % 100}%;animation-delay:${(i % 8) * 0.08}s;background:${['#FFC531', '#4CC38A', '#5B8DEF', '#FF7A59', '#B57AF0'][i % 5]}"></i>`).join('')}</div>` : '';
   const bar = (b) => { const u = b.u == null ? '%' : b.u, max = b.max || 100, a = Math.round((100 * Math.min(b.from, b.to)) / max), z = Math.round((100 * Math.max(b.from, b.to)) / max), d = b.to - b.from;
     return `<div class="pp-r mo-r"><small class="mo-rl" data-raw>${esc(b.lab)}</small><div class="mo-rv">${d ? `<span class="mo-rf">${b.from}${u}</span><span class="mo-ra" aria-hidden="true">→</span>` : ''}<b><span class="pp-n" data-from="${b.from}" data-to="${b.to}">${b.from}</span>${u}</b>${d ? `<em class="ms-imp-g pp-g${d < 0 && u === '%' ? ' dn' : ''}">${d > 0 ? '+' : '−'}${Math.abs(d)}${u}</em>` : ''}</div><i class="pp-bar${d < 0 && u === '%' ? ' dn' : ''}"><b style="width:${a}%"></b><u style="left:${a}%;width:0" data-w="${z - a}"></u></i></div>`; };
@@ -5304,13 +5304,18 @@ async function moment(o) {
   const sky = tone === 'ok' ? `<div class="mo-sky" aria-hidden="true"><i class="mo-sun"></i><span class="mo-cl c1">${CL('#fff')}</span><span class="mo-cl c2">${CL('#fff')}</span></div>`
     : tone === 'tough' ? `<div class="mo-sky" aria-hidden="true"><span class="mo-cl c3">${CL('#B9C2D6')}</span><span class="mo-cl c4">${CL('#C9D0E0')}</span>${Array.from({ length: 14 }, (_, k) => `<i class="mo-drop" style="left:${6 + ((k * 37) % 88)}%;animation-delay:${((k * 0.23) % 1.2).toFixed(2)}s"></i>`).join('')}</div>` : '';
   const face = o.tone ? ({ great: 'done', ok: 'smile', tough: 'sad' }[tone] || o.face || 'happy') : o.face || 'happy';
-  const hero = o.hero && o.hero.pct != null
+  const hero = o.dots ? `<div class="mo-score" role="img" aria-label="${o.score[0]} of ${o.score[1]} right"><b><span class="pp-n" data-from="0" data-to="${o.score[0]}">0</span><small>/${o.score[1]}</small></b><span class="mo-sl">${PT('right', '答對')}</span>
+      ${o.dots.length <= 20 ? `<span class="mo-dots" aria-hidden="true">${o.dots.map((d, k) => `<i class="${d}" style="animation-delay:${0.35 + k * 0.06}s"></i>`).join('')}</span>` : ''}</div>`
+    : o.hero && o.hero.pct != null
     ? `<div class="mo-ring" style="--p:${o.hero.pct}" role="img" aria-label="${o.hero.pct}%"><span><i class="mo-pct"><b class="pp-n" data-from="0" data-to="${o.hero.pct}">0</b>%</i>${o.hero.txt ? `<small>${o.hero.txt}</small>` : ''}</span></div>`
     : `<div class="win-ico mo-ico">${(o.hero && o.hero.icon) || '🎉'}</div>`;
   const chips = (o.chips || []).filter(Boolean);
   w.innerHTML = `${conf}<div class="cdlg sc-card sc2 mo-card mo-${tone}" role="dialog" aria-modal="true" aria-labelledby="moT">
-    <div class="mo-scroll"><div class="sc2-top mo-top">${rays}${sky}${hero}<div class="sc2-bud" aria-hidden="true">${buddySVG(face, 54)}</div></div>
-    <div class="mo-body"><b id="moT" class="pp-h">${o.title}</b>${o.what && o.what.name ? `<p class="mo-what"><span class="mo-kind">${o.what.kind}</span><span data-raw>${esc(o.what.name)}</span></p>` : ''}${o.sub ? `<p class="mo-sub">${o.sub}</p>` : ''}
+    <div class="mo-scroll"><div class="sc2-top mo-top">${rays}${sky}${hero}${o.dots ? '' : `<div class="sc2-bud" aria-hidden="true">${buddySVG(face, 54)}</div>`}</div>
+    <div class="mo-body">${o.dots
+      ? `${o.what && o.what.name ? `<p class="mo-what mo-what2">${o.subjPill ? `<span class="mo-subj" style="background:${o.subjPill.col}">${esc(o.subjPill.name)}</span>` : `<span class="mo-kind">${o.what.kind}</span>`}<span data-raw>${esc(o.what.name)}</span></p>` : ''}
+        <div class="mo-say"><span class="mo-sayb" aria-hidden="true">${buddySVG(face, 46)}</span><div class="mo-bub"><b id="moT">${o.title}</b>${o.sub ? `<span>${o.sub}</span>` : ''}</div></div>`
+      : `<b id="moT" class="pp-h">${o.title}</b>${o.what && o.what.name ? `<p class="mo-what"><span class="mo-kind">${o.what.kind}</span><span data-raw>${esc(o.what.name)}</span></p>` : ''}${o.sub ? `<p class="mo-sub">${o.sub}</p>` : ''}`}
     ${chips.length ? `<div class="mo-chips">${chips.map(([k, t]) => `<span class="mo-chip ${k}">${t}</span>`).join('')}</div>` : ''}
     ${(o.bars || []).slice(0, 3).map(bar).join('')}
     ${(o.lines || []).length ? `<ul class="mo-lines">${o.lines.map(([i, t]) => `<li><span aria-hidden="true">${i}</span><span>${t}</span></li>`).join('')}</ul>` : ''}
@@ -11474,7 +11479,7 @@ async function resultMoment(sess, qs, pct, got, total) {
       // started from a test card: keep going on that test; otherwise (or if that test has nothing left) the yellow button's pick
       const t = sess.boostTest ? await testCtx(sess.boostTest).catch(() => null) : null, tp = t && testPick(t);
       const sp = sess.boostScope ? await scopePick(sess.boostScope).catch(() => null) : null;
-      if (sp) home = { label: Z(`Keep going: ${scopeName(sp.book, sess.boostScope.ids)} →`, `繼續：${scopeName(sp.book, sess.boostScope.ids)} →`), run: () => runScopeNext(sess.boostScope) };
+      if (sp) { const nm = scopeName(sp.book, sess.boostScope.ids), shortNm = nm.length <= 24 && nm !== sp.book.title; home = { label: shortNm ? Z(`Keep going: ${nm} →`, `繼續：${nm} →`) : Z('Keep going →', '繼續 →'), run: () => runScopeNext(sess.boostScope) }; }
       else if (sess.boostScope) { const bk = sess.book; home = { label: Z('Back to the book', '返回課本'), run: () => go(bk ? { name: 'book', bookId: bk.id } : { name: 'books' }) }; }
       else if (tp) home = { label: Z(`Keep going: ${t.p.x.name} →`, `繼續：${t.p.x.name} →`), run: () => runTestNext(sess.boostTest) };
       else { const nx = await closerPick().catch(() => null);
@@ -11503,7 +11508,9 @@ async function resultMoment(sess, qs, pct, got, total) {
     saveLocal(); }
   const fgNew = W0.fgNew || 0, winLines = [...mastered.map((n) => ['🏆', Z(`${n} is mastered: 100%, proven in tests and mock exams.`, `「${n}」已完全掌握：100%，測驗和模擬考試都證明了。`)]),
     ...(fgNew ? [['🔧', Z(`${fgNew} mistake${fgNew === 1 ? '' : 's'} fixed for good: still right days later, so ${fgNew === 1 ? 'it has' : 'they have'} really stuck.`, `${fgNew} 題錯題真正改正了：幾天後仍然答對，真的記住了。`)]] : [])];
-  const say = (o) => { pageNext((lever && lever.main) || home, o.main === fix); return moment({ ...o, ...(mastered.length ? { title: Z(`You mastered ${mastered[0]}! 🏆`, `你掌握了「${mastered[0]}」！🏆`), confetti: true, face: 'done' } : {}), sess, what, bars: (o.bars || []).map((b) => (wUnits.length === 1 && b.lab === what.name ? { ...b, lab: Z('Chapter progress', '這一章的進度') } : b)), lines: [...winLines, ...(o.lines || []), ...sml] }); };
+  const dots = qs.map((q, k) => ((sess.got[k] || 0) >= marksOf(q) ? 'ok' : (sess.got[k] || 0) > 0 ? 'part' : 'no'));
+  const subjPill = sess.book && sess.book.subject ? { name: subj(sess.book.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths'), col: subjectColour(sess.book.subject, sess.book.title) } : null;
+  const say = (o) => { pageNext((lever && lever.main) || home, o.main === fix); return moment({ ...o, ...(o.hero === hero ? { dots, score: [right, qs.length], subjPill, chips: (o.chips || []).filter((c) => c && c[0] !== 'ok' && c[0] !== 'miss') } : {}), ...(mastered.length ? { title: Z(`You mastered ${mastered[0]}! 🏆`, `你掌握了「${mastered[0]}」！🏆`), confetti: true, face: 'done' } : {}), sess, what, bars: (o.bars || []).map((b) => (wUnits.length === 1 && b.lab === what.name ? { ...b, lab: Z('Chapter progress', '這一章的進度') } : b)), lines: [...winLines, ...(o.lines || []), ...sml] }); };
   // the gain is celebrated here, so Today's step pop-up doesn't show the same chapter again
   { const P = local.impPrev, ids = qs.map((q) => qUnit(q.id)[1]); if (P && P.s && sess.book) { Object.values(P.s).forEach((x) => { if (x.b === sess.book.id && ids.includes(x.u)) x.shown = 1; }); saveLocal(); } }
   // No % gain this time: say exactly what moves this chapter next (and offer it), instead of a generic "keep going"

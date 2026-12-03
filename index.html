@@ -4344,6 +4344,26 @@ main.today .greet .gr-row{padding:0!important}
 .fbmore>summary{cursor:pointer;list-style:none;padding:11px 0;font:700 14px var(--ui);color:var(--accent);display:flex;align-items:center;gap:6px}
 .fbmore>summary::-webkit-details-marker{display:none}.fbmore>summary::after{content:'›';margin-left:auto;font-size:18px;transition:transform .2s}.fbmore[open]>summary::after{transform:rotate(90deg)}
 .fbmore[open]{padding-bottom:10px}
+
+/* results card v2 (3 Dec 2026): the score with a dot per question, Buddy saying the message, the subject pill */
+.mo-v2 .mo-top{height:auto;min-height:128px;display:flex;align-items:center;justify-content:center;padding:16px 12px 14px}
+.mo-score{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:2px;background:rgba(255,255,255,.88);border-radius:22px;padding:10px 20px 12px;box-shadow:0 8px 22px rgba(30,42,90,.12)}
+.mo-score>b{font-family:var(--ui);font-size:40px;line-height:1;font-weight:800;color:var(--ink)}.mo-score>b small{font-size:22px;color:var(--muted);font-weight:700;margin-left:2px}
+.mo-score .mo-sl{font:700 11px var(--ui);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.mo-dots{display:flex;gap:5px;margin-top:8px;flex-wrap:wrap;justify-content:center;max-width:240px}
+.mo-dots i{width:14px;height:14px;border-radius:50%;background:#DCE2EE;opacity:0;transform:scale(.4);animation:moDot .35s cubic-bezier(.3,1.6,.5,1) forwards}
+.mo-dots i.ok{background:#2BB673}.mo-dots i.part{background:#F29A3A}.mo-dots i.no{background:#E5534B}
+@keyframes moDot{to{opacity:1;transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.mo-dots i{animation:none;opacity:1;transform:none}}
+.mo-what2{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center;justify-content:center;gap:8px;margin:0;font-weight:800;color:var(--ink);font-size:15px;min-width:0}
+.mo-what2>span[data-raw]{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.mo-subj{flex:none;font:800 10.5px var(--ui);letter-spacing:.05em;text-transform:uppercase;color:#fff;padding:3px 8px;border-radius:7px}
+.mo-say{display:flex;align-items:flex-start;gap:10px;text-align:left;margin:2px 0}
+.mo-sayb{flex:none;width:52px;height:52px;border-radius:16px;background:#FFF4D6;display:grid;place-items:center}
+.mo-bub{position:relative;flex:1;background:#F4F6FB;border-radius:4px 16px 16px 16px;padding:10px 13px;display:flex;flex-direction:column;gap:3px}
+.mo-bub b{font-family:var(--ui);font-size:18px;font-weight:800;color:var(--ink);line-height:1.25}
+.mo-bub span{font-size:14px;line-height:1.45;color:var(--text-2)}
+.mo-v2 .mo-link{display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;border:2px solid #E3E7F1;border-bottom-width:4px;border-radius:14px;background:#fff;color:var(--ink);text-decoration:none;font:600 15px var(--ui)}
 </style>
 </head>
 <body>
