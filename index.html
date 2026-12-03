@@ -4469,6 +4469,31 @@ main.today .greet .gr-row{padding:0!important}
   .crow.rich .cp{font-size:17px}.crow.rich .cp small{font-size:11px}
   .c-here{margin:0!important;padding:2px 6px!important;font-size:9.5px!important}
 }
+
+/* Up next card v3 (3 Dec 2026): subject strip, Buddy says what's next, pills, chapter progress */
+.un3{padding:0!important;overflow:hidden;max-width:400px;display:flex;flex-direction:column}
+.un3-strip{display:flex;align-items:center;gap:8px;padding:10px 10px 10px 14px;background:#FCEBC4;border-bottom:1px solid #F0D79A;font:800 14.5px var(--ui);color:#4A3A12;min-width:0}
+.un3-strip>span[data-raw]{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.un3-strip .un-x{flex:none;width:32px;height:32px;border-radius:50%;border:0;background:rgba(255,255,255,.75);color:var(--ink);font-size:14px;font-weight:700;cursor:pointer;position:static;display:grid;place-items:center;padding:0}
+.un3-body{display:flex;flex-direction:column;gap:12px;padding:14px 16px 16px;background:#FFF8E8}
+.un3-tag{align-self:flex-start;font:800 10.5px var(--ui);letter-spacing:.06em;text-transform:uppercase;color:#fff;background:var(--accent);padding:3px 8px;border-radius:7px}
+.un3-say{display:flex;align-items:flex-end;gap:6px}
+.un3-b{flex:none;transform:translateY(2px)}
+.un3-bub{position:relative;flex:1;background:#fff;border:1.5px solid #EFD9A6;border-radius:16px 16px 16px 4px;padding:9px 12px 10px;display:flex;flex-direction:column;gap:2px}
+.un3-bub::before{content:'';position:absolute;left:-7px;bottom:8px;width:12px;height:12px;background:#fff;border-left:1.5px solid #EFD9A6;border-bottom:1.5px solid #EFD9A6;transform:rotate(45deg)}
+.un3-bub b{font:800 18px var(--ui);color:var(--ink)}.un3-bub span{font-size:14px;color:var(--text-2);line-height:1.4}
+.un3-pills{display:flex;flex-wrap:wrap;gap:6px}
+.un3-pill{display:inline-flex;align-items:center;gap:5px;font:700 12.5px var(--ui);padding:5px 10px;border-radius:999px;background:#fff;border:1px solid #EFD9A6;color:var(--ink)}
+.un3-pill.qh-lv .bars{display:inline-flex;align-items:flex-end;gap:2px;height:11px}.un3-pill.qh-lv .bars i{display:block;width:3px;border-radius:2px;background:#CDD3E3}
+.un3-pill.qh-lv .bars i:nth-child(1){height:4px}.un3-pill.qh-lv .bars i:nth-child(2){height:6px}.un3-pill.qh-lv .bars i:nth-child(3){height:9px}.un3-pill.qh-lv .bars i:nth-child(4){height:11px}
+.un3-pill.lv1 .bars i.on{background:#2BB673}.un3-pill.lv2 .bars i.on{background:#4C7FE0}.un3-pill.lv3 .bars i.on{background:#F29A3A}.un3-pill.lv4 .bars i.on{background:#E5534B}
+.un3-gain{display:flex;flex-direction:column;gap:6px;background:#fff;border-radius:14px;padding:10px 12px;border:1px solid #EFD9A6}
+.un3-gl{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted);font-weight:600}.un3-gl b{color:#137A4B}
+.un3 .btn#unGo{width:100%}.un3 #un-t{font-size:19px!important;line-height:1.2}
+.un3 .un2-bar{position:relative;height:10px;border-radius:999px;background:#EEF1F7;overflow:hidden}
+.un3 .un2-bar i{position:absolute;top:0;bottom:0;left:0;background:#9AA6C8;border-radius:999px}.un3 .un2-bar i.add{background:#2BB673}
+.un3 .un2-unlock{margin:0;font-size:13.5px;color:var(--text-2)}
+.un3{gap:0!important}.un3>*{margin:0!important}
 </style>
 </head>
 <body>

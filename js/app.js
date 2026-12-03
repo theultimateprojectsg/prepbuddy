@@ -833,11 +833,22 @@ function stepPreview(book, c, step) {
       : PT(`${n} question${n === 1 ? '' : 's'} · about ${mins} min`, `${n} 題 · 約 ${mins} 分鐘`);
     const look = { practise: step.diff ? ['💪', 'hard'] : ['✏️', 'prac'], mistakes: ['🔧', 'fix'], check: ['🔁', 'chk'], review: ['🗓️', 'rev'] }[step.kind] || ['✏️', 'prac'];
     const box = document.createElement('div'); box.className = 'cdlg-wrap';
-    box.innerHTML = `<div class="cdlg upnext un2 un-${look[1]}" role="dialog" aria-modal="true" aria-labelledby="un-t">
-      ${upHead({ practise: step.diff ? 'weak' : 'practise', mistakes: 'mistakes', check: 'review', review: 'review' }[step.kind] || 'practise', K[0], step.kind === 'review' ? '' : name, 'unNo')}
-      <div class="un-body">
-        ${step.kind === 'review' ? `<p class="un2-note">${what}</p>` : upFacts([[PT('Questions', '題目'), n], [PT('Time', '時間'), PT(`about ${mins} min`, `約 ${mins} 分鐘`)]], upInfo(book, c, step))}
-        ${step.kind === 'review' ? '' : upGain(upInfo(book, c, step))}
+    // 3 Dec 2026 (Philip): the same look as the question card: a subject strip, Buddy saying what's next, small pills
+    const info = step.kind === 'review' ? {} : upInfo(book, c, step), lv = Math.max(1, Math.min(4, 2 + levelShift(book.id, c.unit.id)));
+    const pill = book.subject ? `<span class="rc-subj" style="background:${subjectColour(book.subject, book.title)}">${esc(subj(book.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths'))}</span>` : '';
+    const say = { practise: step.diff ? PT('Ready for a stretch? These are harder questions.', '準備好挑戰了嗎？這些是較深的題目。') : PT('Let’s practise this chapter!', '一起練習這一章！'),
+      mistakes: PT('Let’s fix the ones you missed.', '一起改正答錯的題目。'), check: PT('Quick check: do you still remember it?', '快速檢查：你還記得嗎？'), review: PT('Time for your reviews, just before you’d forget.', '溫習時間到了，趁快忘記前溫一溫。') }[step.kind] || PT('Let’s practise this chapter!', '一起練習這一章！');
+    const pills = [`<span class="un3-pill">📝 ${PT(`${n} questions`, `${n} 題`)}</span>`, `<span class="un3-pill">⏱ ${PT(`about ${mins} min`, `約 ${mins} 分鐘`)}</span>`,
+      info.setOf ? `<span class="un3-pill">${info.setLbl || PT('Set', '第')} ${info.setOf}</span>` : '',
+      step.kind === 'practise' ? `<span class="un3-pill qh-lv lv${step.diff ? 3 : lv}"><span class="bars" aria-hidden="true">${[1, 2, 3, 4].map((k) => `<i class="${k <= (step.diff ? 3 : lv) ? 'on' : ''}"></i>`).join('')}</span>Lv ${step.diff ? '3–4' : lv}</span>` : ''].join('');
+    box.innerHTML = `<div class="cdlg upnext un3 un-${look[1]}" role="dialog" aria-modal="true" aria-labelledby="un-t">
+      <div class="un3-strip">${pill}<span data-raw>${step.kind === 'review' ? PT('Reviews', '溫習') : esc(name)}</span><button class="un-x" id="unNo" aria-label="${PT('Close', '關閉')}">✕</button></div>
+      <div class="un3-body">
+        <small class="un3-tag">${PT('Up next', '下一步')}</small>
+        <div class="un3-say"><span class="un3-b" aria-hidden="true">${buddySVG('happy', 44)}</span><div class="un3-bub"><b id="un-t">${K[0]}</b><span>${say}</span></div></div>
+        <div class="un3-pills">${pills}</div>
+        ${info.gain ? `<div class="un3-gain"><div class="un3-gl"><span>${PT('Chapter progress', '這一章的進度')}</span><span>${info.gain[0]}% → <b>${PT(`about ${info.gain[1]}%`, `約 ${info.gain[1]}%`)}</b></span></div><div class="un2-bar" aria-hidden="true"><i style="width:${info.gain[0]}%"></i><i class="add" style="left:${info.gain[0]}%;width:${Math.max(2, info.gain[1] - info.gain[0])}%"></i></div></div>`
+          : info.unlock ? `<p class="un2-unlock">🔓 ${info.unlock}</p>` : ''}
         <button class="btn" id="unGo">${PT('Start', '開始')} →</button>
       </div></div>`;
     document.body.appendChild(box);
