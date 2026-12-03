@@ -8838,8 +8838,9 @@ function cheerBubble(text, hot) {
   b.innerHTML = `<span class="cb-ic">${buddySVG('happy', 30)}</span><span class="cb-tx"><b>${esc(t)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span>`;
   document.body.appendChild(b);
   requestAnimationFrame(() => b.classList.add('on'));
-  setTimeout(() => { b.classList.remove('on'); setTimeout(() => b.remove(), 400); }, 2800);
-  b.onclick = () => b.remove();
+  // 3 Dec 2026 (Philip): it stays until tapped, or until the next question
+  b.insertAdjacentHTML('beforeend', `<button type="button" class="cb-x" aria-label="${PT('Close', '關閉')}">✕</button>`);
+  b.onclick = () => { b.classList.remove('on'); setTimeout(() => b.remove(), 300); };
 }
 // ---------- sounds and a little buzz: right, wrong, a run of right answers, and celebrations ----------
 // Made on the fly with Web Audio (no files to load). Off with one switch in Settings; a short buzz on phones that support it.
@@ -11371,6 +11372,7 @@ function bindCommon(q) {
 }
 
 function advance() {
+  document.querySelectorAll('.cheer-bub').forEach((x) => x.remove());
   (S.times || (S.times = [])).push(Date.now());
   if (S.i < S.target - 1) {
     S.i++; S.phase = S.review ? 'revealed' : 'answer';
