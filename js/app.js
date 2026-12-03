@@ -6030,7 +6030,7 @@ async function renderBook(bookId) {
       ${hp < 100 ? `<button class="btn boost bk2-boost"><b>${ICON.target} ${PT('Get me closer to 100%', '帶我更接近 100%')}</b>${hs[0] ? `<small data-raw>${esc(`${LANG === 'zh' ? '下一步：' : 'Next: '}${trStep(hs[0].text)}`)}</small>` : ''}</button>` : ''}
     </section>`;
   $app.innerHTML = `
-    <div class="topbar rtop2 bktop"><button class="backbtn" id="bkback" aria-label="${PT('My books', '我的課本')}">${ICON.back}</button><b class="rtop-t">${PT('My books', '我的課本')}</b><button class="backbtn bkmore" id="bkmore" aria-label="${PT('More', '更多')}"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div>
+    <div class="topbar rtop2 bktop"><button class="backbtn bkback" id="bkback" aria-label="${PT('Back to my books', '返回我的課本')}">${ICON.back}<span>${PT('Books', '課本')}</span></button><span class="rtop-t bk-where">${book.subject ? `<span class="rc-subj" style="background:${subjectColour(book.subject, book.title)}">${esc(subj(book.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths'))}</span>` : ''}${book.level ? `<span class="bk-lvl">${esc(book.level)}</span>` : ''}</span><button class="backbtn bkmore" id="bkmore" aria-label="${PT('More', '更多')}"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div>
     <div class="bookpage">
   <div class="bk-head-m">${head}</div>
   <main class="bk-main stack g14">
