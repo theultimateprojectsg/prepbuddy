@@ -5304,12 +5304,13 @@ async function moment(o) {
   const sky = tone === 'ok' ? `<div class="mo-sky" aria-hidden="true"><i class="mo-sun"></i><span class="mo-cl c1">${CL('#fff')}</span><span class="mo-cl c2">${CL('#fff')}</span></div>`
     : tone === 'tough' ? `<div class="mo-sky" aria-hidden="true"><span class="mo-cl c3">${CL('#B9C2D6')}</span><span class="mo-cl c4">${CL('#C9D0E0')}</span>${Array.from({ length: 14 }, (_, k) => `<i class="mo-drop" style="left:${6 + ((k * 37) % 88)}%;animation-delay:${((k * 0.23) % 1.2).toFixed(2)}s"></i>`).join('')}</div>` : '';
   const face = o.tone ? ({ great: 'done', ok: 'smile', tough: 'sad' }[tone] || o.face || 'happy') : o.face || 'happy';
-  const hero = o.dots ? `<div class="mo-score" role="img" aria-label="${o.score[0]} of ${o.score[1]} right"><b><span class="pp-n" data-from="0" data-to="${o.score[0]}">0</span><small>/${o.score[1]}</small></b><span class="mo-sl">${PT('right', '答對')}</span>
+  const starN = o.dots ? (o.chips || []).find((c) => c && c[0] === 'star') : null;
+  const hero = o.dots ? `<div class="mo-score" role="img" aria-label="${o.score[0]} of ${o.score[1]} right"><p class="mo-sline"><b class="pp-n" data-from="0" data-to="${o.score[0]}">0</b><span>${PT(`of ${o.score[1]} right`, `／${o.score[1]} 答對`)}</span></p>${starN ? `<span class="mo-star">${starN[1]}</span>` : ''}
       ${o.dots.length <= 20 ? `<span class="mo-dots" aria-hidden="true">${o.dots.map((d, k) => `<i class="${d}" style="animation-delay:${0.35 + k * 0.06}s"></i>`).join('')}</span>` : ''}</div>`
     : o.hero && o.hero.pct != null
     ? `<div class="mo-ring" style="--p:${o.hero.pct}" role="img" aria-label="${o.hero.pct}%"><span><i class="mo-pct"><b class="pp-n" data-from="0" data-to="${o.hero.pct}">0</b>%</i>${o.hero.txt ? `<small>${o.hero.txt}</small>` : ''}</span></div>`
     : `<div class="win-ico mo-ico">${(o.hero && o.hero.icon) || '🎉'}</div>`;
-  const chips = (o.chips || []).filter(Boolean);
+  const chips = (o.chips || []).filter(Boolean).filter((c) => !(o.dots && c[0] === 'star'));
   w.innerHTML = `${conf}<div class="cdlg sc-card sc2 mo-card mo-${tone}" role="dialog" aria-modal="true" aria-labelledby="moT">
     <div class="mo-scroll"><div class="sc2-top mo-top">${rays}${sky}${hero}${o.dots ? '' : `<div class="sc2-bud" aria-hidden="true">${buddySVG(face, 54)}</div>`}</div>
     <div class="mo-body">${o.dots
