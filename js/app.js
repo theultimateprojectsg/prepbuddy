@@ -10395,10 +10395,83 @@ function graphOptions(q, print) {
 }
 
 /* ---------- question screens ---------- */
+
+/* ---------- moving around a set (3 Dec 2026, Philip) ----------
+   Practice: "Skip for now" sends a question to the end of the set; the ‹ arrow looks back at earlier questions
+   (read-only, so marks stay fair). Tests and mock exams: a row of numbered dots to jump between questions,
+   flag some for later, and change answers until "Finish". */
+const LATER_IC = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l8 7-8 7z"/><path d="M17 5v14"/></svg>';
+const laterOK = () => !!S && !isExam() && !S.review && !S.view && S.phase !== 'revealed' && S.i < S.qs.length - 1;
+const canLookBack = () => !!S && !isExam() && !S.review && S.i > 0;
+function skipLater() {
+  if (!laterOK()) return;
+  const i = S.i, last = S.qs.length - 1;
+  const [q] = S.qs.splice(i, 1); S.qs.push(q); q._later = true;
+  // anything kept per question number moves with it (later numbers are not answered yet, so they shift down by one)
+  const remap = (o) => { if (!o) return o; const n = Array.isArray(o) ? [] : {};
+    Object.keys(o).forEach((key) => { const k = +key; if (!Number.isInteger(k)) { n[key] = o[key]; return; } n[k < i ? k : k === i ? last : k - 1] = o[key]; }); return n; };
+  S.answers = remap(S.answers); S.chat = remap(S.chat); S.ink = remap(S.ink); S.chg = remap(S.chg);
+  S.qShown = null; S.phase = 'answer';
+  toast(PT('Moved to the end. You’ll see it again before you finish.', '已移到最後，完成前會再出現。'));
+  renderQuestion();
+}
+function viewBarHTML() {
+  if (!S || !S.view) return '';
+  return `<div class="viewbar"><span>👀 ${PT(`Looking back at question ${S.i + 1}`, `正在看第 ${S.i + 1} 題`)}</span><button type="button" class="vb-go" data-viewend>${PT(`Back to question ${S.view.from + 1}`, `回到第 ${S.view.from + 1} 題`)} ›</button></div>`;
+}
+const answeredAt = (k) => { const q = S.qs[k]; if (!q) return false; const a = S.answers[k];
+  if (choiceType(q)) return !!a;
+  return (Array.isArray(a) && a.some((x) => String(x || '').trim())) || Object.values((S.ink || {})[k] || {}).some((p) => p && p.on && (p.strokes || []).length); };
+function examNavHTML() {
+  if (!S || !isExam() || S.review) return '';
+  const fl = S.flags || new Set();
+  const dots = Array.from({ length: S.target }, (_, k) => {
+    const ready = k < S.qs.length, cls = [k === S.i ? 'cur' : '', ready && answeredAt(k) ? 'done' : '', fl.has(k) ? 'flag' : ''].join(' ');
+    return `<button type="button" class="xn-dot ${cls}" data-jump="${k}" ${ready ? '' : 'disabled'} aria-label="${PT(`Question ${k + 1}`, `第 ${k + 1} 題`)}${fl.has(k) ? ' (flagged)' : ''}">${k + 1}</button>`;
+  }).join('');
+  return `<div class="xnav"><div class="xn-dots" role="navigation" aria-label="${PT('Questions', '題目')}">${dots}</div>
+    <button type="button" class="xn-flag ${fl.has(S.i) ? 'on' : ''}" id="xflag" aria-pressed="${fl.has(S.i)}">🚩 ${fl.has(S.i) ? PT('Flagged', '已標記') : PT('Flag', '標記')}</button></div>`;
+}
+function navPatch(q) {
+  document.body.classList.toggle('viewing', !!S.view);
+  // practice: skip for now (written questions have it in the footer; multiple choice gets its own)
+  const lt = document.getElementById('later'); if (lt) lt.onclick = skipLater;
+  const pv = document.getElementById('qprev');
+  if (pv) pv.onclick = () => { if (!S.view) S.view = { from: S.i, phase: S.phase }; S.i--; S.phase = 'revealed'; renderQuestion(); };
+  if (S.view) {
+    const end = () => { S.i = S.view.from; S.phase = S.view.phase; S.view = null; renderQuestion(); };
+    $app.querySelectorAll('[data-viewend]').forEach((b) => (b.onclick = end));
+    const nx = document.getElementById('next'); if (nx) { nx.textContent = PT(`Back to question ${S.view.from + 1}`, `回到第 ${S.view.from + 1} 題`); nx.onclick = end; }
+    return;
+  }
+  if (!isExam() || S.review) return;
+  $app.querySelectorAll('[data-jump]').forEach((b) => (b.onclick = () => { const k = +b.dataset.jump; if (k === S.i || k >= S.qs.length) return; S.i = k; S.phase = 'answer'; renderQuestion(); }));
+  const fb = document.getElementById('xflag');
+  if (fb) fb.onclick = () => { S.flags = S.flags || new Set(); S.flags.has(S.i) ? S.flags.delete(S.i) : S.flags.add(S.i); const y = window.scrollY; renderQuestion(); window.scrollTo(0, y); };
+  const go = document.getElementById('next') || document.getElementById('check');
+  if (!go) return;
+  go.disabled = false;
+  const orig = go.onclick;
+  go.onclick = async (e) => {
+    if (S.i >= S.target - 1) {
+      const left = S.qs.map((_, k) => k).filter((k) => k !== S.i && !answeredAt(k)).length + (S.qs.length < S.target ? S.target - S.qs.length : 0);
+      const fl = (S.flags || new Set()).size;
+      if (left || fl) {
+        const ok = await confirmLeave({ title: PT('Finish the test?', '完成測驗？'),
+          body: [left ? PT(`${left} question${left > 1 ? 's have' : ' has'} no answer yet.`, `還有 ${left} 題未作答。`) : '', fl ? PT(`${fl} flagged to check.`, `${fl} 題已標記。`) : ''].filter(Boolean).join(' ') + ' ' + PT('Tap a number at the top to go back to it.', '點上面的數字可以回去。'),
+          stay: PT('Go back', '返回'), leave: PT('Finish', '完成') });
+        if (!ok) return;
+      }
+    }
+    return orig ? orig.call(go, e) : advance();
+  };
+  if (S.i > 0) { const bk = document.createElement('button'); bk.type = 'button'; bk.className = 'btn ghost xn-back'; bk.textContent = PT('‹ Back', '‹ 上一題'); bk.onclick = () => { S.i--; S.phase = 'answer'; renderQuestion(); }; go.parentElement.insertBefore(bk, go); go.parentElement.classList.add('xn-foot'); }
+}
 function header() {
   const n = S.target, pct = Math.round(100 * S.i / Math.max(1, n));
   return `<div class="topbar">
     <button class="backbtn qexit" id="quit" data-kind="${isExam() && !S.review ? 'exam' : 'practice'}" aria-label="${PT('Stop and leave', '停止並離開')}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>${PT('Exit', '離開')}</span></button>
+    ${canLookBack() ? `<button class="backbtn qprev" id="qprev" type="button" aria-label="${PT('Look at the last question', '看上一題')}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>` : ''}
     <div class="progress" role="progressbar" aria-valuenow="${S.i}" aria-valuemin="0" aria-valuemax="${n}"><i style="width:${pct}%"></i></div>
     <span class="count">${S.deadline && !S.review ? '<span class="timer" id="timer"></span><button class="btn-sm quiet addtime" id="addtime" title="Add 5 minutes">+5 min</button>' : `<span id="count">${S.i + 1} / ${n}</span>`}</span>
   </div>`;
@@ -10465,7 +10538,7 @@ function renderQuestion() {
   const body = choiceType(q) ? mcqBody(q, S.phase === 'revealed') : writtenBody(q, S.phase === 'revealed');
   $app.innerHTML = header() + `
   <main class="stack g18 qpaper" style="flex:1;padding:14px 20px 20px">
-    ${qKindBar()}${qWhere(q)}<div class="chips">${S.mode === 'dse' ? `<span class="chip sec">${S.i < S.sectionA ? 'Section A' : 'Section B'}</span>` : ''}<span class="chip" title="${esc(LEVEL[q.level] || '')}">${LANG === 'zh' ? '程度' : 'Level'} ${q.level}<span class="hide-sm"> · ${LEVEL[q.level]}</span></span><span class="chip grey">${q.passage ? PT('Reading', '閱讀') : q.layout ? ({ match: PT('Matching', '配對'), order: PT('Put in order', '排序'), select: PT('Tap all that fit', '選出所有'), sort: PT('Sort into groups', '分類') }[q.layout] || '') : isPrimaryKid() && LANG !== 'zh' ? { mcq: 'Pick one', graph: 'Pick one', short: 'Short answer', structured: 'Long answer', essay: 'Writing' }[q.type] || TYPE[q.type] : TYPE[q.type]} · ${marksOf(q)} mark${marksOf(q) > 1 ? 's' : ''}</span>${readAloudOn() ? `<button class="chip say" id="sayq" aria-label="${LANG === 'zh' ? '讀出題目' : 'Read the question to me'}" title="${LANG === 'zh' ? '讀出題目' : 'Read the question to me'}">🔊</button>` : ''}${S.review ? '<span class="chip grey">Review</span>' : ''}${q.recap ? '<span class="chip recap" title="Done before. A quick recap while the next new question is checked">Quick recap</span>' : ''}</div>
+    ${viewBarHTML()}${examNavHTML()}${qKindBar()}${qWhere(q)}<div class="chips">${S.mode === 'dse' ? `<span class="chip sec">${S.i < S.sectionA ? 'Section A' : 'Section B'}</span>` : ''}<span class="chip" title="${esc(LEVEL[q.level] || '')}">${LANG === 'zh' ? '程度' : 'Level'} ${q.level}<span class="hide-sm"> · ${LEVEL[q.level]}</span></span><span class="chip grey">${q.passage ? PT('Reading', '閱讀') : q.layout ? ({ match: PT('Matching', '配對'), order: PT('Put in order', '排序'), select: PT('Tap all that fit', '選出所有'), sort: PT('Sort into groups', '分類') }[q.layout] || '') : isPrimaryKid() && LANG !== 'zh' ? { mcq: 'Pick one', graph: 'Pick one', short: 'Short answer', structured: 'Long answer', essay: 'Writing' }[q.type] || TYPE[q.type] : TYPE[q.type]} · ${marksOf(q)} mark${marksOf(q) > 1 ? 's' : ''}</span>${readAloudOn() ? `<button class="chip say" id="sayq" aria-label="${LANG === 'zh' ? '讀出題目' : 'Read the question to me'}" title="${LANG === 'zh' ? '讀出題目' : 'Read the question to me'}">🔊</button>` : ''}${S.review ? '<span class="chip grey">Review</span>' : ''}${q.recap ? '<span class="chip recap" title="Done before. A quick recap while the next new question is checked">Quick recap</span>' : ''}</div>
     ${showPass() ? `<div class="dev-pass"><span>DEV · finish at</span>${[60, 80, 100].map((r) => `<button type="button" data-devpass="${r}">${r}%</button>`).join('')}</div>` : ''}${devAnsHTML(q, S.phase === 'revealed')}${body.main}
     ${preTutorOK(q) && !preTutorInSide(q) ? (tutorFolded(q) ? tutorCTA(LANG === 'zh' ? '不明白？問 Buddy' : 'Stuck? Ask Buddy') : preTutorHTML(q)) : ''}
   </main>
@@ -10476,6 +10549,7 @@ function renderQuestion() {
   liftActions();
   bindCommon(q);
   body.bind && body.bind();
+  navPatch(q);
   { const sq = document.getElementById('sayq'); if (sq) sq.onclick = () => sayAloud(questionSpeech(q)); }
   // Only if the parent turned it on (Settings → About your child → Reading voice): read each new question aloud once
   if ((local.learner || {}).autoread === 'on' && S.phase !== 'revealed' && S.saidQ !== q.id && navigator.userActivation && navigator.userActivation.hasBeenActive) { S.saidQ = q.id; setTimeout(() => { if (S && S.qs[S.i] === q) sayAloud(questionSpeech(q)); }, 350); }
@@ -10864,6 +10938,7 @@ function mcqBody(q, revealed) {
   let footer = '';
   if (revealed) footer = `<div class="sheet"><span class="verdict ${right ? 'ok' : 'no'}">${right ? 'Correct' : picked ? `Not quite. The answer is ${q.correct_option}.` : `No answer. The answer is ${q.correct_option}.`}</span>${feedbackBits(q)}<button class="btn" id="next">${nextLabel()}</button></div>`;
   else if (isExam()) footer = `<div class="qx-foot"><button class="btn" id="next" ${picked ? '' : 'disabled'}>${nextLabel()}</button></div>`;
+  else if (laterOK()) footer = `<div class="pad stack g8" style="padding-top:0"><button class="btn-skip" id="later" type="button">${LATER_IC}${PT('Skip for now', '稍後再做')}</button></div>`;
   return { main, footer, bind() {
     $app.querySelectorAll('[data-opt]').forEach((b) => (b.onclick = () => {
       if (S.answers[S.i] && S.answers[S.i] !== b.dataset.opt) { S.chg = S.chg || {}; if (!(S.i in S.chg)) S.chg[S.i] = S.answers[S.i]; } // second-guessing: keep the first choice
@@ -11015,7 +11090,7 @@ function writtenBody(q, revealed) {
       ${essay ? `<span class="hint" id="wc">${wordCount(ans[k])} words</span>` : ''}`}</div>`;
     }).join('');
     const main = `${stem}${q.layout === 'select' ? `<div class="selgrid">${parts}</div><p class="hint">Tap every one that fits. Tap again to undo.</p>` : parts}${q.layout ? '' : essay ? `<p class="hint">Marked on ${(q.rubric || []).map((r) => esc(r.criterion)).join(', ')}.</p>` : `<p class="hint ahint">${q.parts.every((p) => oneLine(p)) ? (kindSync(q.id) === 'maths' ? (maths && !q.parts.every((p) => oneLine(p)) ? 'Type or handwrite your answer. Showing your working helps Buddy see where it went wrong.' : 'Write just the answer. Units like cm² can be typed as cm2.') : 'Check your spelling: it counts.') : maths ? 'Method marks are given for correct working, even if the final answer is wrong.' : 'Aim for one clear point per mark.'}</p>`}`;
-    const footer = `<div class="${isExam() ? 'qx-foot' : 'pad stack g8'}" style="${isExam() ? '' : 'padding-top:0'}"><button class="btn" id="check">${isExam() ? nextLabel() : 'Mark my answer'}</button>${isExam() ? '' : '<button class="btn-skip" id="skip" type="button" title="It goes into your Mistake book so you can try it again later"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>Don’t know? Show me the answer</button>'}</div>`;
+    const footer = `<div class="${isExam() ? 'qx-foot' : 'pad stack g8'}" style="${isExam() ? '' : 'padding-top:0'}"><button class="btn" id="check">${isExam() ? nextLabel() : 'Mark my answer'}</button>${isExam() ? '' : '<div class="skiprow">'+(laterOK() ? `<button class="btn-skip" id="later" type="button" title="It moves to the end of the set">${LATER_IC}Skip for now</button>` : '')+'<button class="btn-skip" id="skip" type="button" title="It goes into your Mistake book so you can try it again later"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>Show answer</button></div>'}</div>`;
     return { main, footer, bind() {
       const grab = () => {
         const prev = S.answers[S.i] || [];
@@ -11248,6 +11323,7 @@ function endEarly() {
 }
 function bindCommon(q) {
   document.getElementById('quit').onclick = async () => {
+    if (S.view) { S.i = S.view.from; S.phase = S.view.phase; S.view = null; }
     if (await confirmLeave(leaveText(isExam() && !S.review ? 'exam' : 'practice'))) endEarly();
   };
   const n = document.getElementById('next');
@@ -11274,6 +11350,8 @@ function advance() {
     return renderWaiting();
   }
   if (isExam() && !S.review) {
+    S.qs.forEach((q, k) => { if (!isMcqLike(q) && !S.answers[k]) S.answers[k] = (q.parts || []).map(() => ''); });
+    S.flags = null;
     S.qs.forEach((q, k) => { if (isMcqLike(q)) { S.got[k] = S.answers[k] === q.correct_option ? 1 : 0; record(q, S.got[k]); } });
     S.review = true; S.i = 0; S.phase = 'revealed'; stopTimer(); S.examEnd = Date.now();
     toast('Time to review. Tick the points you made in written answers.');
@@ -11764,3 +11842,6 @@ pilotGate().then(async () => { if ((await getBooks()).some((b) => b.demo)) await
 });
 // The saved data couldn't be opened (usually "Delete everything" waiting on another PrepBuddy tab): say so once
 setTimeout(() => { try { if (window.PB_DB_BLOCKED) toast(PT('Close any other PrepBuddy tabs, then reload. Until then, nothing here is saved.', '請關閉其他 PrepBuddy 分頁，然後重新載入。在此之前，這裡的內容不會儲存。')); } catch (e) {} }, 7000);
+
+// DEV only: lets the test scripts start a set directly
+if (DEV) window.__pbStart = (props) => { S = newSession(Object.assign({ title: 'Test', target: props.qs.length }, props)); renderQuestion(); };
