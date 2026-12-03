@@ -5305,13 +5305,13 @@ async function moment(o) {
     : tone === 'tough' ? `<div class="mo-sky" aria-hidden="true"><span class="mo-cl c3">${CL('#B9C2D6')}</span><span class="mo-cl c4">${CL('#C9D0E0')}</span>${Array.from({ length: 14 }, (_, k) => `<i class="mo-drop" style="left:${6 + ((k * 37) % 88)}%;animation-delay:${((k * 0.23) % 1.2).toFixed(2)}s"></i>`).join('')}</div>` : '';
   const face = o.tone ? ({ great: 'done', ok: 'smile', tough: 'sad' }[tone] || o.face || 'happy') : o.face || 'happy';
   const starN = o.dots ? (o.chips || []).find((c) => c && c[0] === 'star') : null;
-  const hero = o.dots ? `<div class="mo-score" role="img" aria-label="${o.score[0]} of ${o.score[1]} right"><p class="mo-sline"><b class="pp-n" data-from="0" data-to="${o.score[0]}">0</b><span>${PT(`of ${o.score[1]} right`, `／${o.score[1]} 答對`)}</span></p>${starN ? `<span class="mo-star">${starN[1]}</span>` : ''}
+  const hero = o.dots ? `<div class="mo-score" role="img" aria-label="${o.score[0]} of ${o.score[1]} right"><p class="mo-sline"><b class="pp-n" data-from="0" data-to="${o.score[0]}">0</b><span>${PT(`of ${o.score[1]} right`, `／${o.score[1]} 答對`)}</span>${starN ? `<span class="mo-star">${starN[1]}</span>` : ''}</p>
       ${o.dots.length <= 20 ? `<span class="mo-dots" aria-hidden="true">${o.dots.map((d, k) => `<i class="${d}" style="animation-delay:${0.35 + k * 0.06}s"></i>`).join('')}</span>` : ''}</div>`
     : o.hero && o.hero.pct != null
     ? `<div class="mo-ring" style="--p:${o.hero.pct}" role="img" aria-label="${o.hero.pct}%"><span><i class="mo-pct"><b class="pp-n" data-from="0" data-to="${o.hero.pct}">0</b>%</i>${o.hero.txt ? `<small>${o.hero.txt}</small>` : ''}</span></div>`
     : `<div class="win-ico mo-ico">${(o.hero && o.hero.icon) || '🎉'}</div>`;
   const chips = (o.chips || []).filter(Boolean).filter((c) => !(o.dots && c[0] === 'star'));
-  w.innerHTML = `${conf}<div class="cdlg sc-card sc2 mo-card mo-${tone}" role="dialog" aria-modal="true" aria-labelledby="moT">
+  w.innerHTML = `${conf}<div class="cdlg sc-card sc2 mo-card mo-${tone}" role="dialog" aria-modal="true" aria-labelledby="moT">${o.dots ? `<button type="button" class="mo-x" id="moX" aria-label="${PT('Close and see my answers', '關閉並查看答案')}">✕</button>` : ''}
     <div class="mo-scroll"><div class="sc2-top mo-top">${rays}${sky}${hero}${o.dots ? '' : `<div class="sc2-bud" aria-hidden="true">${buddySVG(face, 54)}</div>`}</div>
     <div class="mo-body">${o.dots
       ? `${o.what && o.what.name ? `<p class="mo-what mo-what2">${o.subjPill ? `<span class="mo-subj" style="background:${o.subjPill.col}">${esc(o.subjPill.name)}</span>` : `<span class="mo-kind">${o.what.kind}</span>`}<span data-raw>${esc(o.what.name)}</span></p>` : ''}
@@ -5320,13 +5320,15 @@ async function moment(o) {
     ${chips.length ? `<div class="mo-chips">${chips.map(([k, t]) => `<span class="mo-chip ${k}">${t}</span>`).join('')}</div>` : ''}
     ${(o.bars || []).slice(0, 3).map(bar).join('')}
     ${(o.lines || []).length ? `<ul class="mo-lines">${o.lines.map(([i, t]) => `<li><span aria-hidden="true">${i}</span><span>${t}</span></li>`).join('')}</ul>` : ''}
-    </div></div><div class="mo-btns">${o.main ? `<button class="btn" id="moMain">${o.main.label}</button>` : ''}${o.alt === false && o.main ? '' : `<button class="btn ${o.main ? 'ghost' : ''}" id="moAlt">${o.alt ? o.alt.label : PT('Nice!', '好！')}</button>`}${o.link ? `<button class="mo-link" id="moLink">${o.link.label}</button>` : ''}</div></div>`;
+    </div></div><div class="mo-btns">${o.main ? `<button class="btn" id="moMain">${o.main.label}</button>` : ''}${o.alt === false && o.main ? '' : `<button class="btn ${o.main ? 'ghost' : ''}" id="moAlt">${o.alt ? o.alt.label : PT('Nice!', '好！')}</button>`}${o.link && !o.dots ? `<button class="mo-link" id="moLink">${o.link.label}</button>` : ''}</div></div>`;
   document.body.classList.add('mo-lock'); document.body.appendChild(w);
   const close = () => { w.remove(); if (!document.querySelector('.mo-pop')) document.body.classList.remove('mo-lock'); };
   const mA = w.querySelector('#moAlt'); if (mA) mA.onclick = () => { close(); if (o.alt && o.alt.run) o.alt.run(); };
   const m = w.querySelector('#moMain'); if (m) m.onclick = () => { close(); o.main.run(); };
   const mL = w.querySelector('#moLink'); if (mL) mL.onclick = () => { close(); o.link.run(); };
-  w.onclick = (e) => { if (e.target === w) close(); };
+  // results card (3 Dec 2026, Philip): ✕ closes it onto the answers; a tap outside doesn't, so it can't vanish by accident
+  const mX = w.querySelector('#moX'); if (mX) mX.onclick = () => { close(); if (o.link && o.link.run) o.link.run(); };
+  w.onclick = (e) => { if (e.target === w && !o.dots) close(); };
   (m || w.querySelector('#moAlt')).focus({ preventScroll: true }); { const cd = w.querySelector('.mo-scroll'); if (cd) cd.scrollTop = 0; }
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   setTimeout(() => {
@@ -11511,7 +11513,7 @@ async function resultMoment(sess, qs, pct, got, total) {
     ...(fgNew ? [['🔧', Z(`${fgNew} mistake${fgNew === 1 ? '' : 's'} fixed for good: still right days later, so ${fgNew === 1 ? 'it has' : 'they have'} really stuck.`, `${fgNew} 題錯題真正改正了：幾天後仍然答對，真的記住了。`)]] : [])];
   const dots = qs.map((q, k) => ((sess.got[k] || 0) >= marksOf(q) ? 'ok' : (sess.got[k] || 0) > 0 ? 'part' : 'no'));
   const subjPill = sess.book && sess.book.subject ? { name: subj(sess.book.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths'), col: subjectColour(sess.book.subject, sess.book.title) } : null;
-  const say = (o) => { pageNext((lever && lever.main) || home, o.main === fix); return moment({ ...o, ...(o.hero === hero ? { dots, score: [right, qs.length], subjPill, chips: (o.chips || []).filter((c) => c && c[0] !== 'ok' && c[0] !== 'miss') } : {}), ...(mastered.length ? { title: Z(`You mastered ${mastered[0]}! 🏆`, `你掌握了「${mastered[0]}」！🏆`), confetti: true, face: 'done' } : {}), sess, what, bars: (o.bars || []).map((b) => (wUnits.length === 1 && b.lab === what.name ? { ...b, lab: Z('Chapter progress', '這一章的進度') } : b)), lines: [...winLines, ...(o.lines || []), ...sml] }); };
+  const say = (o) => { pageNext((lever && lever.main) || home, o.main === fix); return moment({ ...o, ...(o.hero === hero ? { dots, score: [right, qs.length], subjPill, ...(o.alt === seeAns ? { alt: false, link: seeAns } : {}), chips: (o.chips || []).filter((c) => c && c[0] !== 'ok' && c[0] !== 'miss') } : {}), ...(mastered.length ? { title: Z(`You mastered ${mastered[0]}! 🏆`, `你掌握了「${mastered[0]}」！🏆`), confetti: true, face: 'done' } : {}), sess, what, bars: (o.bars || []).map((b) => (wUnits.length === 1 && b.lab === what.name ? { ...b, lab: Z('Chapter progress', '這一章的進度') } : b)), lines: [...winLines, ...(o.lines || []), ...sml] }); };
   // the gain is celebrated here, so Today's step pop-up doesn't show the same chapter again
   { const P = local.impPrev, ids = qs.map((q) => qUnit(q.id)[1]); if (P && P.s && sess.book) { Object.values(P.s).forEach((x) => { if (x.b === sess.book.id && ids.includes(x.u)) x.shown = 1; }); saveLocal(); } }
   // No % gain this time: say exactly what moves this chapter next (and offer it), instead of a generic "keep going"
