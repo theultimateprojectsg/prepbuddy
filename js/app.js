@@ -361,7 +361,7 @@ async function refreshLibBooks() {
       if (keep.length !== ex.length) await setQs(b.id, u.id, keep);
     }
     for (const u of e.units) {
-      const add = (bank[u.id] || []).map((q) => ({ ...q, id: `${b.id}:${u.id}:${q.id}`, section: u.title, pages: q.pages || (u.startPage ? `${u.startPage}-${u.endPage}` : undefined) }));
+      const add = (bank[u.id] || []).filter((q) => !q.pending).map((q) => ({ ...q, id: `${b.id}:${u.id}:${q.id}`, section: u.title, pages: q.pages || (u.startPage ? `${u.startPage}-${u.endPage}` : undefined) }));
       if (!add.length) continue;
       const existing = await getQs(b.id, u.id); const have = new Set(existing.map((q) => q.id));
       const fresh = add.filter((q) => !have.has(q.id));
@@ -4801,6 +4801,8 @@ async function offerResume() {
   renderQuestion();
 }
 // A short summary of how PrepBuddy is used on this device (sent to the pilot admin page).
+// multiple choice (and pick-the-graph) vs written, the same way the admin's Question supply counts them
+const bankChoice = (q) => q.type === 'mcq' || q.type === 'graph' || q.type === 'drawchoice' || (q.option_diagrams || []).length === 4;
 async function pilotSnap() {
   const books = await getBooks();
   // next steps per subject for the parent's weekly update (both languages: the parent may read the other one)
@@ -4828,13 +4830,18 @@ async function pilotSnap() {
   }
   // Question supply (3 Dec 2026): for each library book, how many of its library questions per chapter this child
   // has already seen, so the admin can make more before a chapter runs out
-  const used = {};
+  const used = {}, firstAt = {}; for (const e of log) if (e.q && !(e.q in firstAt)) firstAt[e.q] = e.t; // first time each question was done
   for (const b of books.filter((x) => String(x.id).startsWith('lib-')).slice(0, 12)) {
     const cid = String(b.id).slice(4);
     try {
       const r = await fetch(`library/${cid}/questions.json`); if (!r.ok) continue;
       const bank = await r.json(), out = {};
-      for (const [uid, list] of Object.entries(bank)) { if (uid.startsWith('_') || !Array.isArray(list)) continue; const n = list.filter((q) => local.stats[`${b.id}:${uid}:${q.id}`]).length; if (n) out[uid] = n; }
+      for (const [uid, list] of Object.entries(bank)) {
+        if (uid.startsWith('_') || !Array.isArray(list)) continue;
+        const o = { c: 0, w: 0, r: 0 };
+        for (const q of list) { if (q.pending) continue; const id = `${b.id}:${uid}:${q.id}`; if (!local.stats[id]) continue; o[bankChoice(q) ? 'c' : 'w']++; if ((firstAt[id] || 0) >= Date.now() - 14 * DAY) o.r++; }
+        if (o.c + o.w) out[uid] = o;
+      }
       if (Object.keys(out).length) used[cid] = out;
     } catch (e) {}
   }
@@ -5723,7 +5730,7 @@ async function addFromLibrary(entry, btn, opts = {}) {
       }
       const existing = await getQs(id, u.id);
       const have = new Set(existing.map((q) => q.id));
-      const ready = (bank[u.id] || []).map((q) => ({ ...q, id: `${id}:${u.id}:${q.id}`, section: u.title, pages: q.pages || (u.startPage ? `${u.startPage}-${u.endPage}` : undefined) }))
+      const ready = (bank[u.id] || []).filter((q) => !q.pending).map((q) => ({ ...q, id: `${id}:${u.id}:${q.id}`, section: u.title, pages: q.pages || (u.startPage ? `${u.startPage}-${u.endPage}` : undefined) }))
         .filter((q) => !have.has(q.id));
       if (ready.length) await setQs(id, u.id, existing.concat(ready));
       done++;

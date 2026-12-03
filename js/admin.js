@@ -123,7 +123,7 @@ async function renderLibrary(note) {
   $('addMatch').onclick = () => renderMatchStart();
   if ($('gaps')) $('gaps').onclick = () => renderGaps(cat);
   if ($('supply')) { $('supply').onclick = () => renderSupply(cat);
-    supplyRows(cat).then((rows) => { const low = rows.filter((r) => r.pct >= 0.5).length; const b = $('supply'); if (b && low) { b.textContent = `Question supply · ${low} running low`; b.classList.add('warn'); } }).catch(() => {}); }
+    supplyRows(cat).then((rows) => { const low = rows.filter((r) => r.pct >= 0.5 || (r.days !== null && r.days <= 14) || r.review).length; const b = $('supply'); if (b && low) { b.textContent = `Question supply · ${low} need${low === 1 ? 's' : ''} attention`; b.classList.add('warn'); } }).catch(() => {}); }
   app.querySelectorAll('[data-edit]').forEach((b) => (b.onclick = () => renderDetails(cat.find((x) => x.id === b.dataset.edit), cat)));
   app.querySelectorAll('[data-review]').forEach((b) => (b.onclick = () => renderBank(cat.find((x) => x.id === b.dataset.review))));
   app.querySelectorAll('[data-starter]').forEach((b) => (b.onclick = async () => {
@@ -936,11 +936,12 @@ async function renderBank(book, note) {
   $('back').onclick = () => renderLibrary();
   const r = await fetch(`library/${book.id}/questions.json?t=${Date.now()}`, { cache: 'no-store' });
   const bank = r.ok ? await r.json().catch(() => ({})) : {};
-  const del = new Set();
+  const del = new Set(), ok = new Set();
   const qHTML = (q, uid) => {
     const key = `${uid}|${q.id}`;
     return `<div class="qrev" style="border:1px solid #DCE2EE;border-radius:10px;padding:10px 12px;margin:8px 0">
       <label class="check" style="float:right;margin:0;font-weight:600;color:#B3261E"><input type="checkbox" data-del="${esc(key)}" data-unit="${esc(uid)}" data-written="${q.type === 'mcq' || q.type === 'graph' || q.layout ? 0 : 1}"> Delete</label>
+      ${q.pending ? `<label class="check" style="float:right;margin:0 14px 0 0;font-weight:600;color:#137A4B"><input type="checkbox" data-ok="${esc(key)}"> Approve</label><span class="tag warn" style="float:left;margin:0 8px 4px 0">To review</span>` : ''}
       <div class="hint" style="margin:0 0 4px">${esc(TYPE_NAME[q.layout || q.type] || q.type)} · level ${esc(q.level || '?')}${q.format ? ` · <i>${esc(q.format)}</i>` : ''}</div>
       ${q.diagram ? `<div style="background:#fff;border:1px solid #DCE2EE;border-radius:10px;padding:6px;margin:4px 0">${diagramSVG(q.diagram)}</div>` : ''}
       ${q.stem ? `<div style="white-space:pre-wrap"><b>${mdText(q.stem)}</b></div>` : ''}
@@ -951,11 +952,13 @@ async function renderBank(book, note) {
     </div>`;
   };
   const total = Object.entries(bank).filter(([k]) => !k.startsWith('_')).reduce((a, [, l]) => a + l.length, 0);
+  const waiting = Object.entries(bank).filter(([k]) => !k.startsWith('_')).reduce((a, [, l]) => a + l.filter((q) => q.pending).length, 0);
   app.innerHTML = `<header><h1>Questions</h1><button class="btn ghost small" id="back">Library →</button></header>
   ${note ? `<div class="ok">${esc(note)}</div>` : ''}
   <div class="card">
     <h2>${esc(book.title)}</h2>
     <p class="hint" style="margin:0">${total} shared questions, with answers. Tick any that are wrong or unclear and press Delete. Families who already have the book lose them at their next library check; questions each child's app writes later aren't listed here (bad ones show under Reports).</p>
+    ${waiting ? `<div class="ok" style="margin:10px 0;background:#FFF6E6;border-color:#F2C27F;color:#7A4A00"><b>${waiting} new question${waiting === 1 ? '' : 's'} to review.</b> Children don’t get these until you approve them. Tick Approve on the good ones (or Delete on the bad ones). <button class="btn small" id="okall" style="margin-left:6px">Approve all ${waiting}</button></div>` : ''}
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
       <button class="btn ghost small" data-pick="all">Select all</button>
       <button class="btn ghost small" data-pick="written">Select all written answers</button>
@@ -964,13 +967,30 @@ async function renderBank(book, note) {
     ${book.units.map((u, i) => { const l = bank[u.id] || []; return `<details ${i === 0 ? 'open' : ''}><summary><b>${i + 1}. ${esc(u.title)}</b> <span class="hint" style="margin:0">${l.length} question${l.length === 1 ? '' : 's'}</span></summary>${l.length ? `<button class="btn ghost small" data-pick="unit:${esc(u.id)}" style="margin:6px 0">Select all ${l.length} in this chapter</button>` : ''}${(u.mix || []).length ? `<p class="hint" style="margin:6px 0">Formats for this chapter (from the textbook): ${esc(u.mix.map((x) => `${TYPE_NAME[x.type] || x.type} – ${x.format}`).join(' · '))}</p>` : (book.match ? '<p class="hint" style="margin:6px 0">No formats saved for this chapter (made before formats were captured).</p>' : '')}${l.map((q) => qHTML(q, u.id)).join('') || '<p class="hint">None yet.</p>'}</details>`; }).join('')}
     <div id="msg"></div>
     <div style="position:sticky;bottom:0;background:#fff;padding:10px 0;border-top:1px solid #DCE2EE;display:flex;gap:8px;flex-wrap:wrap">
-      <button class="btn" id="delgo" disabled style="background:#B3261E">Delete 0 questions</button>
+${waiting ? '<button class="btn" id="okgo" disabled style="background:#1E7A50">Approve 0 questions</button>' : ''}
+            <button class="btn" id="delgo" disabled style="background:#B3261E">Delete 0 questions</button>
       <button class="btn ghost" id="replaceall">Replace all with a fresh set</button>
     </div>
   </div>`;
   $('back').onclick = () => renderLibrary();
   const showDel = () => { $('delgo').disabled = !del.size; $('delgo').textContent = `Delete ${del.size} question${del.size === 1 ? '' : 's'}`; };
   app.querySelectorAll('[data-del]').forEach((c) => (c.onchange = () => { c.checked ? del.add(c.dataset.del) : del.delete(c.dataset.del); showDel(); }));
+  // the to-review pile (3 Dec 2026): "Make more" questions wait here; approving makes them live for families
+  const showOk = () => { const b = $('okgo'); if (b) { b.disabled = !ok.size; b.textContent = `Approve ${ok.size} question${ok.size === 1 ? '' : 's'}`; } };
+  app.querySelectorAll('[data-ok]').forEach((c) => (c.onchange = () => { c.checked ? ok.add(c.dataset.ok) : ok.delete(c.dataset.ok); showOk(); }));
+  const approve = async (keys, btn) => {
+    btn.disabled = true; btn.textContent = 'Approving…';
+    try {
+      const next = JSON.parse(JSON.stringify(bank));
+      for (const [uid, l] of Object.entries(next)) if (!uid.startsWith('_') && Array.isArray(l)) l.forEach((q) => { if (q.pending && (!keys || keys.has(`${uid}|${q.id}`))) delete q.pending; });
+      const n = Object.entries(next).filter(([k]) => !k.startsWith('_')).reduce((a, [, l]) => a + l.length, 0);
+      const { sha } = await adminApi({ action: 'blob', content: b64(JSON.stringify(next)) });
+      await adminApi({ action: 'bank', id: book.id, sha, count: n, bump: true });
+      renderBank(book, `Approved ${keys ? keys.size : waiting}. Families get them at their next library check (in about 1–2 minutes).`);
+    } catch (err) { $('msg').innerHTML = `<div class="err">${esc(err.message)}</div>`; btn.disabled = false; btn.textContent = 'Approve'; }
+  };
+  if ($('okgo')) $('okgo').onclick = (e) => approve(new Set(ok), e.target);
+  if ($('okall')) $('okall').onclick = (e) => { if (confirm(`Approve all ${waiting} new questions? Families will get them.`)) approve(null, e.target); };
   // bulk selection: everything, all written answers, one chapter, or nothing (the ticks stay editable one by one)
   app.querySelectorAll('[data-pick]').forEach((b) => (b.onclick = () => {
     const how = b.dataset.pick;
@@ -1355,7 +1375,7 @@ const STARTER_PEN = [{ level: 1, type: 'mcq' }, { level: 2, type: 'mcq' }, { lev
 const starterItems = (e) => (e.kind === 'language' && (e.lang || 'en') === 'en' && /^P[1-6]$/i.test(String(e.level || '').trim()) ? STARTER_PEN : STARTER);
 const okQ = (q) => q && (q.type === 'mcq' ? Array.isArray(q.options) && q.options.length === 4 && 'ABCD'.includes(q.correct_option || '?')
   : Array.isArray(q.parts) && q.parts.length > 0 && q.parts.every((p) => p && p.prompt && Array.isArray(p.mark_scheme) && p.marks > 0));
-async function makeBank(entry, units, existing = {}) {
+async function makeBank(entry, units, existing = {}, opts = {}) {
   app.innerHTML = `<header><h1>Starter questions</h1></header>
     <div class="card"><h2>${esc(entry.title)}</h2><div class="progress"><i id="bar" style="width:0%"></i></div><p class="hint" id="pmsg">Writing and checking questions…</p>
     <p class="hint" style="margin:0">Keep this page open. The book is already published; this adds questions to it.</p></div>`;
@@ -1375,7 +1395,7 @@ async function makeBank(entry, units, existing = {}) {
     const passed = [];
     await Promise.all(qs.map(async (q, k) => {
       if (q.figure || !okQ(q)) return;
-      try { const v = await aiApi('verify', { title: u.title, text: u.text, question: q }); if (v.passed) passed.push({ ...q, ...(v.level ? { level: v.level } : {}), id: `s${tag}${k}` }); } catch (e) {}
+      try { const v = await aiApi('verify', { title: u.title, text: u.text, question: q }); if (v.passed) passed.push({ ...q, ...(v.level ? { level: v.level } : {}), ...(opts.pending ? { pending: true } : {}), id: `s${tag}${k}` }); } catch (e) {}
     }));
     if (passed.length) { bank[u.id] = [...(bank[u.id] || []), ...passed]; made += passed.length; }
   };
@@ -1392,6 +1412,7 @@ async function makeBank(entry, units, existing = {}) {
 // Library → Question supply (3 Dec 2026): for each chapter, how many library questions it has and how many the
 // furthest-ahead child has already used (from the pilot families' devices), so more can be made and reviewed
 // before a chapter runs out. Children who use them all get old ones back, and big chapters get no AI extras.
+const isChoiceQ = (q) => q.type === 'mcq' || q.type === 'graph' || q.type === 'drawchoice' || (q.option_diagrams || []).length === 4;
 async function supplyRows(cat) {
   if (!PILOT) { PILOT = await adminApi({ action: 'pilot' }); PILOT.at = Date.now(); }
   const snaps = Object.values(PILOT.activity || {}).flat().filter((x) => x && x.used);
@@ -1399,9 +1420,19 @@ async function supplyRows(cat) {
   for (const b of cat) {
     let bank = {}; try { const r = await fetch(`library/${b.id}/questions.json?t=${Date.now()}`, { cache: 'no-store' }); if (r.ok) bank = await r.json(); } catch (e) {}
     for (const u of b.units || []) {
-      const n = (bank[u.id] || []).length, uses = snaps.map((x) => ((x.used || {})[b.id] || {})[u.id] || 0);
-      const max = Math.max(0, ...uses), kids = uses.filter((x) => x > 0).length;
-      rows.push({ b, u, n, max, kids, pct: n ? Math.min(1, max / n) : max ? 1 : 0 });
+      const list = bank[u.id] || [], live = list.filter((q) => !q.pending);
+      const nc = live.filter(isChoiceQ).length, nw = live.length - nc, review = list.length - live.length;
+      let best = null, days = null;
+      for (const x of snaps) {
+        let o = ((x.used || {})[b.id] || {})[u.id]; if (!o) continue;
+        if (typeof o === 'number') o = { c: 0, w: o, r: 0 }; // older phones sent one number
+        // the type this child is furthest through decides how close they are to running out
+        const pc = nc ? o.c / nc : o.c ? 1 : 0, pw = nw ? o.w / nw : o.w ? 1 : 0, pct = Math.min(1, Math.max(pc, pw));
+        if (!best || pct > best.pct) best = { pct, c: o.c, w: o.w };
+        if (o.r > 0) { const left = pc >= pw ? nc - o.c : nw - o.w, d = Math.max(0, Math.round(left / (o.r / 14))); days = days === null ? d : Math.min(days, d); }
+      }
+      const kids = snaps.filter((x) => ((x.used || {})[b.id] || {})[u.id]).length;
+      rows.push({ b, u, n: live.length, nc, nw, review, kids, pct: best ? best.pct : 0, c: best ? best.c : 0, w: best ? best.w : 0, days });
     }
   }
   return rows;
@@ -1410,29 +1441,31 @@ async function renderSupply(cat) {
   shell('library', `<header><h1>Question supply</h1><button class="btn ghost small" id="back">Library →</button></header><div class="card"><p class="hint">Loading what the families have used…</p></div>`);
   $('back').onclick = () => renderLibrary();
   let rows; try { rows = await supplyRows(cat); } catch (e) { app.querySelector('.card').innerHTML = `<div class="err">${esc(e.message)}</div>`; return; }
-  const tag = (r) => r.pct >= 0.8 ? '<span class="tag bad">Running out</span>' : r.pct >= 0.5 ? '<span class="tag warn">Getting low</span>' : r.kids ? '<span class="tag ok">Plenty</span>' : '<span class="tag">Not started</span>';
-  const books = cat.filter((b) => rows.some((r) => r.b === b && r.kids));
-  app.querySelector('.card').outerHTML = `<div class="card"><p class="hint" style="margin-top:0">For each chapter: the questions it has, and how many the child furthest ahead has already done (from the pilot families’ phones, updated when they open PrepBuddy). Make more and review them before a chapter runs out. A child who has done them all gets old ones back (missed ones first), so nothing breaks, but it gets repetitive.</p>
-    ${books.length ? books.map((b) => { const rs = rows.filter((r) => r.b === b), low = rs.filter((r) => r.pct >= 0.5);
-      return `<h2>${esc(b.title)}</h2><div class="pl-tablewrap"><table class="pl-table"><thead><tr><th>Chapter</th><th>Questions</th><th>Most done by one child</th><th>Children</th><th></th><th></th></tr></thead><tbody>
-      ${rs.map((r) => `<tr><td>${esc(r.u.title)}</td><td>${r.n}</td><td>${r.max} (${Math.round(100 * r.pct)}%)</td><td>${r.kids}</td><td>${tag(r)}</td><td>${r.pct >= 0.5 ? `<button class="btn small" data-more="${esc(b.id)}|${esc(r.u.id)}">Make more</button>` : ''}</td></tr>`).join('')}</tbody></table></div>
-      ${low.length > 1 ? `<p><button class="btn" data-more="${esc(b.id)}|${low.map((r) => esc(r.u.id)).join(',')}">Make more for all ${low.length} low chapters</button></p>` : ''}`; }).join('')
+  const low = (r) => r.pct >= 0.5 || (r.days !== null && r.days <= 14);
+  const tag = (r) => r.pct >= 0.8 || (r.days !== null && r.days <= 7) ? '<span class="tag bad">Running out</span>' : low(r) ? '<span class="tag warn">Getting low</span>' : r.kids ? '<span class="tag ok">Plenty</span>' : '<span class="tag">Not started</span>';
+  const books = cat.filter((b) => rows.some((r) => r.b === b && (r.kids || r.review)));
+  app.querySelector('.card').outerHTML = `<div class="card"><p class="hint" style="margin-top:0">For each chapter: its reviewed questions (multiple choice · written), how many the child furthest ahead has done, and roughly how many days are left at that child’s pace over the last 2 weeks. From the pilot families’ phones, updated when they open PrepBuddy. A child who has done them all gets old ones back (missed ones first), so nothing breaks, but it gets repetitive.</p>
+    ${books.length ? books.map((b) => { const rs = rows.filter((r) => r.b === b), lows = rs.filter(low), waiting = rs.reduce((a, r) => a + r.review, 0);
+      return `<h2>${esc(b.title)}</h2>${waiting ? `<p><span class="tag warn">${waiting} new question${waiting === 1 ? '' : 's'} waiting for review</span> <button class="btn ghost small" data-rev="${esc(b.id)}">Review them</button></p>` : ''}<div class="pl-tablewrap"><table class="pl-table"><thead><tr><th>Chapter</th><th>Questions<br><span class="hint">MC · written</span></th><th>Most done by one child<br><span class="hint">MC · written</span></th><th>Days left</th><th>Children</th><th></th><th></th></tr></thead><tbody>
+      ${rs.map((r) => `<tr><td>${esc(r.u.title)}</td><td>${r.nc} · ${r.nw}${r.review ? ` <span class="hint">(+${r.review} to review)</span>` : ''}</td><td>${r.kids ? `${r.c} · ${r.w} (${Math.round(100 * r.pct)}%)` : '–'}</td><td>${r.days === null ? '–' : r.days === 0 ? 'none' : `about ${r.days}`}</td><td>${r.kids}</td><td>${tag(r)}</td><td>${low(r) ? `<button class="btn small" data-more="${esc(b.id)}|${esc(r.u.id)}">Make more</button>` : ''}</td></tr>`).join('')}</tbody></table></div>
+      ${lows.length > 1 ? `<p><button class="btn" data-more="${esc(b.id)}|${lows.map((r) => esc(r.u.id)).join(',')}">Make more for all ${lows.length} low chapters</button></p>` : ''}`; }).join('')
     : '<p class="hint">No family has practised a library book yet (or their phones haven’t synced since this was added).</p>'}
-    <p class="hint">New questions go into the book straight away. Review them in the book’s Questions page.</p></div>`;
+    <p class="hint">“Make more” writes and checks new questions, then puts them in the book’s <b>to review</b> pile: children don’t get them until you approve them on the book’s Questions page.</p></div>`;
+  app.querySelectorAll('[data-rev]').forEach((x) => (x.onclick = () => renderBank(cat.find((b) => b.id === x.dataset.rev))));
   app.querySelectorAll('[data-more]').forEach((x) => (x.onclick = async () => {
     const [id, us] = x.dataset.more.split('|'), book = cat.find((b) => b.id === id), ids = new Set(us.split(','));
-    try { const n = await starterFor(book, false, ids); renderLibrary(`Added ${n} questions to “${book.title}”. Review them in its Questions page.`); }
+    try { const n = await starterFor(book, false, ids, true); renderBank(book, `Made ${n} new questions. They’re marked “To review” below: approve the good ones so children get them.`); }
     catch (e) { renderLibrary(); alert(`That didn’t finish: ${e.message}`); }
   }));
 }
-async function starterFor(book, replace = false, only = null) {
+async function starterFor(book, replace = false, only = null, pending = false) {
   app.innerHTML = `<header><h1>Starter questions</h1></header><div class="card"><p class="hint">Downloading the chapters…</p></div>`;
   const units = await Promise.all(book.units.filter((u) => !only || only.has(u.id)).map(async (u) => { const r = await fetch(`library/${book.id}/${u.id}.txt`); return { id: u.id, title: u.title, text: r.ok ? await r.text() : '', mix: u.mix }; }));
   const qr = await fetch(`library/${book.id}/questions.json?t=${Date.now()}`, { cache: 'no-store' });
   let existing = qr.ok ? await qr.json().catch(() => ({})) : {};
   // replace: every current question is marked removed (phones drop them at their next library check) and a fresh set is made
   if (replace) existing = { _removed: [...new Set([...(existing._removed || []), ...Object.entries(existing).filter(([k]) => !k.startsWith('_')).flatMap(([, l]) => l.map((q) => String(q.id)))])].slice(-2000) };
-  return makeBank(book, units, existing);
+  return makeBank(book, units, existing, { pending });
 }
 
 if (pw) adminApi({ action: 'check' }).then(() => home()).catch(() => { pw = ''; renderLogin(); });
