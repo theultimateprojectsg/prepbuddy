@@ -10792,13 +10792,13 @@ function liftActions() {
       sheet.classList.add(good ? 'good' : 'bad'); document.body.classList.toggle('fb-good', good); document.body.classList.toggle('fb-bad', !good);
       const head = document.createElement('div'); head.className = 'fbhead';
       head.innerHTML = `<span class="fbicon" aria-hidden="true">${good ? '✓' : '💡'}</span>`; vd.before(head); head.appendChild(vd);
-      const ex = sheet.querySelector('.expl-box'); if (ex && !good && !ex.querySelector('.expl-h')) ex.insertAdjacentHTML('afterbegin', `<b class="fblab">${PT('How to get it', '點樣計')}</b>`);
-      if (ex && good) { const d = document.createElement('details'); d.className = 'fbmore'; d.innerHTML = `<summary>${PT('See how it’s done', '睇下點樣計')}</summary>`; ex.before(d); d.appendChild(ex); const src = sheet.querySelector(':scope > .src'); if (src) d.appendChild(src); }
+      // 3 Dec 2026 (Philip): right or wrong, the worked steps are shown open
+      const ex = sheet.querySelector('.expl-box'); if (ex && !ex.querySelector('.expl-h')) ex.insertAdjacentHTML('afterbegin', `<b class="fblab">${good ? PT('How it’s done', '點樣計') : PT('How to get it', '點樣計')}</b>`);
       // Buddy folds into one button here, so the result and explanation come first
       const tu = sheet.querySelector('#tutor');
       if (tu && !tu.querySelector('.tmsg')) { tu.style.display = 'none'; const ab = document.createElement('button'); ab.type = 'button'; ab.className = 'fbask'; ab.innerHTML = `${buddySVG('happy', 24)}<span>${PT('Ask Buddy about this question', '問 Buddy 關於這題')}</span>`; ab.onclick = () => { tu.style.display = ''; ab.remove(); }; tu.before(ab); }
       const grip = document.createElement('button'); grip.type = 'button'; grip.className = 'fbgrip'; grip.textContent = PT('Hide', '收起');
-      const setMin = (m) => { sheet.classList.toggle('min', m); grip.textContent = m ? PT('Show answer', '顯示答案') : PT('Hide', '收起'); sheet.scrollTop = 0; };
+      const setMin = (m) => { sheet.classList.remove('full'); sheet.classList.toggle('min', m); grip.textContent = m ? PT('Show answer', '顯示答案') : PT('Hide', '收起'); sheet.scrollTop = 0; };
       grip.onclick = () => setMin(!sheet.classList.contains('min'));
       // swipe the panel down to lower it, up to bring it back (tapping still works); a tap on the lowered panel opens it
       sheet.addEventListener('click', (e) => { if (sheet.classList.contains('min') && !e.target.closest('button, a')) setMin(false); });
@@ -10812,14 +10812,19 @@ function liftActions() {
       sheet.addEventListener('touchmove', (e) => {
         if (y0 === null) return;
         dy = e.touches[0].clientY - y0; const min = sheet.classList.contains('min');
+        const full = sheet.classList.contains('full');
         if (!min && dy > 0 && sheet.scrollTop <= 0) { e.preventDefault(); sheet.style.transform = `translateY(${dy}px)`; }
-        else if (min && dy < 0) { e.preventDefault(); sheet.style.transform = `translateY(${Math.max(dy, -80) / 2}px)`; }
-        else if (!min && dy < 0) { y0 = null; sheet.style.transition = ''; sheet.style.transform = ''; } // scrolling up through the explanation
+        else if ((min || !full) && dy < 0) { e.preventDefault(); sheet.style.transform = `translateY(${Math.max(dy, -80) / 2}px)`; } // pull up: grow
+        else if (full && dy < 0) { y0 = null; sheet.style.transition = ''; sheet.style.transform = ''; } // full screen: scroll the explanation
       }, { passive: false });
       const release = () => {
         if (y0 === null) return; y0 = null; sheet.style.transition = ''; sheet.style.transform = '';
         const min = sheet.classList.contains('min');
-        if (!min && dy > 50) setMin(true); else if (min && dy < -25) setMin(false);
+        const full = sheet.classList.contains('full');
+        if (full && dy > 50) sheet.classList.remove('full');
+        else if (!min && dy > 50) setMin(true);
+        else if (min && dy < -25) setMin(false);
+        else if (!min && !full && dy < -40) sheet.classList.add('full');
       };
       sheet.addEventListener('touchend', release); sheet.addEventListener('touchcancel', release);
       sheet.prepend(grip);
@@ -11861,11 +11866,18 @@ function boxBlanks(root) {
       const v = n.nodeValue; if (v.includes('$')) continue;
       BLANK_RE.lastIndex = 0; if (!BLANK_RE.test(v)) continue;
       const frag = document.createDocumentFragment(); let last = 0; BLANK_RE.lastIndex = 0; let m;
+      // a "?" at the very start of a text piece is only a blank if what comes before it (e.g. a bold number) ends in a space:
+      // "HKD 35?" (the number is bold, so "?" starts a new piece) is a question mark, not a box
+      const before = (() => { let p = n.previousSibling; while (p && !p.textContent) p = p.previousSibling; if (!p) { let e = n.parentElement; while (e && e !== el && !e.previousSibling) e = e.parentElement; p = e && e !== el ? e.previousSibling : null; } return p ? p.textContent.slice(-1) : ''; })();
+      let any = false;
       while ((m = BLANK_RE.exec(v))) {
+        if (m[0].startsWith('?') && m.index === 0 && before && !/[\s(=+\-−×÷]/.test(before)) continue;
+        any = true;
         const lead = m[2] || ''; frag.append(v.slice(last, m.index) + lead);
         const b = document.createElement('span'); b.className = 'qbox'; b.textContent = m[1] || ''; b.setAttribute('aria-label', m[1] ? `box ${m[1]}` : 'blank'); frag.append(b);
         last = m.index + m[0].length;
       }
+      if (!any) continue;
       frag.append(v.slice(last)); n.replaceWith(frag);
     }
   }
