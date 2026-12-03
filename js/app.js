@@ -5922,6 +5922,7 @@ let bookFocus = null;
 // Opened from Practice → Revision notes / Flashcards: the main button opens those instead of starting questions.
 let bookTool = null;
 async function renderBook(bookId) {
+  { const t = Date.now(); if (!local.bkTipAt || t - local.bkTipAt > 60000) { local.bkTipN = (local.bkTipN || 0) + 1; local.bkTipAt = t; saveLocal(); } } // Buddy's tip shows on the first few visits only
   backTo = null;
   const book = (await getBooks()).find((b) => b.id === bookId);
   if (!book) return go({ name: 'home' });
@@ -5937,6 +5938,8 @@ async function renderBook(bookId) {
   const count = local.count || sessionSize();
   const bm = await bookMastery(book);
   const bmByUnit = Object.fromEntries(bm.chapters.map((c) => [c.unit.id, c]));
+  // the chapter "Get me closer to 100%" works on next gets an "Up next" pill in the list (3 Dec 2026)
+  const hereId = (() => { try { const w = bm.pct < 100 ? weakestChapter(bm) : null; return w ? w.unit.id : null; } catch (e) { return null; } })();
   // Sections are grouped under their chapter ("1.1", "1.2" → Chapter 1) so long books stay short to scroll.
   const groupOf = (u) => { if (u.chapter) return u.chapter; const m = String(u.title).match(/^\s*(\d{1,2})\.\d/); return m ? `Chapter ${m[1]}` : null; };
   const groups = [];
@@ -5958,9 +5961,9 @@ async function renderBook(bookId) {
     const c = bmByUnit[u.id] || { pct: 0, done: 0 };
     const on = pick.ids.has(u.id);
     const pages = u.startPage ? (u.endPage && u.endPage !== u.startPage ? `pp. ${u.startPage}–${u.endPage}` : `p. ${u.startPage}`) : '';
-    return `<button class="crow rich ${on ? 'picked' : ''}" data-unit="${esc(u.id)}" aria-pressed="${on}" data-name="${esc(String(u.title).toLowerCase())}">
+    return `<button class="crow rich ${on ? 'picked' : ''}${u.id === hereId ? ' here' : ''}" data-unit="${esc(u.id)}" aria-pressed="${on}" data-name="${esc(String(u.title).toLowerCase())}">
       <span class="box ${on ? 'on' : ''}" aria-hidden="true">${on ? ICON.check : ''}</span>
-      <span class="cbody"><span class="ct" data-raw>${esc(cleanTitle(u.title))}</span>
+      <span class="cbody">${u.id === hereId ? `<span class="c-here">${PT('Up next', '下一步')}</span>` : ''}<span class="ct" data-raw>${esc(cleanTitle(u.title))}</span>
         <span class="cmeta">${[pages, c.done ? `${c.done} question${c.done === 1 ? '' : 's'} answered` : 'Not started yet'].filter(Boolean).join(' · ')}</span>
         <span class="cbar" aria-hidden="true"><i style="width:${c.pct}%;background:${pctColour(c.pct)}"></i></span></span>
       <span class="cp" style="color:${c.done ? pctColour(c.pct) : 'var(--muted-2)'}">${c.cracked ? `<span class="crack" title="${LANG === 'zh' ? `由 ${c.earned}% 退了下來：快速檢查就能贏回` : `Slipped from ${c.earned}%: a quick check wins it back`}">🍂</span>` : ''}${c.pct}%<small>${LANG === 'zh' ? '準備' : 'ready'}</small></span>
@@ -6025,7 +6028,7 @@ async function renderBook(bookId) {
       <p style="margin:0;font-size:16px;font-weight:600">${PT('Chapters', '章節')} <span class="muted" style="font-weight:500">(${book.units.length})</span></p>
       ${book.units.length > 1 ? `<button class="btn-sm" id="all" >${n === book.units.length ? 'Clear all' : 'Select all'}</button>` : ''}
     </div>
-    <p class="bk-mhint bk-mhint-l">${PT('Tick chapters to master just those, or tap a chapter’s name to see it.', '剔選章節，只掌握這些；或按章節名稱查看該章。')}</p>
+    ${(local.bkTipN || 0) <= 5 ? `<div class="bk-say bk-mhint-l"><span class="bk-sayb" aria-hidden="true">${buddySVG('happy', 30)}</span><p>${PT('Tap a chapter to see it, or tick a few to work on just those.', '按章節查看；或剔選幾章，只練這些。')}</p></div>` : ''}
     <div class="chlist" id="chlist">${listHTML}</div>
     <p class="muted" style="font-size:12px;margin:0;line-height:1.5">${book.library
       ? `From the PrepBuddy library · book code ${esc(book.code)}${book.credit ? `<br>Source: ${esc(book.credit)}` : ''}`
