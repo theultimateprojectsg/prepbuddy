@@ -256,7 +256,11 @@ function stemBlocks(text) {
     if (blocks.length > 1 && last && last.p && ASKS.test(last.p.split('\n').pop())) last.ask = true;
     return blocks.length > 1 ? blocks : null;
   }
-  if (text.length + (text.match(/[\u3400-\u9fff]/g) || []).length < 200) return null; // Chinese packs more into each character
+  if (text.length + (text.match(/[\u3400-\u9fff]/g) || []).length < 200) {
+    // short: still set the closing question apart from the story before it ("Mei buys ribbon… How much does it cost?")
+    const ss = splitSentences(text);
+    return ss.length >= 2 && ASKS.test(ss[ss.length - 1]) ? [{ p: ss.slice(0, -1).join(' ') }, { p: ss[ss.length - 1], ask: true }] : null;
+  } // Chinese packs more into each character
   const sents = splitSentences(text);
   if (sents.length < 3) return null;
   let qi = sents.length - 1;
@@ -281,7 +285,9 @@ function writtenStem(q) {
   let stem = String(q.stem || '').trim();
   const prompts = (q.parts || []).map((p) => normAsk(p.prompt)).filter((x) => x.length > 8);
   if (!stem || !prompts.length) return stem;
-  const repeats = (t) => { const n = normAsk(t); return n.length >= 20 && prompts.some((p) => p === n || (Math.min(n.length, p.length) >= 0.75 * Math.max(n.length, p.length) && (p.includes(n) || n.includes(p)))); };
+  const pw = (q.parts || []).map((p) => new Set((String(p.prompt || '').toLowerCase().match(/[a-z0-9.\-]+/g) || []).filter((w) => w.length > 2)));
+  const near = (t) => { const w = (String(t).toLowerCase().match(/[a-z0-9.\-]+/g) || []).filter((x) => x.length > 2); return w.length >= 4 && /^(write|find|work out|calculate|what|which|how|give|show|state|round|express|convert)\b/i.test(String(t).trim()) && pw.some((set) => w.filter((x) => set.has(x)).length / w.length >= 0.6); };
+  const repeats = (t) => { const n = normAsk(t); return (n.length >= 20 && prompts.some((p) => p === n || (Math.min(n.length, p.length) >= 0.75 * Math.max(n.length, p.length) && (p.includes(n) || n.includes(p))))) || (q.parts.length === 1 && near(t)); };
   for (let k = 0; k < 4 && stem; k++) {
     const paras = stem.split(/\n\s*\n/);
     const lastPara = paras[paras.length - 1];
