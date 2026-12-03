@@ -8687,7 +8687,7 @@ async function renderPrint(book, units, paper, mins, existing) {
     ${q.type === 'graph' ? graphOptions(q, true) : (q.option_diagrams || []).length === 4 ? `<div class="pgraphs">${q.option_diagrams.map((d, k) => `<div><b>${'ABCD'[k]}</b>${diagramSVG(d)}</div>`).join('')}</div>` : `<ol type="A" class="popts">${(q.options || []).map((o) => `<li>${esc(o)}</li>`).join('')}</ol>`}</div>`;
   const written = (q, n) => `<div class="pq"><div class="pqh"><b>${n}.</b><span class="pm">${marksOf(q)} mark${marksOf(q) === 1 ? '' : 's'}</span></div>${figHTML(q, 'pfig')}${q.stem ? renderStem(writtenStem(q), 'pstem') : ''}
     ${q.layout === 'select' ? `<p class="pstem">${q.parts.map((p) => `☐ ${esc(p.prompt)}`).join('&nbsp;&nbsp;&nbsp; ')}</p>` : q.layout && (q.parts[0] || {}).options ? `<ol type="A" class="popts">${q.parts[0].options.map((o) => `<li>${esc(o)}</li>`).join('')}</ol>${q.parts.map((p) => `<div class="ppart"><span>${esc(p.prompt)}</span><span>__________</span></div>`).join('')}`
-      : q.parts.map((p) => `<div class="ppart"><span>${esc(p.label)} ${esc(p.prompt)}</span><span class="pm">(${p.marks})</span></div>${lines(Math.max(2, p.marks + 1))}`).join('')}</div>`;
+      : q.parts.map((p) => `<div class="ppart"><span>${p.label ? `<b class="plab">${esc(p.label)}</b> ` : ''}${esc(p.prompt)}</span><span class="pm">(${p.marks})</span></div>${lines(Math.max(2, p.marks + 1))}`).join('')}</div>`;
   const draw = () => {
     const who = (local.name || '').trim();
     $app.innerHTML = `
@@ -10635,7 +10635,7 @@ function qCardHead(q) {
   // a one-part written question: its question line belongs on the card too (the answer box stays below)
   if (!choiceType(q) && (q.parts || []).length === 1 && S.phase !== 'revealed') {
     const ph = $app.querySelector('main.qpaper .part > .ph');
-    if (ph) { const ask = document.createElement('p'); ask.className = 'qh-ask'; ask.innerHTML = (ph.querySelector('span') || ph).innerHTML.replace(/^\s*\(a\)\s*/, ''); card.appendChild(ask); ph.classList.add('qh-moved'); }
+    if (ph) { const ask = document.createElement('p'); ask.className = 'qh-ask'; { const sp = (ph.querySelector('span') || ph).cloneNode(true); sp.querySelectorAll('.plab').forEach((b) => b.remove()); ask.innerHTML = sp.innerHTML.replace(/^\s*\(a\)\s*/, '').trim(); } card.appendChild(ask); ph.classList.add('qh-moved'); }
   }
 }
 function liftActions() {
@@ -11000,17 +11000,16 @@ function writtenBody(q, revealed) {
       if (q.layout === 'select') return `<button type="button" class="selchip ${ans[k] === 'Yes' ? 'on' : ''}" data-sel="${k}" aria-pressed="${ans[k] === 'Yes'}">${esc(p.prompt)}</button>`;
       if (p.options && q.layout) return `<div class="part mrow"><label class="mlab" for="a${k}">${esc(p.prompt)}</label>
       <select id="a${k}" data-k="${k}" class="msel"><option value="">${q.layout === 'order' ? 'Choose…' : q.layout === 'sort' ? 'Choose a group…' : 'Match with…'}</option>${p.options.map((o) => `<option ${ans[k] === o ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></div>`;
-      if (p.options) return `<div class="part"><div class="ph"><span>${esc(p.label)} ${esc(p.prompt)}</span><span class="mk">${p.marks} mark${p.marks > 1 ? 's' : ''}</span></div>
+      if (p.options) return `<div class="part"><div class="ph"><span>${p.label ? `<b class="plab">${esc(p.label)}</b> ` : ''}${esc(p.prompt)}</span><span class="mk">${p.marks} mark${p.marks > 1 ? 's' : ''}</span></div>
       <div class="ropts" role="radiogroup">${p.options.map((o, i) => `<button type="button" role="radio" aria-checked="${ans[k] === o}" class="ropt ${ans[k] === o ? 'on' : ''}" data-opt="${k}:${i}">${p.options.length > 2 ? `<b>${'ABCD'[i]}</b> ` : ''}${esc(o)}</button>`).join('')}</div></div>`;
-      if (oneLine(p) && !essay) return `<div class="part"><label class="ph${GENERIC_ASK.test(p.prompt) ? ' generic' : ''}" for="a${k}"><span>${esc(p.label)} ${esc(p.prompt)}</span><span class="mk">${p.marks} mark${p.marks > 1 ? 's' : ''}</span></label>
+      if (oneLine(p) && !essay) return `<div class="part"><label class="ph${GENERIC_ASK.test(p.prompt) ? ' generic' : ''}" for="a${k}"><span>${p.label ? `<b class="plab">${esc(p.label)}</b> ` : ''}${esc(p.prompt)}</span><span class="mk">${p.marks} mark${p.marks > 1 ? 's' : ''}</span></label>
       <div class="ansbox"><svg class="ans-ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><input id="a${k}" data-k="${k}" class="blank-in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${/frac|\d\/\d/.test((p.mark_scheme || []).join(' ')) ? 'e.g. 3/4 or 2 1/4' : 'Your answer'}" value="${esc(ans[k])}"></div></div>`;
       return `<div class="part">
-      <label class="ph${GENERIC_ASK.test(p.prompt) ? ' generic' : ''}" for="a${k}"><span>${esc(p.label)} ${esc(p.prompt)}</span><span class="mk">${p.marks} mark${p.marks > 1 ? 's' : ''}</span></label>
-      <div class="ansmode" role="radiogroup" aria-label="How to answer"><button role="radio" aria-checked="${!ink.on}" class="${ink.on ? '' : 'on'}" data-hand="${k}:0">${ICON.keys} Type</button><button role="radio" aria-checked="${ink.on}" class="${ink.on ? 'on' : ''}" data-hand="${k}:1">${ICON.pen} Write by hand</button></div>
+      <label class="ph${GENERIC_ASK.test(p.prompt) ? ' generic' : ''}" for="a${k}"><span>${p.label ? `<b class="plab">${esc(p.label)}</b> ` : ''}${esc(p.prompt)}</span><span class="mk">${p.marks} mark${p.marks > 1 ? 's' : ''}</span></label>
+      <div class="ptools"><div class="ansmode" role="radiogroup" aria-label="How to answer"><button role="radio" aria-checked="${!ink.on}" class="${ink.on ? '' : 'on'}" data-hand="${k}:0" title="Type">${ICON.keys}<span>Type</span></button><button role="radio" aria-checked="${ink.on}" class="${ink.on ? 'on' : ''}" data-hand="${k}:1" title="Write by hand">${ICON.pen}<span>Write</span></button></div>${!ink.on && maths ? mathKeys(`a${k}`) : ''}</div>
       ${ink.on ? `<div class="inkpad"><canvas id="ink${k}" data-k="${k}" aria-label="Writing area: write your answer with your finger or a stylus"></canvas>
           <div class="inktools"><button data-undo="${k}">Undo</button><button data-clear="${k}">Clear</button><button data-more="${k}">More space</button></div></div>`
-        : `${maths ? mathKeys(`a${k}`) : ''}
-      <textarea id="a${k}" data-k="${k}" class="${essay ? 'essay' : ''}" placeholder="${essay ? 'Write your answer here' : maths ? 'Show your working, one step per line' : 'Type, or tap the microphone on your keyboard to speak'}">${esc(ans[k])}</textarea>
+        : `<textarea id="a${k}" data-k="${k}" class="${essay ? 'essay' : ''}" placeholder="${essay ? 'Write your answer here' : maths ? 'Show your working, one step per line' : 'Type, or tap the microphone on your keyboard to speak'}">${esc(ans[k])}</textarea>
       ${essay ? `<span class="hint" id="wc">${wordCount(ans[k])} words</span>` : ''}`}</div>`;
     }).join('');
     const main = `${stem}${q.layout === 'select' ? `<div class="selgrid">${parts}</div><p class="hint">Tap every one that fits. Tap again to undo.</p>` : parts}${q.layout ? '' : essay ? `<p class="hint">Marked on ${(q.rubric || []).map((r) => esc(r.criterion)).join(', ')}.</p>` : `<p class="hint ahint">${q.parts.every((p) => oneLine(p)) ? (kindSync(q.id) === 'maths' ? (maths && !q.parts.every((p) => oneLine(p)) ? 'Type or handwrite your answer. Showing your working helps Buddy see where it went wrong.' : 'Write just the answer. Units like cm² can be typed as cm2.') : 'Check your spelling: it counts.') : maths ? 'Method marks are given for correct working, even if the final answer is wrong.' : 'Aim for one clear point per mark.'}</p>`}`;
@@ -11030,6 +11029,9 @@ function writtenBody(q, revealed) {
         const y = window.scrollY; renderQuestion(); window.scrollTo(0, y);
       }));
       $app.querySelectorAll('textarea, input.blank-in').forEach((t) => (t.oninput = grab));
+      { const tip = $app.querySelector('.qpaper .ahint'), cards = [...$app.querySelectorAll('.qpaper .part:not(.mrow)')], last = cards[cards.length - 1];
+        if (tip && last && !q.layout) last.appendChild(tip); }
+      $app.querySelectorAll('.qpaper .part textarea:not(.essay)').forEach((t) => { const fit = () => { t.style.height = 'auto'; t.style.height = Math.max(t.scrollHeight + 4, 96) + 'px'; }; t.addEventListener('input', fit); fit(); });
       $app.querySelectorAll('select.msel').forEach((t) => (t.onchange = grab));
       $app.querySelectorAll('[data-sel]').forEach((b) => (b.onclick = () => { grab(); const k = +b.dataset.sel; S.answers[S.i][k] = S.answers[S.i][k] === 'Yes' ? 'No' : 'Yes'; const y = window.scrollY; renderQuestion(); window.scrollTo(0, y); }));
       $app.querySelectorAll('[data-opt]').forEach((b) => (b.onclick = () => { grab(); const [k, i] = b.dataset.opt.split(':').map(Number); S.answers[S.i][k] = q.parts[k].options[i]; const y = window.scrollY; renderQuestion(); window.scrollTo(0, y); }));
@@ -11050,7 +11052,7 @@ function writtenBody(q, revealed) {
   const m = S.marks[S.i] || { pending: true };
   if (m.pending) {
     return {
-      main: `${stem}${q.parts.map((p, k) => `<div class="part"><div class="ph"><span>${esc(p.label)} ${esc(p.prompt)}</span><span class="mk">${p.marks} mark${p.marks > 1 ? 's' : ''}</span></div>
+      main: `${stem}${q.parts.map((p, k) => `<div class="part"><div class="ph"><span>${p.label ? `<b class="plab">${esc(p.label)}</b> ` : ''}${esc(p.prompt)}</span><span class="mk">${p.marks} mark${p.marks > 1 ? 's' : ''}</span></div>
         ${yoursHTML(k, ans[k], null)}</div>`).join('')}`,
       footer: `<div class="sheet" style="align-items:center;text-align:center"><div class="spinner" aria-hidden="true"></div><span class="verdict" style="color:var(--ink)">Marking your answer…</span><span class="hint">Checking it against the mark scheme, point by point.</span></div>`,
     };
@@ -11062,7 +11064,7 @@ function writtenBody(q, revealed) {
     const pm = ai ? m.parts[k] || {} : null;
     const got = Math.min(p.marks, ticks[k].filter(Boolean).length);
     return `<div class="part">
-      <div class="ph"><span>${esc(p.label)} ${esc(p.prompt)}</span><span class="mk">${p.marks} mark${p.marks > 1 ? 's' : ''}</span></div>
+      <div class="ph"><span>${p.label ? `<b class="plab">${esc(p.label)}</b> ` : ''}${esc(p.prompt)}</span><span class="mk">${p.marks} mark${p.marks > 1 ? 's' : ''}</span></div>
       ${yoursHTML(k, ans[k], pm)}
       ${pm ? `<div class="marker ${got === p.marks ? 'full' : ''}">${q.parts.length > 1 ? `<b>${got} / ${p.marks}</b> ` : ''}${esc(pm.feedback)}</div>` : ''}
       <span class="hint" style="font-weight:600">${ai ? 'Mark scheme (ticked = points you earned):' : m.skipped ? 'Mark scheme:' : `Tick each point your answer makes${p.mark_scheme.length > p.marks ? ` (max ${p.marks})` : ''}:`}</span>

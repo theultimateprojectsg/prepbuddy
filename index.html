@@ -4263,6 +4263,27 @@ main.today .greet .gr-row{padding:0!important}
 .ansbox:has(input:not(:placeholder-shown)){border-color:#B9C5EE;background:#F7F9FF}
 .hint.ahint{margin-top:-4px;font-size:13px;line-height:1.4;display:flex;gap:6px;align-items:flex-start}
 .hint.ahint::before{content:'💡';font-size:12px;line-height:1.5}
+
+/* 3 Dec 2026 (Philip): each part is its own white card that matches the question card */
+.qpaper .part:not(.mrow){background:#fff;border:1.5px solid #E6EAF4;border-radius:18px;padding:14px;gap:10px;box-shadow:0 4px 14px rgba(38,53,122,.06)}
+.qpaper .part:not(.mrow):has(>.ph.qh-moved){background:transparent;border:0;padding:0;box-shadow:none}
+.qpaper .part .ph{align-items:flex-start;font-size:15px;font-weight:500;line-height:1.45;color:var(--ink)}
+.plab{display:inline-block;font-family:var(--ui);font-size:12px;font-weight:800;line-height:1.3;color:var(--accent);background:#EEF1FB;border-radius:7px;padding:2px 7px;margin-right:3px;vertical-align:1px}
+.qpaper .part .ph .mk{flex:none;font-size:11px!important;font-weight:700;color:#8A6400;background:#FFF4D6;border-radius:999px;padding:3px 8px;line-height:1.3;margin-top:1px}
+.qpaper .part:not(:has(>.ph.qh-moved)) .ansbox{max-width:none;background:#F4F6FB;border:1.5px solid transparent;border-radius:14px;padding:2px 12px}
+.qpaper .part:not(:has(>.ph.qh-moved)) .ansbox:focus-within{background:#fff;border-color:var(--accent)}
+.qpaper .part:not(:has(>.ph.qh-moved)) .ansbox:has(input:not(:placeholder-shown)){background:#F2F5FF;border-color:#C9D3F0}
+.qpaper .part textarea:not(.essay){min-height:96px;resize:none;overflow:hidden;background:#F4F6FB;border:1.5px solid transparent;border-radius:14px;padding:11px 13px;font-size:16px;line-height:1.5}
+.qpaper .part textarea:focus{background:#fff;border-color:var(--accent);box-shadow:0 0 0 4px rgba(61,90,254,.10)}
+.qpaper .part textarea::placeholder{color:#A3ADC8}
+.ptools{display:flex;align-items:center;gap:8px;min-width:0}
+.ptools .ansmode{flex:none;padding:3px;gap:2px;border-radius:10px}
+.ptools .ansmode button{min-height:30px;padding:0 9px;gap:5px;font-size:12.5px}
+.ptools .ansmode button svg{width:15px;height:15px}
+.ptools .mathkb{flex:1;min-width:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent);padding-right:14px}
+.ptools .mathkb::-webkit-scrollbar{display:none}
+.ptools .mathkb button{flex:none;min-width:32px;height:32px;padding:0 7px;font-size:15px;border-radius:9px;border-color:#E3E7F1}
+.qpaper .part .ahint{margin:0!important;font-size:12.5px}
 </style>
 </head>
 <body>
