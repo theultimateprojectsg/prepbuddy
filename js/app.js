@@ -850,16 +850,15 @@ async function stepPreview(book, c, step) {
     const tp = known.topic.includes(':') ? known.topic.split(':').slice(1).join(':').trim() : '';
     const say = { practise: step.diff ? PT('Ready for a stretch? These are harder questions.', '準備好挑戰了嗎？這些是較深的題目。') : tp && LANG !== 'zh' ? `Let’s practise ${tp.replace(/[.!]$/, '')}!` : PT('Let’s practise this chapter!', '一起練習這一章！'),
       mistakes: PT('Let’s fix the ones you missed.', '一起改正答錯的題目。'), check: PT('Quick check: do you still remember it?', '快速檢查：你還記得嗎？'), review: PT('Time for your reviews, just before you’d forget.', '溫習時間到了，趁快忘記前溫一溫。') }[step.kind] || PT('Let’s practise this chapter!', '一起練習這一章！');
-    const pills = [`<span class="un3-pill">📝 ${PT(`${n} questions`, `${n} 題`)}</span>`, `<span class="un3-pill">⏱ ${PT(`about ${mins} min`, `約 ${mins} 分鐘`)}</span>`,
+    const pills = [`<span class="un3-pill">📝 ${PT(`${n} questions`, `${n} 題`)}</span>`, `<span class="un3-pill">⏱ ${PT(`~${mins} min`, `約 ${mins} 分鐘`)}</span>`,
       info.setOf ? `<span class="un3-pill">${info.setLbl || PT('Set', '第')} ${info.setOf}</span>` : '',
       step.kind === 'practise' ? `<span class="un3-pill qh-lv lv${step.diff ? 3 : lv}"><span class="bars" aria-hidden="true">${[1, 2, 3, 4].map((k) => `<i class="${k <= (step.diff ? 3 : lv) ? 'on' : ''}"></i>`).join('')}</span>Lv ${step.diff ? '3–4' : lv}</span>` : ''].join('');
     box.innerHTML = `<div class="cdlg upnext un3 un-${look[1]}" role="dialog" aria-modal="true" aria-labelledby="un-t">
       <div class="un3-strip">${pill}<span data-raw>${step.kind === 'review' ? PT('Reviews', '溫習') : esc(name)}</span><button class="un-x" id="unNo" aria-label="${PT('Close', '關閉')}">✕</button></div>
       <div class="un3-body">
-        <small class="un3-tag">${PT('Up next', '下一步')}</small>
-        <div class="un3-say"><span class="un3-b" aria-hidden="true">${buddySVG('happy', 44)}</span><div class="un3-bub"><b id="un-t">${K[0]}</b><span>${say}</span></div></div>
-        ${known.skills.length ? `<div class="un3-sk"><small>${PT('In this chapter', '這一章會練')}</small><ul>${known.skills.map((k) => `<li data-raw>${esc(k)}</li>`).join('')}</ul></div>` : ''}
-        <div class="un3-pills">${pills}</div>
+        <div class="un3-say"><span class="un3-b" aria-hidden="true">${buddySVG('happy', 48)}</span><div class="un3-bub"><small class="un3-tag">${PT('Up next', '下一步')}</small><b id="un-t">${K[0]}</b><span>${say}</span></div></div>
+        <div class="un3-meta">${pills}</div>
+        ${known.skills.length ? `<div class="un3-sk"><small>${PT('In this chapter', '這一章會練')}</small><div class="un3-chips">${known.skills.map((k) => `<span data-raw>${esc(k)}</span>`).join('')}</div></div>` : ''}
         ${info.gain ? `<div class="un3-gain"><div class="un3-gl"><span>${PT('Chapter progress', '這一章的進度')}</span><span>${info.gain[0]}% → <b>${PT(`about ${info.gain[1]}%`, `約 ${info.gain[1]}%`)}</b></span></div><div class="un2-bar" aria-hidden="true"><i style="width:${info.gain[0]}%"></i><i class="add" style="left:${info.gain[0]}%;width:${Math.max(2, info.gain[1] - info.gain[0])}%"></i></div></div>`
           : info.unlock ? `<p class="un2-unlock">🔓 ${info.unlock}</p>` : ''}
         <button class="btn" id="unGo">${PT('Start', '開始')} →</button>
