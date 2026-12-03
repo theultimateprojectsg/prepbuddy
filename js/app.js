@@ -10632,7 +10632,7 @@ function qCardHead(q) {
       <span class="qh-pill qh-type"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${QH_ICON[kind]}</svg>${esc(typeName.split('·')[0].trim())}<b>${m} ${LANG === 'zh' ? '分' : `mark${m > 1 ? 's' : ''}`}</b></span>
     </span></div>`;
   // read-aloud moves up next to the question counter, out of the card's way
-  const say = old.querySelector('#sayq'), top = $app.querySelector(':scope > .topbar'); if (say && top) { say.classList.add('top-say'); top.insertBefore(say, top.querySelector('.count')); }
+  const say = old.querySelector('#sayq'), top = $app.querySelector(':scope > .topbar'); if (say) say.remove(); // 3 Dec 2026 (Philip): no read-aloud button on the question screen
   card.prepend(head); old.remove();
   // a one-part written question: its question line belongs on the card too (the answer box stays below)
   if (!choiceType(q) && (q.parts || []).length === 1 && S.phase !== 'revealed') {
@@ -11015,7 +11015,7 @@ function writtenBody(q, revealed) {
       ${essay ? `<span class="hint" id="wc">${wordCount(ans[k])} words</span>` : ''}`}</div>`;
     }).join('');
     const main = `${stem}${q.layout === 'select' ? `<div class="selgrid">${parts}</div><p class="hint">Tap every one that fits. Tap again to undo.</p>` : parts}${q.layout ? '' : essay ? `<p class="hint">Marked on ${(q.rubric || []).map((r) => esc(r.criterion)).join(', ')}.</p>` : `<p class="hint ahint">${q.parts.every((p) => oneLine(p)) ? (kindSync(q.id) === 'maths' ? (maths && !q.parts.every((p) => oneLine(p)) ? 'Type or handwrite your answer. Showing your working helps Buddy see where it went wrong.' : 'Write just the answer. Units like cm² can be typed as cm2.') : 'Check your spelling: it counts.') : maths ? 'Method marks are given for correct working, even if the final answer is wrong.' : 'Aim for one clear point per mark.'}</p>`}`;
-    const footer = `<div class="${isExam() ? 'qx-foot' : 'pad stack g8'}" style="${isExam() ? '' : 'padding-top:0'}"><button class="btn" id="check">${isExam() ? nextLabel() : 'Mark my answer'}</button>${isExam() ? '' : '<button class="btn-sm quiet" id="skip" style="align-self:center" title="It goes into your Mistake book so you can try it again later">Don’t know? Show me the answer</button>'}</div>`;
+    const footer = `<div class="${isExam() ? 'qx-foot' : 'pad stack g8'}" style="${isExam() ? '' : 'padding-top:0'}"><button class="btn" id="check">${isExam() ? nextLabel() : 'Mark my answer'}</button>${isExam() ? '' : '<button class="btn-skip" id="skip" type="button" title="It goes into your Mistake book so you can try it again later"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>Don’t know? Show me the answer</button>'}</div>`;
     return { main, footer, bind() {
       const grab = () => {
         const prev = S.answers[S.i] || [];
