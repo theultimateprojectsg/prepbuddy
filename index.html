@@ -4581,6 +4581,18 @@ main.today .greet .gr-row{padding:0!important}
 .mo-sayb{background:none!important;border:0!important;width:56px!important;height:56px!important}
 .mo-sayb>*{width:56px!important;height:56px!important}
 .mo-bub::before{left:-8px;top:20px;width:14px;height:14px}
+/* Results card spacing: one even rhythm, title lined up with everything else, star badge in the corner (clear of the sun) */
+.mo-v2 .mo-body{gap:14px!important;padding:14px 18px 0!important}
+.mo-v2 .mo-body>*{margin-top:0!important;margin-bottom:0!important}
+.mo-v2 .mo-btns{padding-top:16px!important}
+.mo-v2 .mo-what2{justify-content:flex-start!important}
+.mo-v2 .mo-top{position:relative}
+.mo-v2 .mo-star{position:absolute!important;left:14px;top:14px;margin:0!important;transform:rotate(-5deg)!important}
+.mo-v2 .mo-top:has(.mo-star) .mo-sun,.mo-v2 .mo-top:has(.mo-star) .mo-cl.c1{display:none}
+.mo-v2 .mo-score{position:static!important}
+.mo-v2 .mo-sline{position:static!important}
+.mo-v2 .mo-sline>b,.mo-v2 .mo-sline>span:not(.mo-star),.mo-v2 .mo-dots{position:relative;z-index:2}
+.mo-v2 .mo-star{z-index:3}
 </style>
 </head>
 <body>
