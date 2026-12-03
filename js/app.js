@@ -10598,14 +10598,14 @@ function qCardHead(q) {
   const typeName = (old.querySelector('.chip.grey') || {}).textContent || '';
   const lv = Math.max(1, Math.min(4, Number(q.level) || 1)), m = marksOf(q);
   const head = document.createElement('div'); head.className = 'qh';
-  head.innerHTML = `<div class="qh-top"><span class="qh-num">${LANG === 'zh' ? `第 ${S.i + 1} 題` : `Question ${S.i + 1}`}</span></div>
-    <div class="qh-meta">
+  head.innerHTML = `<div class="qh-top"><span class="qh-num">${LANG === 'zh' ? `第 ${S.i + 1} 題` : `Question ${S.i + 1}`}</span>
+    <span class="qh-meta">
       ${[...old.querySelectorAll('.chip.sec')].map((c) => `<span class="qh-pill sec">${esc(c.textContent)}</span>`).join('')}
-      <span class="qh-pill qh-lv lv${lv}" title="${esc(LEVEL[q.level] || '')}"><span class="bars" aria-hidden="true">${[1, 2, 3, 4].map((k) => `<i class="${k <= lv ? 'on' : ''}"></i>`).join('')}</span>${LANG === 'zh' ? '程度' : 'Level'} ${lv}</span>
-      <span class="qh-pill qh-type"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${QH_ICON[kind]}</svg>${esc(typeName.split('·')[0].trim())}</span>
-      <span class="qh-pill qh-marks">${m} ${LANG === 'zh' ? '分' : `mark${m > 1 ? 's' : ''}`}</span>
-    </div>`;
-  const say = old.querySelector('#sayq'); if (say) head.querySelector('.qh-top').appendChild(say);
+      <span class="qh-pill qh-lv lv${lv}" title="${esc(LEVEL[q.level] || '')}"><span class="bars" aria-hidden="true">${[1, 2, 3, 4].map((k) => `<i class="${k <= lv ? 'on' : ''}"></i>`).join('')}</span>${LANG === 'zh' ? `程度 ${lv}` : `Lv ${lv}`}</span>
+      <span class="qh-pill qh-type"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${QH_ICON[kind]}</svg>${esc(typeName.split('·')[0].trim())}<b>${m} ${LANG === 'zh' ? '分' : `mark${m > 1 ? 's' : ''}`}</b></span>
+    </span></div>`;
+  // read-aloud moves up next to the question counter, out of the card's way
+  const say = old.querySelector('#sayq'), top = $app.querySelector(':scope > .topbar'); if (say && top) { say.classList.add('top-say'); top.insertBefore(say, top.querySelector('.count')); }
   card.prepend(head); old.remove();
   // a one-part written question: its question line belongs on the card too (the answer box stays below)
   if (!choiceType(q) && (q.parts || []).length === 1 && S.phase !== 'revealed') {
