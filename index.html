@@ -4432,6 +4432,14 @@ main.today .greet .gr-row{padding:0!important}
 .bkm-t{font:800 17px var(--ui);color:var(--ink);padding-right:40px}
 .bkmenu .bkm-c{margin:0;font-size:13px!important;line-height:1.5;color:var(--muted)!important}
 .bkm-rm{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;border:2px solid #F3C1BD;border-bottom-width:4px;border-radius:14px;background:#FFF5F4;color:#B3261E;font:700 15px var(--ui);cursor:pointer}
+
+/* Buddy's tip on the book page: Buddy beside a speech bubble with a little tail */
+.bk-buddy{display:flex;align-items:flex-end;gap:6px;margin:-4px 0 0}
+.bkb-face{flex:none;display:block;transform:translateY(2px)}
+.bkb-bub{position:relative;flex:1;background:#fff;border:1.5px solid #E6EAF4;border-radius:16px 16px 16px 4px;padding:9px 12px 10px;box-shadow:0 3px 10px rgba(38,53,122,.05)}
+.bkb-bub::before{content:'';position:absolute;left:-7px;bottom:8px;width:12px;height:12px;background:#fff;border-left:1.5px solid #E6EAF4;border-bottom:1.5px solid #E6EAF4;transform:rotate(45deg)}
+.bkb-bub small{display:block;font:800 10.5px var(--ui);letter-spacing:.06em;text-transform:uppercase;color:#C08A1E;margin-bottom:2px}
+.bkb-bub p{margin:0;font-size:13.5px;line-height:1.45;color:var(--ink)}
 </style>
 </head>
 <body>

@@ -5921,6 +5921,17 @@ let pick = { bookId: null, ids: new Set() }; // chapters ticked on the book scre
 let bookFocus = null;
 // Opened from Practice → Revision notes / Flashcards: the main button opens those instead of starting questions.
 let bookTool = null;
+const BUDDY_TIPS = [
+  ['Little and often beats one big cram. Ten minutes a day adds up!', '少量多次，勝過臨急抱佛腳。每天十分鐘，積少成多！'],
+  ['Read the question twice before you answer. Most slips start there.', '答題前讀兩次題目。很多錯都是由這裡開始。'],
+  ['Missed one? Fix it in the next few days and it really sticks.', '答錯了？幾天內改正，就會真的記住。'],
+  ['Got it right? Getting it right again days later is what makes it stick.', '答對了？過幾天再答對，才是真正記住。'],
+  ['Stuck? Ask me for a hint. I won’t just give you the answer!', '卡住了？問我拿提示，我不會直接給你答案！'],
+  ['Show your working. You can get marks for the method even if the answer slips.', '寫出步驟。就算答案錯了，步驟都可以拿分。'],
+  ['Check your answer makes sense: should it be bigger or smaller?', '檢查答案合不合理：應該大一點還是小一點？'],
+  ['Harder questions grow your % faster. Give them a go!', '較難的題目令百分比升得更快。試試看！'],
+  ['A wrong answer is just Buddy finding out what to practise next.', '答錯只是讓 Buddy 知道下一步要練甚麼。'],
+];
 async function renderBook(bookId) {
   { const t = Date.now(); if (!local.bkTipAt || t - local.bkTipAt > 60000) { local.bkTipN = (local.bkTipN || 0) + 1; local.bkTipAt = t; saveLocal(); } } // Buddy's tip shows on the first few visits only
   backTo = null;
@@ -6029,7 +6040,9 @@ async function renderBook(bookId) {
       <p style="margin:0;font-size:16px;font-weight:600">${PT('Chapters', '章節')} <span class="muted" style="font-weight:500">(${book.units.length})</span></p>
       ${book.units.length > 1 ? `<button class="btn-sm" id="all" >${n === book.units.length ? 'Clear all' : 'Select all'}</button>` : ''}
     </div>
-    ${(local.bkTipN || 0) <= 5 ? `<p class="bk-tip bk-mhint-l">${PT('Tap a chapter to open it · tick a few to practise just those', '按章節打開 · 剔選幾章只練這些')}</p>` : ''}
+    ${(() => { // Buddy's tip (3 Dec 2026): how this page works on the first visits, then a study tip that changes each day
+      const how = (local.bkTipN || 0) <= 3, t = how ? [PT('Tap a chapter to open it, or tick a few to practise just those.', '按章節打開；或剔選幾章，只練這些。')] : BUDDY_TIPS[Math.floor(Date.now() / DAY) % BUDDY_TIPS.length];
+      return `<div class="bk-buddy bk-mhint-l"><span class="bkb-face" aria-hidden="true">${buddySVG('happy', 52)}</span><div class="bkb-bub"><small>${how ? PT('How it works', '點樣用') : PT('Buddy’s tip', 'Buddy 小貼士')}</small><p>${how ? t[0] : PT(t[0], t[1])}</p></div></div>`; })()}
     <div class="chlist" id="chlist">${listHTML}</div>
 
   </main>
