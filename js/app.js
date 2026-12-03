@@ -918,16 +918,21 @@ function askTime(title, detail, suggested, up = null) {
     const box = document.createElement('div');
     box.className = 'cdlg-wrap';
     const draw = () => {
-      box.innerHTML = up ? `<div class="cdlg upnext un2 ${up.mock ? 'un-mock' : 'un-test'}" role="dialog" aria-modal="true" aria-labelledby="un-t">
-      ${upHead(up.mock ? 'mock' : 'test', up.mock ? PT('Mock exam', '模擬考試') : PT('Chapter test', '章節測驗'), up.name, 'tm-c')}
-      <div class="un-body">
-        ${upFacts([[PT('Questions', '題目'), up.n], ...(up.mock ? [] : [[PT('Aim for', '目標'), '80%+']])], up.info)}
-        ${upGain(up.info)}
-        <div class="un-time"><span id="tm-l">${PT('Time allowed', '作答時間')}</span>
+      box.innerHTML = up ? (() => { const bk = up.book, inf = up.info || {};
+        const pill = bk && bk.subject ? `<span class="rc-subj" style="background:${subjectColour(bk.subject, bk.title)}">${esc(subj(bk.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths'))}</span>` : '';
+        const stats = [[up.n, PT('questions', '題')], ...(up.mock ? [] : [['80%', PT('to pass', '合格')]]), ...(inf.setOf ? [[String(inf.setOf).replace(' of ', '/'), String(inf.setLbl || PT('Test', '第')).toLowerCase()]] : [])];
+        const say = up.mock ? PT('A timed paper mixing your chapters, just like a school exam.', '限時試卷，混合你的章節，就像校內考試。') : PT('A timed test on this chapter. No hints until the end. You’ve got this!', '這一章的限時測驗，完成前沒有提示。你做得到的！');
+        return `<div class="cdlg upnext un3 un3t" role="dialog" aria-modal="true" aria-labelledby="un-t">
+      <div class="un3-strip">${pill}<span class="un3-up">${PT('Up next', '下一步')}</span><button class="un-x" id="tm-c" aria-label="${PT('Close', '關閉')}">✕</button></div>
+      <div class="un3-body">
+        <div class="un3-say"><span class="un3-b" aria-hidden="true">${buddySVG('happy', 48)}</span><div class="un3-bub"><small class="un3-kind">${up.mock ? PT('Mock exam', '模擬考試') : PT('Chapter test', '章節測驗')}</small><b id="un-t" data-raw>${esc(up.name || '')}</b><span>${say}</span></div></div>
+        <div class="un3-stats">${stats.map(([v, l]) => `<div><b>${v}</b><small>${l}</small></div>`).join('')}</div>
+        ${inf.gain ? `<div class="un3-gain"><div class="un3-gl"><span>${inf.this || PT('This test', '這個測驗')}</span><span>${inf.gain[0]}% → <b>${PT(`about ${inf.gain[1]}%`, `約 ${inf.gain[1]}%`)}</b></span></div><div class="un2-bar" aria-hidden="true"><i style="width:${inf.gain[0]}%"></i><i class="add" style="left:${inf.gain[0]}%;width:${Math.max(2, inf.gain[1] - inf.gain[0])}%"></i></div></div>` : inf.unlock ? `<p class="un2-unlock">🔓 ${inf.unlock}</p>` : ''}
+        <div class="un3-time"><span id="tm-l">⏱️ ${PT('Time allowed', '作答時間')}</span>
           <div class="stepper" role="group" aria-labelledby="tm-l"><button id="tm-m" aria-label="Less time" ${none || mins <= 5 ? 'disabled' : ''}>−</button><output>${none ? '—' : mins + ' min'}</output><button id="tm-p" aria-label="More time" ${none || mins >= 180 ? 'disabled' : ''}>+</button></div>
           <label class="tm-none"><input type="checkbox" id="tm-n" ${none ? 'checked' : ''}> ${PT('No time limit', '不限時')}</label></div>
         <button class="btn" id="tm-s">${PT('Start', '開始')} →</button>
-      </div></div>` : `<div class="cdlg rdlg" role="dialog" aria-modal="true" aria-labelledby="tm-t">
+      </div></div>`; })() : `<div class="cdlg rdlg" role="dialog" aria-modal="true" aria-labelledby="tm-t">
         <b id="tm-t">${esc(title)}</b><span>${esc(detail)}</span>
         <div class="setup-row" style="margin-top:6px"><span id="tm-l">Time allowed</span>
           <div class="stepper" role="group" aria-labelledby="tm-l"><button id="tm-m" aria-label="Less time" ${none || mins <= 5 ? 'disabled' : ''}>−</button><output>${none ? '—' : mins + ' min'}</output><button id="tm-p" aria-label="More time" ${none || mins >= 180 ? 'disabled' : ''}>+</button></div></div>
@@ -962,7 +967,7 @@ async function startMiniMock(book, units, focus = null, up = null) { // focus: a
   if (!units.length) return go({ name: 'paper', bookId: book.id, from: 'home' });
   if (!allow('mock')) return;
   track('mini_mock');
-  const [nA, nB] = gradeBand() === 'p12' ? [10, 2] : [14, 3], mins = await askTime(LANG === 'zh' ? '模擬考試' : 'Mock exam', LANG === 'zh' ? `${nA} 題選擇題，${nB} 題文字題，來自 ${units.length} 章。` : `${nA} multiple-choice and ${nB} written questions from ${units.length} chapters.`, paperMinutes(nA, nB), up && { ...up, n: nA + nB, mock: true });
+  const [nA, nB] = gradeBand() === 'p12' ? [10, 2] : [14, 3], mins = await askTime(LANG === 'zh' ? '模擬考試' : 'Mock exam', LANG === 'zh' ? `${nA} 題選擇題，${nB} 題文字題，來自 ${units.length} 章。` : `${nA} multiple-choice and ${nB} written questions from ${units.length} chapters.`, paperMinutes(nA, nB), up && { ...up, n: nA + nB, mock: true, book });
   if (mins === null) return;
   try {
     const paper = await preparePaper(book, focus ? [focus, ...units.filter((u) => u.id !== focus.id).slice(0, 5)] : shuffle(units.slice()).slice(0, 6), nA, nB, 'sit', focus);
@@ -978,7 +983,7 @@ async function startChapterTest(book, units, up = null) {
   if (!allow('test')) return;
   track('chapter_test');
   const [nA, nB] = testSize(units.length);
-  const mins = await askTime(`${LANG === 'zh' ? '章節測驗' : 'Chapter test'} · ${units.map((u) => shortTitle(u.title)).join(', ')}`, LANG === 'zh' ? `只考這一章：${nA} 題選擇題，${nB} 題文字題。考到 80% 或以上，代表你掌握了這一章。` : `On this chapter only: ${nA} multiple-choice and ${nB} written questions. Score 80% or more to show you’ve got this chapter.`, paperMinutes(nA, nB), up && { ...up, n: nA + nB });
+  const mins = await askTime(`${LANG === 'zh' ? '章節測驗' : 'Chapter test'} · ${units.map((u) => shortTitle(u.title)).join(', ')}`, LANG === 'zh' ? `只考這一章：${nA} 題選擇題，${nB} 題文字題。考到 80% 或以上，代表你掌握了這一章。` : `On this chapter only: ${nA} multiple-choice and ${nB} written questions. Score 80% or more to show you’ve got this chapter.`, paperMinutes(nA, nB), up && { ...up, n: nA + nB, book });
   if (mins === null) return;
   try {
     const paper = await preparePaper(book, units, nA, nB, 'sit');
