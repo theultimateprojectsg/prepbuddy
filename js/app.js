@@ -10785,6 +10785,7 @@ function liftActions() {
       const head = document.createElement('div'); head.className = 'fbhead';
       head.innerHTML = `<span class="fbicon" aria-hidden="true">${good ? '✓' : '💡'}</span>`; vd.before(head); head.appendChild(vd);
       const ex = sheet.querySelector('.expl-box'); if (ex && !good && !ex.querySelector('.expl-h')) ex.insertAdjacentHTML('afterbegin', `<b class="fblab">${PT('How to get it', '點樣計')}</b>`);
+      if (ex && good) { const d = document.createElement('details'); d.className = 'fbmore'; d.innerHTML = `<summary>${PT('See how it’s done', '睇下點樣計')}</summary>`; ex.before(d); d.appendChild(ex); const src = sheet.querySelector(':scope > .src'); if (src) d.appendChild(src); }
       // Buddy folds into one button here, so the result and explanation come first
       const tu = sheet.querySelector('#tutor');
       if (tu && !tu.querySelector('.tmsg')) { tu.style.display = 'none'; const ab = document.createElement('button'); ab.type = 'button'; ab.className = 'fbask'; ab.innerHTML = `${buddySVG('happy', 24)}<span>${PT('Ask Buddy about this question', '問 Buddy 關於這題')}</span>`; ab.onclick = () => { tu.style.display = ''; ab.remove(); }; tu.before(ab); }
@@ -11226,17 +11227,17 @@ function writtenBody(q, revealed) {
   const partHtml = q.parts.map((p, k) => {
     const pm = ai ? m.parts[k] || {} : null;
     const got = Math.min(p.marks, ticks[k].filter(Boolean).length);
-    return `<div class="part">
+    return `<div class="part ${m.pending || m.error ? '' : got >= p.marks ? 'pfull' : got > 0 ? 'ppart' : 'pmiss'}">
       <div class="ph"><span>${p.label ? `<b class="plab">${esc(p.label)}</b> ` : ''}${esc(p.prompt)}</span><span class="mk">${p.marks} mark${p.marks > 1 ? 's' : ''}</span></div>
       ${yoursHTML(k, ans[k], pm)}
-      ${pm ? `<div class="marker ${got === p.marks ? 'full' : ''}">${q.parts.length > 1 ? `<b>${got} / ${p.marks}</b> ` : ''}${esc(pm.feedback)}</div>` : ''}
-      <span class="hint" style="font-weight:600">${m.skipped || blank || m.error ? 'Mark scheme:' : ai || m.local ? 'Mark scheme (ticked = points you earned):' : `Tick each point your answer makes${p.mark_scheme.length > p.marks ? ` (max ${p.marks})` : ''}:`}</span>
-      ${p.mark_scheme.map((pt, j) => `<button class="point ${ticks[k][j] ? 'on' : ''}${locked ? ' locked' : ''}" data-k="${k}" data-j="${j}" aria-pressed="${ticks[k][j]}" ${locked ? 'disabled' : ''}><span class="box">${ticks[k][j] ? ICON.check : ''}</span><span>${esc(pt.replace(/\s*\(1\)\s*$/, ''))}</span></button>`).join('')}
+      ${pm && got < p.marks ? `<div class="marker">${q.parts.length > 1 ? `<b>${got} / ${p.marks}</b> ` : ''}${esc(pm.feedback)}</div>` : ''}
+      ${p.marks < 2 && got >= p.marks && !m.skipped ? '' : `<span class="hint" style="font-weight:600">${m.skipped || blank || m.error ? 'Mark scheme:' : ai || m.local ? 'Mark scheme (ticked = points you earned):' : `Tick each point your answer makes${p.mark_scheme.length > p.marks ? ` (max ${p.marks})` : ''}:`}</span>
+      ${p.mark_scheme.map((pt, j) => `<button class="point ${ticks[k][j] ? 'on' : ''}${locked ? ' locked' : ''}" data-k="${k}" data-j="${j}" aria-pressed="${ticks[k][j]}" ${locked ? 'disabled' : ''}><span class="box">${ticks[k][j] ? ICON.check : ''}</span><span>${esc(pt.replace(/\s*\(1\)\s*$/, ''))}</span></button>`).join('')}`}
     </div>`;
   }).join('');
   const got = partsGot(q);
   const note = m.error && !blank && !m.skipped ? `<div class="remark"><p class="hint" style="margin:0;color:var(--miss-dark)">${esc(m.error)}</p><button type="button" class="btn-skip" id="remark">${PT('Try marking again', '再試一次評分')}</button></div>`
-    : m.skipped || blank ? ''
+    : m.skipped || blank || got >= marksOf(q) ? ''
     : m.local ? '<p class="hint" style="margin:0">Checked against the answer. Think it’s wrong? Tap “Report a problem”.</p>'
     : ai ? '<p class="hint" style="margin:0">Marked by AI. Think it’s wrong? Tap “Report a problem”.</p>' : '';
   const footer = `<div class="sheet"><span class="verdict ${got === marksOf(q) ? 'ok' : 'no'}">${got} / ${marksOf(q)} mark${marksOf(q) === 1 ? '' : 's'}</span>

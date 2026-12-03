@@ -4335,6 +4335,15 @@ main.today .greet .gr-row{padding:0!important}
 /* 3 Dec 2026 (Philip): the story reads as plain text; the actual question to answer sits in its own white box */
 .qpaper .qcard .q-ctx,.qpaper .qcard:has(.qh-ask,.q.ask) .q:not(.ask){font-weight:400!important;color:#33405F}
 .qpaper .qcard .qh-ask,.qpaper .qcard .stemblock .q.ask{margin:2px 0 0;padding:11px 13px 11px 14px;border:1.5px solid #F0D79A;border-left:5px solid #E8A93B;border-top-width:1.5px;border-radius:14px;background:#fff;font-weight:600;color:var(--ink)}
+
+/* after marking: the child's answer in green / amber / red; a right answer's worked steps fold away */
+.qpaper .part.pfull .yours{border-color:#7FCFA6;background:#EFFAF4}
+.qpaper .part.ppart .yours{border-color:#F2C27F;background:#FFF8EC}
+.qpaper .part.pmiss .yours{border-color:#F0A39C;background:#FFF3F2}
+.fbmore{border:1.5px solid rgba(30,42,90,.10);border-radius:14px;background:rgba(255,255,255,.6);padding:0 12px}
+.fbmore>summary{cursor:pointer;list-style:none;padding:11px 0;font:700 14px var(--ui);color:var(--accent);display:flex;align-items:center;gap:6px}
+.fbmore>summary::-webkit-details-marker{display:none}.fbmore>summary::after{content:'›';margin-left:auto;font-size:18px;transition:transform .2s}.fbmore[open]>summary::after{transform:rotate(90deg)}
+.fbmore[open]{padding-bottom:10px}
 </style>
 </head>
 <body>
