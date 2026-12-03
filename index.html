@@ -4522,6 +4522,9 @@ main.today .greet .gr-row{padding:0!important}
 .un3-lv{display:inline-flex;align-items:flex-end;gap:2px;height:12px}.un3-lv i{display:block;width:3px;border-radius:2px;background:#CDD3E3}
 .un3-lv i:nth-child(1){height:4px}.un3-lv i:nth-child(2){height:7px}.un3-lv i:nth-child(3){height:10px}.un3-lv i:nth-child(4){height:12px}
 .un3-lv.lv1 i.on{background:#2BB673}.un3-lv.lv2 i.on{background:#4C7FE0}.un3-lv.lv3 i.on{background:#F29A3A}.un3-lv.lv4 i.on{background:#E5534B}
+
+/* question footer (Mark / Skip / Buddy): room at the bottom so the last button never sits under the phone's gesture bar */
+@media (max-width:1023px){ body:has(main.qpaper) .app>.pad.stack{padding-bottom:calc(24px + env(safe-area-inset-bottom))!important} }
 </style>
 </head>
 <body>

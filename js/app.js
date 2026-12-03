@@ -10657,7 +10657,7 @@ function renderQuestion() {
   { const c = $app.querySelector('main.qpaper .qcard'), k = $app.querySelector('main.qpaper > .qkind'); if (c && k && phoneQ()) { k.classList.add('qstrip'); c.prepend(k); } }
   fitKind();
   // Phones: Mark my answer comes straight after the answer, then Buddy underneath
-  if (phoneQ() && S.phase !== 'revealed') { const chk = document.getElementById('check'), t = document.getElementById('tutorOpen') || document.querySelector('main .tutor.pre'); if (chk && t && !chk.closest('main')) chk.parentElement.appendChild(t); }
+  if (phoneQ() && S.phase !== 'revealed') { const chk = document.getElementById('check') || document.getElementById('later'), t = document.getElementById('tutorOpen') || document.querySelector('main .tutor.pre'); if (chk && t && !chk.closest('main')) chk.parentElement.appendChild(t); }
   liftActions();
   bindCommon(q);
   body.bind && body.bind();
