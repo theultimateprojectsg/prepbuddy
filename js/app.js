@@ -11012,6 +11012,7 @@ function partsGot(q) {
 // here; anything else (a sentence, units, another wording) still goes to the AI marker.
 // A part answered in one short line: a 1-mark answer with one plain accepted answer that doesn't ask for working
 // (e.g. "3.25 kg = ____ g" → 3250). It gets a one-line box, no maths keypad, and is marked on the device.
+const EXPLAIN = /^\s*(explain|why|give a reason|describe)/i;
 const ASKS_WORK = /show|working|explain|why|how do you know|describe|give a reason|列式|說明|解釋/i;
 function oneLine(p) {
   if (p.options) return false;
@@ -11114,6 +11115,8 @@ function bindPassage(q) {
   };
 }
 function writtenBody(q, revealed) {
+  q.parts.forEach((p) => { p.prompt = String(p.prompt || '').replace(/\s*\(\s*\d+\s*marks?\s*\)\s*$/i, ''); }); // the marks pill already says it
+  const syms = [...new Set((`${q.stem || ''} ${q.parts.map((p) => p.prompt).join(' ')}`).match(/[◆◇★☆●○▲△■□♦♥♠♣]/gu) || [])].filter((c) => c !== '□');
   const ans = S.answers[S.i] || q.parts.map(() => '');
   const stem = `<div class="qcard">${passageHTML(q) + figHTML(q) + (q.stem ? renderStem(writtenStem(q), 'q') : '')}</div>`; // the question is the biggest text on the screen, on its own card
   if (!revealed) {
@@ -11133,7 +11136,7 @@ function writtenBody(q, revealed) {
       <div class="ansbox"><svg class="ans-ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><input id="a${k}" data-k="${k}" class="blank-in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${/frac|\d\/\d/.test((p.mark_scheme || []).join(' ')) ? 'e.g. 3/4 or 2 1/4' : 'Your answer'}" value="${esc(ans[k])}"></div></div>`;
       return `<div class="part">
       <label class="ph${GENERIC_ASK.test(p.prompt) ? ' generic' : ''}" for="a${k}"><span>${p.label ? `<b class="plab">${esc(p.label)}</b> ` : ''}${esc(p.prompt)}</span><span class="mk">${p.marks} mark${p.marks > 1 ? 's' : ''}</span></label>
-      <div class="ptools"><div class="ansmode" role="radiogroup" aria-label="How to answer"><button role="radio" aria-checked="${!ink.on}" class="${ink.on ? '' : 'on'}" data-hand="${k}:0" title="Type">${ICON.keys}<span>Type</span></button><button role="radio" aria-checked="${ink.on}" class="${ink.on ? 'on' : ''}" data-hand="${k}:1" title="Write by hand">${ICON.pen}<span>Write</span></button></div>${!ink.on && maths ? mathKeys(`a${k}`) : ''}</div>
+      <div class="ptools"><div class="ansmode" role="radiogroup" aria-label="How to answer"><button role="radio" aria-checked="${!ink.on}" class="${ink.on ? '' : 'on'}" data-hand="${k}:0" title="Type">${ICON.keys}<span>Type</span></button><button role="radio" aria-checked="${ink.on}" class="${ink.on ? 'on' : ''}" data-hand="${k}:1" title="Write by hand">${ICON.pen}<span>Write</span></button></div>${!ink.on && (maths || syms.length) ? mathKeys(`a${k}`, syms, !maths || EXPLAIN.test(p.prompt)) : ''}</div>
       ${ink.on ? `<div class="inkpad"><canvas id="ink${k}" data-k="${k}" aria-label="Writing area: write your answer with your finger or a stylus"></canvas>
           <div class="inktools"><button data-undo="${k}">Undo</button><button data-clear="${k}">Clear</button><button data-more="${k}">More space</button></div></div>`
         : `<textarea id="a${k}" data-k="${k}" class="${essay ? 'essay' : ''}" placeholder="${essay ? 'Write your answer here' : /^\s*(explain|why|give a reason|describe)/i.test(p.prompt) ? 'Write your answer in a sentence' : maths ? 'Show your working, one step per line' : 'Type, or tap the microphone on your keyboard to speak'}">${esc(ans[k])}</textarea>
@@ -11223,7 +11226,7 @@ const kindSync = (qid) => bookKinds.get(String(qid || '').split(':')[0]) || 'sci
 const MATH_KEYS = ['²', '³', '√', 'π', '×', '÷', '±', '≤', '≥', '≠', '≈', '°', 'θ', '½', '⁻¹', '(', ')', 'sin', 'cos', 'tan', 'log'];
 // primary school (P3-P6) needs only the symbols it uses; no sin, cos, log, π, θ
 const PRIMARY_KEYS = ['×', '÷', '=', '²', '³', '½', '(', ')', '°', '≤', '≥'];
-const mathKeys = (id) => `<div class="mathkb" role="toolbar" aria-label="Maths symbols">${(isPrimaryKid() ? PRIMARY_KEYS : MATH_KEYS).map((k) => `<button type="button" data-mk="${k}" data-for="${id}">${k}</button>`).join('')}</div>`;
+const mathKeys = (id, extra = [], only = false) => `<div class="mathkb" role="toolbar" aria-label="Maths symbols">${[...extra, ...(only ? [] : isPrimaryKid() ? PRIMARY_KEYS : MATH_KEYS)].map((k) => `<button type="button" data-mk="${k}" data-for="${id}">${k}</button>`).join('')}</div>`;
 function bindMathKeys() {
   $app.querySelectorAll('[data-mk]').forEach((b) => {
     b.onmousedown = (e) => e.preventDefault(); // keep the cursor in the answer box
