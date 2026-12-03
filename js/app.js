@@ -5921,6 +5921,7 @@ let pick = { bookId: null, ids: new Set() }; // chapters ticked on the book scre
 let bookFocus = null;
 // Opened from Practice → Revision notes / Flashcards: the main button opens those instead of starting questions.
 let bookTool = null;
+// study tips Buddy can give (the book page's tip was taken off on 3 Dec 2026; kept for later)
 const BUDDY_TIPS = [
   ['Little and often beats one big cram. Ten minutes a day adds up!', '少量多次，勝過臨急抱佛腳。每天十分鐘，積少成多！'],
   ['Read the question twice before you answer. Most slips start there.', '答題前讀兩次題目。很多錯都是由這裡開始。'],
@@ -6040,9 +6041,7 @@ async function renderBook(bookId) {
       <p style="margin:0;font-size:16px;font-weight:600">${PT('Chapters', '章節')} <span class="muted" style="font-weight:500">(${book.units.length})</span></p>
       ${book.units.length > 1 ? `<button class="btn-sm" id="all" >${n === book.units.length ? 'Clear all' : 'Select all'}</button>` : ''}
     </div>
-    ${(() => { // Buddy's tip (3 Dec 2026): how this page works on the first visits, then a study tip that changes each day
-      const how = (local.bkTipN || 0) <= 3, t = how ? [PT('Tap a chapter to open it, or tick a few to practise just those.', '按章節打開；或剔選幾章，只練這些。')] : BUDDY_TIPS[Math.floor(Date.now() / DAY) % BUDDY_TIPS.length];
-      return `<div class="bk-buddy bk-mhint-l"><span class="bkb-face" aria-hidden="true">${buddySVG('happy', 52)}</span><div class="bkb-bub"><small>${how ? PT('How it works', '點樣用') : PT('Buddy’s tip', 'Buddy 小貼士')}</small><p>${how ? t[0] : PT(t[0], t[1])}</p></div></div>`; })()}
+    
     <div class="chlist" id="chlist">${listHTML}</div>
 
   </main>
