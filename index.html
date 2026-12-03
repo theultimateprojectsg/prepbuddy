@@ -3994,7 +3994,7 @@ html[lang^="zh"] details.ag-sc.t .ag-body .pv-tch{--chap-label:"章節"}
 @media (max-width:1023px){
   .bk-master{position:fixed!important;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom))!important;z-index:30;border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 28px rgba(30,42,90,.18)!important;padding:12px!important;background:#FFFFFF}
   .bk-master:not(.armed){display:none!important}
-  .bookpage{padding-bottom:150px}
+  .bookpage{padding-bottom:24px}.bookpage:has(.bk-master.armed){padding-bottom:150px}
 }
 @media (min-width:1024px){ .bk-mhint-l{display:none} .bookpage .chlist .gbody{grid-template-columns:1fr!important} }
 .bk-mhint-l{text-align:left;margin:-4px 0 0}
@@ -4377,7 +4377,7 @@ main.today .greet .gr-row{padding:0!important}
 .mo-v2 .mo-cl.c1{width:70px;left:auto;right:3%;top:8px}
 .mo-v2 .mo-cl.c2{display:none}
 .mo-v2 .mo-top{min-height:118px}
-.mo-card .mo-x{position:absolute!important;width:36px!important;height:36px!important;min-height:0!important;padding:0!important;margin:0!important;display:grid!important;place-items:center;left:auto!important;top:10px;right:10px;z-index:5;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.9);color:var(--ink);font-size:15px;font-weight:700;box-shadow:0 2px 8px rgba(30,42,90,.15);cursor:pointer}
+.mo-card .mo-x,.bkmenu .mo-x{position:absolute!important;width:36px!important;height:36px!important;min-height:0!important;padding:0!important;margin:0!important;display:grid!important;place-items:center;left:auto!important;top:10px;right:10px;z-index:5;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.9);color:var(--ink);font-size:15px;font-weight:700;box-shadow:0 2px 8px rgba(30,42,90,.15);cursor:pointer}
 .mo-v2 .mo-card{position:relative}
 /* 3 Dec 2026 (Philip): the answer panel opens tall (most of the screen); swipe down to see the question again */
 @media (max-width:1023px){.app>.sheet.fbsheet{max-height:calc(100dvh - 96px)}.app>.sheet.fbsheet:not(.min){min-height:min(62dvh,560px)}}
@@ -4425,6 +4425,13 @@ main.today .greet .gr-row{padding:0!important}
 .bk-say p{margin:0;flex:1;background:#fff;border:1.5px solid #E6EAF4;border-radius:4px 14px 14px 14px;padding:9px 12px;font-size:13.5px;line-height:1.45;color:var(--text-2)}
 .crow.rich.here{box-shadow:inset 4px 0 0 var(--accent);background:#F7F9FF}
 .c-here{align-self:flex-start;font:800 10.5px var(--ui);letter-spacing:.05em;text-transform:uppercase;color:#fff;background:var(--accent);padding:3px 8px;border-radius:7px;margin-bottom:2px}
+
+.bookpage .bk-tip{margin:-6px 0 0!important;padding:0!important;background:none!important;border:0!important;font-size:12.5px!important;color:var(--muted)!important}
+.bktop{padding-bottom:0}.bktop .bkmore{width:42px;height:42px;padding:0;justify-content:center;flex:none}
+.bkmenu{position:relative;display:flex;flex-direction:column;gap:12px;padding:20px 18px 18px!important;max-width:380px}
+.bkm-t{font:800 17px var(--ui);color:var(--ink);padding-right:40px}
+.bkmenu .bkm-c{margin:0;font-size:13px!important;line-height:1.5;color:var(--muted)!important}
+.bkm-rm{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;border:2px solid #F3C1BD;border-bottom-width:4px;border-radius:14px;background:#FFF5F4;color:#B3261E;font:700 15px var(--ui);cursor:pointer}
 </style>
 </head>
 <body>
