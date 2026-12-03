@@ -10734,7 +10734,30 @@ function liftActions() {
       const tu = sheet.querySelector('#tutor');
       if (tu && !tu.querySelector('.tmsg')) { tu.style.display = 'none'; const ab = document.createElement('button'); ab.type = 'button'; ab.className = 'fbask'; ab.innerHTML = `${buddySVG('happy', 24)}<span>${PT('Ask Buddy about this question', '問 Buddy 關於這題')}</span>`; ab.onclick = () => { tu.style.display = ''; ab.remove(); }; tu.before(ab); }
       const grip = document.createElement('button'); grip.type = 'button'; grip.className = 'fbgrip'; grip.textContent = PT('Hide', '收起');
-      grip.onclick = () => { const m = sheet.classList.toggle('min'); grip.textContent = m ? PT('Show answer', '顯示答案') : PT('Hide', '收起'); sheet.scrollTop = 0; };
+      const setMin = (m) => { sheet.classList.toggle('min', m); grip.textContent = m ? PT('Show answer', '顯示答案') : PT('Hide', '收起'); sheet.scrollTop = 0; };
+      grip.onclick = () => setMin(!sheet.classList.contains('min'));
+      // swipe the panel down to lower it, up to bring it back (tapping still works); a tap on the lowered panel opens it
+      sheet.addEventListener('click', (e) => { if (sheet.classList.contains('min') && !e.target.closest('button, a')) setMin(false); });
+      let y0 = null, dy = 0;
+      sheet.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) { y0 = null; return; }
+        const min = sheet.classList.contains('min'), top = e.target.closest('.fbgrip, .fbhead');
+        if (!min && !top && sheet.scrollTop > 0) { y0 = null; return; } // scrolling the explanation: leave it alone
+        y0 = e.touches[0].clientY; dy = 0; sheet.style.transition = 'none';
+      }, { passive: true });
+      sheet.addEventListener('touchmove', (e) => {
+        if (y0 === null) return;
+        dy = e.touches[0].clientY - y0; const min = sheet.classList.contains('min');
+        if (!min && dy > 0 && sheet.scrollTop <= 0) { e.preventDefault(); sheet.style.transform = `translateY(${dy}px)`; }
+        else if (min && dy < 0) { e.preventDefault(); sheet.style.transform = `translateY(${Math.max(dy, -80) / 2}px)`; }
+        else if (!min && dy < 0) { y0 = null; sheet.style.transition = ''; sheet.style.transform = ''; } // scrolling up through the explanation
+      }, { passive: false });
+      const release = () => {
+        if (y0 === null) return; y0 = null; sheet.style.transition = ''; sheet.style.transform = '';
+        const min = sheet.classList.contains('min');
+        if (!min && dy > 50) setMin(true); else if (min && dy < -25) setMin(false);
+      };
+      sheet.addEventListener('touchend', release); sheet.addEventListener('touchcancel', release);
       sheet.prepend(grip);
       setTimeout(() => {
         main.style.paddingBottom = `${sheet.offsetHeight + 12}px`;
