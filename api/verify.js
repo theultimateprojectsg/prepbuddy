@@ -42,6 +42,7 @@ module.exports = handler(async (body, usage) => {
   const level = !check.level_ok && lv >= 1 && lv <= 4 && lv !== q.level ? lv : undefined;
   if (check.self_contained === false) problems.push('not self-contained');
   if (check.fully_specified === false) problems.push('missing a condition (could be read another way)');
+  if (check.phone_friendly === false) problems.push('hard to answer on a phone (symbols to type, two answers in one part, a knock-on part, or marks in the text)');
   if (fig.length && check.figure_complete === false) problems.push('figure cut off or unreadable');
   if (problems.length && check.problems) problems.push('checker notes: ' + check.problems);
 

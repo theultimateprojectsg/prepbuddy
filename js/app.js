@@ -8898,10 +8898,14 @@ async function startUnits(book, units, count = sessionSize(), opts = {}) {
   const k = units.length, quota = Math.ceil(count / k);
   let types = opts.types || curTypes(); const diff = opts.diff || curDiff();
   if (types !== 'mcq' && limitOf('written') !== UNL && leftOf('written') <= 0) { types = 'mcq'; toast(PL('Today’s written questions are used up: multiple choice for now. Standard has unlimited.', '今日的文字題已用完，暫時只有選擇題。標準計劃無限使用。')); }
-  const pools = [];
+  const pools = [], olds = [], bankAll = {};
   for (const u of units) {
     const want = 2 + levelShift(book.id, u.id);
     const all_ = (await getPractice(book.id, u.id)).filter((q) => matchType(q, types) && diffOK(q, diff));
+    bankAll[u.id] = all_.length;
+    // 3 Dec 2026 (Philip): once a chapter's questions have all been seen, bring old ones back (missed last time
+    // first, then the ones seen longest ago) before the AI writes new ones
+    olds.push(all_.filter((q) => local.stats[q.id]).sort((a, b) => { const x = local.stats[a.id], y = local.stats[b.id]; return ((x.last >= 1) - (y.last >= 1)) || ((x.at || 0) - (y.at || 0)); }));
     const pool = shuffle(all_.filter((q) => !local.stats[q.id]));
     // closest to the student's level first, with some variety
     pools.push(pool.map((q) => [q, Math.abs((q.level || 2) - want) + Math.random() * 1.5]).sort((a, b) => a[1] - b[1]).map((x) => x[0]));
@@ -8909,11 +8913,12 @@ async function startUnits(book, units, count = sessionSize(), opts = {}) {
   let qs = [];
   pools.forEach((p) => qs.push(...p.slice(0, quota)));
   if (qs.length < count) pools.forEach((p) => qs.push(...p.slice(quota)));   // top up from chapters that have more
+  if (qs.length < count && !opts.only) { const per = Math.ceil((count - qs.length) / k); olds.forEach((o) => qs.push(...o.slice(0, per).map((q) => Object.assign(q, { _again: true })))); }
   qs = opts.only ? opts.only.slice() : shuffle(qs.slice(0, count));
   // unused questions each chapter still has after this session: spares are only written when that runs low
   const bankLeft = {}; units.forEach((u, i) => { bankLeft[u.id] = pools[i].filter((q) => !qs.includes(q)).length; });
   const title = k === 1 ? units[0].title : `${k} chapters`;
-  S = newSession({ mode: 'unit', title: opts.title || title, book, units, qs, target: count, pending: 0, types, count, diff, check: !!opts.check, bankLeft });
+  S = newSession({ mode: 'unit', title: opts.title || title, book, units, qs, target: count, pending: 0, types, count, diff, check: !!opts.check, bankLeft, bankAll });
   topUp(S);
   if (S.qs.length) renderQuestion(); else renderWaiting();
 }
@@ -9550,6 +9555,7 @@ function bindSchoolTests() {
 
 
 // Order every question the session still needs, minus what's already being made for it.
+const BANK_BIG = 40;
 function topUp(sess) {
   if (sess.mode === 'drill') return pumpDrills(sess);
   if (sess.fill) return pumpPaper(sess);
@@ -9559,7 +9565,8 @@ function topUp(sess) {
   const spareN = sess.spared ? 0 : Math.max(1, Math.ceil(SPARE / sess.units.length));
   // no spares for a chapter whose bank still has a full session of unused questions (saves AI cost, and keeps
   // the hand-checked starter books from filling up with AI-written questions)
-  const spareOf = (u) => (sess.bankLeft && (sess.bankLeft[u.id] || 0) >= Math.ceil((sess.count || sess.target) / sess.units.length) ? 0 : spareN);
+  // a big bank (BANK_BIG+ questions in the chapter) never gets AI spares: its questions come round again instead
+  const spareOf = (u) => ((sess.bankAll && (sess.bankAll[u.id] || 0) >= BANK_BIG) || (sess.bankLeft && (sess.bankLeft[u.id] || 0) >= Math.ceil((sess.count || sess.target) / sess.units.length)) ? 0 : spareN);
   const spare = sess.units.reduce((n, u) => n + spareOf(u), 0);
   if (need <= 0 && !spare) return;
   // the bank covers this session: next session's questions are written once they're halfway through, not
