@@ -10431,6 +10431,7 @@ const qKindBar = () => (S && S.mode !== 'spaced' ? `<p class="qkind"><b>${sessKi
 function qWhere(q) {
   if (!S || S.mode === 'unit' || S.mode === 'dse') return '';
   const c = QCTX.get(q.id); if (!c) return '';
+  if (S.mode !== 'spaced' && sessWhere(S) && sessWhere(S) === shortTitle(c.unit.title)) return ''; // the bar above already names this chapter
   const zh = LANG === 'zh', name = `${c.book.subject ? subj(c.book.subject) : shortTitle(c.book.title)} · ${shortTitle(c.unit.title)}`;
   const st = local.stats[q.id], d = st && st.at ? Math.max(0, Math.round((startOfToday() - new Date(st.at).setHours(0, 0, 0, 0)) / DAY)) : null;
   const seen = S.mode === 'spaced' && d != null ? (zh ? ` · ${d === 0 ? '今日' : d === 1 ? '昨日' : `${d} 日前`}做過` : ` · last seen ${d === 0 ? 'today' : d === 1 ? 'yesterday' : `${d} days ago`}`) : '';
@@ -10451,6 +10452,7 @@ function renderQuestion() {
     ${preTutorOK(q) && !preTutorInSide(q) ? (tutorFolded(q) ? tutorCTA(LANG === 'zh' ? '不明白？問 Buddy' : 'Stuck? Ask Buddy') : preTutorHTML(q)) : ''}
   </main>
   ${body.footer}${/class="sheet/.test(body.footer) ? '' : qSide(q)}`;
+  qCardHead(q);
   liftActions();
   bindCommon(q);
   body.bind && body.bind();
@@ -10579,6 +10581,38 @@ const figHTML = (q, cls = 'qfig') => (q.figure && q.figure.img ? `<figure class=
 
 // On a laptop the answer panel sits beside the question, so Next and "Report a problem" go under the question
 // itself (where the eye already is) instead of at the bottom of the side panel.
+// The question card's header (3 Dec 2026): "Question 3" so it's clear this is the question, then its level as
+// filled bars, its type with an icon, and its marks, as badges instead of plain text.
+const QH_ICON = {
+  pick: '<path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/>',
+  write: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+  long: '<path d="M8 6h12M8 12h12M8 18h8"/><circle cx="4" cy="6" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="4" cy="18" r="1" fill="currentColor"/>',
+  match: '<path d="M4 7h6M4 17h6M14 7h6M14 17h6M10 7l4 10M10 17l4-10"/>',
+  order: '<path d="M7 4v16M4 17l3 3 3-3M14 6h6M14 12h4M14 18h2"/>',
+  tap: '<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/><path d="M5 7l2 2 3-4"/>',
+};
+function qCardHead(q) {
+  const card = $app.querySelector('main.qpaper .qcard'), old = $app.querySelector('main.qpaper > .chips');
+  if (!card || !old) return;
+  const kind = q.layout ? ({ match: 'match', order: 'order', select: 'tap', sort: 'tap' }[q.layout] || 'long') : choiceType(q) ? 'pick' : q.type === 'short' ? 'write' : 'long';
+  const typeName = (old.querySelector('.chip.grey') || {}).textContent || '';
+  const lv = Math.max(1, Math.min(4, Number(q.level) || 1)), m = marksOf(q);
+  const head = document.createElement('div'); head.className = 'qh';
+  head.innerHTML = `<div class="qh-top"><span class="qh-num">${LANG === 'zh' ? `第 ${S.i + 1} 題` : `Question ${S.i + 1}`}</span></div>
+    <div class="qh-meta">
+      ${[...old.querySelectorAll('.chip.sec')].map((c) => `<span class="qh-pill sec">${esc(c.textContent)}</span>`).join('')}
+      <span class="qh-pill qh-lv lv${lv}" title="${esc(LEVEL[q.level] || '')}"><span class="bars" aria-hidden="true">${[1, 2, 3, 4].map((k) => `<i class="${k <= lv ? 'on' : ''}"></i>`).join('')}</span>${LANG === 'zh' ? '程度' : 'Level'} ${lv}</span>
+      <span class="qh-pill qh-type"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${QH_ICON[kind]}</svg>${esc(typeName.split('·')[0].trim())}</span>
+      <span class="qh-pill qh-marks">${m} ${LANG === 'zh' ? '分' : `mark${m > 1 ? 's' : ''}`}</span>
+    </div>`;
+  const say = old.querySelector('#sayq'); if (say) head.querySelector('.qh-top').appendChild(say);
+  card.prepend(head); old.remove();
+  // a one-part written question: its question line belongs on the card too (the answer box stays below)
+  if (!choiceType(q) && (q.parts || []).length === 1 && S.phase !== 'revealed') {
+    const ph = $app.querySelector('main.qpaper .part > .ph');
+    if (ph) { const ask = document.createElement('p'); ask.className = 'qh-ask'; ask.innerHTML = (ph.querySelector('span') || ph).innerHTML.replace(/^\s*\(a\)\s*/, ''); card.appendChild(ask); ph.classList.add('qh-moved'); }
+  }
+}
 function liftActions() {
   document.body.classList.remove('fb-good', 'fb-bad');
   if (!matchMedia('(min-width:1024px)').matches) {
