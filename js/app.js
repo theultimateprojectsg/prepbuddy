@@ -11551,16 +11551,17 @@ async function resultMoment(sess, qs, pct, got, total) {
   // the main button: the next step of Buddy's plan when this set was one of its steps; back to the chapters when it
   // was started from a book page; otherwise back to Today
   let home = { label: missionNextLabel(), run: () => go({ name: 'home' }) };
-  let boostLast = false; // "Get me closer": nothing more can move today
+  let boostLast = false, nextPk = null; // "Get me closer": nothing more can move today; nextPk = where Keep going would land
   { const M = local.mission;
     if (sess.boost) {
       // started from a test card: keep going on that test; otherwise (or if that test has nothing left) the yellow button's pick
       const t = sess.boostTest ? await testCtx(sess.boostTest).catch(() => null) : null, tp = t && testPick(t);
       const sp = sess.boostScope ? await scopePick(sess.boostScope).catch(() => null) : null;
-      if (sp) { const nm = scopeName(sp.book, sess.boostScope.ids), shortNm = nm.length <= 24 && nm !== sp.book.title; home = { label: shortNm ? Z(`Keep going: ${nm} →`, `繼續：${nm} →`) : Z('Keep going →', '繼續 →'), run: () => runScopeNext(sess.boostScope) }; }
+      if (sp) { nextPk = { u: sp.c.unit.id, k: sp.st.kind }; const nm = scopeName(sp.book, sess.boostScope.ids), shortNm = nm.length <= 24 && nm !== sp.book.title; home = { label: shortNm ? Z(`Keep going: ${nm} →`, `繼續：${nm} →`) : Z('Keep going →', '繼續 →'), run: () => runScopeNext(sess.boostScope) }; }
       else if (sess.boostScope) { const bk = sess.book; home = { label: Z('Back to the book', '返回課本'), run: () => go(bk ? { name: 'book', bookId: bk.id } : { name: 'books' }) }; }
-      else if (tp) home = { label: Z(`Keep going: ${t.p.x.name} →`, `繼續：${t.p.x.name} →`), run: () => runTestNext(sess.boostTest) };
+      else if (tp) { nextPk = { u: tp.c.unit.id, k: tp.st.kind }; home = { label: Z(`Keep going: ${t.p.x.name} →`, `繼續：${t.p.x.name} →`), run: () => runTestNext(sess.boostTest) }; }
       else { const nx = await closerPick().catch(() => null);
+        if (nx) nextPk = { u: nx.c.unit.id, k: nx.step.kind };
         if (nx) home = { label: Z('Keep going: closer to 100% →', '繼續：更接近 100% →'), run: () => runCloser() }; else boostLast = true; } }
     else if (M && M.cur && M.curAt && M.d === dayStart() && sess.from === 'home' && Date.now() - M.curAt < 3 * 3600000) {
       const nx = (M.open || []).find(([k]) => k !== M.cur); delete M.cur; saveLocal(); // used once
@@ -11570,6 +11571,9 @@ async function resultMoment(sess, qs, pct, got, total) {
   // all right: nothing to look back at, so the second button just ends the session; with misses, Fix comes second and the answers are a small link
   const seeAns = { label: Z('Review my answers', '檢視我的答案'), run: toAnswers0 }, done = seeAns;
   const fix = missed ? { label: Z(`Fix the ${missed} you missed`, `改正答錯的 ${missed} 題`), run: () => { const d = document.getElementById('retry'); if (d) d.click(); else go({ name: 'mistakes' }); } } : null;
+  // Keep going would just open the same chapter's mistakes: one button is enough, the other becomes a way out
+  if (fix && nextPk && nextPk.k === 'mistakes' && qs.some((q) => qUnit(q.id)[1] === nextPk.u)) { const bk = sess.book;
+    home = bk ? { label: Z('Back to the book', '返回課本'), run: () => go({ name: 'book', bookId: bk.id }) } : { label: Z('Back to Today', '返回今日'), run: () => go({ name: 'home' }) }; }
   const mkNow = mistakeCount(), fixedN = sess.preMk != null ? Math.max(0, sess.preMk - mkNow) : 0, stars = sess.won && sess.won.n ? sess.won.n : 0;
   const chBars = bars.map((b) => ({ lab: b.lab, from: b.from, to: b.to })), grew = bars.some((b) => b.to > b.from) || fixedN > 0;
   const chips = [['ok', Z(`✅ ${right} right`, `✅ 答對 ${right}`)], missed ? ['miss', Z(`❌ ${missed} to fix`, `❌ ${missed} 題要改`)] : null, fixedN ? ['fix', Z(`🔧 ${fixedN} fixed`, `🔧 改正 ${fixedN}`)] : null, stars ? ['star', `⭐ +${stars}`] : null];
