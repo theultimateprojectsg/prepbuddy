@@ -477,7 +477,7 @@
   "lang": "en",
   "pageCount": 0,
   "addedAt": "2026-12-02",
-  "questionCount": 0,
+  "questionCount": 12,
   "families": true,
   "match": {
    "city": "SG",
@@ -634,6 +634,6 @@
     ]
    }
   ],
-  "rev": 8
+  "rev": 9
  }
 ]
