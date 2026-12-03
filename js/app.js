@@ -10545,7 +10545,10 @@ function renderQuestion() {
     ${preTutorOK(q) && !preTutorInSide(q) ? (tutorFolded(q) ? tutorCTA(LANG === 'zh' ? '不明白？問 Buddy' : 'Stuck? Ask Buddy') : preTutorHTML(q)) : ''}
   </main>
   ${body.footer}${/class="sheet/.test(body.footer) ? '' : qSide(q)}`;
-  qCardHead(q); fitKind();
+  qCardHead(q);
+  // Phones: the subject and chapter become a strip across the top of the question card
+  { const c = $app.querySelector('main.qpaper .qcard'), k = $app.querySelector('main.qpaper > .qkind'); if (c && k && phoneQ()) { k.classList.add('qstrip'); c.prepend(k); } }
+  fitKind();
   // Phones: Mark my answer comes straight after the answer, then Buddy underneath
   if (phoneQ() && S.phase !== 'revealed') { const chk = document.getElementById('check'), t = document.getElementById('tutorOpen') || document.querySelector('main .tutor.pre'); if (chk && t && !chk.closest('main')) chk.parentElement.appendChild(t); }
   liftActions();
