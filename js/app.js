@@ -307,12 +307,23 @@ function renderStem(stem, cls = 'stem') {
   const lines = stem.split('\n'); let html = ''; let buf = []; let tbl = [];
   const flushText = () => { if (buf.join('').trim()) html += `<p class="${cls}">${esc(buf.join('\n').trim())}</p>`; buf = []; };
   const flushTbl = () => { if (tbl.length) html += '<div style="overflow-x:auto"><table class="data">' + tbl.map((r, i) => '<tr>' + r.map((c) => (i === 0 ? `<th>${esc(c)}</th>` : `<td>${esc(c)}</td>`)).join('') + '</tr>').join('') + '</table></div>'; tbl = []; };
-  for (const l of lines) {
-    if (l.includes('|') && l.split('|').length >= 3) {
+  // A run of lines with "|" is a table only if it has a |---| row, or every line starts and ends with "|".
+  // (A question may use "|" as a tally mark or a symbol: "Tom writes 27 as ∩∩|||||||" is text, not a table.)
+  const piped = (l) => l.includes('|') && l.split('|').length >= 3;
+  const sepRow = (l) => /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)+\|?\s*$/.test(l);
+  for (let i = 0; i < lines.length;) {
+    if (!piped(lines[i])) { flushTbl(); buf.push(lines[i]); i++; continue; }
+    let j = i; while (j < lines.length && piped(lines[j])) j++;
+    const run = lines.slice(i, j);
+    if (run.some(sepRow) || (run.length >= 2 && run.every((l) => /^\s*\|.*\|\s*$/.test(l)))) {
       flushText();
-      const cells = l.split('|').map((s) => s.trim()).filter((s, i, a) => !(s === '' && (i === 0 || i === a.length - 1)));
-      if (!cells.every((c) => /^:?-+:?$/.test(c))) tbl.push(cells);
-    } else { flushTbl(); buf.push(l); }
+      for (const l of run) {
+        const cells = l.split('|').map((x) => x.trim()).filter((x, k, a) => !(x === '' && (k === 0 || k === a.length - 1)));
+        if (!cells.every((c) => /^:?-+:?$/.test(c))) tbl.push(cells);
+      }
+      flushTbl();
+    } else { flushTbl(); buf.push(...run); }
+    i = j;
   }
   flushText(); flushTbl(); return html;
 }
@@ -10416,11 +10427,11 @@ const practiceIcon = () => `<svg viewBox="0 0 24 24" width="20" height="20" fill
 const progressIcon = () => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>`;
 const tutorCTA = (label) => `<button class="tutor-cta" id="tutorOpen" type="button">${buddySVG('happy', 30)}<span>${label}</span><span aria-hidden="true" class="tc-go">›</span></button>`;
 function tutorFolded(q) {
-  return false; // Philip prefers the chat already open on practice screens
+  // 3 Dec 2026 (Philip): on phones, Buddy is one button before answering, so the question and answer come first.
+  // After answering, the result panel has its own Ask Buddy button.
   if (!phoneQ()) return false;
   const c = chatOf(); if (c.shown || c.msgs.length) return false;
-  if (S.phase !== 'revealed') return true;
-  return choiceType(q) ? S.answers[S.i] === q.correct_option : partsGot(q) === marksOf(q); // right answers: folded
+  return S.phase !== 'revealed';
 }
 function bindTutorCTA(q, cls) {
   const b = document.getElementById('tutorOpen'); if (!b) return;

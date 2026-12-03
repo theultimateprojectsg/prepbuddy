@@ -918,7 +918,7 @@ function renderChapters(openSplit = -1) {
    book drop them at their next library check (the catalog's rev is bumped); a child's own record of a deleted question goes too. */
 // questions write tables as markdown (| a | b |): show them as real tables
 // blanks ("? × 10", "□", "[A]") shown as boxes, as in the app
-const QBOX = 'display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:1.6em;padding:.43em .3em .17em;border:2px solid #2F6FD6;border-radius:5px;vertical-align:.06em;color:#2F6FD6;font-size:.8em;font-weight:700;line-height:1';
+const QBOX = 'display:inline-block;text-align:center;box-sizing:border-box;min-width:1.6em;padding:.3em .3em;border:2px solid #2F6FD6;border-radius:5px;vertical-align:baseline;text-box:trim-both cap alphabetic;color:#2F6FD6;font-size:.8em;font-weight:700;line-height:1';
 const boxText = (h) => h.replace(/□|\[([A-F])\]|(^|[\s(=+\-−×÷])\?(?=[\s)=+\-−×÷,]|$)/gm, (m, letter, lead) => `${lead || ''}<span style="${QBOX}">${letter || '\u200b'}</span>`);
 const mdText = (t) => {
   const out = [], lines = boxText(esc(t)).split('\n'); let tbl = [];
