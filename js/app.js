@@ -10802,29 +10802,27 @@ function liftActions() {
       grip.onclick = () => setMin(!sheet.classList.contains('min'));
       // swipe the panel down to lower it, up to bring it back (tapping still works); a tap on the lowered panel opens it
       sheet.addEventListener('click', (e) => { if (sheet.classList.contains('min') && !e.target.closest('button, a')) setMin(false); });
-      let y0 = null, dy = 0;
+      let y0 = null, dy = 0, t0 = 0;
       sheet.addEventListener('touchstart', (e) => {
         if (e.touches.length !== 1) { y0 = null; return; }
         const min = sheet.classList.contains('min'), top = e.target.closest('.fbgrip, .fbhead');
         if (!min && !top && sheet.scrollTop > 0) { y0 = null; return; } // scrolling the explanation: leave it alone
-        y0 = e.touches[0].clientY; dy = 0; sheet.style.transition = 'none';
+        y0 = e.touches[0].clientY; dy = 0; t0 = Date.now(); sheet.style.transition = 'none';
       }, { passive: true });
       sheet.addEventListener('touchmove', (e) => {
         if (y0 === null) return;
         dy = e.touches[0].clientY - y0; const min = sheet.classList.contains('min');
-        const full = sheet.classList.contains('full');
         if (!min && dy > 0 && sheet.scrollTop <= 0) { e.preventDefault(); sheet.style.transform = `translateY(${dy}px)`; }
-        else if ((min || !full) && dy < 0) { e.preventDefault(); sheet.style.transform = `translateY(${Math.max(dy, -80) / 2}px)`; } // pull up: grow
-        else if (full && dy < 0) { y0 = null; sheet.style.transition = ''; sheet.style.transform = ''; } // full screen: scroll the explanation
+        else if (min && dy < 0) { e.preventDefault(); sheet.style.transform = `translateY(${Math.max(dy, -80) / 2}px)`; }
+        else if (!min && dy < 0) { y0 = null; sheet.style.transition = ''; sheet.style.transform = ''; } // open: scroll the explanation
       }, { passive: false });
       const release = () => {
         if (y0 === null) return; y0 = null; sheet.style.transition = ''; sheet.style.transform = '';
         const min = sheet.classList.contains('min');
-        const full = sheet.classList.contains('full');
-        if (full && dy > 50) sheet.classList.remove('full');
-        else if (!min && dy > 50) setMin(true);
-        else if (min && dy < -25) setMin(false);
-        else if (!min && !full && dy < -40) sheet.classList.add('full');
+        // a short quick flick counts as much as a long drag (less stiff)
+        const flick = Date.now() - t0 < 280 && Math.abs(dy) > 12;
+        if (!min && (dy > 36 || (flick && dy > 0))) setMin(true);
+        else if (min && (dy < -14 || (flick && dy < 0))) setMin(false);
       };
       sheet.addEventListener('touchend', release); sheet.addEventListener('touchcancel', release);
       sheet.prepend(grip);
