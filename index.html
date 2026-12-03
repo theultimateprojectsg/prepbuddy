@@ -4307,6 +4307,15 @@ main.today .greet .gr-row{padding:0!important}
 .xn-foot{display:flex!important;gap:8px}.xn-foot>.btn{flex:1}.xn-foot>.xn-back{flex:0 0 32%}
 .remark{display:flex;flex-direction:column;gap:8px}.point.locked{cursor:default}.point.locked:disabled{opacity:1;color:inherit}
 @media (max-width:1023px){.app>.sheet.fbsheet{transition:transform .22s ease,max-height .25s ease;touch-action:pan-y}}
+
+/* 3 Dec 2026 (Philip): Buddy's pop-ups as a neat card, not a squashed pill */
+.cheer-bub{gap:12px;width:min(340px,calc(100vw - 32px));max-width:none;padding:10px 14px 10px 10px;border-radius:18px;border:1.5px solid #D6DEF5;border-bottom-width:4px;font-weight:600;font-size:14px;line-height:1.35;text-align:left}
+.cheer-bub .cb-ic{flex:none;width:44px;height:44px;border-radius:14px;background:#FFF4D6;display:grid;place-items:center}
+.cheer-bub .cb-tx{display:flex;flex-direction:column;gap:2px;min-width:0}
+.cheer-bub .cb-tx b{font-family:var(--ui);font-size:15.5px;font-weight:800;color:var(--ink)}
+.cheer-bub .cb-tx small{font-size:13px;font-weight:500;color:var(--text-2)}
+.cheer-bub.hot{background:linear-gradient(90deg,#FFF6D6,#FFE9A8);border-color:#F2CF6A}
+.cheer-bub.hot .cb-ic{background:#fff}.cheer-bub.hot .cb-tx b{color:#7A4A00}.cheer-bub.hot .cb-tx small{color:#8A6400}
 </style>
 </head>
 <body>

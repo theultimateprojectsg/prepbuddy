@@ -8825,19 +8825,20 @@ function inSetCheer(q, got) {
   S.cheered = S.cheered || {};
   const n = S.combo, tgt = S.target || (S.qs || []).length, at = (S.answered = (S.answered || 0) + 1);
   let msg = '';
-  if (right && (n === 3 || n === 5 || n === 10 || (n > 10 && n % 5 === 0))) msg = n === 3 ? Z('3 in a row! 🔥', '連續答對 3 題！🔥') : n === 5 ? Z('5 in a row! You’re on fire! 🔥', '連續 5 題！你太勁了！🔥') : Z(`${n} in a row! Unstoppable! 🚀`, `連續 ${n} 題！無人能擋！🚀`);
-  else if (!right && S.missRun === 2 && !S.cheered.miss) { S.cheered.miss = 1; msg = Z('Hang in there! Tricky ones are how you learn. Ask Buddy for a hint any time 💪', '堅持下去！難題正是學習的機會。隨時可以問 Buddy 提示 💪'); }
-  else if (tgt >= 6 && at === Math.ceil(tgt / 2) && !S.cheered.half) { S.cheered.half = 1; msg = Z('Halfway there! Keep going 💪', '已經一半了！繼續加油 💪'); }
+  if (right && (n === 3 || n === 5 || n === 10 || (n > 10 && n % 5 === 0))) msg = n === 3 ? [Z('3 in a row! 🔥', '連續答對 3 題！🔥'), Z('Nice streak. Keep it going.', '保持下去！')] : n === 5 ? [Z('5 in a row! 🔥', '連續 5 題！🔥'), Z('You’re on fire!', '你太勁了！')] : [Z(`${n} in a row! 🚀`, `連續 ${n} 題！🚀`), Z('Unstoppable!', '無人能擋！')];
+  else if (!right && S.missRun === 2 && !S.cheered.miss) { S.cheered.miss = 1; msg = [Z('Hang in there! 💪', '堅持下去！💪'), Z('Tricky ones are how you learn. Buddy can give you a hint.', '難題正是學習的機會。Buddy 可以給你提示。')]; }
+  else if (tgt >= 6 && at === Math.ceil(tgt / 2) && !S.cheered.half) { S.cheered.half = 1; msg = [Z('Halfway there! 🎯', '已經一半了！🎯'), Z('Keep going, you’re doing well.', '繼續加油！')]; }
   sfx(right ? (msg && n >= 3 ? 'combo' : 'right') : 'wrong');
   if (msg) cheerBubble(msg, right && n >= 3);
 }
 function cheerBubble(text, hot) {
   document.querySelectorAll('.cheer-bub').forEach((x) => x.remove());
   const b = document.createElement('div'); b.className = `cheer-bub${hot ? ' hot' : ''}`; b.setAttribute('role', 'status');
-  b.innerHTML = `${buddySVG('happy', 34)}<span>${esc(text)}</span>`;
+  const [t, sub] = Array.isArray(text) ? text : [text, ''];
+  b.innerHTML = `<span class="cb-ic">${buddySVG('happy', 30)}</span><span class="cb-tx"><b>${esc(t)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span>`;
   document.body.appendChild(b);
   requestAnimationFrame(() => b.classList.add('on'));
-  setTimeout(() => { b.classList.remove('on'); setTimeout(() => b.remove(), 400); }, 2400);
+  setTimeout(() => { b.classList.remove('on'); setTimeout(() => b.remove(), 400); }, 2800);
   b.onclick = () => b.remove();
 }
 // ---------- sounds and a little buzz: right, wrong, a run of right answers, and celebrations ----------
