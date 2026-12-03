@@ -10471,11 +10471,25 @@ function navPatch(q) {
 }
 function header() {
   const n = S.target, pct = Math.round(100 * S.i / Math.max(1, n));
-  return `<div class="topbar">
-    <button class="backbtn qexit" id="quit" data-kind="${isExam() && !S.review ? 'exam' : 'practice'}" aria-label="${PT('Stop and leave', '停止並離開')}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>${PT('Exit', '離開')}</span></button>
+  // 3 Dec 2026 (Philip): back arrow on the left, ✕ on the right; up to 20 questions show one segment each,
+  // coloured by how it went (in tests: just answered or not, since results come at the end)
+  const exam = isExam() && !S.review, live = S.view ? S.view.from : S.i;
+  const seg = (k) => {
+    const q = S.qs[k], g = S.got[k];
+    if (k === S.i) return 'cur';
+    if (exam) return q && answeredAt(k) ? 'done' : '';
+    if (k >= live && !(S.view && k < S.view.from)) return '';
+    if (g === undefined || g === null || !q) return k < live ? 'done' : '';
+    return g >= marksOf(q) ? 'ok' : g > 0 ? 'part' : 'no';
+  };
+  const bar = n <= 20
+    ? `<div class="psegs" role="progressbar" aria-valuenow="${S.i}" aria-valuemin="0" aria-valuemax="${n}">${Array.from({ length: n }, (_, k) => `<i class="${seg(k)}"></i>`).join('')}</div>`
+    : `<div class="progress" role="progressbar" aria-valuenow="${S.i}" aria-valuemin="0" aria-valuemax="${n}"><i style="width:${pct}%"></i></div>`;
+  return `<div class="topbar qtop">
     ${canLookBack() ? `<button class="backbtn qprev" id="qprev" type="button" aria-label="${PT('Look at the last question', '看上一題')}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>` : ''}
-    <div class="progress" role="progressbar" aria-valuenow="${S.i}" aria-valuemin="0" aria-valuemax="${n}"><i style="width:${pct}%"></i></div>
+    ${bar}
     <span class="count">${S.deadline && !S.review ? '<span class="timer" id="timer"></span><button class="btn-sm quiet addtime" id="addtime" title="Add 5 minutes">+5 min</button>' : `<span id="count">${S.i + 1} / ${n}</span>`}</span>
+    <button class="backbtn qexit" id="quit" data-kind="${exam ? 'exam' : 'practice'}" aria-label="${PT('Stop and leave', '停止並離開')}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>${PT('Exit', '離開')}</span></button>
   </div>`;
 }
 

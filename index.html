@@ -4323,6 +4323,13 @@ main.today .greet .gr-row{padding:0!important}
   .qpaper .qcard>.qkind.qstrip>span{font-size:14.5px;color:#4A3A12}
   .qpaper .qcard>.qkind.qstrip>span::before{color:#C9A55A}
 }
+
+/* question top bar: segments per question */
+.psegs{flex:1;min-width:0;display:flex;gap:4px;align-items:center;height:10px}
+.psegs i{flex:1;height:8px;border-radius:4px;background:#DCE2EE;transition:background .2s}
+.psegs i.done{background:#9AA8D6}.psegs i.ok{background:#2BB673}.psegs i.part{background:#F29A3A}.psegs i.no{background:#E5534B}
+.psegs i.cur{height:10px;background:var(--accent);box-shadow:0 0 0 2px rgba(38,53,122,.15)}
+.qtop .count{font-weight:700;color:var(--muted);font-size:14px;white-space:nowrap}
 </style>
 </head>
 <body>
