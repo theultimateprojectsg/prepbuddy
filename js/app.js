@@ -356,6 +356,8 @@ async function refreshLibBooks() {
     const bank = qr && qr.ok ? await qr.json().catch(() => ({})) : {};
     // questions the admin deleted from the book's bank (2 Dec 2026) are taken off this device too
     const gone = new Set((Array.isArray(bank._removed) ? bank._removed : []).map((x) => String(x)));
+    // questions put back in the admin's to-review pile come off phones until they're approved (stats are kept by id)
+    Object.entries(bank).forEach(([k, l]) => { if (!k.startsWith('_') && Array.isArray(l)) l.forEach((q) => { if (q.pending) gone.add(String(q.id)); }); });
     if (gone.size) for (const u of e.units) {
       const ex = await getQs(b.id, u.id), keep = ex.filter((q) => !gone.has(String(q.id).split(':').pop()) || !String(q.id).startsWith(`${b.id}:${u.id}:`));
       if (keep.length !== ex.length) await setQs(b.id, u.id, keep);
