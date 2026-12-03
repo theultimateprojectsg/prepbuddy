@@ -10814,6 +10814,7 @@ function qCardHead(q) {
   head.innerHTML = `<div class="qh-top"><span class="qh-num">${LANG === 'zh' ? `第 ${S.i + 1} 題` : `Question ${S.i + 1}`}</span>
     <span class="qh-meta">
       ${[...old.querySelectorAll('.chip.sec')].map((c) => `<span class="qh-pill sec">${esc(c.textContent)}</span>`).join('')}
+      ${(() => { const k = S && sessKind(S); return k && k !== PT('Practice', '練習') && !isExam() && S.book && S.book.subject ? `<span class="qh-pill qh-kind">${esc(k)}</span>` : ''; })()}
       <span class="qh-pill qh-lv lv${lv}" title="${esc(LEVEL[q.level] || '')}"><span class="bars" aria-hidden="true">${[1, 2, 3, 4].map((k) => `<i class="${k <= lv ? 'on' : ''}"></i>`).join('')}</span>${LANG === 'zh' ? `程度 ${lv}` : `Lv ${lv}`}</span>
       <span class="qh-pill qh-type"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${QH_ICON[kind]}</svg>${esc(typeName.split('·')[0].trim())}<b>${m} ${LANG === 'zh' ? '分' : `mark${m > 1 ? 's' : ''}`}</b></span>
     </span></div>`;
