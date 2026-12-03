@@ -11137,6 +11137,11 @@ function writtenBody(q, revealed) {
   if (q.type === 'essay') return essayRevealed(q, m, ans, stem);
   const ai = !!m.parts;
   const ticks = S.ticks[S.i] || (S.ticks[S.i] = q.parts.map((p) => p.mark_scheme.map(() => false)));
+  // 3 Dec 2026 (Philip): no ticking your own marks after "Show answer", on a blank answer, or once the answer has been
+  // marked (by the AI or on the device). If the AI marker is down, the child can try again (no self-marking).
+  const blank = !(ans || []).some((a) => String(a || '').trim()) && !(((S.inkImg || {})[S.i]) || []).some(Boolean);
+  const locked = true;
+  if (m.skipped || blank) ticks.forEach((t) => t.fill(false));
   const partHtml = q.parts.map((p, k) => {
     const pm = ai ? m.parts[k] || {} : null;
     const got = Math.min(p.marks, ticks[k].filter(Boolean).length);
@@ -11144,19 +11149,21 @@ function writtenBody(q, revealed) {
       <div class="ph"><span>${p.label ? `<b class="plab">${esc(p.label)}</b> ` : ''}${esc(p.prompt)}</span><span class="mk">${p.marks} mark${p.marks > 1 ? 's' : ''}</span></div>
       ${yoursHTML(k, ans[k], pm)}
       ${pm ? `<div class="marker ${got === p.marks ? 'full' : ''}">${q.parts.length > 1 ? `<b>${got} / ${p.marks}</b> ` : ''}${esc(pm.feedback)}</div>` : ''}
-      <span class="hint" style="font-weight:600">${ai ? 'Mark scheme (ticked = points you earned):' : m.skipped ? 'Mark scheme:' : `Tick each point your answer makes${p.mark_scheme.length > p.marks ? ` (max ${p.marks})` : ''}:`}</span>
-      ${p.mark_scheme.map((pt, j) => `<button class="point ${ticks[k][j] ? 'on' : ''}" data-k="${k}" data-j="${j}" aria-pressed="${ticks[k][j]}"><span class="box">${ticks[k][j] ? ICON.check : ''}</span><span>${esc(pt.replace(/\s*\(1\)\s*$/, ''))}</span></button>`).join('')}
+      <span class="hint" style="font-weight:600">${m.skipped || blank || m.error ? 'Mark scheme:' : ai || m.local ? 'Mark scheme (ticked = points you earned):' : `Tick each point your answer makes${p.mark_scheme.length > p.marks ? ` (max ${p.marks})` : ''}:`}</span>
+      ${p.mark_scheme.map((pt, j) => `<button class="point ${ticks[k][j] ? 'on' : ''}${locked ? ' locked' : ''}" data-k="${k}" data-j="${j}" aria-pressed="${ticks[k][j]}" ${locked ? 'disabled' : ''}><span class="box">${ticks[k][j] ? ICON.check : ''}</span><span>${esc(pt.replace(/\s*\(1\)\s*$/, ''))}</span></button>`).join('')}
     </div>`;
   }).join('');
   const got = partsGot(q);
-  const note = m.error ? `<p class="hint" style="margin:0;color:var(--miss-dark)">${esc(m.error)} Tick the points you made instead.</p>`
-    : m.local ? '<p class="hint" style="margin:0">Checked against the answer. Think it got one wrong? Tap a point to change it.</p>'
-    : ai ? '<p class="hint" style="margin:0">Marked by AI. Think it got one wrong? Tap a point to change it.</p>' : '';
+  const note = m.error && !blank && !m.skipped ? `<div class="remark"><p class="hint" style="margin:0;color:var(--miss-dark)">${esc(m.error)}</p><button type="button" class="btn-skip" id="remark">${PT('Try marking again', '再試一次評分')}</button></div>`
+    : m.skipped || blank ? ''
+    : m.local ? '<p class="hint" style="margin:0">Checked against the answer. Think it’s wrong? Tap “Report a problem”.</p>'
+    : ai ? '<p class="hint" style="margin:0">Marked by AI. Think it’s wrong? Tap “Report a problem”.</p>' : '';
   const footer = `<div class="sheet"><span class="verdict ${got === marksOf(q) ? 'ok' : 'no'}">${got} / ${marksOf(q)} mark${marksOf(q) === 1 ? '' : 's'}</span>
     ${m.tip ? `<p class="tipline"><b>Tip:</b> <span data-raw>${esc(m.tip)}</span></p>` : ''}${feedbackBits(q)}<button class="btn" id="next">${nextLabel()}</button></div>`;
   return { main: `${stem}${partHtml}${note}`, footer, bind() {
     bindPassage(q);
-    $app.querySelectorAll('.point').forEach((b) => (b.onclick = () => { const k = +b.dataset.k, j = +b.dataset.j; ticks[k][j] = !ticks[k][j]; const y = window.scrollY; renderQuestion(); window.scrollTo(0, y); }));
+    const rm = document.getElementById('remark'); if (rm) rm.onclick = () => { delete S.marks[S.i]; renderQuestion(); };
+    if (!locked) $app.querySelectorAll('.point').forEach((b) => (b.onclick = () => { const k = +b.dataset.k, j = +b.dataset.j; ticks[k][j] = !ticks[k][j]; const y = window.scrollY; renderQuestion(); window.scrollTo(0, y); }));
   } };
 }
 
