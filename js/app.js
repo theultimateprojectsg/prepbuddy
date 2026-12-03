@@ -10853,6 +10853,14 @@ function liftActions() {
       sheet.classList.add(good ? 'good' : 'bad'); document.body.classList.toggle('fb-good', good); document.body.classList.toggle('fb-bad', !good);
       const head = document.createElement('div'); head.className = 'fbhead';
       head.innerHTML = `<span class="fbicon" aria-hidden="true">${good ? '✓' : '💡'}</span>`; vd.before(head); head.appendChild(vd);
+      // 3 Dec 2026 (Philip): the panel covers the question, so it repeats it in short (and what was picked), tap to see it all
+      { const card = main.querySelector('.qcard');
+        const qt = card ? [...card.querySelectorAll('.qh-ask, .stemblock .q, .stemblock .q-ctx, :scope > .q')].map((e) => e.textContent.trim()).filter(Boolean).join(' ').replace(/\s+/g, ' ') : '';
+        const optTxt = (o) => o ? `<span class="fbq-o ${o.classList.contains('right') ? 'r' : 'w'}"><b>${esc(o.dataset.opt || (o.querySelector('.dot') || {}).textContent || '')}</b> ${esc(((o.querySelector('span:not(.dot)') || o).textContent || '').trim().slice(0, 60))}</span>` : '';
+        const wrongO = main.querySelector('.opt.wrong'), rightO = main.querySelector('.opt.right');
+        if (qt) { const fq = document.createElement('button'); fq.type = 'button'; fq.className = 'fbq';
+          fq.innerHTML = `<small>${PT('The question', '題目')}</small><span class="fbq-t">${esc(qt)}</span>${wrongO || rightO ? `<span class="fbq-row">${wrongO ? `${PT('You picked', '你揀了')} ${optTxt(wrongO)}` : ''}${rightO ? `${wrongO ? ' · ' : ''}${PT('Answer', '答案')} ${optTxt(rightO)}` : ''}</span>` : ''}<span class="fbq-see">${PT('See the whole question ↓', '看完整題目 ↓')}</span>`;
+          head.after(fq); fq.onclick = () => grip && grip.click(); } }
       // 3 Dec 2026 (Philip): right or wrong, the worked steps are shown open
       const ex = sheet.querySelector('.expl-box'); if (ex && !ex.querySelector('.expl-h')) ex.insertAdjacentHTML('afterbegin', `<b class="fblab">${good ? PT('How it’s done', '點樣計') : PT('How to get it', '點樣計')}</b>`);
       // Buddy folds into one button here, so the result and explanation come first
