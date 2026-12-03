@@ -4141,6 +4141,60 @@ main.today .greet .gr-row{padding:0!important}
   .app>.sheet.fbsheet .tchips>:nth-child(n+3),.app>.sheet.fbsheet .tempty{display:none}
 }
 @keyframes fbup{from{transform:translateY(30%);opacity:.4}to{transform:none;opacity:1}}
+
+/* Phones: question cards (3 Dec 2026). The question sits on its own white card, the choices are chunky tappable
+   tiles, and the result slides up as a coloured panel (green when right, warm red when not) with Next on it. */
+@media (max-width:1023px){
+  .qpaper .qcard{background:#FFFFFF;border:1px solid #E6EAF3;border-radius:22px;padding:18px 18px 16px;box-shadow:0 8px 24px rgba(30,42,90,.07);display:flex;flex-direction:column;gap:12px}
+  .qpaper .qcard .qfig{margin:0}
+  .qpaper .qkind{margin:0;font-size:12px}
+  .qpaper>.chips .chip{font-size:11.5px;padding:3px 9px}
+  .qpaper .dev-pass{padding:4px 8px;font-size:11px}
+  .qpaper .opt{border:2px solid #E3E7F1;border-bottom-width:4px;border-radius:16px;padding:12px 14px;background:#FFFFFF;transition:transform .08s,border-color .15s,background .15s}
+  .qpaper .opt:not([disabled]):active{transform:translateY(2px);border-bottom-width:2px;margin-bottom:2px}
+  .qpaper .opt .dot{width:28px;height:28px;border-radius:9px;border:2px solid #E3E7F1;font-size:13px;font-weight:700}
+  .qpaper .opt.right{border-color:#2BB673;border-bottom-color:#1E9A5C;background:#E9F8EF;animation:qpop .28s ease-out}
+  .qpaper .opt.right .dot{background:#2BB673;border-color:#2BB673;color:#fff}
+  .qpaper .opt.wrong{border-color:#E5534B;border-bottom-color:#C23B33;background:#FDEEEC;animation:qshake .35s}
+  .qpaper .opt.wrong .dot{border-color:#E5534B;color:#E5534B}
+  .app>.sheet.fbsheet.good{background:#E9F8EF;border-top:none}
+  .app>.sheet.fbsheet.bad{background:#FFF1EF;border-top:none}
+  .fbsheet .fbhead{display:flex;align-items:center;gap:12px}
+  .fbsheet .fbicon{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;flex:none;animation:qbulb .45s cubic-bezier(.2,1.6,.4,1)}
+  .fbsheet.good .fbicon{background:#2BB673;color:#fff}
+  .fbsheet.bad .fbicon{background:#FFD95A;box-shadow:0 0 0 6px rgba(255,217,90,.35)}
+  .fbsheet .verdict{font-family:var(--ui)!important;font-size:21px!important;line-height:1.25}
+  .fbsheet.good .verdict{color:#137A4B}.fbsheet.bad .verdict{color:#B3342B}
+  .fbsheet .fblab{font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:#7A5A00}
+  .fbsheet .expl{font-size:15.5px;line-height:1.5;margin:0}
+  .fbsheet .fbask{display:flex;align-items:center;gap:10px;width:100%;padding:10px 14px;border-radius:14px;border:1.5px solid rgba(30,42,90,.12);background:rgba(255,255,255,.75);font:inherit;font-size:15px;font-weight:600;color:var(--ink);cursor:pointer}
+  .fbsheet .rbox{opacity:.8}
+  body.fb-good .qnext-fixed{background:#E9F8EF;border-top-color:transparent}
+  body.fb-bad .qnext-fixed{background:#FFF1EF;border-top-color:transparent}
+  body.fb-good .qnext-fixed .btn{background:#2BB673;border-color:#1E9A5C;box-shadow:0 4px 0 #1E9A5C}
+  body.fb-bad .qnext-fixed .btn{background:#E5534B;border-color:#C23B33;box-shadow:0 4px 0 #C23B33}
+}
+@keyframes qpop{0%{transform:scale(1)}40%{transform:scale(1.04)}100%{transform:scale(1)}}
+@keyframes qshake{0%,100%{transform:none}25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+@keyframes qbulb{0%{transform:scale(.2);opacity:0}100%{transform:scale(1);opacity:1}}
+
+/* Explanations as steps (3 Dec 2026) */
+.expl-box{display:flex;flex-direction:column;gap:8px}
+.expl-h{font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.expl-parts,.expl-steps{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.expl-parts>li{display:flex;gap:10px;align-items:flex-start;background:rgba(255,255,255,.75);border:1px solid rgba(30,42,90,.1);border-radius:14px;padding:10px 12px}
+.expl-lab{display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:800;color:var(--ink);min-width:34px;font-size:15px}
+.expl-lab em{font-style:normal;font-size:10.5px;font-weight:600;color:var(--muted);white-space:nowrap}
+.expl-lines{display:flex;flex-direction:column;gap:4px;font-size:15px;line-height:1.45;color:var(--ink)}
+.expl-intro{display:flex;flex-direction:column;gap:4px;font-size:15px}
+.expl-steps{counter-reset:st}
+.expl-steps>li{counter-increment:st;display:flex;gap:10px;font-size:15px;line-height:1.45;color:var(--ink)}
+.expl-steps>li::before{content:counter(st);flex:none;width:22px;height:22px;border-radius:50%;background:var(--accent-soft);color:var(--accent-dark);font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.qexit{gap:6px}
+@media (max-width:1023px){
+  .app:has(> main.qpaper)>.topbar{padding:10px 12px 4px}
+  .app:has(> main.qpaper)>main.qpaper{padding-top:6px!important;gap:12px}
+}
 </style>
 </head>
 <body>

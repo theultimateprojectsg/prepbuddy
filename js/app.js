@@ -10380,7 +10380,7 @@ function graphOptions(q, print) {
 function header() {
   const n = S.target, pct = Math.round(100 * S.i / Math.max(1, n));
   return `<div class="topbar">
-    <button class="backbtn" id="quit" data-kind="${isExam() && !S.review ? 'exam' : 'practice'}">${ICON.back}<span>Back</span></button>
+    <button class="backbtn qexit" id="quit" data-kind="${isExam() && !S.review ? 'exam' : 'practice'}" aria-label="${PT('Stop and leave', '停止並離開')}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>${PT('Exit', '離開')}</span></button>
     <div class="progress" role="progressbar" aria-valuenow="${S.i}" aria-valuemin="0" aria-valuemax="${n}"><i style="width:${pct}%"></i></div>
     <span class="count">${S.deadline && !S.review ? '<span class="timer" id="timer"></span><button class="btn-sm quiet addtime" id="addtime" title="Add 5 minutes">+5 min</button>' : `<span id="count">${S.i + 1} / ${n}</span>`}</span>
   </div>`;
@@ -10580,6 +10580,7 @@ const figHTML = (q, cls = 'qfig') => (q.figure && q.figure.img ? `<figure class=
 // On a laptop the answer panel sits beside the question, so Next and "Report a problem" go under the question
 // itself (where the eye already is) instead of at the bottom of the side panel.
 function liftActions() {
+  document.body.classList.remove('fb-good', 'fb-bad');
   if (!matchMedia('(min-width:1024px)').matches) {
     // Phones: once answered, keep "Next" fixed at the bottom of the screen so there's no scrolling past the explanation.
     const nx = $app.querySelector(':scope > .sheet > #next');
@@ -10589,12 +10590,20 @@ function liftActions() {
     const sheet = $app.querySelector(':scope > .sheet'), main = $app.querySelector(':scope > main.qpaper');
     if (nx && sheet && main && sheet.querySelector('.verdict')) {
       sheet.classList.add('fbsheet');
+      const vd = sheet.querySelector('.verdict'), good = vd.classList.contains('ok');
+      sheet.classList.add(good ? 'good' : 'bad'); document.body.classList.toggle('fb-good', good); document.body.classList.toggle('fb-bad', !good);
+      const head = document.createElement('div'); head.className = 'fbhead';
+      head.innerHTML = `<span class="fbicon" aria-hidden="true">${good ? '✓' : '💡'}</span>`; vd.before(head); head.appendChild(vd);
+      const ex = sheet.querySelector('.expl-box'); if (ex && !good && !ex.querySelector('.expl-h')) ex.insertAdjacentHTML('afterbegin', `<b class="fblab">${PT('How to get it', '點樣計')}</b>`);
+      // Buddy folds into one button here, so the result and explanation come first
+      const tu = sheet.querySelector('#tutor');
+      if (tu && !tu.querySelector('.tmsg')) { tu.style.display = 'none'; const ab = document.createElement('button'); ab.type = 'button'; ab.className = 'fbask'; ab.innerHTML = `${buddySVG('happy', 24)}<span>${PT('Ask Buddy about this question', '問 Buddy 關於這題')}</span>`; ab.onclick = () => { tu.style.display = ''; ab.remove(); }; tu.before(ab); }
       const grip = document.createElement('button'); grip.type = 'button'; grip.className = 'fbgrip'; grip.textContent = PT('Hide', '收起');
       grip.onclick = () => { const m = sheet.classList.toggle('min'); grip.textContent = m ? PT('Show answer', '顯示答案') : PT('Hide', '收起'); sheet.scrollTop = 0; };
       sheet.prepend(grip);
       setTimeout(() => {
         main.style.paddingBottom = `${sheet.offsetHeight + 12}px`;
-        const pick = main.querySelector('.opt.picked, .opt.right, .opt.wrong, .opt[aria-pressed="true"]') || main.querySelector('.part:last-of-type');
+        const pick = main.querySelector('.opt.wrong') || main.querySelector('.opt.right') || main.querySelector('.opt[aria-pressed="true"]') || main.querySelector('.part:last-of-type'); // the wrong pick and the right answer both in view
         if (pick) { const r = pick.getBoundingClientRect(), room = window.innerHeight - sheet.offsetHeight - 12; if (r.bottom > room) window.scrollBy({ top: r.bottom - room, behavior: 'smooth' }); }
       }, 60);
     }
@@ -10609,8 +10618,26 @@ function liftActions() {
   if (next) box.appendChild(next);
   main.appendChild(box);
 }
+// The explanation as steps, not a wall of text: split by part ((a), (b)…) with each part's marks, and by sentence,
+// one step per line (3 Dec 2026).
+function explHTML(q) {
+  const t = String(q.explanation || '').trim(); if (!t) return '';
+  const lines = (x) => x.split(/(?<=[.!?])\s+(?=[A-Z(0-9$£€])/).map((y) => y.trim()).filter(Boolean);
+  const chunks = t.split(/\s*(?=\((?:[a-h]|i{1,3}|iv|v)\)\s)/).map((x) => x.trim()).filter(Boolean);
+  const labelled = chunks.length > 1 && chunks.filter((c) => /^\([a-z]+\)\s/.test(c)).length >= 2;
+  if (labelled) {
+    const head = !choiceType(q) ? `<b class="expl-h">${PT(`How to get all ${marksOf(q)} marks`, `點樣攞齊 ${marksOf(q)} 分`)}</b>` : '';
+    return `${head}<ol class="expl-parts">${chunks.map((c) => {
+      const m = c.match(/^(\([a-z]+\))\s*(.*)$/s); if (!m) return `<li class="expl-intro">${lines(c).map((l) => `<span>${esc(l)}</span>`).join('')}</li>`;
+      const part = (q.parts || []).find((p) => String(p.label || '').replace(/[()\s]/g, '') === m[1].replace(/[()]/g, ''));
+      return `<li><span class="expl-lab">${esc(m[1])}${part ? `<em>${part.marks} mark${part.marks === 1 ? '' : 's'}</em>` : ''}</span><span class="expl-lines">${lines(m[2]).map((l) => `<span>${esc(l)}</span>`).join('')}</span></li>`;
+    }).join('')}</ol>`;
+  }
+  const ls = lines(t);
+  return ls.length > 1 ? `<ol class="expl-steps">${ls.map((l) => `<li>${esc(l)}</li>`).join('')}</ol>` : `<p class="expl">${esc(t)}</p>`;
+}
 function feedbackBits(q) {
-  return `<p class="expl">${esc(q.explanation)}</p>
+  return `<div class="expl-box">${explHTML(q)}</div>
     ${q.source_quote ? `<p class="src">${esc(q.section || 'Textbook')}${q.pages ? `, pp. ${esc(q.pages)}` : ''}: “${esc(q.source_quote)}”</p>` : ''}
     ${tutorFolded(q) ? tutorCTA(LANG === 'zh' ? '問 Buddy 關於這題' : 'Ask Buddy about this question') : `<div class="tutor" id="tutor">${tutorHTML(q)}</div>`}
     <div class="rbox" id="rbox">${(local.reports || []).includes(q.id) ? '<p class="rdone">You reported this question. We’ll check it.</p>' : '<div style="display:flex;justify-content:flex-end"><button class="btn-sm quiet" id="report">Report a problem</button></div>'}</div>`;
@@ -10772,7 +10799,7 @@ function mcqBody(q, revealed) {
     return `<button class="opt ${cls}" data-opt="${L}" ${revealed ? 'disabled' : ''} aria-pressed="${L === picked}"><span class="dot">${dot}</span><span>${esc(o)}</span></button>`;
   }).join('');
   const right = picked === q.correct_option;
-  const main = `${figHTML(q)}${renderStem(q.stem, 'q')}<div class="${q.type === 'graph' || (q.option_diagrams || []).length === 4 ? 'ggrid' : 'stack g10'}">${opts}</div>`;
+  const main = `<div class="qcard">${figHTML(q)}${renderStem(q.stem, 'q')}</div><div class="${q.type === 'graph' || (q.option_diagrams || []).length === 4 ? 'ggrid' : 'stack g10'}">${opts}</div>`;
   let footer = '';
   if (revealed) footer = `<div class="sheet"><span class="verdict ${right ? 'ok' : 'no'}">${right ? 'Correct' : picked ? `Not quite. The answer is ${q.correct_option}.` : `No answer. The answer is ${q.correct_option}.`}</span>${feedbackBits(q)}<button class="btn" id="next">${nextLabel()}</button></div>`;
   else if (isExam()) footer = `<div class="qx-foot"><button class="btn" id="next" ${picked ? '' : 'disabled'}>${nextLabel()}</button></div>`;
@@ -10902,7 +10929,7 @@ function bindPassage(q) {
 }
 function writtenBody(q, revealed) {
   const ans = S.answers[S.i] || q.parts.map(() => '');
-  const stem = passageHTML(q) + figHTML(q) + (q.stem ? renderStem(writtenStem(q), 'q') : ''); // the question is the biggest text on the screen
+  const stem = `<div class="qcard">${passageHTML(q) + figHTML(q) + (q.stem ? renderStem(writtenStem(q), 'q') : '')}</div>`; // the question is the biggest text on the screen, on its own card
   if (!revealed) {
     // The maths keypad and "show your working" only for questions that involve working something out.
     const maths = kindSync(q.id) === 'maths' && q.type !== 'essay' && /\d|calculat|work out|find|solve|show that|evaluate|simplif|expand|factori|prove|estimate|計算|求/i.test(q.parts.map((p) => `${p.prompt} ${p.mark_scheme.join(' ')}`).join(' ')), essay = q.type === 'essay';
