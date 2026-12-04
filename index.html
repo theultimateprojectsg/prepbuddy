@@ -4944,6 +4944,19 @@ main[data-view="books"]:has(#addcover) #addbook{display:none!important}
 .dk-ic{background:rgba(255,255,255,.92);border-radius:10px;padding:5px;display:flex}
 .dk-h{display:flex;flex-direction:column;gap:3px;min-width:0}.dk-h .bkm-t{font-size:16px;line-height:1.25}
 .dkmenu .bkm-stks{margin-bottom:16px}.dkmenu #dkok{width:100%}
+
+/* Laptop book page (4 Dec): chapters on the left, the progress card on the right (sticky) */
+@media (min-width:1024px){
+  .bookpage{grid-template-columns:minmax(0,1fr) 400px!important;column-gap:24px}
+  .bookpage .bk-head-d{display:none!important}
+  .bookpage>.bk-head-m{display:block!important;grid-column:2;grid-row:1;position:sticky;top:16px;align-self:start;order:0}
+  .bookpage>.bk-main{grid-column:1;grid-row:1 / span 2}
+  .bookpage>.bk-side{grid-column:2;grid-row:2;position:static;max-height:none}
+  .bk-side .bk-master:has(.bk-idle){display:none}
+}
+/* the handwriting font never loads on laptops, so verdicts fell back to Times: same font as the phone answer panel */
+.verdict.ok,.verdict.no{font-family:var(--ui)!important;font-size:21px!important;line-height:1.25;font-weight:800}
+.verdict.ok{color:#137A4B}.verdict.no{color:#B3342B}
 </style>
 </head>
 <body>

@@ -6105,7 +6105,7 @@ async function renderBook(bookId) {
       return n ? `<button class="btn" id="toolgo">${PT(`Open ${w}`, `打開${w}`)}</button>` : `<p class="bk-mhint">${PT(`Tick the chapters you want, then open their ${w}.`, `剔選章節，然後打開${w}。`)}</p>`; })()
     : n ? `<button class="btn" id="master">${PT(`Master ${scopeName(book, [...pick.ids])} →`, `掌握「${scopeName(book, [...pick.ids])}」→`)}</button>
       <p class="bk-mhint">${PT('Buddy takes these chapters step by step: practice, chapter tests, then a mock exam, until they reach 100%.', 'Buddy 會一步步帶你完成這些章節：練習、章節測驗，再到模擬考試，直到 100%。')}</p>`
-      : `<p class="bk-mhint">${PT('Tick chapters to master just those, or tap a chapter’s name to see it.', '剔選章節，只掌握這些；或按章節名稱查看該章。')}</p>`}
+      : `<p class="bk-mhint bk-idle">${PT('Tick chapters to master just those, or tap a chapter’s name to see it.', '剔選章節，只掌握這些；或按章節名稱查看該章。')}</p>`}
   </div>
   </aside>
   </div>`;
