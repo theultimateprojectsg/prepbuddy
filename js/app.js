@@ -11813,8 +11813,8 @@ function renderSummary() {
       const pill = S.book && S.book.subject ? `<span class="rc-subj" style="background:${subjectColour(S.book.subject, S.book.title)}">${esc(subj(S.book.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths'))}</span>` : '';
       const dots = qs.length ? `<div class="rc-dots" aria-hidden="true" style="--n:${qs.length}">${qs.map((q, k) => `<i class="${(S.got[k] || 0) >= marksOf(q) ? 'ok' : (S.got[k] || 0) > 0 ? 'part' : 'no'}"></i>`).join('')}</div>` : '';
       const cells = (total !== qs.length || nPart || secCells.length) ? [[`${got}/${total}`, PT('marks', '分')], ...secCells] : [];
-      return `<section class="rcard"><div class="rc-strip">${pill}<span data-raw>${esc(us)}</span></div>
-        <div class="rc-body">${String(us).includes(sessKind(S)) ? '' : `<span class="rc-kind">${esc(sessKind(S))}</span>`}
+      return `<section class="rcard"><div class="rc-strip">${pill}<span data-raw>${esc(us)}</span>${String(us).includes(sessKind(S)) ? '' : `<small class="rc-kind2">${esc(sessKind(S))}</small>`}</div>
+        <div class="rc-body">
           <p class="rc-score"><b>${nRight}</b><span>${PT(`of ${qs.length} right`, `／${qs.length} 答對`)}</span></p>${dots}
           ${S.endedEarly ? `<small class="rc-early">${PT(`Stopped after ${qs.length} question${qs.length === 1 ? '' : 's'}`, `做了 ${qs.length} 題後停止`)}</small>` : ''}
           ${willMoment ? '' : `<div class="un3-say rc-say"><span class="un3-b" aria-hidden="true">${buddySVG(pct >= 70 ? 'happy' : 'think', 42)}</span><div class="un3-bub"><b>${esc(head)}</b><span>${esc(sub)}</span></div></div>`}
