@@ -3611,16 +3611,20 @@ async function renderHome() {
   // each task is a stop on a winding path (done ✓, the next one opened up with its Start button, the rest waiting),
   // and a treasure chest of bonus stars sits at the end.
   const qOpen = steps.filter((x) => !x.done && x.now), qDone = steps.filter((x) => x.done), qN = steps.filter((x) => x.done || x.now).length;
+  // what was finished since Today was last shown: those stops pop green, the bar grows from where it was, Buddy cheers
+  const tqPrev = local.tqSeen && local.tqSeen.d === t0 ? local.tqSeen.k : [], tqJust = new Set(qDone.map((x) => x.key).filter((k) => !tqPrev.includes(k)));
+  if (tqJust.size || !local.tqSeen || local.tqSeen.d !== t0) { local.tqSeen = { d: t0, k: qDone.map((x) => x.key) }; saveLocal(); }
+  const tqFrom = qN ? Math.round(100 * Math.min(qDone.length, tqPrev.filter((k) => qDone.some((x) => x.key === k)).length) / qN) : 0;
   const nt0 = (tests.steps || []).filter((q) => q.left >= 0).sort((a, z) => a.left - z.left)[0];
-  const budLine = allDone ? Z('Quest complete! Everything for tonight is done. Come back tomorrow for a new one.', '任務完成！今晚的都做好了，明天再來接新任務。')
+  const budLine = tqJust.size && !allDone ? Z(`Brilliant, that’s ${qDone.length} done! Next up: ${String((qOpen[0] && qOpen[0].now.t) || '').replace(/\s*[:：·,–-]\s*\d+\s*(questions?|qs|題)\s*$/i, '')}.`, `好棒，已完成 ${qDone.length} 項！下一個：${(qOpen[0] && qOpen[0].now.t) || ''}。`) : allDone ? Z('Quest complete! Everything for tonight is done. Come back tomorrow for a new one.', '任務完成！今晚的都做好了，明天再來接新任務。')
     : qDone.length ? Z(`Nice, ${qDone.length} down! ${qOpen.length} to go, about ${mins} min.`, `做得好，完成 ${qDone.length} 項！還有 ${qOpen.length} 項，約 ${mins} 分鐘。`)
     : nt0 ? Z(`${nt0.x.name} is ${leftText(nt0.left)}. Tonight's quest: ${qOpen.length} task${qOpen.length === 1 ? '' : 's'}, about ${mins} min.`, `「${nt0.x.name}」${leftText(nt0.left)}。今晚任務：${qOpen.length} 項，約 ${mins} 分鐘。`)
     : Z(`Tonight's quest: ${qOpen.length} task${qOpen.length === 1 ? '' : 's'}, about ${mins} min. Ready?`, `今晚任務：${qOpen.length} 項，約 ${mins} 分鐘。準備好了嗎？`);
-  const heroHTML = `<section class="tq-hero"><div class="tq-hi"><span class="tq-bud" aria-hidden="true">${buddySVG(allDone ? 'done' : 'happy', 72)}</span><div class="tq-bub"><small>${esc(hello)}${who ? `, ${esc(who)}` : ''}</small><b data-raw>${esc(budLine)}</b></div></div></section>`;
+  const heroHTML = `<section class="tq-hero${tqJust.size ? ' cheer' : ''}"><div class="tq-hi"><span class="tq-bud" aria-hidden="true">${buddySVG(allDone ? 'done' : 'happy', 72)}</span><div class="tq-bub"><small>${esc(hello)}${who ? `, ${esc(who)}` : ''}</small><b data-raw>${esc(budLine)}</b></div></div></section>`;
   const cleanT = (t) => String(t || '').replace(/\s*[:：·,–-]\s*\d+\s*(questions?|qs|題)\s*$/i, '');
   const nodeHTML = (x, k) => {
     const side = k % 2 ? 'r' : 'l', ms = maxStars(x), mn = jobMin(x);
-    if (x.done) return `<li class="tq-n done ${side}"><span class="tq-dot">${ICON.check}</span><span class="tq-lab"><b data-raw>${esc(cleanT(x.t))}</b><small>${Z('Done', '完成')}${ms ? ` · ⭐ ${ms}` : ''}</small></span></li>`;
+    if (x.done) return `<li class="tq-n done ${side}${tqJust.has(x.key) ? ' just' : ''}">${tqJust.has(x.key) ? `<span class="tq-burst" aria-hidden="true">${'<i></i>'.repeat(10)}</span>` : ''}<span class="tq-dot">${ICON.check}</span><span class="tq-lab"><b data-raw>${esc(cleanT(x.t))}</b><small>${Z('Done', '完成')}${ms ? ` · ⭐ ${ms}` : ''}</small></span></li>`;
     if (!x.now) return '';
     if (k === firstOpen) return `<li class="tq-n now" data-skey="${esc(x.key)}"><div class="tq-card"><span class="tq-big">${actionIcon(x.icon, 28)}</span>
       <div class="tq-ct">${x.now.subj ? `<em data-raw>${esc(x.now.subj)}</em>` : ''}<b data-raw>${esc(cleanT(x.now.t))}</b>${x.now.s ? `<small data-raw>${esc(x.now.s)}</small>` : ''}
@@ -3630,9 +3634,9 @@ async function renderHome() {
   };
   const order = [...steps.map((x, k) => [x, k]).filter(([x]) => x.done), ...steps.map((x, k) => [x, k]).filter(([x]) => !x.done && x.now).sort((a, b) => (b[1] === firstOpen) - (a[1] === firstOpen))];
   const pathHTML = `<section class="tq-path" aria-label="${Z('Tonight’s plan', '今晚計劃')}"><div class="tq-ph"><b>${Z('Tonight’s quest', '今晚任務')}</b><span>${qDone.length} / ${qN}</span></div>
-    <i class="tq-prog"><b style="width:${qN ? Math.round(100 * qDone.length / qN) : 0}%"></b></i>
+    <i class="tq-prog"><b style="--from:${tqJust.size ? tqFrom : qN ? Math.round(100 * qDone.length / qN) : 0}%;width:${qN ? Math.round(100 * qDone.length / qN) : 0}%"></b></i>
     <ol class="tq-list">${order.map(([x, k], i) => nodeHTML(x, k === firstOpen ? firstOpen : i)).join('')}
-      <li class="tq-n chest ${allDone ? 'open' : ''}"><span class="tq-dot">${allDone ? '🎉' : '🎁'}</span><span class="tq-lab"><b>${allDone ? Z('Bonus unlocked!', '獎勵已解鎖！') : Z('Finish them all', '全部完成')}</b><small>${starsOn() ? Z('+5 bonus stars', '額外 +5 粒星星') : Z('and tonight is done', '今晚就完成了')}</small></span></li></ol></section>`;
+      <li class="tq-n chest ${allDone ? 'open' : ''}${allDone && tqJust.size ? ' just' : ''}"><span class="tq-dot">${allDone ? '🎉' : '🎁'}</span><span class="tq-lab"><b>${allDone ? Z('Bonus unlocked!', '獎勵已解鎖！') : Z('Finish them all', '全部完成')}</b><small>${starsOn() ? Z('+5 bonus stars', '額外 +5 粒星星') : Z('and tonight is done', '今晚就完成了')}</small></span></li></ol></section>`;
   // Coming up as countdown tickets
   { const up = (tests.steps || []).filter((q) => q.left >= 0).slice(0, 6);
     const tk = (q) => { const dict = (q.x.kind || 'test') === 'dict', r = q.ready;
