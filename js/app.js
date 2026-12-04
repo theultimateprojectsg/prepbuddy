@@ -2808,7 +2808,7 @@ function addSideGrip() {
   g.onpointerdown = (e) => {
     e.preventDefault(); g.setPointerCapture(e.pointerId); g.classList.add('drag'); document.body.classList.add('resizing');
     const right = side.getBoundingClientRect().right;
-    g.onpointermove = (ev) => { local.sideW = Math.round(right - ev.clientX); applySideWidth(); };
+    g.onpointermove = (ev) => { local.sideW = Math.round((right - ev.clientX) / (window.__pbz || 1)); applySideWidth(); };
     g.onpointerup = () => { g.onpointermove = g.onpointerup = null; g.classList.remove('drag'); document.body.classList.remove('resizing'); saveLocal(); };
   };
 }

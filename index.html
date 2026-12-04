@@ -5007,7 +5007,7 @@ main.qpaper{background-image:none!important;background-color:transparent!importa
    several parts lays them out two across; Mark my answer stays pinned at the bottom of the screen. Other pages
    widen to 1680px, and a long chapter list goes two across. */
 @media (min-width:1024px){
-  html body[data-tab] .app:has(> main.qpaper){max-width:none!important;margin-left:calc(220px + var(--gut))!important;margin-right:var(--gut)!important;grid-template-columns:minmax(0,1fr) clamp(380px,28%,520px)!important}
+  html body[data-tab] .app:has(> main.qpaper){max-width:none!important;margin-left:calc(220px + var(--gut))!important;margin-right:var(--gut)!important;grid-template-columns:minmax(0,1fr) clamp(340px,var(--sidew,28%),62%)!important}
   .app:has(> main.qpaper)>.pad{position:sticky;bottom:0;z-index:6;padding:12px 0 16px!important;background:linear-gradient(to bottom,rgba(244,246,251,0),rgba(244,246,251,.96) 14px);align-self:start}
 }
 @media (min-width:1400px){
