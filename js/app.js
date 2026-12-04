@@ -1211,11 +1211,12 @@ function goBack(fallback) {
 const VIEW_NAME = { home: ['Today', '今日'], practice: ['Practice', '練習'], books: ['Books', '課本'], book: ['Book', '課本'], mistakes: ['Mistakes', '錯題'], progress: ['Progress', '進度'], settings: ['Settings', '設定'], library: ['Library', '課本庫'], stars: ['Star shop', '星星商店'], parent: ['Parent', '家長'] };
 const backName = (fb, label) => { const prev = navStack.length > 1 ? navStack[navStack.length - 2] : fb; const nm = prev && VIEW_NAME[prev.name]; return nm ? nm[LANG === 'zh' ? 1 : 0] : label === 'Back' ? (LANG === 'zh' ? '返回' : 'Back') : label; };
 const backTop = (fb, label) => `<div class="topbar pagetop"><button class="backbtn" data-goback='${esc(JSON.stringify(fb))}'>${ICON.back}<span>${LANG === 'zh' ? '返回' : 'Back'}</span></button></div>`;
-// On a page with a title, the Back button sits on the title's line, on the right, so the title stays at the top like on the main tabs.
+// On a page with a title, the Back button sits on the title's line (on the left since 4 Dec), with the title centred.
 function dockBack() {
   const bar = $app.querySelector(':scope .pagetop'), btn = bar && bar.querySelector('.backbtn'), h = $app.querySelector('.pagetitle');
   if (!btn || !h || h.closest('.pt-row') || h.parentElement !== bar.parentElement && h.parentElement !== bar.nextElementSibling) return;
-  const row = document.createElement('div'); row.className = 'pt-row'; h.replaceWith(row); row.append(h, btn); bar.remove();
+  // 4 Dec 2026 (Philip): one header everywhere: square ‹ on the left, the title centred (like Results and the book page)
+  const row = document.createElement('div'); row.className = 'pt-row rtop2'; h.replaceWith(row); const sp = document.createElement('span'); sp.className = 'rtop-sp'; row.append(btn, h, sp); bar.remove();
 }
 new MutationObserver(() => { if ($app.querySelector('.pagetop .backbtn') && $app.querySelector('.pagetitle')) dockBack(); }).observe($app, { childList: true });
 document.addEventListener('input', () => { try { if (S && S.qShown && !S.qShown.f) S.qShown.f = Date.now(); } catch (e) {} }, true);
