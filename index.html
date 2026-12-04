@@ -5370,6 +5370,46 @@ main.qpaper{background-image:none!important;background-color:transparent!importa
 @media (hover:hover){.tq-n.todo:hover .tq-c{border-color:#C9B27A;box-shadow:0 3px 0 #EAD9AE}}
 .tq-n.now .tq-dot{transform:scale(1.08);transition:transform .25s}
 .tq-n.now .tq-dot svg{filter:brightness(0) invert(1)}
+/* 4 Dec 2026: Today cards in the quest look */
+.td-mod.tqm{background:#FFF8E8;border:1.5px solid #EFD9A6;border-radius:24px;padding:16px 18px 16px;gap:10px;background-image:radial-gradient(#F1E2BE 1.2px,transparent 1.3px);background-size:18px 18px}
+.tqm .td-mh h2{display:flex;align-items:center;gap:9px;font:800 18px var(--ui);letter-spacing:0;text-transform:none;color:var(--ink)}
+.tqm-ic{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:18px;background:#FFE7A0;box-shadow:0 0 0 2px #F2CF6A,0 3px 0 #D9A92E}
+.tqm-pill{font:800 14px var(--ui);color:#7A5A2A;background:#FCEBC4;border-radius:999px;padding:3px 11px;white-space:nowrap}
+.tqm-test,.tqm-row,.tqm-tile{display:flex;align-items:center;gap:12px;width:100%;background:#fff;border:1.5px solid #EFD9A6;border-radius:18px;padding:12px 14px;box-shadow:0 4px 0 #EAD9AE;font:inherit;color:var(--ink);text-align:left;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.tqm-test:active,.tqm-row:active,.tqm-tile:active{transform:translateY(3px);box-shadow:0 1px 0 #EAD9AE}
+@media (hover:hover){.tqm-test:hover,.tqm-row:hover,.tqm-tile:hover{border-color:#C9B27A}}
+.tqm-cd{flex:none;width:58px;height:62px;border-radius:14px;background:#26357A;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;box-shadow:0 4px 0 #1B2559}
+.tqm-cd b{font:800 26px var(--ui)}.tqm-cd b.sm{font-size:15px}
+.tqm-cd small{font:700 11px var(--ui);opacity:.85;margin-top:3px}
+.tqm-test.soon{border-color:#F3B9B2;box-shadow:0 4px 0 #F1CBC6}
+.tqm-test.soon .tqm-cd{background:#E5534B;box-shadow:0 4px 0 #B83A33}
+.tqm-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.tqm-t>b{font:800 16px var(--ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tqm-t>small{font-size:13px;color:#7A84A8}
+.tqm-rd{display:flex;align-items:center;gap:8px;margin-top:3px}
+.tqm-rd em{font:800 12px var(--ui);font-style:normal;color:#8A6400;white-space:nowrap}
+.tqm-bar{flex:1;display:block;height:8px;border-radius:99px;background:#F3E7CB;overflow:hidden;margin-top:2px}
+.tqm-bar b{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#F2B84B,#E8A93B)}
+.tqm-go{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;border:1.5px solid #26357A;color:#26357A;font:800 20px var(--ui)}
+.tqm-add{display:flex;align-items:center;gap:10px;width:100%;border:1.5px dashed #D9C48F;border-radius:16px;background:rgba(255,255,255,.6);padding:10px 14px;font:700 14px var(--ui);color:#7A5A2A;text-align:left;cursor:pointer}
+.tqm-add span{flex:none;width:28px;height:28px;border-radius:50%;background:#FCEBC4;display:grid;place-items:center;font:800 18px var(--ui)}
+.tqm-coin{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#FFF4D6;box-shadow:0 0 0 2px #F2CF6A}
+.tqm-btn{flex:none;font:800 13px var(--ui);color:#26357A;border:1.5px solid #26357A;border-radius:10px;padding:6px 12px}
+.tqm-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tqm-tile{flex-direction:column;justify-content:flex-start;text-align:center;gap:6px;padding:14px 6px 12px}
+.tqm-tile b{font:800 14px var(--ui)}
+.tqm-tile small{font-size:11.5px;color:#7A84A8}
+.tqm-wk{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.tqm-wk span{display:flex;flex-direction:column;align-items:center;gap:6px}
+.tqm-wk i{width:100%;max-width:42px;aspect-ratio:1;border-radius:50%;background:#fff;display:grid;place-items:center;font-style:normal;font-size:19px;color:#26357A;box-shadow:0 0 0 2px #EFD9A6,0 3px 0 #EAD9AE}
+.tqm-wk span.on i{background:#FFE1B8;box-shadow:0 0 0 2px #F6B26B,0 3px 0 #E39A4E}
+.tqm-wk span.now i{box-shadow:0 0 0 2.5px #26357A,0 3px 0 #1B2559}
+.tqm-wk small{font:800 12px var(--ui);color:#8A7A55}
+.tqm-wk span.now small{color:#26357A}
+.tqm-note{margin:2px 0 0;font:600 13.5px var(--ui);color:#7A5A2A}
+.tqm .stx-past{background:#fff;border:1.5px solid #EFD9A6;border-radius:18px;box-shadow:0 4px 0 #EAD9AE}
+.td-edit{align-self:center;opacity:.8;font-size:13px!important;background:none!important;border:0!important}
+.tqm-tile b{font-size:13.5px;white-space:nowrap}
 </style>
 </head>
 <body>
