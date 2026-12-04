@@ -11807,7 +11807,7 @@ function renderSummary() {
   $app.innerHTML = `<div class="topbar rtop2"><button class="backbtn" id="back" aria-label="${S.book ? 'Back to chapters' : 'Home'}">${ICON.back}</button><b class="rtop-t">${PT('Results', '結果')}</b><span class="rtop-sp"></span></div>
   <main class="pad results" data-view="${S.book ? 'books' : 'home'}">
     <div class="r-left">
-    ${willMoment ? (() => {
+    ${true ? (() => { // 4 Dec 2026: every results page uses the card (sets stopped early too)
       // 3 Dec 2026 (Philip): the same look as the question card and the results card: subject strip, "N of M right", a dot per question
       const us = S.units && S.units.length === 1 ? shortTitle(S.units[0].title) : S.title;
       const pill = S.book && S.book.subject ? `<span class="rc-subj" style="background:${subjectColour(S.book.subject, S.book.title)}">${esc(subj(S.book.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths'))}</span>` : '';
@@ -11816,6 +11816,8 @@ function renderSummary() {
       return `<section class="rcard"><div class="rc-strip">${pill}<span data-raw>${esc(us)}</span></div>
         <div class="rc-body">${String(us).includes(sessKind(S)) ? '' : `<span class="rc-kind">${esc(sessKind(S))}</span>`}
           <p class="rc-score"><b>${nRight}</b><span>${PT(`of ${qs.length} right`, `／${qs.length} 答對`)}</span></p>${dots}
+          ${S.endedEarly ? `<small class="rc-early">${PT(`Stopped after ${qs.length} question${qs.length === 1 ? '' : 's'}`, `做了 ${qs.length} 題後停止`)}</small>` : ''}
+          ${willMoment ? '' : `<div class="un3-say rc-say"><span class="un3-b" aria-hidden="true">${buddySVG(pct >= 70 ? 'happy' : 'think', 42)}</span><div class="un3-bub"><b>${esc(head)}</b><span>${esc(sub)}</span></div></div>`}
           ${cells.length > 1 ? `<div class="un3-stats rc-stats">${cells.map(([v, l]) => `<div><b>${v}</b><small>${l}</small></div>`).join('')}</div>` : cells.length ? `<small class="rc-marks">${PT(`${got} of ${total} mark${total === 1 ? '' : 's'}${nPart ? ` · ${nPart} partly right` : ''}`, `${total} 分中得 ${got} 分`)}</small>` : ''}${starsOn() && S.starNote ? `<p class="starnote">${starSVG(16)} ${esc(S.starNote)}</p>` : ''}</div></section>`;
     })() : false ? `<section class="rhero rslim ${band}">
       <div class="rslim-row"><div class="ring ${band}" style="--p:${pct}" role="img" aria-label="${pct}%"><span>${pct}%</span></div>
