@@ -4998,6 +4998,11 @@ main.qpaper{background-image:none!important;background-color:transparent!importa
 }
 /* the drag-to-resize line only shows while Buddy's chat is open */
 .sheet.fbside:not(.fbchat)>.side-grip{display:none!important}
+/* 4 Dec 2026 (Philip): big monitors — every page keeps a comfortable width, centred right of the menu, instead of
+   stretching rows and cards across the whole screen */
+@media (min-width:1500px){
+  html body[data-tab] .app,html body[data-tab] .app:has(> main),html body[data-tab] .app:has(> main.hwchat),html body[data-tab] .app:has(> main.waitpage),html body[data-tab] .app:has(.bookpage),html body[data-tab] .app:has(.results){max-width:1240px!important;margin-left:calc(220px + (100vw - 220px - 1240px) / 2)!important;margin-right:0!important}
+}
 </style>
 </head>
 <body>
