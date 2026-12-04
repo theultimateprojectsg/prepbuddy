@@ -4923,6 +4923,24 @@ main[data-view="practice"]{gap:14px!important}
 .addcover span:last-child{font-size:12px;color:var(--muted)}
 main[data-view="books"]:has(#addcover) #addbook{display:none!important}
 .c-next{max-height:calc(2 * 1.3em + 14px)}
+
+/* cover colour + sticker picker (book ⋯ menu) */
+.bkm-l2{display:block;margin-top:14px}
+.bkm-cols{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin:8px 0 6px}
+.bkm-col{width:100%;aspect-ratio:1;border-radius:50%;background:var(--cc);border:3px solid #fff;box-shadow:0 0 0 1.5px #E3E6EF;cursor:pointer;padding:0}
+.bkm-col.def{background:linear-gradient(135deg,var(--cc) 50%,#fff 50%)}
+.bkm-col.on{box-shadow:0 0 0 2.5px var(--ink,#1E2A5A)}
+.bkm-stks{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:14px}
+.bkm-stk{aspect-ratio:1;border-radius:10px;border:1.5px solid #EFD9A6;background:#FFF8E8;font-size:20px;display:grid;place-items:center;cursor:pointer;padding:0}
+.bkm-stk.on{border-color:var(--ink,#1E2A5A);background:#fff;box-shadow:0 0 0 1.5px var(--ink,#1E2A5A)}
+.c-stk{line-height:1;display:block}
+.bktop .bkdeco{margin-left:auto;margin-right:8px}.bktop .bkdeco+.bkmore{margin-left:0}
+.dk-top{display:flex;align-items:center;gap:14px;padding-right:40px}
+.dk-prev{display:grid;place-items:center;width:60px;height:78px;border-radius:5px 11px 11px 5px;background:linear-gradient(135deg,rgba(255,255,255,.18),rgba(0,0,0,.08)),var(--cc);flex:none;position:relative;box-shadow:0 3px 8px rgba(30,42,90,.18);transition:background .2s}
+.dk-prev::before{content:'';position:absolute;left:7px;top:0;bottom:0;width:2px;background:rgba(255,255,255,.4)}
+.dk-ic{background:rgba(255,255,255,.92);border-radius:10px;padding:5px;display:flex}
+.dk-h{display:flex;flex-direction:column;gap:3px;min-width:0}.dk-h .bkm-t{font-size:16px;line-height:1.25}
+.dkmenu .bkm-stks{margin-bottom:16px}.dkmenu #dkok{width:100%}
 </style>
 </head>
 <body>

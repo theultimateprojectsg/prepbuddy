@@ -1296,7 +1296,13 @@ async function go(v) {
 
 /* ---------- home ---------- */
 // Book colours: one per subject (used on the book page and in lists).
-function coverColour(b) { return subjectColour(b.subject, b.title); }
+function coverColour(b) { return b.cc || subjectColour(b.subject, b.title); }
+// The child can make a cover their own: a colour and a sticker (set from the book's ⋯ menu)
+// the cover label shows the book's own name: drop a leading subject word ("Math · PrepBuddy practice" → "PrepBuddy practice")
+const coverTitleOf = (b) => { const t = String(b.title || ''), m = t.match(/^\s*(maths?|mathematics|english(?: language)?|science|chinese|中文|數學|英文|常識)\s*[·:|-]\s*(.+)$/i); return m ? m[2] : t; };
+const COVER_COLS = ['#C0392B', '#D4582A', '#B7791F', '#2E8B57', '#1F8A8A', '#2F6FB5', '#5B4FC4', '#B83D7A', '#3B4252'];
+const COVER_STK = ['⭐', '🚀', '🦄', '🐱', '🐶', '🦖', '⚽', '🌈', '🎨', '🍩', '🔥', '🌸'];
+const coverIcon = (b, size, col) => (b.stk ? `<span class="c-stk" style="font-size:${Math.round(size * 0.95)}px" aria-hidden="true">${b.stk}</span>` : subjectIcon(b.subject, size, col, b.title));
 async function bookSummary(b) {
   const qs = (await store.getMany(b.units.map((u) => `qs:${b.id}:${u.id}`), [])).flat().filter((q) => q && !blocked(q));
   return { n: qs.length, sc: scoreOf(qs) };
@@ -3785,19 +3791,19 @@ async function renderBooks() {
   // A cover in the subject's colour. A book not started yet says "New" instead of a discouraging 0%.
   const prog = ({ sc, t }) => (sc || t ? `<b>${sc}%<small class="c-stage">${esc(masteryLabel(sc))}</small></b><span class="c-meter" aria-hidden="true"><i style="width:${sc}%"></i></span>` : `<span class="c-new">${W('New', '新')}</span>`);
   // the label shows the book's own name: drop a leading subject word ("Math · PrepBuddy practice" → "PrepBuddy practice")
-  const coverTitle = (b) => { const t = String(b.title || ''), m = t.match(/^\s*(maths?|mathematics|english(?: language)?|science|chinese|中文|數學|英文|常識)\s*[·:|-]\s*(.+)$/i); return m ? m[2] : t; };
+  const coverTitle = coverTitleOf;
   const recentTag = (b) => (b.id === recentId ? `<span class="c-recent">${W('Last used', '最近使用')}</span>` : '');
   // A spiral-bound textbook: cover in the subject's colour, a white title label, a wire coil down the left edge.
   const cover = (it) => { const { b } = it; return `<button class="bookcover tb" data-book="${esc(b.id)}" style="--cc:${coverColour(b)}" aria-label="${esc(b.title)}">
       ${recentTag(b)}<span class="tb-coil" aria-hidden="true"></span>
-      <span class="tb-top"><span class="c-sub" data-raw>${esc(b.subject ? subj(b.subject) : (b.library ? '' : W('My upload', '我上載的')))}${b.level ? `<span class="c-lv">${esc(b.level)}</span>` : ''}</span><span class="c-ic">${subjectIcon(b.subject, 22, null, b.title)}</span></span>
+      <span class="tb-top"><span class="c-sub" data-raw>${esc(b.subject ? subj(b.subject) : (b.library ? '' : W('My upload', '我上載的')))}${b.level ? `<span class="c-lv">${esc(b.level)}</span>` : ''}</span><span class="c-ic">${coverIcon(b, 22, null)}</span></span>
       <span class="tb-label"><span class="c-title" data-raw>${esc(coverTitle(b))}</span></span>
       <span class="c-foot"><span class="c-ch">${chN(b.units.length)}</span>${prog(it)}</span>
       ${it.next ? `<span class="c-next" role="button" data-next="${esc(b.id)}" data-raw>${W('Next', '下一步')}: ${esc(it.next)} ›</span>` : ''}
     </button>`; };
   // A row: spine in the subject colour, title, subject and level, and a progress ring.
   const row = (it) => { const { b, sc, t } = it; return `<button class="bkrow" data-book="${esc(b.id)}" aria-label="${esc(b.title)}, ${sc}%">
-      <span class="bkr-spine" style="background:${coverColour(b)}">${subjectIcon(b.subject, 20, '#FFFFFF', b.title)}</span>
+      <span class="bkr-spine" style="background:${coverColour(b)}">${coverIcon(b, 20, '#FFFFFF')}</span>
       <span class="bkr-main"><b data-raw>${esc(b.title)}</b><span class="bkr-meta"><span data-raw>${esc(b.subject ? subj(b.subject) : W('My upload', '我上載的'))}</span>${b.level ? ` · <span data-raw>${esc(b.level)}</span>` : ''} · ${chN(b.units.length)}${b.id === recentId ? ` · <span class="bkr-recent">${W('Last used', '最近使用')}</span>` : ''}</span></span>
       ${sc || t ? `<span class="bkr-ring" style="--p:${sc};--c:${coverColour(b)}"><span>${sc}%</span></span>` : `<span class="c-new on-light">${W('New', '新')}</span>`}
       <span class="bkr-go" aria-hidden="true">›</span>
@@ -6079,7 +6085,7 @@ async function renderBook(bookId) {
       </div>
     </section>`;
   $app.innerHTML = `
-    <div class="topbar rtop2 bktop"><button class="backbtn" id="bkback" aria-label="${PT('Back to my books', '返回我的課本')}">${ICON.back}</button><b class="rtop-t bk-where">${book.subject ? `<i class="bk-dot" style="background:${subjectColour(book.subject, book.title)}" aria-hidden="true"></i>${esc(subj(book.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths'))}` : esc(shortTitle(book.title))}${book.level ? `<span class="bk-lvl2">· ${esc(book.level)}</span>` : ''}</b><button class="backbtn bkmore" id="bkmore" aria-label="${PT('About this book', '關於這本書')}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r="1.1" fill="currentColor" stroke="none"/></svg></button></div>
+    <div class="topbar rtop2 bktop"><button class="backbtn" id="bkback" aria-label="${PT('Back to my books', '返回我的課本')}">${ICON.back}</button><b class="rtop-t bk-where">${book.subject ? `<i class="bk-dot" style="background:${subjectColour(book.subject, book.title)}" aria-hidden="true"></i>${esc(subj(book.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths'))}` : esc(shortTitle(book.title))}${book.level ? `<span class="bk-lvl2">· ${esc(book.level)}</span>` : ''}</b><button class="backbtn bkmore bkdeco" id="bkdeco" aria-label="${PT('Decorate the cover', '設計封面')}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.8-1.7H17a4 4 0 0 0 4-4c0-4.6-4-8.2-9-8.2z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="15" cy="7" r="1.2"/></svg></button><button class="backbtn bkmore" id="bkmore" aria-label="${PT('About this book', '關於這本書')}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r="1.1" fill="currentColor" stroke="none"/></svg></button></div>
     <div class="bookpage">
   <div class="bk-head-m">${head}</div>
   <main class="bk-main stack g14">
@@ -6142,6 +6148,25 @@ async function renderBook(bookId) {
     const close = () => w.remove();
     w.onclick = (e) => { if (e.target === w) close(); }; w.querySelector('#bmx').onclick = close;
     w.querySelector('#bmrm').onclick = () => { close(); confirmRemove(book); };
+  };
+  // 🎨: the child makes the cover their own — a colour and a sticker, with a live preview
+  document.getElementById('bkdeco').onclick = () => {
+    const w = document.createElement('div'); w.className = 'cdlg-wrap';
+    const prev = () => `<span class="dk-prev" style="--cc:${coverColour(book)}"><span class="dk-ic">${coverIcon(book, 26, null)}</span></span>`;
+    w.innerHTML = `<div class="cdlg bkmenu dkmenu" role="dialog" aria-modal="true"><button class="mo-x" id="dkx" aria-label="${PT('Close', '關閉')}">✕</button>
+      <div class="dk-top"><span id="dkp">${prev()}</span><span class="dk-h"><small class="bkm-l">${PT('Make the cover yours', '設計你的封面')}</small><b class="bkm-t" data-raw>${esc(coverTitleOf(book))}</b></span></div>
+      <small class="bkm-l bkm-l2">${PT('Colour', '顏色')}</small>
+      <div class="bkm-cols" role="group" aria-label="${PT('Cover colour', '封面顏色')}"><button class="bkm-col def${book.cc ? '' : ' on'}" data-cc="" style="--cc:${subjectColour(book.subject, book.title)}" aria-label="${PT('Subject colour', '科目顏色')}"></button>${COVER_COLS.map((c) => `<button class="bkm-col${book.cc === c ? ' on' : ''}" data-cc="${c}" style="--cc:${c}" aria-label="${c}"></button>`).join('')}</div>
+      <small class="bkm-l bkm-l2">${PT('Sticker', '貼紙')}</small>
+      <div class="bkm-stks" role="group" aria-label="${PT('Sticker', '貼紙')}"><button class="bkm-stk${book.stk ? '' : ' on'}" data-stk="" aria-label="${PT('Subject icon', '科目圖示')}">${subjectIcon(book.subject, 20, null, book.title)}</button>${COVER_STK.map((k) => `<button class="bkm-stk${book.stk === k ? ' on' : ''}" data-stk="${k}">${k}</button>`).join('')}</div>
+      <button class="btn" id="dkok">${PT('Done', '完成')}</button></div>`;
+    document.body.appendChild(w);
+    const close = () => w.remove();
+    w.onclick = (e) => { if (e.target === w) close(); }; w.querySelector('#dkx').onclick = close; w.querySelector('#dkok').onclick = close;
+    const deco = async (k, v, sel, btn) => { if (v) book[k] = v; else delete book[k]; await saveBook(book);
+      w.querySelectorAll(sel).forEach((x) => x.classList.toggle('on', x === btn)); w.querySelector('#dkp').innerHTML = prev(); };
+    w.querySelectorAll('.bkm-col').forEach((x) => (x.onclick = () => deco('cc', x.dataset.cc, '.bkm-col', x)));
+    w.querySelectorAll('.bkm-stk').forEach((x) => (x.onclick = () => deco('stk', x.dataset.stk, '.bkm-stk', x)));
   };
   $app.querySelectorAll('.bk2-boost').forEach((x) => (x.onclick = () => runScopeNext({ b: book.id, ids: null })));
   { const ms = document.getElementById('master'); if (ms) ms.onclick = () => scopePlan({ b: book.id, ids: [...pick.ids] }); }
