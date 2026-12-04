@@ -4668,6 +4668,13 @@ main.today .greet .gr-row{padding:0!important}
 /* Results card: marks and sections as one stat bar */
 .rc-stats{width:100%;max-width:330px;margin-top:4px}
 .rc-stats b{font-size:18px}
+/* Score strip (4 Dec): one segment per question, like the progress bar during the set; works for any length */
+.mo-dots,.rc-dots{width:min(calc(100vw - 90px),330px)!important;gap:4px!important;padding:8px 10px!important;align-items:center}
+.mo-dots i,.rc-dots i{flex:1 1 0!important;max-width:none!important;min-width:2px!important;height:8px!important;aspect-ratio:auto!important;border-radius:4px!important}
+.mo-dots:has(i:nth-child(21)),.rc-dots:has(i:nth-child(21)){gap:3px!important}
+.mo-dots:has(i:nth-child(31)),.rc-dots:has(i:nth-child(31)){gap:2px!important}
+.mo-dots i{transform:scaleY(.2)}
+@keyframes moDot{to{opacity:1;transform:none}}
 </style>
 </head>
 <body>

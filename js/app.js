@@ -5335,7 +5335,7 @@ async function moment(o) {
   const face = o.tone ? ({ great: 'done', ok: 'smile', tough: 'sad' }[tone] || o.face || 'happy') : o.face || 'happy';
   const starN = o.dots ? (o.chips || []).find((c) => c && c[0] === 'star') : null;
   const hero = o.dots ? `<div class="mo-score" role="img" aria-label="${o.score[0]} of ${o.score[1]} right"><p class="mo-sline"><b class="pp-n" data-from="0" data-to="${o.score[0]}">0</b><span>${PT(`of ${o.score[1]} right`, `／${o.score[1]} 答對`)}</span>${starN ? `<span class="mo-star">${starN[1]}</span>` : ''}</p>
-      ${o.dots.length <= 20 ? `<span class="mo-dots" aria-hidden="true" style="--n:${o.dots.length}">${o.dots.map((d, k) => `<i class="${d}" style="animation-delay:${0.35 + k * 0.06}s"></i>`).join('')}</span>` : ''}</div>`
+      ${o.dots.length ? `<span class="mo-dots" aria-hidden="true" style="--n:${o.dots.length}">${o.dots.map((d, k) => `<i class="${d}" style="animation-delay:${0.35 + k * 0.06}s"></i>`).join('')}</span>` : ''}</div>`
     : o.hero && o.hero.pct != null
     ? `<div class="mo-ring" style="--p:${o.hero.pct}" role="img" aria-label="${o.hero.pct}%"><span><i class="mo-pct"><b class="pp-n" data-from="0" data-to="${o.hero.pct}">0</b>%</i>${o.hero.txt ? `<small>${o.hero.txt}</small>` : ''}</span></div>`
     : `<div class="win-ico mo-ico">${(o.hero && o.hero.icon) || '🎉'}</div>`;
@@ -11793,7 +11793,7 @@ function renderSummary() {
       // 3 Dec 2026 (Philip): the same look as the question card and the results card: subject strip, "N of M right", a dot per question
       const us = S.units && S.units.length === 1 ? shortTitle(S.units[0].title) : S.title;
       const pill = S.book && S.book.subject ? `<span class="rc-subj" style="background:${subjectColour(S.book.subject, S.book.title)}">${esc(subj(S.book.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths'))}</span>` : '';
-      const dots = qs.length <= 20 ? `<div class="rc-dots" aria-hidden="true" style="--n:${qs.length}">${qs.map((q, k) => `<i class="${(S.got[k] || 0) >= marksOf(q) ? 'ok' : (S.got[k] || 0) > 0 ? 'part' : 'no'}"></i>`).join('')}</div>` : '';
+      const dots = qs.length ? `<div class="rc-dots" aria-hidden="true" style="--n:${qs.length}">${qs.map((q, k) => `<i class="${(S.got[k] || 0) >= marksOf(q) ? 'ok' : (S.got[k] || 0) > 0 ? 'part' : 'no'}"></i>`).join('')}</div>` : '';
       const cells = (total !== qs.length || nPart || secCells.length) ? [[`${got}/${total}`, PT('marks', '分')], ...secCells] : [];
       return `<section class="rcard"><div class="rc-strip">${pill}<span data-raw>${esc(us)}</span></div>
         <div class="rc-body">${String(us).includes(sessKind(S)) ? '' : `<span class="rc-kind">${esc(sessKind(S))}</span>`}
