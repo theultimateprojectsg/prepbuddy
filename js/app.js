@@ -6936,7 +6936,7 @@ function chapterSheet(book, c) {
   // the other options and the steps as compact white cards (the difficulty ladder became the "level" stat)
   const pill = book.subject ? `<span class="rc-subj" style="background:${subjectColour(book.subject, book.title)}">${esc(subj(book.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths'))}</span>` : '';
   const col = c.pct >= 80 ? '#1E9A5C' : c.pct >= 40 ? '#B87A0A' : c.done ? '#D4582A' : 'var(--muted)';
-  const stats = [[`${c.pct}%`, PT('known', '掌握')], [`${steps.length - left}/${steps.length}`, PT('steps done', '步完成')], ...(c.done >= 5 ? [[`<span class="un3-lv lv${c.lvNow}">${[1, 2, 3, 4].map((k) => `<i class="${k <= c.lvNow ? 'on' : ''}"></i>`).join('')}</span>${LV[c.lvNow - 1]}`, PT('level now', '現在程度')]] : [])];
+  const stats = [[`${c.pct}%`, PT('of the chapter known', '這一章已掌握')], ...(c.done >= 5 ? [[`<span class="un3-lv lv${c.lvNow}">${[1, 2, 3, 4].map((k) => `<i class="${k <= c.lvNow ? 'on' : ''}"></i>`).join('')}</span>${LV[c.lvNow - 1]}`, PT('questions Buddy gives you now', 'Buddy 現在出的題目程度')]] : [])];
   const dot = { done: '✓', part: '', todo: '' };
   box.innerHTML = `<div class="cdlg un3 cs3" role="dialog" aria-modal="true" aria-labelledby="chs-t">
     <div class="un3-strip">${pill}<span class="un3-up">${PT('Chapter', '章節')}</span><button class="un-x chs-x" aria-label="${PT('Close', '關閉')}">✕</button></div>
