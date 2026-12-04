@@ -5147,9 +5147,16 @@ main.qpaper{background-image:none!important;background-color:transparent!importa
 }
 /* an opened right answer shows the whole question below, so the cut-off line in its header goes quiet */
 .rrow.rtog.open:has(.rfix .rfx-q)>.rtext{visibility:hidden}
-.colsum{display:inline-flex;align-self:flex-start;min-width:120px;flex-direction:column;align-items:stretch;margin:6px 0 10px 4px;padding:10px 16px 8px;background:#fff;border:1.5px solid #EFD9A6;border-radius:12px;font:600 20px/1.35 ui-monospace,'SF Mono',Menlo,Consolas,monospace;color:var(--ink)}
-.colsum .cs-row{display:flex;gap:10px;justify-content:space-between}.colsum .cs-op{min-width:1ch;color:#A1520A}
-.colsum .cs-line{border-top:2px solid var(--ink);margin-top:4px;height:6px}
+.colsum-wrap{margin:6px 0 10px;display:inline-flex;flex-direction:column;align-self:flex-start;gap:4px}
+.colsum-wrap figcaption{font:700 12px var(--ui);letter-spacing:.04em;text-transform:uppercase;color:#A1520A}
+.colsum{display:inline-flex;flex-direction:column;padding:10px 14px;background:#fff;border:1.5px solid #EFD9A6;border-radius:12px;font:700 22px/1 ui-monospace,'SF Mono',Menlo,Consolas,monospace;color:var(--ink)}
+.colsum .cs-row{display:flex;align-items:center}
+.colsum .cs-op{width:26px;color:#A1520A;text-align:left}
+.colsum .cs-c{width:30px;height:36px;display:grid;place-items:center;border-left:1px dashed #E8DCC0}
+.colsum .cs-c:last-child{border-right:1px dashed #E8DCC0}
+.colsum .cs-c.dot{width:16px}
+.colsum .cs-line{border-top:2.5px solid var(--ink);margin:4px 0 2px 26px}
+.colsum .cs-res .cs-c{color:#B3342B}
 </style>
 </head>
 <body>

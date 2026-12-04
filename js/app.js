@@ -303,13 +303,16 @@ function writtenStem(q) {
 // font, digits lined up, with the line underneath — not two left-aligned lines. Lined up on the decimal point, unless
 // the question is about lining up the last digits (then flush right, the way the child in the question did it).
 const SUM_LINE = /^\s*([+\-−×x÷])?\s*(\d[\d,]*(?:\.\d+)?)\s*$/;
-function columnSumHTML(rows, byLast) {
+function columnSumHTML(rows, byLast, res, who) {
   const p = rows.map((l) => { const m = l.match(SUM_LINE); return { op: m[1] ? m[1].replace('-', '−').replace('x', '×') : '', n: m[2] }; });
-  const dec = !byLast && p.some((r) => r.n.includes('.'));
-  const intW = Math.max(...p.map((r) => r.n.split('.')[0].length)), frW = dec ? Math.max(...p.map((r) => (r.n.split('.')[1] || '').length)) : 0;
-  const W = dec ? intW + 1 + frW : Math.max(...p.map((r) => r.n.length));
+  const all = res ? [...p, { op: '', n: res, res: true }] : p;
+  const dec = !byLast && all.some((r) => r.n.includes('.'));
+  const intW = Math.max(...all.map((r) => r.n.split('.')[0].length)), frW = dec ? Math.max(...all.map((r) => (r.n.split('.')[1] || '').length)) : 0;
+  const W = dec ? intW + 1 + frW : Math.max(...all.map((r) => r.n.length));
   const cell = (r) => { if (!dec) return r.n.padStart(W, ' '); const [a, b = ''] = r.n.split('.'); return (a.padStart(intW, ' ') + (r.n.includes('.') ? '.' : ' ') + b.padEnd(frW, ' ')); };
-  return `<div class="colsum" role="img" aria-label="${esc(p.map((r) => `${r.op} ${r.n}`).join(' '))}">${p.map((r, i) => `<div class="cs-row${i === p.length - 1 ? ' last' : ''}"><span class="cs-op">${r.op || '&nbsp;'}</span><span class="cs-n">${esc(cell(r)).replace(/ /g, '&nbsp;')}</span></div>`).join('')}<div class="cs-line"></div></div>`;
+  // one box per digit, so it's plain which digits sit in the same column
+  const row = (r, cls) => `<div class="cs-row ${cls}"><span class="cs-op">${r.op || ''}</span>${[...cell(r)].map((ch) => `<span class="cs-c${ch === '.' ? ' dot' : ch === ' ' ? ' sp' : ''}">${ch === ' ' ? '' : esc(ch)}</span>`).join('')}</div>`;
+  return `<figure class="colsum-wrap">${who ? `<figcaption>${esc(who)}</figcaption>` : ''}<div class="colsum" style="--w:${W}" role="img" aria-label="${esc(all.map((r) => `${r.op} ${r.n}`).join(' '))}">${p.map((r) => row(r, '')).join('')}<div class="cs-line"></div>${res ? row({ op: '', n: res }, 'cs-res') : ''}</div></figure>`;
 }
 function renderStem(stem, cls = 'stem') {
   if (!stem) return '';
@@ -320,7 +323,11 @@ function renderStem(stem, cls = 'stem') {
       else { txt.push(L[i]); i++; }
     }
     if (found) { if (txt.length) out.push([0, txt.join('\n')]); const byLast = /last digit|right-hand digit|lines? up the end/i.test(stem);
-      return out.map(([k, v]) => (k ? columnSumHTML(v, byLast) : v.trim() ? renderStem0(v, cls) : '')).join(''); } }
+      // a child's working: show their answer under the line, and whose working it is
+      const rm = String(stem).match(/\b(?:gets|got|writes|wrote)\s+(\d[\d,]*(?:\.\d+)?)\s+as\s+(?:her|his|their|the)\s+answer/i);
+      const wm = String(stem).match(/^\s*([A-Z][a-z]+)\s+(?:adds|subtracts|multiplies|divides|works|worked|added|subtracted|writes|wrote|does|did)\b/);
+      const who = rm && wm ? (LANG === 'zh' ? `${wm[1]} 的算式` : `${wm[1]}’s working`) : '';
+      return out.map(([k, v]) => (k ? columnSumHTML(v, byLast, rm ? rm[1] : '', who) : v.trim() ? renderStem0(v, cls) : '')).join(''); } }
   return renderStem0(stem, cls);
 }
 function renderStem0(stem, cls = 'stem') {
