@@ -5145,6 +5145,8 @@ main.qpaper{background-image:none!important;background-color:transparent!importa
 @media (min-width:1500px){
   .cdlg.cs3,.cdlg.cs2,.cdlg.mo-card,.cdlg.sc-card,.cdlg.un3,.cdlg.upnext,.cdlg.tp,.cdlg.rdlg,.cdlg.gl-dlg,.cdlg.twiz,.cdlg.pp-card,.cdlg.rp-sheet{max-width:720px!important}
 }
+/* an opened right answer shows the whole question below, so the cut-off line in its header goes quiet */
+.rrow.rtog.open:has(.rfix .rfx-q)>.rtext{visibility:hidden}
 </style>
 </head>
 <body>

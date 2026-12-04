@@ -11819,7 +11819,7 @@ function renderSummary() {
       const line = (good, alsoOk, mine, ok, lab = '') => `<div class="rfx-line ${ok ? 'ok' : 'no'}">${lab ? `<span class="rfx-pl">${lab}</span>` : ''}<span class="rfx-ic" aria-hidden="true">${ok ? '✓' : '✗'}</span><span class="rfx-a" data-keep>${ok ? `<b>${mine || good}</b>` : `${mine ? `<s>${mine}</s>` : `<i>${ZZ('blank', '未作答')}</i>`}<span class="rfx-arr" aria-hidden="true">→</span><b>${good}</b>`}${!ok && alsoOk ? `<em>${ZZ('also OK', '亦接受')}: ${alsoOk}</em>` : ''}</span></div>`;
       if (choiceType(q) && Array.isArray(q.options)) {
         const L = q.correct_option, oi = 'ABCD'.indexOf(L), mine = S.answers && S.answers[k];
-        if (oi >= 0) lines.push(line(`${L}. ${esc(plain(q.options[oi]))}`, '', mine && 'ABCD'.indexOf(mine) >= 0 ? mine : '', full)); // 4 Dec: just the letter picked; the right answer in full
+        if (oi >= 0) lines.push(line(`${L}. ${esc(plain(q.options[oi]))}`, '', !full && mine && 'ABCD'.indexOf(mine) >= 0 ? mine : '', full)); // right: the answer in full ("✓ B. Machine A"), not just the letter // 4 Dec: just the letter picked; the right answer in full
       } else if (Array.isArray(q.parts)) {
         const tk = (S.ticks && S.ticks[k]) || [], my = (S.answers && S.answers[k]) || [];
         q.parts.forEach((p, pi) => {
