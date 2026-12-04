@@ -299,7 +299,31 @@ function writtenStem(q) {
   }
   return stem;
 }
+// 4 Dec 2026 (Philip): a written sum in a question ("2.8" over "+ 1.35") is drawn as a real column sum in a fixed-width
+// font, digits lined up, with the line underneath — not two left-aligned lines. Lined up on the decimal point, unless
+// the question is about lining up the last digits (then flush right, the way the child in the question did it).
+const SUM_LINE = /^\s*([+\-−×x÷])?\s*(\d[\d,]*(?:\.\d+)?)\s*$/;
+function columnSumHTML(rows, byLast) {
+  const p = rows.map((l) => { const m = l.match(SUM_LINE); return { op: m[1] ? m[1].replace('-', '−').replace('x', '×') : '', n: m[2] }; });
+  const dec = !byLast && p.some((r) => r.n.includes('.'));
+  const intW = Math.max(...p.map((r) => r.n.split('.')[0].length)), frW = dec ? Math.max(...p.map((r) => (r.n.split('.')[1] || '').length)) : 0;
+  const W = dec ? intW + 1 + frW : Math.max(...p.map((r) => r.n.length));
+  const cell = (r) => { if (!dec) return r.n.padStart(W, ' '); const [a, b = ''] = r.n.split('.'); return (a.padStart(intW, ' ') + (r.n.includes('.') ? '.' : ' ') + b.padEnd(frW, ' ')); };
+  return `<div class="colsum" role="img" aria-label="${esc(p.map((r) => `${r.op} ${r.n}`).join(' '))}">${p.map((r, i) => `<div class="cs-row${i === p.length - 1 ? ' last' : ''}"><span class="cs-op">${r.op || '&nbsp;'}</span><span class="cs-n">${esc(cell(r)).replace(/ /g, '&nbsp;')}</span></div>`).join('')}<div class="cs-line"></div></div>`;
+}
 function renderStem(stem, cls = 'stem') {
+  if (!stem) return '';
+  { const L = String(stem).split('\n'); let i = 0, out = [], txt = [], found = false;
+    while (i < L.length) {
+      let j = i; while (j < L.length && SUM_LINE.test(L[j])) j++;
+      if (j - i >= 2 && L.slice(i + 1, j).some((l) => /^\s*[+\-−×x÷]/.test(l))) { found = true; if (txt.length) out.push([0, txt.join('\n')]); txt = []; out.push([1, L.slice(i, j)]); i = j; }
+      else { txt.push(L[i]); i++; }
+    }
+    if (found) { if (txt.length) out.push([0, txt.join('\n')]); const byLast = /last digit|right-hand digit|lines? up the end/i.test(stem);
+      return out.map(([k, v]) => (k ? columnSumHTML(v, byLast) : v.trim() ? renderStem0(v, cls) : '')).join(''); } }
+  return renderStem0(stem, cls);
+}
+function renderStem0(stem, cls = 'stem') {
   if (!stem) return '';
   // Tables (pipe rows) keep the old handling.
   if (!/\|.*\|/.test(stem)) {
