@@ -304,15 +304,21 @@ function writtenStem(q) {
 // the question is about lining up the last digits (then flush right, the way the child in the question did it).
 const SUM_LINE = /^\s*([+\-−×x÷])?\s*(\d[\d,]*(?:\.\d+)?)\s*$/;
 function columnSumHTML(rows, byLast, res, who) {
-  const p = rows.map((l) => { const m = l.match(SUM_LINE); return { op: m[1] ? m[1].replace('-', '−').replace('x', '×') : '', n: m[2] }; });
-  const all = res ? [...p, { op: '', n: res, res: true }] : p;
-  const dec = !byLast && all.some((r) => r.n.includes('.'));
-  const intW = Math.max(...all.map((r) => r.n.split('.')[0].length)), frW = dec ? Math.max(...all.map((r) => (r.n.split('.')[1] || '').length)) : 0;
-  const W = dec ? intW + 1 + frW : Math.max(...all.map((r) => r.n.length));
-  const cell = (r) => { if (!dec) return r.n.padStart(W, ' '); const [a, b = ''] = r.n.split('.'); return (a.padStart(intW, ' ') + (r.n.includes('.') ? '.' : ' ') + b.padEnd(frW, ' ')); };
-  // one box per digit, so it's plain which digits sit in the same column
-  const row = (r, cls) => `<div class="cs-row ${cls}"><span class="cs-op">${r.op || ''}</span>${[...cell(r)].map((ch) => `<span class="cs-c${ch === '.' ? ' dot' : ch === ' ' ? ' sp' : ''}">${ch === ' ' ? '' : esc(ch)}</span>`).join('')}</div>`;
-  return `<figure class="colsum-wrap">${who ? `<figcaption>${esc(who)}</figcaption>` : ''}<div class="colsum" style="--w:${W}" role="img" aria-label="${esc(all.map((r) => `${r.op} ${r.n}`).join(' '))}">${p.map((r) => row(r, '')).join('')}<div class="cs-line"></div>${res ? row({ op: '', n: res }, 'cs-res') : ''}</div></figure>`;
+  // 4 Dec 2026 (Philip): the decimal point is not a column of its own — it sits on the line between two digit boxes,
+  // so every box is a digit and digits in the same column are plainly the same place (or, in a lined-up-wrong
+  // question, plainly not)
+  const p = rows.map((l) => { const m = l.match(SUM_LINE); return { op: m[1] ? m[1].replace('-', '−').replace('x', '×') : '', n: m[2].replace(/,/g, '') }; });
+  const all = res ? [...p, { op: '', n: res.replace(/,/g, '') }] : p;
+  const parts = (n) => { const [a2, b2 = ''] = n.split('.'); return { i: a2, f: b2, d: n.includes('.') }; };
+  const dec = !byLast;
+  const intW = Math.max(...all.map((r) => parts(r.n).i.length)), frW = Math.max(...all.map((r) => parts(r.n).f.length));
+  const W = dec ? intW + frW : Math.max(...all.map((r) => parts(r.n).i.length + parts(r.n).f.length));
+  const cells = (r) => { const x = parts(r.n), digs = [...x.i, ...x.f]; const dotAt = x.d ? x.i.length - 1 : -1; // dot after this digit
+    const lead = dec ? intW - x.i.length : W - digs.length;
+    return Array.from({ length: W }, (_, k) => { const j = k - lead; const ch = j >= 0 && j < digs.length ? digs[j] : '';
+      return `<span class="cs-c${j === dotAt ? ' dotR' : ''}">${esc(ch)}</span>`; }).join(''); };
+  const row = (r, cls) => `<div class="cs-row ${cls}"><span class="cs-op">${r.op || ''}</span>${cells(r)}</div>`;
+  return `<figure class="colsum-wrap">${who ? `<figcaption>${esc(who)}</figcaption>` : ''}<div class="colsum" role="img" aria-label="${esc(all.map((r) => `${r.op} ${r.n}`).join(' '))}">${p.map((r) => row(r, '')).join('')}<div class="cs-line"></div>${res ? row({ op: '', n: res }, 'cs-res') : ''}</div></figure>`;
 }
 function renderStem(stem, cls = 'stem') {
   if (!stem) return '';

@@ -5157,6 +5157,10 @@ main.qpaper{background-image:none!important;background-color:transparent!importa
 .colsum .cs-c.dot{width:16px}
 .colsum .cs-line{border-top:2.5px solid var(--ink);margin:4px 0 2px 26px}
 .colsum .cs-res .cs-c{color:#B3342B}
+.colsum .cs-c{position:relative}
+.colsum .cs-c.dotR::after{content:'';position:absolute;right:-4px;bottom:7px;width:7px;height:7px;border-radius:50%;background:currentColor;z-index:1}
+.colsum .cs-c{border-left:1.5px solid #F1E6CB!important;width:32px}.colsum .cs-c:last-child{border-right:1.5px solid #F1E6CB!important}
+.colsum .cs-c.dotR::after{right:-5px;width:8px;height:8px}
 </style>
 </head>
 <body>
