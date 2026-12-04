@@ -3516,7 +3516,7 @@ async function renderHome() {
     ${comboHTML ? '' : testHTML}
     ${'' /* Also for tonight removed 27 Nov */}
   </main>
-  <aside class="coach" id="coach" aria-label="Study coach"><button class="tutor-cta coach-cta" id="coachOpen" type="button">${buddySVG('happy', 30)}<span>${LANG === 'zh' ? '問 Buddy：你的溫習教練' : 'Ask Buddy, your study coach'}</span><span aria-hidden="true" class="tc-go">›</span></button>${coachHTML()}</aside>${footerHTML()}`;
+  ${'' /* 4 Dec 2026 (Philip): no coach panel beside Today on laptops either; Buddy is the floating button, as on phones */}${footerHTML()}`;
   { const co = document.getElementById('coachOpen'); if (co) co.onclick = () => { document.getElementById('coach').classList.remove('folded'); const q = document.getElementById('coachQ'); if (q) q.focus({ preventScroll: true }); document.getElementById('coach').scrollIntoView({ block: 'start', behavior: 'smooth' }); }; }
   bindHomeCommon();
   { const n = document.getElementById('glNext'); if (n) n.onclick = () => { const r = $app.querySelector('.ms-item.is-next .ms-go') || $app.querySelector('.ms-item .ms-go'); if (r) r.click(); }; }
@@ -10663,6 +10663,7 @@ function qSide(q) {
     : mcq ? ['Pick an answer', 'You’ll see straight away if it’s right, with the explanation here.']
     : ['Write your answer', 'When you press Mark my answer, your marks and feedback show here.'];
   const keys = mcq ? '<span class="qkeys" aria-hidden="true"><kbd>A</kbd><kbd>B</kbd><kbd>C</kbd><kbd>D</kbd> to choose · <kbd>Enter</kbd> for next</span>' : '';
+  if (preTutorInSide(q) && tutorFolded(q)) return `<aside class="qside qs-bud"><div class="un3-say qs-say"><span class="un3-b" aria-hidden="true">${buddySVG('happy', 44)}</span><div class="un3-bub"><b>${PT('Stuck? Ask me.', '卡住了？問我。')}</b><span>${PT('I can explain what the question means or give a hint, without giving the answer away.', '我可以解釋題目意思或給提示，但不會說出答案。')}</span></div></div>${tutorCTA(PT('Ask Buddy', '問 Buddy'))}${keys}</aside>`;
   if (preTutorInSide(q)) return `<aside class="qside chatside">${preTutorHTML(q)}${keys}</aside>`;
   return `<aside class="qside"><b>${t}</b><span>${d}</span>${keys}</aside>`;
 }
@@ -10681,13 +10682,15 @@ const tutorCTA = (label) => `<button class="tutor-cta" id="tutorOpen" type="butt
 function tutorFolded(q) {
   // 3 Dec 2026 (Philip): on phones, Buddy is one button before answering, so the question and answer come first.
   // After answering, the result panel has its own Ask Buddy button.
-  if (!phoneQ()) return false;
+  // 4 Dec 2026 (Philip): laptops too — Buddy opens when tapped, the question comes first
   const c = chatOf(); if (c.shown || c.msgs.length) return false;
   return S.phase !== 'revealed';
 }
 function bindTutorCTA(q, cls) {
   const b = document.getElementById('tutorOpen'); if (!b) return;
-  b.onclick = () => { chatOf().shown = true; const d = document.createElement('div'); d.className = cls; d.id = 'tutor'; d.innerHTML = tutorHTML(q); b.replaceWith(d); bindTutor(q); const i = d.querySelector('input, textarea'); d.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
+  b.onclick = () => { chatOf().shown = true; const d = document.createElement('div'); d.className = cls; d.id = 'tutor'; d.innerHTML = tutorHTML(q);
+    const side = b.closest('.qside'); if (side) { side.classList.remove('qs-bud'); side.classList.add('chatside'); side.querySelectorAll('.qs-say').forEach((x) => x.remove()); }
+    b.replaceWith(d); bindTutor(q); const i = d.querySelector('input, textarea'); d.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
 }
 
 // In mixed sets (reviews, mistakes, weak spots) say where each question is from, and for reviews when it was last seen
@@ -10734,7 +10737,7 @@ function renderQuestion() {
   qCardHead(q);
   { const ki = document.getElementById('qkindic'), kk = setKindInfo(); if (ki && kk) ki.onclick = () => { document.querySelectorAll('.cheer-bub').forEach((x) => x.remove()); cheerBubble([`${kk[0]} ${kk[1]}`, kk[2]], false, 5000); }; }
   // Phones: the subject and chapter become a strip across the top of the question card
-  { const c = $app.querySelector('main.qpaper .qcard'), k = $app.querySelector('main.qpaper > .qkind'); if (c && k && phoneQ()) { k.classList.add('qstrip'); c.prepend(k); } }
+  { const c = $app.querySelector('main.qpaper .qcard'), k = $app.querySelector('main.qpaper > .qkind'); if (c && k) { k.classList.add('qstrip'); c.prepend(k); } }
   fitKind();
   // Phones: Mark my answer comes straight after the answer, then Buddy underneath
   if (phoneQ() && S.phase !== 'revealed') { const chk = document.getElementById('check') || document.getElementById('later'), t = document.getElementById('tutorOpen') || document.querySelector('main .tutor.pre'); if (chk && t && !chk.closest('main')) chk.parentElement.appendChild(t); }
@@ -10976,6 +10979,17 @@ function liftActions() {
   }
   const main = $app.querySelector(':scope > main.qpaper'), sheet = $app.querySelector(':scope > .sheet');
   if (!main || !sheet) return;
+  // 4 Dec 2026 (Philip): laptops get the phone's answer panel (green or warm red, tick or bulb, "How it's done",
+  // Buddy folded into one button) in the right-hand column
+  { const vd = sheet.querySelector('.verdict');
+    if (vd && !sheet.querySelector('.fbhead')) {
+      const good = vd.classList.contains('ok'); sheet.classList.add('fbsheet', 'fbside', good ? 'good' : 'bad');
+      const head = document.createElement('div'); head.className = 'fbhead';
+      head.innerHTML = `<span class="fbicon" aria-hidden="true">${good ? '✓' : '💡'}</span>`; vd.before(head); head.appendChild(vd);
+      const ex = sheet.querySelector('.expl-box'); if (ex && !ex.querySelector('.expl-h, .fblab')) ex.insertAdjacentHTML('afterbegin', `<b class="fblab">${good ? PT('How it’s done', '點樣計') : PT('How to get it', '點樣計')}</b>`);
+      const tu = sheet.querySelector('#tutor');
+      if (tu && !tu.querySelector('.tmsg')) { tu.style.display = 'none'; const ab = document.createElement('button'); ab.type = 'button'; ab.className = 'fbask'; ab.innerHTML = `${buddySVG('happy', 24)}<span>${PT('Ask Buddy about this question', '問 Buddy 關於這題')}</span>`; ab.onclick = () => { tu.style.display = ''; ab.remove(); sheet.classList.add('fbchat'); }; tu.before(ab); }
+    } }
   const next = sheet.querySelector(':scope > #next'), rb = sheet.querySelector('#rbox');
   if (!next && !rb) return;
   const box = document.createElement('div'); box.className = 'qafter';

@@ -4144,7 +4144,7 @@ main.today .greet .gr-row{padding:0!important}
 
 /* Phones: question cards (3 Dec 2026). The question sits on its own white card, the choices are chunky tappable
    tiles, and the result slides up as a coloured panel (green when right, warm red when not) with Next on it. */
-@media (max-width:1023px){
+@media all{
   .qpaper .qcard{background:#FFFFFF;border:1px solid #E6EAF3;border-radius:22px;padding:18px 18px 16px;box-shadow:0 8px 24px rgba(30,42,90,.07);display:flex;flex-direction:column;gap:12px}
   .qpaper .qcard .qfig{margin:0}
   .qpaper .qkind{margin:0;font-size:12px}
@@ -4231,7 +4231,7 @@ main.today .greet .gr-row{padding:0!important}
 .part>.ph.qh-moved{display:none}
 
 /* Phones (3 Dec 2026, Philip): smaller, cleaner type on the question screen, and a pale warm question card */
-@media (max-width:1023px){
+@media all{
   .qpaper .qkind>span{font-size:13px}
   .qpaper .qkind>b{font-size:10.5px;padding:2px 8px}
   .qpaper .q,.qpaper .stemblock .q,.qpaper .qcard .q-ctx,.qpaper .qcard .givens{font-size:15.5px!important;line-height:1.45!important}
@@ -4963,6 +4963,34 @@ main[data-view="books"]:has(#addcover) #addbook{display:none!important}
 @media (min-width:601px) and (max-width:1099px){ main.qpaper{flex-grow:0!important} }
 /* Results on tablets: the buttons are as wide as the score card */
 @media (min-width:601px) and (max-width:1023px){ .results .ractions,.results .rbtns2,.results .rbtns2 .btn{max-width:none!important;width:100%!important} }
+/* 4 Dec 2026 (Philip): laptops and tablets answer questions on the same cards as the phone — no lined paper sheet */
+main.qpaper{background-image:none!important;background-color:transparent!important}
+@media (min-width:700px){main.qpaper{border:0!important;padding-left:0!important;padding-right:0!important}}
+@media (min-width:1024px){
+  .app:has(> main.qpaper)>main.qpaper{margin-top:4px}
+  .qpaper .qcard{padding:20px 22px 18px}
+  /* the right column: Buddy folded into a card until tapped */
+  .app:has(> main.qpaper)>.qside.qs-bud{border:1.5px solid #EFD9A6;border-style:solid;background:#FFF8E8;border-radius:22px;padding:18px;gap:14px;color:var(--ink)}
+  .qs-say{display:flex;align-items:center;gap:10px}
+  .qs-say .un3-bub{display:flex;flex-direction:column;gap:4px;font-size:14.5px;line-height:1.45}
+  .qs-say .un3-bub b{font-size:16px}
+  .qs-bud .tutor-cta{width:100%}
+  .qs-bud .qkeys{margin-top:2px;font-size:12.5px;color:var(--muted)}
+  /* the answer panel: phone colours, a rounded card, steps open */
+  .app:has(> main.qpaper)>.sheet.fbside{border:none;border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:12px;box-shadow:0 8px 24px rgba(30,42,90,.08)}
+  .app:has(> main.qpaper)>.sheet.fbside .verdict{font-size:22px!important}
+  .app:has(> main.qpaper)>.sheet.fbside.fbchat{height:calc(100dvh - 110px);overflow-y:auto}
+}
+@media (min-width:1024px){
+  .app:has(> main.qpaper)>.sheet.fbside:not(.fbchat){height:auto!important;max-height:calc(100dvh - 110px);overflow-y:auto}
+  .today .greet>.greet-r{top:5px!important;right:0!important}
+}
+@media (min-width:1024px){
+  .qpaper .qcard>.qkind.qstrip{margin:-20px -22px 0;padding:11px 18px;background:#FCEBC4;border-bottom:1px solid #F0D79A;border-radius:21px 21px 0 0}
+  .qpaper .qcard>.qkind.qstrip>b{font-size:10.5px;padding:3px 8px}
+  .qpaper .qcard>.qkind.qstrip>span{font-size:15px;color:#4A3A12}
+  .qpaper .qcard>.qkind.qstrip>span::before{color:#C9A55A}
+}
 </style>
 </head>
 <body>
