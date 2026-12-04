@@ -6061,9 +6061,10 @@ async function renderBook(bookId) {
       <div class="un3-strip bk3-strip">${bkPill}<span data-raw title="${esc(book.title)}">${esc(book.title)}</span></div>
       <div class="bk3-body">
         <div class="bk3-row">
-          <div class="bk2-ring"><div class="ring ${hp >= 80 ? 'good' : hp >= 40 ? 'mid' : ''}" style="--p:${hp};--c:${hp >= 80 ? '#2BB673' : hp >= 40 ? '#E8A93B' : '#E0662F'}" role="img" aria-label="${hp}% ready"><span>${hp}%</span></div><small>${masteryLabel(hp)}</small></div>
-          <div class="un3-say bk3-say"><span class="un3-b" aria-hidden="true">${buddySVG('happy', 40)}</span><div class="un3-bub"><small class="un3-kind">${hp >= 100 ? PT('All done', '全部完成') : PT('Next step', '下一步')}</small><span data-raw>${hp >= 100 ? PT('You’ve mastered this book! Keep it sharp with a mock exam.', '你已掌握這本書！做模擬考試保持水準。') : hs[0] ? esc(trStep(hs[0].text)) : PT('Start with the first chapter.', '從第一章開始。')}</span><small class="bk3-meta">${[`${book.units.length} ${PT(book.units.length === 1 ? 'chapter' : 'chapters', '章')}`, answered ? `${answered} ${PT('answered', '題已答')}` : '', book.library ? '' : PT('Uploaded by you', '自行上載')].filter(Boolean).join(' · ')}</small></div></div>
+          <div class="ring" style="--p:${hp};--c:${hp >= 80 ? '#2BB673' : hp >= 40 ? '#E8A93B' : '#E0662F'}" role="img" aria-label="${hp}% ready"><span>${hp}%</span></div>
+          <div class="bk3-stat"><b style="color:${!answered ? 'var(--muted)' : hp >= 80 ? '#1E9A5C' : hp >= 40 ? '#B87A0A' : '#D4582A'}">${masteryLabel(hp)}</b><small>${[`${book.units.length} ${PT(book.units.length === 1 ? 'chapter' : 'chapters', '章')}`, answered ? `${answered} ${PT('answered', '題已答')}` : '', book.library ? '' : PT('Uploaded by you', '自行上載')].filter(Boolean).join(' · ')}</small></div>
         </div>
+        <div class="un3-say bk3-say"><span class="un3-b" aria-hidden="true">${buddySVG('happy', 44)}</span><div class="un3-bub"><small class="un3-kind">${hp >= 100 ? PT('All done', '全部完成') : PT('Next step', '下一步')}</small><span data-raw>${hp >= 100 ? PT('You’ve mastered this book! Keep it sharp with a mock exam.', '你已掌握這本書！做模擬考試保持水準。') : hs[0] ? esc(trStep(hs[0].text)) : PT('Start with the first chapter.', '從第一章開始。')}</span></div></div>
         ${hp < 100 ? `<button class="btn boost bk2-boost bk3-go">${ICON.target} ${PT('Get me closer to 100%', '帶我更接近 100%')} →</button>` : ''}
       </div>
     </section>`;
