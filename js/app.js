@@ -3595,7 +3595,10 @@ async function renderHome() {
   const tdCfg = (() => { const c = local.todayCfg || {}, known = TD_MODS.map((m) => m[0]); const order = (c.order || []).filter((k) => known.includes(k)); known.forEach((k) => { if (!order.includes(k)) order.push(k); }); return { order, hide: (c.hide || []).filter((k) => known.includes(k)) }; })();
   // 4 Dec 2026 (Philip): every Today card in the quest's look: cream dotted panel, gold edge, a badge and a bold title
   const MODIC = { coming: '⏳', howdid: '📝', keep: '📖', week: '🔥', more: '🎯' };
-  const modBox = (k, title, body, right = '') => `<section class="td-mod tqm" data-mod="${k}"><div class="td-mh"><h2><span class="tqm-ic" aria-hidden="true">${MODIC[k] || '⭐'}</span>${title}</h2>${right}</div>${body}</section>`;
+  // 4 Dec 2026 (Philip): the game layer (quest, chest, flames, emoji, stars on tasks) is for primary children only;
+  // secondary gets the same layout with calmer words and plain marks, so it still looks like a serious tutor
+  const kid = isPrimaryKid();
+  const modBox = (k, title, body, right = '') => `<section class="td-mod tqm" data-mod="${k}"><div class="td-mh"><h2>${kid ? `<span class="tqm-ic" aria-hidden="true">${MODIC[k] || '⭐'}</span>` : ''}${title}</h2>${right}</div>${body}</section>`;
   const MOD = {};
   { const up = (tests.steps || []).filter((q) => q.left >= 0).slice(0, 4);
     const row = (q) => { const dict = (q.x.kind || 'test') === 'dict', d = new Date(testDay(q.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' });
@@ -3619,15 +3622,15 @@ async function renderHome() {
   if (tqJust.size || !local.tqSeen || local.tqSeen.d !== t0) { local.tqSeen = { d: t0, k: qDone.map((x) => x.key) }; saveLocal(); }
   const tqFrom = qN ? Math.round(100 * Math.min(qDone.length, tqPrev.filter((k) => qDone.some((x) => x.key === k)).length) / qN) : 0;
   const nt0 = (tests.steps || []).filter((q) => q.left >= 0).sort((a, z) => a.left - z.left)[0];
-  const budLine = tqJust.size && !allDone ? Z(`Brilliant, that’s ${qDone.length} done! Next up: ${String((qOpen[0] && qOpen[0].now.t) || '').replace(/\s*[:：·,–-]\s*\d+\s*(questions?|qs|題)\s*$/i, '')}.`, `好棒，已完成 ${qDone.length} 項！下一個：${(qOpen[0] && qOpen[0].now.t) || ''}。`) : allDone ? Z('Quest complete! Everything for tonight is done. Come back tomorrow for a new one.', '任務完成！今晚的都做好了，明天再來接新任務。')
+  const budLine = tqJust.size && !allDone ? Z(`Brilliant, that’s ${qDone.length} done! Next up: ${String((qOpen[0] && qOpen[0].now.t) || '').replace(/\s*[:：·,–-]\s*\d+\s*(questions?|qs|題)\s*$/i, '')}.`, `好棒，已完成 ${qDone.length} 項！下一個：${(qOpen[0] && qOpen[0].now.t) || ''}。`) : allDone ? Z(kid ? 'Quest complete! Everything for tonight is done. Come back tomorrow for a new one.' : 'All done for tonight. Nice steady work.', '任務完成！今晚的都做好了，明天再來接新任務。')
     : qDone.length ? Z(`Nice, ${qDone.length} down! ${qOpen.length} to go, about ${mins} min.`, `做得好，完成 ${qDone.length} 項！還有 ${qOpen.length} 項，約 ${mins} 分鐘。`)
-    : nt0 ? Z(`${nt0.x.name} is ${leftText(nt0.left)}. Tonight's quest: ${qOpen.length} task${qOpen.length === 1 ? '' : 's'}, about ${mins} min.`, `「${nt0.x.name}」${leftText(nt0.left)}。今晚任務：${qOpen.length} 項，約 ${mins} 分鐘。`)
-    : Z(`Tonight's quest: ${qOpen.length} task${qOpen.length === 1 ? '' : 's'}, about ${mins} min. Ready?`, `今晚任務：${qOpen.length} 項，約 ${mins} 分鐘。準備好了嗎？`);
+    : nt0 ? Z(`${nt0.x.name} is ${leftText(nt0.left)}. ${kid ? 'Tonight’s quest' : 'Tonight’s plan'}: ${qOpen.length} task${qOpen.length === 1 ? '' : 's'}, about ${mins} min.`, `「${nt0.x.name}」${leftText(nt0.left)}。今晚任務：${qOpen.length} 項，約 ${mins} 分鐘。`)
+    : Z(`${kid ? 'Tonight’s quest' : 'Tonight’s plan'}: ${qOpen.length} task${qOpen.length === 1 ? '' : 's'}, about ${mins} min. Ready?`, `今晚任務：${qOpen.length} 項，約 ${mins} 分鐘。準備好了嗎？`);
   const heroHTML = `<section class="tq-hero${tqJust.size ? ' cheer' : ''}"><div class="tq-hi"><span class="tq-bud" aria-hidden="true">${buddySVG(allDone ? 'done' : 'happy', 72)}</span><div class="tq-bub"><small>${esc(hello)}${who ? `, ${esc(who)}` : ''}</small><b data-raw>${esc(budLine)}</b></div></div></section>`;
   const cleanT = (t) => String(t || '').replace(/\s*[:：·,–-]\s*\d+\s*(questions?|qs|題)\s*$/i, '');
   const nodeHTML = (x, k) => {
-    const ms = maxStars(x), mn = jobMin(x);
-    if (x.done) return `<li class="tq-n done${tqJust.has(x.key) ? ' just' : ''}">${tqJust.has(x.key) ? `<span class="tq-burst" aria-hidden="true">${'<i></i>'.repeat(10)}</span>` : ''}<span class="tq-dot">${ICON.check}</span><div class="tq-c"><b data-raw>${esc(cleanT(x.t))}</b><small>${Z('Done', '完成')}${ms ? ` · ⭐ ${ms}` : ''}</small></div></li>`;
+    const ms = kid ? maxStars(x) : 0, mn = jobMin(x);
+    if (x.done) return `<li class="tq-n done${tqJust.has(x.key) ? ' just' : ''}">${tqJust.has(x.key) && kid ? `<span class="tq-burst" aria-hidden="true">${'<i></i>'.repeat(10)}</span>` : ''}<span class="tq-dot">${ICON.check}</span><div class="tq-c"><b data-raw>${esc(cleanT(x.t))}</b><small>${Z('Done', '完成')}${ms ? ` · ⭐ ${ms}` : ''}</small></div></li>`;
     if (!x.now) return '';
     const now = k === firstOpen;
     // every open task carries both looks; tapping one opens it up (CSS swaps the small and big parts)
@@ -3637,10 +3640,10 @@ async function renderHome() {
         <button class="btn ms-go tq-go" ${x.now.attr}>${Z('Start', '開始')} →</button></div></li>`;
   };
   const order = [...steps.map((x, k) => [x, k]).filter(([x]) => x.done), ...steps.map((x, k) => [x, k]).filter(([x]) => !x.done && x.now).sort((a, b) => (b[1] === firstOpen) - (a[1] === firstOpen))];
-  const pathHTML = `<section class="tq-path" aria-label="${Z('Tonight’s plan', '今晚計劃')}"><div class="tq-ph"><b>${Z('Tonight’s quest', '今晚任務')}</b><span>${qDone.length} / ${qN}</span></div>
+  const pathHTML = `<section class="tq-path" aria-label="${Z('Tonight’s plan', '今晚計劃')}"><div class="tq-ph"><b>${kid ? Z('Tonight’s quest', '今晚任務') : Z('Tonight’s plan', '今晚計劃')}</b><span>${qDone.length} / ${qN}</span></div>
     <p class="tq-any">${qOpen.length > 1 ? Z('Do them in any order. Buddy suggests the first one.', '可以按任何次序做，Buddy 建議先做第一個。') : ''}</p><i class="tq-prog"><b style="--from:${tqJust.size ? tqFrom : qN ? Math.round(100 * qDone.length / qN) : 0}%;width:${qN ? Math.round(100 * qDone.length / qN) : 0}%"></b></i>
     <ol class="tq-list">${order.map(([x, k], i) => nodeHTML(x, k === firstOpen ? firstOpen : i)).join('')}
-      <li class="tq-n chest ${allDone ? 'open' : ''}${allDone && tqJust.size ? ' just' : ''}"><span class="tq-dot">${allDone ? '🎉' : '🎁'}</span><span class="tq-c"><b>${allDone ? Z('Bonus unlocked!', '獎勵已解鎖！') : Z('Finish them all', '全部完成')}</b><small>${starsOn() ? Z('+5 bonus stars', '額外 +5 粒星星') : Z('and tonight is done', '今晚就完成了')}</small></span></li></ol></section>`;
+      ${kid ? '' : '<!--'}<li class="tq-n chest ${allDone ? 'open' : ''}${allDone && tqJust.size ? ' just' : ''}"><span class="tq-dot">${allDone ? '🎉' : '🎁'}</span><span class="tq-c"><b>${allDone ? Z('Bonus unlocked!', '獎勵已解鎖！') : Z('Finish them all', '全部完成')}</b><small>${starsOn() ? Z('+5 bonus stars', '額外 +5 粒星星') : Z('and tonight is done', '今晚就完成了')}</small></span></li>${kid ? '' : '-->'}</ol></section>`;
   // Coming up: each test is a chunky countdown card; a red one when it's 3 days or less
   { const up = (tests.steps || []).filter((q) => q.left >= 0).sort((a, z) => a.left - z.left).slice(0, 3);
     const tk = (q) => { const dict = (q.x.kind || 'test') === 'dict', r = q.ready, d = new Date(testDay(q.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' });
@@ -3649,12 +3652,12 @@ async function renderHome() {
     MOD.coming = modBox('coming', Z('Coming up', '快將來臨'), `${up.map(tk).join('')}<button class="tqm-add" id="tdAdd2"><span>+</span>${up.length ? Z('Add another test or dictation', '加入另一個測驗或默書') : Z('Add a test or dictation: Buddy plans each day until it', '加入測驗或默書，Buddy 會安排每天的溫習')}</button>`,
       up.length ? `<span class="tqm-pill">${up.length}</span>` : ''); }
   { const qWk = local.log.filter((e) => e.t >= mon && e.k !== 'place').length;
-    MOD.week = modBox('week', Z('This week', '本週'), `<div class="tqm-wk">${wk.map((d, i) => `<span class="${d.on ? 'on' : ''}${d.today ? ' now' : ''}"><i>${d.on ? '🔥' : d.today ? '★' : ''}</i><small>${DN[i]}</small></span>`).join('')}</div><p class="tqm-note">${nOn ? Z(`${nOn} day${nOn === 1 ? '' : 's'} of practice, ${qWk} questions. Light up today too!`, `練習了 ${nOn} 天，共 ${qWk} 題。今天也點亮吧！`) : Z('Each day you practise lights up a flame.', '每練習一天，就點亮一團火。')}</p>`,
-      `<span class="tqm-pill">🔥 ${nOn}/7</span>`); }
+    MOD.week = modBox('week', Z('This week', '本週'), `<div class="tqm-wk">${wk.map((d, i) => `<span class="${d.on ? 'on' : ''}${d.today ? ' now' : ''}"><i>${!kid ? '' : d.on ? '🔥' : d.today ? '★' : ''}</i><small>${DN[i]}</small></span>`).join('')}</div><p class="tqm-note">${!kid ? Z(`${nOn} day${nOn === 1 ? '' : 's'} of practice · ${qWk} questions`, `練習了 ${nOn} 天 · ${qWk} 題`) : nOn ? Z(`${nOn} day${nOn === 1 ? '' : 's'} of practice, ${qWk} questions. Light up today too!`, `練習了 ${nOn} 天，共 ${qWk} 題。今天也點亮吧！`) : Z('Each day you practise lights up a flame.', '每練習一天，就點亮一團火。')}</p>`,
+      kid ? `<span class="tqm-pill">🔥 ${nOn}/7</span>` : `<span class="tqm-pill">${nOn}/7</span>`); }
   const modsHTML = `${heroHTML}<div class="td-mods"><div class="td-plan">${pathHTML}</div><div class="td-side">${tdCfg.order.filter((k) => !tdCfg.hide.includes(k) && MOD[k]).map((k) => MOD[k]).join('')}<button class="linkbtn td-edit" id="tdEdit">✏️ ${Z('Edit Today: show, hide and move cards', '編輯今日：顯示、隱藏及排列卡片')}</button></div></div>`;
   const skChip2 = isPrimaryKid() ? `<span class="td-streak${doneToday ? ' lit' : ''}" title="${Z(`${streak} days in a row`, `連續 ${streak} 日`)}">🔥 <b>${streak}</b></span>` : '';
   $app.innerHTML = `
-  <main class="pad stack today" data-view="home" style="flex:1">
+  <main class="pad stack today${kid ? '' : ' calm'}" data-view="home" style="flex:1">
     ${head.replace('<!--CHEER-->', cheerHTML(cheer)).replace('<!--BUD46-->', buddySVG('happy', 46)).replace('<!--BUD64-->', buddySVG('happy', 64)).replace('<!--STRIP-->', '').replace('<!--SKCHIP-->', skChip2) /* 4 Dec 2026: streak back for primary; modules below */.replace('class="gr-hero"', `class="gr-hero glow-${lit ? tier : 0}"`)}
     ${profileOn() && !local.learner && !local.profSkip ? `<section class="card prof-ask"><span class="pa-ic">${buddySVG('happy', 44)}</span><div><b>${LANG === 'zh' ? '告訴 Buddy 孩子讀哪一級' : 'Tell Buddy your child’s grade'}</b><span>${LANG === 'zh' ? '題目、字詞和解釋會配合孩子的年級。只需 30 秒，家長填寫。' : 'Questions, words and explanations then fit their year. 30 seconds, for parents.'}</span></div><div class="pa-btns"><button class="btn-sm primary" id="profAsk">${LANG === 'zh' ? '設定' : 'Set up'}</button><button class="btn-sm quiet" id="profLater">${LANG === 'zh' ? '稍後' : 'Later'}</button></div></section>` : ''}
     ${false ? `<div class="cb-dev"><b>DEV preview</b><span>Same data as now. Only you see this.</span><div class="cb-modes">${[['all', 'All goals'], ['1', 'Focus + rows'], ['0', 'Current']].map(([k, t]) => `<button class="btn-sm ${k === '0' ? 'primary' : ''}" data-cbmode="${k}">${t}</button>`).join('')}</div></div>` : ''}
