@@ -11642,7 +11642,7 @@ async function resultMoment(sess, qs, pct, got, total) {
         const nm = shortTitle(c.unit.title), u = c.unit;
         const test = { label: Z('Take the chapter test', '做章節測驗'), run: () => startChapterTest(sess.book, [u]) };
         if (!c.passes && chapterLever(c).k === 'test') lever = { l: ['🔓', Z(`The biggest jump for ${nm} now comes from the chapter test. Your score on it counts most.`, `「${nm}」現在最大的進步來自章節測驗，它的分數影響最大。`)], main: test };
-        else if ((() => { const st = masterySteps({ chapters: [c] })[0]; if (!st || st.kind === 'check') return false;
+        else if ((() => { const st = masterySteps({ chapters: [c] })[0]; if (!st || st.kind === 'check' || (st.kind === 'mistakes' && missed)) return false; // the 📌 line already says fix them
           lever = { l: ['🎯', Z(`Next jump: ${st.text}.`, `下一步：${st.text}。`)] }; return true; })()) {}
         else if (c.needL3 || c.needL4) lever = { l: ['🧗', Z(`Next jump: get a harder “${c.needL4 ? 'analyse' : 'apply'}” question right. Buddy mixes them in as you go.`, `下一步：答對一題較難的「${c.needL4 ? '分析' : '應用'}」題。Buddy 會逐步加入這類題目。`)] };
         else if (c.due) lever = { l: ['🔁', Z(`Next jump: ${c.due} review${c.due === 1 ? '' : 's'} waiting in ${nm}.`, `下一步：「${nm}」有 ${c.due} 題溫習在等你。`)], main: { label: Z('Do the reviews', '做溫習'), run: () => startReview('spaced') } };
