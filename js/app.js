@@ -3133,8 +3133,25 @@ async function renderHome() {
   };
   const steps = M.steps.map((st) => ({ ...st, done: isDone(st), now: cands.find((c) => c.key === st.key) || (st.attr ? { t: st.t, s: st.s, attr: st.attr, why: st.why, tag: st.tag } : null) }));
   // nothing done yet and a step no longer applies (e.g. a test was added or changed after the plan was made): remake today's plan
-  if (!steps.some((x) => x.done) && M.steps.some((st) => !cands.some((c) => c.key === st.key)) && !renderHome.remade) { renderHome.remade = true; local.mission = null; saveLocal(); try { return await renderHome(); } finally { renderHome.remade = false; } }
+  if (!steps.some((x) => x.done) && M.steps.some((st) => !st.u && !cands.some((c) => c.key === st.key)) && !renderHome.remade) { renderHome.remade = true; local.mission = null; saveLocal(); try { return await renderHome(); } finally { renderHome.remade = false; } }
   let firstOpen = steps.findIndex((x) => !x.done && x.now);
+  { const pk = M.pick ? steps.findIndex((x) => x.key === M.pick && !x.done && x.now) : -1; if (pk >= 0) firstOpen = pk; } // the task the child added or swapped in opens up
+  // 5 Dec 2026 (Philip): no separate quick-picks card; tonight's plan is the one list, and it can be changed:
+  // Swap a task for the next best one, or add a mock exam / mistakes / reviews / 默書 / another chapter, already set up
+  const inPlan = new Set(M.steps.map((x) => x.key));
+  const swapFor = () => cands.find((c) => !inPlan.has(c.key) && !(c.key === 'mk' && M.steps.some((y) => y.icon === 'mistakes')));
+  const adds = [];
+  { const nt = (tests.steps || []).filter((q) => q.left >= 0 && q.book && q.units && q.units.length && (q.x.kind || 'test') !== 'dict').sort((a, z) => a.left - z.left)[0];
+    let mb = nt ? nt.book : last && last.book, mu = nt ? nt.units : null;
+    if (mb && !mu) { try { const m = await bookMastery(mb); mu = m.chapters.filter((c) => c.done).slice(-4).map((c) => c.unit); } catch (e) { mu = []; } }
+    if (mb && mu && mu.length && !M.steps.some((y) => String(y.key).startsWith('x:mm'))) adds.push({ key: `x:mm:${mb.id}`, icon: 'mock', mins: 20, lab: Z('Mock exam', '模擬考試'),
+      t: nt ? Z(`Mock exam for your ${nt.x.name}`, `「${nt.x.name}」模擬考試`) : Z(`Mock exam: ${shortTitle(mb.title)}`, `模擬考試：${shortTitle(mb.title)}`), s: Z(`${mu.length} chapter${mu.length === 1 ? '' : 's'} · timed, like a school paper`, `${mu.length} 章 · 限時，像學校試卷`),
+      attr: `data-mmgo="${esc(mb.id)}|${esc(mu.map((u) => u.id).join(','))}"`, chk: { y: 'mm', b: mb.id } }); }
+  for (const k of ['mk', 'rv']) { const c = cands.find((y) => y.key === k); if (c && !inPlan.has(k) && !(k === 'mk' && M.steps.some((y) => y.icon === 'mistakes'))) adds.push({ ...c, lab: k === 'mk' ? Z(`Fix ${Math.min(5, mk)} mistakes`, `改正 ${Math.min(5, mk)} 題錯題`) : Z(`Review ${Math.min(10, due.length)}`, `溫習 ${Math.min(10, due.length)} 題`) }); }
+  { const L = (local.dict || []).slice().sort((a, z) => (z.t || 0) - (a.t || 0))[0];
+    if (L && !M.steps.some((y) => String(y.key).startsWith('d:') || String(y.key).startsWith('x:d:'))) adds.push({ key: `x:d:${L.id}`, icon: 'dictation', mins: 5, lab: Z('默書', '默書'), t: Z(`Practise 默書: ${shortTitle(L.title || '')}`, `練習默書：${shortTitle(L.title || '')}`), s: Z('Buddy reads, you write', 'Buddy 讀，你寫'), attr: `data-dictgo="${esc(L.id)}"`, chk: { y: 'dict', L: L.id } }); }
+  { const c = cands.find((y) => String(y.key).startsWith('n:') && !inPlan.has(y.key)); if (c) adds.push({ ...c, lab: Z('Another chapter', '另一章') }); }
+  const addStep = (x) => { const { key, icon, t, s, chk, attr, tag, why, mins } = x; local.mission.steps.push({ key, icon, t, s, chk, attr, tag, why, mins, u: 1 }); local.mission.pick = key; saveLocal(); };
   M.open = steps.filter((x) => !x.done && x.now).map((x) => [x.key, x.now.t]); // for the results pop-up: what's next in the plan
   const allDone = steps.every((x) => x.done || !x.now);
   // the Today tab shows how many mission steps are left today
@@ -3591,7 +3608,7 @@ async function renderHome() {
   const nextPick = allDone || !missionPick.n ? { fresh: true } : missionPick; // once the mission is done, Buddy's pick makes a fresh set // the child should see Start without scrolling
   // ---- 4 Dec 2026 (Philip): Today is made of modules. Today's plan is always first; families can hide and reorder
   // the rest (Edit Today), saved per child. A module with nothing to show hides itself.
-  const TD_MODS = [['coming', Z('Coming up', '快將來臨')], ['howdid', Z('How did it go?', '考得怎樣？')], ['keep', Z('Keep going', '繼續')], ['week', Z('This week', '本週')], ['more', Z('Practise something else', '其他練習')]];
+  const TD_MODS = [['coming', Z('Coming up', '快將來臨')], ['howdid', Z('How did it go?', '考得怎樣？')], ['keep', Z('Keep going', '繼續')], ['week', Z('This week', '本週')]];
   const tdCfg = (() => { const c = local.todayCfg || {}, known = TD_MODS.map((m) => m[0]); const order = (c.order || []).filter((k) => known.includes(k)); known.forEach((k) => { if (!order.includes(k)) order.push(k); }); return { order, hide: (c.hide || []).filter((k) => known.includes(k)) }; })();
   // 4 Dec 2026 (Philip): every Today card in the quest's look: cream dotted panel, gold edge, a badge and a bold title
   const MODIC = { coming: '⏳', howdid: '📝', keep: '📖', week: '🔥', more: '🎯' };
@@ -3611,8 +3628,6 @@ async function renderHome() {
     MOD.keep = modBox('keep', Z('Keep going', '繼續'), `<button class="tqm-row" id="tdKeep" data-bk="${esc(last.book.id)}"><span class="tqm-coin" style="background:${subjectColour(last.book.subject, last.book.title)}22">${subjectIcon(last.book.subject, 22, null, last.book.title)}</span><span class="tqm-t"><b data-raw>${esc(shortTitle(last.unit.title))}</b><small data-raw>${esc(last.book.subject ? subj(last.book.subject) : shortTitle(last.book.title))}</small>${pc != null ? `<i class="tqm-bar"><b style="width:${Math.max(3, pc)}%"></b></i>` : ''}</span><span class="tqm-btn">${pc != null ? `${pc}%` : Z('Go', '去')} ›</span></button>`); }
   { const qWk = local.log.filter((e) => e.t >= mon && e.k !== 'place').length;
     MOD.week = modBox('week', Z('This week', '本週'), `<div class="td-days">${wk.map((d, i) => `<i class="${d.on ? 'on' : ''}${d.today ? ' now' : ''}">${DN[i]}</i>`).join('')}</div>`, `<small class="td-mr">${Z(`${nOn} day${nOn === 1 ? '' : 's'} · ${qWk} questions`, `${nOn} 天 · ${qWk} 題`)}</small>`); }
-  { const T2 = (id, ic, t, sub) => `<button class="tqm-tile" id="${id}"><span class="tqm-coin">${actionIcon(ic, 24)}</span><b>${t}</b><small>${sub}</small></button>`;
-    MOD.more = modBox('more', Z('Practise something else', '其他練習'), `<div class="tqm-tiles">${T2('tdMist', 'mistakes', Z('Mistake book', '錯題簿'), Z('Fix old ones', '改正錯題'))}${T2('tdMock', 'mock', Z('Mock exam', '模擬考試'), Z('Timed paper', '限時試卷'))}${T2('tdDict', 'dictation', Z('Dictation', '默書'), Z('Spell it out', '默寫詞語'))}</div>`); }
   // ---- 4 Dec 2026 (Philip, "be more creative"): tonight's plan as a quest path. Buddy sets it up in a speech bubble,
   // each task is a stop on a winding path (done ✓, the next one opened up with its Start button, the rest waiting),
   // and a treasure chest of bonus stars sits at the end.
@@ -3627,6 +3642,7 @@ async function renderHome() {
     : nt0 ? Z(`${nt0.x.name} is ${leftText(nt0.left)}. Tonight’s plan: ${qOpen.length} task${qOpen.length === 1 ? '' : 's'}, about ${mins} min.`, `「${nt0.x.name}」${leftText(nt0.left)}。今晚計劃：${qOpen.length} 項，約 ${mins} 分鐘。`)
     : Z(`Tonight’s plan: ${qOpen.length} task${qOpen.length === 1 ? '' : 's'}, about ${mins} min. Ready?`, `今晚計劃：${qOpen.length} 項，約 ${mins} 分鐘。準備好了嗎？`);
   const heroHTML = `<section class="tq-hero${tqJust.size ? ' cheer' : ''}"><div class="tq-hi"><span class="tq-bud" aria-hidden="true">${buddySVG(allDone ? 'done' : 'happy', 72)}</span><div class="tq-bub"><small>${esc(hello)}${who ? `, ${esc(who)}` : ''}</small><b data-raw>${esc(budLine)}</b></div></div></section>`;
+  const buddyIdx = steps.findIndex((x) => !x.done && x.now && x.u !== 1);
   const cleanT = (t) => String(t || '').replace(/\s*[:：·,–-]\s*\d+\s*(questions?|qs|題)\s*$/i, '');
   const nodeHTML = (x, k) => {
     const ms = kid ? maxStars(x) : 0, mn = jobMin(x);
@@ -3635,15 +3651,15 @@ async function renderHome() {
     const now = k === firstOpen;
     // every open task carries both looks; tapping one opens it up (CSS swaps the small and big parts)
     return `<li class="tq-n ${now ? 'now' : 'todo'}" data-skey="${esc(x.key)}" tabindex="0"><span class="tq-dot">${actionIcon(x.icon, 20)}</span>
-      <div class="tq-c">${now ? `<em class="tq-up">${Z('Buddy’s pick', 'Buddy 推介')}</em>` : ''}${x.now.subj ? `<em data-raw>${esc(x.now.subj)}</em>` : ''}<b data-raw>${esc(cleanT(x.now.t))}</b>${x.now.s ? `<small class="tq-s" data-raw>${esc(x.now.s)}</small>` : ''}
+      <div class="tq-c">${k === buddyIdx ? `<em class="tq-up">${Z('Buddy’s pick', 'Buddy 推介')}</em>` : x.u === 1 ? `<em class="tq-up mine">${Z('Added', '已加入')}</em>` : ''}${x.now.subj ? `<em data-raw>${esc(x.now.subj)}</em>` : ''}<b data-raw>${esc(cleanT(x.now.t))}</b>${x.now.s ? `<small class="tq-s" data-raw>${esc(x.now.s)}</small>` : ''}
         <span class="tq-pills"><span>⏱ ${mn} min</span>${ms ? `<span class="st">⭐ +${ms}</span>` : ''}<button class="tq-mini ms-go" ${x.now.attr}>${Z('Start', '開始')}</button></span>
-        <button class="btn ms-go tq-go" ${x.now.attr}>${Z('Start', '開始')} →</button></div></li>`;
+        <button class="btn ms-go tq-go" ${x.now.attr}>${Z('Start', '開始')} →</button>${x.u === 1 ? `<button class="tq-swap" data-unadd="${esc(x.key)}">✕ ${Z('Take it off tonight’s plan', '從今晚計劃移除')}</button>` : swapFor() ? `<button class="tq-swap" data-swap="${esc(x.key)}">⇄ ${Z('Swap for something else', '換另一項')}</button>` : ''}</div></li>`;
   };
   const order = [...steps.map((x, k) => [x, k]).filter(([x]) => x.done), ...steps.map((x, k) => [x, k]).filter(([x]) => !x.done && x.now).sort((a, b) => (b[1] === firstOpen) - (a[1] === firstOpen))];
   const pathHTML = `<section class="tq-path" aria-label="${Z('Tonight’s plan', '今晚計劃')}"><div class="tq-ph"><b>${Z('Tonight’s plan', '今晚計劃')}</b><span>${qDone.length} / ${qN}</span></div>
     <p class="tq-any">${qOpen.length > 1 ? Z('Do them in any order. Buddy suggests the first one.', '可以按任何次序做，Buddy 建議先做第一個。') : ''}</p><i class="tq-prog"><b style="--from:${tqJust.size ? tqFrom : qN ? Math.round(100 * qDone.length / qN) : 0}%;width:${qN ? Math.round(100 * qDone.length / qN) : 0}%"></b></i>
-    <ol class="tq-list">${order.map(([x, k], i) => nodeHTML(x, k === firstOpen ? firstOpen : i)).join('')}
-      ${kid ? '' : '<!--'}<li class="tq-n chest ${allDone ? 'open' : ''}${allDone && tqJust.size ? ' just' : ''}"><span class="tq-dot">${allDone ? '🎉' : '🎁'}</span><span class="tq-c"><b>${allDone ? Z('Bonus unlocked!', '獎勵已解鎖！') : Z('Finish them all', '全部完成')}</b><small>${starsOn() ? Z('+5 bonus stars', '額外 +5 粒星星') : Z('and tonight is done', '今晚就完成了')}</small></span></li>${kid ? '' : '-->'}</ol></section>`;
+    <ol class="tq-list">${order.map(([x, k]) => nodeHTML(x, k)).join('')}
+      ${kid ? '' : '<!--'}<li class="tq-n chest ${allDone ? 'open' : ''}${allDone && tqJust.size ? ' just' : ''}"><span class="tq-dot">${allDone ? '🎉' : '🎁'}</span><span class="tq-c"><b>${allDone ? Z('Bonus unlocked!', '獎勵已解鎖！') : Z('Finish them all', '全部完成')}</b><small>${starsOn() ? Z('+5 bonus stars', '額外 +5 粒星星') : Z('and tonight is done', '今晚就完成了')}</small></span></li>${kid ? '' : '-->'}</ol>${adds.length ? `<div class="tq-adds"><small>${Z('Add to tonight', '加到今晚')}</small><div>${adds.map((x, i) => `<button class="tq-addb" data-addst="${i}"><span>+</span>${esc(x.lab)}<em>${jobMin(x)} min</em></button>`).join('')}</div></div>` : ''}</section>`;
   // Coming up: each test is a chunky countdown card; a red one when it's 3 days or less
   { const up = (tests.steps || []).filter((q) => q.left >= 0).sort((a, z) => a.left - z.left).slice(0, 3);
     const tk = (q) => { const dict = (q.x.kind || 'test') === 'dict', r = q.ready, d = new Date(testDay(q.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' });
@@ -3676,10 +3692,15 @@ async function renderHome() {
   { const t = (id, f) => { const e = document.getElementById(id); if (e) e.onclick = () => f(e); };
     t('tdAddT', () => testDialog()); t('tdAdd2', () => testDialog()); t('tdKeep', (e) => go({ name: 'book', bookId: e.dataset.bk })); t('tdEdit', () => todayEdit(TD_MODS, tdCfg)); }
   $app.querySelectorAll('[data-cgoal]').forEach((b) => (b.onclick = () => go({ name: 'goals' })));
+  $app.querySelectorAll('[data-addst]').forEach((b) => (b.onclick = () => { const x = adds[+b.dataset.addst]; if (!x) return; addStep(x); toast(Z(`Added: ${x.lab}`, `已加入：${x.lab}`)); renderHome().then(() => { const li = $app.querySelector(`.tq-n[data-skey="${CSS.escape(x.key)}"]`); if (li) li.scrollIntoView({ block: 'center', behavior: 'smooth' }); }); }));
+  $app.querySelectorAll('[data-swap]').forEach((b) => (b.onclick = (e) => { e.stopPropagation(); const k = b.dataset.swap, r = swapFor(), i = local.mission.steps.findIndex((y) => y.key === k); if (!r || i < 0) return;
+    const { key, icon, t, s, chk, attr, tag, why, mins } = r; local.mission.steps[i] = { key, icon, t, s, chk, attr, tag, why, mins, u: 2 }; local.mission.pick = key; saveLocal(); toast(Z('Swapped. Buddy picked the next best task.', '已更換：Buddy 選了下一個最好的。')); renderHome(); }));
+  $app.querySelectorAll('[data-unadd]').forEach((b) => (b.onclick = (e) => { e.stopPropagation(); local.mission.steps = local.mission.steps.filter((y) => y.key !== b.dataset.unadd); delete local.mission.pick; saveLocal(); renderHome(); }));
+  $app.querySelectorAll('[data-mmgo]').forEach((b) => (b.onclick = async () => { const [bid, us] = b.dataset.mmgo.split('|'); const bk = (await getBooks()).find((x) => x.id === bid); if (!bk) return; const ids = us.split(','); startMiniMock(bk, bk.units.filter((u) => ids.includes(u.id))); }));
   // tap a task card to open it up like Buddy's pick (only one open at a time)
   $app.querySelectorAll('.tq-list .tq-n[data-skey]').forEach((li) => { const open = () => { if (li.classList.contains('now')) return;
       $app.querySelectorAll('.tq-list .tq-n.now').forEach((o) => { o.classList.remove('now'); o.classList.add('todo'); });
-      li.classList.remove('todo'); li.classList.add('now'); try { navigator.vibrate && navigator.vibrate(8); } catch (e) {}
+      li.classList.remove('todo'); li.classList.add('now'); if (local.mission) { local.mission.pick = li.dataset.skey; saveLocal(); } try { navigator.vibrate && navigator.vibrate(8); } catch (e) {}
       const r = li.getBoundingClientRect(); if (r.top < 70 || r.bottom > innerHeight - 90) li.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
     li.addEventListener('click', (e) => { if (e.target.closest('button')) return; open(); });
     li.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && !e.target.closest('button')) { e.preventDefault(); open(); } }); });
