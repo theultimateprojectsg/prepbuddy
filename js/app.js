@@ -6040,7 +6040,7 @@ async function renderBook(bookId) {
       ${sel ? `<span class="box ${on ? 'on' : ''}" aria-hidden="true">${on ? ICON.check : ''}</span>` : `<span class="c-num" style="background:${subjectColour(book.subject, book.title)}" aria-hidden="true">${(i || 0) + 1}</span>`}
       <span class="cbody">${here ? `<span class="c-here">${PT('Up next', '下一步')}</span>` : ''}<span class="ct" data-raw>${esc(cleanTitle(u.title))}</span>
         ${pages ? `<span class="cmeta">${pages}</span>` : ''}
-        <span class="cbar" aria-hidden="true"><i style="width:${c.pct}%;background:${col}"></i></span></span>
+        <span class="cbar" aria-hidden="true"><i style="width:${c.pct}%;background:${col}"></i></span>${stepBarHTML(c, true)}</span>
       <span class="cp c3-p">${c.cracked ? `<span class="crack" title="${LANG === 'zh' ? `由 ${c.earned}% 退了下來：快速檢查就能贏回` : `Slipped from ${c.earned}%: a quick check wins it back`}">🍂</span>` : ''}<b style="color:${col}">${c.pct}%</b><small style="color:${col}">${stLab(c)}</small>${here ? `<span class="c-go" role="button">${PT('Start', '開始')} →</span>` : ''}</span>
     </button>`;
   };
@@ -6051,7 +6051,7 @@ async function renderBook(bookId) {
     const sh = levelShift(book.id, u.id);
     return `<button class="crow c3s ${on ? 'picked' : ''}${u.id === hereId && !sel ? ' here' : ''}" data-unit="${esc(u.id)}" aria-pressed="${on}" data-name="${esc(String(u.title).toLowerCase())}" title="${u.startPage ? `pp. ${u.startPage}–${u.endPage}` : ''}${sh > 0 ? ' · harder questions now' : sh < 0 ? ' · more basics first' : ''}">
       ${sel ? `<span class="box ${on ? 'on' : ''}" aria-hidden="true">${on ? ICON.check : ''}</span>` : `<span class="c-num" style="background:${subjectColour(book.subject, book.title)}" aria-hidden="true">${(i || 0) + 1}</span>`}
-      <span class="ct" data-raw>${esc(cleanTitle(u.title))}</span>
+      <span class="ct" data-raw>${esc(cleanTitle(u.title))}${stepBarHTML(c, false)}</span>
       <span class="cp2">${c.done ? `<b style="color:${stCol(c.pct)}">${c.pct}%</b>` : ''}<small style="color:${c.done ? stCol(c.pct) : ''}">${stLab(c)}</small></span><span class="cgo" aria-hidden="true">›</span>
     </button>`;
   };
@@ -6085,6 +6085,26 @@ async function renderBook(bookId) {
   const bkLevel = bkT && bkT.level != null && bkT.n >= 15 ? `<span class="bk-lv ${bkT.status}" title="${LANG === 'zh' ? '程度 1–4：大約答對三分之二的題目難度' : 'Level 1–4: the difficulty you get about 2 in 3 right'}">${LANG === 'zh' ? '程度' : 'Level'} <b>${bkT.level.toFixed(1)}</b>${bkT.status === 'rising' ? ' ▲' : bkT.status === 'dipping' ? ' ▼' : ''}</span>` : '';
   const hp = bm.pct, hw = weakestChapter(bm), hs = hw ? masterySteps({ ...bm, chapters: [hw] }) : [];
   const bkPill = book.subject ? `<span class="rc-subj" style="background:${subjectColour(book.subject, book.title)}">${esc(subj(book.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths'))}</span>` : '';
+  // 4 Dec 2026 (Philip): laptops get a dashboard book page — stats in the progress card, and a right-hand column with
+  // the other ways to practise, mistakes to fix by chapter, and this week in this book (hidden on phones)
+  const mkByU = {}; Object.entries(local.mistakes || {}).forEach(([id, m]) => { if (m.done) return; const [bid, uid] = qUnit(id); if (bid === book.id) mkByU[uid] = (mkByU[uid] || 0) + 1; });
+  const mkTotal = Object.values(mkByU).reduce((a, b) => a + b, 0), mastered = bm.chapters.filter((c) => c.pct >= 80).length;
+  const dStats = `<div class="bk3-stats"><span><b>${answered}</b>${PT('questions answered', '題已答')}</span><span><b>${mastered} / ${book.units.length}</b>${PT('chapters mastered', '章已掌握')}</span><span><b>${mkTotal}</b>${PT(mkTotal === 1 ? 'mistake to fix' : 'mistakes to fix', '題錯題要改正')}</span></div>`;
+  const wk = (() => { const d0 = new Date(); d0.setHours(0, 0, 0, 0); const mon = new Date(d0); mon.setDate(d0.getDate() - ((d0.getDay() + 6) % 7));
+    const L = (local.log || []).filter((e) => e.t >= mon.getTime() && String(e.q || '').startsWith(`${book.id}:`) && e.k !== 'place');
+    const days = new Set(L.map((e) => Math.floor((e.t - mon.getTime()) / DAY)));
+    const acc = L.length ? Math.round(100 * L.reduce((a, e) => a + (e.m ? Math.max(0, Math.min(1, e.g / e.m)) : 0), 0) / L.length) : 0;
+    return { days, n: L.length, acc, today: Math.floor((d0.getTime() - mon.getTime()) / DAY) }; })();
+  const DN = LANG === 'zh' ? ['一', '二', '三', '四', '五', '六', '日'] : ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+  const tool = (k, ic, t, d) => `<button class="bkd-tile" data-bkd="${k}">${actionTile(ic, 30)}<b>${t}</b><small>${d}</small></button>`;
+  const dash = `<aside class="bk-dash">
+    <section class="bkd-box"><h4>${PT('More ways to practise', '更多練習方式')}</h4><div class="bkd-tiles">
+      ${tool('test', 'test', PT('Chapter test', '章節測驗'), PT('Pass with 80%', '80% 合格'))}${tool('mock', 'mock', PT('Mock exam', '模擬考試'), PT('School-exam style', '學校考試形式'))}
+      ${tool('notes', 'notes', PT('Revision notes', '溫習筆記'), PT('Key points', '重點'))}${tool('cards', 'flashcards', PT('Flashcards', '閃卡'), PT('Quick recall', '快速記憶'))}</div></section>
+    <section class="bkd-box"><h4>${PT('Mistakes to fix', '要改正的錯題')}${mkTotal ? ` (${mkTotal})` : ''}</h4>${mkTotal ? book.units.filter((u) => mkByU[u.id]).map((u) => `<button class="bkd-mk" data-bkdmk="${esc(u.id)}"><span data-raw>${esc(cleanTitle(u.title))}</span><b>${mkByU[u.id]} ›</b></button>`).join('') : `<p class="bkd-none">${PT('Nothing to fix. Wrong answers land here so you can get them right next time.', '沒有要改正的。答錯的題目會放在這裏，下次再答對。')}</p>`}</section>
+    <section class="bkd-box"><h4>${PT('This week in this book', '本週在這本書')}</h4><div class="bkd-days">${DN.map((d, i) => `<i class="${wk.days.has(i) ? 'on' : ''}${i === wk.today ? ' now' : ''}">${d}</i>`).join('')}</div>
+      <p class="bkd-sum">${wk.n ? PT(`${wk.days.size} day${wk.days.size === 1 ? '' : 's'} · ${wk.n} question${wk.n === 1 ? '' : 's'} · ${wk.acc}% right`, `${wk.days.size} 天 · ${wk.n} 題 · 答對 ${wk.acc}%`) : PT('Not practised this week yet.', '本週還未練習。')}</p></section>
+  </aside>`;
   const head = `<section class="bk-head bk2 bk3">
       <div class="un3-strip bk3-strip">${bkPill}<span data-raw title="${esc(book.title)}">${esc(book.title)}</span></div>
       <div class="bk3-body">
@@ -6092,6 +6112,7 @@ async function renderBook(bookId) {
           <div class="bk2-ring"><div class="ring ${hp >= 80 ? 'good' : hp >= 40 ? 'mid' : ''}" style="--p:${hp};--c:${hp >= 80 ? '#2BB673' : hp >= 40 ? '#E8A93B' : '#E0662F'}" role="img" aria-label="${hp}% ready"><span>${hp}%</span></div><small>${masteryLabel(hp)}</small></div>
           <div class="un3-say bk3-say"><span class="un3-b" aria-hidden="true">${buddySVG('happy', 40)}</span><div class="un3-bub"><small class="un3-kind">${hp >= 100 ? PT('All done', '全部完成') : PT('Next step', '下一步')}</small><span data-raw>${hp >= 100 ? PT('You’ve mastered this book! Keep it sharp with a mock exam.', '你已掌握這本書！做模擬考試保持水準。') : hs[0] ? esc(trStep(hs[0].text)) : PT('Start with the first chapter.', '從第一章開始。')}</span><small class="bk3-meta">${[`${book.units.length} ${PT(book.units.length === 1 ? 'chapter' : 'chapters', '章')}`, answered ? `${answered} ${PT('answered', '題已答')}` : '', book.library ? '' : PT('Uploaded by you', '自行上載')].filter(Boolean).join(' · ')}</small></div></div>
         </div>
+        ${dStats}
         ${hp < 100 ? `<button class="btn boost bk2-boost bk3-go">${ICON.target} ${PT('Get me closer to 100%', '帶我更接近 100%')} →</button>` : ''}
       </div>
     </section>`;
@@ -6119,7 +6140,15 @@ async function renderBook(bookId) {
       : `<p class="bk-mhint bk-idle">${PT('Tick chapters to master just those, or tap a chapter’s name to see it.', '剔選章節，只掌握這些；或按章節名稱查看該章。')}</p>`}
   </div>
   </aside>
+  ${dash}
   </div>`;
+  // laptop dashboard: tools and mistakes
+  $app.querySelectorAll('[data-bkd]').forEach((b) => (b.onclick = () => { const k = b.dataset.bkd;
+    if (k === 'mock') return go({ name: 'paper', bookId: book.id, from: 'book' });
+    if (k === 'notes' || k === 'cards') return go({ name: 'book', bookId: book.id, focus: k });
+    const started = bm.chapters.filter((c) => c.done > 0).map((c) => c.unit), u = started.length ? started : [book.units.find((x) => x.id === hereId) || book.units[0]];
+    return startChapterTest(book, u); }));
+  $app.querySelectorAll('[data-bkdmk]').forEach((b) => (b.onclick = () => go({ name: 'mistakes' })));
   $app.querySelectorAll('[data-gtoggle]').forEach((b) => (b.onclick = () => { const g = b.dataset.gtoggle; pick.open.has(g) ? pick.open.delete(g) : pick.open.add(g); keep(); }));
   $app.querySelectorAll('[data-gpick]').forEach((b) => (b.onclick = () => {
     const g = groups.find((x) => x.name === b.dataset.gpick); const ids = g.units.map((u) => u.id);
@@ -6939,6 +6968,21 @@ const pgBar = (label, pct, note, tn) => `<div class="pg-ch"><div class="pg-ch-to
 
 // Tapping a chapter on Progress: Buddy's read of where the chapter stands, its pick for what to do next,
 // and every other way to work on it, so the child chooses knowing what each one does.
+// The five steps to 100% for a chapter as done / part / todo (the chapter sheet's rules), for the laptop book page.
+function chapterStepStates(c) {
+  const T = c.target || 10, acc = c.done ? Math.round(100 * Math.min(1, c.score.accurate / Math.max(0.01, Math.min(1, c.done / T)))) : 0;
+  const g = c.gates || {}, ST3 = (d, part) => (d ? 'done' : part ? 'part' : 'todo');
+  return [
+    ST3(c.done >= T && acc >= 75, c.done > 0),
+    ST3(c.score.deep >= 1 || (g.apply >= 3 && g.wrote >= 2 && g.analyse), c.lvTop >= 3),
+    ST3(c.done > 0 && !c.open, c.open > 0),
+    ST3(c.score.remembered >= 1, c.done > 0),
+    ST3(c.passes >= 2 && c.lastPass, c.passes > 0),
+  ];
+}
+const STEP_NAMES = () => [PT('Practice', '練習'), PT('Harder questions', '較深題目'), PT('Mistakes', '錯題'), PT('Memory', '記憶'), PT('Chapter test', '章節測驗')];
+const stepBarHTML = (c, labels) => { const st = chapterStepStates(c), nm = STEP_NAMES();
+  return `<span class="c4-steps" aria-hidden="true">${st.map((x) => `<i class="${x}"></i>`).join('')}</span>${labels ? `<span class="c4-sl">${st.map((x, i) => `<em class="${x}">${nm[i]}${x === 'done' ? ' ✓' : ''}</em>`).join('')}</span>` : ''}`; };
 function chapterSheet(book, c) {
   const T = c.target || 10, acc = c.done ? Math.round(100 * Math.min(1, c.score.accurate / Math.max(0.01, Math.min(1, c.done / T)))) : null;
   const n = local.count || sessionSize(), name = shortTitle(c.unit.title);
