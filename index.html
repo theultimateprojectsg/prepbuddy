@@ -4991,6 +4991,13 @@ main.qpaper{background-image:none!important;background-color:transparent!importa
   .qpaper .qcard>.qkind.qstrip>span{font-size:15px;color:#4A3A12}
   .qpaper .qcard>.qkind.qstrip>span::before{color:#C9A55A}
 }
+/* 4 Dec 2026 (Philip): on big monitors the question page stays a comfortable size, centred — question about twice a phone's width, the panel beside it — instead of two half-screen columns */
+@media (min-width:1024px){
+  .app:has(> main.qpaper){--sidew:inherit;max-width:1240px!important;grid-template-columns:minmax(0,1fr) clamp(360px,var(--sidew,420px),560px)!important}
+  html body[data-tab] .app:has(> main.qpaper){max-width:min(1240px,calc(100vw - 220px))!important;width:auto!important;margin-left:calc(220px + max(0px,(100vw - 220px - 1240px) / 2))!important;margin-right:0!important}
+}
+/* the drag-to-resize line only shows while Buddy's chat is open */
+.sheet.fbside:not(.fbchat)>.side-grip{display:none!important}
 </style>
 </head>
 <body>
