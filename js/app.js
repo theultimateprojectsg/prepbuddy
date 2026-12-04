@@ -11124,7 +11124,7 @@ function mcqBody(q, revealed) {
       if (S.answers[S.i] && S.answers[S.i] !== b.dataset.opt) { S.chg = S.chg || {}; if (!(S.i in S.chg)) S.chg[S.i] = S.answers[S.i]; } // second-guessing: keep the first choice
       S.answers[S.i] = b.dataset.opt;
       if (!isExam()) { S.phase = 'revealed'; S.got[S.i] = b.dataset.opt === q.correct_option ? 1 : 0; record(q, S.got[S.i]); }
-      renderQuestion();
+      const y = window.scrollY; renderQuestion(); if (isExam()) window.scrollTo(0, y); // tests: picking keeps your place (practice moves on to the answer)
     }));
   } };
 }
