@@ -5022,6 +5022,42 @@ main.qpaper{background-image:none!important;background-color:transparent!importa
   .app:has(> main.qpaper)>.qside.chatside{border:1.5px solid #EFD9A6!important;border-radius:22px!important;box-shadow:0 8px 24px rgba(160,110,20,.08)}
   .app:has(> main.qpaper)>.sheet.fbside.fbchat #tutor{flex:1;min-height:320px;border-radius:18px}
 }
+/* 4 Dec 2026 (Philip): laptop book page redesigned. The progress card runs across the top as a hero band
+   (ring · Buddy's next step · the big button), and the chapters fill the width below as cards — a few chapters as
+   large tiles, a long book as two or three columns of rows. No narrow column with a lonely card beside it. */
+@media (min-width:1024px){
+  .bookpage{display:flex!important;flex-direction:column;gap:18px!important}
+  .bookpage>.bk-head-m{order:0;position:static!important;width:100%}
+  .bookpage>.bk-main{order:1;width:100%}
+  .bookpage>.bk-side{order:2;width:100%}
+  .bookpage .bk3-body{flex-direction:row;align-items:center;gap:22px;padding:18px 22px}
+  .bookpage .bk3-row{flex:1;min-width:0;gap:16px}
+  .bookpage .bk3-say .un3-bub>span{font-size:16px}
+  .bookpage .bk3-go{width:auto;flex:none;min-width:300px;min-height:54px;padding:0 28px;font-size:17px}
+  /* a few chapters: big tiles */
+  .bookpage .chlist .gbody.flat.few{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))!important;gap:14px!important;background:none!important;border:0!important;box-shadow:none!important}
+  .bookpage .gbody.few .crow.c3{display:grid!important;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 1fr;align-items:start!important;min-height:132px;padding:16px 18px!important;border-radius:18px!important;column-gap:12px;row-gap:10px}
+  .bookpage .gbody.few .crow.c3 .c-num{grid-row:1;grid-column:1;width:32px;height:32px;font-size:15px}
+  .bookpage .gbody.few .crow.c3 .cbody{grid-row:1;grid-column:2;display:flex;flex-direction:column;gap:4px}
+  .bookpage .gbody.few .crow.c3 .ct{font-size:17px!important;font-weight:700}
+  .bookpage .gbody.few .crow.c3 .cbar{width:100%!important;max-width:none!important;height:8px;border-radius:8px;margin-top:8px!important}
+  .bookpage .gbody.few .crow.c3 .cbar i{border-radius:8px}
+  .bookpage .gbody.few .crow.c3 .c3-p{grid-row:2;grid-column:1/-1;flex-direction:row!important;align-items:center;justify-content:flex-start;gap:8px;align-self:end;min-width:0;text-align:left}
+  .bookpage .gbody.few .crow.c3 .c3-p b{font-size:22px}
+  .bookpage .gbody.few .crow.c3 .c3-p small{font-size:13px!important}
+  .bookpage .gbody.few .crow.c3 .c3-p>:last-child:not(b):not(small){margin-left:auto}
+  /* a long book: columns of rows */
+  .bookpage .chlist .gbody:not(.few){grid-template-columns:repeat(auto-fill,minmax(460px,1fr))!important}
+}
+@media (min-width:1024px){
+  .bookpage .bk3 .ring{width:84px!important;height:84px!important}
+  .bookpage .bk3 .ring span{width:68px!important;height:68px!important;font-size:19px!important}
+  .bookpage .bk3-say .un3-bub{padding:12px 16px}
+  .bookpage .bk3-say .un3-b svg{width:52px;height:52px}
+}
+@media (min-width:1500px){
+  html body[data-tab] .app,html body[data-tab] .app:has(> main),html body[data-tab] .app:has(> main.hwchat),html body[data-tab] .app:has(> main.waitpage),html body[data-tab] .app:has(.bookpage),html body[data-tab] .app:has(.results){max-width:min(1680px,calc(calc(100vw / var(--z,1)) - 220px - 2 * var(--gut)))!important}
+}
 </style>
 </head>
 <body>
