@@ -10543,7 +10543,7 @@ function examNavHTML() {
     return `<button type="button" class="xn-dot ${cls}" data-jump="${k}" ${ready ? '' : 'disabled'} aria-label="${PT(`Question ${k + 1}`, `第 ${k + 1} 題`)}${fl.has(k) ? ' (flagged)' : ''}">${k + 1}</button>`;
   }).join('');
   return `<div class="xnav"><div class="xn-dots" role="navigation" aria-label="${PT('Questions', '題目')}">${dots}</div>
-    <button type="button" class="xn-flag ${fl.has(S.i) ? 'on' : ''}" id="xflag" aria-pressed="${fl.has(S.i)}">🚩 ${fl.has(S.i) ? PT('Flagged', '已標記') : PT('Flag', '標記')}</button></div>`;
+    <button type="button" class="xn-flag ${fl.has(S.i) ? 'on' : ''}" id="xflag" aria-pressed="${fl.has(S.i)}" aria-label="${fl.has(S.i) ? PT('Flagged: tap to unflag', '已標記：點一下取消') : PT('Flag this question', '標記這一題')}">🚩</button></div>`;
 }
 function navPatch(q) {
   document.body.classList.toggle('viewing', !!S.view);
@@ -10559,6 +10559,9 @@ function navPatch(q) {
   }
   if (!isExam() || S.review) return;
   $app.querySelectorAll('[data-jump]').forEach((b) => (b.onclick = () => { const k = +b.dataset.jump; if (k === S.i || k >= S.qs.length) return; S.i = k; S.phase = 'answer'; renderQuestion(); }));
+  // keep the current number in view (the row scrolls sideways when there are many questions)
+  { const row = $app.querySelector('.xn-dots'), cur = row && row.querySelector('.xn-dot.cur');
+    if (row && cur) { const rr = row.getBoundingClientRect(), cr = cur.getBoundingClientRect(); row.scrollLeft += (cr.left - rr.left) - (rr.width - cr.width) / 2; } }
   const fb = document.getElementById('xflag');
   if (fb) fb.onclick = () => { S.flags = S.flags || new Set(); S.flags.has(S.i) ? S.flags.delete(S.i) : S.flags.add(S.i); const y = window.scrollY; renderQuestion(); window.scrollTo(0, y); };
   const go = document.getElementById('next') || document.getElementById('check');
