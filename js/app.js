@@ -10536,7 +10536,6 @@ const answeredAt = (k) => { const q = S.qs[k]; if (!q) return false; const a = S
   if (choiceType(q)) return !!a;
   return (Array.isArray(a) && a.some((x) => String(x || '').trim())) || Object.values((S.ink || {})[k] || {}).some((p) => p && p.on && (p.strokes || []).length); };
 function examNavHTML() {
-  return ''; // 4 Dec 2026 (Philip): the top-bar dots jump, the flag sits on the question card
   if (!S || !isExam() || S.review) return '';
   const fl = S.flags || new Set();
   const dots = Array.from({ length: S.target }, (_, k) => {
@@ -10572,7 +10571,7 @@ function navPatch(q) {
       const fl = (S.flags || new Set()).size;
       if (left || fl) {
         const ok = await confirmLeave({ title: PT('Finish the test?', '完成測驗？'),
-          body: [left ? PT(`${left} question${left > 1 ? 's have' : ' has'} no answer yet.`, `還有 ${left} 題未作答。`) : '', fl ? PT(`${fl} flagged to check.`, `${fl} 題已標記。`) : ''].filter(Boolean).join(' ') + ' ' + PT('Tap a dot at the top to go back to it.', '點上面的圓點可以回去。'),
+          body: [left ? PT(`${left} question${left > 1 ? 's have' : ' has'} no answer yet.`, `還有 ${left} 題未作答。`) : '', fl ? PT(`${fl} flagged to check.`, `${fl} 題已標記。`) : ''].filter(Boolean).join(' ') + ' ' + PT('Tap a number at the top to go back to it.', '點上面的數字可以回去。'),
           stay: PT('Go back', '返回'), leave: PT('Finish', '完成') });
         if (!ok) return;
       }
@@ -10594,10 +10593,7 @@ function header() {
     if (g === undefined || g === null || !q) return k < live ? 'done' : '';
     return g >= marksOf(q) ? 'ok' : g > 0 ? 'part' : 'no';
   };
-  const fl = S.flags || new Set();
-  const bar = exam && n <= 20
-    ? `<div class="psegs xsegs" role="navigation" aria-label="${PT('Questions', '題目')}">${Array.from({ length: n }, (_, k) => `<button type="button" class="${seg(k)}${fl.has(k) ? ' flag' : ''}" data-jump="${k}" ${k < S.qs.length ? '' : 'disabled'} aria-label="${PT(`Question ${k + 1}`, `第 ${k + 1} 題`)}${fl.has(k) ? ' (flagged)' : ''}"><i></i></button>`).join('')}</div>`
-    : n <= 20
+  const bar = n <= 20
     ? `<div class="psegs" role="progressbar" aria-valuenow="${S.i}" aria-valuemin="0" aria-valuemax="${n}">${Array.from({ length: n }, (_, k) => `<i class="${seg(k)}"></i>`).join('')}</div>`
     : `<div class="progress" role="progressbar" aria-valuenow="${S.i}" aria-valuemin="0" aria-valuemax="${n}"><i style="width:${pct}%"></i></div>`;
   return `<div class="topbar qtop">
@@ -10847,7 +10843,6 @@ function qCardHead(q) {
     <span class="qh-meta">
       ${[...old.querySelectorAll('.chip.sec')].map((c) => `<span class="qh-pill sec">${esc(c.textContent)}</span>`).join('')}
       ${(() => { const kk = setKindInfo(); return kk ? `<button type="button" class="qh-kindic" id="qkindic" aria-label="${esc(kk[1])}">${kk[0]}</button>` : ''; })()}
-      ${isExam() && !S.review ? (() => { const on = (S.flags || new Set()).has(S.i); return `<button type="button" class="qh-flag ${on ? 'on' : ''}" id="xflag" aria-pressed="${on}">🚩 ${on ? PT('Flagged', '已標記') : PT('Flag', '標記')}</button>`; })() : ''}
       <span class="qh-pill qh-lv lv${lv}" title="${esc(LEVEL[q.level] || '')}"><span class="bars" aria-hidden="true">${[1, 2, 3, 4].map((k) => `<i class="${k <= lv ? 'on' : ''}"></i>`).join('')}</span>${LANG === 'zh' ? `程度 ${lv}` : `Lv ${lv}`}</span>
       <span class="qh-pill qh-type"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${QH_ICON[kind]}</svg>${esc(typeName.split('·')[0].trim())}<b>${m} ${LANG === 'zh' ? '分' : `mark${m > 1 ? 's' : ''}`}</b></span>
     </span></div>`;
