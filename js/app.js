@@ -3628,10 +3628,11 @@ async function renderHome() {
     if (x.done) return `<li class="tq-n done${tqJust.has(x.key) ? ' just' : ''}">${tqJust.has(x.key) ? `<span class="tq-burst" aria-hidden="true">${'<i></i>'.repeat(10)}</span>` : ''}<span class="tq-dot">${ICON.check}</span><div class="tq-c"><b data-raw>${esc(cleanT(x.t))}</b><small>${Z('Done', '完成')}${ms ? ` · ⭐ ${ms}` : ''}</small></div></li>`;
     if (!x.now) return '';
     const now = k === firstOpen;
-    return `<li class="tq-n ${now ? 'now' : 'todo'}" data-skey="${esc(x.key)}"><span class="tq-dot">${actionIcon(x.icon, now ? 22 : 18)}</span>
-      <div class="tq-c">${now ? `<em class="tq-up">${Z('Up next', '下一個')}</em>` : ''}${x.now.subj ? `<em data-raw>${esc(x.now.subj)}</em>` : ''}<b data-raw>${esc(cleanT(x.now.t))}</b>${now && x.now.s ? `<small data-raw>${esc(x.now.s)}</small>` : ''}
-        <span class="tq-pills"><span>⏱ ${mn} min</span>${ms ? `<span class="st">⭐ +${ms}</span>` : ''}${now ? '' : `<button class="tq-mini ms-go" ${x.now.attr}>${Z('Start', '開始')}</button>`}</span>
-        ${now ? `<button class="btn ms-go tq-go" ${x.now.attr}>${Z('Start', '開始')} →</button>` : ''}</div></li>`;
+    // every open task carries both looks; tapping one opens it up (CSS swaps the small and big parts)
+    return `<li class="tq-n ${now ? 'now' : 'todo'}" data-skey="${esc(x.key)}" tabindex="0"><span class="tq-dot">${actionIcon(x.icon, 20)}</span>
+      <div class="tq-c">${now ? `<em class="tq-up">${Z('Buddy’s pick', 'Buddy 推介')}</em>` : ''}${x.now.subj ? `<em data-raw>${esc(x.now.subj)}</em>` : ''}<b data-raw>${esc(cleanT(x.now.t))}</b>${x.now.s ? `<small class="tq-s" data-raw>${esc(x.now.s)}</small>` : ''}
+        <span class="tq-pills"><span>⏱ ${mn} min</span>${ms ? `<span class="st">⭐ +${ms}</span>` : ''}<button class="tq-mini ms-go" ${x.now.attr}>${Z('Start', '開始')}</button></span>
+        <button class="btn ms-go tq-go" ${x.now.attr}>${Z('Start', '開始')} →</button></div></li>`;
   };
   const order = [...steps.map((x, k) => [x, k]).filter(([x]) => x.done), ...steps.map((x, k) => [x, k]).filter(([x]) => !x.done && x.now).sort((a, b) => (b[1] === firstOpen) - (a[1] === firstOpen))];
   const pathHTML = `<section class="tq-path" aria-label="${Z('Tonight’s plan', '今晚計劃')}"><div class="tq-ph"><b>${Z('Tonight’s quest', '今晚任務')}</b><span>${qDone.length} / ${qN}</span></div>
@@ -3668,6 +3669,13 @@ async function renderHome() {
   { const t = (id, f) => { const e = document.getElementById(id); if (e) e.onclick = () => f(e); };
     t('tdAddT', () => testDialog()); t('tdAdd2', () => testDialog()); t('tdKeep', (e) => go({ name: 'book', bookId: e.dataset.bk })); t('tdEdit', () => todayEdit(TD_MODS, tdCfg)); }
   $app.querySelectorAll('[data-cgoal]').forEach((b) => (b.onclick = () => go({ name: 'goals' })));
+  // tap a task card to open it up like Buddy's pick (only one open at a time)
+  $app.querySelectorAll('.tq-list .tq-n[data-skey]').forEach((li) => { const open = () => { if (li.classList.contains('now')) return;
+      $app.querySelectorAll('.tq-list .tq-n.now').forEach((o) => { o.classList.remove('now'); o.classList.add('todo'); });
+      li.classList.remove('todo'); li.classList.add('now'); try { navigator.vibrate && navigator.vibrate(8); } catch (e) {}
+      const r = li.getBoundingClientRect(); if (r.top < 70 || r.bottom > innerHeight - 90) li.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
+    li.addEventListener('click', (e) => { if (e.target.closest('button')) return; open(); });
+    li.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && !e.target.closest('button')) { e.preventDefault(); open(); } }); });
   { const n = document.getElementById('noTest'); if (n) n.onclick = () => { local.noTestAsk = Date.now(); saveLocal(); renderHome(); }; }
   $app.querySelectorAll('[data-cbmode]').forEach((b) => (b.onclick = () => { localStorage.setItem('pb.combo', b.dataset.cbmode); renderHome(); }));
   bindCoach();
