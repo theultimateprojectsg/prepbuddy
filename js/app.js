@@ -6936,15 +6936,17 @@ function chapterSheet(book, c) {
   // the other options and the steps as compact white cards (the difficulty ladder became the "level" stat)
   const pill = book.subject ? `<span class="rc-subj" style="background:${subjectColour(book.subject, book.title)}">${esc(subj(book.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths'))}</span>` : '';
   const col = c.pct >= 80 ? '#1E9A5C' : c.pct >= 40 ? '#B87A0A' : c.done ? '#D4582A' : 'var(--muted)';
-  const stats = [[`${c.pct}%`, PT('of the chapter known', '這一章已掌握')], ...(c.done >= 5 ? [[`<span class="un3-lv lv${c.lvNow}">${[1, 2, 3, 4].map((k) => `<i class="${k <= c.lvNow ? 'on' : ''}"></i>`).join('')}</span>${LV[c.lvNow - 1]}`, PT('questions Buddy gives you now', 'Buddy 現在出的題目程度')]] : [])];
+  const stats = [[`${c.pct}%`, PT('of the chapter known', '這一章已掌握')], ];
   const dot = { done: '✓', part: '', todo: '' };
   box.innerHTML = `<div class="cdlg un3 cs3" role="dialog" aria-modal="true" aria-labelledby="chs-t">
     <div class="un3-strip">${pill}<span class="un3-up">${PT('Chapter', '章節')}</span><button class="un-x chs-x" aria-label="${PT('Close', '關閉')}">✕</button></div>
     <div class="un3-body">
-      <div class="un3-say"><span class="un3-b" aria-hidden="true">${buddySVG(c.pct >= 100 ? 'done' : 'happy', 44)}</span><div class="un3-bub"><small class="un3-kind" style="color:${col}">${esc(c.done ? masteryLabel(c.pct) : PT('Not started', '未開始'))}</small><b id="chs-t" data-raw>${esc(name)}</b><span>${why}</span></div></div>
-      <div class="un3-stats">${stats.map(([v, l]) => `<div><b>${v}</b><small>${l}</small></div>`).join('')}</div>
+      <div class="un3-say"><span class="un3-b" aria-hidden="true">${buddySVG(c.pct >= 100 ? 'done' : 'happy', 44)}</span><div class="un3-bub"><small class="un3-kind cs3-kind"><span style="color:${col}">${esc(c.done ? masteryLabel(c.pct) : PT('Not started', '未開始'))}</span><b class="cs3-pct" style="color:${col}">${c.pct}%</b></small><b id="chs-t" data-raw>${esc(name)}</b><span>${why}</span></div></div>
       <button class="btn cs2-go" data-o="0">${c.pct >= 100 ? PT('Keep it at 100%', '保持 100%') : PT('Master this chapter', '掌握這一章')} →</button>
       <div class="cs3-opts" style="--n:${rest.length}">${rest.map((o, i) => `<button class="cs3-opt" data-o="${i + 1}" title="${esc(o[3])}">${actionTile(o[1], 30)}<b>${o[2]}</b></button>`).join('')}</div>
+      <div class="un3-sk cs3-lvc"><small>${PT('Question level', '題目程度')}</small>
+        <div class="cs2-lv">${LV.map((l, i) => `<div class="${i + 1 <= c.lvTop ? 'got' : ''}${i + 1 === c.lvNow ? ' now' : ''}">${i + 1 === c.lvNow ? `<span class="cs2-you">${buddySVG('happy', 26)}</span>` : ''}<i style="height:${8 + i * 5}px"></i><b>${l}</b></div>`).join('')}</div>
+        <p class="cs3-lvs">${c.done >= 5 ? PT('Get 80% right and Buddy moves you up a level; under 50% and he eases off.', '答對 80%，Buddy 會升你一級；低於 50% 會調低。') : PT('After 5 questions Buddy moves the level up or down to match you.', '做了 5 題之後，Buddy 會按你的表現調高或調低程度。')}</p></div>
       <div class="un3-sk cs3-list cs3-steps"><small>${left ? PT(`Steps to 100% · ${steps.length - left} of ${steps.length} done`, `100% 的步驟 · 完成 ${steps.length - left}／${steps.length}`) : PT('All steps done: mastered', '全部步驟完成：已掌握')}</small>${steps.map(([, l, st3, v]) => `<div class="cs3-st s-${st3}"><span class="cs3-d" aria-hidden="true">${dot[st3]}</span><span><b>${l}</b><em>${v}</em></span></div>`).join('')}</div>
     </div></div>`;
   document.body.appendChild(box);
