@@ -10898,7 +10898,8 @@ function liftActions() {
         const optTxt = (o) => o ? `<span class="fbq-o ${o.classList.contains('right') ? 'r' : 'w'}"><b>${esc(o.dataset.opt || (o.querySelector('.dot') || {}).textContent || '')}</b> ${esc(((o.querySelector('span:not(.dot)') || o).textContent || '').trim().slice(0, 60))}</span>` : '';
         const wrongO = main.querySelector('.opt.wrong'), rightO = main.querySelector('.opt.right');
         if (qt) { const fq = document.createElement('div'); fq.className = 'fbq';
-          fq.innerHTML = `<small>${PT('The question', '題目')}</small><span class="fbq-t">${esc(qt)}</span>`;
+          const cq = S && S.qs && S.qs[S.i]; // 4 Dec: the whole question as written (bullet lists and tables too), not a text scrape
+          fq.innerHTML = `<small>${PT('The question', '題目')}</small>${cq && cq.stem ? `<div class="fbq-t rfx-q">${renderStem(cq.stem)}</div>` : `<span class="fbq-t">${esc(qt)}</span>`}`;
           head.after(fq); } }
       // 3 Dec 2026 (Philip): right or wrong, the worked steps are shown open
       const ex = sheet.querySelector('.expl-box'); if (ex && !ex.querySelector('.expl-h')) ex.insertAdjacentHTML('afterbegin', `<b class="fblab">${good ? PT('How it’s done', '點樣計') : PT('How to get it', '點樣計')}</b>`);
