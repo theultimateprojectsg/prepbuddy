@@ -1,3 +1,4 @@
+import { gridSVG, gridOK } from './dotgrid.js';
 // Diagrams the AI describes as numbers and the app draws (2 Dec 2026): labelled shapes, bar graphs and line graphs.
 // The AI never draws: it gives coordinates and values, so the picture is always neat and the checker can read it.
 // d = { kind: 'shape', shapes: [{ points: [[x, y]…], shaded, closed }], side_labels: [{ from, to, text }],
@@ -25,6 +26,7 @@ export function diagramOK(d) {
   if (d.kind === 'solid') return d.shape === 'cylinder' ? num(d.radius) && num(d.height) && d.radius > 0 && d.height > 0
     : d.shape === 'blocks' ? Array.isArray(d.blocks) && d.blocks.length > 0 && d.blocks.every((b) => b && ['x', 'y', 'z', 'l', 'w', 'h'].every((k) => num(b[k])) && b.l > 0 && b.w > 0 && b.h > 0)
     : ['cuboid', 'prism'].includes(d.shape) && [d.length, d.width, d.height].every((v) => num(v) && v > 0);
+  if (d.kind === 'dotgrid') return gridOK(d);
   if (d.kind === 'circle') return true;
   if (d.kind === 'placevalue') return Array.isArray(d.columns) && Array.isArray(d.counts) && d.columns.length >= 2 && d.columns.length === d.counts.length && d.counts.every((v) => num(v));
   if (d.kind === 'pie') return Array.isArray(d.categories) && Array.isArray(d.values) && d.values.length >= 2 && d.categories.length === d.values.length && d.values.every((v) => num(v) && v >= 0);
@@ -35,6 +37,7 @@ export function diagramOK(d) {
 
 export function diagramSVG(d) {
   if (!diagramOK(d)) return '';
+  if (d.kind === 'dotgrid') return gridSVG({ ...d, given: d.given || { segments: d.segments, shaded: d.shaded, labels: d.labels } }, { label: 'Dot grid' }); // a figure on a dot grid (Singapore papers)
   return ({ shape: shapeSVG, model: modelSVG, numberline: numberlineSVG, fraction: fractionSVG, clock: clockSVG, measure: measureSVG, dnl: dnlSVG, column: columnSVG, longdiv: longdivSVG, solid: solidSVG, circle: circleSVG, pie: pieSVG, band: bandSVG, placevalue: placevalueSVG })[d.kind]?.(d) ?? chartSVG(d);
 }
 

@@ -5214,6 +5214,20 @@ main.qpaper{background-image:none!important;background-color:transparent!importa
   .bookpage:has(.gbody:not(.few))>.bk-head-m>.bk3{flex:1;display:flex;flex-direction:column}
   .bookpage:has(.gbody:not(.few))>.bk-head-m .bk3-body{flex:1;align-content:center}
 }
+/* dot-grid drawing questions (4 Dec 2026) */
+.gdwrap{display:flex;justify-content:center;background:#fff;border:1.5px solid #E3E8F4;border-radius:14px;padding:8px;overflow-x:auto}
+.dgrid.tap{touch-action:manipulation;cursor:pointer}.dgrid .gd-hit{cursor:pointer}
+@media (hover:hover){.dgrid [data-cell]:hover{fill:rgba(47,111,181,.10)}.dgrid [data-pt]:hover{fill:rgba(47,111,181,.14)}}
+.gdtools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}.gdtools .gd-hint{flex:1;min-width:180px;margin:0;font-size:13px}
+.gdtools .btn-sm{padding:6px 12px;border-radius:10px}
+.sketchpad{display:flex;flex-direction:column;align-items:center;background:#fff;border:1.5px solid #E3E8F4;border-radius:14px;padding:8px}
+.sketchpad canvas{max-width:100%;touch-action:none}
+.gd-hint{font-size:13px;margin:6px 0 0}
+.yours.gyours{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;background:#fff;padding:8px}
+.yours.gyours .dgrid{max-width:min(100%,320px)!important}
+.gd-ex{display:flex;flex-direction:column;gap:4px}.gd-ex small{font:800 11px var(--ui);letter-spacing:.05em;text-transform:uppercase;color:#137A4B}
+.ggrid .gopt .dgrid{max-width:100%;height:auto}
+.sketchpad canvas{background:#fff!important;background-image:none!important;border:0!important}
 </style>
 </head>
 <body>

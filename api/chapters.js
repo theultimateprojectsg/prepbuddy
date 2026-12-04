@@ -29,7 +29,9 @@ WITHOUT the book. Copyright rules (strict):
   (type, number of blanks or parts, level), never their content.
 - Under "missing", list the chapter's exercise formats PrepBuddy cannot make yet. PrepBuddy can make: pick one of 4
   (text or 4 drawings), typed short answers and multi-part written answers with working, writing tasks, matching,
-  put in order, tap all that fit, sort into groups, tables in the question; and it can draw: labelled polygons (with
+  put in order, tap all that fit, sort into groups, tables in the question, drawing on a dot grid (shade the front /
+  top / side view of unit cubes, draw a shape with a given area, both marked exactly: type griddraw) and freehand
+  drawing on a dot grid (complete a symmetric figure: type sketch); and it can draw: dot grids, labelled polygons (with
   grids, shading, dashed lines, angle arcs, equal-side marks, nets), bar and line graphs, bar models, number lines,
   double number lines, fraction bars, clocks, rulers, measuring jugs, thermometers, weighing scales, sums in vertical
   form, long division, cuboids, joined cuboids, triangular prisms, cylinders, circles (radius, sectors, polygon inside),

@@ -5,8 +5,8 @@
 const { GRADES, band } = require('../lib/learner');
 const { levelText, langNote, kindNote, primaryEnRules, KIND_RULES, LEVELS, GEN_SYSTEM, FIGURE_RULES, DIAGRAM_RULES, cleanDiagram, callTool, sectionBlock, handler, httpError } = require('../lib/claude');
 
-const DRAW = { shape: 'a labelled shape (kind "shape")', bar: 'a bar graph (kind "bar")', line: 'a line graph (kind "line")', model: 'a bar model (kind "model")', numberline: 'a number line (kind "numberline")', fraction: 'fraction bars (kind "fraction")', clock: 'a clock (kind "clock")', measure: 'a measuring instrument (kind "measure")', dnl: 'a double number line (kind "dnl")', column: 'a sum in vertical form (kind "column")', longdiv: 'a long division (kind "longdiv")', solid: 'a solid (kind "solid")', circle: 'a circle (kind "circle")', pie: 'a pie chart (kind "pie")', band: 'a band graph (kind "band")', placevalue: 'a place value chart (kind "placevalue")' };
-const TYPES = { select: 'SELECT-ALL', sort: 'SORT-INTO-GROUPS', drawchoice: 'PICK-THE-DRAWING', match: 'MATCHING', order: 'PUT-IN-ORDER', mcq: 'MCQ', graph: 'CHOOSE-THE-GRAPH', short: 'SHORT-ANSWER', structured: 'STRUCTURED', essay: 'ESSAY (extended writing)' };
+const DRAW = { shape: 'a labelled shape (kind "shape")', bar: 'a bar graph (kind "bar")', line: 'a line graph (kind "line")', model: 'a bar model (kind "model")', numberline: 'a number line (kind "numberline")', fraction: 'fraction bars (kind "fraction")', clock: 'a clock (kind "clock")', measure: 'a measuring instrument (kind "measure")', dnl: 'a double number line (kind "dnl")', column: 'a sum in vertical form (kind "column")', longdiv: 'a long division (kind "longdiv")', solid: 'a solid (kind "solid")', circle: 'a circle (kind "circle")', pie: 'a pie chart (kind "pie")', band: 'a band graph (kind "band")', placevalue: 'a place value chart (kind "placevalue")', dotgrid: 'a figure on a dot grid (kind "dotgrid")' };
+const TYPES = { select: 'SELECT-ALL', sort: 'SORT-INTO-GROUPS', drawchoice: 'PICK-THE-DRAWING', griddraw: 'DRAW-ON-THE-GRID', sketch: 'FREEHAND-DRAWING', match: 'MATCHING', order: 'PUT-IN-ORDER', mcq: 'MCQ', graph: 'CHOOSE-THE-GRAPH', short: 'SHORT-ANSWER', structured: 'STRUCTURED', essay: 'ESSAY (extended writing)' };
 
 module.exports = handler(async (body, usage) => {
   const items = Array.isArray(body.items) ? body.items.slice(0, 4) : [];
@@ -43,6 +43,8 @@ module.exports = handler(async (body, usage) => {
     (it.type === 'select' ? ' The student taps every item that fits (e.g. "Circle all the multiples of 3."). Give 4-12 items in "items" and the right ones in "correct" (at least 1, not all). Leave "parts" empty.' : '') +
     (it.type === 'sort' ? ' The student sorts items into groups. Give 2-4 group names in "groups" and 4-10 items in "sort_items", each with its one correct group. Leave "parts" empty.' : '') +
     (it.type === 'drawchoice' ? ' A multiple-choice question whose 4 options are drawings (e.g. "Which is the net of this prism?", "Which triangle is congruent to triangle ABC?", "Which pie chart shows the table?"). Give exactly 4 diagrams in "option_diagrams" (any diagram kind), 4 short captions in "options" and correct_option. Wrong drawings show common mistakes.' : '') +
+    (it.type === 'griddraw' ? ' The student draws on a dot grid by tapping dots or squares; the app marks it exactly. 1-2 parts, each with "grid" (and 1-2 marks). For 3D views: give the stack of unit cubes as diagram kind "solid", shape "blocks" (unit blocks l=w=h=1, x right, y up, z going back), and parts like "Shade the front view on the grid." with grid { cols, rows, mode: "cells", check: { kind: "cells", view: "front" } } (also "top" or "side"); the grid must be big enough. For shapes: grid { mode: "lines", given: the shape already drawn (segments and corner labels), check: { kind: "polygon", area, sides or square, avoid: the given shape\'s corners if it must not overlap, example: one correct answer\'s corners } }, e.g. "Draw triangle ACD with the same area as triangle ABC." or "Draw a square with twice the area of the rectangle." Work the area out exactly in grid squares; the example must have exactly that area.' : '') +
+    (it.type === 'sketch' ? ' The student draws freehand on a dot grid with a finger; a marker looks at the picture. One part with "sketch" { cols, rows, given } (dashed for a line of symmetry), e.g. "Complete the figure so that the dashed line is its line of symmetry." The mark scheme says exactly what a correct drawing shows (e.g. "each corner reflected the same number of squares from the line"), 1-2 marks.' : '') +
     (it.type === 'order' ? ' The student puts 3-6 items in order. Give them in "sequence" in the CORRECT order; the stem says the rule (e.g. "Arrange from the smallest to the largest."), and only one order is correct. Leave "parts" empty.' : '') +
     (it.type === 'essay' ? ' One part holding the writing task (genre, purpose, audience, about 200-400 words), with a rubric.' : '') +
     (it.type === 'graph' ? ' The student picks which of 4 sketch graphs correctly shows a relationship the section describes ' +
@@ -107,6 +109,18 @@ module.exports = handler(async (body, usage) => {
     return { ...q, type: 'structured', layout: 'order', sequence: undefined, parts: seq.map((x, k) => ({ label: '', prompt: ORD[k], marks: 1, options: opts, answer: opts.indexOf(x), mark_scheme: [x] })) };
   };
   const questions = (out.questions || []).slice(0, items.length).map((q, i) => {
+    if (items[i].type === 'griddraw' || items[i].type === 'sketch' || (Array.isArray(q.parts) && q.parts.some((p) => p && (p.grid || p.sketch)))) {
+      const G = require('../lib/gridcheck'), diagram = cleanDiagram(q.diagram) || undefined;
+      const parts = (Array.isArray(q.parts) ? q.parts : []).map((p) => {
+        if (!p) return null;
+        if (p.grid) { const g = G.cleanGrid(p.grid, diagram); return g ? { ...p, grid: g, sketch: undefined, mark_scheme: (p.mark_scheme && p.mark_scheme.length ? p.mark_scheme : ['Correct drawing']).slice(0, Math.max(1, p.marks || 1)) } : null; }
+        if (p.sketch) { const g = G.cleanSketch(p.sketch); return g ? { ...p, sketch: g, grid: undefined } : null; }
+        return p;
+      });
+      if (!parts.length || parts.some((p) => !p) || !parts.some((p) => p.grid || p.sketch)) return null;
+      return { ...q, type: 'structured', level: items[i].level, parts, diagram, options: undefined, correct_option: undefined, graphs: undefined, rubric: undefined, figure: undefined,
+        format: items[i].format ? String(items[i].format).slice(0, 160) : undefined };
+    }
     if (items[i].type === 'drawchoice') {
       const ds = (Array.isArray(q.option_diagrams) ? q.option_diagrams : []).map(cleanDiagram);
       if (ds.length !== 4 || ds.some((x) => !x) || !Array.isArray(q.options) || q.options.length !== 4 || !'ABCD'.includes(q.correct_option || '?')) return null;

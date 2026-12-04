@@ -4,6 +4,7 @@ import { DEMO_ID, installDemo, removeDemo } from './demo.js';
 import { buildReport, encodeReport, headline, weekTone, minutesOf, skillsHTML, REPORT_CSS, reportHTML, strongerHTML } from './report.js';
 import * as PG from './progress.js';
 import { diagramSVG } from './diagram.js';
+import { gridSVG, gridOK, gridMark, gridExample, readAns as gridRead, writeAns as gridWrite, demoQuestions as gridDemo } from './dotgrid.js';
 import { initLang, setLang, watch, LANG, LOCALE, setTranslator } from './i18n.js';
 import { startVoice, voiceSupported } from './voice.js';
 import { logoSVG, buddySVG, buddyFace, buddyFire } from './buddy.js';
@@ -1117,7 +1118,10 @@ async function apiStreamOnce(path, body, onChunk) {
 // 4 Dec 2026 (Philip): explanations match the child's grade. With no grade set by a parent, the book's level stands in
 // (a P5 book is explained for a P5 child), so nothing defaults to secondary-school wording.
 const bookGrade = () => { try { const b = (S && S.book) || null; const lv = String((b && b.level) || '').toUpperCase().replace(/\s+/g, ''); return /^[PS][1-6]$/.test(lv) ? lv : ''; } catch (e) { return ''; } };
-const withProfile = (body) => { if (!body || typeof body !== 'object') return body; const l = learnerPayload() || (bookGrade() ? { grade: bookGrade() } : null); return { ...body, ...(l && !body.learner ? { learner: l } : {}), ...(LANG === 'fr' || LANG === 'ja' ? { ui: LANG } : {}) }; };
+// the book's country (a Singapore-matched book) when the parent hasn't said where the child goes to school
+const bookCountry = () => { try { const b = (S && S.book) || null; return b ? (b.country || (/(^|-)sg(-|$)/.test(String(b.library || b.id || '')) ? 'sg' : '')) : ''; } catch (e) { return ''; } };
+const withProfile = (body) => { if (!body || typeof body !== 'object') return body; let l = learnerPayload() || (bookGrade() ? { grade: bookGrade() } : null);
+  if (l && bookCountry() && !(local.learner && local.learner.country)) l = { ...l, country: bookCountry() }; /* country() defaults to hk when unset */ return { ...body, ...(l && !body.learner ? { learner: l } : {}), ...(LANG === 'fr' || LANG === 'ja' ? { ui: LANG } : {}) }; };
 async function apiOnce(path, body) {
   let r;
   try {
@@ -4053,6 +4057,11 @@ function renderSettings(sec) {
       <span class="muted" style="font-size:14px;line-height:1.5">${PLT('A ding for right answers, cheers for wins, and a little buzz on phones that support it.', '答對有提示音，有進步時有歡呼聲，支援的手機還會輕輕震動。')}</span>
     </section>
     ${DEV ? `<section class="card stack g10" style="padding:16px;border:1.5px dashed #C9D3EE">
+      <b style="font-size:16px">DEV · Drawing questions</b>
+      <span class="muted" style="font-size:14px;line-height:1.5">Four sample dot-grid questions, Singapore P5 style: pick the front view, shade views, draw shapes with a given area, freehand symmetry.</span>
+      <div><button class="btn-sm" id="devDraw">Try them</button></div>
+    </section>
+    <section class="card stack g10" style="padding:16px;border:1.5px dashed #C9D3EE">
       <b style="font-size:16px">DEV · Skip ahead</b>
       <span class="muted" style="font-size:14px;line-height:1.5">Acts as if this many days have passed with no work: practice, tests and mistakes move into the past, and test dates come closer. Changes this child's saved data for real.</span>
       <div style="display:flex;gap:8px;flex-wrap:wrap">${[1, 3, 7].map((n) => `<button class="btn-sm" data-devskip="${n}">+${n} day${n > 1 ? 's' : ''}</button>`).join('')}</div>
@@ -4188,6 +4197,8 @@ function renderSettings(sec) {
   if (document.getElementById('srestore')) document.getElementById('srestore').onchange = async (e) => { const f = e.target.files[0]; if (!f) return; try { await restoreFile(f); } catch (err) { toast(err.message); } e.target.value = ''; };
   { const sp = document.getElementById('splans'); if (sp) sp.onclick = () => go({ name: 'plans' }); }
   $app.querySelectorAll('[data-pv]').forEach((b) => (b.onclick = () => { local.planPreview = b.dataset.pv; saveLocal(); renderSettings(sec); renderTabs(); }));
+  { const dd = document.getElementById('devDraw'); if (dd) dd.onclick = async () => { const bs = await getBooks(); const b = bs.find((x) => /math/i.test(x.subject || x.title)) || bs[0]; if (!b) return toast('Add a maths book first');
+    const qs = gridDemo().map((q) => ({ ...q, id: `${b.id}:${b.units[0].id}:${q.id}`, section: b.units[0].title })); S = newSession({ title: 'Drawing questions', mode: 'practice', qs, target: qs.length, book: b, units: [b.units[0]] }); renderQuestion(); }; }
   $app.querySelectorAll('[data-devskip]').forEach((b) => (b.onclick = () => devSkip(+b.dataset.devskip)));
   { const fr = document.getElementById('sdevfresh'); if (fr) fr.onclick = async () => { if (await confirmLeave({ title: 'Start fresh as a test family?', body: 'Everything on this device is deleted, then a ready-made family is set up.', stay: 'Cancel', leave: 'Start fresh' })) devQuickSetup(); }; }
   { const sp = document.getElementById('sshowpass'); if (sp) sp.onclick = () => { try { localStorage.setItem('pb.devpass', showPass() ? '0' : '1'); } catch (e) {} sp.classList.toggle('on', showPass()); sp.setAttribute('aria-checked', String(showPass())); toast(showPass() ? 'Finish-at buttons shown' : 'Finish-at buttons hidden'); }; }
@@ -11336,13 +11347,16 @@ function acceptedOf(line) {
   const out = [...new Set(acc.map(normAns).filter(Boolean))];
   return out.length && out.every((a) => a.split(' ').length <= 4 && !/\b(mark|accept|must|any)\b/.test(a)) ? out : null;
 }
+// a drawing: all of the part's marks, or none (with what's wrong in words)
+const gridPartMark = (p, a) => { const r = gridMark(p.grid, a); return { awarded: r.ok ? (p.mark_scheme || ['']).map((_, j) => j) : [], feedback: r.why }; };
 const choiceMark = (p, a) => { const ok = normAns(a) === normAns(p.options[p.answer]); return { awarded: ok ? [0] : [], feedback: ok ? 'Correct.' : `The answer is: ${p.options[p.answer]}` }; };
 function localMark(q, answers) {
   if (q.type === 'essay' || !q.parts || !q.parts.length) return null;
-  if (!q.parts.every((p) => p.options || (oneLine(p) && p.marks === 1 && (p.mark_scheme || []).length === 1))) return null;
+  if (!q.parts.every((p) => p.options || (p.grid && gridOK(p.grid)) || (oneLine(p) && p.marks === 1 && (p.mark_scheme || []).length === 1))) return null;
   const parts = [];
   for (let k = 0; k < q.parts.length; k++) {
     if (q.parts[k].options) { parts.push(choiceMark(q.parts[k], answers[k])); continue; }
+    if (q.parts[k].grid) { parts.push(gridPartMark(q.parts[k], answers[k])); continue; }
     const acc = acceptedOf(q.parts[k].mark_scheme[0]); const a = normAns(answers[k]);
     if (!acc || !a) return null;
     if (acc.includes(a)) parts.push({ awarded: [0], feedback: 'Correct.' });
@@ -11374,7 +11388,8 @@ async function markAnswer(sess, idx) {
       if (!text) throw new Error('missing text');
       sess.marks[idx] = await api('mark', { title: q.section, text, question: qForServer(q), figure: figB64(q), answers, inks: inks.some(Boolean) ? inks.map((x) => (x ? x.split(',')[1] : null)) : undefined, kind: await kindOfId(q.id), lang: langOf(q.stem + ' ' + q.parts.map((p) => p.prompt).join(' ')) });
       if (sess.marks[idx] && sess.marks[idx].parts) q.parts.forEach((p, k) => { // multiple choice and exact one-word answers: checked here, never left to the AI
-        if (p.options) sess.marks[idx].parts[k] = choiceMark(p, answers[k]);
+        if (p.grid) sess.marks[idx].parts[k] = gridPartMark(p, answers[k]);
+        else if (p.options) sess.marks[idx].parts[k] = choiceMark(p, answers[k]);
         else if (oneLine(p) && p.marks === 1 && (p.mark_scheme || []).length === 1) { const acc = acceptedOf(String(p.mark_scheme[0]).replace(/^[A-Z]\d:\s*/, '')); if (acc && acc.includes(normAns(answers[k]))) sess.marks[idx].parts[k] = { awarded: [0], feedback: 'Correct.' }; }
       });
     } catch (e) {
@@ -11427,6 +11442,12 @@ function writtenBody(q, revealed) {
       // a one-word blank (cloze, proofreading line, verb form): a one-line box, no handwriting pad
       // (a maths blank like "47 × 23" gets the full box instead: type with the maths keys, or handwrite)
       // matching / ordering: one drop-down per item (all share the same choices)
+      // 4 Dec 2026: drawing on a dot grid. Tap-the-dots (marked exactly here) or freehand on the grid (marked by the AI)
+      if (p.grid && gridOK(p.grid)) return gridPartHTML(p, k, ans[k]);
+      if (p.sketch && gridOK(p.sketch)) { ink.on = true; ink.grid = p.sketch; ink.h = gridH(p.sketch);
+        return `<div class="part gpart"><div class="ph"><span>${p.label ? `<b class="plab">${esc(p.label)}</b> ` : ''}${esc(p.prompt)}</span><span class="mk">${p.marks} mark${p.marks > 1 ? 's' : ''}</span></div>
+        <div class="inkpad sketchpad"><canvas id="ink${k}" data-k="${k}" aria-label="Drawing grid: draw with your finger or a stylus"></canvas>
+        <div class="inktools"><button data-undo="${k}">Undo</button><button data-clear="${k}">Clear</button></div></div><p class="hint gd-hint">✏️ ${PT('Draw on the dots with your finger. Use the dots to keep lines straight.', '用手指沿着點畫。用點幫你畫直線。')}</p></div>`; }
       if (q.layout === 'select') return `<button type="button" class="selchip ${ans[k] === 'Yes' ? 'on' : ''}" data-sel="${k}" aria-pressed="${ans[k] === 'Yes'}">${esc(p.prompt)}</button>`;
       if (p.options && q.layout) return `<div class="part mrow"><label class="mlab" for="a${k}">${esc(p.prompt)}</label>
       <select id="a${k}" data-k="${k}" class="msel"><option value="">${q.layout === 'order' ? 'Choose…' : q.layout === 'sort' ? 'Choose a group…' : 'Match with…'}</option>${p.options.map((o) => `<option ${ans[k] === o ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></div>`;
@@ -11442,7 +11463,7 @@ function writtenBody(q, revealed) {
         : `<textarea id="a${k}" data-k="${k}" class="${essay ? 'essay' : ''}" placeholder="${essay ? 'Write your answer here' : /^\s*(explain|why|give a reason|describe)/i.test(p.prompt) ? 'Write your answer in a sentence' : maths ? 'Show your working, one step per line' : 'Type, or tap the microphone on your keyboard to speak'}">${esc(ans[k])}</textarea>
       ${essay ? `<span class="hint" id="wc">${wordCount(ans[k])} words</span>` : ''}`}</div>`;
     }).join('');
-    const main = `${stem}${q.layout === 'select' ? `<div class="selgrid">${parts}</div><p class="hint">Tap every one that fits. Tap again to undo.</p>` : parts}${q.layout ? '' : essay ? `<p class="hint">Marked on ${(q.rubric || []).map((r) => esc(r.criterion)).join(', ')}.</p>` : `<p class="hint ahint">${q.parts.every((p) => oneLine(p)) ? (kindSync(q.id) === 'maths' ? (maths && !q.parts.every((p) => oneLine(p)) ? 'Type or handwrite your answer. Showing your working helps Buddy see where it went wrong.' : 'Write just the answer. Units like cm² can be typed as cm2.') : 'Check your spelling: it counts.') : maths ? 'Method marks are given for correct working, even if the final answer is wrong.' : 'Aim for one clear point per mark.'}</p>`}`;
+    const main = `${stem}${q.layout === 'select' ? `<div class="selgrid">${parts}</div><p class="hint">Tap every one that fits. Tap again to undo.</p>` : parts}${q.layout || q.parts.some((p) => p.grid || p.sketch) ? '' : essay ? `<p class="hint">Marked on ${(q.rubric || []).map((r) => esc(r.criterion)).join(', ')}.</p>` : `<p class="hint ahint">${q.parts.every((p) => oneLine(p)) ? (kindSync(q.id) === 'maths' ? (maths && !q.parts.every((p) => oneLine(p)) ? 'Type or handwrite your answer. Showing your working helps Buddy see where it went wrong.' : 'Write just the answer. Units like cm² can be typed as cm2.') : 'Check your spelling: it counts.') : maths ? 'Method marks are given for correct working, even if the final answer is wrong.' : 'Aim for one clear point per mark.'}</p>`}`;
     const footer = `<div class="${isExam() ? 'qx-foot' : 'pad stack g8'}" style="${isExam() ? '' : 'padding-top:0'}"><button class="btn" id="check">${isExam() ? nextLabel() : 'Mark my answer'}</button>${isExam() ? '' : '<div class="skiprow">'+laterBtn()+'<button class="btn-skip" id="skip" type="button" title="It goes into your Mistake book so you can try it again later"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>Show answer</button></div>'}</div>`;
     return { main, footer, bind() {
       const grab = () => {
@@ -11451,7 +11472,7 @@ function writtenBody(q, revealed) {
         const wc = document.getElementById('wc'); if (wc) wc.textContent = `${wordCount(S.answers[S.i][0])} words`;
       };
       bindMathKeys();
-      bindInk(q);
+      bindInk(q); bindGrid(q);
       $app.querySelectorAll('[data-hand]').forEach((b) => (b.onclick = () => {
         grab();
         const [k, on] = b.dataset.hand.split(':'); inkOf(S.i, +k, true).on = on === '1';
@@ -11500,11 +11521,11 @@ function writtenBody(q, revealed) {
     const got = Math.min(p.marks, ticks[k].filter(Boolean).length);
     return `<div class="part ${m.pending || m.error ? '' : got >= p.marks ? 'pfull' : got > 0 ? 'ppart' : 'pmiss'}">
       <div class="ph"><span>${p.label ? `<b class="plab">${esc(p.label)}</b> ` : ''}${esc(p.prompt)}</span><span class="mk">${p.marks} mark${p.marks > 1 ? 's' : ''}</span></div>
-      ${yoursHTML(k, ans[k], pm)}
+      ${p.grid ? gridYoursHTML(p, ans[k], got >= p.marks) : yoursHTML(k, ans[k], pm)}
       ${(() => { // blank or skipped with a one-point answer: one line, "0 / 1 · The answer: 5" (no "No answer written" twice, no empty tick box)
         const one = (m.skipped || blank) && p.mark_scheme.length === 1, A = String(p.mark_scheme[0] || '').replace(/\s*\(1\)\s*$/, '').replace(/^\s*[MABS]\d+\s*[:：.]\s*/, '');
         return one ? `<div class="marker mk-one"><span class="mk-pill">${got} / ${p.marks}</span><span>${PT('The answer:', '答案：')} <b>${esc(A)}</b></span></div>` : pm && got < p.marks ? `<div class="marker"><span class="mk-pill">${got} / ${p.marks}</span><span>${esc(pm.feedback)}</span></div>` : ''; })()}
-      ${(p.marks < 2 && got >= p.marks && !m.skipped) || ((m.skipped || blank) && p.mark_scheme.length === 1) ? '' : `<span class="hint" style="font-weight:600">${m.skipped || blank || m.error ? (p.mark_scheme.length === 1 ? PT('The answer:', '答案：') : PT('What gets the marks:', '得分要點：')) : ai || m.local ? 'Mark scheme (ticked = points you earned):' : `Tick each point your answer makes${p.mark_scheme.length > p.marks ? ` (max ${p.marks})` : ''}:`}</span>
+      ${p.grid || (p.marks < 2 && got >= p.marks && !m.skipped) || ((m.skipped || blank) && p.mark_scheme.length === 1) ? '' : `<span class="hint" style="font-weight:600">${m.skipped || blank || m.error ? (p.mark_scheme.length === 1 ? PT('The answer:', '答案：') : PT('What gets the marks:', '得分要點：')) : ai || m.local ? 'Mark scheme (ticked = points you earned):' : `Tick each point your answer makes${p.mark_scheme.length > p.marks ? ` (max ${p.marks})` : ''}:`}</span>
       ${p.mark_scheme.map((pt, j) => `<button class="point ${ticks[k][j] ? 'on' : ''}${locked ? ' locked' : ''}" data-k="${k}" data-j="${j}" aria-pressed="${ticks[k][j]}" ${locked ? 'disabled' : ''}><span class="box">${ticks[k][j] ? ICON.check : ''}</span><span>${esc(pt.replace(/\s*\(1\)\s*$/, '').replace(/^\s*[MABS]\d+\s*[:：.]\s*/, ''))}</span></button>`).join('')}`}
     </div>`;
   }).join('');
@@ -11546,6 +11567,53 @@ function bindMathKeys() {
 /* ---------- handwriting pad ----------
    Strokes are kept as points (CSS pixels) so the pad can be redrawn after any re-render.
    When marking, the writing is turned into a JPEG and the AI reads it, then marks it. */
+// ---- dot-grid drawing parts (js/dotgrid.js) ----
+const GSP = 30, GPAD = 16; // must match dotgrid.js SPACING / PAD
+const gridH = (g) => g.rows * GSP + 2 * GPAD;
+let gridPick = null; // the first dot tapped, waiting for the second
+function gridPartHTML(p, k, a) {
+  const g = p.grid, mode = g.mode === 'cells' ? 'cells' : 'lines';
+  return `<div class="part gpart"><div class="ph"><span>${p.label ? `<b class="plab">${esc(p.label)}</b> ` : ''}${esc(p.prompt)}</span><span class="mk">${p.marks} mark${p.marks > 1 ? 's' : ''}</span></div>
+    <div class="gdwrap" data-gk="${k}">${gridSVG(g, { answer: a, tap: mode, pick: gridPick && gridPick.k === k ? gridPick.pt : null, label: p.prompt })}</div>
+    <input type="hidden" id="a${k}" data-k="${k}" value="${esc(a || '')}">
+    <div class="gdtools"><span class="hint gd-hint">${mode === 'cells' ? PT('👆 Tap a square to shade it. Tap again to clear it.', '👆 按方格塗色，再按一次清除。') : PT('👆 Tap a dot, then another dot, to draw a line. Tap a line’s two dots again to rub it out.', '👆 按一點，再按另一點，畫一條線。再按同一條線的兩點可擦去。')}</span>
+      <button type="button" class="btn-sm" data-gundo="${k}">${PT('Undo', '復原')}</button><button type="button" class="btn-sm" data-gclear="${k}">${PT('Clear', '清除')}</button></div></div>`;
+}
+function bindGrid(q) {
+  const parts = q.parts || [];
+  const save = (k, o) => { const a = S.answers[S.i] = (S.answers[S.i] || parts.map(() => '')).slice(); a[k] = gridWrite(o); };
+  const redraw = (k) => { const box = $app.querySelector(`.gdwrap[data-gk="${k}"]`); if (!box) return; const p = parts[k], cur = (S.answers[S.i] || [])[k];
+    box.innerHTML = gridSVG(p.grid, { answer: cur, tap: p.grid.mode === 'cells' ? 'cells' : 'lines', pick: gridPick && gridPick.k === k ? gridPick.pt : null, label: p.prompt });
+    const inp = document.getElementById(`a${k}`); if (inp) inp.value = cur || ''; bindOne(k); };
+  const hist = (S.gridHist = S.gridHist || {});
+  const push = (k) => { const h = hist[`${S.i}:${k}`] = hist[`${S.i}:${k}`] || []; h.push((S.answers[S.i] || [])[k] || ''); if (h.length > 60) h.shift(); };
+  const bindOne = (k) => {
+    const box = $app.querySelector(`.gdwrap[data-gk="${k}"]`); if (!box) return;
+    box.querySelectorAll('[data-cell]').forEach((el) => (el.onclick = () => {
+      const [x, y] = el.dataset.cell.split(',').map(Number), o = gridRead((S.answers[S.i] || [])[k]); push(k);
+      const i = o.c.findIndex((c) => c[0] === x && c[1] === y); if (i >= 0) o.c.splice(i, 1); else o.c.push([x, y]);
+      save(k, o); redraw(k); }));
+    box.querySelectorAll('[data-pt]').forEach((el) => (el.onclick = () => {
+      const pt = el.dataset.pt.split(',').map(Number);
+      if (!gridPick || gridPick.k !== k) { gridPick = { k, pt }; return redraw(k); }
+      const a = gridPick.pt; gridPick = null;
+      if (a[0] === pt[0] && a[1] === pt[1]) return redraw(k);
+      const o = gridRead((S.answers[S.i] || [])[k]); push(k);
+      const same = (s2) => (s2[0] === a[0] && s2[1] === a[1] && s2[2] === pt[0] && s2[3] === pt[1]) || (s2[2] === a[0] && s2[3] === a[1] && s2[0] === pt[0] && s2[1] === pt[1]);
+      const i = o.s.findIndex(same); if (i >= 0) o.s.splice(i, 1); else o.s.push([a[0], a[1], pt[0], pt[1]]);
+      save(k, o); redraw(k); }));
+  };
+  parts.forEach((p, k) => { if (!p.grid) return; bindOne(k);
+    const u = $app.querySelector(`[data-gundo="${k}"]`), c = $app.querySelector(`[data-gclear="${k}"]`);
+    if (u) u.onclick = () => { const h = hist[`${S.i}:${k}`] || []; if (!h.length) return; const a = S.answers[S.i] = (S.answers[S.i] || parts.map(() => '')).slice(); a[k] = h.pop(); gridPick = null; redraw(k); };
+    if (c) c.onclick = () => { push(k); save(k, { s: [], c: [] }); gridPick = null; redraw(k); };
+  });
+}
+// a grid answer in the answer panel: what they drew, and (when it's wrong) a correct one in green
+function gridYoursHTML(p, a, ok) {
+  const ex = ok ? null : gridExample(p.grid);
+  return `<div class="yours gyours">${gridSVG(p.grid, { answer: a, label: 'Your drawing' })}${ex ? `<div class="gd-ex"><small>${PT('A correct drawing', '正確的畫法')}</small>${gridSVG(p.grid, { example: ex, label: 'A correct drawing' })}</div>` : ''}</div>`;
+}
 function inkOf(i, k, create) {
   S.ink = S.ink || {};
   const a = S.ink[i] || (S.ink[i] = {});
@@ -11565,11 +11633,15 @@ function bindInk(q) {
   $app.querySelectorAll('canvas[data-k]').forEach((cv) => {
     const k = +cv.dataset.k, ink = inkOf(S.i, k, true);
     const dpr = Math.min(3, window.devicePixelRatio || 1);
-    const w = cv.parentElement.clientWidth;
-    ink.w = Math.max(ink.w, w);
+    const w = ink.grid ? ink.grid.cols * GSP + 2 * GPAD : cv.parentElement.clientWidth;
+    ink.w = Math.max(ink.w, w); if (ink.grid) cv.style.width = `${w}px`;
     cv.style.height = `${ink.h}px`; cv.width = Math.round(w * dpr); cv.height = Math.round(ink.h * dpr);
     const ctx = cv.getContext('2d'); ctx.scale(dpr, dpr); inkStyle(ctx);
-    const redraw = () => { ctx.clearRect(0, 0, w, ink.h); ink.strokes.forEach((st) => drawStroke(ctx, st)); };
+    const dots = () => { if (!ink.grid) return; ctx.save(); ctx.fillStyle = '#9AA3BF'; for (let y = 0; y <= ink.grid.rows; y++) for (let x = 0; x <= ink.grid.cols; x++) { ctx.beginPath(); ctx.arc(GPAD + x * GSP, GPAD + y * GSP, 2.2, 0, 7); ctx.fill(); }
+      const gv = ink.grid.given || {}; ctx.strokeStyle = '#1B2540'; ctx.lineWidth = 2.4; (gv.segments || []).forEach((sg) => { ctx.beginPath(); ctx.moveTo(GPAD + sg[0] * GSP, GPAD + sg[1] * GSP); ctx.lineTo(GPAD + sg[2] * GSP, GPAD + sg[3] * GSP); ctx.stroke(); });
+      ctx.setLineDash([6, 5]); ctx.lineWidth = 2; (gv.dashed || []).forEach((sg) => { ctx.beginPath(); ctx.moveTo(GPAD + sg[0] * GSP, GPAD + sg[1] * GSP); ctx.lineTo(GPAD + sg[2] * GSP, GPAD + sg[3] * GSP); ctx.stroke(); }); ctx.setLineDash([]);
+      ctx.fillStyle = 'rgba(201,216,245,.9)'; (gv.shaded || []).forEach((c) => ctx.fillRect(GPAD + c[0] * GSP, GPAD + c[1] * GSP, GSP, GSP)); ctx.restore(); inkStyle(ctx); };
+    const redraw = () => { ctx.clearRect(0, 0, w, ink.h); dots(); ink.strokes.forEach((st) => drawStroke(ctx, st)); };
     redraw();
     let cur = null, pid = null;
     const pt = (e) => { const r = cv.getBoundingClientRect(); return [Math.round((e.clientX - r.left) * 10) / 10, Math.round((e.clientY - r.top) * 10) / 10]; };
@@ -11598,9 +11670,13 @@ function inkJPEG(sess, i, k) {
   const ink = sess.ink && sess.ink[i] && sess.ink[i][k];
   if (!ink || !ink.on || !ink.strokes.length) return null;
   let maxY = 0, maxX = 0; ink.strokes.forEach((st) => st.forEach(([x, y]) => { maxY = Math.max(maxY, y); maxX = Math.max(maxX, x); }));
+  if (ink.grid) { maxX = ink.grid.cols * GSP + 2 * GPAD - 24; maxY = ink.grid.rows * GSP + 2 * GPAD - 24; }
   const w = Math.max(200, Math.min(ink.w || 360, maxX + 24)), h = Math.min(ink.h, maxY + 24), sc = Math.min(2, 1100 / w);
   const c = document.createElement('canvas'); c.width = Math.round(w * sc); c.height = Math.round(h * sc);
   const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); ctx.scale(sc, sc); inkStyle(ctx); ctx.lineWidth = 3;
+  if (ink.grid) { const g = ink.grid, gv = g.given || {}; ctx.save(); ctx.fillStyle = 'rgba(201,216,245,.9)'; (gv.shaded || []).forEach((cc) => ctx.fillRect(GPAD + cc[0] * GSP, GPAD + cc[1] * GSP, GSP, GSP)); ctx.fillStyle = '#8A93B5';
+    for (let y = 0; y <= g.rows; y++) for (let x = 0; x <= g.cols; x++) { ctx.beginPath(); ctx.arc(GPAD + x * GSP, GPAD + y * GSP, 2.4, 0, 7); ctx.fill(); }
+    ctx.strokeStyle = '#555'; ctx.lineWidth = 2; (gv.segments || []).forEach((sg) => { ctx.beginPath(); ctx.moveTo(GPAD + sg[0] * GSP, GPAD + sg[1] * GSP); ctx.lineTo(GPAD + sg[2] * GSP, GPAD + sg[3] * GSP); ctx.stroke(); }); ctx.setLineDash([6, 5]); (gv.dashed || []).forEach((sg) => { ctx.beginPath(); ctx.moveTo(GPAD + sg[0] * GSP, GPAD + sg[1] * GSP); ctx.lineTo(GPAD + sg[2] * GSP, GPAD + sg[3] * GSP); ctx.stroke(); }); ctx.setLineDash([]); ctx.restore(); inkStyle(ctx); ctx.lineWidth = 3; }
   ink.strokes.forEach((st) => drawStroke(ctx, st));
   return c.toDataURL('image/jpeg', 0.85);
 }
@@ -11876,6 +11952,7 @@ function renderSummary() {
         const tk = (S.ticks && S.ticks[k]) || [], my = (S.answers && S.answers[k]) || [];
         q.parts.forEach((p, pi) => {
           if (!Array.isArray(p.mark_scheme) || !p.mark_scheme.length) return;
+          if (p.grid && gridOK(p.grid)) { const ok = gridMark(p.grid, my[pi]).ok; lines.push(`<div class="rfx-p">${q.parts.length > 1 ? `<div class="rfx-part">${ZZ('Part', '部分')} ${esc(String(p.label || pi + 1).replace(/[()]/g, ''))}</div>` : ''}${gridYoursHTML(p, my[pi], ok)}</div>`); return; }
           const lab = q.parts.length > 1 ? esc(String(p.label || pi + 1).replace(/[()]/g, '')) : '';
           // pull "Answer: 10810. Accept 10810 or 10 810" apart into the answer and the accepted forms
           let ans = '', acc = '';
