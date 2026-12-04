@@ -10693,7 +10693,8 @@ const tutorCTA = (label) => `<button class="tutor-cta" id="tutorOpen" type="butt
 function tutorFolded(q) {
   // 3 Dec 2026 (Philip): on phones, Buddy is one button before answering, so the question and answer come first.
   // After answering, the result panel has its own Ask Buddy button.
-  // 4 Dec 2026 (Philip): laptops too — Buddy opens when tapped, the question comes first
+  // 4 Dec 2026 (Philip): laptops have the room, so Buddy's chat is open beside the question (phones fold it)
+  if (!phoneQ()) return false;
   const c = chatOf(); if (c.shown || c.msgs.length) return false;
   return S.phase !== 'revealed';
 }
@@ -10999,7 +11000,7 @@ function liftActions() {
       head.innerHTML = `<span class="fbicon" aria-hidden="true">${good ? '✓' : '💡'}</span>`; vd.before(head); head.appendChild(vd);
       const ex = sheet.querySelector('.expl-box'); if (ex && !ex.querySelector('.expl-h, .fblab')) ex.insertAdjacentHTML('afterbegin', `<b class="fblab">${good ? PT('How it’s done', '點樣計') : PT('How to get it', '點樣計')}</b>`);
       const tu = sheet.querySelector('#tutor');
-      if (tu && !tu.querySelector('.tmsg')) { tu.style.display = 'none'; const ab = document.createElement('button'); ab.type = 'button'; ab.className = 'fbask'; ab.innerHTML = `${buddySVG('happy', 24)}<span>${PT('Ask Buddy about this question', '問 Buddy 關於這題')}</span>`; ab.onclick = () => { tu.style.display = ''; ab.remove(); sheet.classList.add('fbchat'); }; tu.before(ab); }
+      if (tu) sheet.classList.add('fbchat'); // laptops: the chat stays open under the result, no extra tap
     } }
   const next = sheet.querySelector(':scope > #next'), rb = sheet.querySelector('#rbox');
   if (!next && !rb) return;

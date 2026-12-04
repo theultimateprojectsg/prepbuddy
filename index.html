@@ -5018,6 +5018,10 @@ main.qpaper{background-image:none!important;background-color:transparent!importa
   html body[data-tab] .app,html body[data-tab] .app:has(> main),html body[data-tab] .app:has(> main.hwchat),html body[data-tab] .app:has(> main.waitpage),html body[data-tab] .app:has(.bookpage),html body[data-tab] .app:has(.results){max-width:1680px!important;margin-left:calc(220px + max(var(--gut),(calc(100vw / var(--z,1)) - 220px - 1680px) / 2))!important}
 }
 @media (min-width:1600px){ .bookpage .chlist .gbody,.bookpage .chlist .gbody.flat{grid-template-columns:1fr 1fr!important} }
+@media (min-width:1024px){
+  .app:has(> main.qpaper)>.qside.chatside{border:1.5px solid #EFD9A6!important;border-radius:22px!important;box-shadow:0 8px 24px rgba(160,110,20,.08)}
+  .app:has(> main.qpaper)>.sheet.fbside.fbchat #tutor{flex:1;min-height:320px;border-radius:18px}
+}
 </style>
 </head>
 <body>
