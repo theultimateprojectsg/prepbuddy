@@ -172,15 +172,16 @@ const ICON = {
   clock: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>',
 };
 // A small pop-up asking the student to confirm before leaving a practice. Resolves true to leave.
-function confirmLeave({ title, body, stay, leave }) {
+function confirmLeave({ title, body, stay, leave, yes = false }) { // yes: the action is the good one (no red, it leads)
   return new Promise((resolve) => {
     document.querySelectorAll('.cdlg-wrap').forEach((x) => x.remove());
     const back = document.activeElement;
     const w = document.createElement('div');
     w.className = 'cdlg-wrap';
-    w.innerHTML = `<div class="cdlg" role="alertdialog" aria-modal="true" aria-labelledby="cdlgT" aria-describedby="cdlgB">
-      <h2 id="cdlgT">${esc(title)}</h2><p id="cdlgB">${esc(body)}</p>
-      <div class="cdlg-btns"><button class="btn ghost" data-v="0">${esc(stay)}</button><button class="btn leave" data-v="1">${esc(leave)}</button></div></div>`;
+    // 4 Dec 2026 (Philip): Buddy asks, the safe choice is the big button, leaving is the quiet one underneath
+    w.innerHTML = `<div class="cdlg cfm2" role="alertdialog" aria-modal="true" aria-labelledby="cdlgT" aria-describedby="cdlgB">
+      <div class="un3-say cfm2-say"><span class="un3-b" aria-hidden="true">${buddySVG(yes ? 'think' : 'sad', 48)}</span><div class="un3-bub"><b id="cdlgT">${esc(title)}</b>${body ? `<span id="cdlgB">${esc(body)}</span>` : ''}</div></div>
+      <div class="cfm2-btns">${yes ? `<button class="btn" data-v="1">${esc(leave)}</button><button class="btn ghost" data-v="0">${esc(stay)}</button>` : `<button class="btn" data-v="0">${esc(stay)}</button><button class="btn cfm2-leave" data-v="1">${esc(leave)}</button>`}</div></div>`;
     const btns = [...w.querySelectorAll('button')];
     const done = (v) => { document.removeEventListener('keydown', onKey, true); w.remove(); if (!v && back && back.focus) back.focus(); resolve(v); };
     // While it's open, keys only work the pop-up (A–D and Enter mustn't answer the question underneath).
@@ -3712,7 +3713,7 @@ function kidPicker({ boot } = {}) {
       $app.querySelectorAll('[data-kid]').forEach((b) => (b.onclick = () => { if (b.dataset.kid === KID.id) { kidPicked(); return close(); } switchKid(b.dataset.kid); }));
       $app.querySelectorAll('[data-del]').forEach((b) => (b.onclick = async () => { if (await removeKid(b.dataset.del)) { if (KIDS.list.length < 2) manage = false; } draw(); }));
       const ad = document.getElementById('kidAdd'); if (ad) ad.onclick = async () => {
-        const ok = await confirmLeave({ title: C('Add another child?', '新增另一個孩子？'), body: C('They’ll start fresh with their own books and progress. You’ll set their grade next. Switch between children from the chip at the top of Today.', '新孩子會有自己的課本和進度，下一步會設定年級。可在「今日」頁頂轉換孩子。'), stay: C('Cancel', '取消'), leave: C('Add child', '新增') });
+        const ok = await confirmLeave({ yes: true, title: C('Add another child?', '新增另一個孩子？'), body: C('They’ll start fresh with their own books and progress. You’ll set their grade next. Switch between children from the chip at the top of Today.', '新孩子會有自己的課本和進度，下一步會設定年級。可在「今日」頁頂轉換孩子。'), stay: C('Cancel', '取消'), leave: C('Add child', '新增') });
         if (ok) addKid();
       };
       const bk = document.getElementById('kidBack'); if (bk) bk.onclick = close;
@@ -4829,7 +4830,7 @@ async function offerResume() {
   if (left <= 0) return;
   const C = (en, zh) => (LANG === 'zh' ? zh : en);
   // confirmLeave: true = the right-hand button
-  const ok = await confirmLeave({ title: C('Carry on where you left off?', '繼續剛才的練習？'), body: C(`The page reloaded in the middle of “${r.S.title || 'your set'}”. You were on question ${(r.S.i || 0) + 1} of ${r.S.qs.length}.`, `頁面在「${r.S.title || '練習'}」途中重新載入。你做到第 ${(r.S.i || 0) + 1} 題（共 ${r.S.qs.length} 題）。`), stay: C('Start fresh', '重新開始'), leave: C('Carry on', '繼續') });
+  const ok = await confirmLeave({ yes: true, title: C('Carry on where you left off?', '繼續剛才的練習？'), body: C(`The page reloaded in the middle of “${r.S.title || 'your set'}”. You were on question ${(r.S.i || 0) + 1} of ${r.S.qs.length}.`, `頁面在「${r.S.title || '練習'}」途中重新載入。你做到第 ${(r.S.i || 0) + 1} 題（共 ${r.S.qs.length} 題）。`), stay: C('Start fresh', '重新開始'), leave: C('Carry on', '繼續') });
   if (!ok) return;
   S = r.S; S.times = S.times || [];
   if (S.target && S.qs.length < S.target) topUp(S);
@@ -5706,7 +5707,7 @@ async function renderLibrary(query) {
     const f = e.target.files[0]; e.target.value = ''; if (!f) return;
     if (limitOf('books') !== UNL && (await getBooks()).length >= limitOf('books')) return upsell('books', 'limit');
     const zh = LANG === 'zh';
-    const ok = await confirmLeave({ title: zh ? '這是你家庭擁有的書嗎？' : 'Is this a book your family owns?', body: zh ? '請只上載你家庭擁有的課本或作業，供孩子自己溫習。書的內容只保存在這部裝置，不會與其他家庭分享。' : 'Please upload only textbooks or workbooks your family owns, for your child’s own study. The book stays on this device and is never shared with other families.', stay: zh ? '取消' : 'Cancel', leave: zh ? '是，上載' : 'Yes, upload it' });
+    const ok = await confirmLeave({ yes: true, title: zh ? '這是你家庭擁有的書嗎？' : 'Is this a book your family owns?', body: zh ? '請只上載你家庭擁有的課本或作業，供孩子自己溫習。書的內容只保存在這部裝置，不會與其他家庭分享。' : 'Please upload only textbooks or workbooks your family owns, for your child’s own study. The book stays on this device and is never shared with other families.', stay: zh ? '取消' : 'Cancel', leave: zh ? '是，上載' : 'Yes, upload it' });
     if (!ok) return;
     local.ownBooksOk = Date.now(); saveLocal();
     uploadBook(f);
