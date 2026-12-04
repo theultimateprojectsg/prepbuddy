@@ -5339,6 +5339,28 @@ main.qpaper{background-image:none!important;background-color:transparent!importa
 .cs3-steps .cs3-st.s-done .cs3-d{background:#2BB673!important;color:#fff!important;font:800 15px var(--ui);box-shadow:none!important}
 .cs3-steps .cs3-st::before{left:14px;border-left:2px dashed #E6CF97}
 .cs3-steps .cs3-st.s-done::before{border-left-style:solid;border-left-color:#9FDDBD}
+/* quest, v2 (4 Dec 2026): every task is a card on the path, each with its own Start */
+.tq-list::before{left:25px!important;top:24px!important;bottom:46px!important;transform:none!important}
+.tq-list .tq-n,.tq-list .tq-n.l,.tq-list .tq-n.r{width:100%!important;align-self:stretch!important;flex-direction:row!important;text-align:left!important;align-items:flex-start;gap:12px}
+.tq-n .tq-dot{width:50px;height:50px;margin-top:4px}
+.tq-c{flex:1;min-width:0;background:#fff;border:1.5px solid #EFD9A6;border-radius:18px;padding:10px 12px;display:flex;flex-direction:column;gap:3px}
+.tq-c b{font:700 15px/1.3 var(--ui);color:var(--ink)}.tq-c small{font-size:12.5px;color:#7A84A8}
+.tq-c em{font:800 10.5px var(--ui);letter-spacing:.06em;text-transform:uppercase;color:#A1520A;font-style:normal}
+.tq-c .tq-pills{display:flex;align-items:center;gap:6px;margin-top:4px}
+.tq-mini{margin-left:auto;border:1.5px solid #26357A;background:#fff;color:#26357A;font:800 13px var(--ui);border-radius:10px;padding:5px 12px;cursor:pointer}
+.tq-n.now .tq-c{border:2px solid #26357A;box-shadow:0 5px 0 #1B2559,0 10px 20px rgba(30,42,90,.12);padding:12px 14px;gap:4px;animation:tqpop .5s cubic-bezier(.2,1.4,.4,1)}
+.tq-n.now .tq-dot{background:#26357A;color:#fff;box-shadow:0 0 0 3px #C9D2F0,0 5px 0 #1B2559}
+.tq-n.now .tq-c b{font-size:16.5px}
+.tq-c .tq-up{color:#fff;background:#26357A;align-self:flex-start;border-radius:6px;padding:2px 7px}
+.tq-n.now .tq-go{margin-top:8px;min-height:48px}
+.tq-n.done .tq-c{background:#F2FBF6;border-color:#BFE6D1}.tq-n.done .tq-c b{color:#1E7A4E}
+.tq-n.chest{flex-direction:row!important;align-items:center}.tq-n.chest .tq-c{background:#FFF4D6;border-color:#F2CF6A}
+.tq-burst{left:20px!important;right:auto!important;top:24px}
+.tq-any{margin:2px 0 0;font-size:12.5px;color:#7A5A2A}.tq-any:empty{display:none}
+.tq-n.now .tq-dot svg{filter:brightness(0) invert(1);width:22px;height:22px}
+.tq-c .tq-pills span{white-space:nowrap}.tq-mini{flex:none;width:auto!important;min-height:0!important}
+.tq-list .tq-n .tq-dot{width:44px;height:44px}.tq-list::before{left:22px!important}
+.tq-mini{margin:0 0 0 auto!important;padding:5px 14px!important;height:auto!important}.tq-c .tq-pills{align-items:center}
 </style>
 </head>
 <body>

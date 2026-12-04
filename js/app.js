@@ -3109,7 +3109,8 @@ async function renderHome() {
   const nSteps = 12; // 4 Dec 2026 (Philip): as many tasks as fit in the daily study time (Settings), up to 12
   // today's time: steps in order while they fit in the daily study time (a parent setting), always at least one
   const fitSteps = (() => { const cap = dayMins(), out = []; let t = 0;
-    for (const x of cands) { if (out.length >= nSteps) break; const m = jobMin(x); if (out.length && t + m > cap + 5) continue; /* a few minutes over is fine: a short review still fits after a chapter test */ out.push(x); t += m; }
+    const chMk = cands.some((y) => String(y.key).startsWith('n:') && y.icon === 'mistakes'); // 4 Dec: no double 'fix mistakes'
+    for (const x of cands) { if (chMk && x.key === 'mk') continue; if (out.length >= nSteps) break; const m = jobMin(x); if (out.length && t + m > cap + 5) continue; /* a few minutes over is fine: a short review still fits after a chapter test */ out.push(x); t += m; }
     return out; })();
   if (!local.mission || local.mission.d !== t0 || !local.mission.steps.length || local.mission.v !== 10) { local.mission = { v: 10, d: t0, at: (local.mission && local.mission.d === t0 && local.mission.at) || Date.now(), steps: fitSteps.map(({ key, icon, t, s, chk, attr, tag, why }) => ({ key, icon, t, s, chk, attr, tag, why })) }; saveLocal(); }
   const M = local.mission;
@@ -3623,20 +3624,20 @@ async function renderHome() {
   const heroHTML = `<section class="tq-hero${tqJust.size ? ' cheer' : ''}"><div class="tq-hi"><span class="tq-bud" aria-hidden="true">${buddySVG(allDone ? 'done' : 'happy', 72)}</span><div class="tq-bub"><small>${esc(hello)}${who ? `, ${esc(who)}` : ''}</small><b data-raw>${esc(budLine)}</b></div></div></section>`;
   const cleanT = (t) => String(t || '').replace(/\s*[:：·,–-]\s*\d+\s*(questions?|qs|題)\s*$/i, '');
   const nodeHTML = (x, k) => {
-    const side = k % 2 ? 'r' : 'l', ms = maxStars(x), mn = jobMin(x);
-    if (x.done) return `<li class="tq-n done ${side}${tqJust.has(x.key) ? ' just' : ''}">${tqJust.has(x.key) ? `<span class="tq-burst" aria-hidden="true">${'<i></i>'.repeat(10)}</span>` : ''}<span class="tq-dot">${ICON.check}</span><span class="tq-lab"><b data-raw>${esc(cleanT(x.t))}</b><small>${Z('Done', '完成')}${ms ? ` · ⭐ ${ms}` : ''}</small></span></li>`;
+    const ms = maxStars(x), mn = jobMin(x);
+    if (x.done) return `<li class="tq-n done${tqJust.has(x.key) ? ' just' : ''}">${tqJust.has(x.key) ? `<span class="tq-burst" aria-hidden="true">${'<i></i>'.repeat(10)}</span>` : ''}<span class="tq-dot">${ICON.check}</span><div class="tq-c"><b data-raw>${esc(cleanT(x.t))}</b><small>${Z('Done', '完成')}${ms ? ` · ⭐ ${ms}` : ''}</small></div></li>`;
     if (!x.now) return '';
-    if (k === firstOpen) return `<li class="tq-n now" data-skey="${esc(x.key)}"><div class="tq-card"><span class="tq-big">${actionIcon(x.icon, 28)}</span>
-      <div class="tq-ct">${x.now.subj ? `<em data-raw>${esc(x.now.subj)}</em>` : ''}<b data-raw>${esc(cleanT(x.now.t))}</b>${x.now.s ? `<small data-raw>${esc(x.now.s)}</small>` : ''}
-      <span class="tq-pills"><span>⏱ ${mn} min</span>${ms ? `<span class="st">⭐ +${ms}</span>` : ''}</span></div>
-      <button class="btn ms-go tq-go" ${x.now.attr}>${Z('Start', '開始')} →</button></div></li>`;
-    return `<li class="tq-n todo ${side}" data-skey="${esc(x.key)}"><button class="tq-dot ms-go" ${x.now.attr} aria-label="${esc(cleanT(x.now.t))}">${actionIcon(x.icon, 20)}</button><span class="tq-lab"><b data-raw>${esc(cleanT(x.now.t))}</b><small>⏱ ${mn} min${ms ? ` · ⭐ ${ms}` : ''}</small></span></li>`;
+    const now = k === firstOpen;
+    return `<li class="tq-n ${now ? 'now' : 'todo'}" data-skey="${esc(x.key)}"><span class="tq-dot">${actionIcon(x.icon, now ? 22 : 18)}</span>
+      <div class="tq-c">${now ? `<em class="tq-up">${Z('Up next', '下一個')}</em>` : ''}${x.now.subj ? `<em data-raw>${esc(x.now.subj)}</em>` : ''}<b data-raw>${esc(cleanT(x.now.t))}</b>${now && x.now.s ? `<small data-raw>${esc(x.now.s)}</small>` : ''}
+        <span class="tq-pills"><span>⏱ ${mn} min</span>${ms ? `<span class="st">⭐ +${ms}</span>` : ''}${now ? '' : `<button class="tq-mini ms-go" ${x.now.attr}>${Z('Start', '開始')}</button>`}</span>
+        ${now ? `<button class="btn ms-go tq-go" ${x.now.attr}>${Z('Start', '開始')} →</button>` : ''}</div></li>`;
   };
   const order = [...steps.map((x, k) => [x, k]).filter(([x]) => x.done), ...steps.map((x, k) => [x, k]).filter(([x]) => !x.done && x.now).sort((a, b) => (b[1] === firstOpen) - (a[1] === firstOpen))];
   const pathHTML = `<section class="tq-path" aria-label="${Z('Tonight’s plan', '今晚計劃')}"><div class="tq-ph"><b>${Z('Tonight’s quest', '今晚任務')}</b><span>${qDone.length} / ${qN}</span></div>
-    <i class="tq-prog"><b style="--from:${tqJust.size ? tqFrom : qN ? Math.round(100 * qDone.length / qN) : 0}%;width:${qN ? Math.round(100 * qDone.length / qN) : 0}%"></b></i>
+    <p class="tq-any">${qOpen.length > 1 ? Z('Do them in any order. Buddy suggests the first one.', '可以按任何次序做，Buddy 建議先做第一個。') : ''}</p><i class="tq-prog"><b style="--from:${tqJust.size ? tqFrom : qN ? Math.round(100 * qDone.length / qN) : 0}%;width:${qN ? Math.round(100 * qDone.length / qN) : 0}%"></b></i>
     <ol class="tq-list">${order.map(([x, k], i) => nodeHTML(x, k === firstOpen ? firstOpen : i)).join('')}
-      <li class="tq-n chest ${allDone ? 'open' : ''}${allDone && tqJust.size ? ' just' : ''}"><span class="tq-dot">${allDone ? '🎉' : '🎁'}</span><span class="tq-lab"><b>${allDone ? Z('Bonus unlocked!', '獎勵已解鎖！') : Z('Finish them all', '全部完成')}</b><small>${starsOn() ? Z('+5 bonus stars', '額外 +5 粒星星') : Z('and tonight is done', '今晚就完成了')}</small></span></li></ol></section>`;
+      <li class="tq-n chest ${allDone ? 'open' : ''}${allDone && tqJust.size ? ' just' : ''}"><span class="tq-dot">${allDone ? '🎉' : '🎁'}</span><span class="tq-c"><b>${allDone ? Z('Bonus unlocked!', '獎勵已解鎖！') : Z('Finish them all', '全部完成')}</b><small>${starsOn() ? Z('+5 bonus stars', '額外 +5 粒星星') : Z('and tonight is done', '今晚就完成了')}</small></span></li></ol></section>`;
   // Coming up as countdown tickets
   { const up = (tests.steps || []).filter((q) => q.left >= 0).slice(0, 6);
     const tk = (q) => { const dict = (q.x.kind || 'test') === 'dict', r = q.ready;
