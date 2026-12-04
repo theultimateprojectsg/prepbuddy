@@ -4957,6 +4957,12 @@ main[data-view="books"]:has(#addcover) #addbook{display:none!important}
 /* the handwriting font never loads on laptops, so verdicts fell back to Times: same font as the phone answer panel */
 .verdict.ok,.verdict.no{font-family:var(--ui)!important;font-size:21px!important;line-height:1.25;font-weight:800}
 .verdict.ok{color:#137A4B}.verdict.no{color:#B3342B}
+/* Today on laptops and landscape tablets: star chip sits level with the greeting; Ask Buddy card lines up with the goals card when it stacks below */
+@media (min-width:1024px){ .today .greet{align-items:center!important} .app>aside.coach{margin-left:0!important;margin-right:0!important} }
+/* Tablet portrait: the question page doesn't stretch into a tall empty sheet; buttons follow the question */
+@media (min-width:601px) and (max-width:1099px){ main.qpaper{flex-grow:0!important} }
+/* Results on tablets: the buttons are as wide as the score card */
+@media (min-width:601px) and (max-width:1023px){ .results .ractions,.results .rbtns2,.results .rbtns2 .btn{max-width:none!important;width:100%!important} }
 </style>
 </head>
 <body>
