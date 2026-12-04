@@ -5003,6 +5003,21 @@ main.qpaper{background-image:none!important;background-color:transparent!importa
 @media (min-width:1500px){
   html body[data-tab] .app,html body[data-tab] .app:has(> main),html body[data-tab] .app:has(> main.hwchat),html body[data-tab] .app:has(> main.waitpage),html body[data-tab] .app:has(.bookpage),html body[data-tab] .app:has(.results){max-width:1240px!important;margin-left:calc(220px + (calc(100vw / var(--z,1)) - 220px - 1240px) / 2)!important;margin-right:0!important}
 }
+/* 4 Dec 2026 (Philip, later): use the monitor. The question page fills the width beside the menu; a question with
+   several parts lays them out two across; Mark my answer stays pinned at the bottom of the screen. Other pages
+   widen to 1680px, and a long chapter list goes two across. */
+@media (min-width:1024px){
+  html body[data-tab] .app:has(> main.qpaper){max-width:none!important;margin-left:calc(220px + var(--gut))!important;margin-right:var(--gut)!important;grid-template-columns:minmax(0,1fr) clamp(380px,28%,520px)!important}
+  .app:has(> main.qpaper)>.pad{position:sticky;bottom:0;z-index:6;padding:12px 0 16px!important;background:linear-gradient(to bottom,rgba(244,246,251,0),rgba(244,246,251,.96) 14px);align-self:start}
+}
+@media (min-width:1400px){
+  main.qpaper:has(> .part ~ .part){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px;align-items:start}
+  main.qpaper:has(> .part ~ .part)>:not(.part){grid-column:1/-1}
+}
+@media (min-width:1500px){
+  html body[data-tab] .app,html body[data-tab] .app:has(> main),html body[data-tab] .app:has(> main.hwchat),html body[data-tab] .app:has(> main.waitpage),html body[data-tab] .app:has(.bookpage),html body[data-tab] .app:has(.results){max-width:1680px!important;margin-left:calc(220px + max(var(--gut),(calc(100vw / var(--z,1)) - 220px - 1680px) / 2))!important}
+}
+@media (min-width:1600px){ .bookpage .chlist .gbody,.bookpage .chlist .gbody.flat{grid-template-columns:1fr 1fr!important} }
 </style>
 </head>
 <body>
