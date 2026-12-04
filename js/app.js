@@ -3754,8 +3754,9 @@ async function renderBooks() {
   for (const e of local.log) { const [bid] = qUnit(e.q); if (bid && (!lastT[bid] || e.t > lastT[bid])) lastT[bid] = e.t; }
   const items = [];
   for (const b of books) {
-    const { n } = await bookSummary(b); const sc = (await bookMastery(b)).pct;
-    items.push({ b, n, sc, t: lastT[b.id] || 0 });
+    const { n } = await bookSummary(b); const bm = await bookMastery(b), sc = bm.pct;
+    const st = sc < 100 ? (masterySteps(bm) || [])[0] : null; // 4 Dec: the cover says what's next
+    items.push({ b, n, sc, t: lastT[b.id] || 0, next: st ? trStep(st.text).split(' · ')[0].replace(/^(Practise more|Harder questions|Fix \d+ mistakes?) (of|in|on) .+$/i, '$1') : '' });
   }
   items.sort((x, y) => (y.t - x.t) || subjectOf(x.b).localeCompare(subjectOf(y.b)) || x.b.title.localeCompare(y.b.title));
   const recentId = items.length > 1 && items[0].t ? items[0].b.id : '';
@@ -3782,14 +3783,17 @@ async function renderBooks() {
     : `<div class="card bk-empty"><span class="bk-empty-ic">${subjectIcon('', 34, null, '')}</span><b>${W('No textbooks yet', '仍未加入課本')}</b><p>${W('Add the textbooks you use at school, then practise any chapter.', '加入你在學校用的課本，就可以練習任何一章。')}</p></div>`}
   </main>`;
   // A cover in the subject's colour. A book not started yet says "New" instead of a discouraging 0%.
-  const prog = ({ sc, t }) => (sc || t ? `<b>${sc}%</b><span class="c-meter" aria-hidden="true"><i style="width:${sc}%"></i></span>` : `<span class="c-new">${W('New', '新')}</span>`);
+  const prog = ({ sc, t }) => (sc || t ? `<b>${sc}%<small class="c-stage">${esc(masteryLabel(sc))}</small></b><span class="c-meter" aria-hidden="true"><i style="width:${sc}%"></i></span>` : `<span class="c-new">${W('New', '新')}</span>`);
+  // the label shows the book's own name: drop a leading subject word ("Math · PrepBuddy practice" → "PrepBuddy practice")
+  const coverTitle = (b) => { const t = String(b.title || ''), m = t.match(/^\s*(maths?|mathematics|english(?: language)?|science|chinese|中文|數學|英文|常識)\s*[·:|-]\s*(.+)$/i); return m ? m[2] : t; };
   const recentTag = (b) => (b.id === recentId ? `<span class="c-recent">${W('Last used', '最近使用')}</span>` : '');
   // A spiral-bound textbook: cover in the subject's colour, a white title label, a wire coil down the left edge.
   const cover = (it) => { const { b } = it; return `<button class="bookcover tb" data-book="${esc(b.id)}" style="--cc:${coverColour(b)}" aria-label="${esc(b.title)}">
       ${recentTag(b)}<span class="tb-coil" aria-hidden="true"></span>
-      <span class="tb-top"><span class="c-sub" data-raw>${esc(b.subject ? subj(b.subject) : (b.library ? '' : W('My upload', '我上載的')))}</span><span class="c-ic">${subjectIcon(b.subject, 22, null, b.title)}</span></span>
-      <span class="tb-label"><span class="c-title" data-raw>${esc(b.title)}</span></span>
+      <span class="tb-top"><span class="c-sub" data-raw>${esc(b.subject ? subj(b.subject) : (b.library ? '' : W('My upload', '我上載的')))}${b.level ? `<span class="c-lv">${esc(b.level)}</span>` : ''}</span><span class="c-ic">${subjectIcon(b.subject, 22, null, b.title)}</span></span>
+      <span class="tb-label"><span class="c-title" data-raw>${esc(coverTitle(b))}</span></span>
       <span class="c-foot"><span class="c-ch">${chN(b.units.length)}</span>${prog(it)}</span>
+      ${it.next ? `<span class="c-next" role="button" data-next="${esc(b.id)}" data-raw>${W('Next', '下一步')}: ${esc(it.next)} ›</span>` : ''}
     </button>`; };
   // A row: spine in the subject colour, title, subject and level, and a progress ring.
   const row = (it) => { const { b, sc, t } = it; return `<button class="bkrow" data-book="${esc(b.id)}" aria-label="${esc(b.title)}, ${sc}%">
@@ -3805,9 +3809,10 @@ async function renderBooks() {
     const hits = items.filter((it) => (booksPick === 'all' || subjectOf(it.b) === booksPick) &&
       textMatch(words, `${it.b.title} ${it.b.subject || ''} ${subjectName(it.b.subject, 'zh')} ${it.b.code || ''} ${it.b.level || ''}`.toLowerCase()));
     shelf.innerHTML = hits.length
-      ? (view === 'list' ? `<div class="bklist">${hits.map(row).join('')}</div>` : `<div class="covergrid">${hits.map(cover).join('')}</div>`)
+      ? (view === 'list' ? `<div class="bklist">${hits.map(row).join('')}</div>` : `<div class="covergrid">${hits.map(cover).join('')}${booksPick === 'all' && !words.length ? `<button class="bookcover addcover" id="addcover"><span class="ac-plus" aria-hidden="true">＋</span><b>${W('Add a book', '加入課本')}</b><span>${W('From the library or your own PDF', '從書庫或自己的 PDF')}</span></button>` : ''}</div>`)
       : `<div class="card" style="padding:18px 16px"><p style="margin:0;line-height:1.5">None of your textbooks match.</p><p class="muted" style="margin:8px 0 0;font-size:14px;line-height:1.5">Try another word, or tap Add a textbook to search the library.</p></div>`;
-    shelf.querySelectorAll('[data-book]').forEach((b) => (b.onclick = () => go({ name: 'book', bookId: b.dataset.book })));
+    shelf.querySelectorAll('[data-book]').forEach((b) => (b.onclick = (e) => { const nx = e.target.closest('[data-next]'); if (nx) return runScopeNext({ b: nx.dataset.next, ids: null }); go({ name: 'book', bookId: b.dataset.book }); }));
+    { const ac = document.getElementById('addcover'); if (ac) ac.onclick = () => go({ name: 'library', query: '' }); }
   };
   const bindChips = () => document.querySelectorAll('#chips [data-subj]').forEach((c) => (c.onclick = () => {
     booksPick = c.dataset.subj;
