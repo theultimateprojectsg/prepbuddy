@@ -2785,7 +2785,7 @@ function bindHelperResize(panel) {
 // pages keep the same proportions as on a laptop instead of becoming a small island in a sea of empty space.
 // CSS viewport units are divided by --z so full-height panels still fit.
 function applyPageZoom() {
-  const w = innerWidth, z = w >= 1600 ? Math.min(1.8, Math.max(1, w / 1500)) : 1;
+  const w = innerWidth, z = w > 1800 ? Math.min(1.35, 1 + (w - 1800) / 3000) : 1; // gentle: 1920 → 1.04, 2560 → 1.25, cap 1.35 (4 Dec: 1.8 felt giant)
   const r = Math.round(z * 100) / 100;
   if (r === (window.__pbz || 1)) return;
   window.__pbz = r; const el = document.documentElement;
