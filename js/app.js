@@ -3762,7 +3762,7 @@ async function renderBooks() {
   for (const b of books) {
     const { n } = await bookSummary(b); const bm = await bookMastery(b), sc = bm.pct;
     const st = sc < 100 ? (masterySteps(bm) || [])[0] : null; // 4 Dec: the cover says what's next
-    items.push({ b, n, sc, t: lastT[b.id] || 0, next: st ? trStep(st.text).split(' · ')[0].replace(/^(Practise more|Harder questions|Fix \d+ mistakes?) (of|in|on) .+$/i, '$1') : '' });
+    items.push({ b, n, sc, t: lastT[b.id] || 0, next: st ? trStep(st.text).split(' · ')[0].replace(/^(Practise more|Harder questions|Fix \d+ mistakes?) (of|in|on) .+$/i, '$1').replace(/: a first practice set$/i, '').replace(/：第一組練習$/, '') : '' });
   }
   items.sort((x, y) => (y.t - x.t) || subjectOf(x.b).localeCompare(subjectOf(y.b)) || x.b.title.localeCompare(y.b.title));
   const recentId = items.length > 1 && items[0].t ? items[0].b.id : '';
@@ -3799,7 +3799,7 @@ async function renderBooks() {
       <span class="tb-top"><span class="c-sub" data-raw>${esc(b.subject ? subj(b.subject) : (b.library ? '' : W('My upload', '我上載的')))}${b.level ? `<span class="c-lv">${esc(b.level)}</span>` : ''}</span><span class="c-ic">${coverIcon(b, 22, null)}</span></span>
       <span class="tb-label"><span class="c-title" data-raw>${esc(coverTitle(b))}</span></span>
       <span class="c-foot"><span class="c-ch">${chN(b.units.length)}</span>${prog(it)}</span>
-      ${it.next ? `<span class="c-next" role="button" data-next="${esc(b.id)}" data-raw>${W('Next', '下一步')}: ${esc(it.next)} ›</span>` : ''}
+      ${it.next ? `<span class="c-next" role="button" data-next="${esc(b.id)}" data-raw><span class="c-next-t">${W('Next', '下一步')}: ${esc(it.next)} ›</span></span>` : ''}
     </button>`; };
   // A row: spine in the subject colour, title, subject and level, and a progress ring.
   const row = (it) => { const { b, sc, t } = it; return `<button class="bkrow" data-book="${esc(b.id)}" aria-label="${esc(b.title)}, ${sc}%">
