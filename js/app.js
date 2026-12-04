@@ -3142,15 +3142,15 @@ async function renderHome() {
   const swapFor = () => cands.find((c) => !inPlan.has(c.key) && !(c.key === 'mk' && M.steps.some((y) => y.icon === 'mistakes')));
   const adds = [];
   { const nt = (tests.steps || []).filter((q) => q.left >= 0 && q.book && q.units && q.units.length && (q.x.kind || 'test') !== 'dict').sort((a, z) => a.left - z.left)[0];
-    let mb = nt ? nt.book : last && last.book, mu = nt ? nt.units : null;
-    if (mb && !mu) { try { const m = await bookMastery(mb); mu = m.chapters.filter((c) => c.done).slice(-4).map((c) => c.unit); } catch (e) { mu = []; } }
-    if (mb && mu && mu.length && !M.steps.some((y) => String(y.key).startsWith('x:mm'))) adds.push({ key: `x:mm:${mb.id}`, icon: 'mock', mins: 20, lab: Z('Mock exam', '模擬考試'),
+    // 5 Dec 2026: a mock exam only in a test's final week, or once its chapters are all Strong (85%+): mocks come after learning
+    let mb = nt ? nt.book : null, mu = nt ? nt.units : null, strong = false;
+    if (nt) { try { const m = await bookMastery(nt.book); const cs = m.chapters.filter((c) => nt.units.some((u) => u.id === c.unit.id)); strong = cs.length && cs.every((c) => c.pct >= 85); } catch (e) {} }
+    if (mb && mu && mu.length && (nt.left <= 7 || strong) && !M.steps.some((y) => String(y.key).startsWith('x:mm'))) adds.push({ key: `x:mm:${mb.id}`, icon: 'mock', mins: 20, lab: Z('Mock exam', '模擬考試'),
       t: nt ? Z(`Mock exam for your ${nt.x.name}`, `「${nt.x.name}」模擬考試`) : Z(`Mock exam: ${shortTitle(mb.title)}`, `模擬考試：${shortTitle(mb.title)}`), s: Z(`${mu.length} chapter${mu.length === 1 ? '' : 's'} · timed, like a school paper`, `${mu.length} 章 · 限時，像學校試卷`),
       attr: `data-mmgo="${esc(mb.id)}|${esc(mu.map((u) => u.id).join(','))}"`, chk: { y: 'mm', b: mb.id } }); }
   for (const k of ['mk', 'rv']) { const c = cands.find((y) => y.key === k); if (c && !inPlan.has(k) && !(k === 'mk' && M.steps.some((y) => y.icon === 'mistakes'))) adds.push({ ...c, lab: k === 'mk' ? Z(`Fix ${Math.min(5, mk)} mistakes`, `改正 ${Math.min(5, mk)} 題錯題`) : Z(`Review ${Math.min(10, due.length)}`, `溫習 ${Math.min(10, due.length)} 題`) }); }
   { const L = (local.dict || []).slice().sort((a, z) => (z.t || 0) - (a.t || 0))[0];
     if (L && !M.steps.some((y) => String(y.key).startsWith('d:') || String(y.key).startsWith('x:d:'))) adds.push({ key: `x:d:${L.id}`, icon: 'dictation', mins: 5, lab: Z('默書', '默書'), t: Z(`Practise 默書: ${shortTitle(L.title || '')}`, `練習默書：${shortTitle(L.title || '')}`), s: Z('Buddy reads, you write', 'Buddy 讀，你寫'), attr: `data-dictgo="${esc(L.id)}"`, chk: { y: 'dict', L: L.id } }); }
-  { const c = cands.find((y) => String(y.key).startsWith('n:') && !inPlan.has(y.key)); if (c) adds.push({ ...c, lab: Z('Another chapter', '另一章') }); }
   const addStep = (x) => { const { key, icon, t, s, chk, attr, tag, why, mins } = x; local.mission.steps.push({ key, icon, t, s, chk, attr, tag, why, mins, u: 1 }); local.mission.pick = key; saveLocal(); };
   M.open = steps.filter((x) => !x.done && x.now).map((x) => [x.key, x.now.t]); // for the results pop-up: what's next in the plan
   const allDone = steps.every((x) => x.done || !x.now);
@@ -3661,7 +3661,7 @@ async function renderHome() {
   const pathHTML = `<section class="tq-path" aria-label="${Z(TNP, TNZ)}"><div class="tq-ph"><b>${Z(TNP, TNZ)}</b><span>${qDone.length} / ${qN}</span></div>
     <p class="tq-any">${qOpen.length > 1 ? Z('Do them in any order. Buddy suggests the first one.', '可以按任何次序做，Buddy 建議先做第一個。') : ''}</p><i class="tq-prog"><b style="--from:${tqJust.size ? tqFrom : qN ? Math.round(100 * qDone.length / qN) : 0}%;width:${qN ? Math.round(100 * qDone.length / qN) : 0}%"></b></i>
     <ol class="tq-list">${order.map(([x, k]) => nodeHTML(x, k)).join('')}
-      ${kid ? '' : '<!--'}<li class="tq-n chest ${allDone ? 'open' : ''}${allDone && tqJust.size ? ' just' : ''}"><span class="tq-dot">${allDone ? '🎉' : '🎁'}</span><span class="tq-c"><b>${allDone ? Z('Bonus unlocked!', '獎勵已解鎖！') : Z('Finish them all', '全部完成')}</b><small>${starsOn() ? Z('+5 bonus stars', '額外 +5 粒星星') : Z(`and ${TN} is done`, '就完成了')}</small></span></li>${kid ? '' : '-->'}</ol>${adds.length ? `<div class="tq-adds"><small>${Z(`Add to ${TN}`, TNZ === '今晚計劃' ? '加到今晚' : '加到今日')}</small><div>${adds.map((x, i) => `<button class="tq-addb" data-addst="${i}"><span>+</span>${esc(x.lab)}<em>${jobMin(x)} min</em></button>`).join('')}</div></div>` : ''}</section>`;
+      ${kid ? '' : '<!--'}<li class="tq-n chest ${allDone ? 'open' : ''}${allDone && tqJust.size ? ' just' : ''}"><span class="tq-dot">${allDone ? '🎉' : '🎁'}</span><span class="tq-c"><b>${allDone ? Z('Bonus unlocked!', '獎勵已解鎖！') : Z('Finish them all', '全部完成')}</b><small>${starsOn() ? Z('+5 bonus stars', '額外 +5 粒星星') : Z(`and ${TN} is done`, '就完成了')}</small></span></li>${kid ? '' : '-->'}</ol>${adds.length && allDone ? `<div class="tq-adds"><small>${Z('Want to do a bit more?', '想多做一點？')}</small><div>${adds.map((x, i) => `<button class="tq-addb" data-addst="${i}"><span>+</span>${esc(x.lab)}<em>${jobMin(x)} min</em></button>`).join('')}</div></div>` : ''}</section>`;
   // 5 Dec 2026 (Philip): pace, like a tutor. Every test aims to be fully ready a week before it (half the time left when
   // it's under two weeks away), so the last stretch is mock exams and fixing weak spots, not first learning.
   // The work left to 100% (stepsTo100) over the days until then, against the parent's daily study time:
