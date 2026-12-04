@@ -6941,7 +6941,7 @@ function chapterSheet(book, c) {
   box.innerHTML = `<div class="cdlg un3 cs3" role="dialog" aria-modal="true" aria-labelledby="chs-t">
     <div class="un3-strip">${pill}<span class="un3-up">${PT('Chapter', '章節')}</span><button class="un-x chs-x" aria-label="${PT('Close', '關閉')}">✕</button></div>
     <div class="un3-body">
-      <div class="un3-say"><span class="un3-b" aria-hidden="true">${buddySVG(c.pct >= 100 ? 'done' : 'happy', 44)}</span><div class="un3-bub"><small class="un3-kind cs3-kind"><span style="color:${col}">${esc(c.done ? masteryLabel(c.pct) : PT('Not started', '未開始'))}</span><b class="cs3-pct" style="color:${col}">${c.pct}%</b></small><b id="chs-t" data-raw>${esc(name)}</b><span>${why}</span></div></div>
+      <div class="un3-say"><span class="un3-b" aria-hidden="true">${buddySVG(c.pct >= 100 ? 'done' : 'happy', 44)}</span><div class="un3-bub"><span class="cs3-chip" style="color:${col}"><b>${c.pct}%</b>${esc(c.done ? masteryLabel(c.pct) : PT('Not started', '未開始'))}</span><b id="chs-t" data-raw>${esc(name)}</b><span>${why}</span></div></div>
       <button class="btn cs2-go" data-o="0">${c.pct >= 100 ? PT('Keep it at 100%', '保持 100%') : PT('Master this chapter', '掌握這一章')} →</button>
       <div class="cs3-opts" style="--n:${rest.length}">${rest.map((o, i) => `<button class="cs3-opt" data-o="${i + 1}" title="${esc(o[3])}">${actionTile(o[1], 30)}<b>${o[2]}</b></button>`).join('')}</div>
       <div class="un3-sk cs3-lvc"><small>${PT('Question level', '題目程度')}</small>
