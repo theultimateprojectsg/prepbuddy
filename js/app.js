@@ -172,15 +172,15 @@ const ICON = {
   clock: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>',
 };
 // A small pop-up asking the student to confirm before leaving a practice. Resolves true to leave.
-function confirmLeave({ title, body, stay, leave, yes = false }) { // yes: the action is the good one (no red, it leads)
+function confirmLeave({ title, body, stay, leave, yes = false, extra = '', look = '' }) { // yes: the action is the good one (no red, it leads)
   return new Promise((resolve) => {
     document.querySelectorAll('.cdlg-wrap').forEach((x) => x.remove());
     const back = document.activeElement;
     const w = document.createElement('div');
     w.className = 'cdlg-wrap';
     // 4 Dec 2026 (Philip): Buddy asks, the safe choice is the big button, leaving is the quiet one underneath
-    w.innerHTML = `<div class="cdlg cfm2" role="alertdialog" aria-modal="true" aria-labelledby="cdlgT" aria-describedby="cdlgB">
-      <div class="un3-say cfm2-say"><span class="un3-b" aria-hidden="true">${buddySVG(yes ? 'think' : 'sad', 48)}</span><div class="un3-bub"><b id="cdlgT">${esc(title)}</b>${body ? `<span id="cdlgB">${esc(body)}</span>` : ''}</div></div>
+    w.innerHTML = `<div class="cdlg cfm2${look ? ` ${look}` : ''}" role="alertdialog" aria-modal="true" aria-labelledby="cdlgT" aria-describedby="cdlgB">
+      <div class="un3-say cfm2-say"><span class="un3-b" aria-hidden="true">${buddySVG(yes ? 'think' : 'sad', 48)}</span><div class="un3-bub"><b id="cdlgT">${esc(title)}</b>${body ? `<span id="cdlgB">${esc(body)}</span>` : ''}</div></div>${extra}
       <div class="cfm2-btns">${yes ? `<button class="btn" data-v="1">${esc(leave)}</button><button class="btn ghost" data-v="0">${esc(stay)}</button>` : `<button class="btn" data-v="0">${esc(stay)}</button><button class="btn cfm2-leave" data-v="1">${esc(leave)}</button>`}</div></div>`;
     const btns = [...w.querySelectorAll('button')];
     const done = (v) => { document.removeEventListener('keydown', onKey, true); w.remove(); if (!v && back && back.focus) back.focus(); resolve(v); };
@@ -208,8 +208,18 @@ function leaveText(kind, viaMenu) {
     : { title: 'Stop this dictation?', body: 'Words you’ve marked so far are saved.', stay: 'Keep going', leave: 'Stop' };
   if (kind === 'wait') return zh ? { title: '停止呢次練習？', body: '題目仲做緊，離開就會停止。', stay: '繼續等', leave: '離開' }
     : { title: 'Stop this practice?', body: 'Your questions are still being made. Leaving stops them.', stay: 'Keep waiting', leave: 'Leave' };
-  return zh ? { title: '離開呢次練習？', body: viaMenu ? '你答過嘅題目已經儲存。' : '你答過嘅題目已經儲存，跟住會見到你嘅成績。', stay: '繼續練習', leave: '離開' }
-    : { title: 'Leave this practice?', body: viaMenu ? 'The answers you’ve given are saved.' : 'The answers you’ve given are saved. You’ll see your results next.', stay: 'Keep practising', leave: 'Leave' };
+  // 4 Dec 2026 (Philip): the leave pop-up shows where the set stands (a dot per question, how many right, how many
+  // left) and leaving always goes to the results, so the work done is seen
+  const st = (() => { try { if (!S || !S.qs) return null; const T = S.target || S.qs.length;
+    const done = S.qs.map((_, k) => S.got[k]).filter((g) => g !== undefined && g !== null).length;
+    const right = S.qs.filter((q, k) => S.got[k] !== undefined && S.got[k] !== null && S.got[k] >= marksOf(q)).length;
+    const dots = Array.from({ length: T }, (_, k) => { const g = S.got[k]; const q = S.qs[k]; return `<i class="${g === undefined || g === null ? (k === S.i ? 'now' : '') : q && g >= marksOf(q) ? 'ok' : g > 0 ? 'half' : 'no'}"></i>`; }).join('');
+    return { T, done, right, left: Math.max(0, T - done), dots }; } catch (e) { return null; } })();
+  const extra = st ? `<div class="cfm2-set"><div class="cfm2-dots" style="--n:${st.T}">${st.dots}</div>
+    <div class="cfm2-stats"><span><b>${st.done}</b>${zh ? '題已答' : ' answered'}</span><span><b>${st.right}</b>${zh ? '題答對' : ' right'}</span><span><b>${st.left}</b>${zh ? '題未做' : ' to go'}</span></div></div>` : '';
+  const near = st && st.left > 0 && st.left <= 3;
+  return zh ? { title: near ? `只差 ${st.left} 題！` : '離開呢次練習？', body: st && st.done ? '已答嘅題目會儲存，離開後會見到你嘅成績。' : '你仲未答任何題目。', stay: near ? '做埋佢' : '繼續練習', leave: st && st.done ? '停止並看成績' : '離開', extra, look: 'cfm2-p' }
+    : { title: near ? `Only ${st.left} to go!` : 'Leave this practice?', body: st && st.done ? 'Your answers are saved. You’ll see your results next.' : 'You haven’t answered any questions yet.', stay: near ? 'Finish the set' : 'Keep practising', leave: st && st.done ? 'Stop and see my results' : 'Leave', extra, look: 'cfm2-p' };
 }
 // A written answer that's been marked but not yet counted (the student hadn't pressed Next) is counted now.
 function saveOpenAnswer() {
@@ -5706,7 +5716,7 @@ function renderTabs(active = tabNow) {
     const q = inSession();
     if (q) {
       if (!(await confirmLeave(leaveText(q.dataset.kind, true)))) return;
-      if (q.dataset.kind === 'practice') saveOpenAnswer();
+      if (q.dataset.kind === 'practice' && S && S.qs) { saveOpenAnswer(); if (S.qs.some((_, k) => S.got[k] !== undefined && S.got[k] !== null)) return endEarly(); }
     }
     go({ name: b.dataset.tabgo });
   }));

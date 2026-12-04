@@ -5178,6 +5178,14 @@ main.qpaper{background-image:none!important;background-color:transparent!importa
 .qpaper .part>.hint[style]{font:700 12px var(--ui)!important;letter-spacing:.03em;text-transform:uppercase;color:#7A5A00!important;margin-top:4px}
 @media (min-width:1400px){ main.qpaper:has(> .part ~ .part)>.ahint{grid-column:1/-1;margin-top:-4px!important} }
 .qpaper .marker.mk-one b{font-weight:800;color:var(--ink);margin:0 0 0 2px;font-family:var(--ui);font-size:16px}
+/* leave pop-up for a practice set: a dot per question and three numbers */
+.cfm2-set{background:#fff;border:1.5px solid #EFD9A6;border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.cfm2-dots{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px}
+.cfm2-dots i{height:8px;border-radius:6px;background:#EEF1F7}
+.cfm2-dots i.ok{background:#2BB673}.cfm2-dots i.half{background:#F2A65A}.cfm2-dots i.no{background:#E5534B}.cfm2-dots i.now{background:#26357A}
+.cfm2-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.cfm2-stats span{font:500 12.5px var(--ui);color:var(--muted)}.cfm2-stats b{display:block;font:800 20px var(--ui);color:var(--ink)}
+.cfm2.cfm2-p .cfm2-leave{color:var(--ink)!important;border-color:#CFD6EA!important}
 </style>
 </head>
 <body>
