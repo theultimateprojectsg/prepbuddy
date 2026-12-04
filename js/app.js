@@ -6906,8 +6906,8 @@ function chapterSheet(book, c) {
   // that says where it stands or what's needed next
   const ST3 = (done, part) => (done ? 'done' : part ? 'part' : 'todo');
   const steps = [
-    ['practise', PT('Practice', '練習'), ST3(c.done >= T && (acc || 0) >= 75, c.done > 0), c.done ? PT(`${c.done}/${T} questions · ${acc}% first try`, `${c.done}/${T} 題 · 第一次答對 ${acc}%`) : PT(`Answer ${T} questions`, `回答 ${T} 題`)],
-    ['level', PT('Harder questions', '較深題目'), ST3(c.score.deep >= 1, c.lvTop >= 3), c.score.deep >= 1 ? PT('Analyse level done', '分析程度完成') : c.lvTop >= 3 ? PT('Apply reached · analyse next', '已到應用 · 下一步分析') : PT('Unlocks as you improve', '進步後解鎖')],
+    ['practise', PT('Practice', '練習'), ST3(c.done >= T && (acc || 0) >= 75, c.done > 0), c.done ? (c.done >= T ? PT(`${c.done} answered · ${acc}% first try`, `已答 ${c.done} 題 · 第一次答對 ${acc}%`) : PT(`${c.done}/${T} questions · ${acc}% first try`, `${c.done}/${T} 題 · 第一次答對 ${acc}%`)) : PT(`Answer ${T} questions`, `回答 ${T} 題`)],
+    ['level', PT('Harder questions', '較深題目'), ST3(c.score.deep >= 1 || ((c.gates || {}).apply >= 3 && (c.gates || {}).wrote >= 2 && (c.gates || {}).analyse), c.lvTop >= 3), c.score.deep >= 1 || ((c.gates || {}).apply >= 3 && (c.gates || {}).wrote >= 2 && (c.gates || {}).analyse) ? PT('Analyse level done', '分析程度完成') : c.lvTop >= 3 ? PT('Apply reached · analyse next', '已到應用 · 下一步分析') : PT('Unlocks as you improve', '進步後解鎖')],
     ['mistakes', PT('Mistakes', '錯題'), ST3(c.done > 0 && !c.open, c.open > 0), c.open ? PT(`${c.open} to fix`, `${c.open} 題要改正`) : c.done ? PT('All fixed', '全部改正') : PT('None yet', '暫時沒有')],
     ['review', PT('Memory', '記憶'), ST3(c.score.remembered >= 1, c.done > 0), c.due ? PT(`${c.due} reviews due now`, `${c.due} 題到期溫習`) : c.nextDue < Infinity ? PT(`Next review ${fmtD(c.nextDue)}`, `下次溫習 ${fmtD(c.nextDue)}`) : PT('Right again over 2 weeks', '兩星期內再答對')],
     ['test', PT('Chapter test', '章節測驗'), ST3(c.passes >= 2 && c.lastPass, c.passes > 0), c.passes >= 2 && c.lastPass ? PT('Passed twice', '兩次合格') : c.passes ? PT('Passed once · retest now', '合格一次 · 可再考') : c.tests ? PT('Not passed yet · 80%', '未合格 · 80%') : PT('Pass with 80%', '80% 合格')],
@@ -6932,26 +6932,26 @@ function chapterSheet(book, c) {
   const best = O[0], rest = O.slice(1);
   const tone = c.pct >= 70 ? 'hi' : c.pct >= 40 ? 'mid' : 'lo';
   const box = document.createElement('div'); box.className = 'cdlg-wrap';
-  box.innerHTML = `<div class="cdlg cs2" role="dialog" aria-modal="true" aria-labelledby="chs-t">
-    <header class="cs2-h"><div class="rsg-meter ${tone}"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.5" class="tr"/><circle cx="18" cy="18" r="15.5" class="fg" stroke-dasharray="${(c.pct * 0.974).toFixed(1)} 100"/></svg><b>${c.pct}%</b></div>
-      <div class="cs2-ht"><small data-raw>${esc(book.subject ? subj(book.subject) : book.title)}</small><div class="cs2-tl"><b id="chs-t" data-raw>${esc(name)}</b><span class="cs2-pill ${tone}"><i></i>${esc(masteryLabel(c.pct))}</span></div></div>
-      <button class="chs-x cs2-x" aria-label="${PT('Close', '關閉')}">✕</button></header>
-    <div class="cs2-body"><div class="cs2-col">
-    <section class="cs2-pick"><div class="cs2-pk-h">${buddySVG('happy', 40)}<div><small>${PT('Buddy suggests', 'Buddy 建議')}</small><p>${why}</p></div></div>
-      <button class="cs2-go" data-o="0">${actionTile(best[1], 36)}<span><b>${best[2]}</b><em>${best[3]}</em></span><i>›</i></button></section>
-    <section class="cs2-sec"><h3>${PT('Or choose for yourself', '或自己選擇')}</h3><div class="cs2-more">${rest.map((o, i) => `<button data-o="${i + 1}">${actionTile(o[1], 32)}<span><b>${o[2]}</b><em>${o[3]}</em></span><i>›</i></button>`).join('')}</div></section>
-    </div><div class="cs2-col">
-    ${ladder}
-    <section class="cs2-sec"><h3>${left ? PT(`${steps.length - left} of ${steps.length} steps to 100%`, `100% 的 ${steps.length} 步中完成了 ${steps.length - left} 步`) : PT(`All ${steps.length} steps done: mastered`, `${steps.length} 步全部完成：已掌握`)}</h3>
-      <div class="cs2-steps">${steps.map(([ic, l, st3, v]) => `<div class="cs2-st s-${st3}"><span class="cs2-ic">${pIcon({ learn: 'book', practise: 'target', level: 'bars', mistakes: 'pencil', review: 'memory', test: 'check' }[ic], 18)}</span><div><b>${l}</b><em>${v}</em></div><i aria-label="${st3}">${st3 === 'done' ? '✓' : ''}</i></div>`).join('')}</div></section>
-    </div></div>
-  </div>`;
+  // 4 Dec 2026 (Philip): in the Up next card's language, and short: strip, Buddy's pick, a stat bar, the main button,
+  // the other options and the steps as compact white cards (the difficulty ladder became the "level" stat)
+  const pill = book.subject ? `<span class="rc-subj" style="background:${subjectColour(book.subject, book.title)}">${esc(subj(book.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths'))}</span>` : '';
+  const col = c.pct >= 80 ? '#1E9A5C' : c.pct >= 40 ? '#B87A0A' : c.done ? '#D4582A' : 'var(--muted)';
+  const stats = [[`${c.pct}%`, PT('known', '掌握')], [`${steps.length - left}/${steps.length}`, PT('steps done', '步完成')], ...(c.done >= 5 ? [[`<span class="un3-lv lv${c.lvNow}">${[1, 2, 3, 4].map((k) => `<i class="${k <= c.lvNow ? 'on' : ''}"></i>`).join('')}</span>${LV[c.lvNow - 1]}`, PT('level now', '現在程度')]] : [])];
+  const dot = { done: '✓', part: '', todo: '' };
+  box.innerHTML = `<div class="cdlg un3 cs3" role="dialog" aria-modal="true" aria-labelledby="chs-t">
+    <div class="un3-strip">${pill}<span class="un3-up">${PT('Chapter', '章節')}</span><button class="un-x chs-x" aria-label="${PT('Close', '關閉')}">✕</button></div>
+    <div class="un3-body">
+      <div class="un3-say"><span class="un3-b" aria-hidden="true">${buddySVG(c.pct >= 100 ? 'done' : 'happy', 44)}</span><div class="un3-bub"><small class="un3-kind" style="color:${col}">${esc(c.done ? masteryLabel(c.pct) : PT('Not started', '未開始'))}</small><b id="chs-t" data-raw>${esc(name)}</b><span>${why}</span></div></div>
+      <div class="un3-stats">${stats.map(([v, l]) => `<div><b>${v}</b><small>${l}</small></div>`).join('')}</div>
+      <button class="btn cs2-go" data-o="0">${c.pct >= 100 ? PT('Keep it at 100%', '保持 100%') : PT('Master this chapter', '掌握這一章')} →</button>
+      <div class="un3-sk cs3-list"><small>${PT('Or choose for yourself', '或自己選擇')}</small>${rest.map((o, i) => `<button class="cs3-row" data-o="${i + 1}">${actionTile(o[1], 30)}<span><b>${o[2]}</b><em>${o[3]}</em></span><i aria-hidden="true">›</i></button>`).join('')}</div>
+      <div class="un3-sk cs3-list"><small>${left ? PT(`Steps to 100% · ${steps.length - left} of ${steps.length} done`, `100% 的步驟 · 完成 ${steps.length - left}／${steps.length}`) : PT('All steps done: mastered', '全部步驟完成：已掌握')}</small>${steps.map(([, l, st3, v]) => `<div class="cs3-st s-${st3}"><span class="cs3-d" aria-hidden="true">${dot[st3]}</span><span><b>${l}</b><em>${v}</em></span></div>`).join('')}</div>
+    </div></div>`;
   document.body.appendChild(box);
   const all = [best, ...rest], close = () => box.remove();
   box.querySelectorAll('[data-o]').forEach((b) => (b.onclick = () => { close(); all[+b.dataset.o][4](); }));
   box.querySelector('.chs-x').onclick = close;
   box.onclick = (e) => { if (e.target === box) close(); };
-  box.querySelector('.cs2-go').focus({ preventScroll: true });
 }
 // A test's plan: how ready now vs the target, what each chapter needs, and a day-by-day (or week-by-week)
 // plan up to the test, with today's step ready to start.
