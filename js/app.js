@@ -5335,7 +5335,7 @@ async function moment(o) {
   const face = o.tone ? ({ great: 'done', ok: 'smile', tough: 'sad' }[tone] || o.face || 'happy') : o.face || 'happy';
   const starN = o.dots ? (o.chips || []).find((c) => c && c[0] === 'star') : null;
   const hero = o.dots ? `<div class="mo-score" role="img" aria-label="${o.score[0]} of ${o.score[1]} right"><p class="mo-sline"><b class="pp-n" data-from="0" data-to="${o.score[0]}">0</b><span>${PT(`of ${o.score[1]} right`, `／${o.score[1]} 答對`)}</span>${starN ? `<span class="mo-star">${starN[1]}</span>` : ''}</p>
-      ${o.dots.length <= 20 ? `<span class="mo-dots" aria-hidden="true">${o.dots.map((d, k) => `<i class="${d}" style="animation-delay:${0.35 + k * 0.06}s"></i>`).join('')}</span>` : ''}</div>`
+      ${o.dots.length <= 20 ? `<span class="mo-dots" aria-hidden="true" style="--n:${o.dots.length}">${o.dots.map((d, k) => `<i class="${d}" style="animation-delay:${0.35 + k * 0.06}s"></i>`).join('')}</span>` : ''}</div>`
     : o.hero && o.hero.pct != null
     ? `<div class="mo-ring" style="--p:${o.hero.pct}" role="img" aria-label="${o.hero.pct}%"><span><i class="mo-pct"><b class="pp-n" data-from="0" data-to="${o.hero.pct}">0</b>%</i>${o.hero.txt ? `<small>${o.hero.txt}</small>` : ''}</span></div>`
     : `<div class="win-ico mo-ico">${(o.hero && o.hero.icon) || '🎉'}</div>`;
@@ -11778,6 +11778,9 @@ function renderSummary() {
     const [ga, ta] = sec(0, S.sectionA), [gb, tb] = sec(S.sectionA, qs.length);
     return `<div class="rsecs">${ta ? `<div><span>Section A · MCQ</span><b>${ga} / ${ta}</b></div>` : ''}${tb ? `<div><span>Section B · written</span><b>${gb} / ${tb}</b></div>` : ''}</div>`;
   })() : '';
+  const secCells = S.mode === 'dse' ? (() => { const sec = (from, to) => { const xs = qs.slice(from, to); return [xs.reduce((a, q, k) => a + (S.got[from + k] || 0), 0), xs.reduce((a, q) => a + marksOf(q), 0)]; };
+    const [ga, ta] = sec(0, S.sectionA), [gb, tb] = sec(S.sectionA, qs.length);
+    return [...(ta ? [[`${ga}/${ta}`, PT('Section A', '甲部')]] : []), ...(tb ? [[`${gb}/${tb}`, PT('Section B', '乙部')]] : [])]; })() : [];
   const X = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   const V = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
   const H = '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="3"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>';
@@ -11790,12 +11793,12 @@ function renderSummary() {
       // 3 Dec 2026 (Philip): the same look as the question card and the results card: subject strip, "N of M right", a dot per question
       const us = S.units && S.units.length === 1 ? shortTitle(S.units[0].title) : S.title;
       const pill = S.book && S.book.subject ? `<span class="rc-subj" style="background:${subjectColour(S.book.subject, S.book.title)}">${esc(subj(S.book.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths'))}</span>` : '';
-      const dots = qs.length <= 20 ? `<div class="rc-dots" aria-hidden="true">${qs.map((q, k) => `<i class="${(S.got[k] || 0) >= marksOf(q) ? 'ok' : (S.got[k] || 0) > 0 ? 'part' : 'no'}"></i>`).join('')}</div>` : '';
+      const dots = qs.length <= 20 ? `<div class="rc-dots" aria-hidden="true" style="--n:${qs.length}">${qs.map((q, k) => `<i class="${(S.got[k] || 0) >= marksOf(q) ? 'ok' : (S.got[k] || 0) > 0 ? 'part' : 'no'}"></i>`).join('')}</div>` : '';
+      const cells = (total !== qs.length || nPart || secCells.length) ? [[`${got}/${total}`, PT('marks', '分')], ...secCells] : [];
       return `<section class="rcard"><div class="rc-strip">${pill}<span data-raw>${esc(us)}</span></div>
-        <div class="rc-body"><span class="rc-kind">${esc(sessKind(S))}</span>
+        <div class="rc-body">${String(us).includes(sessKind(S)) ? '' : `<span class="rc-kind">${esc(sessKind(S))}</span>`}
           <p class="rc-score"><b>${nRight}</b><span>${PT(`of ${qs.length} right`, `／${qs.length} 答對`)}</span></p>${dots}
-          ${total !== qs.length || nPart ? `<small class="rc-marks">${PT(`${got} of ${total} mark${total === 1 ? '' : 's'}${nPart ? ` · ${nPart} partly right` : ''}`, `${total} 分中得 ${got} 分`)}</small>` : ''}
-          ${sections}${starsOn() && S.starNote ? `<p class="starnote">${starSVG(16)} ${esc(S.starNote)}</p>` : ''}</div></section>`;
+          ${cells.length > 1 ? `<div class="un3-stats rc-stats">${cells.map(([v, l]) => `<div><b>${v}</b><small>${l}</small></div>`).join('')}</div>` : cells.length ? `<small class="rc-marks">${PT(`${got} of ${total} mark${total === 1 ? '' : 's'}${nPart ? ` · ${nPart} partly right` : ''}`, `${total} 分中得 ${got} 分`)}</small>` : ''}${starsOn() && S.starNote ? `<p class="starnote">${starSVG(16)} ${esc(S.starNote)}</p>` : ''}</div></section>`;
     })() : false ? `<section class="rhero rslim ${band}">
       <div class="rslim-row"><div class="ring ${band}" style="--p:${pct}" role="img" aria-label="${pct}%"><span>${pct}%</span></div>
         <div class="rslim-t"><span class="rmeta">${esc(S.title)}</span><b>${PT(`${got} of ${total} mark${total === 1 ? '' : 's'}`, `${total} 分中得 ${got} 分`)}</b>
