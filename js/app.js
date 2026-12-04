@@ -3622,10 +3622,10 @@ async function renderHome() {
   if (tqJust.size || !local.tqSeen || local.tqSeen.d !== t0) { local.tqSeen = { d: t0, k: qDone.map((x) => x.key) }; saveLocal(); }
   const tqFrom = qN ? Math.round(100 * Math.min(qDone.length, tqPrev.filter((k) => qDone.some((x) => x.key === k)).length) / qN) : 0;
   const nt0 = (tests.steps || []).filter((q) => q.left >= 0).sort((a, z) => a.left - z.left)[0];
-  const budLine = tqJust.size && !allDone ? Z(`Brilliant, that’s ${qDone.length} done! Next up: ${String((qOpen[0] && qOpen[0].now.t) || '').replace(/\s*[:：·,–-]\s*\d+\s*(questions?|qs|題)\s*$/i, '')}.`, `好棒，已完成 ${qDone.length} 項！下一個：${(qOpen[0] && qOpen[0].now.t) || ''}。`) : allDone ? Z(kid ? 'Quest complete! Everything for tonight is done. Come back tomorrow for a new one.' : 'All done for tonight. Nice steady work.', '任務完成！今晚的都做好了，明天再來接新任務。')
+  const budLine = tqJust.size && !allDone ? Z(`Brilliant, that’s ${qDone.length} done! Next up: ${String((qOpen[0] && qOpen[0].now.t) || '').replace(/\s*[:：·,–-]\s*\d+\s*(questions?|qs|題)\s*$/i, '')}.`, `好棒，已完成 ${qDone.length} 項！下一個：${(qOpen[0] && qOpen[0].now.t) || ''}。`) : allDone ? Z(kid ? 'Plan done! Everything for tonight is finished. Come back tomorrow for a new one.' : 'All done for tonight. Nice steady work.', '計劃完成！今晚的都做好了，明天再來。')
     : qDone.length ? Z(`Nice, ${qDone.length} down! ${qOpen.length} to go, about ${mins} min.`, `做得好，完成 ${qDone.length} 項！還有 ${qOpen.length} 項，約 ${mins} 分鐘。`)
-    : nt0 ? Z(`${nt0.x.name} is ${leftText(nt0.left)}. ${kid ? 'Tonight’s quest' : 'Tonight’s plan'}: ${qOpen.length} task${qOpen.length === 1 ? '' : 's'}, about ${mins} min.`, `「${nt0.x.name}」${leftText(nt0.left)}。今晚任務：${qOpen.length} 項，約 ${mins} 分鐘。`)
-    : Z(`${kid ? 'Tonight’s quest' : 'Tonight’s plan'}: ${qOpen.length} task${qOpen.length === 1 ? '' : 's'}, about ${mins} min. Ready?`, `今晚任務：${qOpen.length} 項，約 ${mins} 分鐘。準備好了嗎？`);
+    : nt0 ? Z(`${nt0.x.name} is ${leftText(nt0.left)}. Tonight’s plan: ${qOpen.length} task${qOpen.length === 1 ? '' : 's'}, about ${mins} min.`, `「${nt0.x.name}」${leftText(nt0.left)}。今晚計劃：${qOpen.length} 項，約 ${mins} 分鐘。`)
+    : Z(`Tonight’s plan: ${qOpen.length} task${qOpen.length === 1 ? '' : 's'}, about ${mins} min. Ready?`, `今晚計劃：${qOpen.length} 項，約 ${mins} 分鐘。準備好了嗎？`);
   const heroHTML = `<section class="tq-hero${tqJust.size ? ' cheer' : ''}"><div class="tq-hi"><span class="tq-bud" aria-hidden="true">${buddySVG(allDone ? 'done' : 'happy', 72)}</span><div class="tq-bub"><small>${esc(hello)}${who ? `, ${esc(who)}` : ''}</small><b data-raw>${esc(budLine)}</b></div></div></section>`;
   const cleanT = (t) => String(t || '').replace(/\s*[:：·,–-]\s*\d+\s*(questions?|qs|題)\s*$/i, '');
   const nodeHTML = (x, k) => {
@@ -3640,7 +3640,7 @@ async function renderHome() {
         <button class="btn ms-go tq-go" ${x.now.attr}>${Z('Start', '開始')} →</button></div></li>`;
   };
   const order = [...steps.map((x, k) => [x, k]).filter(([x]) => x.done), ...steps.map((x, k) => [x, k]).filter(([x]) => !x.done && x.now).sort((a, b) => (b[1] === firstOpen) - (a[1] === firstOpen))];
-  const pathHTML = `<section class="tq-path" aria-label="${Z('Tonight’s plan', '今晚計劃')}"><div class="tq-ph"><b>${kid ? Z('Tonight’s quest', '今晚任務') : Z('Tonight’s plan', '今晚計劃')}</b><span>${qDone.length} / ${qN}</span></div>
+  const pathHTML = `<section class="tq-path" aria-label="${Z('Tonight’s plan', '今晚計劃')}"><div class="tq-ph"><b>${Z('Tonight’s plan', '今晚計劃')}</b><span>${qDone.length} / ${qN}</span></div>
     <p class="tq-any">${qOpen.length > 1 ? Z('Do them in any order. Buddy suggests the first one.', '可以按任何次序做，Buddy 建議先做第一個。') : ''}</p><i class="tq-prog"><b style="--from:${tqJust.size ? tqFrom : qN ? Math.round(100 * qDone.length / qN) : 0}%;width:${qN ? Math.round(100 * qDone.length / qN) : 0}%"></b></i>
     <ol class="tq-list">${order.map(([x, k], i) => nodeHTML(x, k === firstOpen ? firstOpen : i)).join('')}
       ${kid ? '' : '<!--'}<li class="tq-n chest ${allDone ? 'open' : ''}${allDone && tqJust.size ? ' just' : ''}"><span class="tq-dot">${allDone ? '🎉' : '🎁'}</span><span class="tq-c"><b>${allDone ? Z('Bonus unlocked!', '獎勵已解鎖！') : Z('Finish them all', '全部完成')}</b><small>${starsOn() ? Z('+5 bonus stars', '額外 +5 粒星星') : Z('and tonight is done', '今晚就完成了')}</small></span></li>${kid ? '' : '-->'}</ol></section>`;
