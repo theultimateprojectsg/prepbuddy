@@ -1244,7 +1244,7 @@ async function publishMatch() {
     id, code, title: `${m.series} · PrepBuddy practice`, subject: m.subject, level: m.grade, kind: guessKind(m.subject), publisher: 'PrepBuddy',
     licence: m.open || 'My own material', credit: m.open ? `${m.credit ? `Adapted from ${m.credit}. ` : ''}${m.open === 'Public domain' ? '' : `Licensed under ${m.open}. `}Changes: rewritten as PrepBuddy practice.` : `Original PrepBuddy practice that follows the chapters of ${m.series}. Independent: not affiliated with or endorsed by its publisher.`,
     lang: m.lang, pageCount: 0, addedAt: new Date().toISOString().slice(0, 10), questionCount: qc, families: false,
-    match: { city: m.city, grade: m.grade, series: m.series, schools: m.schools },
+    country: m.city === 'SG' ? 'sg' : 'hk', match: { city: m.city, grade: m.grade, series: m.series, schools: m.schools },
     ...(gapsOf(units).length ? { gaps: gapsOf(units) } : {}),
     units: units.map((u, i) => ({ id: `u${i}`, title: u.title.trim(), chapter: null, ...((u.recipe.mix || []).length >= 4 ? { mix: u.recipe.mix } : {}) })),
   };
@@ -1270,7 +1270,7 @@ async function renderDetails(existing, cat) {
   if (!existing && d && d.infoP) {
     app.innerHTML = `<header><h1>Book details</h1></header>${steps(2)}<div class="card"><p class="hint" style="margin:0">Reading the title and copyright pages…</p><div class="progress"><i style="width:60%"></i></div></div>`;
     ai = await d.infoP;
-    if (ai) b = { title: ai.title, subject: ai.subject, level: ai.level, kind: ai.kind, publisher: ai.publisher, licence: ai.licence, credit: ai.credit };
+    if (ai) b = { title: ai.title, subject: ai.subject, level: ai.level, kind: ai.kind, publisher: ai.publisher, licence: ai.licence, credit: ai.credit, country: ai.country };
   }
   const defTitle = b.title || (d && (d.title && d.title.length > 3 && !/^untitled|microsoft word/i.test(d.title) ? d.title : d.fileName.replace(/\.pdf$/i, '').replace(/[_]+/g, ' ')));
   app.innerHTML = `<header><h1>${existing ? 'Edit book details' : 'Book details'}</h1><button class="btn ghost small" id="back">${existing ? 'Back to library' : 'Back to chapters'}</button></header>${existing ? '' : steps(2)}
@@ -1282,6 +1282,7 @@ async function renderDetails(existing, cat) {
       <label>Level<input id="level" list="levels" placeholder="e.g. S4–S6 (HKDSE)" value="${esc(b.level || 'S4–S6 (HKDSE)')}">
         <datalist id="levels"><option>S1–S3</option><option>S4–S6 (HKDSE)</option><option>Primary</option><option>IGCSE</option><option>IB</option></datalist></label>
     </div>
+    <label>School system (sets the question and exam style for this book)<select id="country"><option value="hk" ${b.country !== 'sg' && b.country !== 'other' ? 'selected' : ''}>Hong Kong</option><option value="sg" ${b.country === 'sg' ? 'selected' : ''}>Singapore</option><option value="other" ${b.country === 'other' ? 'selected' : ''}>Other / international</option></select></label>
     <div class="grid2">
       <label>Subject type<select id="kind">${KINDS.map(([k, l]) => `<option value="${k}" ${(b.kind || guessKind(defTitle)) === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
       <label>Publisher<input id="publisher" placeholder="e.g. OpenStax" value="${esc(b.publisher || '')}"></label>
@@ -1303,7 +1304,7 @@ async function renderDetails(existing, cat) {
   $('f').onsubmit = async (e) => {
     e.preventDefault();
     const val = (id) => $(id).value.trim();
-    const details = { title: val('title'), subject: val('subject'), level: val('level'), kind: $('kind').value, publisher: val('publisher'), licence: $('licence').value, credit: val('credit') };
+    const details = { title: val('title'), subject: val('subject'), level: val('level'), country: $('country').value, kind: $('kind').value, publisher: val('publisher'), licence: $('licence').value, credit: val('credit') };
     const btn = $('go'); btn.disabled = true;
     try {
       if (existing) {

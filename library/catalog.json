@@ -1,6 +1,6 @@
 [
  {
-  "id": "pb-p4-english",
+  "id": "pb-p4-english", "country": "hk",
   "code": "ENG-P4PB",
   "title": "PrepBuddy P4 English: Grammar, Reading and Writing",
   "subject": "English Language",
@@ -124,7 +124,7 @@
   "rev": 10
  },
  {
-  "id": "pb-p4-maths",
+  "id": "pb-p4-maths", "country": "hk",
   "code": "MATH-P4PB",
   "title": "PrepBuddy P4 Maths: Numbers, Shapes and Data",
   "subject": "Mathematics",
@@ -269,7 +269,7 @@
   "rev": 1
  },
  {
-  "id": "pb-p4-science",
+  "id": "pb-p4-science", "country": "hk",
   "code": "SCI-P4PB",
   "title": "PrepBuddy P4 Science: Living Things, Materials, Earth and Space",
   "subject": "Science",
@@ -414,7 +414,7 @@
   "rev": 1
  },
  {
-  "id": "ifec-eli-booklet-en-235b",
+  "id": "ifec-eli-booklet-en-235b", "country": "hk",
   "code": "FIN-65TQ",
   "title": "Equity Linked Notes (Basic)",
   "subject": "Finance",
@@ -441,7 +441,7 @@
   ]
  },
  {
-  "id": "longman-english-leap-2a--a532",
+  "id": "longman-english-leap-2a--a532", "country": "hk",
   "code": "ENG-SR53",
   "title": "Longman English Leap 2A - Chapter 5 About me",
   "subject": "English",
@@ -465,7 +465,7 @@
   ]
  },
  {
-  "id": "match-sg-p5-math-px32",
+  "id": "match-sg-p5-math-px32", "country": "sg",
   "code": "MAT-P5MWWM",
   "title": "Math · PrepBuddy practice",
   "subject": "Mathematics",

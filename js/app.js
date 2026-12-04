@@ -1119,9 +1119,11 @@ async function apiStreamOnce(path, body, onChunk) {
 // (a P5 book is explained for a P5 child), so nothing defaults to secondary-school wording.
 const bookGrade = () => { try { const b = (S && S.book) || null; const lv = String((b && b.level) || '').toUpperCase().replace(/\s+/g, ''); return /^[PS][1-6]$/.test(lv) ? lv : ''; } catch (e) { return ''; } };
 // the book's country (a Singapore-matched book) when the parent hasn't said where the child goes to school
-const bookCountry = () => { try { const b = (S && S.book) || null; return b ? (b.country || (/(^|-)sg(-|$)/.test(String(b.library || b.id || '')) ? 'sg' : '')) : ''; } catch (e) { return ''; } };
+// 4 Dec 2026 (Philip): the textbook sets the style (a Singapore book is practised the Singapore way), not where the parent says they live
+const countryOfBook = (b) => (b ? ((b.country === 'sg' || b.country === 'hk') ? b.country : /(^|-)sg(-|$)/.test(String(b.library || b.id || '')) ? 'sg' : '') : '');
+const bookCountry = (body) => { try { return (body && body.bookCountry) || countryOfBook((S && S.book) || null); } catch (e) { return ''; } };
 const withProfile = (body) => { if (!body || typeof body !== 'object') return body; let l = learnerPayload() || (bookGrade() ? { grade: bookGrade() } : null);
-  if (l && bookCountry() && !(local.learner && local.learner.country)) l = { ...l, country: bookCountry() }; /* country() defaults to hk when unset */ return { ...body, ...(l && !body.learner ? { learner: l } : {}), ...(LANG === 'fr' || LANG === 'ja' ? { ui: LANG } : {}) }; };
+  if (l && bookCountry(body)) l = { ...l, country: bookCountry(body) }; const { bookCountry: _bc, ...rest } = body; body = rest; return { ...body, ...(l && !body.learner ? { learner: l } : {}), ...(LANG === 'fr' || LANG === 'ja' ? { ui: LANG } : {}) }; };
 async function apiOnce(path, body) {
   let r;
   try {
@@ -5867,7 +5869,7 @@ async function addFromLibrary(entry, btn, opts = {}) {
     await Promise.all(Array.from({ length: Math.min(8, entry.units.length) }, async () => { while (next < entry.units.length) await one(entry.units[next++]); }));
     await store.persist();
     const books = (await store.get('books', [])).filter((b) => b.id !== id);
-    books.unshift({ id, library: entry.id, rev: entry.rev || 1, code: entry.code, title: entry.title, subject: entry.subject, level: entry.level,
+    books.unshift({ id, library: entry.id, rev: entry.rev || 1, code: entry.code, title: entry.title, subject: entry.subject, level: entry.level, country: entry.country || (entry.match && entry.match.city ? entry.match.city.toLowerCase() : undefined),
       credit: entry.credit, pageCount: entry.pageCount, addedAt: Date.now(), units: entry.units.map((u) => ({ ...u })), kind: entry.kind || guessKind(`${entry.subject || ''} ${entry.title}`, '') });
     await store.set('books', books);
     if (opts.quiet) return true;
@@ -10229,7 +10231,7 @@ async function doFill(book, unit, job) {
         if (k >= 0) { items[k] = { ...items[k], figure: true }; pages = shuffle([...figs]).slice(0, 2); }
       }
       let gen;
-      try { gen = await api('generate', { title, text, items, avoid, focus, kind: kindOfBook(book), bookLevel: (book && book.level) || '', lang: langOf(text), figures: pages ? pages.map((f) => f.img.split(',')[1]) : undefined, figureRegions: pages ? pages.map((f) => f.rects || []) : undefined }); }
+      try { gen = await api('generate', { bookCountry: countryOfBook(book), title, text, items, avoid, focus, kind: kindOfBook(book), bookLevel: (book && book.level) || '', lang: langOf(text), figures: pages ? pages.map((f) => f.img.split(',')[1]) : undefined, figureRegions: pages ? pages.map((f) => f.rects || []) : undefined }); }
       catch (e) { if (e.status === 401 || e.status === 0) { stop = true; throw e; } if (!job.error) job.error = e; continue; }
       if (!gen.questions || !gen.questions.length) { if (++empty >= 2) stop = true; continue; }
       for (const q of gen.questions) {
@@ -10245,7 +10247,7 @@ async function doFill(book, unit, job) {
       let ok = 0;
       await Promise.all(gen.questions.map(async (q) => {
         let v;
-        try { v = await api('verify', { title, text, question: qForServer(q), figure: figB64(q) }); }
+        try { v = await api('verify', { bookCountry: countryOfBook(book), title, text, question: qForServer(q), figure: figB64(q) }); }
         catch (e) { if (e.status === 401) { stop = true; throw e; } return; }
         if (!v.passed || !usable(q)) return;
         if (v.level) q.level = v.level; // the checker's level, when the label was wrong
@@ -10599,7 +10601,7 @@ async function makeDrill(q, idea, types, n = 2) {
     : q.type === 'mcq' ? [{ level: 2, type: 'mcq' }, { level: 2, type: 'short' }] : [{ level: 2, type: 'short' }, { level: 2, type: 'mcq' }];
   const items = pool.slice(0, n);
   const avoid = [(q.stem + ' ' + (q.parts || []).map((p) => p.prompt).join(' ')).slice(0, 200)];
-  const gen = await api('generate', { title, text, items, avoid, target: idea, kind: await kindOfId(q.id), bookLevel: await levelOfId(q.id), lang: langOf(text) });
+  const gen = await api('generate', { bookCountry: countryOfBook((await getBooks()).find((x) => x.id === qUnit(q.id)[0])), title, text, items, avoid, target: idea, kind: await kindOfId(q.id), bookLevel: await levelOfId(q.id), lang: langOf(text) });
   const checked = await Promise.all((gen.questions || []).map((x) =>
     api('verify', { title, text, question: x }).then((v) => ({ x, v })).catch((e) => { if (e.status === 401) throw e; return { x, v: { passed: false } }; })));
   const passed = checked.filter((c) => c.v.passed && usable(c.x)).map((c) => (c.v.level ? Object.assign(c.x, { level: c.v.level }) : c.x));
