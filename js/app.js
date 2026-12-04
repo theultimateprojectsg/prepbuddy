@@ -3707,7 +3707,7 @@ async function renderHome() {
     const PILL = { ok: ['ok', Z('On track', '進度理想')], new: ['new', Z('Not started', '未開始')], behind: ['behind', Z('Behind', '落後')], ready: ['ok', Z('Ready', '已準備好')] };
     const openId = renderHome.tqOpen && up.some((q) => q.x.id === renderHome.tqOpen) ? renderHome.tqOpen : (up.find((q) => paces[q.x.id]) || {}).x?.id;
     const tk = (q) => { const dict = (q.x.kind || 'test') === 'dict', r = q.ready, P = paces[q.x.id], d = new Date(testDay(q.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' }), pl = P && PILL[P.st], y = P && P.catchUp[0];
-      const head = `<button class="tqc-h" ${dict ? 'data-cgoal' : `data-tqopen="${esc(q.x.id)}"`}><span class="tqc-cd">${q.left ? `<b>${q.left}</b><small>${q.left === 1 ? Z('day', '天') : Z('days', '天')}</small>` : `<b class="sm">${Z('Today', '今天')}</b>`}</span>
+      const head = `<button class="tqc-h" ${dict ? 'data-cgoal' : `data-tqopen="${esc(q.x.id)}"`}><span class="tqc-cd ${q.left <= 1 ? 'last' : q.left <= 7 ? 'wk' : ''}">${q.left ? `<b>${q.left}</b><small>${q.left === 1 ? Z('day', '天') : Z('days', '天')}</small>` : `<b class="sm">${Z('Today', '今天')}</b>`}</span>
         <span class="tqc-t"><b data-raw>${esc(q.x.name)}</b><small>${esc(d)}${r != null ? ` · ${Z(`${r}% ready`, `準備 ${r}%`)}` : dict ? ` · ${Z('Dictation', '默書')}` : ''}</small></span>${pl ? `<span class="tqc-pill ${pl[0]}">${pl[1]}</span>` : '<span class="tqc-go">›</span>'}</button>`;
       if (!P || dict) return `<div class="tqc">${head}</div>`;
       const body = P.st === 'ready' ? `<p class="tqc-note">${Z('Every chapter is done. Short reviews keep it fresh.', '每一章都完成了。做些溫習保持記憶。')}</p>` : `
