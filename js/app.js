@@ -2748,7 +2748,7 @@ const desk = () => matchMedia('(min-width:1024px)').matches;
 function helperBigIcon() { const big = local.helperSize && local.helperSize.big; return `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${big ? '<path d="M9 4v5H4M15 20v-5h5M4 9l6-6M20 15l-6 6" transform="rotate(0)"/>' : '<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>'}</svg>`; }
 function applyHelperSize(panel) {
   const z = local.helperSize || {};
-  const vw = innerWidth, vh = innerHeight;
+  const vw = innerWidth / (window.__pbz || 1), vh = innerHeight / (window.__pbz || 1);
   if (desk()) {
     const w = z.big ? Math.min(760, vw - 300) : z.w, h = z.big ? vh - 120 : z.h;
     panel.style.width = w ? `${Math.max(320, Math.min(w, vw - 260))}px` : '';
@@ -2781,9 +2781,20 @@ function bindHelperResize(panel) {
 }
 
 // On laptops the chat beside a question can be made wider or narrower by dragging the line on its left edge.
+// 4 Dec 2026 (Philip): on big and ultra-wide monitors the whole app scales up (as if the browser were zoomed), so
+// pages keep the same proportions as on a laptop instead of becoming a small island in a sea of empty space.
+// CSS viewport units are divided by --z so full-height panels still fit.
+function applyPageZoom() {
+  const w = innerWidth, z = w >= 1600 ? Math.min(1.8, Math.max(1, w / 1500)) : 1;
+  const r = Math.round(z * 100) / 100;
+  if (r === (window.__pbz || 1)) return;
+  window.__pbz = r; const el = document.documentElement;
+  if (r === 1) { el.style.removeProperty('zoom'); el.style.removeProperty('--z'); } else { el.style.zoom = String(r); el.style.setProperty('--z', String(r)); }
+}
+applyPageZoom(); addEventListener('resize', applyPageZoom);
 function applySideWidth() {
   const w = local.sideW;
-  if (w) document.documentElement.style.setProperty('--sidew', `${Math.max(340, Math.min(w, Math.round(innerWidth * 0.6)))}px`);
+  if (w) document.documentElement.style.setProperty('--sidew', `${Math.max(340, Math.min(w, Math.round(innerWidth / (window.__pbz || 1) * 0.6)))}px`);
   else document.documentElement.style.removeProperty('--sidew');
 }
 function addSideGrip() {
