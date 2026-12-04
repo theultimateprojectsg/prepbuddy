@@ -5186,6 +5186,18 @@ main.qpaper{background-image:none!important;background-color:transparent!importa
 .cfm2-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
 .cfm2-stats span{font:500 12.5px var(--ui);color:var(--muted)}.cfm2-stats b{display:block;font:800 20px var(--ui);color:var(--ink)}
 .cfm2.cfm2-p .cfm2-leave{color:var(--ink)!important;border-color:#CFD6EA!important}
+/* 4 Dec 2026 (Philip): book dashboard as an even split on wider screens — progress and chapters on the left,
+   ways to practise, mistakes and the week on the right, the two sides about the same weight */
+@media (min-width:1280px){
+  .bookpage{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+  .bookpage .bk3 .ring{width:104px!important;height:104px!important}
+  .bookpage .bk3 .ring span{width:84px!important;height:84px!important;font-size:23px!important}
+  .bookpage .bk3-stats b{font-size:17px}
+  .bk-dash .bkd-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .bk-dash .bkd-tile{padding:14px 12px}
+  .bk-dash .bkd-box{padding:18px 20px}
+  .bk-dash .bkd-days{gap:10px}.bk-dash .bkd-days i{width:38px;height:38px;font-size:12px}
+}
 </style>
 </head>
 <body>
