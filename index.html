@@ -5198,6 +5198,22 @@ main.qpaper{background-image:none!important;background-color:transparent!importa
   .bk-dash .bkd-box{padding:18px 20px}
   .bk-dash .bkd-days{gap:10px}.bk-dash .bkd-days i{width:38px;height:38px;font-size:12px}
 }
+/* a long book (9+ chapters): progress and the right-hand boxes share the top row, and the chapter list runs the
+   full width underneath in two columns, so the page doesn't become one long scroll beside an empty column */
+@media (min-width:1280px){
+  .bookpage:has(.gbody:not(.few)){grid-template-rows:auto auto auto!important}
+  .bookpage:has(.gbody:not(.few))>.bk-dash{grid-row:1!important;position:static}
+  .bookpage:has(.gbody:not(.few))>.bk-main{grid-column:1/-1!important;grid-row:2!important}
+  .bookpage:has(.gbody:not(.few))>.bk-side{grid-column:1/-1!important}
+  .bookpage .chlist .gbody:not(.few){grid-template-columns:1fr 1fr!important}
+  .bookpage:has(.gbody:not(.few)) .bk-dash{gap:12px}
+  .bookpage:has(.gbody:not(.few)) .bk-dash .bkd-box{padding:14px 18px}
+}
+@media (min-width:1280px){
+  .bookpage:has(.gbody:not(.few))>.bk-head-m{align-self:stretch;display:flex!important}
+  .bookpage:has(.gbody:not(.few))>.bk-head-m>.bk3{flex:1;display:flex;flex-direction:column}
+  .bookpage:has(.gbody:not(.few))>.bk-head-m .bk3-body{flex:1;align-content:center}
+}
 </style>
 </head>
 <body>
