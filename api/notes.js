@@ -4,7 +4,7 @@
 
 const { langNote, callTool, sectionBlock, handler } = require('../lib/claude');
 
-const NOTES_RULES = `You are now writing revision notes for a secondary-school student revising this section for exams.
+const NOTES_RULES = `You are now writing revision notes for a student revising this section for exams. Write them at the reading level of their grade (ABOUT THIS STUDENT, when given; secondary school if not).
 - Cover the examinable ideas in the order the section teaches them. Be accurate and concise; no padding.
 - Points are short (one idea each) and use the section's own key terms.
 - Flashcards test one fact or idea each; mix definitions, explanations ("why…"), processes and, if any, formulas or calculations.

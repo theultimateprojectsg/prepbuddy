@@ -1114,7 +1114,10 @@ async function apiStreamOnce(path, body, onChunk) {
   return done;
 }
 // Every AI request carries the student profile (grade etc.), when a parent has set one.
-const withProfile = (body) => { if (!body || typeof body !== 'object') return body; const l = learnerPayload(); return { ...body, ...(l && !body.learner ? { learner: l } : {}), ...(LANG === 'fr' || LANG === 'ja' ? { ui: LANG } : {}) }; };
+// 4 Dec 2026 (Philip): explanations match the child's grade. With no grade set by a parent, the book's level stands in
+// (a P5 book is explained for a P5 child), so nothing defaults to secondary-school wording.
+const bookGrade = () => { try { const b = (S && S.book) || null; const lv = String((b && b.level) || '').toUpperCase().replace(/\s+/g, ''); return /^[PS][1-6]$/.test(lv) ? lv : ''; } catch (e) { return ''; } };
+const withProfile = (body) => { if (!body || typeof body !== 'object') return body; const l = learnerPayload() || (bookGrade() ? { grade: bookGrade() } : null); return { ...body, ...(l && !body.learner ? { learner: l } : {}), ...(LANG === 'fr' || LANG === 'ja' ? { ui: LANG } : {}) }; };
 async function apiOnce(path, body) {
   let r;
   try {
