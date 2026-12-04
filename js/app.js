@@ -11755,7 +11755,11 @@ function renderSummary() {
       if (lines.length) fix = `<div class="rfix">${lines.join('')}</div>`;
     }
     const tog = full && fix ? ` rtog" role="button" tabindex="0" aria-expanded="false` : '';
-    return `<div class="rrow ${st}${tog}"><span class="rnum">Q${k + 1}</span><span class="rtext" data-raw>${esc(String(label).slice(0, 110))}${String(label).length > 110 ? '…' : ''}</span><span class="rmark">${g}/${m}</span>${tog ? '<span class="rchev" aria-hidden="true">›</span>' : ''}${fix}</div>`;
+    // 4 Dec 2026 (Philip): reviewing an answer needs the whole question (tables too): open rows show it in full,
+    // folded right ones show a short line and the full question when opened
+    const fullQ = q.stem && (String(label).length > 110 || /\|/.test(q.stem) || !full) ? `<div class="rfx-q">${renderStem(q.stem)}</div>` : '';
+    if (fix && fullQ && full) fix = fix.replace('<div class="rfix">', `<div class="rfix">${fullQ}`);
+    return `<div class="rrow ${st}${tog}"><span class="rnum">Q${k + 1}</span>${!full && fullQ ? `<span class="rtext rtext-full">${fullQ}</span>` : `<span class="rtext" data-raw>${esc(String(label).slice(0, 110))}${String(label).length > 110 ? '…' : ''}</span>`}<span class="rmark">${g}/${m}</span>${tog ? '<span class="rchev" aria-hidden="true">›</span>' : ''}${fix}</div>`;
   }).join('');
   const missed = qs.filter((q, k) => (S.got[k] || 0) < marksOf(q));
   const missedIdx = qs.map((q, k) => k).filter((k) => (S.got[k] || 0) < marksOf(qs[k]));

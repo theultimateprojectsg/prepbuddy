@@ -4831,6 +4831,17 @@ main.results{padding-top:6px!important}
 .rc-body{padding:12px 14px 14px!important;gap:6px!important}
 .rc-score b{font-size:40px!important}
 .rc-say{margin-top:6px!important}
+/* Results: the whole question in the answer rows */
+.rtext-full .rfx-q,.rfx-q{font-size:14.5px;line-height:1.45;color:var(--ink)}
+.rfx-q .stemblock p{margin:0 0 6px}
+.rfx-q .stemblock p:last-child{margin-bottom:0}
+.rfx-q .stemblock p.ask{font-weight:700}
+.rfx-q table{font-size:13.5px;margin:4px 0}
+.rfix>.rfx-q{background:#fff;border:1px solid #E3E8F4;border-radius:12px;padding:10px 12px}
+.rrow:has(.rtext-full){flex-wrap:wrap}
+.rrow .rtext-full{order:3;flex:1 0 100%!important;margin-top:0}
+.rrow:has(.rtext-full) .rnum{margin-right:auto}
+.rrow:has(.rtext-full) .rfix{order:4}
 </style>
 </head>
 <body>
