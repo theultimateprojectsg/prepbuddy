@@ -4745,6 +4745,23 @@ main.today .greet .gr-row{padding:0!important}
 .cs3-row>:first-child{flex:none!important;width:34px!important;height:34px!important;border-radius:10px}
 .cs3 .cs2-go:focus{outline:none;box-shadow:none}
 .cs3 .cs2-go:focus-visible{outline:3px solid #9AB0F5;outline-offset:2px}
+/* Chapter sheet, one screen: Buddy level with his bubble, options as a row of tiles, steps in two columns */
+.cs3 .un3-say{align-items:center!important}
+.cs3 .un3-b{transform:none!important}
+.cs3 .un3-bub{border-radius:16px!important}
+.cs3 .un3-bub::before{bottom:auto!important;top:50%!important;margin-top:-6px}
+.cs3 .un3-bub>span{font-size:14px}
+.cs3 .un3-stats b{font-size:16px;white-space:nowrap}
+.cs3-opts{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:8px}
+.cs3-opt{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 6px;background:#fff;border:1px solid #EFD9A6;border-radius:14px;cursor:pointer;font:inherit;color:var(--ink)}
+.cs3-opt b{font:700 12.5px var(--ui);text-align:center;line-height:1.2}
+.cs3-steps{display:grid!important;grid-template-columns:1fr 1fr;column-gap:10px;padding:10px 12px 8px!important}
+.cs3-steps>small{grid-column:1/-1}
+.cs3-steps .cs3-st{border-top:1px solid #F3E6C4;padding:7px 0;align-items:flex-start;gap:7px}
+.cs3-steps .cs3-st b{font-size:13px}
+.cs3-steps .cs3-st em{font-size:11.5px;line-height:1.3}
+.cs3-steps .cs3-d{width:18px;height:18px;font-size:10px;margin-top:1px}
+.cs3-steps .cs3-st:nth-of-type(-n+2){border-top:0}
 </style>
 </head>
 <body>

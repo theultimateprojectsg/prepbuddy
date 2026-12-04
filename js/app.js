@@ -6920,7 +6920,7 @@ function chapterSheet(book, c) {
   // Buddy's pick: the brain's next step for this chapter (the same answer as the yellow button and Buddy's plan)
   const nx = nextStep(c);
   const pickK = !nx ? 'review' : nx.kind === 'mistakes' ? 'fix' : nx.kind === 'review' ? 'review' : nx.kind === 'test' ? 'test' : nx.kind === 'practise' && !nx.diff ? 'practise' : 'next';
-  const why = nx ? nx.text + '.' : PT('It’s at 100%. Reviews now and then keep it there.', '已到 100%。不時溫習就能保持。');
+  const why = nx ? nx.text.replace(` of ${name}`, '').replace(` in ${name}`, '').replace(` on ${name}`, '').replace(`「${name}」`, '').replace(`${name}: `, '').replace(`Start ${name}`, 'Start') + '.' : PT('It’s at 100%. Reviews now and then keep it there.', '已到 100%。不時溫習就能保持。');
   // 27 Nov: one main step (master this chapter: its plan to 100%), then only what the plan doesn't do
   const O = [
     ['master', 'practise', c.pct >= 100 ? PT(`Keep ${name} at 100%`, `保持「${name}」100%`) : PT(`Master ${name}`, `掌握「${name}」`), c.pct >= 100 ? PT('Short reviews now and then', '不時做短時間溫習') : PT('Your plan to 100%: practice, chapter tests, then a mock exam', '你的 100% 計劃：練習、章節測驗、再到模擬考試'), () => (c.pct >= 100 ? startReview('spaced', book.id) : scopePlan({ b: book.id, ids: [c.unit.id] }))],
@@ -6944,8 +6944,8 @@ function chapterSheet(book, c) {
       <div class="un3-say"><span class="un3-b" aria-hidden="true">${buddySVG(c.pct >= 100 ? 'done' : 'happy', 44)}</span><div class="un3-bub"><small class="un3-kind" style="color:${col}">${esc(c.done ? masteryLabel(c.pct) : PT('Not started', '未開始'))}</small><b id="chs-t" data-raw>${esc(name)}</b><span>${why}</span></div></div>
       <div class="un3-stats">${stats.map(([v, l]) => `<div><b>${v}</b><small>${l}</small></div>`).join('')}</div>
       <button class="btn cs2-go" data-o="0">${c.pct >= 100 ? PT('Keep it at 100%', '保持 100%') : PT('Master this chapter', '掌握這一章')} →</button>
-      <div class="un3-sk cs3-list"><small>${PT('Or choose for yourself', '或自己選擇')}</small>${rest.map((o, i) => `<button class="cs3-row" data-o="${i + 1}">${actionTile(o[1], 30)}<span><b>${o[2]}</b><em>${o[3]}</em></span><i aria-hidden="true">›</i></button>`).join('')}</div>
-      <div class="un3-sk cs3-list"><small>${left ? PT(`Steps to 100% · ${steps.length - left} of ${steps.length} done`, `100% 的步驟 · 完成 ${steps.length - left}／${steps.length}`) : PT('All steps done: mastered', '全部步驟完成：已掌握')}</small>${steps.map(([, l, st3, v]) => `<div class="cs3-st s-${st3}"><span class="cs3-d" aria-hidden="true">${dot[st3]}</span><span><b>${l}</b><em>${v}</em></span></div>`).join('')}</div>
+      <div class="cs3-opts" style="--n:${rest.length}">${rest.map((o, i) => `<button class="cs3-opt" data-o="${i + 1}" title="${esc(o[3])}">${actionTile(o[1], 30)}<b>${o[2]}</b></button>`).join('')}</div>
+      <div class="un3-sk cs3-list cs3-steps"><small>${left ? PT(`Steps to 100% · ${steps.length - left} of ${steps.length} done`, `100% 的步驟 · 完成 ${steps.length - left}／${steps.length}`) : PT('All steps done: mastered', '全部步驟完成：已掌握')}</small>${steps.map(([, l, st3, v]) => `<div class="cs3-st s-${st3}"><span class="cs3-d" aria-hidden="true">${dot[st3]}</span><span><b>${l}</b><em>${v}</em></span></div>`).join('')}</div>
     </div></div>`;
   document.body.appendChild(box);
   const all = [best, ...rest], close = () => box.remove();
