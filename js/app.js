@@ -3674,18 +3674,30 @@ async function renderHome() {
     const inPlanKeys = new Set(steps.filter((y) => !y.done).map((y) => y.key)); // still to do in tonight's plan: not offered twice
     const catchUp = chs.slice().sort((a, z) => a.pct - z.pct).map((c) => ({ c, st: nextStep(c) })).filter((y) => y.st && !inPlanKeys.has(`n:${q.book.id}:${y.c.unit.id}`)).slice(0, 2)
       .map(({ c, st }) => ({ c, st, mins: st.kind === 'test' || st.kind === 'mixed' ? ctMins(1) : stepMins(sessionSize(), 'q') }));
-    return { L, rd, buf, need, per, byDay, proj, ok: !L.total || need <= per, readyBy: dt(Math.min(rd, byDay)), target: dt(rd), catchUp, book: q.book }; };
+    // 5 Dec 2026 (Philip: "on track but I haven't done anything?"): on track is judged on what's actually been done,
+    // like a tutor checking the week: minutes on this test's chapters in the last 7 days (since it was added) against
+    // the daily need. A test far away still needs its share every day; nothing done is never "on track".
+    if (!q.x.at) { local.sched = (local.sched || []).map((y) => (y.id === q.x.id ? { ...y, at: Date.now() } : y)); q.x.at = Date.now(); saveLocal(); }
+    const daysIn = Math.max(0, Math.min(7, Math.round((dayStart() - dayStart(q.x.at)) / DAY))), from = dayStart() - daysIn * DAY;
+    const qn = (local.log || []).filter((e) => e.t >= from && e.k !== 'place' && e.q && q.units.some((u) => e.q.startsWith(`${q.book.id}:${u.id}:`))).length;
+    const done = stepMins(qn, 'q') * (qn ? 1 : 0), week = Math.max(need, 5) * 7, due = Math.max(need, 5) * daysIn; // due: where they should be by the start of today
+    const st = !L.total ? 'ready' : need > per ? 'behind' : !daysIn ? (done ? 'ok' : 'new') : done >= due * 0.8 ? 'ok' : 'behind';
+    return { L, rd, buf, need: Math.max(need, 5), per, byDay, proj, st, ok: st !== 'behind', done, week, due, readyBy: dt(Math.min(rd, byDay)), target: dt(rd), catchUp, book: q.book }; };
   const paces = {};
   for (const q of (tests.steps || []).filter((q) => q.left >= 0).sort((a, z) => a.left - z.left).slice(0, 3)) { try { paces[q.x.id] = await paceOf(q); } catch (e) {} }
-  // 5 Dec 2026 (Philip: "too much reading"): pace as a verdict pill, two big numbers and short catch-up chips
+  // 5 Dec 2026 (Philip: "like Today's plan: straight to the point"): a status pill with a few words, this week's minutes
+  // on the test as a bar with a marker for where they should be by now, and Buddy's next task for the test with Start
   const paceHTML = (q) => { const P = paces[q.x.id]; if (!P) return '';
-    if (!P.L.total) return `<div class="tqp ok"><span class="tqp-pill">✓ ${Z('Ready', '已準備好')}</span><span class="tqp-one">${Z('Keep it fresh with short reviews', '做些溫習保持記憶')}</span></div>`;
-    if (P.ok) return `<div class="tqp ok"><span class="tqp-pill">✓ ${Z('On track', '進度理想')}</span><span class="tqp-one">${Z(`Ready by <b>${P.readyBy}</b>`, `<b>${P.readyBy}</b> 前準備好`)}</span></div>`;
+    if (P.st === 'ready') return `<div class="tqp ok"><div class="tqp-top"><span class="tqp-pill">✓ ${Z('Ready', '已準備好')}</span><span class="tqp-one">${Z('Short reviews keep it fresh', '做些溫習保持記憶')}</span></div></div>`;
     const kindW = (st) => st.kind === 'test' ? Z('Chapter test', '章節測驗') : st.kind === 'mixed' ? Z('Mock exam', '模擬考試') : st.kind === 'mistakes' ? Z('Fix mistakes', '改正錯題') : st.diff ? Z('Harder questions', '較深題目') : Z('Practise', '練習');
-    return `<div class="tqp behind"><span class="tqp-pill">${Z('Behind pace', '進度落後')}</span>
-      <div class="tqp-nums"><span><b>${P.proj}%</b><small>${Z(`ready by ${P.target}`, `${P.target} 時的準備`)}</small></span><span><b>${P.need > 120 ? '2h+' : `${P.need}<i>min</i>`}</b><small>${Z(`a day needed · you do ${P.per}`, `每天需要 · 現在 ${P.per}`)}</small></span></div>
-      ${P.catchUp.length ? `<div class="tqp-chips"><small>${Z('Catch up', '追上進度')}</small>${P.catchUp.map((y, i) => `<button class="tqp-chip" data-catch="${esc(q.x.id)}|${i}"><span>▶</span><b data-raw>${esc(shortTitle(y.c.unit.title).replace(/\s*·.*$/, ''))}</b> ${kindW(y.st)}<em>${y.mins} min</em></button>`).join('')}</div>` : `<small class="tqp-note">${Z(`Finish ${TN}’s plan first, then come back for extra`, '先完成今天的計劃，再回來做額外練習')}</small>`}
-      ${P.need <= 120 ? `<button class="tqp-raise" data-raise="${P.need}">${Z(`Raise to ${P.need} min a day`, `改為每天 ${P.need} 分鐘`)}</button>` : ''}</div>`; };
+    const top = P.st === 'ok' ? [`✓ ${Z('On track', '進度理想')}`, Z(`Ready by <b>${P.readyBy}</b>`, `<b>${P.readyBy}</b> 前準備好`)]
+      : P.st === 'new' ? [Z('Not started', '未開始'), Z(`About <b>${P.need} min a day</b> from today`, `由今天起每天約 <b>${P.need} 分鐘</b>`)]
+      : [Z('Behind', '落後'), P.need > P.per ? Z(`Needs <b>${P.need > 120 ? '2h+' : P.need + ' min'} a day</b>, you do ${P.per}`, `每天需要 <b>${P.need > 120 ? '2 小時以上' : P.need + ' 分鐘'}</b>，現在 ${P.per}`) : Z(`Needs <b>${P.need} min a day</b> on it`, `每天需要 <b>${P.need} 分鐘</b>`)];
+    const y = P.catchUp[0];
+    return `<div class="tqp ${P.st}"><div class="tqp-top"><span class="tqp-pill">${top[0]}</span><span class="tqp-one">${top[1]}</span></div>
+      <div class="tqp-wk"><span><small>${Z('This week', '本週')}</small><small><b>${P.done}</b> / ${P.week} min</small></span><i><b style="width:${Math.min(100, Math.round(100 * P.done / P.week))}%"></b>${P.due ? `<u style="left:${Math.min(100, Math.round(100 * P.due / P.week))}%" title="${Z('Where you should be by now', '現在應該到的位置')}"></u>` : ''}</i></div>
+      ${y ? `<button class="tqp-next" data-catch="${esc(q.x.id)}|0"><span class="tq-dot sm">${actionIcon(y.st.kind === 'test' || y.st.kind === 'mixed' ? 'test' : y.st.kind === 'mistakes' ? 'mistakes' : 'practise', 16)}</span><span class="tqp-t"><b data-raw>${esc(shortTitle(y.c.unit.title).replace(/\s*·.*$/, ''))} · ${kindW(y.st)}</b><small>${y.mins} min · ${Z('next for this test', '這個測驗的下一步')}</small></span><em>${Z('Start', '開始')}</em></button>` : `<small class="tqp-note">✓ ${Z(`Its next steps are in ${TN}’s plan`, '下一步已在今天的計劃內')}</small>`}
+      ${P.st === 'behind' && P.need > P.per && P.need <= 120 ? `<button class="tqp-raise" data-raise="${P.need}">${Z(`Parents: raise to ${P.need} min a day`, `家長：改為每天 ${P.need} 分鐘`)}</button>` : ''}</div>`; };
   // Coming up: each test is a chunky countdown card; a red one when it's 3 days or less
   { const up = (tests.steps || []).filter((q) => q.left >= 0).sort((a, z) => a.left - z.left).slice(0, 3);
     const tk = (q) => { const dict = (q.x.kind || 'test') === 'dict', r = q.ready, d = new Date(testDay(q.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' });
