@@ -4675,6 +4675,41 @@ main.today .greet .gr-row{padding:0!important}
 .mo-dots:has(i:nth-child(31)),.rc-dots:has(i:nth-child(31)){gap:2px!important}
 .mo-dots i{transform:scaleY(.2)}
 @keyframes moDot{to{opacity:1;transform:none}}
+/* Book page (4 Dec): cream header in the card language, chapters as numbered cards */
+.bk3{padding:0!important;overflow:hidden;background:#FFF8E8!important;border:1.5px solid #EFD9A6!important;border-radius:20px!important}
+.bk3-strip>span[data-raw]{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:800 14.5px var(--ui);color:#4A3A12}
+.bk3-body{display:flex;flex-direction:column;gap:12px;padding:14px 14px 14px}
+.bk3-row{display:flex;align-items:center;gap:10px}
+.bk3 .bk2-ring{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px}
+.bk3 .ring{width:68px!important;height:68px!important;background:conic-gradient(var(--c) calc(var(--p)*1%),#F1E4C6 0)!important}
+.bk3 .ring span{background:#FFF8E8;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font:800 16px var(--ui);color:var(--ink)}
+.bk3 .bk2-ring small{font:700 11.5px var(--ui);color:#8A6400}
+.bk3-say{flex:1;min-width:0}
+.bk3-say .un3-bub>span{font-size:14px;color:var(--ink);font-weight:600;line-height:1.35}
+.bk3-meta{font-size:11.5px;color:var(--muted);margin-top:2px}
+.bk3-go{width:100%;min-height:48px;display:flex!important;align-items:center;justify-content:center;gap:8px;font:800 16px var(--ui)}
+.bk3-go svg{width:20px;height:20px}
+.chsel{display:flex;gap:6px}
+.gbody.few{display:flex;flex-direction:column;gap:10px;background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
+.crow.c3{background:#fff!important;border:1.5px solid #E3E8F4!important;border-radius:16px!important;padding:12px 14px!important;align-items:center!important;gap:12px!important;box-shadow:none!important}
+.crow.c3::before{display:none!important}
+.crow.c3.here{background:#FFF8E8!important;border-color:#EFD9A6!important}
+.crow.c3.picked{background:#EEF2FF!important;border-color:var(--accent)!important}
+.c-num{flex:none;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;color:#fff;font:800 14px var(--ui)}
+.crow.c3 .ct{font-size:15.5px!important;line-height:1.3}
+.crow.c3 .cmeta{font-size:12.5px}
+.crow.c3 .cmeta:empty{display:none}
+.crow.c3 .c-here{display:inline-block;align-self:flex-start;margin-bottom:3px}
+.crow.c3 .cbar{background:#EEF1F7}
+.crow.c3.here .cbar{background:#F1E4C6}
+.c3-p{flex:none;display:flex!important;flex-direction:column;align-items:flex-end;gap:1px;min-width:64px;text-align:right}
+.c3-p b{font:800 18px var(--ui)}
+.c3-p small{font:700 11.5px var(--ui)!important;white-space:nowrap}
+.c-go{margin-top:6px;background:var(--accent);color:#fff;font:800 13px var(--ui);padding:6px 12px;border-radius:999px;white-space:nowrap}
+.bk3-go{flex-direction:row!important}
+.crow.c3s{gap:10px!important}
+.crow.c3s .c-num{width:26px;height:26px;border-radius:8px;font-size:12.5px}
+.crow.c3s.here{background:#FFF8E8!important}
 </style>
 </head>
 <body>

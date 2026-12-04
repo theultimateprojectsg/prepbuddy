@@ -5998,27 +5998,33 @@ async function renderBook(bookId) {
   const pctColour = (sc) => (!sc ? 'var(--muted)' : sc < 60 ? 'var(--warn)' : sc < 80 ? 'var(--accent)' : 'var(--good)');
   // A book with only a few chapters gets bigger chapter cards, one per line, with progress.
   const few = book.units.length <= 8;
-  const richRow = (u) => {
+  // 4 Dec 2026 (Philip): chapters as small cards with a number, colours that mean something, the Up next one stands out,
+  // and tick boxes only in "Choose chapters" mode (tapping a chapter opens it)
+  const sel = !!pick.sel || pick.ids.size > 0;
+  const stCol = (p) => p >= 80 ? '#1E9A5C' : p >= 40 ? '#D08A0E' : '#D4582A';
+  const stLab = (c) => !c.done ? PT('Not started', '未開始') : c.pct >= 80 ? PT('Mastered', '已掌握') : c.pct >= 40 ? PT('Almost there', '快到了') : PT('Learning', '學習中');
+  const richRow = (u, i) => {
     const c = bmByUnit[u.id] || { pct: 0, done: 0 };
-    const on = pick.ids.has(u.id);
+    const on = pick.ids.has(u.id), here = u.id === hereId && !sel;
     const pages = u.startPage ? (u.endPage && u.endPage !== u.startPage ? `pp. ${u.startPage}–${u.endPage}` : `p. ${u.startPage}`) : '';
-    return `<button class="crow rich ${on ? 'picked' : ''}${u.id === hereId ? ' here' : ''}" data-unit="${esc(u.id)}" aria-pressed="${on}" data-name="${esc(String(u.title).toLowerCase())}">
-      <span class="box ${on ? 'on' : ''}" aria-hidden="true">${on ? ICON.check : ''}</span>
-      <span class="cbody"><span class="ct" data-raw>${esc(cleanTitle(u.title))}</span>
-        <span class="cmeta">${u.id === hereId ? `<span class="c-here">${PT('Up next', '下一步')}</span>` : ''}${[pages, c.done ? `${c.done} question${c.done === 1 ? '' : 's'} answered` : 'Not started yet'].filter(Boolean).join(' · ')}</span>
-        <span class="cbar" aria-hidden="true"><i style="width:${c.pct}%;background:${pctColour(c.pct)}"></i></span></span>
-      <span class="cp" style="color:${c.done ? pctColour(c.pct) : 'var(--muted-2)'}">${c.cracked ? `<span class="crack" title="${LANG === 'zh' ? `由 ${c.earned}% 退了下來：快速檢查就能贏回` : `Slipped from ${c.earned}%: a quick check wins it back`}">🍂</span>` : ''}${c.pct}%<small>${LANG === 'zh' ? '準備' : 'ready'}</small></span>
+    const col = c.done ? stCol(c.pct) : '#9AA3BF';
+    return `<button class="crow rich c3 ${on ? 'picked' : ''}${here ? ' here' : ''}" data-unit="${esc(u.id)}" aria-pressed="${on}" data-name="${esc(String(u.title).toLowerCase())}">
+      ${sel ? `<span class="box ${on ? 'on' : ''}" aria-hidden="true">${on ? ICON.check : ''}</span>` : `<span class="c-num" style="background:${subjectColour(book.subject, book.title)}" aria-hidden="true">${(i || 0) + 1}</span>`}
+      <span class="cbody">${here ? `<span class="c-here">${PT('Up next', '下一步')}</span>` : ''}<span class="ct" data-raw>${esc(cleanTitle(u.title))}</span>
+        <span class="cmeta">${[pages, c.done ? PT(`${c.done} answered`, `已答 ${c.done} 題`) : ''].filter(Boolean).join(' · ')}</span>
+        <span class="cbar" aria-hidden="true"><i style="width:${c.pct}%;background:${col}"></i></span></span>
+      <span class="cp c3-p">${c.cracked ? `<span class="crack" title="${LANG === 'zh' ? `由 ${c.earned}% 退了下來：快速檢查就能贏回` : `Slipped from ${c.earned}%: a quick check wins it back`}">🍂</span>` : ''}<b style="color:${col}">${c.pct}%</b><small style="color:${col}">${stLab(c)}</small>${here ? `<span class="c-go" role="button">${PT('Start', '開始')} →</span>` : ''}</span>
     </button>`;
   };
-  const row = (u) => {
-    if (few) return richRow(u);
+  const row = (u, i) => {
+    if (few) return richRow(u, i);
     const c = bmByUnit[u.id] || { pct: 0, done: 0 };
     const on = pick.ids.has(u.id);
     const sh = levelShift(book.id, u.id);
-    return `<button class="crow ${on ? 'picked' : ''}" data-unit="${esc(u.id)}" aria-pressed="${on}" data-name="${esc(String(u.title).toLowerCase())}" title="${u.startPage ? `pp. ${u.startPage}–${u.endPage}` : ''}${sh > 0 ? ' · harder questions now' : sh < 0 ? ' · more basics first' : ''}">
-      <span class="box ${on ? 'on' : ''}" aria-hidden="true">${on ? ICON.check : ''}</span>
+    return `<button class="crow c3s ${on ? 'picked' : ''}${u.id === hereId && !sel ? ' here' : ''}" data-unit="${esc(u.id)}" aria-pressed="${on}" data-name="${esc(String(u.title).toLowerCase())}" title="${u.startPage ? `pp. ${u.startPage}–${u.endPage}` : ''}${sh > 0 ? ' · harder questions now' : sh < 0 ? ' · more basics first' : ''}">
+      ${sel ? `<span class="box ${on ? 'on' : ''}" aria-hidden="true">${on ? ICON.check : ''}</span>` : `<span class="c-num" style="background:${subjectColour(book.subject, book.title)}" aria-hidden="true">${(i || 0) + 1}</span>`}
       <span class="ct" data-raw>${esc(cleanTitle(u.title))}</span>
-      <span class="cp2">${c.done ? `<b style="color:${pctColour(c.pct)}">${c.pct}%</b>` : ''}<small>${masteryLabel(c.done ? c.pct : 0)}</small></span><span class="cgo" aria-hidden="true">›</span>
+      <span class="cp2">${c.done ? `<b style="color:${stCol(c.pct)}">${c.pct}%</b>` : ''}<small style="color:${c.done ? stCol(c.pct) : ''}">${stLab(c)}</small></span><span class="cgo" aria-hidden="true">›</span>
     </button>`;
   };
   const listHTML = grouped
@@ -6034,7 +6040,7 @@ async function renderBook(bookId) {
           <button class="gpick box ${nOn === ids.length ? 'on' : ''}" data-gpick="${esc(g.name)}" aria-label="Tick all of ${esc(g.name)}">${nOn === ids.length ? ICON.check : nOn ? '<i class="partial"></i>' : ''}</button>
           <button class="gtoggle" data-gtoggle="${esc(g.name)}" aria-expanded="${open}"><b data-raw>${esc(g.name)}</b><span class="gmeta">${g.units.length} section${g.units.length === 1 ? '' : 's'}${nOn ? ` · ${nOn} ticked` : ''}</span>${done ? `<span class="cp" style="color:${pctColour(gp)}">${gp}%</span>` : ''}<span class="chev" aria-hidden="true">${ICON.back}</span></button>
         </div>
-        ${open ? `<div class="gbody">${g.units.map(row).join('')}</div>` : ''}
+        ${open ? `<div class="gbody">${g.units.map((u) => row(u, book.units.indexOf(u))).join('')}</div>` : ''}
       </section>`;
     }).join('')
     : `<div class="gbody flat ${few ? 'few' : ''}">${book.units.map(row).join('')}</div>`;
@@ -6050,14 +6056,16 @@ async function renderBook(bookId) {
   const bkT = (() => { try { return PG.trackSummary(pgState().b[book.id]); } catch (e) { return null; } })();
   const bkLevel = bkT && bkT.level != null && bkT.n >= 15 ? `<span class="bk-lv ${bkT.status}" title="${LANG === 'zh' ? '程度 1–4：大約答對三分之二的題目難度' : 'Level 1–4: the difficulty you get about 2 in 3 right'}">${LANG === 'zh' ? '程度' : 'Level'} <b>${bkT.level.toFixed(1)}</b>${bkT.status === 'rising' ? ' ▲' : bkT.status === 'dipping' ? ' ▼' : ''}</span>` : '';
   const hp = bm.pct, hw = weakestChapter(bm), hs = hw ? masterySteps({ ...bm, chapters: [hw] }) : [];
-  const head = `<section class="bk-head bk2">
-      <div class="bk2-top">
-        <div class="bk-cover" style="background:${coverColour(book)}" aria-hidden="true">${subjectIcon(book.subject, 22, '#FFFFFF', book.title)}</div>
-        <div class="bk2-info"><h1 data-raw title="${esc(book.title)}">${esc(book.title)}</h1>
-          <p>${[`${book.units.length} ${PT(book.units.length === 1 ? 'chapter' : 'chapters', '章')}`, answered ? `${answered} ${PT('answered', '題已答')}` : '', book.library ? '' : PT('Uploaded by you', '自行上載')].filter(Boolean).join(' · ')}</p></div>
-        <div class="bk2-ring"><div class="ring ${hp >= 85 ? 'good' : hp >= 50 ? 'mid' : ''}" style="--p:${hp}" role="img" aria-label="${hp}% ready"><span>${hp}%</span></div><small>${masteryLabel(hp)}</small></div>
+  const bkPill = book.subject ? `<span class="rc-subj" style="background:${subjectColour(book.subject, book.title)}">${esc(subj(book.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths'))}</span>` : '';
+  const head = `<section class="bk-head bk2 bk3">
+      <div class="un3-strip bk3-strip">${bkPill}<span data-raw title="${esc(book.title)}">${esc(book.title)}</span></div>
+      <div class="bk3-body">
+        <div class="bk3-row">
+          <div class="bk2-ring"><div class="ring ${hp >= 80 ? 'good' : hp >= 40 ? 'mid' : ''}" style="--p:${hp};--c:${hp >= 80 ? '#2BB673' : hp >= 40 ? '#E8A93B' : '#E0662F'}" role="img" aria-label="${hp}% ready"><span>${hp}%</span></div><small>${masteryLabel(hp)}</small></div>
+          <div class="un3-say bk3-say"><span class="un3-b" aria-hidden="true">${buddySVG('happy', 40)}</span><div class="un3-bub"><small class="un3-kind">${hp >= 100 ? PT('All done', '全部完成') : PT('Next step', '下一步')}</small><span data-raw>${hp >= 100 ? PT('You’ve mastered this book! Keep it sharp with a mock exam.', '你已掌握這本書！做模擬考試保持水準。') : hs[0] ? esc(trStep(hs[0].text)) : PT('Start with the first chapter.', '從第一章開始。')}</span><small class="bk3-meta">${[`${book.units.length} ${PT(book.units.length === 1 ? 'chapter' : 'chapters', '章')}`, answered ? `${answered} ${PT('answered', '題已答')}` : '', book.library ? '' : PT('Uploaded by you', '自行上載')].filter(Boolean).join(' · ')}</small></div></div>
+        </div>
+        ${hp < 100 ? `<button class="btn boost bk2-boost bk3-go">${ICON.target} ${PT('Get me closer to 100%', '帶我更接近 100%')} →</button>` : ''}
       </div>
-      ${hp < 100 ? `<button class="btn boost bk2-boost"><b>${ICON.target} ${PT('Get me closer to 100%', '帶我更接近 100%')}</b>${hs[0] ? `<small data-raw>${esc(`${LANG === 'zh' ? '下一步：' : 'Next: '}${trStep(hs[0].text)}`)}</small>` : ''}</button>` : ''}
     </section>`;
   $app.innerHTML = `
     <div class="topbar rtop2 bktop"><button class="backbtn" id="bkback" aria-label="${PT('Back to my books', '返回我的課本')}">${ICON.back}</button><b class="rtop-t bk-where">${book.subject ? `<i class="bk-dot" style="background:${subjectColour(book.subject, book.title)}" aria-hidden="true"></i>${esc(subj(book.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths'))}` : esc(shortTitle(book.title))}${book.level ? `<span class="bk-lvl2">· ${esc(book.level)}</span>` : ''}</b><button class="backbtn bkmore" id="bkmore" aria-label="${PT('About this book', '關於這本書')}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r="1.1" fill="currentColor" stroke="none"/></svg></button></div>
@@ -6068,7 +6076,7 @@ async function renderBook(bookId) {
     
     <div class="chtools">
       <p style="margin:0;font-size:16px;font-weight:600">${PT('Chapters', '章節')} <span class="muted" style="font-weight:500">(${book.units.length})</span></p>
-      ${book.units.length > 1 ? `<button class="btn-sm" id="all" >${n === book.units.length ? 'Clear all' : 'Select all'}</button>` : ''}
+      ${book.units.length > 1 ? (sel ? `<span class="chsel"><button class="btn-sm" id="all">${n === book.units.length ? PT('Clear all', '全部取消') : PT('Select all', '全選')}</button><button class="btn-sm" id="seldone">${PT('Done', '完成')}</button></span>` : `<button class="btn-sm" id="selon">${PT('Choose chapters', '選擇章節')}</button>`) : ''}
     </div>
     
     <div class="chlist" id="chlist">${listHTML}</div>
@@ -6096,8 +6104,11 @@ async function renderBook(bookId) {
   // no Back button on the book page (27 Nov): the Books tab or the phone's back gesture go to the list
   const a = document.getElementById('all');
   if (a) a.onclick = () => { if (pick.ids.size === book.units.length) pick.ids.clear(); else book.units.forEach((u) => pick.ids.add(u.id)); keep(); };
+  { const so = document.getElementById('selon'); if (so) so.onclick = () => { pick.sel = true; keep(); }; }
+  { const sd = document.getElementById('seldone'); if (sd) sd.onclick = () => { pick.sel = false; pick.ids.clear(); keep(); }; }
   function bindRows() { $app.querySelectorAll('[data-unit]').forEach((b) => (b.onclick = (e) => { const id = b.dataset.unit;
-    if (!e.target.closest('.box')) { const c = bm.chapters.find((x) => x.unit.id === id); if (c) return chapterSheet(book, c); }
+    if (e.target.closest('.c-go')) return runScopeNext({ b: book.id, ids: null });
+    if (!sel && !e.target.closest('.box')) { const c = bm.chapters.find((x) => x.unit.id === id); if (c) return chapterSheet(book, c); }
     pick.ids.has(id) ? pick.ids.delete(id) : pick.ids.add(id); keep(); })); }
   bindRows();
   prefetch(book, book.units.filter((u) => pick.ids.has(u.id)));
