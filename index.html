@@ -5168,6 +5168,16 @@ main.qpaper{background-image:none!important;background-color:transparent!importa
   .covergrid .bookcover.tb,.covergrid .bookcover.addcover{aspect-ratio:3/4!important;min-height:0!important;display:flex;flex-direction:column}
   .covergrid .bookcover.tb .c-foot{margin-top:auto}
 }
+/* marked written answers (4 Dec 2026): the app font throughout, the score as a small pill, the mark scheme as a plain list */
+.qpaper .marker{display:flex;align-items:center;gap:10px;font:500 14px/1.45 var(--ui);background:#FDEEEC;border-radius:12px;padding:8px 12px}
+.qpaper .marker .mk-pill{flex:none;font:800 12.5px var(--ui)!important;color:#B3342B;background:#fff;border:1.5px solid #F3C4BF;border-radius:999px;padding:2px 9px}
+.qpaper .part .point.locked{border:0!important;background:transparent!important;padding:2px 0!important;box-shadow:none!important;min-height:0}
+.qpaper .part .point.locked .box{width:20px;height:20px;border-radius:50%}
+.qpaper .part .point.locked:not(.on) .box{border:1.5px solid #CFD6EA;background:#fff}
+.qpaper .part .point.locked span:last-child{font:600 15px var(--ui);color:var(--ink)}
+.qpaper .part>.hint[style]{font:700 12px var(--ui)!important;letter-spacing:.03em;text-transform:uppercase;color:#7A5A00!important;margin-top:4px}
+@media (min-width:1400px){ main.qpaper:has(> .part ~ .part)>.ahint{grid-column:1/-1;margin-top:-4px!important} }
+.qpaper .marker.mk-one b{font-weight:800;color:var(--ink);margin:0 0 0 2px;font-family:var(--ui);font-size:16px}
 </style>
 </head>
 <body>

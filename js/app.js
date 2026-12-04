@@ -11447,7 +11447,7 @@ function writtenBody(q, revealed) {
       }));
       $app.querySelectorAll('textarea, input.blank-in').forEach((t) => (t.oninput = grab));
       { const tip = $app.querySelector('.qpaper .ahint'), cards = [...$app.querySelectorAll('.qpaper .part:not(.mrow)')], last = cards[cards.length - 1];
-        if (tip && last && !q.layout) last.appendChild(tip); }
+        if (tip && last && !q.layout && !(cards.length > 1 && matchMedia('(min-width:1400px)').matches)) last.appendChild(tip); }
       $app.querySelectorAll('.qpaper .part textarea:not(.essay)').forEach((t) => { const fit = () => { t.style.height = 'auto'; t.style.height = Math.max(t.scrollHeight + 4, 96) + 'px'; }; t.addEventListener('input', fit); fit(); });
       $app.querySelectorAll('select.msel').forEach((t) => (t.onchange = grab));
       $app.querySelectorAll('[data-sel]').forEach((b) => (b.onclick = () => { grab(); const k = +b.dataset.sel; S.answers[S.i][k] = S.answers[S.i][k] === 'Yes' ? 'No' : 'Yes'; const y = window.scrollY; renderQuestion(); window.scrollTo(0, y); }));
@@ -11488,9 +11488,11 @@ function writtenBody(q, revealed) {
     return `<div class="part ${m.pending || m.error ? '' : got >= p.marks ? 'pfull' : got > 0 ? 'ppart' : 'pmiss'}">
       <div class="ph"><span>${p.label ? `<b class="plab">${esc(p.label)}</b> ` : ''}${esc(p.prompt)}</span><span class="mk">${p.marks} mark${p.marks > 1 ? 's' : ''}</span></div>
       ${yoursHTML(k, ans[k], pm)}
-      ${pm && got < p.marks ? `<div class="marker">${q.parts.length > 1 ? `<b>${got} / ${p.marks}</b> ` : ''}${esc(pm.feedback)}</div>` : ''}
-      ${p.marks < 2 && got >= p.marks && !m.skipped ? '' : `<span class="hint" style="font-weight:600">${m.skipped || blank || m.error ? 'Mark scheme:' : ai || m.local ? 'Mark scheme (ticked = points you earned):' : `Tick each point your answer makes${p.mark_scheme.length > p.marks ? ` (max ${p.marks})` : ''}:`}</span>
-      ${p.mark_scheme.map((pt, j) => `<button class="point ${ticks[k][j] ? 'on' : ''}${locked ? ' locked' : ''}" data-k="${k}" data-j="${j}" aria-pressed="${ticks[k][j]}" ${locked ? 'disabled' : ''}><span class="box">${ticks[k][j] ? ICON.check : ''}</span><span>${esc(pt.replace(/\s*\(1\)\s*$/, ''))}</span></button>`).join('')}`}
+      ${(() => { // blank or skipped with a one-point answer: one line, "0 / 1 · The answer: 5" (no "No answer written" twice, no empty tick box)
+        const one = (m.skipped || blank) && p.mark_scheme.length === 1, A = String(p.mark_scheme[0] || '').replace(/\s*\(1\)\s*$/, '').replace(/^\s*[MABS]\d+\s*[:：.]\s*/, '');
+        return one ? `<div class="marker mk-one"><span class="mk-pill">${got} / ${p.marks}</span><span>${PT('The answer:', '答案：')} <b>${esc(A)}</b></span></div>` : pm && got < p.marks ? `<div class="marker"><span class="mk-pill">${got} / ${p.marks}</span><span>${esc(pm.feedback)}</span></div>` : ''; })()}
+      ${(p.marks < 2 && got >= p.marks && !m.skipped) || ((m.skipped || blank) && p.mark_scheme.length === 1) ? '' : `<span class="hint" style="font-weight:600">${m.skipped || blank || m.error ? (p.mark_scheme.length === 1 ? PT('The answer:', '答案：') : PT('What gets the marks:', '得分要點：')) : ai || m.local ? 'Mark scheme (ticked = points you earned):' : `Tick each point your answer makes${p.mark_scheme.length > p.marks ? ` (max ${p.marks})` : ''}:`}</span>
+      ${p.mark_scheme.map((pt, j) => `<button class="point ${ticks[k][j] ? 'on' : ''}${locked ? ' locked' : ''}" data-k="${k}" data-j="${j}" aria-pressed="${ticks[k][j]}" ${locked ? 'disabled' : ''}><span class="box">${ticks[k][j] ? ICON.check : ''}</span><span>${esc(pt.replace(/\s*\(1\)\s*$/, '').replace(/^\s*[MABS]\d+\s*[:：.]\s*/, ''))}</span></button>`).join('')}`}
     </div>`;
   }).join('');
   const got = partsGot(q);
