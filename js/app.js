@@ -2789,7 +2789,7 @@ function applyPageZoom() {
   const r = Math.round(z * 100) / 100;
   if (r === (window.__pbz || 1)) return;
   window.__pbz = r; const el = document.documentElement;
-  if (r === 1) { el.style.removeProperty('zoom'); el.style.removeProperty('--z'); } else { el.style.zoom = String(r); el.style.setProperty('--z', String(r)); }
+  if (r === 1) { el.style.removeProperty('zoom'); el.style.removeProperty('--z'); el.style.removeProperty('--zr'); } else { el.style.zoom = String(r); el.style.setProperty('--z', String(r)); el.style.setProperty('--zr', String(r)); }
 }
 applyPageZoom(); addEventListener('resize', applyPageZoom);
 function applySideWidth() {
