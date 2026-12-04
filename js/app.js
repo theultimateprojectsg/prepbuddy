@@ -554,7 +554,11 @@ function chapterMastery(book, u, qs, text, ntextPre) {
     const lastT = tests.length ? tests[tests.length - 1].t : 0;
     pracSince = P.filter((e) => e.t > lastT && e.k !== 'lock').length;
     const ft = new Set(), apply = L.filter((e) => { if (ft.has(e.q)) return false; ft.add(e.q); return (e.l || 2) >= 3 && e.g >= e.m; }).length;
-    const wrote = new Set(L.filter((e) => e.ty === 'w' && (e.l || 2) >= 3 && e.g >= e.m).map((e) => e.q)).size, analyse = L.some((e) => (e.l || 2) >= 4 && e.g >= e.m);
+    // 4 Dec 2026 (Philip hit a loop at 85%): the last 15% needs written Apply answers and an Analyse question with full
+    // marks, but the bank may have no Analyse (level 4) question for the chapter. A passed chapter test is timed written
+    // work at Apply level and above, so each pass counts as a written proof, and a full-marks test (or two passes) as the Analyse one
+    const wrote = Math.min(2, Math.max(new Set(L.filter((e) => e.ty === 'w' && (e.l || 2) >= 3 && e.g >= e.m).map((e) => e.q)).size, passes.reduce((n, x) => n + (x.r[0] >= x.r[1] ? 2 : 1), 0))), // a full-marks test proves both
+      analyse = L.some((e) => (e.l || 2) >= 4 && e.g >= e.m) || passes.length >= 2 || passes.some((x) => x.r[0] >= x.r[1]);
     let tc = tests.reduce((a, x) => { const sc = x.r[0] / x.r[1]; return a + 12.5 * Math.min(1, x.r[1] / 14) * sc * sc; }, 0);
     if (tests.length && !lastPass) tc *= 0.5;
     const mix = mixedFor(key), mc = mix.reduce((a, x) => { const sc = x.r[0] / x.r[1], all = x.all[0] / x.all[1]; return a + 7.5 * Math.min(1, x.r[1] / 4) * Math.min(sc, all + 0.1) ** 2; }, 0);
@@ -693,7 +697,7 @@ function nextStep(c) {
       : S('practise', `Practise ${t} until you get 7 out of 10 right (now ${a}%), then its chapter test`, `練習「${t}」，直到 10 題答對 7 題（現在 ${a}%），然後做章節測驗`);
     st.cap = true; return st; }
   if (c.passes < 2 || !c.lastPass || (g.testPart != null && g.testPart < 24.5)) return S('test', c.passes >= 2 ? `Another chapter test on ${t}: higher marks fill the test part` : `${c.passes ? 'A second chapter test' : 'Chapter test'} on ${t} (new questions, 80% to pass)`, c.passes >= 2 ? `「${t}」再做一次章節測驗：分數越高，測驗部分越滿` : `「${t}」${c.passes ? '第二次' : ''}章節測驗（新題目，80% 合格）`);
-  if (!((g.wrote || 0) >= 2 && g.analyse)) return S('practise', `Full marks on 2 written Apply answers and 1 Analyse question in ${t}`, `在「${t}」的 2 條應用文字題拿滿分，並答對 1 條分析題`, 'hard');
+  if (!((g.wrote || 0) >= 2 && g.analyse)) { const st = S('practise', `Full marks on 2 written Apply answers and 1 Analyse question in ${t}`, `在「${t}」的 2 條應用文字題拿滿分，並答對 1 條分析題`, 'hard'); st.wr = true; return st; }
   if ((g.mixed || 0) < 2 || (g.mixPart != null && g.mixPart < 14.5)) return S('mixed', `Mock exam: ${t} with the other chapters`, `模擬考試：「${t}」和其他章節`);
   if ((c.prac || 0) < 59.5) return S('practise', `Practise more of ${t} to top up its practice part`, `多練習「${t}」，補滿練習部分`);
   // every part is full, but the % follows the child's actual scores (rules.md §2): raise the scores
@@ -901,7 +905,7 @@ async function boostSession(book, c0 = null, step0 = null, plan = false, testId 
   if (step.kind === 'review') return startReview('spaced', null, 10);
   const qs = await getPractice(book.id, c.unit.id), now = Date.now();
   const again = step.diff ? [] : shuffle(qs.filter((q) => { const st = local.stats[q.id]; return st && (st.due <= now || (st.last || 0) < 1); })).slice(0, 6).map(shuffleOptions);
-  await startUnits(book, [c.unit], Math.max(6, 10 - again.length), step.diff ? { diff: step.diff } : {});
+  await startUnits(book, [c.unit], Math.max(6, 10 - again.length), step.wr ? { diff: 'hard', types: 'written' } : step.diff ? { diff: step.diff } : {});
   if (S && again.length) {
     const have = new Set(S.qs.map((q) => q.id));
     const add = again.filter((q) => !have.has(q.id));
