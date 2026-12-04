@@ -2982,6 +2982,23 @@ function readyHowHTML(id = 'howReady') {
   return `<details class="ms-how rd-how how-panel" id="${id}"><summary>${Z('How is this worked out?', '這是怎樣計算的？')}</summary><div>
     <ul class="how-easy">${rows.map(([i, t, d]) => `<li><span>${i}</span><div><p>${t}</p>${d ? `<small>${d}</small>` : ''}</div></li>`).join('')}</ul></div></details>`;
 }
+// Edit Today (4 Dec 2026): show or hide each card and move it up or down; Today's plan always stays first.
+function todayEdit(mods, cfg) {
+  const order = cfg.order.slice(), hide = new Set(cfg.hide), name = Object.fromEntries(mods);
+  const w = document.createElement('div'); w.className = 'cdlg-wrap';
+  const draw = () => { w.innerHTML = `<div class="cdlg td-ed" role="dialog" aria-modal="true"><button class="mo-x" id="tex" aria-label="Close">✕</button><b class="td-edt">${PT('Edit Today', '編輯今日')}</b>
+    <p class="td-eds">${PT('Today’s plan always comes first. Choose what shows under it, and the order.', '今日計劃永遠在最上面。選擇下面顯示甚麼，以及排列次序。')}</p>
+    <div class="td-edl"><div class="td-edr fixed"><span>📋 ${PT('Today’s plan', '今日計劃')}</span><small>${PT('Always on', '固定顯示')}</small></div>
+    ${order.map((k, i) => `<div class="td-edr ${hide.has(k) ? 'off' : ''}"><label><input type="checkbox" data-tk="${k}" ${hide.has(k) ? '' : 'checked'}> ${esc(name[k])}</label><span><button class="btn-sm" data-up="${i}" ${i ? '' : 'disabled'} aria-label="Move up">↑</button><button class="btn-sm" data-dn="${i}" ${i < order.length - 1 ? '' : 'disabled'} aria-label="Move down">↓</button></span></div>`).join('')}</div>
+    <button class="btn" id="tesave">${PT('Done', '完成')}</button></div>`;
+    w.querySelector('#tex').onclick = () => w.remove();
+    w.querySelectorAll('[data-tk]').forEach((c) => (c.onchange = () => { c.checked ? hide.delete(c.dataset.tk) : hide.add(c.dataset.tk); draw(); }));
+    w.querySelectorAll('[data-up]').forEach((b) => (b.onclick = () => { const i = +b.dataset.up; [order[i - 1], order[i]] = [order[i], order[i - 1]]; draw(); }));
+    w.querySelectorAll('[data-dn]').forEach((b) => (b.onclick = () => { const i = +b.dataset.dn; [order[i + 1], order[i]] = [order[i], order[i + 1]]; draw(); }));
+    w.querySelector('#tesave').onclick = () => { local.todayCfg = { order, hide: [...hide] }; saveLocal(); w.remove(); renderHome(); }; };
+  w.onclick = (e) => { if (e.target === w) w.remove(); };
+  draw(); document.body.appendChild(w);
+}
 async function renderHome() {
   S = null;
   const books = await getBooks();
@@ -3089,12 +3106,12 @@ async function renderHome() {
     if (ic === 'test') return ctMins(1);
     if (ic === 'mock') return 15;
     return stepMins(sessionSize(), 'q'); };
-  const nSteps = 6; // as many as fit in the daily study time, up to 6
+  const nSteps = 12; // 4 Dec 2026 (Philip): as many tasks as fit in the daily study time (Settings), up to 12
   // today's time: steps in order while they fit in the daily study time (a parent setting), always at least one
   const fitSteps = (() => { const cap = dayMins(), out = []; let t = 0;
     for (const x of cands) { if (out.length >= nSteps) break; const m = jobMin(x); if (out.length && t + m > cap + 5) continue; /* a few minutes over is fine: a short review still fits after a chapter test */ out.push(x); t += m; }
     return out; })();
-  if (!local.mission || local.mission.d !== t0 || !local.mission.steps.length || local.mission.v !== 9) { local.mission = { v: 9, d: t0, at: (local.mission && local.mission.d === t0 && local.mission.at) || Date.now(), steps: fitSteps.map(({ key, icon, t, s, chk, attr, tag, why }) => ({ key, icon, t, s, chk, attr, tag, why })) }; saveLocal(); }
+  if (!local.mission || local.mission.d !== t0 || !local.mission.steps.length || local.mission.v !== 10) { local.mission = { v: 10, d: t0, at: (local.mission && local.mission.d === t0 && local.mission.at) || Date.now(), steps: fitSteps.map(({ key, icon, t, s, chk, attr, tag, why }) => ({ key, icon, t, s, chk, attr, tag, why })) }; saveLocal(); }
   const M = local.mission;
   const isDone = (st) => {
     const c = st.chk || {};
@@ -3388,8 +3405,8 @@ async function renderHome() {
   // when Buddy's pick and an asked-for plan are both done, they share one "done today" card
   const pDoneN = allDone && PP && planSteps.length && planSteps.every((x) => x.done) ? planSteps.length : 0;
   const missionHTML = allDone
-    ? `<section class="ms-card ms-done ms-done2" aria-label="${Z('Today’s plan', '今日計劃')}"><div class="ms-head"><h2 class="h-info">${Z('Buddy’s plan', 'Buddy 的計劃')}${infoBtn('howMission', Z('How does this work?', '這是怎樣運作的？'))}</h2><span class="ms-est ms-est-done">${ICON.check} ${Z('Done', '完成')}</span></div><div class="ms-drow">${buddySVG('done', 60)}<div class="ms-dt"><b>${Z('Plan done!', '計劃完成！')}</b><span>${Z(`${steps.length + pDoneN} of ${steps.length + pDoneN} done today. See you tomorrow!`, `今天完成了 ${steps.length + pDoneN}／${steps.length + pDoneN} 項，明天見！`)}</span><button class="linkbtn" id="msmore">${extra ? esc(extra.label) : Z('Do a bit more', '再做多一點')} ›</button>${missionHowHTML()}</div></div><details class="msd-all"><summary>${Z('What you did today', '今天做了甚麼')}<span class="mq-chev" aria-hidden="true">›</span></summary>${steps.map((x, k) => stepRow({ ...x, done: true }, k)).join('')}${pDoneN ? planSteps.map((x, k) => stepRow({ ...x, done: true }, k, -1)).join('') : ''}</details></section>`
-    : `<section class="ms-card" aria-label="${Z('Today’s plan', '今日計劃')}"><div class="ms-head"><h2 class="h-info">${Z('Buddy’s plan', 'Buddy 的計劃')}${infoBtn('howMission', Z('How does this work?', '這是怎樣運作的？'))}</h2><span class="ms-est">${pIcon('clock', 16)}<span class="ms-el">${started ? Z('about', '尚餘約') : Z('about', '約')} </span>${Z(`${mins} min`, `${mins} 分鐘`)}${started ? `<span class="ms-el">${Z(' left', '')}</span>` : ''}</span></div>
+    ? `<section class="ms-card ms-done ms-done2" aria-label="${Z('Today’s plan', '今日計劃')}"><div class="ms-head"><h2 class="h-info">${Z('Today’s plan', '今日計劃')}${infoBtn('howMission', Z('How does this work?', '這是怎樣運作的？'))}</h2><span class="ms-est ms-est-done">${ICON.check} ${Z('Done', '完成')}</span></div><div class="ms-drow">${buddySVG('done', 60)}<div class="ms-dt"><b>${Z('Plan done!', '計劃完成！')}</b><span>${Z(`${steps.length + pDoneN} of ${steps.length + pDoneN} done today. See you tomorrow!`, `今天完成了 ${steps.length + pDoneN}／${steps.length + pDoneN} 項，明天見！`)}</span><button class="linkbtn" id="msmore">${extra ? esc(extra.label) : Z('Do a bit more', '再做多一點')} ›</button>${missionHowHTML()}</div></div><details class="msd-all"><summary>${Z('What you did today', '今天做了甚麼')}<span class="mq-chev" aria-hidden="true">›</span></summary>${steps.map((x, k) => stepRow({ ...x, done: true }, k)).join('')}${pDoneN ? planSteps.map((x, k) => stepRow({ ...x, done: true }, k, -1)).join('') : ''}</details></section>`
+    : `<section class="ms-card" aria-label="${Z('Today’s plan', '今日計劃')}"><div class="ms-head"><h2 class="h-info">${Z('Today’s plan', '今日計劃')}${infoBtn('howMission', Z('How does this work?', '這是怎樣運作的？'))}</h2><span class="ms-est"><b class="ms-n">${Z(`${steps.filter((x) => !x.done && x.now).length} task${steps.filter((x) => !x.done && x.now).length === 1 ? '' : 's'}`, `${steps.filter((x) => !x.done && x.now).length} 項`)}</b>${pIcon('clock', 16)}<span class="ms-el">${started ? Z('about', '尚餘約') : Z('about', '約')} </span>${Z(`${mins} min`, `${mins} 分鐘`)}${started ? `<span class="ms-el">${Z(' left', '')}</span>` : ''}</span></div>
       <div class="ms-list">${(() => { const idx = steps.map((x, k) => [x, k]), open = idx.filter(([x]) => !(x.done || !x.now)).sort((a, b) => (b[1] === firstOpen) - (a[1] === firstOpen)), done = idx.filter(([x]) => x.done); // a step that no longer applies (and wasn't done) just goes
         return open.map(([x, k]) => stepRow(x, k)).join('') + (done.length ? `<div class="ms-donehd">${Z(`Done today · ${done.length}`, `今天已完成 · ${done.length}`)}</div>${done.map(([x, k]) => stepRow(x, k)).join('')}` : ''); })()}</div>
       ${missionHowHTML()}
@@ -3571,16 +3588,34 @@ async function renderHome() {
   if (comboHTML) comboHTML = comboHTML.replace('<!--TDTILES-->', tilesHTML);
   const quickTiles = hasTests ? `<section class="td-quick2" aria-label="${Z('Quick start', '快速開始')}"><h2 class="td-qh">${Z('Quick start', '快速開始')}</h2>${tilesHTML.replace(' main"', '"')}</section>` : ''; // 27 Nov: tiles stay under the test card
   const nextPick = allDone || !missionPick.n ? { fresh: true } : missionPick; // once the mission is done, Buddy's pick makes a fresh set // the child should see Start without scrolling
+  // ---- 4 Dec 2026 (Philip): Today is made of modules. Today's plan is always first; families can hide and reorder
+  // the rest (Edit Today), saved per child. A module with nothing to show hides itself.
+  const TD_MODS = [['coming', Z('Coming up', '快將來臨')], ['howdid', Z('How did it go?', '考得怎樣？')], ['keep', Z('Keep going', '繼續')], ['week', Z('This week', '本週')], ['more', Z('Practise something else', '其他練習')]];
+  const tdCfg = (() => { const c = local.todayCfg || {}, known = TD_MODS.map((m) => m[0]); const order = (c.order || []).filter((k) => known.includes(k)); known.forEach((k) => { if (!order.includes(k)) order.push(k); }); return { order, hide: (c.hide || []).filter((k) => known.includes(k)) }; })();
+  const modBox = (k, title, body, right = '') => `<section class="td-mod" data-mod="${k}"><div class="td-mh"><h2>${title}</h2>${right}</div>${body}</section>`;
+  const MOD = {};
+  { const up = (tests.steps || []).filter((q) => q.left >= 0).slice(0, 4);
+    const row = (q) => { const dict = (q.x.kind || 'test') === 'dict', d = new Date(testDay(q.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' });
+      const sub = [leftText(q.left), q.ready != null ? Z(`${q.ready}% ready`, `準備 ${q.ready}%`) : ''].filter(Boolean).join(' · ');
+      return `<button class="td-row" ${dict ? 'data-cgoal' : `data-tplan2="${esc(q.x.id)}"`}><span class="td-ric">${actionIcon(dict ? 'dictation' : 'test', 18)}</span><span class="td-rt"><b data-raw>${esc(q.x.name)} · ${esc(d)}</b><small>${esc(sub)}</small>${q.ready != null ? `<i class="td-bar"><b style="width:${Math.max(3, q.ready)}%"></b></i>` : ''}</span><span class="td-go">›</span></button>`; };
+    MOD.coming = modBox('coming', Z('Coming up', '快將來臨'), up.length ? up.map(row).join('') : `<button class="td-row td-empty" id="tdAdd2"><span class="td-ric">${actionIcon('test', 18)}</span><span class="td-rt"><b>${Z('Add a test or dictation', '加入測驗或默書')}</b><small>${Z('Buddy plans each day until it', 'Buddy 安排每天的溫習')}</small></span><span class="td-go">+</span></button>`,
+      `<button class="linkbtn" id="tdAddT">+ ${Z('Add', '加入')}</button>`); }
+  if (tests.pastHTML) MOD.howdid = modBox('howdid', Z('How did it go?', '考得怎樣？'), tests.pastHTML);
+  if (last && last.book) { let pc = null; try { const m = await bookMastery(last.book); const c = m.chapters.find((y) => y.unit.id === last.unit.id); pc = c ? c.pct : null; } catch (e) {}
+    MOD.keep = modBox('keep', Z('Keep going', '繼續'), `<button class="td-row" id="tdKeep" data-bk="${esc(last.book.id)}"><span class="td-ric" style="background:${subjectColour(last.book.subject, last.book.title)}22">${subjectIcon(last.book.subject, 20, null, last.book.title)}</span><span class="td-rt"><b data-raw>${esc(shortTitle(last.unit.title))}</b><small data-raw>${esc(last.book.subject ? subj(last.book.subject) : shortTitle(last.book.title))}${pc != null ? ` · ${pc}%` : ''}</small></span><span class="td-go">›</span></button>`); }
+  { const qWk = local.log.filter((e) => e.t >= mon && e.k !== 'place').length;
+    MOD.week = modBox('week', Z('This week', '本週'), `<div class="td-days">${wk.map((d, i) => `<i class="${d.on ? 'on' : ''}${d.today ? ' now' : ''}">${DN[i]}</i>`).join('')}</div>`, `<small class="td-mr">${Z(`${nOn} day${nOn === 1 ? '' : 's'} · ${qWk} questions`, `${nOn} 天 · ${qWk} 題`)}</small>`); }
+  { const T2 = (id, ic, t) => `<button class="td-tile2" id="${id}">${actionTile(ic, 34)}<b>${t}</b></button>`;
+    MOD.more = modBox('more', Z('Practise something else', '其他練習'), `<div class="td-tiles2">${T2('tdMist', 'mistakes', Z('Mistake book', '錯題簿'))}${T2('tdMock', 'mock', Z('Mock exam', '模擬考試'))}${T2('tdDict', 'dictation', Z('Dictation', '默書'))}</div>`); }
+  const modsHTML = `<div class="td-mods"><div class="td-plan">${missionHTML}</div><div class="td-side">${tdCfg.order.filter((k) => !tdCfg.hide.includes(k) && MOD[k]).map((k) => MOD[k]).join('')}<button class="linkbtn td-edit" id="tdEdit">✏️ ${Z('Edit Today: show, hide and move cards', '編輯今日：顯示、隱藏及排列卡片')}</button></div></div>`;
+  const skChip2 = isPrimaryKid() ? `<span class="td-streak${doneToday ? ' lit' : ''}" title="${Z(`${streak} days in a row`, `連續 ${streak} 日`)}">🔥 <b>${streak}</b></span>` : '';
   $app.innerHTML = `
   <main class="pad stack today" data-view="home" style="flex:1">
-    ${head.replace('<!--CHEER-->', cheerHTML(cheer)).replace('<!--BUD46-->', buddySVG('happy', 46)).replace('<!--BUD64-->', buddySVG('happy', 64)).replace('<!--STRIP-->', comboHTML || goalHTML ? `<div class="gr-goals">${comboHTML || goalHTML}</div>` : '').replace('<!--SKCHIP-->', '') /* streak chip removed 27 Nov */.replace('class="gr-hero"', `class="gr-hero glow-${lit ? tier : 0}"`)}
+    ${head.replace('<!--CHEER-->', cheerHTML(cheer)).replace('<!--BUD46-->', buddySVG('happy', 46)).replace('<!--BUD64-->', buddySVG('happy', 64)).replace('<!--STRIP-->', '').replace('<!--SKCHIP-->', skChip2) /* 4 Dec 2026: streak back for primary; modules below */.replace('class="gr-hero"', `class="gr-hero glow-${lit ? tier : 0}"`)}
     ${profileOn() && !local.learner && !local.profSkip ? `<section class="card prof-ask"><span class="pa-ic">${buddySVG('happy', 44)}</span><div><b>${LANG === 'zh' ? '告訴 Buddy 孩子讀哪一級' : 'Tell Buddy your child’s grade'}</b><span>${LANG === 'zh' ? '題目、字詞和解釋會配合孩子的年級。只需 30 秒，家長填寫。' : 'Questions, words and explanations then fit their year. 30 seconds, for parents.'}</span></div><div class="pa-btns"><button class="btn-sm primary" id="profAsk">${LANG === 'zh' ? '設定' : 'Set up'}</button><button class="btn-sm quiet" id="profLater">${LANG === 'zh' ? '稍後' : 'Later'}</button></div></section>` : ''}
     ${false ? `<div class="cb-dev"><b>DEV preview</b><span>Same data as now. Only you see this.</span><div class="cb-modes">${[['all', 'All goals'], ['1', 'Focus + rows'], ['0', 'Current']].map(([k, t]) => `<button class="btn-sm ${k === '0' ? 'primary' : ''}" data-cbmode="${k}">${t}</button>`).join('')}</div></div>` : ''}
-    ${closerHTML}
-    ${quickTiles}
+    ${modsHTML}
     ${installTip()}
-    ${comboHTML ? '' : tests.pastHTML}
-    ${comboHTML ? '' : testHTML}
     ${'' /* Also for tonight removed 27 Nov */}
   </main>
   ${'' /* 4 Dec 2026 (Philip): no coach panel beside Today on laptops either; Buddy is the floating button, as on phones */}${footerHTML()}`;
@@ -3591,6 +3626,9 @@ async function renderHome() {
   { const t = (id, f) => { const e = document.getElementById(id); if (e) e.onclick = () => f(e); };
     t('tdAdd', () => testDialog()); t('tdDict', () => allow('sched') && testWizard('dict')); t('tdBook', (e) => go({ name: 'book', bookId: e.dataset.bk })); t('tdMist', () => go({ name: 'mistakes' })); t('tdMock', () => go({ name: 'pick', mode: 'mock' })); }
   ['addTest3', 'addTest4'].forEach((id) => { const a = document.getElementById(id); if (a) a.onclick = () => testDialog(); });
+  { const t = (id, f) => { const e = document.getElementById(id); if (e) e.onclick = () => f(e); };
+    t('tdAddT', () => testDialog()); t('tdAdd2', () => testDialog()); t('tdKeep', (e) => go({ name: 'book', bookId: e.dataset.bk })); t('tdEdit', () => todayEdit(TD_MODS, tdCfg)); }
+  $app.querySelectorAll('[data-cgoal]').forEach((b) => (b.onclick = () => go({ name: 'goals' })));
   { const n = document.getElementById('noTest'); if (n) n.onclick = () => { local.noTestAsk = Date.now(); saveLocal(); renderHome(); }; }
   $app.querySelectorAll('[data-cbmode]').forEach((b) => (b.onclick = () => { localStorage.setItem('pb.combo', b.dataset.cbmode); renderHome(); }));
   bindCoach();
