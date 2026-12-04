@@ -5161,6 +5161,13 @@ main.qpaper{background-image:none!important;background-color:transparent!importa
 .colsum .cs-c.dotR::after{content:'';position:absolute;right:-4px;bottom:7px;width:7px;height:7px;border-radius:50%;background:currentColor;z-index:1}
 .colsum .cs-c{border-left:1.5px solid #F1E6CB!important;width:32px}.colsum .cs-c:last-child{border-right:1.5px solid #F1E6CB!important}
 .colsum .cs-c.dotR::after{right:-5px;width:8px;height:8px}
+/* 4 Dec 2026 (Philip: books looked short and fat on PC): on laptops the covers keep a book's shape — fixed
+   width, taller than wide — and the shelf adds more books per row instead of stretching each one */
+@media (min-width:1024px){
+  .covergrid{grid-template-columns:repeat(auto-fill,minmax(200px,224px))!important;gap:22px!important;justify-content:start}
+  .covergrid .bookcover.tb,.covergrid .bookcover.addcover{aspect-ratio:3/4!important;min-height:0!important;display:flex;flex-direction:column}
+  .covergrid .bookcover.tb .c-foot{margin-top:auto}
+}
 </style>
 </head>
 <body>
