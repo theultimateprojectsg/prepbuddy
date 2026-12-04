@@ -7139,6 +7139,13 @@ function chapterSheet(book, c) {
     ['test', PT('Chapter test', '章節測驗'), ST3(c.passes >= 2 && c.lastPass, c.passes > 0), c.passes >= 2 && c.lastPass ? PT('Passed twice', '兩次合格') : c.passes ? PT('Passed once · retest now', '合格一次 · 可再考') : c.tests ? PT('Not passed yet · 80%', '未合格 · 80%') : PT('Pass with 80%', '80% 合格')],
   ];
   const left = steps.filter((x) => x[2] !== 'done').length;
+  // how far along each started step is (4 Dec 2026: rings fill to the real amount, not a flat half)
+  const stepFrac = (() => { const g = c.gates || {}, sc = c.score || {};
+    return { practise: 0.5 * Math.min(1, c.done / T) + 0.5 * Math.min(1, (acc || 0) / 75),
+      level: Math.max(sc.deep || 0, (Math.min(3, g.apply || 0) / 3 + Math.min(2, g.wrote || 0) / 2 + (g.analyse ? 1 : 0)) / 3),
+      mistakes: c.open ? Math.max(0, 1 - c.open / Math.max(5, c.open + 1)) : 1,
+      review: sc.remembered || 0,
+      test: c.passes >= 2 && c.lastPass ? 1 : c.passes ? 0.5 : 0 }; })();
   const LV = [PT('Remember', '記憶'), PT('Understand', '理解'), PT('Apply', '應用'), PT('Analyse', '分析')];
   const ladder = `<section class="cs2-sec"><h3>${PT('Question difficulty level', '題目難度級別')}</h3>
     <div class="cs2-lv">${LV.map((l, i) => `<div class="${i + 1 <= c.lvTop ? 'got' : ''}${i + 1 === c.lvNow ? ' now' : ''}">${i + 1 === c.lvNow ? `<span class="cs2-you">${buddySVG('happy', 30)}</span>` : ''}<i style="height:${10 + i * 6}px"></i><b>${l}</b></div>`).join('')}</div>
@@ -7171,7 +7178,7 @@ function chapterSheet(book, c) {
       <div class="un3-sk cs3-lvc"><small>${PT('Question level', '題目程度')}</small>
         <div class="cs2-lv">${LV.map((l, i) => `<div class="${i + 1 <= c.lvTop ? 'got' : ''}${i + 1 === c.lvNow ? ' now' : ''}">${i + 1 === c.lvNow ? `<span class="cs2-you">${buddySVG('happy', 26)}</span>` : ''}<i style="height:${8 + i * 5}px"></i><b>${l}</b></div>`).join('')}</div>
         <p class="cs3-lvs">${c.done >= 5 ? PT('Get 80% right and Buddy moves you up a level; under 50% and he eases off.', '答對 80%，Buddy 會升你一級；低於 50% 會調低。') : PT('After 5 questions Buddy moves the level up or down to match you.', '做了 5 題之後，Buddy 會按你的表現調高或調低程度。')}</p></div>
-      <div class="un3-sk cs3-list cs3-steps"><small>${left ? PT(`Steps to 100% · ${steps.length - left} of ${steps.length} done`, `100% 的步驟 · 完成 ${steps.length - left}／${steps.length}`) : PT('All steps done: mastered', '全部步驟完成：已掌握')}</small>${steps.map(([, l, st3, v]) => `<div class="cs3-st s-${st3}"><span class="cs3-d" aria-hidden="true">${dot[st3]}</span><span><b>${l}</b><em>${v}</em></span></div>`).join('')}</div>
+      <div class="un3-sk cs3-list cs3-steps"><small>${left ? PT(`Steps to 100% · ${steps.length - left} of ${steps.length} done`, `100% 的步驟 · 完成 ${steps.length - left}／${steps.length}`) : PT('All steps done: mastered', '全部步驟完成：已掌握')}</small>${steps.map(([key, l, st3, v]) => { const f = st3 === 'done' ? 100 : st3 === 'todo' ? 0 : Math.max(8, Math.min(92, Math.round(100 * (stepFrac[key] || 0)))); return `<div class="cs3-st s-${st3}"><span class="cs3-d" style="--p:${f}" aria-hidden="true">${st3 === 'done' ? '✓' : st3 === 'part' ? `<small>${f}%</small>` : ''}</span><span><b>${l}</b><em>${v}</em></span></div>`; }).join('')}</div>
       <div class="cs3-opts" style="--n:${rest.length}">${rest.map((o, i) => `<button class="cs3-opt" data-o="${i + 1}" title="${esc(o[3])}">${actionTile(o[1], 30)}<b>${o[2]}</b></button>`).join('')}</div>
       <button class="btn cs2-go" data-o="0">${c.pct >= 100 ? (c.due ? PT(`Review ${c.due} question${c.due > 1 ? 's' : ''}`, `溫習 ${c.due} 題`) : PT('Quick practice: 5 questions', '快速練習：5 題')) : PT('Master this chapter', '掌握這一章')} →</button>
     </div></div>`;
