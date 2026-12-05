@@ -9880,10 +9880,13 @@ function testDialog(edit) {
       done(SCH(`Added. Today’s plan now gets you ready for ${name}.`, `已加入。今日計劃會幫你準備「${name}」。`));
     };
     // delete sits at the top; a second tap confirms
-    const del = $('#td-del'); if (del) del.onclick = () => {
-      if (!del.dataset.sure) { del.dataset.sure = '1'; del.lastChild.textContent = st.kind === 'exam' ? SCH('Tap again to delete all subjects', '再按一次刪除所有科目') : SCH('Tap again to delete', '再按一次刪除'); del.classList.add('sure'); return; }
+    // 5 Dec 2026 (Philip): deleting always asks first, in Buddy's confirm pop-up (keeping it is the big button)
+    const del = $('#td-del'); if (del) del.onclick = async () => {
+      const nm = st.kind === 'exam' ? st.name || SCH('these exams', '這些考試') : st.name || SCH('this test', '這個測驗');
+      const ok = await confirmLeave({ title: SCH(`Delete ${nm}?`, `刪除「${nm}」？`), body: SCH('Its countdown and Buddy’s plan for it will go. This can’t be undone.', '它的倒數和 Buddy 的計劃都會被刪除，不能復原。'), stay: SCH('Keep it', '保留'), leave: SCH('Delete', '刪除') });
+      if (!ok) return testDialog(edit);
       local.sched = (local.sched || []).filter((x) => x.id !== st.id && !(group && x.grp === edit.grp)); saveLocal();
-      done(SCH(`Deleted ${st.kind === 'exam' ? st.name || 'the exams' : st.name || 'the test'}.`, `已刪除「${st.name}」。`));
+      done(SCH(`Deleted ${nm}.`, `已刪除「${nm}」。`));
     };
   };
   box.onclick = (e) => { if (e.target === box) box.remove(); };
