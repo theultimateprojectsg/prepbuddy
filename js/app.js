@@ -10922,6 +10922,11 @@ function navPatch(q) {
     const end = () => { S.i = S.view.from; S.phase = S.view.phase; S.view = null; renderQuestion(); };
     $app.querySelectorAll('[data-viewend]').forEach((b) => (b.onclick = end));
     const nx = document.getElementById('next'); if (nx) { nx.textContent = PT(`Back to question ${S.view.from + 1}`, `回到第 ${S.view.from + 1} 題`); nx.onclick = end; }
+    // 5 Dec 2026 (Philip): looking back more than one question shouldn't mean scrolling up to the top bar:
+    // a round ‹ beside the bottom button steps back again (until the first question)
+    if (nx && S.i > 0 && !document.getElementById('qprev2')) { const pb = document.createElement('button'); pb.type = 'button'; pb.id = 'qprev2'; pb.className = 'qprev2';
+      pb.setAttribute('aria-label', PT(`Look at question ${S.i}`, `看第 ${S.i} 題`)); pb.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>';
+      pb.onclick = () => { S.i--; S.phase = 'revealed'; renderQuestion(); }; nx.parentElement.insertBefore(pb, nx); nx.parentElement.classList.add('has-qprev2'); }
     return;
   }
   if (!isExam() || S.review) return;
