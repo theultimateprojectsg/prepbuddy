@@ -10927,6 +10927,10 @@ function navPatch(q) {
     if (nx && S.i > 0 && !document.getElementById('qprev2')) { const pb = document.createElement('button'); pb.type = 'button'; pb.id = 'qprev2'; pb.className = 'qprev2';
       pb.setAttribute('aria-label', PT(`Look at question ${S.i}`, `看第 ${S.i} 題`)); pb.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>';
       pb.onclick = () => { S.i--; S.phase = 'revealed'; renderQuestion(); }; nx.parentElement.insertBefore(pb, nx); nx.parentElement.classList.add('has-qprev2'); }
+    // and a › to step forward again if they went back too far (the last step forward is the big button)
+    if (nx && S.i < S.view.from - 1 && !document.getElementById('qnext2')) { const fb = document.createElement('button'); fb.type = 'button'; fb.id = 'qnext2'; fb.className = 'qprev2 qnext2';
+      fb.setAttribute('aria-label', PT(`Look at question ${S.i + 2}`, `看第 ${S.i + 2} 題`)); fb.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>';
+      fb.onclick = () => { S.i++; S.phase = 'revealed'; renderQuestion(); }; nx.after(fb); nx.parentElement.classList.add('has-qprev2'); }
     return;
   }
   if (!isExam() || S.review) return;
