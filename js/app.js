@@ -11244,7 +11244,7 @@ function qCardHead(q) {
   }
 }
 function liftActions() {
-  document.body.classList.remove('fb-good', 'fb-bad');
+  document.body.classList.remove('fb-good', 'fb-bad', 'fb-min');
   if (!matchMedia('(min-width:1024px)').matches) {
     // Phones: once answered, keep "Next" fixed at the bottom of the screen so there's no scrolling past the explanation.
     const nx = $app.querySelector(':scope > .sheet > #next');
@@ -11273,7 +11273,10 @@ function liftActions() {
       const tu = sheet.querySelector('#tutor');
       if (tu && !tu.querySelector('.tmsg')) { tu.style.display = 'none'; const ab = document.createElement('button'); ab.type = 'button'; ab.className = 'fbask'; ab.innerHTML = `${buddySVG('happy', 24)}<span>${PT('Ask Buddy about this question', '問 Buddy 關於這題')}</span>`; ab.onclick = () => { tu.style.display = ''; ab.remove(); }; tu.before(ab); }
       const grip = document.createElement('button'); grip.type = 'button'; grip.className = 'fbgrip'; grip.textContent = PT('Hide', '收起');
-      const setMin = (m) => { sheet.classList.remove('full'); sheet.classList.toggle('min', m); grip.textContent = m ? PT('Show answer', '顯示答案') : PT('Hide', '收起'); sheet.scrollTop = 0; };
+      // 5 Dec 2026 (Philip): lowering the panel used to leave the page parked on the empty room kept for it;
+      // now that room shrinks and the page slides back up to the question
+      const setMin = (m) => { sheet.classList.remove('full'); sheet.classList.toggle('min', m); document.body.classList.toggle('fb-min', m); grip.textContent = m ? PT('Show answer', '顯示答案') : PT('Hide', '收起'); sheet.scrollTop = 0;
+        if (m) requestAnimationFrame(() => { const c = main.querySelector('.qcard') || main; const top = c.getBoundingClientRect().top + scrollY - 70; window.scrollTo({ top: Math.max(0, Math.min(top, document.documentElement.scrollHeight - innerHeight)), behavior: 'smooth' }); }); };
       grip.onclick = () => setMin(!sheet.classList.contains('min'));
       // swipe the panel down to lower it, up to bring it back (tapping still works); a tap on the lowered panel opens it
       sheet.addEventListener('click', (e) => { if (sheet.classList.contains('min') && !e.target.closest('button, a')) setMin(false); });
