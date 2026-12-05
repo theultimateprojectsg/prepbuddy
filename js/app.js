@@ -9731,6 +9731,16 @@ async function testStep(x) {
 }
 // Add or edit a school test. Three kinds: a test or quiz (one subject, textbook and chapters optional),
 // 默書 (a word list), or exams (several subjects, each with its own date; saved as one record per subject sharing grp).
+// 5 Dec 2026 (Philip: "this dropdown looks so raw"): a phone's own picker can't be styled, so a subject select
+// becomes a grid of tappable tiles (icon + name); the hidden select keeps its value and change handler.
+function tileSelect(sel) {
+  const tiles = document.createElement('div'); tiles.className = 'tsel';
+  const opt = (o) => `<button type="button" class="tsel-t ${o.selected ? 'on' : ''}" data-v="${esc(o.value)}" role="radio" aria-checked="${o.selected}"><span class="tsel-ic">${subjectIcon(o.textContent, 20, null, o.textContent)}</span><b>${esc(o.textContent)}</b></button>`;
+  let h = '';
+  for (const n of sel.children) { if (n.tagName === 'OPTGROUP') h += `<small class="tsel-g">${esc(n.label)}</small><div class="tsel-grid">${[...n.children].map(opt).join('')}</div>`; else if (n.value) h += `<div class="tsel-grid">${opt(n)}</div>`; }
+  tiles.innerHTML = h; tiles.setAttribute('role', 'radiogroup'); sel.hidden = true; sel.after(tiles);
+  tiles.querySelectorAll('.tsel-t').forEach((b) => (b.onclick = () => { sel.value = b.dataset.v; sel.dispatchEvent(new Event('change')); }));
+}
 function testDialog(edit) {
   if (!allow('sched')) return;
   if (!edit) return testWizard(); // 27 Nov: adding goes step by step; editing keeps the one-page form
@@ -9835,6 +9845,7 @@ function testDialog(edit) {
     { const x = box.querySelector('#td-x'); if (x) x.onclick = () => box.remove(); }
     if ($('#td-d')) $('#td-d').oninput = (e) => (st.date = e.target.value);
     if ($('#td-s')) $('#td-s').onchange = (e) => { const c = parseChoice(e.target.value, books); st.subj = c.subj; st.b = c.b; st.u = new Set(); st.picked = true; draw(); };
+    if ($('#td-s')) tileSelect($('#td-s'));
     box.querySelectorAll('[data-u]').forEach((c) => (c.onchange = () => (c.checked ? st.u.add(c.dataset.u) : st.u.delete(c.dataset.u))));
     box.querySelectorAll('[data-lang]').forEach((b) => (b.onclick = () => { st.lang = b.dataset.lang; st.L = ''; draw(); }));
     if ($('#td-l')) $('#td-l').onchange = (e) => (st.L = e.target.value);
