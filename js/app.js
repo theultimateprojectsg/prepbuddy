@@ -3608,7 +3608,7 @@ async function renderHome() {
   const nextPick = allDone || !missionPick.n ? { fresh: true } : missionPick; // once the mission is done, Buddy's pick makes a fresh set // the child should see Start without scrolling
   // ---- 4 Dec 2026 (Philip): Today is made of modules. Today's plan is always first; families can hide and reorder
   // the rest (Edit Today), saved per child. A module with nothing to show hides itself.
-  const TD_MODS = [['coming', Z('Coming up', '快將來臨')], ['howdid', Z('How did it go?', '考得怎樣？')], ['keep', Z('Keep going', '繼續')], ['week', Z('This week', '本週')]];
+  const TD_MODS = [['coming', Z('Coming up', '快將來臨')], ['howdid', Z('How did it go?', '考得怎樣？')], ['week', Z('This week', '本週')]];
   const tdCfg = (() => { const c = local.todayCfg || {}, known = TD_MODS.map((m) => m[0]); const order = (c.order || []).filter((k) => known.includes(k)); known.forEach((k) => { if (!order.includes(k)) order.push(k); }); return { order, hide: (c.hide || []).filter((k) => known.includes(k)) }; })();
   // 4 Dec 2026 (Philip): every Today card in the quest's look: cream dotted panel, gold edge, a badge and a bold title
   const MODIC = { coming: '⏳', howdid: '📝', keep: '📖', week: '🔥', more: '🎯' };
@@ -3624,8 +3624,6 @@ async function renderHome() {
     MOD.coming = modBox('coming', Z('Coming up', '快將來臨'), up.length ? up.map(row).join('') : `<button class="td-row td-empty" id="tdAdd2"><span class="td-ric">${actionIcon('test', 18)}</span><span class="td-rt"><b>${Z('Add a test or dictation', '加入測驗或默書')}</b><small>${Z('Buddy plans each day until it', 'Buddy 安排每天的溫習')}</small></span><span class="td-go">+</span></button>`,
       `<button class="linkbtn" id="tdAddT">+ ${Z('Add', '加入')}</button>`); }
   if (tests.pastHTML) MOD.howdid = modBox('howdid', Z('How did it go?', '考得怎樣？'), tests.pastHTML);
-  if (last && last.book) { let pc = null; try { const m = await bookMastery(last.book); const c = m.chapters.find((y) => y.unit.id === last.unit.id); pc = c ? c.pct : null; } catch (e) {}
-    MOD.keep = modBox('keep', Z('Keep going', '繼續'), `<button class="tqm-row" id="tdKeep" data-bk="${esc(last.book.id)}"><span class="tqm-coin" style="background:${subjectColour(last.book.subject, last.book.title)}22">${subjectIcon(last.book.subject, 22, null, last.book.title)}</span><span class="tqm-t"><b data-raw>${esc(shortTitle(last.unit.title))}</b><small data-raw>${esc(last.book.subject ? subj(last.book.subject) : shortTitle(last.book.title))}</small>${pc != null ? `<i class="tqm-bar"><b style="width:${Math.max(3, pc)}%"></b></i>` : ''}</span><span class="tqm-btn">${pc != null ? `${pc}%` : Z('Go', '去')} ›</span></button>`); }
   { const qWk = local.log.filter((e) => e.t >= mon && e.k !== 'place').length;
     MOD.week = modBox('week', Z('This week', '本週'), `<div class="td-days">${wk.map((d, i) => `<i class="${d.on ? 'on' : ''}${d.today ? ' now' : ''}">${DN[i]}</i>`).join('')}</div>`, `<small class="td-mr">${Z(`${nOn} day${nOn === 1 ? '' : 's'} · ${qWk} questions`, `${nOn} 天 · ${qWk} 題`)}</small>`); }
   // ---- 4 Dec 2026 (Philip, "be more creative"): tonight's plan as a quest path. Buddy sets it up in a speech bubble,
@@ -3751,7 +3749,7 @@ async function renderHome() {
     t('tdAdd', () => testDialog()); t('tdDict', () => allow('sched') && testWizard('dict')); t('tdBook', (e) => go({ name: 'book', bookId: e.dataset.bk })); t('tdMist', () => go({ name: 'mistakes' })); t('tdMock', () => go({ name: 'pick', mode: 'mock' })); }
   ['addTest3', 'addTest4'].forEach((id) => { const a = document.getElementById(id); if (a) a.onclick = () => testDialog(); });
   { const t = (id, f) => { const e = document.getElementById(id); if (e) e.onclick = () => f(e); };
-    t('tdAddT', () => testDialog()); t('tdAdd2', () => testDialog()); t('tdKeep', (e) => go({ name: 'book', bookId: e.dataset.bk })); t('tdEdit', () => todayEdit(TD_MODS, tdCfg)); }
+    t('tdAddT', () => testDialog()); t('tdAdd2', () => testDialog()); t('tdEdit', () => todayEdit(TD_MODS, tdCfg)); }
   $app.querySelectorAll('[data-cgoal]').forEach((b) => (b.onclick = () => go({ name: 'goals' })));
   $app.querySelectorAll('[data-addst]').forEach((b) => (b.onclick = () => { const x = adds[+b.dataset.addst]; if (!x) return; addStep(x); toast(Z(`Added: ${x.lab}`, `已加入：${x.lab}`)); renderHome().then(() => { const li = $app.querySelector(`.tq-n[data-skey="${CSS.escape(x.key)}"]`); if (li) li.scrollIntoView({ block: 'center', behavior: 'smooth' }); }); }));
   $app.querySelectorAll('[data-swap]').forEach((b) => (b.onclick = (e) => { e.stopPropagation(); const k = b.dataset.swap, r = swapFor(), i = local.mission.steps.findIndex((y) => y.key === k); if (!r || i < 0) return;
