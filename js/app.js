@@ -3641,7 +3641,6 @@ async function renderHome() {
     : qDone.length ? Z(`Nice, ${qDone.length} down! ${qOpen.length} to go, about ${mins} min.`, `做得好，完成 ${qDone.length} 項！還有 ${qOpen.length} 項，約 ${mins} 分鐘。`)
     : nt0 ? Z(`${nt0.x.name} is ${leftText(nt0.left)}. ${TNP}: ${qOpen.length} task${qOpen.length === 1 ? '' : 's'}, about ${mins} min.`, `「${nt0.x.name}」${leftText(nt0.left)}。${TNZ}：${qOpen.length} 項，約 ${mins} 分鐘。`)
     : Z(`${TNP}: ${qOpen.length} task${qOpen.length === 1 ? '' : 's'}, about ${mins} min. Ready?`, `${TNZ}：${qOpen.length} 項，約 ${mins} 分鐘。準備好了嗎？`);
-  const heroHTML = `<section class="tq-hero${tqJust.size ? ' cheer' : ''}"><div class="tq-hi"><span class="tq-bud" aria-hidden="true">${buddySVG(allDone ? 'done' : 'happy', 72)}</span><div class="tq-bub"><small>${esc(hello)}${who ? `, ${esc(who)}` : ''}</small><b data-raw>${esc(budLine)}</b></div></div></section>`;
   const buddyIdx = steps.findIndex((x) => !x.done && x.now && x.u !== 1);
   const cleanT = (t) => String(t || '').replace(/\s*[:：·,–-]\s*\d+\s*(questions?|qs|題)\s*$/i, '');
   const nodeHTML = (x, k) => {
@@ -3726,17 +3725,18 @@ async function renderHome() {
       return `<div class="tqc ${q.x.id === openId ? 'open' : ''}" data-tqc="${esc(q.x.id)}">${head}<div class="tqc-b">${body}</div></div>`; };
     MOD.coming = modBox('coming', Z('Coming up', '快將來臨'), `${up.map(tk).join('')}<button class="tqm-add" id="tdAdd2"><span>+</span>${up.length ? Z('Add another test or dictation', '加入另一個測驗或默書') : Z('Add a test or dictation: Buddy plans each day until it', '加入測驗或默書，Buddy 會安排每天的溫習')}</button>`,
       up.length ? `<span class="tqm-pill">${up.length}</span>` : ''); }
-  // The streak card: a daily nudge under the plan. The streak itself is always on the chip at the top; this card can be
-  // closed (✕ or a swipe) and comes back tomorrow.
-  if (local.wkHid !== t0) {
-    const n = streak, nx = n + (doneToday ? 1 : 1);
-    const title = n ? Z(`${n} day${n === 1 ? '' : 's'} in a row!`, `連續 ${n} 日！`) : Z('Start a streak today', '今天開始連續紀錄');
-    const note = doneToday ? Z(`Today’s flame is lit. Come back tomorrow to make it ${n + 1}!`, `今天的火已點亮。明天再來，就連續 ${n + 1} 日！`)
-      : n ? Z(`Practise today to make it ${nx}!`, `今天練習，就連續 ${nx} 日！`) : Z('Practise today to light your first flame.', '今天練習，點亮第一團火。');
-    MOD.week = `<section class="td-mod tqm tq-streak" data-mod="week" id="tdStreak"><div class="td-mh"><h2>${kid ? '<span class="tqm-ic" aria-hidden="true">🔥</span>' : ''}${title}</h2><button class="tq-x" id="tdStreakX" aria-label="${Z('Close', '關閉')}">✕</button></div>
-      <div class="tqm-wk">${wk.map((d, i) => `<span class="${d.on ? 'on' : ''}${d.today ? ' now' : ''}"><i>${!kid ? '' : d.on ? '🔥' : d.today ? '★' : ''}</i><small>${DN[i]}</small></span>`).join('')}</div><p class="tqm-note">${note}</p></section>`;
+  // 6 Dec 2026: Buddy's hello and the streak share one slim card at the top (Buddy's line, this week's flames). It can be
+  // closed (✕ or a swipe) and comes back tomorrow; a fresh cheer (a task just finished) brings it back the same day.
+  let topHTML = '';
+  if ((local.wkHid !== t0 || tqJust.size) && !tdCfg.hide.includes('week')) {
+    const n = streak, hint = !local.swipeHint; if (hint) { local.swipeHint = 1; saveLocal(); }
+    const sub = [`${hello}${who ? `, ${who}` : ''}`, n ? Z(`${n} day${n === 1 ? '' : 's'} in a row`, `連續 ${n} 日`) : ''].filter(Boolean).join(' · ');
+    topHTML = `<section class="tq-top${tqJust.size ? ' cheer' : ''}${hint ? ' hint' : ''}" id="tdStreak" aria-label="${Z('Buddy and your streak', 'Buddy 和連續紀錄')}"><button class="tq-x" id="tdStreakX" aria-label="${Z('Close', '關閉')}">✕</button>
+      <div class="tq-tm"><span class="tq-bud" aria-hidden="true">${buddySVG(allDone ? 'done' : 'happy', 46)}</span><div><small>${esc(sub)}</small><b data-raw>${esc(budLine)}</b></div></div>
+      <div class="tqm-wk">${wk.map((d, i) => `<span class="${d.on ? 'on' : ''}${d.today ? ' now' : ''}"><i>${!kid ? '' : d.on ? '🔥' : d.today ? '★' : ''}</i><small>${DN[i]}</small></span>`).join('')}</div>
+      <p class="tq-sw" aria-hidden="true">‹ ${Z('swipe to close', '左右掃走')} ›</p></section>`;
   }
-  const modsHTML = `${heroHTML}<div class="td-mods"><div class="td-plan">${pathHTML}</div><div class="td-side">${tdCfg.order.filter((k) => !tdCfg.hide.includes(k) && MOD[k]).map((k) => MOD[k]).join('')}<button class="pbtn td-edit" id="tdEdit">✏️ ${Z('Edit this page', '編輯此頁')}</button></div></div>`;
+  const modsHTML = `${topHTML}<div class="td-mods"><div class="td-plan">${pathHTML}</div><div class="td-side">${tdCfg.order.filter((k) => !tdCfg.hide.includes(k) && MOD[k]).map((k) => MOD[k]).join('')}<button class="pbtn td-edit" id="tdEdit">✏️ ${Z('Edit this page', '編輯此頁')}</button></div></div>`;
   const skChip2 = isPrimaryKid() ? `<span class="td-streak${doneToday ? ' lit' : ''}" title="${Z(`${streak} days in a row`, `連續 ${streak} 日`)}">🔥 <b>${streak}</b></span>` : '';
   $app.innerHTML = `
   <main class="pad stack today${kid ? '' : ' calm'}" data-view="home" style="flex:1">

@@ -5635,6 +5635,24 @@ body.fb-min main.qpaper{padding-bottom:calc(150px + env(safe-area-inset-bottom))
 .tq-x{flex:none;width:32px;height:32px;border-radius:50%;border:1.5px solid #EAD9AE;background:#FFFFFF;color:#8A5D00;font-size:14px;font-weight:700;display:grid;place-items:center;cursor:pointer}
 .tq-x:hover{background:#FFF4D6}.tq-x:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .tq-streak{touch-action:pan-y}
+
+/* Today: Buddy's hello + streak, one slim swipeable card at the top */
+.tq-top{position:relative;background:#FFF6DC;border:1.5px solid #F2D68A;border-radius:18px;padding:12px 14px 8px;margin-bottom:4px;touch-action:pan-y;display:flex;flex-direction:column;gap:10px}
+.tq-top .tq-x{position:absolute;top:8px;right:8px;width:30px;height:30px}
+.tq-tm{display:flex;align-items:center;gap:10px;padding-right:34px}
+.tq-tm .tq-bud{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#FFFFFF;overflow:hidden}.tq-tm .tq-bud svg{width:40px;height:40px}
+.tq-tm>div{min-width:0;display:flex;flex-direction:column;gap:1px}
+.tq-tm small{font-size:12.5px;font-weight:700;color:#8A5D00;letter-spacing:.01em}
+.tq-tm b{font-size:15px;line-height:1.35;color:#412402}
+.tq-top .tqm-wk{margin:0;gap:4px}.tq-top .tqm-wk span{gap:3px}.tq-top .tqm-wk i{max-width:30px;font-size:14px;box-shadow:0 0 0 1.5px #EFD9A6}.tq-top .tqm-wk span.on i{box-shadow:0 0 0 1.5px #F6B26B}.tq-top .tqm-wk span.now i{box-shadow:0 0 0 2px #26357A}.tq-top .tqm-wk small{font-size:11px}
+.tq-sw{margin:0;text-align:center;font-size:11.5px;font-weight:600;color:#B98A2A}
+.tq-top.cheer .tq-bud{animation:twBob 1s ease-in-out 2}
+.tq-top.hint{animation:tqWiggle 1.4s ease-in-out .8s 1}
+@keyframes tqWiggle{0%,100%{transform:translateX(0)}20%{transform:translateX(-14px)}40%{transform:translateX(10px)}60%{transform:translateX(-5px)}80%{transform:translateX(2px)}}
+@keyframes twBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@media (hover:hover) and (pointer:fine){.tq-sw{display:none}}
+@media (prefers-reduced-motion:reduce){.tq-top.hint,.tq-top.cheer .tq-bud{animation:none}}
+.tq-top+.td-mods{margin-top:10px!important}
 </style>
 </head>
 <body>
