@@ -3610,7 +3610,7 @@ async function renderHome() {
   const nextPick = allDone || !missionPick.n ? { fresh: true } : missionPick; // once the mission is done, Buddy's pick makes a fresh set // the child should see Start without scrolling
   // ---- 4 Dec 2026 (Philip): Today is made of modules. Today's plan is always first; families can hide and reorder
   // the rest (Edit Today), saved per child. A module with nothing to show hides itself.
-  const TD_MODS = [['weak', Z('Your weak spots', '你的弱項')], ['picks', Z('Quick picks', '快捷工具')], ['coming', Z('Coming up', '快將來臨')], ['howdid', Z('How did it go?', '考得怎樣？')], ['week', Z('Streak', '連續紀錄')]];
+  const TD_MODS = [['weak', Z('Your weak spots', '你的弱項')], ['picks', Z('Get test-ready', '準備測驗')], ['coming', Z('Coming up', '快將來臨')], ['howdid', Z('How did it go?', '考得怎樣？')], ['week', Z('Streak', '連續紀錄')]];
   const tdCfg = (() => { const c = local.todayCfg || {}, known = TD_MODS.map((m) => m[0]); const order = (c.order || []).filter((k) => known.includes(k)); known.forEach((k, i) => { if (!order.includes(k)) order.splice(Math.min(i, order.length), 0, k); }); return { order, hide: (c.hide || []).filter((k) => known.includes(k)) }; })();
   // 4 Dec 2026 (Philip): every Today card in the quest's look: cream dotted panel, gold edge, a badge and a bold title
   const MODIC = { weak: '🎯', picks: '⚡', coming: '⏳', howdid: '📝', keep: '📖', week: '🔥', more: '🎯' };
@@ -3809,11 +3809,15 @@ async function renderHome() {
       dict: () => go({ name: 'dictation' }),
       hw: () => go({ name: 'homework' }) };
     const tile = (k, ic, t, sub) => `<button class="qp-tile" data-qp="${k}">${actionTile(ic, 34)}<b>${t}</b><small data-raw>${esc(sub)}</small></button>`;
-    if (books.length) MOD.picks = modBox('picks', Z('Quick picks', '快捷工具'), `<div class="qp-grid">
+    // with a test coming: the tools, set up for it; with none: an invitation to add one (the tools only make sense for a test), and Snap homework
+    if (books.length) MOD.picks = tTests.length ? modBox('picks', Z('Get test-ready', '準備測驗'), `<div class="qp-grid">
       ${tile('mock', 'mock', Z('Mock exam', '模擬考試'), subOf('mock'))}
       ${dictSoon ? tile('dict', 'dictation', Z('默書 practice', '默書練習'), `${dictSoon.name || Z('School 默書', '學校默書')} · ${leftText(testLeft(dictSoon))}`) : tile('notes', 'notes', Z('Revision notes', '溫習筆記'), subOf('notes'))}
       ${tile('cards', 'flashcards', Z('Flashcards', '字卡'), subOf('cards'))}
-      ${tile('hw', 'homework', Z('Snap homework', '拍功課'), Z('Stuck? Buddy explains step by step', '不會做？Buddy 一步步講解'))}</div>`);
+      ${tile('hw', 'homework', Z('Snap homework', '拍功課'), Z('Stuck? Buddy explains step by step', '不會做？Buddy 一步步講解'))}</div>`)
+      : modBox('picks', Z('Get test-ready', '準備測驗'), `<div class="qp-none"><p>${Z('No test coming up. Add one and Buddy sets up a mock exam, revision notes and flashcards for it.', '未有快將來臨的測驗。加入一個，Buddy 就會為它準備模擬考試、溫習筆記和字卡。')}</p><button class="btn-sm primary" id="qpAdd">+ ${SCH('Add a test', '加入測驗')}</button></div>
+      <div class="qp-grid one">${dictSoon ? tile('dict', 'dictation', Z('默書 practice', '默書練習'), `${dictSoon.name || Z('School 默書', '學校默書')} · ${leftText(testLeft(dictSoon))}`) : ''}${tile('hw', 'homework', Z('Snap homework', '拍功課'), Z('Stuck? Buddy explains step by step', '不會做？Buddy 一步步講解'))}</div>`);
+
   }
   const modsHTML = `${topHTML}<div class="td-mods"><div class="td-plan">${pathHTML}</div><div class="td-side">${tdCfg.order.filter((k) => !tdCfg.hide.includes(k) && MOD[k]).map((k) => MOD[k]).join('')}<button class="pbtn td-edit" id="tdEdit">✏️ ${Z('Edit this page', '編輯此頁')}</button></div></div>`;
   const skChip2 = isPrimaryKid() ? `<span class="td-streak${doneToday ? ' lit' : ''}" title="${Z(`${streak} days in a row`, `連續 ${streak} 日`)}">🔥 <b>${streak}</b></span>` : '';
@@ -3835,7 +3839,7 @@ async function renderHome() {
     t('tdAdd', () => testDialog()); t('tdDict', () => allow('sched') && testWizard('dict')); t('tdBook', (e) => go({ name: 'book', bookId: e.dataset.bk })); t('tdMist', () => go({ name: 'mistakes' })); t('tdMock', () => go({ name: 'pick', mode: 'mock' })); }
   ['addTest3', 'addTest4'].forEach((id) => { const a = document.getElementById(id); if (a) a.onclick = () => testDialog(); });
   { const t = (id, f) => { const e = document.getElementById(id); if (e) e.onclick = () => f(e); };
-    t('tdAddT', () => testDialog()); t('tdAdd2', () => testDialog()); t('tdEdit', () => todayEdit(TD_MODS, tdCfg));
+    t('tdAddT', () => testDialog()); t('tdAdd2', () => testDialog()); t('qpAdd', () => testDialog()); t('tdEdit', () => todayEdit(TD_MODS, tdCfg));
     $app.querySelectorAll('[data-qp]').forEach((b) => (b.onclick = () => { const f = QUICK_RUNS[b.dataset.qp]; if (f) f(); }));
     $app.querySelectorAll('[data-ws]').forEach((b) => (b.onclick = () => { const R = WEAK_RUNS || []; if (b.dataset.ws === 'all') { if (R.all) R.all(); } else { const f = R[+b.dataset.ws]; if (f) f(); } }));
     const sk = document.getElementById('tdStreak');
