@@ -3807,6 +3807,7 @@ async function renderHome() {
       notes: async () => { const t = await target(Z('Revision notes for…', '溫習筆記：')); if (!t) return; const us = t.units || (await practised(t.book)); pick = { bookId: t.book.id, ids: new Set(us.map((u) => u.id)), open: new Set() }; go({ name: 'notes', bookId: t.book.id }); },
       cards: async () => { const t = await target(Z('Flashcards for…', '字卡：')); if (!t) return; const us = t.units || (await practised(t.book)); pick = { bookId: t.book.id, ids: new Set(us.map((u) => u.id)), open: new Set() }; go({ name: 'cards', bookId: t.book.id }); },
       dict: () => go({ name: 'dictation' }),
+      prac: async () => { const t = await target(Z('Practice questions for…', '練習題：')); if (!t) return; const us = t.units || (await practised(t.book)); pick = { bookId: t.book.id, ids: new Set(us.map((u) => u.id)) }; startUnits(t.book, us, local.count || sessionSize()); },
       hw: () => go({ name: 'homework' }) };
     const tile = (k, ic, t, sub) => `<button class="qp-tile" data-qp="${k}">${actionTile(ic, 34)}<b>${t}</b><small data-raw>${esc(sub)}</small></button>`;
     // with a test coming: the tools, set up for it; with none: an invitation to add one (the tools only make sense for a test), and Snap homework
@@ -3814,9 +3815,9 @@ async function renderHome() {
       ${tile('mock', 'mock', Z('Mock exam', '模擬考試'), subOf('mock'))}
       ${dictSoon ? tile('dict', 'dictation', Z('默書 practice', '默書練習'), `${dictSoon.name || Z('School 默書', '學校默書')} · ${leftText(testLeft(dictSoon))}`) : tile('notes', 'notes', Z('Revision notes', '溫習筆記'), subOf('notes'))}
       ${tile('cards', 'flashcards', Z('Flashcards', '字卡'), subOf('cards'))}
-      ${tile('hw', 'homework', Z('Snap homework', '拍功課'), Z('Stuck? Buddy explains step by step', '不會做？Buddy 一步步講解'))}</div>`)
+      ${tile('prac', 'practise', Z('Practice questions', '練習題'), subOf('prac'))}</div>`)
       : modBox('picks', Z('Get test-ready', '準備測驗'), `<div class="qp-none"><p>${Z('No test coming up. Add one and Buddy sets up a mock exam, revision notes and flashcards for it.', '未有快將來臨的測驗。加入一個，Buddy 就會為它準備模擬考試、溫習筆記和字卡。')}</p><button class="btn-sm primary" id="qpAdd">+ ${SCH('Add a test', '加入測驗')}</button></div>
-      <div class="qp-grid one">${dictSoon ? tile('dict', 'dictation', Z('默書 practice', '默書練習'), `${dictSoon.name || Z('School 默書', '學校默書')} · ${leftText(testLeft(dictSoon))}`) : ''}${tile('hw', 'homework', Z('Snap homework', '拍功課'), Z('Stuck? Buddy explains step by step', '不會做？Buddy 一步步講解'))}</div>`);
+      ${dictSoon ? `<div class="qp-grid one">${tile('dict', 'dictation', Z('默書 practice', '默書練習'), `${dictSoon.name || Z('School 默書', '學校默書')} · ${leftText(testLeft(dictSoon))}`)}</div>` : ''}`);
 
   }
   const modsHTML = `${topHTML}<div class="td-mods"><div class="td-plan">${pathHTML}</div><div class="td-side">${tdCfg.order.filter((k) => !tdCfg.hide.includes(k) && MOD[k]).map((k) => MOD[k]).join('')}<button class="pbtn td-edit" id="tdEdit">✏️ ${Z('Edit this page', '編輯此頁')}</button></div></div>`;
