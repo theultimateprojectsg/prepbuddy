@@ -3624,8 +3624,6 @@ async function renderHome() {
     MOD.coming = modBox('coming', Z('Coming up', '快將來臨'), up.length ? up.map(row).join('') : `<button class="td-row td-empty" id="tdAdd2"><span class="td-ric">${actionIcon('test', 18)}</span><span class="td-rt"><b>${Z('Add a test or dictation', '加入測驗或默書')}</b><small>${Z('Buddy plans each day until it', 'Buddy 安排每天的溫習')}</small></span><span class="td-go">+</span></button>`,
       `<button class="linkbtn" id="tdAddT">+ ${Z('Add', '加入')}</button>`); }
   if (tests.pastHTML) MOD.howdid = modBox('howdid', Z('How did it go?', '考得怎樣？'), tests.pastHTML);
-  { const qWk = local.log.filter((e) => e.t >= mon && e.k !== 'place').length;
-    MOD.week = modBox('week', Z('This week', '本週'), `<div class="td-days">${wk.map((d, i) => `<i class="${d.on ? 'on' : ''}${d.today ? ' now' : ''}">${DN[i]}</i>`).join('')}</div>`, `<small class="td-mr">${Z(`${nOn} day${nOn === 1 ? '' : 's'} · ${qWk} questions`, `${nOn} 天 · ${qWk} 題`)}</small>`); }
   // ---- 4 Dec 2026 (Philip, "be more creative"): tonight's plan as a quest path. Buddy sets it up in a speech bubble,
   // each task is a stop on a winding path (done ✓, the next one opened up with its Start button, the rest waiting),
   // and a treasure chest of bonus stars sits at the end.
