@@ -3723,7 +3723,7 @@ async function renderHome() {
           return `<div class="tqc-tlw"><div class="tqc-ms ${P.st}"><span class="ms-r">🚩 ${P.st === 'behind' ? Z('Not ready in time', '未能及時準備好') : Z(`Ready ${P.sd(fd)}`, `${P.sd(fd)} 準備好`)}</span></div><span class="tqc-ics">${editB}<button class="pbtn ic" data-tplan2="${esc(q.x.id)}" aria-label="${Z('Full plan for this test', '這個測驗的完整計劃')}" title="${Z('Full plan', '完整計劃')}">${ICON_LIST}</button></span></div>
             <div class="tqc-wk2"><small>${Z(`This week: <b>${mm(P.done)}</b> done of ${mm(P.week)}`, `本週：已做 <b>${mm(P.done)}</b>／${mm(P.week)}`)}</small><i><b style="width:${Math.min(100, Math.round(100 * P.done / P.week))}%"></b></i></div>`; })()}
         ${y ? `<button class="tqc-next" data-catch="${esc(q.x.id)}|0"><span class="tqc-nx">${Z('Next', '下一步')}</span><b data-raw>${esc(shortTitle(y.c.unit.title).replace(/\s*·.*$/, ''))} · ${kindW(y.st)}</b><em>${y.mins} min</em><span class="tqc-start">${Z('Start', '開始')}</span></button>` : `<p class="tqc-note">✓ ${Z(`Its next step is in ${TN}’s plan`, '下一步已在今天的計劃內')}</p>`}
-        ${P.st === 'behind' && P.need > P.per ? `<p class="tqc-note warn">${Z(`Needs ${mm(P.need)} a day, now ${mm(P.per)}.`, `每天需要 ${mm(P.need)}，現在 ${mm(P.per)}。`)}</p>` : ''}
+        ${P.st === 'behind' ? `<p class="tqc-note cheer">💪 ${Z(`You can catch up! Every extra task today brings you closer to ready. Try the next one now.`, `你一定追得上！今天每多做一項，就更接近準備好。現在試試下一項吧。`)}</p>` : ''}
         ${P.st === 'behind' && P.need > P.per && P.need <= 120 ? `<div class="tqc-btns"><button class="pbtn" data-raise="${P.need}">⏱ ${Z(`Make it ${P.need} min a day`, `改為每天 ${P.need} 分鐘`)}</button></div>` : ''}`;
       return `<div class="tqc ${q.x.id === openId ? 'open' : ''}" data-tqc="${esc(q.x.id)}">${head}<div class="tqc-b">${body}</div></div>`; };
     MOD.coming = modBox('coming', Z('Coming up', '快將來臨'), `${up.map(tk).join('')}<button class="tqm-add" id="tdAdd2"><span>+</span>${up.length ? Z('Add another test or dictation', '加入另一個測驗或默書') : Z('Add a test or dictation: Buddy plans each day until it', '加入測驗或默書，Buddy 會安排每天的溫習')}</button>`,
@@ -6686,7 +6686,8 @@ async function reportExtras(books, gs) {
       if (p.left >= 2) plan.push([td - DAY, LANG === 'zh' ? '模擬測驗' : `Practice test on ${testScope(p)}`]);
       if (p.left >= 1) plan.push([td, LANG === 'zh' ? '10 分鐘熱身' : '10-minute warm-up']);
     }
-    nt = { n: String(p.x.name).slice(0, 50), d: testDay(p.x), l: p.left, r: p.ready, f: fc, st, sc: p.book ? String(testScope(p)).slice(0, 60) : '', pl: plan.slice(0, 6).map(([t, x]) => [t, String(x).slice(0, 60)]) };
+    const tp = locked('forecast') ? null : await testPace(p);
+    nt = { pace: tp ? paceLine(tp) : '', e: tp ? tp.est : null, n: String(p.x.name).slice(0, 50), d: testDay(p.x), l: p.left, r: p.ready, f: tp ? tp.est : fc, st: tp ? (!tp.total || tp.est >= 100 ? 'ok' : tp.est >= 85 ? 'close' : 'risk') : st, sc: p.book ? String(testScope(p)).slice(0, 60) : '', pl: plan.slice(0, 6).map(([t, x]) => [t, String(x).slice(0, 60)]) };
   }
   // what Buddy noticed: mix-ups from wrong answers, plus independence
   const mx = local.insights && local.insights.lang === LANG ? (local.insights.list || []).slice(0, 3).map((m) => [String(m.title).slice(0, 90), String(m.detail || '').slice(0, 260)]) : [];
@@ -7353,6 +7354,28 @@ function testDayPlan(p, chs, aim = TEST_AIM, perDay = dayMins()) {
 }
 // The list of steps to 100% for a test: the brain (nextStep) run forward on a copy of the chapters, weakest chapter
 // first, until every chapter is at 100%. Repeats of the same step on the same chapter are grouped ("Practise Unit 1 · 4 sets").
+// Minutes in words a parent can picture: 45 min, 2 h 10 min, about 30 hours
+function minWords(n) { const Z = (en, zh) => (LANG === 'zh' ? zh : en); n = Math.max(0, Math.round(n || 0));
+  if (n < 60) return Z(`${n} min`, `${n} 分鐘`);
+  if (n < 600) { const h = Math.floor(n / 60), m = Math.round((n % 60) / 5) * 5; return m ? Z(`${h} h ${m} min`, `${h} 小時 ${m} 分鐘`) : Z(`${h} h`, `${h} 小時`); }
+  return Z(`about ${Math.round(n / 60)} hours`, `約 ${Math.round(n / 60)} 小時`); }
+// Test pace for parents (same model as the Today test card): the score today's daily study time is heading for on
+// test day, and the time a day it takes to be fully ready a week before the test (halfway, when it's under 2 weeks away).
+async function testPace(p) {
+  if (!p || !p.book || !p.units || !p.units.length || (p.x.kind || 'test') === 'dict' || p.left < 1 || p.ready == null) return null;
+  let chs; try { chs = (await bookMastery(p.book)).chapters.filter((c) => p.units.some((u) => u.id === c.unit.id)); } catch (e) { return null; } if (!chs.length) return null;
+  const L = stepsTo100({ book: p.book, units: p.units, left: p.left, ready: p.ready }, chs);
+  const buf = Math.min(7, Math.floor(p.left / 2)), rd = Math.max(1, p.left - buf), per = dayMins(), now = p.ready || 0;
+  const est = L.total ? Math.min(100, Math.round(now + (100 - now) * Math.min(1, (per * p.left) / L.total))) : 100;
+  const need = L.total ? Math.max(5, Math.ceil(L.total / rd / 5) * 5) : 0;
+  return { now, est, need, per, rd, buf, rdDate: dayStart() + rd * DAY, total: L.total };
+}
+// One line a parent can act on, from testPace
+function paceLine(P) { const Z = (en, zh) => (LANG === 'zh' ? zh : en);
+  if (!P) return ''; if (!P.total) return Z('Fully ready. Short reviews keep it fresh.', '已完全準備好，短時間溫習保持記憶。');
+  const d = new Date(P.rdDate).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' }), early = P.buf === 7 ? Z('a week early', '提早一星期') : Z(`${P.buf} day${P.buf === 1 ? '' : 's'} early`, `提早 ${P.buf} 日`);
+  return Z(`At today’s pace (${minWords(P.per)} a day): about ${P.est}% on test day. To be 100% ready by ${d} (${early}): about ${minWords(P.need)} a day.`,
+    `照現時步伐（每天 ${minWords(P.per)}）：考試當日約 ${P.est}%。要在 ${d}（${early}）達到 100%：每天約 ${minWords(P.need)}。`); }
 function stepsTo100(p, chs) {
   const { sim, apply, cost, avg, acc, nm } = testDayPlan(p, chs, TEST_AIM, 'list');
   const raw = [];
@@ -9595,8 +9618,9 @@ async function renderParent() {
   const passedWk = (local.tests || []).filter((x) => x.kind === 'test' && x.t >= wk && x.m && x.g / x.m >= PASS).map((x) => String(x.title || '').replace(/^Chapter test:?\s*/i, '')).filter(Boolean);
   if (passedWk.length) lines.push(PD(`• Passed chapter tests: ${passedWk.slice(0, 3).join(', ')} (now Test-ready)`, `• 通過章節測驗：${passedWk.slice(0, 3).join('、')}（已達「準備好考試」）`));
   let tip = '';
-  for (const p of tests) { const when = new Date(testDay(p.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' });
-    if (p.ready != null) lines.push(PD(`• ${p.x.name} (${when}): likely about ${p.ready}/100 if it were today · goal ${TEST_AIM}`, `• ${p.x.name}（${when}）：如果今天考，大約 ${p.ready}/100 · 目標 ${TEST_AIM}`));
+  const tPace = {}; for (const p of tests) tPace[p.x.id] = await testPace(p);
+  for (const p of tests) { const when = new Date(testDay(p.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' }), P = tPace[p.x.id];
+    if (p.ready != null) lines.push(PD(`• ${p.x.name} (${when}): ${p.ready}% ready now`, `• ${p.x.name}（${when}）：現在準備 ${p.ready}%`) + (P && P.total ? ` · ${paceLine(P)}` : ''));
     if (!tip && p.book) { const m = await bookMastery(p.book), ids = new Set((p.units || []).map((u) => u.id)); const w = m.chapters.filter((c) => ids.has(c.unit.id) && c.done).sort((a, b) => a.pct - b.pct)[0];
       if (w) tip = PD(`At home: ask ${kid} to explain “${shortTitle(w.unit.title)}” to you in their own words. Explaining it is the best check.`, `在家：請${kid}用自己的話向你解釋「${shortTitle(w.unit.title)}」。能解釋到，才是真正明白。`); } }
   if (wkMiss) lines.push(PD(`• ${wkMiss} mistake${wkMiss > 1 ? 's' : ''} this week${careless ? `, ${careless} of them careless (knew it, slipped)` : ''}`, `• 本週 ${wkMiss} 題錯題${careless ? `，其中 ${careless} 題是粗心（識但做錯）` : ''}`));
@@ -9610,7 +9634,7 @@ async function renderParent() {
     <div class="rp-today"><div class="${todayMin ? '' : 'warn'}"><b>${todayMin}</b><span>${PD('minutes', '分鐘')}</span></div><div><b>${today.length}</b><span>${PD('questions', '題目')}</span></div><div><b>${tm ? Math.round(100 * tg / tm) + '%' : '–'}</b><span>${PD('marks scored', '得分率')}</span></div></div>
     ${!today.length ? `<p style="font-size:14px;color:#B4531A">${PD('No practice yet today.', '今日仍未練習。')}</p>` : ''}</section>`;
   const testsCard = tests.length ? `<section class="rp-card"><div class="rp-card-head"><h2>${pIcon('target', 18)} ${PD('School tests coming up', '即將來臨的學校測驗')}</h2><span>${PD('and today’s plan for each', '及每個測驗的今日計劃')}</span></div>
-    <div class="rp-up">${tests.map((p) => `<div><span class="rp-cal ${p.left <= 1 ? 'soon' : ''}"><b>${new Date(testDay(p.x)).getDate()}</b><small>${new Date(testDay(p.x)).toLocaleDateString(LOCALE(), { month: 'short' })}</small></span><span class="rp-ut"><b>${esc(p.x.name)}</b><small>${leftText(p.left)} · ${esc(p.step.t)}</small></span><b class="${tone(p.ready || 0)}">${p.ready == null ? '–' : p.ready + '%'}</b></div>`).join('')}</div></section>` : '';
+    <div class="rp-up">${tests.map((p) => `<div><span class="rp-cal ${p.left <= 1 ? 'soon' : ''}"><b>${new Date(testDay(p.x)).getDate()}</b><small>${new Date(testDay(p.x)).toLocaleDateString(LOCALE(), { month: 'short' })}</small></span><span class="rp-ut"><b>${esc(p.x.name)}</b><small>${leftText(p.left)} · ${esc(p.step.t)}</small>${tPace[p.x.id] ? `<small class="rp-pace ${tPace[p.x.id].est >= 100 ? 'ok' : ''}">${esc(paceLine(tPace[p.x.id]))}</small>` : ''}</span><b class="${tone(p.ready || 0)}">${p.ready == null ? '–' : p.ready + '%'}</b></div>`).join('')}</div></section>` : '';
   const feedCard = `<section class="rp-card"><div class="rp-card-head"><h2>${pIcon('bars', 18)} ${PD('Recent activity', '最近活動')}</h2><span>${PD('newest first', '最新在前')}</span></div>
     ${feed.length ? `<ol class="rp-feed">${feed.slice(0, 12).map((f) => `<li><span class="rp-fi">${pIcon(f.ic, 14)}</span><span>${esc(f.tx)}<small>${agoWords(f.t)}</small></span></li>`).join('')}</ol>` : `<p style="font-size:14px;color:var(--muted)">${PD('Activity will show here as your child studies.', '孩子溫習時，活動會在這裏顯示。')}</p>`}</section>`;
   const fixCard = mk || due ? `<section class="rp-call weak"><h3>${PD('To do', '待處理')}</h3><p>${[mk ? PD(`${mk} mistake${mk > 1 ? 's' : ''} to fix`, `${mk} 題錯題待改正`) : '', due ? PD(`${due} review${due > 1 ? 's' : ''} due`, `${due} 題待溫習`) : ''].filter(Boolean).join(' · ')}</p></section>` : '';
