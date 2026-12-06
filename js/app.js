@@ -3739,7 +3739,7 @@ async function renderHome() {
   // 6 Dec 2026: Your weak spots — the top 3 things to fix right now (Buddy's mix-ups, the weakest chapter by first tries,
   // a kind of question often missed), each with a 5-minute set of NEW questions made on that exact thing.
   // Extra to the plan: the plan is the parent's daily time, this is for wanting to do more.
-  { const spots = [], wk2 = Date.now() - 14 * DAY;
+  { const spots = [], wk2 = Date.now() - 14 * DAY; let rest = [];
     try {
       const all = await allQuestions(), QB = new Map(all.map((x) => [x.q.id, x]));
       const ideaOf = ideaOfW;
@@ -3753,19 +3753,27 @@ async function renderHome() {
       for (const m of ins.slice(0, 2)) { const qs = (m.ids || []).map((id) => QB.get(id)).filter(Boolean).map((x) => x.q); if (!qs.length) continue;
         const b = QB.get(qs[0].id).book, n = (m.ids || []).reduce((a, id) => a + ((local.mistakes[id] || {}).n || 1), 0);
         spots.push({ k: 'mix', tag: Z(`Mix-up · ${sj(b)}`, `混淆 · ${sj(b)}`), t: m.title, ev: Z(`Wrong ${n} time${n === 1 ? '' : 's'} lately`, `最近答錯 ${n} 次`), run: drill(qs), qs }); }
-      // 2. the weakest chapter
+      // 2. weak chapters: the weakest in each subject first, so one subject never hides another; spare slots
+      // (after the question type below) go to the next weakest chapters, whatever the subject
       const byU = {}; FT.forEach((e) => { const x = QB.get(e.q), k = `${x.book.id}:${x.unit.id}`; (byU[k] || (byU[k] = [])).push(e); });
       const acc = (es) => Math.round(100 * es.reduce((a, e) => a + e.g, 0) / es.reduce((a, e) => a + e.m, 0));
-      const wu = Object.entries(byU).filter(([, es]) => es.length >= 5 && acc(es) < 70).sort((a, b) => acc(a[1]) - acc(b[1]))[0];
-      if (wu) { const x0 = QB.get(wu[1][0].q), wrong = wu[1].filter((e) => e.g < e.m).map((e) => QB.get(e.q).q);
-        spots.push({ k: 'ch', tag: Z(`Chapter · ${sj(x0.book)}`, `章節 · ${sj(x0.book)}`), t: shortTitle(x0.unit.title), ev: Z(`${acc(wu[1])}% right on first tries lately`, `最近第一次作答答對 ${acc(wu[1])}%`), run: wrong.length ? drill(wrong) : () => startUnits(x0.book, [x0.unit], 6), qs: wrong }); }
+      const weakCh = Object.entries(byU).filter(([, es]) => es.length >= 5 && acc(es) < 70).sort((a, b) => acc(a[1]) - acc(b[1]));
+      const chSpot = ([, es]) => { const x0 = QB.get(es[0].q), wrong = es.filter((e) => e.g < e.m).map((e) => QB.get(e.q).q);
+        return { k: 'ch', tag: Z(`Chapter · ${sj(x0.book)}`, `章節 · ${sj(x0.book)}`), t: shortTitle(x0.unit.title), ev: Z(`${acc(es)}% right on first tries lately`, `最近第一次作答答對 ${acc(es)}%`), run: wrong.length ? drill(wrong) : () => startUnits(x0.book, [x0.unit], 6), qs: wrong }; };
+      const subjOf = ([, es]) => { const b = QB.get(es[0].q).book; return b.subject || b.id; };
+      const firstPer = [], seenS = new Set(); rest = [];
+      weakCh.forEach((c) => (seenS.has(subjOf(c)) ? rest : (seenS.add(subjOf(c)), firstPer)).push(c));
+      firstPer.forEach((c) => spots.push(chSpot(c)));
       // 3. a kind of question often missed, per subject
       const byT = {}; FT.forEach((e) => { const x = QB.get(e.q), ty = choiceType(x.q) ? 'mcq' : 'written', k = `${x.book.subject || x.book.id}|${ty}`; (byT[k] || (byT[k] = { b: x.book, ty, es: [] })).es.push(e); });
       const wt = Object.values(byT).map((o) => ({ ...o, miss: o.es.filter((e) => e.g < e.m).length })).filter((o) => o.es.length >= 6 && o.miss / o.es.length >= 0.45).sort((a, b) => b.miss / b.es.length - a.miss / a.es.length)[0];
       if (wt) { const wrong = wt.es.filter((e) => e.g < e.m).map((e) => QB.get(e.q).q);
         spots.push({ k: 'ty', tag: Z(`Question type · ${sj(wt.b)}`, `題型 · ${sj(wt.b)}`), t: wt.ty === 'mcq' ? Z('Multiple choice', '選擇題') : Z('Written answers', '文字作答題'), ev: Z(`${wt.miss} of ${wt.es.length} missed lately`, `最近 ${wt.es.length} 題答錯 ${wt.miss} 題`), run: drill(wrong, wt.ty), qs: wrong }); }
+      // spare slots: more weak chapters (a second one in the same subject, and so on)
+      if (spots.length < 3) rest.slice(0, 3 - spots.length).forEach((c) => spots.push(chSpot(c)));
     } catch (e) { /* no weak spots card if anything's missing */ }
-    const top = spots.slice(0, 3);
+    // order: mix-ups, then the question type, then chapters weakest first; never more than 3
+    const top = [...spots.filter((x) => x.k === 'mix'), ...spots.filter((x) => x.k === 'ty'), ...spots.filter((x) => x.k === 'ch')].slice(0, 3);
     if (top.length) {
       const mixQs = top.flatMap((x) => x.qs.slice(0, 2));
       WEAK_RUNS = top.map((x) => x.run); WEAK_RUNS.all = mixQs.length ? (() => { const its = mixQs.slice(0, 6).map((q) => ({ q, idea: ideaOfW(q) })); return () => startDrills(its, null, 'mix'); })() : top[0].run;
@@ -3773,6 +3781,8 @@ async function renderHome() {
         <div class="ws-f"><span>${Z('New questions on each, not repeats', '每項都是新題目，不是重做舊題')}</span>${top.length > 1 ? `<button class="pbtn ws-all" data-ws="all">${Z(`Drill all ${top.length} · ${top.length * 5} min`, `全部 ${top.length} 項 · ${top.length * 5} 分鐘`)}</button>` : ''}</div>`);
     } else if (local.log.filter((e) => e.q).length < 20) {
       MOD.weak = modBox('weak', Z('Your weak spots', '你的弱項'), `<p class="ws-empty">${Z('Practise a bit more and Buddy will find your weak spots here.', '多練習一點，Buddy 就會在這裏找出你的弱項。')}</p>`);
+    } else {
+      MOD.weak = modBox('weak', Z('Your weak spots', '你的弱項'), `<p class="ws-empty ws-none">🎉 ${Z('No weak spots right now. Keep it up!', '暫時沒有弱項，繼續努力！')}</p>`);
     }
   }
   const modsHTML = `${topHTML}<div class="td-mods"><div class="td-plan">${pathHTML}</div><div class="td-side">${tdCfg.order.filter((k) => !tdCfg.hide.includes(k) && MOD[k]).map((k) => MOD[k]).join('')}<button class="pbtn td-edit" id="tdEdit">✏️ ${Z('Edit this page', '編輯此頁')}</button></div></div>`;
