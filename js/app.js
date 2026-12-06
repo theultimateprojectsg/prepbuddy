@@ -3608,10 +3608,10 @@ async function renderHome() {
   const nextPick = allDone || !missionPick.n ? { fresh: true } : missionPick; // once the mission is done, Buddy's pick makes a fresh set // the child should see Start without scrolling
   // ---- 4 Dec 2026 (Philip): Today is made of modules. Today's plan is always first; families can hide and reorder
   // the rest (Edit Today), saved per child. A module with nothing to show hides itself.
-  const TD_MODS = [['coming', Z('Coming up', '快將來臨')], ['howdid', Z('How did it go?', '考得怎樣？')], ['week', Z('Streak', '連續紀錄')]];
-  const tdCfg = (() => { const c = local.todayCfg || {}, known = TD_MODS.map((m) => m[0]); const order = (c.order || []).filter((k) => known.includes(k)); known.forEach((k) => { if (!order.includes(k)) order.push(k); }); return { order, hide: (c.hide || []).filter((k) => known.includes(k)) }; })();
+  const TD_MODS = [['weak', Z('Your weak spots', '你的弱項')], ['coming', Z('Coming up', '快將來臨')], ['howdid', Z('How did it go?', '考得怎樣？')], ['week', Z('Streak', '連續紀錄')]];
+  const tdCfg = (() => { const c = local.todayCfg || {}, known = TD_MODS.map((m) => m[0]); const order = (c.order || []).filter((k) => known.includes(k)); known.forEach((k, i) => { if (!order.includes(k)) order.splice(Math.min(i, order.length), 0, k); }); return { order, hide: (c.hide || []).filter((k) => known.includes(k)) }; })();
   // 4 Dec 2026 (Philip): every Today card in the quest's look: cream dotted panel, gold edge, a badge and a bold title
-  const MODIC = { coming: '⏳', howdid: '📝', keep: '📖', week: '🔥', more: '🎯' };
+  const MODIC = { weak: '🎯', coming: '⏳', howdid: '📝', keep: '📖', week: '🔥', more: '🎯' };
   // 4 Dec 2026 (Philip): the game layer (quest, chest, flames, emoji, stars on tasks) is for primary children only;
   // secondary gets the same layout with calmer words and plain marks, so it still looks like a serious tutor
   const kid = isPrimaryKid();
@@ -3734,6 +3734,45 @@ async function renderHome() {
       <div class="tqm-wk">${wk.map((d, i) => `<span class="${d.on ? 'on' : ''}${d.today ? ' now' : ''}"><i>${!kid ? '' : d.on ? '🔥' : d.today ? '★' : ''}</i><small>${DN[i]}</small></span>`).join('')}</div>
       <p class="tq-sw" aria-hidden="true">‹ ${Z('swipe to close', '左右掃走')} ›</p></section>`;
   }
+  // 6 Dec 2026: Your weak spots — the top 3 things to fix right now (Buddy's mix-ups, the weakest chapter by first tries,
+  // a kind of question often missed), each with a 5-minute set of NEW questions made on that exact thing.
+  // Extra to the plan: the plan is the parent's daily time, this is for wanting to do more.
+  { const spots = [], wk2 = Date.now() - 14 * DAY;
+    try {
+      const all = await allQuestions(), QB = new Map(all.map((x) => [x.q.id, x]));
+      const ideaOf = ideaOfW;
+      const drill = (qs, types = 'mix', n = 3) => { const its = qs.slice(0, n).map((q) => ({ q, idea: ideaOf(q) })); const b = QB.get(qs[0].id); return () => startDrills(its, b && b.book, types); };
+      // first tries in the last 2 weeks
+      const seen = new Set(), FT = [];
+      for (const e of local.log) { if (!e.q || !e.m || seen.has(e.q)) continue; seen.add(e.q); if (e.t >= wk2 && e.k !== 'mistakes' && e.k !== 'spaced' && QB.has(e.q)) FT.push(e); }
+      const sj = (b) => (b.subject ? subj(b.subject) : shortTitle(b.title));
+      // 1. Buddy's mix-ups
+      const ins = local.insights && local.insights.lang === LANG ? local.insights.list || [] : [];
+      for (const m of ins.slice(0, 2)) { const qs = (m.ids || []).map((id) => QB.get(id)).filter(Boolean).map((x) => x.q); if (!qs.length) continue;
+        const b = QB.get(qs[0].id).book, n = (m.ids || []).reduce((a, id) => a + ((local.mistakes[id] || {}).n || 1), 0);
+        spots.push({ k: 'mix', tag: Z(`Mix-up · ${sj(b)}`, `混淆 · ${sj(b)}`), t: m.title, ev: Z(`Wrong ${n} time${n === 1 ? '' : 's'} lately`, `最近答錯 ${n} 次`), run: drill(qs), qs }); }
+      // 2. the weakest chapter
+      const byU = {}; FT.forEach((e) => { const x = QB.get(e.q), k = `${x.book.id}:${x.unit.id}`; (byU[k] || (byU[k] = [])).push(e); });
+      const acc = (es) => Math.round(100 * es.reduce((a, e) => a + e.g, 0) / es.reduce((a, e) => a + e.m, 0));
+      const wu = Object.entries(byU).filter(([, es]) => es.length >= 5 && acc(es) < 70).sort((a, b) => acc(a[1]) - acc(b[1]))[0];
+      if (wu) { const x0 = QB.get(wu[1][0].q), wrong = wu[1].filter((e) => e.g < e.m).map((e) => QB.get(e.q).q);
+        spots.push({ k: 'ch', tag: Z(`Chapter · ${sj(x0.book)}`, `章節 · ${sj(x0.book)}`), t: shortTitle(x0.unit.title), ev: Z(`${acc(wu[1])}% right on first tries lately`, `最近第一次作答答對 ${acc(wu[1])}%`), run: wrong.length ? drill(wrong) : () => startUnits(x0.book, [x0.unit], 6), qs: wrong }); }
+      // 3. a kind of question often missed, per subject
+      const byT = {}; FT.forEach((e) => { const x = QB.get(e.q), ty = choiceType(x.q) ? 'mcq' : 'written', k = `${x.book.subject || x.book.id}|${ty}`; (byT[k] || (byT[k] = { b: x.book, ty, es: [] })).es.push(e); });
+      const wt = Object.values(byT).map((o) => ({ ...o, miss: o.es.filter((e) => e.g < e.m).length })).filter((o) => o.es.length >= 6 && o.miss / o.es.length >= 0.45).sort((a, b) => b.miss / b.es.length - a.miss / a.es.length)[0];
+      if (wt) { const wrong = wt.es.filter((e) => e.g < e.m).map((e) => QB.get(e.q).q);
+        spots.push({ k: 'ty', tag: Z(`Question type · ${sj(wt.b)}`, `題型 · ${sj(wt.b)}`), t: wt.ty === 'mcq' ? Z('Multiple choice', '選擇題') : Z('Written answers', '文字作答題'), ev: Z(`${wt.miss} of ${wt.es.length} missed lately`, `最近 ${wt.es.length} 題答錯 ${wt.miss} 題`), run: drill(wrong, wt.ty), qs: wrong }); }
+    } catch (e) { /* no weak spots card if anything's missing */ }
+    const top = spots.slice(0, 3);
+    if (top.length) {
+      const mixQs = top.flatMap((x) => x.qs.slice(0, 2));
+      WEAK_RUNS = top.map((x) => x.run); WEAK_RUNS.all = mixQs.length ? (() => { const its = mixQs.slice(0, 6).map((q) => ({ q, idea: ideaOfW(q) })); return () => startDrills(its, null, 'mix'); })() : top[0].run;
+      MOD.weak = modBox('weak', Z('Your weak spots', '你的弱項'), `<ul class="ws-list">${top.map((x, i) => `<li><div><small>${esc(x.tag)}</small><b data-raw>${esc(x.t)}</b><span>${esc(x.ev)}</span></div><button class="ws-go" data-ws="${i}">${Z('Fix · 5 min', '改善 · 5 分鐘')}</button></li>`).join('')}</ul>
+        <div class="ws-f"><span>${Z('New questions on each, not repeats', '每項都是新題目，不是重做舊題')}</span>${top.length > 1 ? `<button class="pbtn ws-all" data-ws="all">${Z(`Drill all ${top.length} · ${top.length * 5} min`, `全部 ${top.length} 項 · ${top.length * 5} 分鐘`)}</button>` : ''}</div>`);
+    } else if (local.log.filter((e) => e.q).length < 20) {
+      MOD.weak = modBox('weak', Z('Your weak spots', '你的弱項'), `<p class="ws-empty">${Z('Practise a bit more and Buddy will find your weak spots here.', '多練習一點，Buddy 就會在這裏找出你的弱項。')}</p>`);
+    }
+  }
   const modsHTML = `${topHTML}<div class="td-mods"><div class="td-plan">${pathHTML}</div><div class="td-side">${tdCfg.order.filter((k) => !tdCfg.hide.includes(k) && MOD[k]).map((k) => MOD[k]).join('')}<button class="pbtn td-edit" id="tdEdit">✏️ ${Z('Edit this page', '編輯此頁')}</button></div></div>`;
   const skChip2 = isPrimaryKid() ? `<span class="td-streak${doneToday ? ' lit' : ''}" title="${Z(`${streak} days in a row`, `連續 ${streak} 日`)}">🔥 <b>${streak}</b></span>` : '';
   $app.innerHTML = `
@@ -3755,6 +3794,7 @@ async function renderHome() {
   ['addTest3', 'addTest4'].forEach((id) => { const a = document.getElementById(id); if (a) a.onclick = () => testDialog(); });
   { const t = (id, f) => { const e = document.getElementById(id); if (e) e.onclick = () => f(e); };
     t('tdAddT', () => testDialog()); t('tdAdd2', () => testDialog()); t('tdEdit', () => todayEdit(TD_MODS, tdCfg));
+    $app.querySelectorAll('[data-ws]').forEach((b) => (b.onclick = () => { const R = WEAK_RUNS || []; if (b.dataset.ws === 'all') { if (R.all) R.all(); } else { const f = R[+b.dataset.ws]; if (f) f(); } }));
     const sk = document.getElementById('tdStreak');
     if (sk) { const hide = (dx = 0) => { local.topHid = startOfToday(); saveLocal(); sk.style.transition = 'transform .25s ease, opacity .25s ease'; sk.style.transform = `translateX(${dx >= 0 ? 110 : -110}%)`; sk.style.opacity = '0'; setTimeout(() => sk.remove(), 260); };
       document.getElementById('tdStreakX').onclick = () => hide(1);
@@ -10849,6 +10889,13 @@ async function makeDrill(q, idea, types, n = 2) {
   return passed;
 }
 
+// The idea behind a missed question, for making new questions on it (Today's weak spots)
+let WEAK_RUNS = [];
+function ideaOfW(q) {
+  const m = local.mistakes[q.id] || {};
+  return choiceType(q) ? `Question: ${q.stem}\nCorrect answer: ${(q.options || [])['ABCD'.indexOf(q.correct_option)] || ''}\nThe student chose: ${m.ansText || '(unknown)'}\nWhy: ${q.explanation || ''}`
+    : `Question: ${writtenStem(q)}\nA full answer needs: ${(q.parts || []).map((p) => (p.mark_scheme || []).join('; ')).join(' / ')}\nThe student wrote: ${Array.isArray(m.ans) ? m.ans.filter(Boolean).join(' / ') : '(unknown)'}`;
+}
 // A drill session after a test: 2 new questions per missed idea, made a few ideas ahead of the student.
 const PER_IDEA = 2;
 function startDrills(items, book, types) {
