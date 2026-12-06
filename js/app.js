@@ -3608,7 +3608,7 @@ async function renderHome() {
   const nextPick = allDone || !missionPick.n ? { fresh: true } : missionPick; // once the mission is done, Buddy's pick makes a fresh set // the child should see Start without scrolling
   // ---- 4 Dec 2026 (Philip): Today is made of modules. Today's plan is always first; families can hide and reorder
   // the rest (Edit Today), saved per child. A module with nothing to show hides itself.
-  const TD_MODS = [['coming', Z('Coming up', '快將來臨')], ['howdid', Z('How did it go?', '考得怎樣？')], ['week', Z('This week', '本週')]];
+  const TD_MODS = [['coming', Z('Coming up', '快將來臨')], ['howdid', Z('How did it go?', '考得怎樣？')], ['week', Z('Streak', '連續紀錄')]];
   const tdCfg = (() => { const c = local.todayCfg || {}, known = TD_MODS.map((m) => m[0]); const order = (c.order || []).filter((k) => known.includes(k)); known.forEach((k) => { if (!order.includes(k)) order.push(k); }); return { order, hide: (c.hide || []).filter((k) => known.includes(k)) }; })();
   // 4 Dec 2026 (Philip): every Today card in the quest's look: cream dotted panel, gold edge, a badge and a bold title
   const MODIC = { coming: '⏳', howdid: '📝', keep: '📖', week: '🔥', more: '🎯' };
@@ -3726,9 +3726,16 @@ async function renderHome() {
       return `<div class="tqc ${q.x.id === openId ? 'open' : ''}" data-tqc="${esc(q.x.id)}">${head}<div class="tqc-b">${body}</div></div>`; };
     MOD.coming = modBox('coming', Z('Coming up', '快將來臨'), `${up.map(tk).join('')}<button class="tqm-add" id="tdAdd2"><span>+</span>${up.length ? Z('Add another test or dictation', '加入另一個測驗或默書') : Z('Add a test or dictation: Buddy plans each day until it', '加入測驗或默書，Buddy 會安排每天的溫習')}</button>`,
       up.length ? `<span class="tqm-pill">${up.length}</span>` : ''); }
-  { const qWk = local.log.filter((e) => e.t >= mon && e.k !== 'place').length;
-    MOD.week = modBox('week', Z('This week', '本週'), `<div class="tqm-wk">${wk.map((d, i) => `<span class="${d.on ? 'on' : ''}${d.today ? ' now' : ''}"><i>${!kid ? '' : d.on ? '🔥' : d.today ? '★' : ''}</i><small>${DN[i]}</small></span>`).join('')}</div><p class="tqm-note">${!kid ? Z(`${nOn} day${nOn === 1 ? '' : 's'} of practice · ${qWk} questions`, `練習了 ${nOn} 天 · ${qWk} 題`) : nOn ? Z(`${nOn} day${nOn === 1 ? '' : 's'} of practice, ${qWk} questions. Light up today too!`, `練習了 ${nOn} 天，共 ${qWk} 題。今天也點亮吧！`) : Z('Each day you practise lights up a flame.', '每練習一天，就點亮一團火。')}</p>`,
-      kid ? `<span class="tqm-pill">🔥 ${nOn}/7</span>` : `<span class="tqm-pill">${nOn}/7</span>`); }
+  // The streak card: a daily nudge under the plan. The streak itself is always on the chip at the top; this card can be
+  // closed (✕ or a swipe) and comes back tomorrow.
+  if (local.wkHid !== t0) {
+    const n = streak, nx = n + (doneToday ? 1 : 1);
+    const title = n ? Z(`${n} day${n === 1 ? '' : 's'} in a row!`, `連續 ${n} 日！`) : Z('Start a streak today', '今天開始連續紀錄');
+    const note = doneToday ? Z(`Today’s flame is lit. Come back tomorrow to make it ${n + 1}!`, `今天的火已點亮。明天再來，就連續 ${n + 1} 日！`)
+      : n ? Z(`Practise today to make it ${nx}!`, `今天練習，就連續 ${nx} 日！`) : Z('Practise today to light your first flame.', '今天練習，點亮第一團火。');
+    MOD.week = `<section class="td-mod tqm tq-streak" data-mod="week" id="tdStreak"><div class="td-mh"><h2>${kid ? '<span class="tqm-ic" aria-hidden="true">🔥</span>' : ''}${title}</h2><button class="tq-x" id="tdStreakX" aria-label="${Z('Close', '關閉')}">✕</button></div>
+      <div class="tqm-wk">${wk.map((d, i) => `<span class="${d.on ? 'on' : ''}${d.today ? ' now' : ''}"><i>${!kid ? '' : d.on ? '🔥' : d.today ? '★' : ''}</i><small>${DN[i]}</small></span>`).join('')}</div><p class="tqm-note">${note}</p></section>`;
+  }
   const modsHTML = `${heroHTML}<div class="td-mods"><div class="td-plan">${pathHTML}</div><div class="td-side">${tdCfg.order.filter((k) => !tdCfg.hide.includes(k) && MOD[k]).map((k) => MOD[k]).join('')}<button class="pbtn td-edit" id="tdEdit">✏️ ${Z('Edit this page', '編輯此頁')}</button></div></div>`;
   const skChip2 = isPrimaryKid() ? `<span class="td-streak${doneToday ? ' lit' : ''}" title="${Z(`${streak} days in a row`, `連續 ${streak} 日`)}">🔥 <b>${streak}</b></span>` : '';
   $app.innerHTML = `
@@ -3749,7 +3756,14 @@ async function renderHome() {
     t('tdAdd', () => testDialog()); t('tdDict', () => allow('sched') && testWizard('dict')); t('tdBook', (e) => go({ name: 'book', bookId: e.dataset.bk })); t('tdMist', () => go({ name: 'mistakes' })); t('tdMock', () => go({ name: 'pick', mode: 'mock' })); }
   ['addTest3', 'addTest4'].forEach((id) => { const a = document.getElementById(id); if (a) a.onclick = () => testDialog(); });
   { const t = (id, f) => { const e = document.getElementById(id); if (e) e.onclick = () => f(e); };
-    t('tdAddT', () => testDialog()); t('tdAdd2', () => testDialog()); t('tdEdit', () => todayEdit(TD_MODS, tdCfg)); }
+    t('tdAddT', () => testDialog()); t('tdAdd2', () => testDialog()); t('tdEdit', () => todayEdit(TD_MODS, tdCfg));
+    const sk = document.getElementById('tdStreak');
+    if (sk) { const hide = (dx = 0) => { local.wkHid = startOfToday(); saveLocal(); sk.style.transition = 'transform .25s ease, opacity .25s ease'; sk.style.transform = `translateX(${dx >= 0 ? 110 : -110}%)`; sk.style.opacity = '0'; setTimeout(() => sk.remove(), 260); };
+      document.getElementById('tdStreakX').onclick = () => hide(1);
+      let x0 = null, dx = 0;
+      sk.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; dx = 0; sk.style.transition = 'none'; }, { passive: true });
+      sk.addEventListener('touchmove', (e) => { if (x0 == null) return; dx = e.touches[0].clientX - x0; sk.style.transform = `translateX(${dx}px)`; sk.style.opacity = String(Math.max(0.2, 1 - Math.abs(dx) / 300)); }, { passive: true });
+      sk.addEventListener('touchend', () => { if (x0 == null) return; x0 = null; if (Math.abs(dx) > 90) hide(dx); else { sk.style.transition = 'transform .2s ease, opacity .2s ease'; sk.style.transform = ''; sk.style.opacity = ''; } }); } }
   $app.querySelectorAll('[data-cgoal]').forEach((b) => (b.onclick = () => go({ name: 'goals' })));
   $app.querySelectorAll('[data-addst]').forEach((b) => (b.onclick = () => { const x = adds[+b.dataset.addst]; if (!x) return; addStep(x); toast(Z(`Added: ${x.lab}`, `已加入：${x.lab}`)); renderHome().then(() => { const li = $app.querySelector(`.tq-n[data-skey="${CSS.escape(x.key)}"]`); if (li) li.scrollIntoView({ block: 'center', behavior: 'smooth' }); }); }));
   $app.querySelectorAll('[data-swap]').forEach((b) => (b.onclick = (e) => { e.stopPropagation(); const k = b.dataset.swap, r = swapFor(), i = local.mission.steps.findIndex((y) => y.key === k); if (!r || i < 0) return;
