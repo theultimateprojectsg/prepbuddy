@@ -5654,6 +5654,11 @@ body.fb-min main.qpaper{padding-bottom:calc(150px + env(safe-area-inset-bottom))
 @media (prefers-reduced-motion:reduce){.tq-top.hint,.tq-top.cheer .tq-bud{animation:none}}
 .tq-top+.td-mods{margin-top:10px!important}
 @media (min-width:900px){.tq-top{flex-direction:row;align-items:center;gap:18px;padding:10px 16px}.tq-top .tq-tm{flex:1;padding-right:0}.tq-top .tqm-wk{flex:none;width:300px}.tq-top .tq-x{position:static;order:3}}
+
+/* Today header: the streak and star chips are the same pill */
+.greet-r .td-streak,.greet-r .starchip{display:inline-flex!important;align-items:center!important;gap:6px!important;height:36px!important;padding:0 13px 0 11px!important;border-radius:999px!important;border:1.5px solid #F2D68A!important;background:#FFF8E1!important;font:800 16px 'Lexend',sans-serif!important;line-height:1!important;box-shadow:none!important}
+.greet-r .td-streak b,.greet-r .starchip b{font:inherit!important;color:var(--ink)!important}
+.greet-r .td-streak:not(.lit){filter:grayscale(1);opacity:.85}
 </style>
 </head>
 <body>
