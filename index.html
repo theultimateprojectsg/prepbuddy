@@ -5708,6 +5708,21 @@ body.fb-min main.qpaper{padding-bottom:calc(150px + env(safe-area-inset-bottom))
 .ws-f{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;font-size:13px;color:var(--muted)}
 .ws-f .ws-all{flex:none;white-space:nowrap}
 .ws-empty{margin:0;font-size:14px;color:var(--text-2);line-height:1.5}
+
+/* Today: quick picks, and the small 'which one?' pop-up */
+.qp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.qp-tile{all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:4px;padding:11px;border-radius:14px;background:#FFFFFF;border:1.5px solid #F2D68A;cursor:pointer;min-width:0}
+.qp-tile:hover{border-color:var(--accent)}.qp-tile:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.qp-tile b{font-size:14.5px;font-weight:700;color:var(--ink);line-height:1.25}
+.qp-tile small{font-size:12px;color:var(--muted);line-height:1.35}
+.qp-dlg{width:100%;max-width:440px;padding:0!important;overflow:hidden}
+.qp-h{display:flex;align-items:flex-start;gap:10px;padding:16px 16px 8px}
+.qp-h>div{flex:1;display:flex;flex-direction:column;gap:2px}.qp-h b{font-size:18px;color:var(--ink)}.qp-h small{font-size:13px;color:var(--muted)}
+.qp-list{list-style:none;margin:0;padding:4px 12px 14px;display:flex;flex-direction:column;gap:6px;max-height:70vh;overflow:auto}
+.qp-list button{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:#FFFFFF;cursor:pointer}
+.qp-list button:hover,.qp-list button:focus-visible{border-color:var(--accent)}
+.qp-ic{flex:none;display:grid;place-items:center}.qp-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.qp-t b{font-size:15px;color:var(--ink)}.qp-t small{font-size:12.5px;color:var(--muted)}
+.qp-list i{font-style:normal;font-size:20px;color:var(--muted)}
 </style>
 </head>
 <body>

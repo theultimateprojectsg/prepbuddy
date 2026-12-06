@@ -3610,10 +3610,10 @@ async function renderHome() {
   const nextPick = allDone || !missionPick.n ? { fresh: true } : missionPick; // once the mission is done, Buddy's pick makes a fresh set // the child should see Start without scrolling
   // ---- 4 Dec 2026 (Philip): Today is made of modules. Today's plan is always first; families can hide and reorder
   // the rest (Edit Today), saved per child. A module with nothing to show hides itself.
-  const TD_MODS = [['weak', Z('Your weak spots', '你的弱項')], ['coming', Z('Coming up', '快將來臨')], ['howdid', Z('How did it go?', '考得怎樣？')], ['week', Z('Streak', '連續紀錄')]];
+  const TD_MODS = [['weak', Z('Your weak spots', '你的弱項')], ['picks', Z('Quick picks', '快捷工具')], ['coming', Z('Coming up', '快將來臨')], ['howdid', Z('How did it go?', '考得怎樣？')], ['week', Z('Streak', '連續紀錄')]];
   const tdCfg = (() => { const c = local.todayCfg || {}, known = TD_MODS.map((m) => m[0]); const order = (c.order || []).filter((k) => known.includes(k)); known.forEach((k, i) => { if (!order.includes(k)) order.splice(Math.min(i, order.length), 0, k); }); return { order, hide: (c.hide || []).filter((k) => known.includes(k)) }; })();
   // 4 Dec 2026 (Philip): every Today card in the quest's look: cream dotted panel, gold edge, a badge and a bold title
-  const MODIC = { weak: '🎯', coming: '⏳', howdid: '📝', keep: '📖', week: '🔥', more: '🎯' };
+  const MODIC = { weak: '🎯', picks: '⚡', coming: '⏳', howdid: '📝', keep: '📖', week: '🔥', more: '🎯' };
   // 4 Dec 2026 (Philip): the game layer (quest, chest, flames, emoji, stars on tasks) is for primary children only;
   // secondary gets the same layout with calmer words and plain marks, so it still looks like a serious tutor
   const kid = isPrimaryKid();
@@ -3785,6 +3785,36 @@ async function renderHome() {
       MOD.weak = modBox('weak', Z('Your weak spots', '你的弱項'), `<p class="ws-empty ws-none">🎉 ${Z('No weak spots right now. Keep it up!', '暫時沒有弱項，繼續努力！')}</p>`);
     }
   }
+  // 6 Dec 2026: Quick picks — the main study tools, already set up for what's coming. Mock exam, revision notes and
+  // flashcards know the tests: one test starts straight away, two or more ask which, none asks which subject.
+  { const tTests = tests.steps.filter((p) => p.book && p.units && p.units.length && (p.x.kind || 'test') !== 'dict' && p.left >= 0);
+    const dictSoon = (local.sched || []).find((x) => x.kind === 'dict' && testLeft(x) >= 0 && testLeft(x) <= 3);
+    const when = (p) => (p.left === 0 ? Z('today', '今天') : p.left === 1 ? Z('tomorrow', '明天') : new Date(testDay(p.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' }));
+    const sjB = (b) => (b.subject ? subj(b.subject) : shortTitle(b.title));
+    const subOf = (what) => (tTests.length === 1 ? `${tTests[0].x.name} · ${when(tTests[0])}` : tTests.length > 1 ? (tTests.length === 2 ? Z(`${tTests[0].x.name} or ${tTests[1].x.name}`, `${tTests[0].x.name}或${tTests[1].x.name}`) : Z(`${tTests[0].x.name}, ${tTests[1].x.name} or ${tTests.length - 2} more`, `${tTests[0].x.name}、${tTests[1].x.name}等 ${tTests.length} 個`)) : Z('Pick a subject', '選一科') );
+    // which test (or subject) a tool is for: ask when it isn't obvious
+    const target = async (title) => {
+      if (tTests.length === 1) return { book: tTests[0].book, units: tTests[0].units };
+      const bks = books.filter((b) => (b.units || []).length);
+      const items = [...tTests.map((p) => ({ icon: subjectTile(p.book.subject, 36, p.book.title), t: p.x.name, s: `${when(p)} · ${sjB(p.book)} · ${Z(`${p.units.length} chapter${p.units.length === 1 ? '' : 's'}`, `${p.units.length} 章`)}${p.ready != null ? ` · ${p.ready}% ${Z('ready', '準備')}` : ''}`, book: p.book, units: p.units })),
+        ...bks.filter((b) => !tTests.some((p) => p.book.id === b.id) || tTests.length > 1).map((b) => ({ icon: subjectTile(b.subject, 36, b.title), t: tTests.length ? Z(`Another subject: ${sjB(b)}`, `其他科目：${sjB(b)}`) : sjB(b), s: shortTitle(b.title), book: b, units: null }))];
+      if (items.length === 1) return items[0];
+      return chooseOne(title, tTests.length > 1 ? Z('Your tests come first', '測驗排最先') : '', items);
+    };
+    const practised = async (b) => { try { const m = await bookMastery(b); const u = m.chapters.filter((c) => c.pct > 0 || c.learned).map((c) => c.unit); return u.length ? u : b.units.slice(0, 3); } catch (e) { return b.units.slice(0, 3); } };
+    QUICK_RUNS = {
+      mock: async () => { const t = await target(Z('Mock exam for…', '模擬考試：')); if (!t) return; startMiniMock(t.book, t.units || (await practised(t.book))); },
+      notes: async () => { const t = await target(Z('Revision notes for…', '溫習筆記：')); if (!t) return; const us = t.units || (await practised(t.book)); pick = { bookId: t.book.id, ids: new Set(us.map((u) => u.id)), open: new Set() }; go({ name: 'notes', bookId: t.book.id }); },
+      cards: async () => { const t = await target(Z('Flashcards for…', '字卡：')); if (!t) return; const us = t.units || (await practised(t.book)); pick = { bookId: t.book.id, ids: new Set(us.map((u) => u.id)), open: new Set() }; go({ name: 'cards', bookId: t.book.id }); },
+      dict: () => go({ name: 'dictation' }),
+      hw: () => go({ name: 'homework' }) };
+    const tile = (k, ic, t, sub) => `<button class="qp-tile" data-qp="${k}">${actionTile(ic, 34)}<b>${t}</b><small data-raw>${esc(sub)}</small></button>`;
+    if (books.length) MOD.picks = modBox('picks', Z('Quick picks', '快捷工具'), `<div class="qp-grid">
+      ${tile('mock', 'mock', Z('Mock exam', '模擬考試'), subOf('mock'))}
+      ${dictSoon ? tile('dict', 'dictation', Z('默書 practice', '默書練習'), `${dictSoon.name || Z('School 默書', '學校默書')} · ${leftText(testLeft(dictSoon))}`) : tile('notes', 'notes', Z('Revision notes', '溫習筆記'), subOf('notes'))}
+      ${tile('cards', 'flashcards', Z('Flashcards', '字卡'), subOf('cards'))}
+      ${tile('hw', 'homework', Z('Snap homework', '拍功課'), Z('Stuck? Buddy explains step by step', '不會做？Buddy 一步步講解'))}</div>`);
+  }
   const modsHTML = `${topHTML}<div class="td-mods"><div class="td-plan">${pathHTML}</div><div class="td-side">${tdCfg.order.filter((k) => !tdCfg.hide.includes(k) && MOD[k]).map((k) => MOD[k]).join('')}<button class="pbtn td-edit" id="tdEdit">✏️ ${Z('Edit this page', '編輯此頁')}</button></div></div>`;
   const skChip2 = isPrimaryKid() ? `<span class="td-streak${doneToday ? ' lit' : ''}" title="${Z(`${streak} days in a row`, `連續 ${streak} 日`)}">🔥 <b>${streak}</b></span>` : '';
   $app.innerHTML = `
@@ -3806,6 +3836,7 @@ async function renderHome() {
   ['addTest3', 'addTest4'].forEach((id) => { const a = document.getElementById(id); if (a) a.onclick = () => testDialog(); });
   { const t = (id, f) => { const e = document.getElementById(id); if (e) e.onclick = () => f(e); };
     t('tdAddT', () => testDialog()); t('tdAdd2', () => testDialog()); t('tdEdit', () => todayEdit(TD_MODS, tdCfg));
+    $app.querySelectorAll('[data-qp]').forEach((b) => (b.onclick = () => { const f = QUICK_RUNS[b.dataset.qp]; if (f) f(); }));
     $app.querySelectorAll('[data-ws]').forEach((b) => (b.onclick = () => { const R = WEAK_RUNS || []; if (b.dataset.ws === 'all') { if (R.all) R.all(); } else { const f = R[+b.dataset.ws]; if (f) f(); } }));
     const sk = document.getElementById('tdStreak');
     if (sk) { const hide = (dx = 0) => { local.topHid = startOfToday(); saveLocal(); sk.style.transition = 'transform .25s ease, opacity .25s ease'; sk.style.transform = `translateX(${dx >= 0 ? 110 : -110}%)`; sk.style.opacity = '0'; setTimeout(() => sk.remove(), 260); };
@@ -10901,8 +10932,22 @@ async function makeDrill(q, idea, types, n = 2) {
   return passed;
 }
 
+// A small pop-up list to choose one thing (a test or a subject); resolves with the chosen item, or null if closed
+function chooseOne(title, sub, items) {
+  return new Promise((res) => {
+    const box = document.createElement('div'); box.className = 'cdlg-wrap';
+    box.innerHTML = `<div class="cdlg qp-dlg" role="dialog" aria-modal="true" aria-label="${esc(title)}"><header class="qp-h"><div><b>${esc(title)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div><button class="chs-x" aria-label="${LANG === 'zh' ? '關閉' : 'Close'}">✕</button></header>
+      <ul class="qp-list">${items.map((it, i) => `<li><button data-i="${i}"><span class="qp-ic">${it.icon || ''}</span><span class="qp-t"><b data-raw>${esc(it.t)}</b>${it.s ? `<small data-raw>${esc(it.s)}</small>` : ''}</span><i aria-hidden="true">›</i></button></li>`).join('')}</ul></div>`;
+    document.body.appendChild(box);
+    const close = (v) => { box.remove(); res(v); };
+    box.querySelector('.chs-x').onclick = () => close(null);
+    box.onclick = (e) => { if (e.target === box) close(null); };
+    box.querySelectorAll('[data-i]').forEach((b) => (b.onclick = () => close(items[+b.dataset.i])));
+    const f = box.querySelector('[data-i]'); if (f) f.focus({ preventScroll: true });
+  });
+}
 // The idea behind a missed question, for making new questions on it (Today's weak spots)
-let WEAK_RUNS = [];
+let WEAK_RUNS = [], QUICK_RUNS = {};
 function ideaOfW(q) {
   const m = local.mistakes[q.id] || {};
   return choiceType(q) ? `Question: ${q.stem}\nCorrect answer: ${(q.options || [])['ABCD'.indexOf(q.correct_option)] || ''}\nThe student chose: ${m.ansText || '(unknown)'}\nWhy: ${q.explanation || ''}`
