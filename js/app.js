@@ -3820,7 +3820,7 @@ async function renderHome() {
       ${dictSoon ? `<div class="qp-grid one">${tile('dict', 'dictation', Z('默書 practice', '默書練習'), `${dictSoon.name || Z('School 默書', '學校默書')} · ${leftText(testLeft(dictSoon))}`)}</div>` : ''}`);
 
   }
-  const modsHTML = `${topHTML}<div class="td-mods"><div class="td-plan">${pathHTML}</div><div class="td-side">${tdCfg.order.filter((k) => !tdCfg.hide.includes(k) && MOD[k]).map((k) => MOD[k]).join('')}<button class="pbtn td-edit" id="tdEdit">✏️ ${Z('Edit this page', '編輯此頁')}</button></div></div>`;
+  const modsHTML = `${topHTML}<div class="td-mods"><div class="td-plan">${pathHTML}<button class="td-hw" id="tdHw"><span class="td-hwi">${actionIcon('homework', 20)}</span><span><b>${Z('Stuck on homework?', '功課不會做？')}</b> ${Z('Snap it and Buddy explains step by step', '拍下來，Buddy 一步步講解')}</span><i aria-hidden="true">›</i></button></div><div class="td-side">${tdCfg.order.filter((k) => !tdCfg.hide.includes(k) && MOD[k]).map((k) => MOD[k]).join('')}<button class="pbtn td-edit" id="tdEdit">✏️ ${Z('Edit this page', '編輯此頁')}</button></div></div>`;
   const skChip2 = isPrimaryKid() ? `<span class="td-streak${doneToday ? ' lit' : ''}" title="${Z(`${streak} days in a row`, `連續 ${streak} 日`)}">🔥 <b>${streak}</b></span>` : '';
   $app.innerHTML = `
   <main class="pad stack today${kid ? '' : ' calm'}" data-view="home" style="flex:1">
@@ -3840,7 +3840,7 @@ async function renderHome() {
     t('tdAdd', () => testDialog()); t('tdDict', () => allow('sched') && testWizard('dict')); t('tdBook', (e) => go({ name: 'book', bookId: e.dataset.bk })); t('tdMist', () => go({ name: 'mistakes' })); t('tdMock', () => go({ name: 'pick', mode: 'mock' })); }
   ['addTest3', 'addTest4'].forEach((id) => { const a = document.getElementById(id); if (a) a.onclick = () => testDialog(); });
   { const t = (id, f) => { const e = document.getElementById(id); if (e) e.onclick = () => f(e); };
-    t('tdAddT', () => testDialog()); t('tdAdd2', () => testDialog()); t('qpAdd', () => testDialog()); t('tdEdit', () => todayEdit(TD_MODS, tdCfg));
+    t('tdAddT', () => testDialog()); t('tdAdd2', () => testDialog()); t('qpAdd', () => testDialog()); t('tdHw', () => go({ name: 'homework' })); t('tdEdit', () => todayEdit(TD_MODS, tdCfg));
     $app.querySelectorAll('[data-qp]').forEach((b) => (b.onclick = () => { const f = QUICK_RUNS[b.dataset.qp]; if (f) f(); }));
     $app.querySelectorAll('[data-ws]').forEach((b) => (b.onclick = () => { const R = WEAK_RUNS || []; if (b.dataset.ws === 'all') { if (R.all) R.all(); } else { const f = R[+b.dataset.ws]; if (f) f(); } }));
     const sk = document.getElementById('tdStreak');
