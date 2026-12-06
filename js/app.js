@@ -8640,9 +8640,9 @@ async function renderProgress(PO = {}) {
   const sumSec = `<section class="pv-sec pv-sumsec"><div class="pv-h"><h2 class="h-info">${PT('Your week at a glance', '本週一覽')}${ib('howGlance', PT('What’s in this summary?', '這個總結有甚麼？'))}</h2><span>${PT('The big picture first. Tap anything for the details.', '先看大局，按任何一項看詳情。')}</span></div>${sumHTML}${how('howGlance', PT('What’s in this summary?', '這個總結有甚麼？'), '')}</section>`;
   // DEV: the new order (goals, what Buddy noticed, this week, subjects, is it working), switchable with the current page
   // DEV: who reads it. Student view on Progress (simple for primary, full for secondary); parent view in the parent dashboard
-  const PMODE = PO.parent ? 'parent' : DEV ? localStorage.getItem('pb.prog') || 'student' : 'old', PNEW = PMODE === 'new', PPAR = PMODE === 'parent', PSTU = PMODE === 'student';
+  const PMODE = PO.parent ? 'parent' : DEV ? localStorage.getItem('pb.prog') || 'v2' : 'v2', PNEW = PMODE === 'new', PPAR = PMODE === 'parent', PSTU = PMODE === 'student';
   const AUD = localStorage.getItem('pb.aud') || 'auto', PRI = PSTU && (AUD === 'pri' || (AUD === 'auto' && isPrimaryKid())), YOU = PSTU;
-  const pvDev = DEV ? `<div class="cb-dev"><b>DEV preview: Progress</b><span>Same data. Only you see this.</span><div class="cb-modes">${[['student', 'Student view'], ['parent', 'Parent view'], ['new', 'New order'], ['old', 'Current']].map(([k, t]) => `<button class="btn-sm ${PMODE === k ? 'primary' : ''}" data-pvmode="${k}">${t}</button>`).join('')}</div>${PSTU ? `<div class="cb-modes">${[['auto', `Auto (${isPrimaryKid() ? 'primary' : 'secondary'})`], ['pri', 'Primary'], ['sec', 'Secondary']].map(([k, t]) => `<button class="btn-sm ${AUD === k ? 'primary' : ''}" data-pvaud="${k}">${t}</button>`).join('')}</div>` : ''}</div>` : '';
+  const pvDev = DEV ? `<div class="cb-dev"><b>DEV preview: Progress</b><span>Same data. Only you see this.</span><div class="cb-modes">${[['v2', 'New page'], ['student', 'Student view'], ['parent', 'Parent view'], ['new', 'New order'], ['old', 'Current']].map(([k, t]) => `<button class="btn-sm ${PMODE === k ? 'primary' : ''}" data-pvmode="${k}">${t}</button>`).join('')}</div>${PSTU ? `<div class="cb-modes">${[['auto', `Auto (${isPrimaryKid() ? 'primary' : 'secondary'})`], ['pri', 'Primary'], ['sec', 'Secondary']].map(([k, t]) => `<button class="btn-sm ${AUD === k ? 'primary' : ''}" data-pvaud="${k}">${t}</button>`).join('')}</div>` : ''}</div>` : '';
   // DEV: the parent view. Four questions a parent asks, one clear answer each: are they doing it,
   // will they be ready, is it working, is anything going wrong (and what can I do)
   let parBody = '';
@@ -8729,15 +8729,83 @@ async function renderProgress(PO = {}) {
     newBody = `${sumSec}${goalsSec}<div id="pv-s3">${sec3}</div><div id="pv-s2">${s2}</div><div id="pv-s5">${sec5}</div>`;
   }
 
+  // ---------- 7 Dec 2026: the Progress page, redesigned ----------
+  // Five questions, each answered once: how did this week go, am I ready for my tests, what has Buddy noticed,
+  // how much of each book do I know, is it working, and am I keeping it up. Growth first; red only for tests behind.
+  let v2Body = '';
+  if (PMODE === 'v2') {
+    const nm = (local.name || '').trim(), you = nm || PT('You', '你');
+    // 1. the week, as a story
+    const days7 = new Set(local.log.filter((e) => e.t >= t0 - 6 * DAY).map((e) => dayStart(e.t))).size, q7 = local.log.filter((e) => e.q && e.t >= t0 - 6 * DAY).length;
+    const chW = new Set(local.log.filter((e) => e.q && e.t >= t0 - 6 * DAY).map((e) => String(e.q).split(':').slice(0, 2).join(':'))).size;
+    const SKI2 = streakInfo(new Set(local.log.map((e) => dayStart(e.t))), t0), sk = SKI2.n;
+    const nextT = tests.steps.find((p) => p.left >= 0);
+    const story = !local.log.length ? PT('Practise a few chapters and your progress shows up here.', '練習幾個章節後，你的進度就會在這裏出現。')
+      : [q7 ? PT(`${you} answered ${q7} question${q7 === 1 ? '' : 's'} this week${rising.length ? ` and ${rising[0]} is getting stronger` : ''}.`, `${you}本週答了 ${q7} 題${rising.length ? `，${rising[0]}越來越強` : ''}。`) : PT('No practice yet this week.', '本週還未練習。'),
+        nextT ? PT(`Next up: the ${nextT.x.name} ${leftText(nextT.left)}.`, `下一個：「${nextT.x.name}」${leftText(nextT.left)}。`) : ''].filter(Boolean).join(' ');
+    const wkFrom = new Date(t0 - 6 * DAY).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' }), wkTo = new Date(t0).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' });
+    const tri = (n, lab, cls) => `<div class="p2-n ${cls}"><b>${n}</b><span>${lab}</span></div>`;
+    const storyHTML = `<section class="p2-story"><small>${PT('This week', '本週')} · ${wkFrom} – ${wkTo}</small><p>${esc(story)}</p>
+      <div class="p2-nums">${tri(chW, PT(`chapter${chW === 1 ? '' : 's'} practised`, '個章節練習過'), 'g')}${tri(D.longTerm || 0, PT('remembered a week later', '一星期後仍記得'), 'b')}${tri(`🔥 ${sk}`, PT(`day${sk === 1 ? '' : 's'} in a row`, '日連續'), 'o')}</div></section>`;
+    // 2. tests: one card each; same pace model and status as Today
+    const tCards = [];
+    for (const p of tests.steps.filter((q) => q.left >= 0)) {
+      const P = await testPace(p), when = fmtDay(testDay(p.x));
+      const st = p.ready == null ? 'none' : !P || !P.total ? (p.ready >= 100 ? 'ok' : 'none') : P.need > P.per ? 'behind' : 'ok';
+      const lab = { ok: PT('On track', '進度理想'), behind: PT('Behind', '落後'), none: PT('Not started', '未開始') }[st];
+      const reasons = p.ready == null ? '' : testPoints(p, chOf(p).length ? chOf(p) : p.book ? MB.get(p.book.id).chapters : [], TEST_AIM, P ? P.est : p.ready, st === 'behind' ? 'risk' : 'ok');
+      const bar = p.ready == null ? `<p class="p2-mut">${PT('Add the textbook so Buddy can track this test.', '加入課本，Buddy 便可追蹤這個測驗。')}</p>`
+        : `<div class="p2-bar"><i style="width:${p.ready}%"></i>${P && P.est > p.ready ? `<em style="left:${p.ready}%;width:${P.est - p.ready}%"></em>` : ''}<s></s></div>
+          <div class="p2-bl"><span><b>${p.ready}%</b> ${PT('ready now', '現在')}</span>${P && P.total ? `<span>${PT(`about <b>${P.est}%</b> by test day at this pace`, `照現時步伐，考試當日約 <b>${P.est}%</b>`)}</span>` : ''}<span>${PT('goal 100%', '目標 100%')}</span></div>`;
+      tCards.push({ st, html: `<details class="p2-test ${st}"${tCards.length ? '' : ' open'}><summary><span class="p2-tt"><b data-raw>${esc(p.x.name)}</b><small>${when} · ${leftText(p.left)}${p.ready != null ? ` · ${p.ready}% ${PT('ready', '準備')}` : ''}</small></span><em class="p2-pill ${st}">${lab}</em></summary>
+        <div class="p2-tb">${bar}${reasons}</div></details>` });
+    }
+    const testsHTML = `<section class="p2-card"><div class="p2-h"><h2>${PT('My tests', '我的測驗')}</h2>${btn(`+ ${PT('Add a test', '加入測驗')}`, () => testDialog(), 'linkbtn p2-hb')}</div>
+      ${tCards.length ? tCards.map((x) => x.html).join('') : `<p class="p2-mut">${PT('No test coming up. Add one and Buddy plans every day until it.', '未有快將來臨的測驗。加入一個，Buddy 會安排每天的準備。')}</p>`}</section>`;
+    // 3. what Buddy noticed: compact (tag, title and its button); tap to open the proof and why it matters
+    const notHTML = ordered.length ? `<section class="p2-card"><div class="p2-h"><h2 class="h-info">${PT('What Buddy has noticed', 'Buddy 的觀察')}${ib('howNotP', PT('Where do these come from?', '這些從哪裡來？'))}</h2><span>${PT('tap one for more', '按一下看詳情')}</span></div>
+      <div class="p2-not">${ordered.map((c, i) => c.html.replace('class="pv-ins', `class="pv-ins p2-ins${i >= 4 ? ' p2-hid' : ''}`)).join('')}</div>
+      ${ordered.length > 4 ? `<button class="pbtn p2-more" data-p2more>${PT(`Show ${ordered.length - 4} more`, `顯示其餘 ${ordered.length - 4} 項`)}</button>` : ''}</section>` : '';
+    // 4. subjects: a chapter map per book — one square per chapter, coloured by how well it's known; tap for the chapter
+    const sq = (b, c, i) => { const k = fresh(c) ? 'n' : c.pct >= 80 ? 's' : c.pct >= 50 ? 'g' : 'b';
+      return btn(`<span>${i + 1}</span>`, () => chapterSheet(b, c), `p2-sq ${k}" title="${esc(chName(c.unit))} · ${fresh(c) ? PT('not started', '未開始') : c.pct + '%'}" aria-label="${esc(chName(c.unit))}, ${fresh(c) ? PT('not started', '未開始') : c.pct + '%'}`); };
+    const lvOf = (b) => lv.find(([lab]) => lab === sname(b) || lab === b.title);
+    const subjBooks = (RH.some((x) => x.used) ? RH.filter((x) => x.used) : RH).slice(0, 8);
+    const mapHTML = subjBooks.map((x) => { const b = x.b, chs = MB.get(b.id).chapters, strong = chs.filter((c) => !fresh(c) && c.pct >= 80).length, L = lvOf(b);
+      const lvT = L ? (() => { const t10 = (v) => Math.max(0, Math.min(10, Math.round(((v - 1) / 3) * 100) / 10)); const arrow = L[2] === 'rising' ? ' ▲' : L[2] === 'dipping' ? ' ▼' : ''; return ` · ${PT('level', '程度')} ${t10(L[1]).toFixed(1)}${arrow}`; })() : '';
+      return `<div class="p2-book"><div class="p2-bh"><b data-raw>${esc(sname(b))}</b><span>${PT(`${strong} of ${chs.length} strong`, `${chs.length} 章中 ${strong} 章掌握`)}${lvT}</span></div><div class="p2-sqs">${chs.map((c, i) => sq(b, c, i)).join('')}</div></div>`; }).join('');
+    const subjHTML2 = subjBooks.length ? `<section class="p2-card"><div class="p2-h"><h2 class="h-info">${PT('My subjects', '我的科目')}${ib('howWorkP', PT('How to read this', '怎樣看'))}</h2><span>${PT('tap a chapter', '按章節看詳情')}</span></div>${mapHTML}
+      <div class="p2-key"><span><i class="s"></i>${PT('Strong', '掌握')}</span><span><i class="g"></i>${PT('Getting there', '漸入佳境')}</span><span><i class="b"></i>${PT('Started', '已開始')}</span><span><i class="n"></i>${PT('Not yet', '未開始')}</span></div></section>` : '';
+    // 5. is it working: proof tiles, only the ones with enough data
+    const hard = byL.filter((x) => x.l >= 3), hardN = hard.reduce((a, x) => a + x.n, 0), hardA = hardN ? Math.round(hard.reduce((a, x) => a + x.a * x.n, 0) / hardN) : null;
+    const pTile = (cls, lab, big, sub) => `<div class="p2-pt ${cls}"><small>${lab}</small><b>${big}</b>${sub ? `<span>${sub}</span>` : ''}</div>`;
+    const mk = msubs.filter(([k]) => mBase && mLast && typeof mBase.s[k] === 'number' && typeof mLast.s[k] === 'number').slice(0, 2);
+    const proof = [
+      mk.length ? pTile('good', PT('School marks', '學校成績'), mk.map(([k, l]) => `${esc(String(l).split(' / ')[0])} ${mBase.s[k]} → ${mLast.s[k]}`).join('<br>'), PT('before PrepBuddy → latest', '使用前 → 最近')) : '',
+      ret != null ? pTile('', PT('Remembered days later', '幾日後仍記得'), `${ret}%`, PT(`${D.longTerm || 0} questions for a week or more`, `${D.longTerm || 0} 題記得一星期以上`)) : '',
+      hardA != null && hardN >= 6 ? pTile('', PT('Harder questions right', '較難題目答對'), `${hardA}%`, PT('“use it” and “think it through”, first tries', '「應用」和「深入思考」，第一次作答')) : '',
+      tAcc != null && pAcc != null ? pTile('', PT('Under time pressure', '限時作答'), `${tAcc}%`, PT(`timed tests vs ${pAcc}% in practice`, `限時測驗；平時練習 ${pAcc}%`)) : ''].filter(Boolean);
+    const proofHTML = `<section class="p2-card"><div class="p2-h"><h2>${PT('Is it working?', '有沒有成效？')}</h2><span>${PT('proof it’s paying off', '練習的成果')}</span></div>
+      ${proof.length ? `<div class="p2-proof">${proof.join('')}</div>` : `<p class="p2-mut">${PT('After a couple of weeks of practice, the proof shows up here: what’s remembered, harder questions, and school marks if you add them.', '練習兩星期左右，這裏就會顯示成效：記得多少、較難題目，以及（如有加入）學校成績。')}</p>`}</section>`;
+    // 6. habits: 12-week calendar, the streak (same as the chip), days practised, best time
+    const bestT = bands.length ? `${fmtH(bands[0][0])}–${fmtH(bands[0][0] + 2)}` : '';
+    const habitsHTML = `<section class="p2-card"><div class="p2-h"><h2>${PT('My habits', '我的習慣')}</h2>${bestT ? `<span>${PT(`best time ${bestT}`, `最佳時間 ${bestT}`)}</span>` : ''}</div>
+      <div class="p2-cal">${Array.isArray(calCols) ? calCols.join('') : calCols}</div>
+      <p class="p2-mut">🔥 ${PT(`${sk} day${sk === 1 ? '' : 's'} in a row now, best ever ${Math.max(bestRun, sk)}`, `現在連續 ${sk} 日，最高 ${Math.max(bestRun, sk)} 日`)} · ${PT(`${days28} of the last 28 days`, `過去 28 日中 ${days28} 日`)}</p></section>`;
+    v2Body = `<div class="p2">${storyHTML}<div class="p2-cols"><div class="p2-c">${testsHTML}${notHTML}</div><div class="p2-c">${subjHTML2}${proofHTML}${habitsHTML}</div></div></div>`;
+  }
+
   $app.innerHTML = `
   <main class="pad pgpage pv" data-view="progress" data-raw style="flex:1">
     <div class="pv-top"><div><h1 class="pagetitle" style="margin:0">${PO.parent ? PT('Parent dashboard', '家長主頁') : PT('Progress', '進度')}</h1><p>${PT('How you’re doing, whether it’s working, and what to do next.', '你的學習情況、練習有沒有成效，以及下一步。')}</p></div>
       <div class="pv-topb">${btn(`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg><span>${PT('Weekly report', '每週報告')}</span>`, () => reportDialog(), 'pv-btn primary pv-topbtn')}${PO.parent ? `<button class="pv-btn pv-topbtn" id="pdLock2">🔒 <span>${PT('Lock', '鎖上')}</span></button>` : btn(`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2a5 5 0 0 1 5.5 5"/></svg><span>${PT('Parent dashboard', '家長主頁')}${locked('parent') ? ' 🔒' : ''}</span>`, () => openParent(), 'pv-btn primary pv-topbtn')}</div></div>
-    ${pvDev}${PPAR || PSTU ? parBody : PNEW ? newBody : `${goalPHTML}
+    ${pvDev}${PMODE === 'v2' ? v2Body : PPAR || PSTU ? parBody : PNEW ? newBody : `${goalPHTML}
     ${sumSec}
     <div id="pv-s2">${sec2}</div><div id="pv-s1">${sec1}</div><div id="pv-s3">${sec3}</div><div id="pv-s4">${sec4}</div><div id="pv-s5">${sec5}</div>`}
   </main>`;
   $app.querySelectorAll('[data-pv]').forEach((b) => (b.onclick = (e) => { e.preventDefault(); const f = acts[+b.dataset.pv]; if (f) f(); }));
+  { const mb = $app.querySelector('[data-p2more]'); if (mb) mb.onclick = () => { $app.querySelectorAll('.p2-hid').forEach((x) => x.classList.remove('p2-hid')); mb.remove(); }; }
+  $app.querySelectorAll('.p2-ins').forEach((c) => (c.onclick = (e) => { if (e.target.closest('button, a')) return; c.classList.toggle('open'); }));
   // findings topics: one open at a time, shown under the tiles
   $app.querySelectorAll('[data-pith]').forEach((b) => (b.onclick = () => { const open = b.getAttribute('aria-expanded') !== 'true';
     $app.querySelectorAll('[data-pith]').forEach((x) => x.setAttribute('aria-expanded', 'false')); $app.querySelectorAll('[data-pip]').forEach((x) => (x.hidden = true));
