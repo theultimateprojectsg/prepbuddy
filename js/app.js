@@ -3726,7 +3726,7 @@ async function renderHome() {
   // 6 Dec 2026: Buddy's hello and the streak share one slim card at the top (Buddy's line, this week's flames). It can be
   // closed (✕ or a swipe) and comes back tomorrow; a fresh cheer (a task just finished) brings it back the same day.
   let topHTML = '';
-  if ((local.wkHid !== t0 || tqJust.size) && !tdCfg.hide.includes('week')) {
+  if ((local.topHid !== t0 || tqJust.size) && !tdCfg.hide.includes('week')) {
     const n = streak, hint = !local.swipeHint; if (hint) { local.swipeHint = 1; saveLocal(); }
     const sub = [`${hello}${who ? `, ${who}` : ''}`, n ? Z(`${n} day${n === 1 ? '' : 's'} in a row`, `連續 ${n} 日`) : ''].filter(Boolean).join(' · ');
     topHTML = `<section class="tq-top${tqJust.size ? ' cheer' : ''}${hint ? ' hint' : ''}" id="tdStreak" aria-label="${Z('Buddy and your streak', 'Buddy 和連續紀錄')}"><button class="tq-x" id="tdStreakX" aria-label="${Z('Close', '關閉')}">✕</button>
@@ -3756,7 +3756,7 @@ async function renderHome() {
   { const t = (id, f) => { const e = document.getElementById(id); if (e) e.onclick = () => f(e); };
     t('tdAddT', () => testDialog()); t('tdAdd2', () => testDialog()); t('tdEdit', () => todayEdit(TD_MODS, tdCfg));
     const sk = document.getElementById('tdStreak');
-    if (sk) { const hide = (dx = 0) => { local.wkHid = startOfToday(); saveLocal(); sk.style.transition = 'transform .25s ease, opacity .25s ease'; sk.style.transform = `translateX(${dx >= 0 ? 110 : -110}%)`; sk.style.opacity = '0'; setTimeout(() => sk.remove(), 260); };
+    if (sk) { const hide = (dx = 0) => { local.topHid = startOfToday(); saveLocal(); sk.style.transition = 'transform .25s ease, opacity .25s ease'; sk.style.transform = `translateX(${dx >= 0 ? 110 : -110}%)`; sk.style.opacity = '0'; setTimeout(() => sk.remove(), 260); };
       document.getElementById('tdStreakX').onclick = () => hide(1);
       let x0 = null, dx = 0;
       sk.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; dx = 0; sk.style.transition = 'none'; }, { passive: true });
