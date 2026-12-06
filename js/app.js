@@ -3089,7 +3089,7 @@ async function renderHome() {
   // reviews come before mistakes: they're due today and slip if they wait
   if (due.length > 10) cands.push({ key: 'rv', icon: 'review', t: Z('Go over 10 questions from before', '溫習 10 題舊題目'), s: Z(`${due.length} due · the rest over the next few days · about 6 min`, `共 ${due.length} 題到期 · 其餘留待之後幾天 · 約 6 分鐘`), attr: 'data-mode="spaced" data-cap="10"', chk: { y: 'rv', n: due.length } });
   else if (due.length) cands.push({ key: 'rv', icon: 'review', t: Z(`Go over ${due.length} question${due.length > 1 ? 's' : ''} from before`, `溫習 ${due.length} 題舊題目`), s: Z(`So you don’t forget · about ${Math.max(2, Math.round(due.length * 0.6))} min`, `鞏固記憶 · 約 ${Math.max(2, Math.round(due.length * 0.6))} 分鐘`), attr: 'data-mode="spaced"', chk: { y: 'rv' } });
-  if (mk) { const n = Math.min(5, mk); cands.push({ key: 'mk', icon: 'mistakes', t: mk > n ? Z(`Fix ${n} of your ${mk} mistakes`, `改正 ${n} 題錯題（共 ${mk} 題）`) : Z(`Fix ${mk} mistake${mk > 1 ? 's' : ''}`, `改正 ${mk} 題錯題`), s: Z('Questions you didn’t get fully right', '未完全答對的題目'), attr: 'id="mistakes"', chk: { y: 'mk', n: mk, k: n } }); }
+  if (mk) { const n = Math.min(5, mk); cands.push({ key: 'mk', icon: 'mistakes', t: mk > n ? Z(`Fix ${n} of your ${mk} mistakes`, `改正 ${n} 題錯題（共 ${mk} 題）`) : Z(`Fix ${mk} mistake${mk > 1 ? 's' : ''}`, `改正 ${mk} 題錯題`), s: Z('Questions you didn’t get fully right', '未完全答對的題目'), attr: 'data-mkgo="1"', chk: { y: 'mk', n: mk, k: n } }); }
   // reviews and mistakes say why they're there (chapter steps already do)
   for (const c of cands) {
     if (c.key === 'mk') { c.tag = ['mistakes', Z(`${mk} mistakes`, `${mk} 題錯題`)]; c.s = Z('Quickest way to win marks back', '最快拿回分數的方法'); c.why = Z('Questions you got wrong. Fixing them is the quickest way to win marks back.', '你答錯的題目。改正它們是最快拿回分數的方法。'); }
@@ -3131,7 +3131,9 @@ async function renderHome() {
       return n >= 3 && (finished || n >= Math.max(8, sessionSize())); }
     return false;
   };
-  const steps = M.steps.map((st) => ({ ...st, done: isDone(st), now: cands.find((c) => c.key === st.key) || (st.attr ? { t: st.t, s: st.s, attr: st.attr, why: st.why, tag: st.tag } : null) }));
+  // a task once done stays done for the day: more mistakes or new reviews later don't reopen a finished plan
+  { let ch = false; M.steps.forEach((st) => { if (!st.doneAt && isDone(st)) { st.doneAt = Date.now(); ch = true; } }); if (ch) saveLocal(); }
+  const steps = M.steps.map((st) => ({ ...st, done: !!st.doneAt || isDone(st), now: cands.find((c) => c.key === st.key) || (st.attr ? { t: st.t, s: st.s, attr: st.attr, why: st.why, tag: st.tag } : null) }));
   // nothing done yet and a step no longer applies (e.g. a test was added or changed after the plan was made): remake today's plan
   if (!steps.some((x) => x.done) && M.steps.some((st) => !st.u && !cands.some((c) => c.key === st.key)) && !renderHome.remade) { renderHome.remade = true; local.mission = null; saveLocal(); try { return await renderHome(); } finally { renderHome.remade = false; } }
   let firstOpen = steps.findIndex((x) => !x.done && x.now);
@@ -3828,7 +3830,7 @@ async function renderHome() {
   const pr = document.getElementById('progress'); if (pr) pr.onclick = () => go({ name: 'progress' });
   const mr = document.getElementById('moreready'); if (mr) mr.onclick = () => go({ name: 'progress' });
   $app.querySelectorAll('.today-week .mrowb[data-book]').forEach((b) => (b.onclick = () => go({ name: 'book', bookId: b.dataset.book })));
-  const mkb = document.getElementById('mistakes'); if (mkb) mkb.onclick = () => go({ name: 'mistakes' });
+  $app.querySelectorAll('[data-mkgo], [id="mistakes"]').forEach((b) => (b.onclick = () => go({ name: 'mistakes' }))); // every Start for the mistakes task (the big one and the small one)
   const ct = document.getElementById('continue');
   // older saved missions: start the chapter the step names (its key), not whatever was practised last
   if (ct) ct.onclick = async () => { const st = M.steps.find((x) => String(x.attr || '').includes('id="continue"')), m = st && String(st.key).match(/^u:(.+):([^:]+)$/);
