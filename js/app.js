@@ -3797,9 +3797,9 @@ async function renderHome() {
       if (tTests.length === 1) return { book: tTests[0].book, units: tTests[0].units };
       const bks = books.filter((b) => (b.units || []).length);
       const items = [...tTests.map((p) => ({ icon: subjectTile(p.book.subject, 36, p.book.title), t: p.x.name, s: `${when(p)} · ${sjB(p.book)} · ${Z(`${p.units.length} chapter${p.units.length === 1 ? '' : 's'}`, `${p.units.length} 章`)}${p.ready != null ? ` · ${p.ready}% ${Z('ready', '準備')}` : ''}`, book: p.book, units: p.units })),
-        ...bks.filter((b) => !tTests.some((p) => p.book.id === b.id) || tTests.length > 1).map((b) => ({ icon: subjectTile(b.subject, 36, b.title), t: tTests.length ? Z(`Another subject: ${sjB(b)}`, `其他科目：${sjB(b)}`) : sjB(b), s: shortTitle(b.title), book: b, units: null }))];
+        ...(tTests.length ? [] : bks.map((b) => ({ icon: subjectTile(b.subject, 36, b.title), t: sjB(b), s: shortTitle(b.title), book: b, units: null })))]; // with tests set up, only the tests; with none, the subjects
       if (items.length === 1) return items[0];
-      return chooseOne(title, tTests.length > 1 ? Z('Your tests come first', '測驗排最先') : '', items);
+      return chooseOne(title, tTests.length > 1 ? Z('Nearest test first', '最近的測驗排最先') : Z('No tests set up: pick a subject', '未有測驗：選一科'), items);
     };
     const practised = async (b) => { try { const m = await bookMastery(b); const u = m.chapters.filter((c) => c.pct > 0 || c.learned).map((c) => c.unit); return u.length ? u : b.units.slice(0, 3); } catch (e) { return b.units.slice(0, 3); } };
     QUICK_RUNS = {
