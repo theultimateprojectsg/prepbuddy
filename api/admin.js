@@ -4,6 +4,7 @@
 // optional GITHUB_REPO (default theultimateprojectsg/prepbuddy) and GITHUB_BRANCH (default main).
 //
 // actions:
+//   { action: 'ref_list' | 'ref_get' | 'ref_read' | 'ref_profile' | 'ref_save' | 'ref_remove' }  the private reference shelf (lib/refs.js)
 //   { action: 'check' }                                  -> { ok, github }
 //   { action: 'blob', content (base64) }                 -> { sha }      one file at a time (keeps requests small)
 //   { action: 'publish', entry, files: [{ path, sha }] } -> { ok, commit } adds/replaces the book in library/catalog.json
@@ -71,7 +72,14 @@ module.exports = async (req, res) => {
     let body = req.body;
     if (!body || typeof body !== 'object') { const chunks = []; for await (const c of req) chunks.push(c); body = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}'); }
     let out;
-    if (body.action === 'check') out = { ok: true, github: !!process.env.GITHUB_TOKEN, repo: REPO() };
+    const REFS = require('../lib/refs');
+    if (body.action === 'ref_list') out = { refs: await REFS.list() };
+    else if (body.action === 'ref_get') out = { ref: await REFS.get(body.id) };
+    else if (body.action === 'ref_read') { const r = await REFS.readPages(body.meta || {}, (Array.isArray(body.pages) ? body.pages : []).slice(0, 6)); out = r; }
+    else if (body.action === 'ref_profile') out = await REFS.profile(body.meta || {}, Array.isArray(body.questions) ? body.questions : [], body.info || []);
+    else if (body.action === 'ref_save') out = { entry: await REFS.save(body.ref) };
+    else if (body.action === 'ref_remove') { await REFS.remove(body.id); out = { ok: true }; }
+    else if (body.action === 'check') out = { ok: true, github: !!process.env.GITHUB_TOKEN, repo: REPO() };
     else if (body.action === 'blob') {
       if (typeof body.content !== 'string' || !body.content) throw err(400, 'No file content.');
       const b = await gh('/git/blobs', { method: 'POST', body: { content: body.content, encoding: 'base64' } });

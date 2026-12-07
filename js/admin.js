@@ -53,9 +53,9 @@ function renderLogin(msg) {
 
 /* ---------- the library ---------- */
 // Admin sections, each with its own address (admin.html#families etc.), so Back and bookmarks work.
-const NAV = [['overview', 'Overview'], ['families', 'Families'], ['updates', 'Weekly updates'], ['numbers', 'Numbers'], ['feedback', 'Feedback'], ['library', 'Library'], ['reports', 'Reports']];
+const NAV = [['overview', 'Overview'], ['families', 'Families'], ['updates', 'Weekly updates'], ['numbers', 'Numbers'], ['feedback', 'Feedback'], ['library', 'Library'], ['refs', 'References'], ['reports', 'Reports']];
 const route = () => { const h = (location.hash || '').slice(1); return h === 'pilot' ? 'overview' : NAV.some(([k]) => k === h) ? h : 'overview'; };
-function home() { const r = route(); if (r === 'library') return renderLibrary(); if (r === 'reports') return renderReports(); return renderPilot(null, r); }
+function home() { const r = route(); if (r === 'refs') return renderRefs(); if (r === 'library') return renderLibrary(); if (r === 'reports') return renderReports(); return renderPilot(null, r); }
 const setHash = (h) => { if (location.hash !== h) { try { history.pushState(null, '', h); } catch (e) {} } };
 window.addEventListener('popstate', () => { if (pw) home(); });
 let navBadge = {};
@@ -65,7 +65,7 @@ function shell(active, body) {
     <nav class="adm-nav" aria-label="Admin sections">${NAV.map(([k, l]) => `<a href="#${k}" data-nav="${k}" class="${k === active ? 'on' : ''}" ${k === active ? 'aria-current="page"' : ''}>${l}${navBadge[k] ? `<i>${navBadge[k]}</i>` : ''}</a>`).join('')}</nav>
     <button class="link adm-out" id="out">Sign out</button></div>
   <div class="adm-body">${body}</div>`;
-  app.querySelectorAll('[data-nav]').forEach((a) => (a.onclick = (e) => { e.preventDefault(); const k = a.dataset.nav; setHash('#' + k); if (k === 'library') renderLibrary(); else if (k === 'reports') renderReports(); else renderPilot(null, k); }));
+  app.querySelectorAll('[data-nav]').forEach((a) => (a.onclick = (e) => { e.preventDefault(); const k = a.dataset.nav; setHash('#' + k); if (k === 'refs') renderRefs(); else if (k === 'library') renderLibrary(); else if (k === 'reports') renderReports(); else renderPilot(null, k); }));
   $('out').onclick = () => { sessionStorage.removeItem(PW_KEY); pw = ''; PILOT = null; renderLogin(); };
   const cur = app.querySelector('.adm-nav .on'); if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   window.scrollTo(0, 0);
@@ -1478,3 +1478,108 @@ async function starterFor(book, replace = false, only = null, pending = true) {
 
 if (pw) adminApi({ action: 'check' }).then(() => home()).catch(() => { pw = ''; renderLogin(); });
 else renderLogin();
+
+
+/* ---------- 7 Dec 2026: References (private reference shelf) ----------
+   Past papers, assessment books, mock and practice papers PrepBuddy owns. The PDF is read in this browser, a few pages at a
+   time; the AI lists each question (topic, type, marks, difficulty, wording) and then writes a profile (exam format, topic
+   weights, style notes). Only that is saved, in the PRIVATE pilot repo. Students never see any of it. */
+const RKIND = { exam: 'School exam', mock: 'Prelim / mock exam', assess: 'Assessment book', practice: 'Practice paper' };
+const RSUBJ = ['Maths', 'Science', 'English', 'Chinese'];
+const RLEVEL = ['P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'S1', 'S2', 'S3'];
+function renderRefs(msg) {
+  setHash('#refs');
+  shell('refs', `<header><h1>References</h1></header>
+  <div class="card"><h2>Add a reference</h2>
+    <p class="hint" style="margin:0">A past paper, assessment book, mock or practice paper PrepBuddy owns. Buddy reads it to learn how this level is tested: the paper's format, which topics carry the marks, and how questions are worded. It's kept in the private repo and never shown to students; only what Buddy read is saved, not the PDF.</p>
+    <div class="grid2">
+      <label>PDF<input type="file" id="rf-file" accept="application/pdf"></label>
+      <label>Title<input id="rf-title" placeholder="e.g. 2024 SA2 P5 Maths, Nanyang"></label>
+      <label>Level<select id="rf-level">${RLEVEL.map((x) => `<option ${x === 'P5' ? 'selected' : ''}>${x}</option>`).join('')}</select></label>
+      <label>Subject<select id="rf-subj">${RSUBJ.map((x) => `<option>${x}</option>`).join('')}</select></label>
+      <label>Type<select id="rf-kind">${Object.entries(RKIND).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></label>
+      <label>Country<select id="rf-country"><option value="SG">Singapore</option><option value="HK">Hong Kong</option></select></label>
+      <label>Pages (optional)<input id="rf-pages" placeholder="e.g. 1-24 (blank = all)"></label>
+    </div>
+    <div><button class="btn" id="rf-go">Read it</button></div>
+    <div id="rf-prog" hidden><div class="progress"><i id="rf-bar" style="width:0%"></i></div><p class="hint" id="rf-st" style="margin:6px 0 0"></p></div>
+    ${msg ? `<div class="ok">${esc(msg)}</div>` : ''}
+  </div>
+  <div class="card" id="rf-list"><h2>On the shelf</h2><p class="muted" style="margin:0">Loading…</p></div>`);
+  $('rf-go').onclick = readRef;
+  loadRefs();
+}
+async function loadRefs() {
+  const box = $('rf-list'); if (!box) return;
+  let refs; try { refs = (await adminApi({ action: 'ref_list' })).refs || []; } catch (e) { box.innerHTML = `<h2>On the shelf</h2><div class="err">${esc(e.message)}</div>`; return; }
+  if (!refs.length) { box.innerHTML = '<h2>On the shelf</h2><p class="muted" style="margin:0">Nothing yet. Add a past paper above.</p>'; return; }
+  const groups = {}; refs.forEach((r) => (groups[`${r.level} ${r.subject}`] = groups[`${r.level} ${r.subject}`] || []).push(r));
+  box.innerHTML = `<h2>On the shelf</h2>${Object.entries(groups).sort().map(([g, rs]) => `<h3 style="margin-top:8px">${esc(g)} <span class="muted" style="font-weight:400">· ${rs.length}</span></h3>
+    ${rs.map((r) => `<div class="row"><div class="meta"><b>${esc(r.title)}</b><span>${esc(RKIND[r.kind] || r.kind)} · ${r.country} · ${r.questions} questions · ${r.pages || '?'} pages · ${new Date(r.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</span></div>
+      <div class="acts"><button class="link" data-rv="${esc(r.id)}">View</button><button class="link red" data-rx="${esc(r.id)}">Remove</button></div></div>`).join('')}`).join('')}`;
+  box.querySelectorAll('[data-rv]').forEach((b) => (b.onclick = () => viewRef(b.dataset.rv)));
+  box.querySelectorAll('[data-rx]').forEach((b) => (b.onclick = async () => { if (!confirm('Remove this reference? What Buddy read from it is deleted.')) return; try { await adminApi({ action: 'ref_remove', id: b.dataset.rx }); loadRefs(); } catch (e) { alert(e.message); } }));
+}
+const rangeOf = (txt, n) => { const m = String(txt || '').match(/^\s*(\d+)\s*[-–]\s*(\d+)\s*$/); if (!m) return [1, n]; return [Math.max(1, +m[1]), Math.min(n, +m[2])]; };
+async function readRef() {
+  const f = $('rf-file').files[0]; if (!f) return alert('Choose a PDF first.');
+  const meta = { title: $('rf-title').value.trim() || f.name.replace(/\.pdf$/i, ''), level: $('rf-level').value, subject: $('rf-subj').value, kind: $('rf-kind').value, country: $('rf-country').value };
+  const go = $('rf-go'), st = $('rf-st'), bar = $('rf-bar'); go.disabled = true; $('rf-prog').hidden = false;
+  const say = (t, pct) => { st.textContent = t; if (pct != null) bar.style.width = `${Math.round(pct)}%`; };
+  try {
+    const pdfjs = await import('../vendor/pdf.min.mjs'); pdfjs.GlobalWorkerOptions.workerSrc = new URL('../vendor/pdf.worker.min.mjs', import.meta.url).href;
+    const pdf = await pdfjs.getDocument({ data: await f.arrayBuffer(), isEvalSupported: false }).promise;
+    const [a, z] = rangeOf($('rf-pages').value, pdf.numPages);
+    // each page: its text, and a picture when there's little text (scanned papers) or a diagram-heavy page
+    const pages = [];
+    for (let i = a; i <= z; i++) {
+      say(`Opening page ${i} of ${z}…`, 5 + 15 * (i - a) / Math.max(1, z - a));
+      const pg = await pdf.getPage(i); const tc = await pg.getTextContent(); const text = tc.items.map((x) => x.str).join(' ').replace(/\s+/g, ' ').trim();
+      let img = null;
+      if (text.length < 400) { const v1 = pg.getViewport({ scale: 1 }), vp = pg.getViewport({ scale: Math.min(2, 1100 / v1.width) }); const c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+        const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); await pg.render({ canvasContext: ctx, viewport: vp }).promise; img = c.toDataURL('image/jpeg', 0.7); c.width = c.height = 0; }
+      pg.cleanup(); pages.push({ n: i, text: text.slice(0, 8000), img });
+    }
+    // a few pages per request: 3 with pictures, 6 text-only
+    const batches = []; let cur = [];
+    for (const p of pages) { cur.push(p); const imgs = cur.filter((x) => x.img).length; if (imgs >= 3 || cur.length >= 6) { batches.push(cur); cur = []; } }
+    if (cur.length) batches.push(cur);
+    let qs = [], answers = [], info = [];
+    for (let b = 0; b < batches.length; b++) {
+      say(`Reading pages ${batches[b][0].n}–${batches[b][batches[b].length - 1].n} (${b + 1} of ${batches.length})…`, 20 + 65 * b / batches.length);
+      let r; for (let t = 0; t < 2; t++) { try { r = await adminApi({ action: 'ref_read', meta, pages: batches[b] }); break; } catch (e) { if (t) throw e; } }
+      qs.push(...(r.questions || []).map((q) => ({ ...q, page: batches[b][0].n }))); answers.push(...(r.answers || [])); if (r.paper_info) info.push(r.paper_info);
+    }
+    // answers from the answer key go onto their questions
+    const key = (n, sec) => `${String(sec || '').toLowerCase().replace(/\s+/g, '')}|${String(n).replace(/[^0-9a-z()]/gi, '')}`;
+    const amap = new Map(answers.map((x) => [key(x.number, x.section), x.answer])), anum = new Map(answers.map((x) => [String(x.number).replace(/[^0-9a-z()]/gi, ''), x.answer]));
+    qs = qs.map((q) => (q.answer ? q : { ...q, answer: amap.get(key(q.number, q.section)) || anum.get(String(q.number).replace(/[^0-9a-z()]/gi, '')) || '' }));
+    if (!qs.length) throw new Error('No questions were found on those pages.');
+    say(`Found ${qs.length} questions. Writing the profile…`, 88);
+    const prof = await adminApi({ action: 'ref_profile', meta, questions: qs, info }); delete prof.usage;
+    const id = `${meta.level}-${meta.subject}-${meta.kind}-${Date.now().toString(36)}`.toLowerCase().replace(/[^a-z0-9-]/g, '');
+    say('Saving to the private repo…', 96);
+    await adminApi({ action: 'ref_save', ref: { id, ...meta, pages: z - a + 1, questions: qs, info, profile: prof, at: Date.now() } });
+    bar.style.width = '100%';
+    renderRefs(`Read “${meta.title}”: ${qs.length} questions. Open it below to check what Buddy learnt.`);
+    setTimeout(() => viewRef(id), 300);
+  } catch (e) { say('', null); alert(`Couldn’t read it: ${e.message}`); go.disabled = false; }
+}
+async function viewRef(id) {
+  const box = document.createElement('div');
+  box.style.cssText = 'position:fixed;inset:0;z-index:50;background:rgba(20,28,60,.45);display:flex;align-items:center;justify-content:center;padding:16px';
+  box.innerHTML = '<div class="card" style="max-width:860px;width:100%;max-height:90vh;overflow:auto;margin:0"><p class="hint">Loading…</p></div>';
+  document.body.appendChild(box); box.onclick = (e) => { if (e.target === box) box.remove(); };
+  let r; try { r = (await adminApi({ action: 'ref_get', id })).ref; } catch (e) { box.firstChild.innerHTML = `<div class="err">${esc(e.message)}</div>`; return; }
+  const P = r.profile || {}, F = P.exam_format || {}, qs = r.questions || [];
+  const byType = {}; qs.forEach((q) => (byType[q.type] = (byType[q.type] || 0) + 1));
+  const ans = qs.filter((q) => q.answer).length;
+  box.firstChild.innerHTML = `<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><h2 style="margin:0">${esc(r.title)}</h2><p class="hint" style="margin:4px 0 0">${esc(r.level)} ${esc(r.subject)} · ${esc(RKIND[r.kind] || r.kind)} · ${esc(r.country)} · ${qs.length} questions (${Object.entries(byType).map(([k, v]) => `${v} ${k}`).join(', ')}) · ${ans} with answers</p></div><button class="link" id="rv-x">Close</button></div>
+    ${F.sections && F.sections.length ? `<h3>Exam format${F.duration_min ? ` · ${F.duration_min} min` : ''}${F.total_marks ? ` · ${F.total_marks} marks` : ''}</h3><div class="pl-tablewrap"><table class="pl-table pl-mini"><tr><th>Section</th><th>Type</th><th>Questions</th><th>Marks each</th><th>Marks</th></tr>${F.sections.map((x) => `<tr><td>${esc(x.name)}${x.instructions ? `<small>${esc(x.instructions)}</small>` : ''}</td><td>${esc(x.type || '')}</td><td>${x.count ?? ''}</td><td>${esc(x.marks_each || '')}</td><td>${x.marks_total ?? ''}</td></tr>`).join('')}</table></div>` : ''}
+    ${(P.topic_weights || []).length ? `<h3>Topics by weight</h3><div class="pl-feats">${P.topic_weights.slice(0, 15).map((t) => `<div><span>${esc(t.topic)}</span><i style="background:#E3E8F2;border-radius:4px;height:8px"><b style="display:block;height:100%;width:${Math.min(100, t.share)}%;background:var(--accent);border-radius:4px"></b></i><b>${Math.round(t.share)}%</b></div>`).join('')}</div>` : ''}
+    ${P.difficulty_mix ? `<p class="hint">Difficulty: ${['easy', 'medium', 'hard'].map((k) => `${k} ${Math.round(P.difficulty_mix[k] || 0)}%`).join(' · ')}</p>` : ''}
+    ${(P.command_words || []).length ? `<h3>Command words</h3><p class="hint" style="margin:0">${P.command_words.map(esc).join(' · ')}</p>` : ''}
+    ${(P.style_notes || []).length ? `<h3>How questions are written</h3><ul style="margin:0;padding-left:20px;line-height:1.6;font-size:14px">${P.style_notes.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+    <details><summary style="cursor:pointer;font-weight:600;margin-top:8px">All ${qs.length} questions</summary>${qs.map((q) => `<div class="rq"><p><b>${esc(q.section ? q.section + ' · ' : '')}Q${esc(q.number)}</b> <span class="tag">${esc(q.type)}</span> ${q.marks ? `<span class="tag">${q.marks}m</span>` : ''} <span class="tag">d${q.difficulty || '?'}</span> <span class="muted">${esc(q.topic)}</span>${q.has_diagram ? ' <span class="tag warn">diagram</span>' : ''}</p><p style="white-space:pre-wrap">${esc(q.text)}</p>${q.answer ? `<p class="muted">Answer: ${esc(q.answer)}</p>` : ''}</div>`).join('')}</details>`;
+  box.querySelector('#rv-x').onclick = () => box.remove();
+}
