@@ -1985,7 +1985,9 @@ async function renderHomeworkChat(hw) {
   const photos = await store.get(`hwimg:${hw.id}`, []);
   hw.qst = hw.qst || {}; if (hw.cur !== undefined) hw.msgs.forEach((m) => { if (m.q === undefined) m.q = hw.cur; }); // older chats: keep them under the question they were on
   const st = (i) => hw.qst[i] || (hw.qst[i] = { step: null, steps: null, name: '', hints: 0, done: false, stars: 0 });
-  const qName = (q, i) => String(q.label || i + 1).replace(/[.．、。)）]+$/, '') || String(i + 1);
+  const qName = (q, i) => { const m = String(q.label || '').match(/^\s*[(（]?[0-9A-Za-z一二三四五六七八九十甲乙丙丁①-⑳]+[)）]?(?:\s*\([a-z]{1,3}\))?/); return (m ? m[0].trim() : '').replace(/[.．、。]+$/, '') || String(i + 1); };
+  const qText = (t) => tutorMd(String(t).replace(/\[[^\]]*(cut off|partly visible|partly cut|unclear|can['’]t read|cannot read|illegible|not visible)[^\]]*\]/gi, '…'))
+    .replace(/\[((?:picture|diagram|image|photo|drawing|table|graph|chart|圖)[^\]]*)\]/gi, '<span class="hwq-pic">🖼️ $1</span>');
   const bubble = (m) => { // Buddy's words, with any "Example:" line in its own box
     const parts = []; let buf = [];
     String(m.text).split('\n').forEach((ln) => { if (/^\s*(example|例子)\s*[:：]/i.test(ln)) { if (buf.length) parts.push(['t', buf.join('\n')]); buf = []; parts.push(['x', ln.replace(/^\s*(example|例子)\s*[:：]\s*/i, '')]); } else buf.push(ln); });
@@ -2001,7 +2003,7 @@ async function renderHomeworkChat(hw) {
     <div class="topbar"><button class="backbtn" id="back">${ICON.back}<span>${HW('Homework', '功課')}</span></button><span style="font-weight:600;font-size:16px" data-raw>${esc(hw.title || '')}</span></div>
     <main class="hwchat hw2" id="hwchat" data-view="homework" data-raw style="flex:1">
       <div class="hw3-l"><div class="hwt-row">${photos.length ? `<button class="hwt-ph" data-zoom="0" aria-label="${HW('Open the photo', '打開相片')}"><img src="${photos[0]}" alt=""></button>` : ''}${tabs}</div>
-      ${q ? `<section class="hwq ${S.done ? 'dn' : ''}"><small>${HW(`Question ${esc(qName(q, cur))}`, `第 ${esc(qName(q, cur))} 題`)}${hw.subject ? ` · <span data-raw>${esc(hw.subject)}</span>` : ''}</small><div class="hwq-x">${tutorMd(q.text)}</div>
+      ${q ? `<section class="hwq ${S.done ? 'dn' : ''}"><small>${HW(`Question ${esc(qName(q, cur))}`, `第 ${esc(qName(q, cur))} 題`)}${hw.subject ? ` · <span data-raw>${esc(hw.subject)}</span>` : ''}</small><div class="hwq-x">${qText(q.text)}</div>
         ${q.student_answer ? `<p class="hwq-a">${HW('Your answer', '你的答案')}: <b data-raw>${esc(q.student_answer)}</b></p>` : ''}${S.done ? `<p class="hwq-dn">🎉 ${HW('You did it!', '你做到了！')}${S.stars ? ` +${S.stars} ⭐` : ''}</p>` : tracker}</section>`
       : `<section class="hwq"><small>${HW(`${hw.questions.length} question${hw.questions.length === 1 ? '' : 's'} found`, `找到 ${hw.questions.length} 題`)}</small><div class="hwq-x">${HW('Pick a question above to start. Try it first, then show me your answer!', '在上面揀一題開始。先自己試，再給我看你的答案！')}</div></section>`}</div>
       <section class="hwpanel">
@@ -12753,9 +12755,18 @@ function tidyMath(text) {
   });
   return out.replace(/(\d)\{,\}(\d)/g, '$1,$2');
 }
+// 7 Dec 2026: a dollar sign in front of an amount ("$200 and spent $50", "costs $4.50.") is money, not the start of a formula
+const MONEY_RE = /\$(?=\d[\d,]*(?:\.\d+)?(?:\s+[A-Za-z\u4e00-\u9fff]|[,;:!?)）]|\.(?!\d)|\s*$))/g;
+function moneyIn(n) {
+  const v = n.nodeValue; MONEY_RE.lastIndex = 0; if (!MONEY_RE.test(v)) return [n];
+  const parts = v.split(MONEY_RE), frag = document.createDocumentFragment(), out = [];
+  parts.forEach((t, i) => { if (i) { const sp = document.createElement('span'); sp.className = 'nomath'; sp.textContent = '$'; frag.appendChild(sp); } if (t) { const tn = document.createTextNode(t); frag.appendChild(tn); out.push(tn); } });
+  n.parentNode.replaceChild(frag, n); return out;
+}
 function tidyMathIn(root) {
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.parentElement && n.parentElement.closest('.nomath,.katex,textarea,script,style,code,pre') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
-  const nodes = []; while (w.nextNode()) nodes.push(w.currentNode);
+  const nodes0 = []; while (w.nextNode()) nodes0.push(w.currentNode);
+  const nodes = nodes0.flatMap((n) => (n.nodeValue.includes('$') && n.parentNode ? moneyIn(n) : [n]));
   for (const n of nodes) { const v = n.nodeValue; if (v.includes('$') || v.includes('{,}')) { const t = tidyMath(v); if (t !== v) n.nodeValue = t; } }
 }
 // Blanks in question text ("52.6 = ? × 10", "□", "[A]") drawn as boxes, so they stand out from the numbers (3 Dec 2026).
