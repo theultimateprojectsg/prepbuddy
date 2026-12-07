@@ -6047,6 +6047,15 @@ main.notes .nbody{background:transparent!important;padding:12px!important;gap:10
 .nrow b{font-size:15px;color:var(--ink);line-height:1.35}.nrow span{font-size:14.5px;color:#4A4A48;line-height:1.5}
 .nrow b p,.nrow span p{margin:0;display:inline}
 .nflow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:8px}.nflow span{background:#E1F5EE;color:#085041;border-radius:8px;padding:4px 9px;font-size:13.5px;font-weight:600}.nflow em{font-style:normal;color:#888780}
+
+/* 7 Dec 2026: no cards inside cards. The chapter is just its gold header bar; the topic cards sit straight on the page */
+main.notes{padding:4px 12px 24px!important}
+main.notes .ncard{background:transparent!important;border:0!important;border-radius:0!important;overflow:visible!important;box-shadow:none!important}
+main.notes .ntitle{background:#FCEBC4!important;border:1.5px solid #EFD9A6;border-radius:16px}
+.ntog{padding:12px 14px!important;font-size:15.5px!important}
+main.notes .nbody{padding:10px 0 4px!important}
+main.notes .ntop,main.notes .nsec{padding:12px 14px!important}
+main.notes .ncard>.nbody{margin:0!important;width:auto!important}main.notes .ncard{padding:0!important}
 </style>
 </head>
 <body>
