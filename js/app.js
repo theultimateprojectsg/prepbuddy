@@ -4587,26 +4587,26 @@ function renderSettings(sec) {
     sec = null;
     const sub = {
       child: [local.name, gradeNow() ? gradeName(gradeNow()) : ''].filter(Boolean).join(' · ') || PLT('Name, grade, stars', '名字、年級、星星'),
-      parents: PLT('Dashboard and reports · PIN', '家長主頁及報告 · 密碼'),
+      parents: PLT('Reports · PIN', '家長主頁及報告 · 密碼'),
       language: { zh: '中文（繁體）', fr: 'Français', ja: '日本語' }[LANG] || 'English',
       backup: local.backupAt ? BK(`Last backup ${agoWords(local.backupAt)}`, `上次備份：${agoWords(local.backupAt)}`) : BK('No backup yet', '仍未備份'),
       help: local.pilot ? PLT('Tour and feedback', '導覽及意見') : PLT('Plans and help', '計劃及說明'),
-      privacy: PLT('Privacy notice, delete data', '私隱聲明、刪除資料'),
+      privacy: PLT('Notice, delete data', '私隱聲明、刪除資料'),
     };
     const tile = (k, icon, title, s) => `<button class="qtile" data-sec="${k}">${actionTile(icon, 44)}<b>${title}</b><span>${s}</span></button>`;
     const hasHelp = true; // 8 Dec: always shown, since Developer mode lives on this page (after a storage wipe the pilot flag can be missing)
     $app.innerHTML = `
     <main class="pad stack g18 settings" data-view="settings" style="flex:1">
       <div class="greet"><h1 class="pagetitle" style="margin:0">${PLT('Settings', '設定')}</h1><p>${PLT('Set up PrepBuddy for your child and family.', '為孩子和家庭設定 PrepBuddy。')}</p></div>
-      <div class="quick">
+      <div class="quick pr-q">
         ${tile('child', 'child', PLT('Your child', '你的孩子'), esc(sub.child))}
         ${tile('parents', 'parent', PLT('For parents', '家長專區'), sub.parents)}
-        ${starsOn() ? `<button class="qtile" data-sec="stars"><span class="atile" style="width:44px;height:44px;background:#FFE48A" aria-hidden="true">${starSVG(26)}</span><b>${PLT('Star shop', '星星商店')}</b><span>${PLT(`${starState().bal} stars · rewards and badges`, `${starState().bal} 粒星 · 獎勵及徽章`)}</span></button>` : ''}
+        ${starsOn() ? `<button class="qtile" data-sec="stars"><span class="atile" style="width:44px;height:44px;background:#FFE48A" aria-hidden="true">${starSVG(26)}</span><b>${PLT('Star shop', '星星商店')}</b><span>${PLT(`${starState().bal} stars`, `${starState().bal} 粒星 · 獎勵及徽章`)}</span></button>` : ''}
         ${tile('language', 'language', PLT('Language', '語言'), sub.language)}
         ${tile('backup', 'backup', BK('Backup', '備份'), sub.backup)}
         ${hasHelp ? tile('help', 'help', PLT('Help and feedback', '說明及意見'), sub.help) : ''}
         ${tile('privacy', 'privacy', PLT('Privacy and data', '私隱及資料'), sub.privacy)}
-        ${tile('about', 'help', PLT('Why PrepBuddy?', '為甚麼選擇 PrepBuddy？'), PLT('How it compares with a tutor or centre', '與補習老師或補習社比較'))}
+        ${tile('about', 'help', PLT('Why PrepBuddy?', '為甚麼選擇 PrepBuddy？'), PLT('Vs a tutor', '與補習老師或補習社比較'))}
         ${DEV ? tile('usage', 'usage', 'AI usage', 'Cost on this device') : ''}
       </div>
     </main>`;
