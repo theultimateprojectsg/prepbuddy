@@ -1999,7 +1999,7 @@ async function renderHomeworkChat(hw) {
     const tracker = S && S.steps ? `<div class="hwq-trk"><span>${HW(`Step ${S.step} of ${S.steps}`, `第 ${S.step} 步，共 ${S.steps} 步`)}${S.name ? ` · <span data-raw>${esc(S.name)}</span>` : ''}</span><span class="hwq-h" aria-label="${HW(`${S.hints} hints used`, `用了 ${S.hints} 個提示`)}">💡 ${[0, 1, 2].map((k) => `<i class="${k < S.hints ? 'on' : ''}"></i>`).join('')}</span></div>` : '';
     $app.innerHTML = `
     <div class="topbar"><button class="backbtn" id="back">${ICON.back}<span>${HW('Homework', '功課')}</span></button><span style="font-weight:600;font-size:16px" data-raw>${esc(hw.title || '')}</span></div>
-    <main class="hwchat hw2" data-view="homework" data-raw style="flex:1">
+    <main class="hwchat hw2" id="hwchat" data-view="homework" data-raw style="flex:1">
       <div class="hwt-row">${photos.length ? `<button class="hwt-ph" data-zoom="0" aria-label="${HW('Open the photo', '打開相片')}"><img src="${photos[0]}" alt=""></button>` : ''}${tabs}</div>
       ${q ? `<section class="hwq ${S.done ? 'dn' : ''}"><small>${HW(`Question ${esc(qName(q, cur))}`, `第 ${esc(qName(q, cur))} 題`)}${hw.subject ? ` · <span data-raw>${esc(hw.subject)}</span>` : ''}</small><div class="hwq-x">${tutorMd(q.text)}</div>
         ${q.student_answer ? `<p class="hwq-a">${HW('Your answer', '你的答案')}: <b data-raw>${esc(q.student_answer)}</b></p>` : ''}${S.done ? `<p class="hwq-dn">🎉 ${HW('You did it!', '你做到了！')}${S.stars ? ` +${S.stars} ⭐` : ''}</p>` : tracker}</section>`
@@ -2011,8 +2011,8 @@ async function renderHomeworkChat(hw) {
         ${hwChat.error ? `<p class="hint" style="margin:0;color:var(--miss-dark)">${esc(hwChat.error)}</p>` : ''}
         ${S && S.done && cur < hw.questions.length - 1 ? `<button class="btn hw-next" data-help="${cur + 1}">${HW(`Next: question ${esc(qName(hw.questions[cur + 1], cur + 1))}`, `下一題：第 ${esc(qName(hw.questions[cur + 1], cur + 1))} 題`)} ›</button>` : ''}
       </section>
-      ${q && !S.done ? `<div class="hwacts">${[['💡', HW('Hint', '提示'), HW('Give me a hint', '給我提示')], ['🧩', HW('Example', '例子'), HW('Explain it with an example', '用例子解釋')], ['✅', HW('Check mine', '檢查我的'), HW('Check my answer', '檢查我的答案')]].map(([i, l, say]) => `<button class="hwa" data-say="${esc(say)}" ${hwChat.busy ? 'disabled' : ''}><span aria-hidden="true">${i}</span>${l}</button>`).join('')}</div>` : ''}
-      <form class="hwform" id="hwform"><input id="hwq" class="input" placeholder="${HW('Type your answer…', '輸入你的答案…')}" autocomplete="off" ${hwChat.busy ? 'disabled' : ''}><button class="btn" ${hwChat.busy ? 'disabled' : ''}>${HW('Send', '傳送')}</button></form>
+      <div class="hwfoot">${q && !S.done ? `<div class="hwacts">${[['💡', HW('Hint', '提示'), HW('Give me a hint', '給我提示')], ['🧩', HW('Example', '例子'), HW('Explain it with an example', '用例子解釋')], ['😕', HW('I’m stuck', '我不會'), HW('I’m still stuck. Can we go through it step by step?', '我還是不會。可以一步步教我嗎？')]].map(([i, l, say]) => `<button class="hwa" data-say="${esc(say)}" ${hwChat.busy ? 'disabled' : ''}><span aria-hidden="true">${i}</span>${l}</button>`).join('')}</div>` : ''}
+      <form class="hwform" id="hwform"><input id="hwq" class="input" placeholder="${HW('Type your answer…', '輸入你的答案…')}" autocomplete="off" ${hwChat.busy ? 'disabled' : ''}><button class="btn" ${hwChat.busy ? 'disabled' : ''}>${HW('Send', '傳送')}</button></form></div>
     </main>`;
     renderMath($app);
     const log = document.getElementById('hwlog'); if (log && log.lastElementChild) log.lastElementChild.scrollIntoView({ block: 'nearest' });
