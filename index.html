@@ -5967,6 +5967,27 @@ body.fb-min main.qpaper{padding-bottom:calc(150px + env(safe-area-inset-bottom))
 .dl2-f span{color:#5F5E5A}.dl2-f b{color:var(--ink)}
 .dl2-sel{font:inherit;font-size:14px;font-weight:700;color:var(--ink);border:0;background:transparent;text-align:right}
 .dl2-del{align-self:center;color:#A32D2D!important;font-size:13.5px}
+
+/* 7 Dec 2026: dictation pages in the app's warm look */
+.dl3-hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;background:#FFF8E8;border:1.5px solid #EFD9A6;border-radius:22px;padding:14px}
+.dl3-bub{position:relative;background:#fff;border:1.5px solid #EFD9A6;border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;font-size:14px;line-height:1.45}
+.dl3-bub::before{content:'';position:absolute;left:-8px;top:50%;width:14px;height:14px;background:#fff;border-left:1.5px solid #EFD9A6;border-bottom:1.5px solid #EFD9A6;transform:translateY(-50%) rotate(45deg)}
+.dl3-bub b{font-size:16px}.dl3-bub span{color:#5F5E5A}
+.dictpage .hw-list{display:flex;flex-direction:column;gap:10px}
+.dictpage .dl-item{flex-wrap:wrap;background:#FFF8E8!important;border:1.5px solid #EFD9A6!important;border-radius:18px!important;padding:10px 12px!important;box-shadow:none!important}
+.dl3-day{flex-basis:100%;font-size:12.5px;font-weight:700;color:#854F0B;margin-bottom:2px}
+.dictpage .dl-item .hw-ic{background:#fff!important;border:1.5px solid #EFD9A6;border-radius:12px}
+.dictpage .dl-item [data-edit]{background:#fff!important;border:1.5px solid #EFD9A6!important;border-radius:999px!important}
+.dictrun .dl-mode{background:#FFF1D2!important;border:1.5px solid #EFD9A6;border-radius:14px}
+.dictrun .dl-mode button.on{background:#fff!important;color:var(--ink)!important;box-shadow:0 1px 0 #EFD9A6}
+.dictrun .dl-play{background:#FFF8E8!important;border:1.5px solid #EFD9A6!important;border-radius:22px!important;box-shadow:0 8px 24px rgba(160,110,20,.08)}
+.dl3-say{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:15px;font-weight:600;color:#633806;align-self:stretch}
+.dictrun .dl-big{background:#FAC775!important;color:#412402!important;box-shadow:0 6px 0 #EF9F27!important;border-radius:28px!important}
+.dictrun .dl-ctrls .btn-sm{background:#fff!important;border:1.5px solid #EFD9A6!important}
+.dictrun .dl-type{border:1.5px solid #EFD9A6!important;background:#fff}
+.dictrun .dl-ans{background:#fff!important;border:1.5px solid #EFD9A6!important;border-radius:18px!important}
+.dictrun .dl-ans.ok{background:#E1F5EE!important;border-color:#9FE1CB!important}.dictrun .dl-ans.no{background:#FCEBEB!important;border-color:#F7C1C1!important}
+.dictpage .dl-done{background:#FFF8E8;border:1.5px solid #EFD9A6;border-radius:22px;padding:18px}
 </style>
 </head>
 <body>

@@ -2630,11 +2630,12 @@ async function renderDictation(id, sub) {
   ${backTop({name:'home'}, 'Today')}
   <main class="pad stack g18 dictpage" data-view="dictation" data-raw style="flex:1">
     <h1 class="pagetitle">${DT('Dictation', '默書')}</h1>
-    <section class="hw-hero">${buddySVG('happy', 56)}<div><b>${DT('I read the words, you write them.', '我讀，你寫。')}</b>
-      <span>${DT('Add this week’s dictation or spelling list. I read each one aloud in Cantonese, Putonghua, English, French or Japanese. Write it down, then check. Words you miss come back next time.', '加入今個星期的默書或串字。我會用粵語、普通話、英文、法文或日文逐個讀出來，你寫低再對答案。寫錯的會在下次再出現。')}</span></div></section>
+    <section class="dl3-hero"><span class="dl3-bud" aria-hidden="true">${buddySVG('happy', 56)}</span><div class="dl3-bub"><b>${DT('I read the words, you write them.', '我讀，你寫。')}</b>
+      <span>${DT('Snap this week’s list. I’ll read each word aloud, you write it, then we check. Words you miss come back next time.', '拍下今個星期的默書範圍。我逐個讀出來，你寫低再對答案。寫錯的會在下次再出現。')}</span></div></section>
     <button class="btn" id="dnew">+ ${DT('Add a dictation list', '加入默書')}</button>
     ${lists.length ? `<div class="hw-list">${lists.slice().reverse().map((x) => { const m = missed(x), last = (x.runs || []).slice(-1)[0];
-      return `<div class="dl-item"><button class="dl-main" data-run="${x.id}"><span class="hw-ic">${actionIcon('dictation', 22)}</span><span class="hw-it"><b data-keep>${esc(x.title)}</b><small>${DL[x.lang][LANG === 'zh' ? 0 : 1]} · ${x.items.length} ${DT('items', '項')}${last ? ` · ${DT('last', '上次')} ${last.g}/${last.n}` : ''}${m ? ` · <span class="dl-miss">${DT(`${m} to practise`, `${m} 個要再練`)}</span>` : ''}</small></span><span class="dl-go">▶</span></button>
+      const sd = (local.sched || []).find((y) => y.kind === 'dict' && y.L === x.id && testLeft(y) >= 0), sdt = sd ? new Date(testDay(sd)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' }) : '';
+      return `<div class="dl-item">${sdt ? `<span class="dl3-day">📅 ${DT(`Dictation ${sdt}`, `默書：${sdt}`)}</span>` : ''}<button class="dl-main" data-run="${x.id}"><span class="hw-ic">${actionIcon('dictation', 22)}</span><span class="hw-it"><b data-keep>${esc(x.title)}</b><small>${DL[x.lang][LANG === 'zh' ? 0 : 1]} · ${x.items.length} ${DT('items', '項')}${last ? ` · ${DT('last', '上次')} ${last.g}/${last.n}` : ''}${m ? ` · <span class="dl-miss">${DT(`${m} to practise`, `${m} 個要再練`)}</span>` : ''}</small></span><span class="dl-go">▶</span></button>
         <button class="btn-sm quiet" data-edit="${x.id}">${DT('Edit', '修改')}</button></div>`; }).join('')}</div>`
       : `<div class="card mk-empty">${buddySVG('think', 64)}<div class="stack g6"><b>${DT('No dictation lists yet', '還沒有默書')}</b><span class="muted">${DT('Snap or type this week’s spelling list. I’ll read each word aloud, you write it, then we check together.', '拍下或輸入這星期的默書範圍。我會逐個讀出，你寫下來，然後一起核對。')}</span></div></div>`}
   </main>`;
@@ -2756,6 +2757,7 @@ function runDictation(L) {
     <main class="pad stack g18 dictrun" data-view="dictation" data-raw style="flex:1">
       <div class="seg dl-mode" role="radiogroup" aria-label="${DT('How to answer', '作答方式')}"><button role="radio" class="${R.mode === 'paper' ? 'on' : ''}" data-mode="paper">${DT('Write on paper', '寫在紙上')}</button><button role="radio" class="${R.mode === 'type' ? 'on' : ''}" data-mode="type">${DT('Type it', '打字')}</button></div>
       <section class="dl-play">
+        <p class="dl3-say">${buddySVG('listen', 34)}<span>${R.shown ? DT('Let’s check it.', '我們來對答案。') : R.mode === 'type' ? DT('Listen, then type what you hear.', '聽清楚，然後打出你聽到的。') : DT('Listen, then write it on paper.', '聽清楚，然後寫在紙上。')}</span></p>
         <button class="dl-big" id="play" aria-label="${DT('Read it aloud', '朗讀')}">🔊</button>
         <div class="dl-ctrls"><button class="btn-sm" id="again1">${DT('Again', '再聽一次')}</button><button class="btn-sm" id="slow">${DT('Slowly', '慢一點')}</button></div>
         ${L.res[i] && L.res[i].due ? `<span class="dl-tag">${DT('You missed this last time', '上次寫錯了')}</span>` : ''}
