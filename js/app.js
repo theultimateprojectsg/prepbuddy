@@ -3772,11 +3772,23 @@ async function renderHome() {
     const kindW = (st) => st.kind === 'test' ? Z('Chapter test', '章節測驗') : st.kind === 'mixed' ? Z('Mock exam', '模擬考試') : st.kind === 'mistakes' ? Z('Fix mistakes', '改正錯題') : st.diff ? Z('Harder questions', '較深題目') : Z('Practise', '練習');
     const PILL = { ok: ['ok', Z('On track', '進度理想')], new: ['new', Z('Not started', '未開始')], behind: ['behind', Z('Behind', '落後')], ready: ['ok', Z('Ready', '已準備好')] };
     const openId = renderHome.tqOpen && up.some((q) => q.x.id === renderHome.tqOpen) ? renderHome.tqOpen : (up.find((q) => paces[q.x.id]) || up.find((q) => (q.x.kind || 'test') !== 'dict') || {}).x?.id;
-    const tk = (q) => { const dict = (q.x.kind || 'test') === 'dict', r = q.ready, P = paces[q.x.id], d = new Date(testDay(q.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' }), pl = P && PILL[P.st], y = P && P.catchUp[0];
-      const head = `<button class="tqc-h" ${dict ? `data-dictrow="${esc(q.x.id)}"` : `data-tqopen="${esc(q.x.id)}"`}><span class="tqc-cd ${q.left <= 1 ? 'last' : q.left <= 7 ? 'wk' : ''}">${q.left ? `<b>${q.left}</b><small>${q.left === 1 ? Z('day', '天') : Z('days', '天')}</small>` : `<b class="sm">${Z('Today', '今天')}</b>`}</span>
+    // 7 Dec 2026: dictations get the same card as tests: % of words written right last time, a status pill, and the next step
+    const dictP = (x) => { const L = x.L && (local.dict || []).find((y) => y.id === x.L); if (!L) return { st: 'nolist' };
+      const n = L.items.length, tried = L.items.filter((_, i) => L.res && L.res[i] && L.res[i].n).length, known = L.items.filter((_, i) => L.res && L.res[i] && L.res[i].n && !L.res[i].due).length;
+      const miss = L.items.filter((_, i) => L.res && L.res[i] && L.res[i].due).length, pct = n ? Math.round(100 * known / n) : 0, last = (L.runs || []).slice(-1)[0], left = testLeft(x);
+      const idle = last ? Math.floor((Date.now() - last.t) / DAY) : 99;
+      const st = !tried ? 'new' : pct >= 100 ? 'ready' : (left <= 3 && pct < 70) || idle >= 3 ? 'behind' : 'ok';
+      const part = miss && tried === n; return { L, n, known, miss, part, pct, st, mins: Math.max(3, Math.round((part ? miss : n) * 0.4)) }; };
+    const tk = (q) => { const dict = (q.x.kind || 'test') === 'dict', DP = dict ? dictP(q.x) : null, r = dict ? (DP.L && DP.st !== 'new' ? DP.pct : null) : q.ready, P = paces[q.x.id], d = new Date(testDay(q.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' }), pl = dict ? (DP.st === 'nolist' ? ['new', Z('No list yet', '未有範圍')] : PILL[DP.st]) : P && PILL[P.st], y = P && P.catchUp[0];
+      const head = `<button class="tqc-h" data-tqopen="${esc(q.x.id)}"><span class="tqc-cd ${q.left <= 1 ? 'last' : q.left <= 7 ? 'wk' : ''}">${q.left ? `<b>${q.left}</b><small>${q.left === 1 ? Z('day', '天') : Z('days', '天')}</small>` : `<b class="sm">${Z('Today', '今天')}</b>`}</span>
         <span class="tqc-t"><b data-raw>${esc(q.x.name)}</b><small>${esc(d)}${r != null ? ` · ${Z(`${r}% ready`, `準備 ${r}%`)}` : dict ? ` · ${Z('Dictation', '默書')}` : ''}</small></span>${pl ? `<span class="tqc-pill ${pl[0]}">${pl[1]}</span>` : '<span class="tqc-go">›</span>'}</button>`;
       const editB = `<button class="pbtn ic" data-tedit3="${esc(q.x.id)}" aria-label="${Z('Edit or delete this test', '修改或刪除這個測驗')}" title="${Z('Edit or delete', '修改或刪除')}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button>`;
-      if (dict) return `<div class="tqc">${head}</div>`;
+      if (dict) { const body = DP.st === 'nolist' ? `<p class="tqc-note">${Z('Snap the list your teacher gave you and Buddy reads each word aloud for practice.', '拍下老師給你的默書範圍，Buddy 會逐個讀出來讓你練習。')}</p>
+          <button class="tqc-next" data-dictrow="${esc(q.x.id)}"><span class="tqc-nx">${Z('Next', '下一步')}</span><b>📷 ${Z('Snap the list', '拍下範圍')}</b><em>1 min</em><span class="tqc-start">${Z('Start', '開始')}</span></button><div class="tqc-btns">${editB}</div>`
+        : `<div class="tqc-tlw tqc-dtl"><div class="tqc-wk2"><small>${Z(`Words right: <b>${DP.known}</b> of ${DP.n}`, `寫對：<b>${DP.known}</b>／${DP.n}`)}</small><i><b style="width:${DP.pct}%"></b></i></div><span class="tqc-ics">${editB}</span></div>
+          <button class="tqc-next" data-dictrun="${esc(DP.L.id)}"><span class="tqc-nx">${Z('Next', '下一步')}</span><b data-raw>${DP.st === 'ready' ? Z('Quick run-through', '快速溫習') : DP.part ? Z(`${DP.miss} missed word${DP.miss === 1 ? '' : 's'}`, `寫錯的 ${DP.miss} 個`) : DP.miss ? Z(`Whole list, missed ones first`, '整個範圍，寫錯的先做') : Z('Whole list', '整個範圍')}</b><em>${DP.mins} min</em><span class="tqc-start">${Z('Start', '開始')}</span></button>
+          ${DP.st === 'behind' ? `<p class="tqc-note cheer">💪 ${Z('A quick practice today and these words will stick!', '今天練習一次，就會記得這些詞語！')}</p>` : ''}`;
+        return `<div class="tqc ${q.x.id === openId ? 'open' : ''}" data-tqc="${esc(q.x.id)}">${head}<div class="tqc-b">${body}</div></div>`; }
       if (!P) return `<div class="tqc ${q.x.id === openId ? 'open' : ''}" data-tqc="${esc(q.x.id)}">${head.replace('<span class="tqc-go">›</span>', '<span class="tqc-go">›</span>')}<div class="tqc-b"><div class="tqc-btns">${editB}</div></div></div>`;
       const body = P.st === 'ready' ? `<p class="tqc-note">${Z('Every chapter is done. Short reviews keep it fresh.', '每一章都完成了。做些溫習保持記憶。')}</p><div class="tqc-btns">${editB}</div>` : `
         ${(() => { // 5 Dec 2026 (Philip: "what does 115 / 385 min mean?"): a timeline instead of numbers. Today → ready (flag) → test,
@@ -3933,6 +3945,7 @@ async function renderHome() {
   }
   $app.querySelectorAll('[data-cgoal]').forEach((b) => (b.onclick = () => go({ name: 'goals' })));
   // 7 Dec 2026: a dictation in Coming up opens its word list (or sets one up from the teacher's list), not the goals page
+  $app.querySelectorAll('[data-dictrun]').forEach((b) => (b.onclick = () => go({ name: 'dictation', id: b.dataset.dictrun, sub: 'run' })));
   $app.querySelectorAll('[data-dictrow]').forEach((b) => (b.onclick = () => { const x = (local.sched || []).find((y) => y.id === b.dataset.dictrow); const L = x && x.L && (local.dict || []).find((y) => y.id === x.L);
     if (L) return go({ name: 'dictation', id: L.id }); if (x) { local.dictLink = x.id; saveLocal(); } go({ name: 'dictation', id: 'new' }); }));
   $app.querySelectorAll('[data-addst]').forEach((b) => (b.onclick = () => { const x = adds[+b.dataset.addst]; if (!x) return; addStep(x); toast(Z(`Added: ${x.lab}`, `已加入：${x.lab}`)); renderHome().then(() => { const li = $app.querySelector(`.tq-n[data-skey="${CSS.escape(x.key)}"]`); if (li) li.scrollIntoView({ block: 'center', behavior: 'smooth' }); }); }));
