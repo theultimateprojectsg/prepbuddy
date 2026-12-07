@@ -6729,7 +6729,7 @@ function notesHTML(u, n) {
   return `<h2 class="ntitle" data-raw><button class="ntog" aria-expanded="true">${esc(u.title)}<span aria-hidden="true">▾</span></button></h2>
     <div data-raw class="nbody">
     ${(n.remember || []).length || kt.length ? `<div class="ntop">${(n.remember || []).length ? `<div class="nrem"><small>${LANG === 'zh' ? '記住' : 'Remember'}</small>${n.remember.map((r) => `<div><i aria-hidden="true">✓</i><span>${tutorMd(r).replace(/^<p>|<\/p>$/g, '')}</span></div>`).join('')}</div>` : ''}
-      ${kt.length ? `<div class="nkts">${kt.map((k, i) => `<button class="nkt-c" data-kt="${i}" aria-expanded="false">${esc(k.term)}</button>`).join('')}</div><p class="nkt-m" hidden></p>` : ''}</div>` : ''}
+      ${kt.length ? `<div class="nkts">${kt.map((k, i) => `<button class="nkt-c" data-kt="${i}" data-t="${esc(k.term)}" data-m="${esc(k.meaning)}" aria-expanded="${i === 0}">${esc(k.term)}</button>`).join('')}</div><p class="nkt-m"><b>${esc(kt[0].term)}</b>: ${esc(kt[0].meaning)}</p>` : ''}</div>` : ''}
     ${n.sections.map((s, i) => `<div class="nsec"><h3><i>${i + 1}</i>${esc(s.heading)}</h3>
       ${(s.steps || []).length >= 2 ? `<div class="nflow">${s.steps.map((x) => `<span>${esc(x)}</span>`).join('<em aria-hidden="true">→</em>')}</div>` : ''}
       ${s.points.map(row).join('')}</div>`).join('')}
@@ -6753,8 +6753,8 @@ async function renderNotes(bookId) {
   document.getElementById('printn').onclick = () => window.print();
   // chapters fold: the first is open, the rest open with a tap
   $app.querySelector('main.notes').addEventListener('click', (e) => { const k = e.target.closest('.nkt-c');
-    if (k) { const box = k.closest('.ntop'), m = box.querySelector('.nkt-m'), was = k.getAttribute('aria-expanded') === 'true'; box.querySelectorAll('.nkt-c').forEach((x) => x.setAttribute('aria-expanded', 'false'));
-      const sec = k.closest('.ncard'), u = units.find((x) => sec && sec.id === `n-${x.id}`); getNotes(book, u).then((n) => { const t = (n.key_terms || [])[+k.dataset.kt]; if (!t || was) { m.hidden = true; return; } k.setAttribute('aria-expanded', 'true'); m.innerHTML = `<b>${esc(t.term)}</b>: ${esc(t.meaning)}`; m.hidden = false; }); return; } });
+    if (k) { const box = k.closest('.ntop'), m = box.querySelector('.nkt-m'); box.querySelectorAll('.nkt-c').forEach((x) => x.setAttribute('aria-expanded', String(x === k)));
+      m.innerHTML = `<b>${esc(k.dataset.t)}</b>: ${esc(k.dataset.m)}`; return; } });
   $app.querySelector('main.notes').addEventListener('click', (e) => { const b = e.target.closest('.ntog'); if (!b) return; const c = b.closest('.ncard'); const shut = !c.classList.contains('shut'); c.classList.toggle('shut', shut); b.setAttribute('aria-expanded', String(!shut)); });
   // one quick-look card at the top while notes are still being written (not when they're saved already)
   // 7 Dec 2026: the quick-look card is only for the wait before anything shows; once the first chapter's notes appear it goes
