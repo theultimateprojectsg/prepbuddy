@@ -4118,21 +4118,28 @@ const titleRow = (h1) => `<div class="ttl-row">${h1}${gearBtn()}</div>`; // main
 function renderPractice() {
   const T = practiceTiles(), Z = (en, zh) => (LANG === 'zh' ? zh : en);
   const pick = (ids) => ids.map((k) => T[k] || '').join('');
+  // 8 Dec (Alicia): Practice shows every ability Buddy has, for when Today is done or a kid wants to explore.
+  // Small tiles (icon and name) in five groups so most of it fits on one screen.
+  const mc = mistakeCount(), sec = (t, sub, body) => (body.trim() ? `<section class="pr-sec"><div class="pr-h"><h2>${t}</h2><span>${sub}</span></div><div class="quick pr-q">${body}</div></section>` : '');
+  const tile = (id, ic, t, d, extra = '') => `<button class="qtile" id="${id}" title="${d}">${actionTile(ic, 44)}<b>${t}</b><span>${d}</span>${extra}</button>`;
   $app.innerHTML = `
-  <main class="pad stack g18" data-view="practice" style="flex:1">
-    <div class="greet" style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div><h1 class="pagetitle" style="margin:0">${Z('Practice', '練習')}</h1><p>${Z('Every way to practise, in one place.', '所有練習方式，都在這裡。')}</p></div>${gearBtn()}</div>
-    <section class="stack g10"><div class="sect-head"><h2>${Z('Study tools', '學習工具')}</h2></div><div class="quick">
-      ${hwOn() ? pick(['hwgo']) : ''}
-      <button class="qtile" id="notesgo">${actionTile('notes', 44)}<b>${Z('Revision notes', '溫習筆記')}</b><span>${Z('Key points for each chapter', '每一章的重點')}</span></button>
-      <button class="qtile" id="cardsgo">${actionTile('flashcards', 44)}<b>${Z('Flashcards', '閃卡')}</b><span>${Z('Quick-fire recall', '快速記憶')}</span></button>
-      <button class="qtile" id="questionsgo">${actionTile('practise', 44)}<b>${Z('Practice questions', '練習題')}</b><span>${Z('Pick a book, then chapters', '選課本，再選章節')}</span></button>
-      ${pick(['mock', 'weak'])}
-      <button class="qtile" id="mkgo">${actionTile('mistakes', 44)}<b>${Z('Mistake book', '錯題簿')}</b><span>${mistakeCount() ? Z(`${mistakeCount()} to get right`, `${mistakeCount()} 題要改正`) : Z('Nothing to fix right now', '暫時沒有錯題')}</span>${mistakeCount() ? `<span class="qt-badge">${mistakeCount() > 99 ? '99+' : mistakeCount()}</span>` : ''}</button>
-      ${pick(['ssago'])}</div>
-      ${(local.worksheets || []).length ? `<button class="weekstrip" id="worksheets"><span class="wt"><b>Mark a printed worksheet</b><span>Enter the answers you wrote on paper</span></span><span aria-hidden="true" style="color:var(--accent);font-weight:700">›</span></button>` : ''}
-</section>
-    <section class="stack g10"><div class="sect-head"><h2>${Z('Language skills', '語文技能')}</h2></div><div class="quick">${pick(['dictgo', 'wrgo', 'lngo', 'spgo'])}</div></section>
+  <main class="pad stack g14" data-view="practice" style="flex:1">
+    <div class="greet" style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div><h1 class="pagetitle" style="margin:0">${Z('Practice', '練習')}</h1><p>${Z('Everything Buddy can do. Try anything.', 'Buddy 能做的一切，隨你試。')}</p></div>${gearBtn()}</div>
+    ${sec(Z('Learn', '學習'), Z('Understand a chapter', '弄懂一個章節'),
+      tile('notesgo', 'notes', Z('Revision notes', '溫習筆記'), Z('Key points for each chapter', '每一章的重點'))
+      + tile('cardsgo', 'flashcards', Z('Flashcards', '閃卡'), Z('Quick-fire recall', '快速記憶'))
+      + tile('askgo', 'help', Z('Ask Buddy', '問 Buddy'), Z('Explain anything', '解釋任何問題')))}
+    ${sec(Z('Practise', '練習'), Z('Get better, a bit at a time', '一點一點進步'),
+      tile('questionsgo', 'practise', Z('Practice questions', '練習題'), Z('Pick a book, then chapters', '選課本，再選章節'))
+      + `<button class="qtile" data-mode="spaced" data-cap="10" title="${Z('Questions due back today', '今天到期的題目')}">${actionTile('review', 44)}<b>${Z('Quick review', '快速溫習')}</b><span>${Z('Questions due today', '今天到期的題目')}</span></button>`
+      + pick(['weak'])
+      + tile('mkgo', 'mistakes', Z('Mistake book', '錯題簿'), mc ? Z(`${mc} to get right`, `${mc} 題要改正`) : Z('Nothing to fix right now', '暫時沒有錯題'), mc ? `<span class="qt-badge">${mc > 99 ? '99+' : mc}</span>` : ''))}
+    ${sec(Z('Test yourself', '自我測驗'), Z('See if you’re exam-ready', '看看是否準備好考試'),
+      pick(['mock', 'ssago']) + tile('worksheets', 'test', Z('Paper worksheet', '紙本工作紙'), Z('Print it, then mark it here', '列印後在這裏批改')))}
+    ${sec(Z('Language skills', '語文技能'), Z('Read, write, listen, speak', '讀、寫、聽、說'), pick(['dictgo', 'wrgo', 'lngo', 'spgo']))}
+    ${hwOn() ? sec(Z('Homework', '功課'), Z('Stuck on school work?', '功課遇到難題？'), pick(['hwgo'])) : ''}
   </main>${footerHTML()}`;
+  { const a = document.getElementById('askgo'); if (a) a.onclick = () => helperOpen(); }
   bindPracticeTiles(); bindGear();
   // one book: straight to its page; several: ask which book first
   const toBook = async (mode) => { const bs = await getBooks(); if (bs.length === 1) go({ name: 'book', bookId: bs[0].id, focus: mode }); else go({ name: 'chapters', mode }); };

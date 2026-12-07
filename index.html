@@ -6181,6 +6181,18 @@ main.pilotgate .pg-box{background:#FFF8E8!important;border:1.5px solid #E3C77E!i
 .p2-par>span{font-size:20px}.p2-par>div{flex:1}.p2-par b{display:block;color:#2B2A55}.p2-par small{font-size:12px;color:#7A6A45}.p2-par>i{font-style:normal;font-size:20px;color:#7A6A45}
 /* 7 Dec: Practice tiles use the warm card */
 main[data-view="practice"] .qtile{background:#FFF8E8!important;border:1.5px solid #E3C77E!important;box-shadow:0 4px 0 #E8D6A8!important}
+/* 8 Dec: Practice = every ability, small tiles in five groups */
+main[data-view="practice"] .pr-sec{display:flex;flex-direction:column;gap:8px}
+main[data-view="practice"] .pr-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+main[data-view="practice"] .pr-h h2{margin:0;font-size:17px}main[data-view="practice"] .pr-h span{font-size:12px;color:#7A6A45}
+main[data-view="practice"] .quick.pr-q{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:7px!important;grid-auto-rows:auto!important}
+main[data-view="practice"] .pr-q .qtile{padding:9px 4px 8px!important;gap:5px!important;align-items:center;text-align:center;border-radius:14px!important;box-shadow:0 3px 0 #E8D6A8!important}
+main[data-view="practice"] .pr-q .qtile .atile{width:36px!important;height:36px!important;margin:0!important}
+main[data-view="practice"] .pr-q .qtile .atile svg{width:21px;height:21px}
+main[data-view="practice"] .pr-q .qtile b{font-size:12px!important;line-height:1.2;overflow-wrap:anywhere}
+main[data-view="practice"] .pr-q .qtile>span:not(.atile):not(.qt-badge):not(.lock-tag){display:none}
+main[data-view="practice"] .pr-q .qt-badge{top:6px!important;right:6px!important}
+@media (min-width:900px){main[data-view="practice"] .quick.pr-q{grid-template-columns:repeat(6,minmax(0,1fr))!important}}
 </style>
 </head>
 <body>
