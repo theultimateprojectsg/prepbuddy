@@ -5865,6 +5865,7 @@ function homeMoments(due) {
 // o: { face, title, sub, bars: [{ lab, from, to, u }], lines: [[icon, text]], main: { label, run }, alt: { label, run }, confetti }
 // Waits for any other pop-up (stars, streak, wins) to close first, so they never stack.
 async function moment(o) {
+  document.querySelectorAll('.cheer-bub').forEach((x) => x.remove()); // 8 Dec: a mid-set cheer ("Halfway there!") mustn't linger behind the results
   const busy = () => document.querySelector('.cdlg-wrap, [aria-modal="true"], dialog[open], .skc-wrap');
   for (let i = 0; i < 90 && busy(); i++) await new Promise((r) => setTimeout(r, 700));
   if (busy()) return;
@@ -12519,6 +12520,7 @@ function starMomentLines(won) {
   return out;
 }
 async function resultMoment(sess, qs, pct, got, total) {
+  document.querySelectorAll('.cheer-bub').forEach((x) => x.remove());
   if (!document.querySelector('main.results')) return;
   const Z = PT, bars = await sessionBars(sess, qs).catch(() => []), missed = qs.filter((q, k) => (sess.got[k] || 0) < marksOf(q)).length, right = qs.length - missed;
   // the main button: the next step of Buddy's plan when this set was one of its steps; back to the chapters when it
@@ -12619,7 +12621,7 @@ async function resultMoment(sess, qs, pct, got, total) {
   return say({ face: great ? 'done' : 'happy', confetti: great || grew, sel: 'main.results', hero, chips, tone: great ? 'great' : ok ? 'ok' : 'tough',
     title: great ? Z('Brilliant set! 🎉', '這組做得很棒！🎉') : ok ? Z('Nice work!', '做得好！') : Z('Tough set: that’s how you learn', '這組有難度，這正是學習的方法'),
     sub: great ? '' : ok ? Z('A few to tidy up and you’re there.', '改正幾題就到位了。') : Z('Every miss shows Buddy exactly what to work on next.', '每一題答錯，都讓 Buddy 知道下一步要練甚麼。'), bars: chBars,
-    lines: [...(boostLast ? [['🏁', Z('That’s everything that can move today. Brilliant work! Come back tomorrow for more.', '今天能進步的都完成了，做得好！明天再來。')]] : []), ...(fixedN ? [['🔧', Z(`${fixedN} fixed! Get ${fixedN === 1 ? 'it' : 'them'} right again in a few days to lock ${fixedN === 1 ? 'it' : 'them'} in.`, `你改正了 ${fixedN} 題錯題。過幾天再答對，就是真正改正了。`)]] : []), ...dropLine, ...(dropLine.length ? [] : keepGoing), ...(wantFix && !dropLine.length ? [['📌', Z(`Fix the ${missed} you missed within ${MK_GRACE} days so they don’t pull this chapter down.`, `在 ${MK_GRACE} 日內改正答錯的 ${missed} 題。不改正的話，這一章的百分比會開始下跌。`)]] : []), ...(() => { const cn = qs.filter((q) => { const m = (local.mistakes || {})[q.id]; return m && !m.done && m.careless && m.t >= Date.now() - 3 * 3600e3; }).length;
+    lines: [...(boostLast ? [['🏁', Z('That’s everything that can move today. Brilliant work! Come back tomorrow for more.', '今天能進步的都完成了，做得好！明天再來。')]] : []), ...(fixedN ? [['🔧', Z(`${fixedN} fixed! Get ${fixedN === 1 ? 'it' : 'them'} right again in a few days to lock ${fixedN === 1 ? 'it' : 'them'} in.`, `你改正了 ${fixedN} 題錯題。過幾天再答對，就是真正改正了。`)]] : []), ...dropLine, ...(dropLine.length ? [] : keepGoing), ...(wantFix && !dropLine.length ? [['📌', starsOn() ? Z(`Fix the ${missed} you missed in the next ${MK_GRACE} days. From tomorrow, each fix earns a star.`, `在 ${MK_GRACE} 日內改正答錯的 ${missed} 題。由明天起，每改正一題得一粒星星。`) : Z(`Fix the ${missed} you missed in the next ${MK_GRACE} days.`, `在 ${MK_GRACE} 日內改正答錯的 ${missed} 題。`)]] : []), ...(() => { const cn = qs.filter((q) => { const m = (local.mistakes || {})[q.id]; return m && !m.done && m.careless && m.t >= Date.now() - 3 * 3600e3; }).length;
       return cn ? [['🔍', Z(`${cn} of your misses look careless: you usually get these right. Slow down and re-read before you answer.`, `有 ${cn} 題錯題看來是粗心：你平時答得對。答題前慢一點，重讀題目。`)]] : []; })(), ...(missed && !wantFix && !dropLine.length ? [['📌', Z(`The ${missed} you missed ${missed === 1 ? 'holds' : 'hold'} this chapter back until you fix ${missed === 1 ? 'it' : 'them'}.`, `答錯的 ${missed} 題會拖慢這一章，改正後就會回升。`)]] : [])],
     ...(() => { const fwd = wantFix ? fix : (lever && lever.main) || (fwdHome ? home : missed ? fix : null);
       return { main: fwd || home, alt: fwd ? out : seeAns, link: missed ? seeAns : null }; })() }); // one way forward (named), one way out; 1–2 misses wait in the mistake book
