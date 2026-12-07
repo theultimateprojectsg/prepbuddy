@@ -6788,7 +6788,7 @@ async function renderCards(bookId, only) {
   if (!only) {
     $app.innerHTML = `<div class="topbar"><button class="backbtn" id="back">${ICON.back}<span>${backLabel('Chapters')}</span></button></div>
     <main class="pad stack g18" style="flex:1;justify-content:center;text-align:center;align-items:center">
-      <div class="spinner" aria-hidden="true"></div><h1 class="display" style="margin:0;font-size:22px">Making your flashcards</h1>
+      <span class="fc-wbud" aria-hidden="true">${buddySVG('think', 72)}</span><h1 class="display" style="margin:0;font-size:22px">Making your flashcards</h1><div class="spinner small" aria-hidden="true"></div>
       <p class="muted" id="cw" style="margin:0;line-height:1.5;max-width:320px">Written from your textbook. The first time takes about 20–40 seconds per chapter.</p><div class="wslot" id="cwait" hidden></div></main>`;
     document.getElementById('back').onclick = () => leaveTo(bookId);
     const stopWait = mountWaitCards(document.getElementById('cwait'), book, units);
@@ -6814,11 +6814,11 @@ function drawCard() {
   $app.innerHTML = `
   <div class="topbar"><button class="backbtn" id="quit" data-kind="cards">${ICON.back}<span>Back</span></button><div class="progress"><i style="width:${Math.round(100 * done / C.total)}%"></i></div><span class="count">${done + 1} / ${C.total}</span></div>
   <main class="pad stack g18" style="flex:1;padding-top:12px">
-    <span class="chip grey" style="align-self:flex-start" data-raw>${esc(c.unit)}</span>
+    <span class="fc-unit" data-raw>${esc(c.unit)}</span>
     <button class="fcard ${C.flipped ? 'flipped' : ''}" id="flip" aria-live="polite" data-hotkey=" ">
-      <span class="fside">${C.flipped ? (LANG === 'zh' ? '答案' : 'Answer') : (LANG === 'zh' ? '問題' : 'Question')}</span>
+      <span class="fc-top"><span class="fc-bud" aria-hidden="true">${buddySVG(C.flipped ? 'done' : 'think', 52)}</span><span class="fside">${C.flipped ? (LANG === 'zh' ? '答案' : 'Answer') : (LANG === 'zh' ? '問題' : 'Question')}</span></span>
       <span class="ffront" data-raw>${esc(c.front)}</span>
-      ${C.flipped ? `<span class="fback" data-raw>${esc(c.back)}</span>` : `<span class="hint">Tap to see the answer</span>`}
+      ${C.flipped ? `<span class="fback" data-raw>${esc(c.back)}</span>` : `<span class="fc-tap">👆 ${LANG === 'zh' ? '按一下看答案' : 'Tap to see the answer'}</span>`}
     </button>
   </main>
   <div class="sheet">
@@ -6841,8 +6841,8 @@ function drawCard() {
 function cardsDone() {
   const missed = C.missed.length;
   $app.innerHTML = `<main class="pad stack g22" style="flex:1">
-    <div class="stack g6"><span class="muted" style="font-size:14px">Flashcards · done</span><span class="score">${C.firstTry.size} / ${C.total}</span><span style="font-size:16px;font-weight:600;color:var(--good)">known first time</span></div>
-    ${missed ? `<p style="margin:0;line-height:1.5;color:var(--text-2)">${missed} card${missed > 1 ? 's' : ''} needed another go. Going through them again helps them stick.</p>` : '<p style="margin:0;line-height:1.5;color:var(--text-2)">You knew every card first time.</p>'}
+    <section class="fc-done"><span aria-hidden="true">${buddySVG(missed ? 'happy' : 'done', 64)}</span><small>${LANG === 'zh' ? '溫習卡 · 完成' : 'Flashcards · done'}</small><span class="score">${C.firstTry.size} / ${C.total}</span><b>${LANG === 'zh' ? '第一次就記得' : 'known first time'}</b>
+    ${missed ? `<p>${missed} card${missed > 1 ? 's' : ''} needed another go. Going through them again helps them stick.</p>` : '<p>You knew every card first time. Brilliant!</p>'}</section>
     <div class="stack g10">
       ${missed ? `<button class="btn" id="redo">Go through the ${missed} I missed</button>` : ''}
       <button class="btn ${missed ? 'ghost' : ''}" id="all">Shuffle all and go again</button>
