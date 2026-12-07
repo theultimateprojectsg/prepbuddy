@@ -8999,7 +8999,31 @@ async function renderProgress(PO = {}) {
     const habitsHTML = `<section class="p2-card"><div class="p2-h"><h2>${PT('My habits', '我的習慣')}</h2>${bestT ? `<span>${PT(`best time ${bestT}`, `最佳時間 ${bestT}`)}</span>` : ''}</div>
       <div class="p2-cal">${Array.isArray(calCols) ? calCols.join('') : calCols}</div>
       <p class="p2-mut">${sk ? `🔥 ${PT(`${sk} day${sk === 1 ? '' : 's'} in a row · `, `連續 ${sk} 日 · `)}` : ''}🏆 ${PT(`best ever ${Math.max(bestRun, sk)} days`, `最高 ${Math.max(bestRun, sk)} 日`)} · ${PT(`practised ${days28} of the last 28 days`, `過去 28 日練習了 ${days28} 日`)}</p></section>`;
-    v2Body = `<div class="p2">${storyHTML}<div class="p2-cols"><div class="p2-c">${testsHTML}${notHTML}</div><div class="p2-c">${subjHTML2}${proofHTML}${habitsHTML}</div></div></div>`;
+    // 7 Dec (Alicia): added alongside the rest, to compare and then delete what isn't wanted.
+    // a. questions right per week, this week against the 3 before
+    const rightIn = (k) => local.log.filter((e) => e.q && e.m && e.g >= e.m && e.t >= t0 - (7 * k + 6) * DAY && e.t < t0 - 7 * k * DAY + DAY).length;
+    const wkR = [3, 2, 1, 0].map(rightIn), wkMax = Math.max(1, ...wkR), dW = wkR[3] - wkR[2];
+    const wkLab = [PT('3 wks ago', '3 週前'), PT('2 wks', '2 週前'), PT('last wk', '上週'), PT('this wk', '本週')];
+    const weekHTML = `<section class="p2-card p2-wk"><div class="p2-wkh"><div class="p2-wkb">${buddySVG(wkR[3] ? 'happy' : 'think', 44)}</div><div><b>${PT(`${wkR[3]} right this week`, `本週答對 ${wkR[3]} 題`)}</b><span>${!wkR[2] && !wkR[3] ? PT('Answer a few questions to start your chart.', '答幾題就會開始記錄。') : dW > 0 ? PT(`${dW} more than last week`, `比上週多 ${dW} 題`) : dW === 0 ? PT('Same as last week', '和上週一樣') : PT(`Last week: ${wkR[2]}. A few sessions catch up.`, `上週：${wkR[2]} 題。練習幾次就追上。`)}</span></div></div>
+      <div class="p2-wkc">${wkR.map((v, i) => `<div class="${i === 3 ? 'now' : ''}"><i style="height:${Math.max(4, Math.round(52 * v / wkMax))}px"></i><b>${v}</b><span>${wkLab[i]}</span></div>`).join('')}</div>
+      <div class="p2-wkt">${juniorLook() && sk ? `<span>🔥 ${PT(`${sk}-day streak`, `連續 ${sk} 日`)}</span>` : ''}${ret != null ? `<span>🧠 ${PT(`Remembers ${ret}% a week later`, `一星期後仍記得 ${ret}%`)}</span>` : ''}</div></section>`;
+    // b. chapters that moved up a level since about a week ago
+    const lvName = (v) => (v == null || v <= 0 ? PT('Not started', '未開始') : v >= 80 ? PT('Strong', '掌握') : v >= 50 ? PT('Getting there', '漸入佳境') : PT('Started', '已開始'));
+    const lvCls = (v) => (v == null || v <= 0 ? 'n' : v >= 80 ? 's' : v >= 50 ? 'g' : 'b');
+    const upList = movers.slice().sort((x, y) => (lvCls(y.c.pct) !== lvCls(y.was) ? 1 : 0) - (lvCls(x.c.pct) !== lvCls(x.was) ? 1 : 0) || y.d - x.d).slice(0, 4);
+    const strongerHTML = `<section class="p2-card"><div class="p2-h"><h2>${PT('Getting stronger', '越來越強')}</h2><span>${PT('since last week', '自上週')}</span></div>
+      ${upList.length ? upList.map((m) => `<div class="p2-upr"><span class="p2-upi">↗</span><div><b data-raw>${esc(chName(m.c.unit))}</b><small data-raw>${esc(sname(m.b))}</small></div>${lvCls(m.c.pct) !== lvCls(m.was) ? `<em class="p2-lv ${lvCls(m.was)}">${lvName(m.was)}</em><i>→</i><em class="p2-lv ${lvCls(m.c.pct)}">${lvName(m.c.pct)}</em>` : `<em class="p2-lv ${lvCls(m.c.pct)}">${m.was || 0}% → ${m.c.pct}%</em>`}</div>`).join('')
+        : `<p class="p2-mut">${PT('Chapters that move up show here. Keep practising!', '進步了的章節會在這裏出現。繼續加油！')}</p>`}</section>`;
+    // c. one bar per subject; open it for each chapter by name
+    const glance = subjBooks.map((x) => { const b = x.b, chs = MB.get(b.id).chapters, n = chs.length || 1;
+      const cnt = (k) => chs.filter((c) => (fresh(c) ? 'n' : lvCls(c.pct)) === k).length, sN = cnt('s'), gN = cnt('g'), bN = cnt('b');
+      return `<details class="p2-gl"><summary><b data-raw>${esc(sname(b))}</b><span class="p2-glb"><i class="s" style="width:${100 * sN / n}%"></i><i class="g" style="width:${100 * gN / n}%"></i><i class="b" style="width:${100 * bN / n}%"></i></span><small>${sN + gN + bN}/${chs.length}</small></summary>
+        <div class="p2-glc">${chs.map((c) => `<div><span data-raw>${esc(chName(c.unit))}</span><em class="p2-lv ${fresh(c) ? 'n' : lvCls(c.pct)}">${fresh(c) ? PT('Not yet', '未開始') : lvName(c.pct)}</em></div>`).join('')}</div></details>`; }).join('');
+    const glanceHTML = subjBooks.length ? `<section class="p2-card"><div class="p2-h"><h2>${PT('My subjects at a glance', '科目一覽')}</h2></div>${glance}
+      <div class="p2-key"><span><i class="s"></i>${PT('Strong', '掌握')}</span><span><i class="g"></i>${PT('Getting there', '漸入佳境')}</span><span><i class="b"></i>${PT('Started', '已開始')}</span></div></section>` : '';
+    // d. the parent things, behind one row
+    const forParHTML = PO.parent ? '' : `<button class="p2-card p2-par" data-p2par><span>👪</span><div><b>${PT('For parents', '家長專區')}</b><small>${PT('Is it working · habits · weekly report', '成效 · 習慣 · 每週報告')}</small></div><i>›</i></button>`;
+    v2Body = `<div class="p2">${storyHTML}${weekHTML}<div class="p2-cols"><div class="p2-c">${strongerHTML}${testsHTML}${notHTML}</div><div class="p2-c">${glanceHTML}${subjHTML2}${proofHTML}${habitsHTML}</div></div>${forParHTML}</div>`;
   }
 
   $app.innerHTML = `
@@ -9011,6 +9035,7 @@ async function renderProgress(PO = {}) {
     <div id="pv-s2">${sec2}</div><div id="pv-s1">${sec1}</div><div id="pv-s3">${sec3}</div><div id="pv-s4">${sec4}</div><div id="pv-s5">${sec5}</div>`}
   </main>`;
   $app.querySelectorAll('[data-pv]').forEach((b) => (b.onclick = (e) => { e.preventDefault(); const f = acts[+b.dataset.pv]; if (f) f(); }));
+  { const pp = $app.querySelector('[data-p2par]'); if (pp) pp.onclick = () => openParent(); }
   { const mb = $app.querySelector('[data-p2more]'); if (mb) mb.onclick = () => { $app.querySelectorAll('.p2-hid').forEach((x) => x.classList.remove('p2-hid')); mb.remove(); }; }
   $app.querySelectorAll('.p2-ins').forEach((c) => (c.onclick = (e) => { if (e.target.closest('button, a')) return; c.classList.toggle('open'); }));
   // findings topics: one open at a time, shown under the tiles

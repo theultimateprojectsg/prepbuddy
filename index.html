@@ -6159,6 +6159,26 @@ body.td-editing .td-plan>.tq-path{opacity:.55}
 .tq-adds[hidden]{display:none!important}
 /* 7 Dec: code, consent and 'Getting your books ready' boxes use the warm card */
 main.pilotgate .pg-box{background:#FFF8E8!important;border:1.5px solid #E3C77E!important;box-shadow:0 4px 0 #E8D6A8,0 10px 24px rgba(120,80,10,.10)!important}
+/* 7 Dec: Progress additions (week chart, getting stronger, subjects at a glance, for parents) */
+.p2-wkh{display:flex;gap:10px;align-items:center}.p2-wkh b{display:block;font-size:17px;color:#2B2A55}.p2-wkh span{font-size:13px;color:#7A6A45}
+.p2-wkb{flex:none;width:48px;height:48px;display:flex;align-items:center;justify-content:center}
+.p2-wkc{display:flex;align-items:flex-end;gap:10px;margin:12px 4px 4px}.p2-wkc>div{flex:1;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px}
+.p2-wkc i{display:block;width:100%;max-width:56px;background:#EBCB7A;border-radius:6px 6px 0 0}.p2-wkc .now i{background:#E0A800}
+.p2-wkc b{font-size:12px;color:#2B2A55}.p2-wkc span{font-size:11px;color:#7A6A45;white-space:nowrap}.p2-wkc .now span{color:#2B2A55;font-weight:600}
+.p2-wkt{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.p2-wkt:empty{display:none}.p2-wkt span{font-size:12px;background:#fff;border:1px solid #EFD9A6;border-radius:12px;padding:3px 10px;color:#2B2A55}
+.p2-upr{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid #EFD9A6}.p2-upr:first-of-type{border-top:0}
+.p2-upr>div{flex:1;min-width:0}.p2-upr b{display:block;font-size:14px;color:#2B2A55;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.p2-upr small{font-size:12px;color:#7A6A45}
+.p2-upi{color:#1D9E75;font-weight:700;font-size:16px}.p2-upr>i{font-style:normal;color:#7A6A45}
+.p2-lv{font-style:normal;font-size:11px;padding:2px 8px;border-radius:10px;white-space:nowrap;background:#EDE6D6;color:#6B6150}
+.p2-lv.s{background:#DDF3E6;color:#1E6B42}.p2-lv.g{background:#FCEFC7;color:#7A5200}.p2-lv.b{background:#F3EAD6;color:#6B5A30}.p2-lv.n{background:#EEEAE2;color:#8A8375}
+.p2-gl{border-top:1px solid #EFD9A6}.p2-gl:first-of-type{border-top:0}
+.p2-gl summary{display:flex;align-items:center;gap:10px;padding:10px 0;cursor:pointer;list-style:none}.p2-gl summary::-webkit-details-marker{display:none}
+.p2-gl summary b{width:92px;flex:none;font-size:14px;color:#2B2A55;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.p2-gl summary small{font-size:12px;color:#7A6A45;min-width:34px;text-align:right}
+.p2-gl summary::after{content:'›';color:#7A6A45;transition:transform .2s}.p2-gl[open] summary::after{transform:rotate(90deg)}
+.p2-glb{flex:1;display:flex;height:10px;border-radius:6px;overflow:hidden;background:#EEEAE2}.p2-glb i.s{background:#5DCAA5}.p2-glb i.g{background:#FAC775}.p2-glb i.b{background:#E8D5A8}
+.p2-glc{padding:0 0 8px}.p2-glc>div{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:5px 0;font-size:13px;color:#2B2A55}
+.p2 .p2-par{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;cursor:pointer;padding:12px 16px}
+.p2-par>span{font-size:20px}.p2-par>div{flex:1}.p2-par b{display:block;color:#2B2A55}.p2-par small{font-size:12px;color:#7A6A45}.p2-par>i{font-style:normal;font-size:20px;color:#7A6A45}
 </style>
 </head>
 <body>
