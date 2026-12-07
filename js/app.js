@@ -2902,12 +2902,20 @@ function startedOf(m) {
 }
 // Today: how ready for each subject (rings, from the book's mastery) and the change since about a week ago.
 // One reading per book per day is kept in local.mhist (also used by the exam forecast).
+// Each chapter's % at the first look of each day, so Progress can show what moved up this week.
+function chapSnap(book, chapters) {
+  const t0 = dayStart(); local.chist = local.chist || {};
+  const h = local.chist[book.id] || (local.chist[book.id] = []);
+  if (!h.length || h[h.length - 1][0] !== t0) { h.push([t0, Object.fromEntries(chapters.map((c) => [c.unit.id, c.pct]))]); if (h.length > 60) h.splice(0, h.length - 60); saveLocal(); }
+  const base = h.find((x) => x[0] >= t0 - 7 * DAY) || h[h.length - 1];
+  return { t: base[0], pct: base[1] };
+}
 async function todayReadyHTML(books) {
   const Z = (en, zh) => (LANG === 'zh' ? zh : en);
   const t0 = dayStart(); if (local.mhistV !== 3) { local.mhist = {}; local.mhistV = 3; } local.mhist = local.mhist || {}; // the chapter % became the likely score: start its history afresh
   const rows = [];
   for (const b of books.filter((x) => !x.demo)) {
-    const m = await bookMastery(b), pct = m.pct;
+    const m = await bookMastery(b), pct = m.pct; chapSnap(b, m.chapters);
     const h = (local.mhist[b.id] || []).filter((p) => p[0] !== t0); h.push([t0, pct]); local.mhist[b.id] = h.slice(-120);
     // the reading closest to 7 days ago, at least 5 days old
     const old = h.filter((p) => p[0] <= t0 - 5 * DAY).sort((x, y) => Math.abs(x[0] - (t0 - 7 * DAY)) - Math.abs(y[0] - (t0 - 7 * DAY)))[0];
@@ -8735,6 +8743,11 @@ async function renderProgress(PO = {}) {
   let v2Body = '';
   if (PMODE === 'v2') {
     const nm = (local.name || '').trim(), you = nm || PT('You', '你');
+    const BASE = new Map(); for (const b of books) BASE.set(b.id, chapSnap(b, MB.get(b.id).chapters));
+    const dOf = (b, c) => { const was = BASE.get(b.id).pct[c.unit.id]; return was == null ? 0 : c.pct - was; };
+    const sinceLab = (b) => (BASE.get(b.id).t >= t0 ? PT('today', '今天') : PT('this week', '本週'));
+    const movers = books.flatMap((b) => MB.get(b.id).chapters.filter((c) => dOf(b, c) >= 5).map((c) => ({ b, c, d: dOf(b, c), was: BASE.get(b.id).pct[c.unit.id] })));
+    const jump = movers.slice().sort((x, y) => y.d - x.d)[0];
     // 1. the week, as a story
     const days7 = new Set(local.log.filter((e) => e.t >= t0 - 6 * DAY).map((e) => dayStart(e.t))).size, q7 = local.log.filter((e) => e.q && e.t >= t0 - 6 * DAY).length;
     const chW = new Set(local.log.filter((e) => e.q && e.t >= t0 - 6 * DAY).map((e) => String(e.q).split(':').slice(0, 2).join(':'))).size;
@@ -8742,12 +8755,13 @@ async function renderProgress(PO = {}) {
     const nextT = tests.steps.find((p) => p.left >= 0);
     const L28 = local.log.filter((e) => e.q && e.t >= t0 - 27 * DAY), q28 = L28.length, ch28 = new Set(L28.map((e) => String(e.q).split(':').slice(0, 2).join(':'))).size;
     const story = !local.log.length ? PT('Practise a few chapters and your progress shows up here.', '練習幾個章節後，你的進度就會在這裏出現。')
-      : [q7 ? PT(`${you} answered ${q7} question${q7 === 1 ? '' : 's'} this week${rising.length ? ` and ${rising[0]} is getting stronger` : ''}. Nice work!`, `${you}本週答了 ${q7} 題${rising.length ? `，${rising[0]}越來越強` : ''}。做得好！`)
+      : [q7 ? PT(`${you} answered ${q7} question${q7 === 1 ? '' : 's'} this week${movers.length ? ` and ${movers.length} chapter${movers.length === 1 ? '' : 's'} moved up` : rising.length ? ` and ${rising[0]} is getting stronger` : ''}. Nice work!`, `${you}本週答了 ${q7} 題${movers.length ? `，${movers.length} 個章節進步了` : rising.length ? `，${rising[0]}越來越強` : ''}。做得好！`)
         : q28 ? PT(`${you} answered ${q28} questions across ${ch28} chapters in the last 4 weeks.`, `${you}過去 4 星期在 ${ch28} 個章節答了 ${q28} 題。`) : PT('A fresh week to get going.', '新的一星期，開始吧！'),
         nextT ? (q7 ? PT(`Next up: the ${nextT.x.name} ${leftText(nextT.left)}.`, `下一個：「${nextT.x.name}」${leftText(nextT.left)}。`) : PT(`A quick session today gets you moving for the ${nextT.x.name} ${leftText(nextT.left)}.`, `今天練習一會兒，為${leftText(nextT.left)}的「${nextT.x.name}」起步。`)) : ''].filter(Boolean).join(' ');
     const wkFrom = new Date(t0 - 6 * DAY).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' }), wkTo = new Date(t0).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' });
     const tri = (n, lab, cls) => `<div class="p2-n ${cls}"><b>${n}</b><span>${lab}</span></div>`;
     const storyHTML = `<section class="p2-story"><small>${PT('This week', '本週')} · ${wkFrom} – ${wkTo}</small><p>${esc(story)}</p>
+      ${jump ? `<div class="p2-jump">📈 ${PT('Biggest jump', '最大進步')}: <b data-raw>${esc(sname(jump.b))} · ${esc(chName(jump.c.unit))}</b>, ${jump.was}% → ${jump.c.pct}%</div>` : ''}
       <div class="p2-nums">${chW ? tri(chW, PT(`chapter${chW === 1 ? '' : 's'} practised this week`, '個章節（本週）'), 'g') : tri(ch28, PT('chapters practised in 4 weeks', '個章節（4 星期）'), 'g')}${tri(D.longTerm || 0, PT('questions remembered a week later', '題一星期後仍記得'), 'b')}${sk ? tri(`🔥 ${sk}`, PT(`day${sk === 1 ? '' : 's'} in a row`, '日連續'), 'o') : tri(`🏆 ${bestRun}`, PT('best streak so far', '最長連續日數'), 'o')}</div></section>`;
     // 2. tests: one card each; same pace model and status as Today
     const tCards = [];
@@ -8756,8 +8770,11 @@ async function renderProgress(PO = {}) {
       const st = p.ready == null ? 'none' : !P || !P.total ? (p.ready >= 100 ? 'ok' : 'none') : P.need > P.per ? 'behind' : 'ok';
       const lab = { ok: PT('On track', '進度理想'), behind: PT('Behind', '落後'), none: PT('Not started', '未開始') }[st];
       const reasons = p.ready == null ? '' : testPoints(p, chOf(p).length ? chOf(p) : p.book ? MB.get(p.book.id).chapters : [], TEST_AIM, P ? P.est : p.ready, st === 'behind' ? 'risk' : 'ok');
+      const tcs = chOf(p).length ? chOf(p) : p.book ? MB.get(p.book.id).chapters : [], tw = tcs.reduce((a, c) => a + c.weight, 0);
+      const tDelta = p.book && tw ? Math.round(tcs.reduce((a, c) => a + dOf(p.book, c) * c.weight, 0) / tw) : 0, wasR = p.ready != null ? Math.max(0, p.ready - tDelta) : null;
       const bar = p.ready == null ? `<p class="p2-mut">${PT('Add the textbook so Buddy can track this test.', '加入課本，Buddy 便可追蹤這個測驗。')}</p>`
-        : `<div class="p2-bar"><i style="width:${p.ready}%"></i>${P && P.est > p.ready ? `<em style="left:${p.ready}%;width:${P.est - p.ready}%"></em>` : ''}<s></s></div>
+        : `<div class="p2-bar"><i style="width:${p.ready}%"></i>${P && P.est > p.ready ? `<em style="left:${p.ready}%;width:${P.est - p.ready}%"></em>` : ''}<s></s>${tDelta > 0 ? `<u style="left:${wasR}%"></u>` : ''}</div>
+          ${tDelta > 0 ? `<div class="p2-climb">▲ ${PT(`up ${tDelta} ${sinceLab(p.book)} (was ${wasR}%)`, `${sinceLab(p.book)}上升 ${tDelta}（原本 ${wasR}%）`)}</div>` : ''}
           <div class="p2-bl"><span><b>${p.ready}%</b> ${PT('ready now', '現在')}</span>${P && P.total ? `<span>${PT(`about <b>${P.est}%</b> by test day at this pace`, `照現時步伐，考試當日約 <b>${P.est}%</b>`)}</span>` : ''}<span>${PT('goal 100%', '目標 100%')}</span></div>`;
       tCards.push({ st, html: `<details class="p2-test ${st}"${tCards.length ? '' : ' open'}><summary><span class="p2-tt"><b data-raw>${esc(p.x.name)}</b><small>${when} · ${leftText(p.left)}${p.ready != null ? ` · ${p.ready}% ${PT('ready', '準備')}` : ''}</small></span><em class="p2-pill ${st}">${lab}</em></summary>
         <div class="p2-tb">${bar}${reasons}${st === 'behind' && P && P.total ? `<div class="p2-next"><span>${P.need <= 90 ? PT(`<b>To catch up:</b> about ${minWords(P.need)} a day on this test. Today’s plan has it.`, `<b>追上進度：</b>每天約 ${minWords(P.need)}。今日的計劃已安排好。`) : PT('<b>Every session counts now.</b> Today’s plan puts this test first.', '<b>每次練習都重要。</b>今日的計劃以這個測驗為先。')}</span>${btn(PT('Go to today', '去今日'), () => go({ name: 'today' }), 'pbtn p2-go')}</div>` : ''}</div></details>` });
@@ -8771,15 +8788,20 @@ async function renderProgress(PO = {}) {
       ${ord2.length > 3 ? `<button class="pbtn p2-more" data-p2more>${PT(`Show ${ord2.length - 3} more`, `顯示其餘 ${ord2.length - 3} 項`)}</button>` : ''}</section>` : '';
     // 4. subjects: a chapter map per book — one square per chapter, coloured by how well it's known; tap for the chapter
     const sq = (b, c, i) => { const k = fresh(c) ? 'n' : c.pct >= 80 ? 's' : c.pct >= 50 ? 'g' : 'b';
-      return btn(`<span>${i + 1}</span>`, () => chapterSheet(b, c), `p2-sq ${k}" title="${esc(chName(c.unit))} · ${fresh(c) ? PT('not started', '未開始') : c.pct + '%'}" aria-label="${esc(chName(c.unit))}, ${fresh(c) ? PT('not started', '未開始') : c.pct + '%'}`); };
+      return btn(`<span>${i + 1}</span>`, () => chapterSheet(b, c), `p2-sq ${k}${dOf(b, c) >= 5 ? ' up' : ''}" title="${esc(chName(c.unit))} · ${fresh(c) ? PT('not started', '未開始') : c.pct + '%'}" aria-label="${esc(chName(c.unit))}, ${fresh(c) ? PT('not started', '未開始') : c.pct + '%'}`); };
     const lvOf = (b) => lv.find(([lab]) => lab === sname(b) || lab === b.title);
     const subjBooks = (RH.some((x) => x.used) ? RH.filter((x) => x.used) : RH).slice(0, 8);
     const mapHTML = subjBooks.map((x) => { const b = x.b, chs = MB.get(b.id).chapters, strong = chs.filter((c) => !fresh(c) && c.pct >= 80).length, started = chs.filter((c) => !fresh(c)).length, L = lvOf(b);
       const lvT = L && L[2] === 'rising' ? ` · <i class="p2-up">▲ ${PT('levelling up', '程度上升')}</i>` : '';
       const cnt = !started ? PT(`${chs.length} chapters`, `${chs.length} 章`) : strong ? PT(`${strong} strong · ${started - strong} on the way`, `${strong} 章掌握 · ${started - strong} 章進行中`) : PT(`${started} of ${chs.length} started`, `${chs.length} 章中已開始 ${started} 章`);
-      return `<div class="p2-book"><div class="p2-bh"><b data-raw>${esc(sname(b))}</b><span>${cnt}${lvT}</span></div><div class="p2-sqs">${chs.map((c, i) => sq(b, c, i)).join('')}</div></div>`; }).join('');
-    const subjHTML2 = subjBooks.length ? `<section class="p2-card"><div class="p2-h"><h2 class="h-info">${PT('My subjects', '我的科目')}${ib('howWorkP', PT('How to read this', '怎樣看'))}</h2><span>${PT('tap a chapter', '按章節看詳情')}</span></div>${mapHTML}
-      <div class="p2-key"><span><i class="s"></i>${PT('Strong', '掌握')}</span><span><i class="g"></i>${PT('Getting there', '漸入佳境')}</span><span><i class="b"></i>${PT('Started', '已開始')}</span><span><i class="n"></i>${PT('Not yet', '未開始')}</span></div></section>` : '';
+      const ups = chs.filter((c) => dOf(b, c) >= 5).length, wk = (x.weeks || []).slice(1), then = wk.find((v) => v != null);
+      const line = wk.filter((v) => v != null), spk = line.length >= 2 ? (() => { const lo = Math.min(...line), hi = Math.max(...line, lo + 1); return `<svg class="p2-spk" width="64" height="22" aria-hidden="true"><polyline points="${line.map((v, i) => `${2 + i * 60 / (line.length - 1)},${20 - 18 * (v - lo) / (hi - lo)}`).join(' ')}" fill="none" stroke="#1D9E75" stroke-width="2" stroke-linecap="round"/></svg>`; })() : '';
+      const tn = then != null && x.pct > then ? `<b class="p2-tn">${then}% → ${x.pct}%</b>` : `<b class="p2-tn flat">${x.pct}%</b>`;
+      const detail = chs.map((c, i) => ({ c, i, was: BASE.get(b.id).pct[c.unit.id], d: dOf(b, c) })).filter((y) => !fresh(y.c)).sort((p1, p2) => p2.d - p1.d || p2.c.pct - p1.c.pct);
+      return `<div class="p2-book"><div class="p2-bh2"><div><b data-raw>${esc(sname(b))}</b><span>${ups ? PT(`${ups} chapter${ups === 1 ? '' : 's'} moved up ${sinceLab(b)}`, `${sinceLab(b)}有 ${ups} 個章節進步`) : cnt}${lvT}</span></div>${spk}${tn}</div><div class="p2-sqs">${chs.map((c, i) => sq(b, c, i)).join('')}</div>
+        ${detail.length ? `<details class="p2-det"><summary>${PT('Each chapter', '每個章節')}</summary>${detail.map((y) => `<div class="p2-dr"><span data-raw>${y.i + 1} · ${esc(chName(y.c.unit))}</span><b class="${y.d >= 5 ? 'up' : ''}">${y.d >= 5 && y.was != null ? `${y.was}% → ` : ''}${y.c.pct}%</b></div>`).join('')}</details>` : ''}</div>`; }).join('');
+    const subjHTML2 = subjBooks.length ? `<section class="p2-card"><div class="p2-h"><h2 class="h-info">${PT('My subjects', '我的科目')}${ib('howWorkP', PT('How to read this', '怎樣看'))}</h2><span>${PT('4 weeks ago → now', '4 星期前 → 現在')}</span></div>${mapHTML}
+      <div class="p2-key"><span><i class="s"></i>${PT('Strong', '掌握')}</span><span><i class="g"></i>${PT('Getting there', '漸入佳境')}</span><span><i class="b"></i>${PT('Started', '已開始')}</span><span><i class="n"></i>${PT('Not yet', '未開始')}</span><span><i class="r"></i>${PT('Moved up this week', '本週進步')}</span></div></section>` : '';
     // 5. is it working: proof tiles, only the ones with enough data
     const hard = byL.filter((x) => x.l >= 3), hardN = hard.reduce((a, x) => a + x.n, 0), hardA = hardN ? Math.round(hard.reduce((a, x) => a + x.a * x.n, 0) / hardN) : null;
     const pTile = (cls, lab, big, sub) => `<div class="p2-pt ${cls}"><small>${lab}</small><b>${big}</b>${sub ? `<span>${sub}</span>` : ''}</div>`;
