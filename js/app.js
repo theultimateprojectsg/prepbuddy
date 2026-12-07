@@ -10378,20 +10378,21 @@ async function testWizard(mode = 'test') {
       const b = chosen(), f = st.date ? new Date(st.date + 'T00:00:00').toLocaleDateString(LOCALE(), { weekday: 'long', day: 'numeric', month: 'long' }) : '';
       const left = st.date ? leftText(testLeft({ date: st.date })) : '';
       const chs = b ? (st.u.size ? b.units.filter((u) => st.u.has(u.id)) : []) : [];
-      const avg = chs.length ? Math.round(chs.reduce((a, u) => a + (pcts[u.id] || 0), 0) / chs.length) : null;
-      body = `<h2 class="tw-q">${st.kind === 'dict' ? PT('Your dictation', '你的默書') : PT('Your test', '你的測驗')}</h2>
-        <label class="tw-name">${PT('Name', '名稱')}<input id="twName" class="input" maxlength="60" value="${esc(st.name)}" placeholder="${PT('e.g. Music test', '例如：音樂測驗')}"></label>
-        <div class="tw-sum">
-          <div><span>${PT('When', '日期')}</span><b>${esc(f)} · ${left}</b></div>
-          ${b ? `<div><span>${PT('Book', '課本')}</span><b data-raw>${esc(shortTitle(b.title))}</b></div>
-            <div><span>${PT('Chapters', '章節')}</span><b data-raw>${chs.length ? esc(chs.map((u) => shortTitle(u.title).replace(/\s*·.*$/, '')).join(', ')) : PT('Everything practised so far', '至今練習過的所有內容')}</b></div>
-            ${avg != null ? `<div><span>${PT('Ready now', '現在掌握')}</span><b>${avg}%</b></div>` : ''}` : ''}
-          ${st.kind === 'dict' ? `<div><span>${PT('Next', '下一步')}</span><b>${PT('Add the words, then practise until they’re all right', '加入詞語，然後練習到全部寫對')}</b></div>` : ''}
-        </div><p class="tw-err" id="twErr" hidden></p>`;
+      // 8 Dec (Alicia): the last step is a preview of the test card, not a form. Done saves it (the plan just appears on Today); Edit goes back.
+      const nums = chs.map((u) => (/\b(?:unit|chapter|ch)\s*(\d+)/i.exec(u.title) || [])[1]).map(Number);
+      const runs = []; if (nums.length && nums.every((n) => n > 0)) [...nums].sort((x, y) => x - y).forEach((n) => { const r = runs[runs.length - 1]; if (r && n === r[1] + 1) r[1] = n; else runs.push([n, n]); });
+      const chLab = !chs.length ? PT('Everything practised', '所有練習過的內容') : runs.length ? (nums.length === 1 ? PT(`Unit ${nums[0]}`, `第 ${nums[0]} 單元`) : PT(`Units ${runs.map((r) => (r[0] === r[1] ? r[0] : `${r[0]}–${r[1]}`)).join(', ')}`, `第 ${runs.map((r) => (r[0] === r[1] ? r[0] : `${r[0]}–${r[1]}`)).join('、')} 單元`)) : PT(`${chs.length} chapter${chs.length === 1 ? '' : 's'}`, `${chs.length} 章`);
+      const dLeft = st.date ? Math.max(0, testLeft({ date: st.date })) : null, fs = st.date ? new Date(st.date + 'T00:00:00').toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' }) : '';
+      const subjLab = b ? (b.subject ? subj(b.subject) : shortTitle(b.title)) : st.kind === 'dict' ? PT('Dictation', '默書') : (st.sname || '');
+      body = `<h2 class="tw-q">${PT('All set?', '準備好了嗎？')}</h2><p class="tw-sub">${st.kind === 'dict' ? PT('Next, add the words.', '下一步：加入詞語。') : PT('Buddy will plan practice up to test day.', 'Buddy 會安排練習，直到測驗日。')}</p>
+        <div class="tw-card"><div class="tw-days${dLeft != null && dLeft <= 7 ? ' soon' : ''}"><b>${dLeft === 0 ? PT('Today', '今天') : dLeft}</b>${dLeft ? `<span>${PT(dLeft === 1 ? 'day' : 'days', '日')}</span>` : ''}</div>
+          <div class="tw-cm"><label class="tw-nm"><input id="twName" maxlength="60" value="${esc(st.name)}" aria-label="${PT('Test name', '測驗名稱')}" placeholder="${PT('Name it', '輸入名稱')}"><span aria-hidden="true">✎</span></label>
+            <small>${esc(fs)}</small><div class="tw-chips">${subjLab ? `<span data-raw>${esc(subjLab)}</span>` : ''}${b ? `<span>${esc(chLab)}</span>` : ''}</div></div></div>
+        <p class="tw-err" id="twErr" hidden></p>`;
     }
     const foot = st.step === 'what' ? `<div class="tw-foot"><button class="btn" id="twNext" ${(st.b || st.subj || st.kind === 'dict') && st.date ? '' : 'disabled'}>${PT('Next', '下一步')} →</button></div>`
       : st.step === 'chs' ? `<div class="tw-foot"><button class="btn" id="twNext" ${st.u.size ? '' : 'disabled'}>${PT('Next', '下一步')} →</button><button class="linkbtn" id="twAll">${PT('Not sure? Use everything practised', '不清楚？用所有練習過的內容')}</button></div>`
-      : last ? `<div class="tw-foot"><button class="btn" id="twSave">${st.kind === 'dict' ? PT('Add the words →', '加入詞語 →') : st.b ? PT('Start my plan →', '開始我的計劃 →') : PT('Save', '儲存')}</button>${st.b ? `<button class="linkbtn" id="twSaveOnly">${PT('Save for now', '先儲存')}</button>` : ''}</div>` : '';
+      : last ? `<div class="tw-foot tw-foot2"><button class="btn ghost" id="twEdit">${PT('Edit', '修改')}</button><button class="btn" id="twSave">${st.kind === 'dict' ? PT('Add the words →', '加入詞語 →') : PT('Done', '完成')}</button></div>` : '';
     box.innerHTML = `<div class="cdlg twiz" role="dialog" aria-modal="true" aria-label="${PT('Add a test', '加入測驗')}">${head}<div class="tw-body">${body}</div>${foot}</div>`;
     const $ = (q) => box.querySelector(q), go2 = (s2) => { st.step = s2; draw(); };
     const next = () => { const F2 = flow(); go2(F2[F2.indexOf(st.step) + 1]); };
@@ -10422,8 +10423,8 @@ async function testWizard(mode = 'test') {
       if (start && st.b) return runTestNext(st.id);
       toast(PT(`Added ${name}. Buddy plans each day until it.`, `已加入「${name}」。Buddy 會安排每天的溫習。`));
     };
-    if ($('#twSave')) $('#twSave').onclick = () => save(true);
-    if ($('#twSaveOnly')) $('#twSaveOnly').onclick = () => save(false);
+    if ($('#twSave')) $('#twSave').onclick = () => save(false); // the plan shows on Today by itself
+    if ($('#twEdit')) $('#twEdit').onclick = () => go2(flow()[0]);
   };
   box.onclick = (e) => { if (e.target === box) box.remove(); };
   document.body.appendChild(box); draw();
