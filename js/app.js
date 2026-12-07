@@ -1233,7 +1233,7 @@ let S = null; // current practice session
 let navStack = [], navPopping = false, navCur = null;
 const navKey = (v) => JSON.stringify(v || {});
 // Each screen has its own address (#/book?bookId=…), so a refresh, a bookmark or a shared link opens the same screen.
-const URL_OK = ['about', 'chapters', 'practice', 'privacy', 'listening', 'home', 'books', 'book', 'library', 'usage', 'settings', 'progress', 'stars', 'homework', 'dictation', 'writing', 'speaking', 'plans', 'learn', 'paper', 'pick', 'worksheets', 'notes', 'edit', 'mistakes', 'cards'];
+const URL_OK = ['about', 'chapters', 'practice', 'privacy', 'listening', 'home', 'books', 'book', 'library', 'usage', 'settings', 'progress', 'stars', 'homework', 'dictation', 'writing', 'speaking', 'plans', 'learn', 'paper', 'pick', 'worksheets', 'notes', 'edit', 'mistakes', 'cards', 'goals'];
 function viewUrl(v) {
   if (!v || !URL_OK.includes(v.name)) return '#/' + (v && v.name === 'parent' ? 'progress' : 'home');
   const q = new URLSearchParams();
@@ -6315,7 +6315,7 @@ async function addFromLibrary(entry, btn, opts = {}) {
     await Promise.all(Array.from({ length: Math.min(8, entry.units.length) }, async () => { while (next < entry.units.length) await one(entry.units[next++]); }));
     await store.persist();
     const books = (await store.get('books', [])).filter((b) => b.id !== id);
-    books.unshift({ id, library: entry.id, rev: entry.rev || 1, code: entry.code, title: entry.title, subject: entry.subject, level: entry.level, country: entry.country || (entry.match && entry.match.city ? entry.match.city.toLowerCase() : undefined),
+    books.unshift({ id, library: entry.id, rev: entry.rev || 1, figs: entry.figs || undefined, code: entry.code, title: entry.title, subject: entry.subject, level: entry.level, country: entry.country || (entry.match && entry.match.city ? entry.match.city.toLowerCase() : undefined),
       credit: entry.credit, pageCount: entry.pageCount, addedAt: Date.now(), units: entry.units.map((u) => ({ ...u })), kind: entry.kind || guessKind(`${entry.subject || ''} ${entry.title}`, '') });
     await store.set('books', books);
     if (opts.quiet) return true;
@@ -11597,12 +11597,13 @@ function sayAloud(text, lang) {
 })();
 
 // Pictures of the chapter's diagram pages. Library books added before diagrams existed fetch them now.
+// Only books whose catalog entry says figs:true have a figs/ folder (none yet), so the others don't ask for 18 missing files.
 async function figsFor(book, unit) {
   const key = `figs:${book.id}:${unit.id}`;
   const have = await store.get(key, null);
   if (have && !(book.library && have.length && !have.some((f) => f.rects))) return have;
   let figs = [];
-  if (book.library) { try { const r = await fetch(`library/${book.library}/figs/${unit.id}.json`); if (r.ok) figs = await r.json(); } catch (e) { return []; } }
+  if (book.library && book.figs) { try { const r = await fetch(`library/${book.library}/figs/${unit.id}.json`); if (r.ok) figs = await r.json(); } catch (e) { return []; } }
   await store.set(key, figs);
   return figs;
 }
