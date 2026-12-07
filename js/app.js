@@ -3789,13 +3789,17 @@ async function renderHome() {
       const WSI = { mix: ['⇄', 'mix'], ch: ['🎯', 'ch'], ty: ['✏️', 'ty'] };
       const subjOf = (x) => String(x.tag).split(' · ').slice(1).join(' · ');
       const nameOf = (x) => String(x.t).replace(/^(unit|chapter|ch\.?|topic|lesson|module|第)\s*[\dA-Za-z.]+\s*[章課單元]*\s*·\s*/i, '');
-      const whyOf = (x) => { const n = String(x.ev).match(/\d+/g) || [];
-        return x.k === 'ch' ? Z(`you get ${n[0]}% right`, `答對 ${n[0]}%`) : x.k === 'mix' ? Z(`mixed up ${n[0]} time${n[0] === '1' ? '' : 's'}`, `混淆了 ${n[0]} 次`) : x.k === 'ty' ? Z(`missed ${n[0]} of ${n[1]}`, `${n[1]} 題錯 ${n[0]} 題`) : x.ev; };
-      const vsOf = (x) => { if (x.k !== 'mix') return nameOf(x); const m = String(x.t).match(/^(?:mix(?:es|ing)? up|confus(?:es|ing)|muddl(?:es|ing))\s+(.+?)\s+(?:and|with)\s+(.+)$/i);
+      const vsOf = (x) => { if (x.k === 'ty') { const sj2 = subjOf(x); return LANG === 'zh' ? `${sj2}${x.t}` : `${sj2} ${String(x.t).toLowerCase()}`; } if (x.k !== 'mix') return nameOf(x);
+        const m = String(x.t).match(/^(?:mix(?:es|ing)? up|confus(?:es|ing)|muddl(?:es|ing))\s+(.+?)\s+(?:and|with)\s+(.+)$/i);
         return m ? `${m[1].charAt(0).toUpperCase()}${m[1].slice(1)} vs ${m[2]}` : nameOf(x); };
-      MOD.weak = modBox('weak', Z('Sharpen your skills', '鞏固技能'), `<p class="ws2-sub">${Z('Your weak spots. Extra stars, not part of the plan.', '你的弱項。額外星星，不計入今日計劃。')}</p><ul class="ws2">${top.map((x, i) => { const dn = local.extra && local.extra.d === t0 && local.extra.list.find((y) => y.key === x.t), ic = WSI[x.k] || ['🎯', 'ch'];
-        return `<li class="${dn ? 'dn' : ''}"><button class="ws2-row" data-wsw aria-expanded="false"><i class="ws2-ic" aria-hidden="true">${dn ? '✅' : ic[0]}</i><span class="ws2-t" data-raw>${esc(vsOf(x))}</span></button>${dn ? `<em class="ws2-got">+${dn.st || 0} ⭐</em>` : `<button class="ws2-go" data-ws="${i}" data-wsk="${esc(x.t)}">${Z('Go', '開始')} · +2 ⭐</button>`}
-          <small class="ws2-why" hidden data-raw>${esc(subjOf(x))} · ${dn ? Z('done today', '今日完成') : esc(whyOf(x))}</small></li>`; }).join('')}</ul>`);
+      // why it's here, in the child's words
+      const whyOf = (x) => { const n = String(x.ev).match(/\d+/g) || [];
+        if (x.k === 'ch') return Z(`Only ${Math.round(+n[0] / 10)} in 10 right lately`, `最近 10 題只答對 ${Math.round(+n[0] / 10)} 題`);
+        if (x.k === 'mix') return / vs /.test(vsOf(x)) ? Z(`You mixed these up ${n[0]} time${n[0] === '1' ? '' : 's'}`, `你混淆了 ${n[0]} 次`) : Z(`You got this wrong ${n[0]} time${n[0] === '1' ? '' : 's'}`, `你答錯了 ${n[0]} 次`);
+        if (x.k === 'ty') return Z(`Missed ${n[0]} of your last ${n[1]}`, `最近 ${n[1]} 題錯了 ${n[0]} 題`);
+        return x.ev; };
+      MOD.weak = modBox('weak', Z('Sharpen your skills', '鞏固技能'), `<p class="ws2-sub">${Z('Buddy spotted these in your answers. Extra stars!', 'Buddy 從你的答案中發現這些。額外星星！')}</p><ul class="ws2">${top.map((x, i) => { const dn = local.extra && local.extra.d === t0 && local.extra.list.find((y) => y.key === x.t), ic = WSI[x.k] || ['🎯', 'ch'];
+        return `<li class="${dn ? 'dn' : ''}"><i class="ws2-ic" aria-hidden="true">${dn ? '✅' : ic[0]}</i><div class="ws2-tx"><b data-raw>${esc(vsOf(x))}</b><span>${dn ? Z('Done today. Nice!', '今日完成，好棒！') : esc(whyOf(x))}</span></div>${dn ? `<em class="ws2-got">+${dn.st || 0} ⭐</em>` : `<button class="ws2-go" data-ws="${i}" data-wsk="${esc(x.t)}">${Z('Go', '開始')} · +2 ⭐</button>`}</li>`; }).join('')}</ul>`);
     } else if (local.log.filter((e) => e.q).length < 20) {
       MOD.weak = modBox('weak', Z('Sharpen your skills', '鞏固技能'), `<p class="ws-empty">${Z('Practise a bit more and Buddy will find your weak spots here.', '多練習一點，Buddy 就會在這裏找出你的弱項。')}</p>`);
     } else {
@@ -3859,7 +3863,6 @@ async function renderHome() {
   { const t = (id, f) => { const e = document.getElementById(id); if (e) e.onclick = () => f(e); };
     t('tdAddT', () => testDialog()); t('tdAdd2', () => testDialog()); t('qpAdd', () => testDialog()); t('tdHw', () => go({ name: 'homework' })); t('tdEdit', () => todayEdit(TD_MODS, tdCfg));
     $app.querySelectorAll('[data-qp]').forEach((b) => (b.onclick = () => { const f = QUICK_RUNS[b.dataset.qp]; if (f) f(); }));
-    $app.querySelectorAll('[data-wsw]').forEach((b) => (b.onclick = () => { const w = b.parentElement.querySelector('.ws2-why'), o = w.hidden; w.hidden = !o; b.setAttribute('aria-expanded', String(o)); }));
     $app.querySelectorAll('[data-ws]').forEach((b) => (b.onclick = () => { sharpenAt = Date.now(); sharpenKey = b.dataset.wsk || ''; const R = WEAK_RUNS || []; if (b.dataset.ws === 'all') { if (R.all) R.all(); } else { const f = R[+b.dataset.ws]; if (f) f(); } }));
     const sk = document.getElementById('tdStreak');
     if (sk) { const hide = (dx = 0) => { local.topHid = startOfToday(); saveLocal(); sk.style.transition = 'transform .25s ease, opacity .25s ease'; sk.style.transform = `translateX(${dx >= 0 ? 110 : -110}%)`; sk.style.opacity = '0'; setTimeout(() => sk.remove(), 260); };
