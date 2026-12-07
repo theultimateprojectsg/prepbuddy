@@ -4588,7 +4588,7 @@ function renderSettings(sec) {
       privacy: PLT('Privacy notice, delete data', '私隱聲明、刪除資料'),
     };
     const tile = (k, icon, title, s) => `<button class="qtile" data-sec="${k}">${actionTile(icon, 44)}<b>${title}</b><span>${s}</span></button>`;
-    const hasHelp = !!(planCardHTML().trim() || local.pilot);
+    const hasHelp = true; // 8 Dec: always shown, since Developer mode lives on this page (after a storage wipe the pilot flag can be missing)
     $app.innerHTML = `
     <main class="pad stack g18 settings" data-view="settings" style="flex:1">
       <div class="greet"><h1 class="pagetitle" style="margin:0">${PLT('Settings', '設定')}</h1><p>${PLT('Set up PrepBuddy for your child and family.', '為孩子和家庭設定 PrepBuddy。')}</p></div>
