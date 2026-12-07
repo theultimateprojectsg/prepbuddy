@@ -1321,6 +1321,7 @@ async function go(v) {
   getBooks().then((bs) => { bs.forEach((b) => { bookKinds.set(b.id, kindOfBook(b)); aliases.set(b.id, b.alias || {}); }); const pr = bs.some(looksPrimary); if (pr !== primaryCache) { primaryCache = pr; renderTabs(); } });
   document.querySelectorAll('.toast').forEach((x) => x.remove());
   stopTimer();
+  document.body.classList.toggle('look-sr', !juniorLook());
   if (v.name === 'home') return renderHome();
   if (v.name === 'practice') return renderPractice();
   if (v.name === 'books') return renderBooks();
@@ -3681,7 +3682,7 @@ async function renderHome() {
   const MODIC = { hw: '📚', weak: '🎯', picks: '⚡', coming: '⏳', howdid: '📝', keep: '📖', week: '🔥', more: '🎯' };
   // 4 Dec 2026 (Philip): the game layer (quest, chest, flames, emoji, stars on tasks) is for primary children only;
   // secondary gets the same layout with calmer words and plain marks, so it still looks like a serious tutor
-  const kid = isPrimaryKid();
+  const kid = juniorLook();
   const modBox = (k, title, body, right = '') => `<section class="td-mod tqm" data-mod="${k}"><div class="td-mh"><h2>${kid ? `<span class="tqm-ic" aria-hidden="true">${MODIC[k] || '⭐'}</span>` : ''}${title}</h2>${right}</div>${body}</section>`;
   const MOD = {};
   { const up = (tests.steps || []).filter((q) => q.left >= 0).slice(0, 4);
@@ -3715,7 +3716,7 @@ async function renderHome() {
     const now = k === firstOpen;
     // every open task carries both looks; tapping one opens it up (CSS swaps the small and big parts)
     return `<li class="tq-n ${now ? 'now' : 'todo'}" data-skey="${esc(x.key)}" tabindex="0"><span class="tq-dot">${actionIcon(x.icon, 20)}</span>
-      <div class="tq-c"><span class="tq-top2">${k === buddyIdx ? `<em class="tq-up">${Z('Buddy’s pick', 'Buddy 推介')}</em>` : x.u === 1 ? `<em class="tq-up mine">${Z('Added', '已加入')}</em>` : ''}<span class="tq-meta">${mn} min${ms ? ` · <i>⭐ +${ms}</i>` : ''}</span></span>${x.now.subj ? `<em data-raw>${esc(x.now.subj)}</em>` : ''}<b data-raw>${esc(cleanT(x.now.t))}</b>${x.now.s ? `<small class="tq-s" data-raw>${esc(x.now.s)}</small>` : ''}
+      <div class="tq-c"><span class="tq-top2">${k === buddyIdx ? `<em class="tq-up">${kid ? Z('Buddy’s pick', 'Buddy 推介') : Z('Recommended', '建議先做')}</em>` : x.u === 1 ? `<em class="tq-up mine">${Z('Added', '已加入')}</em>` : ''}<span class="tq-meta">${mn} min${ms ? ` · <i>⭐ +${ms}</i>` : ''}</span></span>${x.now.subj ? `<em data-raw>${esc(x.now.subj)}</em>` : ''}<b data-raw>${esc(cleanT(x.now.t))}</b>${x.now.s ? `<small class="tq-s" data-raw>${esc(x.now.s)}</small>` : ''}
         <span class="tq-pills"><span>⏱ ${mn} min</span>${ms ? `<span class="st">⭐ +${ms}</span>` : ''}<button class="tq-mini ms-go" ${x.now.attr}>${Z('Start', '開始')}</button></span>
         <span class="tq-gorow"><button class="btn ms-go tq-go" ${x.now.attr}>${Z('Start', '開始')} →</button>${x.u === 1 ? `<button class="tq-swap pbtn" data-unadd="${esc(x.key)}" aria-label="${Z('Remove', '移除')}">✕<span class="tq-sl"> ${Z(`Remove`, `從${TNZ}移除`)}</span></button>` : swapFor() ? `<button class="tq-swap pbtn" data-swap="${esc(x.key)}" aria-label="${Z('Swap', '換一項')}">⇄<span class="tq-sl"> ${Z('Swap', '換一項')}</span></button>` : ''}</span></div></li>`;
   };
@@ -3788,7 +3789,7 @@ async function renderHome() {
         : `<div class="tqc-tlw tqc-dtl"><div class="tqc-wk2"><small>${Z(`Words right: <b>${DP.known}</b> of ${DP.n}`, `寫對：<b>${DP.known}</b>／${DP.n}`)}</small><i><b style="width:${DP.pct}%"></b></i></div><span class="tqc-ics">${editB}<button class="pbtn ic" data-dictedit="${esc(DP.L.id)}" aria-label="${Z('Edit the words', '修改詞語')}" title="${Z('Edit the words', '修改詞語')}">${ICON_LIST}</button></span></div>
           <button class="tqc-wordsb" data-dictedit="${esc(DP.L.id)}"><span data-raw>${esc(DP.L.items.slice(0, 6).join(' · '))}${DP.n > 6 ? ' …' : ''}</span><em>${Z('Edit words', '修改詞語')} ›</em></button>
           <button class="tqc-next" data-dictrun="${esc(DP.L.id)}"><span class="tqc-nx">${Z('Next', '下一步')}</span><b data-raw>${DP.st === 'ready' ? Z('Quick run-through', '快速溫習') : DP.part ? Z(`${DP.miss} missed word${DP.miss === 1 ? '' : 's'}`, `寫錯的 ${DP.miss} 個`) : Z('Whole list', '整個範圍')}</b><em>${DP.mins} min</em><span class="tqc-start">${Z('Start', '開始')}</span></button>
-          ${DP.st === 'behind' ? `<p class="tqc-note cheer">💪 ${Z('A quick practice today and these words will stick!', '今天練習一次，就會記得這些詞語！')}</p>` : ''}`;
+          ${DP.st === 'behind' ? `<p class="tqc-note cheer">${kid ? `💪 ${Z('A quick practice today and these words will stick!', '今天練習一次，就會記得這些詞語！')}` : Z('A short practice today helps these words stick.', '今天練習一次，有助記住這些詞語。')}</p>` : ''}`;
         return `<div class="tqc ${q.x.id === openId ? 'open' : ''}" data-tqc="${esc(q.x.id)}">${head}<div class="tqc-b">${body}</div></div>`; }
       if (!P) return `<div class="tqc ${q.x.id === openId ? 'open' : ''}" data-tqc="${esc(q.x.id)}">${head.replace('<span class="tqc-go">›</span>', '<span class="tqc-go">›</span>')}<div class="tqc-b"><div class="tqc-btns">${editB}</div></div></div>`;
       const body = P.st === 'ready' ? `<p class="tqc-note">${Z('Every chapter is done. Short reviews keep it fresh.', '每一章都完成了。做些溫習保持記憶。')}</p><div class="tqc-btns">${editB}</div>` : `
@@ -3798,7 +3799,7 @@ async function renderHome() {
           return `<div class="tqc-tlw"><div class="tqc-ms ${P.st}"><span class="ms-r">🚩 ${P.st === 'behind' ? Z('Not ready in time', '未能及時準備好') : Z(`Ready ${P.sd(fd)}`, `${P.sd(fd)} 準備好`)}</span></div><span class="tqc-ics">${editB}<button class="pbtn ic" data-tplan2="${esc(q.x.id)}" aria-label="${Z('Full plan for this test', '這個測驗的完整計劃')}" title="${Z('Full plan', '完整計劃')}">${ICON_LIST}</button></span></div>
             <div class="tqc-wk2"><small>${Z(`This week: <b>${mm(P.done)}</b> done of ${mm(P.week)}`, `本週：已做 <b>${mm(P.done)}</b>／${mm(P.week)}`)}</small><i><b style="width:${Math.min(100, Math.round(100 * P.done / P.week))}%"></b></i></div>`; })()}
         ${y ? `<button class="tqc-next" data-catch="${esc(q.x.id)}|0"><span class="tqc-nx">${Z('Next', '下一步')}</span><b data-raw>${esc(shortTitle(y.c.unit.title).replace(/\s*·.*$/, ''))} · ${kindW(y.st)}</b><em>${y.mins} min</em><span class="tqc-start">${Z('Start', '開始')}</span></button>` : `<p class="tqc-note">✓ ${Z(`Its next step is in ${TN}’s plan`, '下一步已在今天的計劃內')}</p>`}
-        ${P.st === 'behind' ? `<p class="tqc-note cheer">💪 ${Z(`You can catch up! Every extra task today brings you closer to ready. Try the next one now.`, `你一定追得上！今天每多做一項，就更接近準備好。現在試試下一項吧。`)}</p>` : ''}
+        ${P.st === 'behind' ? `<p class="tqc-note cheer">${kid ? `💪 ${Z(`You can catch up! Every extra task today brings you closer to ready. Try the next one now.`, `你一定追得上！今天每多做一項，就更接近準備好。現在試試下一項吧。`)}` : Z('Still time to catch up: each extra task today gets you closer.', '仍然來得及：今天每多做一項，就更接近準備好。')}</p>` : ''}
         ${P.st === 'behind' && P.need > P.per && P.need <= 120 ? `<div class="tqc-btns"><button class="pbtn" data-raise="${P.need}">⏱ ${Z(`Make it ${P.need} min a day`, `改為每天 ${P.need} 分鐘`)}</button></div>` : ''}`;
       return `<div class="tqc ${q.x.id === openId ? 'open' : ''}" data-tqc="${esc(q.x.id)}">${head}<div class="tqc-b">${body}</div></div>`; };
     MOD.coming = modBox('coming', Z('Coming up', '快將來臨'), `${up.map(tk).join('')}${up.length ? '' : `<p class="tqm-addp">${Z('Add a test or dictation and Buddy plans each day until it.', '加入測驗或默書，Buddy 會安排每天的溫習。')}</p>`}<div class="tqm-add2"><button class="tqm-add" id="tdAdd2"><span>+</span>${Z('Test', '測驗')}</button><button class="tqm-add" id="tdDict2"><span>+</span>${Z('Dictation', '默書')}</button></div>`,
@@ -3807,7 +3808,7 @@ async function renderHome() {
   // closed (✕ or a swipe) and comes back tomorrow; a fresh cheer (a task just finished) brings it back the same day.
   let topHTML = '';
   // 7 Dec 2026: the streak card is a popup now: once on the first open of the day (and after finishing a task); the 🔥 chip reopens it
-  const popShow = (local.topHid !== t0 || tqJust.size) && !tdCfg.hide.includes('week');
+  const popShow = kid && (local.topHid !== t0 || tqJust.size) && !tdCfg.hide.includes('week');
   {
     const n = streak, hint = false;
     const sub = [`${hello}${who ? `, ${who}` : ''}`, n ? Z(`${n} day${n === 1 ? '' : 's'} in a row`, `連續 ${n} 日`) : ''].filter(Boolean).join(' · ');
@@ -3871,8 +3872,8 @@ async function renderHome() {
         if (x.k === 'mix') return / vs /.test(vsOf(x)) ? Z(`You mixed these up ${n[0]} time${n[0] === '1' ? '' : 's'}`, `你混淆了 ${n[0]} 次`) : Z(`You got this wrong ${n[0]} time${n[0] === '1' ? '' : 's'}`, `你答錯了 ${n[0]} 次`);
         if (x.k === 'ty') return Z(`Missed ${n[0]} of your last ${n[1]}`, `最近 ${n[1]} 題錯了 ${n[0]} 題`);
         return x.ev; };
-      MOD.weak = modBox('weak', Z('Sharpen your skills', '鞏固技能'), `<p class="ws2-sub">${Z('Buddy spotted these in your answers. Get half right for extra stars!', 'Buddy 從你的答案中發現這些。答對一半就有額外星星！')}</p><ul class="ws2">${top.map((x, i) => { const dn = local.extra && local.extra.d === t0 && local.extra.list.find((y) => y.key === x.t), ic = WSI[x.k] || ['🎯', 'ch'];
-        return `<li class="${dn ? 'dn' : ''}"><i class="ws2-ic" aria-hidden="true">${dn ? '✅' : ic[0]}</i><div class="ws2-tx"><b data-raw>${esc(vsOf(x))}</b><span>${dn ? Z('Done today. Nice!', '今日完成，好棒！') : esc(whyOf(x))}</span></div>${dn ? `<em class="ws2-got">+${dn.st || 0} ⭐</em>` : `<button class="ws2-go" data-ws="${i}" data-wsk="${esc(x.t)}">${Z('Go', '開始')} · +2 ⭐</button>`}</li>`; }).join('')}</ul>`);
+      MOD.weak = modBox('weak', Z('Sharpen your skills', '鞏固技能'), `<p class="ws2-sub">${kid ? Z('Buddy spotted these in your answers. Get half right for extra stars!', 'Buddy 從你的答案中發現這些。答對一半就有額外星星！') : Z('Weak spots from your recent answers. Optional, on top of the plan.', '根據你最近的答案找出的弱項。計劃以外，可自選。')}</p><ul class="ws2">${top.map((x, i) => { const dn = local.extra && local.extra.d === t0 && local.extra.list.find((y) => y.key === x.t), ic = WSI[x.k] || ['🎯', 'ch'];
+        return `<li class="${dn ? 'dn' : ''}"><i class="ws2-ic" aria-hidden="true">${dn ? '✅' : ic[0]}</i><div class="ws2-tx"><b data-raw>${esc(vsOf(x))}</b><span>${dn ? (kid ? Z('Done today. Nice!', '今日完成，好棒！') : Z('Done today', '今日完成')) : esc(whyOf(x))}</span></div>${dn ? `<em class="ws2-got">${kid ? `+${dn.st || 0} ⭐` : Z('Done', '完成')}</em>` : `<button class="ws2-go" data-ws="${i}" data-wsk="${esc(x.t)}">${Z('Go', '開始')}${kid ? ' · +2 ⭐' : ''}</button>`}</li>`; }).join('')}</ul>`);
     } else if (local.log.filter((e) => e.q).length < 20) {
       MOD.weak = modBox('weak', Z('Sharpen your skills', '鞏固技能'), `<p class="ws-empty">${Z('Practise a bit more and Buddy will find your weak spots here.', '多練習一點，Buddy 就會在這裏找出你的弱項。')}</p>`);
     } else {
@@ -3916,7 +3917,7 @@ async function renderHome() {
   }
   if (hwOn()) MOD.hw = modBox('hw', Z('Homework helper', '功課小幫手'), `<p class="hw2-sub">${Z('Stuck on a question? Buddy guides you step by step with hints. No answers given, so you really learn it.', '有題目不會做？Buddy 會一步步引導你、給你提示。不會直接給答案，讓你真正學會。')}</p><div class="hw2-row"><label class="btn hw2-go">📷 ${Z('Take a photo', '拍照')}<input type="file" accept="image/*" capture="environment" data-hwf hidden></label><label class="btn ghost hw2-go">🖼️ ${Z('Upload photos', '上載相片')}<input type="file" accept="image/*" multiple data-hwf hidden></label></div>`);
   const modsHTML = `${topHTML}<div class="td-mods"><div class="td-plan">${pathHTML}${local.extra && local.extra.d === t0 && local.extra.list.some((x) => !x.key) ? `<div class="td-extra"><b>🌟 ${Z('Extra effort today', '今日額外努力')}</b>${local.extra.list.filter((x) => !x.key).map((x) => `<div class="td-exr"><span data-raw>✓ ${esc(String(x.title).replace(/^(Mistake book|錯題簿)\s*·\s*/, ''))}</span>${x.st ? `<em>+${x.st} ⭐</em>` : ''}</div>`).join('')}</div>` : ''}</div><div class="td-side">${tdCfg.order.filter((k) => !tdCfg.hide.includes(k) && MOD[k]).map((k) => MOD[k]).join('')}<button class="pbtn td-edit" id="tdEdit">✏️ ${Z('Edit this page', '編輯此頁')}</button></div></div>`;
-  const skChip2 = isPrimaryKid() ? `<span class="td-streak${doneToday ? ' lit' : ''}" role="button" tabindex="0" data-popopen title="${Z(`${streak} days in a row`, `連續 ${streak} 日`)}">🔥 <b>${streak}</b></span>` : '';
+  const skChip2 = juniorLook() ? `<span class="td-streak${doneToday ? ' lit' : ''}" role="button" tabindex="0" data-popopen title="${Z(`${streak} days in a row`, `連續 ${streak} 日`)}">🔥 <b>${streak}</b></span>` : '';
   $app.innerHTML = `
   <main class="pad stack today${kid ? '' : ' calm'}" data-view="home" style="flex:1">
     ${head.replace('<!--CHEER-->', cheerHTML(cheer)).replace('<!--BUD46-->', buddySVG('happy', 46)).replace('<!--BUD64-->', buddySVG('happy', 64)).replace('<!--STRIP-->', '').replace('<!--SKCHIP-->', skChip2) /* 4 Dec 2026: streak back for primary; modules below */.replace('class="gr-hero"', `class="gr-hero glow-${lit ? tier : 0}"`)}
@@ -4430,6 +4431,11 @@ function renderSettings(sec) {
       <button type="button" class="btn" id="rmAdd">${PLT('Add to my calendar', '加入我的日曆')}</button>
     </section>
     <section class="card stack g10" style="padding:16px">
+      <b style="font-size:16px">${PLT('Look', '外觀')}</b>
+      <span class="muted" style="font-size:14px;line-height:1.5">${PLT('Junior is playful, with Buddy, stars and emoji (P1–P3). Senior is calmer and plainer, with numbers over stars (P4 and up). Auto picks by grade.', '初小版較活潑，有 Buddy、星星和表情符號（小一至小三）。高小版較簡潔，多用數字少用星星（小四或以上）。自動會按年級選擇。')}</span>
+      <div class="re-capo" role="radiogroup" aria-label="${PLT('Look', '外觀')}">${[['', PLT('Auto', '自動')], ['jr', PLT('Junior', '初小')], ['sr', PLT('Senior', '高小')]].map(([k, l]) => `<button type="button" role="radio" data-look="${k}" class="${(local.look || '') === k ? 'on' : ''}" aria-checked="${(local.look || '') === k}">${l}</button>`).join('')}</div>
+    </section>
+    <section class="card stack g10" style="padding:16px">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><b style="font-size:16px">${PLT('Sounds', '聲音')}</b>
         <button class="switch ${soundOn() ? 'on' : ''}" id="ssound" role="switch" aria-checked="${soundOn()}" aria-label="${PLT('Sounds', '聲音')}"><i></i></button></div>
       <span class="muted" style="font-size:14px;line-height:1.5">${PLT('A ding for right answers, cheers for wins, and a little buzz on phones that support it.', '答對有提示音，有進步時有歡呼聲，支援的手機還會輕輕震動。')}</span>
@@ -4852,6 +4858,9 @@ const gradeBand = () => { const g = gradeNow(); return !g ? '' : /^P[12]$/.test(
 // Primary or not: the child's grade when the parent has set it, otherwise a guess from their books.
 // how long a day's plan should take, in minutes (parents can change it in Settings)
 const dayMins = () => local.dayMin || (isPrimaryKid() ? 30 : 45);
+// 7 Dec 2026: two looks. Junior (P1–P3): Buddy, stars and emoji everywhere. Senior (P4 and up): calmer, plainer, numbers over stars.
+// Parents can choose in Settings (local.look = 'jr' | 'sr'); otherwise it follows the grade.
+const juniorLook = () => { if (local.look === 'jr') return true; if (local.look === 'sr') return false; const g = gradeNow(); return g ? /^P[123]$/.test(g) : isPrimaryKid(); };
 const hwOn = () => !local.hwOff; // 7 Dec 2026: parents can turn the homework helper off (parent dashboard)
 const isPrimaryKid = () => (profileOn() && gradeNow() ? gradeNow()[0] === 'P' : !!primaryCache);
 const sessionSize = () => ({ p12: 6, p34: 8 }[gradeBand()] || SESSION_SIZE);
@@ -8027,6 +8036,10 @@ document.addEventListener('click', (e) => {
   makeStudyReminder(days, time);
   toast(PT('Open the file to add it to your calendar', '打開檔案即可加入日曆'));
 });
+document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-look]'); if (!b) return;
+  if (b.dataset.look) local.look = b.dataset.look; else delete local.look; saveLocal(); document.body.classList.toggle('look-sr', !juniorLook());
+  document.querySelectorAll('[data-look]').forEach((x) => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-checked', String(on)); });
+  toast(juniorLook() ? PT('Junior look', '初小版') : PT('Senior look', '高小版')); });
 document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-daymin]'); if (!b) return;
   local.dayMin = +b.dataset.daymin; const md = (local.mdone || {})[dayStart()]; if (local.mission && local.mission.d === dayStart() && !(md && md[0])) local.mission.v = 0; saveLocal(); // nothing done yet today: today's pick fits the new time too
   document.querySelectorAll('[data-daymin]').forEach((x) => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-checked', String(on)); });
