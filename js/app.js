@@ -3785,9 +3785,14 @@ async function renderHome() {
     if (top.length) {
       const mixQs = top.flatMap((x) => x.qs.slice(0, 2));
       WEAK_RUNS = top.map((x) => x.run); setTimeout(() => top.forEach((x) => { try { if (x.run && x.run.pre) x.run.pre(); } catch (e) {} }), 1500); // write the first questions now, so Fix starts straight away WEAK_RUNS.all = mixQs.length ? (() => { const its = mixQs.slice(0, 6).map((q) => ({ q, idea: ideaOfW(q) })); return () => startDrills(its, null, 'mix'); })() : top[0].run;
-      MOD.weak = modBox('weak', Z('Sharpen your skills', '鞏固技能'), `<p class="ws-sub">${Z('Extras on top of today’s plan, for bonus stars ⭐', '今日計劃以外的額外練習，可得額外星星 ⭐')}</p><ul class="ws-list">${top.map((x, i) => { const dn = local.extra && local.extra.d === t0 && local.extra.list.find((y) => y.key === x.t);
-        return `<li class="${dn ? 'ws-done' : ''}"><div><small>${esc(x.tag)}</small><b data-raw>${esc(x.t)}</b><span>${esc(x.ev)}</span></div>${dn ? `<em class="ws-tick">✓ ${dn.st ? `+${dn.st} ⭐` : Z('Done', '完成')}</em>` : `<button class="ws-go" data-ws="${i}" data-wsk="${esc(x.t)}">${Z('Fix · 5 min', '改善 · 5 分鐘')}</button>`}</li>`; }).join('')}</ul>
-        <div class="ws-f"><span>${Z('New questions on each, not repeats', '每項都是新題目，不是重做舊題')}</span>${top.length > 1 ? `<button class="pbtn ws-all" data-ws="all">${Z(`Drill all ${top.length} · ${top.length * 5} min`, `全部 ${top.length} 項 · ${top.length * 5} 分鐘`)}</button>` : ''}</div>`);
+      // 7 Dec 2026: compact rows: icon, short name, subject + reason in plain words, minutes and Go; done rows turn green with the stars
+      const WSI = { mix: ['⇄', 'mix'], ch: ['🎯', 'ch'], ty: ['✏️', 'ty'] };
+      const subjOf = (x) => String(x.tag).split(' · ').slice(1).join(' · ');
+      const nameOf = (x) => String(x.t).replace(/^(unit|chapter|ch\.?|topic|lesson|module|第)\s*[\dA-Za-z.]+\s*[章課單元]*\s*·\s*/i, '');
+      const whyOf = (x) => { const n = String(x.ev).match(/\d+/g) || [];
+        return x.k === 'ch' ? Z(`you get ${n[0]}% right`, `答對 ${n[0]}%`) : x.k === 'mix' ? Z(`mixed up ${n[0]} time${n[0] === '1' ? '' : 's'}`, `混淆了 ${n[0]} 次`) : x.k === 'ty' ? Z(`missed ${n[0]} of ${n[1]}`, `${n[1]} 題錯 ${n[0]} 題`) : x.ev; };
+      MOD.weak = modBox('weak', Z('Sharpen your skills', '鞏固技能'), `<ul class="ws2">${top.map((x, i) => { const dn = local.extra && local.extra.d === t0 && local.extra.list.find((y) => y.key === x.t), ic = WSI[x.k] || ['🎯', 'ch'];
+        return `<li class="${dn ? 'dn' : ''}"><i class="ws2-ic ${dn ? 'dn' : ic[1]}" aria-hidden="true">${dn ? '✓' : ic[0]}</i><div class="ws2-t"><b data-raw>${esc(nameOf(x))}</b><span data-raw>${esc(subjOf(x))} · ${dn ? Z('done today', '今日完成') : esc(whyOf(x))}</span></div>${dn ? `<em class="ws2-got">+${dn.st || 0} ⭐</em>` : `<small class="ws2-m">${Z('5 min', '5 分鐘')}</small><button class="ws2-go" data-ws="${i}" data-wsk="${esc(x.t)}">${Z('Go', '開始')}</button>`}</li>`; }).join('')}</ul>`, `<span class="ws2-pill">${Z('+2 ⭐ each', '每項 +2 ⭐')}</span>`);
     } else if (local.log.filter((e) => e.q).length < 20) {
       MOD.weak = modBox('weak', Z('Sharpen your skills', '鞏固技能'), `<p class="ws-empty">${Z('Practise a bit more and Buddy will find your weak spots here.', '多練習一點，Buddy 就會在這裏找出你的弱項。')}</p>`);
     } else {
