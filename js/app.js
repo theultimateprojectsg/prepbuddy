@@ -12470,6 +12470,13 @@ function renderSummary() {
     S.sessLogged = true;
     if (S.check) { local.checks = local.checks || {}; const by = new Map(); qs.forEach((q, k) => { const key = qUnit(q.id).join(':'), r = by.get(key) || [0, 0]; r[0] += Math.min(1, (S.got[k] || 0) / marksOf(q)); r[1] += 1; by.set(key, r); });
       by.forEach((r, key) => { local.checks[key] = { t: Date.now(), sc: r[0] / r[1] }; }); } // "Still there?": what's remembered now, per chapter
+    // 7 Dec 2026: practice started from Progress joins today's plan as a done task, unless it already ticks off a task in the plan
+    if (S.from === 'progress' && !S.endedEarly && local.mission && local.mission.d === dayStart()) {
+      const M = local.mission, us = [...new Set(qs.map((q) => qUnit(q.id)[1]))], bid = S.book ? S.book.id : String((qs[0] && qs[0].id) || '').split(':')[0];
+      const covers = M.steps.some((st) => !st.doneAt && st.chk && ((st.chk.y === 'mk' && S.mode === 'mistakes') || (st.chk.y === 'log' && st.chk.b === bid && (!st.chk.us || us.some((u) => st.chk.us.includes(u))))));
+      if (!covers) { const mn = Math.max(1, Math.round((Date.now() - S.at) / 60000));
+        M.steps.push({ key: `pv:${Date.now()}`, icon: S.mode === 'mistakes' ? 'mistakes' : 'practise', t: S.title || (LANG === 'zh' ? '進度頁的練習' : 'Practice from Progress'), s: LANG === 'zh' ? '由進度頁開始' : 'Started from Progress', chk: { y: 'pv' }, mins: mn, u: 1, doneAt: Date.now() }); }
+    }
     local.sess = [...(local.sess || []), { t: Date.now(), k: S.check ? 'check' : S.mode || '', b: S.book ? S.book.id : '', u: [...new Set(qs.map((q) => qUnit(q.id)[1]))], n: qs.length, p: pct, min: Math.max(1, Math.round((Date.now() - S.at) / 60000)), r: rushedSet(qs) ? 1 : 0, e: S.endedEarly ? 1 : 0, ts: S.test ? 1 : 0 }].slice(-400);
     saveLocal();
   }
