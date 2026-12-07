@@ -3685,7 +3685,7 @@ async function renderHome() {
   { const up = (tests.steps || []).filter((q) => q.left >= 0).slice(0, 4);
     const row = (q) => { const dict = (q.x.kind || 'test') === 'dict', d = new Date(testDay(q.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' });
       const sub = [leftText(q.left), q.ready != null ? Z(`${q.ready}% ready`, `準備 ${q.ready}%`) : ''].filter(Boolean).join(' · ');
-      return `<button class="td-row" ${dict ? 'data-cgoal' : `data-tplan2="${esc(q.x.id)}"`}><span class="td-ric">${actionIcon(dict ? 'dictation' : 'test', 18)}</span><span class="td-rt"><b data-raw>${esc(q.x.name)} · ${esc(d)}</b><small>${esc(sub)}</small>${q.ready != null ? `<i class="td-bar"><b style="width:${Math.max(3, q.ready)}%"></b></i>` : ''}</span><span class="td-go">›</span></button>`; };
+      return `<button class="td-row" ${dict ? `data-dictrow="${esc(q.x.id)}"` : `data-tplan2="${esc(q.x.id)}"`}><span class="td-ric">${actionIcon(dict ? 'dictation' : 'test', 18)}</span><span class="td-rt"><b data-raw>${esc(q.x.name)} · ${esc(d)}</b><small>${esc(sub)}</small>${q.ready != null ? `<i class="td-bar"><b style="width:${Math.max(3, q.ready)}%"></b></i>` : ''}</span><span class="td-go">›</span></button>`; };
     MOD.coming = modBox('coming', Z('Coming up', '快將來臨'), up.length ? up.map(row).join('') : `<button class="td-row td-empty" id="tdAdd2"><span class="td-ric">${actionIcon('test', 18)}</span><span class="td-rt"><b>${Z('Add a test or dictation', '加入測驗或默書')}</b><small>${Z('Buddy plans each day until it', 'Buddy 安排每天的溫習')}</small></span><span class="td-go">+</span></button>`,
       `<button class="linkbtn" id="tdAddT">+ ${Z('Add', '加入')}</button>`); }
   if (tests.pastHTML) MOD.howdid = modBox('howdid', Z('How did it go?', '考得怎樣？'), tests.pastHTML);
@@ -3771,7 +3771,7 @@ async function renderHome() {
     const PILL = { ok: ['ok', Z('On track', '進度理想')], new: ['new', Z('Not started', '未開始')], behind: ['behind', Z('Behind', '落後')], ready: ['ok', Z('Ready', '已準備好')] };
     const openId = renderHome.tqOpen && up.some((q) => q.x.id === renderHome.tqOpen) ? renderHome.tqOpen : (up.find((q) => paces[q.x.id]) || up.find((q) => (q.x.kind || 'test') !== 'dict') || {}).x?.id;
     const tk = (q) => { const dict = (q.x.kind || 'test') === 'dict', r = q.ready, P = paces[q.x.id], d = new Date(testDay(q.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' }), pl = P && PILL[P.st], y = P && P.catchUp[0];
-      const head = `<button class="tqc-h" ${dict ? 'data-cgoal' : `data-tqopen="${esc(q.x.id)}"`}><span class="tqc-cd ${q.left <= 1 ? 'last' : q.left <= 7 ? 'wk' : ''}">${q.left ? `<b>${q.left}</b><small>${q.left === 1 ? Z('day', '天') : Z('days', '天')}</small>` : `<b class="sm">${Z('Today', '今天')}</b>`}</span>
+      const head = `<button class="tqc-h" ${dict ? `data-dictrow="${esc(q.x.id)}"` : `data-tqopen="${esc(q.x.id)}"`}><span class="tqc-cd ${q.left <= 1 ? 'last' : q.left <= 7 ? 'wk' : ''}">${q.left ? `<b>${q.left}</b><small>${q.left === 1 ? Z('day', '天') : Z('days', '天')}</small>` : `<b class="sm">${Z('Today', '今天')}</b>`}</span>
         <span class="tqc-t"><b data-raw>${esc(q.x.name)}</b><small>${esc(d)}${r != null ? ` · ${Z(`${r}% ready`, `準備 ${r}%`)}` : dict ? ` · ${Z('Dictation', '默書')}` : ''}</small></span>${pl ? `<span class="tqc-pill ${pl[0]}">${pl[1]}</span>` : '<span class="tqc-go">›</span>'}</button>`;
       const editB = `<button class="pbtn ic" data-tedit3="${esc(q.x.id)}" aria-label="${Z('Edit or delete this test', '修改或刪除這個測驗')}" title="${Z('Edit or delete', '修改或刪除')}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button>`;
       if (dict) return `<div class="tqc">${head}</div>`;
@@ -3930,6 +3930,9 @@ async function renderHome() {
       $app.querySelectorAll('[data-popopen]').forEach((b) => (b.onclick = () => pop.classList.add('show'))); }
   }
   $app.querySelectorAll('[data-cgoal]').forEach((b) => (b.onclick = () => go({ name: 'goals' })));
+  // 7 Dec 2026: a dictation in Coming up opens its word list (or sets one up from the teacher's list), not the goals page
+  $app.querySelectorAll('[data-dictrow]').forEach((b) => (b.onclick = () => { const x = (local.sched || []).find((y) => y.id === b.dataset.dictrow); const L = x && x.L && (local.dict || []).find((y) => y.id === x.L);
+    if (L) return go({ name: 'dictation', id: L.id }); if (x) { local.dictLink = x.id; saveLocal(); } go({ name: 'dictation', id: 'new' }); }));
   $app.querySelectorAll('[data-addst]').forEach((b) => (b.onclick = () => { const x = adds[+b.dataset.addst]; if (!x) return; addStep(x); toast(Z(`Added: ${x.lab}`, `已加入：${x.lab}`)); renderHome().then(() => { const li = $app.querySelector(`.tq-n[data-skey="${CSS.escape(x.key)}"]`); if (li) li.scrollIntoView({ block: 'center', behavior: 'smooth' }); }); }));
   $app.querySelectorAll('[data-swap]').forEach((b) => (b.onclick = (e) => { e.stopPropagation(); const k = b.dataset.swap, r = swapFor(), i = local.mission.steps.findIndex((y) => y.key === k); if (!r || i < 0) return;
     const { key, icon, t, s, chk, attr, tag, why, mins } = r; local.mission.steps[i] = { key, icon, t, s, chk, attr, tag, why, mins, u: 2 }; local.mission.pick = key; saveLocal(); toast(Z('Swapped. Buddy picked the next best task.', '已更換：Buddy 選了下一個最好的。')); renderHome(); }));
