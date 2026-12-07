@@ -1952,7 +1952,7 @@ async function renderHomework(id) {
   $app.querySelectorAll('[data-del]').forEach((b) => (b.onclick = () => { hwState.photos.splice(+b.dataset.del, 1); renderHomework(); }));
   $app.querySelectorAll('[data-open]').forEach((b) => (b.onclick = () => go({ name: 'homework', id: b.dataset.open })));
   const rd = document.getElementById('hwRead');
-  if (rd) rd.onclick = async () => {
+  const readNow = async () => {
     hwState.busy = true; hwState.error = null; renderHomework();
     try {
       const r = await api('homework', { step: 'read', images: hwState.photos, lang: LANG });
@@ -1968,6 +1968,14 @@ async function renderHomework(id) {
       renderHomework();
     }
   };
+  if (rd) rd.onclick = readNow;
+  // 7 Dec 2026: photos taken or picked on Today's card are read straight away
+  if (hwState.autoRead && hwState.photos.length && !hwState.busy) { hwState.autoRead = false; readNow(); }
+}
+async function hwFromToday(files) {
+  hwState.error = null; hwState.photos = [];
+  for (const f of [...files].slice(0, 6)) { try { hwState.photos.push(await shrinkPhoto(f)); } catch (e) { hwState.error = e.message; } }
+  hwState.autoRead = hwState.photos.length > 0; go({ name: 'homework' });
 }
 
 const hwChat = { busy: false, error: null };
@@ -3848,7 +3856,7 @@ async function renderHome() {
       ${dictSoon ? `<div class="qp-grid one">${tile('dict', 'dictation', Z('默書 practice', '默書練習'), `${dictSoon.name || Z('School 默書', '學校默書')} · ${leftText(testLeft(dictSoon))}`)}</div>` : ''}`);
 
   }
-  if (hwOn()) MOD.hw = modBox('hw', Z('Homework helper', '功課小幫手'), `<p class="hw2-sub">${Z('Stuck on a question? Buddy guides you step by step with hints. No answers given, so you really learn it.', '有題目不會做？Buddy 會一步步引導你、給你提示。不會直接給答案，讓你真正學會。')}</p><button class="btn hw2-go" id="tdHw2">📷 ${Z('Snap my homework', '拍下我的功課')}</button>`);
+  if (hwOn()) MOD.hw = modBox('hw', Z('Homework helper', '功課小幫手'), `<p class="hw2-sub">${Z('Stuck on a question? Buddy guides you step by step with hints. No answers given, so you really learn it.', '有題目不會做？Buddy 會一步步引導你、給你提示。不會直接給答案，讓你真正學會。')}</p><div class="hw2-row"><label class="btn hw2-go">📷 ${Z('Take a photo', '拍照')}<input type="file" accept="image/*" capture="environment" data-hwf hidden></label><label class="btn ghost hw2-go">🖼️ ${Z('Upload photos', '上載相片')}<input type="file" accept="image/*" multiple data-hwf hidden></label></div>`);
   const modsHTML = `${topHTML}<div class="td-mods"><div class="td-plan">${pathHTML}${local.extra && local.extra.d === t0 && local.extra.list.some((x) => !x.key) ? `<div class="td-extra"><b>🌟 ${Z('Extra effort today', '今日額外努力')}</b>${local.extra.list.filter((x) => !x.key).map((x) => `<div class="td-exr"><span data-raw>✓ ${esc(String(x.title).replace(/^(Mistake book|錯題簿)\s*·\s*/, ''))}</span>${x.st ? `<em>+${x.st} ⭐</em>` : ''}</div>`).join('')}</div>` : ''}</div><div class="td-side">${tdCfg.order.filter((k) => !tdCfg.hide.includes(k) && MOD[k]).map((k) => MOD[k]).join('')}<button class="pbtn td-edit" id="tdEdit">✏️ ${Z('Edit this page', '編輯此頁')}</button></div></div>`;
   const skChip2 = isPrimaryKid() ? `<span class="td-streak${doneToday ? ' lit' : ''}" role="button" tabindex="0" data-popopen title="${Z(`${streak} days in a row`, `連續 ${streak} 日`)}">🔥 <b>${streak}</b></span>` : '';
   $app.innerHTML = `
@@ -3869,7 +3877,7 @@ async function renderHome() {
     t('tdAdd', () => testDialog()); t('tdDict', () => allow('sched') && testWizard('dict')); t('tdBook', (e) => go({ name: 'book', bookId: e.dataset.bk })); t('tdMist', () => go({ name: 'mistakes' })); t('tdMock', () => go({ name: 'pick', mode: 'mock' })); }
   ['addTest3', 'addTest4'].forEach((id) => { const a = document.getElementById(id); if (a) a.onclick = () => testDialog(); });
   { const t = (id, f) => { const e = document.getElementById(id); if (e) e.onclick = () => f(e); };
-    t('tdAddT', () => testDialog()); t('tdAdd2', () => testDialog()); t('qpAdd', () => testDialog()); t('tdHw2', () => go({ name: 'homework' })); t('tdEdit', () => todayEdit(TD_MODS, tdCfg));
+    t('tdAddT', () => testDialog()); t('tdAdd2', () => testDialog()); t('qpAdd', () => testDialog()); $app.querySelectorAll('[data-hwf]').forEach((i) => (i.onchange = (e) => { if (e.target.files && e.target.files.length) hwFromToday(e.target.files); })); t('tdEdit', () => todayEdit(TD_MODS, tdCfg));
     $app.querySelectorAll('[data-qp]').forEach((b) => (b.onclick = () => { const f = QUICK_RUNS[b.dataset.qp]; if (f) f(); }));
     $app.querySelectorAll('[data-ws]').forEach((b) => (b.onclick = () => { sharpenAt = Date.now(); sharpenKey = b.dataset.wsk || ''; const R = WEAK_RUNS || []; if (b.dataset.ws === 'all') { if (R.all) R.all(); } else { const f = R[+b.dataset.ws]; if (f) f(); } }));
     const pop = document.getElementById('tdPop');
