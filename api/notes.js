@@ -38,7 +38,8 @@ module.exports = handler(async (body, usage) => {
   });
   const arr = (x) => (Array.isArray(x) ? x : []);
   return {
-    sections: arr(out.sections).filter((s) => s && s.heading).map((s) => ({ heading: String(s.heading), points: arr(s.points).map(String) })),
+    sections: arr(out.sections).filter((s) => s && s.heading).map((s) => ({ heading: String(s.heading), points: arr(s.points).map(String), steps: arr(s.steps).map(String).filter(Boolean).slice(0, 8) })),
+    remember: arr(out.remember).map(String).filter(Boolean).slice(0, 3),
     key_terms: arr(out.key_terms).filter((k) => k && k.term).map((k) => ({ term: String(k.term), meaning: String(k.meaning || '') })),
     formulas: arr(out.formulas).filter((f) => f && f.formula).map((f) => ({ formula: String(f.formula), meaning: String(f.meaning || '') })),
     flashcards: arr(out.flashcards).filter((c) => c && c.front && c.back).map((c) => ({ front: String(c.front), back: String(c.back) })),

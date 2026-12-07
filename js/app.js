@@ -6703,11 +6703,13 @@ function getNotes(book, unit, fresh) {
     const text = await store.get(`text:${book.id}:${unit.id}`, '');
     const lg = langOf(text);
     // Notes saved before a chapter's language was recognised (French, Japanese) are written again in that language.
-    if (!fresh) { const have = await store.get(key, null); if (have && Array.isArray(have.sections) && ((have.lang === lg && (have.v >= 2 || (lg !== 'fr' && lg !== 'ja'))) || (!have.lang && lg !== 'fr' && lg !== 'ja'))) return have; }
-    if (!text) throw new Error('This chapter’s text is missing on this device.');
-    const n = await api('notes', { title: unit.title, text, kind: kindOfBook(book), lang: lg });
+    // 7 Dec 2026 (v3): notes have a Remember box and step flows; older saved notes are written again once, and kept if that fails
+    const have = await store.get(key, null), ok = have && Array.isArray(have.sections) && ((have.lang === lg && (have.v >= 2 || (lg !== 'fr' && lg !== 'ja'))) || (!have.lang && lg !== 'fr' && lg !== 'ja'));
+    if (!fresh && ok && have.v >= 3) return have;
+    if (!text) { if (ok) return have; throw new Error('This chapter’s text is missing on this device.'); }
+    let n; try { n = await api('notes', { title: unit.title, text, kind: kindOfBook(book), lang: lg }); } catch (e) { if (ok && !fresh) return have; throw e; }
     delete n.usage;
-    n.at = Date.now(); n.lang = lg; n.v = 2; // v2: classroom style for French/Japanese
+    n.at = Date.now(); n.lang = lg; n.v = 3; // v2: classroom style for French/Japanese; v3: remember + steps
     await store.set(key, n);
     return n;
   })();
@@ -6718,20 +6720,20 @@ function getNotes(book, unit, fresh) {
 const notesError = (e) => (e.status === 0 ? 'You seem to be offline.' : e.status === 401 ? 'That access code didn’t work.' : 'Couldn’t make notes for this chapter. Try again in a moment.');
 
 function notesHTML(u, n) {
-  // 7 Dec 2026: easy to scan. Numbered sections; each point leads with its key phrase in bold; the chapter's key terms
-  // highlighted the first time they appear; key terms and formulas in their own boxes at the end
-  const terms = (n.key_terms || []).map((k) => String(k.term).trim()).filter((t) => t.length >= 2 && t.length <= 40).sort((a, b) => b.length - a.length), used = new Set();
-  const escRe = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const mark = (html) => html.replace(/(<[^>]+>)|([^<]+)/g, (m, tag, txt) => { if (tag) return tag; let out = txt;
-    for (const t of terms) { if (used.has(t)) continue; const cjk = /[㐀-鿿]/.test(t), re = new RegExp(cjk ? escRe(t) : `\\b${escRe(t)}\\b`, 'i');
-      const mm = out.match(re); if (mm) { used.add(t); out = out.replace(re, (x) => `\u0001${x}\u0002`); } }
-    return out; }).replace(/\u0001/g, '<mark class="nkt">').replace(/\u0002/g, '</mark>');
-  const lead = (p) => { p = String(p); if (/\*\*/.test(p)) return p; const m = p.match(/^([^:：.。]{2,48})([:：])\s*(.+)$/); return m && m[1].trim().split(/\s+/).length <= 7 ? `**${m[1].trim()}${m[2]}** ${m[3]}` : p; };
+  // 7 Dec 2026: notes in chunks. A Remember box and key-term tags on top; each topic its own card; each point a row
+  // (the idea in bold, one plain line under it); processes as a step flow; formulas in a box at the end
+  const split = (p) => { p = String(p).trim(); let m = p.match(/^\*\*(.+?)\*\*\s*[:：]?\s*(.*)$/s); if (m) return [m[1].replace(/[:：]\s*$/, ''), m[2]];
+    m = p.match(/^([^:：.。]{2,48})[:：]\s*(.+)$/); if (m && m[1].trim().split(/\s+/).length <= 7) return [m[1].trim(), m[2]]; return ['', p]; };
+  const row = (p) => { const [b, t] = split(p); return `<div class="nrow">${b ? `<b>${tutorMd(b).replace(/^<p>|<\/p>$/g, '')}</b>` : ''}${t ? `<span>${tutorMd(t).replace(/^<p>|<\/p>$/g, '')}</span>` : ''}</div>`; };
+  const kt = n.key_terms || [];
   return `<h2 class="ntitle" data-raw><button class="ntog" aria-expanded="true">${esc(u.title)}<span aria-hidden="true">▾</span></button></h2>
     <div data-raw class="nbody">
-    ${n.sections.map((s, i) => `<div class="nsec"><h3><i>${i + 1}</i>${esc(s.heading)}</h3><ul>${s.points.map((p) => `<li>${mark(tutorMd(lead(p)).replace(/^<p>|<\/p>$/g, ''))}</li>`).join('')}</ul></div>`).join('')}
+    ${(n.remember || []).length || kt.length ? `<div class="ntop">${(n.remember || []).length ? `<div class="nrem"><small>${LANG === 'zh' ? '記住' : 'Remember'}</small>${n.remember.map((r) => `<div><i aria-hidden="true">✓</i><span>${tutorMd(r).replace(/^<p>|<\/p>$/g, '')}</span></div>`).join('')}</div>` : ''}
+      ${kt.length ? `<div class="nkts">${kt.map((k, i) => `<button class="nkt-c" data-kt="${i}" aria-expanded="false">${esc(k.term)}</button>`).join('')}</div><p class="nkt-m" hidden></p>` : ''}</div>` : ''}
+    ${n.sections.map((s, i) => `<div class="nsec"><h3><i>${i + 1}</i>${esc(s.heading)}</h3>
+      ${(s.steps || []).length >= 2 ? `<div class="nflow">${s.steps.map((x) => `<span>${esc(x)}</span>`).join('<em aria-hidden="true">→</em>')}</div>` : ''}
+      ${s.points.map(row).join('')}</div>`).join('')}
     ${n.formulas.length ? `<div class="nbox"><small>${LANG === 'zh' ? '公式' : 'Formulas'}</small>${n.formulas.map((f) => `<div class="fml"><div>${esc(f.formula)}</div><span>${esc(f.meaning)}</span></div>`).join('')}</div>` : ''}
-    ${n.key_terms.length ? `<div class="nbox"><small>${LANG === 'zh' ? '關鍵詞' : 'Key terms'}</small><dl class="terms">${n.key_terms.map((k) => `<div><dt>${esc(k.term)}</dt><dd>${esc(k.meaning)}</dd></div>`).join('')}</dl></div>` : ''}
     </div>`;
 }
 
@@ -6750,6 +6752,9 @@ async function renderNotes(bookId) {
   document.getElementById('back').onclick = () => leaveTo(bookId);
   document.getElementById('printn').onclick = () => window.print();
   // chapters fold: the first is open, the rest open with a tap
+  $app.querySelector('main.notes').addEventListener('click', (e) => { const k = e.target.closest('.nkt-c');
+    if (k) { const box = k.closest('.ntop'), m = box.querySelector('.nkt-m'), was = k.getAttribute('aria-expanded') === 'true'; box.querySelectorAll('.nkt-c').forEach((x) => x.setAttribute('aria-expanded', 'false'));
+      const sec = k.closest('.ncard'), u = units.find((x) => sec && sec.id === `n-${x.id}`); getNotes(book, u).then((n) => { const t = (n.key_terms || [])[+k.dataset.kt]; if (!t || was) { m.hidden = true; return; } k.setAttribute('aria-expanded', 'true'); m.innerHTML = `<b>${esc(t.term)}</b>: ${esc(t.meaning)}`; m.hidden = false; }); return; } });
   $app.querySelector('main.notes').addEventListener('click', (e) => { const b = e.target.closest('.ntog'); if (!b) return; const c = b.closest('.ncard'); const shut = !c.classList.contains('shut'); c.classList.toggle('shut', shut); b.setAttribute('aria-expanded', String(!shut)); });
   // one quick-look card at the top while notes are still being written (not when they're saved already)
   // 7 Dec 2026: the quick-look card is only for the wait before anything shows; once the first chapter's notes appear it goes
