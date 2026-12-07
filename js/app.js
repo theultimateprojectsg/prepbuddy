@@ -3618,7 +3618,7 @@ async function renderHome() {
   const nextPick = allDone || !missionPick.n ? { fresh: true } : missionPick; // once the mission is done, Buddy's pick makes a fresh set // the child should see Start without scrolling
   // ---- 4 Dec 2026 (Philip): Today is made of modules. Today's plan is always first; families can hide and reorder
   // the rest (Edit Today), saved per child. A module with nothing to show hides itself.
-  const TD_MODS = [['weak', Z('Your weak spots', '你的弱項')], ['picks', Z('Get test-ready', '準備測驗')], ['coming', Z('Coming up', '快將來臨')], ['howdid', Z('How did it go?', '考得怎樣？')], ['week', Z('Streak', '連續紀錄')]];
+  const TD_MODS = [['weak', Z('Sharpen your skills', '鞏固技能')], ['picks', Z('Get test-ready', '準備測驗')], ['coming', Z('Coming up', '快將來臨')], ['howdid', Z('How did it go?', '考得怎樣？')], ['week', Z('Streak', '連續紀錄')]];
   const tdCfg = (() => { const c = local.todayCfg || {}, known = TD_MODS.map((m) => m[0]); const order = (c.order || []).filter((k) => known.includes(k)); known.forEach((k, i) => { if (!order.includes(k)) order.splice(Math.min(i, order.length), 0, k); }); return { order, hide: (c.hide || []).filter((k) => known.includes(k)) }; })();
   // 4 Dec 2026 (Philip): every Today card in the quest's look: cream dotted panel, gold edge, a badge and a bold title
   const MODIC = { weak: '🎯', picks: '⚡', coming: '⏳', howdid: '📝', keep: '📖', week: '🔥', more: '🎯' };
@@ -3785,12 +3785,13 @@ async function renderHome() {
     if (top.length) {
       const mixQs = top.flatMap((x) => x.qs.slice(0, 2));
       WEAK_RUNS = top.map((x) => x.run); WEAK_RUNS.all = mixQs.length ? (() => { const its = mixQs.slice(0, 6).map((q) => ({ q, idea: ideaOfW(q) })); return () => startDrills(its, null, 'mix'); })() : top[0].run;
-      MOD.weak = modBox('weak', Z('Your weak spots', '你的弱項'), `<ul class="ws-list">${top.map((x, i) => `<li><div><small>${esc(x.tag)}</small><b data-raw>${esc(x.t)}</b><span>${esc(x.ev)}</span></div><button class="ws-go" data-ws="${i}">${Z('Fix · 5 min', '改善 · 5 分鐘')}</button></li>`).join('')}</ul>
+      MOD.weak = modBox('weak', Z('Sharpen your skills', '鞏固技能'), `<p class="ws-sub">${Z('Extras on top of today’s plan, for bonus stars ⭐', '今日計劃以外的額外練習，可得額外星星 ⭐')}</p><ul class="ws-list">${top.map((x, i) => { const dn = local.extra && local.extra.d === t0 && local.extra.list.find((y) => y.key === x.t);
+        return `<li class="${dn ? 'ws-done' : ''}"><div><small>${esc(x.tag)}</small><b data-raw>${esc(x.t)}</b><span>${esc(x.ev)}</span></div>${dn ? `<em class="ws-tick">✓ ${dn.st ? `+${dn.st} ⭐` : Z('Done', '完成')}</em>` : `<button class="ws-go" data-ws="${i}" data-wsk="${esc(x.t)}">${Z('Fix · 5 min', '改善 · 5 分鐘')}</button>`}</li>`; }).join('')}</ul>
         <div class="ws-f"><span>${Z('New questions on each, not repeats', '每項都是新題目，不是重做舊題')}</span>${top.length > 1 ? `<button class="pbtn ws-all" data-ws="all">${Z(`Drill all ${top.length} · ${top.length * 5} min`, `全部 ${top.length} 項 · ${top.length * 5} 分鐘`)}</button>` : ''}</div>`);
     } else if (local.log.filter((e) => e.q).length < 20) {
-      MOD.weak = modBox('weak', Z('Your weak spots', '你的弱項'), `<p class="ws-empty">${Z('Practise a bit more and Buddy will find your weak spots here.', '多練習一點，Buddy 就會在這裏找出你的弱項。')}</p>`);
+      MOD.weak = modBox('weak', Z('Sharpen your skills', '鞏固技能'), `<p class="ws-empty">${Z('Practise a bit more and Buddy will find your weak spots here.', '多練習一點，Buddy 就會在這裏找出你的弱項。')}</p>`);
     } else {
-      MOD.weak = modBox('weak', Z('Your weak spots', '你的弱項'), `<p class="ws-empty ws-none">🎉 ${Z('No weak spots right now. Keep it up!', '暫時沒有弱項，繼續努力！')}</p>`);
+      MOD.weak = modBox('weak', Z('Sharpen your skills', '鞏固技能'), `<p class="ws-empty ws-none">🎉 ${Z('No weak spots right now. Keep it up!', '暫時沒有弱項，繼續努力！')}</p>`);
     }
   }
   // 6 Dec 2026: Quick picks — the main study tools, already set up for what's coming. Mock exam, revision notes and
@@ -3828,7 +3829,7 @@ async function renderHome() {
       ${dictSoon ? `<div class="qp-grid one">${tile('dict', 'dictation', Z('默書 practice', '默書練習'), `${dictSoon.name || Z('School 默書', '學校默書')} · ${leftText(testLeft(dictSoon))}`)}</div>` : ''}`);
 
   }
-  const modsHTML = `${topHTML}<div class="td-mods"><div class="td-plan">${pathHTML}${local.extra && local.extra.d === t0 && local.extra.list.length ? `<div class="td-extra"><b>🌟 ${Z('Extra effort today', '今日額外努力')}</b>${local.extra.list.map((x) => `<div class="td-exr"><span data-raw>✓ ${esc(String(x.title).replace(/^(Mistake book|錯題簿)\s*·\s*/, ''))}</span>${x.st ? `<em>+${x.st} ⭐</em>` : ''}</div>`).join('')}</div>` : ''}<button class="td-hw" id="tdHw"><span class="td-hwi">${actionIcon('homework', 20)}</span><span><b>${Z('Stuck on homework?', '功課不會做？')}</b> ${Z('Snap it and Buddy explains step by step', '拍下來，Buddy 一步步講解')}</span><i aria-hidden="true">›</i></button></div><div class="td-side">${tdCfg.order.filter((k) => !tdCfg.hide.includes(k) && MOD[k]).map((k) => MOD[k]).join('')}<button class="pbtn td-edit" id="tdEdit">✏️ ${Z('Edit this page', '編輯此頁')}</button></div></div>`;
+  const modsHTML = `${topHTML}<div class="td-mods"><div class="td-plan">${pathHTML}${local.extra && local.extra.d === t0 && local.extra.list.some((x) => !x.key) ? `<div class="td-extra"><b>🌟 ${Z('Extra effort today', '今日額外努力')}</b>${local.extra.list.filter((x) => !x.key).map((x) => `<div class="td-exr"><span data-raw>✓ ${esc(String(x.title).replace(/^(Mistake book|錯題簿)\s*·\s*/, ''))}</span>${x.st ? `<em>+${x.st} ⭐</em>` : ''}</div>`).join('')}</div>` : ''}<button class="td-hw" id="tdHw"><span class="td-hwi">${actionIcon('homework', 20)}</span><span><b>${Z('Stuck on homework?', '功課不會做？')}</b> ${Z('Snap it and Buddy explains step by step', '拍下來，Buddy 一步步講解')}</span><i aria-hidden="true">›</i></button></div><div class="td-side">${tdCfg.order.filter((k) => !tdCfg.hide.includes(k) && MOD[k]).map((k) => MOD[k]).join('')}<button class="pbtn td-edit" id="tdEdit">✏️ ${Z('Edit this page', '編輯此頁')}</button></div></div>`;
   const skChip2 = isPrimaryKid() ? `<span class="td-streak${doneToday ? ' lit' : ''}" title="${Z(`${streak} days in a row`, `連續 ${streak} 日`)}">🔥 <b>${streak}</b></span>` : '';
   $app.innerHTML = `
   <main class="pad stack today${kid ? '' : ' calm'}" data-view="home" style="flex:1">
@@ -3850,7 +3851,7 @@ async function renderHome() {
   { const t = (id, f) => { const e = document.getElementById(id); if (e) e.onclick = () => f(e); };
     t('tdAddT', () => testDialog()); t('tdAdd2', () => testDialog()); t('qpAdd', () => testDialog()); t('tdHw', () => go({ name: 'homework' })); t('tdEdit', () => todayEdit(TD_MODS, tdCfg));
     $app.querySelectorAll('[data-qp]').forEach((b) => (b.onclick = () => { const f = QUICK_RUNS[b.dataset.qp]; if (f) f(); }));
-    $app.querySelectorAll('[data-ws]').forEach((b) => (b.onclick = () => { const R = WEAK_RUNS || []; if (b.dataset.ws === 'all') { if (R.all) R.all(); } else { const f = R[+b.dataset.ws]; if (f) f(); } }));
+    $app.querySelectorAll('[data-ws]').forEach((b) => (b.onclick = () => { sharpenAt = Date.now(); sharpenKey = b.dataset.wsk || ''; const R = WEAK_RUNS || []; if (b.dataset.ws === 'all') { if (R.all) R.all(); } else { const f = R[+b.dataset.ws]; if (f) f(); } }));
     const sk = document.getElementById('tdStreak');
     if (sk) { const hide = (dx = 0) => { local.topHid = startOfToday(); saveLocal(); sk.style.transition = 'transform .25s ease, opacity .25s ease'; sk.style.transform = `translateX(${dx >= 0 ? 110 : -110}%)`; sk.style.opacity = '0'; setTimeout(() => sk.remove(), 260); };
       document.getElementById('tdStreakX').onclick = () => hide(1);
@@ -8783,7 +8784,7 @@ async function renderProgress(PO = {}) {
       ${tCards.length ? tCards.map((x) => x.html).join('') : `<p class="p2-mut">${PT('No test coming up. Add one and Buddy plans every day until it.', '未有快將來臨的測驗。加入一個，Buddy 會安排每天的準備。')}</p>`}</section>`;
     // 3. what Buddy noticed: compact (tag, title and its button); tap to open the proof and why it matters
     const win1 = ordered.find((x) => x.win), ord2 = win1 ? [win1, ...ordered.filter((c) => c !== win1)] : ordered;
-    const notHTML = ordered.length ? `<section class="p2-card"><div class="p2-h"><h2 class="h-info">${PT('What Buddy has noticed', 'Buddy 的觀察')}${ib('howNotP', PT('Where do these come from?', '這些從哪裡來？'))}</h2><span>${PT('tap one for more', '按一下看詳情')}</span></div>
+    const notHTML = ordered.length ? `<section class="p2-card"><div class="p2-h"><h2 class="h-info">${PT('What Buddy has noticed', 'Buddy 的觀察')}${ib('howNotP', PT('Where do these come from?', '這些從哪裡來？'))}</h2>${btn(PT('Sharpen on Today ›', '去今日鞏固 ›'), () => go({ name: 'today' }), 'linkbtn p2-hb')}</div>
       <div class="p2-not">${ord2.map((c, i) => c.html.replace('class="pv-ins', `class="pv-ins p2-ins${c.win ? ' win' : ''}${i >= 3 ? ' p2-hid' : ''}`)).join('')}</div>
       ${ord2.length > 3 ? `<button class="pbtn p2-more" data-p2more>${PT(`Show ${ord2.length - 3} more`, `顯示其餘 ${ord2.length - 3} 項`)}</button>` : ''}</section>` : '';
     // 4. subjects: a chapter map per book — one square per chapter, coloured by how well it's known; tap for the chapter
@@ -9546,7 +9547,7 @@ function streakInfo(has, t0 = startOfToday()) {
   return { n, rests };
 }
 function newSession(props) {
-  const sess = Object.assign({ from: view && view.name, boost: Date.now() - boostAt < 60000, boostTest: boostTest && Date.now() - boostTest.at < 60000 ? boostTest.id : null, boostScope: boostScope && Date.now() - boostScope.at < 60000 ? { b: boostScope.b, ids: boostScope.ids || null } : null, at: Date.now(), i: 0, answers: [], got: [], ticks: {}, marks: {}, phase: 'answer', review: false, deadline: null, waiting: false, generating: false, error: null }, props);
+  const sess = Object.assign({ from: view && view.name, sharpen: Date.now() - sharpenAt < 60000, sharpenKey: Date.now() - sharpenAt < 60000 ? sharpenKey : '', boost: Date.now() - boostAt < 60000, boostTest: boostTest && Date.now() - boostTest.at < 60000 ? boostTest.id : null, boostScope: boostScope && Date.now() - boostScope.at < 60000 ? { b: boostScope.b, ids: boostScope.ids || null } : null, at: Date.now(), i: 0, answers: [], got: [], ticks: {}, marks: {}, phase: 'answer', review: false, deadline: null, waiting: false, generating: false, error: null }, props);
   snapPre(sess);
   try { sess.preMk = mistakeCount(); } catch (e) {}
   return sess;
@@ -11048,7 +11049,7 @@ function chooseOne(title, sub, items) {
   });
 }
 // The idea behind a missed question, for making new questions on it (Today's weak spots)
-let WEAK_RUNS = [], QUICK_RUNS = {};
+let WEAK_RUNS = [], QUICK_RUNS = {}, sharpenAt = 0, sharpenKey = '';
 function ideaOfW(q) {
   const m = local.mistakes[q.id] || {};
   return choiceType(q) ? `Question: ${q.stem}\nCorrect answer: ${(q.options || [])['ABCD'.indexOf(q.correct_option)] || ''}\nThe student chose: ${m.ansText || '(unknown)'}\nWhy: ${q.explanation || ''}`
@@ -12470,14 +12471,14 @@ function renderSummary() {
     S.sessLogged = true;
     if (S.check) { local.checks = local.checks || {}; const by = new Map(); qs.forEach((q, k) => { const key = qUnit(q.id).join(':'), r = by.get(key) || [0, 0]; r[0] += Math.min(1, (S.got[k] || 0) / marksOf(q)); r[1] += 1; by.set(key, r); });
       by.forEach((r, key) => { local.checks[key] = { t: Date.now(), sc: r[0] / r[1] }; }); } // "Still there?": what's remembered now, per chapter
-    // 7 Dec 2026: practice started from Progress doesn't change today's plan. Unless it ticks off a planned task anyway,
+    // 7 Dec 2026: practice from "Sharpen your skills" on Today (or started from Progress) doesn't change today's plan. Unless it ticks off a planned task anyway,
     // it shows on Today as an extra, with 2 bonus stars (up to 3 extras a day)
-    if (S.from === 'progress' && !S.endedEarly && local.mission && local.mission.d === dayStart()) {
+    if ((S.from === 'progress' || S.sharpen) && !S.endedEarly && local.mission && local.mission.d === dayStart()) {
       const M = local.mission, us = [...new Set(qs.map((q) => qUnit(q.id)[1]))], bid = S.book ? S.book.id : String((qs[0] && qs[0].id) || '').split(':')[0];
       const covers = M.steps.some((st) => !st.doneAt && st.chk && ((st.chk.y === 'mk' && S.mode === 'mistakes') || (st.chk.y === 'log' && st.chk.b === bid && (!st.chk.us || us.some((u) => st.chk.us.includes(u))))));
       if (!covers) { const d0 = dayStart(); if (!local.extra || local.extra.d !== d0) local.extra = { d: d0, list: [] };
         const st = local.extra.list.length < 3 ? addStars(2, 'extra', false) : 0;
-        local.extra.list.push({ t: Date.now(), title: S.title || (LANG === 'zh' ? '額外練習' : 'Extra practice'), mk: S.mode === 'mistakes' ? 1 : 0, st }); }
+        local.extra.list.push({ t: Date.now(), title: S.title || (LANG === 'zh' ? '額外練習' : 'Extra practice'), key: S.sharpenKey || '', mk: S.mode === 'mistakes' ? 1 : 0, st }); }
     }
     local.sess = [...(local.sess || []), { t: Date.now(), k: S.check ? 'check' : S.mode || '', b: S.book ? S.book.id : '', u: [...new Set(qs.map((q) => qUnit(q.id)[1]))], n: qs.length, p: pct, min: Math.max(1, Math.round((Date.now() - S.at) / 60000)), r: rushedSet(qs) ? 1 : 0, e: S.endedEarly ? 1 : 0, ts: S.test ? 1 : 0 }].slice(-400);
     saveLocal();
