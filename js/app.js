@@ -3833,7 +3833,7 @@ async function renderHome() {
         if (x.k === 'mix') return / vs /.test(vsOf(x)) ? Z(`You mixed these up ${n[0]} time${n[0] === '1' ? '' : 's'}`, `你混淆了 ${n[0]} 次`) : Z(`You got this wrong ${n[0]} time${n[0] === '1' ? '' : 's'}`, `你答錯了 ${n[0]} 次`);
         if (x.k === 'ty') return Z(`Missed ${n[0]} of your last ${n[1]}`, `最近 ${n[1]} 題錯了 ${n[0]} 題`);
         return x.ev; };
-      MOD.weak = modBox('weak', Z('Sharpen your skills', '鞏固技能'), `<p class="ws2-sub">${Z('Buddy spotted these in your answers. Extra stars!', 'Buddy 從你的答案中發現這些。額外星星！')}</p><ul class="ws2">${top.map((x, i) => { const dn = local.extra && local.extra.d === t0 && local.extra.list.find((y) => y.key === x.t), ic = WSI[x.k] || ['🎯', 'ch'];
+      MOD.weak = modBox('weak', Z('Sharpen your skills', '鞏固技能'), `<p class="ws2-sub">${Z('Buddy spotted these in your answers. Get half right for extra stars!', 'Buddy 從你的答案中發現這些。答對一半就有額外星星！')}</p><ul class="ws2">${top.map((x, i) => { const dn = local.extra && local.extra.d === t0 && local.extra.list.find((y) => y.key === x.t), ic = WSI[x.k] || ['🎯', 'ch'];
         return `<li class="${dn ? 'dn' : ''}"><i class="ws2-ic" aria-hidden="true">${dn ? '✅' : ic[0]}</i><div class="ws2-tx"><b data-raw>${esc(vsOf(x))}</b><span>${dn ? Z('Done today. Nice!', '今日完成，好棒！') : esc(whyOf(x))}</span></div>${dn ? `<em class="ws2-got">+${dn.st || 0} ⭐</em>` : `<button class="ws2-go" data-ws="${i}" data-wsk="${esc(x.t)}">${Z('Go', '開始')} · +2 ⭐</button>`}</li>`; }).join('')}</ul>`);
     } else if (local.log.filter((e) => e.q).length < 20) {
       MOD.weak = modBox('weak', Z('Sharpen your skills', '鞏固技能'), `<p class="ws-empty">${Z('Practise a bit more and Buddy will find your weak spots here.', '多練習一點，Buddy 就會在這裏找出你的弱項。')}</p>`);
@@ -12548,11 +12548,13 @@ function renderSummary() {
     if (S.check) { local.checks = local.checks || {}; const by = new Map(); qs.forEach((q, k) => { const key = qUnit(q.id).join(':'), r = by.get(key) || [0, 0]; r[0] += Math.min(1, (S.got[k] || 0) / marksOf(q)); r[1] += 1; by.set(key, r); });
       by.forEach((r, key) => { local.checks[key] = { t: Date.now(), sc: r[0] / r[1] }; }); } // "Still there?": what's remembered now, per chapter
     // 7 Dec 2026: practice from "Sharpen your skills" on Today (or started from Progress) doesn't change today's plan. Unless it ticks off a planned task anyway,
-    // it shows on Today as an extra, with 2 bonus stars (up to 3 extras a day)
+    // it shows on Today as an extra, with 2 bonus stars (up to 3 extras a day) when at least half is right
     if ((S.from === 'progress' || S.sharpen) && !S.endedEarly && local.mission && local.mission.d === dayStart()) {
       const M = local.mission, us = [...new Set(qs.map((q) => qUnit(q.id)[1]))], bid = S.book ? S.book.id : String((qs[0] && qs[0].id) || '').split(':')[0];
       const covers = M.steps.some((st) => !st.doneAt && st.chk && ((st.chk.y === 'mk' && S.mode === 'mistakes') || (st.chk.y === 'log' && st.chk.b === bid && (!st.chk.us || us.some((u) => st.chk.us.includes(u))))));
-      if (!covers) { const d0 = dayStart(); if (!local.extra || local.extra.d !== d0) local.extra = { d: d0, list: [] };
+      // the bonus needs at least half right, so tapping through doesn't earn it; below that the row stays open to try again
+      if (!covers && pct < 50) setTimeout(() => toast(LANG === 'zh' ? `答對 ${pct}%。答對一半或以上就可以得到額外星星，再試一次吧！` : `${pct}% right. Get at least half right for the bonus stars. Try again!`), 600);
+      if (!covers && pct >= 50) { const d0 = dayStart(); if (!local.extra || local.extra.d !== d0) local.extra = { d: d0, list: [] };
         const st = local.extra.list.length < 3 ? addStars(2, 'extra', false) : 0;
         local.extra.list.push({ t: Date.now(), title: S.title || (LANG === 'zh' ? '額外練習' : 'Extra practice'), key: S.sharpenKey || '', mk: S.mode === 'mistakes' ? 1 : 0, st }); }
     }
