@@ -3891,10 +3891,10 @@ async function renderHome() {
     const target = async (title) => {
       if (tTests.length === 1) return { book: tTests[0].book, units: tTests[0].units };
       const bks = books.filter((b) => (b.units || []).length);
-      const items = [...tTests.map((p) => ({ icon: subjectTile(p.book.subject, 36, p.book.title), t: p.x.name, s: `${when(p)} · ${sjB(p.book)} · ${Z(`${p.units.length} chapter${p.units.length === 1 ? '' : 's'}`, `${p.units.length} 章`)}${p.ready != null ? ` · ${p.ready}% ${Z('ready', '準備')}` : ''}`, book: p.book, units: p.units })),
-        ...(tTests.length ? [] : bks.map((b) => ({ icon: subjectTile(b.subject, 36, b.title), t: sjB(b), s: shortTitle(b.title), book: b, units: null })))]; // with tests set up, only the tests; with none, the subjects
+      const items = [...tTests.map((p) => ({ icon: subjectTile(p.book.subject, 46, p.book.title), t: p.x.name, tile: { left: p.left, ready: p.ready }, book: p.book, units: p.units })),
+        ...(tTests.length ? [] : bks.map((b) => ({ icon: subjectTile(b.subject, 46, b.title), t: sjB(b), tile: {}, book: b, units: null })))]; // with tests set up, only the tests; with none, the subjects
       if (items.length === 1) return items[0];
-      return chooseOne(title, tTests.length > 1 ? Z('Nearest test first', '最近的測驗排最先') : Z('No tests set up: pick a subject', '未有測驗：選一科'), items);
+      return chooseOne(title, tTests.length ? '' : Z('Pick a subject', '選一科'), items);
     };
     const practised = async (b) => { try { const m = await bookMastery(b); const u = m.chapters.filter((c) => c.pct > 0 || c.learned).map((c) => c.unit); return u.length ? u : b.units.slice(0, 3); } catch (e) { return b.units.slice(0, 3); } };
     QUICK_RUNS = {
@@ -11157,7 +11157,9 @@ function chooseOne(title, sub, items) {
   return new Promise((res) => {
     const box = document.createElement('div'); box.className = 'cdlg-wrap';
     box.innerHTML = `<div class="cdlg qp-dlg" role="dialog" aria-modal="true" aria-label="${esc(title)}"><header class="qp-h"><div><b>${esc(title)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div><button class="chs-x" aria-label="${LANG === 'zh' ? '關閉' : 'Close'}">✕</button></header>
-      <ul class="qp-list">${items.map((it, i) => `<li><button data-i="${i}"><span class="qp-ic">${it.icon || ''}</span><span class="qp-t"><b data-raw>${esc(it.t)}</b>${it.s ? `<small data-raw>${esc(it.s)}</small>` : ''}</span><i aria-hidden="true">›</i></button></li>`).join('')}</ul></div>`;
+      ${items.every((it) => it.tile) ? `<div class="qp-tiles">${items.map((it, i) => { const T = it.tile, L = T.left, R = T.ready;
+        const lt = L == null ? '' : L === 0 ? (LANG === 'zh' ? '今天' : 'today') : L === 1 ? (LANG === 'zh' ? '明天' : 'tomorrow') : (LANG === 'zh' ? `${L} 天後` : `in ${L} days`);
+        return `<button class="qp-tile2" data-i="${i}"><span class="qp-ic2">${it.icon || ''}</span><b data-raw>${esc(it.t)}</b>${lt ? `<span class="qp-d ${L <= 7 ? 'soon' : ''}">${lt}</span>` : ''}${R != null ? `<i class="qp-bar"><i style="width:${Math.max(3, R)}%" class="${R >= 70 ? 'ok' : R >= 40 ? 'mid' : 'low'}"></i></i><small>${LANG === 'zh' ? `準備 ${R}%` : `${R}% ready`}</small>` : ''}</button>`; }).join('')}</div>` : `<ul class="qp-list">${items.map((it, i) => `<li><button data-i="${i}"><span class="qp-ic">${it.icon || ''}</span><span class="qp-t"><b data-raw>${esc(it.t)}</b>${it.s ? `<small data-raw>${esc(it.s)}</small>` : ''}</span><i aria-hidden="true">›</i></button></li>`).join('')}</ul>`}</div>`;
     document.body.appendChild(box);
     const close = (v) => { box.remove(); res(v); };
     box.querySelector('.chs-x').onclick = () => close(null);
