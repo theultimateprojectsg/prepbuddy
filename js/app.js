@@ -6763,8 +6763,8 @@ async function renderNotes(bookId) {
       if (view !== myView) return;
       const e2 = document.getElementById(`n-${u.id}`); if (!e2) return;
       anyShown = true; if (stopWait) { stopWait(); stopWait = null; }
-      e2.innerHTML = notesHTML(u, n) + `<button class="btn-sm quiet noprint" data-remake="${esc(u.id)}" style="align-self:flex-start">Make these notes again</button>`;
-      e2.querySelector('[data-remake]').onclick = () => fill(u, true);
+      e2.innerHTML = notesHTML(u, n) + (DEV ? `<button class="btn-sm quiet noprint" data-remake="${esc(u.id)}" style="align-self:flex-start">Make these notes again (dev)</button>` : '');
+      { const rb = e2.querySelector('[data-remake]'); if (rb) rb.onclick = () => fill(u, true); }
     }).catch((e) => {
       if (view !== myView) return;
       const e2 = document.getElementById(`n-${u.id}`); if (!e2) return;

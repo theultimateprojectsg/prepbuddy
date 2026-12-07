@@ -9,7 +9,8 @@ const NOTES_RULES = `You are now writing revision notes for a student revising t
 - Points are short (one idea each, ideally one line) and use the section's own key terms.
 - Start each point with its key phrase in **bold**, then a colon or the rest of the sentence (e.g. "**Fair test:** change only one thing."). Bold nothing else.
 - Flashcards test one fact or idea each; mix definitions, explanations ("why…"), processes and, if any, formulas or calculations.
-- Use only what the section says.`;
+- Use only what the section says.
+- Write everything, key terms included, in the textbook's language. No translations into another language in brackets, unless ABOUT THIS STUDENT asks you to explain in Chinese.`;
 
 // how notes are written in Japanese and French classrooms (was shared with the old lessons)
 const TEACH = {
