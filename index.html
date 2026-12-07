@@ -6012,6 +6012,25 @@ body.fb-min main.qpaper{padding-bottom:calc(150px + env(safe-area-inset-bottom))
 .qp-tile2 small{font-size:12px;color:#5F5E5A}
 .cdlg.qp-dlg .qp-h{margin-bottom:12px}
 .cdlg.qp-dlg .qp-tiles{padding:2px 16px 18px}
+
+/* 7 Dec 2026: revision notes, easy to scan */
+main.notes .ncard{background:#FFF8E8;border:1.5px solid #EFD9A6;border-radius:18px;overflow:hidden;padding:0!important}
+main.notes .ntitle{margin:0;background:#FCEBC4;padding:0}
+.ntog{all:unset;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;box-sizing:border-box;padding:12px 16px;font-size:16px;font-weight:700;color:var(--ink)}
+.ntog span{color:#854F0B;transition:transform .15s}.ncard.shut .ntog span{transform:rotate(-90deg)}
+.ntog:focus-visible{outline:2px solid #185FA5;outline-offset:-2px}
+.ncard.shut .nbody,.ncard.shut .nwait{display:none}
+main.notes .nbody{background:#fff;padding:14px 16px 16px;display:flex;flex-direction:column;gap:14px}
+main.notes .nwait{padding:12px 16px}
+.nsec h3{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:15px;color:var(--ink)}
+.nsec h3 i{font-style:normal;flex:none;width:22px;height:22px;border-radius:7px;background:#EEEDFE;color:#3C3489;font-size:12px;display:grid;place-items:center}
+.nsec ul{margin:0;padding-left:20px;font-size:15px;line-height:1.6}.nsec li{margin-bottom:5px}
+.nsec li strong,.nsec li b{color:var(--ink)}
+mark.nkt{background:#FDE7B0;color:#412402;border-radius:4px;padding:0 3px}
+.nbox{background:#FFF8E8;border:1px solid #EFD9A6;border-radius:12px;padding:10px 12px}
+.nbox>small{display:block;font-size:12px;font-weight:700;color:#854F0B;margin-bottom:6px}
+.nbox .terms{margin:0}
+@media print{.ncard.shut .nbody{display:flex!important}.ntog span{display:none}}
 </style>
 </head>
 <body>

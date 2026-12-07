@@ -6718,11 +6718,20 @@ function getNotes(book, unit, fresh) {
 const notesError = (e) => (e.status === 0 ? 'You seem to be offline.' : e.status === 401 ? 'That access code didn’t work.' : 'Couldn’t make notes for this chapter. Try again in a moment.');
 
 function notesHTML(u, n) {
-  return `<h2 class="ntitle" data-raw>${esc(u.title)}</h2>
+  // 7 Dec 2026: easy to scan. Numbered sections; each point leads with its key phrase in bold; the chapter's key terms
+  // highlighted the first time they appear; key terms and formulas in their own boxes at the end
+  const terms = (n.key_terms || []).map((k) => String(k.term).trim()).filter((t) => t.length >= 2 && t.length <= 40).sort((a, b) => b.length - a.length), used = new Set();
+  const escRe = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const mark = (html) => html.replace(/(<[^>]+>)|([^<]+)/g, (m, tag, txt) => { if (tag) return tag; let out = txt;
+    for (const t of terms) { if (used.has(t)) continue; const cjk = /[㐀-鿿]/.test(t), re = new RegExp(cjk ? escRe(t) : `\\b${escRe(t)}\\b`, 'i');
+      const mm = out.match(re); if (mm) { used.add(t); out = out.replace(re, (x) => `\u0001${x}\u0002`); } }
+    return out; }).replace(/\u0001/g, '<mark class="nkt">').replace(/\u0002/g, '</mark>');
+  const lead = (p) => { p = String(p); if (/\*\*/.test(p)) return p; const m = p.match(/^([^:：.。]{2,48})([:：])\s*(.+)$/); return m && m[1].trim().split(/\s+/).length <= 7 ? `**${m[1].trim()}${m[2]}** ${m[3]}` : p; };
+  return `<h2 class="ntitle" data-raw><button class="ntog" aria-expanded="true">${esc(u.title)}<span aria-hidden="true">▾</span></button></h2>
     <div data-raw class="nbody">
-    ${n.sections.map((s) => `<h3>${esc(s.heading)}</h3><ul>${s.points.map((p) => `<li>${tutorMd(p).replace(/^<p>|<\/p>$/g, '')}</li>`).join('')}</ul>`).join('')}
-    ${n.formulas.length ? `<h3 class="nlabel">${LANG === 'zh' ? '公式' : 'Formulas'}</h3>${n.formulas.map((f) => `<div class="fml"><div>${esc(f.formula)}</div><span>${esc(f.meaning)}</span></div>`).join('')}` : ''}
-    ${n.key_terms.length ? `<h3 class="nlabel">${LANG === 'zh' ? '關鍵詞' : 'Key terms'}</h3><dl class="terms">${n.key_terms.map((k) => `<div><dt>${esc(k.term)}</dt><dd>${esc(k.meaning)}</dd></div>`).join('')}</dl>` : ''}
+    ${n.sections.map((s, i) => `<div class="nsec"><h3><i>${i + 1}</i>${esc(s.heading)}</h3><ul>${s.points.map((p) => `<li>${mark(tutorMd(lead(p)).replace(/^<p>|<\/p>$/g, ''))}</li>`).join('')}</ul></div>`).join('')}
+    ${n.formulas.length ? `<div class="nbox"><small>${LANG === 'zh' ? '公式' : 'Formulas'}</small>${n.formulas.map((f) => `<div class="fml"><div>${esc(f.formula)}</div><span>${esc(f.meaning)}</span></div>`).join('')}</div>` : ''}
+    ${n.key_terms.length ? `<div class="nbox"><small>${LANG === 'zh' ? '關鍵詞' : 'Key terms'}</small><dl class="terms">${n.key_terms.map((k) => `<div><dt>${esc(k.term)}</dt><dd>${esc(k.meaning)}</dd></div>`).join('')}</dl></div>` : ''}
     </div>`;
 }
 
@@ -6734,16 +6743,14 @@ async function renderNotes(bookId) {
   <div class="topbar noprint"><button class="backbtn" id="back">${ICON.back}<span>${backLabel('Chapters')}</span></button><span style="font-weight:600;font-size:16px;flex:1">Revision notes</span><button class="btn-sm" id="printn">Print</button></div>
   <main class="stack g18 notes" style="flex:1;padding:4px 20px 24px">
     <div class="wslot noprint" id="nwaitc" hidden></div>
-    ${units.map((u) => `<section class="ncard" id="n-${esc(u.id)}"><h2 class="ntitle" data-raw>${esc(u.title)}</h2><div class="nwait"><div class="spinner small" aria-hidden="true"></div><span>Writing notes from your textbook…</span></div></section>`).join('')}
+    ${units.map((u, i) => `<section class="ncard${i ? ' shut' : ''}" id="n-${esc(u.id)}"><h2 class="ntitle" data-raw>${esc(u.title)}</h2><div class="nwait"><div class="spinner small" aria-hidden="true"></div><span>Writing notes from your textbook…</span></div></section>`).join('')}
     <p class="hint" style="margin:0;line-height:1.5">Written by AI from your textbook. If something looks wrong, check it against the book.</p>
   </main>
-  <div class="sheet sticky noprint">
-    <button class="btn" id="tocards">${ICON.cards} Practise with flashcards</button>
-    <span class="hint" style="text-align:center">Notes are saved on this device, so they open instantly next time.</span>
-  </div>`;
+`;
   document.getElementById('back').onclick = () => leaveTo(bookId);
   document.getElementById('printn').onclick = () => window.print();
-  document.getElementById('tocards').onclick = () => go({ name: 'cards', bookId });
+  // chapters fold: the first is open, the rest open with a tap
+  $app.querySelector('main.notes').addEventListener('click', (e) => { const b = e.target.closest('.ntog'); if (!b) return; const c = b.closest('.ncard'); const shut = !c.classList.contains('shut'); c.classList.toggle('shut', shut); b.setAttribute('aria-expanded', String(!shut)); });
   // one quick-look card at the top while notes are still being written (not when they're saved already)
   // 7 Dec 2026: the quick-look card is only for the wait before anything shows; once the first chapter's notes appear it goes
   let pending = 0, stopWait = null, anyShown = false;
