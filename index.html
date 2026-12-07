@@ -6112,6 +6112,24 @@ body{background-image:radial-gradient(#E6D9B8 1.1px,transparent 1.2px)!important
 .tq-alld>summary span{font-size:20px}.tq-alld>summary b{flex:1;font-size:15px;color:#085041}
 .tq-alld>summary em{font-style:normal;font-size:13px;font-weight:700;color:#0F6E56}.tq-alld>summary em::after{content:' ▾'}.tq-alld[open]>summary em::after{content:' ▴'}
 .tq-alld[open]>.tq-list{margin-top:10px}
+
+/* 7 Dec 2026: Today's cards as widgets */
+.tdw-bar{position:sticky;top:8px;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#26357A;color:#fff;border-radius:16px;padding:8px 8px 8px 14px;font-size:13.5px;box-shadow:0 6px 18px rgba(30,42,90,.2)}
+.tdw-bar .btn{width:auto;background:#FAC775!important;color:#412402!important;padding:8px 16px;font-size:14px}
+.td-side.editing .td-mod[data-mod]{position:relative;animation:tdwJiggle .5s ease-in-out infinite alternate;user-select:none}
+.td-side.editing .td-mod[data-mod] *:not(.tdw-tools):not(.tdw-tools *){pointer-events:none}
+.td-side.editing .td-mod[data-mod]:nth-child(even){animation-delay:.15s}
+@keyframes tdwJiggle{from{transform:rotate(-.35deg)}to{transform:rotate(.35deg)}}
+.td-side.editing .td-mod.dragging{animation:none;z-index:5;box-shadow:0 18px 40px rgba(120,80,10,.25);opacity:.96}
+.tdw-tools{position:absolute;top:10px;right:10px;display:flex;gap:6px;z-index:3}
+.tdw-tools button{all:unset;cursor:pointer;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:18px;background:#fff;border:1.5px solid #EFD9A6;color:#26357A;touch-action:none}
+.tdw-tools .tdw-grip{cursor:grab}.tdw-tools .tdw-grip:active{cursor:grabbing}
+.tdw-tools .tdw-x{color:#A32D2D;font-size:14px}
+.tdw-tools button:focus-visible{outline:2px solid #185FA5;outline-offset:2px}
+.tdw-hidden{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.tdw-hidden small{flex-basis:100%;font-size:12.5px;font-weight:700;color:#854F0B}
+.tdw-add{all:unset;cursor:pointer;border:1.5px dashed #EFD9A6;border-radius:99px;padding:8px 14px;font-size:14px;font-weight:600;color:#854F0B;background:#FFF8E8}
+body.td-editing .td-plan{opacity:.55}
+@media (prefers-reduced-motion:reduce){.td-side.editing .td-mod[data-mod]{animation:none}}
 </style>
 </head>
 <body>

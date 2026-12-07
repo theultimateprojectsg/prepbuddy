@@ -3048,6 +3048,48 @@ function readyHowHTML(id = 'howReady') {
     <ul class="how-easy">${rows.map(([i, t, d]) => `<li><span>${i}</span><div><p>${t}</p>${d ? `<small>${d}</small>` : ''}</div></li>`).join('')}</ul></div></details>`;
 }
 // Edit Today (4 Dec 2026): show or hide each card and move it up or down; Today's plan always stays first.
+// 7 Dec 2026: Today's cards move like widgets. Edit (or press and hold a card's title) → cards get a handle and ✕;
+// drag a card by its handle to move it, ✕ hides it, hidden cards wait at the bottom with + to bring them back. Today's plan stays on top.
+function tdWidgets(mods, cfg) {
+  const side = $app.querySelector('.td-side'); if (!side || side.classList.contains('editing')) return;
+  const name = Object.fromEntries(mods), hide = new Set(cfg.hide), Z = (en, zh) => (LANG === 'zh' ? zh : en);
+  const save = () => { const order = [...side.querySelectorAll('.td-mod[data-mod]')].map((x) => x.dataset.mod); const rest = cfg.order.filter((k) => !order.includes(k));
+    local.todayCfg = { order: [...order, ...rest], hide: [...hide] }; saveLocal(); };
+  side.classList.add('editing'); document.body.classList.add('td-editing');
+  const eb = document.getElementById('tdEdit'); if (eb) eb.style.display = 'none';
+  const bar = document.createElement('div'); bar.className = 'tdw-bar';
+  bar.innerHTML = `<span>${Z('Drag ⠿ to move a card. ✕ hides it.', '拖動 ⠿ 移動卡片，按 ✕ 隱藏。')}</span><button class="btn" id="tdwDone">${Z('Done', '完成')}</button>`;
+  side.prepend(bar);
+  const hidden = document.createElement('div'); hidden.className = 'tdw-hidden';
+  const drawHidden = () => { const hs = cfg.order.filter((k) => hide.has(k) && name[k]); hidden.innerHTML = hs.length ? `<small>${Z('Hidden cards', '已隱藏的卡片')}</small>${hs.map((k) => `<button class="tdw-add" data-show="${k}">+ ${esc(name[k])}</button>`).join('')}` : '';
+    hidden.querySelectorAll('[data-show]').forEach((b) => (b.onclick = () => { hide.delete(b.dataset.show); save(); finish(true); })); };
+  side.appendChild(hidden); drawHidden();
+  side.querySelectorAll('.td-mod[data-mod]').forEach((m) => {
+    const tools = document.createElement('div'); tools.className = 'tdw-tools';
+    tools.innerHTML = `<button class="tdw-grip" aria-label="${Z(`Move ${name[m.dataset.mod] || ''}`, '移動')}">⠿</button><button class="tdw-x" aria-label="${Z(`Hide ${name[m.dataset.mod] || ''}`, '隱藏')}">✕</button>`;
+    m.prepend(tools);
+    tools.querySelector('.tdw-x').onclick = () => { hide.add(m.dataset.mod); m.remove(); save(); drawHidden(); };
+    const grip = tools.querySelector('.tdw-grip');
+    grip.onkeydown = (e) => { if (e.key === 'ArrowUp' && m.previousElementSibling && m.previousElementSibling.matches('.td-mod')) { side.insertBefore(m, m.previousElementSibling); save(); grip.focus(); e.preventDefault(); }
+      if (e.key === 'ArrowDown' && m.nextElementSibling && m.nextElementSibling.matches('.td-mod')) { side.insertBefore(m.nextElementSibling, m); save(); grip.focus(); e.preventDefault(); } };
+    grip.onpointerdown = (e) => {
+      e.preventDefault(); m.classList.add('dragging'); const y0 = e.clientY; let dy = 0;
+      const sib = (dir) => { let x = dir < 0 ? m.previousElementSibling : m.nextElementSibling; while (x && !x.matches('.td-mod[data-mod]')) x = dir < 0 ? x.previousElementSibling : x.nextElementSibling; return x; };
+      const midOf = (el) => { const r = el.getBoundingClientRect(); return r.top + r.height / 2; };
+      const move = (ev) => {
+        m.style.transform = `translateY(${ev.clientY - y0 - dy}px)`;
+        const p = sib(-1), n = sib(1), mm = midOf(m);
+        const swap = (doIt) => { m.style.transform = ''; const before = m.getBoundingClientRect().top; doIt(); const after = m.getBoundingClientRect().top; dy += after - before; m.style.transform = `translateY(${ev.clientY - y0 - dy}px)`; };
+        if (p && mm < midOf(p)) swap(() => side.insertBefore(m, p));
+        else if (n && mm > midOf(n)) swap(() => side.insertBefore(n, m));
+      };
+      const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); m.classList.remove('dragging'); m.style.transform = ''; save(); };
+      window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up); // on the window: moving the card in the page drops pointer capture
+    };
+  });
+  const finish = (redraw) => { save(); document.body.classList.remove('td-editing'); renderHome(); };
+  bar.querySelector('#tdwDone').onclick = () => finish(true);
+}
 function todayEdit(mods, cfg) {
   const order = cfg.order.slice(), hide = new Set(cfg.hide), name = Object.fromEntries(mods);
   const w = document.createElement('div'); w.className = 'cdlg-wrap';
@@ -3936,7 +3978,10 @@ async function renderHome() {
     t('tdAdd', () => testDialog()); t('tdDict', () => allow('sched') && testWizard('dict')); t('tdDict2', () => allow('sched') && testWizard('dict')); t('tdBook', (e) => go({ name: 'book', bookId: e.dataset.bk })); t('tdMist', () => go({ name: 'mistakes' })); t('tdMock', () => go({ name: 'pick', mode: 'mock' })); }
   ['addTest3', 'addTest4'].forEach((id) => { const a = document.getElementById(id); if (a) a.onclick = () => testDialog(); });
   { const t = (id, f) => { const e = document.getElementById(id); if (e) e.onclick = () => f(e); };
-    t('tdAddT', () => testDialog()); t('tdAdd2', () => testDialog()); t('qpAdd', () => testDialog()); $app.querySelectorAll('[data-hwf]').forEach((i) => (i.onchange = (e) => { if (e.target.files && e.target.files.length) hwFromToday(e.target.files); })); t('tdEdit', () => todayEdit(TD_MODS, tdCfg));
+    t('tdAddT', () => testDialog()); t('tdAdd2', () => testDialog()); t('qpAdd', () => testDialog()); $app.querySelectorAll('[data-hwf]').forEach((i) => (i.onchange = (e) => { if (e.target.files && e.target.files.length) hwFromToday(e.target.files); })); t('tdEdit', () => tdWidgets(TD_MODS, tdCfg));
+    $app.querySelectorAll('.td-side .td-mod .td-mh').forEach((h) => { let tm = null; const clear = () => clearTimeout(tm);
+      h.addEventListener('pointerdown', () => { clear(); tm = setTimeout(() => { try { navigator.vibrate && navigator.vibrate(15); } catch (e) {} tdWidgets(TD_MODS, tdCfg); }, 550); });
+      ['pointerup', 'pointerleave', 'pointercancel', 'pointermove'].forEach((ev) => h.addEventListener(ev, (e) => { if (ev !== 'pointermove' || Math.abs(e.movementY) + Math.abs(e.movementX) > 6) clear(); })); });
     $app.querySelectorAll('[data-qp]').forEach((b) => (b.onclick = () => { const f = QUICK_RUNS[b.dataset.qp]; if (f) f(); }));
     $app.querySelectorAll('[data-ws]').forEach((b) => (b.onclick = () => { sharpenAt = Date.now(); sharpenKey = b.dataset.wsk || ''; const R = WEAK_RUNS || []; if (b.dataset.ws === 'all') { if (R.all) R.all(); } else { const f = R[+b.dataset.ws]; if (f) f(); } }));
     const pop = document.getElementById('tdPop');
