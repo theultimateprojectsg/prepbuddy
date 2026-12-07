@@ -4140,6 +4140,12 @@ function renderPractice() {
     ${hwOn() ? sec(Z('Homework', '功課'), Z('Stuck on school work?', '功課遇到難題？'), pick(['hwgo'])) : ''}
   </main>${footerHTML()}`;
   { const a = document.getElementById('askgo'); if (a) a.onclick = () => helperOpen(); }
+  // short one-line descriptions for the compact tiles (the shared tiles carry longer ones for Today)
+  { const SH = { notesgo: Z('Key points', '重點'), questionsgo: Z('Pick chapters', '選章節'), weak: Z('Found them hard', '你覺得難的'), mock: Z('Timed, exam style', '限時，考試模式'),
+      ssago: Z('Weak spots, timed', '弱項，限時'), worksheets: Z('Print, then mark', '列印後批改'), dictgo: Z('I read, you write', '我讀，你寫'), wrgo: Z('Feedback, redraft', '評語，再改寫'),
+      lngo: Z('Listen, answer', '先聽，再答'), spgo: Z('Read aloud', '朗讀'), hwgo: Z('Snap, get hints', '拍照，得提示'), spaced: Z('Due today', '今天到期') };
+    $app.querySelectorAll('.pr-q .qtile').forEach((b) => { const k = b.id || b.dataset.mode, t = SH[k], sp = [...b.children].find((c) => c.tagName === 'SPAN' && !c.classList.contains('atile') && !c.classList.contains('qt-badge') && !c.classList.contains('lock-tag')); if (t && sp) sp.textContent = t; });
+    { const m = document.getElementById('mkgo'); if (m && !mc) { const sp = m.querySelectorAll('span'); const last = [...sp].find((c) => !c.classList.contains('atile')); if (last) last.textContent = Z('Nothing to fix', '沒有錯題'); } } }
   bindPracticeTiles(); bindGear();
   // one book: straight to its page; several: ask which book first
   const toBook = async (mode) => { const bs = await getBooks(); if (bs.length === 1) go({ name: 'book', bookId: bs[0].id, focus: mode }); else go({ name: 'chapters', mode }); };
