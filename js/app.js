@@ -2644,39 +2644,62 @@ async function renderDictation(id, sub) {
 }
 
 function editDictation(L) {
-  const st = { title: L ? L.title : '', lang: L ? L.lang : (LANG === 'zh' ? zhVoice() : 'en'), text: L ? L.items.join('\n') : '', busy: false, err: '' };
+  // 7 Dec 2026: teachers hand out the list, so a new list starts with a photo of it; the words come back as tiles to check
+  const st = { step: L ? 2 : 1, title: L ? L.title : '', lang: L ? L.lang : (LANG === 'zh' ? zhVoice() : 'en'), items: L ? L.items.slice() : [], busy: false, err: '', adding: false };
+  const sch = (local.sched || []).find((y) => y.kind === 'dict' && ((L && y.L === L.id) || (!L && local.dictLink && y.id === local.dictLink)));
+  const read = async (files) => {
+    const fs = [...files].slice(0, 3); if (!fs.length) return;
+    st.busy = true; st.err = ''; draw();
+    try {
+      const imgs = []; for (const f of fs) imgs.push(await shrinkPhoto(f, 1800));
+      const r = await api('homework', { step: 'list', images: imgs, lang: LANG });
+      st.items = [...st.items, ...r.items.filter((x) => !st.items.includes(x))].slice(0, 60);
+      if (!st.title) st.title = r.title; st.lang = r.lang; st.picked = true; st.step = 2;
+    } catch (err) { st.err = err.status === 0 ? DT('You seem to be offline.', '你好像離線了。') : (err.message || DT('Couldn’t read the photo. Try a brighter, sharper photo.', '讀取相片失敗，請拍光一點、清楚一點。')); }
+    st.busy = false; draw();
+  };
   const draw = () => {
-    $app.innerHTML = `
-    <div class="topbar"><button class="backbtn" id="back">${ICON.back}<span>${DT('Dictation', '默書')}</span></button><span style="font-weight:600;font-size:16px">${L ? DT('Edit list', '修改默書') : DT('New list', '新默書')}</span></div>
-    <main class="pad stack g14 dictpage" data-view="dictation" data-raw style="flex:1">
-      <label class="dl-lab" for="dtitle">${DT('Name', '名稱')}</label>
-      <input id="dtitle" class="input" maxlength="60" placeholder="${DT('e.g. Chinese Lesson 5 or Spelling Unit 3', '例如：中文默書 第五課')}" value="${esc(st.title)}">
-      <span class="dl-lab">${DT('Read aloud in', '朗讀語言')}</span>
-      <div class="seg" role="radiogroup">${Object.entries(DL).map(([k, v]) => `<button role="radio" aria-checked="${st.lang === k}" class="${st.lang === k ? 'on' : ''}" data-lang="${k}">${LANG === 'zh' ? v[0] : v[1]}</button>`).join('')}</div>
-      <div class="dl-row"><label class="dl-lab" for="ditems">${DT('Words or sentences, one per line', '詞語或句子，每行一個')}</label>
-        <label class="btn-sm" style="cursor:pointer">${DT('Read from a photo', '從相片讀取')}<input type="file" accept="image/*" id="dphoto" hidden></label></div>
-      <textarea id="ditems" class="input dl-ta" rows="10" placeholder="${DT('膝蓋\n醫治\n康復\n…', '膝蓋\n醫治\n康復\n…')}">${esc(st.text)}</textarea>
-      ${st.busy ? `<p class="muted" style="margin:0">${DT('Reading the list…', '正在讀取…')}</p>` : ''}${st.err ? `<p class="hw-err">${esc(st.err)}</p>` : ''}
-      <div class="rd-row">${L ? `<button class="btn ghost" id="ddel">${DT('Delete', '刪除')}</button>` : `<span></span>`}<button class="btn" id="dsave">${DT('Save', '儲存')}</button></div>
-    </main>`;
-    const keep = () => { st.title = document.getElementById('dtitle').value; st.text = document.getElementById('ditems').value; };
+    const head = `<div class="topbar"><button class="backbtn" id="back">${ICON.back}<span>${DT('Dictation', '默書')}</span></button><span style="font-weight:600;font-size:16px">${L ? DT('Edit list', '修改默書') : DT('New list', '新默書')}</span></div>`;
+    const step1 = `<section class="dl2">
+        <small class="dl2-st">${DT('Step 1 of 2', '第 1 步，共 2 步')}</small>
+        <h2 class="dl2-h">${DT('Add a dictation', '加入默書')}</h2>
+        <div class="dl2-bud">${buddySVG(st.busy ? 'think' : 'happy', 44)}<p>${st.busy ? DT('Reading your list…', '正在讀取你的默書…') : DT('Snap the list your teacher gave you. I’ll read the words for you.', '拍下老師給你的默書範圍，我會幫你讀出詞語。')}</p></div>
+        ${st.busy ? `<div class="spinner" aria-hidden="true" style="align-self:center"></div>` : `
+        <label class="btn dl2-big">📷 ${DT('Take a photo of the list', '拍下默書範圍')}<input type="file" accept="image/*" capture="environment" data-dlf hidden></label>
+        <label class="btn ghost dl2-sec">🖼️ ${DT('Upload photos', '上載相片')}<input type="file" accept="image/*" multiple data-dlf hidden></label>
+        <button class="linkbtn dl2-type" id="dltype">${DT('or type the words instead', '或者自己輸入詞語')}</button>`}
+        ${st.err ? `<p class="hw-err" role="alert">${esc(st.err)}</p>` : ''}
+      </section>`;
+    const step2 = `<section class="dl2">
+        ${L ? '' : `<small class="dl2-st">${DT('Step 2 of 2 · Check the words', '第 2 步，共 2 步 · 檢查詞語')}</small>`}
+        <input id="dtitle" class="dl2-name" maxlength="60" aria-label="${DT('Name', '名稱')}" placeholder="${DT('Name, e.g. Spelling Unit 3', '名稱，例如：中文默書 第五課')}" value="${esc(st.title)}">
+        <div class="dl2-chips">${st.items.map((t, i) => `<span class="dl2-ch" data-raw>${esc(t)}<button data-dlx="${i}" aria-label="${DT(`Remove ${esc(t)}`, `刪除 ${esc(t)}`)}">✕</button></span>`).join('')}
+          ${st.adding ? `<form class="dl2-addf" id="dladdf"><input id="dladd" class="dl2-addin" placeholder="${DT('New word or sentence', '新詞語或句子')}" autocomplete="off"><button class="btn-sm">${DT('Add', '加入')}</button></form>` : `<button class="dl2-ch dl2-plus" id="dladdb">+ ${DT('add', '加入')}</button>`}</div>
+        <label class="dl2-more">📷 ${DT('Add words from another photo', '從另一張相片加入詞語')}<input type="file" accept="image/*" multiple data-dlf hidden></label>
+        ${st.busy ? `<p class="muted" style="margin:0">${DT('Reading the list…', '正在讀取…')}</p>` : ''}
+        <div class="dl2-f"><span>${DT('Read aloud in', '朗讀語言')}</span><select id="dlang" class="dl2-sel">${Object.entries(DL).map(([k, v]) => `<option value="${k}" ${st.lang === k ? 'selected' : ''}>${LANG === 'zh' ? v[0] : v[1]}</option>`).join('')}</select></div>
+        ${sch ? `<div class="dl2-f"><span>${DT('Dictation day', '默書日期')}</span><b>${new Date(testDay(sch)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })}</b></div>` : ''}
+        ${st.err ? `<p class="hw-err" role="alert">${esc(st.err)}</p>` : ''}
+        <button class="btn dl2-big" id="dsave">${DT(`Save · ${st.items.length} word${st.items.length === 1 ? '' : 's'}`, `儲存 · ${st.items.length} 個詞語`)}</button>
+        ${L ? `<button class="linkbtn dl2-del" id="ddel">${DT('Delete this list', '刪除這個默書')}</button>` : ''}
+      </section>`;
+    $app.innerHTML = `${head}<main class="pad stack g14 dictpage" data-view="dictation" data-raw style="flex:1">${st.step === 1 ? step1 : step2}</main>`;
+    const keep = () => { const t = document.getElementById('dtitle'); if (t) st.title = t.value; const l = document.getElementById('dlang'); if (l) st.lang = l.value; };
     document.getElementById('back').onclick = () => go({ name: 'dictation' });
-    $app.querySelectorAll('[data-lang]').forEach((b) => (b.onclick = () => { keep(); st.lang = b.dataset.lang; st.picked = true; draw(); }));
-    document.getElementById('dphoto').onchange = async (e) => {
-      keep(); const f = e.target.files[0]; if (!f) return;
-      st.busy = true; st.err = ''; draw();
-      try {
-        const img = await shrinkPhoto(f, 1800);
-        const r = await api('homework', { step: 'list', images: [img], lang: LANG });
-        st.text = (st.text.trim() ? st.text.trim() + '\n' : '') + r.items.join('\n');
-        if (!st.title) st.title = r.title; st.lang = r.lang;
-      } catch (err) { st.err = err.status === 0 ? DT('You seem to be offline.', '你好像離線了。') : (err.message || DT('Couldn’t read the photo.', '讀取相片失敗。')); }
-      st.busy = false; draw();
-    };
-    document.getElementById('dsave').onclick = () => {
-      { const ta = document.getElementById('ditems'); const tx = ta ? ta.value : st.text; if (!st.picked && !L && st.lang === 'en') { const g = langOf(tx); if (g !== 'en') st.lang = voiceOf(g); } } // Chinese words left on English: read them in Cantonese
+    $app.querySelectorAll('[data-dlf]').forEach((i) => (i.onchange = (e) => { keep(); if (e.target.files && e.target.files.length) read(e.target.files); }));
+    const ty = document.getElementById('dltype'); if (ty) ty.onclick = () => { st.step = 2; st.adding = true; draw(); };
+    $app.querySelectorAll('[data-dlx]').forEach((b) => (b.onclick = () => { keep(); st.items.splice(+b.dataset.dlx, 1); draw(); }));
+    const ab = document.getElementById('dladdb'); if (ab) ab.onclick = () => { keep(); st.adding = true; draw(); };
+    const af = document.getElementById('dladdf');
+    if (af) { const inp = document.getElementById('dladd'); inp.focus();
+      af.onsubmit = (e) => { e.preventDefault(); keep(); const v = inp.value.split(/\n/).map((x) => x.trim()).filter(Boolean); v.forEach((x) => { if (!st.items.includes(x)) st.items.push(x); });
+        if (v.length && !st.picked && !L && st.lang === 'en') { const g = langOf(st.items.join('\n')); if (g !== 'en') st.lang = voiceOf(g); } // Chinese words: read them in Cantonese
+        draw(); }; }
+    const dl = document.getElementById('dlang'); if (dl) dl.onchange = () => { st.lang = dl.value; st.picked = true; };
+    const sv = document.getElementById('dsave');
+    if (sv) sv.onclick = () => {
       keep();
-      const items = st.text.split('\n').map((x) => x.trim()).filter(Boolean).slice(0, 60);
+      const items = st.items.map((x) => x.trim()).filter(Boolean).slice(0, 60);
       if (!items.length) { st.err = DT('Add at least one word.', '請最少加入一個詞語。'); return draw(); }
       const title = st.title.trim() || DT('Dictation', '默書');
       if (L) {
