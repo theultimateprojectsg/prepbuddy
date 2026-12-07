@@ -4118,26 +4118,26 @@ const titleRow = (h1) => `<div class="ttl-row">${h1}${gearBtn()}</div>`; // main
 function renderPractice() {
   const T = practiceTiles(), Z = (en, zh) => (LANG === 'zh' ? zh : en);
   const pick = (ids) => ids.map((k) => T[k] || '').join('');
-  // 7 Dec (Alicia): Today is Buddy's plan; Practice is the kid's own choice, grouped by what they want to do.
-  const mc = mistakeCount(), sec = (t, body) => (body.trim() ? `<section class="stack g10 pr-sec"><div class="sect-head"><h2>${t}</h2></div><div class="quick">${body}</div></section>` : '');
-  const mkT = mc ? `<button class="qtile pr-wide" id="mkgo">${actionTile('mistakes', 44)}<b>${Z('Mistake book', '錯題簿')} <em class="pr-bd">${Z(`${mc > 99 ? '99+' : mc} to fix`, `${mc > 99 ? '99+' : mc} 題要改正`)}</em></b><span>${Z('Try your wrong answers again', '再做一次答錯的題目')}</span></button>` : '';
-  const ws = (local.worksheets || []).length ? `<button class="weekstrip" id="worksheets"><span class="wt"><b>${Z('Mark a printed worksheet', '批改列印的工作紙')}</b><span>${Z('Enter the answers you wrote on paper', '輸入你在紙上寫的答案')}</span></span><span aria-hidden="true" style="color:var(--accent);font-weight:700">›</span></button>` : '';
   $app.innerHTML = `
   <main class="pad stack g18" data-view="practice" style="flex:1">
-    <div class="greet" style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div><h1 class="pagetitle" style="margin:0">${Z('Practice', '練習')}</h1><p>${Z('Pick what you want to do', '選你想做的練習')}</p></div>${gearBtn()}</div>
-    ${sec(Z('Get test-ready', '準備考試'), pick(['mock', 'weak', 'ssago']) + mkT)}
-    ${sec(Z('Learn a chapter', '學習章節'), `<button class="qtile" id="notesgo">${actionTile('notes', 44)}<b>${Z('Revision notes', '溫習筆記')}</b><span>${Z('Key points', '重點')}</span></button>
+    <div class="greet" style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div><h1 class="pagetitle" style="margin:0">${Z('Practice', '練習')}</h1><p>${Z('Every way to practise, in one place.', '所有練習方式，都在這裡。')}</p></div>${gearBtn()}</div>
+    <section class="stack g10"><div class="sect-head"><h2>${Z('Study tools', '學習工具')}</h2></div><div class="quick">
+      ${hwOn() ? pick(['hwgo']) : ''}
+      <button class="qtile" id="notesgo">${actionTile('notes', 44)}<b>${Z('Revision notes', '溫習筆記')}</b><span>${Z('Key points for each chapter', '每一章的重點')}</span></button>
       <button class="qtile" id="cardsgo">${actionTile('flashcards', 44)}<b>${Z('Flashcards', '閃卡')}</b><span>${Z('Quick-fire recall', '快速記憶')}</span></button>
-      <button class="qtile pr-wide" id="questionsgo">${actionTile('practise', 44)}<b>${Z('Practice questions', '練習題')}</b><span>${Z('Pick a book, then chapters', '選課本，再選章節')}</span></button>`)}
-    ${sec(Z('Language skills', '語文技能'), pick(['dictgo', 'wrgo', 'lngo', 'spgo']))}
-    ${hwOn() ? sec(Z('Homework', '功課'), pick(['hwgo']).replace('class="qtile hwtile"', 'class="qtile hwtile pr-wide"').replace('Homework help', Z('Homework helper', '功課小幫手'))) : ''}
-    ${ws}
+      <button class="qtile" id="questionsgo">${actionTile('practise', 44)}<b>${Z('Practice questions', '練習題')}</b><span>${Z('Pick a book, then chapters', '選課本，再選章節')}</span></button>
+      ${pick(['mock', 'weak'])}
+      <button class="qtile" id="mkgo">${actionTile('mistakes', 44)}<b>${Z('Mistake book', '錯題簿')}</b><span>${mistakeCount() ? Z(`${mistakeCount()} to get right`, `${mistakeCount()} 題要改正`) : Z('Nothing to fix right now', '暫時沒有錯題')}</span>${mistakeCount() ? `<span class="qt-badge">${mistakeCount() > 99 ? '99+' : mistakeCount()}</span>` : ''}</button>
+      ${pick(['ssago'])}</div>
+      ${(local.worksheets || []).length ? `<button class="weekstrip" id="worksheets"><span class="wt"><b>Mark a printed worksheet</b><span>Enter the answers you wrote on paper</span></span><span aria-hidden="true" style="color:var(--accent);font-weight:700">›</span></button>` : ''}
+</section>
+    <section class="stack g10"><div class="sect-head"><h2>${Z('Language skills', '語文技能')}</h2></div><div class="quick">${pick(['dictgo', 'wrgo', 'lngo', 'spgo'])}</div></section>
   </main>${footerHTML()}`;
   bindPracticeTiles(); bindGear();
   // one book: straight to its page; several: ask which book first
   const toBook = async (mode) => { const bs = await getBooks(); if (bs.length === 1) go({ name: 'book', bookId: bs[0].id, focus: mode }); else go({ name: 'chapters', mode }); };
   document.getElementById('questionsgo').onclick = () => toBook('practise');
-  { const m = document.getElementById('mkgo'); if (m) m.onclick = () => go({ name: 'mistakes' }); }
+  document.getElementById('mkgo').onclick = () => go({ name: 'mistakes' });
   document.getElementById('notesgo').onclick = () => toBook('notes');
   document.getElementById('cardsgo').onclick = () => toBook('cards');
   window.scrollTo(0, 0);
