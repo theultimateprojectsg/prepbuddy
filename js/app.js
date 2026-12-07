@@ -6745,8 +6745,9 @@ async function renderNotes(bookId) {
   document.getElementById('printn').onclick = () => window.print();
   document.getElementById('tocards').onclick = () => go({ name: 'cards', bookId });
   // one quick-look card at the top while notes are still being written (not when they're saved already)
-  let pending = 0, stopWait = null;
-  const track = (pr) => { pending++; if (!stopWait) stopWait = mountWaitCards(document.getElementById('nwaitc'), book, units); pr.catch(() => {}).finally(() => { if (--pending === 0 && stopWait) { stopWait(); stopWait = null; } }); };
+  // 7 Dec 2026: the quick-look card is only for the wait before anything shows; once the first chapter's notes appear it goes
+  let pending = 0, stopWait = null, anyShown = false;
+  const track = (pr) => { pending++; if (!stopWait && !anyShown) stopWait = mountWaitCards(document.getElementById('nwaitc'), book, units); pr.catch(() => {}).finally(() => { if (--pending === 0 && stopWait) { stopWait(); stopWait = null; } }); };
   const fill = (u, fresh) => {
     const el = document.getElementById(`n-${u.id}`); if (!el) return;
     if (fresh) el.innerHTML = `<h2 class="ntitle" data-raw>${esc(u.title)}</h2><div class="nwait"><div class="spinner small" aria-hidden="true"></div><span>Writing notes from your textbook…</span></div>`;
@@ -6754,6 +6755,7 @@ async function renderNotes(bookId) {
     pr.then((n) => {
       if (view !== myView) return;
       const e2 = document.getElementById(`n-${u.id}`); if (!e2) return;
+      anyShown = true; if (stopWait) { stopWait(); stopWait = null; }
       e2.innerHTML = notesHTML(u, n) + `<button class="btn-sm quiet noprint" data-remake="${esc(u.id)}" style="align-self:flex-start">Make these notes again</button>`;
       e2.querySelector('[data-remake]').onclick = () => fill(u, true);
     }).catch((e) => {
