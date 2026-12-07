@@ -3052,10 +3052,12 @@ function readyHowHTML(id = 'howReady') {
 // drag a card by its handle to move it, ✕ hides it, hidden cards wait at the bottom with + to bring them back. Today's plan stays on top.
 function tdWidgets(mods, cfg) {
   const side = $app.querySelector('.td-side'); if (!side || side.classList.contains('editing')) return;
+  const lcol = desk() ? $app.querySelector('.td-lcol') : null, cols = [lcol, side].filter(Boolean);
   const name = Object.fromEntries(mods), hide = new Set(cfg.hide), Z = (en, zh) => (LANG === 'zh' ? zh : en);
-  const save = () => { const order = [...side.querySelectorAll('.td-mod[data-mod]')].map((x) => x.dataset.mod); const rest = cfg.order.filter((k) => !order.includes(k));
-    local.todayCfg = { order: [...order, ...rest], hide: [...hide] }; saveLocal(); };
-  side.classList.add('editing'); document.body.classList.add('td-editing');
+  const keys = (c) => (c ? [...c.querySelectorAll('.td-mod[data-mod]')].map((x) => x.dataset.mod) : []);
+  const save = () => { const lk = keys(lcol), rk = keys(side), order = [...lk, ...rk], rest = cfg.order.filter((k) => !order.includes(k));
+    cfg.left = lcol ? lk : cfg.left; local.todayCfg = { order: [...order, ...rest], hide: [...hide], left: cfg.left }; saveLocal(); };
+  side.classList.add('editing'); if (lcol) lcol.classList.add('editing'); document.body.classList.add('td-editing');
   const eb = document.getElementById('tdEdit'); if (eb) eb.style.display = 'none';
   const bar = document.createElement('div'); bar.className = 'tdw-bar';
   bar.innerHTML = `<span>${Z('Drag ⠿ to move a card. ✕ hides it.', '拖動 ⠿ 移動卡片，按 ✕ 隱藏。')}</span><button class="btn" id="tdwDone">${Z('Done', '完成')}</button>`;
@@ -3064,30 +3066,35 @@ function tdWidgets(mods, cfg) {
   const drawHidden = () => { const hs = cfg.order.filter((k) => hide.has(k) && name[k]); hidden.innerHTML = hs.length ? `<small>${Z('Hidden cards', '已隱藏的卡片')}</small>${hs.map((k) => `<button class="tdw-add" data-show="${k}">+ ${esc(name[k])}</button>`).join('')}` : '';
     hidden.querySelectorAll('[data-show]').forEach((b) => (b.onclick = () => { hide.delete(b.dataset.show); save(); finish(true); })); };
   side.appendChild(hidden); drawHidden();
-  side.querySelectorAll('.td-mod[data-mod]').forEach((m) => {
+  cols.flatMap((c) => [...c.querySelectorAll('.td-mod[data-mod]')]).forEach((m) => {
     const tools = document.createElement('div'); tools.className = 'tdw-tools';
     tools.innerHTML = `<button class="tdw-grip" aria-label="${Z(`Move ${name[m.dataset.mod] || ''}`, '移動')}">⠿</button><button class="tdw-x" aria-label="${Z(`Hide ${name[m.dataset.mod] || ''}`, '隱藏')}">✕</button>`;
     m.prepend(tools);
     tools.querySelector('.tdw-x').onclick = () => { hide.add(m.dataset.mod); m.remove(); save(); drawHidden(); };
     const grip = tools.querySelector('.tdw-grip');
-    grip.onkeydown = (e) => { if (e.key === 'ArrowUp' && m.previousElementSibling && m.previousElementSibling.matches('.td-mod')) { side.insertBefore(m, m.previousElementSibling); save(); grip.focus(); e.preventDefault(); }
-      if (e.key === 'ArrowDown' && m.nextElementSibling && m.nextElementSibling.matches('.td-mod')) { side.insertBefore(m.nextElementSibling, m); save(); grip.focus(); e.preventDefault(); } };
+    grip.onkeydown = (e) => { if (e.key === 'ArrowUp' && m.previousElementSibling && m.previousElementSibling.matches('.td-mod')) { m.parentElement.insertBefore(m, m.previousElementSibling); save(); grip.focus(); e.preventDefault(); }
+      if (e.key === 'ArrowDown' && m.nextElementSibling && m.nextElementSibling.matches('.td-mod')) { m.parentElement.insertBefore(m.nextElementSibling, m); save(); grip.focus(); e.preventDefault(); } };
     grip.onpointerdown = (e) => {
-      e.preventDefault(); m.classList.add('dragging'); const y0 = e.clientY; let dy = 0;
-      const sib = (dir) => { let x = dir < 0 ? m.previousElementSibling : m.nextElementSibling; while (x && !x.matches('.td-mod[data-mod]')) x = dir < 0 ? x.previousElementSibling : x.nextElementSibling; return x; };
-      const midOf = (el) => { const r = el.getBoundingClientRect(); return r.top + r.height / 2; };
+      e.preventDefault(); m.classList.add('dragging');
+      const r0 = m.getBoundingClientRect(), offX = e.clientX - r0.left, offY = e.clientY - r0.top;
+      const cardsIn = (c) => [...c.querySelectorAll(':scope > .td-mod[data-mod]')].filter((x) => x !== m);
+      const place = (ev) => { m.style.transform = ''; const r = m.getBoundingClientRect(); m.style.transform = `translate(${ev.clientX - offX - r.left}px,${ev.clientY - offY - r.top}px)`; };
       const move = (ev) => {
-        m.style.transform = `translateY(${ev.clientY - y0 - dy}px)`;
-        const p = sib(-1), n = sib(1), mm = midOf(m);
-        const swap = (doIt) => { m.style.transform = ''; const before = m.getBoundingClientRect().top; doIt(); const after = m.getBoundingClientRect().top; dy += after - before; m.style.transform = `translateY(${ev.clientY - y0 - dy}px)`; };
-        if (p && mm < midOf(p)) swap(() => side.insertBefore(m, p));
-        else if (n && mm > midOf(n)) swap(() => side.insertBefore(n, m));
+        // which column the pointer is over (desktop), then where in that column by height
+        let col = m.parentElement;
+        if (cols.length > 1) { const sr = side.getBoundingClientRect(); col = ev.clientX >= sr.left - 10 ? side : lcol; }
+        const mid = ev.clientY - offY + m.offsetHeight / 2, others = cardsIn(col);
+        const before = others.find((o) => { const r = o.getBoundingClientRect(); return mid < r.top + r.height / 2; });
+        const anchor = before || (col === side ? side.querySelector(':scope > .tdw-hidden') : null);
+        if (m.parentElement !== col || m.nextElementSibling !== (before || anchor)) { if (anchor) col.insertBefore(m, anchor); else col.appendChild(m); }
+        place(ev);
       };
       const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); m.classList.remove('dragging'); m.style.transform = ''; save(); };
       window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up); // on the window: moving the card in the page drops pointer capture
     };
   });
   const finish = (redraw) => { save(); document.body.classList.remove('td-editing'); renderHome(); };
+  if (lcol && !keys(lcol).length) lcol.innerHTML = `<p class="tdw-drop">${Z('Drag cards here to put them under Today’s plan', '把卡片拖到這裏，放在今日計劃下面')}</p>`;
   bar.querySelector('#tdwDone').onclick = () => finish(true);
 }
 function todayEdit(mods, cfg) {
@@ -3719,7 +3726,7 @@ async function renderHome() {
   // the rest (Edit Today), saved per child. A module with nothing to show hides itself.
   if (local.todayCfgV !== 2) { local.todayCfgV = 2; if (local.todayCfg) local.todayCfg.order = []; saveLocal(); } // 7 Dec 2026: new default order
   const TD_MODS = [['coming', Z('Coming up', '快將來臨')], ['weak', Z('Sharpen your skills', '鞏固技能')], ['picks', Z('Get test-ready', '準備測驗')], ['hw', Z('Homework helper', '功課小幫手')], ['howdid', Z('How did it go?', '考得怎樣？')], ['week', Z('Streak', '連續紀錄')]];
-  const tdCfg = (() => { const c = local.todayCfg || {}, known = TD_MODS.map((m) => m[0]); const order = (c.order || []).filter((k) => known.includes(k)); known.forEach((k, i) => { if (!order.includes(k)) order.splice(Math.min(i, order.length), 0, k); }); return { order, hide: (c.hide || []).filter((k) => known.includes(k)) }; })();
+  const tdCfg = (() => { const c = local.todayCfg || {}, known = TD_MODS.map((m) => m[0]); const order = (c.order || []).filter((k) => known.includes(k)); known.forEach((k, i) => { if (!order.includes(k)) order.splice(Math.min(i, order.length), 0, k); }); return { order, hide: (c.hide || []).filter((k) => known.includes(k)), left: (c.left || []).filter((k) => known.includes(k)) }; })();
   // 4 Dec 2026 (Philip): every Today card in the quest's look: cream dotted panel, gold edge, a badge and a bold title
   const MODIC = { hw: '📚', weak: '🎯', picks: '⚡', coming: '⏳', howdid: '📝', keep: '📖', week: '🔥', more: '🎯' };
   // 4 Dec 2026 (Philip): the game layer (quest, chest, flames, emoji, stars on tasks) is for primary children only;
@@ -3958,7 +3965,7 @@ async function renderHome() {
 
   }
   if (hwOn()) MOD.hw = modBox('hw', Z('Homework helper', '功課小幫手'), `<p class="hw2-sub">${Z('Stuck on a question? Buddy guides you step by step with hints. No answers given, so you really learn it.', '有題目不會做？Buddy 會一步步引導你、給你提示。不會直接給答案，讓你真正學會。')}</p><div class="hw2-row"><label class="btn hw2-go">📷 ${Z('Take a photo', '拍照')}<input type="file" accept="image/*" capture="environment" data-hwf hidden></label><label class="btn ghost hw2-go">🖼️ ${Z('Upload photos', '上載相片')}<input type="file" accept="image/*" multiple data-hwf hidden></label></div>`);
-  const modsHTML = `${topHTML}<div class="td-mods"><div class="td-plan">${pathHTML}${local.extra && local.extra.d === t0 && local.extra.list.some((x) => !x.key) ? `<div class="td-extra"><b>🌟 ${Z('Extra effort today', '今日額外努力')}</b>${local.extra.list.filter((x) => !x.key).map((x) => `<div class="td-exr"><span data-raw>✓ ${esc(String(x.title).replace(/^(Mistake book|錯題簿)\s*·\s*/, ''))}</span>${x.st ? `<em>+${x.st} ⭐</em>` : ''}</div>`).join('')}</div>` : ''}</div><div class="td-side">${tdCfg.order.filter((k) => !tdCfg.hide.includes(k) && MOD[k]).map((k) => MOD[k]).join('')}<button class="pbtn td-edit" id="tdEdit">✏️ ${Z('Edit this page', '編輯此頁')}</button></div></div>`;
+  const modsHTML = `${topHTML}<div class="td-mods"><div class="td-plan">${pathHTML}${local.extra && local.extra.d === t0 && local.extra.list.some((x) => !x.key) ? `<div class="td-extra"><b>🌟 ${Z('Extra effort today', '今日額外努力')}</b>${local.extra.list.filter((x) => !x.key).map((x) => `<div class="td-exr"><span data-raw>✓ ${esc(String(x.title).replace(/^(Mistake book|錯題簿)\s*·\s*/, ''))}</span>${x.st ? `<em>+${x.st} ⭐</em>` : ''}</div>`).join('')}</div>` : ''}<div class="td-lcol">${desk() ? tdCfg.order.filter((k) => !tdCfg.hide.includes(k) && MOD[k] && tdCfg.left.includes(k)).map((k) => MOD[k]).join('') : ''}</div></div><div class="td-side">${tdCfg.order.filter((k) => !tdCfg.hide.includes(k) && MOD[k] && !(desk() && tdCfg.left.includes(k))).map((k) => MOD[k]).join('')}<button class="pbtn td-edit" id="tdEdit">✏️ ${Z('Edit this page', '編輯此頁')}</button></div></div>`;
   const skChip2 = juniorLook() ? `<span class="td-streak${doneToday ? ' lit' : ''}" role="button" tabindex="0" data-popopen title="${Z(`${streak} days in a row`, `連續 ${streak} 日`)}">🔥 <b>${streak}</b></span>` : '';
   $app.innerHTML = `
   <main class="pad stack today" data-view="home" style="flex:1">

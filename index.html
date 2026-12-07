@@ -6128,8 +6128,16 @@ body{background-image:radial-gradient(#E6D9B8 1.1px,transparent 1.2px)!important
 .tdw-tools button:focus-visible{outline:2px solid #185FA5;outline-offset:2px}
 .tdw-hidden{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.tdw-hidden small{flex-basis:100%;font-size:12.5px;font-weight:700;color:#854F0B}
 .tdw-add{all:unset;cursor:pointer;border:1.5px dashed #EFD9A6;border-radius:99px;padding:8px 14px;font-size:14px;font-weight:600;color:#854F0B;background:#FFF8E8}
-body.td-editing .td-plan{opacity:.55}
+body.td-editing .td-plan>.tq-path{opacity:.55}
 @media (prefers-reduced-motion:reduce){.td-side.editing .td-mod[data-mod]{animation:none}}
+
+.td-lcol{display:flex;flex-direction:column;gap:12px;margin-top:12px}.td-lcol:empty{display:none}
+.td-lcol.editing{min-height:120px;border-radius:22px;outline:2px dashed #EFD9A6;outline-offset:6px;display:flex}
+.td-lcol.editing .td-mod[data-mod]{position:relative;animation:tdwJiggle .5s ease-in-out infinite alternate;user-select:none}
+.td-lcol.editing .td-mod[data-mod] *:not(.tdw-tools):not(.tdw-tools *){pointer-events:none}
+.td-lcol .td-mod.dragging,.td-side .td-mod.dragging{animation:none!important;z-index:20}
+.tdw-drop{margin:auto;font-size:14px;color:#854F0B;font-weight:600;text-align:center;padding:30px 10px}
+.td-lcol:has(.td-mod) .tdw-drop{display:none}
 </style>
 </head>
 <body>
