@@ -1846,7 +1846,7 @@ function coachHTML() {
       ${coach.error ? `<p class="hint" style="margin:0;color:var(--miss-dark)">${esc(coach.error)}</p>` : ''}
       ${voiceNoticeHTML('coach')}
     </div>
-    ${coach.busy ? '' : `<div class="tchips">${(helper.open ? helperChips() : COACH_CHIPS).filter((t) => !msgs.some((m) => m.chip === t)).map((t) => `<button class="tchip" data-coach="${esc(t)}">${t}</button>`).join('')}</div>`}
+    ${coach.busy ? '' : `<div class="tchips">${hwOn() ? `<button class="tchip" data-hwchip>📷 ${LANG === 'zh' ? '功課求助' : 'Help with homework'}</button>` : ''}${(helper.open ? helperChips() : COACH_CHIPS).filter((t) => !msgs.some((m) => m.chip === t)).map((t) => `<button class="tchip" data-coach="${esc(t)}">${t}</button>`).join('')}</div>`}
     <form class="tform" id="coachForm"><input id="coachQ" class="tinput" placeholder="${helper.open ? 'Ask me anything…' : 'Ask about your progress…'}" autocomplete="off" ${coach.busy ? 'disabled' : ''}><button class="tsend" aria-label="Send" ${coach.busy ? 'disabled' : ''}>${ICON.send}</button></form>`}`;
 }
 function bindCoach() {
@@ -1880,6 +1880,7 @@ function bindCoach() {
     return reply;
   };
   box.querySelectorAll('[data-coach]').forEach((b) => (b.onclick = () => ask(b.textContent, b.dataset.coach)));
+  box.querySelectorAll('[data-hwchip]').forEach((b) => (b.onclick = () => go({ name: 'homework' })));
   box.querySelectorAll('[data-cact]').forEach((b) => (b.onclick = () => {
     const msgs = local.coach || [], last = msgs[msgs.length - 1];
     const step = last && last.btns && last.btns[+b.dataset.cact]; if (!step) return;
@@ -1914,6 +1915,8 @@ function shrinkPhoto(file, max = 1600) {
   });
 }
 async function renderHomework(id) {
+  if (!hwOn()) { $app.innerHTML = `${backTop({ name: 'home' }, 'Today')}<main class="pad stack g18 hwpage" data-view="homework" style="flex:1"><h1 class="pagetitle">${HW('Homework help', '功課輔導')}</h1>
+    <section class="card stack g10" style="padding:16px"><b>${HW('Homework helper is turned off', '功課小幫手已關閉')}</b><span class="muted">${HW('A parent has turned this off. Ask them if you’d like to use it.', '家長已關閉這個功能。如想使用，請問問家長。')}</span></section></main>`; return; }
   const list = local.hw || [];
   const hw = id && list.find((x) => x.id === id);
   if (hw) return renderHomeworkChat(hw);
@@ -3619,10 +3622,10 @@ async function renderHome() {
   // ---- 4 Dec 2026 (Philip): Today is made of modules. Today's plan is always first; families can hide and reorder
   // the rest (Edit Today), saved per child. A module with nothing to show hides itself.
   if (local.todayCfgV !== 2) { local.todayCfgV = 2; if (local.todayCfg) local.todayCfg.order = []; saveLocal(); } // 7 Dec 2026: new default order
-  const TD_MODS = [['coming', Z('Coming up', '快將來臨')], ['weak', Z('Sharpen your skills', '鞏固技能')], ['picks', Z('Get test-ready', '準備測驗')], ['howdid', Z('How did it go?', '考得怎樣？')], ['week', Z('Streak', '連續紀錄')]];
+  const TD_MODS = [['coming', Z('Coming up', '快將來臨')], ['weak', Z('Sharpen your skills', '鞏固技能')], ['picks', Z('Get test-ready', '準備測驗')], ['hw', Z('Homework helper', '功課小幫手')], ['howdid', Z('How did it go?', '考得怎樣？')], ['week', Z('Streak', '連續紀錄')]];
   const tdCfg = (() => { const c = local.todayCfg || {}, known = TD_MODS.map((m) => m[0]); const order = (c.order || []).filter((k) => known.includes(k)); known.forEach((k, i) => { if (!order.includes(k)) order.splice(Math.min(i, order.length), 0, k); }); return { order, hide: (c.hide || []).filter((k) => known.includes(k)) }; })();
   // 4 Dec 2026 (Philip): every Today card in the quest's look: cream dotted panel, gold edge, a badge and a bold title
-  const MODIC = { weak: '🎯', picks: '⚡', coming: '⏳', howdid: '📝', keep: '📖', week: '🔥', more: '🎯' };
+  const MODIC = { hw: '📚', weak: '🎯', picks: '⚡', coming: '⏳', howdid: '📝', keep: '📖', week: '🔥', more: '🎯' };
   // 4 Dec 2026 (Philip): the game layer (quest, chest, flames, emoji, stars on tasks) is for primary children only;
   // secondary gets the same layout with calmer words and plain marks, so it still looks like a serious tutor
   const kid = isPrimaryKid();
@@ -3845,7 +3848,8 @@ async function renderHome() {
       ${dictSoon ? `<div class="qp-grid one">${tile('dict', 'dictation', Z('默書 practice', '默書練習'), `${dictSoon.name || Z('School 默書', '學校默書')} · ${leftText(testLeft(dictSoon))}`)}</div>` : ''}`);
 
   }
-  const modsHTML = `${topHTML}<div class="td-mods"><div class="td-plan">${pathHTML}${local.extra && local.extra.d === t0 && local.extra.list.some((x) => !x.key) ? `<div class="td-extra"><b>🌟 ${Z('Extra effort today', '今日額外努力')}</b>${local.extra.list.filter((x) => !x.key).map((x) => `<div class="td-exr"><span data-raw>✓ ${esc(String(x.title).replace(/^(Mistake book|錯題簿)\s*·\s*/, ''))}</span>${x.st ? `<em>+${x.st} ⭐</em>` : ''}</div>`).join('')}</div>` : ''}<button class="td-hw" id="tdHw"><span class="td-hwi">${actionIcon('homework', 20)}</span><span><b>${Z('Stuck on homework?', '功課不會做？')}</b> ${Z('Snap it and Buddy explains step by step', '拍下來，Buddy 一步步講解')}</span><i aria-hidden="true">›</i></button></div><div class="td-side">${tdCfg.order.filter((k) => !tdCfg.hide.includes(k) && MOD[k]).map((k) => MOD[k]).join('')}<button class="pbtn td-edit" id="tdEdit">✏️ ${Z('Edit this page', '編輯此頁')}</button></div></div>`;
+  if (hwOn()) MOD.hw = modBox('hw', Z('Homework helper', '功課小幫手'), `<p class="hw2-sub">${Z('Stuck on a question? Buddy guides you step by step with hints. No answers given, so you really learn it.', '有題目不會做？Buddy 會一步步引導你、給你提示。不會直接給答案，讓你真正學會。')}</p><button class="btn hw2-go" id="tdHw2">📷 ${Z('Snap my homework', '拍下我的功課')}</button>`);
+  const modsHTML = `${topHTML}<div class="td-mods"><div class="td-plan">${pathHTML}${local.extra && local.extra.d === t0 && local.extra.list.some((x) => !x.key) ? `<div class="td-extra"><b>🌟 ${Z('Extra effort today', '今日額外努力')}</b>${local.extra.list.filter((x) => !x.key).map((x) => `<div class="td-exr"><span data-raw>✓ ${esc(String(x.title).replace(/^(Mistake book|錯題簿)\s*·\s*/, ''))}</span>${x.st ? `<em>+${x.st} ⭐</em>` : ''}</div>`).join('')}</div>` : ''}</div><div class="td-side">${tdCfg.order.filter((k) => !tdCfg.hide.includes(k) && MOD[k]).map((k) => MOD[k]).join('')}<button class="pbtn td-edit" id="tdEdit">✏️ ${Z('Edit this page', '編輯此頁')}</button></div></div>`;
   const skChip2 = isPrimaryKid() ? `<span class="td-streak${doneToday ? ' lit' : ''}" role="button" tabindex="0" data-popopen title="${Z(`${streak} days in a row`, `連續 ${streak} 日`)}">🔥 <b>${streak}</b></span>` : '';
   $app.innerHTML = `
   <main class="pad stack today${kid ? '' : ' calm'}" data-view="home" style="flex:1">
@@ -3865,7 +3869,7 @@ async function renderHome() {
     t('tdAdd', () => testDialog()); t('tdDict', () => allow('sched') && testWizard('dict')); t('tdBook', (e) => go({ name: 'book', bookId: e.dataset.bk })); t('tdMist', () => go({ name: 'mistakes' })); t('tdMock', () => go({ name: 'pick', mode: 'mock' })); }
   ['addTest3', 'addTest4'].forEach((id) => { const a = document.getElementById(id); if (a) a.onclick = () => testDialog(); });
   { const t = (id, f) => { const e = document.getElementById(id); if (e) e.onclick = () => f(e); };
-    t('tdAddT', () => testDialog()); t('tdAdd2', () => testDialog()); t('qpAdd', () => testDialog()); t('tdHw', () => go({ name: 'homework' })); t('tdEdit', () => todayEdit(TD_MODS, tdCfg));
+    t('tdAddT', () => testDialog()); t('tdAdd2', () => testDialog()); t('qpAdd', () => testDialog()); t('tdHw2', () => go({ name: 'homework' })); t('tdEdit', () => todayEdit(TD_MODS, tdCfg));
     $app.querySelectorAll('[data-qp]').forEach((b) => (b.onclick = () => { const f = QUICK_RUNS[b.dataset.qp]; if (f) f(); }));
     $app.querySelectorAll('[data-ws]').forEach((b) => (b.onclick = () => { sharpenAt = Date.now(); sharpenKey = b.dataset.wsk || ''; const R = WEAK_RUNS || []; if (b.dataset.ws === 'all') { if (R.all) R.all(); } else { const f = R[+b.dataset.ws]; if (f) f(); } }));
     const pop = document.getElementById('tdPop');
@@ -4777,6 +4781,7 @@ const gradeBand = () => { const g = gradeNow(); return !g ? '' : /^P[12]$/.test(
 // Primary or not: the child's grade when the parent has set it, otherwise a guess from their books.
 // how long a day's plan should take, in minutes (parents can change it in Settings)
 const dayMins = () => local.dayMin || (isPrimaryKid() ? 30 : 45);
+const hwOn = () => !local.hwOff; // 7 Dec 2026: parents can turn the homework helper off (parent dashboard)
 const isPrimaryKid = () => (profileOn() && gradeNow() ? gradeNow()[0] === 'P' : !!primaryCache);
 const sessionSize = () => ({ p12: 6, p34: 8 }[gradeBand()] || SESSION_SIZE);
 const gradeLabel = () => (gradeNow() ? gradeName(gradeNow()) : LANG === 'zh' ? '小學' : 'primary');
@@ -9847,13 +9852,26 @@ async function renderParent() {
     <div class="rp-up">${tests.map((p) => `<div><span class="rp-cal ${p.left <= 1 ? 'soon' : ''}"><b>${new Date(testDay(p.x)).getDate()}</b><small>${new Date(testDay(p.x)).toLocaleDateString(LOCALE(), { month: 'short' })}</small></span><span class="rp-ut"><b>${esc(p.x.name)}</b><small>${leftText(p.left)} · ${esc(p.step.t)}</small>${tPace[p.x.id] ? `<small class="rp-pace ${tPace[p.x.id].est >= 100 ? 'ok' : ''}">${esc(paceLine(tPace[p.x.id]))}</small>` : ''}</span><b class="${tone(p.ready || 0)}">${p.ready == null ? '–' : p.ready + '%'}</b></div>`).join('')}</div></section>` : '';
   const feedCard = `<section class="rp-card"><div class="rp-card-head"><h2>${pIcon('bars', 18)} ${PD('Recent activity', '最近活動')}</h2><span>${PD('newest first', '最新在前')}</span></div>
     ${feed.length ? `<ol class="rp-feed">${feed.slice(0, 12).map((f) => `<li><span class="rp-fi">${pIcon(f.ic, 14)}</span><span>${esc(f.tx)}<small>${agoWords(f.t)}</small></span></li>`).join('')}</ol>` : `<p style="font-size:14px;color:var(--muted)">${PD('Activity will show here as your child studies.', '孩子溫習時，活動會在這裏顯示。')}</p>`}</section>`;
+  // 7 Dec 2026: parents choose whether the child can use the homework helper, and see why it's different from asking a chatbot
+  const hwN = (local.hw || []).filter((x) => (x.t || 0) > Date.now() - 7 * DAY).length;
+  const hwCard = `<section class="rp-card pd-hw"><div class="rp-card-head"><h2>📚 ${PD('Homework helper', '功課小幫手')}</h2>
+      <button class="switch ${hwOn() ? 'on' : ''}" id="pdHwSw" role="switch" aria-checked="${hwOn()}" aria-label="${PD('Allow the homework helper', '允許使用功課小幫手')}"><i></i></button></div>
+    <p class="pd-hw-lead">${PD('Not like asking ChatGPT. Buddy is a tutor, not an answer machine:', '和問 ChatGPT 不同。Buddy 是導師，不是答案機：')}</p>
+    <ul class="pd-hw-l">
+      <li><b>${PD('Never gives the final answer to copy', '不會直接給答案讓孩子照抄')}</b>${PD('It checks they understand the question first.', '先確定孩子明白題目。')}</li>
+      <li><b>${PD('Teaches the idea with a different example', '用另一個例子教概念')}</b>${PD('Different numbers or words, so your child still does their own question.', '數字或字詞不同，孩子仍要自己做原本的題目。')}</li>
+      <li><b>${PD('One hint at a time', '每次一個提示')}</b>${PD('Then asks them to try again.', '然後請孩子再試。')}</li>
+      <li><b>${PD('Checks their answer', '檢查孩子的答案')}</b>${PD('Says if it’s right; if not, points to where it went wrong.', '說明對不對；如果錯了，指出錯在哪裏。')}</li>
+      <li><b>${PD('Still stuck? Step by step, together', '仍然不會？一起一步步做')}</b>${PD('After two or three hints, it walks through each step with your child doing it.', '兩三個提示後，會一步步帶著孩子自己完成每一步。')}</li>
+    </ul>
+    <p class="pd-hw-st">${hwOn() ? (hwN ? PD(`Used ${hwN} time${hwN === 1 ? '' : 's'} in the last 7 days.`, `過去 7 日用了 ${hwN} 次。`) : PD('On. Not used in the last 7 days.', '已開啟。過去 7 日未有使用。')) : PD('Off. Your child can’t open it.', '已關閉。孩子無法使用。')}</p></section>`;
   const fixCard = mk || due ? `<section class="rp-call weak"><h3>${PD('To do', '待處理')}</h3><p>${[mk ? PD(`${mk} mistake${mk > 1 ? 's' : ''} to fix`, `${mk} 題錯題待改正`) : '', due ? PD(`${due} review${due > 1 ? 's' : ''} due`, `${due} 題待溫習`) : ''].filter(Boolean).join(' · ')}</p></section>` : '';
   $app.innerHTML = `
   ${backTop({name:'progress'}, 'Progress')}
   <main class="pad stack g14 parentpage" data-view="parent" data-raw style="flex:1">
     <div class="pd-top"><span class="muted" style="font-size:14px">${PD('Updates as your child practises', '孩子練習時會即時更新')}</span>
       <div class="pd-acts"><button class="btn-sm" id="pdReport">${pIcon('send', 16)} ${PD('Send as weekly report', '傳送每週報告')}</button><button class="btn-sm quiet" id="pdLock">🔒 ${PD('Lock', '鎖上')}</button></div></div>
-    <div class="pd-rep">${reportHTML(r, { live: true, top: weekCard + todayCard + testsCard, sideTop: fixCard, bottom: marksCard() + feedCard })}</div>
+    <div class="pd-rep">${reportHTML(r, { live: true, top: weekCard + todayCard + testsCard, sideTop: fixCard, bottom: marksCard() + hwCard + feedCard })}</div>
     <p class="hint" style="margin:0;text-align:center">${PD('Same as the weekly report, kept up to date. With PrepBuddy accounts (coming soon) it will open on your own phone.', '與每週報告相同，但會即時更新。推出 PrepBuddy 帳戶後，可在你自己的手機查看。')}</p>
   </main>`;
   document.getElementById('pdReport').onclick = () => reportDialog();
@@ -9861,6 +9879,7 @@ async function renderParent() {
     if (sh) sh.onclick = async () => { if (navigator.share) { try { await navigator.share({ text: weekMsg }); return; } catch (e) { if (e && e.name === 'AbortError') return; } } window.open('https://wa.me/?text=' + encodeURIComponent(weekMsg), '_blank'); };
     if (cp) cp.onclick = async () => { try { await navigator.clipboard.writeText(weekMsg); toast(PD('Copied', '已複製')); } catch (e) { toast(PD('Couldn’t copy', '無法複製')); } }; }
   document.getElementById('pdLock').onclick = () => { parentUntil = 0; go({ name: 'progress' }); };
+  { const sw = document.getElementById('pdHwSw'); if (sw) sw.onclick = () => { local.hwOff = hwOn(); saveLocal(); toast(hwOn() ? PD('Homework helper is on', '功課小幫手已開啟') : PD('Homework helper is off', '功課小幫手已關閉')); go({ name: 'parent' }); }; }
   { const b = document.getElementById('pdMarks'); if (b) b.onclick = async () => { await marksScreen(); go({ name: 'parent' }); }; }
   $app.querySelectorAll('[data-mk]').forEach((b) => (b.onclick = async () => { await marksScreen((local.marks || []).find((x) => x.id === b.dataset.mk)); go({ name: 'parent' }); }));
   window.scrollTo(0, 0);
