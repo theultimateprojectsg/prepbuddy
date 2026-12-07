@@ -8740,13 +8740,15 @@ async function renderProgress(PO = {}) {
     const chW = new Set(local.log.filter((e) => e.q && e.t >= t0 - 6 * DAY).map((e) => String(e.q).split(':').slice(0, 2).join(':'))).size;
     const SKI2 = streakInfo(new Set(local.log.map((e) => dayStart(e.t))), t0), sk = SKI2.n;
     const nextT = tests.steps.find((p) => p.left >= 0);
+    const L28 = local.log.filter((e) => e.q && e.t >= t0 - 27 * DAY), q28 = L28.length, ch28 = new Set(L28.map((e) => String(e.q).split(':').slice(0, 2).join(':'))).size;
     const story = !local.log.length ? PT('Practise a few chapters and your progress shows up here.', '練習幾個章節後，你的進度就會在這裏出現。')
-      : [q7 ? PT(`${you} answered ${q7} question${q7 === 1 ? '' : 's'} this week${rising.length ? ` and ${rising[0]} is getting stronger` : ''}.`, `${you}本週答了 ${q7} 題${rising.length ? `，${rising[0]}越來越強` : ''}。`) : PT('No practice yet this week.', '本週還未練習。'),
-        nextT ? PT(`Next up: the ${nextT.x.name} ${leftText(nextT.left)}.`, `下一個：「${nextT.x.name}」${leftText(nextT.left)}。`) : ''].filter(Boolean).join(' ');
+      : [q7 ? PT(`${you} answered ${q7} question${q7 === 1 ? '' : 's'} this week${rising.length ? ` and ${rising[0]} is getting stronger` : ''}. Nice work!`, `${you}本週答了 ${q7} 題${rising.length ? `，${rising[0]}越來越強` : ''}。做得好！`)
+        : q28 ? PT(`${you} answered ${q28} questions across ${ch28} chapters in the last 4 weeks.`, `${you}過去 4 星期在 ${ch28} 個章節答了 ${q28} 題。`) : PT('A fresh week to get going.', '新的一星期，開始吧！'),
+        nextT ? (q7 ? PT(`Next up: the ${nextT.x.name} ${leftText(nextT.left)}.`, `下一個：「${nextT.x.name}」${leftText(nextT.left)}。`) : PT(`A quick session today gets you moving for the ${nextT.x.name} ${leftText(nextT.left)}.`, `今天練習一會兒，為${leftText(nextT.left)}的「${nextT.x.name}」起步。`)) : ''].filter(Boolean).join(' ');
     const wkFrom = new Date(t0 - 6 * DAY).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' }), wkTo = new Date(t0).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' });
     const tri = (n, lab, cls) => `<div class="p2-n ${cls}"><b>${n}</b><span>${lab}</span></div>`;
     const storyHTML = `<section class="p2-story"><small>${PT('This week', '本週')} · ${wkFrom} – ${wkTo}</small><p>${esc(story)}</p>
-      <div class="p2-nums">${tri(chW, PT(`chapter${chW === 1 ? '' : 's'} practised`, '個章節練習過'), 'g')}${tri(D.longTerm || 0, PT('remembered a week later', '一星期後仍記得'), 'b')}${tri(`🔥 ${sk}`, PT(`day${sk === 1 ? '' : 's'} in a row`, '日連續'), 'o')}</div></section>`;
+      <div class="p2-nums">${chW ? tri(chW, PT(`chapter${chW === 1 ? '' : 's'} practised this week`, '個章節（本週）'), 'g') : tri(ch28, PT('chapters practised in 4 weeks', '個章節（4 星期）'), 'g')}${tri(D.longTerm || 0, PT('questions remembered a week later', '題一星期後仍記得'), 'b')}${sk ? tri(`🔥 ${sk}`, PT(`day${sk === 1 ? '' : 's'} in a row`, '日連續'), 'o') : tri(`🏆 ${bestRun}`, PT('best streak so far', '最長連續日數'), 'o')}</div></section>`;
     // 2. tests: one card each; same pace model and status as Today
     const tCards = [];
     for (const p of tests.steps.filter((q) => q.left >= 0)) {
@@ -8758,40 +8760,44 @@ async function renderProgress(PO = {}) {
         : `<div class="p2-bar"><i style="width:${p.ready}%"></i>${P && P.est > p.ready ? `<em style="left:${p.ready}%;width:${P.est - p.ready}%"></em>` : ''}<s></s></div>
           <div class="p2-bl"><span><b>${p.ready}%</b> ${PT('ready now', '現在')}</span>${P && P.total ? `<span>${PT(`about <b>${P.est}%</b> by test day at this pace`, `照現時步伐，考試當日約 <b>${P.est}%</b>`)}</span>` : ''}<span>${PT('goal 100%', '目標 100%')}</span></div>`;
       tCards.push({ st, html: `<details class="p2-test ${st}"${tCards.length ? '' : ' open'}><summary><span class="p2-tt"><b data-raw>${esc(p.x.name)}</b><small>${when} · ${leftText(p.left)}${p.ready != null ? ` · ${p.ready}% ${PT('ready', '準備')}` : ''}</small></span><em class="p2-pill ${st}">${lab}</em></summary>
-        <div class="p2-tb">${bar}${reasons}</div></details>` });
+        <div class="p2-tb">${bar}${reasons}${st === 'behind' && P && P.total ? `<div class="p2-next"><span>${P.need <= 90 ? PT(`<b>To catch up:</b> about ${minWords(P.need)} a day on this test. Today’s plan has it.`, `<b>追上進度：</b>每天約 ${minWords(P.need)}。今日的計劃已安排好。`) : PT('<b>Every session counts now.</b> Today’s plan puts this test first.', '<b>每次練習都重要。</b>今日的計劃以這個測驗為先。')}</span>${btn(PT('Go to today', '去今日'), () => go({ name: 'today' }), 'pbtn p2-go')}</div>` : ''}</div></details>` });
     }
     const testsHTML = `<section class="p2-card"><div class="p2-h"><h2>${PT('My tests', '我的測驗')}</h2>${btn(`+ ${PT('Add a test', '加入測驗')}`, () => testDialog(), 'linkbtn p2-hb')}</div>
       ${tCards.length ? tCards.map((x) => x.html).join('') : `<p class="p2-mut">${PT('No test coming up. Add one and Buddy plans every day until it.', '未有快將來臨的測驗。加入一個，Buddy 會安排每天的準備。')}</p>`}</section>`;
     // 3. what Buddy noticed: compact (tag, title and its button); tap to open the proof and why it matters
+    const win1 = ordered.find((x) => x.win), ord2 = win1 ? [win1, ...ordered.filter((c) => c !== win1)] : ordered;
     const notHTML = ordered.length ? `<section class="p2-card"><div class="p2-h"><h2 class="h-info">${PT('What Buddy has noticed', 'Buddy 的觀察')}${ib('howNotP', PT('Where do these come from?', '這些從哪裡來？'))}</h2><span>${PT('tap one for more', '按一下看詳情')}</span></div>
-      <div class="p2-not">${ordered.map((c, i) => c.html.replace('class="pv-ins', `class="pv-ins p2-ins${i >= 4 ? ' p2-hid' : ''}`)).join('')}</div>
-      ${ordered.length > 4 ? `<button class="pbtn p2-more" data-p2more>${PT(`Show ${ordered.length - 4} more`, `顯示其餘 ${ordered.length - 4} 項`)}</button>` : ''}</section>` : '';
+      <div class="p2-not">${ord2.map((c, i) => c.html.replace('class="pv-ins', `class="pv-ins p2-ins${c.win ? ' win' : ''}${i >= 3 ? ' p2-hid' : ''}`)).join('')}</div>
+      ${ord2.length > 3 ? `<button class="pbtn p2-more" data-p2more>${PT(`Show ${ord2.length - 3} more`, `顯示其餘 ${ord2.length - 3} 項`)}</button>` : ''}</section>` : '';
     // 4. subjects: a chapter map per book — one square per chapter, coloured by how well it's known; tap for the chapter
     const sq = (b, c, i) => { const k = fresh(c) ? 'n' : c.pct >= 80 ? 's' : c.pct >= 50 ? 'g' : 'b';
       return btn(`<span>${i + 1}</span>`, () => chapterSheet(b, c), `p2-sq ${k}" title="${esc(chName(c.unit))} · ${fresh(c) ? PT('not started', '未開始') : c.pct + '%'}" aria-label="${esc(chName(c.unit))}, ${fresh(c) ? PT('not started', '未開始') : c.pct + '%'}`); };
     const lvOf = (b) => lv.find(([lab]) => lab === sname(b) || lab === b.title);
     const subjBooks = (RH.some((x) => x.used) ? RH.filter((x) => x.used) : RH).slice(0, 8);
-    const mapHTML = subjBooks.map((x) => { const b = x.b, chs = MB.get(b.id).chapters, strong = chs.filter((c) => !fresh(c) && c.pct >= 80).length, L = lvOf(b);
-      const lvT = L ? (() => { const t10 = (v) => Math.max(0, Math.min(10, Math.round(((v - 1) / 3) * 100) / 10)); const arrow = L[2] === 'rising' ? ' ▲' : L[2] === 'dipping' ? ' ▼' : ''; return ` · ${PT('level', '程度')} ${t10(L[1]).toFixed(1)}${arrow}`; })() : '';
-      return `<div class="p2-book"><div class="p2-bh"><b data-raw>${esc(sname(b))}</b><span>${PT(`${strong} of ${chs.length} strong`, `${chs.length} 章中 ${strong} 章掌握`)}${lvT}</span></div><div class="p2-sqs">${chs.map((c, i) => sq(b, c, i)).join('')}</div></div>`; }).join('');
+    const mapHTML = subjBooks.map((x) => { const b = x.b, chs = MB.get(b.id).chapters, strong = chs.filter((c) => !fresh(c) && c.pct >= 80).length, started = chs.filter((c) => !fresh(c)).length, L = lvOf(b);
+      const lvT = L && L[2] === 'rising' ? ` · <i class="p2-up">▲ ${PT('levelling up', '程度上升')}</i>` : '';
+      const cnt = !started ? PT(`${chs.length} chapters`, `${chs.length} 章`) : strong ? PT(`${strong} strong · ${started - strong} on the way`, `${strong} 章掌握 · ${started - strong} 章進行中`) : PT(`${started} of ${chs.length} started`, `${chs.length} 章中已開始 ${started} 章`);
+      return `<div class="p2-book"><div class="p2-bh"><b data-raw>${esc(sname(b))}</b><span>${cnt}${lvT}</span></div><div class="p2-sqs">${chs.map((c, i) => sq(b, c, i)).join('')}</div></div>`; }).join('');
     const subjHTML2 = subjBooks.length ? `<section class="p2-card"><div class="p2-h"><h2 class="h-info">${PT('My subjects', '我的科目')}${ib('howWorkP', PT('How to read this', '怎樣看'))}</h2><span>${PT('tap a chapter', '按章節看詳情')}</span></div>${mapHTML}
       <div class="p2-key"><span><i class="s"></i>${PT('Strong', '掌握')}</span><span><i class="g"></i>${PT('Getting there', '漸入佳境')}</span><span><i class="b"></i>${PT('Started', '已開始')}</span><span><i class="n"></i>${PT('Not yet', '未開始')}</span></div></section>` : '';
     // 5. is it working: proof tiles, only the ones with enough data
     const hard = byL.filter((x) => x.l >= 3), hardN = hard.reduce((a, x) => a + x.n, 0), hardA = hardN ? Math.round(hard.reduce((a, x) => a + x.a * x.n, 0) / hardN) : null;
     const pTile = (cls, lab, big, sub) => `<div class="p2-pt ${cls}"><small>${lab}</small><b>${big}</b>${sub ? `<span>${sub}</span>` : ''}</div>`;
-    const mk = msubs.filter(([k]) => mBase && mLast && typeof mBase.s[k] === 'number' && typeof mLast.s[k] === 'number').slice(0, 2);
+    const mk = msubs.filter(([k]) => mBase && mLast && typeof mBase.s[k] === 'number' && typeof mLast.s[k] === 'number' && mLast.s[k] > mBase.s[k]).slice(0, 2);
+    const hSeen = new Set(), hPrev = local.log.filter((e) => e.q && e.m && e.t > now - 60 * DAY && e.t <= now - 30 * DAY && (hSeen.has(e.q) ? false : hSeen.add(e.q)) && Math.round(e.l || 2) >= 3);
+    const hPrevA = hPrev.length >= 6 ? tyAcc(hPrev) : null;
     const proof = [
-      mk.length ? pTile('good', PT('School marks', '學校成績'), mk.map(([k, l]) => `${esc(String(l).split(' / ')[0])} ${mBase.s[k]} → ${mLast.s[k]}`).join('<br>'), PT('before PrepBuddy → latest', '使用前 → 最近')) : '',
+      mk.length ? pTile('good', PT('School marks up', '學校成績上升'), mk.map(([k, zhL, enL]) => `${esc(zh ? zhL : enL.split(' / ')[0])} ${mBase.s[k]} → ${mLast.s[k]}`).join('<br>'), PT('before PrepBuddy → latest', '使用前 → 最近')) : '',
       ret != null ? pTile('', PT('Remembered days later', '幾日後仍記得'), `${ret}%`, PT(`${D.longTerm || 0} questions for a week or more`, `${D.longTerm || 0} 題記得一星期以上`)) : '',
-      hardA != null && hardN >= 6 ? pTile('', PT('Harder questions right', '較難題目答對'), `${hardA}%`, PT('“use it” and “think it through”, first tries', '「應用」和「深入思考」，第一次作答')) : '',
-      tAcc != null && pAcc != null ? pTile('', PT('Under time pressure', '限時作答'), `${tAcc}%`, PT(`timed tests vs ${pAcc}% in practice`, `限時測驗；平時練習 ${pAcc}%`)) : ''].filter(Boolean);
+      hardA != null && hardN >= 6 && hPrevA != null && hardA > hPrevA ? pTile('', PT('Harder questions right', '較難題目答對'), `${hPrevA}% → ${hardA}%`, PT('last month → this month, first tries', '上月 → 本月，第一次作答')) : '',
+      tAcc != null && pAcc != null && tAcc >= pAcc - 3 ? pTile('', PT('Holds up when timed', '限時也穩定'), `${tAcc}%`, PT(`in timed tests, ${pAcc}% in practice`, `限時測驗；平時練習 ${pAcc}%`)) : ''].filter(Boolean);
     const proofHTML = `<section class="p2-card"><div class="p2-h"><h2>${PT('Is it working?', '有沒有成效？')}</h2><span>${PT('proof it’s paying off', '練習的成果')}</span></div>
-      ${proof.length ? `<div class="p2-proof">${proof.join('')}</div>` : `<p class="p2-mut">${PT('After a couple of weeks of practice, the proof shows up here: what’s remembered, harder questions, and school marks if you add them.', '練習兩星期左右，這裏就會顯示成效：記得多少、較難題目，以及（如有加入）學校成績。')}</p>`}</section>`;
+      ${proof.length ? `<div class="p2-proof">${proof.join('')}</div>` : `<p class="p2-mut">${PT('As practice builds up, the proof shows up here: what’s remembered, harder questions getting easier, and school marks going up.', '練習兩星期左右，這裏就會顯示成效：記得多少、較難題目，以及（如有加入）學校成績。')}</p>`}</section>`;
     // 6. habits: 12-week calendar, the streak (same as the chip), days practised, best time
     const bestT = bands.length ? `${fmtH(bands[0][0])}–${fmtH(bands[0][0] + 2)}` : '';
     const habitsHTML = `<section class="p2-card"><div class="p2-h"><h2>${PT('My habits', '我的習慣')}</h2>${bestT ? `<span>${PT(`best time ${bestT}`, `最佳時間 ${bestT}`)}</span>` : ''}</div>
       <div class="p2-cal">${Array.isArray(calCols) ? calCols.join('') : calCols}</div>
-      <p class="p2-mut">🔥 ${PT(`${sk} day${sk === 1 ? '' : 's'} in a row now, best ever ${Math.max(bestRun, sk)}`, `現在連續 ${sk} 日，最高 ${Math.max(bestRun, sk)} 日`)} · ${PT(`${days28} of the last 28 days`, `過去 28 日中 ${days28} 日`)}</p></section>`;
+      <p class="p2-mut">${sk ? `🔥 ${PT(`${sk} day${sk === 1 ? '' : 's'} in a row · `, `連續 ${sk} 日 · `)}` : ''}🏆 ${PT(`best ever ${Math.max(bestRun, sk)} days`, `最高 ${Math.max(bestRun, sk)} 日`)} · ${PT(`practised ${days28} of the last 28 days`, `過去 28 日練習了 ${days28} 日`)}</p></section>`;
     v2Body = `<div class="p2">${storyHTML}<div class="p2-cols"><div class="p2-c">${testsHTML}${notHTML}</div><div class="p2-c">${subjHTML2}${proofHTML}${habitsHTML}</div></div></div>`;
   }
 
