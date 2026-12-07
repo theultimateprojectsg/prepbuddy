@@ -3683,7 +3683,7 @@ async function renderHome() {
   // 4 Dec 2026 (Philip): the game layer (quest, chest, flames, emoji, stars on tasks) is for primary children only;
   // secondary gets the same layout with calmer words and plain marks, so it still looks like a serious tutor
   const kid = juniorLook();
-  const modBox = (k, title, body, right = '') => `<section class="td-mod tqm" data-mod="${k}"><div class="td-mh"><h2>${kid ? `<span class="tqm-ic" aria-hidden="true">${MODIC[k] || '⭐'}</span>` : ''}${title}</h2>${right}</div>${body}</section>`;
+  const modBox = (k, title, body, right = '') => `<section class="td-mod tqm" data-mod="${k}"><div class="td-mh"><h2>${`<span class="tqm-ic" aria-hidden="true">${MODIC[k] || '⭐'}</span>`}${title}</h2>${right}</div>${body}</section>`;
   const MOD = {};
   { const up = (tests.steps || []).filter((q) => q.left >= 0).slice(0, 4);
     const row = (q) => { const dict = (q.x.kind || 'test') === 'dict', d = new Date(testDay(q.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' });
@@ -3716,7 +3716,7 @@ async function renderHome() {
     const now = k === firstOpen;
     // every open task carries both looks; tapping one opens it up (CSS swaps the small and big parts)
     return `<li class="tq-n ${now ? 'now' : 'todo'}" data-skey="${esc(x.key)}" tabindex="0"><span class="tq-dot">${actionIcon(x.icon, 20)}</span>
-      <div class="tq-c"><span class="tq-top2">${k === buddyIdx ? `<em class="tq-up">${kid ? Z('Buddy’s pick', 'Buddy 推介') : Z('Recommended', '建議先做')}</em>` : x.u === 1 ? `<em class="tq-up mine">${Z('Added', '已加入')}</em>` : ''}<span class="tq-meta">${mn} min${ms ? ` · <i>⭐ +${ms}</i>` : ''}</span></span>${x.now.subj ? `<em data-raw>${esc(x.now.subj)}</em>` : ''}<b data-raw>${esc(cleanT(x.now.t))}</b>${x.now.s ? `<small class="tq-s" data-raw>${esc(x.now.s)}</small>` : ''}
+      <div class="tq-c"><span class="tq-top2">${k === buddyIdx ? `<em class="tq-up">${Z('Buddy’s pick', 'Buddy 推介')}</em>` : x.u === 1 ? `<em class="tq-up mine">${Z('Added', '已加入')}</em>` : ''}<span class="tq-meta">${mn} min${ms ? ` · <i>⭐ +${ms}</i>` : ''}</span></span>${x.now.subj ? `<em data-raw>${esc(x.now.subj)}</em>` : ''}<b data-raw>${esc(cleanT(x.now.t))}</b>${x.now.s ? `<small class="tq-s" data-raw>${esc(x.now.s)}</small>` : ''}
         <span class="tq-pills"><span>⏱ ${mn} min</span>${ms ? `<span class="st">⭐ +${ms}</span>` : ''}<button class="tq-mini ms-go" ${x.now.attr}>${Z('Start', '開始')}</button></span>
         <span class="tq-gorow"><button class="btn ms-go tq-go" ${x.now.attr}>${Z('Start', '開始')} →</button>${x.u === 1 ? `<button class="tq-swap pbtn" data-unadd="${esc(x.key)}" aria-label="${Z('Remove', '移除')}">✕<span class="tq-sl"> ${Z(`Remove`, `從${TNZ}移除`)}</span></button>` : swapFor() ? `<button class="tq-swap pbtn" data-swap="${esc(x.key)}" aria-label="${Z('Swap', '換一項')}">⇄<span class="tq-sl"> ${Z('Swap', '換一項')}</span></button>` : ''}</span></div></li>`;
   };
@@ -4432,7 +4432,7 @@ function renderSettings(sec) {
     </section>
     <section class="card stack g10" style="padding:16px">
       <b style="font-size:16px">${PLT('Look', '外觀')}</b>
-      <span class="muted" style="font-size:14px;line-height:1.5">${PLT('Junior is playful, with Buddy, stars and emoji (P1–P3). Senior is calmer and plainer, with numbers over stars (P4 and up). Auto picks by grade.', '初小版較活潑，有 Buddy、星星和表情符號（小一至小三）。高小版較簡潔，多用數字少用星星（小四或以上）。自動會按年級選擇。')}</span>
+      <span class="muted" style="font-size:14px;line-height:1.5">${PLT('Junior shows stars and streaks on every task (P1–P3). Senior keeps the same look without them (P4 and up). Auto picks by grade.', '初小版在每項任務顯示星星和連續紀錄（小一至小三）。高小版外觀一樣，但不顯示這些（小四或以上）。自動會按年級選擇。')}</span>
       <div class="re-capo" role="radiogroup" aria-label="${PLT('Look', '外觀')}">${[['', PLT('Auto', '自動')], ['jr', PLT('Junior', '初小')], ['sr', PLT('Senior', '高小')]].map(([k, l]) => `<button type="button" role="radio" data-look="${k}" class="${(local.look || '') === k ? 'on' : ''}" aria-checked="${(local.look || '') === k}">${l}</button>`).join('')}</div>
     </section>
     <section class="card stack g10" style="padding:16px">
@@ -4858,7 +4858,7 @@ const gradeBand = () => { const g = gradeNow(); return !g ? '' : /^P[12]$/.test(
 // Primary or not: the child's grade when the parent has set it, otherwise a guess from their books.
 // how long a day's plan should take, in minutes (parents can change it in Settings)
 const dayMins = () => local.dayMin || (isPrimaryKid() ? 30 : 45);
-// 7 Dec 2026: two looks. Junior (P1–P3): Buddy, stars and emoji everywhere. Senior (P4 and up): calmer, plainer, numbers over stars.
+// 7 Dec 2026: two modes, same design. Junior (P1–P3): stars and streaks everywhere. Senior (P4 and up): no star chips, bonus rows or streak pop-ups.
 // Parents can choose in Settings (local.look = 'jr' | 'sr'); otherwise it follows the grade.
 const juniorLook = () => { if (local.look === 'jr') return true; if (local.look === 'sr') return false; const g = gradeNow(); return g ? /^P[123]$/.test(g) : isPrimaryKid(); };
 const hwOn = () => !local.hwOff; // 7 Dec 2026: parents can turn the homework helper off (parent dashboard)
