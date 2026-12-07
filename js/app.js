@@ -3751,7 +3751,7 @@ async function renderHome() {
     try {
       const all = await allQuestions(), QB = new Map(all.map((x) => [x.q.id, x]));
       const ideaOf = ideaOfW;
-      const drill = (qs, types = 'mix', n = 3) => { const its = qs.slice(0, n).map((q) => ({ q, idea: ideaOf(q) })); const b = QB.get(qs[0].id); return () => startDrills(its, b && b.book, types); };
+      const drill = (qs, types = 'mix', n = 3) => { const its = qs.slice(0, n).map((q) => ({ q, idea: ideaOf(q) })); const b = QB.get(qs[0].id); const f = () => startDrills(its, b && b.book, types); f.pre = () => its.slice(0, 2).forEach((it) => preDrill(it, types)); return f; };
       // first tries in the last 2 weeks
       const seen = new Set(), FT = [];
       for (const e of local.log) { if (!e.q || !e.m || seen.has(e.q)) continue; seen.add(e.q); if (e.t >= wk2 && e.k !== 'mistakes' && e.k !== 'spaced' && QB.has(e.q)) FT.push(e); }
@@ -3784,7 +3784,7 @@ async function renderHome() {
     const top = [...spots.filter((x) => x.k === 'mix'), ...spots.filter((x) => x.k === 'ty'), ...spots.filter((x) => x.k === 'ch')].slice(0, 3);
     if (top.length) {
       const mixQs = top.flatMap((x) => x.qs.slice(0, 2));
-      WEAK_RUNS = top.map((x) => x.run); WEAK_RUNS.all = mixQs.length ? (() => { const its = mixQs.slice(0, 6).map((q) => ({ q, idea: ideaOfW(q) })); return () => startDrills(its, null, 'mix'); })() : top[0].run;
+      WEAK_RUNS = top.map((x) => x.run); setTimeout(() => top.forEach((x) => { try { if (x.run && x.run.pre) x.run.pre(); } catch (e) {} }), 1500); // write the first questions now, so Fix starts straight away WEAK_RUNS.all = mixQs.length ? (() => { const its = mixQs.slice(0, 6).map((q) => ({ q, idea: ideaOfW(q) })); return () => startDrills(its, null, 'mix'); })() : top[0].run;
       MOD.weak = modBox('weak', Z('Sharpen your skills', '鞏固技能'), `<p class="ws-sub">${Z('Extras on top of today’s plan, for bonus stars ⭐', '今日計劃以外的額外練習，可得額外星星 ⭐')}</p><ul class="ws-list">${top.map((x, i) => { const dn = local.extra && local.extra.d === t0 && local.extra.list.find((y) => y.key === x.t);
         return `<li class="${dn ? 'ws-done' : ''}"><div><small>${esc(x.tag)}</small><b data-raw>${esc(x.t)}</b><span>${esc(x.ev)}</span></div>${dn ? `<em class="ws-tick">✓ ${dn.st ? `+${dn.st} ⭐` : Z('Done', '完成')}</em>` : `<button class="ws-go" data-ws="${i}" data-wsk="${esc(x.t)}">${Z('Fix · 5 min', '改善 · 5 分鐘')}</button>`}</li>`; }).join('')}</ul>
         <div class="ws-f"><span>${Z('New questions on each, not repeats', '每項都是新題目，不是重做舊題')}</span>${top.length > 1 ? `<button class="pbtn ws-all" data-ws="all">${Z(`Drill all ${top.length} · ${top.length * 5} min`, `全部 ${top.length} 項 · ${top.length * 5} 分鐘`)}</button>` : ''}</div>`);
@@ -11060,15 +11060,29 @@ const PER_IDEA = 2;
 function startDrills(items, book, types) {
   S = newSession({ mode: 'drill', title: 'Weak-spot drill', book, qs: [], target: items.length * PER_IDEA, drillItems: items, drillNext: 0, types });
   pumpDrills(S);
-  renderWaiting();
+  if (S.qs.length) renderQuestion(); else renderWaiting();
+}
+// 7 Dec 2026: Sharpen your skills writes its first questions while Today is open; kept 3 days, used once
+const drillKey = (it, types) => `${it.q.id}|${types || ''}`, preBusy = new Map(), preClaimed = new Set();
+function preDrill(it, types) {
+  local.drillPre = local.drillPre || {}; const k = drillKey(it, types), now = Date.now();
+  for (const [x, v] of Object.entries(local.drillPre)) if (now - v.t > 3 * DAY) delete local.drillPre[x];
+  if (local.drillPre[k] || preBusy.has(k)) return preBusy.get(k);
+  const pr = makeDrill(it.q, it.idea, types, PER_IDEA).then((qs) => { if (preClaimed.delete(k)) return qs; if (qs && qs.length) { local.drillPre[k] = { t: Date.now(), qs }; saveLocal(); } return qs; }).catch(() => null).finally(() => preBusy.delete(k));
+  preBusy.set(k, pr); return pr;
 }
 function pumpDrills(sess) {
-  if (sess.generating || sess.error) return;
+  if (sess.error) return;
+  // anything already written for this drill goes in straight away
+  while (sess.drillNext < sess.drillItems.length) { const it = sess.drillItems[sess.drillNext], k = drillKey(it, sess.types), got = local.drillPre && local.drillPre[k];
+    if (!got) break; sess.drillNext++; delete local.drillPre[k]; saveLocal(); sess.qs.push(...got.qs); sess.target -= PER_IDEA - got.qs.length; sess.target = Math.max(sess.target, sess.qs.length, 1); }
+  if (sess.generating) return;
   const ahead = sess.qs.length - (sess.i + 1);
-  if (ahead >= 4 || sess.drillNext >= sess.drillItems.length) return;
+  if (ahead >= 4 || sess.drillNext >= sess.drillItems.length) { if (sess.drillNext >= sess.drillItems.length) sess.target = Math.max(sess.qs.length, sess.i + 1); return; }
   const it = sess.drillItems[sess.drillNext++];
   sess.generating = true;
-  makeDrill(it.q, it.idea, sess.types, PER_IDEA)
+  const pk = drillKey(it, sess.types), inflight = preBusy.get(pk); if (inflight) preClaimed.add(pk); // already being written in the background: wait for it
+  (inflight ? inflight.then((x) => x || makeDrill(it.q, it.idea, sess.types, PER_IDEA)) : makeDrill(it.q, it.idea, sess.types, PER_IDEA))
     .then((passed) => {
       if (sess !== S) return;
       sess.qs.push(...passed);
