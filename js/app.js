@@ -3057,6 +3057,7 @@ function tdWidgets(mods, cfg) {
   const keys = (c) => (c ? [...c.querySelectorAll('.td-mod[data-mod]')].map((x) => x.dataset.mod) : []);
   const save = () => { const lk = keys(lcol), rk = keys(side), order = [...lk, ...rk], rest = cfg.order.filter((k) => !order.includes(k));
     cfg.left = lcol ? lk : cfg.left; local.todayCfg = { order: [...order, ...rest], hide: [...hide], left: cfg.left }; saveLocal(); };
+  local.wTip = 1; saveLocal(); $app.querySelectorAll('.tdw-tip').forEach((x) => x.remove());
   side.classList.add('editing'); if (lcol) lcol.classList.add('editing'); document.body.classList.add('td-editing');
   const eb = document.getElementById('tdEdit'); if (eb) eb.style.display = 'none';
   const bar = document.createElement('div'); bar.className = 'tdw-bar';
@@ -3965,7 +3966,7 @@ async function renderHome() {
 
   }
   if (hwOn()) MOD.hw = modBox('hw', Z('Homework helper', '功課小幫手'), `<p class="hw2-sub">${Z('Stuck on a question? Buddy guides you step by step with hints. No answers given, so you really learn it.', '有題目不會做？Buddy 會一步步引導你、給你提示。不會直接給答案，讓你真正學會。')}</p><div class="hw2-row"><label class="btn hw2-go">📷 ${Z('Take a photo', '拍照')}<input type="file" accept="image/*" capture="environment" data-hwf hidden></label><label class="btn ghost hw2-go">🖼️ ${Z('Upload photos', '上載相片')}<input type="file" accept="image/*" multiple data-hwf hidden></label></div>`);
-  const modsHTML = `${topHTML}<div class="td-mods"><div class="td-plan">${pathHTML}${local.extra && local.extra.d === t0 && local.extra.list.some((x) => !x.key) ? `<div class="td-extra"><b>🌟 ${Z('Extra effort today', '今日額外努力')}</b>${local.extra.list.filter((x) => !x.key).map((x) => `<div class="td-exr"><span data-raw>✓ ${esc(String(x.title).replace(/^(Mistake book|錯題簿)\s*·\s*/, ''))}</span>${x.st ? `<em>+${x.st} ⭐</em>` : ''}</div>`).join('')}</div>` : ''}<div class="td-lcol">${desk() ? tdCfg.order.filter((k) => !tdCfg.hide.includes(k) && MOD[k] && tdCfg.left.includes(k)).map((k) => MOD[k]).join('') : ''}</div></div><div class="td-side">${tdCfg.order.filter((k) => !tdCfg.hide.includes(k) && MOD[k] && !(desk() && tdCfg.left.includes(k))).map((k) => MOD[k]).join('')}<button class="pbtn td-edit" id="tdEdit">✏️ ${Z('Edit this page', '編輯此頁')}</button></div></div>`;
+  const modsHTML = `${topHTML}<div class="td-mods"><div class="td-plan">${pathHTML}${local.extra && local.extra.d === t0 && local.extra.list.some((x) => !x.key) ? `<div class="td-extra"><b>🌟 ${Z('Extra effort today', '今日額外努力')}</b>${local.extra.list.filter((x) => !x.key).map((x) => `<div class="td-exr"><span data-raw>✓ ${esc(String(x.title).replace(/^(Mistake book|錯題簿)\s*·\s*/, ''))}</span>${x.st ? `<em>+${x.st} ⭐</em>` : ''}</div>`).join('')}</div>` : ''}<div class="td-lcol">${desk() ? tdCfg.order.filter((k) => !tdCfg.hide.includes(k) && MOD[k] && tdCfg.left.includes(k)).map((k) => MOD[k]).join('') : ''}</div></div><div class="td-side">${tdCfg.order.filter((k) => !tdCfg.hide.includes(k) && MOD[k] && !(desk() && tdCfg.left.includes(k))).map((k) => MOD[k]).join('')}<button class="pbtn td-edit" id="tdEdit">⠿ ${Z('Move cards', '移動卡片')}</button></div></div>`;
   const skChip2 = juniorLook() ? `<span class="td-streak${doneToday ? ' lit' : ''}" role="button" tabindex="0" data-popopen title="${Z(`${streak} days in a row`, `連續 ${streak} 日`)}">🔥 <b>${streak}</b></span>` : '';
   $app.innerHTML = `
   <main class="pad stack today" data-view="home" style="flex:1">
@@ -3986,7 +3987,13 @@ async function renderHome() {
   ['addTest3', 'addTest4'].forEach((id) => { const a = document.getElementById(id); if (a) a.onclick = () => testDialog(); });
   { const t = (id, f) => { const e = document.getElementById(id); if (e) e.onclick = () => f(e); };
     t('tdAddT', () => testDialog()); t('tdAdd2', () => testDialog()); t('qpAdd', () => testDialog()); $app.querySelectorAll('[data-hwf]').forEach((i) => (i.onchange = (e) => { if (e.target.files && e.target.files.length) hwFromToday(e.target.files); })); t('tdEdit', () => tdWidgets(TD_MODS, tdCfg));
-    $app.querySelectorAll('.td-side .td-mod .td-mh').forEach((h) => { let tm = null; const clear = () => clearTimeout(tm);
+    // 7 Dec 2026: show once that cards can be moved: a small tip on the first card, with a hand that presses and drags
+    if (!local.wTip) { const h0 = $app.querySelector('.td-side .td-mod[data-mod] .td-mh, .td-lcol .td-mod[data-mod] .td-mh');
+      if (h0) { const tip = document.createElement('div'); tip.className = 'tdw-tip'; tip.setAttribute('role', 'note');
+        tip.innerHTML = `<span class="tdw-hand" aria-hidden="true">👆</span><span>${Z('Tip: press and hold a card’s title to move it or hide it.', '小貼士：按住卡片標題不放，就可以移動或隱藏卡片。')}</span><button>${Z('Got it', '知道了')}</button>`;
+        h0.parentElement.insertBefore(tip, h0.nextSibling);
+        tip.querySelector('button').onclick = () => { local.wTip = 1; saveLocal(); tip.remove(); }; } }
+    $app.querySelectorAll('.td-side .td-mod .td-mh, .td-lcol .td-mod .td-mh').forEach((h) => { let tm = null; const clear = () => clearTimeout(tm);
       h.addEventListener('pointerdown', () => { clear(); tm = setTimeout(() => { try { navigator.vibrate && navigator.vibrate(15); } catch (e) {} tdWidgets(TD_MODS, tdCfg); }, 550); });
       ['pointerup', 'pointerleave', 'pointercancel', 'pointermove'].forEach((ev) => h.addEventListener(ev, (e) => { if (ev !== 'pointermove' || Math.abs(e.movementY) + Math.abs(e.movementX) > 6) clear(); })); });
     $app.querySelectorAll('[data-qp]').forEach((b) => (b.onclick = () => { const f = QUICK_RUNS[b.dataset.qp]; if (f) f(); }));
