@@ -6179,6 +6179,17 @@ main.pilotgate .pg-box{background:#FFF8E8!important;border:1.5px solid #E3C77E!i
 .p2-glc{padding:0 0 8px}.p2-glc>div{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:5px 0;font-size:13px;color:#2B2A55}
 .p2 .p2-par{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;cursor:pointer;padding:12px 16px}
 .p2-par>span{font-size:20px}.p2-par>div{flex:1}.p2-par b{display:block;color:#2B2A55}.p2-par small{font-size:12px;color:#7A6A45}.p2-par>i{font-style:normal;font-size:20px;color:#7A6A45}
+/* 7 Dec: Practice tab grouped by intent, warm tiles */
+main[data-view="practice"] .qtile{background:#FFF8E8!important;border:1.5px solid #E3C77E!important;box-shadow:0 4px 0 #E8D6A8!important}
+main[data-view="practice"] .pr-sec{gap:8px}
+main[data-view="practice"] .qtile.pr-wide{grid-column:1/-1;display:grid!important;grid-template-columns:44px minmax(0,1fr) auto;column-gap:12px;row-gap:2px;align-items:center}
+main[data-view="practice"] .qtile.pr-wide>.atile,main[data-view="practice"] .qtile.pr-wide>svg:first-of-type{grid-row:1/3;grid-column:1;margin:0}
+main[data-view="practice"] .qtile.pr-wide b,main[data-view="practice"] .qtile.pr-wide>span{grid-column:2}
+main[data-view="practice"] .qtile.pr-wide::after{content:'›';grid-column:3;grid-row:1/3;font-size:20px;color:#7A6A45}
+.pr-bd{font-style:normal;font-size:11px;font-weight:600;padding:1px 7px;border-radius:9px;background:#FDE3DE;color:#9A2E1E;margin-left:4px;vertical-align:1px}
+main[data-view="practice"] .quick{grid-auto-rows:auto!important}
+@media (min-width:900px){main[data-view="practice"] .quick{grid-template-columns:repeat(4,minmax(0,1fr))!important}main[data-view="practice"] .qtile.pr-wide{grid-column:span 2}}
+main[data-view="practice"] .qtile.pr-wide{align-content:center}
 </style>
 </head>
 <body>
