@@ -9083,21 +9083,21 @@ async function renderProgress(PO = {}) {
     const forParHTML = PO.parent ? '' : `<button class="p2-card p2-par" data-p2par><span>👪</span><div><b>${PT('For parents', '家長專區')}</b><small>${PT('Is it working · habits · weekly report', '成效 · 習慣 · 每週報告')}</small></div><i>›</i></button>`;
     // 8 Dec 2026 (Alicia): the kid's Progress page. Five short answers, wins first, in the Today card style
     // (emoji in a yellow circle). Parent things (is it working, habits, reports) sit behind one row.
-    const kh = (ic, t, right = '') => `<div class="p3-h"><span class="tqm-ic" aria-hidden="true">${ic}</span><h2>${t}</h2>${right}</div>`;
-    const kWeek = `<section class="p3-card p3-week">${kh('⭐', PT('This week', '本週'), sk ? `<span class="p3-chip">🔥 ${PT(`${sk} day${sk === 1 ? '' : 's'}`, `${sk} 日`)}</span>` : '')}
+    const kh = (ic, t, right = '', how = '') => `<div class="p3-h"><span class="tqm-ic" aria-hidden="true">${ic}</span><h2 class="h-info">${t}${how ? ib(how, PT(`${t}: what it means`, `「${t}」是甚麼意思？`)) : ''}</h2>${right}</div>${how ? `<div class="how-pop" id="${how}" hidden><div></div></div>` : ''}`;
+    const kWeek = `<section class="p3-card p3-week">${kh('⭐', PT('This week', '本週'), sk ? `<span class="p3-chip">🔥 ${PT(`${sk} day${sk === 1 ? '' : 's'}`, `${sk} 日`)}</span>` : '', 'howWkK')}
       <b class="p3-big">${PT(`${wkR[3]} right answer${wkR[3] === 1 ? '' : 's'}`, `答對 ${wkR[3]} 題`)}</b>
       <p class="p3-sub">${!wkR[2] && !wkR[3] ? PT('Answer a few questions and your chart starts here.', '答幾題，你的圖表就會在這裏開始。') : dW > 0 ? PT(`${dW} more than last week. You’re getting better!`, `比上週多 ${dW} 題，越來越好！`) : dW === 0 ? PT('Same as last week. Keep it going!', '和上週一樣，繼續加油！') : PT(`Last week: ${wkR[2]}. A few sessions and you’ll catch up.`, `上週：${wkR[2]} 題。練習幾次就追上。`)}</p>
       <div class="p2-wkc">${wkR.map((v, i) => `<div class="${i === 3 ? 'now' : ''}"><i style="height:${Math.max(4, Math.round(52 * v / wkMax))}px"></i><b>${v}</b><span>${wkLab[i]}</span></div>`).join('')}</div></section>`;
-    const kUp = `<section class="p3-card">${kh('🚀', PT('Getting stronger', '越來越強'))}
+    const kUp = `<section class="p3-card">${kh('🚀', PT('Getting stronger', '越來越強'), '', 'howUpK')}
       ${upList.length ? upList.map((m) => `<div class="p3-row"><div class="p3-t"><b data-raw>${esc(chName(m.c.unit))}</b><small data-raw>${esc(sname(m.b))}</small></div>${lvCls(m.c.pct) !== lvCls(m.was) ? `<em class="p2-lv ${lvCls(m.was)}">${lvName(m.was)}</em><i class="p3-ar">→</i><em class="p2-lv ${lvCls(m.c.pct)}">${lvName(m.c.pct)}</em>` : `<em class="p2-lv ${lvCls(m.c.pct)}">▲ ${lvName(m.c.pct)}</em>`}</div>`).join('')
         : `<p class="p3-sub">${PT('Chapters that move up show here. Keep practising!', '進步了的章節會在這裏出現。繼續加油！')}</p>`}</section>`;
     const kTests = (() => { const up = tests.steps.filter((q) => q.left >= 0); if (!up.length) return '';
-      return `<section class="p3-card">${kh('⏳', PT('My tests', '我的測驗'))}${up.map((q) => { const r = q.ready, cls = r == null ? 'n' : r >= 70 ? 's' : r >= 40 ? 'g' : 'r';
+      return `<section class="p3-card">${kh('⏳', PT('My tests', '我的測驗'), '', 'howTestK')}${up.map((q) => { const r = q.ready, cls = r == null ? 'n' : r >= 70 ? 's' : r >= 40 ? 'g' : 'r';
         return btn(`<span class="p3-t"><b data-raw>${esc(q.x.name)}</b><small>${fmtDay(testDay(q.x))} · ${leftText(q.left)}</small></span><em class="p3-pill ${cls}">${r == null ? PT('Not started', '未開始') : PT(`${r}% ready`, `準備 ${r}%`)}</em>`, () => openTestPlan(q.x.id), 'p3-row p3-btn'); }).join('')}</section>`; })();
     const workItems = ordered.filter((c) => !c.win).slice(0, 3).map((c) => { const tag = (/<em class="pv-tag[^"]*">([\s\S]*?)<\/em>/.exec(c.html) || [])[1] || '', title = (/<b data-raw>([\s\S]*?)<\/b>/.exec(c.html) || [])[1] || '', bt = /<button[^>]*data-pv="(\d+)"[^>]*>/.exec(c.html);
       return title ? `<div class="p3-row"><div class="p3-t"><b data-raw>${title}</b><small>${tag}</small></div>${bt ? `<button class="p3-fix" data-pv="${bt[1]}">${PT('Fix', '改正')}</button>` : ''}</div>` : ''; }).filter(Boolean);
-    const kWork = `<section class="p3-card">${kh('🎯', PT('Work on next', '下一步要加強'))}${workItems.length ? workItems.join('') : `<p class="p3-sub">${PT('Practise a bit more and Buddy will spot what to work on.', '多練習一點，Buddy 就會找出要加強的地方。')}</p>`}</section>`;
-    const kSubj = subjBooks.length ? `<section class="p3-card">${kh('📚', PT('My subjects', '我的科目'))}${glance}
+    const kWork = `<section class="p3-card">${kh('🎯', PT('Work on next', '下一步要加強'), '', 'howWorkK')}${workItems.length ? workItems.join('') : `<p class="p3-sub">${PT('Practise a bit more and Buddy will spot what to work on.', '多練習一點，Buddy 就會找出要加強的地方。')}</p>`}</section>`;
+    const kSubj = subjBooks.length ? `<section class="p3-card">${kh('📚', PT('My subjects', '我的科目'), '', 'howSubjK')}${glance}
       <div class="p2-key"><span><i class="s"></i>${PT('Strong', '掌握')}</span><span><i class="g"></i>${PT('Getting there', '漸入佳境')}</span><span><i class="b"></i>${PT('Started', '已開始')}</span></div></section>` : '';
     const kPar = PO.parent ? '' : `<button class="p3-card p3-par" data-p2par><span class="tqm-ic" aria-hidden="true">👪</span><span class="p3-t"><b>${PT('For parents', '家長專區')}</b><small>${PT('Reports, habits, is it working', '報告、習慣、成效')}</small></span><i aria-hidden="true">›</i></button>`;
     v2Body = `<div class="p3">${kWeek}<div class="p3-cols"><div>${kUp}${kTests}</div><div>${kWork}${kSubj}</div></div>${kPar}</div>`;
@@ -9127,6 +9127,22 @@ async function renderProgress(PO = {}) {
   // Info pop-ups in plain words: a few short lines with a picture each, for kids and parents alike
   { const L = (rows) => `<ul class="how-easy">${rows.map(([i, en, zh, den, dzh]) => `<li><span>${i}</span><div><p>${PT(en, zh)}</p>${den ? `<small>${PT(den, dzh)}</small>` : ''}</div></li>`).join('')}</ul>`;
     const HOW = {
+      // 8 Dec 2026: the kid's Progress page, one explainer per card
+      howWkK: L([['⭐', 'How many questions you got right this week.', '你這星期答對了多少題。', 'Every right answer counts: practice, reviews, fixing mistakes and tests.', '練習、溫習、改錯題和測驗，每答對一題都計算在內。'],
+        ['📊', 'The bars compare this week with the 3 weeks before.', '長條把這星期和之前 3 星期比較。', 'A taller bar this week means you’re doing more and getting more right.', '這星期的長條越高，代表你做得越多、答對越多。'],
+        ['🔥', 'Your streak is how many days in a row you’ve practised.', '連續日數是你連續練習了多少天。', 'A few minutes a day keeps it going.', '每天練習幾分鐘就能保持。']]),
+      howUpK: L([['🚀', 'Chapters that moved up a level since about a week ago.', '大約一星期內升了級的章節。', 'Started → Getting there → Strong.', '已開始 → 漸入佳境 → 掌握。'],
+        ['💪', 'This is your proof that practising works.', '這證明練習是有用的。', 'Show it to your parents!', '給爸爸媽媽看看吧！'],
+        ['🌱', 'Empty? Practise a chapter a few times and it will show up here.', '還是空的？把一章多練習幾次，它就會出現在這裏。']]),
+      howTestK: L([['⏳', 'Your school tests that are coming up.', '快將來臨的學校測驗。', 'Add them on Today with ＋ Test.', '在「今日」按「＋ 測驗」加入。'],
+        ['📈', '“Ready” shows how well you know the chapters in that test.', '「準備」顯示你對測驗章節有多熟。', 'Green is ready, yellow is getting close, red needs more work.', '綠色是準備好，黃色是接近，紅色需要多練習。'],
+        ['👆', 'Tap a test to see Buddy’s plan for it.', '按一個測驗，看 Buddy 為它安排的計劃。']]),
+      howWorkK: L([['🎯', 'The things Buddy noticed you find tricky.', 'Buddy 發現你覺得較難的地方。', 'He looks at how you answer, not just right or wrong.', '他會看你怎樣作答，不只是對錯。'],
+        ['🔧', 'Tap Fix to practise exactly that.', '按「改正」就練習那一點。', 'Fixing these is the fastest way to get better.', '改正這些是進步最快的方法。'],
+        ['✨', 'Only the top 3 are shown, most important first.', '只顯示最重要的 3 項。']]),
+      howSubjK: L([['📚', 'One bar for each of your subjects.', '每個科目一條長條。', 'Green is strong, yellow is getting there, light is started.', '綠色是掌握，黃色是漸入佳境，淺色是已開始。'],
+        ['🔢', 'The number is how many chapters you’ve started.', '數字是你已開始的章節數目。', 'For example 5/18 means 5 of 18 chapters.', '例如 5/18 即 18 章中的 5 章。'],
+        ['👆', 'Tap a subject to see every chapter by name.', '按一個科目，看每一章的名稱和程度。']]),
       howGlance: L([['🙂', 'Buddy’s one-line verdict on your week.', 'Buddy 對你這星期的一句總結。', 'It weighs up how often you practised, what’s improving and what’s coming up.', '會綜合你練習的次數、進步的地方和快到的事情。'],
         ['✅', '<b>Going well</b>: something to be proud of.', '<b>做得好</b>：值得開心的事。', 'The strongest good news this week, like a subject that’s levelling up.', '本週最好的消息，例如某科程度上升。'],
         ['⚠️', '<b>Keep an eye on</b>: the one thing that needs you most.', '<b>要留意</b>：最需要你注意的一件事。', 'Usually a test that needs more work, or a subject that’s gone quiet.', '通常是需要多準備的測驗，或者很久沒練習的科目。'],
