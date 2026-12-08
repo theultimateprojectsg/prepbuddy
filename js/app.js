@@ -4145,7 +4145,7 @@ function renderPractice() {
       tile('questionsgo', 'practise', Z('Practice questions', '練習題'), Z('Pick a book, then chapters', '選課本，再選章節'))
       + `<button class="qtile" data-mode="spaced" data-cap="10" title="${Z('Questions due back today', '今天到期的題目')}">${actionTile('review', 44)}<b>${Z('Quick review', '快速溫習')}</b><span>${Z('Questions due today', '今天到期的題目')}</span></button>`
       + pick(['weak'])
-      + tile('quizgo', 'review', Z('Quick quiz', '快速測驗'), Z('10 multiple choice', '10 題選擇題'))
+      + tile('quizgo', 'review', Z('Quick quiz', '快速測驗'), Z('Multiple choice · pick chapters', '選擇題 · 揀選章節'))
       + tile('mkgo', 'mistakes', Z('Mistake book', '錯題簿'), mc ? Z(`${mc} to get right`, `${mc} 題要改正`) : Z('Nothing to fix right now', '暫時沒有錯題'), mc ? `<span class="qt-badge">${mc > 99 ? '99+' : mc}</span>` : ''))}
     ${sec(Z('Test yourself', '自我測驗'), Z('See if you’re exam-ready', '看看是否準備好考試'),
       pick(['mock', 'ssago']) + tile('worksheets', 'test', Z('Paper worksheet', '紙本工作紙'), Z('Print it, then mark it here', '列印後在這裏批改')))}
@@ -10951,12 +10951,38 @@ async function renderPick(mode) {
 }
 
 // 8 Dec 2026 (Alicia): Practice → Quick quiz: 10 multiple-choice questions from chapters already started, for a quick review
+// 8 Dec 2026: Quick quiz asks what to cover: pick a subject, then one or more chapters (remembered for next time).
 async function startQuickQuiz() {
-  const items = (await allQuestions()).filter((x) => notReading(x.q) && bankChoice(x.q) && Object.keys(local.stats || {}).some((id) => qUnit(id).join(':') === qUnit(x.q.id).join(':')));
-  if (items.length < 4) return toast(LANG === 'zh' ? '先練習一個章節，再回來做快速測驗。' : 'Practise a chapter first, then come back for a quick quiz.');
-  const fresh = items.filter((x) => !local.stats[x.q.id] || (local.stats[x.q.id].last || 0) < 1), pickQ = shuffle([...shuffle(fresh).slice(0, 6), ...shuffle(items)]).filter((x, i, a) => a.findIndex((y) => y.q.id === x.q.id) === i).slice(0, 10);
-  S = newSession({ mode: 'quiz', title: LANG === 'zh' ? '快速測驗' : 'Quick quiz', qs: pickQ.map((x) => shuffleOptions(x.q)), target: pickQ.length });
-  return renderQuestion();
+  const all = await getBooks(), books = all.filter((b) => !b.demo && b.units && b.units.length).length ? all.filter((b) => !b.demo && b.units && b.units.length) : all.filter((b) => b.units && b.units.length);
+  if (!books.length) return toast(PT('Add a textbook first.', '請先加入課本。'));
+  const last = local.qqPick || {};
+  let book = books.find((b) => b.id === last.b) || books[0], pick = new Set(book.id === last.b ? (last.u || []) : []), n = last.n === 20 ? 20 : 10, M = null, err = '', filled = pick.size > 0;
+  const w = document.createElement('div'); w.className = 'cdlg-wrap';
+  const draw = async () => {
+    if (!M || M.id !== book.id) M = { id: book.id, m: await bookMastery(book) };
+    const chs = M.m.chapters, fresh = (c) => !c.done && !c.tests;
+    if (!filled) { filled = true; const st = chs.filter((c) => !fresh(c)).map((c) => c.unit.id); (st.length ? st : [chs[0].unit.id]).forEach((id) => pick.add(id)); }
+    w.innerHTML = `<div class="cdlg qq" role="dialog" aria-modal="true" aria-labelledby="qqT"><button class="mo-x" id="qqx" aria-label="Close">✕</button>
+      <div class="qq-h"><span class="tqm-ic" aria-hidden="true">⚡</span><div><b id="qqT">${PT('Quick quiz', '快速測驗')}</b><small>${PT('Multiple choice only. Pick what to cover.', '只有選擇題。揀選要溫習的內容。')}</small></div></div>
+      ${books.length > 1 ? `<div class="qq-subj">${books.map((b) => `<button class="qq-chip${b.id === book.id ? ' on' : ''}" data-qb="${esc(b.id)}">${esc(subjOf(b, books))}</button>`).join('')}</div>` : ''}
+      <div class="qq-list">${chs.map((c, i) => { const k = fresh(c) ? 'n' : c.pct >= 80 ? 's' : c.pct >= 50 ? 'g' : 'b', on = pick.has(c.unit.id);
+        return `<button class="qq-ch${on ? ' on' : ''}${k === 'n' ? ' nw' : ''}" data-qu="${esc(c.unit.id)}" aria-pressed="${on}"><span class="p2-sq ${k}"><span>${i + 1}</span></span><span class="qq-nm">${esc(shortTitle(c.unit.title))}</span>${on ? '<span class="qq-tick">✓</span>' : k === 'n' ? `<small>${PT('not started', '未開始')}</small>` : ''}</button>`; }).join('')}</div>
+      <div class="qq-n">${PT('How many?', '題數')} ${[10, 20].map((x) => `<button class="qq-chip${n === x ? ' on' : ''}" data-qn="${x}">${x}</button>`).join('')}</div>
+      ${err ? `<p class="qq-err">${err}</p>` : ''}
+      <button class="btn qq-go" id="qqgo">${PT(`Start ${n} questions`, `開始 ${n} 題`)}</button></div>`;
+    w.querySelector('#qqx').onclick = () => w.remove();
+    w.querySelectorAll('[data-qb]').forEach((x) => (x.onclick = () => { book = books.find((b) => b.id === x.dataset.qb); pick = new Set(book.id === last.b ? (last.u || []) : []); filled = pick.size > 0; err = ''; draw(); }));
+    w.querySelectorAll('[data-qu]').forEach((x) => (x.onclick = () => { const id = x.dataset.qu; pick.has(id) ? pick.delete(id) : pick.add(id); err = ''; draw(); }));
+    w.querySelectorAll('[data-qn]').forEach((x) => (x.onclick = () => { n = +x.dataset.qn; draw(); }));
+    w.querySelector('#qqgo').onclick = () => {
+      const units = book.units.filter((u) => pick.has(u.id));
+      if (!units.length) { err = PT('Pick at least one chapter.', '請最少揀選一個章節。'); return draw(); }
+      local.qqPick = { b: book.id, u: units.map((u) => u.id), n }; saveLocal(); w.remove();
+      startUnits(book, units, n, { types: 'mcq' });
+    };
+  };
+  w.onclick = (e) => { if (e.target === w) w.remove(); };
+  document.body.appendChild(w); await draw();
 }
 async function startReview(mode, bookId = null, cap = 15) {
   if (mode === 'ssa') return startSprint();
