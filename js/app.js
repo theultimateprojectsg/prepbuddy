@@ -735,6 +735,9 @@ function nextStep(c) {
   const Z = (en, zh) => (LANG === 'zh' ? zh : en), t = shortTitle(c.unit.title), g = c.gates || {};
   const S = (kind, en, zh, diff) => ({ unit: c.unit, kind, text: Z(en, zh), diff });
   if ((c.pct >= 100 && !(c.fading >= 1)) || (c.rested && c.earned >= 100)) return c.due ? S('review', `Review ${c.due} question${c.due > 1 ? 's' : ''} in ${t}`, `溫習「${t}」的 ${c.due} 條題目`) : null;
+  // 8 Dec 2026: a quick check that went badly (under 8 of 10) used to leave the chapter "fading", so the plan offered
+  // the same check again and again. After a weak check, practise the chapter instead; a check is offered again in 2 days.
+  if ((c.fading || 0) >= 1 && !c.rested && c.checkWeak) return S('practise', `Brush up ${t}: the quick check found a few gaps`, `重溫「${t}」：快速檢查發現了一些不足`);
   if ((c.fading || 0) >= 1 && !c.rested) return S('check', `Win back ${t}: a quick check (it was ${c.earned}%)`, `贏回「${t}」：快速檢查（曾經是 ${c.earned}%）`);
   if ((c.open || 0) >= 3) return S('mistakes', `Fix ${c.open} mistakes in ${t}`, `改正「${t}」的 ${c.open} 條錯題`);
   if (!c.done) return S('practise', `Start ${t}: a first practice set`, `開始「${t}」：第一組練習`);
