@@ -3218,7 +3218,7 @@ async function renderHome() {
       const nm = shortTitle(c.unit.title), k = st.kind, kb = `${b.id}:${c.unit.id}`;
       const icon = k === 'test' || k === 'mixed' ? 'test' : k === 'check' || k === 'review' ? 'review' : k === 'mistakes' ? 'mistakes' : st.diff ? 'weak' : 'practise';
       const chk = k === 'test' ? { y: 'ctest', b: b.id, u: c.unit.id } : k === 'mixed' ? { y: 'mm', b: b.id, us: [c.unit.id] } : k === 'check' ? { y: 'check', b: b.id, us: [c.unit.id] }
-        : k === 'mistakes' ? { y: 'mk', n: mk, k: Math.min(3, c.open || 1) } : k === 'review' ? { y: 'rvu', b: b.id, u: c.unit.id } : { y: 'log', b: b.id, us: [c.unit.id] };
+        : k === 'mistakes' ? { y: 'mk', n: mk, k: Math.min(3, c.open || 1), b: b.id, u: c.unit.id } : k === 'review' ? { y: 'rvu', b: b.id, u: c.unit.id } : { y: 'log', b: b.id, us: [c.unit.id] };
       // 8 Dec 2026: the time on the task is worked out from the same number of questions the set will have
       const nQ = k === 'check' ? 6 : k === 'review' ? Math.max(1, Math.min(10, c.due || 10)) : k === 'mistakes' ? Math.max(1, Math.min(30, c.open || 3)) : k === 'practise' ? 10 : 0;
       cands.push({ key: `n:${kb}`, icon, ...(nQ ? { mins: stepMins(nQ, k === 'review' ? 'rv' : 'q') } : {}), t: st.text, s: tt ? Z(`${bookSubj(b, books)} · for your ${tt.x.name} · ${leftText(tt.left)}`, `${bookSubj(b, books)} · 為「${tt.x.name}」準備 · ${leftText(tt.left)}`) : bookSubj(b, books),
@@ -3234,7 +3234,7 @@ async function renderHome() {
     if (x) cands.push({ key: `wt:${x.id}`, icon: 'writing', t: Z('Practise writing', '練習寫作'), s: Z('Write a piece, Buddy gives feedback', '寫一篇，Buddy 給意見'), why: Z(`${x.name} is ${leftText(testLeft(x))}. Write a piece and Buddy marks it with feedback.`, `「${x.name}」${leftText(testLeft(x))}。寫一篇，Buddy 會批改並給意見。`), attr: 'data-wrgo="1"', chk: { y: 'wr' }, tag: ['test', Z(`Writing ${leftText(testLeft(x))}`, `${leftText(testLeft(x))}寫作`)] }); }
   // reviews come before mistakes: they're due today and slip if they wait
   if (due.length > 10) cands.push({ key: 'rv', icon: 'review', t: Z('Go over 10 questions from before', '溫習 10 題舊題目'), s: Z(`${due.length} due · the rest over the next few days · about 6 min`, `共 ${due.length} 題到期 · 其餘留待之後幾天 · 約 6 分鐘`), attr: 'data-mode="spaced" data-cap="10"', chk: { y: 'rv', n: due.length } });
-  else if (due.length) cands.push({ key: 'rv', icon: 'review', t: Z(`Go over ${due.length} question${due.length > 1 ? 's' : ''} from before`, `溫習 ${due.length} 題舊題目`), s: Z(`So you don’t forget · about ${Math.max(2, Math.round(due.length * 0.6))} min`, `鞏固記憶 · 約 ${Math.max(2, Math.round(due.length * 0.6))} 分鐘`), attr: 'data-mode="spaced"', chk: { y: 'rv' } });
+  else if (due.length) cands.push({ key: 'rv', icon: 'review', t: Z(`Go over ${due.length} question${due.length > 1 ? 's' : ''} from before`, `溫習 ${due.length} 題舊題目`), s: Z(`So you don’t forget · about ${Math.max(2, Math.round(due.length * 0.6))} min`, `鞏固記憶 · 約 ${Math.max(2, Math.round(due.length * 0.6))} 分鐘`), attr: 'data-mode="spaced"', chk: { y: 'rv', n: due.length } });
   if (mk) { const n = Math.min(5, mk); cands.push({ key: 'mk', icon: 'mistakes', t: mk > n ? Z(`Fix ${n} of your ${mk} mistakes`, `改正 ${n} 題錯題（共 ${mk} 題）`) : Z(`Fix ${mk} mistake${mk > 1 ? 's' : ''}`, `改正 ${mk} 題錯題`), s: Z('Questions you didn’t get fully right', '未完全答對的題目'), attr: `data-mkgo="${n}"`, chk: { y: 'mk', n: mk, k: n } }); }
   // reviews and mistakes say why they're there (chapter steps already do)
   for (const c of cands) {
@@ -3263,9 +3263,14 @@ async function renderHome() {
   const M = local.mission;
   const isDone = (st) => {
     const c = st.chk || {};
-    if (c.y === 'mk') return mistakeCount() <= c.n - (c.k || 1);
+    // 8 Dec 2026: counted by what was fixed since the plan was made (new mistakes during the day used to block the tick)
+    if (c.y === 'mk') { const inS = (id) => !c.b || qUnit(id).join(':') === `${c.b}:${c.u}`, E = Object.entries(local.mistakes || {}).filter(([id]) => inS(id));
+      return E.filter(([, m]) => m.done && (m.doneAt || 0) >= M.at).length >= (c.k || 1) || !E.some(([, m]) => !m.done); }
     if (c.y === 'rvu') return !due.some((x) => x.book.id === c.b && x.unit.id === c.u);
-    if (c.y === 'rv') return c.n ? due.length <= Math.max(0, c.n - 10) : !due.length;
+    // reviews answered since the plan was made (not counting a chapter's own review task), or nothing left due
+    if (c.y === 'rv') { const own = new Set(M.steps.filter((s) => s.chk && s.chk.y === 'rvu').map((s) => `${s.chk.b}:${s.chk.u}`));
+      const n = local.log.filter((e) => e.t >= M.at && e.k === 'spaced' && e.q && !own.has(qUnit(e.q).join(':'))).length;
+      return !due.length || n >= Math.min(10, c.n || due.length || 10); }
     if (c.y === 'dict') { const L = (local.dict || []).find((d) => d.id === c.L); return !!(L && (L.runs || []).some((r) => r.t >= M.at)); }
     if (c.y === 'wr') return (local.wr || []).some((w) => w.t >= M.at || (w.drafts || []).some((d) => d.t >= M.at));
     if (c.y === 'ctest') return (local.tests || []).some((x) => x.t >= M.at && x.kind === 'test' && x.b === c.b);
