@@ -2842,8 +2842,6 @@ function helperSync() {
   fabLift(fab);
   fab.classList.toggle('on', helper.open);
 }
-// 8 Dec 2026: open Buddy's chat and ask a question for the child (used by Progress's quick replies)
-function askBuddy(text) { helperOpen(); setTimeout(() => { const q = document.getElementById('coachQ'), f = document.getElementById('coachForm'); if (q && f) { q.value = text; if (f.requestSubmit) f.requestSubmit(); else f.dispatchEvent(new Event('submit', { cancelable: true })); } }, 250); }
 function helperOpen() {
   if (document.getElementById('helperPanel')) return;
   { const inPage = $app.querySelector('#coach'); // Today's side coach: shown on laptops, hidden on phones (27 Nov fix: the phone button did nothing)
@@ -9086,61 +9084,23 @@ async function renderProgress(PO = {}) {
     // 8 Dec 2026 (Alicia): the kid's Progress page. Five short answers, wins first, in the Today card style
     // (emoji in a yellow circle). Parent things (is it working, habits, reports) sit behind one row.
     const kh = (ic, t, right = '', how = '') => `<div class="p3-h"><span class="tqm-ic" aria-hidden="true">${ic}</span><h2 class="h-info">${t}${how ? ib(how, PT(`${t}: what it means`, `「${t}」是甚麼意思？`)) : ''}</h2>${right}</div>${how ? `<div class="how-pop" id="${how}" hidden><div></div></div>` : ''}`;
-    // ---- 8 Dec 2026 (Alicia): Buddy as a companion on Progress. Everything here is worked out from the child's own data
-    // (no AI call): his message and face, one suggestion with quick replies, a weekly challenge, a line on each card,
-    // and a cheer when a chapter reaches Strong or the challenge is done.
-    const first1 = nm ? nm.split(/\s+/)[0] : '';
-    const near = books.flatMap((b) => MB.get(b.id).chapters.filter((c) => !fresh(c) && c.pct >= 50 && c.pct < 80).map((c) => ({ b, c }))).sort((x, y) => y.c.pct - x.c.pct)[0];
-    const soon = tests.steps.filter((q) => q.left >= 0).sort((a, z) => a.left - z.left)[0];
-    const fix1 = ordered.find((c) => !c.win);
-    const sug = near ? { t: PT(`${chName(near.c.unit)} is close to Strong. One more set?`, `「${chName(near.c.unit)}」快到「掌握」了，再做一組？`), run: () => runScopeNext({ b: near.b.id, ids: [near.c.unit.id] }) }
-      : soon && soon.left <= 14 ? { t: PT(`Your ${soon.x.name} is ${leftText(soon.left)}. Shall we get ready?`, `「${soon.x.name}」${leftText(soon.left)}，一起準備好嗎？`), run: () => runTestNext(soon.x.id) }
-      : { t: PT('Shall we do today’s plan?', '一起做今日的計劃好嗎？'), run: () => go({ name: 'home' }) };
-    const noLog = !local.log.some((e) => e.q);
-    const bFace = noLog ? 'happy' : dW > 0 ? 'done' : dW < 0 ? 'think' : 'happy';
-    const bHead = noLog ? PT(`Hi${first1 ? ` ${first1}` : ''}! I’ll cheer you on here.`, `${first1 ? `${first1}，` : ''}你好！我會在這裏為你打氣。`)
-      : dW > 0 ? PT(`${first1 ? `${first1}, you’re` : 'You’re'} on fire this week!`, `${first1 ? `${first1}，` : ''}你這星期好厲害！`)
-      : dW === 0 && wkR[3] ? PT(`Nice and steady${first1 ? `, ${first1}` : ''}!`, `${first1 ? `${first1}，` : ''}穩定進步！`)
-      : PT(`Let’s get going again${first1 ? `, ${first1}` : ''}!`, `${first1 ? `${first1}，` : ''}我們再出發吧！`);
-    const bLine = noLog ? PT('Answer a few questions and I’ll show you how you’re doing.', '答幾題，我就會告訴你做得怎樣。')
-      : dW > 0 ? PT(`${wkR[3]} right, that’s ${dW} more than last week.`, `答對 ${wkR[3]} 題，比上週多 ${dW} 題。`)
-      : wkR[3] ? PT(`${wkR[3]} right so far this week.`, `這星期已答對 ${wkR[3]} 題。`) : wkR[2] ? PT(`Last week you got ${wkR[2]} right. A couple of short sessions and you’re back.`, `上週你答對了 ${wkR[2]} 題。練習兩三次就追上。`) : PT('It’s been a little while. A couple of short sessions and you’re back on track.', '有一段時間沒練習了。練習兩三次就回到正軌。');
-    const kBuddy = `<section class="p3-card p3-bud"><div class="p3-say"><span class="p3-bb">${buddySVG(bFace, 56)}</span><div class="p3-bub"><b>${bHead}</b><span>${bLine} ${sug.t}</span></div></div>
-      <div class="p3-qr">${btn(PT('Yes, let’s go!', '好，開始！'), sug.run, 'p3-q on')}${btn(PT('What should I do next?', '我下一步做甚麼？'), () => askBuddy(PT('What should I do next?', '我下一步應該做甚麼？')), 'p3-q')}${btn(PT('How am I doing?', '我做得怎樣？'), () => askBuddy(PT('How am I doing? Tell me about my progress.', '我做得怎樣？說說我的進度。')), 'p3-q')}</div></section>`;
-    // the weekly challenge: a bit more than a normal recent week, in fives
-    const base = Math.max(wkR[1], wkR[2]); // the last two weeks only, so an old busy week doesn't set an impossible target
-    const goal = Math.min(60, Math.max(10, Math.ceil((base * 1.2) / 5) * 5)), gotW = wkR[3], doneW = gotW >= goal, ringP = Math.min(100, Math.round(100 * gotW / goal));
-    const kChal = `<div class="p3-chal"><span class="p3-ring" style="--p:${ringP}"><b>${gotW}/${goal}</b></span><span class="p3-t"><b>${doneW ? PT('Challenge done! 🎉', '挑戰完成！🎉') : PT(`Buddy’s challenge: ${goal} right this week`, `Buddy 的挑戰：本週答對 ${goal} 題`)}</b><small>${doneW ? PT('A new one starts on Monday.', '星期一有新挑戰。') : PT(`${goal - gotW} more to go. About ${Math.max(1, Math.ceil((goal - gotW) / 7))} short session${Math.ceil((goal - gotW) / 7) > 1 ? 's' : ''}.`, `還差 ${goal - gotW} 題，大約 ${Math.max(1, Math.ceil((goal - gotW) / 7))} 次短練習。`)}</small></span></div>`;
-    const bsay = (face, t) => `<div class="p3-bsay"><span class="p3-mb">${buddySVG(face, 22)}</span><span>${t}</span></div>`;
-    const upSay = upList.length ? bsay('done', PT(`Remember when ${chName(upList[0].c.unit)} felt hard? Look at it now!`, `記得「${chName(upList[0].c.unit)}」以前很難嗎？看看現在！`)) : '';
-    const fixTip = fix1 ? ((/<p class="pv-p" data-raw>([\s\S]*?)<\/p>/.exec(fix1.html) || [])[1] || '') : '';
-    const workSay = fixTip ? bsay('think', PT('Tip: ', '提示：') + fixTip) : '';
-    const testSay = soon && soon.ready != null ? bsay(soon.ready >= 70 ? 'done' : 'happy', soon.ready >= 70 ? PT(`You’re nearly ready for your ${soon.x.name}!`, `你差不多準備好「${soon.x.name}」了！`) : PT(`A little every day before your ${soon.x.name} adds up.`, `在「${soon.x.name}」前每天練習一點，就會積少成多。`)) : '';
-    const bestS = subjBooks.map((x) => ({ b: x.b, n: MB.get(x.b.id).chapters.filter((c) => !fresh(c) && c.pct >= 50).length })).sort((a, z) => z.n - a.n)[0];
-    const subjSay = bestS && bestS.n ? bsay('happy', PT(`${sname(bestS.b).replace(/ Language\b/, '')} is your strongest subject so far!`, `「${sname(bestS.b)}」是你目前最強的科目！`)) : '';
-    // a cheer, once each: a chapter that reached Strong, or the week's challenge done
-    const cheers = local.cheered || (local.cheered = {});
-    const newStrong = upList.find((m) => lvCls(m.was) !== 's' && lvCls(m.c.pct) === 's' && !cheers['s:' + m.b.id + ':' + m.c.unit.id]);
-    const wkKey = 'w:' + dayStart(t0 - ((new Date(t0).getDay() + 6) % 7) * DAY);
-    const cheerNow = newStrong ? { key: 's:' + newStrong.b.id + ':' + newStrong.c.unit.id, t: PT(`${chName(newStrong.c.unit)} is now Strong! 🏆`, `「${chName(newStrong.c.unit)}」已達到「掌握」！🏆`) } : doneW && !cheers[wkKey] ? { key: wkKey, t: PT('You beat Buddy’s challenge this week! 🎉', '你完成了 Buddy 本週的挑戰！🎉') } : null;
-    if (cheerNow && !PO.parent) setTimeout(() => { cheers[cheerNow.key] = Date.now(); saveLocal(); const cf = document.createElement('div'); cf.className = 'confetti'; cf.setAttribute('aria-hidden', 'true'); cf.innerHTML = Array.from({ length: 26 }, (_, i) => `<i style="left:${(i * 41) % 100}%;animation-delay:${(i % 8) * 0.08}s;background:${['#FFC531', '#4CC38A', '#5B8DEF', '#FF7A59', '#B57AF0'][i % 5]}"></i>`).join(''); document.body.appendChild(cf); setTimeout(() => cf.remove(), 3500); toast(cheerNow.t); try { sfx('win'); } catch (e) {} }, 700);
     const kWeek = `<section class="p3-card p3-week">${kh('⭐', PT('This week', '本週'), sk ? `<span class="p3-chip">🔥 ${PT(`${sk} day${sk === 1 ? '' : 's'}`, `${sk} 日`)}</span>` : '', 'howWkK')}
       <b class="p3-big">${PT(`${wkR[3]} right answer${wkR[3] === 1 ? '' : 's'}`, `答對 ${wkR[3]} 題`)}</b>
       <p class="p3-sub">${!wkR[2] && !wkR[3] ? PT('Answer a few questions and your chart starts here.', '答幾題，你的圖表就會在這裏開始。') : dW > 0 ? PT(`${dW} more than last week. You’re getting better!`, `比上週多 ${dW} 題，越來越好！`) : dW === 0 ? PT('Same as last week. Keep it going!', '和上週一樣，繼續加油！') : PT(`Last week: ${wkR[2]}. A few sessions and you’ll catch up.`, `上週：${wkR[2]} 題。練習幾次就追上。`)}</p>
-      <div class="p2-wkc">${wkR.map((v, i) => `<div class="${i === 3 ? 'now' : ''}"><i style="height:${Math.max(4, Math.round(52 * v / wkMax))}px"></i><b>${v}</b><span>${wkLab[i]}</span></div>`).join('')}</div>${kChal}</section>`;
+      <div class="p2-wkc">${wkR.map((v, i) => `<div class="${i === 3 ? 'now' : ''}"><i style="height:${Math.max(4, Math.round(52 * v / wkMax))}px"></i><b>${v}</b><span>${wkLab[i]}</span></div>`).join('')}</div></section>`;
     const kUp = `<section class="p3-card">${kh('🚀', PT('Getting stronger', '越來越強'), '', 'howUpK')}
       ${upList.length ? upList.map((m) => `<div class="p3-row"><div class="p3-t"><b data-raw>${esc(chName(m.c.unit))}</b><small data-raw>${esc(sname(m.b))}</small></div>${lvCls(m.c.pct) !== lvCls(m.was) ? `<em class="p2-lv ${lvCls(m.was)}">${lvName(m.was)}</em><i class="p3-ar">→</i><em class="p2-lv ${lvCls(m.c.pct)}">${lvName(m.c.pct)}</em>` : `<em class="p2-lv ${lvCls(m.c.pct)}">▲ ${lvName(m.c.pct)}</em>`}</div>`).join('')
-        : `<p class="p3-sub">${PT('Chapters that move up show here. Keep practising!', '進步了的章節會在這裏出現。繼續加油！')}</p>`}${upSay}</section>`;
+        : `<p class="p3-sub">${PT('Chapters that move up show here. Keep practising!', '進步了的章節會在這裏出現。繼續加油！')}</p>`}</section>`;
     const kTests = (() => { const up = tests.steps.filter((q) => q.left >= 0); if (!up.length) return '';
       return `<section class="p3-card">${kh('⏳', PT('My tests', '我的測驗'), '', 'howTestK')}${up.map((q) => { const r = q.ready, cls = r == null ? 'n' : r >= 70 ? 's' : r >= 40 ? 'g' : 'r';
-        return btn(`<span class="p3-t"><b data-raw>${esc(q.x.name)}</b><small>${fmtDay(testDay(q.x))} · ${leftText(q.left)}</small></span><em class="p3-pill ${cls}">${r == null ? PT('Not started', '未開始') : PT(`${r}% ready`, `準備 ${r}%`)}</em>`, () => openTestPlan(q.x.id), 'p3-row p3-btn'); }).join('')}${testSay}</section>`; })();
+        return btn(`<span class="p3-t"><b data-raw>${esc(q.x.name)}</b><small>${fmtDay(testDay(q.x))} · ${leftText(q.left)}</small></span><em class="p3-pill ${cls}">${r == null ? PT('Not started', '未開始') : PT(`${r}% ready`, `準備 ${r}%`)}</em>`, () => openTestPlan(q.x.id), 'p3-row p3-btn'); }).join('')}</section>`; })();
     const workItems = ordered.filter((c) => !c.win).slice(0, 3).map((c) => { const tag = (/<em class="pv-tag[^"]*">([\s\S]*?)<\/em>/.exec(c.html) || [])[1] || '', title = (/<b data-raw>([\s\S]*?)<\/b>/.exec(c.html) || [])[1] || '', bt = /<button[^>]*data-pv="(\d+)"[^>]*>/.exec(c.html);
       return title ? `<div class="p3-row"><div class="p3-t"><b data-raw>${title}</b><small>${tag}</small></div>${bt ? `<button class="p3-fix" data-pv="${bt[1]}">${PT('Fix', '改正')}</button>` : ''}</div>` : ''; }).filter(Boolean);
-    const kWork = `<section class="p3-card">${kh('🎯', PT('Work on next', '下一步要加強'), '', 'howWorkK')}${workItems.length ? workItems.join('') : `<p class="p3-sub">${PT('Practise a bit more and Buddy will spot what to work on.', '多練習一點，Buddy 就會找出要加強的地方。')}</p>`}${workSay}</section>`;
+    const kWork = `<section class="p3-card">${kh('🎯', PT('Work on next', '下一步要加強'), '', 'howWorkK')}${workItems.length ? workItems.join('') : `<p class="p3-sub">${PT('Practise a bit more and Buddy will spot what to work on.', '多練習一點，Buddy 就會找出要加強的地方。')}</p>`}</section>`;
     const kSubj = subjBooks.length ? `<section class="p3-card">${kh('📚', PT('My subjects', '我的科目'), '', 'howSubjK')}${glance}
-      <div class="p2-key"><span><i class="s"></i>${PT('Strong', '掌握')}</span><span><i class="g"></i>${PT('Getting there', '漸入佳境')}</span><span><i class="b"></i>${PT('Started', '已開始')}</span></div>${subjSay}</section>` : '';
+      <div class="p2-key"><span><i class="s"></i>${PT('Strong', '掌握')}</span><span><i class="g"></i>${PT('Getting there', '漸入佳境')}</span><span><i class="b"></i>${PT('Started', '已開始')}</span></div></section>` : '';
     const kPar = PO.parent ? '' : `<button class="p3-card p3-par" data-p2par><span class="tqm-ic" aria-hidden="true">👪</span><span class="p3-t"><b>${PT('For parents', '家長專區')}</b><small>${PT('Reports, habits, is it working', '報告、習慣、成效')}</small></span><i aria-hidden="true">›</i></button>`;
-    v2Body = `<div class="p3">${kBuddy}${kWeek}<div class="p3-cols"><div>${kUp}${kTests}</div><div>${kWork}${kSubj}</div></div>${kPar}</div>`;
+    v2Body = `<div class="p3">${kWeek}<div class="p3-cols"><div>${kUp}${kTests}</div><div>${kWork}${kSubj}</div></div>${kPar}</div>`;
   }
 
   $app.innerHTML = `
@@ -9170,7 +9130,6 @@ async function renderProgress(PO = {}) {
       // 8 Dec 2026: the kid's Progress page, one explainer per card
       howWkK: L([['⭐', 'How many questions you got right this week.', '你這星期答對了多少題。', 'Every right answer counts: practice, reviews, fixing mistakes and tests.', '練習、溫習、改錯題和測驗，每答對一題都計算在內。'],
         ['📊', 'The bars compare this week with the 3 weeks before.', '長條把這星期和之前 3 星期比較。', 'A taller bar this week means you’re doing more and getting more right.', '這星期的長條越高，代表你做得越多、答對越多。'],
-        ['🏅', 'Buddy’s challenge is a goal for this week.', 'Buddy 的挑戰是這星期的目標。', 'It’s set a little above your last two weeks, and a new one starts every Monday.', '比你最近兩星期多一點，每個星期一有新挑戰。'],
         ['🔥', 'Your streak is how many days in a row you’ve practised.', '連續日數是你連續練習了多少天。', 'A few minutes a day keeps it going.', '每天練習幾分鐘就能保持。']]),
       howUpK: L([['🚀', 'Chapters that moved up a level since about a week ago.', '大約一星期內升了級的章節。', 'Started → Getting there → Strong.', '已開始 → 漸入佳境 → 掌握。'],
         ['💪', 'This is your proof that practising works.', '這證明練習是有用的。', 'Show it to your parents!', '給爸爸媽媽看看吧！'],
