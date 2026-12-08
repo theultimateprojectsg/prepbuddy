@@ -7571,7 +7571,7 @@ function chapterSheet(book, c) {
   // that says where it stands or what's needed next
   const ST3 = (done, part) => (done ? 'done' : part ? 'part' : 'todo');
   const steps = [
-    ['practise', PT('Practice', '練習'), ST3(c.done >= T && (acc || 0) >= 75, c.done > 0), c.done ? (c.done >= T ? PT(`${c.done} answered · ${acc}% first try`, `已答 ${c.done} 題 · 第一次答對 ${acc}%`) : PT(`${c.done}/${T} questions · ${acc}% first try`, `${c.done}/${T} 題 · 第一次答對 ${acc}%`)) : PT(`Answer ${T} questions`, `回答 ${T} 題`)],
+    ['practise', PT('Practice', '練習'), ST3(c.done >= T && (acc || 0) >= 75, c.done > 0), c.done ? (c.done >= T ? PT(`${c.done} answered · ${acc}% first try`, `已答 ${c.done} 題 · 第一次答對 ${acc}%`) : PT(`${c.done}/${T} questions · ${acc}% first try`, `${c.done}/${T} 題 · 第一次答對 ${acc}%`)) : (T <= 10 ? PT('One practice set', '一組練習') : PT(`${Math.ceil(T / 10)} practice sets`, `${Math.ceil(T / 10)} 組練習`))],
     ['level', PT('Harder questions', '較深題目'), ST3(c.score.deep >= 1 || ((c.gates || {}).apply >= 3 && (c.gates || {}).wrote >= 2 && (c.gates || {}).analyse), c.lvTop >= 3), c.score.deep >= 1 || ((c.gates || {}).apply >= 3 && (c.gates || {}).wrote >= 2 && (c.gates || {}).analyse) ? PT('Analyse level done', '分析程度完成') : c.lvTop >= 3 ? PT('Apply reached · analyse next', '已到應用 · 下一步分析') : PT('Unlocks as you improve', '進步後解鎖')],
     ['mistakes', PT('Mistakes', '錯題'), ST3(c.done > 0 && !c.open, c.open > 0), c.open ? PT(`${c.open} to fix`, `${c.open} 題要改正`) : c.done ? PT('All fixed', '全部改正') : PT('None yet', '暫時沒有')],
     ['review', PT('Memory', '記憶'), ST3(c.score.remembered >= 1, c.done > 0), c.due ? PT(`${c.due} reviews due now`, `${c.due} 題到期溫習`) : c.nextDue < Infinity ? PT(`Next review ${fmtD(c.nextDue)}`, `下次溫習 ${fmtD(c.nextDue)}`) : PT('Right again over 2 weeks', '兩星期內再答對')],
@@ -7605,8 +7605,9 @@ function chapterSheet(book, c) {
   const tone = c.pct >= 70 ? 'hi' : c.pct >= 40 ? 'mid' : 'lo';
   // 8 Dec 2026 (Alicia): the 'Plan to 100%' sheet folded in: now, goal, the time it takes and how many steps
   let planStats = '';
-  if (c.pct < 100) { try { const L = stepsTo100({ book, units: [c.unit], ready: c.pct, left: 99 }, [c]), mn = L.total, tm = mn >= 90 ? `${Math.round(mn / 30) / 2} h` : `${Math.max(5, Math.round(mn / 5) * 5)} min`;
-    planStats = `<div class="cs3-pstats">${[[`${c.pct}%`, PT('now', '現在')], [`${L.end}%`, PT('goal', '目標')], [`~${tm}`, PT('time', '時間')], [`${steps.length - left}/${steps.length}`, PT('steps done', '步驟完成')]].map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>`; } catch (e) {} }
+  // the time counts only the chapter's own steps (not the mock exams the book plan adds), as short sessions
+  if (c.pct < 100) { try { const L = stepsTo100({ book, units: [c.unit], ready: c.pct, left: 99 }, [c]), own = L.items.filter((it) => it.kind !== 'mixed'), ses = Math.max(1, own.reduce((a, it) => a + (it.n || 1), 0));
+    planStats = `<div class="cs3-pstats three">${[[`${c.pct}%`, PT('now', '現在')], ['100%', PT('goal', '目標')], [`~${ses}`, PT(ses === 1 ? 'session' : 'sessions', '次練習')]].map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>`; } catch (e) {} }
   const box = document.createElement('div'); box.className = 'cdlg-wrap';
   // 4 Dec 2026 (Philip): in the Up next card's language, and short: strip, Buddy's pick, a stat bar, the main button,
   // the other options and the steps as compact white cards (the difficulty ladder became the "level" stat)
