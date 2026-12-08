@@ -3764,8 +3764,8 @@ async function renderHome() {
     if (x.done) return `<li class="tq-n done${tqJust.has(x.key) ? ' just' : ''}">${tqJust.has(x.key) ? `<span class="tq-burst" aria-hidden="true">${'<i></i>'.repeat(10)}</span>` : ''}<span class="tq-dot">${ICON.check}</span><div class="tq-c"><b data-raw>${esc(cleanT(x.t))}</b><small>${Z('Done', '完成')}${ms ? ` · ⭐ ${ms}` : ''}</small></div></li>`;
     if (!x.now) return '';
     // 8 Dec (Alicia): every task keeps the same small layout; Buddy's pick only adds its tag, a navy edge and the test line
-    return `<li class="tq-n todo${k === buddyIdx ? ' pick' : ''}" data-skey="${esc(x.key)}" tabindex="0"><span class="tq-dot${k === buddyIdx ? '' : ' tl'}">${k === buddyIdx ? actionIcon(x.icon, 20) : actionTile(x.icon, 36)}</span>
-      <div class="tq-c"><span class="tq-top2">${k === buddyIdx ? `<em class="tq-up">${Z('Buddy’s pick', 'Buddy 推介')}</em>` : x.u === 1 ? `<em class="tq-up mine">${Z('Added', '已加入')}</em>` : ''}<span class="tq-meta">⏱ ${mn} min${ms ? ` · <i>⭐ +${ms}</i>` : ''}</span></span>${x.now.subj ? `<em data-raw>${esc(x.now.subj)}</em>` : ''}<b data-raw>${esc(cleanT(x.now.t))}</b>${x.now.s ? `<small class="tq-s" data-raw>${esc(x.now.s)}</small>` : ''}${x.now.why ? `<small class="tq-why" data-raw>${esc(x.now.why)}</small>` : ''}
+    return `<li class="tq-n todo${k === buddyIdx ? ' pick' : ''}" data-skey="${esc(x.key)}" tabindex="0"><span class="tq-dot">${actionIcon(x.icon, 20)}</span>
+      <div class="tq-c"><span class="tq-top2">${k === buddyIdx ? `<em class="tq-up">${Z('Buddy’s pick', 'Buddy 推介')}</em>` : x.u === 1 ? `<em class="tq-up mine">${Z('Added', '已加入')}</em>` : ''}<span class="tq-meta">⏱ ${mn} min${ms ? ` · <i>⭐ +${ms}</i>` : ''}</span></span>${x.now.subj ? `<em data-raw>${esc(x.now.subj)}</em>` : ''}<b data-raw>${esc(cleanT(x.now.t))}</b>${x.now.s ? `<small class="tq-s" data-raw>${esc(x.now.s)}</small>` : ''}
         <span class="tq-pills"><span>⏱ ${mn} min</span>${ms ? `<span class="st">⭐ +${ms}</span>` : ''}<button class="tq-mini ms-go" ${x.now.attr}>${Z('Start', '開始')}</button></span>
         <span class="tq-gorow"><button class="btn ms-go tq-go" ${x.now.attr}>${Z('Start', '開始')} →</button>${x.u === 1 ? `<button class="tq-swap pbtn" data-unadd="${esc(x.key)}" aria-label="${Z('Remove', '移除')}">✕<span class="tq-sl"> ${Z(`Remove`, `從${TNZ}移除`)}</span></button>` : ''}</span></div></li>`;
   };
@@ -4021,11 +4021,10 @@ async function renderHome() {
   $app.querySelectorAll('[data-unadd]').forEach((b) => (b.onclick = (e) => { e.stopPropagation(); local.mission.steps = local.mission.steps.filter((y) => y.key !== b.dataset.unadd); delete local.mission.pick; saveLocal(); renderHome(); }));
   $app.querySelectorAll('[data-mmgo]').forEach((b) => (b.onclick = async () => { const [bid, us] = b.dataset.mmgo.split('|'); const bk = (await getBooks()).find((x) => x.id === bid); if (!bk) return; const ids = us.split(','); startMiniMock(bk, bk.units.filter((u) => ids.includes(u.id))); }));
   // tap a task card to open it up like Buddy's pick (only one open at a time)
-  // 8 Dec (Alicia): tapping a task opens it up to show why Buddy chose it; the time chip and Start stay where they are. Start goes straight in.
-  $app.querySelectorAll('.tq-list .tq-n[data-skey]').forEach((li) => { const tog = () => { const was = li.classList.contains('open');
-      $app.querySelectorAll('.tq-list .tq-n.open').forEach((o) => o.classList.remove('open')); if (!was) li.classList.add('open'); try { navigator.vibrate && navigator.vibrate(8); } catch (e) {} };
-    li.addEventListener('click', (e) => { if (e.target.closest('button')) return; tog(); });
-    li.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && !e.target.closest('button')) { e.preventDefault(); tog(); } }); });
+  // tapping a task starts it, the same as its Start button
+  $app.querySelectorAll('.tq-list .tq-n[data-skey]').forEach((li) => { const start = () => { const g = li.querySelector('.tq-mini'); if (g) g.click(); };
+    li.addEventListener('click', (e) => { if (e.target.closest('button')) return; start(); });
+    li.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && !e.target.closest('button')) { e.preventDefault(); start(); } }); });
   { const n = document.getElementById('noTest'); if (n) n.onclick = () => { local.noTestAsk = Date.now(); saveLocal(); renderHome(); }; }
   $app.querySelectorAll('[data-cbmode]').forEach((b) => (b.onclick = () => { localStorage.setItem('pb.combo', b.dataset.cbmode); renderHome(); }));
   bindCoach();
