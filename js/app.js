@@ -896,6 +896,8 @@ async function stepPreview(book, c, step) {
     const what = step.kind === 'review' ? PT(`${n} questions from different chapters, just before you’d forget them`, `${n} 題不同章節的題目，在快忘記前溫習`)
       : PT(`${n} question${n === 1 ? '' : 's'} · about ${mins} min`, `${n} 題 · 約 ${mins} 分鐘`);
     const look = { practise: step.diff ? ['💪', 'hard'] : ['✏️', 'prac'], mistakes: ['🔧', 'fix'], check: ['🔁', 'chk'], review: ['🗓️', 'rev'] }[step.kind] || ['✏️', 'prac'];
+    // 8 Dec 2026 (Alicia): a quick multiple-choice set for a review on the phone (P1–P2 already get multiple choice)
+    const quickOK = step.kind === 'practise' && !step.wr && !step.diff && gradeBand() !== 'p12';
     const box = document.createElement('div'); box.className = 'cdlg-wrap';
     // 3 Dec 2026 (Philip): the same look as the question card: a subject strip, Buddy saying what's next, small pills
     const info = step.kind === 'review' ? {} : upInfo(book, c, step), lv = Math.max(1, Math.min(4, 2 + levelShift(book.id, c.unit.id)));
@@ -915,11 +917,14 @@ async function stepPreview(book, c, step) {
         ${known.skills.length ? `<div class="un3-sk"><small>${PT('In this chapter', '這一章會練')}</small><ul>${known.skills.map((k) => `<li data-raw>${esc(k)}</li>`).join('')}</ul></div>` : ''}
         ${info.gain ? `<div class="un3-gain"><div class="un3-gl"><span>${PT('Chapter progress', '這一章的進度')}</span><span>${info.gain[0]}% → <b>${PT(`about ${info.gain[1]}%`, `約 ${info.gain[1]}%`)}</b></span></div><div class="un2-bar" aria-hidden="true"><i style="width:${info.gain[0]}%"></i><i class="add" style="left:${info.gain[0]}%;width:${Math.max(2, info.gain[1] - info.gain[0])}%"></i></div></div>`
           : info.unlock ? `<p class="un2-unlock">🔓 ${info.unlock}</p>` : ''}
+        ${quickOK ? `<div class="un3-mode" role="radiogroup" aria-label="${PT('Question types', '題目類型')}"><button type="button" role="radio" data-umode="q" aria-checked="${!!local.quickMcq}" class="${local.quickMcq ? 'on' : ''}">⚡ ${PT('Quick · multiple choice', '快速 · 選擇題')}</button><button type="button" role="radio" data-umode="m" aria-checked="${!local.quickMcq}" class="${local.quickMcq ? '' : 'on'}">✏️ ${PT('Full mix', '全部題型')}</button></div>
+        <p class="un3-mnote" ${local.quickMcq ? '' : 'hidden'}>${PT('Great for a quick review. Written questions are needed to reach Strong.', '適合快速溫習。要達到「掌握」需要做文字題。')}</p>` : ''}
         <button class="btn" id="unGo">${PT('Start', '開始')} →</button>
       </div></div>`;
     document.body.appendChild(box);
     const done = (v) => { box.remove(); resolve(v); };
     box.querySelector('#unGo').onclick = () => done(true); box.querySelector('#unNo').onclick = () => done(false);
+    box.querySelectorAll('[data-umode]').forEach((b) => (b.onclick = () => { local.quickMcq = b.dataset.umode === 'q'; saveLocal(); box.querySelectorAll('[data-umode]').forEach((x) => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-checked', String(on)); }); const nt = box.querySelector('.un3-mnote'); if (nt) nt.hidden = !local.quickMcq; }));
     box.onclick = (e) => { if (e.target === box) done(false); };
     setTimeout(() => { const g = box.querySelector('#unGo'); if (g) g.focus(); }, 50);
   });
@@ -953,8 +958,9 @@ async function boostSession(book, c0 = null, step0 = null, plan = false, testId 
   if (step.kind === 'check') return startCheck(book, [c.unit]);
   if (step.kind === 'review') return startReview('spaced', null, 10);
   const qs = await getPractice(book.id, c.unit.id), now = Date.now();
-  const again = step.diff ? [] : shuffle(qs.filter((q) => { const st = local.stats[q.id]; return st && (st.due <= now || (st.last || 0) < 1); })).slice(0, 6).map(shuffleOptions);
-  await startUnits(book, [c.unit], Math.max(6, 10 - again.length), step.wr ? { diff: 'hard', types: 'written' } : step.diff ? { diff: step.diff } : {});
+  const quick = local.quickMcq && step.kind === 'practise' && !step.wr && !step.diff && gradeBand() !== 'p12';
+  const again = step.diff ? [] : shuffle(qs.filter((q) => { const st = local.stats[q.id]; return st && (!quick || bankChoice(q)) && (st.due <= now || (st.last || 0) < 1); })).slice(0, 6).map(shuffleOptions);
+  await startUnits(book, [c.unit], Math.max(6, 10 - again.length), step.wr ? { diff: 'hard', types: 'written' } : step.diff ? { diff: step.diff } : quick ? { types: 'mcq' } : {});
   if (S && again.length) {
     const have = new Set(S.qs.map((q) => q.id));
     const add = again.filter((q) => !have.has(q.id));
@@ -4139,6 +4145,7 @@ function renderPractice() {
       tile('questionsgo', 'practise', Z('Practice questions', '練習題'), Z('Pick a book, then chapters', '選課本，再選章節'))
       + `<button class="qtile" data-mode="spaced" data-cap="10" title="${Z('Questions due back today', '今天到期的題目')}">${actionTile('review', 44)}<b>${Z('Quick review', '快速溫習')}</b><span>${Z('Questions due today', '今天到期的題目')}</span></button>`
       + pick(['weak'])
+      + tile('quizgo', 'review', Z('Quick quiz', '快速測驗'), Z('10 multiple choice', '10 題選擇題'))
       + tile('mkgo', 'mistakes', Z('Mistake book', '錯題簿'), mc ? Z(`${mc} to get right`, `${mc} 題要改正`) : Z('Nothing to fix right now', '暫時沒有錯題'), mc ? `<span class="qt-badge">${mc > 99 ? '99+' : mc}</span>` : ''))}
     ${sec(Z('Test yourself', '自我測驗'), Z('See if you’re exam-ready', '看看是否準備好考試'),
       pick(['mock', 'ssago']) + tile('worksheets', 'test', Z('Paper worksheet', '紙本工作紙'), Z('Print it, then mark it here', '列印後在這裏批改')))}
@@ -4146,6 +4153,7 @@ function renderPractice() {
     ${hwOn() ? sec(Z('Homework', '功課'), Z('Stuck on school work?', '功課遇到難題？'), pick(['hwgo'])) : ''}
   </main>${footerHTML()}`;
   { const a = document.getElementById('askgo'); if (a) a.onclick = () => helperOpen(); }
+  { const q = document.getElementById('quizgo'); if (q) q.onclick = () => startQuickQuiz(); }
   // short one-line descriptions for the compact tiles (the shared tiles carry longer ones for Today)
   { const SH = { notesgo: Z('Key points', '重點'), questionsgo: Z('Pick chapters', '選章節'), weak: Z('Found them hard', '你覺得難的'), mock: Z('Timed, exam style', '限時，考試模式'),
       ssago: Z('Weak spots, timed', '弱項，限時'), worksheets: Z('Print, then mark', '列印後批改'), dictgo: Z('I read, you write', '我讀，你寫'), wrgo: Z('Feedback, redraft', '評語，再改寫'),
@@ -10942,6 +10950,14 @@ async function renderPick(mode) {
     : go({ name: 'paper', bookId: b.dataset.pick, from: 'pick' }))));
 }
 
+// 8 Dec 2026 (Alicia): Practice → Quick quiz: 10 multiple-choice questions from chapters already started, for a quick review
+async function startQuickQuiz() {
+  const items = (await allQuestions()).filter((x) => notReading(x.q) && bankChoice(x.q) && Object.keys(local.stats || {}).some((id) => qUnit(id).join(':') === qUnit(x.q.id).join(':')));
+  if (items.length < 4) return toast(LANG === 'zh' ? '先練習一個章節，再回來做快速測驗。' : 'Practise a chapter first, then come back for a quick quiz.');
+  const fresh = items.filter((x) => !local.stats[x.q.id] || (local.stats[x.q.id].last || 0) < 1), pickQ = shuffle([...shuffle(fresh).slice(0, 6), ...shuffle(items)]).filter((x, i, a) => a.findIndex((y) => y.q.id === x.q.id) === i).slice(0, 10);
+  S = newSession({ mode: 'quiz', title: LANG === 'zh' ? '快速測驗' : 'Quick quiz', qs: pickQ.map((x) => shuffleOptions(x.q)), target: pickQ.length });
+  return renderQuestion();
+}
 async function startReview(mode, bookId = null, cap = 15) {
   if (mode === 'ssa') return startSprint();
   const items = (await allQuestions()).filter((x) => notReading(x.q) && (!bookId || x.book.id === bookId));
