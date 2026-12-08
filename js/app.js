@@ -891,12 +891,14 @@ async function chapterSkills(book, unit) {
 }
 async function stepPreview(book, c, step) {
   const known = step.kind === 'review' ? { topic: '', skills: [] } : await chapterSkills(book, c.unit);
+  const dueN = step.kind === 'review' ? (await dueItems()).filter((x) => x.book.id === book.id && x.unit.id === c.unit.id).length : 0;
   return new Promise((resolve) => {
     const name = shortTitle(c.unit.title);
+    const rvN = step.kind === 'review' ? dueN : 0;
     const K = { practise: [step.diff ? PT('Harder questions', '較深題目') : PT('Practice', '練習'), 10], mistakes: [PT('Fixing mistakes', '改正錯題'), Math.min(30, c.open || 3)],
-      check: [PT('“Still there?” check', '「還記得嗎？」檢查'), 6], review: [PT('Review', '溫習'), 10] }[step.kind] || [PT('Practice', '練習'), 10];
+      check: [PT('“Still there?” check', '「還記得嗎？」檢查'), 6], review: [PT('Review', '溫習'), Math.max(1, Math.min(10, rvN || c.due || 10))] }[step.kind] || [PT('Practice', '練習'), 10];
     const n = K[1], mins = Math.max(5, Math.round(n * 1.2 / 5) * 5);
-    const what = step.kind === 'review' ? PT(`${n} questions from different chapters, just before you’d forget them`, `${n} 題不同章節的題目，在快忘記前溫習`)
+    const what = step.kind === 'review' ? PT(`${n} question${n === 1 ? '' : 's'} from this chapter, due back today`, `這一章今天到期的 ${n} 題`)
       : PT(`${n} question${n === 1 ? '' : 's'} · about ${mins} min`, `${n} 題 · 約 ${mins} 分鐘`);
     const look = { practise: step.diff ? ['💪', 'hard'] : ['✏️', 'prac'], mistakes: ['🔧', 'fix'], check: ['🔁', 'chk'], review: ['🗓️', 'rev'] }[step.kind] || ['✏️', 'prac'];
     // 8 Dec 2026 (Alicia): a quick multiple-choice set for a review on the phone (P1–P2 already get multiple choice)
@@ -907,7 +909,7 @@ async function stepPreview(book, c, step) {
     const pill = book.subject ? `<span class="rc-subj" style="background:${subjectColour(book.subject, book.title)}">${esc(subj(book.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths'))}</span>` : '';
     const tp = known.topic.includes(':') ? known.topic.split(':').slice(1).join(':').trim() : '';
     const say = { practise: step.diff ? PT('Ready for a stretch? These are harder questions.', '準備好挑戰了嗎？這些是較深的題目。') : tp && LANG !== 'zh' ? `Let’s practise ${tp.replace(/[.!]$/, '')}!` : PT('Let’s practise this chapter!', '一起練習這一章！'),
-      mistakes: PT('Let’s fix the ones you missed.', '一起改正答錯的題目。'), check: PT('Quick check: do you still remember it?', '快速檢查：你還記得嗎？'), review: PT('Time for your reviews, just before you’d forget.', '溫習時間到了，趁快忘記前溫一溫。') }[step.kind] || PT('Let’s practise this chapter!', '一起練習這一章！');
+      mistakes: PT('Let’s fix the ones you missed.', '一起改正答錯的題目。'), check: PT('Quick check: do you still remember it?', '快速檢查：你還記得嗎？'), review: PT('These questions are due back today. Answer them again so they stick.', '這些題目今天到期。再答一次，記得更牢。') }[step.kind] || PT('Let’s practise this chapter!', '一起練習這一章！');
     // facts as one tidy stat bar: big value, small label underneath
     const stats = [[n, PT('questions', '題')], [`~${mins}`, PT('minutes', '分鐘')], ...(info.setOf ? [[info.setOf.replace(' of ', '/'), (info.setLbl || PT('Set', '第')).toLowerCase()]] : []),
       ...(step.kind === 'practise' ? [[`<span class="un3-lv lv${step.diff ? 3 : lv}">${[1, 2, 3, 4].map((k) => `<i class="${k <= (step.diff ? 3 : lv) ? 'on' : ''}"></i>`).join('')}</span>${step.diff ? '3–4' : lv}`, PT('level', '程度')]] : [])];
@@ -915,7 +917,7 @@ async function stepPreview(book, c, step) {
     box.innerHTML = `<div class="cdlg upnext un3 un-${look[1]}" role="dialog" aria-modal="true" aria-labelledby="un-t">
       <div class="un3-strip">${pill}<span class="un3-up">${PT('Up next', '下一步')}</span><button class="un-x" id="unNo" aria-label="${PT('Close', '關閉')}">✕</button></div>
       <div class="un3-body">
-        <div class="un3-say"><span class="un3-b" aria-hidden="true">${buddySVG('happy', 48)}</span><div class="un3-bub"><small class="un3-kind">${K[0]}</small><b id="un-t" data-raw>${step.kind === 'review' ? PT('Reviews', '溫習') : esc(name)}</b><span>${say}</span></div></div>
+        <div class="un3-say"><span class="un3-b" aria-hidden="true">${buddySVG('happy', 48)}</span><div class="un3-bub"><small class="un3-kind">${K[0]}</small><b id="un-t" data-raw>${esc(name)}</b><span>${say}</span></div></div>
         ${pills}
         ${known.skills.length ? `<div class="un3-sk"><small>${PT('In this chapter', '這一章會練')}</small><ul>${known.skills.map((k) => `<li data-raw>${esc(k)}</li>`).join('')}</ul></div>` : ''}
         ${info.gain ? `<div class="un3-gain"><div class="un3-gl"><span>${PT('Chapter progress', '這一章的進度')}</span><span>${info.gain[0]}% → <b>${PT(`about ${info.gain[1]}%`, `約 ${info.gain[1]}%`)}</b></span></div><div class="un2-bar" aria-hidden="true"><i style="width:${info.gain[0]}%"></i><i class="add" style="left:${info.gain[0]}%;width:${Math.max(2, info.gain[1] - info.gain[0])}%"></i></div></div>`
@@ -959,7 +961,10 @@ async function boostSession(book, c0 = null, step0 = null, plan = false, testId 
     S = newSession({ mode: 'mistakes', book, title: PT(`Fix your mistakes · ${shortTitle(c.unit.title)}`, `改正錯題 · ${shortTitle(c.unit.title)}`), qs: shuffle(mq).slice(0, 30).map(shuffleOptions), target: Math.min(mq.length, 30) });
     return renderQuestion(); }
   if (step.kind === 'check') return startCheck(book, [c.unit]);
-  if (step.kind === 'review') return startReview('spaced', null, 10);
+  // 8 Dec 2026 (Alicia): "Review 4 questions in Unit 1" reviews that chapter's due questions, not 10 from anywhere
+  if (step.kind === 'review') { const mine = (await dueItems()).filter((x) => x.book.id === book.id && x.unit.id === c.unit.id).slice(0, 10);
+    if (!mine.length) return startReview('spaced', null, 10);
+    S = newSession({ mode: 'spaced', title: `${PT('Review', '溫習')} · ${shortTitle(c.unit.title)}`, qs: shuffle(mine.map((x) => shuffleOptions(x.q))), target: mine.length }); return renderQuestion(); }
   const qs = await getPractice(book.id, c.unit.id), now = Date.now();
   const quick = local.quickMcq && step.kind === 'practise' && !step.wr && !step.diff && gradeBand() !== 'p12';
   const again = step.diff ? [] : shuffle(qs.filter((q) => { const st = local.stats[q.id]; return st && (!quick || bankChoice(q)) && (st.due <= now || (st.last || 0) < 1); })).slice(0, 6).map(shuffleOptions);
@@ -3213,7 +3218,7 @@ async function renderHome() {
       const nm = shortTitle(c.unit.title), k = st.kind, kb = `${b.id}:${c.unit.id}`;
       const icon = k === 'test' || k === 'mixed' ? 'test' : k === 'check' || k === 'review' ? 'review' : k === 'mistakes' ? 'mistakes' : st.diff ? 'weak' : 'practise';
       const chk = k === 'test' ? { y: 'ctest', b: b.id, u: c.unit.id } : k === 'mixed' ? { y: 'mm', b: b.id, us: [c.unit.id] } : k === 'check' ? { y: 'check', b: b.id, us: [c.unit.id] }
-        : k === 'mistakes' ? { y: 'mk', n: mk, k: Math.min(3, c.open || 1) } : k === 'review' ? { y: 'rv', n: due.length } : { y: 'log', b: b.id, us: [c.unit.id] };
+        : k === 'mistakes' ? { y: 'mk', n: mk, k: Math.min(3, c.open || 1) } : k === 'review' ? { y: 'rvu', b: b.id, u: c.unit.id } : { y: 'log', b: b.id, us: [c.unit.id] };
       cands.push({ key: `n:${kb}`, icon, t: st.text, s: tt ? Z(`${bookSubj(b, books)} · for your ${tt.x.name} · ${leftText(tt.left)}`, `${bookSubj(b, books)} · 為「${tt.x.name}」準備 · ${leftText(tt.left)}`) : bookSubj(b, books),
         attr: `data-next="${esc(b.id)}|${esc(c.unit.id)}"`, chk,
         tag: tt ? ['test', Z(`${tt.x.name} · ${leftText(tt.left)}`, `「${tt.x.name}」· ${leftText(tt.left)}`)] : ['practise', Z(`${nm} · ${c.pct}%`, `${nm} · ${c.pct}%`)],
@@ -3257,6 +3262,7 @@ async function renderHome() {
   const isDone = (st) => {
     const c = st.chk || {};
     if (c.y === 'mk') return mistakeCount() <= c.n - (c.k || 1);
+    if (c.y === 'rvu') return !due.some((x) => x.book.id === c.b && x.unit.id === c.u);
     if (c.y === 'rv') return c.n ? due.length <= Math.max(0, c.n - 10) : !due.length;
     if (c.y === 'dict') { const L = (local.dict || []).find((d) => d.id === c.L); return !!(L && (L.runs || []).some((r) => r.t >= M.at)); }
     if (c.y === 'wr') return (local.wr || []).some((w) => w.t >= M.at || (w.drafts || []).some((d) => d.t >= M.at));
