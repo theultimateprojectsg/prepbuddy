@@ -4846,7 +4846,7 @@ async function pilotWelcome() {
   if (profileOn() && !local.learner && (!local.toured || local.needProfile)) {
     await profileScreen({ first: true });
     // while a parent is holding the device: school marks from before PrepBuddy (optional, can be skipped)
-    if (marksAsk() && inHK()) await marksScreen(null, { setup: true });
+    if (marksAsk()) await marksScreen(null, { setup: true });
   }
   await preloadStarters();
   if (!local.toured) await startTour('full'); // new families get the full guided tour; the quick one is in Settings
@@ -5146,7 +5146,10 @@ async function gsData() {
    Parents enter the child's school marks (percent) for the main subjects: once for the last test or exam
    before PrepBuddy (the baseline), then after each later test or exam. The admin page compares the baseline
    with the latest results across pilot families. Kept on this device and in the pilot sync (marks only). */
-const MARK_SUBJ = () => (isPrimaryKid()
+// 8 Dec 2026: Singapore families see their own subject names (same keys, so nothing saved changes)
+const MARK_SUBJ = () => (country() === 'sg'
+  ? [['eng', '英文', 'English'], ['math', '數學', 'Maths'], ...(isPrimaryKid() ? [['gs', '科學', 'Science']] : []), ['chi', '母語', 'Mother Tongue']]
+  : isPrimaryKid()
   ? [['chi', '中文', 'Chinese'], ['eng', '英文', 'English'], ['math', '數學', 'Maths'], ['gs', '常識／科學／人文', 'General Studies / Science / Humanities']]
   : [['chi', '中文', 'Chinese'], ['eng', '英文', 'English'], ['math', '數學', 'Maths']]);
 const marksList = () => (local.marks || []).slice().sort((a, b) => (a.when || '').localeCompare(b.when || '') || a.t - b.t);
@@ -5164,7 +5167,7 @@ function marksScreen(edit, opts = {}) {
     let drawn = false;
     const draw = () => {
       $app.innerHTML = `<main class="pad pilotgate" data-raw style="flex:1"><div class="pg-box cs-box prof-box marks-box${drawn ? ' noanim' : ''}">
-        <div class="cs-head">${buddySVG('happy', 56)}<div><span class="cs-tag">${opts.setup ? C('Last step · for parents · optional', '最後一步 · 家長專用 · 可選填') : C('For parents', '家長專用')}</span>
+        <div class="cs-head">${buddySVG('happy', 56)}<div><span class="cs-tag">${opts.setup ? C('Last step · for parents · optional', '最後一步 · 家長專用 · 可選填') : C('School results', '學校成績')}</span>
           <h1 style="margin:6px 0 0">${M.kind === 'before' ? C('School marks before PrepBuddy', '使用 PrepBuddy 前的學校成績') : C('Latest school marks', '最新學校成績')}</h1></div></div>
         <p class="pg-lead" style="text-align:left">${M.kind === 'before'
           ? C('From the last school test or exam before your child started PrepBuddy. Later you’ll add the next results, so you (and we) can see if it’s helping. Leave out any subject you don’t have.', '請填寫孩子開始使用 PrepBuddy 前最近一次測驗或考試的分數。之後再填下一次的成績，便可看到是否有幫助。沒有的科目可留空。')
@@ -9112,8 +9115,16 @@ async function renderProgress(PO = {}) {
       const bk = x.b && books.find((b) => b.id === x.b);
       const k1 = x.kind === 'test' && x.per ? Object.keys(x.per)[0] : '', [kb, ku] = k1 ? k1.split(':') : [], kbk = kb && books.find((b) => b.id === kb), kun = kbk && kbk.units.find((u) => u.id === ku);
       return `<div class="p3-row"><span class="p3-t"><b data-raw>${esc(kun ? chName(kun) : String(x.title || tKind(x)).replace(/^Chapter test:\s*/i, ''))}</b><small>${tKind(x)}${bk ? ` · ${esc(sname(bk).replace(/ Language\b/, ''))}` : ''} · ${new Date(x.t).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' })}</small></span>${pp != null && pp !== pc ? `<small class="p3-was ${pc > pp ? 'up' : 'dn'}">${pc > pp ? '▲' : '▼'} ${PT(`from ${pp}%`, `由 ${pp}%`)}</small>` : ''}<em class="p3-pill ${cls}">${pc}%</em></div>`; });
-    const kTests = upRows.length || scoreRows.length ? `<section class="p3-card">${kh('📝', PT('Tests', '測驗'), '', 'howScoreK')}${upRows.length ? `<small class="p3-sh">${PT('Coming up', '快將來臨')}</small>${upRows.join('')}` : ''}${scoreRows.length ? `<small class="p3-sh">${PT('My marks', '我的分數')}</small>${scoreRows.join('')}` : ''}</section>`
-      : `<section class="p3-card">${kh('📝', PT('Tests', '測驗'), '', 'howScoreK')}<p class="p3-sub">${PT('Add a school test on Today, or do a chapter test, and it shows up here.', '在「今日」加入學校測驗，或做一次章節測驗，就會在這裏出現。')}</p></section>`;
+    // 8 Dec 2026: real school results too: the scores typed in after a test (How did it go?) and the subject marks
+    // from the School results form, which kids can now fill in themselves (＋ Add a school mark)
+    const schoolT = (local.sched || []).filter((x) => typeof x.score === 'number' && (x.kind || 'test') === 'test').sort((a, z) => testDay(z) - testDay(a));
+    const schoolRows = schoolT.slice(0, 4).map((x) => { const prev = schoolT.find((y) => testDay(y) < testDay(x) && y.subj && y.subj === x.subj), cls = x.score >= 80 ? 's' : x.score >= 50 ? 'g' : 'r';
+      return `<div class="p3-row"><span class="p3-t"><b data-raw>${esc(x.name)}</b><small>${PT('School test', '學校測驗')} · ${new Date(testDay(x)).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' })}</small></span>${prev && prev.score !== x.score ? `<small class="p3-was ${x.score > prev.score ? 'up' : 'dn'}">${x.score > prev.score ? '▲' : '▼'} ${PT(`from ${prev.score}%`, `由 ${prev.score}%`)}</small>` : ''}<em class="p3-pill ${cls}">${x.score}%</em></div>`; });
+    const MKS = marksList(), mkLast = MKS[MKS.length - 1], mkPrev = MKS.length > 1 ? MKS[MKS.length - 2] : null;
+    const mkRow = mkLast ? `<div class="p3-row p3-mk"><span class="p3-t"><b>${mkLast.kind === 'before' ? PT('School marks before PrepBuddy', '使用 PrepBuddy 前的學校成績') : PT('Latest school marks', '最新學校成績')}</b><small>${mkLast.when ? new Date(mkLast.when + '-01T00:00:00').toLocaleDateString(LOCALE(), { month: 'short', year: 'numeric' }) : ''}</small><span class="p3-mks">${MARK_SUBJ().filter(([k]) => mkLast.s && mkLast.s[k] != null).map(([k, z, e]) => { const was = mkPrev && mkPrev.s ? mkPrev.s[k] : null; return `<i>${LANG === 'zh' ? z : e} <b>${mkLast.s[k]}</b>${was != null && was !== mkLast.s[k] ? `<u class="${mkLast.s[k] > was ? 'up' : 'dn'}">${mkLast.s[k] > was ? '▲' : '▼'}${Math.abs(mkLast.s[k] - was)}</u>` : ''}</i>`; }).join('')}</span></span></div>` : '';
+    const addMk = btn(`＋ ${PT('Add a school mark', '加入學校分數')}`, async () => { await marksScreen(); go({ name: 'progress' }); }, 'p3-add');
+    const kTests = `<section class="p3-card">${kh('📝', PT('Tests', '測驗'), '', 'howScoreK')}${upRows.length ? `<small class="p3-sh">${PT('Coming up', '快將來臨')}</small>${upRows.join('')}` : ''}${schoolRows.length || mkRow ? `<small class="p3-sh">${PT('School results', '學校成績')}</small>${schoolRows.join('')}${mkRow}` : ''}${scoreRows.length ? `<small class="p3-sh">${PT('Practice tests in PrepBuddy', 'PrepBuddy 的練習測驗')}</small>${scoreRows.join('')}` : ''}
+      ${!upRows.length && !schoolRows.length && !mkRow && !scoreRows.length ? `<p class="p3-sub">${PT('Add a school test on Today, or do a chapter test, and it shows up here.', '在「今日」加入學校測驗，或做一次章節測驗，就會在這裏出現。')}</p>` : ''}${addMk}</section>`;
     const bestTest = TL.length ? Math.max(...TL.map((x) => Math.round(100 * x.g / x.m))) : 0;
     const allCh = books.flatMap((b) => MB.get(b.id).chapters), mastered = allCh.filter((c) => !fresh(c) && c.pct >= 80).length;
     const pb = (ic, v, l) => `<div class="p3-pb"><span>${ic}</span><b>${v}</b><small>${l}</small></div>`;
@@ -9165,7 +9176,8 @@ async function renderProgress(PO = {}) {
         ['🏆', 'Your goal: make every box green!', '你的目標：把每一格都變成綠色！', 'Practise a chapter, fix its mistakes and pass its chapter test to turn it green.', '練習一章、改正錯題、通過章節測驗，就能變成綠色。'],
         ['👆', 'Tap a box to see that chapter and what to do next.', '按一格，看看那一章和下一步做甚麼。']]),
       howScoreK: L([['⏳', '<b>Coming up</b>: your school tests and how ready you are.', '<b>快將來臨</b>：你的學校測驗和準備度。', 'Tap one to see Buddy’s plan for it.', '按一個看 Buddy 的計劃。'],
-        ['📝', '<b>My marks</b>: your latest chapter tests and mock exams.', '<b>我的分數</b>：最近的章節測驗和模擬考試。', 'Green is 80% or more, yellow 50–79%, red under 50%.', '綠色 80% 或以上，黃色 50–79%，紅色低於 50%。'],
+        ['🏫', '<b>School results</b>: your real marks from school.', '<b>學校成績</b>：你在學校的真實分數。', 'Add them with ＋ Add a school mark, or on Today after a test. ▲ shows you did better than last time.', '用「＋ 加入學校分數」輸入，或在測驗後於「今日」輸入。▲ 表示比上次好。'],
+        ['📝', '<b>Practice tests</b>: chapter tests and mock exams you did in PrepBuddy.', '<b>練習測驗</b>：你在 PrepBuddy 做的章節測驗和模擬考試。', 'Green is 80% or more, yellow 50–79%, red under 50%.', '綠色 80% 或以上，黃色 50–79%，紅色低於 50%。'],
         ['▲', 'The arrow shows if you did better than last time.', '箭咀顯示你比上次好還是差。', 'Compared with the same test or the same book’s mock exam.', '跟同一個測驗或同一本書的模擬考試比較。']]),
       howBestK: L([['🏆', 'Your own records. Try to beat them!', '你自己的紀錄，試試打破它們！', 'Only you count here, nobody else.', '這裏只跟自己比較。'],
         ['🟩', '“All green” chapters are the ones you’ve made Strong.', '「已變綠」的章節是你已掌握的。']]),
