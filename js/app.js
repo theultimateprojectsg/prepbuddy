@@ -10093,10 +10093,8 @@ const PD = (en, zh) => (LANG === 'zh' ? zh : en);
 let parentUntil = 0;
 async function openParent() {
   if (!allow('parent')) return;
-  if (Date.now() < parentUntil) return go({ name: 'parent' });
-  const ok = await askPin(PD('Parent dashboard: enter the parent PIN.', '家長主頁：請輸入家長密碼。'));
-  if (!ok) return;
-  parentUntil = Date.now() + 15 * 60000; track('parent_dashboard');
+  // 8 Dec 2026 (Alicia): looking needs no PIN; changing a setting asks for it (pdPin below)
+  track('parent_dashboard');
   go({ name: 'parent' });
 }
 const agoWords = (t) => {
@@ -10108,8 +10106,7 @@ const agoWords = (t) => {
 };
 async function renderParent() {
   const subj_ = (x) => subjectName(x, LANG);
-  if (locked('parent') || Date.now() > parentUntil) return go({ name: 'progress' });
-  if (DEV && localStorage.getItem('pb.pdold') !== '1') return renderProgress({ parent: true }); // DEV: the parent dashboard is the parent view
+  if (locked('parent')) return go({ name: 'progress' });
   const books = await getBooks();
   const r = await currentReport();
   const t0 = dayStart(), log = local.log || [];
@@ -10159,45 +10156,66 @@ async function renderParent() {
   const weekMsg = lines.join('\n');
   const weekCard = `<section class="rp-card wk-msg"><div class="rp-card-head"><h2>${pIcon('send', 18)} ${PD('This week, in one message', '本週一覽')}</h2><span>${PD('like a tutor’s update', '像補習老師的匯報')}</span></div>
     <pre class="wk-pre">${esc(weekMsg)}</pre><div class="row g8"><button class="btn-sm" id="wkShare">${pIcon('send', 16)} ${PD('Send on WhatsApp', '用 WhatsApp 傳送')}</button><button class="btn-sm quiet" id="wkCopy">${PD('Copy', '複製')}</button></div></section>`;
-  const tone = (p) => (p >= 80 ? 'good' : p >= 60 ? 'mid' : 'low');
-  // The dashboard is the weekly report, live, plus what only a live view can show: today, tests coming up, activity.
-  const todayCard = `<section class="rp-card"><div class="rp-card-head"><h2>${pIcon('clock', 18)} ${PD('Today', '今日')}</h2><span>${last ? PD(`Last practised ${agoWords(last)}`, `上次練習：${agoWords(last)}`) : PD('No practice yet', '仍未練習')}</span></div>
-    <div class="rp-today"><div class="${todayMin ? '' : 'warn'}"><b>${todayMin}</b><span>${PD('minutes', '分鐘')}</span></div><div><b>${today.length}</b><span>${PD('questions', '題目')}</span></div><div><b>${tm ? Math.round(100 * tg / tm) + '%' : '–'}</b><span>${PD('marks scored', '得分率')}</span></div></div>
-    ${!today.length ? `<p style="font-size:14px;color:#B4531A">${PD('No practice yet today.', '今日仍未練習。')}</p>` : ''}</section>`;
-  const testsCard = tests.length ? `<section class="rp-card"><div class="rp-card-head"><h2>${pIcon('target', 18)} ${PD('School tests coming up', '即將來臨的學校測驗')}</h2><span>${PD('and today’s plan for each', '及每個測驗的今日計劃')}</span></div>
-    <div class="rp-up">${tests.map((p) => `<div><span class="rp-cal ${p.left <= 1 ? 'soon' : ''}"><b>${new Date(testDay(p.x)).getDate()}</b><small>${new Date(testDay(p.x)).toLocaleDateString(LOCALE(), { month: 'short' })}</small></span><span class="rp-ut"><b>${esc(p.x.name)}</b><small>${leftText(p.left)} · ${esc(p.step.t)}</small>${tPace[p.x.id] ? `<small class="rp-pace ${tPace[p.x.id].est >= 100 ? 'ok' : ''}">${esc(paceLine(tPace[p.x.id]))}</small>` : ''}</span><b class="${tone(p.ready || 0)}">${p.ready == null ? '–' : p.ready + '%'}</b></div>`).join('')}</div></section>` : '';
-  const feedCard = `<section class="rp-card"><div class="rp-card-head"><h2>${pIcon('bars', 18)} ${PD('Recent activity', '最近活動')}</h2><span>${PD('newest first', '最新在前')}</span></div>
-    ${feed.length ? `<ol class="rp-feed">${feed.slice(0, 12).map((f) => `<li><span class="rp-fi">${pIcon(f.ic, 14)}</span><span>${esc(f.tx)}<small>${agoWords(f.t)}</small></span></li>`).join('')}</ol>` : `<p style="font-size:14px;color:var(--muted)">${PD('Activity will show here as your child studies.', '孩子溫習時，活動會在這裏顯示。')}</p>`}</section>`;
-  // 7 Dec 2026: parents choose whether the child can use the homework helper, and see why it's different from asking a chatbot
+  // ---- 8 Dec 2026 (Alicia): the parent page, redesigned. In order: this week (and send it), what needs attention,
+  // is it working (school marks before → now), tests coming up, habits, and settings. Free to look at; the PIN is asked
+  // only when a setting is changed. Same card style as the child's Progress page.
+  const pdPin = async (why) => (Date.now() < parentUntil) || ((await askPin(why || PD('Enter the parent PIN to change this.', '輸入家長密碼以修改。'))) && ((parentUntil = Date.now() + 15 * 60000), true));
+  const PH = (ic, t, right = '') => `<div class="p3-h"><span class="tqm-ic" aria-hidden="true">${ic}</span><h2>${t}</h2>${right}</div>`;
+  const prevLog = log.filter((e) => e.q && e.t >= wk - 7 * DAY && e.t < wk), firstTry = (L) => { const seen = new Set(), f = L.filter((e) => e.m && !seen.has(e.q) && seen.add(e.q)); return f.length ? Math.round(100 * f.filter((e) => e.g >= e.m).length / f.length) : null; };
+  const minW = minutesOf(wkLog), minP = minutesOf(prevLog), accW = firstTry(wkLog), accP = firstTry(prevLog);
+  const dlt = (a, b, u = '') => (a != null && b != null && a !== b ? `<span class="pd-d ${a > b ? 'up' : 'dn'}">${a > b ? '▲' : '▼'} ${Math.abs(a - b)}${u}</span>` : '');
+  const hm = (m) => (m >= 60 ? PD(`${Math.floor(m / 60)} h ${m % 60} min`, `${Math.floor(m / 60)} 小時 ${m % 60} 分`) : PD(`${m} min`, `${m} 分鐘`));
+  const behind = tests.filter((p) => tPace[p.x.id] && tPace[p.x.id].total && tPace[p.x.id].need > tPace[p.x.id].per);
+  const sumLine = !wkLog.length ? PD(`${name} hasn’t practised this week yet.`, `${name}本週仍未練習。`)
+    : [PD(`Practised ${wkDays} of 7 days.`, `7 日中練習了 ${wkDays} 日。`), accW != null && accP != null && accW > accP ? PD('Getting more right first time than last week.', '第一次答對的比例比上週高。') : '', behind.length ? PD(`The ${behind[0].x.name} is behind schedule.`, `「${behind[0].x.name}」進度落後。`) : tests.length ? PD('Tests are on track.', '測驗進度理想。') : ''].filter(Boolean).join(' ');
+  const weekCard2 = `<section class="p3-card p3-week">${PH('📊', PD('This week', '本週'))}<p class="pd-sum">${esc(sumLine)}</p>
+    <div class="pd-n4"><div><b>${hm(minW)}</b><span>${PD('practised', '練習時間')}</span>${dlt(minW, minP, PD(' min', ' 分'))}</div><div><b>${accW == null ? '–' : accW + '%'}</b><span>${PD('right first try', '第一次答對')}</span>${dlt(accW, accP, '%')}</div><div><b>${wkLog.length}</b><span>${PD('questions', '題目')}</span>${dlt(wkLog.length, prevLog.length)}</div><div><b>${wkDays}/7</b><span>${PD('days practised', '練習日數')}</span></div></div>
+    <div class="pd-acts2"><button class="p3-fix" id="wkShare">${PD('Send on WhatsApp', '用 WhatsApp 傳送')}</button><button class="p3-q" id="wkCopy">${PD('Copy summary', '複製摘要')}</button><button class="p3-q" id="pdReport">${PD('Weekly report', '每週報告')}</button></div></section>`;
+  // needs attention: only real issues, each with what to do
+  const quiet = last ? Math.floor((t0 - dayStart(last)) / DAY) : null, rushed = (local.stars && local.stars.rushedQ) || 0;
+  const att = [];
+  for (const p of behind.slice(0, 2)) { const P = tPace[p.x.id]; att.push([PD(`${p.x.name} is behind`, `「${p.x.name}」進度落後`), (P.need <= 90 ? PD(`${new Date(testDay(p.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })} · ${p.ready}% ready. About ${minWords(P.need)} a day catches up.`, `${new Date(testDay(p.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })} · 準備 ${p.ready}%。每天約 ${minWords(P.need)} 可追上。`) : PD(`${new Date(testDay(p.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })} · ${p.ready}% ready. Every session counts now; Today’s plan puts it first.`, `${new Date(testDay(p.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })} · 準備 ${p.ready}%。每次練習都重要，今日計劃以它為先。`))]); }
+  if (quiet != null && quiet >= 3) att.push([PD(`No practice for ${quiet} days`, `${quiet} 日沒有練習`), PD('A short session today keeps the habit going.', '今天練習一會兒，保持習慣。')]);
+  if (careless >= 3) att.push([PD(`${careless} careless slips this week`, `本週 ${careless} 題粗心錯`), PD('Questions they usually get right. Encourage re-reading before answering.', '平時會做對的題目。鼓勵孩子作答前再讀一次題目。')]);
+  if (mk >= 10) att.push([PD(`${mk} mistakes waiting to be fixed`, `${mk} 題錯題待改正`), PD('Fixing them within a few days is what makes them stick.', '幾天內改正，才會記得牢。')]);
+  const attCard = att.length ? `<section class="p3-card">${PH('⚠️', PD('Needs your attention', '需要你留意'))}${att.slice(0, 3).map(([t, d]) => `<div class="p3-row"><span class="p3-t"><b>${esc(t)}</b><small>${esc(d)}</small></span></div>`).join('')}</section>` : '';
+  // is it working: school marks, the first entry against the latest, subject by subject
+  const MK = marksList(), mk0 = MK[0], mkN = MK.length > 1 ? MK[MK.length - 1] : null;
+  const mkRows = mk0 ? MARK_SUBJ().filter(([k]) => mk0.s && mk0.s[k] != null).map(([k, z, e]) => { const a0 = mk0.s[k], a1 = mkN && mkN.s && mkN.s[k] != null ? mkN.s[k] : null;
+    return `<div class="p3-row"><span class="p3-t"><b>${LANG === 'zh' ? z : e}</b><small>${PD('School marks', '學校成績')}</small></span><span class="pd-mk">${a1 != null ? `${a0} → <b>${a1}</b>` : `<b>${a0}</b>`}</span>${a1 != null && a1 !== a0 ? `<em class="p3-pill ${a1 > a0 ? 's' : 'r'}">${a1 > a0 ? '▲' : '▼'} ${Math.abs(a1 - a0)}</em>` : ''}</div>`; }).join('') : '';
+  const workCard = `<section class="p3-card">${PH('🏫', PD('Is it working?', '有沒有成效？'))}${mkRows || `<p class="p3-sub">${PD('Add your child’s school marks from before PrepBuddy, then the next results. You’ll see, subject by subject, whether practice is paying off.', '輸入孩子使用 PrepBuddy 前的學校成績，以及之後的成績，就能逐科看到練習有沒有成效。')}</p>`}${mk0 && !mkN ? `<p class="p3-sub">${PD('Add the next results to see the change.', '輸入下一次成績，就能看到變化。')}</p>` : ''}<button class="p3-add" id="pdMarks">＋ ${PD('Add school marks', '加入學校成績')}</button></section>`;
+  const testsCard2 = tests.length ? `<section class="p3-card">${PH('⏳', PD('Tests coming up', '快將來臨的測驗'))}${tests.map((p) => { const P = tPace[p.x.id], cls = p.ready == null ? 'n' : p.ready >= 70 ? 's' : p.left <= 7 && p.ready < 40 ? 'r' : 'g';
+    return `<div class="p3-row"><span class="p3-t"><b>${esc(p.x.name)}</b><small>${new Date(testDay(p.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })} · ${leftText(p.left)}${P && P.total ? ` · ${P.need > P.per ? PD('behind', '落後') : PD('on track', '進度理想')}` : ''}</small></span><em class="p3-pill ${cls}">${p.ready == null ? '–' : PD(`${p.ready}% ready`, `準備 ${p.ready}%`)}</em></div>`; }).join('')}</section>` : '';
+  // habits: the last 14 days, and the usual time of day
+  const dMin = Array.from({ length: 14 }, (_, i) => { const d = t0 - (13 - i) * DAY; return minutesOf(log.filter((e) => e.t >= d && e.t < d + DAY)); });
+  const hrs = {}; log.filter((e) => e.t >= t0 - 27 * DAY).forEach((e) => { const h = new Date(e.t).getHours(); hrs[h] = (hrs[h] || 0) + 1; });
+  const topH = Object.entries(hrs).sort((a, z) => z[1] - a[1])[0], hLab = (h) => new Date(2026, 0, 1, +h).toLocaleTimeString(LOCALE(), { hour: 'numeric', hour12: true }).replace(':00', '').replace(/\s?([AP])\.?M\.?/i, (m, x) => ` ${x.toLowerCase()}m`);
+  const habitCard = `<section class="p3-card">${PH('📅', PD('Habits', '習慣'), topH ? `<span class="p3-chip">${PD(`usually ${hLab(topH[0])}–${hLab((+topH[0] + 1) % 24)}`, `通常 ${hLab(topH[0])}–${hLab((+topH[0] + 1) % 24)}`)}</span>` : '')}
+    <div class="pd-cal">${dMin.map((m, i) => `<i class="${m >= 20 ? 'a' : m > 0 ? 'b' : ''}" title="${new Date(t0 - (13 - i) * DAY).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })}: ${m} min"></i>`).join('')}</div>
+    <p class="p3-sub" style="font-size:12px">${PD('Last 2 weeks · dark green 20 min or more, light green a little, empty none', '過去兩星期 · 深綠 20 分鐘或以上，淺綠少量，空白沒有練習')}</p></section>`;
   const hwN = (local.hw || []).filter((x) => (x.t || 0) > Date.now() - 7 * DAY).length;
-  const hwCard = `<section class="rp-card pd-hw"><div class="rp-card-head"><h2>📚 ${PD('Homework helper', '功課小幫手')}</h2>
-      <button class="switch ${hwOn() ? 'on' : ''}" id="pdHwSw" role="switch" aria-checked="${hwOn()}" aria-label="${PD('Allow the homework helper', '允許使用功課小幫手')}"><i></i></button></div>
-    <p class="pd-hw-lead">${PD('Not like asking ChatGPT. Buddy is a tutor, not an answer machine:', '和問 ChatGPT 不同。Buddy 是導師，不是答案機：')}</p>
-    <ul class="pd-hw-l">
-      <li><b>${PD('Never gives the final answer to copy', '不會直接給答案讓孩子照抄')}</b>${PD('It checks they understand the question first.', '先確定孩子明白題目。')}</li>
-      <li><b>${PD('Teaches the idea with a different example', '用另一個例子教概念')}</b>${PD('Different numbers or words, so your child still does their own question.', '數字或字詞不同，孩子仍要自己做原本的題目。')}</li>
-      <li><b>${PD('One hint at a time', '每次一個提示')}</b>${PD('Then asks them to try again.', '然後請孩子再試。')}</li>
-      <li><b>${PD('Checks their answer', '檢查孩子的答案')}</b>${PD('Says if it’s right; if not, points to where it went wrong.', '說明對不對；如果錯了，指出錯在哪裏。')}</li>
-      <li><b>${PD('Still stuck? Step by step, together', '仍然不會？一起一步步做')}</b>${PD('After two or three hints, it walks through each step with your child doing it.', '兩三個提示後，會一步步帶著孩子自己完成每一步。')}</li>
-    </ul>
-    <p class="pd-hw-st">${hwOn() ? (hwN ? PD(`Used ${hwN} time${hwN === 1 ? '' : 's'} in the last 7 days.`, `過去 7 日用了 ${hwN} 次。`) : PD('On. Not used in the last 7 days.', '已開啟。過去 7 日未有使用。')) : PD('Off. Your child can’t open it.', '已關閉。孩子無法使用。')}</p></section>`;
-  const fixCard = mk || due ? `<section class="rp-call weak"><h3>${PD('To do', '待處理')}</h3><p>${[mk ? PD(`${mk} mistake${mk > 1 ? 's' : ''} to fix`, `${mk} 題錯題待改正`) : '', due ? PD(`${due} review${due > 1 ? 's' : ''} due`, `${due} 題待溫習`) : ''].filter(Boolean).join(' · ')}</p></section>` : '';
+  const setCard = `<section class="p3-card">${PH('⚙️', PD('Settings', '設定'), `<span class="pd-lk">🔒 ${PD('PIN to change', '修改需密碼')}</span>`)}
+    <div class="p3-row"><span class="p3-t"><b>${PD('Homework helper', '功課小幫手')}</b><small>${PD('Hints and step-by-step help, never the answer to copy', '提示和逐步引導，不會給答案照抄')}${hwOn() ? ` · ${hwN ? PD(`used ${hwN}× this week`, `本週用了 ${hwN} 次`) : PD('not used this week', '本週未有使用')}` : ''}</small></span><button class="switch ${hwOn() ? 'on' : ''}" id="pdHwSw" role="switch" aria-checked="${hwOn()}" aria-label="${PD('Allow the homework helper', '允許使用功課小幫手')}"><i></i></button></div>
+    <div class="p3-row"><span class="p3-t"><b>${PD('Daily study time', '每日學習時間')}</b><small>${PD('Buddy plans each day to fit this', 'Buddy 會按這個時間安排每天的計劃')}</small></span><span class="pd-mins">${[20, 30, 45, 60].map((m) => `<button class="${dayMins() === m ? 'on' : ''}" data-pdmin="${m}">${m}</button>`).join('')}</span></div>
+    ${starsOn() ? `<button class="p3-row p3-btn" id="pdStars"><span class="p3-t"><b>${PD('Stars and rewards', '星星與獎勵')}</b><small>${PD('Change rewards · approve them with the PIN', '修改獎勵 · 用密碼批准')}</small></span><i class="pd-chev">›</i></button>` : ''}
+    <button class="p3-row p3-btn" id="pdBackup"><span class="p3-t"><b>${PD('Backup', '備份')}</b><small>${local.backupAt ? PD(`Last backup ${agoWords(local.backupAt)}`, `上次備份：${agoWords(local.backupAt)}`) : PD('No backup yet', '仍未備份')}</small></span><i class="pd-chev">›</i></button>
+    <button class="p3-row p3-btn" id="pdData"><span class="p3-t"><b>${PD('Privacy and data', '私隱及資料')}</b><small>${PD('What’s kept, delete everything', '保存了甚麼、刪除所有資料')}</small></span><i class="pd-chev">›</i></button></section>`;
   $app.innerHTML = `
-  ${backTop({name:'progress'}, 'Progress')}
-  <main class="pad stack g14 parentpage" data-view="parent" data-raw style="flex:1">
-    <div class="pd-top"><span class="muted" style="font-size:14px">${PD('Updates as your child practises', '孩子練習時會即時更新')}</span>
-      <div class="pd-acts"><button class="btn-sm" id="pdReport">${pIcon('send', 16)} ${PD('Send as weekly report', '傳送每週報告')}</button><button class="btn-sm quiet" id="pdLock">🔒 ${PD('Lock', '鎖上')}</button></div></div>
-    <div class="pd-rep">${reportHTML(r, { live: true, top: weekCard + todayCard + testsCard, sideTop: fixCard, bottom: marksCard() + hwCard + feedCard })}</div>
-    <p class="hint" style="margin:0;text-align:center">${PD('Same as the weekly report, kept up to date. With PrepBuddy accounts (coming soon) it will open on your own phone.', '與每週報告相同，但會即時更新。推出 PrepBuddy 帳戶後，可在你自己的手機查看。')}</p>
+  ${backTop({ name: 'progress' }, 'Progress')}
+  <main class="pad stack g14 parentpage pd2" data-view="parent" data-raw style="flex:1">
+    <div class="pd2-top"><h1 class="pagetitle" style="margin:0">${PD(`${esc(name)}’s week`, `${esc(name)}的一星期`)}</h1><span class="muted">${gradeNow() ? esc(gradeName(gradeNow())) + ' · ' : ''}${new Date(wk + DAY).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' })} – ${new Date(t0).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' })}</span></div>
+    <div class="p3">${weekCard2}<div class="p3-cols"><div>${attCard}${workCard}${testsCard2}</div><div>${habitCard}${setCard}</div></div></div>
   </main>`;
   document.getElementById('pdReport').onclick = () => reportDialog();
   { const sh = document.getElementById('wkShare'), cp = document.getElementById('wkCopy');
     if (sh) sh.onclick = async () => { if (navigator.share) { try { await navigator.share({ text: weekMsg }); return; } catch (e) { if (e && e.name === 'AbortError') return; } } window.open('https://wa.me/?text=' + encodeURIComponent(weekMsg), '_blank'); };
     if (cp) cp.onclick = async () => { try { await navigator.clipboard.writeText(weekMsg); toast(PD('Copied', '已複製')); } catch (e) { toast(PD('Couldn’t copy', '無法複製')); } }; }
-  document.getElementById('pdLock').onclick = () => { parentUntil = 0; go({ name: 'progress' }); };
-  { const sw = document.getElementById('pdHwSw'); if (sw) sw.onclick = () => { local.hwOff = hwOn(); saveLocal(); toast(hwOn() ? PD('Homework helper is on', '功課小幫手已開啟') : PD('Homework helper is off', '功課小幫手已關閉')); go({ name: 'parent' }); }; }
+  { const sw = document.getElementById('pdHwSw'); if (sw) sw.onclick = async () => { if (!(await pdPin())) return; local.hwOff = hwOn(); saveLocal(); toast(hwOn() ? PD('Homework helper is on', '功課小幫手已開啟') : PD('Homework helper is off', '功課小幫手已關閉')); go({ name: 'parent' }); }; }
+  $app.querySelectorAll('[data-pdmin]').forEach((b) => (b.onclick = async () => { if (+b.dataset.pdmin === dayMins()) return; if (!(await pdPin())) return; local.dayMin = +b.dataset.pdmin; saveLocal(); toast(PD(`Buddy’s plan will fit in ${b.dataset.pdmin} minutes a day`, `Buddy 的計劃會配合每日 ${b.dataset.pdmin} 分鐘`)); go({ name: 'parent' }); }));
+  { const b = document.getElementById('pdStars'); if (b) b.onclick = async () => { if (!(await pdPin())) return; go({ name: 'stars' }); setTimeout(() => renderStars(true), 50); }; }
+  { const b = document.getElementById('pdBackup'); if (b) b.onclick = () => go({ name: 'settings', sec: 'backup' }); }
+  { const b = document.getElementById('pdData'); if (b) b.onclick = () => go({ name: 'settings', sec: 'privacy' }); }
   { const b = document.getElementById('pdMarks'); if (b) b.onclick = async () => { await marksScreen(); go({ name: 'parent' }); }; }
-  $app.querySelectorAll('[data-mk]').forEach((b) => (b.onclick = async () => { await marksScreen((local.marks || []).find((x) => x.id === b.dataset.mk)); go({ name: 'parent' }); }));
   window.scrollTo(0, 0);
 }
 
