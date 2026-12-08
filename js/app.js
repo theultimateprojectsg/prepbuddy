@@ -3285,7 +3285,7 @@ async function renderHome() {
     return false;
   };
   // a task once done stays done for the day: more mistakes or new reviews later don't reopen a finished plan
-  { let ch = false; M.steps.forEach((st) => { if (!st.doneAt && isDone(st)) { st.doneAt = Date.now(); ch = true; } }); if (ch) saveLocal(); }
+  { let ch = false; M.steps.forEach((st) => { if (!st.doneAt && isDone(st)) { st.doneAt = Date.now(); ch = true; } }); if (ch) { saveLocal(); if (!local.syncAt || Date.now() - local.syncAt > 30000) pilotSync(true); } } // a ticked task shows on the parent link straight away
   const steps = M.steps.map((st) => ({ ...st, done: !!st.doneAt || isDone(st), now: cands.find((c) => c.key === st.key) || (st.attr ? { t: st.t, s: st.s, attr: st.attr, why: st.why, tag: st.tag } : null) }));
   // nothing done yet and a step no longer applies (e.g. a test was added or changed after the plan was made): remake today's plan
   if (!steps.some((x) => x.done) && M.steps.some((st) => !st.u && !cands.some((c) => c.key === st.key)) && !renderHome.remade) { renderHome.remade = true; local.mission = null; saveLocal(); try { return await renderHome(); } finally { renderHome.remade = false; } }
@@ -3837,6 +3837,7 @@ async function renderHome() {
     return { sd, left: q.left, rdDay: Math.min(rd, byDay), L, rd, buf, need: Math.max(need, 5), per, byDay, proj, st, ok: st !== 'behind', done, week, due, readyBy: dt(Math.min(rd, byDay)), target: dt(rd), catchUp, book: q.book }; };
   const paces = {};
   for (const q of (tests.steps || []).filter((q) => q.left >= 0).sort((a, z) => a.left - z.left).slice(0, 3)) { try { paces[q.x.id] = await paceOf(q); } catch (e) {} }
+  local.paceSt = Object.fromEntries(Object.entries(paces).filter(([, P]) => P).map(([id, P]) => [id, { st: P.st, need: P.need }])); // for the parent link's Today tab
   // 5 Dec 2026 (Philip: "like Today's plan: straight to the point"): a status pill with a few words, this week's minutes
   // on the test as a bar with a marker for where they should be by now, and Buddy's next task for the test with Start
   const ICON_LIST = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg>';
@@ -5456,6 +5457,28 @@ async function offerResume() {
 // A short summary of how PrepBuddy is used on this device (sent to the pilot admin page).
 // multiple choice (and pick-the-graph) vs written, the same way the admin's Question supply counts them
 const bankChoice = (q) => q.type === 'mcq' || q.type === 'graph' || q.type === 'drawchoice' || (q.option_diagrams || []).length === 4;
+// 8 Dec 2026 (Alicia): the parent link's Today tab. What happened today on this device, small enough to travel with
+// the sync: tonight's plan with ticks, time and questions, chapters that moved, mistakes fixed, and tests coming up.
+async function dayReport() {
+  const t0 = startOfToday(), books = await getBooks(), L = (local.log || []).filter((e) => e.t >= t0 && e.k !== 'place' && e.k !== 'lock');
+  const sub = (bid) => { const b = books.find((x) => x.id === bid); return b ? bookSubj(b, books) : ''; };
+  const g = L.reduce((a, e) => a + Math.max(0, Math.min(e.m || 0, e.g || 0)), 0), m = L.reduce((a, e) => a + (e.m || 0), 0);
+  const M = local.mission && local.mission.d === dayStart() ? local.mission : null;
+  const plan = M ? M.steps.map((st) => { const k = String(st.key || ''), bid = k.startsWith('n:') ? k.slice(2).split(':')[0] : (st.chk && st.chk.b) || '';
+    return { t: String(st.t || '').slice(0, 90), s: bid ? sub(bid) : '', d: st.doneAt ? 1 : 0 }; }) : [];
+  // chapters practised today: where they started the day and where they are now
+  const MD = local.mastDay && local.mastDay.d === t0 ? local.mastDay.p || {} : {}, keys = [...new Set(L.filter((e) => e.q).map((e) => qUnit(e.q).join(':')))].slice(0, 8), moved = [], MB = new Map();
+  for (const key of keys) { const [bid, uid] = key.split(':'), b = books.find((x) => x.id === bid); if (!b) continue;
+    if (!MB.has(bid)) MB.set(bid, await bookMastery(b)); const c = MB.get(bid).chapters.find((x) => x.unit.id === uid); if (!c) continue;
+    moved.push({ s: sub(bid), c: shortTitle(c.unit.title).slice(0, 60), a: MD[key] != null ? MD[key] : null, b: c.pct, n: L.filter((e) => e.q && qUnit(e.q).join(':') === key).length }); }
+  const fixed = Object.values(local.mistakes || {}).filter((x) => x.done && (x.doneAt || 0) >= t0).length;
+  let tests = [];
+  try { const T = await schoolTestsHTML(); for (const q of (T.steps || []).filter((q) => q.left >= 0).sort((a, z) => a.left - z.left).slice(0, 4)) {
+    const P = (local.paceSt || {})[q.x.id] || null;
+    tests.push({ n: String(q.x.name || '').slice(0, 40), d: q.x.date, l: q.left, r: q.ready, st: P ? P.st : (q.ready >= 85 ? 'ready' : ''), need: P && P.need ? Math.round(P.need) : 0 }); } } catch (e) {}
+  return { v: 1, at: Date.now(), name: (local.name || '').trim().slice(0, 30), lang: LANG, mins: minutesOf(L), q: L.length, acc: m ? Math.round(100 * g / m) : null, plan, moved, fixed, tests };
+}
+const encDay = (o) => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 async function pilotSnap() {
   const books = await getBooks();
   // next steps per subject for the parent's weekly update (both languages: the parent may read the other one)
@@ -5520,6 +5543,7 @@ async function pilotSnap() {
         fixed: P.fixed, kept: P.kept, cal: PG.calibData(st) }; } catch (e) { return null; } })(),
     // The weekly report as of this sync, for the parent's report link (admin → Weekly updates; opened via /r/<token>).
     rep: await (async () => { try { const rep = await currentReport(); if (locked('report')) { Object.assign(rep, { ch: [], ms: [], tr: [], ts: [], ex: null, bs: 1 }); delete rep.sk; } return encodeReport(rep); } catch (e) { return null; } })(),
+    day: await (async () => { try { return encDay(await dayReport()); } catch (e) { return null; } })(),
     stests: schoolTests().filter((x) => typeof x.score === 'number').slice(-20).map((x) => ({ d: new Date(testDay(x)).toISOString().slice(0, 10), score: x.score })),
     inst: isInstalled(), keep: persisted, ios: isIOS,
     ua: /Mobi|Android|iPhone/i.test(navigator.userAgent) ? 'phone' : /iPad|Tablet/i.test(navigator.userAgent) ? 'tablet' : 'computer',
@@ -5552,7 +5576,7 @@ async function pilotSync(force) {
   finally { syncing = false; }
 }
 setInterval(() => pilotSync(), 10 * 60000);
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { pilotSync(); if (KIDS.list.length > 1 && kidPickFresh()) kidPicked(); } }); // keeps the choice fresh while in use; never changes which child
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { const lt = ((local.log || [])[(local.log || []).length - 1] || {}).t || 0; pilotSync(lt > (local.syncAt || 0)); /* practised since the last sync: the parent link gets it now */ if (KIDS.list.length > 1 && kidPickFresh()) kidPicked(); } }); // keeps the choice fresh while in use; never changes which child
 
 /* ---------- back up and restore (until accounts) ----------
    Everything PrepBuddy keeps on this device in one file: progress, settings, textbooks, questions, notes,
@@ -10231,6 +10255,12 @@ async function renderParent() {
     <div class="pd-cal">${dMin.map((m, i) => `<i class="${m >= 20 ? 'a' : m > 0 ? 'b' : ''}" title="${new Date(t0 - (13 - i) * DAY).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })}: ${m} min"></i>`).join('')}</div>
     <p class="p3-sub" style="font-size:12px">${PD('Last 2 weeks · dark green 20 min or more, light green a little, empty none', '過去兩星期 · 深綠 20 分鐘或以上，淺綠少量，空白沒有練習')}</p></section>`;
   const hwN = (local.hw || []).filter((x) => (x.t || 0) > Date.now() - 7 * DAY).length;
+  // 8 Dec 2026 (Alicia): one permanent link a parent keeps; it shows today and this week from the child's last practice
+  const linkOK = !!(local.pilot && local.code && local.consent), pu = local.parentUrl ? location.origin + local.parentUrl : '';
+  const linkCard = `<section class="p3-card pd-link">${PH('🔗', PD('Parent link', '家長連結'))}
+    <p class="p3-sub">${linkOK ? PD(`Open ${esc(name)}’s report any time, on any phone. It shows today and this week, and updates after each practice. No app or login.`, `隨時在任何手機打開${esc(name)}的報告，顯示今天和本週，每次練習後更新，不用下載或登入。`) : PD('The parent link needs a family code. Add it in Settings.', '家長連結需要家庭代碼，請在設定中加入。')}</p>
+    ${linkOK ? (pu ? `<div class="pd-url" data-raw>${esc(pu)}</div><div class="pd-acts2"><button class="p3-fix" id="plOpen">${PD('Open', '打開')}</button><button class="p3-q" id="plCopy">${PD('Copy link', '複製連結')}</button><button class="p3-q" id="plWa">${PD('Send to my phone', '傳送到我的手機')}</button></div>
+      <button class="linkbtn pd-new" id="plNew">${PD('Make a new link (the old one stops working)', '製作新連結（舊連結會失效）')}</button>` : `<button class="p3-fix" id="plGet">${PD('Get the link', '取得連結')}</button>`) : ''}</section>`;
   const setCard = `<section class="p3-card">${PH('⚙️', PD('Settings', '設定'), `<span class="pd-lk">🔒 ${PD('PIN to change', '修改需密碼')}</span>`)}
     <div class="p3-row"><span class="p3-t"><b>${PD('Homework helper', '功課小幫手')}</b><small>${PD('Hints and step-by-step help, never the answer to copy', '提示和逐步引導，不會給答案照抄')}${hwOn() ? ` · ${hwN ? PD(`used ${hwN}× this week`, `本週用了 ${hwN} 次`) : PD('not used this week', '本週未有使用')}` : ''}</small></span><button class="switch ${hwOn() ? 'on' : ''}" id="pdHwSw" role="switch" aria-checked="${hwOn()}" aria-label="${PD('Allow the homework helper', '允許使用功課小幫手')}"><i></i></button></div>
     <div class="p3-row"><span class="p3-t"><b>${PD('Daily study time', '每日學習時間')}</b><small>${PD('Buddy plans each day to fit this', 'Buddy 會按這個時間安排每天的計劃')}</small></span><span class="pd-mins">${[20, 30, 45, 60].map((m) => `<button class="${dayMins() === m ? 'on' : ''}" data-pdmin="${m}">${m}</button>`).join('')}</span></div>
@@ -10241,7 +10271,7 @@ async function renderParent() {
   ${backTop({ name: 'progress' }, 'Progress')}
   <main class="pad stack g14 parentpage pd2" data-view="parent" data-raw style="flex:1">
     <div class="pd2-top"><h1 class="pagetitle" style="margin:0">${PD(`${esc(name)}’s week`, `${esc(name)}的一星期`)}</h1><span class="muted">${gradeNow() ? esc(gradeName(gradeNow())) + ' · ' : ''}${new Date(wk + DAY).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' })} – ${new Date(t0).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' })}</span></div>
-    <div class="p3">${weekCard2}<div class="p3-cols"><div>${attCard}${workCard}${testsCard2}</div><div>${habitCard}${setCard}</div></div></div>
+    <div class="p3">${weekCard2}<div class="p3-cols"><div>${linkCard}${attCard}${workCard}${testsCard2}</div><div>${habitCard}${setCard}</div></div></div>
   </main>`;
   document.getElementById('pdReport').onclick = () => reportDialog();
   { const sh = document.getElementById('wkShare'), cp = document.getElementById('wkCopy');
@@ -10253,6 +10283,15 @@ async function renderParent() {
   { const b = document.getElementById('pdBackup'); if (b) b.onclick = () => go({ name: 'settings', sec: 'backup' }); }
   { const b = document.getElementById('pdData'); if (b) b.onclick = () => go({ name: 'settings', sec: 'privacy' }); }
   { const b = document.getElementById('pdMarks'); if (b) b.onclick = async () => { await marksScreen(); go({ name: 'parent' }); }; }
+  { const getL = async (fresh, b) => { if (b) b.disabled = true;
+      try { const r = await pilotPost({ step: 'link', code: local.code, device: local.device, fresh: !!fresh }); local.parentUrl = r.url; saveLocal(); pilotSync(true); toast(fresh ? PD('New link made. The old one no longer works.', '已製作新連結，舊連結已失效。') : PD('Your link is ready', '連結已準備好')); renderParent(); }
+      catch (e) { if (b) b.disabled = false; toast(e.status === 0 || !navigator.onLine ? PD('You seem to be offline.', '你好像離線了。') : PD('Couldn’t make the link. Try again in a moment.', '暫時未能製作連結，請稍後再試。')); } };
+    const url = () => location.origin + local.parentUrl, g = (id) => document.getElementById(id);
+    if (g('plGet')) g('plGet').onclick = () => getL(false, g('plGet'));
+    if (g('plOpen')) g('plOpen').onclick = () => window.open(url(), '_blank');
+    if (g('plCopy')) g('plCopy').onclick = async () => { try { await navigator.clipboard.writeText(url()); toast(PD('Link copied', '已複製連結')); } catch (e) { toast(PD('Couldn’t copy', '無法複製')); } };
+    if (g('plWa')) g('plWa').onclick = () => window.open('https://wa.me/?text=' + encodeURIComponent(PD(`${name}’s PrepBuddy report: `, `${name}的 PrepBuddy 報告：`) + url()), '_blank');
+    if (g('plNew')) g('plNew').onclick = async () => { if (!(await pdPin())) return; if (!(await confirmLeave({ title: PD('Make a new link?', '製作新連結？'), body: PD('Anyone with the old link won’t be able to open it any more.', '持有舊連結的人將無法再打開。'), stay: PD('Cancel', '取消'), leave: PD('Make new link', '製作新連結'), yes: true }))) return; getL(true, g('plNew')); }; }
   window.scrollTo(0, 0);
 }
 
