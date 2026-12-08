@@ -9097,8 +9097,8 @@ async function renderProgress(PO = {}) {
     const workItems = ordered.filter((c) => !c.win).slice(0, 3).map((c) => { const tag = (/<em class="pv-tag[^"]*">([\s\S]*?)<\/em>/.exec(c.html) || [])[1] || '', title = (/<b data-raw>([\s\S]*?)<\/b>/.exec(c.html) || [])[1] || '', bt = /<button[^>]*data-pv="(\d+)"[^>]*>/.exec(c.html);
       return title ? `<div class="p3-row"><div class="p3-t"><b data-raw>${title}</b><small>${tag}</small></div>${bt ? `<button class="p3-fix" data-pv="${bt[1]}">${PT('Fix', '改正')}</button>` : ''}</div>` : ''; }).filter(Boolean);
     const kWork = `<section class="p3-card">${kh('🎯', PT('Work on next', '下一步要加強'), '', 'howWorkK')}${workItems.length ? workItems.join('') : `<p class="p3-sub">${PT('Practise a bit more and Buddy will spot what to work on.', '多練習一點，Buddy 就會找出要加強的地方。')}</p>`}</section>`;
-    const kSubj = subjBooks.length ? `<section class="p3-card">${kh('📚', PT('My subjects', '我的科目'), '', 'howSubjK')}${glance}
-      <div class="p2-key"><span><i class="s"></i>${PT('Strong', '掌握')}</span><span><i class="g"></i>${PT('Getting there', '漸入佳境')}</span><span><i class="b"></i>${PT('Started', '已開始')}</span></div></section>` : '';
+    const kSubj = subjBooks.length ? `<section class="p3-card">${kh('📚', PT('My subjects', '我的科目'), '', 'howSubjK')}${mapHTML}
+      <div class="p2-key"><span><i class="s"></i>${PT('Strong', '掌握')}</span><span><i class="g"></i>${PT('Getting there', '漸入佳境')}</span><span><i class="b"></i>${PT('Started', '已開始')}</span><span><i class="n"></i>${PT('Not yet', '未開始')}</span><span><i class="r"></i>${PT('Moved up this week', '本週進步')}</span></div></section>` : '';
     const kPar = PO.parent ? '' : `<button class="p3-card p3-par" data-p2par><span class="tqm-ic" aria-hidden="true">👪</span><span class="p3-t"><b>${PT('For parents', '家長專區')}</b><small>${PT('Reports, habits, is it working', '報告、習慣、成效')}</small></span><i aria-hidden="true">›</i></button>`;
     v2Body = `<div class="p3">${kWeek}<div class="p3-cols"><div>${kUp}${kTests}</div><div>${kWork}${kSubj}</div></div>${kPar}</div>`;
   }
@@ -9140,9 +9140,9 @@ async function renderProgress(PO = {}) {
       howWorkK: L([['🎯', 'The things Buddy noticed you find tricky.', 'Buddy 發現你覺得較難的地方。', 'He looks at how you answer, not just right or wrong.', '他會看你怎樣作答，不只是對錯。'],
         ['🔧', 'Tap Fix to practise exactly that.', '按「改正」就練習那一點。', 'Fixing these is the fastest way to get better.', '改正這些是進步最快的方法。'],
         ['✨', 'Only the top 3 are shown, most important first.', '只顯示最重要的 3 項。']]),
-      howSubjK: L([['📚', 'One bar for each of your subjects.', '每個科目一條長條。', 'Green is strong, yellow is getting there, light is started.', '綠色是掌握，黃色是漸入佳境，淺色是已開始。'],
-        ['🔢', 'The number is how many chapters you’ve started.', '數字是你已開始的章節數目。', 'For example 5/18 means 5 of 18 chapters.', '例如 5/18 即 18 章中的 5 章。'],
-        ['👆', 'Tap a subject to see every chapter by name.', '按一個科目，看每一章的名稱和程度。']]),
+      howSubjK: L([['🟩', 'Each box is one chapter of your book, numbered in order.', '每一格是課本的一章，按次序編號。', 'Green is strong, yellow is getting there, light is started, white is not started yet.', '綠色是掌握，黃色是漸入佳境，淺色是已開始，白色是未開始。'],
+        ['🏆', 'Your goal: make every box green!', '你的目標：把每一格都變成綠色！', 'Practise a chapter, fix its mistakes and pass its chapter test to turn it green.', '練習一章、改正錯題、通過章節測驗，就能變成綠色。'],
+        ['👆', 'Tap a box to see that chapter and what to do next.', '按一格，看看那一章和下一步做甚麼。']]),
       howGlance: L([['🙂', 'Buddy’s one-line verdict on your week.', 'Buddy 對你這星期的一句總結。', 'It weighs up how often you practised, what’s improving and what’s coming up.', '會綜合你練習的次數、進步的地方和快到的事情。'],
         ['✅', '<b>Going well</b>: something to be proud of.', '<b>做得好</b>：值得開心的事。', 'The strongest good news this week, like a subject that’s levelling up.', '本週最好的消息，例如某科程度上升。'],
         ['⚠️', '<b>Keep an eye on</b>: the one thing that needs you most.', '<b>要留意</b>：最需要你注意的一件事。', 'Usually a test that needs more work, or a subject that’s gone quiet.', '通常是需要多準備的測驗，或者很久沒練習的科目。'],
