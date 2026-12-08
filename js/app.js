@@ -1067,12 +1067,18 @@ let inflight = 0; const waiting = [];
 async function slot() { if (inflight < MAX_INFLIGHT) { inflight++; return; } await new Promise((r) => waiting.push(r)); inflight++; }
 function release() { inflight--; const n = waiting.shift(); if (n) n(); }
 const AI_TRACK = (path, body) => (['generate', 'verify', 'warm', 'snippets', 'chapters'].includes(path) ? null : `ai:${path}${body && body.step ? ':' + body.step : ''}${path === 'learn' && body && body.ask === undefined ? ':lesson' : ''}`);
+// 8 Dec 2026: when the server is failing (or the phone is offline), stop hammering it. After 3 failures in a row,
+// calls wait out a short pause (30 s) and fail straight away with the same friendly error, instead of ~30 calls in seconds.
+const API_BRK = { n: 0, until: 0, last: null };
 async function api(path, body) {
   if (TOURING) { const e = new Error('Paused during the tour.'); e.status = 503; e.tour = true; throw e; } // the tour never calls the AI
+  if (API_BRK.until > Date.now() && API_BRK.last) { const e = new Error(API_BRK.last.message); e.status = API_BRK.last.status; e.paused = true; throw e; }
   const f = gateApi(path, body);
   track(AI_TRACK(path, body));
   await slot();
-  try { const r = await apiOnce(path, body); if (f) meter(f); return r; } finally { release(); }
+  try { const r = await apiOnce(path, body); if (f) meter(f); API_BRK.n = 0; return r; }
+  catch (e) { if (e.status === 0 || e.status >= 500) { API_BRK.n++; API_BRK.last = e; if (API_BRK.n >= 3) { API_BRK.until = Date.now() + 30000; API_BRK.n = 0; } } throw e; }
+  finally { release(); }
 }
 // Like api(), but the reply streams in: onChunk(words) is called as they are written. Returns the final result.
 async function apiStream(path, body, onChunk) {
@@ -3315,7 +3321,7 @@ async function renderHome() {
   // Buddy's plan (if asked for today): the same shape as mission steps, so it looks and works the same
   const PP = todayPlan();
   const planSteps = PP ? PP.steps.map((st, k) => {
-    const b = st.bookId && books.find((y) => y.id === st.bookId), sj = b ? (b.subject ? subj(b.subject) : shortTitle(b.title)) : '';
+    const b = st.bookId && books.find((y) => y.id === st.bookId), sj = b ? (b.subject ? subjOf(b, books) : shortTitle(b.title)) : '';
     const us = (st.unitIds || []).length ? st.unitIds : null, mkN = mistakeCount();
     const chk = ['practise', 'chapter_test'].includes(st.action) && us ? { y: 'log', b: st.bookId, us }
       : st.action === 'mistakes' && mistakesIn(st.bookId) ? { y: 'mk', n: mistakesIn(st.bookId), k: Math.min(5, mistakesIn(st.bookId)) } : st.action === 'review' ? { y: 'rv' } : { y: 'none' };
@@ -3879,7 +3885,7 @@ async function renderHome() {
       // first tries in the last 2 weeks
       const seen = new Set(), FT = [];
       for (const e of local.log) { if (!e.q || !e.m || seen.has(e.q)) continue; seen.add(e.q); if (e.t >= wk2 && e.k !== 'mistakes' && e.k !== 'spaced' && QB.has(e.q)) FT.push(e); }
-      const sj = (b) => (b.subject ? subj(b.subject) : shortTitle(b.title));
+      const sj = (b) => (b.subject ? subjOf(b, books) : shortTitle(b.title));
       // 1. Buddy's mix-ups
       const ins = local.insights && local.insights.lang === LANG ? local.insights.list || [] : [];
       for (const m of ins.slice(0, 2)) { const qs = (m.ids || []).map((id) => QB.get(id)).filter(Boolean).map((x) => x.q); if (!qs.length) continue;
@@ -4814,7 +4820,7 @@ async function pilotGate() {
     document.getElementById('pgf').onsubmit = async (e) => {
       e.preventDefault();
       const c = inp.value.trim().toUpperCase();
-      if (!c) return inp.focus();
+      if (!c) { fail(PLT('Type your family code first.', '請先輸入家庭代碼。')); return inp.focus(); }
       ok.disabled = true; ok.textContent = PLT('Checking…', '檢查中…'); face('think'); speak(PLT('Let me check…', '讓我看看…'));
       try {
         const r = await pilotPost({ step: 'check', code: c, welcome: 1 });
@@ -4894,7 +4900,7 @@ function consentScreen() {
     ].filter(Boolean);
     $app.innerHTML = `<main class="pad pilotgate" data-raw style="flex:1">
       <div class="pg-box cs-box">
-        <div class="cs-head">${buddySVG('listen', 64)}<div><span class="pg-tag">${profileOn() ? C('Step 1 of 3 · for parents', '第 1 步，共 3 步 · 家長專用') : C('Step 1 of 2 · for parents', '第 1 步，共 2 步 · 家長專用')}</span><h1>${C('Before we start', '開始之前')}</h1></div></div>
+        <div class="cs-head">${buddySVG('listen', 64)}<div><span class="pg-tag">${profileOn() ? C('Step 1 of 2 · for parents', '第 1 步，共 2 步 · 家長專用') : C('Step 1 of 2 · for parents', '第 1 步，共 2 步 · 家長專用')}</span><h1>${C('Before we start', '開始之前')}</h1></div></div>
         <p>${C('Please ask a parent or guardian to read this and agree. It takes a minute.', '請家長或監護人閱讀並同意以下內容，只需一分鐘。')}</p>
         <div class="cs-list">${items.map(([i, h, t]) => `<details class="cs-item"><summary><span class="cs-ic" aria-hidden="true">${CS_ICON[i]}</span><b>${h}</b><span class="cs-more" aria-hidden="true">›</span></summary><p>${t}</p></details>`).join('')}</div>
         <p class="hint" style="margin:0;text-align:left">${C('Tap each line to read more.', '按每一行可看詳情。')}</p>
@@ -4935,6 +4941,10 @@ const gradeBand = () => { const g = gradeNow(); return !g ? '' : /^P[12]$/.test(
 const dayMins = () => local.dayMin || (isPrimaryKid() ? 30 : 45);
 // 7 Dec 2026: two modes, same design. Junior (P1–P3): stars and streaks everywhere. Senior (P4 and up): no star chips, bonus rows or streak pop-ups.
 // Parents can choose in Settings (local.look = 'jr' | 'sr'); otherwise it follows the grade.
+// 8 Dec 2026: a subject name for a book; when the child has two books of the same subject (P4 and P5 Maths),
+// the level is added so they can tell them apart: "Mathematics · P5".
+const subjOf = (b, books) => { const s = b.subject ? subj(b.subject) : b.title; if (!b.subject || !books) return s;
+  const same = books.filter((x) => !x.demo && x.subject && subj(x.subject) === s); return same.length > 1 && b.level ? `${s} · ${b.level}` : s; };
 const juniorLook = () => { if (local.look === 'jr') return true; if (local.look === 'sr') return false; const g = gradeNow(); return g ? /^P[123]$/.test(g) : isPrimaryKid(); };
 const hwOn = () => !local.hwOff; // 7 Dec 2026: parents can turn the homework helper off (parent dashboard)
 const isPrimaryKid = () => (profileOn() && gradeNow() ? gradeNow()[0] === 'P' : !!primaryCache);
@@ -4967,11 +4977,20 @@ function profileScreen({ first } = {}) {
   return new Promise((resolve) => {
     const C = (en, zh) => (LANG === 'zh' ? zh : en);
     const L = { grade: gradeNow(), pace: '', medium: '', goals: [], likes: '', vrate: '', ...(local.learner || {}) }; L.grade = gradeNow() || ''; L.mainGoal = myGoals().main || '';
+    // 8 Dec 2026: first run guesses the country from the phone's time zone (or the .sg address) instead of always Hong Kong,
+    // and keeps what's been filled in (setupDraft) so a refresh doesn't wipe it.
+    if (!L.country && first) { let tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+      L.country = /Singapore/.test(tz) || /\.sg$/.test(location.hostname) ? 'sg' : /Hong_Kong|Macau/.test(tz) ? 'hk' : /Paris/.test(tz) ? 'fr' : /Tokyo/.test(tz) ? 'jp' : 'intl'; }
+    const draft = first && local.setupDraft && Date.now() - local.setupDraft.at < 7 * DAY ? local.setupDraft : null;
+    if (draft) Object.assign(L, draft.L || {});
     // First run sets everything up front: the child's name, the details below, and stars on or off.
     // First run: four short pages (basics, school, reading aloud, goals) instead of one long one.
     let step = 1; const STEPS = 4;
     let nameV = local.name || '', starsV = starsOn(), starsSet = local.starsOn != null; // stars default on for primary grades
-    const keep = () => { const n = document.getElementById('pname'); if (n) nameV = n.value; const lk = document.getElementById('plikes'); if (lk) L.likes = lk.value; };
+    if (draft) { nameV = draft.name || nameV; if (draft.stars != null) { starsV = draft.stars; starsSet = true; } step = Math.min(STEPS, draft.step || 1); }
+    const saveDraft = () => { if (!first) return; local.setupDraft = { at: Date.now(), L: { ...L }, name: nameV, stars: starsSet ? starsV : null, step }; saveLocal(); };
+    const EXN = { sg: ['Wei Ling', '慧玲'], hk: ['Ka Yan', '嘉欣'], fr: ['Léa', 'Léa'], jp: ['Yui', '結衣'], intl: ['Sam', 'Sam'] };
+    const keep = () => { const n = document.getElementById('pname'); if (n) nameV = n.value; const lk = document.getElementById('plikes'); if (lk) L.likes = lk.value; saveDraft(); };
     const nav = document.getElementById('tabs'); if (first && nav) nav.style.display = 'none';
     if (first) document.body.dataset.tab = '';
     const GOALS = (g) => { const c = countryOf(L), T = [['tests', C('School tests and exams', '校內測驗及考試')]], H = [['habits', C('A regular study habit', '建立溫習習慣')]];
@@ -4987,10 +5006,10 @@ function profileScreen({ first } = {}) {
       if (first && !starsSet) starsV = /^P/.test(L.grade || '');
       $app.innerHTML = `<main class="pad ${first ? 'pilotgate' : 'stack g18'}" data-raw style="flex:1">
       <div class="${first ? 'pg-box cs-box compact' : 'stack g18'} prof-box${drawn ? ' noanim' : ''}">
-        <div class="cs-head">${buddySVG('happy', 64)}<div>${first ? `<span class="pg-tag">${local.pilot && !local.needProfile ? C('Step 2 of 3 · for parents', '第 2 步，共 3 步 · 家長專用') : C('For parents', '家長專用')}</span>` : ''}<h1 class="${first ? '' : 'pagetitle'}" style="margin:6px 0 0">${C('About your child', '關於你的孩子')}</h1></div></div>
+        <div class="cs-head">${buddySVG('happy', 64)}<div>${first ? `<span class="pg-tag">${local.pilot && !local.needProfile ? C(`Step 2 of 2 · page ${step} of ${STEPS}`, `第 2 步，共 2 步 · 第 ${step}／${STEPS} 頁`) : C('For parents', '家長專用')}</span>` : ''}<h1 class="${first ? '' : 'pagetitle'}" style="margin:6px 0 0">${C('About your child', '關於你的孩子')}</h1></div></div>
         <p data-st="1" style="margin:0;line-height:1.5;color:var(--text-2)">${C('Buddy uses this to talk, explain and set questions at the right level for your child. It stays on this device.', 'Buddy 會按這些資料，用適合孩子程度的方式講解和出題。資料只保存在這部裝置。')}</p>
         ${first ? `<section class="stack g10" data-st="1"><label for="pname"><b>${C('What’s your child’s name?', '孩子叫甚麼名字？')}</b></label>
-          <input id="pname" class="input" autocomplete="given-name" maxlength="30" placeholder="${C('e.g. Ka Yan', '例如：嘉欣')}" value="${esc(nameV)}">
+          <input id="pname" class="input" autocomplete="given-name" maxlength="30" placeholder="${C(`e.g. ${EXN[countryOf(L)][0]}`, `例如：${EXN[countryOf(L)][1]}`)}" value="${esc(nameV)}">
           <span class="hint" style="margin:0;text-align:left">${C('Buddy uses it to greet them. A first name or nickname is enough.', 'Buddy 會用來打招呼。名字或小名都可以。')}</span></section>` : ''}
         <section class="stack g10" data-st="1"><b>${C('Where do they go to school?', '孩子在哪裏上學？')}</b>
           <div class="prof-country">${Object.entries(COUNTRIES).map(([k, x]) => `<button class="fchip ${countryOf(L) === k ? 'on' : ''}" data-country="${k}" aria-pressed="${countryOf(L) === k}"><span aria-hidden="true">${x.flag}</span> ${C(x.en, x.zh)}</button>`).join('')}</div>
@@ -5043,6 +5062,7 @@ function profileScreen({ first } = {}) {
         sv.parentElement.insertAdjacentHTML('beforebegin', `<div class="prof-dots" aria-label="${C(`Page ${step} of ${STEPS}`, `第 ${step} 頁，共 ${STEPS} 頁`)}">${Array.from({ length: STEPS }, (_, k) => `<i class="${k < step ? 'on' : ''}"></i>`).join('')}<span>${step > 1 ? C('Optional · you can skip', '可略過') : ''}</span></div>`);
         const pb = document.getElementById('pback'); if (pb) pb.onclick = () => { keep(); step--; draw(); window.scrollTo(0, 0); };
       }
+      if (first) { saveDraft(); const pn = document.getElementById('pname'); if (pn) pn.oninput = () => { nameV = pn.value; saveDraft(); }; }
       const likes = document.getElementById('plikes') || { value: L.likes || '' };
       const redraw = () => { keep(); const nk = document.getElementById('pnick'); if (nk) KID.nick = nk.value.trim().slice(0, 12); const y = window.scrollY; draw(); window.scrollTo(0, y); };
       $app.querySelectorAll('[data-g]').forEach((b) => (b.onclick = () => { L.likes = likes.value; L.grade = b.dataset.g; redraw(); }));
@@ -5064,7 +5084,7 @@ function profileScreen({ first } = {}) {
         { const nk = document.getElementById('pnick'); if (nk) KID.nick = nk.value.replace(/[<>]/g, '').trim().slice(0, 12); }
         if (L.mainGoal) { const MG = myGoals(); MG.main = L.mainGoal; if (L.mainGoal === 'long' && !(MG.longs || []).length) MG.longs = [{ subj: null, target: 6.7 }]; local.mygoals = MG; }
         local.learner = { grade: L.grade, country: countryOf(L), at: Date.now(), pace: L.pace || '', medium: L.medium || '', zhLang: L.zhLang || '', explain: L.explain || '', voices: L.voices || {}, vrate: L.vrate || '', autoread: L.autoread || '', goals: L.goals, likes: likes.value.replace(/[<>]/g, '').trim().slice(0, 80) };
-        delete local.needProfile; saveLocal(); track('profile'); kidMeta();
+        delete local.needProfile; delete local.setupDraft; saveLocal(); track('profile'); kidMeta();
         if (first && nav) nav.style.display = '';
         if (first) $app.innerHTML = `<main class="pad" style="flex:1"></main>`;
         resolve(true);
@@ -5236,7 +5256,7 @@ const waitFor = (sel, ms = 2500) => new Promise((res) => {
 function coachTour(steps, done) {
   return new Promise((resolve) => {
     const C = (en, zh) => (LANG === 'zh' ? zh : en);
-    let k = 0, el = null, alive = true, raf = 0, gen = 0;
+    let k = Math.max(0, Math.min(steps.length - 1, coachTour.start || 0)), el = null, alive = true, raf = 0, gen = 0; coachTour.start = 0; while (k > 0 && !steps[k].go && !steps[k].run) k--; // 8 Dec: a first tour resumes where it stopped (at a step that sets up its own screen)
     const ov = document.createElement('div'); ov.className = 'cmk'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
     ov.innerHTML = `<div class="cmk-dim"></div><div class="cmk-hole" id="cmk-hole"></div><div class="cmk-tip" id="cmk-tip" aria-live="polite"></div>`;
     document.body.appendChild(ov);
@@ -5257,8 +5277,9 @@ function coachTour(steps, done) {
       tip.style.left = `${left}px`; tip.style.top = `${top}px`;
     };
     const later = () => { if (!raf) raf = requestAnimationFrame(place); };
+    const onStep = coachTour.onStep; coachTour.onStep = null;
     const show = async (dir = 1) => {
-      const my = ++gen, x = steps[k];
+      const my = ++gen, x = steps[k]; if (onStep) onStep(k);
       tip.classList.add('out');
       if (x.run || x.go) { hole.style.display = 'none'; dim.style.display = 'block'; }
       if (x.run) await x.run();
@@ -5300,12 +5321,17 @@ async function quickTour(replay) {
     { go: 'progress', sel: tab('progress'), t: C('Progress', '進度'), d: C('How you’re doing each week. Parents can open the parent dashboard from here or from Settings.', '每週的學習情況。家長可以在這裏或「設定」打開家長主頁。') },
     { go: 'home', t: C('Ask me any time', '隨時問我'), d: C('Stuck on a question? Tap my round button in the corner. Ready? Let’s start with today’s plan.', '遇到不明白的題目？按角落的圓形按鈕問我。準備好了嗎？由今日計劃開始吧！'), cta: C('Let’s go', '開始') },
   ];
-  await coachTour(steps, (how, k) => { local.toured = Date.now(); saveLocal(); track(replay ? 'tour_replay' : how === 'done' ? 'tour_done' : `tour_skip:${k}`); });
+  await coachTour(steps, (how, k) => { local.toured = Date.now(); delete local.tourStep; delete local.tourBreaks; saveLocal(); track(replay ? 'tour_replay' : how === 'done' ? 'tour_done' : `tour_skip:${k}`); });
   go({ name: 'home' });
 }
 // The full tour, on the real screens, using a small sample book (removed at the end) so every feature can be shown.
 async function startTour(replay) {
   if (replay !== 'full') return quickTour(replay);
+  // 8 Dec 2026: a first tour that was closed partway resumes at the step it reached; closed a second time, it counts
+  // as seen (it can be replayed from Settings) instead of starting again from 1 of 31.
+  if (!local.toured) { const at = local.tourStep || 0;
+    if (at > 0) { local.tourBreaks = (local.tourBreaks || 0) + 1; if (local.tourBreaks >= 2) { local.toured = Date.now(); delete local.tourStep; saveLocal(); return; } coachTour.start = at; }
+    coachTour.onStep = (k) => { local.tourStep = k; saveLocal(); }; }
   const C = (en, zh) => (LANG === 'zh' ? zh : en);
   const lt = (f) => (locked(f) ? ` <span class="tr-lock">🔒 ${TIERS[nextPlanFor(f)].name}</span>` : '');
   const tab = (k) => `[data-tabgo="${k}"]`;
@@ -5345,7 +5371,7 @@ async function startTour(replay) {
     { go: 'progress', sel: '#helperFab', skipIfMissing: true, t: C('Ask Buddy any time', '隨時問 Buddy'), d: C('On any screen, tap here to ask a question, get study advice, or find your way around.', '在任何頁面按這裏，都可以發問、取得溫習建議，或問怎樣使用。') },
     { go: 'home', t: C('Now add your own textbook!', '現在加入你自己的課本！'), d: C('The sample book goes away now. Search for your textbook, then start its first chapter. You can replay this tour in Settings.', '示範課本現在會移除。搜尋你的課本，然後開始第一章。你可以在設定中再看一次導覽。'), face: 'done', cta: C('Let’s go!', '開始吧！') },
   ];
-  await coachTour(steps, (how, k) => { local.toured = Date.now(); saveLocal(); track(replay ? 'tour_replay' : how === 'done' ? 'tour_done' : `tour_skip:${k}`); });
+  await coachTour(steps, (how, k) => { local.toured = Date.now(); delete local.tourStep; delete local.tourBreaks; saveLocal(); track(replay ? 'tour_replay' : how === 'done' ? 'tour_done' : `tour_skip:${k}`); });
   S = null; pick = { bookId: null, ids: new Set() };
   await removeDemo();
   go({ name: 'home' });
@@ -5355,11 +5381,12 @@ async function startTour(replay) {
    On phones, pulling the page down reloads it. While a set or test is open we (1) switch off pull-to-refresh,
    (2) ask the browser to warn before leaving (laptops and Android), and (3) keep a copy of the set in this tab,
    so after a reload anyway (iPhone ignores the warning) the student can carry on where they were. */
-const RESUME_KEY = 'prepbuddy.resume';
+// 8 Dec 2026: kept in localStorage (per child) for 6 hours, so it also survives the app being closed, not just a reload
+const RESUME_KEY = 'prepbuddy.resume', resumeKey = () => `${RESUME_KEY}:${(typeof KID !== 'undefined' && KID && KID.id) || 'x'}`;
 function saveResume() {
   try {
-    if (S && S.qs && S.qs.length && !TOURING && !(S.book && S.book.demo) && inSession()) sessionStorage.setItem(RESUME_KEY, JSON.stringify({ at: Date.now(), S: { ...S, waiting: false, generating: false, error: null, pending: 0 } }, (k, v) => (v instanceof Set ? { __set: [...v] } : v instanceof Map ? { __map: [...v] } : v)));
-    else if (!inSession()) sessionStorage.removeItem(RESUME_KEY);
+    if (S && S.qs && S.qs.length && !TOURING && !(S.book && S.book.demo) && inSession()) localStorage.setItem(resumeKey(), JSON.stringify({ at: Date.now(), S: { ...S, waiting: false, generating: false, error: null, pending: 0 } }, (k, v) => (v instanceof Set ? { __set: [...v] } : v instanceof Map ? { __map: [...v] } : v)));
+    else if (!inSession() && !resumeOffering) localStorage.removeItem(resumeKey());
   } catch (e) {}
 }
 setInterval(() => { saveResume(); document.documentElement.classList.toggle('insession', !!inSession() && !TOURING); }, 1500);
@@ -5368,16 +5395,19 @@ window.addEventListener('beforeunload', (e) => {
   saveResume();
   if (inSession() && !TOURING) { e.preventDefault(); e.returnValue = ''; return ''; }
 });
+let resumeOffering = false;
 async function offerResume() {
   let r = null;
-  try { r = JSON.parse(sessionStorage.getItem(RESUME_KEY) || 'null', (k, v) => (v && v.__set ? new Set(v.__set) : v && v.__map ? new Map(v.__map) : v)); } catch (e) {}
-  sessionStorage.removeItem(RESUME_KEY);
-  if (!r || !r.S || Date.now() - r.at > 2 * 3600e3 || inSession()) return;
+  try { r = JSON.parse(localStorage.getItem(resumeKey()) || sessionStorage.getItem(RESUME_KEY) || 'null', (k, v) => (v && v.__set ? new Set(v.__set) : v && v.__map ? new Map(v.__map) : v)); } catch (e) {}
+  try { sessionStorage.removeItem(RESUME_KEY); } catch (e) {}
+  if (!r || !r.S || Date.now() - r.at > 6 * 3600e3 || inSession()) { try { localStorage.removeItem(resumeKey()); } catch (e) {} return; }
   const left = r.S.qs.length - (r.S.i || 0);
-  if (left <= 0) return;
+  if (left <= 0) { try { localStorage.removeItem(resumeKey()); } catch (e) {} return; }
   const C = (en, zh) => (LANG === 'zh' ? zh : en);
   // confirmLeave: true = the right-hand button
-  const ok = await confirmLeave({ yes: true, title: C('Carry on where you left off?', '繼續剛才的練習？'), body: C(`The page reloaded in the middle of “${r.S.title || 'your set'}”. You were on question ${(r.S.i || 0) + 1} of ${r.S.qs.length}.`, `頁面在「${r.S.title || '練習'}」途中重新載入。你做到第 ${(r.S.i || 0) + 1} 題（共 ${r.S.qs.length} 題）。`), stay: C('Start fresh', '重新開始'), leave: C('Carry on', '繼續') });
+  resumeOffering = true;
+  const ok = await confirmLeave({ yes: true, title: C('Carry on where you left off?', '繼續剛才的練習？'), body: C(`You stopped in the middle of “${r.S.title || 'your set'}”. You were on question ${(r.S.i || 0) + 1} of ${r.S.qs.length}. Your answers so far are saved.`, `你在「${r.S.title || '練習'}」途中停了下來，做到第 ${(r.S.i || 0) + 1} 題（共 ${r.S.qs.length} 題）。之前的答案已經儲存。`), stay: C('Not now', '稍後再說'), leave: C('Carry on', '繼續') });
+  resumeOffering = false; try { localStorage.removeItem(resumeKey()); } catch (e) {}
   if (!ok) return;
   S = r.S; S.times = S.times || [];
   if (S.target && S.qs.length < S.target) topUp(S);
@@ -6880,7 +6910,7 @@ async function renderCards(bookId, only) {
     const deck = res.filter((r) => r.status === 'fulfilled').flatMap((r) => r.value);
     if (!deck.length) {
       const e = (res.find((r) => r.status === 'rejected') || {}).reason || {};
-      $app.querySelector('main').innerHTML = `<h1 class="display" style="margin:0;font-size:22px">Couldn’t make flashcards</h1><p style="margin:0;line-height:1.5;max-width:320px">${esc(notesError(e))}</p><button class="btn" id="again" style="max-width:320px">Try again</button>`;
+      $app.querySelector('main').innerHTML = `<h1 class="display" style="margin:0;font-size:22px">Couldn’t make flashcards</h1><p style="margin:0;line-height:1.5;max-width:320px">${esc(notesError(e).replace('make notes', 'make flashcards'))}</p><button class="btn" id="again" style="max-width:320px">Try again</button>`;
       document.getElementById('again').onclick = () => renderCards(bookId);
       return;
     }
@@ -6961,7 +6991,7 @@ function sampleReportURL() {
 async function reportExtras(books, gs) {
   const now = Date.now(), wk = now - 7 * DAY, t0 = dayStart();
   const week = local.log.filter((e) => e.t >= t0 - 6 * DAY);
-  const sname = (b) => (b.subject ? subj(b.subject) : b.title);
+  const sname = (b) => subjOf(b, books);
   // what PrepBuddy did this week
   const dw = {
     q: week.length,
@@ -8394,7 +8424,7 @@ async function renderProgress(PO = {}) {
   const MB = new Map(); for (const b of books) MB.set(b.id, await bookMastery(b));
   const GS = await gsData().catch(() => null);
   const t0 = dayStart(), now = Date.now();
-  const sname = (b) => (b.subject ? subj(b.subject) : b.title);
+  const sname = (b) => subjOf(b, books);
   const chName = (u) => shortTitle(u.title);
   const acts = []; // [run] for every button on the page, bound by index
   const btn = (label, run, cls = 'pv-btn') => { acts.push(run); return `<button class="${cls}" data-pv="${acts.length - 1}">${label}</button>`; };
@@ -10371,7 +10401,7 @@ async function testWizard(mode = 'test') {
       const sel = (k) => (k === (st.kind === 'dict' ? 'dict' : st.b ? 'b:' + st.b : st.subj ? 's:' + st.subj : '') ? ' on' : '');
       const T = (key, attr, icon, t, sub) => `<button class="tw-tile${sel(key)}" ${attr}>${icon}<b data-raw>${esc(t)}</b>${sub ? `<span data-raw>${esc(sub)}</span>` : ''}</button>`;
       body = `<h2 class="tw-q">${st.kind === 'dict' ? PT('Add a dictation', '加入默書') : PT('Add a test', '加入測驗')}</h2>${st.kind === 'dict' ? `<h3 class="tw-h3">${PT('Which language?', '哪一種語言？')}</h3>` : `<h3 class="tw-h3">${PT('What’s it on?', '哪一科？')}</h3><div class="tw-grid">
-        ${books.map((b) => T('b:' + b.id, `data-twb="${esc(b.id)}"`, subjectTile(b.subject, 40, b.title), b.subject || shortTitle(b.title), '')).join('')}
+        ${books.map((b) => T('b:' + b.id, `data-twb="${esc(b.id)}"`, subjectTile(b.subject, 40, b.title), b.subject ? subjOf(b, books) : shortTitle(b.title), '')).join('')}
 </div>`}
         ${st.kind === 'dict' ? `<div class="tw-pills tw-lang">${DICT_LANGS.slice(0, 2).map((x) => `<button class="tw-pill${st.lang === x[0] ? ' on' : ''}" data-twl="${x[0]}">${LANG === 'zh' ? x[1] : x[2]}</button>`).join('')}</div>` : ''}
         <h3 class="tw-h3">${PT('When is it?', '甚麼時候？')}</h3>
@@ -10612,7 +10642,7 @@ async function renderMistakes(tab, openBook) {
   subjects.forEach((x) => { x.n = x.chs.reduce((t, c) => t + c.g.items.length, 0); x.often = x.chs.reduce((t, c) => t + c.g.items.filter((i) => i.m.n > 1).length, 0); x.chs.sort((p, q) => q.g.items.length - p.g.items.length); });
   subjects.sort((p, q) => q.n - p.n);
   const open = subjects.length === 1 ? subjects[0] : subjects.find((x) => x.book.id === openBook);
-  const sname = (bk) => (bk.subject ? subj(bk.subject) : bk.title);
+  const sname = (bk) => subjOf(bk, subjects.map((x) => x.book));
   const chRow = ({ g, gi }) => { const often = g.items.filter((i) => i.m.n > 1).length; return `<details class="mk-ch"><summary>
       <span class="mk-count ${tab === 'done' ? 'ok' : ''}">${g.items.length}</span>
       <span class="mk-gt"><b data-raw>${esc(g.unit ? shortTitle(g.unit.title) : '')}</b><span class="muted">${often ? `${often} ${zh ? '題錯了多次' : 'missed more than once'} · ` : ''}${zh ? '最近' : 'latest'} ${esc(agoText(Math.max(...g.items.map((i) => (tab === 'done' ? i.m.doneAt || i.m.t : i.m.t)))))}</span></span>
@@ -11167,10 +11197,9 @@ function renderWaiting() {
   if (failed) {
     $app.innerHTML = `${top}
   <main class="pad stack g18" style="flex:1;justify-content:center;text-align:center;align-items:center">
-    <h1 class="display" style="margin:0;font-size:22px">${e ? 'Couldn’t make questions' : 'No more questions right now'}</h1>
-    <p style="margin:0;line-height:1.5;max-width:320px">${esc(e ? e.message : 'Try this chapter again in a moment.')}</p>
-    <button class="btn" id="retry" style="max-width:320px">Try again</button>
-    ${S.qs.length ? '<button class="btn ghost" id="finish">See my results</button>' : '<button class="btn ghost" id="home">Back</button>'}
+    <h1 class="display" style="margin:0;font-size:22px">${S.answers.length ? 'That’s all for now' : e ? 'Couldn’t make questions' : 'No more questions right now'}</h1>
+    <p style="margin:0;line-height:1.5;max-width:320px">${e && e.status === 0 ? 'You seem to be offline. Check your internet, then try again.' : e ? 'Buddy couldn’t write more questions just now. Try again in a moment.' : 'Try this chapter again in a moment.'}${S.answers.length ? ` You answered ${S.answers.length}.` : ''}</p>
+    ${S.qs.length ? `<button class="btn" id="finish" style="max-width:320px">See my results</button><button class="btn ghost" id="retry" style="max-width:320px">Try for more questions</button>` : '<button class="btn" id="retry" style="max-width:320px">Try again</button><button class="btn ghost" id="home">Back</button>'}
   </main>`;
   } else {
     const where = S.mode === 'drill' ? 'New questions on the ideas you missed' : S.units ? S.units.map((u) => u.title).join(', ') : '';
