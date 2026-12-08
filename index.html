@@ -6244,6 +6244,10 @@ main:is([data-view="practice"],[data-view="settings"]) .quick.pr-q{grid-auto-row
 /* 8 Dec: every tile on Practice and Settings is the same height (the taller size) */
 main:is([data-view="practice"],[data-view="settings"]) .quick.pr-q{grid-auto-rows:1fr!important}
 main:is([data-view="practice"],[data-view="settings"]) .pr-q .qtile{min-height:100px!important}
+/* 8 Dec: chapter sheet shows the plan's numbers (now, goal, time, steps) */
+.cs3-pstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.cs3-pstats>div{background:#fff;border:1.5px solid #EFD9A6;border-radius:12px;padding:7px 4px;text-align:center}
+.cs3-pstats b{display:block;font:800 16px var(--ui);color:#1B2559}.cs3-pstats span{font-size:11.5px;color:#7A6A45}
 </style>
 </head>
 <body>
