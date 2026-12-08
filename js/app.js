@@ -4846,7 +4846,7 @@ async function pilotWelcome() {
   if (!local.toured) await startTour('full'); // new families get the full guided tour; the quick one is in Settings
 }
 // A child with no books gets PrepBuddy's free starter books for their grade (e.g. P4 English, Maths and Science),
-// or every starter book as samples when their grade has none yet, once, so they can start straight away.
+// or, when their grade has none yet, the library's books for that grade (never another grade's), once, so they can start straight away.
 // Books they remove later are not added back.
 async function preloadStarters() {
   if (local.preloaded) return;
@@ -4854,7 +4854,9 @@ async function preloadStarters() {
   if ((await getBooks()).length) { local.preloaded = Date.now(); saveLocal(); return; }
   let list = [];
   // the starter books for the child's grade; if there are none yet for that grade, all the starter books as samples
-  try { const all = (await getCatalog()).filter((b) => b.starter); list = all.filter((b) => String(b.level).toUpperCase() === g); if (!list.length) list = all; } catch (e) { return; }
+  try { const all = (await getCatalog()).filter((b) => b.starter); list = all.filter((b) => String(b.level).toUpperCase() === g);
+    // 8 Dec: no starter books for this grade -> the library's books for the grade instead, never another grade's books
+    if (!list.length) list = (await getCatalog()).filter((b) => String(b.level).toUpperCase() === g).slice(0, 3); } catch (e) { return; }
   if (!list.length) return;
   const C = (en, zh) => (LANG === 'zh' ? zh : en);
   const nav = document.getElementById('tabs'); if (nav) nav.style.display = 'none';
@@ -6049,6 +6051,7 @@ function askPin(purpose) {
     box.innerHTML = `<div class="cdlg rdlg pin-dlg" role="dialog" aria-modal="true" aria-labelledby="pn-t" data-raw>
       <b id="pn-t">${has ? ST('Parent PIN', '家長密碼') : ST('Set a parent PIN', '設定家長密碼')}</b>
       <span>${esc(purpose)}</span>
+      ${has ? '' : local.code ? `<input id="pn-fc" class="input" autocomplete="off" autocapitalize="characters" placeholder="${ST('Family code', '家庭代碼')}" aria-label="${ST('Family code from your invite', '邀請中的家庭代碼')}"><span class="hint" style="margin-top:-4px">${ST('First, the family code from your invite, so only a parent can set this. Then choose a 4-digit PIN.', '先輸入邀請中的家庭代碼，確保只有家長可以設定。')}</span>` : `<input id="pn-fc" class="input" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="${ST('Your year of birth', '你的出生年份')}" aria-label="${ST('Parent’s year of birth', '家長的出生年份')}"><span class="hint" style="margin-top:-4px">${ST('A quick grown-up check before you set the PIN.', '設定密碼前的家長確認。')}</span>`}
       <input id="pn-in" class="input pin-in" inputmode="numeric" autocomplete="off" maxlength="4" pattern="[0-9]*" placeholder="••••" aria-label="${ST('4-digit PIN', '4 位數密碼')}">
       ${has ? '' : `<input id="pn-in2" class="input pin-in" inputmode="numeric" autocomplete="off" maxlength="4" pattern="[0-9]*" placeholder="${ST('Again', '再輸入一次')}" aria-label="${ST('Repeat the PIN', '再輸入密碼')}"><span class="hint">${ST('Only parents should know this. It’s needed to approve rewards and change them.', '只有家長應該知道這個密碼，批准和修改獎勵時需要用到。')}</span>`}
       <p class="pin-err" id="pn-err" role="alert"></p>
@@ -6068,12 +6071,17 @@ function askPin(purpose) {
         L.n++; if (L.n >= 5) { L.n = 0; L.until = Date.now() + 10 * 60000; } saveLocal();
         err.textContent = ST('That PIN isn’t right.', '密碼不正確。'); inp.value = ''; return;
       }
+      { // 8 Dec: the first PIN needs a grown-up check, so a child can't set it and lock the parent out
+        const fc = String((box.querySelector('#pn-fc') || {}).value || '').trim().toUpperCase().replace(/[\s-]/g, '');
+        if (local.code) { if (fc !== String(local.code).toUpperCase().replace(/[\s-]/g, '')) { err.textContent = ST('That family code isn’t right. Ask a parent.', '家庭代碼不正確，請問家長。'); return; } }
+        else { const y = +fc, now = new Date().getFullYear(); if (!(y >= 1930 && y <= now - 18)) { err.textContent = ST('Ask a parent to set the PIN.', '請家長設定密碼。'); return; } }
+      }
       if (v !== box.querySelector('#pn-in2').value.trim()) { err.textContent = ST('The two PINs don’t match.', '兩次輸入的密碼不一樣。'); return; }
       local.pin = v; local.pinAt = Date.now(); saveLocal(); done(true);
     };
     box.querySelector('#pn-ok').onclick = ok;
     box.querySelectorAll('.pin-in').forEach((x) => (x.onkeydown = (e) => { if (e.key === 'Enter') ok(); }));
-    inp.focus();
+    (box.querySelector('#pn-fc') || inp).focus();
   });
 }
 
