@@ -6247,6 +6247,14 @@ main:is([data-view="practice"],[data-view="settings"]) .quick.pr-q{grid-auto-row
 .tq-n.todo.pick .tq-dot svg{filter:brightness(0) invert(1)}
 .tq-n.todo.pick .tq-s{display:block!important}
 .tq-n.todo .tq-c{cursor:pointer}
+/* 8 Dec: plan icons use the same coloured icon tiles as Practice and Get test-ready; tap to open a task */
+.tq-n .tq-dot.tl{background:none!important;box-shadow:none!important;border:0!important;padding:0!important}
+.tq-n .tq-dot.tl .atile{width:36px!important;height:36px!important;border-radius:11px!important;box-shadow:0 0 0 2.5px #FFF8E8,0 2px 0 rgba(120,80,10,.12)}
+.tq-n .tq-dot.tl .atile svg{width:20px!important;height:20px!important}
+.tq-why{display:none;font-size:13px;line-height:1.4;color:#5A5040;background:#FFFBF0;border:1px solid #F1E2BE;border-radius:10px;padding:6px 9px;margin:2px 0 2px}
+.tq-n.open .tq-s,.tq-n.open .tq-why{display:block!important}
+.tq-n.todo.open .tq-c{border-color:#C9B27A;box-shadow:0 3px 0 #EAD9AE}
+.tq-n.todo.pick.open .tq-c{border-color:#26357A}
 </style>
 </head>
 <body>
