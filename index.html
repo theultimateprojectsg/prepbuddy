@@ -1882,7 +1882,7 @@ button.chip{background:#fff;border:1px solid var(--line);color:var(--ink);cursor
 @keyframes skcin{from{opacity:0}to{opacity:1}}
 @keyframes skspark{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(var(--dx),var(--dy))}}
 @media (prefers-reduced-motion:reduce){.sk-flame svg,.skc .big,.skc .big svg,.skc .spark{animation:none!important}}
-@media (max-width:600px){.sk-flame{width:26px;height:32px}.gr-sk-n b{font-size:22px}.sk-next{display:none}.skc .num{font-size:60px}}
+@media (max-width:600px){.sk-flame{width:26px;height:32px}.gr-sk-n b{font-size:22px}.skc .num{font-size:60px}}
 
 /* streak number with "day streak" beside it */
 .gr-sk-n{flex-direction:row!important;align-items:baseline;gap:7px}
@@ -3331,7 +3331,7 @@ body[data-tab=""] #app,body:has(#tabs[style*="display: none"]) #app{margin-left:
 .td-kinds button.on .td-kic{background:#FFFFFF}
 .td-opt{font-weight:500;color:var(--muted);font-size:12.5px}
 .td-aims{display:grid!important;grid-template-columns:repeat(5,1fr);gap:6px}.td-aims button{min-height:44px;font-weight:700}
-@media (max-width:600px){.tdlg .td-two{grid-template-columns:1fr!important}.tdlg .td-two>div:nth-child(2){order:-1}}
+@media (max-width:600px){.tdlg .td-two{grid-template-columns:1fr!important}}
 /* Welcome card on phones: shorter. Streak on one row (small flame and count, then the week), smaller Buddy, less padding */
 @media (max-width:1023.98px){
   .today .gr-hero{padding:14px 16px 12px!important;gap:6px!important}
@@ -5258,7 +5258,7 @@ main.qpaper{background-image:none!important;background-color:transparent!importa
 @media (min-width:1024px){ .td-mods{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:start;gap:20px} .td-plan .ms-card{margin:0} }
 .ms-est .ms-n{margin-right:6px;padding-right:8px;border-right:1px solid #D6DEF5}
 .td-ed{position:relative}.td-ed .mo-x{position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:50%;border:0;background:#EEF1F7;color:var(--ink);font-size:15px;display:grid;place-items:center;cursor:pointer}
-@media (max-width:420px){.td-plan .ms-head h2{font-size:19px!important}.td-plan .ms-head h2 .info-btn{display:none!important}.td-plan .ms-head{gap:8px}}
+@media (max-width:420px){.td-plan .ms-head h2{font-size:19px!important}.td-plan .ms-head{gap:8px}}
 /* Today as a quest (4 Dec 2026) */
 .today .gr-hero{display:none!important}
 .tq-hero{position:relative;border-radius:26px;padding:18px 16px 16px;background:radial-gradient(120% 90% at 0% 0%,#FFF1C9 0%,#FFE4A3 45%,#FFD27A 100%);border:1.5px solid #F2CF6A;overflow:hidden;box-shadow:0 10px 26px rgba(200,140,20,.16)}
@@ -5673,7 +5673,6 @@ body.fb-min main.qpaper{padding-bottom:calc(150px + env(safe-area-inset-bottom))
 @media (max-width:600px){
   .tq-path{padding:12px 12px 10px!important}
   .tq-ph b{font-size:19px!important}
-  .tq-any{display:none!important}
   .tq-prog{margin:8px 0 10px!important;height:6px!important}
   .tq-list{gap:8px!important}
   .tq-list::before,.tq-list .tq-n::before{left:14px!important}
