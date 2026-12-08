@@ -902,7 +902,7 @@ async function stepPreview(book, c, step) {
       : PT(`${n} question${n === 1 ? '' : 's'} · about ${mins} min`, `${n} 題 · 約 ${mins} 分鐘`);
     const look = { practise: step.diff ? ['💪', 'hard'] : ['✏️', 'prac'], mistakes: ['🔧', 'fix'], check: ['🔁', 'chk'], review: ['🗓️', 'rev'] }[step.kind] || ['✏️', 'prac'];
     // 8 Dec 2026 (Alicia): a quick multiple-choice set for a review on the phone (P1–P2 already get multiple choice)
-    const quickOK = step.kind === 'practise' && !step.wr && !step.diff && gradeBand() !== 'p12';
+    const quickOK = false; // 8 Dec 2026 (Alicia): quick multiple choice lives only on Practice → Quick quiz, not on plan or chapter sets
     const box = document.createElement('div'); box.className = 'cdlg-wrap';
     // 3 Dec 2026 (Philip): the same look as the question card: a subject strip, Buddy saying what's next, small pills
     const info = step.kind === 'review' ? {} : upInfo(book, c, step), lv = Math.max(1, Math.min(4, 2 + levelShift(book.id, c.unit.id)));
@@ -966,7 +966,7 @@ async function boostSession(book, c0 = null, step0 = null, plan = false, testId 
     if (!mine.length) return startReview('spaced', null, 10);
     S = newSession({ mode: 'spaced', title: `${PT('Review', '溫習')} · ${shortTitle(c.unit.title)}`, qs: shuffle(mine.map((x) => shuffleOptions(x.q))), target: mine.length }); return renderQuestion(); }
   const qs = await getPractice(book.id, c.unit.id), now = Date.now();
-  const quick = local.quickMcq && step.kind === 'practise' && !step.wr && !step.diff && gradeBand() !== 'p12';
+  const quick = false; // full mix here; Practice → Quick quiz is the multiple-choice-only set
   const again = step.diff ? [] : shuffle(qs.filter((q) => { const st = local.stats[q.id]; return st && (!quick || bankChoice(q)) && (st.due <= now || (st.last || 0) < 1); })).slice(0, 6).map(shuffleOptions);
   await startUnits(book, [c.unit], Math.max(6, 10 - again.length), step.wr ? { diff: 'hard', types: 'written' } : step.diff ? { diff: step.diff } : quick ? { types: 'mcq' } : {});
   if (S && again.length) {
