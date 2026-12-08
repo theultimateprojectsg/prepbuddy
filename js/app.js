@@ -897,7 +897,7 @@ async function stepPreview(book, c, step) {
     const rvN = step.kind === 'review' ? dueN : 0;
     const K = { practise: [step.diff ? PT('Harder questions', '較深題目') : PT('Practice', '練習'), 10], mistakes: [PT('Fixing mistakes', '改正錯題'), Math.min(30, c.open || 3)],
       check: [PT('“Still there?” check', '「還記得嗎？」檢查'), 6], review: [PT('Review', '溫習'), Math.max(1, Math.min(10, rvN || c.due || 10))] }[step.kind] || [PT('Practice', '練習'), 10];
-    const n = K[1], mins = Math.max(5, Math.round(n * 1.2 / 5) * 5);
+    const n = K[1], mins = stepMins(n, step.kind === 'review' ? 'rv' : 'q');
     const what = step.kind === 'review' ? PT(`${n} question${n === 1 ? '' : 's'} from this chapter, due back today`, `這一章今天到期的 ${n} 題`)
       : PT(`${n} question${n === 1 ? '' : 's'} · about ${mins} min`, `${n} 題 · 約 ${mins} 分鐘`);
     const look = { practise: step.diff ? ['💪', 'hard'] : ['✏️', 'prac'], mistakes: ['🔧', 'fix'], check: ['🔁', 'chk'], review: ['🗓️', 'rev'] }[step.kind] || ['✏️', 'prac'];
@@ -3219,7 +3219,9 @@ async function renderHome() {
       const icon = k === 'test' || k === 'mixed' ? 'test' : k === 'check' || k === 'review' ? 'review' : k === 'mistakes' ? 'mistakes' : st.diff ? 'weak' : 'practise';
       const chk = k === 'test' ? { y: 'ctest', b: b.id, u: c.unit.id } : k === 'mixed' ? { y: 'mm', b: b.id, us: [c.unit.id] } : k === 'check' ? { y: 'check', b: b.id, us: [c.unit.id] }
         : k === 'mistakes' ? { y: 'mk', n: mk, k: Math.min(3, c.open || 1) } : k === 'review' ? { y: 'rvu', b: b.id, u: c.unit.id } : { y: 'log', b: b.id, us: [c.unit.id] };
-      cands.push({ key: `n:${kb}`, icon, t: st.text, s: tt ? Z(`${bookSubj(b, books)} · for your ${tt.x.name} · ${leftText(tt.left)}`, `${bookSubj(b, books)} · 為「${tt.x.name}」準備 · ${leftText(tt.left)}`) : bookSubj(b, books),
+      // 8 Dec 2026: the time on the task is worked out from the same number of questions the set will have
+      const nQ = k === 'check' ? 6 : k === 'review' ? Math.max(1, Math.min(10, c.due || 10)) : k === 'mistakes' ? Math.max(1, Math.min(30, c.open || 3)) : k === 'practise' ? 10 : 0;
+      cands.push({ key: `n:${kb}`, icon, ...(nQ ? { mins: stepMins(nQ, k === 'review' ? 'rv' : 'q') } : {}), t: st.text, s: tt ? Z(`${bookSubj(b, books)} · for your ${tt.x.name} · ${leftText(tt.left)}`, `${bookSubj(b, books)} · 為「${tt.x.name}」準備 · ${leftText(tt.left)}`) : bookSubj(b, books),
         attr: `data-next="${esc(b.id)}|${esc(c.unit.id)}"`, chk,
         tag: tt ? ['test', Z(`${tt.x.name} · ${leftText(tt.left)}`, `「${tt.x.name}」· ${leftText(tt.left)}`)] : ['practise', Z(`${nm} · ${c.pct}%`, `${nm} · ${c.pct}%`)],
         why: Z(`${nm} is at ${c.pct}%. This is what moves it up next.`, `「${nm}」現在 ${c.pct}%。這一步最能令它進步。`) }); } }
@@ -3233,7 +3235,7 @@ async function renderHome() {
   // reviews come before mistakes: they're due today and slip if they wait
   if (due.length > 10) cands.push({ key: 'rv', icon: 'review', t: Z('Go over 10 questions from before', '溫習 10 題舊題目'), s: Z(`${due.length} due · the rest over the next few days · about 6 min`, `共 ${due.length} 題到期 · 其餘留待之後幾天 · 約 6 分鐘`), attr: 'data-mode="spaced" data-cap="10"', chk: { y: 'rv', n: due.length } });
   else if (due.length) cands.push({ key: 'rv', icon: 'review', t: Z(`Go over ${due.length} question${due.length > 1 ? 's' : ''} from before`, `溫習 ${due.length} 題舊題目`), s: Z(`So you don’t forget · about ${Math.max(2, Math.round(due.length * 0.6))} min`, `鞏固記憶 · 約 ${Math.max(2, Math.round(due.length * 0.6))} 分鐘`), attr: 'data-mode="spaced"', chk: { y: 'rv' } });
-  if (mk) { const n = Math.min(5, mk); cands.push({ key: 'mk', icon: 'mistakes', t: mk > n ? Z(`Fix ${n} of your ${mk} mistakes`, `改正 ${n} 題錯題（共 ${mk} 題）`) : Z(`Fix ${mk} mistake${mk > 1 ? 's' : ''}`, `改正 ${mk} 題錯題`), s: Z('Questions you didn’t get fully right', '未完全答對的題目'), attr: 'data-mkgo="1"', chk: { y: 'mk', n: mk, k: n } }); }
+  if (mk) { const n = Math.min(5, mk); cands.push({ key: 'mk', icon: 'mistakes', t: mk > n ? Z(`Fix ${n} of your ${mk} mistakes`, `改正 ${n} 題錯題（共 ${mk} 題）`) : Z(`Fix ${mk} mistake${mk > 1 ? 's' : ''}`, `改正 ${mk} 題錯題`), s: Z('Questions you didn’t get fully right', '未完全答對的題目'), attr: `data-mkgo="${n}"`, chk: { y: 'mk', n: mk, k: n } }); }
   // reviews and mistakes say why they're there (chapter steps already do)
   for (const c of cands) {
     const sj = (ids) => { const out = []; for (const id of ids) { const b = books.find((y) => y.id === qUnit(id)[0]); const n = b ? bookSubj(b, books) : ''; if (n && !out.includes(n)) out.push(n); } return out.slice(0, 3).join(', '); };
@@ -3243,7 +3245,7 @@ async function renderHome() {
   const t0 = dayStart();
   // a rough time for each job, so the header can say how long today's mission takes
   planState.due = due.length;
-  const jobMin = (x) => { if (x.mins) return x.mins; const k = x.key, ic = x.icon; if (k.startsWith('mm:')) return 20;
+  const jobMin = (x) => { if (x.mins) return x.mins; if (x.now && x.now.mins) return x.now.mins; const k = x.key, ic = x.icon; if (k.startsWith('mm:')) return 20;
     if (k === 'rv') return stepMins(Math.min(10, due.length), 'rv');
     if (k === 'mk') return stepMins(Math.min(10, (x.chk && x.chk.k) || 5), 'q');
     if (k.startsWith('d:')) return 5;
@@ -4067,7 +4069,9 @@ async function renderHome() {
   const pr = document.getElementById('progress'); if (pr) pr.onclick = () => go({ name: 'progress' });
   const mr = document.getElementById('moreready'); if (mr) mr.onclick = () => go({ name: 'progress' });
   $app.querySelectorAll('.today-week .mrowb[data-book]').forEach((b) => (b.onclick = () => go({ name: 'book', bookId: b.dataset.book })));
-  $app.querySelectorAll('[data-mkgo], [id="mistakes"]').forEach((b) => (b.onclick = () => go({ name: 'mistakes' }))); // every Start for the mistakes task (the big one and the small one)
+  // 8 Dec 2026 (Alicia): "Fix 5 of your 22 mistakes" starts those 5, not the mistake book
+  $app.querySelectorAll('[data-mkgo]').forEach((b) => (b.onclick = () => startFixN(+b.dataset.mkgo || 5)));
+  $app.querySelectorAll('[id="mistakes"]').forEach((b) => (b.onclick = () => go({ name: 'mistakes' })));
   const ct = document.getElementById('continue');
   // older saved missions: start the chapter the step names (its key), not whatever was practised last
   if (ct) ct.onclick = async () => { const st = M.steps.find((x) => String(x.attr || '').includes('id="continue"')), m = st && String(st.key).match(/^u:(.+):([^:]+)$/);
@@ -10687,6 +10691,12 @@ async function pruneMistakes(books) {
 const mistakeCount = () => Object.values(local.mistakes || {}).filter((m) => !m.done).length;
 // open mistakes in one book (or all books)
 const mistakesIn = (bookId) => Object.entries(local.mistakes || {}).filter(([id, m]) => !m.done && (!bookId || qUnit(id)[0] === bookId)).length;
+// The plan's "Fix 5 mistakes": the ones missed most often, then the oldest, straight into a set
+async function startFixN(n) {
+  const items = (await mistakeItems(false)).flatMap((g) => g.items).sort((a, b) => ((b.m.n || 0) - (a.m.n || 0)) || ((a.m.t || 0) - (b.m.t || 0))).slice(0, n).map((x) => x.q);
+  if (!items.length) return go({ name: 'mistakes' });
+  S = newSession({ mode: 'mistakes', title: PT(`Fix ${items.length} mistake${items.length === 1 ? '' : 's'}`, `改正 ${items.length} 題錯題`), qs: items.map(shuffleOptions), target: items.length }); renderQuestion();
+}
 async function mistakeItems(done) {
   const books = await getBooks();
   const byUnit = new Map();
