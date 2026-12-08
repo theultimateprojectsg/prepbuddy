@@ -9075,18 +9075,37 @@ async function renderProgress(PO = {}) {
     // c. one bar per subject; open it for each chapter by name
     const glance = subjBooks.map((x) => { const b = x.b, chs = MB.get(b.id).chapters, n = chs.length || 1;
       const cnt = (k) => chs.filter((c) => (fresh(c) ? 'n' : lvCls(c.pct)) === k).length, sN = cnt('s'), gN = cnt('g'), bN = cnt('b');
-      return `<details class="p2-gl"><summary><b data-raw>${esc(sname(b))}</b><span class="p2-glb"><i class="s" style="width:${100 * sN / n}%"></i><i class="g" style="width:${100 * gN / n}%"></i><i class="b" style="width:${100 * bN / n}%"></i></span><small>${sN + gN + bN}/${chs.length}</small></summary>
+      return `<details class="p2-gl"><summary><b data-raw>${esc(sname(b).replace(/ Language\b/, ''))}</b><span class="p2-glb"><i class="s" style="width:${100 * sN / n}%"></i><i class="g" style="width:${100 * gN / n}%"></i><i class="b" style="width:${100 * bN / n}%"></i></span><small>${sN + gN + bN}/${chs.length}</small></summary>
         <div class="p2-glc">${chs.map((c) => `<div><span data-raw>${esc(chName(c.unit))}</span><em class="p2-lv ${fresh(c) ? 'n' : lvCls(c.pct)}">${fresh(c) ? PT('Not yet', '未開始') : lvName(c.pct)}</em></div>`).join('')}</div></details>`; }).join('');
     const glanceHTML = subjBooks.length ? `<section class="p2-card"><div class="p2-h"><h2>${PT('My subjects at a glance', '科目一覽')}</h2></div>${glance}
       <div class="p2-key"><span><i class="s"></i>${PT('Strong', '掌握')}</span><span><i class="g"></i>${PT('Getting there', '漸入佳境')}</span><span><i class="b"></i>${PT('Started', '已開始')}</span></div></section>` : '';
     // d. the parent things, behind one row
     const forParHTML = PO.parent ? '' : `<button class="p2-card p2-par" data-p2par><span>👪</span><div><b>${PT('For parents', '家長專區')}</b><small>${PT('Is it working · habits · weekly report', '成效 · 習慣 · 每週報告')}</small></div><i>›</i></button>`;
-    v2Body = `<div class="p2">${storyHTML}${weekHTML}<div class="p2-cols"><div class="p2-c">${strongerHTML}${testsHTML}${notHTML}</div><div class="p2-c">${glanceHTML}${subjHTML2}${proofHTML}${habitsHTML}</div></div>${forParHTML}</div>`;
+    // 8 Dec 2026 (Alicia): the kid's Progress page. Five short answers, wins first, in the Today card style
+    // (emoji in a yellow circle). Parent things (is it working, habits, reports) sit behind one row.
+    const kh = (ic, t, right = '') => `<div class="p3-h"><span class="tqm-ic" aria-hidden="true">${ic}</span><h2>${t}</h2>${right}</div>`;
+    const kWeek = `<section class="p3-card p3-week">${kh('⭐', PT('This week', '本週'), sk ? `<span class="p3-chip">🔥 ${PT(`${sk} day${sk === 1 ? '' : 's'}`, `${sk} 日`)}</span>` : '')}
+      <b class="p3-big">${PT(`${wkR[3]} right answer${wkR[3] === 1 ? '' : 's'}`, `答對 ${wkR[3]} 題`)}</b>
+      <p class="p3-sub">${!wkR[2] && !wkR[3] ? PT('Answer a few questions and your chart starts here.', '答幾題，你的圖表就會在這裏開始。') : dW > 0 ? PT(`${dW} more than last week. You’re getting better!`, `比上週多 ${dW} 題，越來越好！`) : dW === 0 ? PT('Same as last week. Keep it going!', '和上週一樣，繼續加油！') : PT(`Last week: ${wkR[2]}. A few sessions and you’ll catch up.`, `上週：${wkR[2]} 題。練習幾次就追上。`)}</p>
+      <div class="p2-wkc">${wkR.map((v, i) => `<div class="${i === 3 ? 'now' : ''}"><i style="height:${Math.max(4, Math.round(52 * v / wkMax))}px"></i><b>${v}</b><span>${wkLab[i]}</span></div>`).join('')}</div></section>`;
+    const kUp = `<section class="p3-card">${kh('🚀', PT('Getting stronger', '越來越強'))}
+      ${upList.length ? upList.map((m) => `<div class="p3-row"><div class="p3-t"><b data-raw>${esc(chName(m.c.unit))}</b><small data-raw>${esc(sname(m.b))}</small></div>${lvCls(m.c.pct) !== lvCls(m.was) ? `<em class="p2-lv ${lvCls(m.was)}">${lvName(m.was)}</em><i class="p3-ar">→</i><em class="p2-lv ${lvCls(m.c.pct)}">${lvName(m.c.pct)}</em>` : `<em class="p2-lv ${lvCls(m.c.pct)}">▲ ${lvName(m.c.pct)}</em>`}</div>`).join('')
+        : `<p class="p3-sub">${PT('Chapters that move up show here. Keep practising!', '進步了的章節會在這裏出現。繼續加油！')}</p>`}</section>`;
+    const kTests = (() => { const up = tests.steps.filter((q) => q.left >= 0); if (!up.length) return '';
+      return `<section class="p3-card">${kh('⏳', PT('My tests', '我的測驗'))}${up.map((q) => { const r = q.ready, cls = r == null ? 'n' : r >= 70 ? 's' : r >= 40 ? 'g' : 'r';
+        return btn(`<span class="p3-t"><b data-raw>${esc(q.x.name)}</b><small>${fmtDay(testDay(q.x))} · ${leftText(q.left)}</small></span><em class="p3-pill ${cls}">${r == null ? PT('Not started', '未開始') : PT(`${r}% ready`, `準備 ${r}%`)}</em>`, () => openTestPlan(q.x.id), 'p3-row p3-btn'); }).join('')}</section>`; })();
+    const workItems = ordered.filter((c) => !c.win).slice(0, 3).map((c) => { const tag = (/<em class="pv-tag[^"]*">([\s\S]*?)<\/em>/.exec(c.html) || [])[1] || '', title = (/<b data-raw>([\s\S]*?)<\/b>/.exec(c.html) || [])[1] || '', bt = /<button[^>]*data-pv="(\d+)"[^>]*>/.exec(c.html);
+      return title ? `<div class="p3-row"><div class="p3-t"><b data-raw>${title}</b><small>${tag}</small></div>${bt ? `<button class="p3-fix" data-pv="${bt[1]}">${PT('Fix', '改正')}</button>` : ''}</div>` : ''; }).filter(Boolean);
+    const kWork = `<section class="p3-card">${kh('🎯', PT('Work on next', '下一步要加強'))}${workItems.length ? workItems.join('') : `<p class="p3-sub">${PT('Practise a bit more and Buddy will spot what to work on.', '多練習一點，Buddy 就會找出要加強的地方。')}</p>`}</section>`;
+    const kSubj = subjBooks.length ? `<section class="p3-card">${kh('📚', PT('My subjects', '我的科目'))}${glance}
+      <div class="p2-key"><span><i class="s"></i>${PT('Strong', '掌握')}</span><span><i class="g"></i>${PT('Getting there', '漸入佳境')}</span><span><i class="b"></i>${PT('Started', '已開始')}</span></div></section>` : '';
+    const kPar = PO.parent ? '' : `<button class="p3-card p3-par" data-p2par><span class="tqm-ic" aria-hidden="true">👪</span><span class="p3-t"><b>${PT('For parents', '家長專區')}</b><small>${PT('Reports, habits, is it working', '報告、習慣、成效')}</small></span><i aria-hidden="true">›</i></button>`;
+    v2Body = `<div class="p3">${kWeek}<div class="p3-cols"><div>${kUp}${kTests}</div><div>${kWork}${kSubj}</div></div>${kPar}</div>`;
   }
 
   $app.innerHTML = `
-  <main class="pad pgpage pv" data-view="progress" data-raw style="flex:1">
-    <div class="pv-top"><div><h1 class="pagetitle" style="margin:0">${PO.parent ? PT('Parent dashboard', '家長主頁') : PT('Progress', '進度')}</h1><p>${PT('How you’re doing, whether it’s working, and what to do next.', '你的學習情況、練習有沒有成效，以及下一步。')}</p></div>
+  <main class="pad pgpage pv${PO.parent ? ' pdash' : ''}" data-view="progress" data-raw style="flex:1">
+    <div class="pv-top"><div><h1 class="pagetitle" style="margin:0">${PO.parent ? PT('Parent dashboard', '家長主頁') : PT('Progress', '進度')}</h1>${PO.parent ? `<p>${PT('How you’re doing, whether it’s working, and what to do next.', '你的學習情況、練習有沒有成效，以及下一步。')}</p>` : ''}</div>
       <div class="pv-topb">${btn(`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg><span>${PT('Weekly report', '每週報告')}</span>`, () => reportDialog(), 'pv-btn primary pv-topbtn')}${PO.parent ? `<button class="pv-btn pv-topbtn" id="pdLock2">🔒 <span>${PT('Lock', '鎖上')}</span></button>` : btn(`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2a5 5 0 0 1 5.5 5"/></svg><span>${PT('Parent dashboard', '家長主頁')}${locked('parent') ? ' 🔒' : ''}</span>`, () => openParent(), 'pv-btn primary pv-topbtn')}</div></div>
     ${pvDev}${PMODE === 'v2' ? v2Body : PPAR || PSTU ? parBody : PNEW ? newBody : `${goalPHTML}
     ${sumSec}

@@ -6259,6 +6259,27 @@ main:is([data-view="practice"],[data-view="settings"]) .pr-q .qtile{min-height:1
 .cs3-pstats>div{padding:5px 4px!important}
 .cs3-steps .cs3-st{padding:5px 0!important}
 .cs3-opt{padding:7px 6px!important}
+/* 8 Dec: the kid's Progress page (p3): Today-style cards with an emoji in a yellow circle */
+main.pv[data-view="progress"]:not(.pdash) .pv-topb{display:none!important}
+.p3{display:flex;flex-direction:column;gap:14px}
+.p3-cols{display:flex;flex-direction:column;gap:14px}.p3-cols>div{display:flex;flex-direction:column;gap:14px}
+@media (min-width:1024px){.p3-cols{display:grid;grid-template-columns:1fr 1fr;align-items:start}}
+.p3-card{background:#FFF8E8;border:1.5px solid #E3C77E;border-radius:20px;padding:16px 18px;box-shadow:0 4px 0 #E8D6A8,0 10px 24px rgba(120,80,10,.10);display:flex;flex-direction:column;gap:8px}
+.p3-week{background:#FFF1C9}
+.p3-h{display:flex;align-items:center;gap:10px;margin-bottom:2px}.p3-h h2{margin:0;flex:1;font:800 18px var(--ui);color:#1B2559}
+.p3-chip{font-size:12.5px;font-weight:700;background:#fff;border:1px solid #EFD9A6;border-radius:12px;padding:3px 10px;color:#1B2559}
+.p3-big{font:800 22px var(--ui);color:#1B2559}.p3-sub{margin:0;font-size:13.5px;color:#7A6A45;line-height:1.4}
+.p3-row{display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid #EFD9A6;border-radius:14px;padding:9px 11px;width:100%;text-align:left;font:inherit;color:#1B2559}
+.p3-btn{cursor:pointer}
+.p3-t{flex:1;min-width:0;display:flex;flex-direction:column}.p3-t b{font-size:14.5px;color:#1B2559}.p3-t small{font-size:12px;color:#7A6A45}
+.p3-ar{font-style:normal;color:#7A6A45}
+.p3-pill{font-style:normal;font-size:12px;font-weight:700;border-radius:10px;padding:2px 9px;white-space:nowrap}
+.p3-pill.s{background:#DDF3E6;color:#1E6B42}.p3-pill.g{background:#FCEFC7;color:#7A5200}.p3-pill.r{background:#FDE3DE;color:#9A2E1E}.p3-pill.n{background:#EEEAE2;color:#8A8375}
+.p3-fix{flex:none;background:#26357A;color:#fff;border:0;border-radius:10px;padding:7px 14px;font:700 13px var(--ui);box-shadow:0 3px 0 #1B2559;cursor:pointer}
+.p3 .p2-gl{background:#fff;border:1.5px solid #EFD9A6!important;border-radius:14px;padding:0 11px}
+.p3 .p2-gl+.p2-gl{margin-top:0}
+.p3 .p2-gl summary b{width:auto!important;min-width:70px;max-width:120px}
+.p3-par{flex-direction:row!important;align-items:center;gap:12px!important;cursor:pointer;text-align:left;font:inherit}.p3-par>i{font-style:normal;font-size:20px;color:#7A6A45}
 </style>
 </head>
 <body>
