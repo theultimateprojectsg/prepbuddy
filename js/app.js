@@ -4513,32 +4513,32 @@ function renderSettings(sec) {
         <button class="switch ${soundOn() ? 'on' : ''}" id="ssound" role="switch" aria-checked="${soundOn()}" aria-label="${PLT('Sounds', '聲音')}"><i></i></button></div>
       <span class="muted" style="font-size:14px;line-height:1.5">${PLT('A ding for right answers, cheers for wins, and a little buzz on phones that support it.', '答對有提示音，有進步時有歡呼聲，支援的手機還會輕輕震動。')}</span>
     </section>
-    ${DEV ? `<section class="card stack g10" style="padding:16px;border:1.5px dashed #C9D3EE">
+    ${DEV ? `<section class="card stack g10" style="padding:16px;border:1.5px dashed var(--pb-info)">
       <b style="font-size:16px">DEV · Drawing questions</b>
       <span class="muted" style="font-size:14px;line-height:1.5">Four sample dot-grid questions, Singapore P5 style: pick the front view, shade views, draw shapes with a given area, freehand symmetry.</span>
       <div><button class="btn-sm" id="devDraw">Try them</button></div>
     </section>
-    <section class="card stack g10" style="padding:16px;border:1.5px dashed #C9D3EE">
+    <section class="card stack g10" style="padding:16px;border:1.5px dashed var(--pb-info)">
       <b style="font-size:16px">DEV · Skip ahead</b>
       <span class="muted" style="font-size:14px;line-height:1.5">Acts as if this many days have passed with no work: practice, tests and mistakes move into the past, and test dates come closer. Changes this child's saved data for real.</span>
       <div style="display:flex;gap:8px;flex-wrap:wrap">${[1, 3, 7].map((n) => `<button class="btn-sm" data-devskip="${n}">+${n} day${n > 1 ? 's' : ''}</button>`).join('')}</div>
     </section>
-    <section class="card stack g10" style="padding:16px;border:1.5px dashed #C9D3EE">
+    <section class="card stack g10" style="padding:16px;border:1.5px dashed var(--pb-info)">
       <b style="font-size:16px">DEV · Fresh test family</b>
       <span class="muted" style="font-size:14px;line-height:1.5">Wipes this device and starts as ${esc(local.name || 'Phil')}, P4, with the starter books and a Science test on Units 1–3 in 11 days. Your DEV switches stay.</span>
       <button class="btn-sm danger" id="sdevfresh" style="align-self:flex-start">Start fresh as a test family</button>
     </section>
-    <section class="card stack g10" style="padding:16px;border:1.5px dashed #C9D3EE">
+    <section class="card stack g10" style="padding:16px;border:1.5px dashed var(--pb-info)">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><b style="font-size:16px">DEV · Finish-at buttons</b>
         <button class="switch ${showPass() ? 'on' : ''}" id="sshowpass" role="switch" aria-checked="${showPass()}" aria-label="Finish-at buttons"><i></i></button></div>
       <span class="muted" style="font-size:14px;line-height:1.5">The 60% · 80% · 100% buttons on questions that finish a set at that score in one tap. Off by default.</span>
     </section>
-    <section class="card stack g10" style="padding:16px;border:1.5px dashed #C9D3EE">
+    <section class="card stack g10" style="padding:16px;border:1.5px dashed var(--pb-info)">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><b style="font-size:16px">DEV · Show answers</b>
         <button class="switch ${showAns() ? 'on' : ''}" id="sshowans" role="switch" aria-checked="${showAns()}" aria-label="Show answers"><i></i></button></div>
       <span class="muted" style="font-size:14px;line-height:1.5">Marks the right option and shows the mark scheme on every question, for quick testing. Only you see this, on this device.</span>
     </section>
-    <section class="card stack g10" style="padding:16px;border:1.5px dashed #C9D3EE">
+    <section class="card stack g10" style="padding:16px;border:1.5px dashed var(--pb-info)">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><b style="font-size:16px">DEV · “Too fast” check</b>
         <button class="switch ${rushOff() ? '' : 'on'}" id="snorush" role="switch" aria-checked="${!rushOff()}" aria-label="Too fast check"><i></i></button></div>
       <span class="muted" style="font-size:14px;line-height:1.5">On: sets answered in under 4 seconds a question don’t count and earn no stars. Turn it off for quick testing. Only you see this, and it only changes this device.</span>
@@ -4601,7 +4601,7 @@ function renderSettings(sec) {
       <div class="quick pr-q">
         ${tile('child', 'child', PLT('Your child', '你的孩子'), esc(sub.child))}
         ${tile('parents', 'parent', PLT('For parents', '家長專區'), sub.parents)}
-        ${starsOn() ? `<button class="qtile" data-sec="stars"><span class="atile" style="width:44px;height:44px;background:#FFE48A" aria-hidden="true">${starSVG(26)}</span><b>${PLT('Star shop', '星星商店')}</b><span>${PLT(`${starState().bal} stars`, `${starState().bal} 粒星 · 獎勵及徽章`)}</span></button>` : ''}
+        ${starsOn() ? `<button class="qtile" data-sec="stars"><span class="atile" style="width:44px;height:44px;background:var(--pb-gold)" aria-hidden="true">${starSVG(26)}</span><b>${PLT('Star shop', '星星商店')}</b><span>${PLT(`${starState().bal} stars`, `${starState().bal} 粒星 · 獎勵及徽章`)}</span></button>` : ''}
         ${tile('language', 'language', PLT('Language', '語言'), sub.language)}
         ${tile('backup', 'backup', BK('Backup', '備份'), sub.backup)}
         ${hasHelp ? tile('help', 'help', PLT('Help and feedback', '說明及意見'), sub.help) : ''}
@@ -8750,7 +8750,7 @@ async function renderProgress(PO = {}) {
     return `<div class="pv-card"><b class="pv-ct h-info">${PT('Mistake book over time', '錯題簿的變化')}${ib('howMk', PT('How to read this', '怎樣看這個圖'))}</b>
       <p class="pv-sm">${b < a ? PT(`Down from ${a} to ${b} open mistakes in 8 weeks: gaps are closing.`, `8 星期內未改正的錯題由 ${a} 減至 ${b}，漏洞正在補上。`) : b > a ? PT(`Up from ${a} to ${b} open mistakes in 8 weeks. Fixing a few each day turns it around.`, `8 星期內未改正的錯題由 ${a} 增至 ${b}。每天改正幾題就能扭轉。`) : PT(`${b} open mistakes, about the same as 8 weeks ago.`, `未改正的錯題 ${b} 題，和 8 星期前差不多。`)}</p>
       <svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${PT('Open mistakes each week, with mistakes fixed and new', '每星期未改正的錯題，以及改正和新增的錯題')}"><line x1="0" y1="${H - 18}" x2="${W}" y2="${H - 18}" stroke="#E6EAF2"/>${bars}${line}<text x="4" y="${H - 4}" font-size="10" fill="#5A6380">${PT('8 wks ago', '8 週前')}</text><text x="${W - 4}" y="${H - 4}" font-size="10" fill="#5A6380" text-anchor="end">${PT('This wk', '本週')}</text></svg>
-      <div class="pv-callg"><i style="background:#26357A;border-radius:50%"></i><span>${PT('Open', '未改正')}</span><i style="background:#18966A"></i><span>${PT('Fixed', '已改正')}</span><i style="background:#F0A35E"></i><span>${PT('New', '新錯題')}</span></div>
+      <div class="pv-callg"><i style="background:var(--pb-navy);border-radius:50%"></i><span>${PT('Open', '未改正')}</span><i style="background:var(--pb-green)"></i><span>${PT('Fixed', '已改正')}</span><i style="background:var(--pb-amber)"></i><span>${PT('New', '新錯題')}</span></div>
       ${how('howMk', PT('How to read this', '怎樣看這個圖'), `<p>${PT('The blue line is how many mistakes were still open (not yet got right) at the end of each week. Green bars are mistakes fixed that week; orange bars are new mistakes that week.', '藍線是每星期結束時仍未改正的錯題數。綠色棒是當星期改正的錯題，橙色棒是當星期新增的錯題。')}</p><p>${PT('Every wrong answer goes into the mistake book; getting it fully right later fixes it. A falling blue line means the gaps are closing.', '每題答錯都會放進錯題簿；之後完全答對就算改正。藍線下降，代表漏洞正在補上。')}</p>`)}</div>`; })() : '';
   // first tries only (reviews and redone mistakes are mostly remembering questions seen before), last 30 days
   const tySeen = new Set(), FT = [];
@@ -9279,7 +9279,7 @@ async function confirmRemove(book) {
   <main class="pad stack g18" style="flex:1;padding-top:4px">
     <h1 class="display" style="margin:0;font-size:22px;line-height:1.25">Remove this textbook?</h1>
     <p style="margin:0;font-size:16px;line-height:1.5;font-weight:600" data-raw>${esc(book.title)}</p>
-    <div class="card stack g8" style="padding:14px 16px;border-color:#F3C9B1;background:#FFF8F3">
+    <div class="card stack g8" style="padding:14px 16px;border-color:var(--pb-amber);background:var(--pb-cream)">
       <b style="color:var(--miss-dark)">This deletes from this device:</b>
       <ul style="margin:0;padding-left:20px;line-height:1.7;color:var(--text-2)">
         <li>${made} practice question${made === 1 ? '' : 's'}</li>
@@ -10044,7 +10044,7 @@ async function renderParent() {
   // The dashboard is the weekly report, live, plus what only a live view can show: today, tests coming up, activity.
   const todayCard = `<section class="rp-card"><div class="rp-card-head"><h2>${pIcon('clock', 18)} ${PD('Today', '今日')}</h2><span>${last ? PD(`Last practised ${agoWords(last)}`, `上次練習：${agoWords(last)}`) : PD('No practice yet', '仍未練習')}</span></div>
     <div class="rp-today"><div class="${todayMin ? '' : 'warn'}"><b>${todayMin}</b><span>${PD('minutes', '分鐘')}</span></div><div><b>${today.length}</b><span>${PD('questions', '題目')}</span></div><div><b>${tm ? Math.round(100 * tg / tm) + '%' : '–'}</b><span>${PD('marks scored', '得分率')}</span></div></div>
-    ${!today.length ? `<p style="font-size:14px;color:#B4531A">${PD('No practice yet today.', '今日仍未練習。')}</p>` : ''}</section>`;
+    ${!today.length ? `<p style="font-size:14px;color:var(--pb-red)">${PD('No practice yet today.', '今日仍未練習。')}</p>` : ''}</section>`;
   const testsCard = tests.length ? `<section class="rp-card"><div class="rp-card-head"><h2>${pIcon('target', 18)} ${PD('School tests coming up', '即將來臨的學校測驗')}</h2><span>${PD('and today’s plan for each', '及每個測驗的今日計劃')}</span></div>
     <div class="rp-up">${tests.map((p) => `<div><span class="rp-cal ${p.left <= 1 ? 'soon' : ''}"><b>${new Date(testDay(p.x)).getDate()}</b><small>${new Date(testDay(p.x)).toLocaleDateString(LOCALE(), { month: 'short' })}</small></span><span class="rp-ut"><b>${esc(p.x.name)}</b><small>${leftText(p.left)} · ${esc(p.step.t)}</small>${tPace[p.x.id] ? `<small class="rp-pace ${tPace[p.x.id].est >= 100 ? 'ok' : ''}">${esc(paceLine(tPace[p.x.id]))}</small>` : ''}</span><b class="${tone(p.ready || 0)}">${p.ready == null ? '–' : p.ready + '%'}</b></div>`).join('')}</div></section>` : '';
   const feedCard = `<section class="rp-card"><div class="rp-card-head"><h2>${pIcon('bars', 18)} ${PD('Recent activity', '最近活動')}</h2><span>${PD('newest first', '最新在前')}</span></div>
@@ -10772,7 +10772,7 @@ async function renderPick(mode) {
   // Same rules as startReview: weak topics need a few answered questions to pick from.
   const ready = (id) => !weakMode || (inBook(id).length >= 4 && triedIn(id) >= 3);
   const row = (id, title, sub, ok, subject, name) => `<button class="row pickrow" ${ok ? `data-pick="${esc(id)}"` : 'disabled aria-disabled="true"'}>
-      <div class="top"><span style="display:flex;gap:12px;align-items:center;min-width:0">${id ? subjectTile(subject, 40, name) : `<span class="stile" style="width:40px;height:40px;background:#EEF1FB">${menuIcon('books', true, 24)}</span>`}
+      <div class="top"><span style="display:flex;gap:12px;align-items:center;min-width:0">${id ? subjectTile(subject, 40, name) : `<span class="stile" style="width:40px;height:40px;background:var(--pb-cream)">${menuIcon('books', true, 24)}</span>`}
         <span style="min-width:0"><b style="font-weight:600" ${id ? 'data-raw' : ''}>${esc(title)}</b><br><span class="muted" style="font-size:14px">${sub}</span></span></span>
       ${ok ? `<span class="go-arrow" aria-hidden="true">›</span>` : ''}</div></button>`;
   const rows = books.map((b) => {
