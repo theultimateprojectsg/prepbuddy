@@ -3766,7 +3766,7 @@ async function renderHome() {
     const now = k === firstOpen;
     // every open task carries both looks; tapping one opens it up (CSS swaps the small and big parts)
     return `<li class="tq-n ${now ? 'now' : 'todo'}" data-skey="${esc(x.key)}" tabindex="0"><span class="tq-dot">${actionIcon(x.icon, 20)}</span>
-      <div class="tq-c"><span class="tq-top2">${k === buddyIdx ? `<em class="tq-up">${Z('Buddy’s pick', 'Buddy 推介')}</em>` : x.u === 1 ? `<em class="tq-up mine">${Z('Added', '已加入')}</em>` : ''}<span class="tq-meta">${mn} min${ms ? ` · <i>⭐ +${ms}</i>` : ''}</span></span>${x.now.subj ? `<em data-raw>${esc(x.now.subj)}</em>` : ''}<b data-raw>${esc(cleanT(x.now.t))}</b>${x.now.s ? `<small class="tq-s" data-raw>${esc(x.now.s)}</small>` : ''}
+      <div class="tq-c"><span class="tq-top2">${k === buddyIdx ? `<em class="tq-up">${Z('Buddy’s pick', 'Buddy 推介')}</em>` : x.u === 1 ? `<em class="tq-up mine">${Z('Added', '已加入')}</em>` : ''}<span class="tq-meta">⏱ ${mn} min${ms ? ` · <i>⭐ +${ms}</i>` : ''}</span></span>${x.now.subj ? `<em data-raw>${esc(x.now.subj)}</em>` : ''}<b data-raw>${esc(cleanT(x.now.t))}</b>${x.now.s ? `<small class="tq-s" data-raw>${esc(x.now.s)}</small>` : ''}
         <span class="tq-pills"><span>⏱ ${mn} min</span>${ms ? `<span class="st">⭐ +${ms}</span>` : ''}<button class="tq-mini ms-go" ${x.now.attr}>${Z('Start', '開始')}</button></span>
         <span class="tq-gorow"><button class="btn ms-go tq-go" ${x.now.attr}>${Z('Start', '開始')} →</button>${x.u === 1 ? `<button class="tq-swap pbtn" data-unadd="${esc(x.key)}" aria-label="${Z('Remove', '移除')}">✕<span class="tq-sl"> ${Z(`Remove`, `從${TNZ}移除`)}</span></button>` : ''}</span></div></li>`;
   };
