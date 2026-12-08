@@ -3232,8 +3232,8 @@ async function renderHome() {
   // reviews and mistakes say why they're there (chapter steps already do)
   for (const c of cands) {
     const sj = (ids) => { const out = []; for (const id of ids) { const b = books.find((y) => y.id === qUnit(id)[0]); const n = b ? bookSubj(b, books) : ''; if (n && !out.includes(n)) out.push(n); } return out.slice(0, 3).join(', '); };
-    if (c.key === 'mk') { const s1 = sj(Object.entries(local.mistakes || {}).filter(([, m]) => !m.done).map(([id]) => id)); c.tag = ['mistakes', Z(`${mk} mistakes`, `${mk} 題錯題`)]; c.s = s1 ? Z(`${s1} · quickest way to win marks back`, `${s1} · 最快拿回分數的方法`) : Z('Quickest way to win marks back', '最快拿回分數的方法'); c.why = Z('Questions you got wrong. Fixing them is the quickest way to win marks back.', '你答錯的題目。改正它們是最快拿回分數的方法。'); }
-    else if (c.key === 'rv') { c.tag = ['review', Z('Due today', '今日到期')]; { const s1 = sj(due.slice(0, 10).map((x) => x.q.id)); c.s = s1 ? Z(`${s1} · helps them stick`, `${s1} · 幫你記得牢`) : Z('Helps them stick', '幫你記得牢'); } c.why = Z('These questions are due back today. Getting them right now is what makes them stick.', '這些題目今天到期。現在答對才會記得牢。'); }
+    if (c.key === 'mk') { const s1 = sj(Object.entries(local.mistakes || {}).filter(([, m]) => !m.done).map(([id]) => id)); c.tag = ['mistakes', Z(`${mk} mistakes`, `${mk} 題錯題`)]; if (s1) c.subj = s1; c.s = Z('Quickest way to win marks back', '最快拿回分數的方法'); c.why = Z('Questions you got wrong. Fixing them is the quickest way to win marks back.', '你答錯的題目。改正它們是最快拿回分數的方法。'); }
+    else if (c.key === 'rv') { c.tag = ['review', Z('Due today', '今日到期')]; { const s1 = sj(due.slice(0, 10).map((x) => x.q.id)); if (s1) c.subj = s1; c.s = Z('Helps them stick', '幫你記得牢'); } c.why = Z('These questions are due back today. Getting them right now is what makes them stick.', '這些題目今天到期。現在答對才會記得牢。'); }
   }
   const t0 = dayStart();
   // a rough time for each job, so the header can say how long today's mission takes
