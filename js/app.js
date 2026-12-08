@@ -3190,22 +3190,31 @@ async function renderHome() {
   // rules.md §5: Buddy's plan is the brain's next step for each chapter of the nearest test (furthest behind first);
   // with no test within 30 days, the chapters in progress (furthest behind first), then the next new chapter of a book.
   // Then reviews and mistakes, plus 默書 and writing tests when they're near.
-  { const nt = (tests.steps || []).filter((q) => q.left >= 0 && q.left <= 30 && q.book && q.units && q.units.length && (q.x.kind || 'test') !== 'dict').sort((a, z) => a.left - z.left)[0];
-    const list = [];
-    if (nt) { const m = await bookMastery(nt.book);
-      for (const c of m.chapters) if (nt.units.some((u) => u.id === c.unit.id)) { const st = nextStep(c); if (st) list.push({ b: nt.book, c, st, nt }); } }
+  // 8 Dec 2026: every test in the next 30 days gets steps, not only the nearest one. Tests take turns (one step each),
+  // and a test that is still behind goes before one that is already ready, so a 9-days-away exam at 0% isn't left out.
+  { const nts = (tests.steps || []).filter((q) => q.left >= 0 && q.left <= 30 && q.book && q.units && q.units.length && (q.x.kind || 'test') !== 'dict').sort((a, z) => a.left - z.left);
+    const nt = nts[0];
+    let list = [];
+    if (nt) { const per = [], seenK = new Set();
+      for (const T of nts) { const m = await bookMastery(T.book), L = [];
+        for (const c of m.chapters) if (T.units.some((u) => u.id === c.unit.id)) { const kk = `${T.book.id}:${c.unit.id}`; if (seenK.has(kk)) continue; seenK.add(kk); const st = nextStep(c); if (st) L.push({ b: T.book, c, st, nt: T }); }
+        L.sort((a, z) => a.c.pct - z.c.pct);
+        const cs = m.chapters.filter((c) => T.units.some((u) => u.id === c.unit.id)), avg = cs.length ? cs.reduce((a, c) => a + c.pct, 0) / cs.length : 0;
+        if (L.length) per.push({ L, ready: avg >= 85 ? 1 : 0, left: T.left }); }
+      per.sort((a, z) => a.ready - z.ready || a.left - z.left);
+      for (let i = 0; per.some((x) => x.L[i]); i++) per.forEach((x) => { if (x.L[i]) list.push(x.L[i]); }); }
     else { const ic = local.inClass || {};
       for (const b of books) { const m = await bookMastery(b), real = m.chapters.filter((c) => !NOT_TEACHING.test(String(c.unit.title)));
         for (const c of real.filter((c) => c.done)) { const st = nextStep(c); if (st) list.push({ b, c, st }); }
         const icu = ic[b.id] && Date.now() - ic[b.id].t < 21 * DAY ? real.find((c) => c.unit.id === ic[b.id].u && !c.done) : null; // the class's chapter first
         const fresh = icu || real.find((c) => !c.done); if (fresh) list.push({ b, c: fresh, st: nextStep(fresh), fresh: true }); } }
-    list.sort((a, z) => (a.fresh ? 1 : 0) - (z.fresh ? 1 : 0) || a.c.pct - z.c.pct);
+    if (!nt) list.sort((a, z) => (a.fresh ? 1 : 0) - (z.fresh ? 1 : 0) || a.c.pct - z.c.pct);
     for (const { b, c, st, nt: tt } of list) {
       const nm = shortTitle(c.unit.title), k = st.kind, kb = `${b.id}:${c.unit.id}`;
       const icon = k === 'test' || k === 'mixed' ? 'test' : k === 'check' || k === 'review' ? 'review' : k === 'mistakes' ? 'mistakes' : st.diff ? 'weak' : 'practise';
       const chk = k === 'test' ? { y: 'ctest', b: b.id, u: c.unit.id } : k === 'mixed' ? { y: 'mm', b: b.id, us: [c.unit.id] } : k === 'check' ? { y: 'check', b: b.id, us: [c.unit.id] }
         : k === 'mistakes' ? { y: 'mk', n: mk, k: Math.min(3, c.open || 1) } : k === 'review' ? { y: 'rv', n: due.length } : { y: 'log', b: b.id, us: [c.unit.id] };
-      cands.push({ key: `n:${kb}`, icon, t: st.text, s: tt ? Z(`For your ${tt.x.name} · ${leftText(tt.left)}`, `為「${tt.x.name}」準備 · ${leftText(tt.left)}`) : (b.subject ? subj(b.subject) : shortTitle(b.title)),
+      cands.push({ key: `n:${kb}`, icon, t: st.text, s: tt ? Z(`${bookSubj(b, books)} · for your ${tt.x.name} · ${leftText(tt.left)}`, `${bookSubj(b, books)} · 為「${tt.x.name}」準備 · ${leftText(tt.left)}`) : bookSubj(b, books),
         attr: `data-next="${esc(b.id)}|${esc(c.unit.id)}"`, chk,
         tag: tt ? ['test', Z(`${tt.x.name} · ${leftText(tt.left)}`, `「${tt.x.name}」· ${leftText(tt.left)}`)] : ['practise', Z(`${nm} · ${c.pct}%`, `${nm} · ${c.pct}%`)],
         why: Z(`${nm} is at ${c.pct}%. This is what moves it up next.`, `「${nm}」現在 ${c.pct}%。這一步最能令它進步。`) }); } }
@@ -3222,8 +3231,9 @@ async function renderHome() {
   if (mk) { const n = Math.min(5, mk); cands.push({ key: 'mk', icon: 'mistakes', t: mk > n ? Z(`Fix ${n} of your ${mk} mistakes`, `改正 ${n} 題錯題（共 ${mk} 題）`) : Z(`Fix ${mk} mistake${mk > 1 ? 's' : ''}`, `改正 ${mk} 題錯題`), s: Z('Questions you didn’t get fully right', '未完全答對的題目'), attr: 'data-mkgo="1"', chk: { y: 'mk', n: mk, k: n } }); }
   // reviews and mistakes say why they're there (chapter steps already do)
   for (const c of cands) {
-    if (c.key === 'mk') { c.tag = ['mistakes', Z(`${mk} mistakes`, `${mk} 題錯題`)]; c.s = Z('Quickest way to win marks back', '最快拿回分數的方法'); c.why = Z('Questions you got wrong. Fixing them is the quickest way to win marks back.', '你答錯的題目。改正它們是最快拿回分數的方法。'); }
-    else if (c.key === 'rv') { c.tag = ['review', Z('Due today', '今日到期')]; c.s = Z('Helps them stick', '幫你記得牢'); c.why = Z('These questions are due back today. Getting them right now is what makes them stick.', '這些題目今天到期。現在答對才會記得牢。'); }
+    const sj = (ids) => { const out = []; for (const id of ids) { const b = books.find((y) => y.id === qUnit(id)[0]); const n = b ? bookSubj(b, books) : ''; if (n && !out.includes(n)) out.push(n); } return out.slice(0, 3).join(', '); };
+    if (c.key === 'mk') { const s1 = sj(Object.entries(local.mistakes || {}).filter(([, m]) => !m.done).map(([id]) => id)); c.tag = ['mistakes', Z(`${mk} mistakes`, `${mk} 題錯題`)]; c.s = s1 ? Z(`${s1} · quickest way to win marks back`, `${s1} · 最快拿回分數的方法`) : Z('Quickest way to win marks back', '最快拿回分數的方法'); c.why = Z('Questions you got wrong. Fixing them is the quickest way to win marks back.', '你答錯的題目。改正它們是最快拿回分數的方法。'); }
+    else if (c.key === 'rv') { c.tag = ['review', Z('Due today', '今日到期')]; { const s1 = sj(due.slice(0, 10).map((x) => x.q.id)); c.s = s1 ? Z(`${s1} · helps them stick`, `${s1} · 幫你記得牢`) : Z('Helps them stick', '幫你記得牢'); } c.why = Z('These questions are due back today. Getting them right now is what makes them stick.', '這些題目今天到期。現在答對才會記得牢。'); }
   }
   const t0 = dayStart();
   // a rough time for each job, so the header can say how long today's mission takes
@@ -3242,7 +3252,7 @@ async function renderHome() {
     const chMk = cands.some((y) => String(y.key).startsWith('n:') && y.icon === 'mistakes'); // 4 Dec: no double 'fix mistakes'
     for (const x of cands) { if (chMk && x.key === 'mk') continue; if (out.length >= nSteps) break; const m = jobMin(x); if (out.length && t + m > cap + 5) continue; /* a few minutes over is fine: a short review still fits after a chapter test */ out.push(x); t += m; }
     return out; })();
-  if (!local.mission || local.mission.d !== t0 || !local.mission.steps.length || local.mission.v !== 10) { local.mission = { v: 10, d: t0, at: (local.mission && local.mission.d === t0 && local.mission.at) || Date.now(), steps: fitSteps.map(({ key, icon, t, s, chk, attr, tag, why }) => ({ key, icon, t, s, chk, attr, tag, why })) }; saveLocal(); }
+  if (!local.mission || local.mission.d !== t0 || !local.mission.steps.length || local.mission.v !== 11) { local.mission = { v: 11, d: t0, at: (local.mission && local.mission.d === t0 && local.mission.at) || Date.now(), steps: fitSteps.map(({ key, icon, t, s, chk, attr, tag, why }) => ({ key, icon, t, s, chk, attr, tag, why })) }; saveLocal(); }
   const M = local.mission;
   const isDone = (st) => {
     const c = st.chk || {};
@@ -4954,6 +4964,7 @@ const dayMins = () => local.dayMin || (isPrimaryKid() ? 30 : 45);
 // Parents can choose in Settings (local.look = 'jr' | 'sr'); otherwise it follows the grade.
 // 8 Dec 2026: a subject name for a book; when the child has two books of the same subject (P4 and P5 Maths),
 // the level is added so they can tell them apart: "Mathematics · P5".
+const bookSubj = (b, books) => subjOf(b, books); // for code where a local subjOf hides this one
 const subjOf = (b, books) => { const s = b.subject ? subj(b.subject) : b.title; if (!b.subject || !books) return s;
   const same = books.filter((x) => !x.demo && x.subject && subj(x.subject) === s); return same.length > 1 && b.level ? `${s} · ${b.level}` : s; };
 const juniorLook = () => { if (local.look === 'jr') return true; if (local.look === 'sr') return false; const g = gradeNow(); return g ? /^P[123]$/.test(g) : isPrimaryKid(); };
