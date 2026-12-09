@@ -832,38 +832,54 @@ async function runTestNext(id) {
   if (!pk) return toast(PT('Everything for this test that can move today has moved. Come back tomorrow!', '這個測驗今天能進步的都完成了，明天再來！'));
   track('test_next'); return boostSession(t.p.book, pk.c, pk.st, false, id);
 }
-async function openTestPlan(id) { const t = await testCtx(id); if (t) testPlanSheet(t.p, t.chs); }
-// 9 Dec 2026 (Alicia: "even as a parent I wouldn't understand"): the test's plan in words. Two stages with dates
-// (get every chapter to 100%, then revision week), then each chapter: where it is now and what's next.
+async function openTestPlan(id) { const t = await testCtx(id); if (t) testPlanSheet2(t.p, t.chs); }
+// 9 Dec 2026 (Alicia: "what would a parent want to know, and a tutor want to tell"): the test plan as a tutor's
+// briefing, in the app's own sheet: the verdict, where each chapter stands in plain words (from the highest thinking
+// level answered right), the plan in two stages, results so far for this test, and what's needed each night.
 function testPlanSheet2(p, chs) {
-  const Z = (en, zh) => (LANG === 'zh' ? zh : en), fmt = (t) => new Date(t).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' });
+  const Z = (en, zh) => (LANG === 'zh' ? zh : en), book = p.book, fmt = (t) => new Date(t).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' });
   const test = dayStart(testDay(p.x)), rd = readyDateOf(p), T = renderHome.cal && renderHome.cal.tests.find((y) => y.q.x.id === p.x.id);
   const mins = T && T.mins ? Math.max(5, Math.round(T.mins / 5) * 5) : 0, rev = dayStart() >= rd, allDone = chs.length && chs.every((c) => (c.pct || 0) >= 100);
-  const nx = (c) => { const st = nextStep(c), k = st && st.kind;
-    if ((c.pct || 0) >= 100 || !st || k === 'review') return Z('Done. Short reviews keep it fresh.', '完成了。做些溫習保持記憶。');
-    if (k === 'check') return Z('Next: a quick check to win it back', '下一步：快速檢查，把分數拿回來');
-    if (k === 'mistakes') return Z('Next: fix its mistakes', '下一步：改正錯題');
-    if (k === 'test') return Z('Next: its chapter test', '下一步：章節測驗');
-    if (k === 'mixed') return Z('Next: a mock exam with the other chapters', '下一步：和其他章節一起的模擬考試');
-    if (k === 'practise' && !c.done) return Z('Next: a first practice set', '下一步：第一組練習');
-    if (st.diff) return Z('Next: harder questions', '下一步：較深的題目');
-    return Z('Next: more practice', '下一步：多練習'); };
-  const lab = (c) => (c.pct || 0) >= 100 ? ['got', Z('Got it', '已掌握')] : (c.pct || 0) >= 50 ? ['there', Z('Getting there', '進步中')] : c.done ? ['started', Z('Started', '開始了')] : ['not', Z('Not started', '未開始')];
-  const stage = (cls, when, txt, now) => `<div class="tp2-st${now ? ' now' : ''}"><span class="tp2-when ${cls}">${when}</span><span>${txt}</span></div>`;
-  const s1 = allDone ? Z('Every chapter is at 100%.', '每一章都到 100% 了。') : Z(`Get every chapter to 100%.${mins && !rev ? ` About ${mins} min a night, in tonight’s plan.` : ''}`, `把每一章都做到 100%。${mins && !rev ? `每晚約 ${mins} 分鐘，在今晚的計劃裏。` : ''}`);
+  const H = local.tHist || {}, missed = [1, 2].some((n) => { const r = (H[dayStart() - n * DAY] || {})[p.x.id]; return r && r[0] > r[1]; });
+  const st = allDone ? 'ready' : rev ? 'rev' : missed || (T && T.mode === 'catchup') ? 'catch' : 'ok';
+  const verdict = st === 'ready' ? Z('All chapters at 100%. Short reviews keep it fresh until the test.', '每一章都 100%。考試前做些短溫習保持記憶。')
+    : st === 'rev' ? Z('Revision week: mock exams, fixing mistakes and quick checks.', '溫習週：模擬考試、改正錯題和快速檢查。')
+    : st === 'catch' ? Z(`A task was missed. Tonight’s plan has it, so you’re back on track for <b>${fmt(rd)}</b> once it’s done.`, `有一項任務未完成。今晚的計劃包括了，做完就能在 <b>${fmt(rd)}</b> 前準備好。`)
+    : Z(`On track to be ready by <b>${fmt(rd)}</b>. Then a week of revision before the test.`, `按進度會在 <b>${fmt(rd)}</b> 前準備好，之後一星期溫習。`);
+  const pill = book.subject ? `<span class="rc-subj" style="background:${subjectColour(book.subject, book.title)}">${esc(subj(book.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths'))}</span>` : '';
+  const stats = [[`${p.ready || 0}%`, Z('ready now', '現在')], ['100%', Z('goal', '目標')], [fmt(rd), Z('ready by', '準備好')]];
+  // where each chapter stands, in words a parent can picture
+  const said = (c) => { const l = c.lvTop || 0;
+    if (!c.done) return Z('Not started yet', '未開始');
+    if ((c.pct || 0) >= 100) return Z('Mastered. Short reviews keep it fresh.', '已掌握，做些溫習保持記憶。');
+    return [Z('Started. Getting the basics right comes first.', '開始了，先把基本題做對。'), Z('Getting the basic questions right. Next: questions that test understanding.', '基本題答得對。下一步：考理解的題目。'),
+      Z('Getting understanding questions right. Next: harder questions.', '理解題答得對。下一步：較深的題目。'), Z('Getting some harder questions right. Next: the trickiest ones.', '較深的題目開始答對。下一步：最難的題目。'),
+      Z('Getting even the trickiest questions right. Next: more practice and its chapter test.', '連最難的題目也答得對。下一步：多練習和章節測驗。')][l]; };
+  const grp = (c) => (c.pct || 0) >= 85 ? 'g' : c.done ? 'b' : 'n';
+  const rows = chs.slice().sort((a, z) => (z.pct || 0) - (a.pct || 0)).map((c) => `<li class="tl-i tp3-c"><span class="tp3-dot p2-sq ${grp(c) === 'g' ? 's' : grp(c) === 'b' ? 'g' : 'n'}"></span><span class="tl-t"><b data-raw>${esc(shortTitle(c.unit.title))}</b><small>${said(c)}</small></span><span class="tl-to">${Math.round(c.pct || 0)}%</span></li>`).join('');
+  // results so far: chapter tests and mock exams on these chapters since the test was added
+  const since = p.x.at || 0, keys = new Set(chs.map((c) => `${book.id}:${c.unit.id}`));
+  const R = (local.tests || []).filter((x) => x.t >= since && x.b === book.id && x.m && (!x.per || Object.keys(x.per).some((k) => keys.has(k))));
+  const pc = (x) => Math.round(100 * (x.g || 0) / x.m), ct = R.filter((x) => x.kind === 'test'), mk = R.filter((x) => x.kind === 'paper' || x.kind === 'mini');
+  const res = (L, none) => L.length ? L.slice(-3).map((x) => `<span class="tp3-sc ${pc(x) >= 80 ? 'ok' : ''}">${pc(x)}%</span>`).join('') : `<span class="tp3-none">${none}</span>`;
   const box = document.createElement('div'); box.className = 'cdlg-wrap';
-  box.innerHTML = `<div class="cdlg tp2" role="dialog" aria-modal="true" aria-labelledby="tp2-t">
-    <div class="tp2-h"><b id="tp2-t" data-raw>${esc(p.x.name)} · ${new Date(test).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })}</b><button class="tp2-x" aria-label="${Z('Close', '關閉')}">✕</button></div>
-    ${stage('a', rev ? Z(`Until ${fmt(rd)}`, `${fmt(rd)} 前`) : Z(`Now – ${fmt(rd)}`, `現在至 ${fmt(rd)}`), s1, !rev)}
-    ${stage('b', `${fmt(rd)} – ${fmt(test)}`, Z('Revision week: mock exams and fixing mistakes.', '溫習週：模擬考試和改正錯題。'), rev)}
-    <small class="tp2-k">${Z('The chapters', '各章節')}</small>
-    <div class="tp2-list">${chs.slice().sort((a, z) => (a.pct || 0) - (z.pct || 0)).map((c) => { const [k, l] = lab(c), pc = Math.max(0, Math.min(100, Math.round(c.pct || 0)));
-      return `<div class="tp2-c"><div class="tp2-ct"><b data-raw>${esc(shortTitle(c.unit.title))}</b><span class="tp2-pl ${k}">${l} · ${pc}%</span></div><i class="tp2-bar"><b style="width:${pc}%"></b></i><small>${nx(c)}</small></div>`; }).join('')}</div>
-    <p class="tp2-f">${Z('When every chapter is at 100%: 2 mock exams on the whole test.', '每一章都到 100% 之後：做 2 份整個測驗範圍的模擬考試。')}</p>
-    <button class="btn ghost tp2-close">${Z('Close', '關閉')}</button></div>`;
+  box.innerHTML = `<div class="cdlg un3 tp tl tl3 tp3" role="dialog" aria-modal="true" aria-labelledby="tp-t">
+    <div class="un3-strip">${pill}<span class="un3-up">${Z('Test plan', '測驗計劃')}</span><button class="un-x cs2-x" aria-label="${Z('Close', '關閉')}">✕</button></div>
+    <div class="un3-body tl-body">
+      <div class="un3-say"><span class="un3-b" aria-hidden="true">${buddySVG(st === 'ready' ? 'done' : 'happy', 48)}</span><div class="un3-bub"><small class="un3-kind">${new Date(test).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })} · ${leftText(Math.round((test - dayStart()) / DAY))}</small><b id="tp-t" data-raw>${esc(p.x.name)}</b><span>${verdict}</span></div></div>
+      <div class="un3-stats">${stats.map(([v, l]) => `<div><b>${v}</b><small>${l}</small></div>`).join('')}</div>
+      <div class="un3-sk tl-steps"><small>${Z('Where you stand', '目前程度')}</small><ol class="tl-list">${rows}</ol></div>
+      <div class="un3-sk tl-steps"><small>${Z('The plan', '計劃')}</small><ol class="tl-list">
+        <li class="tl-i ${!rev ? 'now' : ''}"><span class="tl-n">1</span><span class="tl-t"><b>${Z(`Now – ${fmt(rd)}`, `現在至 ${fmt(rd)}`)}</b><small>${Z('Practise each chapter up to the harder questions, then pass its chapter test.', '每章練習到較深的題目，然後通過章節測驗。')}</small></span></li>
+        <li class="tl-i ${rev ? 'now' : ''}"><span class="tl-n">2</span><span class="tl-t"><b>${fmt(rd)} – ${fmt(test)}</b><small>${Z('Revision: 2 mock exams, fixing mistakes, quick checks.', '溫習：2 份模擬試卷、改正錯題、快速檢查。')}</small></span></li></ol></div>
+      <div class="un3-sk tl-steps"><small>${Z('Results so far', '目前成績')}</small>
+        <div class="tp3-r"><span>${Z('Chapter tests', '章節測驗')}</span><span>${res(ct, Z('none yet', '暫時沒有'))}</span></div>
+        <div class="tp3-r"><span>${Z('Mock exams', '模擬考試')}</span><span>${res(mk, Z('none yet', '暫時沒有'))}</span></div></div>
+      ${mins && st !== 'ready' ? `<p class="tl-foot">⏱ ${Z(`About ${mins} minutes a night for this test. Tonight’s plan has it.`, `每晚約 ${mins} 分鐘給這個測驗，已在今晚的計劃裏。`)}</p>` : ''}
+    </div></div>`;
   document.body.appendChild(box);
   const close = () => box.remove();
-  box.querySelector('.tp2-x').onclick = close; box.querySelector('.tp2-close').onclick = close;
+  box.querySelector('.cs2-x').onclick = close;
   box.onclick = (e) => { if (e.target === box) close(); };
 }
 document.addEventListener('click', (e) => {
