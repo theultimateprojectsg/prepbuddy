@@ -10213,6 +10213,139 @@ const agoWords = (t) => {
   const h = Math.round(m / 60); if (h < 24) return PD(`${h} h ago`, `${h} 小時前`);
   const d = Math.round(h / 24); return d === 1 ? PD('yesterday', '昨天') : PD(`${d} days ago`, `${d} 天前`);
 };
+// ---------- 9 Dec 2026 (Alicia): the daily and weekly parent reports (Progress → For parents) ----------
+// Only from what the app records: each answer (time, level, topic, help asked, changed answer, her answer when wrong),
+// each set (finished or not, rushed), tonight's plan, chapter %, mistakes, tests and school marks.
+// "Probably careless": a quick wrong answer (under 15 s) on a topic she has got fully right before.
+const PR = { Z: (en, zh) => (LANG === 'zh' ? zh : en) };
+const prKind = (k) => ({ spaced: PR.Z('Old questions', '舊題目'), mistakes: PR.Z('Fixed mistakes', '改正錯題'), check: PR.Z('Quick check', '快速檢查'), test: PR.Z('Chapter test', '章節測驗'), dse: PR.Z('Chapter test', '章節測驗'), mock: PR.Z('Mock exam', '模擬考試'), paper: PR.Z('Mock exam', '模擬考試') }[k] || PR.Z('Practice set', '練習'));
+const prClock = (t) => new Date(t).toLocaleTimeString(LOCALE(), { hour: 'numeric', minute: '2-digit' });
+const prMinOfDay = (t) => { const d = new Date(t); return d.getHours() * 60 + d.getMinutes(); };
+function prCareless(L, before) {
+  // before: all log entries before this list, to know which topics she has got fully right before
+  const okTopic = new Set(before.filter((e) => e.c && e.g >= e.m).map((e) => `${qUnit(e.q).join(':')}:${e.c}`));
+  let care = 0, know = 0;
+  for (const e of L) { if (e.g >= e.m) continue; const fast = e.s && e.s < 15, known = e.c && okTopic.has(`${qUnit(e.q).join(':')}:${e.c}`); if (fast && known) care++; else know++; }
+  return { care, know };
+}
+function prUsualStart(days = 14) {
+  const firsts = []; const t0 = startOfToday();
+  for (let i = 1; i <= days; i++) { const a = t0 - i * DAY, b = a + DAY, f = (local.log || []).find((e) => e.t >= a && e.t < b && e.k !== 'place' && e.k !== 'lock'); if (f) firsts.push(prMinOfDay(f.t)); }
+  if (firsts.length < 3) return null; firsts.sort((a, b) => a - b); return firsts[Math.floor(firsts.length / 2)];
+}
+const prMM = (n) => { n = Math.max(0, Math.round(n || 0)); return n < 60 ? PR.Z(`${n} min`, `${n} 分鐘`) : PR.Z(`${Math.floor(n / 60)} h ${n % 60} min`, `${Math.floor(n / 60)} 小時 ${n % 60} 分鐘`); };
+const prHM = (m) => { const d = new Date(); d.setHours(Math.floor(m / 60), m % 60, 0, 0); return prClock(d.getTime()); };
+async function prQ(id) { try { return (await allQuestions()).find((x) => x.q.id === id) || null; } catch (e) { return null; } }
+
+async function parentDailyHTML(name) {
+  const Z = PR.Z, t0 = startOfToday(), books = await getBooks(), all = local.log || [];
+  const L = all.filter((e) => e.t >= t0 && e.k !== 'place' && e.k !== 'lock'), before = all.filter((e) => e.t < t0);
+  const sub = (bid) => { const b = books.find((x) => x.id === bid); return b ? bookSubj(b, books) : ''; };
+  if (!L.length) { const last = all.filter((e) => e.k !== 'place' && e.k !== 'lock').pop();
+    return `<div class="pr-empty"><p><b>${Z(`${esc(name)} hasn’t practised yet today.`, `${esc(name)}今天仍未練習。`)}</b></p>${last ? `<p class="pr-mute">${Z(`Last practice: ${new Date(last.t).toLocaleDateString(LOCALE(), { weekday: 'long', day: 'numeric', month: 'short' })}, ${prClock(last.t)}.`, `上次練習：${new Date(last.t).toLocaleDateString(LOCALE(), { weekday: 'long', day: 'numeric', month: 'short' })} ${prClock(last.t)}。`)}</p>` : ''}</div>`; }
+  const M = local.mission && local.mission.d === dayStart() ? local.mission : null, pDone = M ? M.steps.filter((s) => s.doneAt).length : 0, pAll = M ? M.steps.length : 0;
+  const right = L.filter((e) => e.g >= e.m).length, mins = minutesOf(L), start = L[0].t, usual = prUsualStart();
+  const startTxt = usual == null ? Z(`Started ${prClock(start)}`, `${prClock(start)} 開始`) : Math.abs(prMinOfDay(start) - usual) <= 45 ? Z(`Started ${prClock(start)}, the usual time`, `${prClock(start)} 開始，平時的時間`) : prMinOfDay(start) > usual ? Z(`Started ${prClock(start)}, later than usual (${prHM(usual)})`, `${prClock(start)} 開始，比平時（${prHM(usual)}）晚`) : Z(`Started ${prClock(start)}, earlier than usual`, `${prClock(start)} 開始，比平時早`);
+  // what she worked on: one row per chapter and kind of set
+  const groups = new Map(); for (const e of L) { const [b, u] = qUnit(e.q), k = `${b}:${u}:${prKind(e.k)}`; const g = groups.get(k) || { b, u, kind: prKind(e.k), L: [] }; g.L.push(e); groups.set(k, g); }
+  const chName = async (b, u) => { const bk = books.find((x) => x.id === b); const un = bk && (bk.units || []).find((x) => x.id === u); return un ? shortTitle(un.title) : u; };
+  const rows = []; for (const g of groups.values()) { const ok = g.L.filter((e) => e.g >= e.m).length, lv = [...new Set(g.L.map((e) => e.l).filter(Boolean))].sort();
+    rows.push({ name: await chName(g.b, g.u), s: sub(g.b), kind: g.kind, n: g.L.length, ok, mins: minutesOf(g.L), lv, pct: ok / g.L.length }); }
+  const { care, know } = prCareless(L, before);
+  const fast = L.filter((e) => e.s && e.s < 10), fastWrong = fast.filter((e) => e.g < e.m).length, helps = L.filter((e) => e.h).length, gaveUp = (local.sess || []).filter((x) => x.t >= t0 && x.e).length, rushed = (local.sess || []).filter((x) => x.t >= t0 && x.r).length;
+  const late = L.some((e) => new Date(e.t).getHours() >= 22);
+  // where she got stuck: the topic with most wrong today, how often this week, and one real example
+  const wrong = L.filter((e) => e.g < e.m && e.c), byT = new Map(); wrong.forEach((e) => { const k = `${qUnit(e.q).join(':')}|${e.c}`; byT.set(k, [...(byT.get(k) || []), e]); });
+  let stuck = null; { const top = [...byT.entries()].sort((a, z) => z[1].length - a[1].length)[0];
+    if (top && top[1].length >= 2) { const [k, es] = top, topic = k.split('|')[1], wk = all.filter((e) => e.t >= t0 - 6 * DAY && e.g < e.m && `${qUnit(e.q).join(':')}|${e.c}` === k).length;
+      const ex = es.slice().reverse().find((e) => e.a); let exHTML = '';
+      if (ex) { const x = await prQ(ex.q); if (x && x.q.options && x.q.correct_option) { const opt = (Lt) => x.q.options['ABCD'.indexOf(Lt)] || ''; exHTML = `<div class="pr-ex"><span>${esc(String(x.q.stem || '').slice(0, 140))}</span><span>${Z('Chose', '選了')} <b class="no">${esc(opt(ex.a))}</b> · ${Z('answer', '答案')} <b class="ok">${esc(opt(x.q.correct_option))}</b></span></div>`; }
+        else if (x) exHTML = `<div class="pr-ex"><span>${esc(String(x.q.stem || (x.q.parts && x.q.parts[0] && x.q.parts[0].prompt) || '').slice(0, 140))}</span><span>${Z('Wrote', '寫了')} <b class="no">${esc(String(ex.a).slice(0, 80))}</b></span></div>`; }
+      stuck = `<div class="pr-st"><b>${esc(topic)}</b> · ${Z(`${es.length} wrong today${wk > es.length ? `, ${wk} this week` : ''}`, `今天錯 ${es.length} 題${wk > es.length ? `，本週 ${wk} 題` : ''}`)}</div>${exHTML}`; } }
+  // progress today: chapters from the start of day to now, mistakes fixed, the nearest test
+  const MD = local.mastDay && local.mastDay.d === t0 ? local.mastDay.p || {} : {}, moved = [], MB = new Map();
+  for (const key of [...new Set(L.map((e) => qUnit(e.q).join(':')))].slice(0, 6)) { const [b, u] = key.split(':'), bk = books.find((x) => x.id === b); if (!bk) continue; if (!MB.has(b)) MB.set(b, await bookMastery(bk)); const c = MB.get(b).chapters.find((x) => x.unit.id === u); if (c && MD[key] != null && c.pct !== MD[key]) moved.push([shortTitle(c.unit.title), MD[key], c.pct]); }
+  const fixed = Object.values(local.mistakes || {}).filter((x) => x.done && (x.doneAt || 0) >= t0).length;
+  let testRow = ''; try { const T = (await schoolTestsHTML()).steps.filter((q) => q.left >= 0 && (q.x.kind || 'test') !== 'dict').sort((a, z) => a.left - z.left)[0]; if (T) { const st = (local.paceSt || {})[T.x.id]; const pill = st ? (st.st === 'behind' ? ['behind', Z('Behind', '落後')] : st.st === 'new' ? ['new', Z('Not started', '未開始')] : ['ok', st.st === 'ready' ? Z('Ready', '已準備好') : Z('On track', '進度理想')]) : null;
+    testRow = `<div class="pr-row"><span>${esc(T.x.name)} · ${leftText(T.left)}</span>${pill ? `<span class="pr-pill ${pill[0]}">${pill[1]}</span>` : `<b>${T.ready}%</b>`}</div>`; } } catch (e) {}
+  // Buddy's note: a few plain sentences from the facts above
+  const byCh = new Map(); rows.forEach((r) => { const x = byCh.get(r.name) || { name: r.name, ok: 0, n: 0 }; x.ok += r.ok; x.n += r.n; byCh.set(r.name, x); });
+  const chs = [...byCh.values()].map((x) => ({ ...x, pct: x.ok / x.n })), best = chs.slice().sort((a, z) => z.pct - a.pct)[0], worst = chs.slice().sort((a, z) => a.pct - z.pct)[0];
+  const note = [
+    pAll ? (pDone >= pAll ? Z(`${name} finished tonight’s plan in ${mins} min.`, `${name}用了 ${mins} 分鐘完成今晚的計劃。`) : Z(`${name} did ${pDone} of ${pAll} tasks in tonight’s plan (${mins} min).`, `${name}完成了今晚計劃 ${pAll} 項中的 ${pDone} 項（${mins} 分鐘）。`)) : Z(`${name} practised for ${mins} min.`, `${name}練習了 ${mins} 分鐘。`),
+    best && best.pct >= 0.7 ? Z(`Good work on ${best.name}: ${best.ok} of ${best.n} right.`, `「${best.name}」做得好：${best.n} 題答對 ${best.ok} 題。`) : '',
+    worst && worst !== best && worst.pct < 0.6 ? Z(`${worst.name} was harder: ${worst.ok} of ${worst.n}.`, `「${worst.name}」較難：${worst.n} 題答對 ${worst.ok} 題。`) : '',
+    care >= 2 && care >= know ? Z(`Most marks lost were probably careless: quick answers on things got right before.`, `失分大多可能是粗心：在以前答對過的地方答得太快。`) : know >= 3 ? Z(`Most marks lost were on things still being learned.`, `失分大多在仍在學習的地方。`) : '',
+    gaveUp ? Z(`${gaveUp} set${gaveUp === 1 ? ' was' : 's were'} stopped before the end.`, `有 ${gaveUp} 組未做完就停了。`) : ''].filter(Boolean).join(' ');
+  const total = care + know;
+  return `
+    <div class="pr-chips"><span class="pr-chip ${pAll && pDone >= pAll ? 'ok' : ''}">${pAll ? `${pDone >= pAll ? '✅' : '◐'} ${Z(`Plan ${pDone}/${pAll}`, `計劃 ${pDone}/${pAll}`)}` : Z('No plan today', '今天沒有計劃')}</span><span class="pr-chip">${mins} min</span><span class="pr-chip">${Z(`${right} of ${L.length} right`, `${L.length} 題答對 ${right} 題`)}</span><span class="pr-chip">${esc(startTxt)}</span></div>
+    <div class="pr-note"><b>${Z('Buddy’s note', 'Buddy 的話')}</b><p>${esc(note)}</p></div>
+    <div class="pr-box"><b>${Z('Worked on today', '今天練習了')}</b>${rows.map((r) => `<div class="pr-row"><span>${esc(r.s ? `${r.s} · ` : '')}${esc(r.name)}<small>${esc(r.kind)}${r.lv.length ? ` · ${Z('level', '程度')} ${r.lv.length > 1 ? `${r.lv[0]}–${r.lv[r.lv.length - 1]}` : r.lv[0]}` : ''} · ${r.mins} min</small></span><b class="${r.pct >= 0.7 ? 'ok' : r.pct < 0.5 ? 'no' : 'mid'}">${r.ok}/${r.n}</b></div>`).join('')}</div>
+    ${total ? `<div class="pr-box"><b>${Z('Marks lost today', '今天失分')}</b><div class="pr-bar">${care ? `<span class="care" style="flex:${care}">${Z(`${care} probably careless`, `${care} 題可能粗心`)}</span>` : ''}${know ? `<span class="know" style="flex:${know}">${Z(`${know} still learning`, `${know} 題仍在學習`)}</span>` : ''}</div>${care ? `<small class="pr-mute">${Z('Probably careless: a quick wrong answer on a topic got right before.', '可能粗心：在以前答對過的題目類型上很快答錯。')}</small>` : ''}</div>` : ''}
+    <div class="pr-box"><b>${Z('How it went', '做題情況')}</b>
+      <div class="pr-li">${gaveUp ? `⚠️ ${Z(`Stopped ${gaveUp} set${gaveUp === 1 ? '' : 's'} before the end`, `有 ${gaveUp} 組未做完`)}` : `✅ ${Z('Finished every set started', '開始了的都做完')}`}</div>
+      <div class="pr-li">${fast.length >= 3 ? `⚠️ ${Z(`${fast.length} answers in under 10 s${fastWrong ? `, ${fastWrong} of them wrong` : ''}`, `${fast.length} 題在 10 秒內作答${fastWrong ? `，其中 ${fastWrong} 題錯` : ''}`)}` : `✅ ${Z('Took time over the questions', '有用心作答')}`}</div>
+      ${rushed ? `<div class="pr-li">⚡ ${Z(`${rushed} set${rushed === 1 ? '' : 's'} went too fast to count`, `${rushed} 組太快，不計算`)}</div>` : ''}
+      <div class="pr-li">💬 ${helps ? Z(`Asked Buddy for help on ${helps} question${helps === 1 ? '' : 's'}`, `有 ${helps} 題請 Buddy 幫忙`) : Z('Didn’t ask Buddy for help', '沒有請 Buddy 幫忙')}</div>
+      ${late ? `<div class="pr-li">🌙 ${Z('Practised after 10 pm', '晚上 10 時後仍在練習')}</div>` : ''}</div>
+    ${stuck ? `<div class="pr-box"><b>${Z('Got stuck on', '卡住的地方')}</b>${stuck}</div>` : ''}
+    ${moved.length || fixed || testRow ? `<div class="pr-box"><b>${Z('Progress today', '今天的進步')}</b>${moved.map(([n, a, b]) => `<div class="pr-row"><span>${esc(n)}</span><b class="${b > a ? 'ok' : 'no'}">${a}% → ${b}%</b></div>`).join('')}${fixed ? `<div class="pr-row"><span>${Z('Mistakes fixed', '改正錯題')}</span><b>${fixed}</b></div>` : ''}${testRow}</div>` : ''}`;
+}
+
+async function parentWeeklyHTML(name) {
+  const Z = PR.Z, t0 = startOfToday(), wk0 = t0 - 6 * DAY, books = await getBooks(), all = local.log || [];
+  const L = all.filter((e) => e.t >= wk0 && e.k !== 'place' && e.k !== 'lock'), before = all.filter((e) => e.t < wk0);
+  if (!L.length) return `<div class="pr-empty"><p><b>${Z(`No practice in the last 7 days.`, `過去 7 天沒有練習。`)}</b></p></div>`;
+  const sub = (b) => bookSubj(b, books);
+  // chapters that moved this week (from the snapshot closest to 7 days ago)
+  const up = [], down = [];
+  for (const b of books.filter((x) => !x.demo)) { const m = await bookMastery(b), h = (local.chist || {})[b.id] || [], base = h.find((x) => x[0] >= wk0 - DAY) || null; if (!base) continue;
+    for (const c of m.chapters) { const was = base[1][c.unit.id]; if (was == null || was === c.pct) continue; (c.pct > was ? up : down).push([sub(b), shortTitle(c.unit.title), was, c.pct]); } }
+  up.sort((a, z) => (z[3] - z[2]) - (a[3] - a[2])); down.sort((a, z) => (a[3] - a[2]) - (z[3] - z[2]));
+  // accuracy by difficulty level
+  const lv = [1, 2, 3, 4].map((l) => { const x = L.filter((e) => e.l === l); return { l, n: x.length, p: x.length ? Math.round(100 * x.filter((e) => e.g >= e.m).length / x.length) : null }; });
+  const { care, know } = prCareless(L, before);
+  const topics = new Map(); L.filter((e) => e.g < e.m && e.c).forEach((e) => topics.set(e.c, (topics.get(e.c) || 0) + 1)); const rep = [...topics.entries()].filter(([, n]) => n >= 2).sort((a, z) => z[1] - a[1]).slice(0, 3);
+  const w = L.filter((e) => e.ty === 'w'), c = L.filter((e) => e.ty === 'c'), wp = w.length >= 4 ? Math.round(100 * w.filter((e) => e.g >= e.m).length / w.length) : null, cp = c.length >= 4 ? Math.round(100 * c.filter((e) => e.g >= e.m).length / c.length) : null;
+  // effort: each day of the last 7, plan done or not
+  const days = []; for (let i = 6; i >= 0; i--) { const a = t0 - i * DAY, b = a + DAY, n = L.filter((e) => e.t >= a && e.t < b).length, md = (local.mdone || {})[dayStart(a)] || null; days.push({ a, n, plan: md ? md : null }); }
+  const daysOn = days.filter((d) => d.n).length, mins = minutesOf(L), usual = prUsualStart(), gaveUp = (local.sess || []).filter((x) => x.t >= wk0 && x.e).length, lateN = new Set(L.filter((e) => new Date(e.t).getHours() >= 22).map((e) => startOfToday(e.t))).size, planFull = days.filter((d) => d.plan && d.plan[1] && d.plan[0] >= d.plan[1]).length;
+  // tests
+  let tests = []; try { tests = (await schoolTestsHTML()).steps.filter((q) => q.left >= 0 && (q.x.kind || 'test') !== 'dict').sort((a, z) => a.left - z.left).slice(0, 3); } catch (e) {}
+  // since starting: school marks before PrepBuddy vs latest, chapters mastered
+  const base = marksBase(), later = marksList().filter((m) => m.kind === 'later'), last = later[later.length - 1];
+  const mnm = (k) => ((MARK_SUBJ().concat([['gs', '常識', 'General Studies']]).find((x) => x[0] === k) || [k, k, k])[LANG === 'zh' ? 1 : 2]);
+  const mk = base && last ? Object.keys(base.s).filter((k) => typeof base.s[k] === 'number' && typeof last.s[k] === 'number').map((k) => [mnm(k), base.s[k], last.s[k]]) : [];
+  let mastered = 0; for (const b of books.filter((x) => !x.demo)) mastered += (await bookMastery(b)).chapters.filter((c) => c.pct >= 100).length;
+  // the summary and the one suggestion, from the facts above
+  const behind = tests.find((q) => ((local.paceSt || {})[q.x.id] || {}).st === 'behind');
+  const tip = care >= 4 && care >= know ? Z('Before moving on, ask them to read each answer once more. Most marks this week were probably careless, not gaps in what they know.', '請她答完後再看一次。本週大部分失分可能是粗心，而不是不懂。')
+    : behind ? Z(`${behind.x.name} is behind. A few more minutes a day (Settings → Study time) gets it back on track.`, `「${behind.x.name}」落後了。每天多幾分鐘（設定 → 溫習時間）就能追上。`)
+    : daysOn < 4 ? Z(`Practised ${daysOn} of 7 days. A fixed time each evening helps most.`, `她 7 天中練習了 ${daysOn} 天。每晚固定時間最有幫助。`)
+    : down[0] ? Z(`${down[0][1]} has slipped. A short review there this week keeps it.`, `「${down[0][1]}」退步了，本週做些溫習便能保持。`)
+    : rep[0] ? Z(`${rep[0][0]} keeps coming up in the mistakes. Ask them to explain one to you.`, `「${rep[0][0]}」經常出錯，請她向你解釋一題。`) : Z('Keep the routine going. It’s working.', '保持這個習慣，效果不錯。');
+  const sum = [Z(`${name} practised ${daysOn} of 7 days (${prMM(mins)}).`, `${name} 7 天中練習了 ${daysOn} 天（${prMM(mins)}）。`),
+    up[0] ? Z(`Biggest step up: ${up[0][1]}, ${up[0][2]}% → ${up[0][3]}%.`, `進步最大：「${up[0][1]}」${up[0][2]}% → ${up[0][3]}%。`) : '',
+    down[0] ? Z(`${down[0][1]} slipped (${down[0][2]}% → ${down[0][3]}%).`, `「${down[0][1]}」退步了（${down[0][2]}% → ${down[0][3]}%）。`) : '',
+    care + know ? (care >= know ? Z('Careless slips cost more marks than gaps in what they know.', '粗心失分比不懂失分多。') : Z('Most marks lost were on things still being learned.', '失分大多在仍在學習的地方。')) : ''].filter(Boolean).join(' ');
+  const dn = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+  return `
+    <div class="pr-note"><b>${Z('This week in short', '本週重點')}</b><p>${esc(sum)}</p></div>
+    ${tests.length ? `<div class="pr-box"><b>${Z('Tests coming up', '快將來臨的測驗')}</b>${tests.map((q) => { const st = (local.paceSt || {})[q.x.id]; const pill = st ? (st.st === 'behind' ? ['behind', Z('Behind', '落後')] : st.st === 'new' ? ['new', Z('Not started', '未開始')] : ['ok', st.st === 'ready' ? Z('Ready', '已準備好') : Z('On track', '進度理想')]) : null;
+      return `<div class="pr-row"><span>${esc(q.x.name)}<small>${leftText(q.left)} · ${q.ready}% ${Z('ready', '準備')}${st && st.st === 'behind' && st.need ? ` · ${st.need <= 120 ? Z(`needs about ${st.need} min a day`, `每天需要約 ${st.need} 分鐘`) : Z('a lot left to cover', '要溫習的很多')}` : ''}</small></span>${pill ? `<span class="pr-pill ${pill[0]}">${pill[1]}</span>` : ''}</div>`; }).join('')}</div>` : ''}
+    ${up.length || down.length ? `<div class="pr-box"><b>${Z('Chapters this week', '本週各章')}</b>${up.slice(0, 4).map(([s, n, a, b]) => `<div class="pr-row"><span>${esc(s)} · ${esc(n)}</span><b class="ok">${a}% → ${b}%</b></div>`).join('')}${down.slice(0, 2).map(([s, n, a, b]) => `<div class="pr-row"><span>${esc(s)} · ${esc(n)}<small>${Z('slipping: not practised lately', '退步：最近沒有練習')}</small></span><b class="no">${a}% → ${b}%</b></div>`).join('')}</div>` : ''}
+    ${lv.some((x) => x.n) ? `<div class="pr-box"><b>${Z('Harder questions', '較難的題目')}</b><div class="pr-lv">${lv.map((x) => `<div><i style="height:${x.p == null ? 2 : Math.max(4, Math.round(x.p * 0.5))}px" class="l${x.l}"></i><small>L${x.l} ${x.p == null ? '–' : x.p + '%'}</small></div>`).join('')}</div><small class="pr-mute">${Z('Right first time at each difficulty level (1 easiest, 4 hardest).', '各難度第一次答對的比例（1 最易，4 最難）。')}</small></div>` : ''}
+    ${care + know ? `<div class="pr-box"><b>${Z('Where marks go', '失分在哪裏')}</b><div class="pr-bar">${care ? `<span class="care" style="flex:${care}">${Z(`${care} probably careless`, `${care} 題可能粗心`)}</span>` : ''}${know ? `<span class="know" style="flex:${know}">${Z(`${know} still learning`, `${know} 題仍在學習`)}</span>` : ''}</div>
+      ${rep.length ? `<div class="pr-li"><b>${Z('Repeated this week:', '本週重複出錯：')}</b> ${rep.map(([t, n]) => `${esc(t)} (${n}×)`).join(', ')}</div>` : ''}
+      ${wp != null && cp != null && wp + 15 < cp ? `<div class="pr-li"><b>${Z('Question type to watch:', '要留意的題型：')}</b> ${Z(`written answers, ${wp}% right (multiple choice ${cp}%)`, `文字作答 ${wp}%（選擇題 ${cp}%）`)}</div>` : ''}</div>` : ''}
+    <div class="pr-box"><b>${Z('Effort', '努力')}</b><div class="pr-days">${days.map((d) => { const k = !d.n ? 'off' : d.plan && d.plan[1] && d.plan[0] >= d.plan[1] ? 'on' : 'half'; return `<span class="${k}">${dn[new Date(d.a).getDay()]}<em>${k === 'on' ? '✓' : k === 'half' ? '½' : '–'}</em></span>`; }).join('')}</div>
+      <div>${Z(`${daysOn} of 7 days · ${prMM(mins)} · plan finished ${planFull} day${planFull === 1 ? '' : 's'}`, `7 天中 ${daysOn} 天 · ${prMM(mins)} · ${planFull} 天完成計劃`)}${usual != null ? Z(` · usually starts around ${prHM(usual)}`, ` · 通常約 ${prHM(usual)} 開始`) : ''}</div>
+      <small class="pr-mute">${[gaveUp ? Z(`Stopped ${gaveUp} set${gaveUp === 1 ? '' : 's'} early`, `${gaveUp} 組未做完`) : Z('Finished every set', '每組都做完'), lateN ? Z(`${lateN} late night${lateN === 1 ? '' : 's'} (after 10 pm)`, `${lateN} 晚在 10 時後練習`) : Z('No late nights', '沒有夜練')].join(' · ')}</small></div>
+    ${mk.length || mastered ? `<div class="pr-box"><b>${Z('Since starting PrepBuddy', '使用 PrepBuddy 以來')}</b>${mk.map(([n, a, b]) => `<div class="pr-row"><span>${esc(n)} ${Z('(school)', '（學校）')}</span><b class="${b > a ? 'ok' : b < a ? 'no' : ''}">${a} → ${b}</b></div>`).join('')}<div class="pr-row"><span>${Z('Chapters mastered', '已掌握的章節')}</span><b>${mastered}</b></div></div>` : ''}
+    <div class="pr-note tip"><b>${Z('One thing you can do this week', '本週你可以做的一件事')}</b><p>${esc(tip)}</p></div>`;
+}
+
 async function renderParent() {
   const subj_ = (x) => subjectName(x, LANG);
   if (locked('parent')) return go({ name: 'progress' });
@@ -10319,7 +10452,7 @@ async function renderParent() {
   ${backTop({ name: 'progress' }, 'Progress')}
   <main class="pad stack g14 parentpage pd2" data-view="parent" data-raw style="flex:1">
     <div class="pd2-top"><h1 class="pagetitle" style="margin:0">${PD(`${esc(name)}’s week`, `${esc(name)}的一星期`)}</h1><span class="muted">${gradeNow() ? esc(gradeName(gradeNow())) + ' · ' : ''}${new Date(wk + DAY).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' })} – ${new Date(t0).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' })}</span></div>
-    <div class="p3">${weekCard2}<div class="p3-cols"><div>${linkCard}${attCard}${workCard}${testsCard2}</div><div>${habitCard}${setCard}</div></div></div>
+    <div class="p3"><section class="p3-card pr-card">${PH('📝', PD(`${esc(name)}’s report`, `${esc(name)}的報告`))}<div class="pr-tabs" role="tablist"><button role="tab" data-prt="day" class="on">${PD('Today', '今天')}</button><button role="tab" data-prt="week">${PD('This week', '本週')}</button></div><div id="prBody"><p class="pr-mute">…</p></div></section>${weekCard2}<div class="p3-cols"><div>${linkCard}${attCard}${workCard}${testsCard2}</div><div>${habitCard}${setCard}</div></div></div>
   </main>`;
   document.getElementById('pdReport').onclick = () => reportDialog();
   { const sh = document.getElementById('wkShare'), cp = document.getElementById('wkCopy');
@@ -10330,6 +10463,8 @@ async function renderParent() {
   { const b = document.getElementById('pdStars'); if (b) b.onclick = async () => { if (!(await pdPin())) return; go({ name: 'stars' }); setTimeout(() => renderStars(true), 50); }; }
   { const b = document.getElementById('pdBackup'); if (b) b.onclick = () => go({ name: 'settings', sec: 'backup' }); }
   { const b = document.getElementById('pdData'); if (b) b.onclick = () => go({ name: 'settings', sec: 'privacy' }); }
+  { const body = document.getElementById('prBody'), show = async (k) => { document.querySelectorAll('[data-prt]').forEach((b) => b.classList.toggle('on', b.dataset.prt === k)); try { body.innerHTML = k === 'week' ? await parentWeeklyHTML(name) : await parentDailyHTML(name); } catch (e) { console.warn(e); body.innerHTML = `<p class="pr-mute">${PD('Couldn’t load the report.', '未能載入報告。')}</p>`; } };
+    document.querySelectorAll('[data-prt]').forEach((b) => (b.onclick = () => show(b.dataset.prt))); if (body) show('day'); }
   { const b = document.getElementById('pdMarks'); if (b) b.onclick = async () => { await marksScreen(); go({ name: 'parent' }); }; }
   { const getL = async (fresh, b) => { if (b) b.disabled = true;
       try { const r = await pilotPost({ step: 'link', code: local.code, device: local.device, fresh: !!fresh }); local.parentUrl = r.url; saveLocal(); pilotSync(true); toast(fresh ? PD('New link made. The old one no longer works.', '已製作新連結，舊連結已失效。') : PD('Your link is ready', '連結已準備好')); renderParent(); }
@@ -12734,7 +12869,7 @@ function record(q, got) {
   const hN = helped ? Math.min(9, S.chat[k_].msgs.filter((m) => m.role === 'user').length || 1) : 0;
   const ch = S && S.chg && k_ >= 0 && k_ in S.chg ? { cg: 1, c1: S.chg[k_] === q.correct_option ? 1 : 0 } : {};
   const fi = ty === 'w' && S && S.qShown && S.qShown.q === q && S.qShown.f ? Math.round((S.qShown.f - S.qShown.t) / 1000) : 0;
-  local.log.push({ t: Date.now(), q: q.id, c: q.section || '', g: got, m: marksOf(q), l: q.level, k: S && S.check ? 'check' : (S && S.mode) || '', ty, ...(helped ? { h: hN } : {}), ...(secs > 0 && secs < 900 ? { s: secs } : {}), ...ch, ...(fi > 0 && fi < 900 ? { fi } : {}) });
+  local.log.push({ t: Date.now(), q: q.id, c: q.section || '', g: got, m: marksOf(q), l: q.level, k: S && S.check ? 'check' : (S && S.mode) || '', ty, ...(helped ? { h: hN } : {}), ...(secs > 0 && secs < 900 ? { s: secs } : {}), ...ch, ...(fi > 0 && fi < 900 ? { fi } : {}), ...(got < marksOf(q) && S && S.answers && k_ >= 0 && S.answers[k_] != null ? { a: (Array.isArray(S.answers[k_]) ? S.answers[k_].filter(Boolean).join(' / ') : String(S.answers[k_])).slice(0, 80) } : {}) }); // 9 Dec 2026: her answer when wrong, for the parent report's examples
   // Mistake book: every question not fully right goes in; getting it fully right later marks it mastered.
   const mk = local.mistakes[q.id];
   if (got < marksOf(q)) {
