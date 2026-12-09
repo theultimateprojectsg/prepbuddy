@@ -3875,7 +3875,8 @@ async function renderHome() {
     // 9 Dec 2026 (Alicia: "I'm doing a lot and it still says behind"): judged on what's actually being done, not only on the
     // daily study time setting. The pace is the minutes a day on this test so far this week (today included), or the
     // setting if that's more. Not ready in time = the need a day is more than that pace.
-    const eff = Math.max(per, Math.round(done / (daysIn + 1))), late = !!L.total && need > eff;
+    const q3 = (local.log || []).filter((e) => e.t >= dayStart() - 2 * DAY && e.k !== 'place' && e.q && q.units.some((u) => e.q.startsWith(`${q.book.id}:${u.id}:`))).length;
+    const eff = Math.max(per, Math.round(done / (daysIn + 1)), Math.round((q3 ? stepMins(q3, 'q') : 0) / 3)), late = !!L.total && need > eff; // the pace: the setting, this week's average, or the last 3 days' (whichever is most)
     const st = !L.total ? 'ready' : late ? 'behind' : !daysIn ? (done ? 'ok' : 'new') : done >= due * 0.8 ? 'ok' : 'behind';
     const sd = (n) => new Date(dayStart() + n * DAY).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' });
     return { sd, left: q.left, rdDay: Math.min(rd, byDay), L, rd, buf, need: Math.max(need, 5), per, eff, late, byDay, proj, st, ok: st !== 'behind', done, week, due, readyBy: dt(Math.min(rd, byDay)), target: dt(rd), catchUp, book: q.book }; };
@@ -7841,7 +7842,8 @@ async function testPace(p) {
   // 9 Dec 2026: the pace is the daily study time, or what's actually been done on this test this week if that's more (same as Today)
   const dIn = Math.max(0, Math.min(7, Math.round((dayStart() - dayStart((p.x && p.x.at) || Date.now())) / DAY))), from = dayStart() - dIn * DAY;
   const qn = (local.log || []).filter((e) => e.t >= from && e.k !== 'place' && e.q && (p.units || []).some((u) => e.q.startsWith(`${p.book.id}:${u.id}:`))).length;
-  const buf = Math.min(7, Math.floor(p.left / 2)), rd = Math.max(1, p.left - buf), per = Math.max(dayMins(), Math.round((qn ? stepMins(qn, 'q') : 0) / (dIn + 1))), now = p.ready || 0;
+  const q3 = (local.log || []).filter((e) => e.t >= dayStart() - 2 * DAY && e.k !== 'place' && e.q && (p.units || []).some((u) => e.q.startsWith(`${p.book.id}:${u.id}:`))).length;
+  const buf = Math.min(7, Math.floor(p.left / 2)), rd = Math.max(1, p.left - buf), per = Math.max(dayMins(), Math.round((qn ? stepMins(qn, 'q') : 0) / (dIn + 1)), Math.round((q3 ? stepMins(q3, 'q') : 0) / 3)), now = p.ready || 0;
   const est = L.total ? Math.min(100, Math.round(now + (100 - now) * Math.min(1, (per * p.left) / L.total))) : 100;
   const need = L.total ? Math.max(5, Math.ceil(L.total / rd / 5) * 5) : 0;
   return { now, est, need, per, rd, buf, rdDate: dayStart() + rd * DAY, total: L.total };
