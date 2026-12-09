@@ -3948,10 +3948,10 @@ async function renderHome() {
             : ['ok', `🎯 ${Z(`Aim: fully ready by ${day(S.ready)}`, `目標：${day(S.ready)} 前完全準備好`)}${ss.st === 'ahead' ? ` · ${Z(`${ss.ahead} ahead`, `超前 ${ss.ahead} 項`)}` : ''}`, aimSub];
           const nIn = steps.filter((s) => !s.done && s.now && (q.units.some((u) => s.key === `n:${q.book.id}:${u.id}` || s.key === `x:cu:${q.book.id}:${u.id}`) || s.key === `mm:${q.x.id}`)).length;
           return `${goal ? `<div class="tqc-goal ${goal[0]}"><b>${goal[1]}</b><small>${goal[2]}</small></div>` : ''}
-            ${ss && ss.n ? `<div class="tqc-work"><div><span>${Z('Work to get there', '要完成的工作')}</span><span><b>${ss.done}</b> ${Z(`of ${ss.n} done`, `／${ss.n} 已完成`)}</span></div><i><b style="width:${Math.round(100 * ss.done / ss.n)}%"></b></i><small>${Z('Practice sets, chapter tests and mock exams', '練習、章節測驗和模擬考試')}</small></div>` : ''}
+            ${ss && ss.n ? `<div class="tqc-work"><div><span>${Z('Work to get there', '要完成的工作')}</span><span><b>${ss.doneAll}</b> ${Z(`of ${ss.totalAll} done`, `／${ss.totalAll} 已完成`)}</span></div><i><b style="width:${Math.round(100 * ss.doneAll / Math.max(1, ss.totalAll))}%"></b></i><small>${Z('Practice sets, chapter tests and mock exams', '練習、章節測驗和模擬考試')}</small></div>` : ''}
             ${nIn ? `<p class="tqc-ton">✓ ${Z(`Tonight: <b>${nIn} task${nIn === 1 ? '' : 's'}</b> for this test ${nIn === 1 ? 'is' : 'are'} in tonight’s plan`, `今晚：計劃中有 <b>${nIn} 項</b>是為這個測驗而設`)}</p>`
               : y ? `<button class="tqc-next" data-catch="${esc(q.x.id)}|0"><span class="tqc-nx">${Z('Next', '下一步')}</span><b data-raw>${esc(shortTitle(y.c.unit.title).replace(/\s*·.*$/, ''))} · ${kindW(y.st)}</b><em>${y.mins} min</em><span class="tqc-start">${Z('Start', '開始')}</span></button>` : ''}
-            <div class="tqc-acts"><button class="tqc-act" data-tedit3="${esc(q.x.id)}">✏️ ${Z('Edit test', '修改測驗')}</button><button class="tqc-act" data-tplan2="${esc(q.x.id)}">📋 ${ss && ss.n ? Z(`See all ${ss.n}`, `查看全部 ${ss.n} 項`) : Z('Full plan', '完整計劃')}</button></div>`; })()}
+            <div class="tqc-acts"><button class="tqc-act" data-tedit3="${esc(q.x.id)}">✏️ ${Z('Edit test', '修改測驗')}</button><button class="tqc-act" data-tplan2="${esc(q.x.id)}">📋 ${Z('See the plan', '查看計劃')}</button></div>`; })()}
 `;
       return `<div class="tqc ${q.x.id === openId ? 'open' : ''}" data-tqc="${esc(q.x.id)}">${head}<div class="tqc-b">${body}</div></div>`; };
     MOD.coming = modBox('coming', Z('Coming up', '快將來臨'), `${up.map(tk).join('')}${up.length ? '' : `<p class="tqm-addp">${Z('Add a test or dictation and Buddy plans each day until it.', '加入測驗或默書，Buddy 會安排每天的溫習。')}</p>`}<div class="tqm-add2"><button class="tqm-add" id="tdAdd2"><span>+</span>${Z('Test', '測驗')}</button><button class="tqm-add" id="tdDict2"><span>+</span>${Z('Dictation', '默書')}</button></div>`,
@@ -7908,7 +7908,11 @@ function schedStatus(q) {
   const done = Math.min(n, sets), dueBefore = S.tasks.filter((x) => x.d < today).length, dueToday = S.tasks.filter((x) => x.d <= today).length;
   const behind = Math.max(0, dueBefore - done), ahead = Math.max(0, done - dueToday), left = S.tasks.slice(done), tonight = Math.max(0, dueToday - done);
   const st = done >= n ? 'ready' : !S.share ? 'later' : behind ? 'behind' : !S.fit ? 'short' : ahead ? 'ahead' : 'ok'; // later: the daily time all goes to nearer tests for now
-  return { st, n, done, behind, ahead, tonight, next: left, S };
+  // shown on the card: everything done for this test since it was added, out of that plus what's still to do
+  const since = dayStart((q.x && q.x.at) || S.made), setsAll = (local.sess || []).filter((x) => x.t >= since && x.b === S.book && !x.e && !x.r && x.k !== 'place' && x.k !== 'lock' && (!x.u || x.u.some((u) => S.units.includes(u)))).length
+    + (local.tests || []).filter((x) => x.t >= since && x.b === S.book && (x.kind === 'paper' || x.kind === 'mini')).length;
+  const doneAll = Math.max(done, setsAll), totalAll = doneAll + (n - done);
+  return { st, n, done, behind, ahead, tonight, next: left, S, doneAll, totalAll };
 }
 function stepsTo100(p, chs) {
   const { sim, apply, cost, avg, acc, nm } = testDayPlan(p, chs, TEST_AIM, 'list');
@@ -7979,7 +7983,7 @@ function testPlanSheet(p, chs, sc = null) {
   const box = document.createElement('div'); box.className = 'cdlg-wrap';
   const pill = book.subject ? `<span class="rc-subj" style="background:${subjectColour(book.subject, book.title)}">${esc(subj(book.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths'))}</span>` : '';
   const end = done ? 100 : none ? p.ready : L.capped ? L.end : 100, tm = L.total >= 90 ? `${Math.round(L.total / 30) / 2} h` : `${L.total}`;
-  const stats = done ? [[`100%`, PT('known', '掌握')]] : [[`${p.ready}%`, PT('now', '現在')], [`${end}%`, PT('goal', '目標')], ...(L.items.length ? [[`~${tm}`, L.total >= 90 ? PT('time', '時間') : PT('minutes', '分鐘')], [L.items.length, L.items.length === 1 ? PT('step', '步') : PT('steps', '步')]] : [])];
+  const stats = done ? [[`100%`, PT('known', '掌握')]] : [[`${p.ready}%`, PT('now', '現在')], [`${end}%`, PT('goal', '目標')], ...(L.items.length ? [[`~${tm}`, L.total >= 90 ? PT('time', '時間') : PT('minutes', '分鐘')], [L.raw.length, L.raw.length === 1 ? PT('task left', '項') : PT('tasks left', '項')]] : [])];
   const say = sc ? (done ? PT('You’ve mastered it. Keep it sharp with a practice or a mock exam.', '你已掌握了。可以做練習或模擬考試保持水準。') : none ? PT('Some of it has faded. A quick check wins it back.', '有些內容淡忘了，做個快速檢查就能拿回來。') : PT('Do these steps in order and you’ll get to 100%.', '按次序完成這些步驟，就能達到 100%。'))
     : tip;
   box.innerHTML = `<div class="cdlg un3 tp tl tl3" role="dialog" aria-modal="true" aria-labelledby="tp-t">
