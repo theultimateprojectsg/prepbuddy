@@ -3032,14 +3032,14 @@ function goalsHowHTML(id = 'howGoals') {
     ['✏️', 'Tap a goal to open it. The pencil changes goals.', '按目標可打開詳情，鉛筆可修改目標。', 'Tests open to their full plan; subjects to their level week by week.', '測驗會顯示完整計劃；科目會顯示每週程度。']]);
 }
 function missionHowHTML(id = 'howMission') {
+  // 9 Dec 2026 (Alicia): the same rules as the Help FAQ "How does Buddy decide what's in tonight's plan?"
   return howPanel(id, 'How does this work?', '這是怎樣運作的？', [
-    ['📋', 'Up to 5 jobs a day, most important first.', '每天最多 5 項，最重要的排先。', 'Try to finish them all. Each one ticks itself off when it’s done.', '盡量全部完成，做完會自動打勾。'],
-    ['📅', 'Tests coming up come first.', '快到的測驗排最先。', 'Practice on the test’s weakest chapters, a chapter test once one is ready, and a practice test the day before.', '先練測驗範圍內最弱的章節，準備好就做章節測驗，考試前一天做模擬測驗。'],
-    ['⏩', 'Behind on a test goal? Buddy adds catch-up jobs.', '未追上測驗目標？Buddy 會加追進度的任務。', 'Up to 2 more a test, on its weakest chapters, so each day does enough to reach the goal.', '每個測驗最多多加 2 項，集中最弱的章節，讓每天的份量足夠達到目標。'],
-    ['🔁', 'Then reviews and mistakes.', '然後是溫習和錯題。', 'Reviews bring back questions just before you’d forget them. Mistakes, up to 5 a day.', '溫習在快忘記時再出題。錯題每天最多 5 題。'],
-    ['⏱️', 'Chapter tests, and mock exams.', '章節測驗和模擬考試。', '60% Practised: from practice sets. 70% Test-ready: a chapter test passed (new questions every time). 85% Strong: a second strong test, and harder Apply, Analyse and written questions right. 100% Mastered: strong mock exams, like a real school test. It never goes above what you actually score on that chapter in recent tests and mock exams. Then it slowly fades unless you show it has stuck: a quick check wins it back, and each time it fades more slowly.', '60% 已練習：來自練習。70% 可應考：通過章節測驗（每次都是新題目）。85% 穩固：第二次測驗表現好，較深的應用、分析和寫作題答對。100% 已掌握：模擬考試表現好，像真正的校內考試。分數不會高於你最近在該章測驗和模擬考試的實際得分。之後如果沒有證明記得，會慢慢下降：做一次快速檢查就能取回，而且每次下降得更慢。'],
-    ['🎯', 'Then your weak spot, or keep going.', '然後是弱項，或者繼續。', 'The chapter you’ve found hardest lately, or the one you were working on.', '最近最難的一章，或你正在學的那一章。'],
-    ['🌱', 'Tomorrow’s list follows today’s results.', '明天的清單會跟著今天的表現。', 'Questions get harder as you get them right, and easier when you don’t.', '答對了題目會變難，答錯了會變易。']]);
+    ['⏱️', 'It fits the daily study time you set.', '按你設定的每日溫習時間安排。', 'Change it in Settings → Study time. Tonight’s plan updates straight away.', '在「設定 → 溫習時間」更改，今晚的計劃會即時更新。'],
+    ['📅', 'Anything due in a day or two comes first.', '一兩天內要交的排最先。', 'Like 默書 or a writing task.', '例如默書或寫作。'],
+    ['🎯', 'Then the next test: enough to be ready one week before.', '然後是下一個測驗：足夠在考試前一星期準備好。', 'The last week is for revision. If the test is under two weeks away, half the time to learn, half to revise. Weakest chapters first. In the last 3 days, a mock exam.', '最後一星期用來溫習。如果不足兩星期，一半時間學、一半時間溫。最弱的章節先做，最後 3 天做模擬考試。'],
+    ['➕', 'Then other tests, nearest first.', '然後是其他測驗，近的先。', 'Exams and quizzes are treated the same.', '考試和小測一樣看待。'],
+    ['🧩', 'Time left over?', '還有時間？', 'If a test is within a week, it goes to that test. Otherwise to keeping up with class, starting with the chapter you’re on now.', '如果一星期內有測驗，就用在那個測驗；否則用來跟上課堂進度，由正在學的章節開始。'],
+    ['🔁', 'Then a short look back, and other mistakes.', '然後是短時間溫習和其他錯題。', 'Old questions just before you’d forget them (about 8 min). Mistakes in a test’s chapters are already part of that test.', '在快忘記前再做舊題目（約 8 分鐘）。測驗章節內的錯題已包括在那個測驗之中。']]);
 }
 function testsHowHTML(id = 'howTests') {
   return howPanel(id, 'How do school tests work?', '學校測驗是怎樣運作的？', [
@@ -3192,39 +3192,51 @@ async function renderHome() {
   const tests = await schoolTestsHTML();
   // ---- Today's mission: up to 3 steps in order, fixed for the day, ticked off as they get done ----
   const cands = []; // { key, icon, t, s, attr, chk }
-  // rules.md §5: Buddy's plan is the brain's next step for each chapter of the nearest test (furthest behind first);
-  // with no test within 30 days, the chapters in progress (furthest behind first), then the next new chapter of a book.
-  // Then reviews and mistakes, plus 默書 and writing tests when they're near.
-  // 8 Dec 2026: every test in the next 30 days gets steps, not only the nearest one. Tests take turns (one step each),
-  // and a test that is still behind goes before one that is already ready, so a 9-days-away exam at 0% isn't left out.
+  // 9 Dec 2026 (Alicia, parent's view; FAQ "How does Buddy decide what's in tonight's plan?"). Order:
+  //  1. 默書 / writing due in the next 2–3 days (pushed below, before these)
+  //  2. each test within 30 days, nearest first: its daily need (the minutes to be ready ONE WEEK before; if the test is
+  //     under 2 weeks away, half the days to learn and half to revise), weakest chapter first; in its last 3 days a mock exam
+  //  3. time left: to the nearest test if it's within 7 days, otherwise other books (the class's chapter first, then
+  //     chapters in progress, weakest first), then the tests' remaining chapters
+  //  4. reviews due (about 8 min), 5. mistakes from other chapters. Tasks are added in this order while they fit the
+  //     daily study time.
+  const chapA = [], chapB = [];
   { const nts = (tests.steps || []).filter((q) => q.left >= 0 && q.left <= 30 && q.book && q.units && q.units.length && (q.x.kind || 'test') !== 'dict').sort((a, z) => a.left - z.left);
-    const nt = nts[0];
-    let list = [];
-    if (nt) { const per = [], seenK = new Set();
-      for (const T of nts) { const m = await bookMastery(T.book), L = [];
-        for (const c of m.chapters) if (T.units.some((u) => u.id === c.unit.id)) { const kk = `${T.book.id}:${c.unit.id}`; if (seenK.has(kk)) continue; seenK.add(kk); const st = nextStep(c); if (st) L.push({ b: T.book, c, st, nt: T }); }
-        L.sort((a, z) => a.c.pct - z.c.pct);
-        const cs = m.chapters.filter((c) => T.units.some((u) => u.id === c.unit.id)), avg = cs.length ? cs.reduce((a, c) => a + c.pct, 0) / cs.length : 0;
-        if (L.length) per.push({ L, ready: avg >= 85 ? 1 : 0, left: T.left }); }
-      per.sort((a, z) => a.ready - z.ready || a.left - z.left);
-      for (let i = 0; per.some((x) => x.L[i]); i++) per.forEach((x) => { if (x.L[i]) list.push(x.L[i]); }); }
-    else { const ic = local.inClass || {};
-      for (const b of books) { const m = await bookMastery(b), real = m.chapters.filter((c) => !NOT_TEACHING.test(String(c.unit.title)));
-        for (const c of real.filter((c) => c.done)) { const st = nextStep(c); if (st) list.push({ b, c, st }); }
-        const icu = ic[b.id] && Date.now() - ic[b.id].t < 21 * DAY ? real.find((c) => c.unit.id === ic[b.id].u && !c.done) : null; // the class's chapter first
-        const fresh = icu || real.find((c) => !c.done); if (fresh) list.push({ b, c: fresh, st: nextStep(fresh), fresh: true }); } }
-    if (!nt) list.sort((a, z) => (a.fresh ? 1 : 0) - (z.fresh ? 1 : 0) || a.c.pct - z.c.pct);
-    for (const { b, c, st, nt: tt } of list) {
+    const task = ({ b, c, st, tt }) => {
       const nm = shortTitle(c.unit.title), k = st.kind, kb = `${b.id}:${c.unit.id}`;
       const icon = k === 'test' || k === 'mixed' ? 'test' : k === 'check' || k === 'review' ? 'review' : k === 'mistakes' ? 'mistakes' : st.diff ? 'weak' : 'practise';
       const chk = k === 'test' ? { y: 'ctest', b: b.id, u: c.unit.id } : k === 'mixed' ? { y: 'mm', b: b.id, us: [c.unit.id] } : k === 'check' ? { y: 'check', b: b.id, us: [c.unit.id] }
         : k === 'mistakes' ? { y: 'mk', n: mk, k: Math.min(3, c.open || 1), b: b.id, u: c.unit.id } : k === 'review' ? { y: 'rvu', b: b.id, u: c.unit.id } : { y: 'log', b: b.id, us: [c.unit.id] };
       // 8 Dec 2026: the time on the task is worked out from the same number of questions the set will have
       const nQ = k === 'check' ? 6 : k === 'review' ? Math.max(1, Math.min(10, c.due || 10)) : k === 'mistakes' ? Math.max(1, Math.min(30, c.open || 3)) : k === 'practise' ? 10 : 0;
-      cands.push({ key: `n:${kb}`, icon, ...(nQ ? { mins: stepMins(nQ, k === 'review' ? 'rv' : 'q') } : {}), t: st.text, s: tt ? Z(`${bookSubj(b, books)} · for your ${tt.x.name} · ${leftText(tt.left)}`, `${bookSubj(b, books)} · 為「${tt.x.name}」準備 · ${leftText(tt.left)}`) : bookSubj(b, books),
+            return { key: `n:${kb}`, icon, ...(nQ ? { mins: stepMins(nQ, k === 'review' ? 'rv' : 'q') } : {}), t: st.text, s: tt ? Z(`${bookSubj(b, books)} · for your ${tt.x.name} · ${leftText(tt.left)}`, `${bookSubj(b, books)} · 為「${tt.x.name}」準備 · ${leftText(tt.left)}`) : bookSubj(b, books),
         attr: `data-next="${esc(b.id)}|${esc(c.unit.id)}"`, chk,
         tag: tt ? ['test', Z(`${tt.x.name} · ${leftText(tt.left)}`, `「${tt.x.name}」· ${leftText(tt.left)}`)] : ['practise', Z(`${nm} · ${c.pct}%`, `${nm} · ${c.pct}%`)],
-        why: Z(`${nm} is at ${c.pct}%. This is what moves it up next.`, `「${nm}」現在 ${c.pct}%。這一步最能令它進步。`) }); } }
+        why: Z(`${nm} is at ${c.pct}%. This is what moves it up next.`, `「${nm}」現在 ${c.pct}%。這一步最能令它進步。`) }; };
+    const seenK = new Set(), perT = [];
+    for (const T of nts) { const m = await bookMastery(T.book), L = [], chs = m.chapters.filter((c) => T.units.some((u) => u.id === c.unit.id));
+      for (const c of chs) { const kk = `${T.book.id}:${c.unit.id}`; if (seenK.has(kk)) continue; seenK.add(kk); const st = nextStep(c); if (st) L.push({ b: T.book, c, st, tt: T }); }
+      L.sort((a, z) => a.c.pct - z.c.pct);
+      let need = 0; if (T.left >= 1 && chs.length) { try { const S = stepsTo100({ book: T.book, units: T.units, left: T.left, ready: T.ready }, chs), rd = Math.max(1, T.left - Math.min(7, Math.floor(T.left / 2))); need = Math.ceil(S.total / rd / 5) * 5; } catch (e) {} }
+      const mockOf = T.left >= 1 && T.left <= 7 ? { key: `mm:${T.x.id}`, icon: 'test', mins: 20, t: Z(`Mock exam for your ${T.x.name}`, `「${T.x.name}」模擬考試`), s: Z(`${bookSubj(T.book, books)} · for your ${T.x.name} · ${leftText(T.left)}`, `${bookSubj(T.book, books)} · 為「${T.x.name}」準備 · ${leftText(T.left)}`),
+        attr: `data-mmgo="${esc(T.book.id)}|${esc(T.units.map((u) => u.id).join(','))}"`, chk: { y: 'mm', b: T.book.id }, tag: ['test', Z(`${T.x.name} · ${leftText(T.left)}`, `「${T.x.name}」· ${leftText(T.left)}`)],
+        why: Z('A full practice paper in the last days before the test, timed like the real one.', '測驗前最後幾天做一份完整的模擬試卷，像真的考試一樣限時。') } : null;
+      perT.push({ T, L: L.map(task), need, mock: T.left <= 3 ? mockOf : null, mockOf }); }
+    // 2. each test's daily need
+    for (const P of perT) { let acc = 0; if (P.mock) { chapA.push(P.mock); acc += 20; }
+      while (P.L.length && acc < P.need) { const x = P.L.shift(); chapA.push(x); acc += x.mins || stepMins(sessionSize(), 'q'); } }
+    // 3. other books: the class's chapter first, then chapters in progress (weakest first), then the next new chapter
+    const other = []; { const ic = local.inClass || {}, cls = [], prog = [], fresh = [];
+      for (const b of books) { const m = await bookMastery(b), real = m.chapters.filter((c) => !NOT_TEACHING.test(String(c.unit.title)) && !seenK.has(`${b.id}:${c.unit.id}`));
+        const icu = ic[b.id] && Date.now() - ic[b.id].t < 21 * DAY ? real.find((c) => c.unit.id === ic[b.id].u) : null;
+        if (icu) { const st = nextStep(icu); if (st) cls.push({ b, c: icu, st }); }
+        for (const c of real.filter((c) => c.done && c !== icu)) { const st = nextStep(c); if (st) prog.push({ b, c, st }); }
+        const f = !icu || icu.done ? real.find((c) => !c.done && c !== icu) : null; if (f) { const st = nextStep(f); if (st) fresh.push({ b, c: f, st }); } }
+      prog.sort((a, z) => a.c.pct - z.c.pct); other.push(...cls, ...prog, ...fresh); }
+    const restT = perT.flatMap((P) => P.L);
+    // a test within a week keeps the spare time: its other chapters, then a mock exam (if it isn't in already)
+    if (nts[0] && nts[0].left <= 7) chapB.push(...perT[0].L, ...(perT[0].mockOf && !perT[0].mock ? [perT[0].mockOf] : []), ...perT.slice(1).flatMap((P) => P.L), ...other.map(task));
+    else chapB.push(...other.map(task), ...restT); }
   // school 默書 in the next 2 days, and a writing test in the next 3, go straight into the mission
   for (const x of (local.sched || []).filter((x) => x.kind === 'dict' && testLeft(x) >= 0 && testLeft(x) <= 2)) {
     const L = (local.dict || []).find((d) => d.id === x.L);
@@ -3232,6 +3244,7 @@ async function renderHome() {
   }
   { const x = (local.sched || []).find((x) => x.kind !== 'dict' && /writ|compos|essay|作文|寫作/i.test(x.name || '') && testLeft(x) >= 0 && testLeft(x) <= 3);
     if (x) cands.push({ key: `wt:${x.id}`, icon: 'writing', t: Z('Practise writing', '練習寫作'), s: Z('Write a piece, Buddy gives feedback', '寫一篇，Buddy 給意見'), why: Z(`${x.name} is ${leftText(testLeft(x))}. Write a piece and Buddy marks it with feedback.`, `「${x.name}」${leftText(testLeft(x))}。寫一篇，Buddy 會批改並給意見。`), attr: 'data-wrgo="1"', chk: { y: 'wr' }, tag: ['test', Z(`Writing ${leftText(testLeft(x))}`, `${leftText(testLeft(x))}寫作`)] }); }
+  cands.push(...chapA, ...chapB);
   // reviews come before mistakes: they're due today and slip if they wait
   if (due.length > 10) cands.push({ key: 'rv', icon: 'review', t: Z('Go over 10 questions from before', '溫習 10 題舊題目'), s: Z(`${due.length} due · the rest over the next few days · about 6 min`, `共 ${due.length} 題到期 · 其餘留待之後幾天 · 約 6 分鐘`), attr: 'data-mode="spaced" data-cap="10"', chk: { y: 'rv', n: due.length } });
   else if (due.length) cands.push({ key: 'rv', icon: 'review', t: Z(`Go over ${due.length} question${due.length > 1 ? 's' : ''} from before`, `溫習 ${due.length} 題舊題目`), s: Z(`So you don’t forget · about ${Math.max(2, Math.round(due.length * 0.6))} min`, `鞏固記憶 · 約 ${Math.max(2, Math.round(due.length * 0.6))} 分鐘`), attr: 'data-mode="spaced"', chk: { y: 'rv', n: due.length } });
@@ -3260,7 +3273,7 @@ async function renderHome() {
     for (const x of cands) { if (chMk && x.key === 'mk') continue; if (out.length >= nSteps) break; const m = jobMin(x); if (out.length && t + m > cap + 5) continue; /* a few minutes over is fine: a short review still fits after a chapter test */ out.push(x); t += m; }
     return out; })();
   const pick = ({ key, icon, t, s, chk, attr, tag, why }) => ({ key, icon, t, s, chk, attr, tag, why });
-  if (!local.mission || local.mission.d !== t0 || !local.mission.steps.length || local.mission.v !== 11) { local.mission = { v: 11, d: t0, cap: dayMins(), at: (local.mission && local.mission.d === t0 && local.mission.at) || Date.now(), steps: fitSteps.map(pick) }; saveLocal(); }
+  if (!local.mission || local.mission.d !== t0 || !local.mission.steps.length || local.mission.v !== 12) { local.mission = { v: 12, d: t0, cap: dayMins(), at: (local.mission && local.mission.d === t0 && local.mission.at) || Date.now(), steps: fitSteps.map(pick) }; saveLocal(); }
   else if (local.mission.cap == null) { local.mission.cap = dayMins(); saveLocal(); }
   else if (local.mission.cap !== dayMins()) {
     // 9 Dec 2026 (Alicia): daily study time changed → tonight's plan is rebuilt straight away. Finished tasks stay (ticked);
@@ -4518,6 +4531,26 @@ function renderSettings(sec) {
   const zh = LANG === 'zh';
   const opt = (k, label, sub) => `<button class="langopt ${LANG === k ? 'on' : ''}" data-lang="${k}" aria-pressed="${LANG === k}" data-raw><b lang="${{ zh: 'zh-HK', fr: 'fr', ja: 'ja' }[k] || 'en'}">${label}</b><span>${sub}</span></button>`;
   const helpHTML = `${planCardHTML()}
+    <section class="card stack g10 faq" style="padding:16px">
+      <b style="font-size:16px">${PLT('Questions parents ask', '家長常見問題')}</b>
+      <details class="faq-q"><summary>${PLT('How does Buddy decide what’s in tonight’s plan?', 'Buddy 怎樣決定今晚的計劃？')}</summary><div class="faq-a">${PLT(`
+        <p>Buddy plans the way a good tutor would, within the daily study time you set.</p>
+        <ol><li><b>Anything due in the next day or two comes first</b>, like 默書 or a writing task.</li>
+        <li><b>Then the next test.</b> Buddy aims for your child to be ready <b>one week before</b> it, so the last week is for revision. If the test is less than two weeks away, Buddy splits the time: the first half to learn, the second half to revise. The weakest chapters come first, and in the last 3 days there’s a full practice paper.</li>
+        <li><b>Then any other tests</b>, nearest first. Exams and quizzes are treated the same.</li>
+        <li><b>Time left over</b> goes to the nearest test if it’s within a week. Otherwise it goes to keeping up with class, starting with the chapter they’re on now.</li>
+        <li><b>Then a short look back</b> at old questions (about 8 minutes), so what they learned last week doesn’t slip.</li></ol>
+        <p>Mistakes in a test’s chapters are fixed as part of that test. Other mistakes wait in the Mistake book until there’s time.</p>`, `
+        <p>Buddy 像一位好的補習老師一樣，在你設定的每日溫習時間內安排。</p>
+        <ol><li><b>一兩天內要交的排最先</b>，例如默書或寫作。</li>
+        <li><b>然後是下一個測驗。</b>Buddy 的目標是在考試<b>前一星期</b>準備好，最後一星期用來溫習。如果不足兩星期，前一半時間學、後一半時間溫。最弱的章節先做，最後 3 天會做一份完整的模擬試卷。</li>
+        <li><b>然後是其他測驗</b>，近的先。考試和小測一樣看待。</li>
+        <li><b>剩下的時間</b>：如果一星期內有測驗就用在那個測驗，否則用來跟上課堂進度，由正在學的章節開始。</li>
+        <li><b>最後短時間溫習</b>舊題目（約 8 分鐘），以免上星期學的東西忘記。</li></ol>
+        <p>測驗章節內的錯題會在那個測驗中改正，其他錯題會留在錯題簿，有時間再做。</p>`)}</div></details>
+      <details class="faq-q"><summary>${PLT('What if there isn’t enough time to be ready?', '如果時間不夠準備好怎麼辦？')}</summary><div class="faq-a"><p>${PLT('The test card on Today shows 🚩 Not ready in time, with a button to add minutes a day. Buddy never quietly goes over the daily time you set. If your child is only behind on this week’s practice, it shows 🏃 Catching up instead: the time is enough, they just need to do tonight’s plan.', '「今天」的測驗卡會顯示 🚩 未能及時準備好，並有按鈕增加每日時間。Buddy 不會自行超出你設定的每日時間。如果只是本週練習不足，會顯示 🏃 追趕中：時間足夠，只要完成今晚的計劃。')}</p></div></details>
+      <details class="faq-q"><summary>${PLT('Where do I change the daily study time?', '在哪裏更改每日溫習時間？')}</summary><div class="faq-a"><p>${PLT('Settings → Study time, or Progress → For parents. Tonight’s plan updates straight away; tasks already done stay ticked.', '「設定 → 溫習時間」，或「進度 → 家長」。今晚的計劃會即時更新，已完成的任務會保留。')}</p></div></details>
+    </section>
     ${local.pilot ? `<section class="card stack g10" style="padding:16px">
       <b style="font-size:16px">${PLT('Take the tour again', '再看一次導覽')}</b>
       <span class="muted" style="font-size:14px;line-height:1.5">${PLT('A quick look at what PrepBuddy can do.', '快速看看 PrepBuddy 可以做甚麼。')}</span>
