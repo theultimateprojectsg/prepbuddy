@@ -3895,9 +3895,18 @@ async function renderHome() {
     : Z(`${TNP}: ${qOpen.length} task${qOpen.length === 1 ? '' : 's'}, about ${mins} min. Ready?`, `${TNZ}：${qOpen.length} 項，約 ${mins} 分鐘。準備好了嗎？`);
   const buddyIdx = steps.findIndex((x) => !x.done && x.now && x.u !== 1);
   const cleanT = (t) => String(t || '').replace(/\s*[:：·,–-]\s*\d+\s*(questions?|qs|題)\s*$/i, '');
+  // 9 Dec 2026 (Alicia): a done task opens to show what was done: the set (or test) that ticked it, its score and time
+  const doneStat = (x) => { const c = x.chk || {}, end = (x.doneAt || Date.now()) + 5000, at = (t) => new Date(t).toLocaleTimeString(LOCALE(), { hour: 'numeric', minute: '2-digit' });
+    if (c.y === 'ctest' || c.y === 'mm') { const T = (local.tests || []).filter((y) => y.t >= M.at && y.t <= end && y.b === c.b && (c.y === 'ctest' ? y.kind === 'test' : y.kind === 'paper' || y.kind === 'mini')).pop();
+      return T ? { at: at(T.t), n: T.m, right: Math.round(T.g || 0), min: T.min } : x.doneAt ? { at: at(x.doneAt) } : null; }
+    const S = (local.sess || []).filter((y) => y.t >= M.at && y.t <= end && !y.e && (c.y === 'rv' || c.y === 'rvu' ? y.k === 'spaced' : c.y === 'mk' ? y.k === 'mistakes' || y.b === c.b : y.b === c.b && (!c.us || !y.u || y.u.some((u) => c.us.includes(u))))).pop();
+    return S ? { at: at(S.t), n: S.n, right: Math.round((S.n || 0) * (S.p || 0) / 100), min: S.min } : x.doneAt ? { at: at(x.doneAt) } : null; };
   const nodeHTML = (x, k) => {
     const ms = kid ? maxStars(x) : 0, mn = jobMin(x);
-    if (x.done) return `<li class="tq-n done${tqJust.has(x.key) ? ' just' : ''}">${tqJust.has(x.key) ? `<span class="tq-burst" aria-hidden="true">${'<i></i>'.repeat(10)}</span>` : ''}<span class="tq-dot">${ICON.check}</span><div class="tq-c"><b data-raw>${esc(cleanT(x.t))}</b><small>${Z('Done', '完成')}${ms ? ` · ⭐ ${ms}` : ''}</small></div></li>`;
+    if (x.done) { const R = doneStat(x), sj = (x.now && x.now.subj) || '', sub = String((x.now && x.now.s) || x.s || '').replace(/\s*·\s*in \d+ days?$|\s*·\s*tomorrow$/i, '');
+      return `<li class="tq-n done${tqJust.has(x.key) ? ' just' : ''}" data-dkey="${esc(x.key)}" tabindex="0" role="button" aria-expanded="false">${tqJust.has(x.key) ? `<span class="tq-burst" aria-hidden="true">${'<i></i>'.repeat(10)}</span>` : ''}<span class="tq-dot">${ICON.check}</span><div class="tq-c"><div class="tq-dh"><b data-raw>${esc(cleanT(x.t))}</b><small>${Z('Done', '完成')}${ms ? ` · ⭐ ${ms}` : ''} ›</small></div>
+        <div class="tq-dx">${sj || sub ? `<em data-raw>${esc([sj, sub].filter(Boolean).join(' · '))}</em>` : ''}${R && R.at ? `<span class="tq-dat">${Z(`Done ${R.at}`, `${R.at} 完成`)}</span>` : ''}
+          ${R && R.n ? `<div class="tq-dst"><span class="g"><b>${R.right} / ${R.n}</b><small>${Z('right', '答對')}</small></span>${R.min ? `<span><b>${R.min} min</b><small>${Z('time', '時間')}</small></span>` : ''}<span class="${R.n - R.right ? 'a' : 'g'}"><b>${R.n - R.right}</b><small>${Z('to fix', '要改正')}</small></span></div>` : ''}</div></div></li>`; }
     if (!x.now) return '';
     const now = k === firstOpen;
     // every open task carries both looks; tapping one opens it up (CSS swaps the small and big parts)
@@ -4182,6 +4191,8 @@ async function renderHome() {
   $app.querySelectorAll('[data-dictrow]').forEach((b) => (b.onclick = () => { const x = (local.sched || []).find((y) => y.id === b.dataset.dictrow); const L = x && x.L && (local.dict || []).find((y) => y.id === x.L);
     if (L) return go({ name: 'dictation', id: L.id }); if (x) { local.dictLink = x.id; saveLocal(); } go({ name: 'dictation', id: 'new' }); }));
   { const mb = document.getElementById('tqMore'); if (mb) mb.onclick = () => { const ad = mb.nextElementSibling, open = ad.hidden; ad.hidden = !open; mb.setAttribute('aria-expanded', String(open)); }; }
+  $app.querySelectorAll('.tq-n.done[data-dkey]').forEach((li) => { const t = () => { const o = li.classList.toggle('open'); li.setAttribute('aria-expanded', o ? 'true' : 'false'); };
+    li.onclick = t; li.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); t(); } }; });
   $app.querySelectorAll('[data-tqmore]').forEach((b) => (b.onclick = (e) => { e.stopPropagation(); const x = (renderHome.moreC || {})[b.dataset.tqmore]; if (!x) return; addStep(x); toast(Z('Added to tonight’s plan', '已加入今晚的計劃'));
     renderHome().then(() => { const li = $app.querySelector(`.tq-n[data-skey="${CSS.escape(x.key)}"]`); if (li) li.scrollIntoView({ block: 'center', behavior: 'smooth' }); }); }));
   $app.querySelectorAll('[data-addst]').forEach((b) => (b.onclick = () => { const x = adds[+b.dataset.addst]; if (!x) return; addStep(x); toast(Z(`Added: ${x.lab}`, `已加入：${x.lab}`)); renderHome().then(() => { const li = $app.querySelector(`.tq-n[data-skey="${CSS.escape(x.key)}"]`); if (li) li.scrollIntoView({ block: 'center', behavior: 'smooth' }); }); }));
