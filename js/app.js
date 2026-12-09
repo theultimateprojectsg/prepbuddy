@@ -832,7 +832,40 @@ async function runTestNext(id) {
   if (!pk) return toast(PT('Everything for this test that can move today has moved. Come back tomorrow!', '這個測驗今天能進步的都完成了，明天再來！'));
   track('test_next'); return boostSession(t.p.book, pk.c, pk.st, false, id);
 }
-async function openTestPlan(id) { const t = await testCtx(id); if (t) testPlanSheet(t.p, t.chs); }
+async function openTestPlan(id) { const t = await testCtx(id); if (t) testPlanSheet2(t.p, t.chs); }
+// 9 Dec 2026 (Alicia: "even as a parent I wouldn't understand"): the test's plan in words. Two stages with dates
+// (get every chapter to 100%, then revision week), then each chapter: where it is now and what's next.
+function testPlanSheet2(p, chs) {
+  const Z = (en, zh) => (LANG === 'zh' ? zh : en), fmt = (t) => new Date(t).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' });
+  const test = dayStart(testDay(p.x)), rd = readyDateOf(p), T = renderHome.cal && renderHome.cal.tests.find((y) => y.q.x.id === p.x.id);
+  const mins = T && T.mins ? Math.max(5, Math.round(T.mins / 5) * 5) : 0, rev = dayStart() >= rd, allDone = chs.length && chs.every((c) => (c.pct || 0) >= 100);
+  const nx = (c) => { const st = nextStep(c), k = st && st.kind;
+    if ((c.pct || 0) >= 100 || !st || k === 'review') return Z('Done. Short reviews keep it fresh.', '完成了。做些溫習保持記憶。');
+    if (k === 'check') return Z('Next: a quick check to win it back', '下一步：快速檢查，把分數拿回來');
+    if (k === 'mistakes') return Z('Next: fix its mistakes', '下一步：改正錯題');
+    if (k === 'test') return Z('Next: its chapter test', '下一步：章節測驗');
+    if (k === 'mixed') return Z('Next: a mock exam with the other chapters', '下一步：和其他章節一起的模擬考試');
+    if (k === 'practise' && !c.done) return Z('Next: a first practice set', '下一步：第一組練習');
+    if (st.diff) return Z('Next: harder questions', '下一步：較深的題目');
+    return Z('Next: more practice', '下一步：多練習'); };
+  const lab = (c) => (c.pct || 0) >= 100 ? ['got', Z('Got it', '已掌握')] : (c.pct || 0) >= 50 ? ['there', Z('Getting there', '進步中')] : c.done ? ['started', Z('Started', '開始了')] : ['not', Z('Not started', '未開始')];
+  const stage = (cls, when, txt, now) => `<div class="tp2-st${now ? ' now' : ''}"><span class="tp2-when ${cls}">${when}</span><span>${txt}</span></div>`;
+  const s1 = allDone ? Z('Every chapter is at 100%.', '每一章都到 100% 了。') : Z(`Get every chapter to 100%.${mins && !rev ? ` About ${mins} min a night, in tonight’s plan.` : ''}`, `把每一章都做到 100%。${mins && !rev ? `每晚約 ${mins} 分鐘，在今晚的計劃裏。` : ''}`);
+  const box = document.createElement('div'); box.className = 'cdlg-wrap';
+  box.innerHTML = `<div class="cdlg tp2" role="dialog" aria-modal="true" aria-labelledby="tp2-t">
+    <div class="tp2-h"><b id="tp2-t" data-raw>${esc(p.x.name)} · ${new Date(test).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })}</b><button class="tp2-x" aria-label="${Z('Close', '關閉')}">✕</button></div>
+    ${stage('a', rev ? Z(`Until ${fmt(rd)}`, `${fmt(rd)} 前`) : Z(`Now – ${fmt(rd)}`, `現在至 ${fmt(rd)}`), s1, !rev)}
+    ${stage('b', `${fmt(rd)} – ${fmt(test)}`, Z('Revision week: mock exams and fixing mistakes.', '溫習週：模擬考試和改正錯題。'), rev)}
+    <small class="tp2-k">${Z('The chapters', '各章節')}</small>
+    <div class="tp2-list">${chs.slice().sort((a, z) => (a.pct || 0) - (z.pct || 0)).map((c) => { const [k, l] = lab(c), pc = Math.max(0, Math.min(100, Math.round(c.pct || 0)));
+      return `<div class="tp2-c"><div class="tp2-ct"><b data-raw>${esc(shortTitle(c.unit.title))}</b><span class="tp2-pl ${k}">${l} · ${pc}%</span></div><i class="tp2-bar"><b style="width:${pc}%"></b></i><small>${nx(c)}</small></div>`; }).join('')}</div>
+    <p class="tp2-f">${Z('When every chapter is at 100%: 2 mock exams on the whole test.', '每一章都到 100% 之後：做 2 份整個測驗範圍的模擬考試。')}</p>
+    <button class="btn ghost tp2-close">${Z('Close', '關閉')}</button></div>`;
+  document.body.appendChild(box);
+  const close = () => box.remove();
+  box.querySelector('.tp2-x').onclick = close; box.querySelector('.tp2-close').onclick = close;
+  box.onclick = (e) => { if (e.target === box) close(); };
+}
 document.addEventListener('click', (e) => {
   const g = e.target.closest && e.target.closest('[data-tgo]'); if (g) { e.preventDefault(); g.disabled = true; runTestNext(g.dataset.tgo).finally(() => { g.disabled = false; }); return; }
   const pl = e.target.closest && e.target.closest('[data-tplan2]'); if (pl) { e.preventDefault(); openTestPlan(pl.dataset.tplan2); }
@@ -3199,6 +3232,7 @@ async function renderHome() {
   //    weakest chapters so far, then the next new chapter, in every subject.
   // Other subjects keep at least one task a night unless the tests need every minute; then the plan says so.
   const CAL = await tutorCal(tests).catch((e) => { console.warn(e); return null; });
+  renderHome.cal = CAL; // for the test plan sheet
   const testCands = [], aheadCands = [], seenK = new Set();
   // 9 Dec 2026: a second (third…) set on the same chapter tonight: "Unit 2 · Division: practice set 2", not "a first practice set (set 2)"
   const setName = (t, n) => /: a first practice set$/.test(t) ? t.replace(/^Start (.*): a first practice set$/, `$1: practice set ${n}`) : /：第一組練習$/.test(t) ? t.replace(/：第一組練習$/, `：第 ${n} 組練習`) : Z(`${t} (set ${n})`, `${t}（第 ${n} 組）`);
