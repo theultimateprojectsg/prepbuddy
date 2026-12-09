@@ -3905,7 +3905,7 @@ async function renderHome() {
     const ms = kid ? maxStars(x) : 0, mn = jobMin(x);
     if (x.done) { const R = doneStat(x), sj = (x.now && x.now.subj) || '', sub = String((x.now && x.now.s) || x.s || '').replace(/\s*·\s*in \d+ days?$|\s*·\s*tomorrow$/i, '');
       return `<li class="tq-n done${tqJust.has(x.key) ? ' just' : ''}" data-dkey="${esc(x.key)}" tabindex="0" role="button" aria-expanded="false">${tqJust.has(x.key) ? `<span class="tq-burst" aria-hidden="true">${'<i></i>'.repeat(10)}</span>` : ''}<span class="tq-dot">${ICON.check}</span><div class="tq-c"><div class="tq-dh"><b data-raw>${esc(cleanT(x.t))}</b><small>${Z('Done', '完成')}${ms ? ` · ⭐ ${ms}` : ''} ›</small></div>
-        <div class="tq-dx">${sj || sub ? `<em data-raw>${esc([sj, sub].filter(Boolean).join(' · '))}</em>` : ''}${R && R.at ? `<span class="tq-dat">${Z(`Done ${R.at}`, `${R.at} 完成`)}</span>` : ''}
+        <div class="tq-dx">${sj || sub ? `<em data-raw>${esc([sj, sub].filter(Boolean).join(' · '))}</em>` : ''}
           ${R && R.n ? `<div class="tq-dst"><span class="g"><b>${R.right} / ${R.n}</b><small>${Z('right', '答對')}</small></span>${R.min ? `<span><b>${R.min} min</b><small>${Z('time', '時間')}</small></span>` : ''}<span class="${R.n - R.right ? 'a' : 'g'}"><b>${R.n - R.right}</b><small>${Z('to fix', '要改正')}</small></span></div>` : ''}</div></div></li>`; }
     if (!x.now) return '';
     const now = k === firstOpen;
