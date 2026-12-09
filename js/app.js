@@ -3965,7 +3965,9 @@ async function renderHome() {
     const slow = T.mode === 'learn' && daysIn >= 1 && pace < 0.8 * (T.W / P.rd);
     P.st = !T.W ? 'ready' : T.mode === 'catchup' || slow ? 'behind' : 'ok'; P.ok = P.st !== 'behind';
     P.fresh = T.mode === 'learn' && !daysIn && !!T.W;
-    P.late = P.st === 'behind' && T.mode === 'learn' && late < T.toTest ? late : null;
+    // behind: the date they'd be ready at this pace, even if that's after the test; nothing done yet has no date
+    P.goalD = new Date(T.readyAt).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' });
+    P.late = P.st === 'behind' && pace > 0 ? late : null; P.none = P.st === 'behind' && !pace; P.after = !!P.late && P.late >= T.toTest;
     local.paceSt[T.q.x.id] = { st: T.mode === 'revise' ? 'ready' : P.fresh ? 'new' : P.st, need: 0 };
     // 9 Dec 2026 (Alicia): ahead when they've done more than the plan asked (including tonight's share); the earlier
     // date is the work left at their own pace over these days, never later than the goal date
@@ -4027,12 +4029,16 @@ async function renderHome() {
       // 9 Dec 2026 (Alicia): one bar from how ready they are now to 100%, with the ready-by date at the end of it;
       // a line under it only when ahead or catching up. Tonight's tasks are in tonight's plan, not repeated here.
       const icons = `<span class="tqc-ics">${editB}<button class="pbtn ic" data-tplan2="${esc(q.x.id)}" aria-label="${Z('Full plan for this test', '這個測驗的完整計劃')}" title="${Z('Full plan', '完整計劃')}">${ICON_LIST}</button></span>`;
+      const T0 = (CAL && CAL.tests.find((y) => y.q.x.id === q.x.id)) || {};
       const pc = Math.max(0, Math.min(100, Math.round(r || 0))), rdBy = P.ahead ? P.sd(P.ahead.day) : P.late ? P.sd(P.late) : P.sd(P.rd);
       const wk = P.ahead ? Math.round((P.rd - P.ahead.day) / 7) : 0, early = P.ahead ? P.rd - P.ahead.day : 0;
       const note = P.st === 'ready' ? Z('Every chapter is done. Short reviews keep it fresh.', '每一章都完成了。做些溫習保持記憶。')
-        : P.st === 'behind' ? (P.late ? Z(`Goal is ${P.sd(P.rd)}. Tonight’s plan adds a little extra to get there.`, `目標是 ${P.sd(P.rd)}。今晚的計劃會多加一點，幫你追上。`) : Z(`Goal was ${P.sd(P.rd)}. Tonight’s plan adds a little extra to catch up.`, `目標是 ${P.sd(P.rd)}。今晚的計劃會多加一點，幫你追上。`))
+        : P.st === 'behind' ? (P.none ? Z(`Nothing done for this test yet. Start tonight to be ready ${P.rd > 0 && T0.mode === 'learn' ? `by ${P.goalD}` : 'in time'}.`, `這個測驗還未開始。今晚開始，${T0.mode === 'learn' ? `${P.goalD} 前` : '及時'}準備好。`)
+          : P.after ? Z('That’s after the test! Tonight’s plan adds a little extra to be ready in time.', '這已經在測驗之後！今晚的計劃會多加一點，讓你及時準備好。')
+          : T0.mode === 'learn' ? Z(`Goal is ${P.goalD}. Tonight’s plan adds a little extra to get there.`, `目標是 ${P.goalD}。今晚的計劃會多加一點，幫你追上。`)
+          : Z(`Goal was ${P.goalD}. Tonight’s plan adds a little extra to catch up.`, `目標是 ${P.goalD}。今晚的計劃會多加一點，幫你追上。`))
         : '';
-      const body = `<div class="tqc-rd ${P.st}"><span><b>${pc}%</b> ${Z('ready now', '已準備')}</span><span class="tqc-rdf tqc-rdfm">${P.st === 'ready' ? `✓ ${Z('Ready', '已準備好')}` : P.fresh ? `🚩 ${Z(`Goal ${rdBy}`, `目標 ${rdBy}`)}` : `🚩 ${Z(`Ready by ${rdBy}`, `${rdBy} 前準備好`)}`}</span></div>
+      const body = `<div class="tqc-rd ${P.st}"><span><b>${pc}%</b> ${Z('ready now', '已準備')}</span><span class="tqc-rdf tqc-rdfm">${P.st === 'ready' ? `✓ ${Z('Ready', '已準備好')}` : P.fresh ? `🚩 ${Z(`Goal ${rdBy}`, `目標 ${rdBy}`)}` : P.none ? `🚩 ${Z('Not started', '未開始')}` : `<span class="${P.after ? 'late' : ''}">🚩 ${Z(`Ready by ${rdBy}`, `${rdBy} 前準備好`)}</span>`}</span></div>
         <i class="tqc-rdbar ${P.st}"><b style="width:${P.st === 'ready' ? 100 : pc}%"></b></i>
         ${note ? `<p class="tqc-rdn">${note}</p>` : ''}<div class="tqc-rdft">${(() => { const x = moreFor(q); if (!x) return '<span></span>'; moreC[q.x.id] = x;
           return `<button class="tqc-more2" data-tqmore="${esc(q.x.id)}"><span class="pl">＋</span><span class="tx"><b>${Z('Do more', '多做一點')} <em>· ${jobMin(x)} min</em></b><small data-raw>${esc(x.lab)}</small></span></button>`; })()}</div>`;
