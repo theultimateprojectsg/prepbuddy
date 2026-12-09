@@ -3926,7 +3926,7 @@ async function renderHome() {
     // only the nearest test is open (this week's bar with the where-you-should-be marker, Buddy's next step for it);
     // the others are one slim row each, tap to open.
     const kindW = (st) => st.kind === 'test' ? Z('Chapter test', '章節測驗') : st.kind === 'mixed' ? Z('Mock exam', '模擬考試') : st.kind === 'mistakes' ? Z('Fix mistakes', '改正錯題') : st.diff ? Z('Harder questions', '較深題目') : Z('Practise', '練習');
-    const PILL = { ok: ['ok', Z('On track', '進度理想')], new: ['new', Z('Not started', '未開始')], behind: ['behind', Z('Behind', '落後')], ready: ['ok', Z('Ready', '已準備好')] };
+    const PILL = { ok: ['ok', Z('On track', '進度理想')], new: ['new', Z('Not started', '未開始')], behind: ['behind', Z('Catch up', '要追上')], ready: ['ok', Z('Ready', '已準備好')] };
     const openId = renderHome.tqOpen && up.some((q) => q.x.id === renderHome.tqOpen) ? renderHome.tqOpen : (up.find((q) => paces[q.x.id]) || up.find((q) => (q.x.kind || 'test') !== 'dict') || {}).x?.id;
     // 7 Dec 2026: dictations get the same card as tests: % of words written right last time, a status pill, and the next step
     const dictP = (x) => { const L = x.L && (local.dict || []).find((y) => y.id === x.L); if (!L) return { st: 'nolist' };
@@ -3937,7 +3937,7 @@ async function renderHome() {
       const part = miss && tried === n; return { L, n, known, miss, part, pct, st, mins: Math.max(3, Math.round((part ? miss : n) * 0.4)) }; };
     const tk = (q) => { const dict = (q.x.kind || 'test') === 'dict', DP = dict ? dictP(q.x) : null, r = dict ? (DP.L && DP.st !== 'new' ? DP.pct : null) : q.ready, P = paces[q.x.id], d = new Date(testDay(q.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' }), pl = dict ? (DP.st === 'nolist' ? ['new', Z('No list yet', '未有範圍')] : PILL[DP.st]) : P && (P.ahead ? ['ahead', Z('Ahead ★', '超前 ★')] : PILL[P.st]), y = P && P.catchUp[0];
       const head = `<button class="tqc-h" data-tqopen="${esc(q.x.id)}"><span class="tqc-cd ${q.left <= 1 ? 'last' : q.left <= 7 ? 'wk' : ''}">${q.left ? `<b>${q.left}</b><small>${q.left === 1 ? Z('day', '天') : Z('days', '天')}</small>` : `<b class="sm">${Z('Today', '今天')}</b>`}</span>
-        <span class="tqc-t"><b data-raw>${esc(q.x.name)}</b><small>${esc(d)}${r != null ? ` · ${Z(`${r}% ready`, `準備 ${r}%`)}` : dict ? ` · ${Z('Dictation', '默書')}` : ''}</small></span>${pl ? `<span class="tqc-pill ${pl[0]}">${pl[1]}</span>` : '<span class="tqc-go">›</span>'}</button>`;
+        <span class="tqc-t"><b data-raw>${esc(q.x.name)}</b><small>${esc(d)}${dict ? (r != null ? ` · ${Z(`${r}% ready`, `準備 ${r}%`)}` : ` · ${Z('Dictation', '默書')}`) : ''}</small></span>${pl ? `<span class="tqc-pill ${pl[0]}">${pl[1]}</span>` : '<span class="tqc-go">›</span>'}</button>`;
       const editB = `<button class="pbtn ic" data-tedit3="${esc(q.x.id)}" aria-label="${Z('Edit or delete this test', '修改或刪除這個測驗')}" title="${Z('Edit or delete', '修改或刪除')}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button>`;
       if (dict) { const body = DP.st === 'nolist' ? `<p class="tqc-note">${Z('Snap the list your teacher gave you and Buddy reads each word aloud for practice.', '拍下老師給你的默書範圍，Buddy 會逐個讀出來讓你練習。')}</p>
           <button class="tqc-next" data-dictrow="${esc(q.x.id)}"><span class="tqc-nx">${Z('Next', '下一步')}</span><b>📷 ${Z('Snap the list', '拍下範圍')}</b><em>1 min</em><span class="tqc-start">${Z('Start', '開始')}</span></button><div class="tqc-btns">${editB}</div>`
@@ -3947,22 +3947,17 @@ async function renderHome() {
           ${DP.st === 'behind' ? `<p class="tqc-note cheer">💪 ${Z('A quick practice today and these words will stick!', '今天練習一次，就會記得這些詞語！')}</p>` : ''}`;
         return `<div class="tqc ${q.x.id === openId ? 'open' : ''}" data-tqc="${esc(q.x.id)}">${head}<div class="tqc-b">${body}</div></div>`; }
       if (!P) return `<div class="tqc ${q.x.id === openId ? 'open' : ''}" data-tqc="${esc(q.x.id)}">${head.replace('<span class="tqc-go">›</span>', '<span class="tqc-go">›</span>')}<div class="tqc-b"><div class="tqc-btns">${editB}</div></div></div>`;
-      const body = P.st === 'ready' ? `<p class="tqc-note">${Z('Every chapter is done. Short reviews keep it fresh.', '每一章都完成了。做些溫習保持記憶。')}</p><div class="tqc-btns">${editB}</div>` : `
-        ${(() => { // 5 Dec 2026 (Philip: "what does 115 / 385 min mean?"): a timeline instead of numbers. Today → ready (flag) → test,
-          // the stretch before the flag is learning, after it revision
-          const fd = P.st === 'ok' ? P.rdDay : P.rd;
-          // 8 Dec 2026 (Alicia): "Not ready in time" only when the daily study time can't cover it; behind because of
-          // missed days is a catch-up, and tonight's plan already has this test's tasks
-          const late = P.need > P.per;
-          return `<div class="tqc-tlw"><div class="tqc-ms ${P.st}"><span class="ms-r">${P.st === 'behind' ? (late ? `🚩 ${Z('Not ready in time', '未能及時準備好')}` : `🏃 ${Z('Catching up', '追趕中')}`) : P.ahead ? `🚩 ${Z(`Ready ${P.sd(P.ahead.day)}`, `${P.sd(P.ahead.day)} 準備好`)}` : `🚩 ${Z(`Ready ${P.sd(fd)}`, `${P.sd(fd)} 準備好`)}`}</span></div><span class="tqc-ics">${editB}<button class="pbtn ic" data-tplan2="${esc(q.x.id)}" aria-label="${Z('Full plan for this test', '這個測驗的完整計劃')}" title="${Z('Full plan', '完整計劃')}">${ICON_LIST}</button></span></div>
-            ${P.ahead ? `<p class="tqc-ahd">${(() => { const wk = Math.round((P.rd - P.ahead.day) / 7); return Z(`Goal was ${P.ahead.goal}. `, `目標是 ${P.ahead.goal}。`) + (wk >= 1 ? Z(`At this pace you’ll be ready ${wk === 1 ? 'a week' : `${wk} weeks`} early. Keep it up!`, `照這個進度，你會早${wk === 1 ? '一星期' : ` ${wk} 星期`}準備好。繼續加油！`) : Z(`At this pace you’ll be ready ${P.rd - P.ahead.day} day${P.rd - P.ahead.day === 1 ? '' : 's'} early. Keep it up!`, `照這個進度，你會早 ${P.rd - P.ahead.day} 天準備好。繼續加油！`)); })()}</p>` : ''}
-            <div class="tqc-wk2"><small>${Z(`This week: <b>${mm(P.done)}</b> done of ${mm(P.week)}`, `本週：已做 <b>${mm(P.done)}</b>／${mm(P.week)}`)}</small><i><b style="width:${Math.min(100, Math.round(100 * P.done / P.week))}%"></b></i></div>`; })()}
-        ${(() => { const nIn = steps.filter((s) => !s.done && s.now && s.tid === q.x.id).length;
-          if (nIn && P.ahead) return `<p class="tqc-note">${Z(`Tonight’s task${nIn === 1 ? '' : 's'} for this test ${nIn === 1 ? 'is' : 'are'} optional. You’re ahead.`, `今晚這個測驗的任務可以不做，你已經超前了。`)}</p>`;
-          return nIn ? `<p class="tqc-note">✓ ${Z(`Tonight’s plan has ${nIn} task${nIn === 1 ? '' : 's'} for this test. Do ${nIn === 1 ? 'it' : 'them'} first.`, `今晚的計劃有 ${nIn} 項是為這個測驗而設，請先完成。`)}</p>` : ''; })()}
-        ${y && !steps.some((s) => !s.done && s.now && q.units.some((u) => s.key === `n:${q.book.id}:${u.id}`)) ? `<button class="tqc-next" data-catch="${esc(q.x.id)}|0"><span class="tqc-nx">${Z('Next', '下一步')}</span><b data-raw>${esc(shortTitle(y.c.unit.title).replace(/\s*·.*$/, ''))} · ${kindW(y.st)}</b><em>${y.mins} min</em><span class="tqc-start">${Z('Start', '開始')}</span></button>` : ''}
-        ${P.st === 'behind' && !steps.some((s) => !s.done && s.now && q.units.some((u) => s.key === `n:${q.book.id}:${u.id}`)) ? `<p class="tqc-note cheer">💪 ${Z(`You can catch up! Every extra task today brings you closer to ready. Try the next one now.`, `你一定追得上！今天每多做一項，就更接近準備好。現在試試下一項吧。`)}</p>` : ''}
-        ${P.st === 'behind' && P.need > P.per && P.need <= 120 ? `<div class="tqc-btns"><button class="pbtn" data-raise="${P.need}">⏱ ${Z(`Make it ${P.need} min a day`, `改為每天 ${P.need} 分鐘`)}</button></div>` : ''}`;
+      // 9 Dec 2026 (Alicia): one bar from how ready they are now to 100%, with the ready-by date at the end of it;
+      // a line under it only when ahead or catching up. Tonight's tasks are in tonight's plan, not repeated here.
+      const icons = `<span class="tqc-ics">${editB}<button class="pbtn ic" data-tplan2="${esc(q.x.id)}" aria-label="${Z('Full plan for this test', '這個測驗的完整計劃')}" title="${Z('Full plan', '完整計劃')}">${ICON_LIST}</button></span>`;
+      const pc = Math.max(0, Math.min(100, Math.round(r || 0))), rdBy = P.ahead ? P.sd(P.ahead.day) : P.sd(P.rd);
+      const wk = P.ahead ? Math.round((P.rd - P.ahead.day) / 7) : 0, early = P.ahead ? P.rd - P.ahead.day : 0;
+      const note = P.st === 'ready' ? Z('Every chapter is done. Short reviews keep it fresh.', '每一章都完成了。做些溫習保持記憶。')
+        : P.st === 'behind' ? Z('A task was missed. Tonight’s plan has it, so you’re back on track once it’s done.', '有一項任務未完成。今晚的計劃包括了，做完就追上。')
+        : P.ahead ? Z(`Goal was ${P.ahead.goal}. At this pace you’ll be ready ${wk >= 1 ? (wk === 1 ? 'a week' : `${wk} weeks`) : `${early} day${early === 1 ? '' : 's'}`} early.`, `目標是 ${P.ahead.goal}。照這個進度，你會早${wk >= 1 ? `${wk} 星期` : ` ${early} 天`}準備好。`) : '';
+      const body = `<div class="tqc-rd ${P.st}"><span><b>${pc}%</b> ${Z('ready now', '已準備')}</span><span class="tqc-rdf">${P.st === 'ready' ? `✓ ${Z('Ready', '已準備好')}` : `🚩 ${Z(`Ready by ${rdBy}`, `${rdBy} 前準備好`)}`}</span></div>
+        <i class="tqc-rdbar ${P.st}"><b style="width:${P.st === 'ready' ? 100 : pc}%"></b></i>
+        <div class="tqc-rdft"><p>${note}</p>${icons}</div>`;
       return `<div class="tqc ${q.x.id === openId ? 'open' : ''}" data-tqc="${esc(q.x.id)}">${head}<div class="tqc-b">${body}</div></div>`; };
     MOD.coming = modBox('coming', Z('Coming up', '快將來臨'), `${up.map(tk).join('')}${up.length ? '' : `<p class="tqm-addp">${Z('Add a test or dictation and Buddy plans each day until it.', '加入測驗或默書，Buddy 會安排每天的溫習。')}</p>`}<div class="tqm-add2"><button class="tqm-add" id="tdAdd2"><span>+</span>${Z('Test', '測驗')}</button><button class="tqm-add" id="tdDict2"><span>+</span>${Z('Dictation', '默書')}</button></div>`,
       up.length ? `<span class="tqm-pill">${up.length}</span>` : ''); }
