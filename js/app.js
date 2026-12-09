@@ -832,7 +832,7 @@ async function runTestNext(id) {
   if (!pk) return toast(PT('Everything for this test that can move today has moved. Come back tomorrow!', '這個測驗今天能進步的都完成了，明天再來！'));
   track('test_next'); return boostSession(t.p.book, pk.c, pk.st, false, id);
 }
-async function openTestPlan(id) { const t = await testCtx(id); if (t) testPlanSheet2(t.p, t.chs); }
+async function openTestPlan(id) { const t = await testCtx(id); if (t) testPlanSheet(t.p, t.chs); }
 // 9 Dec 2026 (Alicia: "even as a parent I wouldn't understand"): the test's plan in words. Two stages with dates
 // (get every chapter to 100%, then revision week), then each chapter: where it is now and what's next.
 function testPlanSheet2(p, chs) {
