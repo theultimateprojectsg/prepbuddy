@@ -3041,15 +3041,6 @@ function missionHowHTML(id = 'howMission') {
     ['🧩', 'Time left over?', '還有時間？', 'If a test is within a week, it goes to that test. Otherwise to keeping up with class, starting with the chapter you’re on now.', '如果一星期內有測驗，就用在那個測驗；否則用來跟上課堂進度，由正在學的章節開始。'],
     ['🔁', 'Then a short look back, and other mistakes.', '然後是短時間溫習和其他錯題。', 'Old questions just before you’d forget them (about 8 min). Mistakes in a test’s chapters are already part of that test.', '在快忘記前再做舊題目（約 8 分鐘）。測驗章節內的錯題已包括在那個測驗之中。']]);
 }
-// 9 Dec 2026 (Alicia): the weekly goal on a test card, in plain words
-function wkGoalHowHTML() {
-  return `<div hidden>${howPanel('howWkGoal', 'How is this week’s goal worked out?', '本週目標是怎樣計算的？', [
-    ['🎯', 'Buddy works out how much practice is left to be fully ready.', 'Buddy 計算還要練習多少才完全準備好。', 'From how ready each chapter in the test is now.', '根據測驗範圍內每一章現在的準備度。'],
-    ['📅', 'You should be ready one week before the test.', '目標是在考試前一星期準備好。', 'If the test is under two weeks away: half the time left.', '如果不足兩星期，就用剩下時間的一半。'],
-    ['➗', 'The practice left is shared out over the days until then.', '把剩下的練習平均分到之前的每一天。', 'That gives the minutes a day, and this week’s goal.', '得出每天的分鐘數和本週目標。'],
-    ['🔒', 'This week’s goal is set on Monday and stays the same all week.', '本週目標在星期一定好，整個星期不變。', 'Only “done” moves as you practise.', '練習時只有「已做」會增加。'],
-    ['🔁', 'Next Monday Buddy works it out again.', '下星期一會重新計算。', 'Did extra this week? Next week’s goal is smaller. Did less? It’s bigger.', '本週多做了，下週目標會變小；做少了，就會變大。']])}</div>`;
-}
 function testsHowHTML(id = 'howTests') {
   return howPanel(id, 'How do school tests work?', '學校測驗是怎樣運作的？', [
     ['➕', 'Add each school test, exam or 默書 with its date.', '加入學校的每個測驗、考試或默書和日期。', 'Pick the chapters if you know them. If not, Buddy uses everything practised in that subject.', '知道範圍就選章節；不知道的話，Buddy 會用該科練習過的所有內容。'],
@@ -3878,14 +3869,9 @@ async function renderHome() {
     // like a tutor checking the week: minutes on this test's chapters in the last 7 days (since it was added) against
     // the daily need. A test far away still needs its share every day; nothing done is never "on track".
     if (!q.x.at) { local.sched = (local.sched || []).map((y) => (y.id === q.x.id ? { ...y, at: Date.now() } : y)); q.x.at = Date.now(); saveLocal(); }
-    // 9 Dec 2026 (Alicia: "why does the total keep changing?"): the week runs Monday to Sunday. This week's goal is set once
-    // (on the first look this week, or when the test is added) and stays put; only "done" moves. Next Monday it's worked
-    // out again from what's left, so extra work this week makes next week's goal smaller.
-    const wk0 = dayStart() - ((new Date(dayStart()).getDay() + 6) % 7) * DAY, from = Math.max(wk0, dayStart(q.x.at)), daysIn = Math.max(0, Math.round((dayStart() - from) / DAY));
+    const daysIn = Math.max(0, Math.min(7, Math.round((dayStart() - dayStart(q.x.at)) / DAY))), from = dayStart() - daysIn * DAY;
     const qn = (local.log || []).filter((e) => e.t >= from && e.k !== 'place' && e.q && q.units.some((u) => e.q.startsWith(`${q.book.id}:${u.id}:`))).length;
-    const WG = local.wkGoal || (local.wkGoal = {}); let g0 = WG[q.x.id];
-    if (!g0 || g0.wk !== wk0) { const daysWk = Math.max(1, Math.min(7, Math.round((wk0 + 7 * DAY - from) / DAY))); g0 = WG[q.x.id] = { wk: wk0, day: Math.max(need, 5), mins: Math.max(need, 5) * daysWk }; Object.keys(WG).forEach((k) => { if (WG[k].wk < wk0 - 14 * DAY) delete WG[k]; }); saveLocal(); }
-    const done = stepMins(qn, 'q') * (qn ? 1 : 0), week = g0.mins, due = g0.day * daysIn; // due: where they should be by the start of today, on this week's goal
+    const done = stepMins(qn, 'q') * (qn ? 1 : 0), week = Math.max(need, 5) * 7, due = Math.max(need, 5) * daysIn; // due: where they should be by the start of today
     // 9 Dec 2026 (Alicia: "I'm doing a lot and it still says behind"): judged on what's actually being done, not only on the
     // daily study time setting. The pace is the minutes a day on this test so far this week (today included), or the
     // setting if that's more. Not ready in time = the need a day is more than that pace.
@@ -3946,14 +3932,14 @@ async function renderHome() {
           // missed days is a catch-up, and tonight's plan already has this test's tasks
           const late = P.late;
           return `<div class="tqc-tlw"><div class="tqc-ms ${P.st}"><span class="ms-r">${P.st === 'behind' ? (late ? `🚩 ${Z('Not ready in time', '未能及時準備好')}` : `🏃 ${Z('Catching up', '追趕中')}`) : `🚩 ${Z(`Ready ${P.sd(fd)}`, `${P.sd(fd)} 準備好`)}`}</span></div><span class="tqc-ics">${editB}<button class="pbtn ic" data-tplan2="${esc(q.x.id)}" aria-label="${Z('Full plan for this test', '這個測驗的完整計劃')}" title="${Z('Full plan', '完整計劃')}">${ICON_LIST}</button></span></div>
-            <div class="tqc-wk2"><small class="tqc-wkl"><span>${Z(`This week’s goal: <b>${mm(P.done)}</b> of ${mm(P.week)}`, `本週目標：<b>${mm(P.done)}</b>／${mm(P.week)}`)}</span>${infoBtn('howWkGoal', Z('How is this week’s goal worked out?', '本週目標是怎樣計算的？'))}</small><i><b style="width:${Math.min(100, Math.round(100 * P.done / P.week))}%"></b></i></div>`; })()}
+            <div class="tqc-wk2"><small>${Z(`This week: <b>${mm(P.done)}</b> done of ${mm(P.week)}`, `本週：已做 <b>${mm(P.done)}</b>／${mm(P.week)}`)}</small><i><b style="width:${Math.min(100, Math.round(100 * P.done / P.week))}%"></b></i></div>`; })()}
         ${(() => { const nIn = steps.filter((s) => !s.done && s.now && String(s.key).startsWith('n:') && q.units.some((u) => s.key === `n:${q.book.id}:${u.id}`)).length;
           return nIn ? `<p class="tqc-note">✓ ${Z(`Tonight’s plan has ${nIn} task${nIn === 1 ? '' : 's'} for this test. Do ${nIn === 1 ? 'it' : 'them'} first.`, `今晚的計劃有 ${nIn} 項是為這個測驗而設，請先完成。`)}</p>` : ''; })()}
         ${y && !steps.some((s) => !s.done && s.now && q.units.some((u) => s.key === `n:${q.book.id}:${u.id}`)) ? `<button class="tqc-next" data-catch="${esc(q.x.id)}|0"><span class="tqc-nx">${Z('Next', '下一步')}</span><b data-raw>${esc(shortTitle(y.c.unit.title).replace(/\s*·.*$/, ''))} · ${kindW(y.st)}</b><em>${y.mins} min</em><span class="tqc-start">${Z('Start', '開始')}</span></button>` : ''}
         ${P.st === 'behind' && !steps.some((s) => !s.done && s.now && q.units.some((u) => s.key === `n:${q.book.id}:${u.id}`)) ? `<p class="tqc-note cheer">💪 ${Z(`You can catch up! Every extra task today brings you closer to ready. Try the next one now.`, `你一定追得上！今天每多做一項，就更接近準備好。現在試試下一項吧。`)}</p>` : ''}
 `;
       return `<div class="tqc ${q.x.id === openId ? 'open' : ''}" data-tqc="${esc(q.x.id)}">${head}<div class="tqc-b">${body}</div></div>`; };
-    MOD.coming = modBox('coming', Z('Coming up', '快將來臨'), `${wkGoalHowHTML()}${up.map(tk).join('')}${up.length ? '' : `<p class="tqm-addp">${Z('Add a test or dictation and Buddy plans each day until it.', '加入測驗或默書，Buddy 會安排每天的溫習。')}</p>`}<div class="tqm-add2"><button class="tqm-add" id="tdAdd2"><span>+</span>${Z('Test', '測驗')}</button><button class="tqm-add" id="tdDict2"><span>+</span>${Z('Dictation', '默書')}</button></div>`,
+    MOD.coming = modBox('coming', Z('Coming up', '快將來臨'), `${up.map(tk).join('')}${up.length ? '' : `<p class="tqm-addp">${Z('Add a test or dictation and Buddy plans each day until it.', '加入測驗或默書，Buddy 會安排每天的溫習。')}</p>`}<div class="tqm-add2"><button class="tqm-add" id="tdAdd2"><span>+</span>${Z('Test', '測驗')}</button><button class="tqm-add" id="tdDict2"><span>+</span>${Z('Dictation', '默書')}</button></div>`,
       up.length ? `<span class="tqm-pill">${up.length}</span>` : ''); }
   // 6 Dec 2026: Buddy's hello and the streak share one slim card at the top (Buddy's line, this week's flames). It can be
   // closed (✕ or a swipe) and comes back tomorrow; a fresh cheer (a task just finished) brings it back the same day.
@@ -7853,7 +7839,7 @@ async function testPace(p) {
   let chs; try { chs = (await bookMastery(p.book)).chapters.filter((c) => p.units.some((u) => u.id === c.unit.id)); } catch (e) { return null; } if (!chs.length) return null;
   const L = stepsTo100({ book: p.book, units: p.units, left: p.left, ready: p.ready }, chs);
   // 9 Dec 2026: the pace is the daily study time, or what's actually been done on this test this week if that's more (same as Today)
-  const wk0 = dayStart() - ((new Date(dayStart()).getDay() + 6) % 7) * DAY, from = Math.max(wk0, dayStart((p.x && p.x.at) || Date.now())), dIn = Math.max(0, Math.round((dayStart() - from) / DAY));
+  const dIn = Math.max(0, Math.min(7, Math.round((dayStart() - dayStart((p.x && p.x.at) || Date.now())) / DAY))), from = dayStart() - dIn * DAY;
   const qn = (local.log || []).filter((e) => e.t >= from && e.k !== 'place' && e.q && (p.units || []).some((u) => e.q.startsWith(`${p.book.id}:${u.id}:`))).length;
   const buf = Math.min(7, Math.floor(p.left / 2)), rd = Math.max(1, p.left - buf), per = Math.max(dayMins(), Math.round((qn ? stepMins(qn, 'q') : 0) / (dIn + 1))), now = p.ready || 0;
   const est = L.total ? Math.min(100, Math.round(now + (100 - now) * Math.min(1, (per * p.left) / L.total))) : 100;
