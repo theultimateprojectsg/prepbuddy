@@ -3259,7 +3259,17 @@ async function renderHome() {
     const chMk = cands.some((y) => String(y.key).startsWith('n:') && y.icon === 'mistakes'); // 4 Dec: no double 'fix mistakes'
     for (const x of cands) { if (chMk && x.key === 'mk') continue; if (out.length >= nSteps) break; const m = jobMin(x); if (out.length && t + m > cap + 5) continue; /* a few minutes over is fine: a short review still fits after a chapter test */ out.push(x); t += m; }
     return out; })();
-  if (!local.mission || local.mission.d !== t0 || !local.mission.steps.length || local.mission.v !== 11) { local.mission = { v: 11, d: t0, at: (local.mission && local.mission.d === t0 && local.mission.at) || Date.now(), steps: fitSteps.map(({ key, icon, t, s, chk, attr, tag, why }) => ({ key, icon, t, s, chk, attr, tag, why })) }; saveLocal(); }
+  const pick = ({ key, icon, t, s, chk, attr, tag, why }) => ({ key, icon, t, s, chk, attr, tag, why });
+  if (!local.mission || local.mission.d !== t0 || !local.mission.steps.length || local.mission.v !== 11) { local.mission = { v: 11, d: t0, cap: dayMins(), at: (local.mission && local.mission.d === t0 && local.mission.at) || Date.now(), steps: fitSteps.map(pick) }; saveLocal(); }
+  else if (local.mission.cap == null) { local.mission.cap = dayMins(); saveLocal(); }
+  else if (local.mission.cap !== dayMins()) {
+    // 9 Dec 2026 (Alicia): daily study time changed → tonight's plan is rebuilt straight away. Finished tasks stay (ticked);
+    // the rest is refilled to fit the new time.
+    const kept = local.mission.steps.filter((s) => s.doneAt), cap = dayMins(), seen = new Set(kept.map((s) => s.key)), out = kept.slice();
+    let used = kept.reduce((a, s) => a + jobMin({ ...s, now: cands.find((c) => c.key === s.key) }), 0);
+    const chMk = cands.some((y) => String(y.key).startsWith('n:') && y.icon === 'mistakes');
+    for (const x of cands) { if (seen.has(x.key) || (chMk && x.key === 'mk')) continue; if (out.length >= nSteps + kept.length) break; const m = jobMin(x); if (out.length && used + m > cap + 5) continue; out.push(pick(x)); used += m; }
+    local.mission = { ...local.mission, cap, steps: out }; saveLocal(); }
   const M = local.mission;
   const isDone = (st) => {
     const c = st.chk || {};
