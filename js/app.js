@@ -866,7 +866,7 @@ function testPlanSheet2(p, chs) {
   const res = (L, none) => L.length ? L.slice(-3).map((x) => `<span class="tp3-sc ${pc(x) >= 80 ? 'ok' : ''}">${pc(x)}%</span>`).join('') : `<span class="tp3-none">${none}</span>`;
   const box = document.createElement('div'); box.className = 'cdlg-wrap';
   box.innerHTML = `<div class="cdlg un3 tp tl tl3 tp3" role="dialog" aria-modal="true" aria-labelledby="tp-t">
-    <div class="un3-strip">${pill}<span class="un3-up">${Z('Test plan', '測驗計劃')}</span><button class="tp3-ed" aria-label="${Z('Edit or delete this test', '修改或刪除這個測驗')}">✎ ${Z('Edit', '修改')}</button><button class="un-x cs2-x" aria-label="${Z('Close', '關閉')}">✕</button></div>
+    <div class="un3-strip">${pill}<span class="un3-up">${Z('Test plan', '測驗計劃')}</span><button class="un-x cs2-x" aria-label="${Z('Close', '關閉')}">✕</button></div>
     <div class="un3-body tl-body">
       <div class="un3-say"><span class="un3-b" aria-hidden="true">${buddySVG(st === 'ready' ? 'done' : 'happy', 48)}</span><div class="un3-bub"><small class="un3-kind">${new Date(test).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })} · ${leftText(Math.round((test - dayStart()) / DAY))}</small><b id="tp-t" data-raw>${esc(p.x.name)}</b>${st === 'ok' ? '' : `<span>${verdict}</span>`}</div></div>
       ${st === 'ready' ? '' : `<div class="tp3-hero ${st}"><div class="tp3-hn"><span><b>${p.ready || 0}%</b><small>${Z('ready now', '現在')}</small></span><span class="tp3-pill ${st}">${st === 'catch' ? Z('Catch up', '要追上') : st === 'rev' ? Z('Revision', '溫習') : Z('On track', '進度理想')}</span><span class="r"><b>🚩 ${fmt(rd)}</b><small>${Z('ready by', '準備好')}</small></span></div><i class="tp3-hb"><b style="width:${Math.max(2, Math.min(100, p.ready || 0))}%"></b></i></div>`}
@@ -882,7 +882,6 @@ function testPlanSheet2(p, chs) {
   document.body.appendChild(box);
   const close = () => box.remove();
   box.querySelector('.cs2-x').onclick = close;
-  box.querySelector('.tp3-ed').onclick = () => { close(); const x = (local.sched || []).find((y) => y.id === p.x.id); if (x) testDialog(x); };
   box.onclick = (e) => { if (e.target === box) close(); };
 }
 document.addEventListener('click', (e) => {
@@ -4028,10 +4027,10 @@ async function renderHome() {
       const note = P.st === 'ready' ? Z('Every chapter is done. Short reviews keep it fresh.', '每一章都完成了。做些溫習保持記憶。')
         : P.st === 'behind' ? Z('A task was missed. Tonight’s plan has it, so you’re back on track once it’s done.', '有一項任務未完成。今晚的計劃包括了，做完就追上。')
         : P.ahead ? Z(`Goal was ${P.ahead.goal}. At this pace you’ll be ready ${wk >= 1 ? (wk === 1 ? 'a week' : `${wk} weeks`) : `${early} day${early === 1 ? '' : 's'}`} early.`, `目標是 ${P.ahead.goal}。照這個進度，你會早${wk >= 1 ? `${wk} 星期` : ` ${early} 天`}準備好。`) : '';
-      const body = `<div class="tqc-rd ${P.st}"><span><b>${pc}%</b> ${Z('ready now', '已準備')}</span><span class="tqc-rdf">${P.st === 'ready' ? `✓ ${Z('Ready', '已準備好')}` : `🚩 ${Z(`Ready by ${rdBy}`, `${rdBy} 前準備好`)}`}</span></div>
+      const body = `<div class="tqc-rd ${P.st}"><span><b>${pc}%</b> ${Z('ready now', '已準備')}</span><span class="tqc-rdf tqc-rdfm">${P.st === 'ready' ? `✓ ${Z('Ready', '已準備好')}` : `🚩 ${Z(`Ready by ${rdBy}`, `${rdBy} 前準備好`)}`}</span>${icons}</div>
         <i class="tqc-rdbar ${P.st}"><b style="width:${P.st === 'ready' ? 100 : pc}%"></b></i>
         ${note ? `<p class="tqc-rdn">${note}</p>` : ''}<div class="tqc-rdft">${(() => { const x = moreFor(q); if (!x) return '<span></span>'; moreC[q.x.id] = x;
-          return `<button class="tqc-more2" data-tqmore="${esc(q.x.id)}"><span class="pl">＋</span><span class="tx"><b>${Z('Do more', '多做一點')} <em>· ${jobMin(x)} min</em></b><small data-raw>${esc(x.lab)}</small></span></button>`; })()}<button class="tqc-plk" data-tplan2="${esc(q.x.id)}">${Z('See plan', '看計劃')} ›</button></div>`;
+          return `<button class="tqc-more2" data-tqmore="${esc(q.x.id)}"><span class="pl">＋</span><span class="tx"><b>${Z('Do more', '多做一點')} <em>· ${jobMin(x)} min</em></b><small data-raw>${esc(x.lab)}</small></span></button>`; })()}</div>`;
       return `<div class="tqc ${q.x.id === openId ? 'open' : ''}" data-tqc="${esc(q.x.id)}">${head}<div class="tqc-b">${body}</div></div>`; };
     MOD.coming = modBox('coming', Z('Coming up', '快將來臨'), `${up.map(tk).join('')}${up.length ? '' : `<p class="tqm-addp">${Z('Add a test or dictation and Buddy plans each day until it.', '加入測驗或默書，Buddy 會安排每天的溫習。')}</p>`}<div class="tqm-add2"><button class="tqm-add" id="tdAdd2"><span>+</span>${Z('Test', '測驗')}</button><button class="tqm-add" id="tdDict2"><span>+</span>${Z('Dictation', '默書')}</button></div>`,
       up.length ? `<span class="tqm-pill">${up.length}</span>` : ''); }
