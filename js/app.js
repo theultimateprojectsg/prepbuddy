@@ -4027,8 +4027,9 @@ async function renderHome() {
       const note = P.st === 'ready' ? Z('Every chapter is done. Short reviews keep it fresh.', '每一章都完成了。做些溫習保持記憶。')
         : P.st === 'behind' ? Z('A task was missed. Tonight’s plan has it, so you’re back on track once it’s done.', '有一項任務未完成。今晚的計劃包括了，做完就追上。')
         : P.ahead ? Z(`Goal was ${P.ahead.goal}. At this pace you’ll be ready ${wk >= 1 ? (wk === 1 ? 'a week' : `${wk} weeks`) : `${early} day${early === 1 ? '' : 's'}`} early.`, `目標是 ${P.ahead.goal}。照這個進度，你會早${wk >= 1 ? `${wk} 星期` : ` ${early} 天`}準備好。`) : '';
-      const body = `<div class="tqc-rd ${P.st}"><span><b>${pc}%</b> ${Z('ready now', '已準備')}</span><span class="tqc-rdf tqc-rdfm">${P.st === 'ready' ? `✓ ${Z('Ready', '已準備好')}` : `🚩 ${Z(`Ready by ${rdBy}`, `${rdBy} 前準備好`)}`}</span>${icons}</div>
+      const body = `<div class="tqc-rd ${P.st}"><span><b>${pc}%</b> ${Z('ready now', '已準備')}</span>${icons}</div>
         <i class="tqc-rdbar ${P.st}"><b style="width:${P.st === 'ready' ? 100 : pc}%"></b></i>
+        <span class="tqc-rdf tqc-rdfm">${P.st === 'ready' ? `✓ ${Z('Ready', '已準備好')}` : `🚩 ${Z(`Ready by ${rdBy}`, `${rdBy} 前準備好`)}`}</span>
         ${note ? `<p class="tqc-rdn">${note}</p>` : ''}<div class="tqc-rdft">${(() => { const x = moreFor(q); if (!x) return '<span></span>'; moreC[q.x.id] = x;
           return `<button class="tqc-more2" data-tqmore="${esc(q.x.id)}"><span class="pl">＋</span><span class="tx"><b>${Z('Do more', '多做一點')} <em>· ${jobMin(x)} min</em></b><small data-raw>${esc(x.lab)}</small></span></button>`; })()}</div>`;
       return `<div class="tqc ${q.x.id === openId ? 'open' : ''}" data-tqc="${esc(q.x.id)}">${head}<div class="tqc-b">${body}</div></div>`; };
