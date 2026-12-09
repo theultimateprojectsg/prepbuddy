@@ -3913,7 +3913,7 @@ async function renderHome() {
     // only the nearest test is open (this week's bar with the where-you-should-be marker, Buddy's next step for it);
     // the others are one slim row each, tap to open.
     const kindW = (st) => st.kind === 'test' ? Z('Chapter test', '章節測驗') : st.kind === 'mixed' ? Z('Mock exam', '模擬考試') : st.kind === 'mistakes' ? Z('Fix mistakes', '改正錯題') : st.diff ? Z('Harder questions', '較深題目') : Z('Practise', '練習');
-    const PILL = { ok: ['ok', Z('On schedule', '按進度')], ahead: ['ok', Z('Ahead', '超前')], new: ['new', Z('Later', '稍後')], behind: ['behind', Z('Behind', '落後')], ready: ['ok', Z('Ready', '已準備好')] };
+    const PILL = { ok: ['ok', Z('On track', '進度理想')], ahead: ['ok', Z('Ahead', '超前')], new: ['new', Z('Later', '稍後')], behind: ['behind', Z('Behind', '落後')], ready: ['ok', Z('Ready', '已準備好')] };
     const openId = renderHome.tqOpen && up.some((q) => q.x.id === renderHome.tqOpen) ? renderHome.tqOpen : (up.find((q) => paces[q.x.id]) || up.find((q) => (q.x.kind || 'test') !== 'dict') || {}).x?.id;
     // 7 Dec 2026: dictations get the same card as tests: % of words written right last time, a status pill, and the next step
     const dictP = (x) => { const L = x.L && (local.dict || []).find((y) => y.id === x.L); if (!L) return { st: 'nolist' };
@@ -4588,9 +4588,9 @@ function renderSettings(sec) {
       <details class="faq-q"><summary>${PLT('How does Buddy keep track of a test?', 'Buddy 怎樣跟進一個測驗？')}</summary><div class="faq-a">${PLT(`
         <p>Like a tutor. When a test is added, Buddy lists the work to get every chapter to 100% and spreads it over the days until the ready date (one week before the test), within the daily study time. Nearer tests come first. Every Monday the schedule is updated from how the chapters went.</p>
         <p>The test card then shows one of these:</p>
-        <ol><li><b>✅ On schedule</b>: tonight’s tasks are done or still to do tonight.</li><li><b>🏃 N tasks behind</b>: some days were missed. Tonight’s plan suggests one extra task to catch up.</li><li><b>⭐ N tasks ahead</b>: extra work was done.</li><li><b>🗓️ At this daily time: ready on a later date</b>: the work doesn’t fit in the daily study time. You can give more time in Settings → Study time.</li><li><b>⏳ Later</b>: the daily time is going to a nearer test first.</li></ol>`, `
+        <ol><li><b>✅ On track</b>: tonight’s tasks are done or still to do tonight.</li><li><b>🏃 N tasks behind</b>: some days were missed. Tonight’s plan suggests one extra task to catch up.</li><li><b>⭐ N tasks ahead</b>: extra work was done.</li><li><b>🗓️ At this daily time: ready on a later date</b>: the work doesn’t fit in the daily study time. You can give more time in Settings → Study time.</li><li><b>⏳ Later</b>: the daily time is going to a nearer test first.</li></ol>`, `
         <p>像補習老師一樣。加入測驗後，Buddy 會列出令每一章達到 100% 的工作，並在你設定的每日時間內，平均分配到準備好的日子（考試前一星期）。較近的測驗先做。每個星期一會按各章進度更新。</p>
-        <ol><li><b>✅ 按進度</b></li><li><b>🏃 落後 N 項</b>：今晚的計劃會建議多做一項。</li><li><b>⭐ 超前 N 項</b></li><li><b>🗓️ 按現在每日時間會較遲準備好</b>：可在「設定 → 溫習時間」增加時間。</li><li><b>⏳ 稍後</b>：時間先用在較近的測驗。</li></ol>`)}</div></details>
+        <ol><li><b>✅ 進度理想</b></li><li><b>🏃 落後 N 項</b>：今晚的計劃會建議多做一項。</li><li><b>⭐ 超前 N 項</b></li><li><b>🗓️ 按現在每日時間會較遲準備好</b>：可在「設定 → 溫習時間」增加時間。</li><li><b>⏳ 稍後</b>：時間先用在較近的測驗。</li></ol>`)}</div></details>
       <details class="faq-q"><summary>${PLT('Where do I change the daily study time?', '在哪裏更改每日溫習時間？')}</summary><div class="faq-a"><p>${PLT('Settings → Study time, or Progress → For parents. Tonight’s plan updates straight away; tasks already done stay ticked.', '「設定 → 溫習時間」，或「進度 → 家長」。今晚的計劃會即時更新，已完成的任務會保留。')}</p></div></details>
     </section>
     ${local.pilot ? `<section class="card stack g10" style="padding:16px">
