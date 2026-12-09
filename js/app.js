@@ -3192,60 +3192,39 @@ async function renderHome() {
   const tests = await schoolTestsHTML();
   // ---- Today's mission: up to 3 steps in order, fixed for the day, ticked off as they get done ----
   const cands = []; // { key, icon, t, s, attr, chk }
-  // 9 Dec 2026 (Alicia): the tutor calendar (see claude/prepbuddy-planning-principles.md). Two modes in one evening:
-  //  · Test prep: each test gets tonight what its calendar needs (work to 100% ÷ days to its ready date, one week
-  //    before the test), weakest chapters first; in the revision week a mock exam, mistakes and quick checks.
-  //  · Getting ahead: the rest of the evening (and every evening with no test): the chapter the class is on, then the
-  //    weakest chapters so far, then the next new chapter, in every subject.
-  // Other subjects keep at least one task a night unless the tests need every minute; then the plan says so.
-  const CAL = await tutorCal(tests).catch((e) => { console.warn(e); return null; });
-  const testCands = [], aheadCands = [], seenK = new Set();
-  const task = ({ b, c, st, tt }) => {
+  // rules.md §5: Buddy's plan is the brain's next step for each chapter of the nearest test (furthest behind first);
+  // with no test within 30 days, the chapters in progress (furthest behind first), then the next new chapter of a book.
+  // Then reviews and mistakes, plus 默書 and writing tests when they're near.
+  // 8 Dec 2026: every test in the next 30 days gets steps, not only the nearest one. Tests take turns (one step each),
+  // and a test that is still behind goes before one that is already ready, so a 9-days-away exam at 0% isn't left out.
+  { const nts = (tests.steps || []).filter((q) => q.left >= 0 && q.left <= 30 && q.book && q.units && q.units.length && (q.x.kind || 'test') !== 'dict').sort((a, z) => a.left - z.left);
+    const nt = nts[0];
+    let list = [];
+    if (nt) { const per = [], seenK = new Set();
+      for (const T of nts) { const m = await bookMastery(T.book), L = [];
+        for (const c of m.chapters) if (T.units.some((u) => u.id === c.unit.id)) { const kk = `${T.book.id}:${c.unit.id}`; if (seenK.has(kk)) continue; seenK.add(kk); const st = nextStep(c); if (st) L.push({ b: T.book, c, st, nt: T }); }
+        L.sort((a, z) => a.c.pct - z.c.pct);
+        const cs = m.chapters.filter((c) => T.units.some((u) => u.id === c.unit.id)), avg = cs.length ? cs.reduce((a, c) => a + c.pct, 0) / cs.length : 0;
+        if (L.length) per.push({ L, ready: avg >= 85 ? 1 : 0, left: T.left }); }
+      per.sort((a, z) => a.ready - z.ready || a.left - z.left);
+      for (let i = 0; per.some((x) => x.L[i]); i++) per.forEach((x) => { if (x.L[i]) list.push(x.L[i]); }); }
+    else { const ic = local.inClass || {};
+      for (const b of books) { const m = await bookMastery(b), real = m.chapters.filter((c) => !NOT_TEACHING.test(String(c.unit.title)));
+        for (const c of real.filter((c) => c.done)) { const st = nextStep(c); if (st) list.push({ b, c, st }); }
+        const icu = ic[b.id] && Date.now() - ic[b.id].t < 21 * DAY ? real.find((c) => c.unit.id === ic[b.id].u && !c.done) : null; // the class's chapter first
+        const fresh = icu || real.find((c) => !c.done); if (fresh) list.push({ b, c: fresh, st: nextStep(fresh), fresh: true }); } }
+    if (!nt) list.sort((a, z) => (a.fresh ? 1 : 0) - (z.fresh ? 1 : 0) || a.c.pct - z.c.pct);
+    for (const { b, c, st, nt: tt } of list) {
       const nm = shortTitle(c.unit.title), k = st.kind, kb = `${b.id}:${c.unit.id}`;
       const icon = k === 'test' || k === 'mixed' ? 'test' : k === 'check' || k === 'review' ? 'review' : k === 'mistakes' ? 'mistakes' : st.diff ? 'weak' : 'practise';
       const chk = k === 'test' ? { y: 'ctest', b: b.id, u: c.unit.id } : k === 'mixed' ? { y: 'mm', b: b.id, us: [c.unit.id] } : k === 'check' ? { y: 'check', b: b.id, us: [c.unit.id] }
         : k === 'mistakes' ? { y: 'mk', n: mk, k: Math.min(3, c.open || 1), b: b.id, u: c.unit.id } : k === 'review' ? { y: 'rvu', b: b.id, u: c.unit.id } : { y: 'log', b: b.id, us: [c.unit.id] };
       // 8 Dec 2026: the time on the task is worked out from the same number of questions the set will have
       const nQ = k === 'check' ? 6 : k === 'review' ? Math.max(1, Math.min(10, c.due || 10)) : k === 'mistakes' ? Math.max(1, Math.min(30, c.open || 3)) : k === 'practise' ? 10 : 0;
-            const o = { key: `n:${kb}`, icon, ...(nQ ? { mins: stepMins(nQ, k === 'review' ? 'rv' : 'q') } : {}), t: st.text, s: tt ? Z(`${bookSubj(b, books)} · for your ${tt.x.name} · ${leftText(tt.left)}`, `${bookSubj(b, books)} · 為「${tt.x.name}」準備 · ${leftText(tt.left)}`) : Z(`${bookSubj(b, books)} · getting ahead`, `${bookSubj(b, books)} · 預早準備`),
+      cands.push({ key: `n:${kb}`, icon, ...(nQ ? { mins: stepMins(nQ, k === 'review' ? 'rv' : 'q') } : {}), t: st.text, s: tt ? Z(`${bookSubj(b, books)} · for your ${tt.x.name} · ${leftText(tt.left)}`, `${bookSubj(b, books)} · 為「${tt.x.name}」準備 · ${leftText(tt.left)}`) : bookSubj(b, books),
         attr: `data-next="${esc(b.id)}|${esc(c.unit.id)}"`, chk,
         tag: tt ? ['test', Z(`${tt.x.name} · ${leftText(tt.left)}`, `「${tt.x.name}」· ${leftText(tt.left)}`)] : ['practise', Z(`${nm} · ${c.pct}%`, `${nm} · ${c.pct}%`)],
-        why: Z(`${nm} is at ${c.pct}%. This is what moves it up next.`, `「${nm}」現在 ${c.pct}%。這一步最能令它進步。`) }; if (tt) o.tid = tt.x.id; return o; };
-  const mockCand = (q) => ({ key: `mm:${q.x.id}`, icon: 'test', tid: q.x.id, mins: 20, t: Z(`Mock exam for your ${q.x.name}`, `「${q.x.name}」模擬考試`), s: Z(`${bookSubj(q.book, books)} · for your ${q.x.name} · ${leftText(q.left)}`, `${bookSubj(q.book, books)} · 為「${q.x.name}」準備 · ${leftText(q.left)}`),
-    attr: `data-mmgo="${esc(q.book.id)}|${esc(q.units.map((u) => u.id).join(','))}"`, chk: { y: 'mm', b: q.book.id }, tag: ['test', Z(`${q.x.name} · ${leftText(q.left)}`, `「${q.x.name}」· ${leftText(q.left)}`)], why: Z('A full practice paper, timed like the real one.', '一份完整的模擬試卷，像真的考試一樣限時。') });
-  if (CAL) for (const T of CAL.tests) { const q = T.q, chs = T.chs.slice().sort((a, z) => a.pct - z.pct);
-    if (T.mode === 'revise') { // revision week: a mock exam every other day, otherwise the weakest chapter's next step (mistakes, a check, a review)
-      const mockLately = (local.tests || []).some((x) => x.t >= dayStart() - DAY && x.b === q.book.id && (x.kind === 'paper' || x.kind === 'mini'));
-      if (!mockLately) testCands.push(mockCand(q));
-      const c = chs.find((c) => nextStep(c) && !seenK.has(`${q.book.id}:${c.unit.id}`)); if (c) { seenK.add(`${q.book.id}:${c.unit.id}`); testCands.push(task({ b: q.book, c, st: nextStep(c), tt: q })); }
-      continue; }
-    // tonight's share for this test, in task order; a chapter can come up twice or more on a big night (a second set)
-    let acc = 0; const per = {};
-    for (const x of T.tasks) {
-      if (x.u === '*') { if (acc && acc + 20 > T.mins + 5) break; if (!testCands.some((y) => y.key === `mm:${q.x.id}`)) { testCands.push(mockCand(q)); acc += 20; } continue; }
-      const kk = `${q.book.id}:${x.u}`, c = chs.find((y) => y.unit.id === x.u), st = c && nextStep(c); if (!st) continue;
-      if (seenK.has(kk) && !per[kk]) continue; // another test already has this chapter tonight
-      per[kk] = (per[kk] || 0) + 1; seenK.add(kk);
-      const it = task({ b: q.book, c, st, tt: q }), m1 = it.mins || stepMins(sessionSize(), 'q');
-      if (acc && acc + m1 > T.mins + 5) { per[kk]--; if (!per[kk]) { delete per[kk]; seenK.delete(kk); } break; }
-      if (per[kk] > 1) { it.key = `n:${kk}:${per[kk]}`; it.t = Z(`${it.t} (set ${per[kk]})`, `${it.t}（第 ${per[kk]} 組）`); if (it.chk && it.chk.y === 'log') it.chk = { ...it.chk, k: per[kk] }; }
-      testCands.push(it); acc += it.mins || stepMins(sessionSize(), 'q'); } }
-  { // getting ahead, in every subject: the class's chapter, then the weakest chapters started, then the next new chapter
-    const ic = local.inClass || {}, cls = [], prog = [], fresh = [];
-    for (const b of books.filter((x) => !x.demo)) { const m = await bookMastery(b), real = m.chapters.filter((c) => !NOT_TEACHING.test(String(c.unit.title)) && !seenK.has(`${b.id}:${c.unit.id}`));
-      const icu = ic[b.id] && Date.now() - ic[b.id].t < 21 * DAY ? real.find((c) => c.unit.id === ic[b.id].u) : null;
-      if (icu && nextStep(icu)) cls.push({ b, c: icu, st: nextStep(icu) });
-      for (const c of real.filter((c) => c.done && c !== icu)) { const st = nextStep(c); if (st) prog.push({ b, c, st }); }
-      const f = real.find((c) => !c.done && c !== icu); if (f && nextStep(f)) fresh.push({ b, c: f, st: nextStep(f) }); }
-    prog.sort((a, z) => a.c.pct - z.c.pct);
-    // one subject doesn't take every slot: take turns between books
-    const all = [...cls, ...prog, ...fresh], used = new Set(), order = [];
-    while (order.length < all.length) { let added = false; const bs = new Set();
-      for (const x of all) { if (used.has(x) || bs.has(x.b.id)) continue; used.add(x); bs.add(x.b.id); order.push(x); added = true; }
-      if (!added) break; }
-    order.forEach((x) => aheadCands.push(task(x))); }
-  planState.cal = CAL ? { extra: CAL.extra, testMins: testCands.reduce((a, x) => a + (x.mins || 13), 0), names: CAL.tests.filter((x) => x.mode !== 'revise').map((x) => x.q.x.name) } : null;
-  cands.push(...testCands, ...aheadCands);
+        why: Z(`${nm} is at ${c.pct}%. This is what moves it up next.`, `「${nm}」現在 ${c.pct}%。這一步最能令它進步。`) }); } }
   // school 默書 in the next 2 days, and a writing test in the next 3, go straight into the mission
   for (const x of (local.sched || []).filter((x) => x.kind === 'dict' && testLeft(x) >= 0 && testLeft(x) <= 2)) {
     const L = (local.dict || []).find((d) => d.id === x.L);
@@ -3278,16 +3257,9 @@ async function renderHome() {
   // today's time: steps in order while they fit in the daily study time (a parent setting), always at least one
   const fitSteps = (() => { const cap = dayMins(), out = []; let t = 0;
     const chMk = cands.some((y) => String(y.key).startsWith('n:') && y.icon === 'mistakes'); // 4 Dec: no double 'fix mistakes'
-    // 9 Dec 2026: what the tests need tonight always goes in, even past the daily time (the goal is 100% on time)
-    for (const x of testCands) { out.push(x); t += jobMin(x); }
-    const paused = t >= cap; let other = 0;
-    for (const x of cands) { if (out.includes(x)) continue; if (chMk && x.key === 'mk') continue; if (out.length >= nSteps + testCands.length) break; const m = jobMin(x);
-      if (paused) continue; // the tests need every minute tonight: other subjects take a short break (the plan says so)
-      if (out.length && t + m > cap + 5 && !(other === 0 && aheadCands.includes(x))) continue; /* a few minutes over is fine; and one task for the other subjects */
-      out.push(x); t += m; if (aheadCands.includes(x)) other++; }
-    planState.paused = paused && aheadCands.length > 0;
+    for (const x of cands) { if (chMk && x.key === 'mk') continue; if (out.length >= nSteps) break; const m = jobMin(x); if (out.length && t + m > cap + 5) continue; /* a few minutes over is fine: a short review still fits after a chapter test */ out.push(x); t += m; }
     return out; })();
-  if (!local.mission || local.mission.d !== t0 || !local.mission.steps.length || local.mission.v !== 12) { local.mission = { v: 12, cal: { ...(planState.cal || {}), paused: !!planState.paused }, d: t0, at: (local.mission && local.mission.d === t0 && local.mission.at) || Date.now(), steps: fitSteps.map(({ key, icon, t, s, chk, attr, tag, why, tid, mins }) => ({ key, icon, t, s, chk, attr, tag, why, tid, mins })) }; saveLocal(); }
+  if (!local.mission || local.mission.d !== t0 || !local.mission.steps.length || local.mission.v !== 11) { local.mission = { v: 11, d: t0, at: (local.mission && local.mission.d === t0 && local.mission.at) || Date.now(), steps: fitSteps.map(({ key, icon, t, s, chk, attr, tag, why }) => ({ key, icon, t, s, chk, attr, tag, why })) }; saveLocal(); }
   const M = local.mission;
   const isDone = (st) => {
     const c = st.chk || {};
@@ -3308,9 +3280,8 @@ async function renderHome() {
       const n = local.log.filter((e) => e.t >= M.at && e.k !== 'place' && e.k !== 'lock' && e.q && e.q.startsWith(c.b + ':') && (!c.us || c.us.includes(qUnit(e.q)[1]))).length;
       // a full set on these chapters, finished and not tapped through too fast (older "lock it in" sets
       // is a start, not the practice step); older sets didn't record their chapters, so they count by book as before
-      const fin = (local.sess || []).filter((x) => x.t >= M.at && x.b === c.b && !x.e && !x.r && x.k !== 'place' && x.k !== 'lock' && (x.n || 0) >= sessionSize() && (!c.us || !x.u || x.u.some((u) => c.us.includes(u)))).length;
-      const k = c.k || 1; // 9 Dec 2026: a second (third…) set on the same chapter tonight needs that many sets
-      return n >= 3 * k && (fin >= k || n >= Math.max(8, sessionSize()) * k); }
+      const finished = (local.sess || []).some((x) => x.t >= M.at && x.b === c.b && !x.e && !x.r && x.k !== 'place' && x.k !== 'lock' && (x.n || 0) >= sessionSize() && (!c.us || !x.u || x.u.some((u) => c.us.includes(u))));
+      return n >= 3 && (finished || n >= Math.max(8, sessionSize())); }
     return false;
   };
   // a task once done stays done for the day: more mistakes or new reviews later don't reopen a finished plan
@@ -3318,8 +3289,6 @@ async function renderHome() {
   const steps = M.steps.map((st) => ({ ...st, done: !!st.doneAt || isDone(st), now: cands.find((c) => c.key === st.key) || (st.attr ? { t: st.t, s: st.s, attr: st.attr, why: st.why, tag: st.tag } : null) }));
   // nothing done yet and a step no longer applies (e.g. a test was added or changed after the plan was made): remake today's plan
   if (!steps.some((x) => x.done) && M.steps.some((st) => !st.u && !cands.some((c) => c.key === st.key)) && !renderHome.remade) { renderHome.remade = true; local.mission = null; saveLocal(); try { return await renderHome(); } finally { renderHome.remade = false; } }
-  { const H = local.tHist || (local.tHist = {}), d0 = {}; steps.forEach((s) => { if (!s.tid) return; const r = d0[s.tid] || (d0[s.tid] = [0, 0]); r[0]++; if (s.done) r[1]++; });
-    const was = JSON.stringify(H[t0] || {}), now = JSON.stringify(d0); if (was !== now) { H[t0] = d0; Object.keys(H).filter((k) => +k < t0 - 14 * DAY).forEach((k) => delete H[k]); saveLocal(); } }
   let firstOpen = steps.findIndex((x) => !x.done && x.now);
   { const pk = M.pick ? steps.findIndex((x) => x.key === M.pick && !x.done && x.now) : -1; if (pk >= 0) firstOpen = pk; } // the task the child added or swapped in opens up
   // 5 Dec 2026 (Philip): no separate quick-picks card; tonight's plan is the one list, and it can be changed:
@@ -3841,13 +3810,6 @@ async function renderHome() {
   };
   const order = [...steps.map((x, k) => [x, k]).filter(([x]) => x.done), ...steps.map((x, k) => [x, k]).filter(([x]) => !x.done && x.now).sort((a, b) => (b[1] === firstOpen) - (a[1] === firstOpen))];
   const pathHTML = `<section class="tq-path" aria-label="${Z(TNP, TNZ)}"><div class="tq-ph"><b><span class="tqm-ic" aria-hidden="true">📋</span>${Z(TNP, TNZ)}</b><span>${qDone.length} / ${qN}${qOpen.length && !allDone ? `<small class="tq-left"> · ${Z(`${mins} min left`, `尚餘 ${mins} 分鐘`)}</small>` : ''}</span></div>
-    ${(() => { // 9 Dec 2026: which mode tonight is in, and why the evening is longer when it is
-      const C = M.cal || {}, near = (tests.steps || []).filter((q) => q.left >= 1 && (q.x.kind || 'test') !== 'dict').sort((a, z) => a.left - z.left)[0];
-      const mode = near ? `<p class="tq-mode prep">🎯 <b>${Z('Test prep', '備試')}</b> · ${Z(`${esc(near.x.name)} ${leftText(near.left)}. Tonight’s plan gets you ready.`, `「${esc(near.x.name)}」${leftText(near.left)}。今晚的計劃幫你準備。`)}</p>`
-        : `<p class="tq-mode ahead">🚀 <b>${Z('Getting ahead', '預早準備')}</b> · ${Z('No test yet. Getting this term’s chapters green before the next one.', '暫時沒有測驗。趁下一個測驗前，把本學期的章節變綠。')}</p>`;
-      const tot = steps.reduce((a, x) => a + jobMin(x), 0), rounds = tot > 90 ? Math.ceil(tot / 55) : 0;
-      const big = C.extra > 0 ? `<p class="tq-big">💪 <b>${Z(`Big week: ${esc((C.names || []).slice(0, 2).join(' and '))} ${(C.names || []).length > 1 ? 'are' : 'is'} close.`, `大日子快到：${esc((C.names || []).slice(0, 2).join('、'))}。`)}</b> ${rounds ? Z(`Tonight is ${rounds} rounds of about ${Math.round(tot / rounds / 5) * 5} min. Take a break between rounds.`, `今晚分 ${rounds} 輪，每輪約 ${Math.round(tot / rounds / 5) * 5} 分鐘，中間休息一下。`) : Z(`Tonight is about ${Math.round(tot / 5) * 5} min.`, `今晚約 ${Math.round(tot / 5) * 5} 分鐘。`)}${C.paused ? ` ${Z('Other subjects take a short break this week.', '其他科目這星期暫停一下。')}` : ''}</p>` : '';
-      return mode + big; })()}
     <p class="tq-any">${qOpen.length > 1 ? Z('Do them in any order. Buddy suggests the first one.', '可以按任何次序做，Buddy 建議先做第一個。') : ''}</p><i class="tq-prog"><b style="--from:${tqJust.size ? tqFrom : qN ? Math.round(100 * qDone.length / qN) : 0}%;width:${qN ? Math.round(100 * qDone.length / qN) : 0}%"></b></i>
     ${allDone && !tqJust.size ? `<details class="tq-alld"><summary><span aria-hidden="true">🎉</span><b>${Z(`Plan done! All ${qDone.length} task${qDone.length === 1 ? '' : 's'} finished`, `計劃完成！${qDone.length} 項全部做完`)}</b><em>${Z('See', '查看')}</em></summary>` : ''}<ol class="tq-list">${order.map(([x, k]) => nodeHTML(x, k)).join('')}
       ${kid ? '' : '<!--'}<li class="tq-n chest ${allDone ? 'open' : ''}${allDone && tqJust.size ? ' just' : ''}"><span class="tq-dot">${allDone ? '🎉' : '🎁'}</span><span class="tq-c"><b>${allDone ? Z('Bonus unlocked!', '獎勵已解鎖！') : Z('Finish them all', '全部完成')}</b><small>${starsOn() ? Z('+5 bonus stars', '額外 +5 粒星星') : Z(`and ${TN} is done`, '就完成了')}</small></span></li>${kid ? '' : '-->'}</ol>${allDone && !tqJust.size ? '</details>' : ''}${adds.length && allDone ? `${!tqJust.size ? `<button class="tq-more" id="tqMore" aria-expanded="false">＋ ${Z('Do a bit more', '多做一點')}</button>` : ''}<div class="tq-adds" ${!tqJust.size ? 'hidden' : ''}><small>${Z('Pick one to add to tonight’s plan', '揀一項加入今晚的計劃')}</small><div>${adds.map((x, i) => `<button class="tq-addb" data-addst="${i}"><span>+</span>${esc(x.lab)}<em>${jobMin(x)} min</em></button>`).join('')}</div></div>` : ''}</section>`;
@@ -3876,9 +3838,6 @@ async function renderHome() {
   const paces = {};
   for (const q of (tests.steps || []).filter((q) => q.left >= 0).sort((a, z) => a.left - z.left).slice(0, 3)) { try { paces[q.x.id] = await paceOf(q); } catch (e) {} }
   local.paceSt = Object.fromEntries(Object.entries(paces).filter(([, P]) => P).map(([id, P]) => [id, { st: P.st, need: P.need }])); // for the parent link's Today tab
-  // 9 Dec 2026: the tutor calendar's status wins (on track / catch up / revision), so the parent link says what the card says
-  if (CAL) for (const T of CAL.tests) { const H = local.tHist || {}, missed = [1, 2].some((n) => { const r = (H[t0 - n * DAY] || {})[T.q.x.id]; return r && r[0] > r[1]; });
-    local.paceSt[T.q.x.id] = { st: T.mode === 'revise' ? 'ready' : missed || T.mode === 'catchup' ? 'behind' : 'ok', need: 0 }; }
   // 5 Dec 2026 (Philip: "like Today's plan: straight to the point"): a status pill with a few words, this week's minutes
   // on the test as a bar with a marker for where they should be by now, and Buddy's next task for the test with Start
   const ICON_LIST = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg>';
@@ -3910,9 +3869,9 @@ async function renderHome() {
       const idle = last ? Math.floor((Date.now() - last.t) / DAY) : 99;
       const st = !tried ? 'new' : pct >= 100 ? 'ready' : (left <= 3 && pct < 70) || idle >= 3 ? 'behind' : 'ok';
       const part = miss && tried === n; return { L, n, known, miss, part, pct, st, mins: Math.max(3, Math.round((part ? miss : n) * 0.4)) }; };
-    const tk = (q) => { const dict = (q.x.kind || 'test') === 'dict', DP = dict ? dictP(q.x) : null, r = dict ? (DP.L && DP.st !== 'new' ? DP.pct : null) : q.ready, P = paces[q.x.id], d = new Date(testDay(q.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' }), pl = dict ? (DP.st === 'nolist' ? ['new', Z('No list yet', '未有範圍')] : PILL[DP.st]) : (() => { const T = CAL && CAL.tests.find((y) => y.q.x.id === q.x.id); if (!T) return P && PILL[P.st]; const H = local.tHist || {}; const missed = [1, 2].some((n) => { const r = (H[t0 - n * DAY] || {})[q.x.id]; return r && r[0] > r[1]; }); return T.mode === 'revise' ? ['rev', Z('Revision', '溫習')] : missed || T.mode === 'catchup' ? ['catch', Z('Catch up', '追進度')] : ['ok', Z('On track', '進度理想')]; })(), y = P && P.catchUp[0];
+    const tk = (q) => { const dict = (q.x.kind || 'test') === 'dict', DP = dict ? dictP(q.x) : null, r = dict ? (DP.L && DP.st !== 'new' ? DP.pct : null) : q.ready, P = paces[q.x.id], d = new Date(testDay(q.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' }), pl = dict ? (DP.st === 'nolist' ? ['new', Z('No list yet', '未有範圍')] : PILL[DP.st]) : P && PILL[P.st], y = P && P.catchUp[0];
       const head = `<button class="tqc-h" data-tqopen="${esc(q.x.id)}"><span class="tqc-cd ${q.left <= 1 ? 'last' : q.left <= 7 ? 'wk' : ''}">${q.left ? `<b>${q.left}</b><small>${q.left === 1 ? Z('day', '天') : Z('days', '天')}</small>` : `<b class="sm">${Z('Today', '今天')}</b>`}</span>
-        <span class="tqc-t"><b data-raw>${esc(q.x.name)}</b><small>${esc(d)}${dict ? (r != null ? ` · ${Z(`${r}% ready`, `準備 ${r}%`)}` : ` · ${Z('Dictation', '默書')}`) : ''}</small></span>${pl ? `<span class="tqc-pill ${pl[0]}">${pl[1]}</span>` : '<span class="tqc-go">›</span>'}</button>`;
+        <span class="tqc-t"><b data-raw>${esc(q.x.name)}</b><small>${esc(d)}${r != null ? ` · ${Z(`${r}% ready`, `準備 ${r}%`)}` : dict ? ` · ${Z('Dictation', '默書')}` : ''}</small></span>${pl ? `<span class="tqc-pill ${pl[0]}">${pl[1]}</span>` : '<span class="tqc-go">›</span>'}</button>`;
       const editB = `<button class="pbtn ic" data-tedit3="${esc(q.x.id)}" aria-label="${Z('Edit or delete this test', '修改或刪除這個測驗')}" title="${Z('Edit or delete', '修改或刪除')}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button>`;
       if (dict) { const body = DP.st === 'nolist' ? `<p class="tqc-note">${Z('Snap the list your teacher gave you and Buddy reads each word aloud for practice.', '拍下老師給你的默書範圍，Buddy 會逐個讀出來讓你練習。')}</p>
           <button class="tqc-next" data-dictrow="${esc(q.x.id)}"><span class="tqc-nx">${Z('Next', '下一步')}</span><b>📷 ${Z('Snap the list', '拍下範圍')}</b><em>1 min</em><span class="tqc-start">${Z('Start', '開始')}</span></button><div class="tqc-btns">${editB}</div>`
@@ -3922,23 +3881,20 @@ async function renderHome() {
           ${DP.st === 'behind' ? `<p class="tqc-note cheer">💪 ${Z('A quick practice today and these words will stick!', '今天練習一次，就會記得這些詞語！')}</p>` : ''}`;
         return `<div class="tqc ${q.x.id === openId ? 'open' : ''}" data-tqc="${esc(q.x.id)}">${head}<div class="tqc-b">${body}</div></div>`; }
       if (!P) return `<div class="tqc ${q.x.id === openId ? 'open' : ''}" data-tqc="${esc(q.x.id)}">${head.replace('<span class="tqc-go">›</span>', '<span class="tqc-go">›</span>')}<div class="tqc-b"><div class="tqc-btns">${editB}</div></div></div>`;
-      // 9 Dec 2026 (Alicia): the tutor card. One status (On track / Catch up / Revision), the test's chapters as numbered
-      // boxes going green, the goal date in words, and tonight's task for this test with Start.
-      const T = CAL && CAL.tests.find((y) => y.q.x.id === q.x.id), H = local.tHist || {};
-      const missed = [1, 2].some((n) => { const r = (H[t0 - n * DAY] || {})[q.x.id]; return r && r[0] > r[1]; });
-      const cst = !T ? 'ok' : T.mode === 'revise' ? 'rev' : missed || T.mode === 'catchup' ? 'catch' : 'ok';
-      const day = (x) => new Date(x).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' });
-      const boxes = T && T.chs.length ? `<div class="tqc-boxes">${T.chs.map((c, i) => `<span class="p2-sq ${c.pct >= 85 ? 's' : c.pct >= 50 ? 'g' : !c.done ? 'n' : 'b'}" title="${esc(shortTitle(c.unit.title))} · ${c.pct}%"><span>${(q.book.units || []).findIndex((u) => u.id === c.unit.id) + 1 || i + 1}</span></span>`).join('')}</div>
-        <p class="tqc-key"><i class="n"></i>${Z('not started', '未開始')}<i class="b"></i>${Z('started', '開始了')}<i class="g"></i>${Z('getting there', '進步中')}<i class="s"></i>${Z('got it', '已掌握')}</p>` : '';
-      const revDays = T ? Math.round((T.test - T.readyAt) / DAY) : 7;
-      const goal = !T ? '' : cst === 'rev' ? (T.W ? Z('Revision days: a mock exam, your mistakes and quick checks.', '溫習日子：模擬考試、錯題和快速檢查。') : Z('🎉 All green! These days keep it fresh: a mock exam, your mistakes and quick checks.', '🎉 全部變綠！這幾天保持記憶：模擬考試、錯題和快速檢查。'))
-        : cst === 'catch' ? (T.mode === 'catchup' ? Z('A few boxes still to get green before the test. Tonight’s plan works on them.', '考試前還有幾格要變綠，今晚的計劃會處理。') : Z('A task for this test was missed. Tonight’s plan has it, and you’re back on track.', '這個測驗有一項未完成。今晚的計劃包括了，做完就追上。'))
-        : Z(`Get every box green by ${day(T.readyAt)}. Then ${revDays >= 7 ? 'a week' : `${revDays} day${revDays === 1 ? '' : 's'}`} of revision.`, `${day(T.readyAt)} 前把每格變綠，之後${revDays >= 7 ? '一星期' : ` ${revDays} 天`}溫習。`);
-      const mine = steps.filter((s) => s.tid === q.x.id), nx = mine.find((s) => !s.done && s.now);
-      const ton = nx ? `<div class="tqc-ton2"><span><span data-raw>${esc(nx.now.t || nx.t)}</span><small>${jobMin(nx)} min</small></span><button class="tq-mini" ${nx.now.attr || nx.attr || ''}>${Z('Start', '開始')}</button></div>`
-        : mine.length ? `<p class="tqc-ton">✓ ${Z('Tonight’s tasks for this test are done.', '今晚這個測驗的任務已完成。')}</p>` : '';
-      const body = `${goal ? `<p class="tqc-goal2 ${cst}">${goal}</p>` : ''}${boxes}${ton}
-        <div class="tqc-acts"><button class="tqc-act" data-tedit3="${esc(q.x.id)}">✏️ ${Z('Edit test', '修改測驗')}</button><button class="tqc-act" data-tplan2="${esc(q.x.id)}">📋 ${Z('See the plan', '查看計劃')}</button></div>`;
+      const body = P.st === 'ready' ? `<p class="tqc-note">${Z('Every chapter is done. Short reviews keep it fresh.', '每一章都完成了。做些溫習保持記憶。')}</p><div class="tqc-btns">${editB}</div>` : `
+        ${(() => { // 5 Dec 2026 (Philip: "what does 115 / 385 min mean?"): a timeline instead of numbers. Today → ready (flag) → test,
+          // the stretch before the flag is learning, after it revision
+          const fd = P.st === 'ok' ? P.rdDay : P.rd;
+          // 8 Dec 2026 (Alicia): "Not ready in time" only when the daily study time can't cover it; behind because of
+          // missed days is a catch-up, and tonight's plan already has this test's tasks
+          const late = P.need > P.per;
+          return `<div class="tqc-tlw"><div class="tqc-ms ${P.st}"><span class="ms-r">${P.st === 'behind' ? (late ? `🚩 ${Z('Not ready in time', '未能及時準備好')}` : `🏃 ${Z('Catching up', '追趕中')}`) : `🚩 ${Z(`Ready ${P.sd(fd)}`, `${P.sd(fd)} 準備好`)}`}</span></div><span class="tqc-ics">${editB}<button class="pbtn ic" data-tplan2="${esc(q.x.id)}" aria-label="${Z('Full plan for this test', '這個測驗的完整計劃')}" title="${Z('Full plan', '完整計劃')}">${ICON_LIST}</button></span></div>
+            <div class="tqc-wk2"><small>${Z(`This week: <b>${mm(P.done)}</b> done of ${mm(P.week)}`, `本週：已做 <b>${mm(P.done)}</b>／${mm(P.week)}`)}</small><i><b style="width:${Math.min(100, Math.round(100 * P.done / P.week))}%"></b></i></div>`; })()}
+        ${(() => { const nIn = steps.filter((s) => !s.done && s.now && String(s.key).startsWith('n:') && q.units.some((u) => s.key === `n:${q.book.id}:${u.id}`)).length;
+          return nIn ? `<p class="tqc-note">✓ ${Z(`Tonight’s plan has ${nIn} task${nIn === 1 ? '' : 's'} for this test. Do ${nIn === 1 ? 'it' : 'them'} first.`, `今晚的計劃有 ${nIn} 項是為這個測驗而設，請先完成。`)}</p>` : ''; })()}
+        ${y && !steps.some((s) => !s.done && s.now && q.units.some((u) => s.key === `n:${q.book.id}:${u.id}`)) ? `<button class="tqc-next" data-catch="${esc(q.x.id)}|0"><span class="tqc-nx">${Z('Next', '下一步')}</span><b data-raw>${esc(shortTitle(y.c.unit.title).replace(/\s*·.*$/, ''))} · ${kindW(y.st)}</b><em>${y.mins} min</em><span class="tqc-start">${Z('Start', '開始')}</span></button>` : ''}
+        ${P.st === 'behind' && !steps.some((s) => !s.done && s.now && q.units.some((u) => s.key === `n:${q.book.id}:${u.id}`)) ? `<p class="tqc-note cheer">💪 ${Z(`You can catch up! Every extra task today brings you closer to ready. Try the next one now.`, `你一定追得上！今天每多做一項，就更接近準備好。現在試試下一項吧。`)}</p>` : ''}
+        ${P.st === 'behind' && P.need > P.per && P.need <= 120 ? `<div class="tqc-btns"><button class="pbtn" data-raise="${P.need}">⏱ ${Z(`Make it ${P.need} min a day`, `改為每天 ${P.need} 分鐘`)}</button></div>` : ''}`;
       return `<div class="tqc ${q.x.id === openId ? 'open' : ''}" data-tqc="${esc(q.x.id)}">${head}<div class="tqc-b">${body}</div></div>`; };
     MOD.coming = modBox('coming', Z('Coming up', '快將來臨'), `${up.map(tk).join('')}${up.length ? '' : `<p class="tqm-addp">${Z('Add a test or dictation and Buddy plans each day until it.', '加入測驗或默書，Buddy 會安排每天的溫習。')}</p>`}<div class="tqm-add2"><button class="tqm-add" id="tdAdd2"><span>+</span>${Z('Test', '測驗')}</button><button class="tqm-add" id="tdDict2"><span>+</span>${Z('Dictation', '默書')}</button></div>`,
       up.length ? `<span class="tqm-pill">${up.length}</span>` : ''); }
@@ -7828,50 +7784,14 @@ function paceLine(P) { const Z = (en, zh) => (LANG === 'zh' ? zh : en);
   const d = new Date(P.rdDate).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' }), early = P.buf === 7 ? Z('a week early', '提早一星期') : Z(`${P.buf} day${P.buf === 1 ? '' : 's'} early`, `提早 ${P.buf} 日`);
   return Z(`At today’s pace (${minWords(P.per)} a day): about ${P.est}% on test day. To be 100% ready by ${d} (${early}): about ${minWords(P.need)} a day.`,
     `照現時步伐（每天 ${minWords(P.per)}）：考試當日約 ${P.est}%。要在 ${d}（${early}）達到 100%：每天約 ${minWords(P.need)}。`); }
-// ---------- 9 Dec 2026 (Alicia): the tutor calendar ----------
-// A tutor's plan for every test at once. For each test: the work to 100% (stepsTo100, from the child's real results,
-// worked out again every night), and a ready date fixed when the test is first seen: one week before it, or half the
-// days left when it's added under two weeks before. The goal is always 100%; there is no "best we can do".
-// Each test gets its own even pace tonight: work left ÷ days left to its ready date. Tests run side by side, so close
-// exams are started early instead of crammed. The parent's daily time is the normal evening; when the tests need more,
-// tonight is longer and says why. After the ready date (or once a test's work is done) it's revision: a mock exam,
-// mistakes and a quick check, not new work. If the ready date has passed with work still left, it keeps going until
-// the day before the test.
-function readyDateOf(q) {
-  const R = local.readyAt || (local.readyAt = {}), test = dayStart(testDay(q.x)), r = R[q.x.id];
-  if (r && r.test === test) return r.at;
-  const left = Math.max(0, Math.round((test - dayStart()) / DAY)), at = test - Math.min(7, Math.floor(left / 2)) * DAY;
-  R[q.x.id] = { test, at }; saveLocal(); return at;
-}
-async function tutorCal(tests) {
-  const t0 = dayStart(), out = [];
-  const list = (tests.steps || []).filter((q) => q.left >= 1 && q.book && q.units && q.units.length && (q.x.kind || 'test') !== 'dict').sort((a, z) => a.left - z.left);
-  for (const q of list) {
-    let L = null, chs = [];
-    try { chs = (await bookMastery(q.book)).chapters.filter((c) => q.units.some((u) => u.id === c.unit.id)); L = stepsTo100({ book: q.book, units: q.units, left: q.left, ready: q.ready }, chs); } catch (e) {}
-    const tasks = ((L && L.raw) || []).map((r) => ({ u: r.x ? r.x.unit.id : '*', k: r.kind, m: Math.max(5, Math.round(r.mins || 13)) }));
-    const W = tasks.reduce((a, x) => a + x.m, 0), readyAt = readyDateOf(q), test = dayStart(testDay(q.x));
-    const toReady = Math.round((readyAt - t0) / DAY), toTest = Math.round((test - t0) / DAY);
-    const mode = !W ? 'revise' : toReady >= 1 ? 'learn' : toTest >= 2 ? 'catchup' : 'revise';
-    const days = mode === 'learn' ? toReady : mode === 'catchup' ? toTest - 1 : 0;
-    const mins = mode === 'revise' ? (toTest <= 1 ? 10 : 25) : Math.max(10, Math.ceil(W / days / 5) * 5);
-    out.push({ q, tasks, W, readyAt, test, toReady, toTest, mode, days, mins, chs });
-  }
-  const testMins = out.reduce((a, x) => a + x.mins, 0), base = dayMins();
-  return { tests: out, testMins, base, extra: Math.max(0, testMins - base), total: Math.max(base, testMins) };
-}
 function stepsTo100(p, chs) {
   const { sim, apply, cost, avg, acc, nm } = testDayPlan(p, chs, TEST_AIM, 'list');
-  const raw = [], ctests = {}; let mocks = 0;
+  const raw = [];
   for (let guard = 0; guard < 120; guard++) {
     // each chapter's own steps first (weakest chapter first); mixed papers once every chapter is ready for them
-    const all = sim.map((x) => ({ x, st: nextStep(x) })).filter((y) => y.st && y.st.kind !== 'check' && y.st.kind !== 'review' && !y.x.held && !(y.st.kind === 'mixed' && mocks >= 2)).sort((a, z) => a.x.pct - z.x.pct);
+    const all = sim.map((x) => ({ x, st: nextStep(x) })).filter((y) => y.st && y.st.kind !== 'check' && y.st.kind !== 'review' && !y.x.held).sort((a, z) => a.x.pct - z.x.pct);
     const cand = all.find((y) => y.st.kind !== 'mixed') || all[0];
     if (!cand) break;
-    // 9 Dec 2026 (Alicia, the tutor calendar): a tutor's plan, not endless repeats: at most 2 chapter tests a chapter and 2 mock exams a test
-    if (cand.st.kind === 'test' && (ctests[cand.x.unit.id] || 0) >= 2) { cand.x.held = true; continue; }
-    if (cand.st.kind === 'test') ctests[cand.x.unit.id] = (ctests[cand.x.unit.id] || 0) + 1;
-    if (cand.st.kind === 'mixed') mocks++;
     if (cand.st.kind === 'test' && cand.x.acc < 0.7) { // at this accuracy its chapter test (80% to pass) would fail: get the scores up first
       const t = nm(cand.x.unit); cand.x.held = true;
       raw.push({ kind: 'raise', x: cand.x, from: null, to: null, mins: cost({ kind: 'practise' }) * 2, first: raw.length === 0, st: { kind: 'mistakes', text: '' },
@@ -7913,7 +7833,7 @@ function stepsTo100(p, chs) {
     it.text = it.text.replace(` on ${sn}`, '').replace(`「${sn}」`, '').replace(` ${sn}`, '').replace(/^\s+/, ''); });
   items.sort((a, b) => (a.kind === 'raise' ? 1 : 0) - (b.kind === 'raise' ? 1 : 0)); // chapters held at their scores last, as on the button
   const total = raw.reduce((a, r) => a + r.mins, 0);
-  return { items, total, raw, end: avg(), acc, first: raw[0] || null, capped: avg() < 99 };
+  return { items, total, end: avg(), acc, first: raw[0] || null, capped: avg() < 99 };
 }
 function testPlanSheet(p, chs, sc = null) {
   const book = p.book, left = sc ? 99 : p.left;
@@ -13385,4 +13305,3 @@ setTimeout(() => { try { if (window.PB_DB_BLOCKED) toast(PT('Close any other Pre
 
 // DEV only: lets the test scripts start a set directly
 if (DEV) window.__pbStart = (props) => { S = newSession(Object.assign({ title: 'Test', target: props.qs.length }, props)); renderQuestion(); };
-
