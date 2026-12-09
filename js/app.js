@@ -3857,7 +3857,7 @@ async function renderHome() {
   const pathHTML = `<section class="tq-path" aria-label="${Z(TNP, TNZ)}"><div class="tq-ph"><b><span class="tqm-ic" aria-hidden="true">📋</span>${Z(TNP, TNZ)}</b><span>${qDone.length} / ${qN}${qOpen.length && !allDone ? `<small class="tq-left"> · ${Z(`${mins} min left`, `尚餘 ${mins} 分鐘`)}</small>` : ''}</span></div>
     <p class="tq-any">${qOpen.length > 1 ? Z('Do them in any order. Buddy suggests the first one.', '可以按任何次序做，Buddy 建議先做第一個。') : ''}</p><i class="tq-prog"><b style="--from:${tqJust.size ? tqFrom : qN ? Math.round(100 * qDone.length / qN) : 0}%;width:${qN ? Math.round(100 * qDone.length / qN) : 0}%"></b></i>
     ${(() => { // 9 Dec 2026 (Alicia): a test that won't be ready at this daily time: say so in tonight's plan, with its catch-up task to start now
-      const k = adds.findIndex((x) => x.tid && ((local.paceSt || {})[x.tid] || {}).need > dayMins()); if (k < 0) return ''; const x = adds[k];
+      const k = adds.findIndex((x) => x.tid && ((local.paceSt || {})[x.tid] || {}).late); if (k < 0) return ''; const x = adds[k];
       return `<div class="tq-cu"><b>🏃 ${esc(x.tn)} · ${leftText(x.tl)}</b><p>${Z('At this pace you won’t be ready in time. One more task tonight helps you catch up.', '照現在的步伐，未能及時準備好。今晚多做一項可以追上進度。')}</p>
         <div class="tq-cu-r"><span><span data-raw>${esc(x.t)}</span><small>${jobMin(x)} min</small></span><button class="tq-mini" data-cu="${k}">${Z('Start', '開始')}</button></div></div>`; })()}
     ${allDone && !tqJust.size ? `<details class="tq-alld"><summary><span aria-hidden="true">🎉</span><b>${Z(`Plan done! All ${qDone.length} task${qDone.length === 1 ? '' : 's'} finished`, `計劃完成！${qDone.length} 項全部做完`)}</b><em>${Z('See', '查看')}</em></summary>` : ''}<ol class="tq-list">${order.map(([x, k]) => nodeHTML(x, k)).join('')}
@@ -3886,12 +3886,16 @@ async function renderHome() {
     const WG = local.wkGoal || (local.wkGoal = {}); let g0 = WG[q.x.id];
     if (!g0 || g0.wk !== wk0) { const daysWk = Math.max(1, Math.min(7, Math.round((wk0 + 7 * DAY - from) / DAY))); g0 = WG[q.x.id] = { wk: wk0, day: Math.max(need, 5), mins: Math.max(need, 5) * daysWk }; Object.keys(WG).forEach((k) => { if (WG[k].wk < wk0 - 14 * DAY) delete WG[k]; }); saveLocal(); }
     const done = stepMins(qn, 'q') * (qn ? 1 : 0), week = g0.mins, due = g0.day * daysIn; // due: where they should be by the start of today, on this week's goal
-    const st = !L.total ? 'ready' : need > per ? 'behind' : !daysIn ? (done ? 'ok' : 'new') : done >= due * 0.8 ? 'ok' : 'behind';
+    // 9 Dec 2026 (Alicia: "I'm doing a lot and it still says behind"): judged on what's actually being done, not only on the
+    // daily study time setting. The pace is the minutes a day on this test so far this week (today included), or the
+    // setting if that's more. Not ready in time = the need a day is more than that pace.
+    const eff = Math.max(per, Math.round(done / (daysIn + 1))), late = !!L.total && need > eff;
+    const st = !L.total ? 'ready' : late ? 'behind' : !daysIn ? (done ? 'ok' : 'new') : done >= due * 0.8 ? 'ok' : 'behind';
     const sd = (n) => new Date(dayStart() + n * DAY).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' });
-    return { sd, left: q.left, rdDay: Math.min(rd, byDay), L, rd, buf, need: Math.max(need, 5), per, byDay, proj, st, ok: st !== 'behind', done, week, due, readyBy: dt(Math.min(rd, byDay)), target: dt(rd), catchUp, book: q.book }; };
+    return { sd, left: q.left, rdDay: Math.min(rd, byDay), L, rd, buf, need: Math.max(need, 5), per, eff, late, byDay, proj, st, ok: st !== 'behind', done, week, due, readyBy: dt(Math.min(rd, byDay)), target: dt(rd), catchUp, book: q.book }; };
   const paces = {};
   for (const q of (tests.steps || []).filter((q) => q.left >= 0).sort((a, z) => a.left - z.left).slice(0, 3)) { try { paces[q.x.id] = await paceOf(q); } catch (e) {} }
-  local.paceSt = Object.fromEntries(Object.entries(paces).filter(([, P]) => P).map(([id, P]) => [id, { st: P.st, need: P.need }])); // for the parent link's Today tab
+  local.paceSt = Object.fromEntries(Object.entries(paces).filter(([, P]) => P).map(([id, P]) => [id, { st: P.st, need: P.need, late: P.late }])); // for the parent link's Today tab
   // 5 Dec 2026 (Philip: "like Today's plan: straight to the point"): a status pill with a few words, this week's minutes
   // on the test as a bar with a marker for where they should be by now, and Buddy's next task for the test with Start
   const ICON_LIST = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg>';
@@ -3940,7 +3944,7 @@ async function renderHome() {
           const fd = P.st === 'ok' ? P.rdDay : P.rd;
           // 8 Dec 2026 (Alicia): "Not ready in time" only when the daily study time can't cover it; behind because of
           // missed days is a catch-up, and tonight's plan already has this test's tasks
-          const late = P.need > P.per;
+          const late = P.late;
           return `<div class="tqc-tlw"><div class="tqc-ms ${P.st}"><span class="ms-r">${P.st === 'behind' ? (late ? `🚩 ${Z('Not ready in time', '未能及時準備好')}` : `🏃 ${Z('Catching up', '追趕中')}`) : `🚩 ${Z(`Ready ${P.sd(fd)}`, `${P.sd(fd)} 準備好`)}`}</span></div><span class="tqc-ics">${editB}<button class="pbtn ic" data-tplan2="${esc(q.x.id)}" aria-label="${Z('Full plan for this test', '這個測驗的完整計劃')}" title="${Z('Full plan', '完整計劃')}">${ICON_LIST}</button></span></div>
             <div class="tqc-wk2"><small class="tqc-wkl"><span>${Z(`This week’s goal: <b>${mm(P.done)}</b> of ${mm(P.week)}`, `本週目標：<b>${mm(P.done)}</b>／${mm(P.week)}`)}</span>${infoBtn('howWkGoal', Z('How is this week’s goal worked out?', '本週目標是怎樣計算的？'))}</small><i><b style="width:${Math.min(100, Math.round(100 * P.done / P.week))}%"></b></i></div>`; })()}
         ${(() => { const nIn = steps.filter((s) => !s.done && s.now && String(s.key).startsWith('n:') && q.units.some((u) => s.key === `n:${q.book.id}:${u.id}`)).length;
@@ -7848,7 +7852,10 @@ async function testPace(p) {
   if (!p || !p.book || !p.units || !p.units.length || (p.x.kind || 'test') === 'dict' || p.left < 1 || p.ready == null) return null;
   let chs; try { chs = (await bookMastery(p.book)).chapters.filter((c) => p.units.some((u) => u.id === c.unit.id)); } catch (e) { return null; } if (!chs.length) return null;
   const L = stepsTo100({ book: p.book, units: p.units, left: p.left, ready: p.ready }, chs);
-  const buf = Math.min(7, Math.floor(p.left / 2)), rd = Math.max(1, p.left - buf), per = dayMins(), now = p.ready || 0;
+  // 9 Dec 2026: the pace is the daily study time, or what's actually been done on this test this week if that's more (same as Today)
+  const wk0 = dayStart() - ((new Date(dayStart()).getDay() + 6) % 7) * DAY, from = Math.max(wk0, dayStart((p.x && p.x.at) || Date.now())), dIn = Math.max(0, Math.round((dayStart() - from) / DAY));
+  const qn = (local.log || []).filter((e) => e.t >= from && e.k !== 'place' && e.q && (p.units || []).some((u) => e.q.startsWith(`${p.book.id}:${u.id}:`))).length;
+  const buf = Math.min(7, Math.floor(p.left / 2)), rd = Math.max(1, p.left - buf), per = Math.max(dayMins(), Math.round((qn ? stepMins(qn, 'q') : 0) / (dIn + 1))), now = p.ready || 0;
   const est = L.total ? Math.min(100, Math.round(now + (100 - now) * Math.min(1, (per * p.left) / L.total))) : 100;
   const need = L.total ? Math.max(5, Math.ceil(L.total / rd / 5) * 5) : 0;
   return { now, est, need, per, rd, buf, rdDate: dayStart() + rd * DAY, total: L.total };
