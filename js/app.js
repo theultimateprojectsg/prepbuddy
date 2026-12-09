@@ -3343,26 +3343,26 @@ async function renderHome() {
   if (!local.mission || local.mission.d !== t0 || !local.mission.steps.length || local.mission.v !== 12) { local.mission = { v: 12, cal: { ...(planState.cal || {}), paused: !!planState.paused }, d: t0, at: (local.mission && local.mission.d === t0 && local.mission.at) || Date.now(), steps: fitSteps.map(({ key, icon, t, s, chk, attr, tag, why, tid, mins }) => ({ key, icon, t, s, chk, attr, tag, why, tid, mins })) }; saveLocal(); }
   const M = local.mission;
   const isDone = (st) => {
-    const c = st.chk || {};
+    const c = st.chk || {}, since = c.from || M.at; // 10 Dec 2026: a task added later (Do more) counts only work done after it was added
     // 8 Dec 2026: counted by what was fixed since the plan was made (new mistakes during the day used to block the tick)
     if (c.y === 'mk') { const inS = (id) => !c.b || qUnit(id).join(':') === `${c.b}:${c.u}`, E = Object.entries(local.mistakes || {}).filter(([id]) => inS(id));
-      return E.filter(([, m]) => m.done && (m.doneAt || 0) >= M.at).length >= (c.k || 1) || !E.some(([, m]) => !m.done); }
+      return E.filter(([, m]) => m.done && (m.doneAt || 0) >= since).length >= (c.k || 1) || !E.some(([, m]) => !m.done); }
     if (c.y === 'rvu') return !due.some((x) => x.book.id === c.b && x.unit.id === c.u);
     // reviews answered since the plan was made (not counting a chapter's own review task), or nothing left due
     if (c.y === 'rv') { const own = new Set(M.steps.filter((s) => s.chk && s.chk.y === 'rvu').map((s) => `${s.chk.b}:${s.chk.u}`));
-      const n = local.log.filter((e) => e.t >= M.at && e.k === 'spaced' && e.q && !own.has(qUnit(e.q).join(':'))).length;
+      const n = local.log.filter((e) => e.t >= since && e.k === 'spaced' && e.q && !own.has(qUnit(e.q).join(':'))).length;
       return !due.length || n >= Math.min(10, c.n || due.length || 10); }
-    if (c.y === 'dict') { const L = (local.dict || []).find((d) => d.id === c.L); return !!(L && (L.runs || []).some((r) => r.t >= M.at)); }
-    if (c.y === 'wr') return (local.wr || []).some((w) => w.t >= M.at || (w.drafts || []).some((d) => d.t >= M.at));
-    if (c.y === 'ctest') return (local.tests || []).some((x) => x.t >= M.at && x.kind === 'test' && x.b === c.b);
-    if (c.y === 'mm') return (local.tests || []).some((x) => x.t >= M.at && (x.kind === 'paper' || x.kind === 'mini') && x.b === c.b);
-    if (c.y === 'check') return (c.us || []).some((u) => { const k = (local.checks || {})[`${c.b}:${u}`]; return k && k.t >= M.at; });
+    if (c.y === 'dict') { const L = (local.dict || []).find((d) => d.id === c.L); return !!(L && (L.runs || []).some((r) => r.t >= since)); }
+    if (c.y === 'wr') return (local.wr || []).some((w) => w.t >= since || (w.drafts || []).some((d) => d.t >= since));
+    if (c.y === 'ctest') return (local.tests || []).some((x) => x.t >= since && x.kind === 'test' && x.b === c.b);
+    if (c.y === 'mm') return (local.tests || []).some((x) => x.t >= since && (x.kind === 'paper' || x.kind === 'mini') && x.b === c.b);
+    if (c.y === 'check') return (c.us || []).some((u) => { const k = (local.checks || {})[`${c.b}:${u}`]; return k && k.t >= since; });
     if (c.y === 'log') { // done when a set in this book was finished, not left halfway (or a full set's worth was answered across tries)
-      const n = local.log.filter((e) => e.t >= M.at && e.k !== 'place' && e.k !== 'lock' && e.q && e.q.startsWith(c.b + ':') && (!c.us || c.us.includes(qUnit(e.q)[1]))).length;
+      const n = local.log.filter((e) => e.t >= since && e.k !== 'place' && e.k !== 'lock' && e.q && e.q.startsWith(c.b + ':') && (!c.us || c.us.includes(qUnit(e.q)[1]))).length;
       // a full set on these chapters, finished and not tapped through too fast (older "lock it in" sets
       // is a start, not the practice step); older sets didn't record their chapters, so they count by book as before
-      const fin = (local.sess || []).filter((x) => x.t >= M.at && x.b === c.b && !x.e && !x.r && x.k !== 'place' && x.k !== 'lock' && (x.n || 0) >= sessionSize() && (!c.us || !x.u || x.u.some((u) => c.us.includes(u)))).length;
-      const k = c.k || 1; // 9 Dec 2026: a second (third…) set on the same chapter tonight needs that many sets
+      const fin = (local.sess || []).filter((x) => x.t >= since && x.b === c.b && !x.e && !x.r && x.k !== 'place' && x.k !== 'lock' && (x.n || 0) >= sessionSize() && (!c.us || !x.u || x.u.some((u) => c.us.includes(u)))).length;
+      const k = c.from ? 1 : c.k || 1; // 9 Dec 2026: a second (third…) set on the same chapter tonight needs that many sets
       return n >= 3 * k && (fin >= k || n >= Math.max(8, sessionSize()) * k); }
     return false;
   };
@@ -3403,7 +3403,7 @@ async function renderHome() {
   for (const k of ['mk', 'rv']) { const c = cands.find((y) => y.key === k); if (c && !inPlan.has(k) && !(k === 'mk' && M.steps.some((y) => y.icon === 'mistakes'))) adds.push({ ...c, lab: k === 'mk' ? Z(`Fix ${Math.min(5, mk)} mistakes`, `改正 ${Math.min(5, mk)} 題錯題`) : Z(`Review ${Math.min(10, due.length)}`, `溫習 ${Math.min(10, due.length)} 題`) }); }
   { const L = (local.dict || []).slice().sort((a, z) => (z.t || 0) - (a.t || 0))[0];
     if (L && !M.steps.some((y) => String(y.key).startsWith('d:') || String(y.key).startsWith('x:d:'))) adds.push({ key: `x:d:${L.id}`, icon: 'dictation', mins: 5, lab: Z('默書', '默書'), t: Z(`Practise 默書: ${shortTitle(L.title || '')}`, `練習默書：${shortTitle(L.title || '')}`), s: Z('Buddy reads, you write', 'Buddy 讀，你寫'), attr: `data-dictgo="${esc(L.id)}"`, chk: { y: 'dict', L: L.id } }); }
-  const addStep = (x) => { const { key, icon, t, s, chk, attr, tag, why, mins } = x; local.mission.steps.push({ key, icon, t, s, chk, attr, tag, why, mins, u: 1 }); local.mission.pick = key; saveLocal(); };
+  const addStep = (x) => { const { key, icon, t, s, chk, attr, tag, why, mins } = x; local.mission.steps.push({ key, icon, t, s, chk: chk ? { ...chk, from: Date.now() } : chk, attr, tag, why, mins, u: 1 }); local.mission.pick = key; saveLocal(); };
   M.open = steps.filter((x) => !x.done && x.now).map((x) => [x.key, x.now.t]); // for the results pop-up: what's next in the plan
   const allDone = steps.every((x) => x.done || !x.now);
   // the Today tab shows how many mission steps are left today
