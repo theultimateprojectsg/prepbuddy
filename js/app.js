@@ -3300,10 +3300,10 @@ async function renderHome() {
     if (c.y === 'mm') return (local.tests || []).some((x) => x.t >= M.at && (x.kind === 'paper' || x.kind === 'mini') && x.b === c.b);
     if (c.y === 'check') return (c.us || []).some((u) => { const k = (local.checks || {})[`${c.b}:${u}`]; return k && k.t >= M.at; });
     if (c.y === 'log') { // done when a set in this book was finished, not left halfway (or a full set's worth was answered across tries)
-      const n = local.log.filter((e) => e.t >= M.at && e.k !== 'place' && e.k !== 'lock' && e.q && e.q.startsWith(c.b + ':') && (!c.us || c.us.includes(qUnit(e.q)[1]))).length;
+      const n = local.log.filter((e) => e.t >= (c.from || M.at) && e.k !== 'place' && e.k !== 'lock' && e.q && e.q.startsWith(c.b + ':') && (!c.us || c.us.includes(qUnit(e.q)[1]))).length;
       // a full set on these chapters, finished and not tapped through too fast (older "lock it in" sets
       // is a start, not the practice step); older sets didn't record their chapters, so they count by book as before
-      const finished = (local.sess || []).some((x) => x.t >= M.at && x.b === c.b && !x.e && !x.r && x.k !== 'place' && x.k !== 'lock' && (x.n || 0) >= sessionSize() && (!c.us || !x.u || x.u.some((u) => c.us.includes(u))));
+      const finished = (local.sess || []).some((x) => x.t >= (c.from || M.at) && x.b === c.b && !x.e && !x.r && x.k !== 'place' && x.k !== 'lock' && (x.n || 0) >= sessionSize() && (!c.us || !x.u || x.u.some((u) => c.us.includes(u))));
       return n >= 3 && (finished || n >= Math.max(8, sessionSize())); }
     return false;
   };
@@ -3330,9 +3330,10 @@ async function renderHome() {
   { const behind = (tests.steps || []).filter((q) => q.left >= 1 && q.book && q.units && q.units.length && (q.x.kind || 'test') !== 'dict' && ((local.paceSt || {})[q.x.id] || {}).st === 'behind').sort((a, z) => a.left - z.left);
     const cu = [];
     for (const q of behind) { try { const m = await bookMastery(q.book);
-      const c = m.chapters.filter((c) => q.units.some((u) => u.id === c.unit.id) && !inPlan.has(`n:${q.book.id}:${c.unit.id}`)).sort((a, z) => a.pct - z.pct).find((c) => nextStep(c)); if (!c) continue;
-      const st = nextStep(c), k = st.kind;
-      cu.push({ key: `n:${q.book.id}:${c.unit.id}`, icon: k === 'test' || k === 'mixed' ? 'test' : k === 'check' || k === 'review' ? 'review' : k === 'mistakes' ? 'mistakes' : 'practise', mins: k === 'test' || k === 'mixed' ? ctMins(1) : stepMins(10, 'q'),
+      // a chapter whose task in tonight's plan is still to do is skipped (do that one); one already done can have another set
+      const open = (kk) => M.steps.some((s) => s.key === kk && !s.doneAt), c = m.chapters.filter((c) => q.units.some((u) => u.id === c.unit.id) && !open(`n:${q.book.id}:${c.unit.id}`) && !open(`x:cu:${q.book.id}:${c.unit.id}`)).sort((a, z) => a.pct - z.pct).find((c) => nextStep(c)); if (!c) continue;
+      const st = nextStep(c), k = st.kind, nk = `n:${q.book.id}:${c.unit.id}`;
+      cu.push({ key: inPlan.has(nk) ? `x:cu:${q.book.id}:${c.unit.id}` : nk, icon: k === 'test' || k === 'mixed' ? 'test' : k === 'check' || k === 'review' ? 'review' : k === 'mistakes' ? 'mistakes' : 'practise', mins: k === 'test' || k === 'mixed' ? ctMins(1) : stepMins(10, 'q'),
         tid: q.x.id, tn: q.x.name, tl: q.left, lab: Z(`Catch up: ${q.x.name}`, `追進度：${q.x.name}`), t: st.text, s: Z(`${bookSubj(q.book, books)} · for your ${q.x.name} · ${leftText(q.left)}`, `${bookSubj(q.book, books)} · 為「${q.x.name}」準備 · ${leftText(q.left)}`),
         attr: `data-next="${esc(q.book.id)}|${esc(c.unit.id)}"`, chk: k === 'test' ? { y: 'ctest', b: q.book.id, u: c.unit.id } : k === 'check' ? { y: 'check', b: q.book.id, us: [c.unit.id] } : k === 'review' ? { y: 'rvu', b: q.book.id, u: c.unit.id } : k === 'mistakes' ? { y: 'mk', n: mk, k: Math.min(3, c.open || 1), b: q.book.id, u: c.unit.id } : { y: 'log', b: q.book.id, us: [c.unit.id] },
         why: Z(`${q.x.name} is behind. This is its weakest chapter.`, `「${q.x.name}」落後了，這是最弱的一章。`) }); } catch (e) {} }
@@ -3341,7 +3342,7 @@ async function renderHome() {
   { const L = (local.dict || []).slice().sort((a, z) => (z.t || 0) - (a.t || 0))[0];
     if (L && !M.steps.some((y) => String(y.key).startsWith('d:') || String(y.key).startsWith('x:d:'))) adds.push({ key: `x:d:${L.id}`, icon: 'dictation', mins: 5, lab: Z('默書', '默書'), t: Z(`Practise 默書: ${shortTitle(L.title || '')}`, `練習默書：${shortTitle(L.title || '')}`), s: Z('Buddy reads, you write', 'Buddy 讀，你寫'), attr: `data-dictgo="${esc(L.id)}"`, chk: { y: 'dict', L: L.id } }); }
   adds.sort((a, z) => (String(z.lab).startsWith(Z('Catch up', '追進度')) ? 1 : 0) - (String(a.lab).startsWith(Z('Catch up', '追進度')) ? 1 : 0));
-  const addStep = (x) => { const { key, icon, t, s, chk, attr, tag, why, mins } = x; local.mission.steps.push({ key, icon, t, s, chk, attr, tag, why, mins, u: 1 }); local.mission.pick = key; saveLocal(); };
+  const addStep = (x) => { const { key, icon, t, s, attr, tag, why, mins } = x, chk = x.chk && x.chk.y === 'log' ? { ...x.chk, from: Date.now() } : x.chk; local.mission.steps.push({ key, icon, t, s, chk, attr, tag, why, mins, u: 1 }); local.mission.pick = key; saveLocal(); };
   M.open = steps.filter((x) => !x.done && x.now).map((x) => [x.key, x.now.t]); // for the results pop-up: what's next in the plan
   const allDone = steps.every((x) => x.done || !x.now);
   // the Today tab shows how many mission steps are left today
