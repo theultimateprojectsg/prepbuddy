@@ -4026,7 +4026,7 @@ async function renderHome() {
       const wk = P.ahead ? Math.round((P.rd - P.ahead.day) / 7) : 0, early = P.ahead ? P.rd - P.ahead.day : 0;
       const note = P.st === 'ready' ? Z('Every chapter is done. Short reviews keep it fresh.', '每一章都完成了。做些溫習保持記憶。')
         : P.st === 'behind' ? Z('A task was missed. Tonight’s plan has it, so you’re back on track once it’s done.', '有一項任務未完成。今晚的計劃包括了，做完就追上。')
-        : P.ahead ? Z(`Goal was ${P.ahead.goal}. At this pace you’ll be ready ${wk >= 1 ? (wk === 1 ? 'a week' : `${wk} weeks`) : `${early} day${early === 1 ? '' : 's'}`} early.`, `目標是 ${P.ahead.goal}。照這個進度，你會早${wk >= 1 ? `${wk} 星期` : ` ${early} 天`}準備好。`) : '';
+        : '';
       const body = `<div class="tqc-rd ${P.st}"><span><b>${pc}%</b> ${Z('ready now', '已準備')}</span><span class="tqc-rdf tqc-rdfm">${P.st === 'ready' ? `✓ ${Z('Ready', '已準備好')}` : `🚩 ${Z(`Ready by ${rdBy}`, `${rdBy} 前準備好`)}`}</span></div>
         <i class="tqc-rdbar ${P.st}"><b style="width:${P.st === 'ready' ? 100 : pc}%"></b></i>
         ${note ? `<p class="tqc-rdn">${note}</p>` : ''}<div class="tqc-rdft">${(() => { const x = moreFor(q); if (!x) return '<span></span>'; moreC[q.x.id] = x;
