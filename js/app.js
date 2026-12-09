@@ -858,7 +858,7 @@ function testPlanSheet2(p, chs) {
     if (!(c.passes >= 2 && c.lastPass)) return Z('Next: chapter test', '下一步：章節測驗');
     return Z('Next: short reviews', '下一步：短溫習'); };
   const grp = (c) => (c.pct || 0) >= 85 ? 'g' : c.done ? 'b' : 'n';
-  const rows = chs.slice().sort((a, z) => (z.pct || 0) - (a.pct || 0)).map((c) => `<li class="tl-i tp3-c"><span class="tp3-dot p2-sq ${grp(c) === 'g' ? 's' : grp(c) === 'b' ? 'g' : 'n'}"></span><span class="tl-t"><b data-raw>${esc(shortTitle(c.unit.title))}</b><small>${said(c)}</small></span><span class="tl-to tp3-pc ${grp(c)}">${Math.round(c.pct || 0)}%</span></li>`).join('');
+  const rows = chs.slice().sort((a, z) => (z.pct || 0) - (a.pct || 0)).map((c) => `<li class="tl-i tp3-c"><span class="tp3-dot p2-sq ${grp(c) === 'g' ? 's' : grp(c) === 'b' ? 'g' : 'n'}"></span><span class="tl-t"><b data-raw>${esc(shortTitle(c.unit.title))}</b><i class="tp3-cb ${grp(c)}"><b style="width:${Math.max(0, Math.min(100, Math.round(c.pct || 0)))}%"></b></i><small>${said(c)}</small></span><span class="tl-to tp3-pc ${grp(c)}">${Math.round(c.pct || 0)}%</span></li>`).join('');
   // results so far: chapter tests and mock exams on these chapters since the test was added
   const since = p.x.at || 0, keys = new Set(chs.map((c) => `${book.id}:${c.unit.id}`));
   const R = (local.tests || []).filter((x) => x.t >= since && x.b === book.id && x.m && (!x.per || Object.keys(x.per).some((k) => keys.has(k))));
@@ -868,7 +868,8 @@ function testPlanSheet2(p, chs) {
   box.innerHTML = `<div class="cdlg un3 tp tl tl3 tp3" role="dialog" aria-modal="true" aria-labelledby="tp-t">
     <div class="un3-strip">${pill}<span class="un3-up">${Z('Test plan', '測驗計劃')}</span><button class="un-x cs2-x" aria-label="${Z('Close', '關閉')}">✕</button></div>
     <div class="un3-body tl-body">
-      <div class="un3-say"><span class="un3-b" aria-hidden="true">${buddySVG(st === 'ready' ? 'done' : 'happy', 48)}</span><div class="un3-bub"><small class="un3-kind">${new Date(test).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })} · ${leftText(Math.round((test - dayStart()) / DAY))}</small><b id="tp-t" data-raw>${esc(p.x.name)}</b><span>${verdict}</span></div></div>
+      <div class="un3-say"><span class="un3-b" aria-hidden="true">${buddySVG(st === 'ready' ? 'done' : 'happy', 48)}</span><div class="un3-bub"><small class="un3-kind">${new Date(test).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })} · ${leftText(Math.round((test - dayStart()) / DAY))}</small><b id="tp-t" data-raw>${esc(p.x.name)}</b>${st === 'ok' ? '' : `<span>${verdict}</span>`}</div></div>
+      ${st === 'ready' ? '' : `<div class="tp3-hero ${st}"><div class="tp3-hn"><span><b>${p.ready || 0}%</b><small>${Z('ready now', '現在')}</small></span><span class="tp3-pill ${st}">${st === 'catch' ? Z('Catch up', '要追上') : st === 'rev' ? Z('Revision', '溫習') : Z('On track', '進度理想')}</span><span class="r"><b>🚩 ${fmt(rd)}</b><small>${Z('ready by', '準備好')}</small></span></div><i class="tp3-hb"><b style="width:${Math.max(2, Math.min(100, p.ready || 0))}%"></b></i></div>`}
       <div class="un3-sk tl-steps"><small>${Z('Where you stand', '目前程度')}</small><ol class="tl-list tp3-list">${rows}</ol></div>
       <div class="un3-sk tl-steps"><small>${Z('The plan', '計劃')}</small><ol class="tl-list">
         <li class="tl-i ${!rev ? 'now' : ''}"><span class="tl-n">1</span><span class="tl-t"><b>${Z(`Now – ${fmt(rd)}`, `現在至 ${fmt(rd)}`)}</b><small>${Z('Get every chapter to 100%', '每章做到 100%')}</small></span></li>
