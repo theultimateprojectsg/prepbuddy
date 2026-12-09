@@ -3860,7 +3860,10 @@ async function renderHome() {
   const paceOf = async (q) => { if ((q.x.kind || 'test') === 'dict' || !q.book || !q.units || !q.units.length || q.left < 1) return null;
     let chs; try { chs = (await bookMastery(q.book)).chapters.filter((c) => q.units.some((u) => u.id === c.unit.id)); } catch (e) { return null; } if (!chs.length) return null;
     const L = stepsTo100({ book: q.book, units: q.units, left: q.left, ready: q.ready }, chs), buf = Math.min(7, Math.floor(q.left / 2)), rd = Math.max(1, q.left - buf);
-    const per = dayMins(), need = Math.ceil(L.total / rd / 5) * 5, byDay = Math.ceil(L.total / Math.max(5, per)), dt = (n) => new Date(dayStart() + n * DAY).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' });
+    // 9 Dec 2026 (Alicia: "not all 60 minutes go to this test"): the time a day for THIS test is its share of tonight's plan
+    // (the tasks on its chapters, its catch-up and mock exam), not the whole daily study time
+    const mine = (k) => { k = String(k || ''); return q.units.some((u) => k === `n:${q.book.id}:${u.id}` || k === `x:cu:${q.book.id}:${u.id}`) || k === `mm:${q.x.id}`; };
+    const per = steps.filter((s) => mine(s.key)).reduce((a, s) => a + jobMin(s.now ? { ...s, now: s.now } : s), 0), need = Math.ceil(L.total / rd / 5) * 5, byDay = Math.ceil(L.total / Math.max(5, per)), dt = (n) => new Date(dayStart() + n * DAY).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' });
     const now = q.ready || 0, proj = L.total ? Math.min(100, Math.round(now + (100 - now) * Math.min(1, (per * rd) / L.total))) : 100;
     const inPlanKeys = new Set(steps.filter((y) => !y.done).map((y) => y.key)); // still to do in tonight's plan: not offered twice
     const catchUp = chs.slice().sort((a, z) => a.pct - z.pct).map((c) => ({ c, st: nextStep(c) })).filter((y) => y.st && !inPlanKeys.has(`n:${q.book.id}:${y.c.unit.id}`)).slice(0, 2)
@@ -3876,13 +3879,13 @@ async function renderHome() {
     // daily study time setting. The pace is the minutes a day on this test so far this week (today included), or the
     // setting if that's more. Not ready in time = the need a day is more than that pace.
     const q3 = (local.log || []).filter((e) => e.t >= dayStart() - 2 * DAY && e.k !== 'place' && e.q && q.units.some((u) => e.q.startsWith(`${q.book.id}:${u.id}:`))).length;
-    const eff = Math.max(per, Math.round(done / (daysIn + 1)), Math.round((q3 ? stepMins(q3, 'q') : 0) / 3)), late = !!L.total && need > eff; // the pace: the setting, this week's average, or the last 3 days' (whichever is most)
+    const eff = Math.max(per, Math.round(done / (daysIn + 1)), Math.round((q3 ? stepMins(q3, 'q') : 0) / 3)), late = !!L.total && need > eff; // the pace: this test's share of tonight's plan, this week's average, or the last 3 days' (whichever is most)
     const st = !L.total ? 'ready' : late ? 'behind' : !daysIn ? (done ? 'ok' : 'new') : done >= due * 0.8 ? 'ok' : 'behind';
     const sd = (n) => new Date(dayStart() + n * DAY).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' });
     return { sd, left: q.left, rdDay: Math.min(rd, byDay), L, rd, buf, need: Math.max(need, 5), per, eff, late, byDay, proj, st, ok: st !== 'behind', done, week, due, readyBy: dt(Math.min(rd, byDay)), target: dt(rd), catchUp, book: q.book }; };
   const paces = {};
   for (const q of (tests.steps || []).filter((q) => q.left >= 0).sort((a, z) => a.left - z.left).slice(0, 3)) { try { paces[q.x.id] = await paceOf(q); } catch (e) {} }
-  local.paceSt = Object.fromEntries(Object.entries(paces).filter(([, P]) => P).map(([id, P]) => [id, { st: P.st, need: P.need, late: P.late }])); // for the parent link's Today tab
+  local.paceSt = Object.fromEntries(Object.entries(paces).filter(([, P]) => P).map(([id, P]) => [id, { st: P.st, need: P.need, late: P.late, eff: P.eff }])); // for the parent link's Today tab
   // 5 Dec 2026 (Philip: "like Today's plan: straight to the point"): a status pill with a few words, this week's minutes
   // on the test as a bar with a marker for where they should be by now, and Buddy's next task for the test with Start
   const ICON_LIST = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg>';
@@ -7843,7 +7846,7 @@ async function testPace(p) {
   const dIn = Math.max(0, Math.min(7, Math.round((dayStart() - dayStart((p.x && p.x.at) || Date.now())) / DAY))), from = dayStart() - dIn * DAY;
   const qn = (local.log || []).filter((e) => e.t >= from && e.k !== 'place' && e.q && (p.units || []).some((u) => e.q.startsWith(`${p.book.id}:${u.id}:`))).length;
   const q3 = (local.log || []).filter((e) => e.t >= dayStart() - 2 * DAY && e.k !== 'place' && e.q && (p.units || []).some((u) => e.q.startsWith(`${p.book.id}:${u.id}:`))).length;
-  const buf = Math.min(7, Math.floor(p.left / 2)), rd = Math.max(1, p.left - buf), per = Math.max(dayMins(), Math.round((qn ? stepMins(qn, 'q') : 0) / (dIn + 1)), Math.round((q3 ? stepMins(q3, 'q') : 0) / 3)), now = p.ready || 0;
+  const buf = Math.min(7, Math.floor(p.left / 2)), rd = Math.max(1, p.left - buf), per = Math.max(0, Math.round((qn ? stepMins(qn, 'q') : 0) / (dIn + 1)), Math.round((q3 ? stepMins(q3, 'q') : 0) / 3), ((local.paceSt || {})[p.x && p.x.id] || {}).eff || 0), now = p.ready || 0;
   const est = L.total ? Math.min(100, Math.round(now + (100 - now) * Math.min(1, (per * p.left) / L.total))) : 100;
   const need = L.total ? Math.max(5, Math.ceil(L.total / rd / 5) * 5) : 0;
   return { now, est, need, per, rd, buf, rdDate: dayStart() + rd * DAY, total: L.total };
