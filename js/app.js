@@ -3200,6 +3200,8 @@ async function renderHome() {
   // Other subjects keep at least one task a night unless the tests need every minute; then the plan says so.
   const CAL = await tutorCal(tests).catch((e) => { console.warn(e); return null; });
   const testCands = [], aheadCands = [], seenK = new Set();
+  // 9 Dec 2026: a second (third…) set on the same chapter tonight: "Unit 2 · Division: practice set 2", not "a first practice set (set 2)"
+  const setName = (t, n) => /: a first practice set$/.test(t) ? t.replace(/^Start (.*): a first practice set$/, `$1: practice set ${n}`) : /：第一組練習$/.test(t) ? t.replace(/：第一組練習$/, `：第 ${n} 組練習`) : Z(`${t} (set ${n})`, `${t}（第 ${n} 組）`);
   const task = ({ b, c, st, tt }) => {
       const nm = shortTitle(c.unit.title), k = st.kind, kb = `${b.id}:${c.unit.id}`;
       const icon = k === 'test' || k === 'mixed' ? 'test' : k === 'check' || k === 'review' ? 'review' : k === 'mistakes' ? 'mistakes' : st.diff ? 'weak' : 'practise';
@@ -3228,7 +3230,7 @@ async function renderHome() {
       per[kk] = (per[kk] || 0) + 1; seenK.add(kk);
       const it = task({ b: q.book, c, st, tt: q }), m1 = it.mins || stepMins(sessionSize(), 'q');
       if (acc && acc + m1 > T.mins + 5) { per[kk]--; if (!per[kk]) { delete per[kk]; seenK.delete(kk); } break; }
-      if (per[kk] > 1) { it.key = `n:${kk}:${per[kk]}`; it.t = Z(`${it.t} (set ${per[kk]})`, `${it.t}（第 ${per[kk]} 組）`); if (it.chk && it.chk.y === 'log') it.chk = { ...it.chk, k: per[kk] }; }
+      if (per[kk] > 1) { it.key = `n:${kk}:${per[kk]}`; it.t = setName(it.t, per[kk]); if (it.chk && it.chk.y === 'log') it.chk = { ...it.chk, k: per[kk] }; }
       testCands.push(it); acc += it.mins || stepMins(sessionSize(), 'q'); } }
   { // getting ahead, in every subject: the class's chapter, then the weakest chapters started, then the next new chapter
     const ic = local.inClass || {}, cls = [], prog = [], fresh = [];
@@ -3935,6 +3937,15 @@ async function renderHome() {
       const idle = last ? Math.floor((Date.now() - last.t) / DAY) : 99;
       const st = !tried ? 'new' : pct >= 100 ? 'ready' : (left <= 3 && pct < 70) || idle >= 3 ? 'behind' : 'ok';
       const part = miss && tried === n; return { L, n, known, miss, part, pct, st, mins: Math.max(3, Math.round((part ? miss : n) * 0.4)) }; };
+    // 9 Dec 2026 (Alicia): "Do more for this test" adds the test's weakest chapter's next step to tonight's plan
+    const moreC = (renderHome.moreC = {}), moreFor = (q) => { const T = CAL && CAL.tests.find((y) => y.q.x.id === q.x.id); if (!T || !T.chs || !T.chs.length) return null;
+      const open = new Set(M.steps.filter((st) => !st.doneAt).map((st) => String(st.key).split(':').slice(0, 3).join(':')));
+      const L = T.chs.map((c) => ({ c, st: nextStep(c) })).filter((y) => y.st).sort((a, z) => a.c.pct - z.c.pct);
+      const pick = L.find((y) => !open.has(`n:${q.book.id}:${y.c.unit.id}`)) || L[0]; if (!pick) return null;
+      const o = task({ b: q.book, c: pick.c, st: pick.st, tt: q }), kb = `n:${q.book.id}:${pick.c.unit.id}`;
+      const n = M.steps.filter((st) => st.key === kb || String(st.key).startsWith(kb + ':')).length + 1;
+      if (n > 1) { o.key = `${kb}:${n}`; o.t = setName(o.t, n); if (o.chk && o.chk.y === 'log') o.chk = { ...o.chk, k: n }; }
+      delete o.tid; o.lab = shortTitle(pick.c.unit.title); return o; };
     const tk = (q) => { const dict = (q.x.kind || 'test') === 'dict', DP = dict ? dictP(q.x) : null, r = dict ? (DP.L && DP.st !== 'new' ? DP.pct : null) : q.ready, P = paces[q.x.id], d = new Date(testDay(q.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' }), pl = dict ? (DP.st === 'nolist' ? ['new', Z('No list yet', '未有範圍')] : PILL[DP.st]) : P && (P.ahead ? ['ahead', Z('Ahead ★', '超前 ★')] : PILL[P.st]), y = P && P.catchUp[0];
       const head = `<button class="tqc-h" data-tqopen="${esc(q.x.id)}"><span class="tqc-cd ${q.left <= 1 ? 'last' : q.left <= 7 ? 'wk' : ''}">${q.left ? `<b>${q.left}</b><small>${q.left === 1 ? Z('day', '天') : Z('days', '天')}</small>` : `<b class="sm">${Z('Today', '今天')}</b>`}</span>
         <span class="tqc-t"><b data-raw>${esc(q.x.name)}</b><small>${esc(d)}${dict ? (r != null ? ` · ${Z(`${r}% ready`, `準備 ${r}%`)}` : ` · ${Z('Dictation', '默書')}`) : ''}</small></span>${pl ? `<span class="tqc-pill ${pl[0]}">${pl[1]}</span>` : '<span class="tqc-go">›</span>'}</button>`;
@@ -3957,7 +3968,8 @@ async function renderHome() {
         : P.ahead ? Z(`Goal was ${P.ahead.goal}. At this pace you’ll be ready ${wk >= 1 ? (wk === 1 ? 'a week' : `${wk} weeks`) : `${early} day${early === 1 ? '' : 's'}`} early.`, `目標是 ${P.ahead.goal}。照這個進度，你會早${wk >= 1 ? `${wk} 星期` : ` ${early} 天`}準備好。`) : '';
       const body = `<div class="tqc-rd ${P.st}"><span><b>${pc}%</b> ${Z('ready now', '已準備')}</span><span class="tqc-rdf">${P.st === 'ready' ? `✓ ${Z('Ready', '已準備好')}` : `🚩 ${Z(`Ready by ${rdBy}`, `${rdBy} 前準備好`)}`}</span></div>
         <i class="tqc-rdbar ${P.st}"><b style="width:${P.st === 'ready' ? 100 : pc}%"></b></i>
-        <div class="tqc-rdft"><p>${note}</p>${icons}</div>`;
+        ${note ? `<p class="tqc-rdn">${note}</p>` : ''}<div class="tqc-rdft">${(() => { const x = moreFor(q); if (!x) return '<span></span>'; moreC[q.x.id] = x;
+          return `<button class="tqc-more" data-tqmore="${esc(q.x.id)}"><b>＋ ${Z('Do more for this test', '為這個測驗多做一點')}</b><small data-raw>${esc(x.lab)} · ${jobMin(x)} min</small></button>`; })()}${icons}</div>`;
       return `<div class="tqc ${q.x.id === openId ? 'open' : ''}" data-tqc="${esc(q.x.id)}">${head}<div class="tqc-b">${body}</div></div>`; };
     MOD.coming = modBox('coming', Z('Coming up', '快將來臨'), `${up.map(tk).join('')}${up.length ? '' : `<p class="tqm-addp">${Z('Add a test or dictation and Buddy plans each day until it.', '加入測驗或默書，Buddy 會安排每天的溫習。')}</p>`}<div class="tqm-add2"><button class="tqm-add" id="tdAdd2"><span>+</span>${Z('Test', '測驗')}</button><button class="tqm-add" id="tdDict2"><span>+</span>${Z('Dictation', '默書')}</button></div>`,
       up.length ? `<span class="tqm-pill">${up.length}</span>` : ''); }
@@ -4118,6 +4130,8 @@ async function renderHome() {
   $app.querySelectorAll('[data-dictrow]').forEach((b) => (b.onclick = () => { const x = (local.sched || []).find((y) => y.id === b.dataset.dictrow); const L = x && x.L && (local.dict || []).find((y) => y.id === x.L);
     if (L) return go({ name: 'dictation', id: L.id }); if (x) { local.dictLink = x.id; saveLocal(); } go({ name: 'dictation', id: 'new' }); }));
   { const mb = document.getElementById('tqMore'); if (mb) mb.onclick = () => { const ad = mb.nextElementSibling, open = ad.hidden; ad.hidden = !open; mb.setAttribute('aria-expanded', String(open)); }; }
+  $app.querySelectorAll('[data-tqmore]').forEach((b) => (b.onclick = (e) => { e.stopPropagation(); const x = (renderHome.moreC || {})[b.dataset.tqmore]; if (!x) return; addStep(x); toast(Z('Added to tonight’s plan', '已加入今晚的計劃'));
+    renderHome().then(() => { const li = $app.querySelector(`.tq-n[data-skey="${CSS.escape(x.key)}"]`); if (li) li.scrollIntoView({ block: 'center', behavior: 'smooth' }); }); }));
   $app.querySelectorAll('[data-addst]').forEach((b) => (b.onclick = () => { const x = adds[+b.dataset.addst]; if (!x) return; addStep(x); toast(Z(`Added: ${x.lab}`, `已加入：${x.lab}`)); renderHome().then(() => { const li = $app.querySelector(`.tq-n[data-skey="${CSS.escape(x.key)}"]`); if (li) li.scrollIntoView({ block: 'center', behavior: 'smooth' }); }); }));
   $app.querySelectorAll('[data-swap]').forEach((b) => (b.onclick = (e) => { e.stopPropagation(); const k = b.dataset.swap, r = swapFor(), i = local.mission.steps.findIndex((y) => y.key === k); if (!r || i < 0) return;
     const { key, icon, t, s, chk, attr, tag, why, mins } = r; local.mission.steps[i] = { key, icon, t, s, chk, attr, tag, why, mins, u: 2 }; local.mission.pick = key; saveLocal(); toast(Z('Swapped. Buddy picked the next best task.', '已更換：Buddy 選了下一個最好的。')); renderHome(); }));
