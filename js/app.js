@@ -3411,7 +3411,7 @@ async function renderHome() {
       // a full set on these chapters, finished and not tapped through too fast (older "lock it in" sets
       // is a start, not the practice step); older sets didn't record their chapters, so they count by book as before
       const fin = (local.sess || []).filter((x) => x.t >= since && x.b === c.b && !x.e && !x.r && x.k !== 'place' && x.k !== 'lock' && (x.n || 0) >= sessionSize() && (!c.us || !x.u || x.u.some((u) => c.us.includes(u)))).length;
-      const k = c.from ? 1 : c.k || 1; // 9 Dec 2026: a second (third…) set on the same chapter tonight needs that many sets
+      const k = c.k || 1; // 10 Dec 2026: the 2nd task on a chapter needs a 2nd set, also when the plan was remade (one set ticked two) // 9 Dec 2026: a second (third…) set on the same chapter tonight needs that many sets
       return n >= 3 * k && (fin >= k || n >= Math.max(8, sessionSize()) * k); }
     return false;
   };
@@ -3428,7 +3428,9 @@ async function renderHome() {
       const fresh = [];
       for (const x of fitSteps) { const m = jobMin(x); if (!x.tid && t + m > cap + 5 && fresh.length) continue; // the tests' tasks always go in; other subjects only if there's time left
         let key = x.key, n = 2; while (used.has(key)) key = `${x.key}:r${n++}`; used.add(key);
-        const { icon, t: tt, s: ss, chk, attr, tag, why, tid, mins, kk } = x; fresh.push({ key, icon, t: tt, s: ss, chk: chk ? { ...chk, from: now } : chk, attr, tag, why, tid, mins, kk }); t += m; }
+        const { icon, t: tt, s: ss, chk, attr, tag, why, tid, mins, kk } = x, ch = chk && chk.y === 'log' ? (chk.us || []).join(',') + '|' + chk.b : null;
+        const nth = ch ? fresh.filter((f) => f.chk && f.chk.y === 'log' && (f.chk.us || []).join(',') + '|' + f.chk.b === ch).length + 1 : 1;
+        fresh.push({ key, icon, t: tt, s: ss, chk: chk ? { ...chk, from: now, ...(ch ? { k: nth } : {}) } : chk, attr, tag, why, tid, mins, kk }); t += m; }
       M.steps = [...done, ...fresh, ...added]; M.cal = { ...(planState.cal || {}), paused: !!planState.paused }; }
     if (changed || !S0) { M.sig = S; saveLocal(); } }
   const steps = M.steps.map((st) => ({ ...st, done: !!st.doneAt || isDone(st), now: ((c) => (c && st.u && st.s ? { ...c, s: st.s } : c))(cands.find((c) => c.key === st.key)) || (st.attr ? { t: st.t, s: st.s, attr: st.attr, why: st.why, tag: st.tag, kk: st.kk } : null) }));
@@ -3453,7 +3455,8 @@ async function renderHome() {
   for (const k of ['mk', 'rv']) { const c = cands.find((y) => y.key === k); if (c && !inPlan.has(k) && !(k === 'mk' && M.steps.some((y) => y.icon === 'mistakes'))) adds.push({ ...c, lab: k === 'mk' ? Z(`Fix ${Math.min(5, mk)} mistakes`, `改正 ${Math.min(5, mk)} 題錯題`) : Z(`Review ${Math.min(10, due.length)}`, `溫習 ${Math.min(10, due.length)} 題`) }); }
   { const L = (local.dict || []).slice().sort((a, z) => (z.t || 0) - (a.t || 0))[0];
     if (L && !M.steps.some((y) => String(y.key).startsWith('d:') || String(y.key).startsWith('x:d:'))) adds.push({ key: `x:d:${L.id}`, icon: 'dictation', mins: 5, lab: Z('默書', '默書'), t: Z(`Practise 默書: ${shortTitle(L.title || '')}`, `練習默書：${shortTitle(L.title || '')}`), s: Z('Buddy reads, you write', 'Buddy 讀，你寫'), attr: `data-dictgo="${esc(L.id)}"`, chk: { y: 'dict', L: L.id } }); }
-  const addStep = (x) => { const { key, icon, t, s, chk, attr, tag, why, mins } = x; local.mission.steps.push({ key, icon, t, s, chk: chk ? { ...chk, from: Date.now() } : chk, attr, tag, why, mins, u: 1 }); local.mission.pick = key; saveLocal(); };
+  const addStep = (x) => { const { key, icon, t, s, chk, attr, tag, why, mins } = x; const chOf = (c) => c && c.y === 'log' ? `${c.b}|${(c.us || []).join(',')}` : null, open = chOf(chk) ? local.mission.steps.filter((st) => !st.doneAt && chOf(st.chk) === chOf(chk)).length : 0; // sets still to do on this chapter come first
+    local.mission.steps.push({ key, icon, t, s, chk: chk ? { ...chk, from: Date.now(), ...(chOf(chk) ? { k: open + 1 } : {}) } : chk, attr, tag, why, mins, u: 1 }); local.mission.pick = key; saveLocal(); };
   M.open = steps.filter((x) => !x.done && x.now).map((x) => [x.key, x.now.t]); // for the results pop-up: what's next in the plan
   const allDone = steps.every((x) => x.done || !x.now);
   // the Today tab shows how many mission steps are left today
