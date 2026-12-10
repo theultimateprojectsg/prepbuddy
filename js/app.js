@@ -3364,6 +3364,8 @@ async function renderHome() {
       picked.forEach((x) => { if (!bs.includes(bOf(x))) bs.push(bOf(x)); });
       const grouped = bs.flatMap((b) => picked.filter((x) => bOf(x) === b)); slots.forEach((i, k) => { out[i] = grouped[k]; }); }
     return out; })();
+  // 10 Dec 2026: a plan saved while task titles were broken (blank / "undefined") is made again; done work still counts (same start time)
+  if (local.mission && local.mission.d === t0 && (local.mission.steps || []).some((st) => !st.t || /^undefined/.test(String(st.t)))) local.mission.steps = [];
   if (!local.mission || local.mission.d !== t0 || !local.mission.steps.length || local.mission.v !== 12) { local.mission = { v: 12, cal: { ...(planState.cal || {}), paused: !!planState.paused }, d: t0, at: (local.mission && local.mission.d === t0 && local.mission.at) || Date.now(), steps: fitSteps.map(({ key, icon, t, s, chk, attr, tag, why, tid, mins }) => ({ key, icon, t, s, chk, attr, tag, why, tid, mins })) }; saveLocal(); }
   const M = local.mission;
   const isDone = (st) => {
