@@ -4103,7 +4103,7 @@ async function renderHome() {
       const kb = `n:${q.book.id}:${pick.c.unit.id}`, mineK = M.steps.filter((st) => st.key === kb || String(st.key).startsWith(kb + ':'));
       const o = task({ b: q.book, c: pick.c, st: pick.st, tt: q, extra: mineK.filter((st) => !st.doneAt).length }), n = mineK.length + 1; // open ones tonight come before this one
       if (n > 1) { o.key = `${kb}:${n}`; if (o.chk && o.chk.y === 'log') o.chk = { ...o.chk, k: n }; }
-      delete o.tid; o.lab = shortTitle(pick.c.unit.title); return o; };
+      delete o.tid; o.lab = shortTitle(pick.c.unit.title, true); return o; };
     const tk = (q) => { const dict = (q.x.kind || 'test') === 'dict', DP = dict ? dictP(q.x) : null, r = dict ? (DP.L && DP.st !== 'new' ? DP.pct : null) : q.ready, P = paces[q.x.id], d = new Date(testDay(q.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' }), pl = dict ? (DP.st === 'nolist' ? ['new', Z('No list yet', '未有範圍')] : PILL[DP.st]) : P && (P.fresh ? null : P.ahead ? ['ahead', Z('Ahead <i>★</i>', '超前 <i>★</i>')] : PILL[P.st]), y = P && P.catchUp[0];
       const head = `<button class="tqc-h" data-tqopen="${esc(q.x.id)}"><span class="tqc-cd ${q.left <= 1 ? 'last' : q.left <= 7 ? 'wk' : ''}">${q.left ? `<b>${q.left}</b><small>${q.left === 1 ? Z('day', '天') : Z('days', '天')}</small>` : `<b class="sm">${Z('Today', '今天')}</b>`}</span>
         <span class="tqc-t"><b data-raw>${esc(q.x.name)}</b><small>${esc(d)}${dict ? (r != null ? ` · ${Z(`${r}% ready`, `準備 ${r}%`)}` : ` · ${Z('Dictation', '默書')}`) : ''}</small></span>${pl ? `<span class="tqc-pill ${pl[0]}">${pl[1]}</span>` : P && P.fresh ? '' : '<span class="tqc-go">›</span>'}</button>`;
@@ -4130,8 +4130,13 @@ async function renderHome() {
         : '';
       const body = `<div class="tqc-rd ${P.st}"><span><b>${pc}%</b> ${Z('ready now', '已準備')}</span><span class="tqc-rdf tqc-rdfm">${P.st === 'ready' ? `✓ ${Z('Ready', '已準備好')}` : P.fresh ? `🚩 ${Z(`Goal ${rdBy}`, `目標 ${rdBy}`)}` : P.none ? `🚩 ${Z('Not started', '未開始')}` : `<span class="${P.after ? 'late' : ''}">🚩 ${Z(`Ready by ${rdBy}`, `${rdBy} 前準備好`)}</span>`}</span></div>
         <i class="tqc-rdbar ${P.st}"><b style="width:${P.st === 'ready' ? 100 : pc}%"></b></i>
-        ${note ? `<p class="tqc-rdn">${note}</p>` : ''}<div class="tqc-rdft">${(() => { const x = moreFor(q); if (!x) return '<span></span>'; moreC[q.x.id] = x;
-          return `<button class="tqc-more2" data-tqmore="${esc(q.x.id)}"><span class="pl">＋</span><span class="tx"><b>${Z('Do more', '多做一點')} <em>· ${jobMin(x)} min</em></b><small data-raw>${esc(x.lab)}</small></span></button>`; })()}</div>`;
+        ${(() => { // 10 Dec 2026 (Alicia): once tonight's plan is finished, "Do more" starts the next set for this test straight away (nothing is added to Today's list)
+          const x = allDone && P.st !== 'ready' ? moreFor(q) : null;
+          if (!x) return `${note ? `<p class="tqc-rdn">${note}</p>` : ''}<div class="tqc-rdft"><span></span></div>`;
+          const msg = P.fresh ? Z('Doing more now gets you ahead of your goal.', '現在多做一點，就能比目標更早準備好。') : P.st === 'behind' ? Z('You’re a little behind. Doing some more now helps you catch up so you’re ready in time.', '你有點落後。現在多做一點，幫你追上進度，及時準備好。')
+            : P.ahead ? Z('You’re ahead. A bit more gives you extra room before the test.', '你已經超前。多做一點，考試前更從容。')
+            : Z('You’re on track. Doing more now gets you ahead.', '你的進度理想。現在多做一點就能超前。');
+          return `<p class="tqc-rdn">${msg}</p><div class="tqc-rdft"><button class="tqc-more2" ${x.attr}><span class="pl">＋</span><span class="tx"><b>${Z('Do more', '多做一點')} <em>· ${jobMin(x)} min</em></b><small data-raw>${esc(x.lab)}</small></span></button></div>`; })()}`;
       return `<div class="tqc ${q.x.id === openId ? 'open' : ''}" data-tqc="${esc(q.x.id)}">${head}${icons}<div class="tqc-b">${body}</div></div>`; };
     MOD.coming = modBox('coming', Z('Coming up', '快將來臨'), `${up.map(tk).join('')}${up.length ? '' : `<p class="tqm-addp">${Z('Add a test or dictation and Buddy plans each day until it.', '加入測驗或默書，Buddy 會安排每天的溫習。')}</p>`}<div class="tqm-add2"><button class="tqm-add" id="tdAdd2"><span>+</span>${Z('Test', '測驗')}</button><button class="tqm-add" id="tdDict2"><span>+</span>${Z('Dictation', '默書')}</button></div>`,
       up.length ? `<span class="tqm-pill">${up.length}</span>` : ''); }
