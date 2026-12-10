@@ -636,7 +636,7 @@ function chapterMastery(book, u, qs, text, ntextPre) {
     const wrote = Math.min(2, Math.max(new Set(L.filter((e) => e.ty === 'w' && (e.l || 2) >= 3 && e.g >= e.m).map((e) => e.q)).size, passes.reduce((n, x) => n + (x.r[0] >= x.r[1] ? 2 : 1), 0))), // a full-marks test proves both
       analyse = L.some((e) => (e.l || 2) >= 4 && e.g >= e.m) || passes.length >= 2 || passes.some((x) => x.r[0] >= x.r[1]);
     const tc = passes.map((x) => x.r[0] / x.r[1]).sort((x, y) => y - x).slice(0, 3).reduce((a, r) => a + 10 * r, 0);
-    const mix = mixedFor(key), mc = mix.map((x) => Math.min(1, x.r[1] / 4) * (x.r[0] / x.r[1])).sort((x, y) => y - x).slice(0, 2).reduce((a, r) => a + 10 * r, 0);
+    const mix = mixedFor(key), mc = mix.filter((x) => x.r[0] / x.r[1] >= PASS).map((x) => Math.min(1, x.r[1] / 4) * (x.r[0] / x.r[1])).sort((x, y) => y - x).slice(0, 2).reduce((a, r) => a + 10 * r, 0);
     let est = prac + Math.min(30, tc) + (passes.length ? Math.min(20, mc) : 0);
     // rules.md §2: the % is the likely test score, so it can't be above what the child actually scores on this chapter:
     // the last two chapter tests / mock exams (this chapter's own marks), or before any, recent practice (10+ answers)
@@ -3329,7 +3329,8 @@ async function renderHome() {
     let acc = 0; const per = {}, simC = {}, once = {}, pracN = {}, gateN = {}, start = testCands.length;
     if (mockOk && !testCands.some((y) => y.key === `mm:${q.x.id}`)) { const mc = mockCand(q); testCands.push(mc); acc += mc.mins || 20; }
     const seq = []; for (let r = 0; r < 4; r++) chs.forEach((c) => seq.push({ u: c.unit.id }));
-    const tonightMins = Math.max(T.mins || 0, 20);
+    // 10 Dec 2026 (3-week run): at least the daily study time, at most 90 min (the weak child had 2.5 h nights); at most 2 chapter tests
+    const tonightMins = Math.min(90, Math.max(T.mins || 0, dayMins())); let nTests = 0;
     for (const x of seq) {
       const kk = `${q.book.id}:${x.u}`, c0 = chs.find((y) => y.unit.id === x.u); if (!c0) continue;
       if (seenK.has(kk) && !per[kk]) continue; // another test already has this chapter tonight
@@ -3341,7 +3342,9 @@ async function renderHome() {
       if (st.gate && st.kind === 'practise' && (gateN[kk] || 0) >= (q.left <= 7 ? 2 : 1)) continue;
       if (st.gate && st.kind === 'practise') gateN[kk] = (gateN[kk] || 0) + 1;
       const it = st.kind === 'mixed' ? mockCand(q) : task({ b: q.book, c, st, tt: q, extra: st.kind === 'practise' ? pracN[kk] || 0 : 0 }), m1 = it.mins || stepMins(sessionSize(), 'q');
-      if (acc && acc + m1 > tonightMins + 5) continue;
+      if (acc >= tonightMins) break; // a task starts while there's time left tonight (so a 40-min test isn't squeezed out)
+      if (st.kind === 'test' && nTests >= 2) continue;
+      if (st.kind === 'test') nTests++;
       per[kk] = (per[kk] || 0) + 1; seenK.add(kk);
       if (st.kind === 'practise') pracN[kk] = (pracN[kk] || 0) + 1; else (once[kk] = once[kk] || new Set()).add(st.kind);
       if (per[kk] > 1) { it.key = `n:${kk}:${per[kk]}`; if (st.kind === 'practise' && pracN[kk] > 1 && it.chk && it.chk.y === 'log') it.chk = { ...it.chk, k: pracN[kk] }; }
@@ -3370,7 +3373,9 @@ async function renderHome() {
     while (order.length < all.length) { let added = false; const bs = new Set();
       for (const x of all) { if (used.has(x) || bs.has(x.b.id)) continue; used.add(x); bs.add(x.b.id); order.push(x); added = true; }
       if (!added) break; }
-    order.forEach((x) => aheadCands.push(task(x))); }
+    // 10 Dec 2026 (3-week run): a chapter in an upcoming test gets its mock exam from the test (the whole paper), never a one-chapter mock here
+    const inTest = new Set(((CAL && CAL.tests) || []).flatMap((T) => T.chs.map((c) => `${T.q.book.id}:${c.unit.id}`)));
+    order.filter((x) => !(x.st.kind === 'mixed' && inTest.has(`${x.b.id}:${x.c.unit.id}`))).forEach((x) => aheadCands.push(task(x))); }
   planState.cal = CAL ? { extra: CAL.extra, testMins: testCands.reduce((a, x) => a + (x.mins || 13), 0), names: CAL.tests.filter((x) => x.mode !== 'revise').map((x) => x.q.x.name) } : null;
   cands.push(...testCands, ...aheadCands);
   // school 默書 in the next 2 days, and a writing test in the next 3, go straight into the mission
@@ -4090,7 +4095,7 @@ async function renderHome() {
     P.fresh = T.mode === 'learn' && !daysIn && !!T.W;
     // behind: the date they'd be ready at this pace, even if that's after the test; nothing done yet has no date
     P.goalD = new Date(T.readyAt).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' });
-    P.late = P.st === 'behind' && pace > 0 ? late : null; P.none = P.st === 'behind' && !pace; P.after = !!P.late && P.late >= T.toTest;
+    P.late = P.st === 'behind' && pace > 0 ? late : null; P.none = P.st === 'behind' && !pace && !((T.q.ready || 0) > 0); // 10 Dec 2026 (3-week run): not at 86% ready P.after = !!P.late && P.late >= T.toTest;
     local.paceSt[T.q.x.id] = { st: P.fresh ? 'new' : P.st, need: 0 };
     // 9 Dec 2026 (Alicia): ahead when they've done more than the plan asked (including tonight's share); the earlier
     // date is the work left at their own pace over these days, never later than the goal date
