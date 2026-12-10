@@ -10328,7 +10328,10 @@ function fitMarks(cands, target, bigN) {
   const seen = new Set(), big = [], small = []; let sum = 0;
   for (const q of cands) { if (!q || seen.has(q.id)) continue; seen.add(q.id); const m = marksOf(q);
     if (m > 1) { if (big.length < bigN && sum + m <= target / 2) { big.push(q); sum += m; } } else if (m === 1) small.push(q); }
-  const need = target - sum; if (small.length < need) return null;
+  const need = target - sum;
+  // dev mode (testing only): too few questions in the bank, so reuse the same ones to reach the round total
+  if (small.length < need && DEV && small.length) { const base = small.slice(); for (let i = 0; small.length < need; i++) small.push(base[i % base.length]); }
+  if (small.length < need) return null;
   return { big, small: small.slice(0, need) };
 }
 async function startUnits(book, units, count = sessionSize(), opts = {}) {
