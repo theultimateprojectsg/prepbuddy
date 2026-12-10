@@ -3393,7 +3393,7 @@ async function renderHome() {
     return out; })();
   // 10 Dec 2026: a plan saved while task titles were broken (blank / "undefined") is made again; done work still counts (same start time)
   if (local.mission && local.mission.d === t0 && (local.mission.steps || []).some((st) => !st.t || /^undefined/.test(String(st.t)))) local.mission.steps = [];
-  if (!local.mission || local.mission.d !== t0 || !local.mission.steps.length || local.mission.v !== 12) { local.mission = { v: 12, cal: { ...(planState.cal || {}), paused: !!planState.paused }, d: t0, at: (local.mission && local.mission.d === t0 && local.mission.at) || Date.now(), steps: fitSteps.map(({ key, icon, t, s, chk, attr, tag, why, tid, mins }) => ({ key, icon, t, s, chk, attr, tag, why, tid, mins })) }; saveLocal(); }
+  if (!local.mission || local.mission.d !== t0 || !local.mission.steps.length || local.mission.v !== 12) { local.mission = { v: 12, cal: { ...(planState.cal || {}), paused: !!planState.paused }, d: t0, at: (local.mission && local.mission.d === t0 && local.mission.at) || Date.now(), steps: fitSteps.map(({ key, icon, t, s, chk, attr, tag, why, tid, mins, kk }) => ({ key, icon, t, s, chk, attr, tag, why, tid, mins, ...(kk ? { kk } : {}) })) }; saveLocal(); }
   const M = local.mission;
   const NOT_SET = new Set(['place', 'lock', 'mistakes', 'retry', 'drill', 'spaced', 'check', 'dse', 'mock']); // 10 Dec 2026 (click-through test): fixing mistakes or reviews never ticks a practice set
   const isDone = (st) => {
@@ -3440,7 +3440,7 @@ async function renderHome() {
         fresh.push({ key, icon, t: tt, s: ss, chk: chk ? { ...chk, from: now, ...(ch ? { k: nth } : {}) } : chk, attr, tag, why, tid, mins, kk }); t += m; }
       M.steps = [...done, ...fresh, ...added]; M.cal = { ...(planState.cal || {}), paused: !!planState.paused }; }
     if (changed || !S0) { M.sig = S; saveLocal(); } }
-  const steps = M.steps.map((st) => ({ ...st, done: !!st.doneAt || isDone(st), now: ((c) => (c && st.t && st.s ? { ...c, t: st.t, s: st.s } : c))(cands.find((c) => c.key === st.key)) /* 10 Dec 2026: a task keeps the name and "Set N of M" it was planned with */ || (st.attr ? { t: st.t, s: st.s, attr: st.attr, why: st.why, tag: st.tag, kk: st.kk } : null) }));
+  const steps = M.steps.map((st) => ({ ...st, done: !!st.doneAt || isDone(st), now: ((c) => (c && st.t && st.s ? { ...c, t: st.t, s: st.s, ...(st.attr ? { attr: st.attr } : {}), ...(st.kk ? { kk: st.kk } : {}) } : c))(cands.find((c) => c.key === st.key)) /* 10 Dec 2026: a task keeps the name and "Set N of M" it was planned with */ || (st.attr ? { t: st.t, s: st.s, attr: st.attr, why: st.why, tag: st.tag, kk: st.kk } : null) }));
   // nothing done yet and a step no longer applies (e.g. a test was added or changed after the plan was made): remake today's plan
   if (!steps.some((x) => x.done) && M.steps.some((st) => !st.u && !cands.some((c) => c.key === st.key)) && !renderHome.remade) { renderHome.remade = true; local.mission = null; saveLocal(); try { return await renderHome(); } finally { renderHome.remade = false; } }
   { const H = local.tHist || (local.tHist = {}), d0 = {}; steps.forEach((s) => { if (!s.tid) return; const r = d0[s.tid] || (d0[s.tid] = [0, 0]); r[0]++; if (s.done) r[1]++; });
@@ -3462,8 +3462,8 @@ async function renderHome() {
   for (const k of ['mk', 'rv']) { const c = cands.find((y) => y.key === k); if (c && !inPlan.has(k) && !(k === 'mk' && M.steps.some((y) => y.icon === 'mistakes'))) adds.push({ ...c, lab: k === 'mk' ? Z(`Fix ${Math.min(5, mk)} mistakes`, `改正 ${Math.min(5, mk)} 題錯題`) : Z(`Review ${Math.min(10, due.length)}`, `溫習 ${Math.min(10, due.length)} 題`) }); }
   { const L = (local.dict || []).slice().sort((a, z) => (z.t || 0) - (a.t || 0))[0];
     if (L && !M.steps.some((y) => String(y.key).startsWith('d:') || String(y.key).startsWith('x:d:'))) adds.push({ key: `x:d:${L.id}`, icon: 'dictation', mins: 5, lab: Z('默書', '默書'), t: Z(`Practise 默書: ${shortTitle(L.title || '')}`, `練習默書：${shortTitle(L.title || '')}`), s: Z('Buddy reads, you write', 'Buddy 讀，你寫'), attr: `data-dictgo="${esc(L.id)}"`, chk: { y: 'dict', L: L.id } }); }
-  const addStep = (x) => { const { key, icon, t, s, chk, attr, tag, why, mins } = x; const chOf = (c) => c && c.y === 'log' ? `${c.b}|${(c.us || []).join(',')}` : null, open = chOf(chk) ? local.mission.steps.filter((st) => !st.doneAt && chOf(st.chk) === chOf(chk)).length : 0; // sets still to do on this chapter come first
-    local.mission.steps.push({ key, icon, t, s, chk: chk ? { ...chk, from: Date.now(), ...(chOf(chk) ? { k: open + 1 } : {}) } : chk, attr, tag, why, mins, u: 1 }); local.mission.pick = key; saveLocal(); };
+  const addStep = (x) => { const { key, icon, t, s, chk, attr, tag, why, mins, kk } = x; const chOf = (c) => c && c.y === 'log' ? `${c.b}|${(c.us || []).join(',')}` : null, open = chOf(chk) ? local.mission.steps.filter((st) => !st.doneAt && chOf(st.chk) === chOf(chk)).length : 0; // sets still to do on this chapter come first
+    local.mission.steps.push({ key, icon, t, s, chk: chk ? { ...chk, from: Date.now(), ...(chOf(chk) ? { k: open + 1 } : {}) } : chk, attr, tag, why, mins, ...(kk ? { kk } : {}), u: 1 }); local.mission.pick = key; saveLocal(); };
   M.open = steps.filter((x) => !x.done && x.now).map((x) => [x.key, x.now.t]); // for the results pop-up: what's next in the plan
   const allDone = steps.every((x) => x.done || !x.now);
   // the Today tab shows how many mission steps are left today
