@@ -673,7 +673,7 @@ function chapterMastery(book, u, qs, text, ntextPre) {
   return {
     pct, likely, earned, fading, strength, idle, canFade, rested: (() => { // its test is over and no upcoming test has it: fading isn't pushed
       const T0 = startOfToday(), inT = (x) => x.b === book.id && (!(x.u && x.u.length) || x.u.includes(u.id)), L = local.sched || [];
-      return L.some((x) => inT(x) && testDay(x) < T0) && !L.some((x) => inT(x) && testDay(x) >= T0); })(), cracked: fading >= 8, checkWeak: (() => { const k = (local.checks || {})[key]; return !!(k && k.sc < 0.8 && now - k.t < 2 * DAY); })(), gates, prac: pracPart, pracVol, pracAcc, pracSince, capScore, capFrom, capped, pracSince, lastTestT: tests.length ? tests[tests.length - 1].t : 0, score, target: T, done: done.length, lvNow, lvTop, l3n, l4n, written, b4, b5, passes: passes.length, memTarget, hit: hit.size, firstPass: passes.length ? passes[0].t : 0, lastTest: tests.length ? tests[tests.length - 1].t : 0, nextDue: done.reduce((m, q) => Math.min(m, st(q).due || Infinity), Infinity), parts, uncovered: parts - hit.size,
+      return L.some((x) => inT(x) && testDay(x) < T0) && !L.some((x) => inT(x) && testDay(x) >= T0); })(), cracked: fading >= 8, checkWeak: (() => { const k = (local.checks || {})[key]; return !!(k && k.sc < 0.8 && now - k.t < 2 * DAY); })(), gates, prac: pracPart, pracVol, pracAcc, pracSince, lastTest: tests.length ? Math.round(100 * tests[tests.length - 1].r[0] / tests[tests.length - 1].r[1]) : null, capScore, capFrom, capped, pracSince, lastTestT: tests.length ? tests[tests.length - 1].t : 0, score, target: T, done: done.length, lvNow, lvTop, l3n, l4n, written, b4, b5, passes: passes.length, memTarget, hit: hit.size, firstPass: passes.length ? passes[0].t : 0, lastTest: tests.length ? tests[tests.length - 1].t : 0, nextDue: done.reduce((m, q) => Math.min(m, st(q).due || Infinity), Infinity), parts, uncovered: parts - hit.size,
     more: Math.max(0, T - done.length), needL3: l3n < 3, needL4: l4n < 2, needWritten: Math.max(0, 2 - written),
     due: done.filter((q) => st(q).due <= now).length, open, tests: tests.length, passDays, lastPass,
     weight: u.endPage && u.startPage ? u.endPage - u.startPage + 1 : (u.chars || 30000) / 2500,
@@ -761,7 +761,7 @@ function nextStep(c) {
     st.cap = true; st.gate = true; return st; }
   // 10 Dec 2026 (Philip): after a chapter test that wasn't passed, a tutor has the child practise before the retest
   // (Fix mistakes comes first, above): one practice set's worth of answers since that test, then the retest
-  if ((c.tests || 0) > 0 && !c.lastPass && (c.passes || 0) < 3 && (c.pracSince || 0) < 10) { const st = S('practise', `Practise ${t} before your retest`, `重考前先練習「${t}」`); st.retest = true; return st; }
+  if ((c.tests || 0) > 0 && !c.lastPass && (c.passes || 0) < 3 && (c.pracSince || 0) < 10) { const lt = c.lastTest != null ? c.lastTest : null; const st = S('practise', lt != null ? `Practise ${t}, then retake its chapter test (last time ${lt}%, 80% to pass)` : `Practise ${t}, then retake its chapter test`, lt != null ? `先練習「${t}」，再重考章節測驗（上次 ${lt}%，80% 合格）` : `先練習「${t}」，再重考章節測驗`); st.retest = true; return st; }
   // 10 Dec 2026: 3 chapter tests passed (the last one passed) and that stage is done, whatever the marks (marks show in the %, and the cap below)
   if (c.passes < 3 || !c.lastPass) return S('test', c.passes >= 3 ? `Another chapter test on ${t}: higher marks fill the test part` : `${c.passes === 2 ? 'A third chapter test' : c.passes ? 'A second chapter test' : 'Chapter test'} on ${t} (new questions, 80% to pass)`, c.passes >= 3 ? `「${t}」再做一次章節測驗：分數越高，測驗部分越滿` : `「${t}」${c.passes === 2 ? '第三次' : c.passes ? '第二次' : ''}章節測驗（新題目，80% 合格）`);
   if ((g.mixed || 0) < 3) return S('mixed', `Mock exam: ${t} with the other chapters`, `模擬考試：「${t}」和其他章節`);
@@ -3283,7 +3283,7 @@ async function renderHome() {
         : k === 'mixed' ? Z(`Mock exam · ${nth((g0.mixed || 0) + 1 + extra)}`, `模擬考試 · ${nth((g0.mixed || 0) + 1 + extra)}`)
         : k === 'mistakes' ? Z(`Fix mistakes · ${c.open || 1} question${(c.open || 1) === 1 ? '' : 's'}`, `改正錯題 · ${c.open || 1} 題`)
         : k === 'check' ? Z('Quick check', '快速檢查') : k === 'review' ? Z(`Review · ${c.due || 10} question${c.due === 1 ? '' : 's'}`, `溫習 · ${c.due || 10} 題`)
-        : st.retest ? Z('Practice · Before your retest', '練習 · 重考前') : st.gate ? Z('Practice · Extra set: aim for 7 of 10', '練習 · 額外一組：目標答對 7/10') // 10 Dec 2026: below 70% before the chapter test
+        : st.retest ? (c.lastTest != null ? Z(`Practice · Then retake test (last ${c.lastTest}%)`, `練習 · 然後重考（上次 ${c.lastTest}%）`) : Z('Practice · Then retake test', '練習 · 然後重考')) : st.gate ? Z('Practice · Extra set: aim for 7 of 10', '練習 · 額外一組：目標答對 7/10') // 10 Dec 2026: below 70% before the chapter test
         : Z(`Practice · Set ${nth(setsFinished(b.id, c.unit.id) + 1 + extra)}`, `練習 · 第 ${nth(setsFinished(b.id, c.unit.id) + 1 + extra)} 組`);
       const icon = k === 'test' || k === 'mixed' ? 'test' : k === 'check' || k === 'review' ? 'review' : k === 'mistakes' ? 'mistakes' : st.diff ? 'weak' : 'practise';
       const chk = k === 'test' ? { y: 'ctest', b: b.id, u: c.unit.id } : k === 'mixed' ? { y: 'mm', b: b.id, us: [c.unit.id] } : k === 'check' ? { y: 'check', b: b.id, us: [c.unit.id] }
@@ -6090,6 +6090,9 @@ function devFinish(rate, perUnit = null) { // perUnit: { unitId: rate } (testing
   while (target > 0) { const u = us.filter((x) => x.g.length).sort((a, b) => (b.r * b.tot - b.got) - (a.r * a.tot - a.got))[0]; if (!u) break;
     const want = u.r * u.tot - u.got; u.g.sort((a, b) => Math.abs(mk(a) - want) - Math.abs(mk(b) - want)); const k = u.g.shift();
     rightSet.add(k); u.got += mk(k); target -= mk(k); }
+  // 10 Dec 2026 (Philip: "80% came out as 78%"): never below the rate asked for. If marks don't split evenly,
+  // round up with the smallest-mark questions left, so 80% finishes at 80% or just above (a pass), never 78%
+  for (const u of us) { u.g.sort((a, b) => mk(a) - mk(b)); while (u.got < u.r * u.tot - 1e-9 && u.g.length) { const k = u.g.shift(); rightSet.add(k); u.got += mk(k); } }
   const t0 = Date.now() - (ks.length + 1) * 15000; S.at = Math.min(S.at || t0, t0 - 15000); S.times = S.times || []; S.dev = 1; // its time is made up (15 s an answer)
   for (const k of ks) {
     const q = S.qs[k], right = rightSet.has(k), m = marksOf(q); S.i = k;
