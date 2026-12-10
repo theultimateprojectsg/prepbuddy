@@ -3267,13 +3267,13 @@ async function renderHome() {
         : k === 'mistakes' ? { y: 'mk', n: mk, k: Math.min(3, c.open || 1), b: b.id, u: c.unit.id } : k === 'review' ? { y: 'rvu', b: b.id, u: c.unit.id } : { y: 'log', b: b.id, us: [c.unit.id] };
       // 8 Dec 2026: the time on the task is worked out from the same number of questions the set will have
       const nQ = k === 'check' ? 6 : k === 'review' ? Math.max(1, Math.min(10, c.due || 10)) : k === 'mistakes' ? Math.max(1, Math.min(30, c.open || 3)) : k === 'practise' ? 10 : 0;
-            const o = { key: `n:${kb}`, icon, ...(nQ ? { mins: stepMins(nQ, k === 'review' ? 'rv' : 'q') } : k === 'test' ? { mins: ctMins(1) } : {}), /* 10 Dec 2026: a chapter test takes its real time in tonight's plan (it was a 13-min set) */ t: shortTitle(c.unit.title, true), s: `${bookSubj(b, books)} · ${lab}`, s0: tt ? Z(`${bookSubj(b, books)} · for your ${tt.x.name} · ${leftText(tt.left)}`, `${bookSubj(b, books)} · 為「${tt.x.name}」準備 · ${leftText(tt.left)}`) : Z(`${bookSubj(b, books)} · getting ahead`, `${bookSubj(b, books)} · 預早準備`),
+            const o = { key: `n:${kb}`, icon, kk: k, ...(nQ ? { mins: stepMins(nQ, k === 'review' ? 'rv' : 'q') } : k === 'test' ? { mins: ctMins(1) } : {}), /* 10 Dec 2026: a chapter test takes its real time in tonight's plan (it was a 13-min set) */ t: shortTitle(c.unit.title, true), s: `${bookSubj(b, books)} · ${lab}`, s0: tt ? Z(`${bookSubj(b, books)} · for your ${tt.x.name} · ${leftText(tt.left)}`, `${bookSubj(b, books)} · 為「${tt.x.name}」準備 · ${leftText(tt.left)}`) : Z(`${bookSubj(b, books)} · getting ahead`, `${bookSubj(b, books)} · 預早準備`),
         attr: `data-next="${esc(b.id)}|${esc(c.unit.id)}"`, chk,
         tag: tt ? ['test', Z(`${tt.x.name} · ${leftText(tt.left)}`, `「${tt.x.name}」· ${leftText(tt.left)}`)] : ['practise', Z(`${nm} · ${c.pct}%`, `${nm} · ${c.pct}%`)],
         why: Z(`${nm} is at ${c.pct}%. This is what moves it up next.`, `「${nm}」現在 ${c.pct}%。這一步最能令它進步。`) }; if (tt) o.tid = tt.x.id; return o; };
   // 10 Dec 2026: a mock exam reads like the other tasks: the test's name, then "Mock exam · 1 of 3"
   const mockN = (q) => (local.tests || []).filter((x) => x.b === q.book.id && (x.kind === 'paper' || x.kind === 'mini') && x.t >= (q.x.at || 0)).length + 1;
-  const mockCand = (q) => ({ key: `mm:${q.x.id}`, icon: 'test', tid: q.x.id, mins: 20, t: q.x.name, s: Z(`${bookSubj(q.book, books)} · Mock exam · ${mockN(q)} of ${Math.max(3, mockN(q))}`, `${bookSubj(q.book, books)} · 模擬考試 · ${mockN(q)} / ${Math.max(3, mockN(q))}`),
+  const mockCand = (q) => ({ key: `mm:${q.x.id}`, icon: 'test', kk: 'mixed', tid: q.x.id, mins: 20, t: q.x.name, s: Z(`${bookSubj(q.book, books)} · Mock exam · ${mockN(q)} of ${Math.max(3, mockN(q))}`, `${bookSubj(q.book, books)} · 模擬考試 · ${mockN(q)} / ${Math.max(3, mockN(q))}`),
     attr: `data-mmgo="${esc(q.book.id)}|${esc(q.units.map((u) => u.id).join(','))}"`, chk: { y: 'mm', b: q.book.id }, tag: ['test', Z(`${q.x.name} · ${leftText(q.left)}`, `「${q.x.name}」· ${leftText(q.left)}`)], why: Z('A full practice paper, timed like the real one.', '一份完整的模擬試卷，像真的考試一樣限時。') });
   if (CAL) for (const T of CAL.tests) { const q = T.q, chs = T.chs.slice().sort((a, z) => a.pct - z.pct);
     if (T.mode === 'revise') { // revision week: a mock exam every other day, otherwise the weakest chapter's next step (mistakes, a check, a review)
@@ -3944,7 +3944,10 @@ async function renderHome() {
       <div class="tq-c tq-c2">${(() => { // 10 Dec 2026 (Alicia): labels, not lines: subject (top left), time (top right), the chapter in full, then the kind of task and which one
         const sp = String(x.now.s || '').split(' · '), kind = x.now.subj && sp.length > 1 ? sp[0] : '', rest = kind ? sp.slice(1).join(' · ') : String(x.now.s || '');
         return `<span class="tq-r1">${x.now.subj ? `<span class="tq-sj" data-raw>${esc(x.now.subj)}</span>` : ''}${x.u === 1 ? `<em class="tq-up mine">${Z('Added', '已加入')}</em>` : ''}<span class="tq-tm">⏱ ${mn} min${ms ? ` · ⭐ +${ms}` : ''}</span></span>
-        <b data-raw>${esc(cleanT(x.now.t))}</b><span class="tq-r3">${kind ? `<span class="tq-kind" data-raw>${esc(kind)}</span>` : ''}${rest ? `<small data-raw>${esc(rest)}</small>` : ''}<button class="tq-mini ms-go" ${x.now.attr}>${Z('Start', '開始')}</button></span>`; })()}
+        <b data-raw>${esc(cleanT(x.now.t))}</b><span class="tq-r3">${kind ? (() => { // 10 Dec 2026 (Alicia): each kind of task has its own colour and icon, readable at a glance
+          const kk = x.now.kk || (x.icon === 'mistakes' ? 'mistakes' : x.icon === 'review' ? 'review' : x.icon === 'test' ? 'test' : 'practise');
+          const IC = { practise: '✏️', mistakes: '🔧', test: '📝', mixed: '🏆', check: '⚡', review: '🔁' };
+          return `<span class="tq-kind k-${kk}" data-raw><i aria-hidden="true">${IC[kk] || '✏️'}</i>${esc(kind)}</span>`; })() : ''}${rest ? `<small data-raw>${esc(rest)}</small>` : ''}<button class="tq-mini ms-go" ${x.now.attr}>${Z('Start', '開始')}</button></span>`; })()}
         <span class="tq-gorow"><button class="btn ms-go tq-go" ${x.now.attr}>${Z('Start', '開始')} →</button>${x.u === 1 ? `<button class="tq-swap pbtn" data-unadd="${esc(x.key)}" aria-label="${Z('Remove', '移除')}">✕<span class="tq-sl"> ${Z(`Remove`, `從${TNZ}移除`)}</span></button>` : ''}</span></div></li>`;
   };
   const order = [...steps.map((x, k) => [x, k]).filter(([x]) => x.done), ...steps.map((x, k) => [x, k]).filter(([x]) => !x.done && x.now).sort((a, b) => (b[1] === firstOpen) - (a[1] === firstOpen))];
