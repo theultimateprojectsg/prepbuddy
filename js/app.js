@@ -13199,6 +13199,7 @@ function pageNext(nx, fixFirst) {
   if (!nx) return;
   document.querySelectorAll('main.results .rbtns2').forEach((box) => {
     if (box.querySelector('[data-rnext]')) return;
+    const f0 = box.querySelector('.rfixb'); if (f0 && f0.textContent.trim() === String(nx.label).trim()) return; // the page already has this way out
     const b = document.createElement('button'); b.className = 'btn'; b.dataset.rnext = '1'; b.textContent = nx.label; b.onclick = () => nx.run();
     const f = box.querySelector('.rfixb');
     if (f && fixFirst) { box.insertBefore(b, f.nextSibling); b.classList.add('ghost'); } else { box.prepend(b); if (f) f.classList.add('ghost'); }
