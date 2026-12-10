@@ -3269,16 +3269,26 @@ async function renderHome() {
       const c = chs.find((c) => nextStep(c) && !seenK.has(`${q.book.id}:${c.unit.id}`)); if (c) { seenK.add(`${q.book.id}:${c.unit.id}`); testCands.push(task({ b: q.book, c, st: nextStep(c), tt: q })); }
       continue; }
     // tonight's share for this test, in task order; a chapter can come up twice or more on a big night (a second set)
-    let acc = 0; const per = {};
+    // 10 Dec 2026 (Alicia: 4 "Fix 3 mistakes" ticked at once): a chapter's second task tonight is the step AFTER its first
+    // (mistakes fixed → practise, a set → the next set or its test), worked out on a copy of the chapter; a one-off step
+    // (fix mistakes, a chapter test, a check, a review) comes at most once a night per chapter; only practice sets repeat
+    let acc = 0; const per = {}, simC = {}, once = {}, pracN = {};
     for (const x of T.tasks) {
       if (x.u === '*') { if (acc && acc + 20 > T.mins + 5) break; if (!testCands.some((y) => y.key === `mm:${q.x.id}`)) { testCands.push(mockCand(q)); acc += 20; } continue; }
-      const kk = `${q.book.id}:${x.u}`, c = chs.find((y) => y.unit.id === x.u), st = c && nextStep(c); if (!st) continue;
+      const kk = `${q.book.id}:${x.u}`, c0 = chs.find((y) => y.unit.id === x.u); if (!c0) continue;
       if (seenK.has(kk) && !per[kk]) continue; // another test already has this chapter tonight
-      per[kk] = (per[kk] || 0) + 1; seenK.add(kk);
+      const c = simC[kk] || c0, st = nextStep(c); if (!st) continue;
+      if (st.kind !== 'practise' && (once[kk] || new Set()).has(st.kind)) continue;
       const it = task({ b: q.book, c, st, tt: q }), m1 = it.mins || stepMins(sessionSize(), 'q');
-      if (acc && acc + m1 > T.mins + 5) { per[kk]--; if (!per[kk]) { delete per[kk]; seenK.delete(kk); } break; }
-      if (per[kk] > 1) { it.key = `n:${kk}:${per[kk]}`; it.t = setName(it.t, per[kk]); if (it.chk && it.chk.y === 'log') it.chk = { ...it.chk, k: per[kk] }; }
-      testCands.push(it); acc += it.mins || stepMins(sessionSize(), 'q'); } }
+      if (acc && acc + m1 > T.mins + 5) break;
+      per[kk] = (per[kk] || 0) + 1; seenK.add(kk);
+      if (st.kind === 'practise') pracN[kk] = (pracN[kk] || 0) + 1; else (once[kk] = once[kk] || new Set()).add(st.kind);
+      if (per[kk] > 1) { it.key = `n:${kk}:${per[kk]}`; if (st.kind === 'practise' && pracN[kk] > 1) { it.t = setName(it.t, pracN[kk]); if (it.chk && it.chk.y === 'log') it.chk = { ...it.chk, k: pracN[kk] }; } }
+      const g = c.gates || {}; // move the copy on by what this task does
+      simC[kk] = st.kind === 'mistakes' ? { ...c, open: 0 } : st.kind === 'practise' ? { ...c, done: Math.max(1, c.done || 0), pracVol: Math.min(1, (c.pracVol || 0) + 0.34), prac: Math.min(50, (c.prac || 0) + 17) }
+        : st.kind === 'test' ? { ...c, passes: (c.passes || 0) + 1, lastPass: true, gates: { ...g, testPart: Math.min(30, (g.testPart || 0) + 10) } }
+        : st.kind === 'mixed' ? { ...c, gates: { ...g, mixed: (g.mixed || 0) + 1, mixPart: Math.min(20, (g.mixPart || 0) + 6.7) } } : { ...c, due: 0, fading: 0 };
+      testCands.push(it); acc += m1; } }
   { // getting ahead, in every subject: the class's chapter, then the weakest chapters started, then the next new chapter
     const ic = local.inClass || {}, cls = [], prog = [], fresh = [];
     for (const b of books.filter((x) => !x.demo)) { const m = await bookMastery(b), real = m.chapters.filter((c) => !NOT_TEACHING.test(String(c.unit.title)) && !seenK.has(`${b.id}:${c.unit.id}`));
