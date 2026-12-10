@@ -4136,7 +4136,12 @@ async function renderHome() {
           const msg = !allDone ? note : P.st === 'ready' ? '' : P.fresh ? Z('Doing more now gets you ahead of your goal.', '現在多做一點，就能比目標更早準備好。') : P.st === 'behind' ? Z('You’re a little behind. Doing some more now helps you catch up so you’re ready in time.', '你有點落後。現在多做一點，幫你追上進度，及時準備好。')
             : P.ahead ? Z('You’re ahead. A bit more gives you extra room before the test.', '你已經超前。多做一點，考試前更從容。')
             : Z('You’re on track. Doing more now gets you ahead.', '你的進度理想。現在多做一點就能超前。');
-          return `${msg ? `<p class="tqc-rdn">${msg}</p>` : ''}<div class="tqc-rdft"><button class="tqc-more2" ${x.attr}><span class="pl">＋</span><span class="tx"><b>${Z('Do more', '多做一點')} <em>· ${jobMin(x)} min</em>${maxStars(x) ? `<span class="tq-stp">⭐ ${maxStars(x)}</span>` : ''}</b><small data-raw>${esc(x.lab)}</small></span></button></div>`; })()}`;
+          // 10 Dec 2026 (Alicia): the same look as a task in Today's plan (subject, stars, time; chapter; kind and which set; Start)
+          const sp = String(x.s || '').split(' · '), kind = sp.length > 1 ? sp[1] : '', rest = sp.slice(2).join(' · '), ms = maxStars(x);
+          const IC = { practise: '✏️', mistakes: '🔧', test: '📝', mixed: '🏆', check: '⚡', review: '🔁' }, kk = x.kk || 'practise';
+          return `${msg ? `<p class="tqc-rdn">${msg}</p>` : ''}<div class="tqc-more3"><span class="tqc-mh">＋ ${Z('Do more', '多做一點')}</span><div class="tq-c tq-c2">
+            <span class="tq-r1"><span class="tq-sj bc" data-raw style="background:${coverColour(q.book)}">${esc(bookSubj(q.book, books))}</span>${ms ? `<span class="tq-stp">⭐ ${ms}</span>` : ''}<span class="tq-tm">⏱ ${jobMin(x)} min</span></span>
+            <b data-raw>${esc(x.t)}</b><span class="tq-r3">${kind ? `<span class="tq-kind k-${kk}" data-raw><i aria-hidden="true">${IC[kk] || '✏️'}</i>${esc(kind)}</span>` : ''}${rest ? `<small data-raw>${esc(rest)}</small>` : ''}<button class="tq-mini ms-go" ${x.attr}>${Z('Start', '開始')}</button></span></div></div>`; })()}`;
       return `<div class="tqc ${q.x.id === openId ? 'open' : ''}" data-tqc="${esc(q.x.id)}">${head}${icons}<div class="tqc-b">${body}</div></div>`; };
     MOD.coming = modBox('coming', Z('Coming up', '快將來臨'), `${up.map(tk).join('')}${up.length ? '' : `<p class="tqm-addp">${Z('Add a test or dictation and Buddy plans each day until it.', '加入測驗或默書，Buddy 會安排每天的溫習。')}</p>`}<div class="tqm-add2"><button class="tqm-add" id="tdAdd2"><span>+</span>${Z('Test', '測驗')}</button><button class="tqm-add" id="tdDict2"><span>+</span>${Z('Dictation', '默書')}</button></div>`,
       up.length ? `<span class="tqm-pill">${up.length}</span>` : ''); }
