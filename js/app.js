@@ -787,6 +787,7 @@ function masteryCard(m) {
 // "Get me closer to 100%" on Today: the nearest test's chapters (or every book when no test is near), the one
 // furthest behind that something can still move today, and its next stage. Pressed again after each set.
 let boostAt = 0;
+let extraAt = 0; // 10 Dec 2026 (Alicia): a set started from the test card's Do more (not in tonight's plan), for the parent's report
 async function closerPick() {
   const books = await getBooks(); if (!books.length) return null;
   let scope = books.map((b) => ({ book: b, ids: null })), test = null;
@@ -4141,7 +4142,7 @@ async function renderHome() {
           const IC = { practise: '✏️', mistakes: '🔧', test: '📝', mixed: '🏆', check: '⚡', review: '🔁' }, kk = x.kk || 'practise';
           return `${msg ? `<p class="tqc-rdn">${msg}</p>` : ''}<div class="tqc-more3"><span class="tqc-mh">＋ ${Z('Do more', '多做一點')}</span><div class="tq-c tq-c2">
             <span class="tq-r1"><span class="tq-sj bc" data-raw style="background:${coverColour(q.book)}">${esc(bookSubj(q.book, books))}</span>${ms ? `<span class="tq-stp">⭐ ${ms}</span>` : ''}<span class="tq-tm">⏱ ${jobMin(x)} min</span></span>
-            <b data-raw>${esc(x.t)}</b><span class="tq-r3">${kind ? `<span class="tq-kind k-${kk}" data-raw><i aria-hidden="true">${IC[kk] || '✏️'}</i>${esc(kind)}</span>` : ''}${rest ? `<small data-raw>${esc(rest)}</small>` : ''}<button class="tq-mini ms-go" ${x.attr}>${Z('Start', '開始')}</button></span></div></div>`; })()}`;
+            <b data-raw>${esc(x.t)}</b><span class="tq-r3">${kind ? `<span class="tq-kind k-${kk}" data-raw><i aria-hidden="true">${IC[kk] || '✏️'}</i>${esc(kind)}</span>` : ''}${rest ? `<small data-raw>${esc(rest)}</small>` : ''}<button class="tq-mini ms-go" data-extra="1" ${x.attr}>${Z('Start', '開始')}</button></span></div></div>`; })()}`;
       return `<div class="tqc ${q.x.id === openId ? 'open' : ''}" data-tqc="${esc(q.x.id)}">${head}${icons}<div class="tqc-b">${body}</div></div>`; };
     MOD.coming = modBox('coming', Z('Coming up', '快將來臨'), `${up.map(tk).join('')}${up.length ? '' : `<p class="tqm-addp">${Z('Add a test or dictation and Buddy plans each day until it.', '加入測驗或默書，Buddy 會安排每天的溫習。')}</p>`}<div class="tqm-add2"><button class="tqm-add" id="tdAdd2"><span>+</span>${Z('Test', '測驗')}</button><button class="tqm-add" id="tdDict2"><span>+</span>${Z('Dictation', '默書')}</button></div>`,
       up.length ? `<span class="tqm-pill">${up.length}</span>` : ''); }
@@ -4378,7 +4379,7 @@ async function renderHome() {
   $app.querySelectorAll('[data-dictgo]').forEach((b) => (b.onclick = () => go(b.dataset.dictgo === 'new' ? { name: 'dictation', id: 'new' } : { name: 'dictation', id: b.dataset.dictgo, sub: 'run' })));
   $app.querySelectorAll('[data-wrgo]').forEach((b) => (b.onclick = () => go({ name: 'writing' })));
   $app.querySelectorAll('.msd [data-go]').forEach((b) => (b.onclick = () => go({ name: b.dataset.go, tab: 'todo' })));
-  $app.querySelectorAll('[data-next]').forEach((b) => (b.onclick = async () => { const [bid, uid, kind] = b.dataset.next.split('|'); const bk = (await getBooks()).find((x) => x.id === bid); if (!bk) return; const c = (await bookMastery(bk)).chapters.find((x) => x.unit.id === uid); if (!c) return;
+  $app.querySelectorAll('[data-next]').forEach((b) => (b.onclick = async () => { extraAt = b.dataset.extra ? Date.now() : 0; const [bid, uid, kind] = b.dataset.next.split('|'); const bk = (await getBooks()).find((x) => x.id === bid); if (!bk) return; const c = (await bookMastery(bk)).chapters.find((x) => x.unit.id === uid); if (!c) return;
     const live = nextStep(c), nm = shortTitle(c.unit.title), Z2 = (en, zh) => (LANG === 'zh' ? zh : en);
     const st = !kind || (live && live.kind === kind) ? live || { kind: 'practise' } : { unit: c.unit, kind, text: kind === 'test' ? Z2(`Chapter test on ${nm}`, `「${nm}」章節測驗`) : kind === 'mistakes' ? Z2(`Fix your mistakes in ${nm}`, `改正「${nm}」的錯題`) : kind === 'check' ? Z2(`Quick check on ${nm}`, `「${nm}」快速檢查`) : kind === 'review' ? Z2(`Review ${nm}`, `溫習「${nm}」`) : Z2(`Practise more of ${nm}`, `多練習「${nm}」`) };
     boostSession(bk, c, st, true); }));
@@ -5735,13 +5736,17 @@ async function dayReport() {
   const MD = local.mastDay && local.mastDay.d === t0 ? local.mastDay.p || {} : {}, keys = [...new Set(L.filter((e) => e.q).map((e) => qUnit(e.q).join(':')))].slice(0, 8), moved = [], MB = new Map();
   for (const key of keys) { const [bid, uid] = key.split(':'), b = books.find((x) => x.id === bid); if (!b) continue;
     if (!MB.has(bid)) MB.set(bid, await bookMastery(b)); const c = MB.get(bid).chapters.find((x) => x.unit.id === uid); if (!c) continue;
-    moved.push({ s: sub(bid), c: shortTitle(c.unit.title).slice(0, 60), a: MD[key] != null ? MD[key] : null, b: c.pct, n: L.filter((e) => e.q && qUnit(e.q).join(':') === key).length }); }
+    moved.push({ s: sub(bid), c: shortTitle(c.unit.title, true).slice(0, 90), a: MD[key] != null ? MD[key] : null, b: c.pct, n: L.filter((e) => e.q && qUnit(e.q).join(':') === key).length }); }
   const fixed = Object.values(local.mistakes || {}).filter((x) => x.done && (x.doneAt || 0) >= t0).length;
+  // 10 Dec 2026 (Alicia): sets the child chose to do on top of tonight's plan (Do more on a test card)
+  const KL = { mistakes: ['Fix mistakes', '改正錯題'], test: ['Chapter test', '章節測驗'], mock: ['Mock exam', '模擬考試'], spaced: ['Review', '溫習'], check: ['Quick check', '快速檢查'] };
+  const extra = (local.sess || []).filter((x) => x.x && x.t >= t0 && !x.e).slice(-12).map((x) => { const b = books.find((y) => y.id === x.b), u = b && x.u && x.u.length === 1 ? b.units.find((y) => y.id === x.u[0]) : null, kl = KL[x.k] || ['Practice', '練習'];
+    return { t: u ? shortTitle(u.title, true).slice(0, 90) : b ? String(b.title).slice(0, 90) : '', s: x.b ? sub(x.b) : '', k: LANG === 'zh' ? kl[1] : kl[0] }; });
   let tests = [];
   try { const T = await schoolTestsHTML(); for (const q of (T.steps || []).filter((q) => q.left >= 0).sort((a, z) => a.left - z.left).slice(0, 4)) {
     const P = (local.paceSt || {})[q.x.id] || null;
     tests.push({ n: String(q.x.name || '').slice(0, 40), d: q.x.date, l: q.left, r: q.ready, st: P ? P.st : (q.ready >= 85 ? 'ready' : ''), need: P && P.need ? Math.round(P.need) : 0 }); } } catch (e) {}
-  return { v: 1, at: Date.now(), name: (local.name || '').trim().slice(0, 30), lang: LANG, mins: minutesOf(L), q: L.length, acc: m ? Math.round(100 * g / m) : null, plan, moved, fixed, tests };
+  return { v: 1, at: Date.now(), name: (local.name || '').trim().slice(0, 30), lang: LANG, mins: minutesOf(L), q: L.length, acc: m ? Math.round(100 * g / m) : null, plan, extra, moved, fixed, tests };
 }
 const encDay = (o) => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 async function pilotSnap() {
@@ -13134,7 +13139,7 @@ async function resultMoment(sess, qs, pct, got, total) {
   const hero = { pct }, sml = starMomentLines(sess.won);
   const wUnits = sess.book ? sess.book.units.filter((u) => qs.some((q) => qUnit(q.id)[1] === u.id)) : [];
   const what = { kind: sessKind(sess),
-    name: wUnits.length === 1 ? shortTitle(wUnits[0].title) : wUnits.length ? Z(`${wUnits.length} chapters: ${wUnits.map((u) => (shortTitle(u.title).match(/^[^·:]+/) || [''])[0].trim()).join(', ')}`, `${wUnits.length} 章：${wUnits.map((u) => (shortTitle(u.title).match(/^[^·:]+/) || [''])[0].trim()).join('、')}`) : (sess.book ? sess.book.title : '') };
+    name: wUnits.length === 1 ? shortTitle(wUnits[0].title, true) : wUnits.length ? Z(`${wUnits.length} chapters: ${wUnits.map((u) => (shortTitle(u.title).match(/^[^·:]+/) || [''])[0].trim()).join(', ')}`, `${wUnits.length} 章：${wUnits.map((u) => (shortTitle(u.title).match(/^[^·:]+/) || [''])[0].trim()).join('、')}`) : (sess.book ? sess.book.title : '') };
   const W0 = local.wins || (local.wins = {}), mastered = [];
   { const fgNow = fixedForGood().good; W0.fgNew = Math.max(0, fgNow - (W0.fg || 0)); W0.fg = Math.max(W0.fg || 0, fgNow); W0.m100 = W0.m100 || {};
     if (sess.book && wUnits.length) { const mm = await bookMastery(sess.book).catch(() => null);
@@ -13310,7 +13315,7 @@ function renderSummary() {
         const st = local.extra.list.length < 3 ? addStars(2, 'extra', false) : 0;
         local.extra.list.push({ t: Date.now(), title: S.title || (LANG === 'zh' ? '額外練習' : 'Extra practice'), key: S.sharpenKey || '', mk: S.mode === 'mistakes' ? 1 : 0, st }); }
     }
-    local.sess = [...(local.sess || []), { t: Date.now(), ...(S.dev ? { dev: 1 } : {}), k: S.check ? 'check' : S.mode || '', b: S.book ? S.book.id : '', u: [...new Set(qs.map((q) => qUnit(q.id)[1]))], n: qs.length, p: pct, min: Math.max(1, Math.round((Date.now() - S.at) / 60000)), r: rushedSet(qs) ? 1 : 0, e: S.endedEarly ? 1 : 0, ts: S.test ? 1 : 0 }].slice(-400);
+    local.sess = [...(local.sess || []), { t: Date.now(), ...(S.dev ? { dev: 1 } : {}), ...(extraAt && Date.now() - extraAt < 3 * 3600e3 ? { x: 1 } : {}), k: S.check ? 'check' : S.mode || '', b: S.book ? S.book.id : '', u: [...new Set(qs.map((q) => qUnit(q.id)[1]))], n: qs.length, p: pct, min: Math.max(1, Math.round((Date.now() - S.at) / 60000)), r: rushedSet(qs) ? 1 : 0, e: S.endedEarly ? 1 : 0, ts: S.test ? 1 : 0 }].slice(-400);
     saveLocal();
   }
   const willMoment = !S.endedEarly && !S.momented && qs.length >= 1;
