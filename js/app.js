@@ -3276,7 +3276,7 @@ async function renderHome() {
         : Z(`Practice · Set ${nth(Math.round((c.pracVol || 0) * 3) + 1 + extra)}`, `練習 · 第 ${nth(Math.round((c.pracVol || 0) * 3) + 1 + extra)} 組`);
       const icon = k === 'test' || k === 'mixed' ? 'test' : k === 'check' || k === 'review' ? 'review' : k === 'mistakes' ? 'mistakes' : st.diff ? 'weak' : 'practise';
       const chk = k === 'test' ? { y: 'ctest', b: b.id, u: c.unit.id } : k === 'mixed' ? { y: 'mm', b: b.id, us: [c.unit.id] } : k === 'check' ? { y: 'check', b: b.id, us: [c.unit.id] }
-        : k === 'mistakes' ? { y: 'mk', n: mk, k: Math.min(3, c.open || 1), b: b.id, u: c.unit.id } : k === 'review' ? { y: 'rvu', b: b.id, u: c.unit.id } : { y: 'log', b: b.id, us: [c.unit.id] };
+        : k === 'mistakes' ? { y: 'mk', n: mk, k: Math.min(3, c.open || 1), q: Math.max(1, Math.min(30, c.open || 3)), b: b.id, u: c.unit.id } : k === 'review' ? { y: 'rvu', b: b.id, u: c.unit.id } : { y: 'log', b: b.id, us: [c.unit.id] };
       // 8 Dec 2026: the time on the task is worked out from the same number of questions the set will have
       const nQ = k === 'check' ? 6 : k === 'review' ? Math.max(1, Math.min(10, c.due || 10)) : k === 'mistakes' ? Math.max(1, Math.min(30, c.open || 3)) : k === 'practise' ? 10 : 0;
             const o = { key: `n:${kb}`, icon, kk: k, ...(nQ ? { mins: stepMins(nQ, k === 'review' ? 'rv' : 'q') } : k === 'test' ? { mins: ctMins(1) } : {}), /* 10 Dec 2026: a chapter test takes its real time in tonight's plan (it was a 13-min set) */ t: shortTitle(c.unit.title, true), s: `${bookSubj(b, books)} · ${lab}`, s0: tt ? Z(`${bookSubj(b, books)} · for your ${tt.x.name} · ${leftText(tt.left)}`, `${bookSubj(b, books)} · 為「${tt.x.name}」準備 · ${leftText(tt.left)}`) : Z(`${bookSubj(b, books)} · getting ahead`, `${bookSubj(b, books)} · 預早準備`),
@@ -3565,7 +3565,10 @@ async function renderHome() {
     if (pops.length) homeOffer(3, () => { pops.forEach((x) => { x._p.shown = 1; }); saveLocal(); progressPop(pops); }); }
   // the most stars a step can earn (same rules as awardSession and friends): shown so children know what's up for grabs
   const maxStars = (x) => { if (!starsOn()) return 0; if (x.maxS) return x.maxS; const c = x.chk || {};
-    return { log: 2, learn: 1, mk: (c.k || 1) + 2, rv: 3, lv: 2, dict: 2, wr: 3, ctest: 3, mm: 2 }[c.y] || 0; };
+    // 10 Dec 2026 (Alicia: "up to 5" but got 4): the most a task can really earn, by the same rules as the stars given after it —
+    // a finished set +1, 80%+ on 5 or more questions +1, each mistake fixed +1, today's reviews +1, a passed chapter test +3
+    const n = c.y === 'mk' ? Math.max(1, c.q || c.k || 1) : 10, setS = (q) => (q >= 3 ? 1 : 0) + (q >= 5 ? 1 : 0);
+    return { log: 2, learn: 1, mk: n + setS(n), rv: 3, lv: 2, dict: 2, wr: 3, ctest: 5, mm: 2, check: 2 }[c.y] || 0; };
   // the bar: where you are now (coloured by how strong it is) and, striped green with a "+N" chip, what this step adds
   const impBar = (from, to, max, down) => { const a = Math.round((100 * Math.min(from, to)) / max), b = Math.round((100 * Math.max(from, to)) / max);
     return `<i class="ms-imp-bar" aria-hidden="true"><b style="width:${a}%"></b><em style="left:${a}%;width:${Math.max(2, b - a)}%"></em></i>`; };
