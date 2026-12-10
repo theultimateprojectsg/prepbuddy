@@ -3297,7 +3297,7 @@ async function renderHome() {
         : k === 'mixed' ? Z(`Mock exam · ${(g0.mixed || 0) + 1 + extra} of ${Math.max(2, (g0.mixed || 0) + 1 + extra)}`, `模擬考試 · ${(g0.mixed || 0) + 1 + extra} / ${Math.max(2, (g0.mixed || 0) + 1 + extra)}`)
         : k === 'mistakes' ? Z(`Fix mistakes · ${c.open || 1} question${(c.open || 1) === 1 ? '' : 's'}`, `改正錯題 · ${c.open || 1} 題`)
         : k === 'check' ? Z('Quick check', '快速檢查') : k === 'review' ? Z(`Review · ${c.due || 10} question${c.due === 1 ? '' : 's'}`, `溫習 · ${c.due || 10} 題`)
-        : st.retest ? (c.lastPct != null ? Z(`Practice · Then retake test (last ${c.lastPct}%)`, `練習 · 然後重考（上次 ${c.lastPct}%）`) : Z('Practice · Then retake test', '練習 · 然後重考')) : st.gate ? Z('Practice · Extra set: aim for 7 of 10', '練習 · 額外一組：目標答對 7/10') // 10 Dec 2026: below 70% before the chapter test
+        : st.retest ? (c.lastPct != null ? Z(`Practice · Then retake (last ${c.lastPct}%)`, `練習 · 然後重考（上次 ${c.lastPct}%）`) : Z('Practice · Then retake test', '練習 · 然後重考')) : st.gate ? Z('Practice · Extra set: aim for 7 of 10', '練習 · 額外一組：目標答對 7/10') // 10 Dec 2026: below 70% before the chapter test
         : Z(`Practice · Set ${nth(setsFinished(b.id, c.unit.id) + 1 + extra)}`, `練習 · 第 ${nth(setsFinished(b.id, c.unit.id) + 1 + extra)} 組`);
       const icon = k === 'test' || k === 'mixed' ? 'test' : k === 'check' || k === 'review' ? 'review' : k === 'mistakes' ? 'mistakes' : st.diff ? 'weak' : 'practise';
       const chk = k === 'test' ? { y: 'ctest', b: b.id, u: c.unit.id } : k === 'mixed' ? { y: 'mm', b: b.id, us: [c.unit.id] } : k === 'check' ? { y: 'check', b: b.id, us: [c.unit.id] }
