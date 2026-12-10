@@ -6367,34 +6367,38 @@ function celebrate(won) {
   const st = starState(), rw = (st.rewards || []).filter((r) => r && r.cost);
   let goal = rw.find((r) => r.id === st.saving) || rw.filter((r) => r.cost > st.bal).sort((x, y) => x.cost - y.cost)[0] || null;
   const was = Math.max(0, st.bal - (won.n || 0));
-  // the reward card: the one the child is saving for (or the cheapest they can't get yet). "Change" lets them pick another.
-  const goalHTML = (g, anim) => !g ? `<span>${ST('You have', '你現在有')} <b>${st.bal}</b> ${starSVG(18)}</span>` : `<div class="sc2-goal"><span class="sc2-gi">${esc(g.icon || '🎁')}</span><div><b>${st.bal >= g.cost ? ST(`You can get ${g.name}!`, `可以換「${g.name}」了！`) : ST(`${g.cost - st.bal} more to ${g.name}`, `再儲 ${g.cost - st.bal} 粒換「${g.name}」`)}</b>
-      <div class="sc2-bar"><i style="width:${Math.min(100, Math.round(100 * (anim ? was : st.bal) / g.cost))}%" data-to="${Math.min(100, Math.round(100 * st.bal / g.cost))}"></i></div><small>${starSVG(13)} ${st.bal} / ${g.cost}${st.saving === g.id ? ` · ${ST('Saving for this', '正在儲')}` : ''}</small></div>
-      ${rw.length > 1 ? `<button class="btn-sm quiet sc2-chg" id="sc-chg">${ST('Change', '更改')}</button>` : ''}</div>`;
-  const pickHTML = () => `<div class="sc2-pick"><small>${ST('Which reward are you saving for?', '你想儲星換甚麼？')}</small><div>${rw.map((r) => `<button class="${(goal && goal.id === r.id) ? 'on' : ''}" data-pick="${esc(r.id)}"><i>${esc(r.icon || '🎁')}</i><span>${esc(r.name)}</span><em>${starSVG(12)} ${r.cost}</em></button>`).join('')}</div></div>`;
+  // the reward row: the one the child is saving for (or the cheapest they can't get yet). The pencil lets them pick another.
+  const PEN = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg>';
+  const SHOP = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>';
+  const goalHTML = (g, anim) => !g ? `<span class="sc3-ic">${starSVG(20)}</span><div class="sc3-t"><b>${ST('Stars to spend', '可用的星星')}</b></div><span class="sc3-pl">${starSVG(13)} ${st.bal}</span>`
+    : `<span class="sc3-ic">${esc(g.icon || '🎁')}</span><div class="sc3-t"><span class="sc3-lb">${st.bal >= g.cost ? ST('Ready to get!', '可以換了！') : st.saving === g.id ? ST('Saving for', '正在儲') : ST('Next reward', '下一個獎勵')}</span><b data-raw>${esc(g.name)}</b>
+      <span class="sc3-bw"><i class="sc3-bar"><b style="width:${Math.min(100, Math.round(100 * (anim ? was : st.bal) / g.cost))}%" data-to="${Math.min(100, Math.round(100 * st.bal / g.cost))}"></b></i><small>${Math.min(st.bal, g.cost)} / ${g.cost}</small></span></div>
+      <div class="sc3-side">${rw.length > 1 ? `<button class="pbtn ic sc3-ib" id="sc-chg" aria-label="${ST('Change reward', '更改獎勵')}" title="${ST('Change reward', '更改獎勵')}">${PEN}</button>` : ''}</div>`;
+  const pickHTML = () => `<span class="sc3-lb">${ST('Which reward are you saving for?', '你想儲星換甚麼？')}</span><div>${rw.map((r) => `<button class="${(goal && goal.id === r.id) ? 'on' : ''}" data-pick="${esc(r.id)}"><i>${esc(r.icon || '🎁')}</i><span data-raw>${esc(r.name)}</span><em>${starSVG(12)} ${r.cost}</em></button>`).join('')}</div>`;
   const rays = Array.from({ length: 12 }, (_, i) => `<i style="transform:rotate(${i * 30}deg)"></i>`).join('');
   const fly = Array.from({ length: Math.min(8, Math.max(3, won.n || 3)) }, (_, i) => `<span style="--a:${-70 + i * (140 / Math.max(1, Math.min(8, Math.max(3, won.n || 3)) - 1))}deg;--d:${(0.15 + i * 0.06).toFixed(2)}s">${starSVG(18)}</span>`).join('');
-  box.innerHTML = `<div class="confetti" aria-hidden="true">${conf}</div><div class="cdlg sc-card sc2" role="dialog" aria-modal="true" aria-labelledby="sc-t" data-raw>
-    <div class="sc2-top"><div class="sc2-rays" aria-hidden="true">${rays}</div><div class="sc2-fly" aria-hidden="true">${fly}</div>
-      <div class="sc2-star" aria-hidden="true">${starSVG(92)}</div><div class="sc2-bud" aria-hidden="true">${buddySVG('happy', 58)}</div></div>
-    ${won.n ? `<b id="sc-t" class="sc-big sc2-big"><span>+<span id="sc-n">0</span></span> ${ST(won.n === 1 ? 'star' : 'stars', '粒星')}</b>` : `<b id="sc-t" class="sc-big sc2-big">${ST('Great work!', '做得好！')}</b>`}
-    ${won.lines.length ? `<div class="sc2-lines">${won.lines.map(([l, k]) => `<div><span class="sc2-ic">${starSVG(16)}</span><span>${esc(l)}</span><b>+${k}</b></div>`).join('')}</div>` : ''}
-    ${won.badges.length > 2 ? `<div class="sc2-badges"><small>${ST(`${won.badges.length} new badges!`, `${won.badges.length} 個新徽章！`)}</small><div>${won.badges.map((b) => `<span title="${esc(ST(b.den, b.dzh))}"><i>${b.icon}</i><b>${esc(ST(b.en, b.zh))}</b><em>+${b.stars} ★</em></span>`).join('')}</div></div>`
-      : won.badges.map((b) => `<div class="sc-badge"><span>${b.icon}</span><div><small>${ST('New badge!', '新徽章！')}</small><b>${esc(ST(b.en, b.zh))}</b><span>${esc(ST(b.den, b.dzh))} · +${b.stars} ★</span></div></div>`).join('')}
-    ${won.capped ? `<p class="sc-cap">${ST('That’s all the stars for today. Come back tomorrow for more!', '今日的星星已經全部拿到，明天再來吧！')}</p>` : ''}
-    <div class="sc2-bal" id="sc-goal">${goalHTML(goal, true)}</div>
-    <div class="rd-row"><button class="btn ghost" id="sc-shop">${ST('Star shop', '星星商店')}</button><button class="btn" id="sc-ok">${ST('Yay!', '好呀！')}</button></div>
+  const rows = [
+    ...won.lines.map(([l, k]) => `<li class="sc3-r"><span class="sc3-ic">${starSVG(18)}</span><div class="sc3-t"><b>${esc(l)}</b></div><span class="sc3-pl">+${k} ${starSVG(13)}</span></li>`),
+    ...won.badges.map((b) => `<li class="sc3-r"><span class="sc3-ic">${b.icon}</span><div class="sc3-t"><span class="sc3-lb">${ST('New badge', '新徽章')}</span><b>${esc(ST(b.en, b.zh))}</b><small>${esc(ST(b.den, b.dzh))}</small></div><span class="sc3-pl">+${b.stars} ${starSVG(13)}</span></li>`),
+    ...(won.capped ? [`<li class="sc3-r"><span class="sc3-ic">${starSVG(18)}</span><div class="sc3-t"><small>${ST('That’s all the stars for today. Come back tomorrow for more!', '今日的星星已經全部拿到，明天再來吧！')}</small></div></li>`] : [])];
+  box.innerHTML = `<div class="confetti" aria-hidden="true">${conf}</div><div class="cdlg sc3" role="dialog" aria-modal="true" aria-labelledby="sc-t" data-raw>
+    <div class="sc3-top"><div class="sc2-rays" aria-hidden="true">${rays}</div><div class="sc2-fly" aria-hidden="true">${fly}</div>
+      <div class="sc3-ics"><button class="pbtn ic sc3-ib" id="sc-shop" aria-label="${ST('Star shop', '星星商店')}" title="${ST('Star shop', '星星商店')}">${SHOP}</button><button class="pbtn ic sc3-ib" id="sc-x" aria-label="${ST('Close', '關閉')}">✕</button></div>
+      <div class="sc2-star sc3-star" aria-hidden="true">${starSVG(64)}</div>
+      ${won.n ? `<b id="sc-t" class="sc3-big">+<span id="sc-n">0</span> ${ST(won.n === 1 ? 'star' : 'stars', '粒星')}</b>` : `<b id="sc-t" class="sc3-big">${ST('Great work!', '做得好！')}</b>`}</div>
+    <div class="sc3-body"><ul class="sc3-list">${rows.join('')}<li class="sc3-r" id="sc-goal">${goalHTML(goal, true)}</li></ul>
+    <button class="btn" id="sc-ok">${ST('Yay!', '好呀！')}</button></div>
   </div>`;
   // count the stars up and fill the bar towards the reward
   setTimeout(() => { const n = box.querySelector('#sc-n'); if (n && won.n) { let k = 0; const step = () => { k++; n.textContent = k; if (k < won.n) setTimeout(step, Math.max(60, 400 / won.n)); }; step(); }
-    const bar = box.querySelector('.sc2-bar i'); if (bar) bar.style.width = bar.dataset.to + '%'; }, 450);
+    const bar = box.querySelector('.sc3-bar b'); if (bar) bar.style.width = bar.dataset.to + '%'; }, 450);
   document.body.appendChild(box);
   const gbox = box.querySelector('#sc-goal');
-  const wireGoal = () => { const c = gbox.querySelector('#sc-chg'); if (c) c.onclick = () => { gbox.innerHTML = pickHTML();
-    gbox.querySelectorAll('[data-pick]').forEach((b) => (b.onclick = () => { st.saving = b.dataset.pick; saveLocal(); goal = rw.find((r) => r.id === st.saving); gbox.innerHTML = goalHTML(goal); wireGoal(); })); }; };
+  const wireGoal = () => { const c = gbox.querySelector('#sc-chg'); if (c) c.onclick = () => { gbox.className = 'sc3-pick'; gbox.innerHTML = pickHTML();
+    gbox.querySelectorAll('[data-pick]').forEach((b) => (b.onclick = () => { st.saving = b.dataset.pick; saveLocal(); goal = rw.find((r) => r.id === st.saving); gbox.className = 'sc3-r'; gbox.innerHTML = goalHTML(goal); wireGoal(); })); }; };
   if (gbox) wireGoal();
   const close = () => box.remove();
-  box.querySelector('#sc-ok').onclick = close;
+  box.querySelector('#sc-ok').onclick = close; box.querySelector('#sc-x').onclick = close;
   box.querySelector('#sc-shop').onclick = () => { close(); go({ name: 'stars' }); };
   box.onclick = (e) => { if (e.target === box) close(); };
   box.querySelector('#sc-ok').focus();
