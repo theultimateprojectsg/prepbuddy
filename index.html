@@ -6569,6 +6569,22 @@ main.pv[data-view="progress"]:not(.pdash) .pv-topb{display:none!important}
 .tqc-more3 .tqc-mh{font:800 12px var(--ui);letter-spacing:.04em;text-transform:uppercase;color:#8A6400}
 .tqc-more3 .tq-c.tq-c2{padding:14px!important;gap:8px!important;border-radius:18px;box-shadow:0 3px 0 #EAD9AE}
 .cs3-in{margin:6px 0 0;padding-top:8px;border-top:1px dashed #E9D7A8;font:600 12.5px var(--ui);color:#8A6400}
+/* DEV button and pop-up (developer mode only) */
+.dev-fab{position:fixed;left:12px;bottom:84px;z-index:950;display:flex;align-items:center;gap:5px;height:40px;padding:0 12px 0 10px;border-radius:999px;border:1.5px dashed #26357A;background:#FFFBF2;color:#26357A;font:800 12px var(--ui);letter-spacing:.06em;box-shadow:0 4px 14px rgba(30,42,90,.18);cursor:pointer;opacity:.9}
+.dev-fab.on{background:#26357A;color:#fff;opacity:1}
+@media (min-width:1024px){.dev-fab{left:auto;right:28px;bottom:96px}}
+.dev-panel{position:fixed;left:12px;bottom:132px;z-index:951;width:min(340px,calc(100vw - 24px));max-height:calc(100vh - 170px);overflow:auto;background:#FFF8E8;background-image:radial-gradient(#F1E2BE 1.1px,transparent 1.2px);background-size:18px 18px;border:1.5px solid #EFD9A6;border-radius:20px;box-shadow:0 5px 0 #E3CE95,0 18px 44px rgba(30,42,90,.25);padding:12px 14px 14px;display:flex;flex-direction:column;gap:10px}
+@media (min-width:1024px){.dev-panel{left:auto;right:28px;bottom:146px}}
+.dv-h{display:flex;justify-content:space-between;align-items:center}.dv-h b{font:800 16px var(--ui);color:var(--ink)}
+.dv-x{width:32px;height:32px;border-radius:50%;border:1.5px solid #EFD9A6;background:#fff;cursor:pointer;font-size:14px}
+.dv-row{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border:1.5px solid #EFD9A6;border-radius:14px;padding:8px 10px}
+.dv-row span{display:flex;flex-direction:column;gap:1px;min-width:0}.dv-row b{font:700 13.5px var(--ui)}.dv-row small{font:500 11.5px var(--ui);color:#7A84A8}
+.dv-sec small{display:block;font:800 11.5px var(--ui);letter-spacing:.05em;text-transform:uppercase;color:#8A6400;margin:0 0 6px 2px}
+.dv-btns{display:flex;flex-wrap:wrap;gap:6px}
+.dv-btns .pbtn.on{border-color:#26357A;background:#26357A;color:#fff}
+.dv-btns .pbtn.danger{color:#B03A33;border-color:#F3B9B2;box-shadow:0 2px 0 #F7D8D4}
+.dv-off{align-self:center;border:0;background:none;font:700 12.5px var(--ui);color:#7A84A8;cursor:pointer;padding:4px}
+.dv-offrow{justify-content:center;padding-top:6px;border-top:1px dashed #E9D7A8}
 </style>
 </head>
 <body>

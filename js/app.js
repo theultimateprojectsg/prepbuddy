@@ -4962,8 +4962,7 @@ function renderSettings(sec) {
   if (document.getElementById('srestore')) document.getElementById('srestore').onchange = async (e) => { const f = e.target.files[0]; if (!f) return; try { await restoreFile(f); } catch (err) { toast(err.message); } e.target.value = ''; };
   { const sp = document.getElementById('splans'); if (sp) sp.onclick = () => go({ name: 'plans' }); }
   $app.querySelectorAll('[data-pv]').forEach((b) => (b.onclick = () => { local.planPreview = b.dataset.pv; saveLocal(); renderSettings(sec); renderTabs(); }));
-  { const dd = document.getElementById('devDraw'); if (dd) dd.onclick = async () => { const bs = await getBooks(); const b = bs.find((x) => /math/i.test(x.subject || x.title)) || bs[0]; if (!b) return toast('Add a maths book first');
-    const qs = gridDemo().map((q) => ({ ...q, id: `${b.id}:${b.units[0].id}:${q.id}`, section: b.units[0].title })); S = newSession({ title: 'Drawing questions', mode: 'practice', qs, target: qs.length, book: b, units: [b.units[0]] }); renderQuestion(); }; }
+  { const dd = document.getElementById('devDraw'); if (dd) dd.onclick = devDrawDemo; }
   $app.querySelectorAll('[data-devskip]').forEach((b) => (b.onclick = () => devSkip(+b.dataset.devskip)));
   { const cl = document.getElementById('sdevclear'); if (cl) cl.onclick = async () => { if (await confirmLeave({ title: 'Clear this child’s progress?', body: 'All practice, tests, mistakes, stars and plans go. Books, settings and sign-in stay.', stay: 'Cancel', leave: 'Clear progress' })) devClearProgress(); }; }
   { const fr = document.getElementById('sdevfresh'); if (fr) fr.onclick = async () => { if (await confirmLeave({ title: 'Start fresh as a test family?', body: 'Everything on this device is deleted, then a ready-made family is set up.', stay: 'Cancel', leave: 'Start fresh' })) devQuickSetup(); }; }
@@ -13636,3 +13635,45 @@ if (DEV) window.__pbStart = (props) => { S = newSession(Object.assign({ title: '
 
 
 
+
+// 10 Dec 2026 (Philip): a floating DEV button (like Buddy's) that opens every developer option in one pop-up,
+// so testing doesn't need a trip to Settings. Only on devices in developer mode.
+async function devDrawDemo() { const bs = await getBooks(); const b = bs.find((x) => /math/i.test(x.subject || x.title)) || bs[0]; if (!b) return toast('Add a maths book first');
+  const qs = gridDemo().map((q) => ({ ...q, id: `${b.id}:${b.units[0].id}:${q.id}`, section: b.units[0].title })); S = newSession({ title: 'Drawing questions', mode: 'practice', qs, target: qs.length, book: b, units: [b.units[0]] }); renderQuestion(); }
+if (DEV) {
+  const fab = document.createElement('button'); fab.id = 'devFab'; fab.className = 'dev-fab'; fab.type = 'button'; fab.setAttribute('aria-label', 'Developer options');
+  fab.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3.6 17.2a1.6 1.6 0 0 0 2.3 2.3l5.7-5.7a4 4 0 0 0 5.2-5.4l-2.4 2.4-2.2-.4-.4-2.2 2.4-2.4z"/></svg><b>DEV</b>';
+  let panel = null;
+  const sw = (id, on, label, note) => `<div class="dv-row"><span><b>${label}</b><small>${note}</small></span><button class="switch ${on ? 'on' : ''}" data-dvsw="${id}" role="switch" aria-checked="${on}" aria-label="${label}"><i></i></button></div>`;
+  const close = () => { if (panel) panel.remove(); panel = null; fab.classList.remove('on'); };
+  const open = () => {
+    panel = document.createElement('div'); panel.className = 'dev-panel'; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Developer options');
+    panel.innerHTML = `<div class="dv-h"><b>Developer options</b><button class="dv-x" aria-label="Close">✕</button></div>
+      ${sw('showans', showAns(), 'Show answers', 'Right option and mark scheme on every question')}
+      ${sw('devpass', showPass(), 'Finish-at buttons', '60 · 80 · 100% finish a set in one tap')}
+      ${sw('norush', !rushOff(), '“Too fast” check', 'Off lets quick sets count for testing')}
+      <div class="dv-sec"><small>Skip ahead (changes saved data)</small><div class="dv-btns">${[1, 3, 7].map((n) => `<button class="pbtn" data-dvskip="${n}">+${n} day${n > 1 ? 's' : ''}</button>`).join('')}</div></div>
+      <div class="dv-sec"><small>Look</small><div class="dv-btns">${[['', 'Auto'], ['jr', 'Junior'], ['sr', 'Senior']].map(([k, l]) => `<button class="pbtn ${(local.look || '') === k ? 'on' : ''}" data-look="${k}">${l}</button>`).join('')}</div></div>
+      <div class="dv-sec"><small>Try</small><div class="dv-btns"><button class="pbtn" data-dv="draw">Drawing questions</button><button class="pbtn" data-dv="settings">All settings</button></div></div>
+      <div class="dv-sec"><small>Reset</small><div class="dv-btns"><button class="pbtn danger" data-dv="clear">Clear progress</button><button class="pbtn danger" data-dv="fresh">Fresh test family</button></div></div>
+      <div class="dv-btns dv-offrow"><button class="pbtn" data-dv="off">⏻ Turn developer mode off</button></div>`;
+    document.body.appendChild(panel); fab.classList.add('on');
+    panel.querySelector('.dv-x').onclick = close;
+    panel.querySelectorAll('[data-dvsw]').forEach((b) => (b.onclick = () => { const k = b.dataset.dvsw, key = `pb.${k}`;
+      const on = k === 'norush' ? rushOff() : k === 'showans' ? !showAns() : !showPass(); // norush: the switch shows the check, so on = not skipped
+      try { localStorage.setItem(key, on ? (k === 'norush' ? '0' : '1') : (k === 'norush' ? '1' : '0')); } catch (e) {}
+      const now = k === 'norush' ? !rushOff() : k === 'showans' ? showAns() : showPass(); b.classList.toggle('on', now); b.setAttribute('aria-checked', String(now));
+      toast(`${b.getAttribute('aria-label')}: ${now ? 'on' : 'off'}`); if (S && k !== 'norush') renderQuestion(); }));
+    panel.querySelectorAll('[data-dvskip]').forEach((b) => (b.onclick = () => { close(); devSkip(+b.dataset.dvskip); }));
+    panel.querySelectorAll('[data-dv]').forEach((b) => (b.onclick = async () => { const a = b.dataset.dv; close();
+      if (a === 'draw') devDrawDemo();
+      else if (a === 'settings') go({ name: 'settings' });
+      else if (a === 'clear') { if (await confirmLeave({ title: 'Clear this child’s progress?', body: 'All practice, tests, mistakes, stars and plans go. Books, settings and sign-in stay.', stay: 'Cancel', leave: 'Clear progress' })) devClearProgress(); }
+      else if (a === 'fresh') { if (await confirmLeave({ title: 'Start fresh as a test family?', body: 'Everything on this device is deleted, then a ready-made family is set up.', stay: 'Cancel', leave: 'Start fresh' })) devQuickSetup(); }
+      else if (a === 'off') { if (await confirmLeave({ title: 'Turn developer mode off?', body: 'The DEV button and developer switches go away on this device.', stay: 'Keep it on', leave: 'Turn off' })) { try { localStorage.setItem('pb.dev', '0'); } catch (e) {} location.reload(); } } }));
+  };
+  fab.onclick = () => (panel ? close() : open());
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && panel) close(); });
+  document.addEventListener('click', (e) => { if (panel && !panel.contains(e.target) && !fab.contains(e.target) && !e.target.closest('.cdlg-wrap')) close(); }, true);
+  const add = () => document.body.appendChild(fab); if (document.body) add(); else addEventListener('DOMContentLoaded', add);
+}
