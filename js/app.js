@@ -989,12 +989,12 @@ async function stepPreview(book, c, step) {
   return new Promise((resolve) => {
     const name = shortTitle(c.unit.title, true); // 10 Dec 2026 (Alicia): full chapter names, never cut
     const rvN = step.kind === 'review' ? dueN : 0;
-    const K = { practise: [step.diff ? PT('Harder questions', '較深題目') : PT('Practice', '練習'), 10], mistakes: [PT('Fixing mistakes', '改正錯題'), Math.min(30, c.open || 3)],
+    const K = { practise: [step.diff ? PT('Harder questions', '較深題目') : PT('Practice', '練習'), 10], mistakes: [PT('Fixing mistakes', '改正錯題'), Math.min(30, c.open || 3)], learn: [PT('Lesson', '課堂'), 0],
       check: [PT('“Still there?” check', '「還記得嗎？」檢查'), 6], review: [PT('Review', '溫習'), Math.max(1, Math.min(10, rvN || c.due || 10))] }[step.kind] || [PT('Practice', '練習'), 10];
     const n = K[1], mins = stepMins(n, step.kind === 'review' ? 'rv' : 'q');
     const what = step.kind === 'review' ? PT(`${n} question${n === 1 ? '' : 's'} from this chapter, due back today`, `這一章今天到期的 ${n} 題`)
       : PT(`${n} question${n === 1 ? '' : 's'} · about ${mins} min`, `${n} 題 · 約 ${mins} 分鐘`);
-    const look = { practise: step.diff ? ['💪', 'hard'] : ['✏️', 'prac'], mistakes: ['🔧', 'fix'], check: ['🔁', 'chk'], review: ['🗓️', 'rev'] }[step.kind] || ['✏️', 'prac'];
+    const look = { learn: ['📖', 'prac'], practise: step.diff ? ['💪', 'hard'] : ['✏️', 'prac'], mistakes: ['🔧', 'fix'], check: ['🔁', 'chk'], review: ['🗓️', 'rev'] }[step.kind] || ['✏️', 'prac'];
     // 8 Dec 2026 (Alicia): a quick multiple-choice set for a review on the phone (P1–P2 already get multiple choice)
     const quickOK = false; // 8 Dec 2026 (Alicia): quick multiple choice lives only on Practice → Quick quiz, not on plan or chapter sets
     const box = document.createElement('div'); box.className = 'cdlg-wrap';
@@ -1003,9 +1003,9 @@ async function stepPreview(book, c, step) {
     const pill = book.subject ? `<span class="rc-subj" style="background:${coverColour(book)}">${esc(subj(book.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths'))}</span>` : '';
     const tp = known.topic.includes(':') ? known.topic.split(':').slice(1).join(':').trim() : '';
     const say = { practise: step.diff ? PT('Ready for a stretch? These are harder questions.', '準備好挑戰了嗎？這些是較深的題目。') : tp && LANG !== 'zh' ? `Let’s practise ${tp.replace(/[.!]$/, '')}!` : PT('Let’s practise this chapter!', '一起練習這一章！'),
-      mistakes: PT('Let’s fix the ones you missed.', '一起改正答錯的題目。'), check: PT('Quick check: do you still remember it?', '快速檢查：你還記得嗎？'), review: PT('These questions are due back today. Answer them again so they stick.', '這些題目今天到期。再答一次，記得更牢。') }[step.kind] || PT('Let’s practise this chapter!', '一起練習這一章！');
+      learn: PT('Let’s go over the key ideas first, step by step.', '先一步一步看看重點。'), mistakes: PT('Let’s fix the ones you missed.', '一起改正答錯的題目。'), check: PT('Quick check: do you still remember it?', '快速檢查：你還記得嗎？'), review: PT('These questions are due back today. Answer them again so they stick.', '這些題目今天到期。再答一次，記得更牢。') }[step.kind] || PT('Let’s practise this chapter!', '一起練習這一章！');
     // facts as one tidy stat bar: big value, small label underneath
-    const stats = [step.kind === 'practise' || !step.kind ? [MARKS().set, PT('marks', '分')] : [n, PT('questions', '題')], [`~${mins}`, PT('minutes', '分鐘')], ...(info.setOf ? [[info.setOf.replace(' of ', '/'), (info.setLbl || PT('Set', '第')).toLowerCase()]] : []),
+    const stats = step.kind === 'learn' ? [['📖', PT('key ideas, step by step', '一步一步學重點')], [`~${LESSON_MIN}`, PT('minutes', '分鐘')]] : [step.kind === 'practise' || !step.kind ? [MARKS().set, PT('marks', '分')] : [n, PT('questions', '題')], [`~${mins}`, PT('minutes', '分鐘')], ...(info.setOf ? [[info.setOf.replace(' of ', '/'), (info.setLbl || PT('Set', '第')).toLowerCase()]] : []),
       ...(step.kind === 'practise' ? [[`<span class="un3-lv lv${step.diff ? 3 : lv}">${[1, 2, 3, 4].map((k) => `<i class="${k <= (step.diff ? 3 : lv) ? 'on' : ''}"></i>`).join('')}</span>${step.diff ? '3–4' : lv}`, PT('level', '程度')]] : [])];
     const pills = `<div class="un3-stats">${stats.map(([v, l]) => `<div><b>${v}</b><small>${l}</small></div>`).join('')}</div>`;
     box.innerHTML = `<div class="cdlg upnext un3 un-${look[1]}" role="dialog" aria-modal="true" aria-labelledby="un-t">
@@ -1035,6 +1035,7 @@ async function boostSession(book, c0 = null, step0 = null, plan = false, testId 
   if (!c) return toast(PT('Every chapter is at 100%. Keep up your reviews!', '每一章都到 100% 了，記得繼續溫習！'));
   const step = step0 || masterySteps({ ...m, chapters: [c] })[0] || { kind: 'practise' };
   if (!noPreview && step.kind !== 'test' && step.kind !== 'mixed' && !(await stepPreview(book, c, step))) return;
+  if (step.kind === 'learn') return go({ name: 'learn', bookId: book.id, unitId: c.unit.id }); // 11 Dec 2026: the lesson the step names, not a practice set
   if (!plan) boostAt = Date.now(); boostTest = testId ? { id: testId, at: Date.now() } : null; boostScope = scope ? { ...scope, at: Date.now() } : null; // timed from Start, not from the tap that opened 'Up next'
   // why, in plain words: where the chapter is and what this paper does for it (rules §2)
   const nm0 = shortTitle(c.unit.title), why = step.kind === 'test' ? (!(c.passes > 0) ? PT(`Practice on ${nm0} is done (${c.pct}%). Next, chapter tests: each one you pass adds up to 10%, taking it up to 80%.`, `「${nm0}」的練習完成了（${c.pct}%）。下一步是章節測驗：每次合格最多加 10%，最高到 80%。`)
