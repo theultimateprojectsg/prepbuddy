@@ -3271,7 +3271,9 @@ async function renderHome() {
         attr: `data-next="${esc(b.id)}|${esc(c.unit.id)}"`, chk,
         tag: tt ? ['test', Z(`${tt.x.name} · ${leftText(tt.left)}`, `「${tt.x.name}」· ${leftText(tt.left)}`)] : ['practise', Z(`${nm} · ${c.pct}%`, `${nm} · ${c.pct}%`)],
         why: Z(`${nm} is at ${c.pct}%. This is what moves it up next.`, `「${nm}」現在 ${c.pct}%。這一步最能令它進步。`) }; if (tt) o.tid = tt.x.id; return o; };
-  const mockCand = (q) => ({ key: `mm:${q.x.id}`, icon: 'test', tid: q.x.id, mins: 20, t: Z(`Mock exam for your ${q.x.name}`, `「${q.x.name}」模擬考試`), s: Z(`${bookSubj(q.book, books)} · for your ${q.x.name} · ${leftText(q.left)}`, `${bookSubj(q.book, books)} · 為「${q.x.name}」準備 · ${leftText(q.left)}`),
+  // 10 Dec 2026: a mock exam reads like the other tasks: the test's name, then "Mock exam · 1 of 3"
+  const mockN = (q) => (local.tests || []).filter((x) => x.b === q.book.id && (x.kind === 'paper' || x.kind === 'mini') && x.t >= (q.x.at || 0)).length + 1;
+  const mockCand = (q) => ({ key: `mm:${q.x.id}`, icon: 'test', tid: q.x.id, mins: 20, t: q.x.name, s: Z(`${bookSubj(q.book, books)} · Mock exam · ${mockN(q)} of ${Math.max(3, mockN(q))}`, `${bookSubj(q.book, books)} · 模擬考試 · ${mockN(q)} / ${Math.max(3, mockN(q))}`),
     attr: `data-mmgo="${esc(q.book.id)}|${esc(q.units.map((u) => u.id).join(','))}"`, chk: { y: 'mm', b: q.book.id }, tag: ['test', Z(`${q.x.name} · ${leftText(q.left)}`, `「${q.x.name}」· ${leftText(q.left)}`)], why: Z('A full practice paper, timed like the real one.', '一份完整的模擬試卷，像真的考試一樣限時。') });
   if (CAL) for (const T of CAL.tests) { const q = T.q, chs = T.chs.slice().sort((a, z) => a.pct - z.pct);
     if (T.mode === 'revise') { // revision week: a mock exam every other day, otherwise the weakest chapter's next step (mistakes, a check, a review)
