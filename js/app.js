@@ -1639,7 +1639,7 @@ function chapterLever(c) {
   // the brain's answer in the older shape: k = start / check / practise / test / retest / mixed / reviews
   const st = nextStep(c);
   if (!st) return { k: 'reviews', en: 'keeping it: reviews and a quick check now and then' };
-  const k = !c.done ? 'start' : st.kind === 'test' ? (c.passes ? 'retest' : 'test') : st.kind === 'mixed' ? 'mixed' : st.kind === 'check' ? 'check' : st.kind === 'review' ? 'reviews' : 'practise';
+  const k = st.kind === 'learn' ? 'lesson' : !c.done ? 'start' : st.kind === 'test' ? (c.passes ? 'retest' : 'test') : st.kind === 'mixed' ? 'mixed' : st.kind === 'check' ? 'check' : st.kind === 'review' ? 'reviews' : 'practise';
   return { k, en: st.text.charAt(0).toLowerCase() + st.text.slice(1) };
 }
 // Buddy sets things up (27 Nov, asked for by pilot parents): its reply can carry tests, dictations and a study reminder
@@ -1771,7 +1771,7 @@ function stepMins(n, kind) { return Math.max(2, Math.round((n * (PACE[kind] || P
 // A chapter test's size: [multiple-choice, written]. One chapter: 12 + 3 (P1–P2: 10 + 2); more chapters, more questions.
 function testSize(n) { return gradeBand() === 'p12' ? [Math.min(16, 8 + 2 * n), Math.min(4, 1 + n)] : [Math.min(20, 10 + 2 * n), Math.min(5, 2 + n)]; }
 function ctMins(nUnits) { const [a, b] = testSize(nUnits); return paperMinutes(a, b); } // the same time the test itself gives
-const PLAN_IC = { practise: 'practise', chapter_test: 'test', review: 'review', mistakes: 'mistakes', weak_topics: 'weak', mock_paper: 'test', dictation: 'dictation', writing: 'writing', speaking: 'speaking', homework: 'homework' };
+const PLAN_IC = { practise: 'practise', learn: 'learn', chapter_test: 'test', review: 'review', mistakes: 'mistakes', weak_topics: 'weak', mock_paper: 'test', dictation: 'dictation', writing: 'writing', speaking: 'speaking', homework: 'homework' };
 function todayPlan() { const P = local.bplan; return P && P.d === startOfToday() && (P.steps || []).length ? P : null; }
 function planStepDone(st) {
   if (st.action === 'mistakes' && !mistakesIn(st.bookId)) return true; // nothing left to fix there
@@ -1925,6 +1925,7 @@ async function runCoachAction(a) {
   if (book && units.length) pick = { bookId: book.id, ids: new Set(units.map((u) => u.id)) };
   switch (a.action) {
     case 'practise': if (book && units.length) return startUnits(book, units, Math.min(30, Math.max(5, Number(a.count) || sessionSize()))); break;
+    case 'learn': if (book && units.length) return go({ name: 'learn', bookId: book.id, unitId: units[0].id }); break; // 11 Dec 2026: Buddy can open a chapter's lesson
     case 'chapter_test': if (book && units.length) return startChapterTest(book, units); break;
     case 'review': return startReview('spaced', null, 10);
     case 'mistakes': return go({ name: 'mistakes' });
@@ -8274,7 +8275,7 @@ function testDayPlan(p, chs, aim = TEST_AIM, perDay = dayMins()) {
   const need = chs.slice().sort((a, b) => a.pct - b.pct).map((c) => {
     const st = nextStep(c), k = st ? st.kind : 'ok';
     const act = !st ? ['ok', PT('Keep it fresh', '保持'), () => startUnits(book, [c.unit], 5)]
-      : [k === 'test' || k === 'mixed' ? 'test' : k === 'review' || k === 'check' ? 'review' : 'practise', st.text, () => boostSession(book, c, st, true)];
+      : [k === 'learn' ? 'learn' : k === 'test' || k === 'mixed' ? 'test' : k === 'review' || k === 'check' ? 'review' : 'practise', st.text, () => boostSession(book, c, st, true)];
     return { c, act };
   });
   // the child's recent accuracy decides how much each step is likely to add (no history: 90%, what full practice needs)
@@ -11032,7 +11033,7 @@ async function testStep(x) {
   else if (left === 1) step = { icon: 'test', t: SCH('Practice test for tomorrow', '為明天做一次模擬測驗'), s: SCH('Timed, on all the test chapters', '限時，包括所有考試章節'), go: SCH('Start', '開始'), run: () => startChapterTest(book, units) };
   else {
     const st = nextStep(weakest); // the one brain (rules.md §5), for the test chapter furthest behind
-    if (st) step = { u: weakest.unit.id, icon: st.kind === 'test' || st.kind === 'mixed' ? 'test' : st.kind === 'check' || st.kind === 'review' ? 'review' : 'practise', t: st.text, s: SCH(`Your test chapter furthest behind, ${weakest.pct}% so far`, `最落後的考試章節，目前 ${weakest.pct}%`), go: SCH('Go', '開始'), run: () => boostSession(book, weakest, st, true) };
+    if (st) step = { u: weakest.unit.id, icon: st.kind === 'learn' ? 'learn' : st.kind === 'test' || st.kind === 'mixed' ? 'test' : st.kind === 'check' || st.kind === 'review' ? 'review' : 'practise', t: st.text, s: SCH(`Your test chapter furthest behind, ${weakest.pct}% so far`, `最落後的考試章節，目前 ${weakest.pct}%`), go: SCH('Go', '開始'), run: () => boostSession(book, weakest, st, true) };
     else step = { icon: 'review', t: SCH('Mixed practice on all test chapters', '所有考試章節混合練習'), s: SCH('You’re in good shape: keep it fresh', '準備得不錯，保持手感'), go: SCH('Practise', '練習'), run: () => startUnits(book, units, 10) };
   }
   return { x, book, units, left, ready, raw, cal, step, all };
@@ -13740,7 +13741,7 @@ async function fillSuggestion({ unitRef, qs, pct, missed, drillable, drill, agai
     const pickC = cs.map((c) => ({ c, st: nextStep(c) })).filter((x) => x.st).sort((a, z) => a.c.pct - z.c.pct)[0];
     if (pickC) { const st = pickC.st, k = st.kind;
       s = { t: st.text, why: Z(`${shortTitle(pickC.c.unit.title)} is at ${pickC.c.pct}%. This is what moves it up next.`, `「${shortTitle(pickC.c.unit.title)}」現在 ${pickC.c.pct}%。這一步最能令它進步。`),
-        go: k === 'test' ? Z('Start the test', '開始測驗') : k === 'mixed' ? Z('Start the paper', '開始試卷') : k === 'mistakes' ? Z('Fix them', '改正') : k === 'check' ? Z('Start the check', '開始檢查') : k === 'review' ? Z('Review', '溫習') : Z('Start', '開始'),
+        go: k === 'learn' ? Z('Start the lesson', '開始上課') : k === 'test' ? Z('Start the test', '開始測驗') : k === 'mixed' ? Z('Start the paper', '開始試卷') : k === 'mistakes' ? Z('Fix them', '改正') : k === 'check' ? Z('Start the check', '開始檢查') : k === 'review' ? Z('Review', '溫習') : Z('Start', '開始'),
         run: () => boostSession(book, pickC.c, st, true) };
       if (drillable.length && k !== 'mistakes') alt = { go: Z('Drill my weak spots', '針對弱項練習'), run: drill }; }
     else s = { t: Z('Great set. Keep it fresh', '做得好！保持記憶'), why: Z('Nothing to fix here. Come back for your reviews over the next few days and it will stick.', '沒有需要改正的地方。接下來幾天回來溫習，就會記得牢。'), go: Z('Back to Today', '返回今日'), run: () => go({ name: 'home' }) }; }
