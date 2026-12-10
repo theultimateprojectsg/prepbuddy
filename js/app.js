@@ -3949,7 +3949,7 @@ async function renderHome() {
   // 9 Dec 2026 (Alicia): a done task opens to show what was done: the set (or test) that ticked it, its score and time
   const doneStat = (x) => { const c = x.chk || {}, end = (x.doneAt || Date.now()) + 5000, at = (t) => new Date(t).toLocaleTimeString(LOCALE(), { hour: 'numeric', minute: '2-digit' });
     if (c.y === 'ctest' || c.y === 'mm') { const T = (local.tests || []).filter((y) => y.t >= M.at && y.t <= end && y.b === c.b && (c.y === 'ctest' ? y.kind === 'test' : y.kind === 'paper' || y.kind === 'mini')).pop();
-      return T ? { at: at(T.t), n: T.m, right: Math.round(T.g || 0), min: T.min } : x.doneAt ? { at: at(x.doneAt) } : null; }
+      return T ? { at: at(T.t), n: T.m, right: Math.round(T.g || 0), min: T.min, dev: T.dev } : x.doneAt ? { at: at(x.doneAt) } : null; }
     // 10 Dec 2026: the session that ticked THIS task: its own kind (a fix-mistakes set for a fix task, a practice set for a practice
     // task) on its own chapter, finished after the task was added and before it was ticked
     const from = c.from || M.at, unitOk = (y) => { const us = c.us || (c.u ? [c.u] : null); return !us || (y.u && y.u.some((u) => us.includes(u))); };
@@ -3957,13 +3957,13 @@ async function renderHome() {
       : c.y === 'mk' ? (y.k === 'mistakes' || y.k === 'retry' || y.k === 'drill') && (!c.b || y.b === c.b) && unitOk(y)
       : c.y === 'check' ? y.k === 'check' && y.b === c.b && unitOk(y)
       : y.b === c.b && !['mistakes', 'retry', 'drill', 'spaced', 'check', 'dse', 'mock'].includes(y.k) && unitOk(y))).pop();
-    return S ? { at: at(S.t), n: S.n, right: Math.round((S.n || 0) * (S.p || 0) / 100), min: S.min } : x.doneAt ? { at: at(x.doneAt) } : null; };
+    return S ? { at: at(S.t), n: S.n, right: Math.round((S.n || 0) * (S.p || 0) / 100), min: S.min, dev: S.dev } : x.doneAt ? { at: at(x.doneAt) } : null; };
   const nodeHTML = (x, k) => {
     const ms = maxStars(x), mn = jobMin(x); // 10 Dec 2026 (Alicia): stars show whenever the parent has them on, any grade
     if (x.done) { const R = doneStat(x), sj = (x.now && x.now.subj) || '', sub = String((x.now && x.now.s) || x.s || '').replace(/\s*·\s*in \d+ days?$|\s*·\s*tomorrow$/i, '');
       return `<li class="tq-n done${tqJust.has(x.key) ? ' just' : ''}" data-dkey="${esc(x.key)}" tabindex="0" role="button" aria-expanded="false">${tqJust.has(x.key) ? `<span class="tq-burst" aria-hidden="true">${'<i></i>'.repeat(10)}</span>` : ''}<span class="tq-dot">${ICON.check}</span><div class="tq-c"><div class="tq-dh"><b data-raw>${esc(cleanT(x.t))}</b><small>${Z('Done', '完成')}${ms ? ` · ⭐ ${ms}` : ''} ›</small></div>
         <div class="tq-dx">${sj || sub ? `<em data-raw>${esc([sj, sub].filter(Boolean).join(' · '))}</em>` : ''}
-          ${R && R.n ? `<div class="tq-dst"><span class="g"><b>${R.right} / ${R.n}</b><small>${Z('right', '答對')}</small></span>${R.min ? `<span><b>${R.min} min</b><small>${Z('time', '時間')}</small></span>` : ''}<span class="${R.n - R.right ? 'a' : 'g'}"><b>${R.n - R.right}</b><small>${Z('to fix', '要改正')}</small></span></div>` : ''}</div></div></li>`; }
+          ${R && R.n ? `<div class="tq-dst"><span class="g"><b>${R.right} / ${R.n}</b><small>${Z('right', '答對')}</small></span>${R.min ? `<span><b>${R.min} min${R.dev ? '*' : ''}</b><small>${Z('time', '時間')}</small></span>` : ''}<span class="${R.n - R.right ? 'a' : 'g'}"><b>${R.n - R.right}</b><small>${Z('to fix', '要改正')}</small></span></div>` : ''}</div></div></li>`; }
     if (!x.now) return '';
     const now = k === firstOpen;
     // every open task carries both looks; tapping one opens it up (CSS swaps the small and big parts)
@@ -6055,7 +6055,7 @@ function devFinish(rate, perUnit = null) { // perUnit: { unitId: rate } (testing
   while (target > 0) { const u = us.filter((x) => x.g.length).sort((a, b) => (b.r * b.tot - b.got) - (a.r * a.tot - a.got))[0]; if (!u) break;
     const want = u.r * u.tot - u.got; u.g.sort((a, b) => Math.abs(mk(a) - want) - Math.abs(mk(b) - want)); const k = u.g.shift();
     rightSet.add(k); u.got += mk(k); target -= mk(k); }
-  const t0 = Date.now() - (ks.length + 1) * 15000; S.at = Math.min(S.at || t0, t0 - 15000); S.times = S.times || [];
+  const t0 = Date.now() - (ks.length + 1) * 15000; S.at = Math.min(S.at || t0, t0 - 15000); S.times = S.times || []; S.dev = 1; // its time is made up (15 s an answer)
   for (const k of ks) {
     const q = S.qs[k], right = rightSet.has(k), m = marksOf(q); S.i = k;
     if (choiceType(q)) S.answers[k] = right ? q.correct_option : 'ABCD'.split('').find((L) => L !== q.correct_option);
@@ -13253,7 +13253,7 @@ function renderSummary() {
     S.recorded = true;
     const per = {};
     qs.forEach((q, k) => { const key = qUnit(q.id).join(':'); const r = per[key] || (per[key] = [0, 0, 0, 0]); r[0] += S.got[k] || 0; r[1] += marksOf(q); r[2] += q.level || 2; r[3] += 1; }); // [got, marks, level total, questions]
-    local.tests = [...(local.tests || []), { t: Date.now(), per, kind: S.mode === 'mock' ? 'mini' : S.test ? 'test' : 'paper', title: S.title, b: S.book ? S.book.id : '', g: got, m: total, nt: S.deadline ? 0 : 1, x: S.extra || 0, min: Math.max(1, Math.round(((S.examEnd || Date.now()) - S.at) / 60000)) }].slice(-300); saveLocal();
+    local.tests = [...(local.tests || []), { t: Date.now(), ...(S.dev ? { dev: 1 } : {}), per, kind: S.mode === 'mock' ? 'mini' : S.test ? 'test' : 'paper', title: S.title, b: S.book ? S.book.id : '', g: got, m: total, nt: S.deadline ? 0 : 1, x: S.extra || 0, min: Math.max(1, Math.round(((S.examEnd || Date.now()) - S.at) / 60000)) }].slice(-300); saveLocal();
   }
   if (S.ws && !S.endedEarly) saveWorksheetScore(S.ws, `${got} / ${total}`);
   const won = awardSession(qs, pct);
@@ -13273,7 +13273,7 @@ function renderSummary() {
         const st = local.extra.list.length < 3 ? addStars(2, 'extra', false) : 0;
         local.extra.list.push({ t: Date.now(), title: S.title || (LANG === 'zh' ? '額外練習' : 'Extra practice'), key: S.sharpenKey || '', mk: S.mode === 'mistakes' ? 1 : 0, st }); }
     }
-    local.sess = [...(local.sess || []), { t: Date.now(), k: S.check ? 'check' : S.mode || '', b: S.book ? S.book.id : '', u: [...new Set(qs.map((q) => qUnit(q.id)[1]))], n: qs.length, p: pct, min: Math.max(1, Math.round((Date.now() - S.at) / 60000)), r: rushedSet(qs) ? 1 : 0, e: S.endedEarly ? 1 : 0, ts: S.test ? 1 : 0 }].slice(-400);
+    local.sess = [...(local.sess || []), { t: Date.now(), ...(S.dev ? { dev: 1 } : {}), k: S.check ? 'check' : S.mode || '', b: S.book ? S.book.id : '', u: [...new Set(qs.map((q) => qUnit(q.id)[1]))], n: qs.length, p: pct, min: Math.max(1, Math.round((Date.now() - S.at) / 60000)), r: rushedSet(qs) ? 1 : 0, e: S.endedEarly ? 1 : 0, ts: S.test ? 1 : 0 }].slice(-400);
     saveLocal();
   }
   const willMoment = !S.endedEarly && !S.momented && qs.length >= 1;
