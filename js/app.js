@@ -3037,34 +3037,39 @@ async function renderLearn(bookId, unitId) {
     if (view === myView) drawChat();
   };
   const draw = (answered) => {
-    const dots = `<div class="ln-dots">${L.steps.map((_, i) => `<i class="${i < R.k ? 'done' : i === R.k ? 'on' : ''}"></i>`).join('')}</div>`;
+    // 11 Dec 2026 (Philip): the lesson in today's look: cream cards, subject pill, Buddy's speech bubble, stat tiles,
+    // lettered options like a question, a sticky Back / Next bar. Every action is a button.
+    const dots = `<div class="ln2-prog"><span>${T(`Step ${R.k + 1} of ${n}`, `第 ${R.k + 1}／${n} 步`)}</span><div class="ln2-dots">${L.steps.map((_, i) => `<i class="${i < R.k ? 'd' : i === R.k ? 'on' : ''}"></i>`).join('')}</div></div>`;
+    const pill = book.subject ? `<span class="rc-subj" style="background:${coverColour(book)}">${esc(subj(book.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths'))}</span>` : '';
+    const nChk = L.steps.filter((x) => x.check).length;
     let body;
     if (R.k < 0) {
-      body = `<section class="ln-card ln-start">${buddySVG('happy', 64)}<h1>${esc(cleanUnitTitle(unit.title))}</h1>${L.intro ? `<div class="ln-x">${tutorMd(L.intro)}</div>` : ''}
-        <span class="muted">${T(`${n} short steps, each with an example and a quick check. About ${Math.max(5, n * 2)} minutes.`, `共 ${n} 個小步驟，每步都有例子和小測，大約 ${Math.max(5, n * 2)} 分鐘。`)}</span>
-        <button class="btn" id="go1">${T('Start the lesson', '開始上課')} →</button>
-        ${(local.learned || {})[lsKey] ? '' : `<button class="btn ghost" id="lskip">${T('Skip: I understood it in class', '略過：上課時已明白')}</button>`}</section>`;
+      body = `<section class="ln2-card ln2-start"><div class="ln2-strip">${pill}<b>${T('Lesson', '課堂')}</b></div>
+        <div class="ln2-in"><h1 data-raw>${esc(cleanUnitTitle(unit.title))}</h1>
+        <div class="un3-say ln2-say"><span class="un3-b" aria-hidden="true">${buddySVG('happy', 44)}</span><div class="un3-bub">${L.intro ? `<div class="ln2-x">${tutorMd(L.intro)}</div>` : `<span>${T('Let’s go over the key ideas together.', '一起看看重點。')}</span>`}</div></div>
+        <div class="un3-stats ln2-stats"><div><b>${n}</b><small>${T('short steps', '小步驟')}</small></div><div><b>${nChk}</b><small>${T('quick checks', '小測')}</small></div><div><b>~${Math.max(5, n * 2)}</b><small>${T('minutes', '分鐘')}</small></div></div>
+        <button class="btn primary ln2-go" id="go1">${T('Start the lesson', '開始上課')} →</button>
+        ${(local.learned || {})[lsKey] ? '' : `<button class="btn ghost ln2-skip" id="lskip">${T('Skip: I understood it in class', '略過：上課時已明白')}</button>`}</div></section>`;
     } else if (R.k >= n) {
-      body = `<section class="ln-card ln-end">${buddySVG('done', 64)}<h1>${T('Lesson done!', '完成課堂！')}</h1>
-        <span class="muted">${T(`Quick checks: ${R.right} of ${L.steps.filter((s) => s.check).length} right first time`, `小測：第一次答對 ${R.right}／${L.steps.filter((s) => s.check).length} 題`)}</span>
-        ${L.summary.length ? `<div class="ln-sum"><b>${T('Remember', '記住')}</b><ul>${L.summary.map((s) => `<li>${tutorMd(s).replace(/^<p>|<\/p>$/g, '')}</li>`).join('')}</ul></div>` : ''}
-        ${UX.words.length ? `<div class="ln-sum ln-kw"><b>${T('Key words', '重點詞彙')}</b><ul>${UX.words.map((x) => `<li><b>${esc(x.w)}</b>${x.m ? ` · ${esc(x.m)}` : ''}</li>`).join('')}</ul></div>` : ''}
-        <button class="btn" id="practise">${T('Practise this chapter now', '現在練習這一章')} →</button>
-        ${UX.words.length || UX.task ? `<div class="rd-row">${UX.words.length ? `<button class="btn ghost" id="kwdict">${T('Key words dictation', '重點詞彙默書')}</button>` : ''}${UX.task ? `<button class="btn ghost" id="utask">✍️ ${T('Do the writing task', '完成寫作任務')}</button>` : ''}</div>` : ''}
-        <div class="rd-row"><button class="btn ghost" id="again">${T('Go through it again', '再上一次')}</button><button class="btn ghost" id="done">${T('Back to the chapter', '返回章節')}</button></div></section>`;
+      body = `<section class="ln2-card ln2-end"><div class="ln2-strip">${pill}<b>${T('Lesson done', '完成課堂')}</b></div>
+        <div class="ln2-in"><div class="un3-say ln2-say"><span class="un3-b" aria-hidden="true">${buddySVG('done', 48)}</span><div class="un3-bub"><b>${T('Nice work!', '做得好！')}</b><span>${T('Now show what you know in a practice set.', '現在做一組練習，看看你學到多少。')}</span></div></div>
+        ${nChk ? `<div class="un3-stats ln2-stats"><div><b>${R.right} / ${nChk}</b><small>${T('checks right first time', '小測第一次答對')}</small></div><div><b>${n}</b><small>${T('steps done', '完成步驟')}</small></div></div>` : ''}
+        ${L.summary.length ? `<div class="ln2-sum"><b>${T('Remember', '記住')}</b><ul>${L.summary.map((x) => `<li><i>✓</i><span>${tutorMd(x).replace(/^<p>|<\/p>$/g, '')}</span></li>`).join('')}</ul></div>` : ''}
+        ${UX.words.length ? `<div class="ln2-sum ln2-kw"><b>${T('Key words', '重點詞彙')}</b><ul>${UX.words.map((x) => `<li><i>•</i><span><b>${esc(x.w)}</b>${x.m ? ` · ${esc(x.m)}` : ''}</span></li>`).join('')}</ul></div>` : ''}
+        <button class="btn primary ln2-go" id="practise">${T('Practice set', '做練習')} →</button>
+        ${UX.words.length || UX.task ? `<div class="ln2-two">${UX.words.length ? `<button class="btn ghost" id="kwdict">${T('Key words dictation', '重點詞彙默書')}</button>` : ''}${UX.task ? `<button class="btn ghost" id="utask">✍️ ${T('Writing task', '寫作任務')}</button>` : ''}</div>` : ''}
+        <div class="ln2-two"><button class="btn ghost" id="again">↺ ${T('Again', '再上一次')}</button><button class="btn ghost" id="done">${T('Back', '返回')}</button></div></div></section>`;
     } else {
-      const s = L.steps[R.k], c = s.check, p = R.picked[R.k];
-      body = `<section class="ln-card">
-        <small class="ln-step">${T(`Step ${R.k + 1} of ${n}`, `第 ${R.k + 1}／${n} 步`)}</small>
-        <h2>${esc(s.heading)}</h2>
-        <div class="ln-x">${tutorMd(s.explain)}</div>
-        ${s.example ? `<div class="ln-ex"><b>${T('Example', '例子')}</b><div data-keep>${tutorMd(s.example)}</div></div>` : ''}
-        ${c ? `<div class="ln-check"><b>${T('Quick check', '小測')}</b><div class="ln-q">${tutorMd(c.question)}</div>
-          <div class="ln-opts">${c.options.map((o, i) => `<button class="ln-opt ${p !== undefined ? (i === c.answer ? 'ok' : i === p ? 'no' : '') : ''}" data-opt="${i}" ${p !== undefined ? 'disabled' : ''}><span>${'ABCD'[i]}</span>${tutorMd(o).replace(/^<p>|<\/p>$/g, '')}</button>`).join('')}</div>
-          ${p !== undefined ? `<p class="ln-why ${p === c.answer ? 'ok' : 'no'}"><b>${p === c.answer ? T('Yes! ', '答對了！') : T('Not quite. ', '差一點。')}</b><span data-keep>${esc(c.why)}</span></p>` : ''}</div>` : ''}
-        <div class="rd-row"><button class="btn ghost" id="prev">${T('Back', '上一步')}</button><button class="btn" id="next" ${c && p === undefined ? 'disabled' : ''}>${R.k === n - 1 ? T('Finish', '完成') : T('Next', '下一步')} →</button></div>
-        ${c && p === undefined ? `<span class="hint" style="text-align:center">${T('Answer the quick check to go on.', '先回答小測再繼續。')} <button class="linkbtn" id="askb">${T('Stuck? Ask Buddy for a hint', '不明白？問 Buddy 拿提示')}</button></span>` : ''}
-      </section>`;
+      const st = L.steps[R.k], c = st.check, p = R.picked[R.k];
+      body = `<section class="ln2-card ln2-step"><div class="ln2-in">
+        <h2>${esc(st.heading)}</h2>
+        <div class="ln2-x">${tutorMd(st.explain)}</div>
+        ${st.example ? `<div class="ln2-ex"><small>💡 ${T('Example', '例子')}</small><div data-keep>${tutorMd(st.example)}</div></div>` : ''}</div></section>
+        ${c ? `<section class="ln2-card ln2-chk"><div class="ln2-in"><small class="ln2-lab">⚡ ${T('Quick check', '小測')}</small><div class="ln2-q">${tutorMd(c.question)}</div>
+          <div class="ln2-opts">${c.options.map((o, i) => `<button class="ln2-opt ${p !== undefined ? (i === c.answer ? 'ok' : i === p ? 'no' : '') : ''}" data-opt="${i}" ${p !== undefined ? 'disabled' : ''}><b>${'ABCD'[i]}</b><span>${tutorMd(o).replace(/^<p>|<\/p>$/g, '')}</span>${p !== undefined && i === c.answer ? '<em>✓</em>' : p !== undefined && i === p ? '<em>✗</em>' : ''}</button>`).join('')}</div>
+          ${p !== undefined ? `<div class="ln-why ln2-why ${p === c.answer ? 'ok' : 'no'}"><b>${p === c.answer ? T('Yes! ', '答對了！') : T('Not quite. ', '差一點。')}</b><span data-keep>${esc(c.why)}</span></div>`
+            : `<button class="ln2-help" id="askb">${buddySVG('think', 22)}<span>${T('Stuck? Ask Buddy for a hint', '不明白？問 Buddy 拿提示')}</span></button>`}</div></section>` : ''}
+        <div class="ln2-nav rd-row"><button class="btn ghost ln2-back" id="prev" aria-label="${T('Back', '上一步')}">${ICON.back}</button><button class="btn primary ln2-next" id="next" ${c && p === undefined ? 'disabled' : ''}>${c && p === undefined ? T('Answer the check to go on', '先回答小測') : R.k === n - 1 ? T('Finish', '完成') : T('Next', '下一步')} ${c && p === undefined ? '' : '→'}</button></div>`;
     }
     const on = (id, f) => { const e = document.getElementById(id); if (e) e.onclick = f; };
     keepPlace();
