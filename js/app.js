@@ -3261,6 +3261,7 @@ async function renderHome() {
         : k === 'mixed' ? Z(`Mock exam · ${nth((g0.mixed || 0) + 1 + extra)}`, `模擬考試 · ${nth((g0.mixed || 0) + 1 + extra)}`)
         : k === 'mistakes' ? Z(`Fix mistakes · ${c.open || 1} question${(c.open || 1) === 1 ? '' : 's'}`, `改正錯題 · ${c.open || 1} 題`)
         : k === 'check' ? Z('Quick check', '快速檢查') : k === 'review' ? Z(`Review · ${c.due || 10} question${c.due === 1 ? '' : 's'}`, `溫習 · ${c.due || 10} 題`)
+        : st.gate ? Z('Practice · Extra set: aim for 8 of 10', '練習 · 額外一組：目標答對 8/10') // 10 Dec 2026: below 80% before the chapter test
         : Z(`Practice · Set ${nth(Math.round((c.pracVol || 0) * 3) + 1 + extra)}`, `練習 · 第 ${nth(Math.round((c.pracVol || 0) * 3) + 1 + extra)} 組`);
       const icon = k === 'test' || k === 'mixed' ? 'test' : k === 'check' || k === 'review' ? 'review' : k === 'mistakes' ? 'mistakes' : st.diff ? 'weak' : 'practise';
       const chk = k === 'test' ? { y: 'ctest', b: b.id, u: c.unit.id } : k === 'mixed' ? { y: 'mm', b: b.id, us: [c.unit.id] } : k === 'check' ? { y: 'check', b: b.id, us: [c.unit.id] }
@@ -3307,7 +3308,8 @@ async function renderHome() {
     { const mine = testCands.splice(start), chOf = (x) => (x.chk && (x.chk.u || (x.chk.us || [])[0])) || (String(x.key).startsWith('mm:') ? '~' : x.key), first = [];
       mine.forEach((x) => { if (!first.includes(chOf(x))) first.push(chOf(x)); });
       first.sort((a, z) => (a === '~') - (z === '~'));
-      testCands.push(...first.flatMap((k) => mine.filter((x) => chOf(x) === k))); } }
+      const KO = { mistakes: 0, check: 1, review: 2, practise: 3, test: 4, mixed: 5 }; // each chapter's fixes first
+      testCands.push(...first.flatMap((k) => mine.filter((x) => chOf(x) === k).map((x, i) => [x, i]).sort((a, z) => ((KO[a[0].kk] ?? 3) - (KO[z[0].kk] ?? 3)) || a[1] - z[1]).map((a) => a[0]))); } }
   { // getting ahead, in every subject: the class's chapter, then the weakest chapters started, then the next new chapter
     const ic = local.inClass || {}, cls = [], prog = [], fresh = [];
     for (const b of books.filter((x) => !x.demo)) { const m = await bookMastery(b), real = m.chapters.filter((c) => !NOT_TEACHING.test(String(c.unit.title)) && !seenK.has(`${b.id}:${c.unit.id}`));
