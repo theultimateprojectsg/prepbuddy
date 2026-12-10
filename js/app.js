@@ -482,6 +482,17 @@ function simPractice(book, u, qs, text, ntext, base, n, field = 'pct', pAll = nu
   finally { local.log.length = logLen; local.mastDay = JSON.parse(md);
     keep.forEach(([st, mk], id) => { if (st === undefined) delete S0[id]; else S0[id] = st; if (mk === undefined) { if (local.mistakes) delete local.mistakes[id]; } else local.mistakes[id] = mk; }); }
 }
+// 10 Dec 2026 (Alicia: the "about X%" before a step must match what the step really gives): what a set or paper at full
+// marks would really do, worked out with the same rules as the chapter %, then everything put back
+function simStep(book, u, qs, text, ntext, base, kind, n) {
+  const now = Date.now(), key = `${book.id}:${u.id}`, logLen = local.log.length, tl = (local.tests || []).length, md = JSON.stringify(local.mastDay || null);
+  try {
+    for (let k = 0; k < n; k++) local.log.push({ t: now + k, q: `${key}:whatif${k}`, g: 1, m: 1, l: [2, 3, 2, 1, 3, 4, 2, 3, 2, 4][k % 10], k: kind === 'practise' ? 'practice' : 'test', ty: 'c' });
+    if (kind === 'test' || kind === 'mixed') { local.tests = local.tests || []; local.tests.push({ t: now + n, kind: kind === 'test' ? 'test' : 'paper', b: book.id, per: { [key]: [n, n] }, g: n, m: n, r: [n, n] }); }
+    return Math.max(0, chapterMastery(book, u, qs, text, ntext).pct - base);
+  } catch (e) { console.warn(e); return 0; }
+  finally { local.log.length = logLen; if (local.tests) local.tests.length = tl; local.mastDay = JSON.parse(md); }
+}
 /* ---------- mastery: how ready you are, per chapter and per book ----------
    A chapter earns its % in six areas. 100% means it has been covered, answered well (including hard and written
    questions), remembered over days, every mistake fixed, and passed in timed tests on different days. */
@@ -681,7 +692,7 @@ async function bookMastery(book) {
     store.getMany(book.units.map((u) => `qs:${book.id}:${u.id}`), []),
   ]);
   const chapters = book.units.map((u, i) => { const qs = (lists[i] || []).filter((q) => !blocked(q)), tx = texts[i] || '', nt = ntextOf(`${book.id}:${u.id}`, tx);
-    const c = { unit: u, ...chapterMastery(book, u, qs, tx, nt) }; c.sim = (n, p) => simPractice(book, u, qs, tx, nt, c.pct, n, 'pct', p); c.simL = (n, p) => simPractice(book, u, qs, tx, nt, c.likely, n, 'likely', p); return c; });
+    const c = { unit: u, ...chapterMastery(book, u, qs, tx, nt) }; c.sim = (n, p) => simPractice(book, u, qs, tx, nt, c.pct, n, 'pct', p); c.simStep = (kind, n) => simStep(book, u, qs, tx, nt, c.pct, kind, n); c.simL = (n, p) => simPractice(book, u, qs, tx, nt, c.likely, n, 'likely', p); return c; });
   const w = chapters.reduce((t, c) => t + c.weight, 0) || 1;
   const raw = chapters.reduce((t, c) => t + c.pct * c.weight, 0) / w, pct = raw > 0 ? Math.max(1, Math.round(raw)) : 0; // started = at least 1%
   const areas = Object.fromEntries(AREAS.map(([k]) => [k, chapters.reduce((t, c) => t + c.score[k] * c.weight, 0) / w]));
@@ -910,9 +921,9 @@ function upInfo(book, c, step) {
       const unit = { practise: PT('Set', '第'), hard: PT('Set', '第'), test: PT('Test', '測驗'), mixed: PT('Exam', '考試') }[want];
       info.set = PT(`${unit} ${done + 1} of ${done + it.n}`, `${done + 1}/${done + it.n}`); info.setLbl = unit.trim() || PT('Step', '進度'); info.setOf = PT(`${done + 1} of ${done + it.n}`, `${done + 1}/${done + it.n}`);
       info.this = { practise: PT('This set', '這一組'), hard: PT('This set', '這一組'), test: PT('This test', '這次測驗'), mixed: PT('This exam', '這次考試') }[want];
-      if (it.from != null && it.to > it.from) info.gain = [c.pct, Math.min(it.to, Math.round(c.pct + (it.to - it.from) / it.n))];
-      else if (it.kind === 'hard') info.unlock = PT('Unlocks scores above 75%', '解鎖 75% 以上的分數');
-      else if (it.kind === 'write') info.unlock = PT('Unlocks the last 15%', '解鎖最後 15%');
+      { const g = c.simStep ? c.simStep(want === 'hard' ? 'practise' : want, want === 'test' ? testSize(1).reduce((a, b) => a + b, 0) : want === 'mixed' ? 6 : sessionSize()) : null;
+        if (g != null) { if (g > 0) info.gain = [c.pct, Math.min(100, c.pct + Math.round(g))]; }
+        else if (it.from != null && it.to > it.from) info.gain = [c.pct, Math.min(it.to, Math.round(c.pct + (it.to - it.from) / it.n))]; }
     }
   } catch (e) { /* the card still works without these */ }
   const lv = Math.max(1, Math.min(4, 2 + levelShift(book.id, c.unit.id)));
@@ -1044,7 +1055,7 @@ function askTime(title, detail, suggested, up = null) {
       <div class="un3-body">
         <div class="un3-say"><span class="un3-b" aria-hidden="true">${buddySVG('happy', 48)}</span><div class="un3-bub"><small class="un3-kind">${up.mock ? PT('Mock exam', '模擬考試') : PT('Chapter test', '章節測驗')}</small><b id="un-t" data-raw>${esc(up.name || '')}</b><span>${say}</span></div></div>
         <div class="un3-stats">${stats.map(([v, l]) => `<div><b>${v}</b><small>${l}</small></div>`).join('')}</div>
-        ${inf.gain ? `<div class="un3-gain"><div class="un3-gl"><span>${inf.this || PT('This test', '這個測驗')}</span><span>${inf.gain[0]}% → <b>${PT(`about ${inf.gain[1]}%`, `約 ${inf.gain[1]}%`)}</b></span></div><div class="un2-bar" aria-hidden="true"><i style="width:${inf.gain[0]}%"></i><i class="add" style="left:${inf.gain[0]}%;width:${Math.max(2, inf.gain[1] - inf.gain[0])}%"></i></div></div>` : inf.unlock ? `<p class="un2-unlock">🔓 ${inf.unlock}</p>` : ''}
+        ${inf.gain ? `<div class="un3-gain"><div class="un3-gl"><span>${inf.this || PT('This test', '這個測驗')}</span><span>${inf.gain[0]}% → <b>${PT(`up to ${inf.gain[1]}%`, `最多 ${inf.gain[1]}%`)}</b></span></div><div class="un2-bar" aria-hidden="true"><i style="width:${inf.gain[0]}%"></i><i class="add" style="left:${inf.gain[0]}%;width:${Math.max(2, inf.gain[1] - inf.gain[0])}%"></i></div></div>` : inf.unlock ? `<p class="un2-unlock">🔓 ${inf.unlock}</p>` : ''}
         <div class="un3-time"><span id="tm-l">⏱️ ${PT('Time allowed', '作答時間')}</span>
           <div class="stepper" role="group" aria-labelledby="tm-l"><button id="tm-m" aria-label="Less time" ${none || mins <= 5 ? 'disabled' : ''}>−</button><output>${none ? '—' : mins + ' min'}</output><button id="tm-p" aria-label="More time" ${none || mins >= 180 ? 'disabled' : ''}>+</button></div>
           <label class="tm-none"><input type="checkbox" id="tm-n" ${none ? 'checked' : ''}> ${PT('No time limit', '不限時')}</label></div>
