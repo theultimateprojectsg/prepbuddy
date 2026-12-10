@@ -3250,14 +3250,21 @@ async function renderHome() {
   const testCands = [], aheadCands = [], seenK = new Set();
   // 9 Dec 2026: a second (third…) set on the same chapter tonight: "Unit 2 · Division: practice set 2", not "a first practice set (set 2)"
   const setName = (t, n) => /: a first practice set$/.test(t) ? t.replace(/^Start (.*): a first practice set$/, `$1: practice set ${n}`) : /：第一組練習$/.test(t) ? t.replace(/：第一組練習$/, `：第 ${n} 組練習`) : Z(`${t} (set ${n})`, `${t}（第 ${n} 組）`);
-  const task = ({ b, c, st, tt }) => {
+  const task = ({ b, c, st, tt, extra = 0 }) => {
       const nm = shortTitle(c.unit.title), k = st.kind, kb = `${b.id}:${c.unit.id}`;
+      // 10 Dec 2026 (Alicia): the task reads as the chapter, then what kind of task and which one ("Practice · Set 2 of 3")
+      const nth = (n) => Z(`${n} of ${Math.max(3, n)}`, `${n} / ${Math.max(3, n)}`), g0 = c.gates || {};
+      const lab = k === 'test' ? Z(`Chapter test · ${nth((c.passes || 0) + 1 + extra)}`, `章節測驗 · ${nth((c.passes || 0) + 1 + extra)}`)
+        : k === 'mixed' ? Z(`Mock exam · ${nth((g0.mixed || 0) + 1 + extra)}`, `模擬考試 · ${nth((g0.mixed || 0) + 1 + extra)}`)
+        : k === 'mistakes' ? Z(`Fix mistakes · ${c.open || 1} question${(c.open || 1) === 1 ? '' : 's'}`, `改正錯題 · ${c.open || 1} 題`)
+        : k === 'check' ? Z('Quick check', '快速檢查') : k === 'review' ? Z(`Review · ${c.due || 10} question${c.due === 1 ? '' : 's'}`, `溫習 · ${c.due || 10} 題`)
+        : Z(`Practice · Set ${nth(Math.round((c.pracVol || 0) * 3) + 1 + extra)}`, `練習 · 第 ${nth(Math.round((c.pracVol || 0) * 3) + 1 + extra)} 組`);
       const icon = k === 'test' || k === 'mixed' ? 'test' : k === 'check' || k === 'review' ? 'review' : k === 'mistakes' ? 'mistakes' : st.diff ? 'weak' : 'practise';
       const chk = k === 'test' ? { y: 'ctest', b: b.id, u: c.unit.id } : k === 'mixed' ? { y: 'mm', b: b.id, us: [c.unit.id] } : k === 'check' ? { y: 'check', b: b.id, us: [c.unit.id] }
         : k === 'mistakes' ? { y: 'mk', n: mk, k: Math.min(3, c.open || 1), b: b.id, u: c.unit.id } : k === 'review' ? { y: 'rvu', b: b.id, u: c.unit.id } : { y: 'log', b: b.id, us: [c.unit.id] };
       // 8 Dec 2026: the time on the task is worked out from the same number of questions the set will have
       const nQ = k === 'check' ? 6 : k === 'review' ? Math.max(1, Math.min(10, c.due || 10)) : k === 'mistakes' ? Math.max(1, Math.min(30, c.open || 3)) : k === 'practise' ? 10 : 0;
-            const o = { key: `n:${kb}`, icon, ...(nQ ? { mins: stepMins(nQ, k === 'review' ? 'rv' : 'q') } : k === 'test' ? { mins: ctMins(1) } : {}), /* 10 Dec 2026: a chapter test takes its real time in tonight's plan (it was a 13-min set) */ t: st.text, s: tt ? Z(`${bookSubj(b, books)} · for your ${tt.x.name} · ${leftText(tt.left)}`, `${bookSubj(b, books)} · 為「${tt.x.name}」準備 · ${leftText(tt.left)}`) : Z(`${bookSubj(b, books)} · getting ahead`, `${bookSubj(b, books)} · 預早準備`),
+            const o = { key: `n:${kb}`, icon, ...(nQ ? { mins: stepMins(nQ, k === 'review' ? 'rv' : 'q') } : k === 'test' ? { mins: ctMins(1) } : {}), /* 10 Dec 2026: a chapter test takes its real time in tonight's plan (it was a 13-min set) */ t: nm, s: `${bookSubj(b, books)} · ${lab}`, s0: tt ? Z(`${bookSubj(b, books)} · for your ${tt.x.name} · ${leftText(tt.left)}`, `${bookSubj(b, books)} · 為「${tt.x.name}」準備 · ${leftText(tt.left)}`) : Z(`${bookSubj(b, books)} · getting ahead`, `${bookSubj(b, books)} · 預早準備`),
         attr: `data-next="${esc(b.id)}|${esc(c.unit.id)}"`, chk,
         tag: tt ? ['test', Z(`${tt.x.name} · ${leftText(tt.left)}`, `「${tt.x.name}」· ${leftText(tt.left)}`)] : ['practise', Z(`${nm} · ${c.pct}%`, `${nm} · ${c.pct}%`)],
         why: Z(`${nm} is at ${c.pct}%. This is what moves it up next.`, `「${nm}」現在 ${c.pct}%。這一步最能令它進步。`) }; if (tt) o.tid = tt.x.id; return o; };
@@ -3284,7 +3291,7 @@ async function renderHome() {
       if (acc && acc + m1 > T.mins + 5) break;
       per[kk] = (per[kk] || 0) + 1; seenK.add(kk);
       if (st.kind === 'practise') pracN[kk] = (pracN[kk] || 0) + 1; else (once[kk] = once[kk] || new Set()).add(st.kind);
-      if (per[kk] > 1) { it.key = `n:${kk}:${per[kk]}`; if (st.kind === 'practise' && pracN[kk] > 1) { it.t = setName(it.t, pracN[kk]); if (it.chk && it.chk.y === 'log') it.chk = { ...it.chk, k: pracN[kk] }; } }
+      if (per[kk] > 1) { it.key = `n:${kk}:${per[kk]}`; if (st.kind === 'practise' && pracN[kk] > 1 && it.chk && it.chk.y === 'log') it.chk = { ...it.chk, k: pracN[kk] }; }
       const g = c.gates || {}; // move the copy on by what this task does
       simC[kk] = st.kind === 'mistakes' ? { ...c, open: 0 } : st.kind === 'practise' ? { ...c, done: Math.max(1, c.done || 0), pracVol: Math.min(1, (c.pracVol || 0) + 0.34), prac: Math.min(50, (c.prac || 0) + 17) }
         : st.kind === 'test' ? { ...c, passes: (c.passes || 0) + 1, lastPass: true, gates: { ...g, testPart: Math.min(30, (g.testPart || 0) + 10) } }
@@ -4032,9 +4039,9 @@ async function renderHome() {
       const open = new Set(M.steps.filter((st) => !st.doneAt).map((st) => String(st.key).split(':').slice(0, 3).join(':')));
       const L = T.chs.map((c) => ({ c, st: nextStep(c) })).filter((y) => y.st).sort((a, z) => a.c.pct - z.c.pct);
       const pick = L.find((y) => !open.has(`n:${q.book.id}:${y.c.unit.id}`)) || L[0]; if (!pick) return null;
-      const o = task({ b: q.book, c: pick.c, st: pick.st, tt: q }), kb = `n:${q.book.id}:${pick.c.unit.id}`;
-      const n = M.steps.filter((st) => st.key === kb || String(st.key).startsWith(kb + ':')).length + 1;
-      if (n > 1) { o.key = `${kb}:${n}`; o.t = setName(o.t, n); if (o.chk && o.chk.y === 'log') o.chk = { ...o.chk, k: n }; }
+      const kb = `n:${q.book.id}:${pick.c.unit.id}`, mineK = M.steps.filter((st) => st.key === kb || String(st.key).startsWith(kb + ':'));
+      const o = task({ b: q.book, c: pick.c, st: pick.st, tt: q, extra: mineK.filter((st) => !st.doneAt).length }), n = mineK.length + 1; // open ones tonight come before this one
+      if (n > 1) { o.key = `${kb}:${n}`; if (o.chk && o.chk.y === 'log') o.chk = { ...o.chk, k: n }; }
       delete o.tid; o.lab = shortTitle(pick.c.unit.title); return o; };
     const tk = (q) => { const dict = (q.x.kind || 'test') === 'dict', DP = dict ? dictP(q.x) : null, r = dict ? (DP.L && DP.st !== 'new' ? DP.pct : null) : q.ready, P = paces[q.x.id], d = new Date(testDay(q.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' }), pl = dict ? (DP.st === 'nolist' ? ['new', Z('No list yet', '未有範圍')] : PILL[DP.st]) : P && (P.fresh ? null : P.ahead ? ['ahead', Z('Ahead <i>★</i>', '超前 <i>★</i>')] : PILL[P.st]), y = P && P.catchUp[0];
       const head = `<button class="tqc-h" data-tqopen="${esc(q.x.id)}"><span class="tqc-cd ${q.left <= 1 ? 'last' : q.left <= 7 ? 'wk' : ''}">${q.left ? `<b>${q.left}</b><small>${q.left === 1 ? Z('day', '天') : Z('days', '天')}</small>` : `<b class="sm">${Z('Today', '今天')}</b>`}</span>
