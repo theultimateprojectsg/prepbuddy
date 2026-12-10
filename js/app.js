@@ -854,26 +854,29 @@ function testPlanSheet2(p, chs) {
     if (((c.gates || {}).mixed || 0) < 3) return Z('Next: mock exam', '下一步：模擬考試');
     return Z('Next: short reviews', '下一步：短溫習'); };
   const grp = (c) => (c.pct || 0) >= 85 ? 'g' : c.done ? 'b' : 'n';
-  const rows = chs.slice().sort((a, z) => (z.pct || 0) - (a.pct || 0)).map((c) => `<li class="tl-i tp3-c"><span class="tp3-dot p2-sq ${grp(c) === 'g' ? 's' : grp(c) === 'b' ? 'g' : 'n'}"></span><span class="tl-t"><b data-raw>${esc(shortTitle(c.unit.title))}</b><i class="tp3-cb ${grp(c)}"><b style="width:${Math.max(0, Math.min(100, Math.round(c.pct || 0)))}%"></b></i><small>${said(c)}</small></span><span class="tl-to tp3-pc ${grp(c)}">${Math.round(c.pct || 0)}%</span></li>`).join('');
+  // 10 Dec 2026 (Alicia: fit one screen, chapters in order): one compact row per chapter in book order — name and %, then a thin bar with the next step
+  const uIx = (c) => { const i = (book.units || []).findIndex((u) => u.id === c.unit.id); return i < 0 ? 999 : i; };
+  const rows = chs.slice().sort((a, z) => uIx(a) - uIx(z)).map((c) => { const pct = Math.max(0, Math.min(100, Math.round(c.pct || 0))), nx = said(c).replace(/^Next:\s*/, '').replace(/^下一步：/, '');
+    return `<li class="tp4-c ${grp(c)}"><div class="tp4-ct"><b data-raw>${esc(shortTitle(c.unit.title, true))}</b><span class="tp4-pc ${grp(c)}">${pct}%</span></div><div class="tp4-cb"><i><b style="width:${pct}%"></b></i><small>${esc(nx.charAt(0).toUpperCase() + nx.slice(1))}</small></div></li>`; }).join('');
   // results so far: chapter tests and mock exams on these chapters since the test was added
   const since = p.x.at || 0, keys = new Set(chs.map((c) => `${book.id}:${c.unit.id}`));
   const R = (local.tests || []).filter((x) => x.t >= since && x.b === book.id && x.m && (!x.per || Object.keys(x.per).some((k) => keys.has(k))));
   const pc = (x) => Math.round(100 * (x.g || 0) / x.m), ct = R.filter((x) => x.kind === 'test'), mk = R.filter((x) => x.kind === 'paper' || x.kind === 'mini');
-  const res = (L, none) => L.length ? L.slice(-3).map((x) => `<span class="tp3-sc ${pc(x) >= 80 ? 'ok' : ''}">${pc(x)}%</span>`).join('') : `<span class="tp3-none">${none}</span>`;
+  const res = (L) => L.slice(-3).map((x) => `<span class="tp3-sc ${pc(x) >= 80 ? 'ok' : ''}">${pc(x)}%</span>`).join('');
   const box = document.createElement('div'); box.className = 'cdlg-wrap';
-  box.innerHTML = `<div class="cdlg un3 tp tl tl3 tp3" role="dialog" aria-modal="true" aria-labelledby="tp-t">
-    <div class="un3-strip">${pill}<span class="un3-up">${Z('Test plan', '測驗計劃')}</span><button class="un-x cs2-x" aria-label="${Z('Close', '關閉')}">✕</button></div>
-    <div class="un3-body tl-body">
-      <div class="un3-say"><span class="un3-b" aria-hidden="true">${buddySVG(st === 'ready' ? 'done' : 'happy', 48)}</span><div class="un3-bub"><small class="un3-kind">${new Date(test).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })} · ${leftText(Math.round((test - dayStart()) / DAY))}</small><b id="tp-t" data-raw>${esc(p.x.name)}</b>${st === 'ok' || st === 'new' ? '' : `<span>${verdict}</span>`}</div></div>
-      ${st === 'ready' ? '' : `<div class="tp3-hero ${st}"><div class="tp3-hn"><span><b>${p.ready || 0}%</b><small>${Z('ready now', '現在')}</small></span>${st === 'new' ? '' : `<span class="tp3-pill ${st}">`}${st === 'new' ? '' : st === 'catch' ? Z('Behind', '落後') : st === 'rev' ? Z('Revision', '溫習') : Z('On track', '進度理想')}${st === 'new' ? '' : '</span>'}<span class="r"><b>🚩 ${fmt(rd)}</b><small>${st === 'new' ? Z('goal', '目標') : Z('ready by', '準備好')}</small></span></div><i class="tp3-hb"><b style="width:${Math.max(2, Math.min(100, p.ready || 0))}%"></b></i></div>`}
-      <div class="un3-sk tl-steps"><small>${Z('Where you stand', '目前程度')}</small><ol class="tl-list tp3-list">${rows}</ol></div>
-      <div class="un3-sk tl-steps"><small>${Z('The plan', '計劃')}</small><ol class="tl-list">
-        <li class="tl-i ${!rev ? 'now' : ''}"><span class="tl-n">1</span><span class="tl-t"><b>${Z(`Now – ${fmt(rd)}`, `現在至 ${fmt(rd)}`)}</b><small>${Z('Get every chapter to 100%', '每章做到 100%')}</small></span></li>
-        <li class="tl-i ${rev ? 'now' : ''}"><span class="tl-n">2</span><span class="tl-t"><b>${fmt(rd)} – ${fmt(test)}</b><small>${Z('Revision and 2 mock exams', '溫習和 2 份模擬試卷')}</small></span></li></ol></div>
-      ${ct.length || mk.length ? `<div class="un3-sk tl-steps"><small>${Z('Results so far', '目前成績')}</small>
-        <div class="tp3-r"><span>${Z('Chapter tests', '章節測驗')}</span><span>${res(ct, Z('none yet', '暫時沒有'))}</span></div>
-        <div class="tp3-r"><span>${Z('Mock exams', '模擬考試')}</span><span>${res(mk, Z('none yet', '暫時沒有'))}</span></div></div>` : ''}
-      ${mins && st !== 'ready' ? `<div class="un3-sk tl-steps"><small>${Z('Each night', '每晚')}</small><p class="tp3-n">⏱ ${Z(`About ${mins} min, in tonight’s plan`, `約 ${mins} 分鐘，在今晚的計劃裏`)}</p></div>` : ''}
+  const ahead = st === 'ok' && cs && cs.ahead ? cs.ahead : null;
+  const left = Math.round((test - dayStart()) / DAY), stLab = ahead ? Z('Ahead ★', '超前 ★') : st === 'catch' ? Z('Behind', '落後') : st === 'rev' ? Z('Revision', '溫習') : st === 'ready' ? Z('Ready', '已準備好') : Z('On track', '進度理想');
+  box.innerHTML = `<div class="cdlg un3 tp tp4" role="dialog" aria-modal="true" aria-labelledby="tp-t">
+    <div class="un3-strip tp4-strip">${pill}<span class="tp4-tt"><b id="tp-t" data-raw>${esc(p.x.name)}</b><small>${new Date(test).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })} · ${leftText(left)}</small></span><button class="un-x cs2-x" aria-label="${Z('Close', '關閉')}">✕</button></div>
+    <div class="un3-body tp4-body">
+      <section class="tp4-card tp4-hero ${st}"><div class="tp4-hr"><span class="tp4-big"><b>${p.ready || 0}%</b><small>${Z('ready now', '已準備')}</small></span>${st === 'new' ? '' : `<span class="tp3-pill ${ahead ? 'ahead' : st}">${stLab}</span>`}<span class="tp4-rd"><b>🚩 ${fmt(ahead || rd)}</b><small>${st === 'new' ? Z('goal', '目標') : Z('ready by', '準備好')}</small></span></div>
+        <i class="tp4-bar"><b style="width:${Math.max(2, Math.min(100, p.ready || 0))}%"></b></i>${st === 'catch' || st === 'rev' || st === 'ready' ? `<p class="tp4-v">${verdict}</p>` : ''}</section>
+      <section class="tp4-card"><small class="tp4-h">${Z('Chapters', '章節')}</small><ol class="tp4-list">${rows}</ol></section>
+      <section class="tp4-card"><small class="tp4-h">${Z('The plan', '計劃')}</small>
+        <div class="tp4-st ${!rev ? 'now' : ''}"><span class="tp4-n">1</span><b>${Z(`Now – ${fmt(rd)}`, `現在至 ${fmt(rd)}`)}</b><small>${Z('Every chapter to 100%', '每章做到 100%')}</small></div>
+        <div class="tp4-st ${rev ? 'now' : ''}"><span class="tp4-n">2</span><b>${fmt(rd)} – ${fmt(test)}</b><small>${Z('Revision and mock exams', '溫習和模擬考試')}</small></div>
+        ${ct.length ? `<div class="tp4-rs"><span>${Z('Chapter tests', '章節測驗')}</span><span>${res(ct)}</span></div>` : ''}${mk.length ? `<div class="tp4-rs"><span>${Z('Mock exams', '模擬考試')}</span><span>${res(mk)}</span></div>` : ''}
+        ${mins && st !== 'ready' ? `<p class="tp4-ni">⏱ ${Z(`About ${mins} min a night, in tonight’s plan`, `每晚約 ${mins} 分鐘，在今晚的計劃裏`)}</p>` : ''}</section>
     </div></div>`;
   document.body.appendChild(box);
   const close = () => box.remove();
@@ -4006,7 +4009,8 @@ async function renderHome() {
     // date is the work left at their own pace over these days, never later than the goal date
     P.ahead = null;
     if (P.st === 'ok' && T.W && P.done > P.need * (daysIn + 1)) { const pace = P.done / (daysIn + 1), dd = Math.max(1, Math.ceil(T.W / pace));
-      if (dd < P.rd) P.ahead = { day: dd, goal: P.sd(P.rd) }; } }
+      if (dd < P.rd) P.ahead = { day: dd, goal: P.sd(P.rd) }; }
+    if (P.ahead && local.paceSt[T.q.x.id]) local.paceSt[T.q.x.id].ahead = new Date(dayStart() + P.ahead.day * DAY).getTime(); }
   // 5 Dec 2026 (Philip: "like Today's plan: straight to the point"): a status pill with a few words, this week's minutes
   // on the test as a bar with a marker for where they should be by now, and Buddy's next task for the test with Start
   const ICON_LIST = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg>';
