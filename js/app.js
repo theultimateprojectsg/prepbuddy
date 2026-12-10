@@ -958,7 +958,7 @@ async function stepPreview(book, c, step) {
   const known = step.kind === 'review' ? { topic: '', skills: [] } : await chapterSkills(book, c.unit);
   const dueN = step.kind === 'review' ? (await dueItems()).filter((x) => x.book.id === book.id && x.unit.id === c.unit.id).length : 0;
   return new Promise((resolve) => {
-    const name = shortTitle(c.unit.title);
+    const name = shortTitle(c.unit.title, true); // 10 Dec 2026 (Alicia): full chapter names, never cut
     const rvN = step.kind === 'review' ? dueN : 0;
     const K = { practise: [step.diff ? PT('Harder questions', '較深題目') : PT('Practice', '練習'), 10], mistakes: [PT('Fixing mistakes', '改正錯題'), Math.min(30, c.open || 3)],
       check: [PT('“Still there?” check', '「還記得嗎？」檢查'), 6], review: [PT('Review', '溫習'), Math.max(1, Math.min(10, rvN || c.due || 10))] }[step.kind] || [PT('Practice', '練習'), 10];
@@ -980,7 +980,7 @@ async function stepPreview(book, c, step) {
       ...(step.kind === 'practise' ? [[`<span class="un3-lv lv${step.diff ? 3 : lv}">${[1, 2, 3, 4].map((k) => `<i class="${k <= (step.diff ? 3 : lv) ? 'on' : ''}"></i>`).join('')}</span>${step.diff ? '3–4' : lv}`, PT('level', '程度')]] : [])];
     const pills = `<div class="un3-stats">${stats.map(([v, l]) => `<div><b>${v}</b><small>${l}</small></div>`).join('')}</div>`;
     box.innerHTML = `<div class="cdlg upnext un3 un-${look[1]}" role="dialog" aria-modal="true" aria-labelledby="un-t">
-      <div class="un3-strip">${pill}<span class="un3-up">${PT('Up next', '下一步')}</span><button class="un-x" id="unNo" aria-label="${PT('Close', '關閉')}">✕</button></div>
+      <div class="un3-strip">${pill}<span class="un3-up">${PT('Up next', '下一步')}</span>${starsOn() ? `<span class="un3-st">⭐ 1</span>` : ''}<button class="un-x" id="unNo" aria-label="${PT('Close', '關閉')}">✕</button></div>
       <div class="un3-body">
         <div class="un3-say"><span class="un3-b" aria-hidden="true">${buddySVG('happy', 48)}</span><div class="un3-bub"><small class="un3-kind">${K[0]}</small><b id="un-t" data-raw>${esc(name)}</b><span>${say}</span></div></div>
         ${pills}
@@ -1011,7 +1011,7 @@ async function boostSession(book, c0 = null, step0 = null, plan = false, testId 
   const nm0 = shortTitle(c.unit.title), why = step.kind === 'test' ? (!(c.passes > 0) ? PT(`Practice on ${nm0} is done (${c.pct}%). Next, chapter tests: each one you pass adds up to 10%, taking it up to 80%.`, `「${nm0}」的練習完成了（${c.pct}%）。下一步是章節測驗：每次合格最多加 10%，最高到 80%。`)
       : PT(`${nm0} is at ${c.pct}%. Another chapter test adds up to 10%, up to 80%.`, `「${nm0}」現在 ${c.pct}%。再做一次章節測驗，最多加 10%，最高到 80%。`))
     : step.kind === 'mixed' ? PT(`${nm0} is at ${c.pct}% and its chapter tests are done. Mock exams take it the rest of the way to 100%.`, `「${nm0}」現在 ${c.pct}%，章節測驗已完成。模擬考試帶你走到 100%。`) : '';
-  const upT = { name: nm0, why: why || step.text || '', info: upInfo(book, c, step) };
+  const upT = { name: shortTitle(c.unit.title, true), why: why || step.text || '', info: upInfo(book, c, step) };
   if (step.kind === 'test') return startChapterTest(book, [c.unit], upT);
   if (step.kind === 'mixed') { // 27 Nov: a mock exam only mixes in chapters from what's being mastered: the ticked chapters, or the test's chapters
     const tst = testId && (local.sched || []).find((x) => x.id === testId), only = scope && scope.ids && scope.ids.length ? scope.ids : tst && tst.b === book.id && (tst.u || []).length ? tst.u : null;
@@ -1055,7 +1055,7 @@ function askTime(title, detail, suggested, up = null) {
         const stats = [[up.n, PT('questions', '題')], ...(up.mock ? [] : [['80%', PT('to pass', '合格')]]), ...(inf.setOf ? [[String(inf.setOf).replace(' of ', '/'), String(inf.setLbl || PT('Test', '第')).toLowerCase()]] : [])];
         const say = up.mock ? PT('A timed paper mixing your chapters, just like a school exam.', '限時試卷，混合你的章節，就像校內考試。') : PT('A timed test on this chapter. No hints until the end. You’ve got this!', '這一章的限時測驗，完成前沒有提示。你做得到的！');
         return `<div class="cdlg upnext un3 un3t" role="dialog" aria-modal="true" aria-labelledby="un-t">
-      <div class="un3-strip">${pill}<span class="un3-up">${PT('Up next', '下一步')}</span><button class="un-x" id="tm-c" aria-label="${PT('Close', '關閉')}">✕</button></div>
+      <div class="un3-strip">${pill}<span class="un3-up">${PT('Up next', '下一步')}</span>${starsOn() ? `<span class="un3-st">⭐ ${up.mock ? 3 : 2}</span>` : ''}<button class="un-x" id="tm-c" aria-label="${PT('Close', '關閉')}">✕</button></div>
       <div class="un3-body">
         <div class="un3-say"><span class="un3-b" aria-hidden="true">${buddySVG('happy', 48)}</span><div class="un3-bub"><small class="un3-kind">${up.mock ? PT('Mock exam', '模擬考試') : PT('Chapter test', '章節測驗')}</small><b id="un-t" data-raw>${esc(up.name || '')}</b><span>${say}</span></div></div>
         <div class="un3-stats">${stats.map(([v, l]) => `<div><b>${v}</b><small>${l}</small></div>`).join('')}</div>
@@ -4136,7 +4136,7 @@ async function renderHome() {
           const msg = !allDone ? note : P.st === 'ready' ? '' : P.fresh ? Z('Doing more now gets you ahead of your goal.', '現在多做一點，就能比目標更早準備好。') : P.st === 'behind' ? Z('You’re a little behind. Doing some more now helps you catch up so you’re ready in time.', '你有點落後。現在多做一點，幫你追上進度，及時準備好。')
             : P.ahead ? Z('You’re ahead. A bit more gives you extra room before the test.', '你已經超前。多做一點，考試前更從容。')
             : Z('You’re on track. Doing more now gets you ahead.', '你的進度理想。現在多做一點就能超前。');
-          return `${msg ? `<p class="tqc-rdn">${msg}</p>` : ''}<div class="tqc-rdft"><button class="tqc-more2" ${x.attr}><span class="pl">＋</span><span class="tx"><b>${Z('Do more', '多做一點')} <em>· ${jobMin(x)} min</em></b><small data-raw>${esc(x.lab)}</small></span></button></div>`; })()}`;
+          return `${msg ? `<p class="tqc-rdn">${msg}</p>` : ''}<div class="tqc-rdft"><button class="tqc-more2" ${x.attr}><span class="pl">＋</span><span class="tx"><b>${Z('Do more', '多做一點')} <em>· ${jobMin(x)} min</em>${maxStars(x) ? `<span class="tq-stp">⭐ ${maxStars(x)}</span>` : ''}</b><small data-raw>${esc(x.lab)}</small></span></button></div>`; })()}`;
       return `<div class="tqc ${q.x.id === openId ? 'open' : ''}" data-tqc="${esc(q.x.id)}">${head}${icons}<div class="tqc-b">${body}</div></div>`; };
     MOD.coming = modBox('coming', Z('Coming up', '快將來臨'), `${up.map(tk).join('')}${up.length ? '' : `<p class="tqm-addp">${Z('Add a test or dictation and Buddy plans each day until it.', '加入測驗或默書，Buddy 會安排每天的溫習。')}</p>`}<div class="tqm-add2"><button class="tqm-add" id="tdAdd2"><span>+</span>${Z('Test', '測驗')}</button><button class="tqm-add" id="tdDict2"><span>+</span>${Z('Dictation', '默書')}</button></div>`,
       up.length ? `<span class="tqm-pill">${up.length}</span>` : ''); }
