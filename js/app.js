@@ -3969,7 +3969,13 @@ async function renderHome() {
           return `<span class="tq-kind k-${kk}" data-raw><i aria-hidden="true">${IC[kk] || '✏️'}</i>${esc(kind)}</span>`; })() : ''}${rest ? `<small data-raw>${esc(rest)}</small>` : ''}<button class="tq-mini ms-go" ${x.now.attr}>${Z('Start', '開始')}</button></span>`; })()}
         <span class="tq-gorow"><button class="btn ms-go tq-go" ${x.now.attr}>${Z('Start', '開始')} →</button>${x.u === 1 ? `<button class="tq-swap pbtn" data-unadd="${esc(x.key)}" aria-label="${Z('Remove', '移除')}">✕<span class="tq-sl"> ${Z(`Remove`, `從${TNZ}移除`)}</span></button>` : ''}</span></div></li>`;
   };
-  const order = [...steps.map((x, k) => [x, k]).filter(([x]) => x.done), ...steps.map((x, k) => [x, k]).filter(([x]) => !x.done && x.now)]; // 10 Dec 2026 (Alicia): the open task stays in its place, so subjects and chapters stay grouped
+  const order = [...steps.map((x, k) => [x, k]).filter(([x]) => x.done), ...(() => { // 10 Dec 2026 (Alicia): the open task stays in its place; subjects never interleave: the nearest test's subject first,
+    // then the next test's, then getting ahead; inside a subject the plan's own order (chapter by chapter)
+    const open = steps.map((x, k) => [x, k]).filter(([x]) => !x.done && x.now), bk = (x) => (x.chk && x.chk.b) || String(x.key).split(':')[1] || x.key;
+    const rank = []; (CAL ? CAL.tests : []).forEach((T) => { if (!rank.includes(T.q.book.id)) rank.push(T.q.book.id); });
+    open.forEach(([x]) => { if (!rank.includes(bk(x))) rank.push(bk(x)); });
+    return open.sort((a, z) => rank.indexOf(bk(a[0])) - rank.indexOf(bk(z[0])) || a[1] - z[1]); })()];
+  { const fo = order.find(([x]) => !x.done && x.now), pk = M.pick && steps[firstOpen] && steps[firstOpen].key === M.pick; if (fo && !pk) firstOpen = fo[1]; } // the first task shown is the open one
   const pathHTML = `<section class="tq-path" aria-label="${Z(TNP, TNZ)}"><div class="tq-ph"><b><span class="tqm-ic" aria-hidden="true">📋</span>${Z(TNP, TNZ)}</b><span>${qDone.length} / ${qN}${qOpen.length && !allDone ? `<small class="tq-left"> · ${Z(`${mins} min left`, `尚餘 ${mins} 分鐘`)}</small>` : ''}</span></div>
     ${(() => { // 9 Dec 2026: which mode tonight is in, and why the evening is longer when it is
       const C = M.cal || {}, near = (tests.steps || []).filter((q) => q.left >= 1 && (q.x.kind || 'test') !== 'dict').sort((a, z) => a.left - z.left)[0];
