@@ -643,6 +643,10 @@ function chapterMastery(book, u, qs, text, ntextPre) {
       const m2 = mm;
       capScore = sc2.length && m2 ? Math.round((100 * sc2.reduce((a, x) => a + x.r[0], 0)) / m2) : recS.length || rec.length >= 10 ? Math.round(100 * acc) : 100;
       capFrom = sc2.length ? 'tests' : 'practice';
+      // 10 Dec 2026 (Philip): at the last stage (3 passes, 2+ mocks) the child keeps doing mock exams until 100%:
+      // the chapter follows their last two mocks, so two full-mark mocks make it 100%
+      if (passes.length >= 3 && mix.length >= 2) { const l2 = mix.slice(-2), mAvg = Math.round(100 * l2.reduce((a2, x) => a2 + x.r[0], 0) / Math.max(1, l2.reduce((a2, x) => a2 + x.r[1], 0)));
+        capScore = Math.max(capScore, mAvg); est = Math.max(est, mAvg); }
       capped = est > capScore + 0.5; if (capped) est = capScore; }
     earned = Math.round(Math.min(100, est));
     gates = { apply, wrote, analyse, mixed: mix.length, testPart: Math.min(30, tc), mixPart: Math.min(20, mc) }; // how full each part is
@@ -776,10 +780,10 @@ function nextStep(c) {
   if (c.passes < 3 || !c.lastPass) return S('test', c.passes >= 3 ? `Another chapter test on ${t}: higher marks fill the test part` : `${c.passes === 2 ? 'A third chapter test' : c.passes ? 'A second chapter test' : 'Chapter test'} on ${t} (new questions, 80% to pass)`, c.passes >= 3 ? `「${t}」再做一次章節測驗：分數越高，測驗部分越滿` : `「${t}」${c.passes === 2 ? '第三次' : c.passes ? '第二次' : ''}章節測驗（新題目，80% 合格）`);
   if ((g.mixed || 0) < 2) return S('mixed', `Mock exam: ${t} with the other chapters`, `模擬考試：「${t}」和其他章節`);
   if ((c.prac || 0) < 49.5) return S('practise', `Practise more of ${t} to top up its practice part`, `多練習「${t}」，補滿練習部分`);
-  // every part is full, but the % follows the child's actual scores (rules.md §2): raise the scores
-  if (c.capped) { const cs = c.capScore, st = (c.open || 0) >= 1 ? S('mistakes', `Fix your ${c.open} mistake${c.open > 1 ? 's' : ''} in ${t}: your % follows your scores (${cs}% now)`, `改正「${t}」的 ${c.open} 條錯題：百分比跟隨你的分數（現在 ${cs}%）`)
-      : c.capFrom === 'practice' ? S('practise', `Practise ${t} and aim for full marks: your % follows your scores (${cs}% now)`, `練習「${t}」，目標滿分：百分比跟隨你的分數（現在 ${cs}%）`)
-      : S('test', `Score higher on a chapter test of ${t}: your % follows your recent scores (${cs}% now)`, `在「${t}」的章節測驗拿更高分：百分比跟隨你最近的分數（現在 ${cs}%）`);
+  // 10 Dec 2026 (Philip): every step done but under 100% (each step is scored by marks, and the % follows real scores):
+  // keep doing mock exams, aiming for full marks, until it reaches 100%. Open mistakes are fixed first.
+  if (c.pct < 100) { const st = (c.open || 0) >= 1 ? S('mistakes', `Fix your ${c.open} mistake${c.open > 1 ? 's' : ''} in ${t}, then aim for full marks (you're at ${c.pct}%)`, `改正「${t}」的 ${c.open} 條錯題，然後目標滿分（現在 ${c.pct}%）`)
+      : S('mixed', `Another mock exam with ${t}: aim for full marks (you're at ${c.pct}%)`, `再做一次包含「${t}」的模擬考試：目標滿分（現在 ${c.pct}%）`);
     st.cap = true; return st; }
   return c.due ? S('review', `Review ${c.due} question${c.due > 1 ? 's' : ''} in ${t}`, `溫習「${t}」的 ${c.due} 條題目`) : null;
 }
