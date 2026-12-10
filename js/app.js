@@ -6126,16 +6126,18 @@ function awardSession(qs, pct) {
     ? ST('No star this time: slow down and read each question to earn stars.', '這次沒有星星：慢慢讀清楚每一題就可以賺星星。')
     : !passed ? ST(`Get ${STAR_PASS}% or more to earn a star. Fix the ones you missed and try again!`, `得分 ${STAR_PASS}% 或以上才可以賺到星星。改正錯題再試一次吧！`) : '';
   // weekly goal reached (once per week)
+  const msLines = []; // 10 Dec 2026 (Alicia): badges and milestones get their own pop-up; the results show only the task's stars
   const G = typeof goalWeek === 'function' ? goalWeek() : null;
   if (G && G.reached) {
     s.goalWeeks = s.goalWeeks || {};
     const wk = String(G.week[0].t);
-    if (!s.goalWeeks[wk]) { s.goalWeeks[wk] = 1; const g = addStars(5, 'goal', false); if (g) { n += g; lines.push([ST('Reached your weekly goal!', '達成每週目標！'), g]); } }
+    if (!s.goalWeeks[wk]) { s.goalWeeks[wk] = 1; const g = addStars(5, 'goal', false); if (g) msLines.push([ST('Reached your weekly goal!', '達成每週目標！'), g]); }
   }
   const capped = !!(s.day && s.day.n >= dayCap());
   const badges = checkBadges({ perfect: qs.length >= 5 && trusted && pct === 100 && !rushed });
   saveLocal();
-  return n || badges.length ? { n: n + badges.reduce((a, b) => a + b.stars, 0), lines, badges, capped } : (capped ? { n: 0, lines: [], badges: [], capped } : null);
+  const ms = badges.length || msLines.length ? { n: msLines.reduce((a, l) => a + l[1], 0) + badges.reduce((a, b) => a + b.stars, 0), lines: msLines, badges, capped: false } : null;
+  return n || ms ? { n, lines, badges: [], capped, ms } : (capped ? { n: 0, lines: [], badges: [], capped } : null);
 }
 
 function starSVG(size = 18) { return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 16.8l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" fill="#FFC531" stroke="#E0A100" stroke-width="1.2" stroke-linejoin="round"/></svg>`; }
@@ -6335,6 +6337,13 @@ async function checkWins() {
       for (const b of (await getBooks()).filter((x) => used.has(x.id))) { const m = await bookMastery(b); for (const c of m.chapters) if (c.pct >= 100) W.m100[`${b.id}:${c.unit.id}`] = 1; } }
     saveLocal();
   } finally { winsBusy = false; }
+}
+// 10 Dec 2026: a new badge or milestone pops up on its own, once the set's results pop-up has been closed
+async function milestonePop(ms) {
+  await new Promise((r) => setTimeout(r, 2500));
+  const busy = () => document.querySelector('.cdlg-wrap, [aria-modal="true"], dialog[open]');
+  for (let i = 0; i < 400 && busy(); i++) await new Promise((r) => setTimeout(r, 600));
+  if (!busy()) celebrate(ms);
 }
 function celebrate(won) {
   if (!won) return;
@@ -13283,6 +13292,7 @@ function renderSummary() {
   const willMoment = !S.endedEarly && !S.momented && qs.length >= 1;
   if (won && !willMoment) setTimeout(() => { if (document.querySelector('main.results')) celebrate(won); }, 500);
   if (willMoment) { S.momented = true; const sess = S; sess.won = won; setTimeout(() => resultMoment(sess, qs, pct, got, total), 700); }
+  if (won && won.ms) milestonePop(won.ms);
   const nRight = qs.filter((q, k) => (S.got[k] || 0) === marksOf(q)).length;
   const nMiss = qs.filter((q, k) => !(S.got[k] || 0) && marksOf(q)).length;
   const nPart = qs.length - nRight - nMiss;
