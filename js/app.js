@@ -505,6 +505,9 @@ const AREAS = [
   ['fixed', 'Mistakes fixed', 10],
 ];
 const PASS = 0.8, TEST_MIN_Q = 3, MK_GRACE = 3;
+// 10 Dec 2026 (Philip): a chapter test opens once practice is 70%+ right (it was the 80% pass mark, which kept average
+// children in sets that no longer moved the %); passing the test still needs 80%
+const PRAC_GATE = 0.7;
 // The default goal for a school test: 70% = "Test-ready" (practised, and a chapter test passed). 85 and 100 are bonus levels.
 const TEST_AIM = 100; // every test aims for 100%: the goal is fixed, not set by parents
 function chapterTarget(u) {
@@ -670,7 +673,7 @@ function chapterMastery(book, u, qs, text, ntextPre) {
   return {
     pct, likely, earned, fading, strength, idle, canFade, rested: (() => { // its test is over and no upcoming test has it: fading isn't pushed
       const T0 = startOfToday(), inT = (x) => x.b === book.id && (!(x.u && x.u.length) || x.u.includes(u.id)), L = local.sched || [];
-      return L.some((x) => inT(x) && testDay(x) < T0) && !L.some((x) => inT(x) && testDay(x) >= T0); })(), cracked: fading >= 8, checkWeak: (() => { const k = (local.checks || {})[key]; return !!(k && k.sc < 0.8 && now - k.t < 2 * DAY); })(), gates, prac: pracPart, pracVol, pracAcc, capScore, capFrom, capped, pracSince, lastTestT: tests.length ? tests[tests.length - 1].t : 0, score, target: T, done: done.length, lvNow, lvTop, l3n, l4n, written, b4, b5, passes: passes.length, memTarget, hit: hit.size, firstPass: passes.length ? passes[0].t : 0, lastTest: tests.length ? tests[tests.length - 1].t : 0, nextDue: done.reduce((m, q) => Math.min(m, st(q).due || Infinity), Infinity), parts, uncovered: parts - hit.size,
+      return L.some((x) => inT(x) && testDay(x) < T0) && !L.some((x) => inT(x) && testDay(x) >= T0); })(), cracked: fading >= 8, checkWeak: (() => { const k = (local.checks || {})[key]; return !!(k && k.sc < 0.8 && now - k.t < 2 * DAY); })(), gates, prac: pracPart, pracVol, pracAcc, pracSince, capScore, capFrom, capped, pracSince, lastTestT: tests.length ? tests[tests.length - 1].t : 0, score, target: T, done: done.length, lvNow, lvTop, l3n, l4n, written, b4, b5, passes: passes.length, memTarget, hit: hit.size, firstPass: passes.length ? passes[0].t : 0, lastTest: tests.length ? tests[tests.length - 1].t : 0, nextDue: done.reduce((m, q) => Math.min(m, st(q).due || Infinity), Infinity), parts, uncovered: parts - hit.size,
     more: Math.max(0, T - done.length), needL3: l3n < 3, needL4: l4n < 2, needWritten: Math.max(0, 2 - written),
     due: done.filter((q) => st(q).due <= now).length, open, tests: tests.length, passDays, lastPass,
     weight: u.endPage && u.startPage ? u.endPage - u.startPage + 1 : (u.chars || 30000) / 2500,
@@ -752,10 +755,13 @@ function nextStep(c) {
   if (!c.done) return S('practise', `Start ${t}: a first practice set`, `開始「${t}」：第一組練習`);
   if ((c.pracVol != null ? c.pracVol < 0.83 : (c.prac || 0) < 50)) return S('practise', `Practise more of ${t}`, `多練習「${t}」`);
   // a chapter test needs 80% to pass: under 70% right in practice it would almost surely fail, so get the scores up first
-  if (c.pracAcc != null && c.pracAcc > 0 && c.pracAcc < PASS && (c.passes < 3 || !c.lastPass)) { const a = Math.round(100 * c.pracAcc);
-    const st = (c.open || 0) >= 1 ? S('mistakes', `Fix your mistakes in ${t} and get to 8 out of 10 right (now ${a}%), then its chapter test`, `改正「${t}」的錯題，做到 10 題答對 8 題（現在 ${a}%），然後做章節測驗`)
-      : S('practise', `Practise ${t} until you get 8 out of 10 right (now ${a}%), then its chapter test`, `練習「${t}」，直到 10 題答對 8 題（現在 ${a}%），然後做章節測驗`);
+  if (c.pracAcc != null && c.pracAcc > 0 && c.pracAcc < PRAC_GATE && (c.passes < 3 || !c.lastPass)) { const a = Math.round(100 * c.pracAcc);
+    const st = (c.open || 0) >= 1 ? S('mistakes', `Fix your mistakes in ${t} and get to 7 out of 10 right (now ${a}%), then its chapter test`, `改正「${t}」的錯題，做到 10 題答對 7 題（現在 ${a}%），然後做章節測驗`)
+      : S('practise', `Practise ${t} until you get 7 out of 10 right (now ${a}%), then its chapter test`, `練習「${t}」，直到 10 題答對 7 題（現在 ${a}%），然後做章節測驗`);
     st.cap = true; st.gate = true; return st; }
+  // 10 Dec 2026 (Philip): after a chapter test that wasn't passed, a tutor has the child practise before the retest
+  // (Fix mistakes comes first, above): one practice set's worth of answers since that test, then the retest
+  if ((c.tests || 0) > 0 && !c.lastPass && (c.passes || 0) < 3 && (c.pracSince || 0) < 10) { const st = S('practise', `Practise ${t} before your retest`, `重考前先練習「${t}」`); st.retest = true; return st; }
   // 10 Dec 2026: 3 chapter tests passed (the last one passed) and that stage is done, whatever the marks (marks show in the %, and the cap below)
   if (c.passes < 3 || !c.lastPass) return S('test', c.passes >= 3 ? `Another chapter test on ${t}: higher marks fill the test part` : `${c.passes === 2 ? 'A third chapter test' : c.passes ? 'A second chapter test' : 'Chapter test'} on ${t} (new questions, 80% to pass)`, c.passes >= 3 ? `「${t}」再做一次章節測驗：分數越高，測驗部分越滿` : `「${t}」${c.passes === 2 ? '第三次' : c.passes ? '第二次' : ''}章節測驗（新題目，80% 合格）`);
   if ((g.mixed || 0) < 3) return S('mixed', `Mock exam: ${t} with the other chapters`, `模擬考試：「${t}」和其他章節`);
@@ -3277,7 +3283,7 @@ async function renderHome() {
         : k === 'mixed' ? Z(`Mock exam · ${nth((g0.mixed || 0) + 1 + extra)}`, `模擬考試 · ${nth((g0.mixed || 0) + 1 + extra)}`)
         : k === 'mistakes' ? Z(`Fix mistakes · ${c.open || 1} question${(c.open || 1) === 1 ? '' : 's'}`, `改正錯題 · ${c.open || 1} 題`)
         : k === 'check' ? Z('Quick check', '快速檢查') : k === 'review' ? Z(`Review · ${c.due || 10} question${c.due === 1 ? '' : 's'}`, `溫習 · ${c.due || 10} 題`)
-        : st.gate ? Z('Practice · Extra set: aim for 8 of 10', '練習 · 額外一組：目標答對 8/10') // 10 Dec 2026: below 80% before the chapter test
+        : st.retest ? Z('Practice · Before your retest', '練習 · 重考前') : st.gate ? Z('Practice · Extra set: aim for 7 of 10', '練習 · 額外一組：目標答對 7/10') // 10 Dec 2026: below 70% before the chapter test
         : Z(`Practice · Set ${nth(setsFinished(b.id, c.unit.id) + 1 + extra)}`, `練習 · 第 ${nth(setsFinished(b.id, c.unit.id) + 1 + extra)} 組`);
       const icon = k === 'test' || k === 'mixed' ? 'test' : k === 'check' || k === 'review' ? 'review' : k === 'mistakes' ? 'mistakes' : st.diff ? 'weak' : 'practise';
       const chk = k === 'test' ? { y: 'ctest', b: b.id, u: c.unit.id } : k === 'mixed' ? { y: 'mm', b: b.id, us: [c.unit.id] } : k === 'check' ? { y: 'check', b: b.id, us: [c.unit.id] }
@@ -3317,7 +3323,7 @@ async function renderHome() {
       if (st.kind === 'practise') pracN[kk] = (pracN[kk] || 0) + 1; else (once[kk] = once[kk] || new Set()).add(st.kind);
       if (per[kk] > 1) { it.key = `n:${kk}:${per[kk]}`; if (st.kind === 'practise' && pracN[kk] > 1 && it.chk && it.chk.y === 'log') it.chk = { ...it.chk, k: pracN[kk] }; }
       const g = c.gates || {}; // move the copy on by what this task does
-      simC[kk] = st.kind === 'mistakes' ? { ...c, open: 0 } : st.kind === 'practise' ? { ...c, done: Math.max(1, c.done || 0), pracVol: Math.min(1, (c.pracVol || 0) + 0.34), prac: Math.min(50, (c.prac || 0) + 17) }
+      simC[kk] = st.kind === 'mistakes' ? { ...c, open: 0 } : st.kind === 'practise' ? { ...c, done: Math.max(1, c.done || 0), pracVol: Math.min(1, (c.pracVol || 0) + 0.34), prac: Math.min(50, (c.prac || 0) + 17), pracSince: (c.pracSince || 0) + 10 }
         : st.kind === 'test' ? { ...c, passes: (c.passes || 0) + 1, lastPass: true, gates: { ...g, testPart: Math.min(30, (g.testPart || 0) + 10) } }
         : st.kind === 'mixed' ? { ...c, gates: { ...g, mixed: (g.mixed || 0) + 1, mixPart: Math.min(20, (g.mixPart || 0) + 6.7) } } : { ...c, due: 0, fading: 0 };
       testCands.push(it); acc += m1; }
@@ -8009,7 +8015,7 @@ function testDayPlan(p, chs, aim = TEST_AIM, perDay = dayMins()) {
   sim.forEach((x) => { x.tp = x.gates.testPart; x.mp = x.gates.mixPart; x.pct0 = x.pct; });
   const apply = (x, st) => { // what one step does, by the rules
     if (st.kind === 'mistakes') x.open = 0;
-    if (st.kind === 'practise' || st.kind === 'mistakes' || st.kind === 'review') { x.prac = Math.min(50, x.prac + setGain); x.pracVol = Math.min(1, x.pracVol + 0.34); x.pracAcc = x.acc; x.done = (x.done || 0) + sessionSize();
+    if (st.kind === 'practise' || st.kind === 'mistakes' || st.kind === 'review') { x.prac = Math.min(50, x.prac + setGain); x.pracVol = Math.min(1, x.pracVol + 0.34); x.pracAcc = x.acc; x.done = (x.done || 0) + sessionSize(); x.pracSince = (x.pracSince || 0) + 10;
       if (st.diff && x.prac >= 50) { if (x.gates.apply < 3) x.gates.apply = 3; else { x.gates.wrote = 2; x.gates.analyse = true; } } }
     else if (st.kind === 'test') { if (x.acc >= PASS) { x.passes++; x.lastPass = true; x.tp = Math.min(30, x.tp + 10 * x.acc * x.acc); x.gates.testPart = x.tp;
       if (x.acc >= PASS) { x.gates.wrote = Math.min(2, x.gates.wrote + 1); if (x.passes >= 2) x.gates.analyse = true; } } else x.prac = Math.max(0, x.prac - 5); } // a passed test's written and Analyse questions count too
