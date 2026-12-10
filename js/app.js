@@ -3367,7 +3367,10 @@ async function renderHome() {
     // 10 Dec 2026 (Alicia): chosen taking turns (so every subject gets a share), shown grouped by subject: all Maths, then all English
     { const slots = out.map((x, i) => (aheadCands.includes(x) ? i : -1)).filter((i) => i >= 0), picked = slots.map((i) => out[i]), bOf = (x) => String(x.attr || '').replace(/^data-next="([^|"]*).*$/, '$1') || x.key, bs = [];
       picked.forEach((x) => { if (!bs.includes(bOf(x))) bs.push(bOf(x)); });
-      const grouped = bs.flatMap((b) => picked.filter((x) => bOf(x) === b)); slots.forEach((i, k) => { out[i] = grouped[k]; }); }
+      // 10 Dec 2026: and inside a subject, chapter by chapter, each chapter's fixes first
+      const chOf = (x) => (x.chk && (x.chk.u || (x.chk.us || [])[0])) || x.key, KO = { mistakes: 0, check: 1, review: 2, practise: 3, test: 4, mixed: 5 };
+      const byCh = (L) => { const cs = []; L.forEach((x) => { if (!cs.includes(chOf(x))) cs.push(chOf(x)); }); return cs.flatMap((c) => L.filter((x) => chOf(x) === c).map((x, i) => [x, i]).sort((p1, p2) => ((KO[p1[0].kk] ?? 3) - (KO[p2[0].kk] ?? 3)) || p1[1] - p2[1]).map((p1) => p1[0])); };
+      const grouped = bs.flatMap((b) => byCh(picked.filter((x) => bOf(x) === b))); slots.forEach((i, k) => { out[i] = grouped[k]; }); }
     return out; })();
   // 10 Dec 2026: a plan saved while task titles were broken (blank / "undefined") is made again; done work still counts (same start time)
   if (local.mission && local.mission.d === t0 && (local.mission.steps || []).some((st) => !st.t || /^undefined/.test(String(st.t)))) local.mission.steps = [];
