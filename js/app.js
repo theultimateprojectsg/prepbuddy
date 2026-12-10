@@ -584,8 +584,8 @@ function chapterMastery(book, u, qs, text, ntextPre) {
   // descriptive stats for screens (what's covered, how accurate, how deep, what's remembered); the % is below
   const score = { tested, covered, accurate, deep, remembered, fixed };
   /* The chapter %: exactly the rules in the project doc claude/rules.md (§2 earn it, §3 it fades if you stop).
-     EARNED: practice up to 60 (about 5 sets of right answers), chapter tests up to 85 (first pass = at least 70),
-     mixed papers up to 100; gates: >75 needs 3 Apply right, >85 needs 2 full-mark written + 1 Analyse. No waits.
+     EARNED (10 Dec 2026): practice up to 50 (about 3 sets of right answers), chapter tests up to 80 (3 tests),
+     mock exams up to 100 (3 mocks, once a chapter test is passed). No waits.
      KEPT: 2 days' grace after the last proof, then 3 / 1.5 / 0.75 / 0.4% a day by strength, never below 60% once a
      test is passed or it was practised again 3+ days later (else 30%). A "Still there?" check wins it back. */
   let likely = 0, earned = 0, gates = {}, fading = 0, strength = 0, idle = 0, canFade = false;
@@ -593,12 +593,12 @@ function chapterMastery(book, u, qs, text, ntextPre) {
   { const L = chapterLog(key).filter((e) => e.m && e.k !== 'place'), P = L.filter((e) => e.k !== 'dse' && e.k !== 'mock'), seen = new Map(); let pts = 0;
     // practice fills over several sets, never in one: the points needed are at least 5 sets' worth of right answers
     // at Understand level. No daily limit: a child may practise as much as they like; crammed practice fades (below)
-    const need = Math.max(2.5 * T, 5 * sessionSize());
+    const need = Math.max(1.5 * T, 3 * sessionSize()); // 10 Dec 2026 (Alicia): about 3 sets fill practice (was 5)
     for (const e of L) { const c = seen.get(e.q) || 0; seen.set(e.q, c + 1); // every answer on this chapter, tests and mock exams included
       const v = Math.max(0, Math.min(1, e.g / e.m)) * LV_W(e.l) * (e.ty === 'w' ? 1.25 : 1) * (c === 0 ? 1 : c === 1 ? 0.5 : 0.25) * (e.k === 'lock' ? 0.3 : 1); // 'lock' and 'place': older lock-in and level-check answers
       pts += Math.max(0, v); }
     const rec = P.slice(-20), acc = rec.length ? rec.reduce((a, e) => a + Math.max(0, Math.min(1, e.g / e.m)), 0) / rec.length : 0;
-    const prac = 60 * Math.min(1, pts / need);
+    const prac = 50 * Math.min(1, pts / need);
     pracPart = Math.round(prac); pracVol = Math.min(1, pts / need); pracAcc = acc;
     const lastT = tests.length ? tests[tests.length - 1].t : 0;
     pracSince = P.filter((e) => e.t > lastT && e.k !== 'lock').length;
@@ -608,13 +608,11 @@ function chapterMastery(book, u, qs, text, ntextPre) {
     // work at Apply level and above, so each pass counts as a written proof, and a full-marks test (or two passes) as the Analyse one
     const wrote = Math.min(2, Math.max(new Set(L.filter((e) => e.ty === 'w' && (e.l || 2) >= 3 && e.g >= e.m).map((e) => e.q)).size, passes.reduce((n, x) => n + (x.r[0] >= x.r[1] ? 2 : 1), 0))), // a full-marks test proves both
       analyse = L.some((e) => (e.l || 2) >= 4 && e.g >= e.m) || passes.length >= 2 || passes.some((x) => x.r[0] >= x.r[1]);
-    let tc = tests.reduce((a, x) => { const sc = x.r[0] / x.r[1]; return a + 12.5 * Math.min(1, x.r[1] / 14) * sc * sc; }, 0);
+    let tc = tests.reduce((a, x) => { const sc = x.r[0] / x.r[1]; return a + 10 * Math.min(1, x.r[1] / 14) * sc * sc; }, 0);
     if (tests.length && !lastPass) tc *= 0.5;
-    const mix = mixedFor(key), mc = mix.reduce((a, x) => { const sc = x.r[0] / x.r[1], all = x.all[0] / x.all[1]; return a + 7.5 * Math.min(1, x.r[1] / 4) * Math.min(sc, all + 0.1) ** 2; }, 0);
-    let est = Math.min(60, prac) + Math.min(25, tc);
-    if (passes.length && lastPass && prac >= 35) est = Math.max(est, 70);
-    if (apply < 3) est = Math.min(est, 75);
-    if (est >= 85 && !(wrote >= 2 && analyse)) est = 85; else if (apply >= 3 && wrote >= 2 && analyse) est += Math.min(15, mc);
+    const mix = mixedFor(key), mc = mix.reduce((a, x) => { const sc = x.r[0] / x.r[1], all = x.all[0] / x.all[1]; return a + (20 / 3) * Math.min(1, x.r[1] / 4) * Math.min(sc, all + 0.1) ** 2; }, 0);
+    // 10 Dec 2026 (Alicia: "practice up to 50%, chapter tests up to 80%, the last 20% is mock exams"): three simple parts
+    let est = Math.min(50, prac) + Math.min(30, tc) + (passes.length ? Math.min(20, mc) : 0);
     // rules.md §2: the % is the likely test score, so it can't be above what the child actually scores on this chapter:
     // the last two chapter tests / mock exams (this chapter's own marks), or before any, recent practice (10+ answers)
     { const all2 = [...tests, ...mix].sort((a, b) => b.t - a.t), sc2 = []; let mm = 0;
@@ -624,7 +622,7 @@ function chapterMastery(book, u, qs, text, ntextPre) {
       capFrom = sc2.length ? 'tests' : 'practice';
       capped = est > capScore + 0.5; if (capped) est = capScore; }
     earned = Math.round(Math.min(100, est));
-    gates = { apply, wrote, analyse, mixed: mix.length, testPart: Math.min(25, tc), mixPart: Math.min(15, mc) }; // how full each part is
+    gates = { apply, wrote, analyse, mixed: mix.length, testPart: Math.min(30, tc), mixPart: Math.min(20, mc) }; // how full each part is
     // proofs: [time, strong?]; strong ones (tests, mixed papers, checks) can raise the strength
     const proofs = [];
     for (const x of tests) if (x.r[0] / x.r[1] >= PASS) proofs.push([x.t, true]);
@@ -651,7 +649,7 @@ function chapterMastery(book, u, qs, text, ntextPre) {
     likely = Math.round(Math.max(0, shown)); }
   // The chapter % the child sees is this likely score. It never goes down during a day of practice
   // (it can ease off on later days if work is forgotten).
-  { const t0 = startOfToday(), MD = local.mastDay && local.mastDay.d === t0 && local.mastDay.v === 4 ? local.mastDay : (local.mastDay = { d: t0, v: 4, p: {} });
+  { const t0 = startOfToday(), MD = local.mastDay && local.mastDay.d === t0 && local.mastDay.v === 5 ? local.mastDay : (local.mastDay = { d: t0, v: 5, p: {} });
     // it never drops during a day of work, except for real evidence today: a failed chapter test or a weak "Still there?" check
     const ck2 = (local.checks || {})[key], hitToday = (tests.length && !lastPass && tests[tests.length - 1].t >= t0) || (ck2 && ck2.t >= t0 && ck2.sc < 0.8);
     if (MD.p[key] == null || hitToday) MD.p[key] = likely; else likely = Math.max(likely, MD.p[key]); }
@@ -742,16 +740,14 @@ function nextStep(c) {
   if ((c.open || 0) >= 3) return S('mistakes', `Fix ${c.open} mistakes in ${t}`, `改正「${t}」的 ${c.open} 條錯題`);
   if (!c.done) return S('practise', `Start ${t}: a first practice set`, `開始「${t}」：第一組練習`);
   if ((c.pracVol != null ? c.pracVol < 0.83 : (c.prac || 0) < 50)) return S('practise', `Practise more of ${t}`, `多練習「${t}」`);
-  if ((g.apply || 0) < 3) return S('practise', `Get ${3 - (g.apply || 0)} harder (Apply) question${3 - (g.apply || 0) > 1 ? 's' : ''} right in ${t}`, `在「${t}」答對 ${3 - (g.apply || 0)} 條應用題`, 'hard');
   // a chapter test needs 80% to pass: under 70% right in practice it would almost surely fail, so get the scores up first
-  if (c.pracAcc != null && c.pracAcc > 0 && c.pracAcc < 0.7 && (c.passes < 2 || !c.lastPass || (g.testPart != null && g.testPart < 24.5))) { const a = Math.round(100 * c.pracAcc);
+  if (c.pracAcc != null && c.pracAcc > 0 && c.pracAcc < 0.7 && (c.passes < 3 || !c.lastPass || (g.testPart != null && g.testPart < 29.5))) { const a = Math.round(100 * c.pracAcc);
     const st = (c.open || 0) >= 1 ? S('mistakes', `Fix your mistakes in ${t} and get to 7 out of 10 right (now ${a}%), then its chapter test`, `改正「${t}」的錯題，做到 10 題答對 7 題（現在 ${a}%），然後做章節測驗`)
       : S('practise', `Practise ${t} until you get 7 out of 10 right (now ${a}%), then its chapter test`, `練習「${t}」，直到 10 題答對 7 題（現在 ${a}%），然後做章節測驗`);
     st.cap = true; return st; }
-  if (c.passes < 2 || !c.lastPass || (g.testPart != null && g.testPart < 24.5)) return S('test', c.passes >= 2 ? `Another chapter test on ${t}: higher marks fill the test part` : `${c.passes ? 'A second chapter test' : 'Chapter test'} on ${t} (new questions, 80% to pass)`, c.passes >= 2 ? `「${t}」再做一次章節測驗：分數越高，測驗部分越滿` : `「${t}」${c.passes ? '第二次' : ''}章節測驗（新題目，80% 合格）`);
-  if (!((g.wrote || 0) >= 2 && g.analyse)) { const st = S('practise', `Full marks on 2 written Apply answers and 1 Analyse question in ${t}`, `在「${t}」的 2 條應用文字題拿滿分，並答對 1 條分析題`, 'hard'); st.wr = true; return st; }
-  if ((g.mixed || 0) < 2 || (g.mixPart != null && g.mixPart < 14.5)) return S('mixed', `Mock exam: ${t} with the other chapters`, `模擬考試：「${t}」和其他章節`);
-  if ((c.prac || 0) < 59.5) return S('practise', `Practise more of ${t} to top up its practice part`, `多練習「${t}」，補滿練習部分`);
+  if (c.passes < 3 || !c.lastPass || (g.testPart != null && g.testPart < 29.5)) return S('test', c.passes >= 3 ? `Another chapter test on ${t}: higher marks fill the test part` : `${c.passes === 2 ? 'A third chapter test' : c.passes ? 'A second chapter test' : 'Chapter test'} on ${t} (new questions, 80% to pass)`, c.passes >= 3 ? `「${t}」再做一次章節測驗：分數越高，測驗部分越滿` : `「${t}」${c.passes === 2 ? '第三次' : c.passes ? '第二次' : ''}章節測驗（新題目，80% 合格）`);
+  if ((g.mixed || 0) < 3 || (g.mixPart != null && g.mixPart < 19.5)) return S('mixed', `Mock exam: ${t} with the other chapters`, `模擬考試：「${t}」和其他章節`);
+  if ((c.prac || 0) < 49.5) return S('practise', `Practise more of ${t} to top up its practice part`, `多練習「${t}」，補滿練習部分`);
   // every part is full, but the % follows the child's actual scores (rules.md §2): raise the scores
   if (c.capped) { const cs = c.capScore, st = (c.open || 0) >= 1 ? S('mistakes', `Fix your ${c.open} mistake${c.open > 1 ? 's' : ''} in ${t}: your % follows your scores (${cs}% now)`, `改正「${t}」的 ${c.open} 條錯題：百分比跟隨你的分數（現在 ${cs}%）`)
       : c.capFrom === 'practice' ? S('practise', `Practise ${t} and aim for full marks: your % follows your scores (${cs}% now)`, `練習「${t}」，目標滿分：百分比跟隨你的分數（現在 ${cs}%）`)
@@ -853,8 +849,8 @@ function testPlanSheet2(p, chs) {
     if ((c.pct || 0) >= 100) return Z('Got it ✓', '已掌握 ✓');
     if (c.open) return Z(`Next: fix ${c.open} mistake${c.open === 1 ? '' : 's'}`, `下一步：改正 ${c.open} 題錯題`);
     if (c.pracVol != null ? c.pracVol < 0.83 : (c.prac || 0) < 50) return Z('Next: more practice', '下一步：多練習');
-    if (l < 3) return Z('Next: harder questions', '下一步：較深的題目');
-    if (!(c.passes >= 2 && c.lastPass)) return Z('Next: chapter test', '下一步：章節測驗');
+    if (!(c.passes >= 3 && c.lastPass)) return Z('Next: chapter test', '下一步：章節測驗');
+    if (((c.gates || {}).mixed || 0) < 3) return Z('Next: mock exam', '下一步：模擬考試');
     return Z('Next: short reviews', '下一步：短溫習'); };
   const grp = (c) => (c.pct || 0) >= 85 ? 'g' : c.done ? 'b' : 'n';
   const rows = chs.slice().sort((a, z) => (z.pct || 0) - (a.pct || 0)).map((c) => `<li class="tl-i tp3-c"><span class="tp3-dot p2-sq ${grp(c) === 'g' ? 's' : grp(c) === 'b' ? 'g' : 'n'}"></span><span class="tl-t"><b data-raw>${esc(shortTitle(c.unit.title))}</b><i class="tp3-cb ${grp(c)}"><b style="width:${Math.max(0, Math.min(100, Math.round(c.pct || 0)))}%"></b></i><small>${said(c)}</small></span><span class="tl-to tp3-pc ${grp(c)}">${Math.round(c.pct || 0)}%</span></li>`).join('');
@@ -993,8 +989,8 @@ async function boostSession(book, c0 = null, step0 = null, plan = false, testId 
   if (!noPreview && step.kind !== 'test' && step.kind !== 'mixed' && !(await stepPreview(book, c, step))) return;
   if (!plan) boostAt = Date.now(); boostTest = testId ? { id: testId, at: Date.now() } : null; boostScope = scope ? { ...scope, at: Date.now() } : null; // timed from Start, not from the tap that opened 'Up next'
   // why, in plain words: where the chapter is and what this paper does for it (rules §2)
-  const nm0 = shortTitle(c.unit.title), why = step.kind === 'test' ? (!(c.passes > 0) ? PT(`Practice on ${nm0} is done (${c.pct}%). Next, a chapter test: score 80% or more and it becomes Test-ready (at least 70%).`, `「${nm0}」的練習完成了（${c.pct}%）。下一步是通過章節測驗：第一次合格至少到 70%。`)
-      : PT(`${nm0} is at ${c.pct}%. Another chapter test fills the test part, up to 85%.`, `「${nm0}」現在 ${c.pct}%。再做一次章節測驗，可升到 85%。`))
+  const nm0 = shortTitle(c.unit.title), why = step.kind === 'test' ? (!(c.passes > 0) ? PT(`Practice on ${nm0} is done (${c.pct}%). Next, chapter tests: each one you pass adds up to 10%, taking it up to 80%.`, `「${nm0}」的練習完成了（${c.pct}%）。下一步是章節測驗：每次合格最多加 10%，最高到 80%。`)
+      : PT(`${nm0} is at ${c.pct}%. Another chapter test adds up to 10%, up to 80%.`, `「${nm0}」現在 ${c.pct}%。再做一次章節測驗，最多加 10%，最高到 80%。`))
     : step.kind === 'mixed' ? PT(`${nm0} is at ${c.pct}% and its chapter tests are done. Mock exams take it the rest of the way to 100%.`, `「${nm0}」現在 ${c.pct}%，章節測驗已完成。模擬考試帶你走到 100%。`) : '';
   const upT = { name: nm0, why: why || step.text || '', info: upInfo(book, c, step) };
   if (step.kind === 'test') return startChapterTest(book, [c.unit], upT);
@@ -3087,7 +3083,7 @@ function missionHowHTML(id = 'howMission') {
     ['📅', 'Tests coming up come first.', '快到的測驗排最先。', 'Practice on the test’s weakest chapters, a chapter test once one is ready, and a practice test the day before.', '先練測驗範圍內最弱的章節，準備好就做章節測驗，考試前一天做模擬測驗。'],
     ['⏩', 'Behind on a test goal? Buddy adds catch-up jobs.', '未追上測驗目標？Buddy 會加追進度的任務。', 'Up to 2 more a test, on its weakest chapters, so each day does enough to reach the goal.', '每個測驗最多多加 2 項，集中最弱的章節，讓每天的份量足夠達到目標。'],
     ['🔁', 'Then reviews and mistakes.', '然後是溫習和錯題。', 'Reviews bring back questions just before you’d forget them. Mistakes, up to 5 a day.', '溫習在快忘記時再出題。錯題每天最多 5 題。'],
-    ['⏱️', 'Chapter tests, and mock exams.', '章節測驗和模擬考試。', '60% Practised: from practice sets. 70% Test-ready: a chapter test passed (new questions every time). 85% Strong: a second strong test, and harder Apply, Analyse and written questions right. 100% Mastered: strong mock exams, like a real school test. It never goes above what you actually score on that chapter in recent tests and mock exams. Then it slowly fades unless you show it has stuck: a quick check wins it back, and each time it fades more slowly.', '60% 已練習：來自練習。70% 可應考：通過章節測驗（每次都是新題目）。85% 穩固：第二次測驗表現好，較深的應用、分析和寫作題答對。100% 已掌握：模擬考試表現好，像真正的校內考試。分數不會高於你最近在該章測驗和模擬考試的實際得分。之後如果沒有證明記得，會慢慢下降：做一次快速檢查就能取回，而且每次下降得更慢。'],
+    ['⏱️', 'Chapter tests, and mock exams.', '章節測驗和模擬考試。', 'Practice sets take a chapter up to 50%. Chapter tests take it up to 80% (each one passed adds up to 10%, new questions every time). Mock exams, like a real school test, take it the rest of the way to 100%. It never goes above what you actually score on that chapter in recent tests and mock exams. Then it slowly fades unless you show it has stuck: a quick check wins it back, and each time it fades more slowly.', '練習最多到 50%。章節測驗最多到 80%（每次合格最多加 10%，每次都是新題目）。模擬考試像真正的校內考試，帶你到 100%。分數不會高於你最近在該章測驗和模擬考試的實際得分。之後如果沒有證明記得，會慢慢下降：快速檢查可以贏回來，而且每次下降得更慢。'],
     ['🎯', 'Then your weak spot, or keep going.', '然後是弱項，或者繼續。', 'The chapter you’ve found hardest lately, or the one you were working on.', '最近最難的一章，或你正在學的那一章。'],
     ['🌱', 'Tomorrow’s list follows today’s results.', '明天的清單會跟著今天的表現。', 'Questions get harder as you get them right, and easier when you don’t.', '答對了題目會變難，答錯了會變易。']]);
 }
@@ -7872,23 +7868,22 @@ function testDayPlan(p, chs, aim = TEST_AIM, perDay = dayMins()) {
   // the child's recent accuracy decides how much each step is likely to add (no history: 90%, what full practice needs)
   const rec = (local.log || []).filter((e) => e.m && e.q && chs.some((c) => e.q.startsWith(`${book.id}:${c.unit.id}:`))).slice(-40);
   const acc = rec.length >= 8 ? rec.reduce((a, e) => a + Math.max(0, Math.min(1, e.g / e.m)), 0) / rec.length : 0.9;
-  const setGain = 12, passes = acc >= 0.75, cap = rec.length >= 8 ? Math.round(100 * acc) : 100; // the % follows the child's scores (rules.md §2)
+  const setGain = 17, passes = acc >= 0.75, cap = rec.length >= 8 ? Math.round(100 * acc) : 100; // the % follows the child's scores (rules.md §2)
   // a copy of each chapter that the plan moves forward (the same fields the brain reads)
   const accOf = (c) => { const r = (local.log || []).filter((e) => e.m && e.q && e.q.startsWith(`${book.id}:${c.unit.id}:`)).slice(-20); return r.length >= 8 ? r.reduce((a, e) => a + Math.max(0, Math.min(1, e.g / e.m)), 0) / r.length : acc; };
-  const sim = chs.map((c) => ({ acc: accOf(c), unit: c.unit, real: c, pct: c.pct, prac: c.prac || 0, pracVol: c.pracVol != null ? c.pracVol : (c.prac || 0) / 60, pracAcc: c.pracAcc || 0, done: c.done, passes: c.passes || 0, lastPass: c.lastPass, open: c.open || 0, due: 0, cracked: false,
+  const sim = chs.map((c) => ({ acc: accOf(c), unit: c.unit, real: c, pct: c.pct, prac: c.prac || 0, pracVol: c.pracVol != null ? c.pracVol : (c.prac || 0) / 50, pracAcc: c.pracAcc || 0, done: c.done, passes: c.passes || 0, lastPass: c.lastPass, open: c.open || 0, due: 0, cracked: false,
     gates: { apply: (c.gates || {}).apply || 0, wrote: (c.gates || {}).wrote || 0, analyse: !!(c.gates || {}).analyse, mixed: (c.gates || {}).mixed || 0, testPart: (c.gates || {}).testPart || 0, mixPart: (c.gates || {}).mixPart || 0 }, tp: 0, mp: 0, fading: 0 }));
-  const pctOf = (x) => { let e = Math.min(60, x.prac) + Math.min(25, x.tp); if (x.passes && x.prac >= 35) e = Math.max(e, 70);
-    if (x.gates.apply < 3) e = Math.min(e, 75); if (e >= 85 && !(x.gates.wrote >= 2 && x.gates.analyse)) e = 85; else if (x.gates.apply >= 3 && x.gates.wrote >= 2 && x.gates.analyse) e += Math.min(15, x.mp);
+  const pctOf = (x) => { let e = Math.min(50, x.prac) + Math.min(30, x.tp) + (x.passes ? Math.min(20, x.mp) : 0);
     const cp = x.real && x.real.capFrom === 'tests' ? x.real.capScore : rec.length >= 8 ? Math.round(100 * x.acc) : cap; x.capScore = cp; x.capFrom = 'tests'; x.capped = e > cp + 0.5; if (x.capped) e = cp; // the child's real test-based figure when there is one
     return Math.round(Math.min(100, Math.max(x.pct0 != null ? x.pct0 : 0, e))); };
   sim.forEach((x) => { x.tp = x.gates.testPart; x.mp = x.gates.mixPart; x.pct0 = x.pct; });
   const apply = (x, st) => { // what one step does, by the rules
     if (st.kind === 'mistakes') x.open = 0;
-    if (st.kind === 'practise' || st.kind === 'mistakes' || st.kind === 'review') { x.prac = Math.min(60, x.prac + setGain); x.pracVol = Math.min(1, x.pracVol + 0.2); x.pracAcc = x.acc; x.done = (x.done || 0) + sessionSize();
+    if (st.kind === 'practise' || st.kind === 'mistakes' || st.kind === 'review') { x.prac = Math.min(50, x.prac + setGain); x.pracVol = Math.min(1, x.pracVol + 0.34); x.pracAcc = x.acc; x.done = (x.done || 0) + sessionSize();
       if (st.diff && x.prac >= 50) { if (x.gates.apply < 3) x.gates.apply = 3; else { x.gates.wrote = 2; x.gates.analyse = true; } } }
-    else if (st.kind === 'test') { if (x.acc >= 0.7) { x.passes++; x.lastPass = true; x.tp = Math.min(25, x.tp + 12.5 * x.acc * x.acc); x.gates.testPart = x.tp;
+    else if (st.kind === 'test') { if (x.acc >= 0.7) { x.passes++; x.lastPass = true; x.tp = Math.min(30, x.tp + 10 * x.acc * x.acc); x.gates.testPart = x.tp;
       if (x.acc >= 0.7) { x.gates.wrote = Math.min(2, x.gates.wrote + 1); if (x.passes >= 2) x.gates.analyse = true; } } else x.prac = Math.max(0, x.prac - 5); } // a passed test's written and Analyse questions count too
-    else if (st.kind === 'mixed') { x.gates.mixed++; x.mp = Math.min(15, x.mp + 7.5 * x.acc * x.acc); x.gates.mixPart = x.mp; }
+    else if (st.kind === 'mixed') { x.gates.mixed++; x.mp = Math.min(20, x.mp + (20 / 3) * x.acc * x.acc); x.gates.mixPart = x.mp; }
     else if (st.kind === 'check') x.cracked = false;
     x.pct = pctOf(x); };
   const cost = (st) => (st.kind === 'test' || st.kind === 'mixed' ? ctMins(1) : stepMins(sessionSize(), 'q'));
@@ -7972,11 +7967,11 @@ function stepsTo100(p, chs) {
   const raw = [], ctests = {}; let mocks = 0;
   for (let guard = 0; guard < 120; guard++) {
     // each chapter's own steps first (weakest chapter first); mixed papers once every chapter is ready for them
-    const all = sim.map((x) => ({ x, st: nextStep(x) })).filter((y) => y.st && y.st.kind !== 'check' && y.st.kind !== 'review' && !y.x.held && !(y.st.kind === 'mixed' && mocks >= 2)).sort((a, z) => a.x.pct - z.x.pct);
+    const all = sim.map((x) => ({ x, st: nextStep(x) })).filter((y) => y.st && y.st.kind !== 'check' && y.st.kind !== 'review' && !y.x.held && !(y.st.kind === 'mixed' && mocks >= 3)).sort((a, z) => a.x.pct - z.x.pct);
     const cand = all.find((y) => y.st.kind !== 'mixed') || all[0];
     if (!cand) break;
-    // 9 Dec 2026 (Alicia, the tutor calendar): a tutor's plan, not endless repeats: at most 2 chapter tests a chapter and 2 mock exams a test
-    if (cand.st.kind === 'test' && (ctests[cand.x.unit.id] || 0) >= 2) { cand.x.held = true; continue; }
+    // 9 Dec 2026 (Alicia, the tutor calendar): a tutor's plan, not endless repeats: at most 3 chapter tests a chapter and 3 mock exams a test (10 Dec)
+    if (cand.st.kind === 'test' && (ctests[cand.x.unit.id] || 0) >= 3) { cand.x.held = true; continue; }
     if (cand.st.kind === 'test') ctests[cand.x.unit.id] = (ctests[cand.x.unit.id] || 0) + 1;
     if (cand.st.kind === 'mixed') mocks++;
     if (cand.st.kind === 'test' && cand.x.acc < 0.7) { // at this accuracy its chapter test (80% to pass) would fail: get the scores up first
@@ -9014,7 +9009,7 @@ async function renderProgress(PO = {}) {
     ${kpi('brain', String(D.longTerm), `<span class="kl-l">${PT('In long-term memory', '長期記憶')}</span><span class="kl-s">${PT('Memory', '記憶')}</span>`, delta(D.longTerm, ago(mLine)) || `<small>${PT('questions remembered a week later', '題一星期後仍記得')}</small>`, `<div class="pv-kvis">${kspark(mLine)}</div>`, 'howK3', PT('What is long-term memory?', '甚麼是長期記憶？'))}
     ${kpi('cal', `${days28}<small>/28</small>`, `<span class="kl-l">${PT('Days practised', '練習日數')}</span><span class="kl-s">${PT('Days', '日數')}</span>`, `<small>${PT('in the last 4 weeks', '過去 4 星期')}</small>`, `<div class="pv-kvis">${kdots()}</div>`, 'howK4', PT('Why consistency?', '為甚麼看持續性？'))}
     ${how('howK1', PT('What is overall readiness?', '甚麼是整體準備度？'), `<p>${PT('One number for how prepared you are across all your subjects: the readiness of each textbook you practise, averaged, with subjects that have a test in the next 30 days counting double.', '所有科目準備程度的一個數字：每本有練習的課本的準備度平均，30 日內有測驗的科目計雙倍。')}</p><p>${PT('The line shows it week by week over the last 12 weeks.', '線圖顯示過去 12 星期每週的變化。')}</p>`)}
-    ${how('howK2', PT('What counts as mastered?', '怎樣才算掌握？'), `<p>${PT('A chapter counts as mastered at 100%. Practice sets take it to 60%, a passed chapter test to 70%, a second strong test to 85%, and strong mock exams to 100%.', '章節達 100% 才算掌握。練習最多到 60%，通過章節測驗到 70%，第二次測驗表現好到 85%，模擬考試表現好到 100%。')}</p><p>${PT('Out of all the chapters in the textbooks you practise.', '分母是你有練習的課本的所有章節。')}</p>`)}
+    ${how('howK2', PT('What counts as mastered?', '怎樣才算掌握？'), `<p>${PT('A chapter counts as mastered at 100%. Practice sets take it up to 50%, chapter tests up to 80%, and mock exams the rest of the way to 100%.', '章節達 100% 才算掌握。練習最多到 50%，章節測驗最多到 80%，模擬考試到 100%。')}</p><p>${PT('Out of all the chapters in the textbooks you practise.', '分母是你有練習的課本的所有章節。')}</p>`)}
     ${how('howK3', PT('What is long-term memory?', '甚麼是長期記憶？'), `<p>${PT('Questions you got right again a week or more after first getting them right. Reviews bring questions back after 1, 3, 7, 14 and 30 days; reaching the 7-day step means it has stuck.', '答對後一星期或更久仍再次答對的題目。溫習會在 1、3、7、14、30 日後再出題；到了 7 日那一步，就代表記住了。')}</p><p>${PT('This only grows if reviews are done, so it shows real learning, not cramming.', '只有做溫習才會增加，所以反映的是真正學會，而不是臨急抱佛腳。')}</p>`)}
     ${how('howK4', PT('Why consistency?', '為甚麼看持續性？'), `<p>${PT('Days with any practice in the last 4 weeks. The line shows days per week over 12 weeks.', '過去 4 星期有練習的日數。線圖顯示 12 星期內每星期的日數。')}</p><p>${PT('A little most days beats a lot once a week: memory works best with short, spaced practice.', '每天少少，勝過一星期一次做很多：短時間、分散的練習最能幫助記憶。')}</p>`)}
   </section>`;
