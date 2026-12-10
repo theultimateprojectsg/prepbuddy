@@ -3445,7 +3445,9 @@ async function renderHome() {
       // is a start, not the practice step); older sets didn't record their chapters, so they count by book as before
       const fin = (local.sess || []).filter((x) => x.t >= since && x.b === c.b && !x.e && !x.r && !NOT_SET.has(x.k) && (x.n || 0) >= Math.min(5, sessionSize()) && (!c.us || !x.u || x.u.some((u) => c.us.includes(u)))).length;
       const k = c.k || 1; // 10 Dec 2026: the 2nd task on a chapter needs a 2nd set, also when the plan was remade (one set ticked two) // 9 Dec 2026: a second (third…) set on the same chapter tonight needs that many sets
-      return n >= 3 * k && (fin >= k || n >= Math.max(8, sessionSize()) * k); }
+      // 10 Dec 2026 (Philip: one 20-mark set of 20 questions ticked "Set 2" too): finished sets count; the answers-only
+      // fallback (a set's worth across unfinished tries) only when no set was finished
+      return n >= 3 * k && (fin >= k || (fin === 0 && n >= Math.max(8, sessionSize()) * k)); }
     return false;
   };
   // a task once done stays done for the day: more mistakes or new reviews later don't reopen a finished plan
