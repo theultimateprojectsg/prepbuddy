@@ -857,7 +857,7 @@ function testPlanSheet2(p, chs) {
   // 10 Dec 2026 (Alicia: fit one screen, chapters in order): one compact row per chapter in book order — name and %, then a thin bar with the next step
   const uIx = (c) => { const i = (book.units || []).findIndex((u) => u.id === c.unit.id); return i < 0 ? 999 : i; };
   const rows = chs.slice().sort((a, z) => uIx(a) - uIx(z)).map((c) => { const pct = Math.max(0, Math.min(100, Math.round(c.pct || 0))), nx = said(c).replace(/^Next:\s*/, '').replace(/^下一步：/, '');
-    return `<li class="tp4-c ${grp(c)}"><div class="tp4-ct"><b data-raw>${esc(shortTitle(c.unit.title, true))}</b><span class="tp4-pc ${grp(c)}">${pct}%</span></div><div class="tp4-cb"><i><b style="width:${pct}%"></b></i><small>${esc(nx.charAt(0).toUpperCase() + nx.slice(1))}</small></div></li>`; }).join('');
+    return `<li class="tp4-c ${grp(c)}"><div class="tp4-ct"><b data-raw>${esc(shortTitle(c.unit.title, true))}</b><span class="tp4-pc ${grp(c)}">${pct}%</span></div><div class="tp4-cb"><i><b style="width:${pct}%"></b></i></div></li>`; }).join('');
   // results so far: chapter tests and mock exams on these chapters since the test was added
   const since = p.x.at || 0, keys = new Set(chs.map((c) => `${book.id}:${c.unit.id}`));
   const R = (local.tests || []).filter((x) => x.t >= since && x.b === book.id && x.m && (!x.per || Object.keys(x.per).some((k) => keys.has(k))));
@@ -867,7 +867,7 @@ function testPlanSheet2(p, chs) {
   const ahead = st === 'ok' && cs && cs.ahead ? cs.ahead : null;
   const left = Math.round((test - dayStart()) / DAY), stLab = ahead ? Z('Ahead ★', '超前 ★') : st === 'catch' ? Z('Behind', '落後') : st === 'rev' ? Z('Revision', '溫習') : st === 'ready' ? Z('Ready', '已準備好') : Z('On track', '進度理想');
   box.innerHTML = `<div class="cdlg un3 tp tp4" role="dialog" aria-modal="true" aria-labelledby="tp-t">
-    <div class="un3-strip tp4-strip">${pill}<span class="tp4-tt"><b id="tp-t" data-raw>${esc(p.x.name)}</b><small>${new Date(test).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })} · ${leftText(left)}</small></span><button class="un-x cs2-x" aria-label="${Z('Close', '關閉')}">✕</button></div>
+    <div class="un3-strip tp4-strip"><span class="tqc-cd ${left <= 1 ? 'last' : left <= 7 ? 'wk' : ''}">${left ? `<b>${left}</b><small>${left === 1 ? Z('day', '天') : Z('days', '天')}</small>` : `<b class="sm">${Z('Today', '今天')}</b>`}</span><span class="tp4-tt">${pill}<b id="tp-t" data-raw>${esc(p.x.name)}</b><small>${new Date(test).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })}</small></span><button class="un-x cs2-x" aria-label="${Z('Close', '關閉')}">✕</button></div>
     <div class="un3-body tp4-body">
       <section class="tp4-card tp4-hero ${st}"><div class="tp4-hr"><span class="tp4-big"><b>${p.ready || 0}%</b><small>${Z('ready now', '已準備')}</small></span>${st === 'new' ? '' : `<span class="tp3-pill ${ahead ? 'ahead' : st}">${stLab}</span>`}<span class="tp4-rd"><b>🚩 ${fmt(ahead || rd)}</b><small>${st === 'new' ? Z('goal', '目標') : Z('ready by', '準備好')}</small></span></div>
         <i class="tp4-bar"><b style="width:${Math.max(2, Math.min(100, p.ready || 0))}%"></b></i>${st === 'catch' || st === 'rev' || st === 'ready' ? `<p class="tp4-v">${verdict}</p>` : ''}</section>
