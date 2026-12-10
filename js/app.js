@@ -741,12 +741,13 @@ function nextStep(c) {
   if (!c.done) return S('practise', `Start ${t}: a first practice set`, `開始「${t}」：第一組練習`);
   if ((c.pracVol != null ? c.pracVol < 0.83 : (c.prac || 0) < 50)) return S('practise', `Practise more of ${t}`, `多練習「${t}」`);
   // a chapter test needs 80% to pass: under 70% right in practice it would almost surely fail, so get the scores up first
-  if (c.pracAcc != null && c.pracAcc > 0 && c.pracAcc < 0.7 && (c.passes < 3 || !c.lastPass || (g.testPart != null && g.testPart < 29.5))) { const a = Math.round(100 * c.pracAcc);
-    const st = (c.open || 0) >= 1 ? S('mistakes', `Fix your mistakes in ${t} and get to 7 out of 10 right (now ${a}%), then its chapter test`, `改正「${t}」的錯題，做到 10 題答對 7 題（現在 ${a}%），然後做章節測驗`)
-      : S('practise', `Practise ${t} until you get 7 out of 10 right (now ${a}%), then its chapter test`, `練習「${t}」，直到 10 題答對 7 題（現在 ${a}%），然後做章節測驗`);
-    st.cap = true; return st; }
-  if (c.passes < 3 || !c.lastPass || (g.testPart != null && g.testPart < 29.5)) return S('test', c.passes >= 3 ? `Another chapter test on ${t}: higher marks fill the test part` : `${c.passes === 2 ? 'A third chapter test' : c.passes ? 'A second chapter test' : 'Chapter test'} on ${t} (new questions, 80% to pass)`, c.passes >= 3 ? `「${t}」再做一次章節測驗：分數越高，測驗部分越滿` : `「${t}」${c.passes === 2 ? '第三次' : c.passes ? '第二次' : ''}章節測驗（新題目，80% 合格）`);
-  if ((g.mixed || 0) < 3 || (g.mixPart != null && g.mixPart < 19.5)) return S('mixed', `Mock exam: ${t} with the other chapters`, `模擬考試：「${t}」和其他章節`);
+  if (c.pracAcc != null && c.pracAcc > 0 && c.pracAcc < PASS && (c.passes < 3 || !c.lastPass)) { const a = Math.round(100 * c.pracAcc);
+    const st = (c.open || 0) >= 1 ? S('mistakes', `Fix your mistakes in ${t} and get to 8 out of 10 right (now ${a}%), then its chapter test`, `改正「${t}」的錯題，做到 10 題答對 8 題（現在 ${a}%），然後做章節測驗`)
+      : S('practise', `Practise ${t} until you get 8 out of 10 right (now ${a}%), then its chapter test`, `練習「${t}」，直到 10 題答對 8 題（現在 ${a}%），然後做章節測驗`);
+    st.cap = true; st.gate = true; return st; }
+  // 10 Dec 2026: 3 chapter tests passed (the last one passed) and that stage is done, whatever the marks (marks show in the %, and the cap below)
+  if (c.passes < 3 || !c.lastPass) return S('test', c.passes >= 3 ? `Another chapter test on ${t}: higher marks fill the test part` : `${c.passes === 2 ? 'A third chapter test' : c.passes ? 'A second chapter test' : 'Chapter test'} on ${t} (new questions, 80% to pass)`, c.passes >= 3 ? `「${t}」再做一次章節測驗：分數越高，測驗部分越滿` : `「${t}」${c.passes === 2 ? '第三次' : c.passes ? '第二次' : ''}章節測驗（新題目，80% 合格）`);
+  if ((g.mixed || 0) < 3) return S('mixed', `Mock exam: ${t} with the other chapters`, `模擬考試：「${t}」和其他章節`);
   if ((c.prac || 0) < 49.5) return S('practise', `Practise more of ${t} to top up its practice part`, `多練習「${t}」，補滿練習部分`);
   // every part is full, but the % follows the child's actual scores (rules.md §2): raise the scores
   if (c.capped) { const cs = c.capScore, st = (c.open || 0) >= 1 ? S('mistakes', `Fix your ${c.open} mistake${c.open > 1 ? 's' : ''} in ${t}: your % follows your scores (${cs}% now)`, `改正「${t}」的 ${c.open} 條錯題：百分比跟隨你的分數（現在 ${cs}%）`)
@@ -3256,7 +3257,7 @@ async function renderHome() {
         : k === 'mistakes' ? { y: 'mk', n: mk, k: Math.min(3, c.open || 1), b: b.id, u: c.unit.id } : k === 'review' ? { y: 'rvu', b: b.id, u: c.unit.id } : { y: 'log', b: b.id, us: [c.unit.id] };
       // 8 Dec 2026: the time on the task is worked out from the same number of questions the set will have
       const nQ = k === 'check' ? 6 : k === 'review' ? Math.max(1, Math.min(10, c.due || 10)) : k === 'mistakes' ? Math.max(1, Math.min(30, c.open || 3)) : k === 'practise' ? 10 : 0;
-            const o = { key: `n:${kb}`, icon, ...(nQ ? { mins: stepMins(nQ, k === 'review' ? 'rv' : 'q') } : {}), t: st.text, s: tt ? Z(`${bookSubj(b, books)} · for your ${tt.x.name} · ${leftText(tt.left)}`, `${bookSubj(b, books)} · 為「${tt.x.name}」準備 · ${leftText(tt.left)}`) : Z(`${bookSubj(b, books)} · getting ahead`, `${bookSubj(b, books)} · 預早準備`),
+            const o = { key: `n:${kb}`, icon, ...(nQ ? { mins: stepMins(nQ, k === 'review' ? 'rv' : 'q') } : k === 'test' ? { mins: ctMins(1) } : {}), // 10 Dec 2026: a chapter test takes its real time in tonight's plan (it was counted as a 13-min set) t: st.text, s: tt ? Z(`${bookSubj(b, books)} · for your ${tt.x.name} · ${leftText(tt.left)}`, `${bookSubj(b, books)} · 為「${tt.x.name}」準備 · ${leftText(tt.left)}`) : Z(`${bookSubj(b, books)} · getting ahead`, `${bookSubj(b, books)} · 預早準備`),
         attr: `data-next="${esc(b.id)}|${esc(c.unit.id)}"`, chk,
         tag: tt ? ['test', Z(`${tt.x.name} · ${leftText(tt.left)}`, `「${tt.x.name}」· ${leftText(tt.left)}`)] : ['practise', Z(`${nm} · ${c.pct}%`, `${nm} · ${c.pct}%`)],
         why: Z(`${nm} is at ${c.pct}%. This is what moves it up next.`, `「${nm}」現在 ${c.pct}%。這一步最能令它進步。`) }; if (tt) o.tid = tt.x.id; return o; };
@@ -3360,7 +3361,7 @@ async function renderHome() {
       return !due.length || n >= Math.min(10, c.n || due.length || 10); }
     if (c.y === 'dict') { const L = (local.dict || []).find((d) => d.id === c.L); return !!(L && (L.runs || []).some((r) => r.t >= since)); }
     if (c.y === 'wr') return (local.wr || []).some((w) => w.t >= since || (w.drafts || []).some((d) => d.t >= since));
-    if (c.y === 'ctest') return (local.tests || []).some((x) => x.t >= since && x.kind === 'test' && x.b === c.b);
+    if (c.y === 'ctest') return (local.tests || []).some((x) => x.t >= since && x.kind === 'test' && x.b === c.b && (!c.u || !x.per || x.per[`${c.b}:${c.u}`])); // 10 Dec 2026: this chapter's test, not any test in the book
     if (c.y === 'mm') return (local.tests || []).some((x) => x.t >= since && (x.kind === 'paper' || x.kind === 'mini') && x.b === c.b);
     if (c.y === 'check') return (c.us || []).some((u) => { const k = (local.checks || {})[`${c.b}:${u}`]; return k && k.t >= since; });
     if (c.y === 'log') { // done when a set in this book was finished, not left halfway (or a full set's worth was answered across tries)
@@ -3949,7 +3950,10 @@ async function renderHome() {
     if (!q.x.at) { local.sched = (local.sched || []).map((y) => (y.id === q.x.id ? { ...y, at: Date.now() } : y)); q.x.at = Date.now(); saveLocal(); }
     const daysIn = Math.max(0, Math.min(7, Math.round((dayStart() - dayStart(q.x.at)) / DAY))), from = dayStart() - daysIn * DAY;
     const qn = (local.log || []).filter((e) => e.t >= from && e.k !== 'place' && e.q && q.units.some((u) => e.q.startsWith(`${q.book.id}:${u.id}:`))).length;
-    const done = stepMins(qn, 'q') * (qn ? 1 : 0), week = Math.max(need, 5) * 7, due = Math.max(need, 5) * daysIn; // due: where they should be by the start of today
+    // 10 Dec 2026: a chapter test or mock exam counts as the time the plan gives it, not just its questions at practice speed
+    const papers = (local.tests || []).filter((x) => x.t >= from && x.b === q.book.id && x.per && q.units.some((u) => x.per[`${q.book.id}:${u.id}`]));
+    const paperExtra = papers.reduce((a, x) => { const nU = Object.keys(x.per).length, nq = Object.values(x.per).reduce((s2, r) => s2 + (r[1] || 0), 0); return a + Math.max(0, ctMins(nU) - stepMins(nq, 'q')); }, 0);
+    const done = (qn ? stepMins(qn, 'q') : 0) + paperExtra, week = Math.max(need, 5) * 7, due = Math.max(need, 5) * daysIn; // due: where they should be by the start of today
     const st = !L.total ? 'ready' : need > per ? 'behind' : !daysIn ? (done ? 'ok' : 'new') : done >= due * 0.8 ? 'ok' : 'behind';
     const sd = (n) => new Date(dayStart() + n * DAY).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' });
     return { sd, left: q.left, rdDay: Math.min(rd, byDay), L, rd, buf, need: Math.max(need, 5), per, byDay, proj, st, ok: st !== 'behind', done, week, due, readyBy: dt(Math.min(rd, byDay)), target: dt(rd), catchUp, book: q.book }; };
@@ -3968,13 +3972,15 @@ async function renderHome() {
     P.need = Math.max(5, T.mins || 0); P.per = Infinity; P.week = P.need * 7; P.due = P.need * daysIn;
     P.rd = P.rdDay = Math.max(1, T.toReady || 1); P.readyBy = P.target = new Date(T.readyAt).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' });
     const pace = daysIn ? P.done / daysIn : 0, late = pace > 0 ? Math.ceil(T.W / pace) : Infinity;
-    const slow = T.mode === 'learn' && daysIn >= 1 && pace < 0.8 * (T.W / P.rd);
-    P.st = !T.W ? 'ready' : T.mode === 'catchup' || slow ? 'behind' : 'ok'; P.ok = P.st !== 'behind';
+    // a child who did every evening's tasks for this test is never Behind (the plan itself is re-spread each night)
+    const H = local.tHist || {}, missedDay = Array.from({ length: daysIn }, (_, i) => (H[t0 - (i + 1) * DAY] || {})[T.q.x.id]).some((r) => !r || r[0] > r[1]);
+    const slow = T.mode === 'learn' && daysIn >= 1 && missedDay && pace < 0.8 * (T.W / P.rd);
+    P.st = !T.W ? 'ready' : T.mode === 'catchup' || T.mode === 'revise' || slow ? 'behind' : 'ok'; // revise with work left = the last day and not there yet P.ok = P.st !== 'behind';
     P.fresh = T.mode === 'learn' && !daysIn && !!T.W;
     // behind: the date they'd be ready at this pace, even if that's after the test; nothing done yet has no date
     P.goalD = new Date(T.readyAt).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' });
     P.late = P.st === 'behind' && pace > 0 ? late : null; P.none = P.st === 'behind' && !pace; P.after = !!P.late && P.late >= T.toTest;
-    local.paceSt[T.q.x.id] = { st: T.mode === 'revise' ? 'ready' : P.fresh ? 'new' : P.st, need: 0 };
+    local.paceSt[T.q.x.id] = { st: P.fresh ? 'new' : P.st, need: 0 };
     // 9 Dec 2026 (Alicia): ahead when they've done more than the plan asked (including tonight's share); the earlier
     // date is the work left at their own pace over these days, never later than the goal date
     P.ahead = null;
@@ -7897,8 +7903,8 @@ function testDayPlan(p, chs, aim = TEST_AIM, perDay = dayMins()) {
     if (st.kind === 'mistakes') x.open = 0;
     if (st.kind === 'practise' || st.kind === 'mistakes' || st.kind === 'review') { x.prac = Math.min(50, x.prac + setGain); x.pracVol = Math.min(1, x.pracVol + 0.34); x.pracAcc = x.acc; x.done = (x.done || 0) + sessionSize();
       if (st.diff && x.prac >= 50) { if (x.gates.apply < 3) x.gates.apply = 3; else { x.gates.wrote = 2; x.gates.analyse = true; } } }
-    else if (st.kind === 'test') { if (x.acc >= 0.7) { x.passes++; x.lastPass = true; x.tp = Math.min(30, x.tp + 10 * x.acc * x.acc); x.gates.testPart = x.tp;
-      if (x.acc >= 0.7) { x.gates.wrote = Math.min(2, x.gates.wrote + 1); if (x.passes >= 2) x.gates.analyse = true; } } else x.prac = Math.max(0, x.prac - 5); } // a passed test's written and Analyse questions count too
+    else if (st.kind === 'test') { if (x.acc >= PASS) { x.passes++; x.lastPass = true; x.tp = Math.min(30, x.tp + 10 * x.acc * x.acc); x.gates.testPart = x.tp;
+      if (x.acc >= PASS) { x.gates.wrote = Math.min(2, x.gates.wrote + 1); if (x.passes >= 2) x.gates.analyse = true; } } else x.prac = Math.max(0, x.prac - 5); } // a passed test's written and Analyse questions count too
     else if (st.kind === 'mixed') { x.gates.mixed++; x.mp = Math.min(20, x.mp + (20 / 3) * x.acc * x.acc); x.gates.mixPart = x.mp; }
     else if (st.kind === 'check') x.cracked = false;
     x.pct = pctOf(x); };
@@ -7990,12 +7996,13 @@ function stepsTo100(p, chs) {
     if (cand.st.kind === 'test' && (ctests[cand.x.unit.id] || 0) >= 3) { cand.x.held = true; continue; }
     if (cand.st.kind === 'test') ctests[cand.x.unit.id] = (ctests[cand.x.unit.id] || 0) + 1;
     if (cand.st.kind === 'mixed') mocks++;
-    if (cand.st.kind === 'test' && cand.x.acc < 0.7) { // at this accuracy its chapter test (80% to pass) would fail: get the scores up first
-      const t = nm(cand.x.unit); cand.x.held = true;
+    if (cand.st.kind === 'test' && cand.x.acc < PASS) { // at this accuracy its chapter test (80% to pass) would fail: get the scores up first
+      const t = nm(cand.x.unit); cand.x.acc = Math.max(cand.x.acc, PASS); cand.x.pracAcc = cand.x.acc; // 10 Dec 2026: then plan on from there (its tests and mocks still count as work left)
       raw.push({ kind: 'raise', x: cand.x, from: null, to: null, mins: cost({ kind: 'practise' }) * 2, first: raw.length === 0, st: { kind: 'mistakes', text: '' },
-        text: PT(`Fix your mistakes and practise ${t} until you get 7 out of 10 right (now ${Math.round(100 * cand.x.acc)}%), then take its chapter test`, `改正錯題並練習「${t}」，直到 10 題答對 7 題（現在 ${Math.round(100 * cand.x.acc)}%），然後做章節測驗`) });
+        text: PT(`Fix your mistakes and practise ${t} until you get 8 out of 10 right (now ${Math.round(100 * cand.x.acc)}%), then take its chapter test`, `改正錯題並練習「${t}」，直到 10 題答對 8 題（現在 ${Math.round(100 * cand.x.acc)}%），然後做章節測驗`) });
       continue; }
-    if (cand.st.cap) { cand.x.held = true; raw.push({ kind: 'raise', x: cand.x, from: null, to: null, mins: cost(cand.st), first: raw.length === 0, st: cand.st, text: cand.st.text }); continue; }
+    if (cand.st.cap) { if (cand.st.gate) { cand.x.acc = Math.max(cand.x.acc, PASS); cand.x.pracAcc = cand.x.acc; } else cand.x.held = true; // 10 Dec 2026: after "get to 8 out of 10", its tests and mocks still count
+      raw.push({ kind: 'raise', x: cand.x, from: null, to: null, mins: cost(cand.st), first: raw.length === 0, st: cand.st, text: cand.st.text }); continue; }
     const k = cand.st.kind, from = k === 'mixed' ? avg() : cand.x.pct, p0 = cand.x.passes;
     if (k === 'mixed') sim.forEach((x) => apply(x, cand.st)); else apply(cand.x, cand.st); // a mixed paper covers every test chapter
     const kind = k === 'mixed' ? 'mixed' : k === 'test' ? 'test' : k === 'mistakes' ? 'mistakes' : cand.st.diff ? (cand.x.gates.wrote >= 2 ? 'write' : 'hard') : 'practise';
@@ -13518,4 +13525,5 @@ setTimeout(() => { try { if (window.PB_DB_BLOCKED) toast(PT('Close any other Pre
 
 // DEV only: lets the test scripts start a set directly
 if (DEV) window.__pbStart = (props) => { S = newSession(Object.assign({ title: 'Test', target: props.qs.length }, props)); renderQuestion(); };
+
 
