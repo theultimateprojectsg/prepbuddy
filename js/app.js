@@ -3392,6 +3392,21 @@ async function renderHome() {
     if (ic === 'test') return ctMins(1);
     if (ic === 'mock') return 15;
     return stepMins(sessionSize(), 'q'); };
+  // 10 Dec 2026 (Philip): quick checks in one book become one task covering those chapters (like the "slipped a little" pop-up)
+  { const all = [...testCands, ...aheadCands, ...cands], groups = new Map();
+    all.forEach((x) => { if (x.kk !== 'check' || !x.chk || !x.chk.b) return; const g = groups.get(x.chk.b) || []; if (!g.includes(x)) g.push(x); groups.set(x.chk.b, g); });
+    const swap = new Map();
+    for (const [bid, g] of groups) { const bk = books.find((x) => x.id === bid), mm = bk ? await bookMastery(bk).catch(() => null) : null;
+      // every chapter in this book that has slipped, up to 4 (the tasks first, in their order)
+      const fadedU = mm ? mm.chapters.filter((c) => c.fading >= 1 && !c.rested).map((c) => c.unit) : [];
+      const us = [...new Set([...g.map((x) => x.chk.us[0]), ...fadedU.map((u) => u.id)])].slice(0, 4);
+      if (us.length < 2 && g.length < 2) continue;
+      const sj = String(g[0].s || '').split(' · ')[0], uName = (id) => { const u = bk && bk.units.find((x) => x.id === id); return u ? (shortTitle(u.title).match(/^[^·:]+/) || [u.title])[0].trim() : id; };
+      const m = { ...g[0], key: `n:${bid}:chk`, t: us.map(uName).join(', '), s: `${sj} · ${Z(`Quick check · ${us.length} chapters`, `快速檢查 · ${us.length} 章`)}`,
+        attr: `data-next="${esc(bid)}|${esc(us.join(','))}|check"`, chk: { y: 'check', b: bid, us, all: 1 }, mins: stepMins(3 * us.length, 'q') };
+      g.forEach((x, i) => swap.set(x, i ? null : m)); }
+    const fix = (A) => { const out = A.map((x) => (swap.has(x) ? swap.get(x) : x)).filter(Boolean); A.length = 0; A.push(...out); };
+    if (swap.size) { fix(testCands); fix(aheadCands); fix(cands); } }
   const nSteps = 12; // 4 Dec 2026 (Philip): as many tasks as fit in the daily study time (Settings), up to 12
   // today's time: steps in order while they fit in the daily study time (a parent setting), always at least one
   const fitSteps = (() => { const cap = dayMins(), out = []; let t = 0;
@@ -3433,7 +3448,7 @@ async function renderHome() {
     if (c.y === 'wr') return (local.wr || []).some((w) => w.t >= since || (w.drafts || []).some((d) => d.t >= since));
     if (c.y === 'ctest') return (local.tests || []).some((x) => x.t >= since && x.kind === 'test' && x.b === c.b && (!c.u || !x.per || x.per[`${c.b}:${c.u}`])); // 10 Dec 2026: this chapter's test, not any test in the book
     if (c.y === 'mm') return (local.tests || []).some((x) => x.t >= since && (x.kind === 'paper' || x.kind === 'mini') && x.b === c.b);
-    if (c.y === 'check') return (c.us || []).some((u) => { const k = (local.checks || {})[`${c.b}:${u}`]; return k && k.t >= since; });
+    if (c.y === 'check') return (c.us || [])[c.all ? 'every' : 'some']((u) => { const k = (local.checks || {})[`${c.b}:${u}`]; return k && k.t >= since; });
     if (c.y === 'log') { // done when a set in this book was finished, not left halfway (or a full set's worth was answered across tries)
       const n = local.log.filter((e) => e.t >= since && !NOT_SET.has(e.k) && e.q && e.q.startsWith(c.b + ':') && (!c.us || c.us.includes(qUnit(e.q)[1]))).length;
       // a full set on these chapters, finished and not tapped through too fast (older "lock it in" sets
@@ -4401,7 +4416,8 @@ async function renderHome() {
   $app.querySelectorAll('[data-dictgo]').forEach((b) => (b.onclick = () => go(b.dataset.dictgo === 'new' ? { name: 'dictation', id: 'new' } : { name: 'dictation', id: b.dataset.dictgo, sub: 'run' })));
   $app.querySelectorAll('[data-wrgo]').forEach((b) => (b.onclick = () => go({ name: 'writing' })));
   $app.querySelectorAll('.msd [data-go]').forEach((b) => (b.onclick = () => go({ name: b.dataset.go, tab: 'todo' })));
-  $app.querySelectorAll('[data-next]').forEach((b) => (b.onclick = async () => { extraAt = b.dataset.extra ? Date.now() : 0; const [bid, uid, kind] = b.dataset.next.split('|'); const bk = (await getBooks()).find((x) => x.id === bid); if (!bk) return; const c = (await bookMastery(bk)).chapters.find((x) => x.unit.id === uid); if (!c) return;
+  $app.querySelectorAll('[data-next]').forEach((b) => (b.onclick = async () => { extraAt = b.dataset.extra ? Date.now() : 0; const [bid, uid, kind] = b.dataset.next.split('|'); const bk = (await getBooks()).find((x) => x.id === bid); if (!bk) return;
+    if (kind === 'check' && uid.includes(',')) { const ids = uid.split(','); return startCheck(bk, bk.units.filter((u) => ids.includes(u.id))); } const c = (await bookMastery(bk)).chapters.find((x) => x.unit.id === uid); if (!c) return;
     const live = nextStep(c), nm = shortTitle(c.unit.title), Z2 = (en, zh) => (LANG === 'zh' ? zh : en);
     const st = !kind || (live && live.kind === kind) ? live || { kind: 'practise' } : { unit: c.unit, kind, text: kind === 'test' ? Z2(`Chapter test on ${nm}`, `「${nm}」章節測驗`) : kind === 'mistakes' ? Z2(`Fix your mistakes in ${nm}`, `改正「${nm}」的錯題`) : kind === 'check' ? Z2(`Quick check on ${nm}`, `「${nm}」快速檢查`) : kind === 'review' ? Z2(`Review ${nm}`, `溫習「${nm}」`) : Z2(`Practise more of ${nm}`, `多練習「${nm}」`) };
     boostSession(bk, c, st, true); }));
