@@ -12985,10 +12985,13 @@ async function resultMoment(sess, qs, pct, got, total) {
   const toAnswers0 = () => { const l = document.querySelector('.rlist'); if (l) l.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
   // all right: nothing to look back at, so the second button just ends the session; with misses, Fix comes second and the answers are a small link
   const seeAns = { label: Z('Review my answers', '檢視我的答案'), run: toAnswers0 }, done = seeAns;
-  const fix = missed ? { label: Z(`Next: fix the ${missed} you missed →`, `下一步：改正答錯的 ${missed} 題 →`), run: () => { const d = document.getElementById('retry'); if (d) d.click(); else go({ name: 'mistakes' }); } } : null;
+  // 10 Dec 2026 (Alicia): right after a set, look at the right answers (feedback now); trying them again counts from
+  // tomorrow, when getting it right shows it stuck. They wait in the mistake book and tomorrow's plan.
+  const fix = missed ? { label: Z(`Review the ${missed} you missed`, `看看答錯的 ${missed} 題`), run: toAnswers0 } : null;
   // One way forward, one way out: the big button is Buddy's next step (named), the outline one always stops
   const fwdHome = !!nextPk || /^(Next|下一步)/.test(home.label);
-  const out = { label: Z('Done for now', '先到這裏'), run: () => go(sess.book && (sess.from === 'book' || sess.boostScope) ? { name: 'book', bookId: sess.book.id } : { name: 'home' }) };
+  const outBook = !!(sess.book && (sess.from === 'book' || sess.boostScope));
+  const out = { label: outBook ? Z('Back to chapters', '返回章節') : Z('Back to Today', '返回今天'), run: () => go(outBook ? { name: 'book', bookId: sess.book.id } : { name: 'home' }) };
   const mkNow = mistakeCount(), fixedN = sess.preMk != null ? Math.max(0, sess.preMk - mkNow) : 0, stars = sess.won && sess.won.n ? sess.won.n : 0;
   const chBars = bars.map((b) => ({ lab: b.lab, from: b.from, to: b.to })), grew = bars.some((b) => b.to > b.from) || fixedN > 0;
   const chips = [['ok', Z(`✅ ${right} right`, `✅ 答對 ${right}`)], missed ? ['miss', Z(`❌ ${missed} to fix`, `❌ ${missed} 題要改`)] : null, fixedN ? ['fix', Z(`🔧 ${fixedN} fixed`, `🔧 改正 ${fixedN}`)] : null, stars ? ['star', `⭐ +${stars}`] : null];
@@ -13038,7 +13041,7 @@ async function resultMoment(sess, qs, pct, got, total) {
       bars: chBars,
       lines: passed ? bars.filter((b) => b.passed).map((b) => ['🏆', Z(`${b.lab}: proven in a timed test`, `${b.lab}：已在限時測驗中證明實力`)])
         : [...(dropLine.length ? dropLine : [['📌', Z(`Fix the ${missed} you missed in the next ${MK_GRACE} days. Buddy will bring the test back in your plan.`, `在 ${MK_GRACE} 日內改正答錯的 ${missed} 題。Buddy 會在任務中再安排測驗。`)]])],
-      main: passed ? home : fix || home, alt: passed ? (missed ? fix : done) : fix ? out : home, link: missed ? seeAns : null });
+      main: passed ? home : fix || home, alt: passed ? (missed ? fix : done) : fix ? out : home, link: missed && !(!passed && fix) && !(passed && missed) ? seeAns : null });
   }
   if (sess.mode === 'dse' || sess.mode === 'mock') { // a mock paper: score, time, and the weaker section
     const used = Math.max(1, Math.round((Date.now() - sess.at) / 60000)), allowed = sess.deadline ? Math.round((sess.deadline - sess.at) / 60000) : null;
@@ -13061,10 +13064,10 @@ async function resultMoment(sess, qs, pct, got, total) {
   return say({ face: great ? 'done' : 'happy', confetti: great || grew, sel: 'main.results', hero, chips, tone: great ? 'great' : ok ? 'ok' : 'tough',
     title: great ? Z('Brilliant set! 🎉', '這組做得很棒！🎉') : ok ? Z('Nice work!', '做得好！') : Z('Tough set: that’s how you learn', '這組有難度，這正是學習的方法'),
     sub: great ? '' : ok ? Z('A few to tidy up and you’re there.', '改正幾題就到位了。') : Z('Every miss shows Buddy exactly what to work on next.', '每一題答錯，都讓 Buddy 知道下一步要練甚麼。'), bars: chBars,
-    lines: [...(boostLast ? [['🏁', Z('That’s everything that can move today. Brilliant work! Come back tomorrow for more.', '今天能進步的都完成了，做得好！明天再來。')]] : []), ...(fixedN ? [['🔧', Z(`${fixedN} fixed! Get ${fixedN === 1 ? 'it' : 'them'} right again in a few days to lock ${fixedN === 1 ? 'it' : 'them'} in.`, `你改正了 ${fixedN} 題錯題。過幾天再答對，就是真正改正了。`)]] : []), ...dropLine, ...(dropLine.length ? [] : keepGoing), ...(wantFix && !dropLine.length ? [['📌', starsOn() ? Z(`Fix the ${missed} you missed in the next ${MK_GRACE} days. From tomorrow, each fix earns a star.`, `在 ${MK_GRACE} 日內改正答錯的 ${missed} 題。由明天起，每改正一題得一粒星星。`) : Z(`Fix the ${missed} you missed in the next ${MK_GRACE} days.`, `在 ${MK_GRACE} 日內改正答錯的 ${missed} 題。`)]] : []), ...(() => { const cn = qs.filter((q) => { const m = (local.mistakes || {})[q.id]; return m && !m.done && m.careless && m.t >= Date.now() - 3 * 3600e3; }).length;
+    lines: [...(boostLast ? [['🏁', Z('That’s everything that can move today. Brilliant work! Come back tomorrow for more.', '今天能進步的都完成了，做得好！明天再來。')]] : []), ...(fixedN ? [['🔧', Z(`${fixedN} fixed! Get ${fixedN === 1 ? 'it' : 'them'} right again in a few days to lock ${fixedN === 1 ? 'it' : 'them'} in.`, `你改正了 ${fixedN} 題錯題。過幾天再答對，就是真正改正了。`)]] : []), ...dropLine, ...(dropLine.length ? [] : keepGoing), ...(wantFix && !dropLine.length ? [['📌', starsOn() ? Z(`The ${missed} you missed go to your mistake book. Fix them in tomorrow’s plan: each one earns a star.`, `答錯的 ${missed} 題會放進錯題簿。明天的計劃會讓你改正，每改正一題得一粒星星。`) : Z(`The ${missed} you missed go to your mistake book. Fix them in tomorrow’s plan.`, `答錯的 ${missed} 題會放進錯題簿。明天的計劃會讓你改正。`)]] : []), ...(() => { const cn = qs.filter((q) => { const m = (local.mistakes || {})[q.id]; return m && !m.done && m.careless && m.t >= Date.now() - 3 * 3600e3; }).length;
       return cn ? [['🔍', Z(`${cn} of your misses look careless: you usually get these right. Slow down and re-read before you answer.`, `有 ${cn} 題錯題看來是粗心：你平時答得對。答題前慢一點，重讀題目。`)]] : []; })(), ...(missed && !wantFix && !dropLine.length ? [['📌', Z(`The ${missed} you missed ${missed === 1 ? 'holds' : 'hold'} this chapter back until you fix ${missed === 1 ? 'it' : 'them'}.`, `答錯的 ${missed} 題會拖慢這一章，改正後就會回升。`)]] : [])],
     ...(() => { const fwd = wantFix ? fix : (lever && lever.main) || (fwdHome ? home : missed ? fix : null);
-      return { main: fwd || home, alt: fwd ? out : seeAns, link: missed ? seeAns : null }; })() }); // one way forward (named), one way out; 1–2 misses wait in the mistake book
+      return { main: fwd || home, alt: fwd ? out : seeAns, link: missed && fwd !== fix ? seeAns : null }; })() }); // one way forward (named), one way out; 1–2 misses wait in the mistake book
 }
 // Put the pop-up's next step on the results page too (top and after the answers), so reviewing never strands the child.
 function pageNext(nx, fixFirst) {
@@ -13232,9 +13235,9 @@ function renderSummary() {
     </section>`}
     <div class="ractions">
       ${(() => {
-        // The pop-up already gave the next step; this page is for looking back. Only two choices: redo the misses, or leave.
-        const Z = (en, zh) => (LANG === 'zh' ? zh : en);
-        const fixB = missed.length ? `<button class="btn rfixb" id="retry">${Z(`Fix the ${missed.length} you missed`, `改正答錯的 ${missed.length} 題`)}</button>` : '';
+        // 10 Dec 2026 (Alicia): this page is for looking at the right answers; the misses are fixed tomorrow, so the way out is back to Today
+        const Z = (en, zh) => (LANG === 'zh' ? zh : en), toBook = !!(S.book && (S.from === 'book' || S.boostScope));
+        const fixB = `<button class="btn ghost rfixb" id="rback">${toBook ? Z('Back to chapters', '返回章節') : Z('Back to Today', '返回今天')}</button>`;
         return `<div class="rbtns2">${fixB}</div>`;
       })()}
     </div>
@@ -13249,6 +13252,7 @@ function renderSummary() {
   { const h = document.getElementById('home'); if (h) h.onclick = leave; }
   document.getElementById('back').onclick = leave;
   const m = document.getElementById('more'); if (m) m.onclick = () => startUnits(unitRef.book, unitRef.units, S.count || sessionSize());
+  { const bk = document.getElementById('rback'); if (bk) bk.onclick = () => go(S.book && (S.from === 'book' || S.boostScope) ? { name: 'book', bookId: S.book.id } : { name: 'home' }); }
   const r = document.getElementById('retry');
   const again = (list, title) => { const l = shuffle(list).map(shuffleOptions), was = S; S = newSession({ mode: 'retry', title, book: S.book, qs: l, target: l.length }); S.boost = was.boost; S.boostTest = was.boostTest; S.boostScope = was.boostScope; S.from = was.from; renderQuestion(); };
   if (r) r.onclick = () => again(missed, 'Retry');
