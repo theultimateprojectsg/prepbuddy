@@ -13075,11 +13075,8 @@ function advance() {
 // For moments that earned stars: what they were for, new badges, and how close the next reward is
 function starMomentLines(won) {
   if (!won || !starsOn()) return [];
-  const st = starState(), rw = (st.rewards || []).filter((r) => r && r.cost);
-  const goal = rw.find((r) => r.id === st.saving) || rw.filter((r) => r.cost > st.bal).sort((x, y) => x.cost - y.cost)[0];
   const out = [], bd = won.badges || [];
   if (bd.length) out.push(['🏅', bd.length === 1 ? ST(`New badge: ${bd[0].en}!`, `新徽章：${bd[0].zh}！`) : ST(`New badges: ${bd.map((b) => b.en).join(', ')}!`, `新徽章：${bd.map((b) => b.zh).join('、')}！`)]);
-  if (won.n && goal) out.push(['⭐', goal.cost <= st.bal ? ST(`You have enough for ${goal.icon || '🎁'} ${goal.name}! Ask a parent in the Star shop.`, `你的星星已足夠換 ${goal.icon || '🎁'} ${goal.name}！去星星商店問爸爸媽媽吧。`) : ST(`${goal.cost - st.bal} more stars to ${goal.icon || '🎁'} ${goal.name}`, `再 ${goal.cost - st.bal} 粒星就可換 ${goal.icon || '🎁'} ${goal.name}`)]);
   if (won.capped && !won.n) out.push(['⭐', ST('That’s all the stars for today. Practice still counts!', '今日的星星已經拿完，練習照樣計算！')]);
   return out;
 }
