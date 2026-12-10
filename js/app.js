@@ -3257,7 +3257,7 @@ async function renderHome() {
         : k === 'mistakes' ? { y: 'mk', n: mk, k: Math.min(3, c.open || 1), b: b.id, u: c.unit.id } : k === 'review' ? { y: 'rvu', b: b.id, u: c.unit.id } : { y: 'log', b: b.id, us: [c.unit.id] };
       // 8 Dec 2026: the time on the task is worked out from the same number of questions the set will have
       const nQ = k === 'check' ? 6 : k === 'review' ? Math.max(1, Math.min(10, c.due || 10)) : k === 'mistakes' ? Math.max(1, Math.min(30, c.open || 3)) : k === 'practise' ? 10 : 0;
-            const o = { key: `n:${kb}`, icon, ...(nQ ? { mins: stepMins(nQ, k === 'review' ? 'rv' : 'q') } : k === 'test' ? { mins: ctMins(1) } : {}), // 10 Dec 2026: a chapter test takes its real time in tonight's plan (it was counted as a 13-min set) t: st.text, s: tt ? Z(`${bookSubj(b, books)} · for your ${tt.x.name} · ${leftText(tt.left)}`, `${bookSubj(b, books)} · 為「${tt.x.name}」準備 · ${leftText(tt.left)}`) : Z(`${bookSubj(b, books)} · getting ahead`, `${bookSubj(b, books)} · 預早準備`),
+            const o = { key: `n:${kb}`, icon, ...(nQ ? { mins: stepMins(nQ, k === 'review' ? 'rv' : 'q') } : k === 'test' ? { mins: ctMins(1) } : {}), /* 10 Dec 2026: a chapter test takes its real time in tonight's plan (it was a 13-min set) */ t: st.text, s: tt ? Z(`${bookSubj(b, books)} · for your ${tt.x.name} · ${leftText(tt.left)}`, `${bookSubj(b, books)} · 為「${tt.x.name}」準備 · ${leftText(tt.left)}`) : Z(`${bookSubj(b, books)} · getting ahead`, `${bookSubj(b, books)} · 預早準備`),
         attr: `data-next="${esc(b.id)}|${esc(c.unit.id)}"`, chk,
         tag: tt ? ['test', Z(`${tt.x.name} · ${leftText(tt.left)}`, `「${tt.x.name}」· ${leftText(tt.left)}`)] : ['practise', Z(`${nm} · ${c.pct}%`, `${nm} · ${c.pct}%`)],
         why: Z(`${nm} is at ${c.pct}%. This is what moves it up next.`, `「${nm}」現在 ${c.pct}%。這一步最能令它進步。`) }; if (tt) o.tid = tt.x.id; return o; };
@@ -3273,7 +3273,7 @@ async function renderHome() {
     // 10 Dec 2026 (Alicia: 4 "Fix 3 mistakes" ticked at once): a chapter's second task tonight is the step AFTER its first
     // (mistakes fixed → practise, a set → the next set or its test), worked out on a copy of the chapter; a one-off step
     // (fix mistakes, a chapter test, a check, a review) comes at most once a night per chapter; only practice sets repeat
-    let acc = 0; const per = {}, simC = {}, once = {}, pracN = {};
+    let acc = 0; const per = {}, simC = {}, once = {}, pracN = {}, start = testCands.length;
     for (const x of T.tasks) {
       if (x.u === '*') { if (acc && acc + 20 > T.mins + 5) break; if (!testCands.some((y) => y.key === `mm:${q.x.id}`)) { testCands.push(mockCand(q)); acc += 20; } continue; }
       const kk = `${q.book.id}:${x.u}`, c0 = chs.find((y) => y.unit.id === x.u); if (!c0) continue;
@@ -3289,7 +3289,13 @@ async function renderHome() {
       simC[kk] = st.kind === 'mistakes' ? { ...c, open: 0 } : st.kind === 'practise' ? { ...c, done: Math.max(1, c.done || 0), pracVol: Math.min(1, (c.pracVol || 0) + 0.34), prac: Math.min(50, (c.prac || 0) + 17) }
         : st.kind === 'test' ? { ...c, passes: (c.passes || 0) + 1, lastPass: true, gates: { ...g, testPart: Math.min(30, (g.testPart || 0) + 10) } }
         : st.kind === 'mixed' ? { ...c, gates: { ...g, mixed: (g.mixed || 0) + 1, mixPart: Math.min(20, (g.mixPart || 0) + 6.7) } } : { ...c, due: 0, fading: 0 };
-      testCands.push(it); acc += m1; } }
+      testCands.push(it); acc += m1; }
+    // 10 Dec 2026 (Alicia): tonight's tasks for this test grouped by chapter (Unit 2, Unit 2, then Unit 3…), in the order the
+    // chapters first come up; each chapter keeps its own order (fix mistakes → set → test); a mock exam goes last
+    { const mine = testCands.splice(start), chOf = (x) => (x.chk && (x.chk.u || (x.chk.us || [])[0])) || (String(x.key).startsWith('mm:') ? '~' : x.key), first = [];
+      mine.forEach((x) => { if (!first.includes(chOf(x))) first.push(chOf(x)); });
+      first.sort((a, z) => (a === '~') - (z === '~'));
+      testCands.push(...first.flatMap((k) => mine.filter((x) => chOf(x) === k))); } }
   { // getting ahead, in every subject: the class's chapter, then the weakest chapters started, then the next new chapter
     const ic = local.inClass || {}, cls = [], prog = [], fresh = [];
     for (const b of books.filter((x) => !x.demo)) { const m = await bookMastery(b), real = m.chapters.filter((c) => !NOT_TEACHING.test(String(c.unit.title)) && !seenK.has(`${b.id}:${c.unit.id}`));
@@ -3346,6 +3352,10 @@ async function renderHome() {
       if (out.length && t + m > cap + 5 && !(other === 0 && aheadCands.includes(x))) continue; /* a few minutes over is fine; and one task for the other subjects */
       out.push(x); t += m; if (aheadCands.includes(x)) other++; }
     planState.paused = paused && aheadCands.length > 0;
+    // 10 Dec 2026 (Alicia): chosen taking turns (so every subject gets a share), shown grouped by subject: all Maths, then all English
+    { const slots = out.map((x, i) => (aheadCands.includes(x) ? i : -1)).filter((i) => i >= 0), picked = slots.map((i) => out[i]), bOf = (x) => String(x.attr || '').replace(/^data-next="([^|"]*).*$/, '$1') || x.key, bs = [];
+      picked.forEach((x) => { if (!bs.includes(bOf(x))) bs.push(bOf(x)); });
+      const grouped = bs.flatMap((b) => picked.filter((x) => bOf(x) === b)); slots.forEach((i, k) => { out[i] = grouped[k]; }); }
     return out; })();
   if (!local.mission || local.mission.d !== t0 || !local.mission.steps.length || local.mission.v !== 12) { local.mission = { v: 12, cal: { ...(planState.cal || {}), paused: !!planState.paused }, d: t0, at: (local.mission && local.mission.d === t0 && local.mission.at) || Date.now(), steps: fitSteps.map(({ key, icon, t, s, chk, attr, tag, why, tid, mins }) => ({ key, icon, t, s, chk, attr, tag, why, tid, mins })) }; saveLocal(); }
   const M = local.mission;
@@ -13525,5 +13535,6 @@ setTimeout(() => { try { if (window.PB_DB_BLOCKED) toast(PT('Close any other Pre
 
 // DEV only: lets the test scripts start a set directly
 if (DEV) window.__pbStart = (props) => { S = newSession(Object.assign({ title: 'Test', target: props.qs.length }, props)); renderQuestion(); };
+
 
 
