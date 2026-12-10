@@ -2970,7 +2970,7 @@ async function renderLearn(bookId, unitId) {
   try { L = await getLesson(book, unit); } catch (e) {
     stopWait();
     if (view !== myView) return;
-    $app.querySelector('main').innerHTML = `<b>${T('Couldn’t make the lesson', '未能準備課堂')}</b><span class="muted">${esc(e.status === 0 ? T('You seem to be offline.', '你好像離線了。') : (e.message || ''))}</span><button class="btn" id="retry">${T('Try again', '再試')}</button>`;
+    $app.querySelector('main').innerHTML = `<b>${T('Couldn’t make the lesson', '未能準備課堂')}</b><span class="muted">${esc(e.status === 0 ? T('You seem to be offline.', '你好像離線了。') : T('Buddy can’t get the lesson ready right now. Try again in a moment.', 'Buddy 暫時未能準備課堂，請稍後再試。'))}</span>${DEV && e.status !== 0 ? `<small class="muted" style="font-size:12px;word-break:break-all">DEV: ${esc(String(e.message || '').slice(0, 300))}</small>` : ''}<button class="btn" id="retry">${T('Try again', '再試')}</button>`;
     document.getElementById('retry').onclick = () => renderLearn(bookId, unitId);
     return;
   }
