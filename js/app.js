@@ -4741,6 +4741,7 @@ function renderAbout() {
     <section class="ab-hero">${buddySVG('happy', 72)}<div><h1>${Z('Why PrepBuddy?', '為甚麼選擇 PrepBuddy？')}</h1>
       <p>${Z('A private tutor for your child’s own textbooks: there every day, marks every answer, remembers every mistake, and plans each day around their next school test.', '一位為孩子自己的課本而設的私人導師：每天都在、批改每一題、記住每一個錯誤，並按下一次學校測驗安排每一天。')}</p></div></section>
     <section class="ab-grid">${surprise.map(([ic, t, d]) => `<div class="ab-card"><span class="ab-ic" aria-hidden="true">${ic}</span><b>${t}</b><span>${d}</span></div>`).join('')}</section>
+    <section class="card ab-sec"><h2>${Z('How Buddy gets your child ready, one chapter at a time', 'Buddy 怎樣一章一章幫孩子準備好')}</h2>${chapterHowHTML()}</section>
     <section class="card ab-sec"><h2>${Z('How it compares', '比較一下')}</h2>
       <div class="ab-scroll"><table class="ab-table"><thead><tr><th></th><th class="ab-us">PrepBuddy</th><th>${Z('General AI chat (e.g. ChatGPT)', '一般 AI 聊天（如 ChatGPT）')}</th><th>${Z('Private tutor', '私人補習')}</th><th>${Z('Learning centre', '補習社')}</th><th>${Z('Assessment books', '補充練習')}</th></tr></thead>
       <tbody>${rows.map((r) => `<tr><th scope="row">${r[0]}</th><td class="ab-us">${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5]}</td></tr>`).join('')}</tbody></table></div>
@@ -7913,6 +7914,16 @@ const stepBarHTML = (c, labels) => { const st = chapterStepStates(c), nm = STEP_
   return `<span class="c4-steps" aria-hidden="true">${st.map((x) => `<i class="${x}"></i>`).join('')}</span>${labels ? `<span class="c4-sl">${st.map((x, i) => `<em class="${x}">${nm[i]}${x === 'done' ? ' ✓' : ''}</em>`).join('')}</span>` : ''}`; };
 // red → amber → green, a slightly different shade every 10% (rings on the chapter sheet's steps)
 const RAG10 = ['#D9453C', '#E05A36', '#E66F30', '#EB852B', '#EE9A28', '#E8AC24', '#C9B227', '#9AB432', '#68B044', '#3AA85A'];
+// 10 Dec 2026 (Philip): how a chapter gets to 100%, in parent words (no numbers beyond the pass mark).
+// Shown on the chapter sheet (i) and on Why PrepBuddy.
+function chapterHowHTML() {
+  const Z = (en, zh) => (LANG === 'zh' ? zh : en);
+  const st = [[Z('Practise', '練習'), Z('Short practice sets on the chapter. Buddy picks harder questions as your child improves.', '針對這一章的短練習。孩子進步了，Buddy 會給較深的題目。')],
+    [Z('Pass the chapter test, three times', '通過章節測驗三次'), Z('A timed test on the chapter: 80% to pass. Buddy moves on only after three passes, so it isn’t luck. If one goes badly, your child fixes their mistakes and practises before trying again.', '限時的章節測驗，80% 合格。要合格三次 Buddy 才會繼續，確保不是碰運氣。考得不好時，孩子會先改正錯題、再練習，然後重考。')],
+    [Z('Mock exams', '模擬考試'), Z('School-style papers that mix the chapter with others, so it holds up in the real test.', '像學校試卷一樣，把這一章和其他章節混合，確保真正考試時也做得到。')]];
+  return `<ol class="rh-steps">${st.map(([t, d], i) => `<li><span class="rh-n">${i + 1}</span><span><b>${t}</b><small>${d}</small></span></li>`).join('')}</ol>
+    <p class="rh-honest">${Z('<b>The % is honest.</b> It only goes up when your child shows they know the work, and never above their real scores.', '<b>百分比是真實的。</b>只有孩子證明自己掌握了才會上升，也不會高於真實分數。')}</p>`;
+}
 function chapterSheet(book, c) {
   const T = c.target || 10, acc = c.done ? Math.round(100 * Math.min(1, c.score.accurate / Math.max(0.01, Math.min(1, c.done / T)))) : null;
   const n = local.count || sessionSize(), name = shortTitle(c.unit.title);
@@ -7975,7 +7986,7 @@ function chapterSheet(book, c) {
         <div class="cs2-lv">${LV.map((l, i) => `<div class="${i + 1 <= c.lvTop ? 'got' : ''}${i + 1 === c.lvNow ? ' now' : ''}">${i + 1 === c.lvNow ? `<span class="cs2-you">${buddySVG('happy', 26)}</span>` : ''}<i style="height:${8 + i * 5}px"></i><b>${l}</b></div>`).join('')}</div>
         <p class="cs3-lvs">${c.done >= 5 ? PT('Get 80% right and Buddy moves you up a level; under 50% and he eases off.', '答對 80%，Buddy 會升你一級；低於 50% 會調低。') : PT('After 5 questions Buddy moves the level up or down to match you.', '做了 5 題之後，Buddy 會按你的表現調高或調低程度。')}</p></div>
       ${planStats}
-      <div class="un3-sk cs3-list cs3-steps"><small>${left ? PT(`Steps to 100% · ${steps.length - left} of ${steps.length} done`, `100% 的步驟 · 完成 ${steps.length - left}／${steps.length}`) : PT('All steps done: mastered', '全部步驟完成：已掌握')}</small>${steps.map(([key, l, st3, v]) => { const f = st3 === 'done' ? 100 : st3 === 'todo' ? 0 : Math.max(8, Math.min(92, Math.round(100 * (stepFrac[key] || 0)))); return `<div class="cs3-st s-${st3}"><span class="cs3-d" aria-hidden="true">${st3 === 'done' ? '✓' : `<svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="#fff" stroke="#EFE3C6" stroke-width="4"/>${f ? `<circle cx="18" cy="18" r="15" fill="none" stroke="${RAG10[Math.min(9, Math.floor(f / 10))]}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${(94.25 * f / 100).toFixed(1)} 94.25" transform="rotate(-90 18 18)"/><text x="18" y="21.5" text-anchor="middle" font-size="10" font-weight="800" fill="${RAG10[Math.min(9, Math.floor(f / 10))]}" font-family="Lexend, sans-serif">${f}</text>` : ''}</svg>`}</span><span><b>${l}</b><em>${v}</em></span></div>`; }).join('')}${inside.length ? `<p class="cs3-in">${inside.join(' · ')}</p>` : ''}</div>
+      <div class="un3-sk cs3-list cs3-steps"><div class="cs3-sh"><small>${left ? PT(`Steps to 100% · ${steps.length - left} of ${steps.length} done`, `100% 的步驟 · 完成 ${steps.length - left}／${steps.length}`) : PT('All steps done: mastered', '全部步驟完成：已掌握')}</small><button type="button" class="info-btn cs3-ib" aria-expanded="false" aria-label="${PT('How Buddy gets a chapter to 100%', 'Buddy 怎樣令一章達到 100%')}" title="${PT('How it works', '怎樣運作')}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r="1.2" fill="currentColor" stroke="none"/></svg></button></div><div class="cs3-how" hidden>${chapterHowHTML()}</div>${steps.map(([key, l, st3, v]) => { const f = st3 === 'done' ? 100 : st3 === 'todo' ? 0 : Math.max(8, Math.min(92, Math.round(100 * (stepFrac[key] || 0)))); return `<div class="cs3-st s-${st3}"><span class="cs3-d" aria-hidden="true">${st3 === 'done' ? '✓' : `<svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="#fff" stroke="#EFE3C6" stroke-width="4"/>${f ? `<circle cx="18" cy="18" r="15" fill="none" stroke="${RAG10[Math.min(9, Math.floor(f / 10))]}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${(94.25 * f / 100).toFixed(1)} 94.25" transform="rotate(-90 18 18)"/><text x="18" y="21.5" text-anchor="middle" font-size="10" font-weight="800" fill="${RAG10[Math.min(9, Math.floor(f / 10))]}" font-family="Lexend, sans-serif">${f}</text>` : ''}</svg>`}</span><span><b>${l}</b><em>${v}</em></span></div>`; }).join('')}${inside.length ? `<p class="cs3-in">${inside.join(' · ')}</p>` : ''}</div>
       <div class="cs3-opts" style="--n:${rest.length}">${rest.map((o, i) => `<button class="cs3-opt" data-o="${i + 1}" title="${esc(o[3])}">${actionTile(o[1], 30)}<b>${o[2]}</b></button>`).join('')}</div>
       <button class="btn cs2-go" data-o="0">${c.pct >= 100 ? (c.due ? PT(`Review ${c.due} question${c.due > 1 ? 's' : ''}`, `溫習 ${c.due} 題`) : PT('Quick practice: 5 questions', '快速練習：5 題')) : PT('Master this chapter', '掌握這一章')} →</button>
     </div></div>`;
@@ -7983,6 +7994,7 @@ function chapterSheet(book, c) {
   const all = [best, ...rest], close = () => box.remove();
   box.querySelectorAll('[data-o]').forEach((b) => (b.onclick = () => { close(); all[+b.dataset.o][4](); }));
   box.querySelector('.chs-x').onclick = close;
+  { const ib = box.querySelector('.cs3-ib'), hw = box.querySelector('.cs3-how'); if (ib && hw) ib.onclick = () => { hw.hidden = !hw.hidden; ib.setAttribute('aria-expanded', String(!hw.hidden)); ib.classList.toggle('on', !hw.hidden); }; }
   box.onclick = (e) => { if (e.target === box) close(); };
 }
 // A test's plan: how ready now vs the target, what each chapter needs, and a day-by-day (or week-by-week)
