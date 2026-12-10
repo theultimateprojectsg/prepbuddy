@@ -936,7 +936,7 @@ const upFacts = (rows, info) => { const all = [...rows];
   if (info && info.level) all.push([PT('Level', '程度'), info.level]);
   return `<dl class="un2-facts">${all.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`; };
 const upGain = (info) => !info ? '' : info.gain ? `<div class="un2-gain"><div class="un2-bar" aria-hidden="true"><i style="width:${info.gain[0]}%"></i><i class="add" style="left:${info.gain[0]}%;width:${Math.max(2, info.gain[1] - info.gain[0])}%"></i></div>
-    <span>${info.this || PT('This set', '這一組')}: ${info.gain[0]}% → <b>${PT(`about ${info.gain[1]}%`, `約 ${info.gain[1]}%`)}</b></span></div>`
+    <span>${info.this || PT('This set', '這一組')}: ${info.gain[0]}% → <b>${PT(`up to ${info.gain[1]}%`, `最多 ${info.gain[1]}%`)}</b></span></div>`
   : info.unlock ? `<p class="un2-unlock">🔓 ${info.unlock}</p>` : '';
 const upHead = (ic, title, ch, closeId) => `<div class="un2-top"><small class="un-tag">${PT('Up next', '下一步')}</small><button class="un-x" id="${closeId}" aria-label="${PT('Close', '關閉')}">✕</button></div>
   <div class="un2-head">${actionTile(ic, 52)}<div><b id="un-t">${title}</b>${ch ? `<span class="un-ch" data-raw>${esc(ch)}</span>` : ''}</div></div>`;
@@ -981,7 +981,7 @@ async function stepPreview(book, c, step) {
         <div class="un3-say"><span class="un3-b" aria-hidden="true">${buddySVG('happy', 48)}</span><div class="un3-bub"><small class="un3-kind">${K[0]}</small><b id="un-t" data-raw>${esc(name)}</b><span>${say}</span></div></div>
         ${pills}
         ${known.skills.length ? `<div class="un3-sk"><small>${PT('In this chapter', '這一章會練')}</small><ul>${known.skills.map((k) => `<li data-raw>${esc(k)}</li>`).join('')}</ul></div>` : ''}
-        ${info.gain ? `<div class="un3-gain"><div class="un3-gl"><span>${PT('Chapter progress', '這一章的進度')}</span><span>${info.gain[0]}% → <b>${PT(`about ${info.gain[1]}%`, `約 ${info.gain[1]}%`)}</b></span></div><div class="un2-bar" aria-hidden="true"><i style="width:${info.gain[0]}%"></i><i class="add" style="left:${info.gain[0]}%;width:${Math.max(2, info.gain[1] - info.gain[0])}%"></i></div></div>`
+        ${info.gain ? `<div class="un3-gain"><div class="un3-gl"><span>${PT('Chapter progress', '這一章的進度')}</span><span>${info.gain[0]}% → <b>${PT(`up to ${info.gain[1]}%`, `最多 ${info.gain[1]}%`)}</b></span></div><div class="un2-bar" aria-hidden="true"><i style="width:${info.gain[0]}%"></i><i class="add" style="left:${info.gain[0]}%;width:${Math.max(2, info.gain[1] - info.gain[0])}%"></i></div></div>`
           : info.unlock ? `<p class="un2-unlock">🔓 ${info.unlock}</p>` : ''}
         ${quickOK ? `<div class="un3-mode" role="radiogroup" aria-label="${PT('Question types', '題目類型')}"><button type="button" role="radio" data-umode="q" aria-checked="${!!local.quickMcq}" class="${local.quickMcq ? 'on' : ''}">⚡ ${PT('Quick · multiple choice', '快速 · 選擇題')}</button><button type="button" role="radio" data-umode="m" aria-checked="${!local.quickMcq}" class="${local.quickMcq ? '' : 'on'}">✏️ ${PT('Full mix', '全部題型')}</button></div>
         <p class="un3-mnote" ${local.quickMcq ? '' : 'hidden'}>${PT('Great for a quick review. Written questions are needed to reach Strong.', '適合快速溫習。要達到「掌握」需要做文字題。')}</p>` : ''}
