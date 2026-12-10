@@ -3315,29 +3315,33 @@ async function renderHome() {
   const mockCand = (q) => ({ key: `mm:${q.x.id}`, icon: 'test', kk: 'mixed', tid: q.x.id, mins: ctMins(1), /* the same time the plan's estimate gives a mock */ t: q.x.name, s: Z(`${bookSubj(q.book, books)} · Mock exam · ${mockN(q)} of ${Math.max(3, mockN(q))}`, `${bookSubj(q.book, books)} · 模擬考試 · ${mockN(q)} / ${Math.max(3, mockN(q))}`),
     attr: `data-mmgo="${esc(q.book.id)}|${esc(q.units.map((u) => u.id).join(','))}"`, chk: { y: 'mm', b: q.book.id }, tag: ['test', Z(`${q.x.name} · ${leftText(q.left)}`, `「${q.x.name}」· ${leftText(q.left)}`)], why: Z('A full practice paper, timed like the real one.', '一份完整的模擬試卷，像真的考試一樣限時。') });
   if (CAL) for (const T of CAL.tests) { const q = T.q, chs = T.chs.slice().sort((a, z) => a.pct - z.pct);
-    if (T.mode === 'revise') { // revision week: a mock exam every other day, otherwise the weakest chapter's next step (mistakes, a check, a review)
-      const mockLately = (local.tests || []).some((x) => x.t >= dayStart() - DAY && x.b === q.book.id && (x.kind === 'paper' || x.kind === 'mini'));
-      if (!mockLately) testCands.push(mockCand(q));
-      const c = chs.find((c) => nextStep(c) && !seenK.has(`${q.book.id}:${c.unit.id}`)); if (c) { seenK.add(`${q.book.id}:${c.unit.id}`); testCands.push(task({ b: q.book, c, st: nextStep(c), tt: q })); }
-      continue; }
+    // 10 Dec 2026 (Philip: "make it behave like a tutor"): tonight is each chapter's own next step, weakest chapter first,
+    // round after round until tonight's time for this test is used. A mock exam of the whole test only once every chapter
+    // has passed its chapter test 3 times (then at most every other day), or the day before the test as a rehearsal.
+    // The countdown (T) only sets tonight's minutes and the test card's numbers; it no longer picks the tasks.
+    const allReady = chs.length && chs.every((c) => (c.passes || 0) >= 3);
+    const mockLately = (local.tests || []).some((x) => x.t >= dayStart() - DAY && x.b === q.book.id && (x.kind === 'paper' || x.kind === 'mini'));
+    const mockOk = (allReady && !mockLately) || q.left <= 1;
     // tonight's share for this test, in task order; a chapter can come up twice or more on a big night (a second set)
     // 10 Dec 2026 (Alicia: 4 "Fix 3 mistakes" ticked at once): a chapter's second task tonight is the step AFTER its first
     // (mistakes fixed → practise, a set → the next set or its test), worked out on a copy of the chapter; a one-off step
     // (fix mistakes, a chapter test, a check, a review) comes at most once a night per chapter; only practice sets repeat
     let acc = 0; const per = {}, simC = {}, once = {}, pracN = {}, gateN = {}, start = testCands.length;
-    for (const x of T.tasks) {
-      if (x.u === '*') { if (acc && acc + 20 > T.mins + 5) break; if (!testCands.some((y) => y.key === `mm:${q.x.id}`)) { testCands.push(mockCand(q)); acc += 20; } continue; }
+    if (mockOk && !testCands.some((y) => y.key === `mm:${q.x.id}`)) { const mc = mockCand(q); testCands.push(mc); acc += mc.mins || 20; }
+    const seq = []; for (let r = 0; r < 4; r++) chs.forEach((c) => seq.push({ u: c.unit.id }));
+    const tonightMins = Math.max(T.mins || 0, 20);
+    for (const x of seq) {
       const kk = `${q.book.id}:${x.u}`, c0 = chs.find((y) => y.unit.id === x.u); if (!c0) continue;
       if (seenK.has(kk) && !per[kk]) continue; // another test already has this chapter tonight
       const c = simC[kk] || c0, st = nextStep(c); if (!st) continue;
       if (st.kind !== 'practise' && (once[kk] || new Set()).has(st.kind)) continue;
       // 10 Dec 2026 (simulation: 4 mock exams in one night): a mock exam is one paper for the whole test, at most one a night
-      if (st.kind === 'mixed' && testCands.some((y) => y.key === `mm:${q.x.id}`)) continue;
+      if (st.kind === 'mixed') continue; // the whole test's mock exam is decided above, not per chapter
       // 10 Dec 2026 (Philip): under 70% the plan used to fill the night with the same extra set; one a night (two when the test is close)
       if (st.gate && st.kind === 'practise' && (gateN[kk] || 0) >= (q.left <= 7 ? 2 : 1)) continue;
       if (st.gate && st.kind === 'practise') gateN[kk] = (gateN[kk] || 0) + 1;
       const it = st.kind === 'mixed' ? mockCand(q) : task({ b: q.book, c, st, tt: q, extra: st.kind === 'practise' ? pracN[kk] || 0 : 0 }), m1 = it.mins || stepMins(sessionSize(), 'q');
-      if (acc && acc + m1 > T.mins + 5) break;
+      if (acc && acc + m1 > tonightMins + 5) continue;
       per[kk] = (per[kk] || 0) + 1; seenK.add(kk);
       if (st.kind === 'practise') pracN[kk] = (pracN[kk] || 0) + 1; else (once[kk] = once[kk] || new Set()).add(st.kind);
       if (per[kk] > 1) { it.key = `n:${kk}:${per[kk]}`; if (st.kind === 'practise' && pracN[kk] > 1 && it.chk && it.chk.y === 'log') it.chk = { ...it.chk, k: pracN[kk] }; }
