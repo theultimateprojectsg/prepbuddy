@@ -917,9 +917,10 @@ function upInfo(book, c, step) {
     const want = k === 'test' ? 'test' : k === 'mixed' ? 'mixed' : k === 'practise' ? (step.diff ? 'hard' : 'practise') : null;
     const it = want && plan.items.find((x) => x.kind === want || (want === 'hard' && x.kind === 'write'));
     if (it) {
-      const done = want === 'practise' ? setsDone(book.id, c.unit.id) : want === 'test' ? c.passes || 0 : want === 'mixed' ? (c.gates || {}).mixed || 0 : 0;
+      // 10 Dec 2026: the same "N of M" as the task in tonight's plan (sets: how full practice is; tests and mocks: how many done, of 3)
+      const done = want === 'practise' ? Math.round((c.pracVol || 0) * 3) : want === 'test' ? c.passes || 0 : want === 'mixed' ? (c.gates || {}).mixed || 0 : 0, of = Math.max(3, done + 1);
       const unit = { practise: PT('Set', '第'), hard: PT('Set', '第'), test: PT('Test', '測驗'), mixed: PT('Exam', '考試') }[want];
-      info.set = PT(`${unit} ${done + 1} of ${done + it.n}`, `${done + 1}/${done + it.n}`); info.setLbl = unit.trim() || PT('Step', '進度'); info.setOf = PT(`${done + 1} of ${done + it.n}`, `${done + 1}/${done + it.n}`);
+      info.set = PT(`${unit} ${done + 1} of ${of}`, `${done + 1}/${of}`); info.setLbl = unit.trim() || PT('Step', '進度'); info.setOf = PT(`${done + 1} of ${of}`, `${done + 1}/${of}`);
       info.this = { practise: PT('This set', '這一組'), hard: PT('This set', '這一組'), test: PT('This test', '這次測驗'), mixed: PT('This exam', '這次考試') }[want];
       { const g = c.simStep ? c.simStep(want === 'hard' ? 'practise' : want, want === 'test' ? testSize(1).reduce((a, b) => a + b, 0) : want === 'mixed' ? 6 : sessionSize()) : null;
         if (g != null) { if (g > 0) info.gain = [c.pct, Math.min(100, c.pct + Math.round(g))]; }
@@ -6344,8 +6345,10 @@ async function checkWins() {
 // 10 Dec 2026: a new badge or milestone pops up on its own, once the set's results pop-up has been closed
 async function milestonePop(ms) {
   await new Promise((r) => setTimeout(r, 2500));
-  const busy = () => document.querySelector('.cdlg-wrap, [aria-modal="true"], dialog[open]');
-  for (let i = 0; i < 400 && busy(); i++) await new Promise((r) => setTimeout(r, 600));
+  // only on Today or the results page (never in the middle of the next set), once no pop-up is showing
+  const shown = (e) => e && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden' && getComputedStyle(e).display !== 'none';
+  const busy = () => [...document.querySelectorAll('.cdlg-wrap, [aria-modal="true"], dialog[open]')].some(shown) || !view || !['home', 'results'].includes(view.name) && !document.querySelector('main.results');
+  for (let i = 0; i < 600 && busy(); i++) await new Promise((r) => setTimeout(r, 500));
   if (!busy()) celebrate(ms);
 }
 function celebrate(won) {
