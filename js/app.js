@@ -3280,7 +3280,7 @@ async function renderHome() {
       // 8 Dec 2026: the time on the task is worked out from the same number of questions the set will have
       const nQ = k === 'check' ? 6 : k === 'review' ? Math.max(1, Math.min(10, c.due || 10)) : k === 'mistakes' ? Math.max(1, Math.min(30, c.open || 3)) : k === 'practise' ? 10 : 0;
             const o = { key: `n:${kb}`, icon, kk: k, ...(nQ ? { mins: stepMins(nQ, k === 'review' ? 'rv' : 'q') } : k === 'test' ? { mins: ctMins(1) } : {}), /* 10 Dec 2026: a chapter test takes its real time in tonight's plan (it was a 13-min set) */ t: shortTitle(c.unit.title, true), s: `${bookSubj(b, books)} · ${lab}`, s0: tt ? Z(`${bookSubj(b, books)} · for your ${tt.x.name} · ${leftText(tt.left)}`, `${bookSubj(b, books)} · 為「${tt.x.name}」準備 · ${leftText(tt.left)}`) : Z(`${bookSubj(b, books)} · getting ahead`, `${bookSubj(b, books)} · 預早準備`),
-        attr: `data-next="${esc(b.id)}|${esc(c.unit.id)}"`, chk,
+        attr: `data-next="${esc(b.id)}|${esc(c.unit.id)}|${k}"`, chk, /* 10 Dec 2026: the task's own kind, so Start opens this task, not the chapter's next step */
         tag: tt ? ['test', Z(`${tt.x.name} · ${leftText(tt.left)}`, `「${tt.x.name}」· ${leftText(tt.left)}`)] : ['practise', Z(`${nm} · ${c.pct}%`, `${nm} · ${c.pct}%`)],
         why: Z(`${nm} is at ${c.pct}%. This is what moves it up next.`, `「${nm}」現在 ${c.pct}%。這一步最能令它進步。`) }; if (tt) o.tid = tt.x.id; return o; };
   // 10 Dec 2026: a mock exam reads like the other tasks: the test's name, then "Mock exam · 1 of 3"
@@ -4361,7 +4361,10 @@ async function renderHome() {
   $app.querySelectorAll('[data-dictgo]').forEach((b) => (b.onclick = () => go(b.dataset.dictgo === 'new' ? { name: 'dictation', id: 'new' } : { name: 'dictation', id: b.dataset.dictgo, sub: 'run' })));
   $app.querySelectorAll('[data-wrgo]').forEach((b) => (b.onclick = () => go({ name: 'writing' })));
   $app.querySelectorAll('.msd [data-go]').forEach((b) => (b.onclick = () => go({ name: b.dataset.go, tab: 'todo' })));
-  $app.querySelectorAll('[data-next]').forEach((b) => (b.onclick = async () => { const [bid, uid] = b.dataset.next.split('|'); const bk = (await getBooks()).find((x) => x.id === bid); if (!bk) return; const c = (await bookMastery(bk)).chapters.find((x) => x.unit.id === uid); if (c) boostSession(bk, c, nextStep(c) || { kind: 'practise' }, true); }));
+  $app.querySelectorAll('[data-next]').forEach((b) => (b.onclick = async () => { const [bid, uid, kind] = b.dataset.next.split('|'); const bk = (await getBooks()).find((x) => x.id === bid); if (!bk) return; const c = (await bookMastery(bk)).chapters.find((x) => x.unit.id === uid); if (!c) return;
+    const live = nextStep(c), nm = shortTitle(c.unit.title), Z2 = (en, zh) => (LANG === 'zh' ? zh : en);
+    const st = !kind || (live && live.kind === kind) ? live || { kind: 'practise' } : { unit: c.unit, kind, text: kind === 'test' ? Z2(`Chapter test on ${nm}`, `「${nm}」章節測驗`) : kind === 'mistakes' ? Z2(`Fix your mistakes in ${nm}`, `改正「${nm}」的錯題`) : kind === 'check' ? Z2(`Quick check on ${nm}`, `「${nm}」快速檢查`) : kind === 'review' ? Z2(`Review ${nm}`, `溫習「${nm}」`) : Z2(`Practise more of ${nm}`, `多練習「${nm}」`) };
+    boostSession(bk, c, st, true); }));
   $app.querySelectorAll('[data-tstep]').forEach((b) => (b.onclick = () => { const p = tests.steps[+b.dataset.tstep]; if (p) p.step.run(); }));
   bindPracticeTiles(); bindGear(); bindPlan();
   window.scrollTo(0, 0);
