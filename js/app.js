@@ -3951,7 +3951,7 @@ async function renderHome() {
     const S = (local.sess || []).filter((y) => y.t >= M.at && y.t <= end && !y.e && (c.y === 'rv' || c.y === 'rvu' ? y.k === 'spaced' : c.y === 'mk' ? y.k === 'mistakes' || y.b === c.b : y.b === c.b && (!c.us || !y.u || y.u.some((u) => c.us.includes(u))))).pop();
     return S ? { at: at(S.t), n: S.n, right: Math.round((S.n || 0) * (S.p || 0) / 100), min: S.min } : x.doneAt ? { at: at(x.doneAt) } : null; };
   const nodeHTML = (x, k) => {
-    const ms = kid ? maxStars(x) : 0, mn = jobMin(x);
+    const ms = maxStars(x), mn = jobMin(x); // 10 Dec 2026 (Alicia): stars show whenever the parent has them on, any grade
     if (x.done) { const R = doneStat(x), sj = (x.now && x.now.subj) || '', sub = String((x.now && x.now.s) || x.s || '').replace(/\s*·\s*in \d+ days?$|\s*·\s*tomorrow$/i, '');
       return `<li class="tq-n done${tqJust.has(x.key) ? ' just' : ''}" data-dkey="${esc(x.key)}" tabindex="0" role="button" aria-expanded="false">${tqJust.has(x.key) ? `<span class="tq-burst" aria-hidden="true">${'<i></i>'.repeat(10)}</span>` : ''}<span class="tq-dot">${ICON.check}</span><div class="tq-c"><div class="tq-dh"><b data-raw>${esc(cleanT(x.t))}</b><small>${Z('Done', '完成')}${ms ? ` · ⭐ ${ms}` : ''} ›</small></div>
         <div class="tq-dx">${sj || sub ? `<em data-raw>${esc([sj, sub].filter(Boolean).join(' · '))}</em>` : ''}
@@ -3962,7 +3962,7 @@ async function renderHome() {
     return `<li class="tq-n ${now ? 'now' : 'todo'}" data-skey="${esc(x.key)}" tabindex="0"><span class="tq-dot">${actionIcon(x.icon, 20)}</span>
       <div class="tq-c tq-c2">${(() => { // 10 Dec 2026 (Alicia): labels, not lines: subject (top left), time (top right), the chapter in full, then the kind of task and which one
         const sp = String(x.now.s || '').split(' · '), kind = x.now.subj && sp.length > 1 ? sp[0] : '', rest = kind ? sp.slice(1).join(' · ') : String(x.now.s || '');
-        return `<span class="tq-r1">${x.now.subj ? `<span class="tq-sj" data-raw>${esc(x.now.subj)}</span>` : ''}${x.u === 1 ? `<em class="tq-up mine">${Z('Added', '已加入')}</em>` : ''}<span class="tq-tm">⏱ ${mn} min${ms ? ` · ⭐ +${ms}` : ''}</span></span>
+        return `<span class="tq-r1">${x.now.subj ? `<span class="tq-sj" data-raw>${esc(x.now.subj)}</span>` : ''}${x.u === 1 ? `<em class="tq-up mine">${Z('Added', '已加入')}</em>` : ''}${ms ? `<span class="tq-stp">⭐ ${Z(`up to ${ms}`, `最多 ${ms}`)}</span>` : ''}<span class="tq-tm">⏱ ${mn} min</span></span>
         <b data-raw>${esc(cleanT(x.now.t))}</b><span class="tq-r3">${kind ? (() => { // 10 Dec 2026 (Alicia): each kind of task has its own colour and icon, readable at a glance
           const kk = x.now.kk || (x.icon === 'mistakes' ? 'mistakes' : x.icon === 'review' ? 'review' : x.icon === 'test' ? 'test' : 'practise');
           const IC = { practise: '✏️', mistakes: '🔧', test: '📝', mixed: '🏆', check: '⚡', review: '🔁' };
