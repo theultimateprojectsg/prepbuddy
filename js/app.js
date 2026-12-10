@@ -3417,20 +3417,21 @@ async function renderHome() {
   };
   // a task once done stays done for the day: more mistakes or new reviews later don't reopen a finished plan
   { let ch = false; M.steps.forEach((st) => { if (!st.doneAt && isDone(st)) { st.doneAt = Date.now(); ch = true; } }); if (ch) { saveLocal(); if (!local.syncAt || Date.now() - local.syncAt > 30000) pilotSync(true); } } // a ticked task shows on the parent link straight away
-  // 9 Dec 2026 (Alicia): a test added or changed after tonight's plan was made gets its tasks straight away;
-  // tasks already done stay, and a changed test's unfinished tasks are swapped for its new ones
-  if (CAL) { const sig = (x) => `${x.date || ''}|${x.b || ''}|${(x.u || []).join(',')}`, S = M.sig || {}, ids = new Set(CAL.tests.map((T) => T.q.x.id));
-    let ch = !M.sig;
-    for (const T of CAL.tests) { const id = T.q.x.id, now = sig(T.q.x), had = M.steps.some((st) => st.tid === id);
-      if (!had || (M.sig && S[id] !== now)) { ch = true;
-        if (had && M.sig && S[id] !== now) M.steps = M.steps.filter((st) => st.tid !== id || st.doneAt);
-        const keys = new Set(M.steps.map((st) => st.key));
-        M.steps.forEach((st) => { if (!st.tid && fitSteps.some((x) => x.tid === id && x.key === st.key)) st.tid = id; }); // the same chapter was already in as getting ahead
-        M.steps.push(...fitSteps.filter((x) => x.tid === id && !keys.has(x.key)).map(({ key, icon, t, s, chk, attr, tag, why, tid, mins }) => ({ key, icon, t, s, chk, attr, tag, why, tid, mins }))); }
-      S[id] = now; }
-    for (const id of Object.keys(S)) if (!ids.has(id)) { delete S[id]; M.steps = M.steps.filter((st) => st.tid !== id || st.doneAt); ch = true; }
-    if (ch) { M.sig = S; if (M.steps.some((st) => st.tid)) M.cal = { ...(planState.cal || {}), paused: !!planState.paused }; saveLocal(); } }
-  const steps = M.steps.map((st) => ({ ...st, done: !!st.doneAt || isDone(st), now: ((c) => (c && st.u && st.s ? { ...c, s: st.s } : c))(cands.find((c) => c.key === st.key)) || (st.attr ? { t: st.t, s: st.s, attr: st.attr, why: st.why, tag: st.tag } : null) }));
+  // 10 Dec 2026 (Alicia): a test added, changed or deleted after tonight's plan was made remakes tonight's plan: tasks already
+  // done stay ticked (and their time counts), tasks added with "Do more" stay, everything else is worked out again
+  // (other subjects, the order, the big-week note). New tasks count only work done from now.
+  if (CAL) { const sig = (x) => `${x.date || ''}|${x.b || ''}|${(x.u || []).join(',')}`, S0 = M.sig, S = {};
+    for (const T of CAL.tests) S[T.q.x.id] = sig(T.q.x);
+    const changed = S0 && (Object.keys(S).some((id) => S0[id] !== S[id]) || Object.keys(S0).some((id) => !(id in S)));
+    if (changed) { const now = Date.now(), done = M.steps.filter((st) => st.doneAt), added = M.steps.filter((st) => st.u === 1 && !st.doneAt && !(st.tid && !(st.tid in S)));
+      const used = new Set([...done, ...added].map((st) => st.key)), cap = dayMins(); let t = done.reduce((a, st) => a + jobMin(st), 0) + added.reduce((a, st) => a + jobMin(st), 0);
+      const fresh = [];
+      for (const x of fitSteps) { const m = jobMin(x); if (!x.tid && t + m > cap + 5 && fresh.length) continue; // the tests' tasks always go in; other subjects only if there's time left
+        let key = x.key, n = 2; while (used.has(key)) key = `${x.key}:r${n++}`; used.add(key);
+        const { icon, t: tt, s: ss, chk, attr, tag, why, tid, mins, kk } = x; fresh.push({ key, icon, t: tt, s: ss, chk: chk ? { ...chk, from: now } : chk, attr, tag, why, tid, mins, kk }); t += m; }
+      M.steps = [...done, ...fresh, ...added]; M.cal = { ...(planState.cal || {}), paused: !!planState.paused }; }
+    if (changed || !S0) { M.sig = S; saveLocal(); } }
+  const steps = M.steps.map((st) => ({ ...st, done: !!st.doneAt || isDone(st), now: ((c) => (c && st.u && st.s ? { ...c, s: st.s } : c))(cands.find((c) => c.key === st.key)) || (st.attr ? { t: st.t, s: st.s, attr: st.attr, why: st.why, tag: st.tag, kk: st.kk } : null) }));
   // nothing done yet and a step no longer applies (e.g. a test was added or changed after the plan was made): remake today's plan
   if (!steps.some((x) => x.done) && M.steps.some((st) => !st.u && !cands.some((c) => c.key === st.key)) && !renderHome.remade) { renderHome.remade = true; local.mission = null; saveLocal(); try { return await renderHome(); } finally { renderHome.remade = false; } }
   { const H = local.tHist || (local.tHist = {}), d0 = {}; steps.forEach((s) => { if (!s.tid) return; const r = d0[s.tid] || (d0[s.tid] = [0, 0]); r[0]++; if (s.done) r[1]++; });
