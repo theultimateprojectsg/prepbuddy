@@ -6604,6 +6604,29 @@ main.pv[data-view="progress"]:not(.pdash) .pv-topb{display:none!important}
 /* 10 Dec 2026: a long step note ("Then retake test (last 60%)") wraps instead of pushing Start off the card */
 .tq-c2 .tq-r3 small{white-space:normal!important;flex:1 1 0;min-width:0;line-height:1.25}
 .tq-c2 .tq-r3 .tq-kind,.tq-c2 .tq-r3 .tq-mini{flex:none}
+/* 10 Dec 2026: Go through it (Buddy explains 2-3 missed questions before fixing) */
+.walk{display:flex;flex-direction:column;gap:12px;padding-bottom:120px}
+.wk-top{display:flex;align-items:center;justify-content:space-between}
+.wk-n{font:800 13px var(--ui);color:#5A6690;letter-spacing:.03em;text-transform:uppercase}
+.wk-dots{display:flex;gap:6px}.wk-dots i{width:22px;height:6px;border-radius:9px;background:#E3E1D8}.wk-dots i.d{background:#2E9E6A}.wk-dots i.on{background:#26357A}
+.wk-q{display:flex;flex-direction:column;gap:10px;padding:16px!important}
+.wk-q>small{font:800 11px var(--ui);color:#8A6400;text-transform:uppercase;letter-spacing:.05em}
+.wk-stem{margin:0;font:700 16.5px/1.45 var(--ui);color:var(--ink)}
+.wk-opts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.wk-opts li{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;border:1.5px solid #E6E2D6;background:#fff;font:600 15px/1.35 var(--ui)}
+.wk-opts li b{width:24px;height:24px;flex:none;border-radius:50%;display:grid;place-items:center;background:#EEF0F7;color:#26357A;font-size:13px}
+.wk-opts li span{flex:1}.wk-opts li em{font-style:normal;font-weight:900}
+.wk-opts li.ok{border-color:#7FCBA4;background:#EAF7F0}.wk-opts li.ok em{color:#2E9E6A}
+.wk-opts li.no{border-color:#F0B4AE;background:#FDEEEC}.wk-opts li.no em{color:#C0443A}
+.wk-ans{display:flex;flex-direction:column;gap:2px;padding:9px 12px;border-radius:12px;font:600 15px/1.4 var(--ui);white-space:pre-line}
+.wk-ans small{font:800 11px var(--ui);text-transform:uppercase;letter-spacing:.05em;opacity:.75}
+.wk-ans.ok{background:#EAF7F0;color:#1E6B47}.wk-ans.no{background:#FDEEEC;color:#9A3028}
+.wk-b{display:flex;gap:10px;align-items:flex-start;padding:14px!important;background:#FFFBEF!important;border-color:#F3D27A!important}
+.wk-bud{flex:none}.wk-say{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.wk-say>b{font:800 15px var(--ui);color:var(--ink)}
+.wk-say .tmsg{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;max-width:none!important;min-height:0!important;font-size:15px;line-height:1.5}
+.wk-next{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom));width:100%;min-height:52px}
+.wk-next:disabled{opacity:.5}
 </style>
 </head>
 <body>
