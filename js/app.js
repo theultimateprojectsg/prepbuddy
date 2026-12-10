@@ -486,7 +486,7 @@ function simPractice(book, u, qs, text, ntext, base, n, field = 'pct', pAll = nu
 // 10 Dec 2026 (Alicia: the "about X%" before a step must match what the step really gives): what a set or paper at full
 // marks would really do, worked out with the same rules as the chapter %, then everything put back
 function simStep(book, u, qs, text, ntext, base, kind, n) {
-  const now = Date.now(), key = `${book.id}:${u.id}`, logLen = local.log.length, tl = (local.tests || []).length, sl = (local.sess || []).length, md = JSON.stringify(local.mastDay || null);
+  const now = Date.now(), key = `${book.id}:${u.id}`, logLen = local.log.length, tl = (local.tests || []).length, sl = (local.sess || []).length, md = JSON.stringify(local.mastDay || null) + `|${(local.learned || {})[`${book.id}:${u.id}`] || 0}|${(local.lessonSkip || {})[`${book.id}:${u.id}`] || 0}`;
   try {
     for (let k = 0; k < n; k++) local.log.push({ t: now + k, q: `${key}:whatif${k}`, g: 1, m: 1, l: [2, 3, 2, 1, 3, 4, 2, 3, 2, 4][k % 10], k: kind === 'practise' ? 'practice' : 'test', ty: 'c' });
     if (kind === 'test' || kind === 'mixed') { local.tests = local.tests || []; local.tests.push({ t: now + n, kind: kind === 'test' ? 'test' : 'paper', b: book.id, per: { [key]: [n, n] }, g: n, m: n, r: [n, n] }); }
@@ -510,6 +510,7 @@ const PASS = 0.8, TEST_MIN_Q = 3, MK_GRACE = 3;
 // 10 Dec 2026 (Philip): a chapter test opens once practice is 70%+ right (it was the 80% pass mark, which kept average
 // children in sets that no longer moved the %); passing the test still needs 80%
 const PRAC_GATE = 0.7;
+const LESSON_MIN = 12; // 11 Dec 2026: a chapter lesson, about 10-15 min
 // The default goal for a school test: 70% = "Test-ready" (practised, and a chapter test passed). 85 and 100 are bonus levels.
 const TEST_AIM = 100; // every test aims for 100%: the goal is fixed, not set by parents
 function chapterTarget(u) {
@@ -604,7 +605,7 @@ function chapterMastery(book, u, qs, text, ntextPre) {
      mock exams up to 100 (3 mocks, once a chapter test is passed). No waits.
      KEPT: 2 days' grace after the last proof, then 3 / 1.5 / 0.75 / 0.4% a day by strength, never below 60% once a
      test is passed or it was practised again 3+ days later (else 30%). A "Still there?" check wins it back. */
-  let likely = 0, earned = 0, gates = {}, fading = 0, strength = 0, idle = 0, canFade = false, stuck = false;
+  let likely = 0, earned = 0, gates = {}, fading = 0, strength = 0, idle = 0, canFade = false, stuck = false, lessonDue = false;
   let pracPart = 0, pracSince = 0, pracVol = 0, pracAcc = 0, setsN = 0, capScore = 100, capFrom = '', capped = false;
   { const L = chapterLog(key).filter((e) => e.m && e.k !== 'place'), P = L.filter((e) => e.k !== 'dse' && e.k !== 'mock'), seen = new Map(); let pts = 0;
     // practice fills over several sets, never in one: the points needed are at least 5 sets' worth of right answers
@@ -627,6 +628,10 @@ function chapterMastery(book, u, qs, text, ntextPre) {
     pracPart = Math.round(prac); pracVol = prac / 50; pracAcc = acc; setsN = setRows.length;
     // 10 Dec 2026 (Philip): extra sets that aren't helping: tell the parent (a topic gap needs a person to explain it)
     { const ex = setRows.slice(3).slice(-3); stuck = !passes.length && acc < PRAC_GATE && ex.length >= 3 && ex[2].r - ex[0].r < 0.05; }
+    // 11 Dec 2026 (Philip): the chapter's lesson comes first for a new chapter (unless skipped: "I understood it in class"),
+    // and comes back if it was skipped and a practice set after that went under 70%
+    { const learned = !!(local.learned || {})[key], skip = (local.lessonSkip || {})[key] || 0, ls = setRows[setRows.length - 1];
+      lessonDue = !learned && !passes.length && (!skip ? !setRows.length && !tests.length : !!(ls && ls.t > skip && ls.r < PRAC_GATE)); }
     const lastT = tests.length ? tests[tests.length - 1].t : 0;
     pracSince = P.filter((e) => e.t > lastT && e.k !== 'lock').length;
     const ft = new Set(), apply = L.filter((e) => { if (ft.has(e.q)) return false; ft.add(e.q); return (e.l || 2) >= 3 && e.g >= e.m; }).length;
@@ -686,7 +691,7 @@ function chapterMastery(book, u, qs, text, ntextPre) {
   const lvNow = Math.max(1, Math.min(4, 2 + levelShift(book.id, u.id)));
   const lvTop = [4, 3, 2, 1].find((l) => done.some((q) => (q.level || 2) === l && good(q))) || 0;
   return {
-    pct, likely, earned, fading, strength, idle, canFade, stuck, rested: (() => { // its test is over and no upcoming test has it: fading isn't pushed
+    pct, likely, earned, fading, strength, idle, canFade, stuck, lessonDue, rested: (() => { // its test is over and no upcoming test has it: fading isn't pushed
       const T0 = startOfToday(), inT = (x) => x.b === book.id && (!(x.u && x.u.length) || x.u.includes(u.id)), L = local.sched || [];
       return L.some((x) => inT(x) && testDay(x) < T0) && !L.some((x) => inT(x) && testDay(x) >= T0); })(), cracked: fading >= 8, checkWeak: (() => { const k = (local.checks || {})[key]; return !!(k && k.sc < 0.8 && now - k.t < 2 * DAY); })(), gates, prac: pracPart, pracVol, pracAcc, pracSince, setsN, lastPct: tests.length ? Math.round(100 * tests[tests.length - 1].r[0] / tests[tests.length - 1].r[1]) : null, capScore, capFrom, capped, pracSince, lastTestT: tests.length ? tests[tests.length - 1].t : 0, score, target: T, done: done.length, lvNow, lvTop, l3n, l4n, written, b4, b5, passes: passes.length, memTarget, hit: hit.size, firstPass: passes.length ? passes[0].t : 0, lastTest: tests.length ? tests[tests.length - 1].t : 0, nextDue: done.reduce((m, q) => Math.min(m, st(q).due || Infinity), Infinity), parts, uncovered: parts - hit.size,
     more: Math.max(0, T - done.length), needL3: l3n < 3, needL4: l4n < 2, needWritten: Math.max(0, 2 - written),
@@ -766,6 +771,7 @@ function nextStep(c) {
   // the same check again and again. After a weak check, practise the chapter instead; a check is offered again in 2 days.
   // 10 Dec 2026 (Philip): no quick checks. A chapter that slipped takes its next step; at the last stage that's another
   // mock exam, and the chapter follows the last two mocks (a weaker one brings it down honestly)
+  if (c.lessonDue) return S('learn', `Lesson: ${t}, the key ideas step by step`, `上課：「${t}」的重點，一步一步`); // 11 Dec 2026 (Philip): like a tutor going over the concepts first
   if ((c.open || 0) >= 3) return S('mistakes', `Fix ${c.open} mistakes in ${t}`, `改正「${t}」的 ${c.open} 條錯題`);
   if (!c.done) return S('practise', `Start ${t}: a first practice set`, `開始「${t}」：第一組練習`);
   // 10 Dec 2026 (Philip): three practice sets, then the chapter test (if 70%+ right); passing it proves the practice
@@ -1341,7 +1347,7 @@ let S = null; // current practice session
 let navStack = [], navPopping = false, navCur = null;
 const navKey = (v) => JSON.stringify(v || {});
 // Each screen has its own address (#/book?bookId=…), so a refresh, a bookmark or a shared link opens the same screen.
-const URL_OK = ['about', 'chapters', 'practice', 'privacy', 'listening', 'home', 'books', 'book', 'library', 'usage', 'settings', 'progress', 'stars', 'homework', 'dictation', 'writing', 'speaking', 'plans', 'learn', 'paper', 'pick', 'worksheets', 'notes', 'edit', 'mistakes', 'cards', 'goals'];
+const URL_OK = ['about', 'learn', 'chapters', 'practice', 'privacy', 'listening', 'home', 'books', 'book', 'library', 'usage', 'settings', 'progress', 'stars', 'homework', 'dictation', 'writing', 'speaking', 'plans', 'learn', 'paper', 'pick', 'worksheets', 'notes', 'edit', 'mistakes', 'cards', 'goals'];
 function viewUrl(v) {
   if (!v || !URL_OK.includes(v.name)) return '#/' + (v && v.name === 'parent' ? 'progress' : 'home');
   const q = new URLSearchParams();
@@ -1452,6 +1458,7 @@ async function go(v) {
   if (v.name === 'paper') return renderPaper(v.bookId, v.from);
   if (v.name === 'pick') return renderPick(v.mode);
   if (v.name === 'worksheets') return renderWorksheets();
+  if (v.name === 'learn') return renderLearn(v.bookId, v.unitId);
   if (v.name === 'notes') return renderNotes(v.bookId);
   if (v.name === 'edit') return renderEdit(v.bookId);
   if (v.name === 'mistakes') return renderMistakes(v.tab || 'todo', v.book);
@@ -2899,6 +2906,212 @@ function runDictation(L) {
 // Where the Back button of notes / flashcards goes (backTo is declared above go()).
 const leaveTo = (bookId) => (backTo ? go(backTo) : go({ name: 'book', bookId }));
 const backLabel = (book) => (backTo && backTo.name !== 'book' ? (backTo.name === 'chapters' ? ({ notes: LANG === 'zh' ? '筆記' : 'Notes', cards: LANG === 'zh' ? '閃卡' : 'Flashcards' }[backTo.mode] || (LANG === 'zh' ? '練習題' : 'Questions')) : (LANG === 'zh' ? '練習' : 'Practice')) : book);
+// 11 Dec 2026 (Philip): chapter lessons are back (restored from 25 Nov), offered at the start of a new chapter and after a weak
+// first set if skipped. They teach the ideas in short steps with a check question each; they add no % (practice and tests do).
+/* ---------- Learn mode: a guided lesson before practising ----------
+   Explain → example → quick check, one idea at a time, then a summary and straight into practice.
+   Each lesson is written once per chapter and kept on this device. */
+const lessonJobs = new Map();
+function getLesson(book, unit, fresh) {
+  const key = `lesson:${book.id}:${unit.id}`;
+  if (!fresh && lessonJobs.has(key)) return lessonJobs.get(key);
+  const p = (async () => {
+    const text = await store.get(`text:${book.id}:${unit.id}`, '');
+    const lg = langOf(text);
+    // A lesson saved in another language than the chapter's (e.g. English for a Japanese book) is written again.
+    if (!fresh) { const have = await store.get(key, null); if (have && Array.isArray(have.steps) && have.steps.length && have.v >= 5 && (have.lang === lg || (!have.lang && lg !== 'fr' && lg !== 'ja'))) return have; }
+    if (!text) throw new Error('This chapter’s text is missing on this device.');
+    const l = await api('learn', { title: unit.title, text, kind: kindOfBook(book), lang: lg });
+    if (!l || !Array.isArray(l.steps) || !l.steps.length) throw new Error('Buddy couldn’t put this lesson together. Please try again.');
+    delete l.usage; l.at = Date.now(); l.v = 5; l.lang = lg; // v5 (16 Nov): teach content not the page; native-teacher review for French/Japanese
+    await store.set(key, l);
+    return l;
+  })();
+  lessonJobs.set(key, p);
+  p.catch(() => lessonJobs.delete(key));
+  return p;
+}
+// Starter-book extras in a chapter's text: a "Key words" list ("- word: meaning") and a "Your task" writing task.
+function unitExtras(text) {
+  const t = String(text || '').replace(/\r/g, '');
+  const kw = /(^|\n)Key words\n((?:- .+\n?)+)/.exec(t);
+  const words = kw ? kw[2].split('\n').map((l) => l.replace(/^- /, '').trim()).filter(Boolean).map((l) => { const i = l.indexOf(':'); return i > 0 ? { w: l.slice(0, i).trim(), m: l.slice(i + 1).trim() } : { w: l, m: '' }; }) : [];
+  const tk = /(^|\n)Your task\n([\s\S]+)$/.exec(t);
+  return { words: words.slice(0, 12), task: tk ? tk[2].trim().slice(0, 600) : '' };
+}
+function keyWordsDictation(book, unit, words) {
+  const src = `${book.id}:${unit.id}`;
+  const lists = local.dict || (local.dict = []);
+  let L = lists.find((x) => x.src === src);
+  if (!L) { L = { id: uid(), t: Date.now(), src, title: `${cleanUnitTitle(unit.title)} · key words`.slice(0, 60), lang: 'en', items: words.map((x) => x.w), res: {}, runs: [] }; lists.push(L); saveLocal(); }
+  go({ name: 'dictation', id: L.id, sub: 'run' });
+}
+function unitWritingTask(book, unit, task) {
+  const src = `${book.id}:${unit.id}`;
+  const list = local.wr || [];
+  let it = list.find((x) => x.src === src && !(x.drafts || []).length);
+  if (!it) { it = { id: uid(), t: Date.now(), src, kind: WR_KINDS.en_p && (isPrimaryKid() || /^P/i.test(book.level || '')) ? 'en_p' : (Object.keys(WR_KINDS).find((k) => WR_KINDS[k].lang === 'en' && !WR_KINDS[k].primary) || 'en_p'), title: `${cleanUnitTitle(unit.title)} · task`.slice(0, 60), prompt: task, work: '', drafts: [] }; local.wr = [...list, it]; wrSave(); }
+  go({ name: 'writing', id: it.id });
+}
+// Where the Back button of a lesson / notes / flashcards goes (backTo is declared above go()).
+async function renderLearn(bookId, unitId) {
+  const book = (await getBooks()).find((b) => b.id === bookId);
+  const unit = book && book.units.find((u) => u.id === unitId);
+  if (!unit) return go({ name: 'home' });
+  growBank(book, unit); // start writing this chapter's full question bank while the lesson is read
+  const myView = view, zh = LANG === 'zh';
+  const T = (en, z) => (zh ? z : en);
+  $app.innerHTML = `<div class="topbar"><button class="backbtn" id="back">${ICON.back}<span>${backLabel(T('Chapter', '章節'))}</span></button><span style="font-weight:600;font-size:16px" data-raw>${esc(shortTitle(unit.title))}</span></div>
+    <main class="pad stack g18 learnpage" data-view="learn" style="flex:1;align-items:center;justify-content:center;text-align:center">
+      ${buddySVG('think', 64)}<b style="font-size:18px">${T('Getting your lesson ready…', '正在準備你的課堂…')}</b><span class="muted">${T('Buddy is reading the chapter and planning how to teach it. This takes up to a minute the first time.', 'Buddy 正在閱讀這一章並準備教學，第一次大約需要半分鐘。')}</span><div class="spinner" aria-hidden="true"></div><div class="wslot" id="lwait" hidden></div></main>`;
+  document.getElementById('back').onclick = () => leaveTo(bookId);
+  const stopWait = mountWaitCards(document.getElementById('lwait'), book, [unit]);
+  let L;
+  try { L = await getLesson(book, unit); } catch (e) {
+    stopWait();
+    if (view !== myView) return;
+    $app.querySelector('main').innerHTML = `<b>${T('Couldn’t make the lesson', '未能準備課堂')}</b><span class="muted">${esc(e.status === 0 ? T('You seem to be offline.', '你好像離線了。') : (e.message || ''))}</span><button class="btn" id="retry">${T('Try again', '再試')}</button>`;
+    document.getElementById('retry').onclick = () => renderLearn(bookId, unitId);
+    return;
+  }
+  if (view !== myView) return;
+  const UX = book.kind === 'language' || kindOfBook(book) === 'language' ? unitExtras(await store.get(`text:${bookId}:${unitId}`, '')) : { words: [], task: '' };
+  const lsKey = `${bookId}:${unitId}`;
+  const saved = (local.lessonAt || {})[lsKey];
+  const R = { k: -1, picked: {}, right: 0, msgs: [], busy: false, err: null };
+  if (saved && Date.now() - saved.t < 7 * DAY && saved.k < L.steps.length) { Object.assign(R, { k: saved.k, picked: saved.picked || {}, right: saved.right || 0, msgs: saved.msgs || [] }); setTimeout(() => toast(T(`Picking up where you left off: step ${saved.k + 1}`, `由上次的第 ${saved.k + 1} 步繼續`)), 300); }
+  const keepPlace = () => { local.lessonAt = local.lessonAt || {}; if (R.k >= 0 && R.k < L.steps.length) local.lessonAt[lsKey] = { t: Date.now(), n: L.steps.length, title: unit.title, k: R.k, picked: R.picked, right: R.right, msgs: R.msgs.filter((m) => !m.live).slice(-20) }; else delete local.lessonAt[lsKey]; saveLocal(); };
+  const n = L.steps.length;
+  const chText = await store.get(`text:${book.id}:${unit.id}`, '');
+  if (view !== myView) return;
+  $app.querySelector('main').outerHTML = `<main class="pad learnpage withchat" data-view="learn" data-raw style="flex:1"><div class="ln-main stack g18" id="lnMain"></div>
+    <section class="tchat ln-chat" id="lnchat" aria-label="${T('Ask Buddy', '問 Buddy')}"></section></main>`;
+  const chips = () => {
+    if (R.k < 0) return [T('What will I learn?', '我會學到甚麼？'), T('Why does this matter?', '學這個有甚麼用？')];
+    if (R.k >= n) return [T('What should I remember most?', '最重要要記住甚麼？'), T('Ask me a question to test me', '問我一條問題考考我')];
+    const c = L.steps[R.k].check, done = R.picked[R.k] !== undefined;
+    return [T('Explain this another way', '用另一個方法解釋'), T('Give me another example', '再給我一個例子'),
+      ...(c ? [done ? T('Why is that the answer?', '為甚麼是這個答案？') : T('Help me with the quick check', '小測給我一點提示')] : [])];
+  };
+  const drawChat = () => {
+    const box = document.getElementById('lnchat'); if (!box) return;
+    const where = R.k < 0 ? '' : R.k >= n ? '' : T(`On step ${R.k + 1}: ${L.steps[R.k].heading}`, `第 ${R.k + 1} 步：${L.steps[R.k].heading}`);
+    box.innerHTML = `<div class="thead"><b class="thead-t">${buddySVG('happy', 28)}<span>${T('Ask Buddy', '問 Buddy')}<small>${esc(where || T('Your tutor for this lesson', '這一課的導師'))}</small></span></b></div>
+      <div class="tlog" id="lnlog">
+        ${!R.msgs.length ? `<div class="tmsg ai tmsg-ui">${T('I’m right here while you learn. If something doesn’t make sense, ask me: I can explain it another way, give you a new example, or help with the quick check.', '你上課時我都在這裏。有不明白的地方就問我：我可以換個方法解釋、再給你例子，或者幫你想小測。')}</div>` : ''}
+        ${R.msgs.map((m) => m.role === 'user' ? `<div class="tmsg me nomath">${esc(m.text)}</div>` : `<div class="tmsg ai">${tutorMd(m.text)}</div>`).join('')}
+        ${R.busy && !(R.msgs[R.msgs.length - 1] || {}).live ? '<div class="tmsg ai"><span class="dots"><i></i><i></i><i></i></span></div>' : ''}
+        ${R.err ? `<p class="hint" style="margin:0;color:var(--miss-dark)">${esc(R.err)}</p>` : ''}
+      </div>
+      ${R.busy ? '' : `<div class="tchips">${chips().map((t) => `<button class="tchip" data-say="${esc(t)}">${esc(t)}</button>`).join('')}</div>`}
+      <form class="tform" id="lnform"><input id="lnq" class="tinput" placeholder="${T('Ask Buddy anything about this…', '有甚麼問題都可以問 Buddy…')}" autocomplete="off" ${R.busy ? 'disabled' : ''}><button class="tsend" aria-label="${T('Send', '傳送')}" ${R.busy ? 'disabled' : ''}>${ICON.send}</button></form>`;
+    renderMath(box);
+    const log = document.getElementById('lnlog'); if (log) log.scrollTop = log.scrollHeight;
+    box.querySelectorAll('[data-say]').forEach((x) => (x.onclick = () => askBuddy(x.textContent.trim() || x.dataset.say)));
+    document.getElementById('lnform').onsubmit = (e) => { e.preventDefault(); askBuddy(document.getElementById('lnq').value); };
+  };
+  const askBuddy = async (t) => {
+    t = String(t || '').trim(); if (!t || R.busy) return;
+    const history = R.msgs.slice(-10).map((m) => ({ role: m.role, text: m.text }));
+    R.msgs.push({ role: 'user', text: t }); R.busy = true; R.err = null; drawChat();
+    if (!desk()) { const c = document.getElementById('lnchat'); if (c) c.scrollIntoView({ block: 'end', behavior: 'smooth' }); }
+    const inStep = R.k >= 0 && R.k < n;
+    const req = { title: unit.title, text: chText, lang: langOf(chText), ask: t, history, where: R.k < 0 ? 'start' : R.k >= n ? 'end' : 'step',
+      step: inStep ? L.steps[R.k] : null, picked: inStep && R.picked[R.k] !== undefined ? R.picked[R.k] : null };
+    if (inStep && R.picked[R.k] === undefined && req.step.check) req.step = { ...req.step, check: { question: req.step.check.question, options: req.step.check.options } };
+    let live = null;
+    try {
+      const r = await apiStream('learn', req, (d) => {
+        if (!live) { live = { role: 'assistant', text: '', live: true }; R.msgs.push(live); drawChat(); }
+        live.text += d;
+        const els = document.querySelectorAll('#lnlog .tmsg.ai'); const el = els[els.length - 1];
+        if (el) { el.innerHTML = tutorMd(live.text); const log = document.getElementById('lnlog'); if (log) log.scrollTop = log.scrollHeight; }
+      });
+      if (live) { live.text = r.reply || live.text; delete live.live; } else R.msgs.push({ role: 'assistant', text: r.reply });
+    } catch (e) {
+      if (live) R.msgs.pop();
+      R.msgs.pop();
+      R.err = e.status === 0 ? T('You seem to be offline.', '你好像離線了。') : (e.message || T('Buddy is not available right now.', 'Buddy 暫時未能回答。'));
+    }
+    R.msgs = R.msgs.slice(-40); R.busy = false; keepPlace();
+    if (view === myView) drawChat();
+  };
+  const draw = (answered) => {
+    const dots = `<div class="ln-dots">${L.steps.map((_, i) => `<i class="${i < R.k ? 'done' : i === R.k ? 'on' : ''}"></i>`).join('')}</div>`;
+    let body;
+    if (R.k < 0) {
+      body = `<section class="ln-card ln-start">${buddySVG('happy', 64)}<h1>${esc(cleanUnitTitle(unit.title))}</h1>${L.intro ? `<div class="ln-x">${tutorMd(L.intro)}</div>` : ''}
+        <span class="muted">${T(`${n} short steps, each with an example and a quick check. About ${Math.max(5, n * 2)} minutes.`, `共 ${n} 個小步驟，每步都有例子和小測，大約 ${Math.max(5, n * 2)} 分鐘。`)}</span>
+        <button class="btn" id="go1">${T('Start the lesson', '開始上課')} →</button>
+        ${(local.learned || {})[lsKey] ? '' : `<button class="btn ghost" id="lskip">${T('Skip: I understood it in class', '略過：上課時已明白')}</button>`}</section>`;
+    } else if (R.k >= n) {
+      body = `<section class="ln-card ln-end">${buddySVG('done', 64)}<h1>${T('Lesson done!', '完成課堂！')}</h1>
+        <span class="muted">${T(`Quick checks: ${R.right} of ${L.steps.filter((s) => s.check).length} right first time`, `小測：第一次答對 ${R.right}／${L.steps.filter((s) => s.check).length} 題`)}</span>
+        ${L.summary.length ? `<div class="ln-sum"><b>${T('Remember', '記住')}</b><ul>${L.summary.map((s) => `<li>${tutorMd(s).replace(/^<p>|<\/p>$/g, '')}</li>`).join('')}</ul></div>` : ''}
+        ${UX.words.length ? `<div class="ln-sum ln-kw"><b>${T('Key words', '重點詞彙')}</b><ul>${UX.words.map((x) => `<li><b>${esc(x.w)}</b>${x.m ? ` · ${esc(x.m)}` : ''}</li>`).join('')}</ul></div>` : ''}
+        <button class="btn" id="practise">${T('Practise this chapter now', '現在練習這一章')} →</button>
+        ${UX.words.length || UX.task ? `<div class="rd-row">${UX.words.length ? `<button class="btn ghost" id="kwdict">${T('Key words dictation', '重點詞彙默書')}</button>` : ''}${UX.task ? `<button class="btn ghost" id="utask">✍️ ${T('Do the writing task', '完成寫作任務')}</button>` : ''}</div>` : ''}
+        <div class="rd-row"><button class="btn ghost" id="again">${T('Go through it again', '再上一次')}</button><button class="btn ghost" id="done">${T('Back to the chapter', '返回章節')}</button></div></section>`;
+    } else {
+      const s = L.steps[R.k], c = s.check, p = R.picked[R.k];
+      body = `<section class="ln-card">
+        <small class="ln-step">${T(`Step ${R.k + 1} of ${n}`, `第 ${R.k + 1}／${n} 步`)}</small>
+        <h2>${esc(s.heading)}</h2>
+        <div class="ln-x">${tutorMd(s.explain)}</div>
+        ${s.example ? `<div class="ln-ex"><b>${T('Example', '例子')}</b><div data-keep>${tutorMd(s.example)}</div></div>` : ''}
+        ${c ? `<div class="ln-check"><b>${T('Quick check', '小測')}</b><div class="ln-q">${tutorMd(c.question)}</div>
+          <div class="ln-opts">${c.options.map((o, i) => `<button class="ln-opt ${p !== undefined ? (i === c.answer ? 'ok' : i === p ? 'no' : '') : ''}" data-opt="${i}" ${p !== undefined ? 'disabled' : ''}><span>${'ABCD'[i]}</span>${tutorMd(o).replace(/^<p>|<\/p>$/g, '')}</button>`).join('')}</div>
+          ${p !== undefined ? `<p class="ln-why ${p === c.answer ? 'ok' : 'no'}"><b>${p === c.answer ? T('Yes! ', '答對了！') : T('Not quite. ', '差一點。')}</b><span data-keep>${esc(c.why)}</span></p>` : ''}</div>` : ''}
+        <div class="rd-row"><button class="btn ghost" id="prev">${T('Back', '上一步')}</button><button class="btn" id="next" ${c && p === undefined ? 'disabled' : ''}>${R.k === n - 1 ? T('Finish', '完成') : T('Next', '下一步')} →</button></div>
+        ${c && p === undefined ? `<span class="hint" style="text-align:center">${T('Answer the quick check to go on.', '先回答小測再繼續。')} <button class="linkbtn" id="askb">${T('Stuck? Ask Buddy for a hint', '不明白？問 Buddy 拿提示')}</button></span>` : ''}
+      </section>`;
+    }
+    const on = (id, f) => { const e = document.getElementById(id); if (e) e.onclick = f; };
+    keepPlace();
+    const lm = document.getElementById('lnMain'); if (!lm) return;
+    { const bk = document.getElementById('back'); if (bk) { if (R.k >= 0 && R.k < n) bk.dataset.kind = 'lesson'; else delete bk.dataset.kind; } }
+    const y = window.scrollY;
+    lm.innerHTML = `${DEV && R.k < n ? '<div class="dev-pass"><span>DEV · lesson</span><button type="button" id="devLn">Finish it now</button></div>' : ''}${R.k >= 0 && R.k < n ? dots : ''}${body}`;
+    renderMath(lm);
+    if (!answered) window.scrollTo(0, 0);
+    else {
+      // After a quick-check answer: stay put, then bring the feedback and the Next button into view (phones).
+      window.scrollTo(0, y);
+      const why = lm.querySelector('.ln-why'), row = document.getElementById('next') && document.getElementById('next').closest('.rd-row');
+      const tabs = document.getElementById('tabs'), tb = tabs && getComputedStyle(tabs).display !== 'none' ? tabs.getBoundingClientRect() : null;
+      const bottom = (tb && tb.top > innerHeight / 2 ? tb.top : innerHeight) - 16;
+      if (row) {
+        let dy = row.getBoundingClientRect().bottom - bottom;
+        if (why) dy = Math.min(dy, why.getBoundingClientRect().top - 80); // never push the feedback off the top
+        if (dy > 0) window.scrollBy({ top: dy, behavior: 'smooth' });
+      }
+    }
+    if (!R.busy) drawChat();
+    on('askb', () => { const c = document.getElementById('lnchat'); if (c && !desk()) c.scrollIntoView({ block: 'start', behavior: 'smooth' }); askBuddy(T('Help me with the quick check', '小測給我一點提示')); });
+    on('devLn', () => { L.steps.forEach((st, i) => { if (st.check && R.picked[i] === undefined) { R.picked[i] = st.check.answer; R.right++; } }); R.k = n; finish(); draw(); });
+    on('go1', () => { R.k = 0; draw(); });
+    on('lskip', () => { local.lessonSkip = local.lessonSkip || {}; local.lessonSkip[lsKey] = Date.now(); saveLocal(); go({ name: 'home' }); }); // 11 Dec 2026: practice comes next; the lesson comes back if a set goes under 70%
+    on('prev', () => { R.k--; draw(); });
+    on('next', () => { R.k++; if (R.k >= n) finish(); draw(); });
+    on('again', () => { R.k = 0; R.picked = {}; R.right = 0; draw(); });
+    on('done', () => leaveTo(bookId));
+    on('kwdict', () => keyWordsDictation(book, unit, UX.words));
+    on('utask', () => unitWritingTask(book, unit, UX.task));
+    on('practise', () => { pick = { bookId, ids: new Set([unitId]) }; startUnits(book, [unit], local.count || sessionSize()); });
+    $app.querySelectorAll('[data-opt]').forEach((b) => (b.onclick = () => { const s = L.steps[R.k]; R.picked[R.k] = +b.dataset.opt; if (+b.dataset.opt === s.check.answer) R.right++; draw(true); }));
+  };
+  const finish = () => {
+    local.learned = local.learned || {}; const first = !local.learned[`${bookId}:${unitId}`];
+    local.learned[`${bookId}:${unitId}`] = Date.now(); saveLocal();
+    const lg = first && starsOn() ? addStars(1, 'lesson') : 0, lb = lg ? checkBadges({}) : [];
+    if (first) { const nm = shortTitle(unit.title); setTimeout(() => moment({ face: 'done', confetti: true, view: 'learn', hero: { icon: '📖' }, chips: [lg ? ['star', `⭐ +${lg + lb.reduce((a, b) => a + b.stars, 0)}`] : null, ...lb.map((b) => ['star', `${b.icon} ${PT(b.en, b.zh)}`])], title: PT('Lesson done! 🎉', '完成一課！🎉'), sub: PT(`You’ve learned ${nm}.`, `你學會了「${nm}」。`),
+      lines: [['✏️', PT('Now show what you know: a practice set while it’s fresh.', '趁記憶猶新，做一組練習。')]],
+      main: { label: PT('Practice set →', '練習 →'), run: () => { pick = { bookId, ids: new Set([unitId]) }; startUnits(book, [unit], local.count || sessionSize()); } }, alt: { label: PT('Later', '稍後'), run: () => go({ name: 'home' }) } }), 700); }
+    else go({ name: 'home' });
+  };
+  draw();
+}
+
 /* ---------- mini helper: the coach, one tap away on screens that have no chat of their own ---------- */
 const helper = { open: false };
 const SCREEN_NAME = { parent: 'Parent dashboard (for parents, PIN-protected)', plans: 'Plans and prices (Standard, Pro)', speaking: 'Speaking practice (DSE English Paper 4 one-minute individual response)', writing: 'Writing practice (DSE composition with feedback and redrafts)', learn: 'Learn mode (a guided lesson teaching a chapter step by step)', dictation: '默書 dictation (the app reads words aloud, the child writes them)', homework: 'Homework help (photos of school homework)', home: 'Today', books: 'Books tab (their textbooks)', book: 'a book’s chapter page', library: 'the textbook library (adding a book)', mistakes: 'Mistake book', progress: 'Progress', settings: 'Settings', stars: 'Star shop', notes: 'revision notes', cards: 'flashcards', pick: 'choosing a book', usage: 'AI usage', paper: 'mock exam setup', edit: 'editing a book’s chapters', worksheets: 'worksheets' };
@@ -3298,15 +3511,15 @@ async function renderHome() {
       const lab = k === 'test' ? Z(`Chapter test · ${nth((c.passes || 0) + 1 + extra)}`, `章節測驗 · ${nth((c.passes || 0) + 1 + extra)}`)
         : k === 'mixed' ? Z(`Mock exam · ${(g0.mixed || 0) + 1 + extra} of ${Math.max(2, (g0.mixed || 0) + 1 + extra)}`, `模擬考試 · ${(g0.mixed || 0) + 1 + extra} / ${Math.max(2, (g0.mixed || 0) + 1 + extra)}`)
         : k === 'mistakes' ? Z(`Fix mistakes · ${c.open || 1} question${(c.open || 1) === 1 ? '' : 's'}`, `改正錯題 · ${c.open || 1} 題`)
-        : k === 'check' ? Z('Quick check', '快速檢查') : k === 'review' ? Z(`Review · ${c.due || 10} question${c.due === 1 ? '' : 's'}`, `溫習 · ${c.due || 10} 題`)
+        : k === 'learn' ? Z('Lesson · Key ideas step by step', '課堂 · 一步一步學重點') : k === 'check' ? Z('Quick check', '快速檢查') : k === 'review' ? Z(`Review · ${c.due || 10} question${c.due === 1 ? '' : 's'}`, `溫習 · ${c.due || 10} 題`)
         : st.retest ? (c.lastPct != null ? Z(`Practice · Then retake (last ${c.lastPct}%)`, `練習 · 然後重考（上次 ${c.lastPct}%）`) : Z('Practice · Then retake test', '練習 · 然後重考')) : st.gate ? Z('Practice · Extra set: aim for 70%', '練習 · 額外一組：目標 70%') // 10 Dec 2026: below 70% before the chapter test
         : Z(`Practice · Set ${nth(setsFinished(b.id, c.unit.id) + 1 + extra)}`, `練習 · 第 ${nth(setsFinished(b.id, c.unit.id) + 1 + extra)} 組`);
       const icon = k === 'test' || k === 'mixed' ? 'test' : k === 'check' || k === 'review' ? 'review' : k === 'mistakes' ? 'mistakes' : st.diff ? 'weak' : 'practise';
-      const chk = k === 'test' ? { y: 'ctest', b: b.id, u: c.unit.id } : k === 'mixed' ? { y: 'mm', b: b.id, us: [c.unit.id] } : k === 'check' ? { y: 'check', b: b.id, us: [c.unit.id] }
+      const chk = k === 'learn' ? { y: 'learn', b: b.id, u: c.unit.id } : k === 'test' ? { y: 'ctest', b: b.id, u: c.unit.id } : k === 'mixed' ? { y: 'mm', b: b.id, us: [c.unit.id] } : k === 'check' ? { y: 'check', b: b.id, us: [c.unit.id] }
         : k === 'mistakes' ? { y: 'mk', n: mk, k: Math.min(3, c.open || 1), q: Math.max(1, Math.min(30, c.open || 3)), b: b.id, u: c.unit.id } : k === 'review' ? { y: 'rvu', b: b.id, u: c.unit.id } : { y: 'log', b: b.id, us: [c.unit.id] };
       // 8 Dec 2026: the time on the task is worked out from the same number of questions the set will have
       const nQ = k === 'check' ? 6 : k === 'review' ? Math.max(1, Math.min(10, c.due || 10)) : k === 'mistakes' ? Math.max(1, Math.min(30, c.open || 3)) : k === 'practise' ? 10 : 0;
-            const o = { key: `n:${kb}`, icon, kk: k, ...(nQ ? { mins: stepMins(nQ, k === 'review' ? 'rv' : 'q') } : k === 'test' ? { mins: ctMins(1) } : {}), /* 10 Dec 2026: a chapter test takes its real time in tonight's plan (it was a 13-min set) */ t: shortTitle(c.unit.title, true), s: `${bookSubj(b, books)} · ${lab}`, s0: tt ? Z(`${bookSubj(b, books)} · for your ${tt.x.name} · ${leftText(tt.left)}`, `${bookSubj(b, books)} · 為「${tt.x.name}」準備 · ${leftText(tt.left)}`) : Z(`${bookSubj(b, books)} · getting ahead`, `${bookSubj(b, books)} · 預早準備`),
+            const o = { key: `n:${kb}`, icon, kk: k, ...(k === 'learn' ? { mins: LESSON_MIN } : nQ ? { mins: stepMins(nQ, k === 'review' ? 'rv' : 'q') } : k === 'test' ? { mins: ctMins(1) } : {}), /* 10 Dec 2026: a chapter test takes its real time in tonight's plan (it was a 13-min set) */ t: shortTitle(c.unit.title, true), s: `${bookSubj(b, books)} · ${lab}`, s0: tt ? Z(`${bookSubj(b, books)} · for your ${tt.x.name} · ${leftText(tt.left)}`, `${bookSubj(b, books)} · 為「${tt.x.name}」準備 · ${leftText(tt.left)}`) : Z(`${bookSubj(b, books)} · getting ahead`, `${bookSubj(b, books)} · 預早準備`),
         attr: `data-next="${esc(b.id)}|${esc(c.unit.id)}|${k}"`, chk, /* 10 Dec 2026: the task's own kind, so Start opens this task, not the chapter's next step */
         tag: tt ? ['test', Z(`${tt.x.name} · ${leftText(tt.left)}`, `「${tt.x.name}」· ${leftText(tt.left)}`)] : ['practise', Z(`${nm} · ${c.pct}%`, `${nm} · ${c.pct}%`)],
         why: Z(`${nm} is at ${c.pct}%. This is what moves it up next.`, `「${nm}」現在 ${c.pct}%。這一步最能令它進步。`) }; if (tt) o.tid = tt.x.id; return o; };
@@ -3351,7 +3564,7 @@ async function renderHome() {
       const g = c.gates || {}; // move the copy on by what this task does
       simC[kk] = st.kind === 'mistakes' ? { ...c, open: 0 } : st.kind === 'practise' ? { ...c, done: Math.max(1, c.done || 0), setsN: (c.setsN || 0) + 1, pracVol: Math.min(1, ((c.prac || 0) + 10) / 50), prac: Math.min(50, (c.prac || 0) + 10), pracSince: (c.pracSince || 0) + 10 }
         : st.kind === 'test' ? { ...c, passes: (c.passes || 0) + 1, lastPass: true, prac: 50, pracVol: 1, gates: { ...g, testPart: Math.min(30, (g.testPart || 0) + 10) } }
-        : st.kind === 'mixed' ? { ...c, gates: { ...g, mixed: (g.mixed || 0) + 1, mixPart: Math.min(20, (g.mixPart || 0) + 10) } } : { ...c, due: 0, fading: 0 };
+        : st.kind === 'mixed' ? { ...c, gates: { ...g, mixed: (g.mixed || 0) + 1, mixPart: Math.min(20, (g.mixPart || 0) + 10) } } : st.kind === 'learn' ? { ...c, lessonDue: false } : { ...c, due: 0, fading: 0 };
       testCands.push(it); acc += m1; }
     // 10 Dec 2026 (Alicia): tonight's tasks for this test grouped by chapter (Unit 2, Unit 2, then Unit 3…), in the order the
     // chapters first come up; each chapter keeps its own order (fix mistakes → set → test); a mock exam goes last
@@ -3443,6 +3656,7 @@ async function renderHome() {
     if (c.y === 'rv') { const own = new Set(M.steps.filter((s) => s.chk && s.chk.y === 'rvu').map((s) => `${s.chk.b}:${s.chk.u}`));
       const n = local.log.filter((e) => e.t >= since && e.k === 'spaced' && e.q && !own.has(qUnit(e.q).join(':'))).length;
       return !due.length || n >= Math.min(10, c.n || due.length || 10); }
+    if (c.y === 'learn') { const k2 = `${c.b}:${c.u}`; return ((local.learned || {})[k2] || 0) >= since || ((local.lessonSkip || {})[k2] || 0) >= since; }
     if (c.y === 'dict') { const L = (local.dict || []).find((d) => d.id === c.L); return !!(L && (L.runs || []).some((r) => r.t >= since)); }
     if (c.y === 'wr') return (local.wr || []).some((w) => w.t >= since || (w.drafts || []).some((d) => d.t >= since));
     if (c.y === 'ctest') return (local.tests || []).some((x) => x.t >= since && x.kind === 'test' && x.b === c.b && (!c.u || !x.per || x.per[`${c.b}:${c.u}`])); // 10 Dec 2026: this chapter's test, not any test in the book
@@ -4023,7 +4237,7 @@ async function renderHome() {
         return `<span class="tq-r1">${x.now.subj ? `<span class="tq-sj${bk0 ? ' bc' : ''}" data-raw${bk0 ? ` style="background:${coverColour(bk0)}"` : ''}>${esc(x.now.subj)}</span>` : ''}${x.u === 1 ? `<em class="tq-up mine">${Z('Added', '已加入')}</em>` : ''}${ms ? `<span class="tq-stp">⭐ ${ms}</span>` : ''}<span class="tq-tm">⏱ ${mn} min</span></span>
         <b data-raw>${esc(cleanT(x.now.t))}</b><span class="tq-r3">${kind ? (() => { // 10 Dec 2026 (Alicia): each kind of task has its own colour and icon, readable at a glance
           const kk = x.now.kk || (x.icon === 'mistakes' ? 'mistakes' : x.icon === 'review' ? 'review' : x.icon === 'test' ? 'test' : 'practise');
-          const IC = { practise: '✏️', mistakes: '🔧', test: '📝', mixed: '🏆', check: '⚡', review: '🔁' };
+          const IC = { practise: '✏️', mistakes: '🔧', test: '📝', mixed: '🏆', check: '⚡', review: '🔁', learn: '📖' };
           return `<span class="tq-kind k-${kk}" data-raw><i aria-hidden="true">${IC[kk] || '✏️'}</i>${esc(kind)}</span>`; })() : ''}${rest ? `<small data-raw>${esc(rest)}</small>` : ''}<button class="tq-mini ms-go" ${x.now.attr}>${Z('Start', '開始')}</button></span>`; })()}
         <span class="tq-gorow"><button class="btn ms-go tq-go" ${x.now.attr}>${Z('Start', '開始')} →</button>${x.u === 1 ? `<button class="tq-swap pbtn" data-unadd="${esc(x.key)}" aria-label="${Z('Remove', '移除')}">✕<span class="tq-sl"> ${Z(`Remove`, `從${TNZ}移除`)}</span></button>` : ''}</span></div></li>`;
   };
@@ -4180,7 +4394,7 @@ async function renderHome() {
             : Z('You’re on track. Doing more now gets you ahead.', '你的進度理想。現在多做一點就能超前。');
           // 10 Dec 2026 (Alicia): the same look as a task in Today's plan (subject, stars, time; chapter; kind and which set; Start)
           const sp = String(x.s || '').split(' · '), kind = sp.length > 1 ? sp[1] : '', rest = sp.slice(2).join(' · '), ms = maxStars(x);
-          const IC = { practise: '✏️', mistakes: '🔧', test: '📝', mixed: '🏆', check: '⚡', review: '🔁' }, kk = x.kk || 'practise';
+          const IC = { practise: '✏️', mistakes: '🔧', test: '📝', mixed: '🏆', check: '⚡', review: '🔁', learn: '📖' }, kk = x.kk || 'practise';
           return `${msg ? `<p class="tqc-rdn">${msg}</p>` : ''}<div class="tqc-more3"><span class="tqc-mh">＋ ${Z('Do more', '多做一點')}</span><div class="tq-c tq-c2">
             <span class="tq-r1"><span class="tq-sj bc" data-raw style="background:${coverColour(q.book)}">${esc(bookSubj(q.book, books))}</span>${ms ? `<span class="tq-stp">⭐ ${ms}</span>` : ''}<span class="tq-tm">⏱ ${jobMin(x)} min</span></span>
             <b data-raw>${esc(x.t)}</b><span class="tq-r3">${kind ? `<span class="tq-kind k-${kk}" data-raw><i aria-hidden="true">${IC[kk] || '✏️'}</i>${esc(kind)}</span>` : ''}${rest ? `<small data-raw>${esc(rest)}</small>` : ''}<button class="tq-mini ms-go" data-extra="1" ${x.attr}>${Z('Start', '開始')}</button></span></div></div>`; })()}`;
@@ -4421,6 +4635,7 @@ async function renderHome() {
   $app.querySelectorAll('[data-wrgo]').forEach((b) => (b.onclick = () => go({ name: 'writing' })));
   $app.querySelectorAll('.msd [data-go]').forEach((b) => (b.onclick = () => go({ name: b.dataset.go, tab: 'todo' })));
   $app.querySelectorAll('[data-next]').forEach((b) => (b.onclick = async () => { extraAt = b.dataset.extra ? Date.now() : 0; const [bid, uid, kind] = b.dataset.next.split('|'); const bk = (await getBooks()).find((x) => x.id === bid); if (!bk) return;
+    if (kind === 'learn') return go({ name: 'learn', bookId: bid, unitId: uid });
     if (kind === 'check' && uid.includes(',')) { const ids = uid.split(','); return startCheck(bk, bk.units.filter((u) => ids.includes(u.id))); } const c = (await bookMastery(bk)).chapters.find((x) => x.unit.id === uid); if (!c) return;
     const live = nextStep(c), nm = shortTitle(c.unit.title), Z2 = (en, zh) => (LANG === 'zh' ? zh : en);
     const st = !kind || (live && live.kind === kind) ? live || { kind: 'practise' } : { unit: c.unit, kind, text: kind === 'test' ? Z2(`Chapter test on ${nm}`, `「${nm}」章節測驗`) : kind === 'mistakes' ? Z2(`Fix your mistakes in ${nm}`, `改正「${nm}」的錯題`) : kind === 'check' ? Z2(`Quick check on ${nm}`, `「${nm}」快速檢查`) : kind === 'review' ? Z2(`Review ${nm}`, `溫習「${nm}」`) : Z2(`Practise more of ${nm}`, `多練習「${nm}」`) };
@@ -8076,8 +8291,9 @@ function testDayPlan(p, chs, aim = TEST_AIM, perDay = dayMins()) {
       if (x.acc >= PASS) { x.gates.wrote = Math.min(2, x.gates.wrote + 1); if (x.passes >= 2) x.gates.analyse = true; } } else { x.lastPass = false; x.tests = (x.tests || 0) + 1; x.pracSince = 0; } } // a passed test's written and Analyse questions count too
     else if (st.kind === 'mixed') { x.gates.mixed++; x.mp = Math.min(20, x.mp + 10 * x.acc); x.gates.mixPart = x.mp; }
     else if (st.kind === 'check') x.cracked = false;
+    else if (st.kind === 'learn') x.lessonDue = false;
     x.pct = pctOf(x); };
-  const cost = (st) => (st.kind === 'test' || st.kind === 'mixed' ? ctMins(1) : stepMins(sessionSize(), 'q'));
+  const cost = (st) => (st.kind === 'test' || st.kind === 'mixed' ? ctMins(1) : st.kind === 'learn' ? LESSON_MIN : stepMins(sessionSize(), 'q'));
   const avg = () => Math.round(sim.reduce((a, x) => a + x.pct, 0) / Math.max(1, sim.length));
   if (perDay === 'list') return { sim, apply, cost, avg, acc, nm };
   const days = [];
