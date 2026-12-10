@@ -4729,6 +4729,11 @@ function renderSettings(sec) {
       <div style="display:flex;gap:8px;flex-wrap:wrap">${[1, 3, 7].map((n) => `<button class="btn-sm" data-devskip="${n}">+${n} day${n > 1 ? 's' : ''}</button>`).join('')}</div>
     </section>
     <section class="card stack g10" style="padding:16px;border:1.5px dashed #C9D3EE">
+      <b style="font-size:16px">DEV · Clear progress</b>
+      <span class="muted" style="font-size:14px;line-height:1.5">Back to day one for this child: clears practice, chapter tests, mock exams, mistakes, stars and badges, plans and the tests in Coming up. Keeps the books, name, settings, rewards and sign-in.</span>
+      <button class="btn-sm danger" id="sdevclear" style="align-self:flex-start">Clear progress</button>
+    </section>
+    <section class="card stack g10" style="padding:16px;border:1.5px dashed #C9D3EE">
       <b style="font-size:16px">DEV · Fresh test family</b>
       <span class="muted" style="font-size:14px;line-height:1.5">Wipes this device and starts as ${esc(local.name || 'Phil')}, P4, with the starter books and a Science test on Units 1–3 in 11 days. Your DEV switches stay.</span>
       <button class="btn-sm danger" id="sdevfresh" style="align-self:flex-start">Start fresh as a test family</button>
@@ -4862,6 +4867,7 @@ function renderSettings(sec) {
   { const dd = document.getElementById('devDraw'); if (dd) dd.onclick = async () => { const bs = await getBooks(); const b = bs.find((x) => /math/i.test(x.subject || x.title)) || bs[0]; if (!b) return toast('Add a maths book first');
     const qs = gridDemo().map((q) => ({ ...q, id: `${b.id}:${b.units[0].id}:${q.id}`, section: b.units[0].title })); S = newSession({ title: 'Drawing questions', mode: 'practice', qs, target: qs.length, book: b, units: [b.units[0]] }); renderQuestion(); }; }
   $app.querySelectorAll('[data-devskip]').forEach((b) => (b.onclick = () => devSkip(+b.dataset.devskip)));
+  { const cl = document.getElementById('sdevclear'); if (cl) cl.onclick = async () => { if (await confirmLeave({ title: 'Clear this child’s progress?', body: 'All practice, tests, mistakes, stars and plans go. Books, settings and sign-in stay.', stay: 'Cancel', leave: 'Clear progress' })) devClearProgress(); }; }
   { const fr = document.getElementById('sdevfresh'); if (fr) fr.onclick = async () => { if (await confirmLeave({ title: 'Start fresh as a test family?', body: 'Everything on this device is deleted, then a ready-made family is set up.', stay: 'Cancel', leave: 'Start fresh' })) devQuickSetup(); }; }
   { const sp = document.getElementById('sshowpass'); if (sp) sp.onclick = () => { try { localStorage.setItem('pb.devpass', showPass() ? '0' : '1'); } catch (e) {} sp.classList.toggle('on', showPass()); sp.setAttribute('aria-checked', String(showPass())); toast(showPass() ? 'Finish-at buttons shown' : 'Finish-at buttons hidden'); }; }
   { const sa = document.getElementById('sshowans'); if (sa) sa.onclick = () => { try { localStorage.setItem('pb.showans', showAns() ? '0' : '1'); } catch (e) {} sa.classList.toggle('on', showAns()); sa.setAttribute('aria-checked', String(showAns())); toast(showAns() ? 'Answers shown on this device' : 'Answers hidden'); }; }
@@ -10500,6 +10506,17 @@ const SCH = (en, zh) => (LANG === 'zh' ? zh : en);
 const ymd = (t) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 // DEV: pretend `days` have passed. Every saved time (and date like 2026-11-26, and keys made of either) moves back by
 // that much, so to the app the work happened earlier and the tests are nearer. Then reload.
+// DEV (10 Dec 2026, Alicia): back to day one without signing out or re-adding books: every saved piece of progress,
+// plan and test goes; who the child is, the settings, the books and the parent's rewards stay
+function devClearProgress() {
+  const KEEP = new Set(['code', 'pilot', 'name', 'learner', 'device', 'consent', 'needProfile', 'profSkip', 'ownBooksOk', 'beta', 'installTipOff', 'dayMin', 'starsOn', 'soundOn', 'types', 'typesSet',
+    'remind', 'parentUrl', 'pin', 'pinAt', 'pinLock', 'todayCfg', 'todayCfgV', 'toured', 'tourStep', 'tourBreaks', 'usage', 'hand', 'helperSize', 'voiceCC', 'sideW', 'bookView', 'coach', 'qrules', 'quickMcq', 'fx', 'starCap', 'setupDraft', 'diff', 'look']);
+  const rw = local.stars ? { rewards: local.stars.rewards || null, saving: local.stars.saving || null } : null;
+  Object.keys(local).forEach((k) => { if (!KEEP.has(k)) delete local[k]; });
+  Object.assign(local, { stats: {}, log: [], mistakes: {}, reports: [] });
+  if (rw) local.stars = { bal: 0, total: 0, log: [], badges: {}, rewards: rw.rewards, saving: rw.saving, redeemed: [], day: null };
+  saveLocal(); toast('Progress cleared'); setTimeout(() => location.replace(location.pathname + '#/home'), 600);
+}
 function devSkip(days) {
   const ms = days * DAY, isT = (v) => typeof v === 'number' && v > 1.6e12 && v < 2.2e12, isD = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
   const shD = (v) => ymd(new Date(v + 'T00:00:00').getTime() - ms);
