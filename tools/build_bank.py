@@ -9,9 +9,12 @@ exactly like the app's own), keeps only the ones that pass the check, and saves 
 library/<book>/questions.json after each chapter (so it can be stopped and run again: it only fills what's
 missing). Families get the new questions automatically the next time their book syncs.
 
-Target per chapter (default 60, scale with --per):
-  multiple-choice  level 1: 10   level 2: 14   level 3: 12   level 4: 8
-  written          level 2: 4 (short)   level 3: 6 (structured)   level 4: 6 (structured)
+Target per chapter (default 150, scale with --per). 10 Dec 2026: sets, chapter tests and mock exams are built to
+round totals (practice 20, chapter test 40, mock 50 marks), so a chapter needs plenty of one-mark questions to fill
+around its structured ones:
+  multiple-choice  level 1: 25   level 2: 35   level 3: 30   level 4: 15
+  written          level 2: 15 (short)   level 3: 15 (structured)   level 4: 15 (structured)
+Use --chapters 3 to fill only each book's first 3 chapters (for testing).
 
 A review file listing every new question is written to /tmp/prepbuddy-bank-review-<book>.md for spot-checking.
 The admin password is read from the environment and never printed or saved.
@@ -19,14 +22,15 @@ The admin password is read from the environment and never printed or saved.
 import argparse, json, os, random, re, string, sys, time, urllib.request, urllib.error
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-MIX = {('mcq', 1): 10, ('mcq', 2): 14, ('mcq', 3): 12, ('mcq', 4): 8,
-       ('short', 2): 4, ('structured', 3): 6, ('structured', 4): 6}   # adds up to 60
+MIX = {('mcq', 1): 25, ('mcq', 2): 35, ('mcq', 3): 30, ('mcq', 4): 15,
+       ('short', 2): 15, ('structured', 3): 15, ('structured', 4): 15}   # adds up to 150
 WRITTEN = {'short', 'structured', 'essay'}
 
 ap = argparse.ArgumentParser()
 ap.add_argument('--book', required=True, help="a library book id (e.g. pb-p4-science), or 'all'")
 ap.add_argument('--unit', help='only this chapter id (e.g. u3)')
-ap.add_argument('--per', type=int, default=60, help='questions per chapter (default 60)')
+ap.add_argument('--per', type=int, default=150, help='questions per chapter (default 150)')
+ap.add_argument('--chapters', type=int, default=0, help='only the first N chapters of each book (0 = all)')
 ap.add_argument('--site', default='https://prepbuddy.givingtree.sg')
 ap.add_argument('--dry-run', action='store_true', help="only show what's missing")
 ap.add_argument('--max-calls', type=int, default=2000, help='stop after this many writer calls (safety)')
@@ -41,7 +45,7 @@ books = catalog if a.book == 'all' else [b for b in catalog if b['id'] == a.book
 if not books:
     sys.exit(f"No book '{a.book}' in library/catalog.json")
 
-scale = a.per / 60
+scale = a.per / 150
 target = {k: max(1, round(v * scale)) for k, v in MIX.items()}
 calls = 0
 
@@ -88,7 +92,7 @@ for book in books:
     bank = json.load(open(qpath, encoding='utf-8')) if os.path.exists(qpath) else {}
     review = [f"# New questions for {book['title']}\n"]
     print(f"\n{book['title']} ({book['id']})")
-    for u in book['units']:
+    for u in (book['units'][:a.chapters] if a.chapters else book['units']):
         if a.unit and u['id'] != a.unit:
             continue
         tpath = os.path.join(folder, u['id'] + '.txt')

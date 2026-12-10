@@ -997,7 +997,7 @@ async function stepPreview(book, c, step) {
     const say = { practise: step.diff ? PT('Ready for a stretch? These are harder questions.', '準備好挑戰了嗎？這些是較深的題目。') : tp && LANG !== 'zh' ? `Let’s practise ${tp.replace(/[.!]$/, '')}!` : PT('Let’s practise this chapter!', '一起練習這一章！'),
       mistakes: PT('Let’s fix the ones you missed.', '一起改正答錯的題目。'), check: PT('Quick check: do you still remember it?', '快速檢查：你還記得嗎？'), review: PT('These questions are due back today. Answer them again so they stick.', '這些題目今天到期。再答一次，記得更牢。') }[step.kind] || PT('Let’s practise this chapter!', '一起練習這一章！');
     // facts as one tidy stat bar: big value, small label underneath
-    const stats = [[n, PT('questions', '題')], [`~${mins}`, PT('minutes', '分鐘')], ...(info.setOf ? [[info.setOf.replace(' of ', '/'), (info.setLbl || PT('Set', '第')).toLowerCase()]] : []),
+    const stats = [step.kind === 'practise' || !step.kind ? [MARKS().set, PT('marks', '分')] : [n, PT('questions', '題')], [`~${mins}`, PT('minutes', '分鐘')], ...(info.setOf ? [[info.setOf.replace(' of ', '/'), (info.setLbl || PT('Set', '第')).toLowerCase()]] : []),
       ...(step.kind === 'practise' ? [[`<span class="un3-lv lv${step.diff ? 3 : lv}">${[1, 2, 3, 4].map((k) => `<i class="${k <= (step.diff ? 3 : lv) ? 'on' : ''}"></i>`).join('')}</span>${step.diff ? '3–4' : lv}`, PT('level', '程度')]] : [])];
     const pills = `<div class="un3-stats">${stats.map(([v, l]) => `<div><b>${v}</b><small>${l}</small></div>`).join('')}</div>`;
     box.innerHTML = `<div class="cdlg upnext un3 un-${look[1]}" role="dialog" aria-modal="true" aria-labelledby="un-t">
@@ -1073,7 +1073,7 @@ function askTime(title, detail, suggested, up = null) {
     const draw = () => {
       box.innerHTML = up ? (() => { const bk = up.book, inf = up.info || {};
         const pill = bk && bk.subject ? `<span class="rc-subj" style="background:${coverColour(bk)}">${esc(subj(bk.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths'))}</span>` : '';
-        const stats = [[up.n, PT('questions', '題')], ...(up.mock ? [] : [['80%', PT('to pass', '合格')]]), ...(inf.setOf ? [[String(inf.setOf).replace(' of ', '/'), String(inf.setLbl || PT('Test', '第')).toLowerCase()]] : [])];
+        const stats = [up.marks ? [up.marks, PT('marks', '分')] : [up.n, PT('questions', '題')], ...(up.mock ? [] : [['80%', PT('to pass', '合格')]]), ...(inf.setOf ? [[String(inf.setOf).replace(' of ', '/'), String(inf.setLbl || PT('Test', '第')).toLowerCase()]] : [])];
         const say = up.mock ? PT('A timed paper mixing your chapters, just like a school exam.', '限時試卷，混合你的章節，就像校內考試。') : PT('A timed test on this chapter. No hints until the end. You’ve got this!', '這一章的限時測驗，完成前沒有提示。你做得到的！');
         return `<div class="cdlg upnext un3 un3t" role="dialog" aria-modal="true" aria-labelledby="un-t">
       <div class="un3-strip">${pill}<span class="un3-up">${PT('Up next', '下一步')}</span>${starsOn() ? `<span class="un3-st">⭐ ${up.mock ? 3 : 2}</span>` : ''}<button class="un-x" id="tm-c" aria-label="${PT('Close', '關閉')}">✕</button></div>
@@ -1120,10 +1120,10 @@ async function startMiniMock(book, units, focus = null, up = null) { // focus: a
   if (!units.length) return go({ name: 'paper', bookId: book.id, from: 'home' });
   if (!allow('mock')) return;
   track('mini_mock');
-  const [nA, nB] = gradeBand() === 'p12' ? [10, 2] : [14, 3], mins = await askTime(LANG === 'zh' ? '模擬考試' : 'Mock exam', LANG === 'zh' ? `${nA} 題選擇題，${nB} 題文字題，來自 ${units.length} 章。` : `${nA} multiple-choice and ${nB} written questions from ${units.length} chapters.`, paperMinutes(nA, nB), up && { ...up, n: nA + nB, mock: true, book });
+  const [nA, nB] = gradeBand() === 'p12' ? [10, 2] : [14, 3], mins = await askTime(LANG === 'zh' ? '模擬考試' : 'Mock exam', LANG === 'zh' ? `滿分 ${MARKS().mock} 分，來自 ${units.length} 章。` : `Out of ${MARKS().mock} marks, from ${units.length} chapters.`, paperMinutes(nA, nB), up && { ...up, n: nA + nB, marks: MARKS().mock, mock: true, book });
   if (mins === null) return;
   try {
-    const paper = await preparePaper(book, focus ? [focus, ...units.filter((u) => u.id !== focus.id).slice(0, 5)] : shuffle(units.slice()).slice(0, 6), nA, nB, 'sit', focus);
+    const paper = await preparePaper(book, focus ? [focus, ...units.filter((u) => u.id !== focus.id).slice(0, 5)] : shuffle(units.slice()).slice(0, 6), nA, nB, 'sit', focus, 'mock');
     if (!paper) return;
     startDse(book, paper, mins);
     S.title = LANG === 'zh' ? '模擬考試' : 'Mock exam';
@@ -1136,10 +1136,10 @@ async function startChapterTest(book, units, up = null) {
   if (!allow('test')) return;
   track('chapter_test');
   const [nA, nB] = testSize(units.length);
-  const mins = await askTime(`${LANG === 'zh' ? '章節測驗' : 'Chapter test'} · ${units.map((u) => shortTitle(u.title)).join(', ')}`, LANG === 'zh' ? `只考這一章：${nA} 題選擇題，${nB} 題文字題。考到 80% 或以上，代表你掌握了這一章。` : `On this chapter only: ${nA} multiple-choice and ${nB} written questions. Score 80% or more to show you’ve got this chapter.`, paperMinutes(nA, nB), up && { ...up, n: nA + nB, book });
+  const mins = await askTime(`${LANG === 'zh' ? '章節測驗' : 'Chapter test'} · ${units.map((u) => shortTitle(u.title)).join(', ')}`, LANG === 'zh' ? `只考這一章，滿分 ${MARKS().test} 分。考到 80% 或以上，代表你掌握了這一章。` : `On this chapter only, out of ${MARKS().test} marks. Score 80% or more to show you’ve got this chapter.`, paperMinutes(nA, nB), up && { ...up, n: nA + nB, marks: MARKS().test, book });
   if (mins === null) return;
   try {
-    const paper = await preparePaper(book, units, nA, nB, 'sit');
+    const paper = await preparePaper(book, units, nA, nB, 'sit', null, 'test');
     if (!paper) return;
     startDse(book, paper, mins); meter('test');
     S.title = units.length === 1 ? `${LANG === 'zh' ? '章節測驗' : 'Chapter test'} · ${units[0].title}` : (LANG === 'zh' ? '章節測驗' : 'Chapter test');
@@ -9953,7 +9953,7 @@ function blueprintW(n) { return Array.from({ length: n }, (_, i) => [3, 4, 2, 3,
 function fillLevels(book, units, short) {
   for (const [kind, arr] of [['mcq', short.mcq], ['written', short.w]]) arr.forEach((k, L) => { if (k > 0) units.forEach((u) => ensureFill(book, u, Math.ceil(k / units.length) + 1, kind, 1, false, 'l' + L)); });
 }
-async function preparePaper(book, units, nA, nB, purpose, focus = null) {
+async function preparePaper(book, units, nA, nB, purpose, focus = null, fit = null) {
   const token = {}; paperJob = token;
   const total = nA + nB;
   $app.innerHTML = `<div class="topbar"><button class="backbtn" id="cancel" data-kind="wait">${ICON.back}<span>${PT('Back', '返回')}</span></button></div>
@@ -10016,6 +10016,13 @@ async function preparePaper(book, units, nA, nB, purpose, focus = null) {
     return out;
   };
   let all = await pool();
+  // 10 Dec 2026 (Philip): chapter tests and mock exams built to their round total from the bank (blueprint levels kept)
+  if (purpose === 'sit' && fit) { const mk = MARKS(), T = fit === 'mock' ? mk.mock : mk.test, bigN = fit === 'mock' ? mk.bigMock : mk.bigTest;
+    const W = pick(all, false, 60), M = pick(all, true, T);
+    const F = fitMarks([...W.filter((q) => marksOf(q) > 1), ...M, ...W.filter((q) => marksOf(q) === 1)], T, bigN);
+    if (F) { const A2 = F.small.filter((q) => isMcqLike(q)), B2 = [...F.big, ...F.small.filter((q) => !isMcqLike(q))];
+      fillLevels(book, units, short);
+      return { A: shuffle(A2).map(shuffleOptions), B: shuffle(B2), nA: A2.length, nB: B2.length, units, live: true, marks: T }; } }
   let A = pick(all, true, nA), B = pick(all, false, nB);
   show(A.length + B.length);
   // Sitting the paper: start once the first few questions are ready; the rest are made while the student answers.
@@ -10313,6 +10320,17 @@ function newSession(props) {
 // fast student rarely catches up with the AI. Spare questions stay in the bank and are used first next session.
 const SPARE = 3;
 const MAKE_PAR = 4;
+// 10 Dec 2026 (Philip): round totals, like a tutor centre's worksheets. P1-P2: practice 10, chapter test 20, mock 30
+// marks; P3 and up: 20, 40, 50. A few structured questions (up to half the marks), then one-mark questions to make
+// the total exactly. Only when the chapter's bank has enough; otherwise the old way (questions written while answering).
+const MARKS = () => (gradeBand() === 'p12' ? { set: 10, test: 20, mock: 30, bigSet: 0, bigTest: 2, bigMock: 3 } : { set: 20, test: 40, mock: 50, bigSet: 2, bigTest: 4, bigMock: 5 });
+function fitMarks(cands, target, bigN) {
+  const seen = new Set(), big = [], small = []; let sum = 0;
+  for (const q of cands) { if (!q || seen.has(q.id)) continue; seen.add(q.id); const m = marksOf(q);
+    if (m > 1) { if (big.length < bigN && sum + m <= target / 2) { big.push(q); sum += m; } } else if (m === 1) small.push(q); }
+  const need = target - sum; if (small.length < need) return null;
+  return { big, small: small.slice(0, need) };
+}
 async function startUnits(book, units, count = sessionSize(), opts = {}) {
   track('practice');
   { if (!allow('q')) return; if (limitOf('q') !== UNL) count = Math.max(1, Math.min(count, leftOf('q'))); }
@@ -10337,6 +10355,13 @@ async function startUnits(book, units, count = sessionSize(), opts = {}) {
   if (qs.length < count) pools.forEach((p) => qs.push(...p.slice(quota)));   // top up from chapters that have more
   if (qs.length < count && !opts.only) { const per = Math.ceil((count - qs.length) / k); olds.forEach((o) => qs.push(...o.slice(0, per).map((q) => Object.assign(q, { _again: true })))); }
   qs = opts.only ? opts.only.slice() : shuffle(qs.slice(0, count));
+  // a practice set built to its round total from the bank (new questions first, closest to the child's level)
+  if (!opts.only && !opts.check && types !== 'mcq' && opts.fit !== false && count >= 6) {
+    const mk = MARKS(), fresh = []; const L = Math.max(...pools.map((p) => p.length), 0);
+    for (let i = 0; i < L; i++) pools.forEach((p) => { if (p[i]) fresh.push(p[i]); });
+    const F = fitMarks([...fresh, ...olds.flat().map((q) => Object.assign(q, { _again: true }))], mk.set, mk.bigSet);
+    if (F) { qs = shuffle([...F.big, ...F.small]); count = qs.length; }
+  }
   // unused questions each chapter still has after this session: spares are only written when that runs low
   const bankLeft = {}; units.forEach((u, i) => { bankLeft[u.id] = pools[i].filter((q) => !qs.includes(q)).length; });
   const title = k === 1 ? units[0].title : `${k} chapters`;

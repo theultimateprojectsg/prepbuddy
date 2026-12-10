@@ -11,7 +11,10 @@ on:
         default: starters
       per:
         description: Questions per chapter
-        default: '60'
+        default: '150'
+      chapters:
+        description: "Only each book's first N chapters (0 = all)"
+        default: '0'
 permissions:
   contents: write
 concurrency: build-bank
@@ -26,11 +29,12 @@ jobs:
           ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
           BOOK: ${{ inputs.book }}
           PER: ${{ inputs.per }}
+          CHAPTERS: ${{ inputs.chapters }}
         run: |
           if [ -z "$ADMIN_PASSWORD" ]; then echo "Add the ADMIN_PASSWORD secret first."; exit 1; fi
           if [ "$BOOK" = "starters" ]; then set -- pb-p4-science pb-p4-maths pb-p4-english; else set -- "$BOOK"; fi
           for b in "$@"; do
-            python3 tools/build_bank.py --book "$b" --per "$PER" || true
+            python3 tools/build_bank.py --book "$b" --per "$PER" --chapters "${CHAPTERS:-0}" || true
             git config user.name "PrepBuddy bank builder"; git config user.email "actions@users.noreply.github.com"
             git add library
             git diff --cached --quiet || { git commit -m "Question bank: $b"; git pull --rebase -q origin main; git push -q origin HEAD:main; }
