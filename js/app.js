@@ -690,11 +690,11 @@ async function bookMastery(book) {
 const cleanUnitTitle = (t) => String(t).replace(/\s*\*+\s*$/, '');
 // Where space is tight: "Unit 1: Multiplication (2-digit and 3-digit numbers × 2-digit numbers)" → "Unit 1 · Multiplication".
 // The full title stays on the chapter's own pages.
-function shortTitle(t) {
+function shortTitle(t, full) {
   let x = cleanUnitTitle(t).replace(/\s*\([^)]*\)\s*/g, ' ').replace(/\s+/g, ' ').trim();
   const m = x.match(/^((?:unit|chapter|ch\.?|topic|lesson|module)\s*[\dA-Za-z.]+)\s*[:.\-–]\s*(.+)$/i);
   if (m) x = `${m[1]} · ${m[2]}`;
-  if (x.length > 40) { x = x.slice(0, 40); x = x.slice(0, Math.max(x.lastIndexOf(' '), 24)).replace(/[\s,;:·–-]+$/, '') + '…'; }
+  if (!full && x.length > 40) { x = x.slice(0, 40); x = x.slice(0, Math.max(x.lastIndexOf(' '), 24)).replace(/[\s,;:·–-]+$/, '') + '…'; }
   return x;
 }
 // The next-step text mixes our words with a chapter title; translate just our words.
@@ -3264,7 +3264,7 @@ async function renderHome() {
         : k === 'mistakes' ? { y: 'mk', n: mk, k: Math.min(3, c.open || 1), b: b.id, u: c.unit.id } : k === 'review' ? { y: 'rvu', b: b.id, u: c.unit.id } : { y: 'log', b: b.id, us: [c.unit.id] };
       // 8 Dec 2026: the time on the task is worked out from the same number of questions the set will have
       const nQ = k === 'check' ? 6 : k === 'review' ? Math.max(1, Math.min(10, c.due || 10)) : k === 'mistakes' ? Math.max(1, Math.min(30, c.open || 3)) : k === 'practise' ? 10 : 0;
-            const o = { key: `n:${kb}`, icon, ...(nQ ? { mins: stepMins(nQ, k === 'review' ? 'rv' : 'q') } : k === 'test' ? { mins: ctMins(1) } : {}), /* 10 Dec 2026: a chapter test takes its real time in tonight's plan (it was a 13-min set) */ t: nm, s: `${bookSubj(b, books)} · ${lab}`, s0: tt ? Z(`${bookSubj(b, books)} · for your ${tt.x.name} · ${leftText(tt.left)}`, `${bookSubj(b, books)} · 為「${tt.x.name}」準備 · ${leftText(tt.left)}`) : Z(`${bookSubj(b, books)} · getting ahead`, `${bookSubj(b, books)} · 預早準備`),
+            const o = { key: `n:${kb}`, icon, ...(nQ ? { mins: stepMins(nQ, k === 'review' ? 'rv' : 'q') } : k === 'test' ? { mins: ctMins(1) } : {}), /* 10 Dec 2026: a chapter test takes its real time in tonight's plan (it was a 13-min set) */ t: shortTitle(c.unit.title, true), s: `${bookSubj(b, books)} · ${lab}`, s0: tt ? Z(`${bookSubj(b, books)} · for your ${tt.x.name} · ${leftText(tt.left)}`, `${bookSubj(b, books)} · 為「${tt.x.name}」準備 · ${leftText(tt.left)}`) : Z(`${bookSubj(b, books)} · getting ahead`, `${bookSubj(b, books)} · 預早準備`),
         attr: `data-next="${esc(b.id)}|${esc(c.unit.id)}"`, chk,
         tag: tt ? ['test', Z(`${tt.x.name} · ${leftText(tt.left)}`, `「${tt.x.name}」· ${leftText(tt.left)}`)] : ['practise', Z(`${nm} · ${c.pct}%`, `${nm} · ${c.pct}%`)],
         why: Z(`${nm} is at ${c.pct}%. This is what moves it up next.`, `「${nm}」現在 ${c.pct}%。這一步最能令它進步。`) }; if (tt) o.tid = tt.x.id; return o; };
@@ -3934,8 +3934,10 @@ async function renderHome() {
     const now = k === firstOpen;
     // every open task carries both looks; tapping one opens it up (CSS swaps the small and big parts)
     return `<li class="tq-n ${now ? 'now' : 'todo'}" data-skey="${esc(x.key)}" tabindex="0"><span class="tq-dot">${actionIcon(x.icon, 20)}</span>
-      <div class="tq-c"><span class="tq-top2">${k === buddyIdx ? `<em class="tq-up">${Z('Buddy’s pick', 'Buddy 推介')}</em>` : x.u === 1 ? `<em class="tq-up mine">${Z('Added', '已加入')}</em>` : ''}<span class="tq-meta">⏱ ${mn} min${ms ? ` · <i>⭐ +${ms}</i>` : ''}</span></span>${x.now.subj ? `<em data-raw>${esc(x.now.subj)}</em>` : ''}<b data-raw>${esc(cleanT(x.now.t))}</b>${x.now.s ? `<small class="tq-s" data-raw>${esc(x.now.s)}</small>` : ''}
-        <span class="tq-pills"><span>⏱ ${mn} min</span>${ms ? `<span class="st">⭐ +${ms}</span>` : ''}<button class="tq-mini ms-go" ${x.now.attr}>${Z('Start', '開始')}</button></span>
+      <div class="tq-c tq-c2">${(() => { // 10 Dec 2026 (Alicia): labels, not lines: subject (top left), time (top right), the chapter in full, then the kind of task and which one
+        const sp = String(x.now.s || '').split(' · '), kind = x.now.subj && sp.length > 1 ? sp[0] : '', rest = kind ? sp.slice(1).join(' · ') : String(x.now.s || '');
+        return `<span class="tq-r1">${x.now.subj ? `<span class="tq-sj" data-raw>${esc(x.now.subj)}</span>` : ''}${k === buddyIdx ? `<em class="tq-up">${Z('Buddy’s pick', 'Buddy 推介')}</em>` : x.u === 1 ? `<em class="tq-up mine">${Z('Added', '已加入')}</em>` : ''}<span class="tq-tm">⏱ ${mn} min${ms ? ` · ⭐ +${ms}` : ''}</span></span>
+        <b data-raw>${esc(cleanT(x.now.t))}</b><span class="tq-r3">${kind ? `<span class="tq-kind" data-raw>${esc(kind)}</span>` : ''}${rest ? `<small data-raw>${esc(rest)}</small>` : ''}<button class="tq-mini ms-go" ${x.now.attr}>${Z('Start', '開始')}</button></span>`; })()}
         <span class="tq-gorow"><button class="btn ms-go tq-go" ${x.now.attr}>${Z('Start', '開始')} →</button>${x.u === 1 ? `<button class="tq-swap pbtn" data-unadd="${esc(x.key)}" aria-label="${Z('Remove', '移除')}">✕<span class="tq-sl"> ${Z(`Remove`, `從${TNZ}移除`)}</span></button>` : ''}</span></div></li>`;
   };
   const order = [...steps.map((x, k) => [x, k]).filter(([x]) => x.done), ...steps.map((x, k) => [x, k]).filter(([x]) => !x.done && x.now).sort((a, b) => (b[1] === firstOpen) - (a[1] === firstOpen))];
