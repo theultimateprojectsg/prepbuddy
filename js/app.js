@@ -653,7 +653,7 @@ function chapterMastery(book, u, qs, text, ntextPre) {
     // proofs: [time, strong?]; strong ones (tests, mixed papers, checks) can raise the strength
     const proofs = [];
     for (const x of tests) if (x.r[0] / x.r[1] >= PASS) proofs.push([x.t, true]);
-    for (const x of mix) if (x.r[0] / x.r[1] >= PASS) proofs.push([x.t, true]);
+    for (const x of mix) proofs.push([x.t, x.r[0] / x.r[1] >= PASS]); // 10 Dec 2026 (Philip): any mock restarts the clock; its score already shows what's remembered
     const ck = (local.checks || {})[key]; if (ck) proofs.push([ck.t, ck.sc >= 0.8]); // a weaker check still restarts the clock, from a lower point (below)
     { const days = new Map(); for (const e of P) { if (e.k === 'lock') continue; const d = new Date(e.t).toDateString(), r = days.get(d) || [0, 0, e.t]; r[0] += Math.max(0, Math.min(1, e.g / e.m)); r[1]++; r[2] = Math.max(r[2], e.t); days.set(d, r); }
       for (const r of days.values()) if (r[1] >= 5 && r[0] / r[1] >= 0.7) proofs.push([r[2], false]); }
@@ -678,7 +678,7 @@ function chapterMastery(book, u, qs, text, ntextPre) {
   // (it can ease off on later days if work is forgotten).
   { const t0 = startOfToday(), MD = local.mastDay && local.mastDay.d === t0 && local.mastDay.v === 5 ? local.mastDay : (local.mastDay = { d: t0, v: 5, p: {} });
     // it never drops during a day of work, except for real evidence today: a failed chapter test or a weak "Still there?" check
-    const ck2 = (local.checks || {})[key], hitToday = (tests.length && !lastPass && tests[tests.length - 1].t >= t0) || (ck2 && ck2.t >= t0 && ck2.sc < 0.8);
+    const ck2 = (local.checks || {})[key], mx2 = mixedFor(key), hitToday = (tests.length && !lastPass && tests[tests.length - 1].t >= t0) || (ck2 && ck2.t >= t0 && ck2.sc < 0.8) || (mx2.length && mx2[mx2.length - 1].t >= t0);
     if (MD.p[key] == null || hitToday) MD.p[key] = likely; else likely = Math.max(likely, MD.p[key]); }
   const pct = likely;
   const lvNow = Math.max(1, Math.min(4, 2 + levelShift(book.id, u.id)));
@@ -762,8 +762,8 @@ function nextStep(c) {
   if ((c.pct >= 100 && !(c.fading >= 1)) || (c.rested && c.earned >= 100)) return c.due ? S('review', `Review ${c.due} question${c.due > 1 ? 's' : ''} in ${t}`, `溫習「${t}」的 ${c.due} 條題目`) : null;
   // 8 Dec 2026: a quick check that went badly (under 8 of 10) used to leave the chapter "fading", so the plan offered
   // the same check again and again. After a weak check, practise the chapter instead; a check is offered again in 2 days.
-  if ((c.fading || 0) >= 1 && !c.rested && c.checkWeak) return S('practise', `Brush up ${t}: the quick check found a few gaps`, `重溫「${t}」：快速檢查發現了一些不足`);
-  if ((c.fading || 0) >= 1 && !c.rested) return S('check', `Win back ${t}: a quick check (it was ${c.earned}%)`, `贏回「${t}」：快速檢查（曾經是 ${c.earned}%）`);
+  // 10 Dec 2026 (Philip): no quick checks. A chapter that slipped takes its next step; at the last stage that's another
+  // mock exam, and the chapter follows the last two mocks (a weaker one brings it down honestly)
   if ((c.open || 0) >= 3) return S('mistakes', `Fix ${c.open} mistakes in ${t}`, `改正「${t}」的 ${c.open} 條錯題`);
   if (!c.done) return S('practise', `Start ${t}: a first practice set`, `開始「${t}」：第一組練習`);
   // 10 Dec 2026 (Philip): three practice sets, then the chapter test (if 70%+ right); passing it proves the practice
@@ -3392,21 +3392,6 @@ async function renderHome() {
     if (ic === 'test') return ctMins(1);
     if (ic === 'mock') return 15;
     return stepMins(sessionSize(), 'q'); };
-  // 10 Dec 2026 (Philip): quick checks in one book become one task covering those chapters (like the "slipped a little" pop-up)
-  { const all = [...testCands, ...aheadCands, ...cands], groups = new Map();
-    all.forEach((x) => { if (x.kk !== 'check' || !x.chk || !x.chk.b) return; const g = groups.get(x.chk.b) || []; if (!g.includes(x)) g.push(x); groups.set(x.chk.b, g); });
-    const swap = new Map();
-    for (const [bid, g] of groups) { const bk = books.find((x) => x.id === bid), mm = bk ? await bookMastery(bk).catch(() => null) : null;
-      // every chapter in this book that has slipped, up to 4 (the tasks first, in their order)
-      const fadedU = mm ? mm.chapters.filter((c) => c.fading >= 1 && !c.rested).map((c) => c.unit) : [];
-      const us = [...new Set([...g.map((x) => x.chk.us[0]), ...fadedU.map((u) => u.id)])].slice(0, 4);
-      if (us.length < 2 && g.length < 2) continue;
-      const sj = String(g[0].s || '').split(' · ')[0], uName = (id) => { const u = bk && bk.units.find((x) => x.id === id); return u ? (shortTitle(u.title).match(/^[^·:]+/) || [u.title])[0].trim() : id; };
-      const m = { ...g[0], key: `n:${bid}:chk`, t: us.map(uName).join(', '), s: `${sj} · ${Z(`Quick check · ${us.length} chapters`, `快速檢查 · ${us.length} 章`)}`,
-        attr: `data-next="${esc(bid)}|${esc(us.join(','))}|check"`, chk: { y: 'check', b: bid, us, all: 1 }, mins: stepMins(3 * us.length, 'q') };
-      g.forEach((x, i) => swap.set(x, i ? null : m)); }
-    const fix = (A) => { const out = A.map((x) => (swap.has(x) ? swap.get(x) : x)).filter(Boolean); A.length = 0; A.push(...out); };
-    if (swap.size) { fix(testCands); fix(aheadCands); fix(cands); } }
   const nSteps = 12; // 4 Dec 2026 (Philip): as many tasks as fit in the daily study time (Settings), up to 12
   // today's time: steps in order while they fit in the daily study time (a parent setting), always at least one
   const fitSteps = (() => { const cap = dayMins(), out = []; let t = 0;
@@ -6239,8 +6224,8 @@ async function fadeNotice() {
       title: one ? Z(`${nm(f)} slipped a little`, `${nm(f)} 有少少淡忘`) : Z(`${news.length} chapters slipped a little`, `${news.length} 章有少少淡忘`),
       bars: news.slice(0, 3).map((x) => ({ lab: one ? Z('Known so far', '目前掌握') : nm(x), from: x.c.pct + x.c.fading, to: x.c.pct })),
       lines: [['📅', Z(`No practice on ${one ? 'it' : 'them'} for ${d} day${d === 1 ? '' : 's'}. Memory fades without use, so the % eases down after 2 days off.`, `已經 ${d} 日沒有練習。不用就會慢慢忘記，所以休息 2 日後分數會慢慢下降。`)],
-        ['✅', Z('A 2-minute “Still there?” check wins it all back.', '2 分鐘「還記得嗎？」檢查就能全部拿回來。')]],
-      main: { label: Z('Win it back', '拿回分數'), run: () => startCheck(f.b, sameBook.slice(0, 4).map((x) => x.c.unit)) },
+        ['✅', Z('Another mock exam wins it back.', '再做一次模擬考試就能拿回分數。')]],
+      main: { label: Z('Win it back', '拿回分數'), run: () => startMiniMock(f.b, sameBook.slice(0, 6).map((x) => x.c.unit)) },
       alt: { label: Z('Later', '稍後'), run: null } }); });
 }
 function homeMoments(due) {
@@ -7958,7 +7943,7 @@ function chapterHowHTML() {
     [Z('Two mock exams', '兩次模擬考試'), Z('School-style papers that mix the chapter with others, so it holds up in the real test.', '像學校試卷一樣，把這一章和其他章節混合，確保真正考試時也做得到。')]];
   return `<ol class="rh-steps">${st.map(([t, d], i) => `<li><span class="rh-n">${i + 1}</span><span><b>${t}</b><small>${d}</small></span></li>`).join('')}</ol>
     <p class="rh-honest">${Z('<b>Each step is worth up to 10% of the chapter,</b> scored by marks like a school paper. The % never goes above your child’s real scores.', '<b>每一步最多佔這一章的 10%，</b>像學校試卷一樣按分數計算。百分比不會高於孩子的真實分數。')}</p>
-    <p class="rh-honest">${Z('<b>Why the % can go down.</b> Children forget what they don’t use. If a chapter isn’t practised for a few days, its % slips a little. A 2-minute quick check wins it back. Work spread over several days sticks better than cramming, so it slips more slowly.', '<b>為甚麼百分比會下降？</b>不用就會忘記。一章幾天沒有練習，百分比會稍稍下降。2 分鐘的快速檢查就能拿回來。分開幾天溫習比臨急抱佛腳記得更牢，所以下降得更慢。')}</p>`;
+    <p class="rh-honest">${Z('<b>Why the % can go down.</b> Children forget what they don’t use. If a chapter isn’t practised for a few days, its % slips a little. Another mock exam wins it back. Work spread over several days sticks better than cramming, so it slips more slowly.', '<b>為甚麼百分比會下降？</b>不用就會忘記。一章幾天沒有練習，百分比會稍稍下降。再做一次模擬考試就能拿回來。分開幾天溫習比臨急抱佛腳記得更牢，所以下降得更慢。')}</p>`;
 }
 function chapterSheet(book, c) {
   const T = c.target || 10, acc = c.done ? Math.round(100 * Math.min(1, c.score.accurate / Math.max(0.01, Math.min(1, c.done / T)))) : null;
@@ -8080,7 +8065,7 @@ function testDayPlan(p, chs, aim = TEST_AIM, perDay = dayMins()) {
   for (let d = 0; d <= left; d++) {
     const t = t0 + d * DAY, tasks = [];
     if (d === left) tasks.push([PT('Test day: 5-question warm-up', '考試日：5 題熱身'), () => startUnits(book, units, 5), 'test-day']);
-    else if (d === left - 1 && left >= 2) tasks.push([PT('“Still there?” check on all the test chapters', '「還記得嗎？」：所有考試章節快速檢查'), () => startCheck(book, units), 'review']);
+    else if (d === left - 1 && left >= 2) tasks.push([PT('A mock exam on all the test chapters', '所有考試章節的模擬考試'), () => startMiniMock(book, units), 'review']);
     else { let mins = 0; const used = new Set();
       for (let guard = 0; guard < 8; guard++) {
         const cand = sim.filter((x) => !used.has(x)).map((x) => ({ x, st: nextStep(x) })).filter((y) => y.st && y.st.kind !== 'check').sort((a, z) => a.x.pct - z.x.pct)[0];
@@ -8233,7 +8218,7 @@ function testPlanSheet(p, chs, sc = null) {
       <div class="un3-stats">${stats.map(([v, l]) => `<div><b>${v}</b><small>${l}</small></div>`).join('')}</div>
       ${warn}${L.capped && !done ? `<p class="tp-p">${PT(`Your % follows your scores, so at your current scores these steps get you to about ${L.end}%. To go higher, fix your mistakes and aim for full marks on chapter tests and mock exams.`, `百分比跟隨你的分數。按現時的分數，這些步驟大約可達 ${L.end}%。要更高，就要改正錯題，並在章節測驗和模擬考試爭取滿分。`)}</p>` : ''}
       ${done ? `<div class="td-tiles tl-tiles"><button class="qtile td-tile" id="tlPrac">${actionTile('practise', 44)}<b>${PT('Practise', '練習')}</b><span data-raw>${PT('10 questions', '10 題')}</span></button><button class="qtile td-tile" id="tlMock">${actionTile('mock', 44)}<b>${PT('Mock exam', '模擬考試')}</b><span data-raw>${PT('Timed, school-test style', '限時，校內考試模式')}</span></button></div>` : `<div class="un3-sk tl-steps"><small>${PT('Your steps', '步驟')}</small><ol class="tl-list">${L.items.map(li).join('')}</ol></div>${L.items.length ? `<button class="btn" data-tl0>${PT('Start step 1', '開始第 1 步')} →</button>` : ''}`}
-      ${done || left < 2 || sc ? '' : `<p class="tl-foot">${PT('The day before the test: a quick “Still there?” check. On test day: a 5-question warm-up.', '考試前一天：「還記得嗎？」快速檢查。考試當日：5 題熱身。')}</p>`}
+      ${done || left < 2 || sc ? '' : `<p class="tl-foot">${PT('The day before the test: a mock exam. On test day: a 5-question warm-up.', '考試前一天：模擬考試。考試當日：5 題熱身。')}</p>`}
     </div></div>`;
   document.body.appendChild(box);
   const close = () => box.remove();
@@ -8774,9 +8759,9 @@ async function fullTestCards(tests, btn) {
     const gone = cs.filter((c) => c.fading >= 1).sort((a, b) => b.fading - a.fading), soon = cs.filter((c) => !(c.fading >= 1) && c.canFade && c.idle >= 1 && c.idle < 2);
     const list = gone.length ? gone : soon; if (!list.length) return '';
     const nm = list.length === 1 ? chName(list[0].unit) : PT(`${list.length} chapters`, `${list.length} 章`), d = Math.floor(list[0].idle);
-    const txt = gone.length ? PT(`<b>${nm}</b> faded a little: no practice for ${d} days. A quick check wins it back.`, `<b>${nm}</b> 有少少淡忘：已經 ${d} 日沒有練習。快速檢查就能拿回分數。`)
-      : PT(`<b>${nm}</b> ${list.length === 1 ? 'starts' : 'start'} fading tomorrow. A quick check now keeps ${list.length === 1 ? 'it' : 'them'} where ${list.length === 1 ? 'it is' : 'they are'}.`, `<b>${nm}</b> 明天開始淡忘。現在快速檢查就能保持分數。`);
-    return `<div class="pv-fade ${gone.length ? 'gone' : 'soon'}"><span aria-hidden="true">${gone.length ? '🍂' : '⏳'}</span><p>${txt}</p>${btn(PT('Quick check', '快速檢查'), () => startCheck(p.book, list.map((c) => c.unit)), 'pv-btn soft pv-fbtn')}</div>`; };
+    const txt = gone.length ? PT(`<b>${nm}</b> faded a little: no practice for ${d} days. Another mock exam wins it back.`, `<b>${nm}</b> 有少少淡忘：已經 ${d} 日沒有練習。再做一次模擬考試就能拿回分數。`)
+      : PT(`<b>${nm}</b> ${list.length === 1 ? 'starts' : 'start'} fading tomorrow. A mock exam now keeps ${list.length === 1 ? 'it' : 'them'} where ${list.length === 1 ? 'it is' : 'they are'}.`, `<b>${nm}</b> 明天開始淡忘。現在做一次模擬考試就能保持分數。`);
+    return `<div class="pv-fade ${gone.length ? 'gone' : 'soon'}"><span aria-hidden="true">${gone.length ? '🍂' : '⏳'}</span><p>${txt}</p>${btn(PT('Mock exam', '模擬考試'), () => startMiniMock(p.book, list.map((c) => c.unit)), 'pv-btn soft pv-fbtn')}</div>`; };
   // practice that went on other chapters of the same book doesn't move this test's number: say so
   const outside = (p) => { if (!p.book || p.all) return ''; const cs = chOf(p); if (!cs.length) return '';
     const other = MB.get(p.book.id).chapters.filter((c) => c.done && !p.units.some((u) => u.id === c.unit.id));
