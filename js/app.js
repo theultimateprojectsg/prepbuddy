@@ -908,6 +908,9 @@ async function runCloser() {
 // "Up next": what Buddy's step is (practice, harder questions, fixing mistakes, a check, reviews), on which chapter,
 // how long, and why, before it starts. Chapter tests and mock exams skip this: their time picker says the same.
 // practice sets done on a chapter (about 10 questions a set), for "Set 2 of 5" on the plan and the Up next card
+// 10 Dec 2026: practice sets finished on a chapter (5+ questions, not stopped early; fixing mistakes, reviews and tests don't count)
+const SET_SKIP = new Set(['place', 'lock', 'mistakes', 'retry', 'drill', 'spaced', 'check', 'dse', 'mock']);
+const setsFinished = (bookId, unitId) => (local.sess || []).filter((x) => x.b === bookId && x.u && x.u.includes(unitId) && !SET_SKIP.has(x.k) && !x.e && (x.n || 0) >= 5).length;
 const setsDone = (bookId, unitId) => { const pre = `${bookId}:${unitId}:`; let n = 0; for (const e of local.log || []) if (e.q && e.q.startsWith(pre) && (e.k === 'unit' || e.k === 'practice')) n++; return Math.round(n / 10); };
 const LEVEL_NM = () => [null, PT('Remember', '記憶'), PT('Understand', '理解'), PT('Apply', '應用'), PT('Analyse', '分析')];
 function upInfo(book, c, step) {
@@ -918,7 +921,7 @@ function upInfo(book, c, step) {
     const it = want && plan.items.find((x) => x.kind === want || (want === 'hard' && x.kind === 'write'));
     if (it) {
       // 10 Dec 2026: the same "N of M" as the task in tonight's plan (sets: how full practice is; tests and mocks: how many done, of 3)
-      const done = want === 'practise' ? Math.round((c.pracVol || 0) * 3) : want === 'test' ? c.passes || 0 : want === 'mixed' ? (c.gates || {}).mixed || 0 : 0, of = Math.max(3, done + 1);
+      const done = want === 'practise' ? setsFinished(book.id, c.unit.id) : want === 'test' ? c.passes || 0 : want === 'mixed' ? (c.gates || {}).mixed || 0 : 0, of = Math.max(3, done + 1);
       const unit = { practise: PT('Set', '第'), hard: PT('Set', '第'), test: PT('Test', '測驗'), mixed: PT('Exam', '考試') }[want];
       info.set = PT(`${unit} ${done + 1} of ${of}`, `${done + 1}/${of}`); info.setLbl = unit.trim() || PT('Step', '進度'); info.setOf = PT(`${done + 1} of ${of}`, `${done + 1}/${of}`);
       info.this = { practise: PT('This set', '這一組'), hard: PT('This set', '這一組'), test: PT('This test', '這次測驗'), mixed: PT('This exam', '這次考試') }[want];
@@ -3274,7 +3277,7 @@ async function renderHome() {
         : k === 'mistakes' ? Z(`Fix mistakes · ${c.open || 1} question${(c.open || 1) === 1 ? '' : 's'}`, `改正錯題 · ${c.open || 1} 題`)
         : k === 'check' ? Z('Quick check', '快速檢查') : k === 'review' ? Z(`Review · ${c.due || 10} question${c.due === 1 ? '' : 's'}`, `溫習 · ${c.due || 10} 題`)
         : st.gate ? Z('Practice · Extra set: aim for 8 of 10', '練習 · 額外一組：目標答對 8/10') // 10 Dec 2026: below 80% before the chapter test
-        : Z(`Practice · Set ${nth(Math.round((c.pracVol || 0) * 3) + 1 + extra)}`, `練習 · 第 ${nth(Math.round((c.pracVol || 0) * 3) + 1 + extra)} 組`);
+        : Z(`Practice · Set ${nth(setsFinished(b.id, c.unit.id) + 1 + extra)}`, `練習 · 第 ${nth(setsFinished(b.id, c.unit.id) + 1 + extra)} 組`);
       const icon = k === 'test' || k === 'mixed' ? 'test' : k === 'check' || k === 'review' ? 'review' : k === 'mistakes' ? 'mistakes' : st.diff ? 'weak' : 'practise';
       const chk = k === 'test' ? { y: 'ctest', b: b.id, u: c.unit.id } : k === 'mixed' ? { y: 'mm', b: b.id, us: [c.unit.id] } : k === 'check' ? { y: 'check', b: b.id, us: [c.unit.id] }
         : k === 'mistakes' ? { y: 'mk', n: mk, k: Math.min(3, c.open || 1), q: Math.max(1, Math.min(30, c.open || 3)), b: b.id, u: c.unit.id } : k === 'review' ? { y: 'rvu', b: b.id, u: c.unit.id } : { y: 'log', b: b.id, us: [c.unit.id] };
@@ -3307,7 +3310,7 @@ async function renderHome() {
       if (st.kind !== 'practise' && (once[kk] || new Set()).has(st.kind)) continue;
       // 10 Dec 2026 (simulation: 4 mock exams in one night): a mock exam is one paper for the whole test, at most one a night
       if (st.kind === 'mixed' && testCands.some((y) => y.key === `mm:${q.x.id}`)) continue;
-      const it = st.kind === 'mixed' ? mockCand(q) : task({ b: q.book, c, st, tt: q }), m1 = it.mins || stepMins(sessionSize(), 'q');
+      const it = st.kind === 'mixed' ? mockCand(q) : task({ b: q.book, c, st, tt: q, extra: st.kind === 'practise' ? pracN[kk] || 0 : 0 }), m1 = it.mins || stepMins(sessionSize(), 'q');
       if (acc && acc + m1 > T.mins + 5) break;
       per[kk] = (per[kk] || 0) + 1; seenK.add(kk);
       if (st.kind === 'practise') pracN[kk] = (pracN[kk] || 0) + 1; else (once[kk] = once[kk] || new Set()).add(st.kind);
@@ -3392,11 +3395,14 @@ async function renderHome() {
   if (local.mission && local.mission.d === t0 && (local.mission.steps || []).some((st) => !st.t || /^undefined/.test(String(st.t)))) local.mission.steps = [];
   if (!local.mission || local.mission.d !== t0 || !local.mission.steps.length || local.mission.v !== 12) { local.mission = { v: 12, cal: { ...(planState.cal || {}), paused: !!planState.paused }, d: t0, at: (local.mission && local.mission.d === t0 && local.mission.at) || Date.now(), steps: fitSteps.map(({ key, icon, t, s, chk, attr, tag, why, tid, mins }) => ({ key, icon, t, s, chk, attr, tag, why, tid, mins })) }; saveLocal(); }
   const M = local.mission;
+  const NOT_SET = new Set(['place', 'lock', 'mistakes', 'retry', 'drill', 'spaced', 'check', 'dse', 'mock']); // 10 Dec 2026 (click-through test): fixing mistakes or reviews never ticks a practice set
   const isDone = (st) => {
     const c = st.chk || {}, since = c.from || M.at; // 10 Dec 2026: a task added later (Do more) counts only work done after it was added
     // 8 Dec 2026: counted by what was fixed since the plan was made (new mistakes during the day used to block the tick)
     if (c.y === 'mk') { const inS = (id) => !c.b || qUnit(id).join(':') === `${c.b}:${c.u}`, E = Object.entries(local.mistakes || {}).filter(([id]) => inS(id));
-      return E.filter(([, m]) => m.done && (m.doneAt || 0) >= since).length >= (c.k || 1) || !E.some(([, m]) => !m.done); }
+      // 10 Dec 2026 (click-through test): a finished fix-mistakes set on this chapter ticks it, whatever the score (one still wrong stays in the mistake book)
+      const fixSet = (local.sess || []).some((x) => x.t >= since && !x.e && ['mistakes', 'retry', 'drill'].includes(x.k) && (!c.b || x.b === c.b) && (!c.u || !x.u || x.u.includes(c.u)));
+      return fixSet || E.filter(([, m]) => m.done && (m.doneAt || 0) >= since).length >= (c.k || 1) || !E.some(([, m]) => !m.done); }
     if (c.y === 'rvu') return !due.some((x) => x.book.id === c.b && x.unit.id === c.u);
     // reviews answered since the plan was made (not counting a chapter's own review task), or nothing left due
     if (c.y === 'rv') { const own = new Set(M.steps.filter((s) => s.chk && s.chk.y === 'rvu').map((s) => `${s.chk.b}:${s.chk.u}`));
@@ -3408,10 +3414,10 @@ async function renderHome() {
     if (c.y === 'mm') return (local.tests || []).some((x) => x.t >= since && (x.kind === 'paper' || x.kind === 'mini') && x.b === c.b);
     if (c.y === 'check') return (c.us || []).some((u) => { const k = (local.checks || {})[`${c.b}:${u}`]; return k && k.t >= since; });
     if (c.y === 'log') { // done when a set in this book was finished, not left halfway (or a full set's worth was answered across tries)
-      const n = local.log.filter((e) => e.t >= since && e.k !== 'place' && e.k !== 'lock' && e.q && e.q.startsWith(c.b + ':') && (!c.us || c.us.includes(qUnit(e.q)[1]))).length;
+      const n = local.log.filter((e) => e.t >= since && !NOT_SET.has(e.k) && e.q && e.q.startsWith(c.b + ':') && (!c.us || c.us.includes(qUnit(e.q)[1]))).length;
       // a full set on these chapters, finished and not tapped through too fast (older "lock it in" sets
       // is a start, not the practice step); older sets didn't record their chapters, so they count by book as before
-      const fin = (local.sess || []).filter((x) => x.t >= since && x.b === c.b && !x.e && !x.r && x.k !== 'place' && x.k !== 'lock' && (x.n || 0) >= sessionSize() && (!c.us || !x.u || x.u.some((u) => c.us.includes(u)))).length;
+      const fin = (local.sess || []).filter((x) => x.t >= since && x.b === c.b && !x.e && !x.r && !NOT_SET.has(x.k) && (x.n || 0) >= Math.min(5, sessionSize()) && (!c.us || !x.u || x.u.some((u) => c.us.includes(u)))).length;
       const k = c.k || 1; // 10 Dec 2026: the 2nd task on a chapter needs a 2nd set, also when the plan was remade (one set ticked two) // 9 Dec 2026: a second (third…) set on the same chapter tonight needs that many sets
       return n >= 3 * k && (fin >= k || n >= Math.max(8, sessionSize()) * k); }
     return false;
@@ -3434,7 +3440,7 @@ async function renderHome() {
         fresh.push({ key, icon, t: tt, s: ss, chk: chk ? { ...chk, from: now, ...(ch ? { k: nth } : {}) } : chk, attr, tag, why, tid, mins, kk }); t += m; }
       M.steps = [...done, ...fresh, ...added]; M.cal = { ...(planState.cal || {}), paused: !!planState.paused }; }
     if (changed || !S0) { M.sig = S; saveLocal(); } }
-  const steps = M.steps.map((st) => ({ ...st, done: !!st.doneAt || isDone(st), now: ((c) => (c && st.u && st.s ? { ...c, s: st.s } : c))(cands.find((c) => c.key === st.key)) || (st.attr ? { t: st.t, s: st.s, attr: st.attr, why: st.why, tag: st.tag, kk: st.kk } : null) }));
+  const steps = M.steps.map((st) => ({ ...st, done: !!st.doneAt || isDone(st), now: ((c) => (c && st.t && st.s ? { ...c, t: st.t, s: st.s } : c))(cands.find((c) => c.key === st.key)) /* 10 Dec 2026: a task keeps the name and "Set N of M" it was planned with */ || (st.attr ? { t: st.t, s: st.s, attr: st.attr, why: st.why, tag: st.tag, kk: st.kk } : null) }));
   // nothing done yet and a step no longer applies (e.g. a test was added or changed after the plan was made): remake today's plan
   if (!steps.some((x) => x.done) && M.steps.some((st) => !st.u && !cands.some((c) => c.key === st.key)) && !renderHome.remade) { renderHome.remade = true; local.mission = null; saveLocal(); try { return await renderHome(); } finally { renderHome.remade = false; } }
   { const H = local.tHist || (local.tHist = {}), d0 = {}; steps.forEach((s) => { if (!s.tid) return; const r = d0[s.tid] || (d0[s.tid] = [0, 0]); r[0]++; if (s.done) r[1]++; });
