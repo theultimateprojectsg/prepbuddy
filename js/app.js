@@ -4092,11 +4092,13 @@ async function renderHome() {
     const H = local.tHist || {}, missedDay = Array.from({ length: daysIn }, (_, i) => (H[t0 - (i + 1) * DAY] || {})[T.q.x.id]).some((r) => !r || r[0] > r[1]);
     const slow = T.mode === 'learn' && daysIn >= 1 && missedDay && pace < 0.8 * (T.W / P.rd);
     P.st = !T.W ? 'ready' : T.mode === 'catchup' || T.mode === 'revise' || slow ? 'behind' : 'ok'; // revise with work left = the last day and not there yet P.ok = P.st !== 'behind';
+    // 10 Dec 2026 (Philip: "like a tutor"): in the last stretch, 85%+ ready is "Nearly there", not "Behind"
+    if (P.st === 'behind' && T.mode === 'revise' && (T.q.ready || 0) >= 85) P.st = 'near';
     P.fresh = T.mode === 'learn' && !daysIn && !!T.W;
     // behind: the date they'd be ready at this pace, even if that's after the test; nothing done yet has no date
     P.goalD = new Date(T.readyAt).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' });
     P.late = P.st === 'behind' && pace > 0 ? late : null; P.none = P.st === 'behind' && !pace && !((T.q.ready || 0) > 0); // 10 Dec 2026 (3-week run): not at 86% ready P.after = !!P.late && P.late >= T.toTest;
-    local.paceSt[T.q.x.id] = { st: P.fresh ? 'new' : P.st, need: 0 };
+    local.paceSt[T.q.x.id] = { st: P.fresh ? 'new' : P.st === 'near' ? 'ok' : P.st, need: 0 };
     // 9 Dec 2026 (Alicia): ahead when they've done more than the plan asked (including tonight's share); the earlier
     // date is the work left at their own pace over these days, never later than the goal date
     P.ahead = null;
@@ -4125,7 +4127,7 @@ async function renderHome() {
     // only the nearest test is open (this week's bar with the where-you-should-be marker, Buddy's next step for it);
     // the others are one slim row each, tap to open.
     const kindW = (st) => st.kind === 'test' ? Z('Chapter test', '章節測驗') : st.kind === 'mixed' ? Z('Mock exam', '模擬考試') : st.kind === 'mistakes' ? Z('Fix mistakes', '改正錯題') : st.diff ? Z('Harder questions', '較深題目') : Z('Practise', '練習');
-    const PILL = { ok: ['ok', Z('On track', '進度理想')], new: ['new', Z('Not started', '未開始')], behind: ['behind', Z('Behind', '落後')], ready: ['ok', Z('Ready', '已準備好')] };
+    const PILL = { ok: ['ok', Z('On track', '進度理想')], new: ['new', Z('Not started', '未開始')], behind: ['behind', Z('Behind', '落後')], near: ['ok', Z('Nearly there', '差不多了')], ready: ['ok', Z('Ready', '已準備好')] };
     const openId = renderHome.tqOpen && up.some((q) => q.x.id === renderHome.tqOpen) ? renderHome.tqOpen : (up.find((q) => paces[q.x.id]) || up.find((q) => (q.x.kind || 'test') !== 'dict') || {}).x?.id;
     // 7 Dec 2026: dictations get the same card as tests: % of words written right last time, a status pill, and the next step
     const dictP = (x) => { const L = x.L && (local.dict || []).find((y) => y.id === x.L); if (!L) return { st: 'nolist' };
@@ -4143,7 +4145,7 @@ async function renderHome() {
       const o = task({ b: q.book, c: pick.c, st: pick.st, tt: q, extra: mineK.filter((st) => !st.doneAt).length }), n = mineK.length + 1; // open ones tonight come before this one
       if (n > 1) { o.key = `${kb}:${n}`; if (o.chk && o.chk.y === 'log') o.chk = { ...o.chk, k: n }; }
       delete o.tid; o.lab = shortTitle(pick.c.unit.title, true); return o; };
-    const tk = (q) => { const dict = (q.x.kind || 'test') === 'dict', DP = dict ? dictP(q.x) : null, r = dict ? (DP.L && DP.st !== 'new' ? DP.pct : null) : q.ready, P = paces[q.x.id], d = new Date(testDay(q.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' }), pl = dict ? (DP.st === 'nolist' ? ['new', Z('No list yet', '未有範圍')] : PILL[DP.st]) : P && (P.fresh ? null : P.ahead ? ['ahead', Z('Ahead <i>★</i>', '超前 <i>★</i>')] : PILL[P.st]), y = P && P.catchUp[0];
+    const tk = (q) => { const dict = (q.x.kind || 'test') === 'dict', DP = dict ? dictP(q.x) : null, r = dict ? (DP.L && DP.st !== 'new' ? DP.pct : null) : q.ready, P = ((P0) => { if (P0 && !dict && P0.st === 'behind' && !P0.none && q.left <= 7 && (r || 0) >= 85) P0.st = 'near'; return P0; })(paces[q.x.id]) /* 10 Dec 2026: the last stretch at 85%+ is "Nearly there" */, d = new Date(testDay(q.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' }), pl = dict ? (DP.st === 'nolist' ? ['new', Z('No list yet', '未有範圍')] : PILL[DP.st]) : P && (P.fresh ? null : P.ahead ? ['ahead', Z('Ahead <i>★</i>', '超前 <i>★</i>')] : PILL[P.st]), y = P && P.catchUp[0];
       const head = `<button class="tqc-h" data-tqopen="${esc(q.x.id)}"><span class="tqc-cd ${q.left <= 1 ? 'last' : q.left <= 7 ? 'wk' : ''}">${q.left ? `<b>${q.left}</b><small>${q.left === 1 ? Z('day', '天') : Z('days', '天')}</small>` : `<b class="sm">${Z('Today', '今天')}</b>`}</span>
         <span class="tqc-t"><b data-raw>${esc(q.x.name)}</b><small>${esc(d)}${dict ? (r != null ? ` · ${Z(`${r}% ready`, `準備 ${r}%`)}` : ` · ${Z('Dictation', '默書')}`) : ''}</small></span>${pl ? `<span class="tqc-pill ${pl[0]}">${pl[1]}</span>` : P && P.fresh ? '' : '<span class="tqc-go">›</span>'}</button>`;
       const editB = `<button class="pbtn ic" data-tedit3="${esc(q.x.id)}" aria-label="${Z('Edit or delete this test', '修改或刪除這個測驗')}" title="${Z('Edit or delete', '修改或刪除')}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button>`;
@@ -4162,6 +4164,7 @@ async function renderHome() {
       const pc = Math.max(0, Math.min(100, Math.round(r || 0))), rdBy = P.ahead ? P.sd(P.ahead.day) : P.late ? P.sd(P.late) : P.sd(P.rd);
       const wk = P.ahead ? Math.round((P.rd - P.ahead.day) / 7) : 0, early = P.ahead ? P.rd - P.ahead.day : 0;
       const note = P.st === 'ready' ? Z('Every chapter is done. Short reviews keep it fresh.', '每一章都完成了。做些溫習保持記憶。')
+        : P.st === 'near' ? Z('Nearly there. Mock exams and fixing their mistakes take it the rest of the way.', '差不多了。模擬考試和改正錯題會幫你完成最後一步。')
         : P.st === 'behind' ? (P.none ? Z(`Nothing done for this test yet. Start tonight to be ready ${P.rd > 0 && T0.mode === 'learn' ? `by ${P.goalD}` : 'in time'}.`, `這個測驗還未開始。今晚開始，${T0.mode === 'learn' ? `${P.goalD} 前` : '及時'}準備好。`)
           : P.after ? Z('That’s after the test! Tonight’s plan adds a little extra to be ready in time.', '這已經在測驗之後！今晚的計劃會多加一點，讓你及時準備好。')
           : T0.mode === 'learn' ? Z(`Goal is ${P.goalD}. Tonight’s plan adds a little extra to get there.`, `目標是 ${P.goalD}。今晚的計劃會多加一點，幫你追上。`)
