@@ -6000,6 +6000,9 @@ function devQuickSetup() {
 // testing only: answer the rest of this set at a chosen score and go to the results (counts like real answers)
 function devFinish(rate, perUnit = null) { // perUnit: { unitId: rate } (testing several abilities at once)
   if (!DEV || !S || !S.qs || !S.qs.length) return;
+  // 10 Dec 2026: a dev finish is a full-size set, as a child would get once every question is written (a chapter test 15, a set 10)
+  if (S.book) { const us = [...new Set(S.qs.map((q) => qUnit(q.id)[1]))].length || 1, full = S.test ? testSize(us).reduce((a, b) => a + b, 0) : S.count || 0;
+    if (full > (S.target || 0)) S.target = full; }
   // the set isn't fully written yet: don't wait. Make up placeholder questions (a normal mix of levels) so the dev
   // run answers a full set straight away. They're saved to the chapter's bank marked dev, and hidden outside dev mode.
   if (S.qs.length < (S.target || 0) && S.book) {
