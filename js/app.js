@@ -3950,7 +3950,13 @@ async function renderHome() {
   const doneStat = (x) => { const c = x.chk || {}, end = (x.doneAt || Date.now()) + 5000, at = (t) => new Date(t).toLocaleTimeString(LOCALE(), { hour: 'numeric', minute: '2-digit' });
     if (c.y === 'ctest' || c.y === 'mm') { const T = (local.tests || []).filter((y) => y.t >= M.at && y.t <= end && y.b === c.b && (c.y === 'ctest' ? y.kind === 'test' : y.kind === 'paper' || y.kind === 'mini')).pop();
       return T ? { at: at(T.t), n: T.m, right: Math.round(T.g || 0), min: T.min } : x.doneAt ? { at: at(x.doneAt) } : null; }
-    const S = (local.sess || []).filter((y) => y.t >= M.at && y.t <= end && !y.e && (c.y === 'rv' || c.y === 'rvu' ? y.k === 'spaced' : c.y === 'mk' ? y.k === 'mistakes' || y.b === c.b : y.b === c.b && (!c.us || !y.u || y.u.some((u) => c.us.includes(u))))).pop();
+    // 10 Dec 2026: the session that ticked THIS task: its own kind (a fix-mistakes set for a fix task, a practice set for a practice
+    // task) on its own chapter, finished after the task was added and before it was ticked
+    const from = c.from || M.at, unitOk = (y) => { const us = c.us || (c.u ? [c.u] : null); return !us || (y.u && y.u.some((u) => us.includes(u))); };
+    const S = (local.sess || []).filter((y) => y.t >= from && y.t <= end && !y.e && (c.y === 'rv' || c.y === 'rvu' ? y.k === 'spaced'
+      : c.y === 'mk' ? (y.k === 'mistakes' || y.k === 'retry' || y.k === 'drill') && (!c.b || y.b === c.b) && unitOk(y)
+      : c.y === 'check' ? y.k === 'check' && y.b === c.b && unitOk(y)
+      : y.b === c.b && !['mistakes', 'retry', 'drill', 'spaced', 'check', 'dse', 'mock'].includes(y.k) && unitOk(y))).pop();
     return S ? { at: at(S.t), n: S.n, right: Math.round((S.n || 0) * (S.p || 0) / 100), min: S.min } : x.doneAt ? { at: at(x.doneAt) } : null; };
   const nodeHTML = (x, k) => {
     const ms = maxStars(x), mn = jobMin(x); // 10 Dec 2026 (Alicia): stars show whenever the parent has them on, any grade
