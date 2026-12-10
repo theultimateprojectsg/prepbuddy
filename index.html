@@ -6441,7 +6441,6 @@ main.pv[data-view="progress"]:not(.pdash) .pv-topb{display:none!important}
 .tq-c2 .tq-sj{font-size:10.5px;padding:3px 8px}
 .tq-c2 .tq-tm{font-size:12px;padding:2px 8px}
 .tq-c2>b{font-size:16px!important;line-height:1.3!important;margin:0!important}
-.tq-path .tq-n.now .tq-c2>b{font-size:17px!important}
 .tq-c2 .tq-r3{min-height:0!important;gap:8px}
 .tq-c2 .tq-kind{font-size:11.5px;padding:3px 9px}
 .tq-c2 .tq-r3 small{font-size:12.5px}
@@ -6507,6 +6506,18 @@ main.pv[data-view="progress"]:not(.pdash) .pv-topb{display:none!important}
 /* 10 Dec 2026: big-week banner spacing: 12px above and below, 14px inside on every side, icon centred on the text */
 .tq-path .tq-big2.tq-big3{margin:12px 0!important;padding:14px!important;align-items:center!important;box-shadow:0 2px 0 #E2B44A}
 .tq-big3 .tqb-tx p{font-weight:600;color:#6B4A0E}
+/* 10 Dec 2026: a simple divider instead of the progress bar; tighter task cards; the open card's text the same size as the others */
+.tq-path .tq-prog{height:0!important;background:none!important;border-top:1.5px dashed #E9D6A8;border-radius:0!important;margin:12px 0!important;overflow:visible}
+.tq-path .tq-prog>b{display:none!important}
+.tq-path .tq-n:not(.done) .tq-c.tq-c2{padding:12px!important;gap:6px!important}
+.tq-path .tq-n .tq-c2>b,.tq-path .tq-n.now .tq-c2>b{font-size:15.5px!important;line-height:1.3!important}
+.tq-path .tq-n.now .tq-c2 .tq-sj,.tq-path .tq-n .tq-c2 .tq-sj{font-size:10.5px!important}
+.tq-path .tq-n.now .tq-c2 .tq-tm,.tq-path .tq-n .tq-c2 .tq-tm{font-size:12px!important}
+.tq-path .tq-n.now .tq-c2 .tq-kind,.tq-path .tq-n .tq-c2 .tq-kind{font-size:11.5px!important;height:26px}
+.tq-path .tq-n.now .tq-c2 .tq-r3 small,.tq-path .tq-n .tq-c2 .tq-r3 small{font-size:12.5px!important}
+.tq-c2 .tq-mini{height:28px!important}
+.tq-n.now .tq-c2 .tq-go{min-height:40px!important;font-size:15px!important}
+.tq-path .tq-list{gap:8px}
 </style>
 </head>
 <body>
