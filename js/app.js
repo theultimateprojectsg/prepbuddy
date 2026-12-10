@@ -3567,8 +3567,7 @@ async function renderHome() {
   const maxStars = (x) => { if (!starsOn()) return 0; if (x.maxS) return x.maxS; const c = x.chk || {};
     // 10 Dec 2026 (Alicia: "up to 5" but got 4): the most a task can really earn, by the same rules as the stars given after it —
     // a finished set +1, 80%+ on 5 or more questions +1, each mistake fixed +1, today's reviews +1, a passed chapter test +3
-    const n = c.y === 'mk' ? Math.max(1, c.q || c.k || 1) : 10, setS = (q) => (q >= 3 ? 1 : 0) + (q >= 5 ? 1 : 0);
-    return { log: 2, learn: 1, mk: n + setS(n), rv: 3, lv: 2, dict: 2, wr: 3, ctest: 5, mm: 2, check: 2 }[c.y] || 0; };
+    return { log: 2, learn: 1, mk: 2, rv: 1, lv: 2, dict: 1, wr: 3, ctest: 5, mm: 3, check: 1 }[c.y] || 0; };
   // the bar: where you are now (coloured by how strong it is) and, striped green with a "+N" chip, what this step adds
   const impBar = (from, to, max, down) => { const a = Math.round((100 * Math.min(from, to)) / max), b = Math.round((100 * Math.max(from, to)) / max);
     return `<i class="ms-imp-bar" aria-hidden="true"><b style="width:${a}%"></b><em style="left:${a}%;width:${Math.max(2, b - a)}%"></em></i>`; };
@@ -3965,7 +3964,7 @@ async function renderHome() {
     return `<li class="tq-n ${now ? 'now' : 'todo'}" data-skey="${esc(x.key)}" tabindex="0"><span class="tq-dot">${actionIcon(x.icon, 20)}</span>
       <div class="tq-c tq-c2">${(() => { // 10 Dec 2026 (Alicia): labels, not lines: subject (top left), time (top right), the chapter in full, then the kind of task and which one
         const sp = String(x.now.s || '').split(' · '), kind = x.now.subj && sp.length > 1 ? sp[0] : '', rest = kind ? sp.slice(1).join(' · ') : String(x.now.s || '');
-        return `<span class="tq-r1">${x.now.subj ? `<span class="tq-sj" data-raw>${esc(x.now.subj)}</span>` : ''}${x.u === 1 ? `<em class="tq-up mine">${Z('Added', '已加入')}</em>` : ''}${ms ? `<span class="tq-stp">⭐ ${Z(`up to ${ms}`, `最多 ${ms}`)}</span>` : ''}<span class="tq-tm">⏱ ${mn} min</span></span>
+        return `<span class="tq-r1">${x.now.subj ? `<span class="tq-sj" data-raw>${esc(x.now.subj)}</span>` : ''}${x.u === 1 ? `<em class="tq-up mine">${Z('Added', '已加入')}</em>` : ''}${ms ? `<span class="tq-stp">⭐ ${(x.chk || {}).y === 'ctest' ? '3–5' : ms}</span>` : ''}<span class="tq-tm">⏱ ${mn} min</span></span>
         <b data-raw>${esc(cleanT(x.now.t))}</b><span class="tq-r3">${kind ? (() => { // 10 Dec 2026 (Alicia): each kind of task has its own colour and icon, readable at a glance
           const kk = x.now.kk || (x.icon === 'mistakes' ? 'mistakes' : x.icon === 'review' ? 'review' : x.icon === 'test' ? 'test' : 'practise');
           const IC = { practise: '✏️', mistakes: '🔧', test: '📝', mixed: '🏆', check: '⚡', review: '🔁' };
@@ -6071,7 +6070,7 @@ function devAnsHTML(q, revealed) {
   return `<div class="dev-ans"><span>DEV answer</span>${body}</div>`;
 }
 const rushOff = () => { try { return DEV && localStorage.getItem('pb.norush') === '1'; } catch (e) { return false; } };
-const STAR_PASS = 50, RUSH_SECS = 4, STAR_RULES_AT = Date.UTC(2026, 10, 12, 12);
+const STAR_PASS = 70, RUSH_SECS = 4, STAR_RULES_AT = Date.UTC(2026, 10, 12, 12);
 // The score used for stars only counts marks the child can't give themselves: choice questions and AI-marked
 // written answers (using the AI's own marks, not ticks changed afterwards). Self-ticked answers still show in results.
 function starScore(qs) {
@@ -6108,18 +6107,19 @@ function awardSession(qs, pct) {
   pct = trusted ? sp : 0;
   const passed = !trusted || pct >= STAR_PASS; // a set of only self-marked answers still earns the effort star
   if (rushed) s.rushedQ = (s.rushedQ || 0) + qs.length;
-  if (qs.length >= 3 && passed && !rushed) { s.sets = (s.sets || 0) + 1; add(1, 'set', ST('Finished a set', '完成一組練習')); }
-  if (qs.length >= 5 && trusted && pct >= 80 && !rushed) add(1, 'score', ST('Scored 80% or more', '得分 80% 或以上'));
+  // 10 Dec 2026 (Alicia): one simple rule a child can predict — finish the task with 70% or more, not rushed, and you get the
+  // stars shown on it: a practice set 2, fixing mistakes 2, a chapter test 3 (+2 more if passed, 80%+), a mock exam 3, reviews or a quick check 1
+  const kind = S.test ? 'test' : S.mode === 'mock' || S.mode === 'dse' ? 'mock' : S.mode === 'mistakes' || S.mode === 'retry' || S.mode === 'drill' ? 'fix' : S.mode === 'spaced' ? 'review' : S.check ? 'check' : 'set';
+  const SS = { set: [2, ST('Finished a practice set', '完成一組練習')], fix: [2, ST('Fixed your mistakes', '改正了錯題')], test: [3, ST('Finished the chapter test', '完成章節測驗')], mock: [3, ST('Finished a mock exam', '完成模擬考試')], review: [1, ST('Did your reviews', '完成溫習')], check: [1, ST('Did a quick check', '完成快速檢查')] };
+  if (qs.length >= 3 && passed && !rushed) { s.sets = (s.sets || 0) + 1; add(SS[kind][0], kind === 'set' ? 'set' : kind, SS[kind][1]); }
   S.starNote = qs.length < 3 ? '' : rushed
     ? ST('No star this time: slow down and read each question to earn stars.', '這次沒有星星：慢慢讀清楚每一題就可以賺星星。')
     : !passed ? ST(`Get ${STAR_PASS}% or more to earn a star. Fix the ones you missed and try again!`, `得分 ${STAR_PASS}% 或以上才可以賺到星星。改正錯題再試一次吧！`) : '';
-  if (S.fixedNow) add(S.fixedNow, 'fix', ST(`Fixed ${S.fixedNow} mistake${S.fixedNow > 1 ? 's' : ''}`, `改正了 ${S.fixedNow} 題錯題`));
-  if (S.mode === 'spaced' && !rushed && onceToday('reviews')) add(1, 'reviews', ST('Did today’s reviews', '完成今日溫習'));
   if (S.test && trusted && pct >= 80) {
     // Test stars: once per chapter per day, so retaking the same test doesn't keep paying out.
     const key = `${S.book ? S.book.id : ''}:${S.title || ''}`;
     s.testDays = s.testDays || {};
-    if (s.testDays[key] !== dayStart()) { s.testDays[key] = dayStart(); const g = addStars(3, 'test', false); if (g) { n += g; lines.push([ST('Passed the chapter test', '通過章節測驗'), g]); } }
+    if (s.testDays[key] !== dayStart()) { s.testDays[key] = dayStart(); const g = addStars(2, 'test', false); if (g) { n += g; lines.push([ST('Passed the chapter test', '通過章節測驗'), g]); } }
   }
   // weekly goal reached (once per week)
   const G = typeof goalWeek === 'function' ? goalWeek() : null;
@@ -6450,8 +6450,8 @@ function renderStars(parent = false) {
     </section>
     <section class="stack g10"><h2 class="st-h">${ST('How to earn stars', '怎樣賺星星')}</h2>
       <div class="st-earn">${[
-        ['📘', ST(`Finish a practice set with ${STAR_PASS}% or more`, `完成一組練習並得 ${STAR_PASS}% 或以上`), 1], ['🎯', ST('Score 80% or more', '得分 80% 或以上'), '+1'], ['🛠️', ST('Fix a mistake from an earlier day', '改正之前的錯題'), 1],
-        ['🔁', ST('Do today’s reviews', '完成今日溫習'), 1], ['🏆', ST('Reach your weekly goal', '達成每週目標'), 5], ['🎓', ST('Pass a chapter test (once a day per chapter)', '通過章節測驗（每章每日一次）'), 3], ['✍️', ST('Get writing marked (80+ words)', '寫作批改（80 字以上）'), '2–3'], ['🎤', ST('Speak for 30 seconds or more', '說話 30 秒或以上'), 2], ['📝', ST('Dictation with half or more right', '默書答對一半或以上'), 1]]
+        ['📘', ST(`Finish a practice set with ${STAR_PASS}% or more`, `完成一組練習並得 ${STAR_PASS}% 或以上`), 2], ['🛠️', ST(`Fix your mistakes with ${STAR_PASS}% or more`, `改正錯題並得 ${STAR_PASS}% 或以上`), 2], ['🎓', ST(`Finish a chapter test with ${STAR_PASS}% or more`, `完成章節測驗並得 ${STAR_PASS}% 或以上`), 3], ['🏅', ST('Pass the chapter test (80%+, once a day per chapter)', '通過章節測驗（80% 以上，每章每日一次）'), '+2'], ['🏆', ST(`Finish a mock exam with ${STAR_PASS}% or more`, `完成模擬考試並得 ${STAR_PASS}% 或以上`), 3],
+        ['🔁', ST('Do your reviews or a quick check', '完成溫習或快速檢查'), 1], ['⭐', ST('Reach your weekly goal', '達成每週目標'), 5], ['✍️', ST('Get writing marked (80+ words)', '寫作批改（80 字以上）'), '2–3'], ['🎤', ST('Speak for 30 seconds or more', '說話 30 秒或以上'), 2], ['📝', ST('Dictation with 70% or more right', '默書答對 70% 或以上'), 1]]
         .map(([i, t, n]) => `<div><span>${i}</span><span>${t}</span><b>${n} ★</b></div>`).join('')}</div>
       <p class="hint">${local.starCap > 0 ? ST(`Up to ${local.starCap} stars a day from practice. Badges and goals give extra. Rushing through answers earns no stars.`, `練習每日最多可賺 ${local.starCap} 粒星，徽章和目標另有獎勵。亂答一通不會賺到星星。`) : ST('Badges and goals give extra stars. Rushing through answers earns no stars.', '徽章和目標另有獎勵。亂答一通不會賺到星星。')}</p>
     </section>
@@ -13163,7 +13163,7 @@ async function resultMoment(sess, qs, pct, got, total) {
   return say({ face: great ? 'done' : 'happy', confetti: great || grew, sel: 'main.results', hero, chips, tone: great ? 'great' : ok ? 'ok' : 'tough',
     title: great ? Z('Brilliant set! 🎉', '這組做得很棒！🎉') : ok ? Z('Nice work!', '做得好！') : Z('Tough set: that’s how you learn', '這組有難度，這正是學習的方法'),
     sub: great ? '' : ok ? Z('A few to tidy up and you’re there.', '改正幾題就到位了。') : Z('Every miss shows Buddy exactly what to work on next.', '每一題答錯，都讓 Buddy 知道下一步要練甚麼。'), bars: chBars,
-    lines: [...(boostLast ? [['🏁', Z('That’s everything that can move today. Brilliant work! Come back tomorrow for more.', '今天能進步的都完成了，做得好！明天再來。')]] : []), ...(fixedN ? [['🔧', Z(`${fixedN} fixed! Get ${fixedN === 1 ? 'it' : 'them'} right again in a few days to lock ${fixedN === 1 ? 'it' : 'them'} in.`, `你改正了 ${fixedN} 題錯題。過幾天再答對，就是真正改正了。`)]] : []), ...dropLine, ...(dropLine.length ? [] : keepGoing), ...(wantFix && !dropLine.length ? [['📌', starsOn() ? Z(`The ${missed} you missed go to your mistake book. Fix them in tomorrow’s plan: each one earns a star.`, `答錯的 ${missed} 題會放進錯題簿。明天的計劃會讓你改正，每改正一題得一粒星星。`) : Z(`The ${missed} you missed go to your mistake book. Fix them in tomorrow’s plan.`, `答錯的 ${missed} 題會放進錯題簿。明天的計劃會讓你改正。`)]] : []), ...(() => { const cn = qs.filter((q) => { const m = (local.mistakes || {})[q.id]; return m && !m.done && m.careless && m.t >= Date.now() - 3 * 3600e3; }).length;
+    lines: [...(boostLast ? [['🏁', Z('That’s everything that can move today. Brilliant work! Come back tomorrow for more.', '今天能進步的都完成了，做得好！明天再來。')]] : []), ...(fixedN ? [['🔧', Z(`${fixedN} fixed! Get ${fixedN === 1 ? 'it' : 'them'} right again in a few days to lock ${fixedN === 1 ? 'it' : 'them'} in.`, `你改正了 ${fixedN} 題錯題。過幾天再答對，就是真正改正了。`)]] : []), ...dropLine, ...(dropLine.length ? [] : keepGoing), ...(wantFix && !dropLine.length ? [['📌', starsOn() ? Z(`The ${missed} you missed go to your mistake book. Fix them in tomorrow’s plan for 2 more stars.`, `答錯的 ${missed} 題會放進錯題簿。明天的計劃會讓你改正，可再賺 2 粒星星。`) : Z(`The ${missed} you missed go to your mistake book. Fix them in tomorrow’s plan.`, `答錯的 ${missed} 題會放進錯題簿。明天的計劃會讓你改正。`)]] : []), ...(() => { const cn = qs.filter((q) => { const m = (local.mistakes || {})[q.id]; return m && !m.done && m.careless && m.t >= Date.now() - 3 * 3600e3; }).length;
       return cn ? [['🔍', Z(`${cn} of your misses look careless: you usually get these right. Slow down and re-read before you answer.`, `有 ${cn} 題錯題看來是粗心：你平時答得對。答題前慢一點，重讀題目。`)]] : []; })(), ...(missed && !wantFix && !dropLine.length ? [['📌', Z(`The ${missed} you missed ${missed === 1 ? 'holds' : 'hold'} this chapter back until you fix ${missed === 1 ? 'it' : 'them'}.`, `答錯的 ${missed} 題會拖慢這一章，改正後就會回升。`)]] : [])],
     ...(() => { const fwd = wantFix ? fix : (lever && lever.main) || (fwdHome ? home : missed ? fix : null);
       return { main: fwd || home, alt: fwd ? out : seeAns, link: missed && fwd !== fix ? seeAns : null }; })() }); // one way forward (named), one way out; 1–2 misses wait in the mistake book
