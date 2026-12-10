@@ -7941,7 +7941,8 @@ function chapterHowHTML() {
     [Z('Pass the chapter test, three times', '通過章節測驗三次'), Z('A timed test on the chapter: 80% to pass. Passing shows the practice has worked. Buddy moves on only after three passes, so it isn’t luck. If one goes badly, your child fixes their mistakes and practises before trying again.', '限時的章節測驗，80% 合格。要合格三次 Buddy 才會繼續，確保不是碰運氣。考得不好時，孩子會先改正錯題、再練習，然後重考。')],
     [Z('Two mock exams', '兩次模擬考試'), Z('School-style papers that mix the chapter with others, so it holds up in the real test.', '像學校試卷一樣，把這一章和其他章節混合，確保真正考試時也做得到。')]];
   return `<ol class="rh-steps">${st.map(([t, d], i) => `<li><span class="rh-n">${i + 1}</span><span><b>${t}</b><small>${d}</small></span></li>`).join('')}</ol>
-    <p class="rh-honest">${Z('<b>Each step is worth up to 10% of the chapter,</b> scored by marks like a school paper. The % never goes above your child’s real scores.', '<b>每一步最多佔這一章的 10%，</b>像學校試卷一樣按分數計算。百分比不會高於孩子的真實分數。')}</p>`;
+    <p class="rh-honest">${Z('<b>Each step is worth up to 10% of the chapter,</b> scored by marks like a school paper. The % never goes above your child’s real scores.', '<b>每一步最多佔這一章的 10%，</b>像學校試卷一樣按分數計算。百分比不會高於孩子的真實分數。')}</p>
+    <p class="rh-honest">${Z('<b>Why the % can go down.</b> Children forget what they don’t use. If a chapter isn’t practised for a few days, its % slips a little. A 2-minute quick check wins it back. Work spread over several days sticks better than cramming, so it slips more slowly.', '<b>為甚麼百分比會下降？</b>不用就會忘記。一章幾天沒有練習，百分比會稍稍下降。2 分鐘的快速檢查就能拿回來。分開幾天溫習比臨急抱佛腳記得更牢，所以下降得更慢。')}</p>`;
 }
 function chapterSheet(book, c) {
   const T = c.target || 10, acc = c.done ? Math.round(100 * Math.min(1, c.score.accurate / Math.max(0.01, Math.min(1, c.done / T)))) : null;
