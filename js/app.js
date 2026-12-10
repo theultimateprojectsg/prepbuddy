@@ -853,7 +853,7 @@ function testPlanSheet2(p, chs) {
     : st === 'rev' ? Z('Revision week.', '溫習週。')
     : st === 'catch' ? Z(`Behind the goal of <b>${fmt(rd)}</b>. Tonight’s plan adds a little extra.`, `落後於目標 <b>${fmt(rd)}</b>。今晚的計劃會多加一點。`)
     : Z(`${p.ready || 0}% ready now. On track for <b>${fmt(rd)}</b>.`, `現在 ${p.ready || 0}%。按進度 <b>${fmt(rd)}</b> 前準備好。`);
-  const pill = book.subject ? `<span class="rc-subj" style="background:${subjectColour(book.subject, book.title)}">${esc(subj(book.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths'))}</span>` : '';
+  const pill = book.subject ? `<span class="rc-subj" style="background:${coverColour(book)}">${esc(subj(book.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths'))}</span>` : '';
   const stats = [[`${p.ready || 0}%`, Z('ready now', '現在')], ['100%', Z('goal', '目標')], [fmt(rd), Z('ready by', '準備好')]];
   // where each chapter stands, in words a parent can picture
   const said = (c) => { const l = c.lvTop || 0;
@@ -967,7 +967,7 @@ async function stepPreview(book, c, step) {
     const box = document.createElement('div'); box.className = 'cdlg-wrap';
     // 3 Dec 2026 (Philip): the same look as the question card: a subject strip, Buddy saying what's next, small pills
     const info = step.kind === 'review' ? {} : upInfo(book, c, step), lv = Math.max(1, Math.min(4, 2 + levelShift(book.id, c.unit.id)));
-    const pill = book.subject ? `<span class="rc-subj" style="background:${subjectColour(book.subject, book.title)}">${esc(subj(book.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths'))}</span>` : '';
+    const pill = book.subject ? `<span class="rc-subj" style="background:${coverColour(book)}">${esc(subj(book.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths'))}</span>` : '';
     const tp = known.topic.includes(':') ? known.topic.split(':').slice(1).join(':').trim() : '';
     const say = { practise: step.diff ? PT('Ready for a stretch? These are harder questions.', '準備好挑戰了嗎？這些是較深的題目。') : tp && LANG !== 'zh' ? `Let’s practise ${tp.replace(/[.!]$/, '')}!` : PT('Let’s practise this chapter!', '一起練習這一章！'),
       mistakes: PT('Let’s fix the ones you missed.', '一起改正答錯的題目。'), check: PT('Quick check: do you still remember it?', '快速檢查：你還記得嗎？'), review: PT('These questions are due back today. Answer them again so they stick.', '這些題目今天到期。再答一次，記得更牢。') }[step.kind] || PT('Let’s practise this chapter!', '一起練習這一章！');
@@ -1047,7 +1047,7 @@ function askTime(title, detail, suggested, up = null) {
     box.className = 'cdlg-wrap';
     const draw = () => {
       box.innerHTML = up ? (() => { const bk = up.book, inf = up.info || {};
-        const pill = bk && bk.subject ? `<span class="rc-subj" style="background:${subjectColour(bk.subject, bk.title)}">${esc(subj(bk.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths'))}</span>` : '';
+        const pill = bk && bk.subject ? `<span class="rc-subj" style="background:${coverColour(bk)}">${esc(subj(bk.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths'))}</span>` : '';
         const stats = [[up.n, PT('questions', '題')], ...(up.mock ? [] : [['80%', PT('to pass', '合格')]]), ...(inf.setOf ? [[String(inf.setOf).replace(' of ', '/'), String(inf.setLbl || PT('Test', '第')).toLowerCase()]] : [])];
         const say = up.mock ? PT('A timed paper mixing your chapters, just like a school exam.', '限時試卷，混合你的章節，就像校內考試。') : PT('A timed test on this chapter. No hints until the end. You’ve got this!', '這一章的限時測驗，完成前沒有提示。你做得到的！');
         return `<div class="cdlg upnext un3 un3t" role="dialog" aria-modal="true" aria-labelledby="un-t">
@@ -3970,7 +3970,8 @@ async function renderHome() {
     return `<li class="tq-n ${now ? 'now' : 'todo'}" data-skey="${esc(x.key)}" tabindex="0"><span class="tq-dot">${actionIcon(x.icon, 20)}</span>
       <div class="tq-c tq-c2">${(() => { // 10 Dec 2026 (Alicia): labels, not lines: subject (top left), time (top right), the chapter in full, then the kind of task and which one
         const sp = String(x.now.s || '').split(' · '), kind = x.now.subj && sp.length > 1 ? sp[0] : '', rest = kind ? sp.slice(1).join(' · ') : String(x.now.s || '');
-        return `<span class="tq-r1">${x.now.subj ? `<span class="tq-sj" data-raw>${esc(x.now.subj)}</span>` : ''}${x.u === 1 ? `<em class="tq-up mine">${Z('Added', '已加入')}</em>` : ''}${ms ? `<span class="tq-stp">⭐ ${ms}</span>` : ''}<span class="tq-tm">⏱ ${mn} min</span></span>
+        const bk0 = books.find((b) => b.id === ((x.chk && x.chk.b) || String(x.now.attr || '').replace(/^data-[a-z]+="([^|"]*).*$/, '$1'))); // 10 Dec 2026 (Alicia): the subject label in the textbook's own colour
+        return `<span class="tq-r1">${x.now.subj ? `<span class="tq-sj${bk0 ? ' bc' : ''}" data-raw${bk0 ? ` style="background:${coverColour(bk0)}"` : ''}>${esc(x.now.subj)}</span>` : ''}${x.u === 1 ? `<em class="tq-up mine">${Z('Added', '已加入')}</em>` : ''}${ms ? `<span class="tq-stp">⭐ ${ms}</span>` : ''}<span class="tq-tm">⏱ ${mn} min</span></span>
         <b data-raw>${esc(cleanT(x.now.t))}</b><span class="tq-r3">${kind ? (() => { // 10 Dec 2026 (Alicia): each kind of task has its own colour and icon, readable at a glance
           const kk = x.now.kk || (x.icon === 'mistakes' ? 'mistakes' : x.icon === 'review' ? 'review' : x.icon === 'test' ? 'test' : 'practise');
           const IC = { practise: '✏️', mistakes: '🔧', test: '📝', mixed: '🏆', check: '⚡', review: '🔁' };
@@ -6901,7 +6902,7 @@ async function renderBook(bookId) {
     const pages = u.startPage ? (u.endPage && u.endPage !== u.startPage ? `pp. ${u.startPage}–${u.endPage}` : `p. ${u.startPage}`) : '';
     const col = c.done ? stCol(c.pct) : '#9AA3BF';
     return `<button class="crow rich c3 ${on ? 'picked' : ''}${here ? ' here' : ''}" data-unit="${esc(u.id)}" aria-pressed="${on}" data-name="${esc(String(u.title).toLowerCase())}">
-      ${sel ? `<span class="box ${on ? 'on' : ''}" aria-hidden="true">${on ? ICON.check : ''}</span>` : `<span class="c-num" style="background:${subjectColour(book.subject, book.title)}" aria-hidden="true">${(i || 0) + 1}</span>`}
+      ${sel ? `<span class="box ${on ? 'on' : ''}" aria-hidden="true">${on ? ICON.check : ''}</span>` : `<span class="c-num" style="background:${coverColour(book)}" aria-hidden="true">${(i || 0) + 1}</span>`}
       <span class="cbody">${here ? `<span class="c-here">${PT('Up next', '下一步')}</span>` : ''}<span class="ct" data-raw>${esc(cleanTitle(u.title))}</span>
         ${pages ? `<span class="cmeta">${pages}</span>` : ''}
         <span class="cbar" aria-hidden="true"><i style="width:${c.pct}%;background:${col}"></i></span>${stepBarHTML(c, true)}</span>
@@ -6914,7 +6915,7 @@ async function renderBook(bookId) {
     const on = pick.ids.has(u.id);
     const sh = levelShift(book.id, u.id);
     return `<button class="crow c3s ${on ? 'picked' : ''}${u.id === hereId && !sel ? ' here' : ''}" data-unit="${esc(u.id)}" aria-pressed="${on}" data-name="${esc(String(u.title).toLowerCase())}" title="${u.startPage ? `pp. ${u.startPage}–${u.endPage}` : ''}${sh > 0 ? ' · harder questions now' : sh < 0 ? ' · more basics first' : ''}">
-      ${sel ? `<span class="box ${on ? 'on' : ''}" aria-hidden="true">${on ? ICON.check : ''}</span>` : `<span class="c-num" style="background:${subjectColour(book.subject, book.title)}" aria-hidden="true">${(i || 0) + 1}</span>`}
+      ${sel ? `<span class="box ${on ? 'on' : ''}" aria-hidden="true">${on ? ICON.check : ''}</span>` : `<span class="c-num" style="background:${coverColour(book)}" aria-hidden="true">${(i || 0) + 1}</span>`}
       <span class="ct" data-raw>${esc(cleanTitle(u.title))}${stepBarHTML(c, false)}</span>
       <span class="cp2">${c.done ? `<b style="color:${stCol(c.pct)}">${c.pct}%</b>` : ''}<small style="color:${c.done ? stCol(c.pct) : ''}">${stLab(c)}</small></span><span class="cgo" aria-hidden="true">›</span>
     </button>`;
@@ -6948,7 +6949,7 @@ async function renderBook(bookId) {
   const bkT = (() => { try { return PG.trackSummary(pgState().b[book.id]); } catch (e) { return null; } })();
   const bkLevel = bkT && bkT.level != null && bkT.n >= 15 ? `<span class="bk-lv ${bkT.status}" title="${LANG === 'zh' ? '程度 1–4：大約答對三分之二的題目難度' : 'Level 1–4: the difficulty you get about 2 in 3 right'}">${LANG === 'zh' ? '程度' : 'Level'} <b>${bkT.level.toFixed(1)}</b>${bkT.status === 'rising' ? ' ▲' : bkT.status === 'dipping' ? ' ▼' : ''}</span>` : '';
   const hp = bm.pct, hw = weakestChapter(bm), hs = hw ? masterySteps({ ...bm, chapters: [hw] }) : [];
-  const bkPill = book.subject ? `<span class="rc-subj" style="background:${subjectColour(book.subject, book.title)}">${esc(subj(book.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths'))}</span>` : '';
+  const bkPill = book.subject ? `<span class="rc-subj" style="background:${coverColour(book)}">${esc(subj(book.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths'))}</span>` : '';
   // 4 Dec 2026 (Philip): laptops get a dashboard book page — stats in the progress card, and a right-hand column with
   // the other ways to practise, mistakes to fix by chapter, and this week in this book (hidden on phones)
   const mkByU = {}; Object.entries(local.mistakes || {}).forEach(([id, m]) => { if (m.done) return; const [bid, uid] = qUnit(id); if (bid === book.id) mkByU[uid] = (mkByU[uid] || 0) + 1; });
@@ -6981,7 +6982,7 @@ async function renderBook(bookId) {
       </div>
     </section>`;
   $app.innerHTML = `
-    <div class="topbar rtop2 bktop"><button class="backbtn" id="bkback" aria-label="${PT('Back to my books', '返回我的課本')}">${ICON.back}</button><b class="rtop-t bk-where">${book.subject ? `<i class="bk-dot" style="background:${subjectColour(book.subject, book.title)}" aria-hidden="true"></i>${esc(subj(book.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths'))}` : esc(shortTitle(book.title))}${book.level ? `<span class="bk-lvl2">· ${esc(book.level)}</span>` : ''}</b><button class="backbtn bkmore bkdeco" id="bkdeco" aria-label="${PT('Decorate the cover', '設計封面')}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.8-1.7H17a4 4 0 0 0 4-4c0-4.6-4-8.2-9-8.2z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="15" cy="7" r="1.2"/></svg></button><button class="backbtn bkmore" id="bkmore" aria-label="${PT('About this book', '關於這本書')}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r="1.1" fill="currentColor" stroke="none"/></svg></button></div>
+    <div class="topbar rtop2 bktop"><button class="backbtn" id="bkback" aria-label="${PT('Back to my books', '返回我的課本')}">${ICON.back}</button><b class="rtop-t bk-where">${book.subject ? `<i class="bk-dot" style="background:${coverColour(book)}" aria-hidden="true"></i>${esc(subj(book.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths'))}` : esc(shortTitle(book.title))}${book.level ? `<span class="bk-lvl2">· ${esc(book.level)}</span>` : ''}</b><button class="backbtn bkmore bkdeco" id="bkdeco" aria-label="${PT('Decorate the cover', '設計封面')}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.8-1.7H17a4 4 0 0 0 4-4c0-4.6-4-8.2-9-8.2z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="15" cy="7" r="1.2"/></svg></button><button class="backbtn bkmore" id="bkmore" aria-label="${PT('About this book', '關於這本書')}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r="1.1" fill="currentColor" stroke="none"/></svg></button></div>
     <div class="bookpage">
   <div class="bk-head-m">${head}</div>
   <main class="bk-main stack g14">
@@ -7914,7 +7915,7 @@ function chapterSheet(book, c) {
   const box = document.createElement('div'); box.className = 'cdlg-wrap';
   // 4 Dec 2026 (Philip): in the Up next card's language, and short: strip, Buddy's pick, a stat bar, the main button,
   // the other options and the steps as compact white cards (the difficulty ladder became the "level" stat)
-  const pill = book.subject ? `<span class="rc-subj" style="background:${subjectColour(book.subject, book.title)}">${esc(subj(book.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths'))}</span>` : '';
+  const pill = book.subject ? `<span class="rc-subj" style="background:${coverColour(book)}">${esc(subj(book.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths'))}</span>` : '';
   const col = c.pct >= 80 ? '#1E9A5C' : c.pct >= 40 ? '#B87A0A' : c.done ? '#D4582A' : 'var(--muted)';
   const stats = [[`${c.pct}%`, PT('of the chapter known', '這一章已掌握')], ];
   const dot = { done: '✓', part: '', todo: '' };
@@ -8121,7 +8122,7 @@ function testPlanSheet(p, chs, sc = null) {
     return `<li class="tl-i ${i === 0 ? 'now' : ''}"><span class="tl-n">${i + 1}</span><span class="tl-t"><b data-raw>${esc(h)}</b>${m.length ? `<small data-raw>${esc(m.join(' · '))}</small>` : ''}${!gain && un ? `<small class="tl-un">🔓 ${un}</small>` : ''}</span>${gain ? `<span class="tl-to" title="${it.from}% → ${it.to}%">→ ${it.to}%</span>` : ''}</li>`; };
   function nm(u) { return shortTitle(u.title); }
   const box = document.createElement('div'); box.className = 'cdlg-wrap';
-  const pill = book.subject ? `<span class="rc-subj" style="background:${subjectColour(book.subject, book.title)}">${esc(subj(book.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths'))}</span>` : '';
+  const pill = book.subject ? `<span class="rc-subj" style="background:${coverColour(book)}">${esc(subj(book.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths'))}</span>` : '';
   const end = done ? 100 : none ? p.ready : L.capped ? L.end : 100, tm = L.total >= 90 ? `${Math.round(L.total / 30) / 2} h` : `${L.total}`;
   const stats = done ? [[`100%`, PT('known', '掌握')]] : [[`${p.ready}%`, PT('now', '現在')], [`${end}%`, PT('goal', '目標')], ...(L.items.length ? [[`~${tm}`, L.total >= 90 ? PT('time', '時間') : PT('minutes', '分鐘')], [L.items.length, L.items.length === 1 ? PT('step', '步') : PT('steps', '步')]] : [])];
   const say = sc ? (done ? PT('You’ve mastered it. Keep it sharp with a practice or a mock exam.', '你已掌握了。可以做練習或模擬考試保持水準。') : none ? PT('Some of it has faded. A quick check wins it back.', '有些內容淡忘了，做個快速檢查就能拿回來。') : PT('Do these steps in order and you’ll get to 100%.', '按次序完成這些步驟，就能達到 100%。'))
