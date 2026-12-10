@@ -486,7 +486,7 @@ function simPractice(book, u, qs, text, ntext, base, n, field = 'pct', pAll = nu
 // 10 Dec 2026 (Alicia: the "about X%" before a step must match what the step really gives): what a set or paper at full
 // marks would really do, worked out with the same rules as the chapter %, then everything put back
 function simStep(book, u, qs, text, ntext, base, kind, n) {
-  const now = Date.now(), key = `${book.id}:${u.id}`, logLen = local.log.length, tl = (local.tests || []).length, sl = (local.sess || []).length, md = JSON.stringify(local.mastDay || null) + JSON.stringify((local.walk || {})[`${book.id}:${u.id}`] || 0);
+  const now = Date.now(), key = `${book.id}:${u.id}`, logLen = local.log.length, tl = (local.tests || []).length, sl = (local.sess || []).length, md = JSON.stringify(local.mastDay || null);
   try {
     for (let k = 0; k < n; k++) local.log.push({ t: now + k, q: `${key}:whatif${k}`, g: 1, m: 1, l: [2, 3, 2, 1, 3, 4, 2, 3, 2, 4][k % 10], k: kind === 'practise' ? 'practice' : 'test', ty: 'c' });
     if (kind === 'test' || kind === 'mixed') { local.tests = local.tests || []; local.tests.push({ t: now + n, kind: kind === 'test' ? 'test' : 'paper', b: book.id, per: { [key]: [n, n] }, g: n, m: n, r: [n, n] }); }
@@ -604,7 +604,7 @@ function chapterMastery(book, u, qs, text, ntextPre) {
      mock exams up to 100 (3 mocks, once a chapter test is passed). No waits.
      KEPT: 2 days' grace after the last proof, then 3 / 1.5 / 0.75 / 0.4% a day by strength, never below 60% once a
      test is passed or it was practised again 3+ days later (else 30%). A "Still there?" check wins it back. */
-  let likely = 0, earned = 0, gates = {}, fading = 0, strength = 0, idle = 0, canFade = false, stuck = false, explain = false;
+  let likely = 0, earned = 0, gates = {}, fading = 0, strength = 0, idle = 0, canFade = false, stuck = false;
   let pracPart = 0, pracSince = 0, pracVol = 0, pracAcc = 0, setsN = 0, capScore = 100, capFrom = '', capped = false;
   { const L = chapterLog(key).filter((e) => e.m && e.k !== 'place'), P = L.filter((e) => e.k !== 'dse' && e.k !== 'mock'), seen = new Map(); let pts = 0;
     // practice fills over several sets, never in one: the points needed are at least 5 sets' worth of right answers
@@ -627,10 +627,6 @@ function chapterMastery(book, u, qs, text, ntextPre) {
     pracPart = Math.round(prac); pracVol = prac / 50; pracAcc = acc; setsN = setRows.length;
     // 10 Dec 2026 (Philip): extra sets that aren't helping: tell the parent (a topic gap needs a person to explain it)
     { const ex = setRows.slice(3).slice(-3); stuck = !passes.length && acc < PRAC_GATE && ex.length >= 3 && ex[2].r - ex[0].r < 0.05; }
-    // 10 Dec 2026 (Philip: explain like a tutor): the latest set under 70% or the latest chapter test not passed, and
-    // Buddy hasn't gone through it since: "Go through it, then fix" (Buddy explains 2-3 of the missed ideas first)
-    { const ls = setRows[setRows.length - 1], lt = tests[tests.length - 1], last = ls && (!lt || ls.t > lt.t) ? { t: ls.t, weak: ls.r < PRAC_GATE } : lt ? { t: lt.t, weak: lt.r[0] / lt.r[1] < PASS } : null;
-      explain = !!(last && last.weak && !(((local.walk || {})[key] || 0) >= last.t)); }
     const lastT = tests.length ? tests[tests.length - 1].t : 0;
     pracSince = P.filter((e) => e.t > lastT && e.k !== 'lock').length;
     const ft = new Set(), apply = L.filter((e) => { if (ft.has(e.q)) return false; ft.add(e.q); return (e.l || 2) >= 3 && e.g >= e.m; }).length;
@@ -690,7 +686,7 @@ function chapterMastery(book, u, qs, text, ntextPre) {
   const lvNow = Math.max(1, Math.min(4, 2 + levelShift(book.id, u.id)));
   const lvTop = [4, 3, 2, 1].find((l) => done.some((q) => (q.level || 2) === l && good(q))) || 0;
   return {
-    pct, likely, earned, fading, strength, idle, canFade, stuck, explain, rested: (() => { // its test is over and no upcoming test has it: fading isn't pushed
+    pct, likely, earned, fading, strength, idle, canFade, stuck, rested: (() => { // its test is over and no upcoming test has it: fading isn't pushed
       const T0 = startOfToday(), inT = (x) => x.b === book.id && (!(x.u && x.u.length) || x.u.includes(u.id)), L = local.sched || [];
       return L.some((x) => inT(x) && testDay(x) < T0) && !L.some((x) => inT(x) && testDay(x) >= T0); })(), cracked: fading >= 8, checkWeak: (() => { const k = (local.checks || {})[key]; return !!(k && k.sc < 0.8 && now - k.t < 2 * DAY); })(), gates, prac: pracPart, pracVol, pracAcc, pracSince, setsN, lastPct: tests.length ? Math.round(100 * tests[tests.length - 1].r[0] / tests[tests.length - 1].r[1]) : null, capScore, capFrom, capped, pracSince, lastTestT: tests.length ? tests[tests.length - 1].t : 0, score, target: T, done: done.length, lvNow, lvTop, l3n, l4n, written, b4, b5, passes: passes.length, memTarget, hit: hit.size, firstPass: passes.length ? passes[0].t : 0, lastTest: tests.length ? tests[tests.length - 1].t : 0, nextDue: done.reduce((m, q) => Math.min(m, st(q).due || Infinity), Infinity), parts, uncovered: parts - hit.size,
     more: Math.max(0, T - done.length), needL3: l3n < 3, needL4: l4n < 2, needWritten: Math.max(0, 2 - written),
@@ -987,9 +983,9 @@ async function stepPreview(book, c, step) {
   return new Promise((resolve) => {
     const name = shortTitle(c.unit.title, true); // 10 Dec 2026 (Alicia): full chapter names, never cut
     const rvN = step.kind === 'review' ? dueN : 0;
-    const K = { practise: [step.diff ? PT('Harder questions', '較深題目') : PT('Practice', '練習'), 10], mistakes: [c.explain ? PT('Go through it', '一起看看') : PT('Fixing mistakes', '改正錯題'), Math.min(30, c.open || 3)],
+    const K = { practise: [step.diff ? PT('Harder questions', '較深題目') : PT('Practice', '練習'), 10], mistakes: [PT('Fixing mistakes', '改正錯題'), Math.min(30, c.open || 3)],
       check: [PT('“Still there?” check', '「還記得嗎？」檢查'), 6], review: [PT('Review', '溫習'), Math.max(1, Math.min(10, rvN || c.due || 10))] }[step.kind] || [PT('Practice', '練習'), 10];
-    const n = K[1], mins = stepMins(n, step.kind === 'review' ? 'rv' : 'q') + (step.kind === 'mistakes' && c.explain ? 2 * Math.min(3, n) : 0); // Buddy's walk-through: ~2 min a question
+    const n = K[1], mins = stepMins(n, step.kind === 'review' ? 'rv' : 'q');
     const what = step.kind === 'review' ? PT(`${n} question${n === 1 ? '' : 's'} from this chapter, due back today`, `這一章今天到期的 ${n} 題`)
       : PT(`${n} question${n === 1 ? '' : 's'} · about ${mins} min`, `${n} 題 · 約 ${mins} 分鐘`);
     const look = { practise: step.diff ? ['💪', 'hard'] : ['✏️', 'prac'], mistakes: ['🔧', 'fix'], check: ['🔁', 'chk'], review: ['🗓️', 'rev'] }[step.kind] || ['✏️', 'prac'];
@@ -1001,7 +997,7 @@ async function stepPreview(book, c, step) {
     const pill = book.subject ? `<span class="rc-subj" style="background:${coverColour(book)}">${esc(subj(book.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths'))}</span>` : '';
     const tp = known.topic.includes(':') ? known.topic.split(':').slice(1).join(':').trim() : '';
     const say = { practise: step.diff ? PT('Ready for a stretch? These are harder questions.', '準備好挑戰了嗎？這些是較深的題目。') : tp && LANG !== 'zh' ? `Let’s practise ${tp.replace(/[.!]$/, '')}!` : PT('Let’s practise this chapter!', '一起練習這一章！'),
-      mistakes: c.explain ? PT(`I’ll go through ${Math.min(3, c.open || 3)} of them with you first, then you fix them.`, `我會先和你一起看 ${Math.min(3, c.open || 3)} 題，然後你再改正。`) : PT('Let’s fix the ones you missed.', '一起改正答錯的題目。'), check: PT('Quick check: do you still remember it?', '快速檢查：你還記得嗎？'), review: PT('These questions are due back today. Answer them again so they stick.', '這些題目今天到期。再答一次，記得更牢。') }[step.kind] || PT('Let’s practise this chapter!', '一起練習這一章！');
+      mistakes: PT('Let’s fix the ones you missed.', '一起改正答錯的題目。'), check: PT('Quick check: do you still remember it?', '快速檢查：你還記得嗎？'), review: PT('These questions are due back today. Answer them again so they stick.', '這些題目今天到期。再答一次，記得更牢。') }[step.kind] || PT('Let’s practise this chapter!', '一起練習這一章！');
     // facts as one tidy stat bar: big value, small label underneath
     const stats = [step.kind === 'practise' || !step.kind ? [MARKS().set, PT('marks', '分')] : [n, PT('questions', '題')], [`~${mins}`, PT('minutes', '分鐘')], ...(info.setOf ? [[info.setOf.replace(' of ', '/'), (info.setLbl || PT('Set', '第')).toLowerCase()]] : []),
       ...(step.kind === 'practise' ? [[`<span class="un3-lv lv${step.diff ? 3 : lv}">${[1, 2, 3, 4].map((k) => `<i class="${k <= (step.diff ? 3 : lv) ? 'on' : ''}"></i>`).join('')}</span>${step.diff ? '3–4' : lv}`, PT('level', '程度')]] : [])];
@@ -1025,44 +1021,6 @@ async function stepPreview(book, c, step) {
     box.onclick = (e) => { if (e.target === box) done(false); };
     setTimeout(() => { const g = box.querySelector('#unGo'); if (g) g.focus(); }, 50);
   });
-}
-// 10 Dec 2026 (Philip: "explain like a tutor"): "Go through it". Before a struggling child fixes their mistakes, Buddy
-// walks through 2-3 of the missed questions step by step (what it asks, the method, the working, the answer), one at a
-// time with "Got it". Then the child retries their own mistakes (the mistake book). Adds no %; marks the chapter as gone through.
-async function walkThrough(book, c, mq, then) {
-  const key = `${book.id}:${c.unit.id}`, M = local.mistakes || {}, seen = new Set();
-  const pick = mq.slice().sort((a, z) => ((M[z.id] || {}).t || 0) - ((M[a.id] || {}).t || 0)).filter((q) => { const k = `${q.type}|${String(q.stem || '').slice(0, 40)}`; if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 3);
-  if (!pick.length) return then();
-  const chapter = await store.get(`text:${book.id}:${c.unit.id}`, '').catch(() => '');
-  const done = () => { local.walk = local.walk || {}; local.walk[key] = Date.now(); saveLocal(); then(); };
-  const right = (q) => choiceType(q) ? `${q.correct_option}. ${(q.options || [])['ABCD'.indexOf(q.correct_option)] || ''}` : (q.parts || []).map((p) => `${p.label || ''} ${String((p.mark_scheme || [])[0] || '').replace(/^Answer:\s*/i, '').replace(/\.?\s*Accept\b.*$/i, '')}`).join('\n');
-  const said = {}; let i = 0;
-  const explainOf = async (q) => { if (said[q.id]) return said[q.id];
-    const mk = M[q.id] || {}, theirs = mk.ansText || (Array.isArray(mk.ans) ? mk.ans.join('\n') : '');
-    try { if (!chapter) throw new Error('no text');
-      const r = await api('explain', { title: q.section, text: chapter, question: qForServer(q), figure: figB64(q), answer: theirs || '(not recorded)', before: false, history: [],
-        ask: 'Go through this question step by step like a tutor sitting next to me: what it is asking, the method, the working, and the answer. If my answer was wrong, say where I went wrong. Keep it short and simple.', lang: LANG === 'zh' ? 'zh-HK' : 'en' });
-      said[q.id] = r.reply; } catch (e) { said[q.id] = q.explanation || PT('Look at the right answer below, then try yours again.', '看看下面的正確答案，然後再試一次。'); }
-    return said[q.id]; };
-  const draw = async () => {
-    const q = pick[i], mk = M[q.id] || {}, theirs = mk.ansText || '', last = i === pick.length - 1;
-    $app.innerHTML = `<div class="topbar rtop2"><button class="backbtn" id="back" aria-label="${PT('Back', '返回')}">${ICON.back}</button><b class="rtop-t">${PT('Go through it', '一起看看')}</b><span class="rtop-sp"></span></div>
-    <main class="pad walk">
-      <div class="wk-top"><span class="wk-n">${PT(`${i + 1} of ${pick.length}`, `第 ${i + 1} / ${pick.length} 題`)}</span><span class="wk-dots">${pick.map((_, k) => `<i class="${k < i ? 'd' : k === i ? 'on' : ''}"></i>`).join('')}</span></div>
-      <section class="card wk-q"><small>${esc(shortTitle(c.unit.title))}</small><p class="wk-stem">${esc(q.stem || '')}</p>
-        ${choiceType(q) ? `<ol class="wk-opts">${(q.options || []).map((o, k) => { const L = 'ABCD'[k], ok = L === q.correct_option, mine = String(theirs).startsWith(`Chose ${L}`); return `<li class="${ok ? 'ok' : mine ? 'no' : ''}"><b>${L}</b><span>${esc(o)}</span>${ok ? '<em>✓</em>' : mine ? '<em>✗</em>' : ''}</li>`; }).join('')}</ol>`
-          : `${theirs ? `<div class="wk-ans no"><small>${PT('Your answer', '你的答案')}</small><span>${esc(theirs)}</span></div>` : ''}<div class="wk-ans ok"><small>${PT('Answer', '答案')}</small><span>${esc(right(q))}</span></div>`}</section>
-      <section class="card wk-b"><span class="wk-bud">${buddySVG('happy', 40)}</span><div class="wk-say" id="wkSay"><span class="dots"><i></i><i></i><i></i></span></div></section>
-      <button class="btn primary big wk-next" id="wkNext" disabled>${last ? PT('Now fix your mistakes →', '現在改正錯題 →') : PT('Got it →', '明白了 →')}</button>
-    </main>`;
-    document.getElementById('back').onclick = () => go({ name: 'home' });
-    const t = await explainOf(q); if (pick[i] !== q || !document.getElementById('wkSay')) return;
-    document.getElementById('wkSay').innerHTML = `<b>${PT('Here’s how to do it', '這樣做')}</b><div class="tmsg ai" data-raw>${tutorMd(t)}</div>`;
-    const nb = document.getElementById('wkNext'); nb.disabled = false;
-    nb.onclick = () => { if (last) return done(); i++; draw(); window.scrollTo(0, 0); };
-    if (pick[i + 1]) explainOf(pick[i + 1]); // the next one is ready by the time they tap
-  };
-  track('walkthrough'); draw();
 }
 async function boostSession(book, c0 = null, step0 = null, plan = false, testId = null, scope = null, noPreview = false) {
   const m = await bookMastery(book);
@@ -1088,11 +1046,8 @@ async function boostSession(book, c0 = null, step0 = null, plan = false, testId 
     const key = `${book.id}:${c.unit.id}`, ids = new Set(Object.entries(local.mistakes || {}).filter(([id, x]) => !x.done && qUnit(id).join(':') === key).map(([id]) => id));
     const mq = (await getQs(book.id, c.unit.id)).filter((q) => ids.has(q.id));
     if (!mq.length) return go({ name: 'mistakes', bookId: book.id });
-    const fix = () => { S = newSession({ mode: 'mistakes', book, title: PT(`Fix your mistakes · ${shortTitle(c.unit.title)}`, `改正錯題 · ${shortTitle(c.unit.title)}`), qs: shuffle(mq).slice(0, 30).map(shuffleOptions), target: Math.min(mq.length, 30) });
-      renderQuestion(); };
-    // 10 Dec 2026 (Philip): after a weak set or a failed test, Buddy goes through 2-3 of the missed ideas first, then the child fixes their own
-    if (c.explain) return walkThrough(book, c, mq, fix);
-    return fix(); }
+    S = newSession({ mode: 'mistakes', book, title: PT(`Fix your mistakes · ${shortTitle(c.unit.title)}`, `改正錯題 · ${shortTitle(c.unit.title)}`), qs: shuffle(mq).slice(0, 30).map(shuffleOptions), target: Math.min(mq.length, 30) });
+    return renderQuestion(); }
   if (step.kind === 'check') return startCheck(book, [c.unit]);
   // 8 Dec 2026 (Alicia): "Review 4 questions in Unit 1" reviews that chapter's due questions, not 10 from anywhere
   if (step.kind === 'review') { const mine = (await dueItems()).filter((x) => x.book.id === book.id && x.unit.id === c.unit.id).slice(0, 10);
@@ -3342,7 +3297,7 @@ async function renderHome() {
       const nth = (n) => Z(`${n} of ${Math.max(3, n)}`, `${n} / ${Math.max(3, n)}`), g0 = c.gates || {};
       const lab = k === 'test' ? Z(`Chapter test · ${nth((c.passes || 0) + 1 + extra)}`, `章節測驗 · ${nth((c.passes || 0) + 1 + extra)}`)
         : k === 'mixed' ? Z(`Mock exam · ${(g0.mixed || 0) + 1 + extra} of ${Math.max(2, (g0.mixed || 0) + 1 + extra)}`, `模擬考試 · ${(g0.mixed || 0) + 1 + extra} / ${Math.max(2, (g0.mixed || 0) + 1 + extra)}`)
-        : k === 'mistakes' ? (c.explain ? Z(`Go through it · then fix ${c.open || 1}`, `一起看看 · 然後改正 ${c.open || 1} 題`) : Z(`Fix mistakes · ${c.open || 1} question${(c.open || 1) === 1 ? '' : 's'}`, `改正錯題 · ${c.open || 1} 題`))
+        : k === 'mistakes' ? Z(`Fix mistakes · ${c.open || 1} question${(c.open || 1) === 1 ? '' : 's'}`, `改正錯題 · ${c.open || 1} 題`)
         : k === 'check' ? Z('Quick check', '快速檢查') : k === 'review' ? Z(`Review · ${c.due || 10} question${c.due === 1 ? '' : 's'}`, `溫習 · ${c.due || 10} 題`)
         : st.retest ? (c.lastPct != null ? Z(`Practice · Then retake (last ${c.lastPct}%)`, `練習 · 然後重考（上次 ${c.lastPct}%）`) : Z('Practice · Then retake test', '練習 · 然後重考')) : st.gate ? Z('Practice · Extra set: aim for 70%', '練習 · 額外一組：目標 70%') // 10 Dec 2026: below 70% before the chapter test
         : Z(`Practice · Set ${nth(setsFinished(b.id, c.unit.id) + 1 + extra)}`, `練習 · 第 ${nth(setsFinished(b.id, c.unit.id) + 1 + extra)} 組`);
@@ -3350,7 +3305,7 @@ async function renderHome() {
       const chk = k === 'test' ? { y: 'ctest', b: b.id, u: c.unit.id } : k === 'mixed' ? { y: 'mm', b: b.id, us: [c.unit.id] } : k === 'check' ? { y: 'check', b: b.id, us: [c.unit.id] }
         : k === 'mistakes' ? { y: 'mk', n: mk, k: Math.min(3, c.open || 1), q: Math.max(1, Math.min(30, c.open || 3)), b: b.id, u: c.unit.id } : k === 'review' ? { y: 'rvu', b: b.id, u: c.unit.id } : { y: 'log', b: b.id, us: [c.unit.id] };
       // 8 Dec 2026: the time on the task is worked out from the same number of questions the set will have
-      const nQ = k === 'check' ? 6 : k === 'review' ? Math.max(1, Math.min(10, c.due || 10)) : k === 'mistakes' ? Math.max(1, Math.min(30, c.open || 3)) + (c.explain ? 3 * Math.min(3, c.open || 3) : 0) /* Buddy's walk-through */ : k === 'practise' ? 10 : 0;
+      const nQ = k === 'check' ? 6 : k === 'review' ? Math.max(1, Math.min(10, c.due || 10)) : k === 'mistakes' ? Math.max(1, Math.min(30, c.open || 3)) : k === 'practise' ? 10 : 0;
             const o = { key: `n:${kb}`, icon, kk: k, ...(nQ ? { mins: stepMins(nQ, k === 'review' ? 'rv' : 'q') } : k === 'test' ? { mins: ctMins(1) } : {}), /* 10 Dec 2026: a chapter test takes its real time in tonight's plan (it was a 13-min set) */ t: shortTitle(c.unit.title, true), s: `${bookSubj(b, books)} · ${lab}`, s0: tt ? Z(`${bookSubj(b, books)} · for your ${tt.x.name} · ${leftText(tt.left)}`, `${bookSubj(b, books)} · 為「${tt.x.name}」準備 · ${leftText(tt.left)}`) : Z(`${bookSubj(b, books)} · getting ahead`, `${bookSubj(b, books)} · 預早準備`),
         attr: `data-next="${esc(b.id)}|${esc(c.unit.id)}|${k}"`, chk, /* 10 Dec 2026: the task's own kind, so Start opens this task, not the chapter's next step */
         tag: tt ? ['test', Z(`${tt.x.name} · ${leftText(tt.left)}`, `「${tt.x.name}」· ${leftText(tt.left)}`)] : ['practise', Z(`${nm} · ${c.pct}%`, `${nm} · ${c.pct}%`)],
