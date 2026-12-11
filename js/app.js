@@ -114,7 +114,7 @@ const bookKinds = new Map(); // bookId -> kind, for calls that only know the que
 // When chapters are merged, questions keep their ids; `alias` points the old chapter at the one it joined.
 const aliases = new Map(); // bookId -> { oldUnitId: unitId }
 function realUnit(bookId, unitId) { const a = aliases.get(bookId) || {}; let u = unitId; for (let n = 0; a[u] && n < 30; n++) u = a[u]; return u; }
-const qUnit = (qid) => { const [b, u] = String(qid || '').split(':'); return [b, realUnit(b, u)]; };
+const qUnit = (qid) => { const [b, u] = String(qid || '').replace(/^lesson:/, '').split(':'); return [b, realUnit(b, u)]; }; // 11 Dec 2026: lesson checks are 'lesson:book:unit:k'
 async function kindOfId(qid) {
   const id = String(qid || '').split(':')[0];
   if (!bookKinds.has(id)) { const b = (await getBooks()).find((x) => x.id === id); bookKinds.set(id, kindOfBook(b)); }
