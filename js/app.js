@@ -1001,6 +1001,7 @@ function termsHTML(t) {
 // 11 Dec 2026 (Philip: "worse"): one line per topic on the card. Only short examples, and only as many as fit beside the
 // topic (about 30 characters in all); the full examples are inside the lesson
 // the lesson's time, as its own start screen says it: about 2 minutes a step (at least 5)
+const lessonMins = (n) => (n ? Math.max(5, n * 2) : LESSON_MIN);
 const lessonTime = (n) => (n ? PT(`About ${Math.max(5, n * 2)} minutes · ${n} steps, each with a quick check`, `大約 ${Math.max(5, n * 2)} 分鐘 · ${n} 個步驟，每步有小測`) : PT(`About ${LESSON_MIN} minutes`, `大約 ${LESSON_MIN} 分鐘`));
 // what the card lists: the ideas taught, not the "read the story first" step
 const coverSteps = (steps) => (steps || []).filter((x) => x && x.heading && !/^(read|reading)\b/i.test(String(x.heading).trim()));
@@ -1036,11 +1037,11 @@ async function stepPreview(book, c, step) {
       ...(step.kind === 'practise' ? [[`<span class="un3-lv lv${step.diff ? 3 : lv}">${[1, 2, 3, 4].map((k) => `<i class="${k <= (step.diff ? 3 : lv) ? 'on' : ''}"></i>`).join('')}</span>${step.diff ? '3–4' : lv}`, PT('level', '程度')]] : [])];
     const pills = `<div class="un3-stats">${stats.map(([v, l]) => `<div><b>${v}</b><small>${l}</small></div>`).join('')}</div>`;
     box.innerHTML = `<div class="cdlg upnext un3 un-${look[1]}" role="dialog" aria-modal="true" aria-labelledby="un-t">
-      <div class="un3-strip">${pill}<span class="un3-up">${PT('Up next', '下一步')}</span>${starsOn() ? `<span class="un3-st">⭐ 1</span>` : ''}<button class="un-x" id="unNo" aria-label="${PT('Close', '關閉')}">✕</button></div>
+      <div class="un3-strip">${pill}<span class="un3-up">${PT('Up next', '下一步')}</span>${step.kind === 'learn' ? `<span class="un3-st un3-tm" id="unTime">⏱ ${lessonMins(lessonSteps.length)} min</span>` : ''}${starsOn() ? `<span class="un3-st">⭐ 1</span>` : ''}<button class="un-x" id="unNo" aria-label="${PT('Close', '關閉')}">✕</button></div>
       <div class="un3-body">
-        <div class="un3-top"><div class="un3-tt">${step.kind === 'learn' ? '' : `<span class="un3-tb" aria-hidden="true">${buddySVG('happy', 42)}</span>`}<div><small class="un3-kind">${K[0]}</small><b id="un-t" data-raw>${esc(name)}</b></div></div>${step.kind === 'learn' ? `<span class="un3-line ln3-time">⏱ <span id="unTime">${lessonTime(lessonSteps.length)}</span></span>` : `<span class="un3-line">${say}</span>`}</div>
+        <div class="un3-top"><div class="un3-tt">${step.kind === 'learn' ? '' : `<span class="un3-tb" aria-hidden="true">${buddySVG('happy', 42)}</span>`}<div><small class="un3-kind">${K[0]}</small><b id="un-t" data-raw>${esc(name)}</b></div></div>${step.kind === 'learn' ? '' : `<span class="un3-line">${say}</span>`}</div>
         ${step.kind === 'learn' ? `<div class="un3-sk ln3-sec"><small>${PT('What we’ll cover', '會學甚麼')}</small><ol class="ln3-cover" id="unCover">${lessonHeads.length ? lessonHeads.map((h) => `<li data-raw><div>${coverHTML(h)}</div></li>`).join('') : `<li class="ln3-wait"><span class="dots"><i></i><i></i><i></i></span>${PT('Buddy is getting the lesson ready…', 'Buddy 正在準備課堂…')}</li>`}</ol></div>
-        ${(known.goals || []).length ? `<div class="un3-sk ln3-sec ln3-after"><small>${PT('After this lesson, you can', '上完這一課，你會')}</small><ul>${known.goals.map((x) => `<li data-raw><div>${termsHTML(x.charAt(0).toUpperCase() + x.slice(1))}</div></li>`).join('')}</ul></div>` : ''}
+        ${(known.goals || []).length ? `<div class="un3-sk ln3-sec ln3-after"><small>${PT('After this lesson, you can', '上完這一課，你會')}</small><ul>${known.goals.map((x) => `<li data-raw><div><span>${esc(x.charAt(0).toUpperCase() + x.slice(1))}</span></div></li>`).join('')}</ul></div>` : ''}
 ` : pills}
         ${step.kind !== 'learn' && known.skills.length ? `<div class="un3-sk"><small>${PT('In this chapter', '這一章會練')}</small><ul>${known.skills.map((k) => `<li data-raw>${esc(k)}</li>`).join('')}</ul></div>` : ''}
         ${info.gain ? `<div class="un3-gain"><div class="un3-gl"><span>${PT('Chapter progress', '這一章的進度')}</span><span>${info.gain[0]}% → <b>${PT(`up to ${info.gain[1]}%`, `最多 ${info.gain[1]}%`)}</b></span></div><div class="un2-bar" aria-hidden="true"><i style="width:${info.gain[0]}%"></i><i class="add" style="left:${info.gain[0]}%;width:${Math.max(2, info.gain[1] - info.gain[0])}%"></i></div></div>`
@@ -1051,7 +1052,7 @@ async function stepPreview(book, c, step) {
       </div></div>`;
     document.body.appendChild(box);
     // a lesson not written yet: Buddy starts on it now, and its steps fill "What we'll cover" when ready (Start opens it sooner too)
-    if (step.kind === 'learn' && !lessonHeads.length) getLesson(book, c.unit).then((l) => { const ol = box.querySelector('#unCover'); if (ol && l && l.steps) ol.innerHTML = coverSteps(l.steps).map((x) => `<li data-raw><div>${coverHTML(x)}</div></li>`).join(''); const tm = box.querySelector('#unTime'); if (tm) tm.textContent = lessonTime(l.steps.length); })
+    if (step.kind === 'learn' && !lessonHeads.length) getLesson(book, c.unit).then((l) => { const ol = box.querySelector('#unCover'); if (ol && l && l.steps) ol.innerHTML = coverSteps(l.steps).map((x) => `<li data-raw><div>${coverHTML(x)}</div></li>`).join(''); const tm = box.querySelector('#unTime'); if (tm) tm.textContent = `⏱ ${lessonMins(l.steps.length)} min`; })
       .catch(() => { const ol = box.querySelector('#unCover'); if (ol) ol.closest('.ln3-sec').remove(); });
     const done = (v) => { box.remove(); resolve(v); };
     box.querySelector('#unGo').onclick = () => done(true); box.querySelector('#unNo').onclick = () => done(false);
