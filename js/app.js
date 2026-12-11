@@ -12336,9 +12336,10 @@ function graphOptions(q, print) {
    (read-only, so marks stay fair). Tests and mock exams: a row of numbered dots to jump between questions,
    flag some for later, and change answers until "Finish". */
 const LATER_IC = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l8 7-8 7z"/><path d="M17 5v14"/></svg>';
-const laterOK = () => !!S && !isExam() && !S.review && !S.view && S.phase !== 'revealed' && S.i < S.qs.length - 1;
+const laterOK = () => !!S && !isExam() && S.mode !== 'lesson' && !S.review && !S.view && S.phase !== 'revealed' && S.i < S.qs.length - 1;
 // Skip for now: live when there's a later question to swap to; greyed out on the last one so the bar stays put
-const laterShow = () => !!S && !isExam() && !S.review && !S.view && S.phase !== 'revealed';
+// 11 Dec 2026 (Philip): no Skip in a lesson: the quick check is the learning, and a wrong guess gets 'another way'
+const laterShow = () => !!S && !isExam() && S.mode !== 'lesson' && !S.review && !S.view && S.phase !== 'revealed';
 const laterBtn = () => laterOK() ? `<button class="btn-skip" id="later" type="button" title="It moves to the end of the set">${LATER_IC}${PT('Skip for now', '稍後再做')}</button>` : laterShow() ? `<button class="btn-skip" id="later" type="button" disabled title="This is the last question">${LATER_IC}${PT('Skip for now', '稍後再做')}</button>` : '';
 const canLookBack = () => !!S && !isExam() && !S.review && S.i > 0;
 function skipLater() {
