@@ -6709,6 +6709,25 @@ mark.kq{background:#FFF0C2;color:#7A4E00;border:1px solid #F3D27A;border-radius:
 /* 11 Dec 2026 (Philip): no "Up next" label; the subject pill is bigger, as tall as the chips and the ✕ */
 .un3-strip .rc-subj{height:32px;display:inline-flex;align-items:center;box-sizing:border-box;padding:0 12px!important;font-size:13.5px!important;border-radius:9px!important}
 .un3-nl .rc-subj{margin-right:auto}
+/* 11 Dec 2026 (Philip): lesson tidy-up */
+.learnpage{padding-top:6px!important}.learnpage .ln-main{gap:10px!important}
+.ln2-prog{margin-top:0}
+.ln2-step h2{font-size:19px!important}
+.ln2-x{font-size:15px!important;line-height:1.55!important}.ln2-ex{font-size:14.5px!important}.ln2-q{font-size:15.5px!important}
+.ln2-x strong,.ln2-x b,.ln2-ex strong,.ln2-ex b{color:#B4372B;font-weight:700}
+.ln2-opts .opt{width:100%}
+.ln2-nav{position:static!important;background:none!important;backdrop-filter:none!important;padding:0!important;margin:2px 0 0!important}
+.ln2-nav .ln2-back:only-child{margin-right:auto}
+.ln-shx{display:none}
+@media (max-width:899px){
+  .learnpage .ln-chat{position:fixed!important;left:0;right:0;bottom:0;z-index:950;max-height:78vh;border-radius:22px 22px 0 0!important;transform:translateY(calc(100% + 60px));visibility:hidden;transition:transform .22s ease,visibility 0s .22s;box-shadow:0 -10px 30px rgba(30,42,90,.18)}
+  .learnpage .ln-chat.open{transform:none;visibility:visible;transition:transform .22s ease}
+  .ln-shx{display:grid;place-items:center;margin-left:auto;width:32px;height:32px;border-radius:50%;border:0;background:#F2F4FA;color:var(--ink);font-weight:700;cursor:pointer}
+  .ln-chat .thead{display:flex;align-items:center}
+  body.ln-sheet-on .ln-fab{display:none}
+}
+@media (min-width:900px){.ln-fab{display:none!important}}
+@media (max-width:899px){.learnpage .ln-chat{height:auto!important;min-height:0!important;top:auto!important;bottom:calc(78px + env(safe-area-inset-bottom))!important;left:8px!important;right:8px!important;border-radius:22px!important}}
 </style>
 </head>
 <body>

@@ -3030,7 +3030,11 @@ async function renderLearn(bookId, unitId) {
   const chText = await store.get(`text:${book.id}:${unit.id}`, '');
   if (view !== myView) return;
   $app.querySelector('main').outerHTML = `<main class="pad learnpage withchat" data-view="learn" data-raw style="flex:1"><div class="ln-main stack g18" id="lnMain"></div>
-    <section class="tchat ln-chat" id="lnchat" aria-label="${T('Ask Buddy', '問 Buddy')}"></section></main>`;
+    <section class="tchat ln-chat" id="lnchat" aria-label="${T('Ask Buddy', '問 Buddy')}"></section></main>
+    <button class="helper-fab ln-fab" id="lnFab" aria-label="${T('Ask Buddy', '問 Buddy')}">${buddySVG('happy', 30)}<span>${T('Ask Buddy', '問 Buddy')}</span></button>`;
+  // 11 Dec 2026 (Philip): no always-open Buddy box under the lesson on phones; Buddy floats like on every other page
+  const lnSheet = (on) => { const c = document.getElementById('lnchat'); if (c) c.classList.toggle('open', on); document.body.classList.toggle('ln-sheet-on', on); };
+  { const f = document.getElementById('lnFab'); if (f) f.onclick = () => lnSheet(true); }
   const chips = () => {
     if (R.k < 0) return [T('What will I learn?', '我會學到甚麼？'), T('Why does this matter?', '學這個有甚麼用？')];
     if (R.k >= n) return [T('What should I remember most?', '最重要要記住甚麼？'), T('Ask me a question to test me', '問我一條問題考考我')];
@@ -3041,7 +3045,7 @@ async function renderLearn(bookId, unitId) {
   const drawChat = () => {
     const box = document.getElementById('lnchat'); if (!box) return;
     const where = R.k < 0 ? '' : R.k >= n ? '' : T(`On step ${R.k + 1}: ${L.steps[R.k].heading}`, `第 ${R.k + 1} 步：${L.steps[R.k].heading}`);
-    box.innerHTML = `<div class="thead"><b class="thead-t">${buddySVG('happy', 28)}<span>${T('Ask Buddy', '問 Buddy')}<small>${esc(where || T('Your tutor for this lesson', '這一課的導師'))}</small></span></b></div>
+    box.innerHTML = `<div class="thead"><b class="thead-t">${buddySVG('happy', 28)}<span>${T('Ask Buddy', '問 Buddy')}<small>${esc(where || T('Your tutor for this lesson', '這一課的導師'))}</small></span></b><button class="ln-shx" id="lnShx" aria-label="${T('Close', '關閉')}">✕</button></div>
       <div class="tlog" id="lnlog">
         ${!R.msgs.length ? `<div class="tmsg ai tmsg-ui">${T('I’m right here while you learn. If something doesn’t make sense, ask me: I can explain it another way, give you a new example, or help with the quick check.', '你上課時我都在這裏。有不明白的地方就問我：我可以換個方法解釋、再給你例子，或者幫你想小測。')}</div>` : ''}
         ${R.msgs.map((m) => m.role === 'user' ? `<div class="tmsg me nomath">${esc(m.text)}</div>` : `<div class="tmsg ai">${tutorMd(m.text)}</div>`).join('')}
@@ -3051,6 +3055,7 @@ async function renderLearn(bookId, unitId) {
       ${R.busy ? '' : `<div class="tchips">${chips().map((t) => `<button class="tchip" data-say="${esc(t)}">${esc(t)}</button>`).join('')}</div>`}
       <form class="tform" id="lnform"><input id="lnq" class="tinput" placeholder="${T('Ask Buddy anything about this…', '有甚麼問題都可以問 Buddy…')}" autocomplete="off" ${R.busy ? 'disabled' : ''}><button class="tsend" aria-label="${T('Send', '傳送')}" ${R.busy ? 'disabled' : ''}>${ICON.send}</button></form>`;
     renderMath(box);
+    { const x = document.getElementById('lnShx'); if (x) x.onclick = () => lnSheet(false); }
     const log = document.getElementById('lnlog'); if (log) log.scrollTop = log.scrollHeight;
     box.querySelectorAll('[data-say]').forEach((x) => (x.onclick = () => askBuddy(x.textContent.trim() || x.dataset.say)));
     document.getElementById('lnform').onsubmit = (e) => { e.preventDefault(); askBuddy(document.getElementById('lnq').value); };
@@ -3059,7 +3064,7 @@ async function renderLearn(bookId, unitId) {
     t = String(t || '').trim(); if (!t || R.busy) return;
     const history = R.msgs.slice(-10).map((m) => ({ role: m.role, text: m.text }));
     R.msgs.push({ role: 'user', text: t }); R.busy = true; R.err = null; drawChat();
-    if (!desk()) { const c = document.getElementById('lnchat'); if (c) c.scrollIntoView({ block: 'end', behavior: 'smooth' }); }
+    if (!desk()) lnSheet(true);
     const inStep = R.k >= 0 && R.k < n;
     const req = { title: unit.title, text: chText, lang: langOf(chText), ask: t, history, where: R.k < 0 ? 'start' : R.k >= n ? 'end' : 'step',
       step: inStep ? L.steps[R.k] : null, picked: inStep && R.picked[R.k] !== undefined ? R.picked[R.k] : null };
@@ -3111,10 +3116,10 @@ async function renderLearn(bookId, unitId) {
         <div class="ln2-x">${tutorMd(st.explain)}</div>
         ${st.example ? `<div class="ln2-ex"><small>💡 ${T('Example', '例子')}</small><div data-keep>${tutorMd(st.example)}</div></div>` : ''}</div></section>
         ${c ? `<section class="ln2-card ln2-chk"><div class="ln2-in"><small class="ln2-lab">⚡ ${T('Quick check', '小測')}</small><div class="ln2-q">${tutorMd(c.question)}</div>
-          <div class="ln2-opts">${c.options.map((o, i) => `<button class="ln2-opt ${p !== undefined ? (i === c.answer ? 'ok' : i === p ? 'no' : '') : ''}" data-opt="${i}" ${p !== undefined ? 'disabled' : ''}><b>${'ABCD'[i]}</b><span>${tutorMd(o).replace(/^<p>|<\/p>$/g, '')}</span>${p !== undefined && i === c.answer ? '<em>✓</em>' : p !== undefined && i === p ? '<em>✗</em>' : ''}</button>`).join('')}</div>
+          <div class="ln2-opts">${c.options.map((o, i) => `<button class="opt ${p !== undefined ? (i === c.answer ? 'right' : i === p ? 'wrong' : '') : ''}" data-opt="${i}" ${p !== undefined ? 'disabled' : ''}><span class="dot">${p !== undefined && i === c.answer ? ICON.check : 'ABCD'[i]}</span><span>${tutorMd(o).replace(/^<p>|<\/p>$/g, '')}</span></button>`).join('')}</div>
           ${p !== undefined ? `<div class="ln-why ln2-why ${p === c.answer ? 'ok' : 'no'}"><b>${p === c.answer ? T('Yes! ', '答對了！') : T('Not quite. ', '差一點。')}</b><span data-keep>${esc(c.why)}</span></div>`
-            : `<button class="ln2-help" id="askb">${buddySVG('think', 22)}<span>${T('Stuck? Ask Buddy for a hint', '不明白？問 Buddy 拿提示')}</span></button>`}</div></section>` : ''}
-        <div class="ln2-nav rd-row"><button class="btn ghost ln2-back" id="prev" aria-label="${T('Back', '上一步')}">${ICON.back}</button><button class="btn primary ln2-next" id="next" ${c && p === undefined ? 'disabled' : ''}>${c && p === undefined ? T('Answer the check to go on', '先回答小測') : R.k === n - 1 ? T('Finish', '完成') : T('Next', '下一步')} ${c && p === undefined ? '' : '→'}</button></div>`;
+            : ''}</div></section>` : ''}
+        <div class="ln2-nav rd-row"><button class="btn ghost ln2-back" id="prev" aria-label="${T('Back', '上一步')}">${ICON.back}</button>${c && p === undefined ? '' : `<button class="btn primary ln2-next" id="next">${R.k === n - 1 ? T('Finish', '完成') : T('Next', '下一步')} →</button>`}</div>`;
     }
     const on = (id, f) => { const e = document.getElementById(id); if (e) e.onclick = f; };
     keepPlace();
