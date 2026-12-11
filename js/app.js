@@ -6601,11 +6601,11 @@ async function moment(o) {
     : `<div class="win-ico mo-ico">${(o.hero && o.hero.icon) || '🎉'}</div>`;
   const chips = (o.chips || []).filter(Boolean).filter((c) => !(o.dots && c[0] === 'star'));
   w.innerHTML = `${conf}<div class="cdlg sc-card sc2 mo-card mo-${tone}" role="dialog" aria-modal="true" aria-labelledby="moT">${o.dots || o.x ? `<button type="button" class="mo-x" id="moX" aria-label="${o.dots ? PT('Close and see my answers', '關閉並查看答案') : PT('Close', '關閉')}">✕</button>` : ''}
-    <div class="mo-scroll"><div class="sc2-top mo-top">${rays}${sky}${hero}${o.dots ? '' : `<div class="sc2-bud" aria-hidden="true">${buddySVG(face, 54)}</div>`}</div>
+    <div class="mo-scroll">${o.head ? `<div class="mo-hstrip">${o.head.pill ? `<span class="rc-subj" style="background:${o.head.pill.col}">${esc(o.head.pill.name)}</span>` : ''}<b data-raw>${esc(o.head.name)}</b></div>` : ''}<div class="sc2-top mo-top">${rays}${sky}${hero}${o.dots ? '' : `<div class="sc2-bud" aria-hidden="true">${buddySVG(face, 54)}</div>`}</div>
     <div class="mo-body">${o.dots
       ? `${o.what && o.what.name ? `<p class="mo-what mo-what2">${o.subjPill ? `<span class="mo-subj" style="background:${o.subjPill.col}">${esc(o.subjPill.name)}</span>` : `<span class="mo-kind">${o.what.kind}</span>`}<span data-raw>${esc(o.what.name)}</span></p>` : ''}
         <div class="mo-say"><span class="mo-sayb" aria-hidden="true">${buddySVG(face, 46)}</span><div class="mo-bub"><b id="moT">${o.title}</b>${o.sub ? `<span>${o.sub}</span>` : ''}</div></div>`
-      : `${o.head ? `<p class="mo-what mo-what2 mo-head">${o.head.pill ? `<span class="mo-subj" style="background:${o.head.pill.col}">${esc(o.head.pill.name)}</span>` : ''}<span data-raw>${esc(o.head.name)}</span></p>` : ''}<b id="moT" class="pp-h">${o.title}</b>${o.what && o.what.name ? `<p class="mo-what"><span class="mo-kind">${o.what.kind}</span><span data-raw>${esc(o.what.name)}</span></p>` : ''}${o.sub ? `<p class="mo-sub">${o.sub}</p>` : ''}`}
+      : `<b id="moT" class="pp-h">${o.title}</b>${o.what && o.what.name ? `<p class="mo-what"><span class="mo-kind">${o.what.kind}</span><span data-raw>${esc(o.what.name)}</span></p>` : ''}${o.sub ? `<p class="mo-sub">${o.sub}</p>` : ''}`}
     ${chips.length ? `<div class="mo-chips">${chips.map(([k, t]) => `<span class="mo-chip ${k}">${t}</span>`).join('')}</div>` : ''}
     ${(o.bars || []).slice(0, 3).map(bar).join('')}
     ${(o.lines || []).length ? `<ul class="mo-lines">${o.lines.map(([i, t]) => `<li><span aria-hidden="true">${i}</span><span>${t}</span></li>`).join('')}</ul>` : ''}
