@@ -3183,9 +3183,12 @@ async function renderLearn(bookId, unitId, done) {
     local.learned = local.learned || {}; const first = !local.learned[`${bookId}:${unitId}`];
     local.learned[`${bookId}:${unitId}`] = Date.now(); saveLocal();
     const lg = first && starsOn() ? addStars(1, 'lesson') : 0, lb = lg ? checkBadges({}) : [];
-    if (first) { const nm = shortTitle(unit.title); setTimeout(() => moment({ face: 'done', confetti: true, view: 'learn', hero: { icon: '📖' }, chips: [lg ? ['star', `⭐ +${lg + lb.reduce((a, b) => a + b.stars, 0)}`] : null, ...lb.map((b) => ['star', `${b.icon} ${PT(b.en, b.zh)}`])], title: PT('Lesson done! 🎉', '完成一課！🎉'), sub: PT(`You’ve learned ${nm}.`, `你學會了「${nm}」。`),
-      lines: [['✏️', PT('Now show what you know: a practice set while it’s fresh.', '趁記憶猶新，做一組練習。')]],
-      main: { label: PT('Practice set →', '練習 →'), run: () => { pick = { bookId, ids: new Set([unitId]) }; startUnits(book, [unit], local.count || sessionSize()); } }, alt: { label: PT('Later', '稍後'), run: () => go({ name: 'home' }) } }), 700); }
+    // 11 Dec 2026 (Philip): a celebration with what matters (stars, how the checks went, what's next); closing it just shows the Lesson done page
+    if (first) { const nm = shortTitle(unit.title), nC = L.steps.filter((x) => x.check).length;
+      setTimeout(() => moment({ face: 'done', confetti: true, view: 'learn', hero: { icon: '📖' }, x: true,
+        chips: [lg ? ['star', `⭐ +${lg + lb.reduce((a, b) => a + b.stars, 0)}`] : null, nC ? ['ok', `✅ ${R.right}/${nC} ${PT('right first time', '第一次答對')}`] : null, ...lb.map((b) => ['star', `${b.icon} ${PT(b.en, b.zh)}`])],
+        title: PT('Lesson done! 🎉', '完成一課！🎉'), sub: PT(`You finished the lesson on ${nm}.`, `你完成了「${nm}」這一課。`),
+        lines: [['📋', PT('Next on your plan: a practice set on this chapter.', '計劃的下一步：這一章的練習。')]] }), 700); }
   };
   if (done != null) { R.k = n; R.right = done; delete (local.lessonAt || {})[lsKey]; finish(); } // back from the lesson's questions: the done screen
   draw();
@@ -6596,7 +6599,7 @@ async function moment(o) {
     ? `<div class="mo-ring" style="--p:${o.hero.pct}" role="img" aria-label="${o.hero.pct}%"><span><i class="mo-pct"><b class="pp-n" data-from="0" data-to="${o.hero.pct}">0</b>%</i>${o.hero.txt ? `<small>${o.hero.txt}</small>` : ''}</span></div>`
     : `<div class="win-ico mo-ico">${(o.hero && o.hero.icon) || '🎉'}</div>`;
   const chips = (o.chips || []).filter(Boolean).filter((c) => !(o.dots && c[0] === 'star'));
-  w.innerHTML = `${conf}<div class="cdlg sc-card sc2 mo-card mo-${tone}" role="dialog" aria-modal="true" aria-labelledby="moT">${o.dots ? `<button type="button" class="mo-x" id="moX" aria-label="${PT('Close and see my answers', '關閉並查看答案')}">✕</button>` : ''}
+  w.innerHTML = `${conf}<div class="cdlg sc-card sc2 mo-card mo-${tone}" role="dialog" aria-modal="true" aria-labelledby="moT">${o.dots || o.x ? `<button type="button" class="mo-x" id="moX" aria-label="${o.dots ? PT('Close and see my answers', '關閉並查看答案') : PT('Close', '關閉')}">✕</button>` : ''}
     <div class="mo-scroll"><div class="sc2-top mo-top">${rays}${sky}${hero}${o.dots ? '' : `<div class="sc2-bud" aria-hidden="true">${buddySVG(face, 54)}</div>`}</div>
     <div class="mo-body">${o.dots
       ? `${o.what && o.what.name ? `<p class="mo-what mo-what2">${o.subjPill ? `<span class="mo-subj" style="background:${o.subjPill.col}">${esc(o.subjPill.name)}</span>` : `<span class="mo-kind">${o.what.kind}</span>`}<span data-raw>${esc(o.what.name)}</span></p>` : ''}

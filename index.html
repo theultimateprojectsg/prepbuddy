@@ -6755,6 +6755,13 @@ body.mode-lesson main.qpaper .qh-lv,body.mode-lesson main.qpaper .qh-type{displa
 .fbsheet .fbflag{position:absolute;top:10px;right:14px;z-index:3;width:36px;height:36px;border-radius:50%;border:1.5px solid rgba(36,48,110,.18);background:rgba(255,255,255,.7);color:#6B7395;display:grid;place-items:center;cursor:pointer;align-self:center}
 .fbsheet .fbflag:active{transform:scale(.94)}
 .fbsheet .rbox > div:has(> #report){display:none}
+/* 11 Dec 2026: the ✕ sits inside every pop-up card */
+.mo-card{position:relative}
+.mo-card:has(> #moX) .sc2-bud{display:none}
+/* pop-up lines: one rounded box, no box inside a box */
+.mo-pop .mo-lines{border-radius:14px!important;overflow:hidden}
+.mo-pop .mo-lines li{border:0!important;border-radius:0!important}
+.mo-pop .mo-lines li+li{border-top:1px solid #EFD9A6!important}
 </style>
 </head>
 <body>
