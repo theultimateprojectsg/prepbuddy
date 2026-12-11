@@ -452,7 +452,7 @@
      "answer": 0,
      "why": "Going to and will are the future words here, and both are followed by the base verb."
     },
-    "again": "Think of **going to** and **will** as signs on a road that point to tomorrow.,Look for these two small words first: **going to** and **will**.,Then look at the word after them: visit, give, take. That is the future.",
+    "again": "Think of **going to** and **will** as signs on a road that point to tomorrow.\nLook for these two small words first: **going to** and **will**.\nThen look at the word after them: visit, give, take. That is the future.",
     "check2": {
      "question": "Which sentence shows a future plan with going to?",
      "options": [
@@ -485,7 +485,7 @@
      "answer": 1,
      "why": "Use am/is/are + going to + base verb, with no extra to before the verb."
     },
-    "again": "Think of **going to** like a train ticket you already bought.,**Step 1:** Choose am, is or are (I → am, he → is, we → are).,**Step 2:** Add going to.,**Step 3:** Add the base verb (visit, not visits or visited).",
+    "again": "Think of **going to** like a train ticket you already bought.\n**Step 1:** Choose am, is or are (I → am, he → is, we → are).\n**Step 2:** Add going to.\n**Step 3:** Add the base verb (visit, not visits or visited).",
     "check2": {
      "question": "Complete the sentence: We ___ going to ___ a picnic on Sunday.",
      "options": [
@@ -518,7 +518,7 @@
      "answer": 0,
      "why": "Will followed by the base verb makes an offer; the other options have grammar mistakes or are about the past."
     },
-    "again": "Think of **will** as a helping hand you offer to someone.,**Ask yourself:** Am I offering, promising or guessing?,If yes, use **will** + base verb: will help, will be, will come.",
+    "again": "Think of **will** as a helping hand you offer to someone.\n**Ask yourself:** Am I offering, promising or guessing?\nIf yes, use **will** + base verb: will help, will be, will come.",
     "check2": {
      "question": "Which sentence is a guess about the future?",
      "options": [
@@ -551,7 +551,7 @@
      "answer": 0,
      "why": "We can see the clouds now, so going to is used for something we can already see will happen."
     },
-    "again": "Ask: **Did I plan this before?** → use **going to**.,Ask: **Am I deciding this right now, or guessing?** → use **will**.,Example: the phone rings, you say \"I will answer it.\" (decided now)",
+    "again": "Ask: **Did I plan this before?** → use **going to**.\nAsk: **Am I deciding this right now, or guessing?** → use **will**.\nExample: the phone rings, you say \"I will answer it.\" (decided now)",
     "check2": {
      "question": "Tom says, \"Maybe robots ___ teach us one day.\" Which word fits?",
      "options": [
@@ -584,7 +584,7 @@
      "answer": 0,
      "why": "Won't is the short form of will not, and it is the right short answer to a will question."
     },
-    "again": "Think of **won't** as **will** + **not**, joined into one word.,**Step 1:** will not → won't.,**Step 2:** Use it in a short answer: No, I won't.",
+    "again": "Think of **won't** as **will** + **not**, joined into one word.\n**Step 1:** will not → won't.\n**Step 2:** Use it in a short answer: No, I won't.",
     "check2": {
      "question": "Which question is correct?",
      "options": [

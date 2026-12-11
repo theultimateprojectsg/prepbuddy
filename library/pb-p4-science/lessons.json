@@ -237,7 +237,7 @@
      "answer": 1,
      "why": "Germs are tiny living things, such as viruses and bacteria, that can make us ill."
     },
-    "again": "Think of germs as **tiny living things** that are too small to see.,They are like invisible passengers that can travel from one person to another.,So a germ is a tiny living thing that can cause disease.",
+    "again": "Think of germs as **tiny living things** that are too small to see.\nThey are like invisible passengers that can travel from one person to another.\nSo a germ is a tiny living thing that can cause disease.",
     "check2": {
      "question": "Which of these is the best word for a tiny living thing that can cause disease?",
      "options": [
@@ -270,7 +270,7 @@
      "answer": 0,
      "why": "A runny nose and sneezing are typical symptoms of the common cold."
     },
-    "again": "Think of a **symptom** as a warning sign on the road.,A red light tells you to stop. A **runny nose** tells you a cold may be starting.,So a symptom is a sign that shows you are ill.",
+    "again": "Think of a **symptom** as a warning sign on the road.\nA red light tells you to stop. A **runny nose** tells you a cold may be starting.\nSo a symptom is a sign that shows you are ill.",
     "check2": {
      "question": "A student has a high fever, a headache and a rash. Which disease do these symptoms suggest?",
      "options": [
@@ -303,7 +303,7 @@
      "answer": 2,
      "why": "A mosquito that carries germs from one person to another is called a vector."
     },
-    "again": "Think of a **vector** as a **taxi** for germs.,The germs get into the mosquito when it bites a sick person.,The mosquito then carries them to the next person when it bites again.",
+    "again": "Think of a **vector** as a **taxi** for germs.\nThe germs get into the mosquito when it bites a sick person.\nThe mosquito then carries them to the next person when it bites again.",
     "check2": {
      "question": "Which disease is spread by droplets from a cough?",
      "options": [
@@ -336,7 +336,7 @@
      "answer": 0,
      "why": "Cholera is caused by bacteria in dirty water or food."
     },
-    "again": "Think of it like a **drink of dirty water**.,Germs in the water go into your mouth when you drink it.,So cholera spreads through **food and water**, not through the air.",
+    "again": "Think of it like a **drink of dirty water**.\nGerms in the water go into your mouth when you drink it.\nSo cholera spreads through **food and water**, not through the air.",
     "check2": {
      "question": "A person shares a razor with a friend. Which spreading method is this?",
      "options": [
@@ -369,7 +369,7 @@
      "answer": 1,
      "why": "Liquid soap and washing for at least 20 seconds removes germs well."
     },
-    "again": "Think of **soap** as a tool that lifts germs off your skin.,Water alone does not remove germs well.,So wash with **liquid soap for at least 20 seconds** each time.",
+    "again": "Think of **soap** as a tool that lifts germs off your skin.\nWater alone does not remove germs well.\nSo wash with **liquid soap for at least 20 seconds** each time.",
     "check2": {
      "question": "When should you wash your hands with liquid soap?",
      "options": [
@@ -402,7 +402,7 @@
      "answer": 0,
      "why": "Mosquitoes lay eggs in standing water, so emptying it stops them breeding."
     },
-    "again": "Think of a **mosquito** as needing a small pond to start its family.,Standing water in a can or pot is that pond.,No water means no place for eggs, so **fewer mosquitoes** come.",
+    "again": "Think of a **mosquito** as needing a small pond to start its family.\nStanding water in a can or pot is that pond.\nNo water means no place for eggs, so **fewer mosquitoes** come.",
     "check2": {
      "question": "Which action best stops dengue fever from spreading?",
      "options": [
@@ -435,7 +435,7 @@
      "answer": 0,
      "why": "A vaccine is medicine that helps the body fight a disease."
     },
-    "again": "Think of a **vaccine** as a practice drill for your body.,It shows your body a harmless form of a germ.,So when the real germ comes, your body knows how to fight it.",
+    "again": "Think of a **vaccine** as a practice drill for your body.\nIt shows your body a harmless form of a germ.\nSo when the real germ comes, your body knows how to fight it.",
     "check2": {
      "question": "Which of these is an example of biosecurity?",
      "options": [
@@ -485,7 +485,7 @@
      "answer": 2,
      "why": "Diabetes is not caused by germs, so it cannot spread; flu, chickenpox and cholera are all caused by germs."
     },
-    "again": "Think of it like this: ask yourself, **is it caused by germs?**,If **yes**, it can spread (communicable), like flu or cholera.,If **no**, it cannot spread (non-communicable), like diabetes or cancer.",
+    "again": "Think of it like this: ask yourself, **is it caused by germs?**,If **yes**, it can spread (communicable), like flu or cholera.\nIf **no**, it cannot spread (non-communicable), like diabetes or cancer.",
     "check2": {
      "question": "Which statement is true?",
      "options": [
@@ -518,7 +518,7 @@
      "answer": 0,
      "why": "Thirst, frequent urination and tiredness are symptoms of diabetes, which is too much sugar in the blood."
     },
-    "again": "Think of it like this: match each **symptom** to its **disease**, one at a time.,**Thirsty + toilet often + tired** → diabetes (too much sugar in the blood).,**Lump + losing weight without trying** → cancer (cells growing out of control).",
+    "again": "Think of it like this: match each **symptom** to its **disease**, one at a time.\n**Thirsty + toilet often + tired** → diabetes (too much sugar in the blood).\n**Lump + losing weight without trying** → cancer (cells growing out of control).",
     "check2": {
      "question": "Which disease is described as 'the heart cannot pump blood well, often because blood vessels are blocked by fat'?",
      "options": [
@@ -551,7 +551,7 @@
      "answer": 1,
      "why": "High blood pressure often gives no warning signs, so only a check can find it early."
     },
-    "again": "Think of it like this: a **health check** is like a smoke alarm.,You do not need to feel the fire to know it is there; the alarm finds it early.,Likewise, **regular checks** find high blood pressure before it causes harm.",
+    "again": "Think of it like this: a **health check** is like a smoke alarm.\nYou do not need to feel the fire to know it is there; the alarm finds it early.\nLikewise, **regular checks** find high blood pressure before it causes harm.",
     "check2": {
      "question": "Which is the best reason for going to a health check?",
      "options": [
@@ -584,7 +584,7 @@
      "answer": 1,
      "why": "Smoking is a risk factor; the other three are healthy habits that help prevent disease."
     },
-    "again": "Think of it like this: a **risk factor** is a habit that **raises the chance** of getting sick.,Ask yourself: does this habit make the disease **more likely**?,Smoking does (risk factor). Eating fruit does not (it helps prevent disease).",
+    "again": "Think of it like this: a **risk factor** is a habit that **raises the chance** of getting sick.\nAsk yourself: does this habit make the disease **more likely**?\nSmoking does (risk factor). Eating fruit does not (it helps prevent disease).",
     "check2": {
      "question": "Which habit is a risk factor?",
      "options": [
@@ -617,7 +617,7 @@
      "answer": 2,
      "why": "Regular exercise of at least 60 minutes a day for children is a healthy habit that helps prevent these diseases."
     },
-    "again": "Think of it like this: **healthy choices** are the opposite of **risk factors**.,Too much salt, fat or sugar → **risk**.,Plenty of fruit and vegetables, plus exercise → **prevention**.",
+    "again": "Think of it like this: **healthy choices** are the opposite of **risk factors**.\nToo much salt, fat or sugar → **risk**.\nPlenty of fruit and vegetables, plus exercise → **prevention**.",
     "check2": {
      "question": "A child wants to lower the risk of heart disease. What should they do?",
      "options": [
