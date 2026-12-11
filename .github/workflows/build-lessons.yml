@@ -1,0 +1,43 @@
+# Writes each library chapter's lesson once (tools/build_lessons.py) on GitHub's servers, which can reach the live
+# site, and saves them into library/<book>/lessons.json. Run it from the Actions tab
+# (or `gh workflow run build-lessons.yml -f book=starters -f chapters=3`). Saves after each chapter, so a run that
+# stops can simply be run again. The review file for tutors is attached to the run (Artifacts).
+name: Build lessons
+on:
+  workflow_dispatch:
+    inputs:
+      book:
+        description: "Library book id, or 'starters' for the three P4 books, or 'all'"
+        default: starters
+      chapters:
+        description: "Only each book's first N chapters (0 = all)"
+        default: '0'
+      redo:
+        description: "Write the chosen chapters again (yes/no)"
+        default: 'no'
+permissions:
+  contents: write
+concurrency: build-lessons
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Write lessons
+        env:
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+          BOOK: ${{ inputs.book }}
+          CHAPTERS: ${{ inputs.chapters }}
+          REDO: ${{ inputs.redo }}
+        run: |
+          R=""; [ "$REDO" = "yes" ] && R="--redo"
+          python3 tools/build_lessons.py --book "$BOOK" --chapters "${CHAPTERS:-0}" $R
+          git config user.name "PrepBuddy lesson builder"; git config user.email "actions@users.noreply.github.com"
+          git add library
+          git diff --cached --quiet || { git commit -m "Lessons: $BOOK"; git pull --rebase -q origin main; git push -q origin HEAD:main; }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lessons-to-check
+          path: /tmp/prepbuddy-lessons-review-*.md
+          if-no-files-found: ignore

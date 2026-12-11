@@ -2947,6 +2947,11 @@ const backLabel = (book) => (backTo && backTo.name !== 'book' ? (backTo.name ===
    Explain → example → quick check, one idea at a time, then a summary and straight into practice.
    Each lesson is written once per chapter and kept on this device. */
 const lessonJobs = new Map();
+// 11 Dec 2026 (Philip): a library book's lessons are written once (tools/build_lessons.py), checked by tutors and
+// saved with the book in library/<book>/lessons.json. Every child gets that same lesson straight away, at no cost;
+// only a chapter without one is written on the device as before. Fetched once per book per session.
+const libLessonJobs = new Map();
+const libLessons = (id) => { if (!libLessonJobs.has(id)) libLessonJobs.set(id, fetch(`library/${id}/lessons.json`, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : {})).catch(() => ({}))); return libLessonJobs.get(id); };
 function getLesson(book, unit, fresh) {
   const key = `lesson:${book.id}:${unit.id}`;
   if (!fresh && lessonJobs.has(key)) return lessonJobs.get(key);
@@ -2954,7 +2959,12 @@ function getLesson(book, unit, fresh) {
     const text = await store.get(`text:${book.id}:${unit.id}`, '');
     const lg = langOf(text);
     // A lesson saved in another language than the chapter's (e.g. English for a Japanese book) is written again.
-    if (!fresh) { const have = await store.get(key, null); if (have && Array.isArray(have.steps) && have.steps.length && have.v >= 6 && (have.lang === lg || (!have.lang && lg !== 'fr' && lg !== 'ja'))) return have; }
+    const have = await store.get(key, null);
+    if (book.library) { const lib = (await libLessons(book.library))[unit.id];
+      if (lib && Array.isArray(lib.steps) && lib.steps.length && (lib.v || 0) >= 6) { // the book's own lesson (newer than this device's copy wins)
+        if (!have || have.from !== 'library' || (have.at || 0) < (lib.at || 0)) await store.set(key, lib);
+        return lib; } }
+    if (!fresh) { if (have && Array.isArray(have.steps) && have.steps.length && have.v >= 6 && (have.lang === lg || (!have.lang && lg !== 'fr' && lg !== 'ja'))) return have; }
     if (!text) throw new Error('This chapter’s text is missing on this device.');
     const l = await api('learn', { title: unit.title, text, kind: kindOfBook(book), lang: lg });
     if (!l || !Array.isArray(l.steps) || !l.steps.length) throw new Error('Buddy couldn’t put this lesson together. Please try again.');
