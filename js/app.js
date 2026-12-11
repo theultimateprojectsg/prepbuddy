@@ -983,7 +983,7 @@ async function chapterSkills(book, unit) {
     // 11 Dec 2026: the chapter's own "In this unit you will learn to:" list (what a child can do after its lesson)
     const goals = [], g = t.search(/you will learn to:?\s*\n/i);
     if (g >= 0) for (const l of t.slice(g).split('\n').slice(1)) { const m = l.match(/^\s*[-•]\s*(.{3,120})$/); if (m) goals.push(m[1].trim()); else if (goals.length || !l.trim()) break; if (goals.length >= 4) break; }
-    return { topic, skills, goals };
+    return { topic, skills, goals, readFirst: /(^|\n)Read first:/.test(t) };
   } catch (e) { return { topic: '', skills: [], goals: [] }; }
 }
 // 11 Dec 2026 (Philip): lesson topics at a glance. "Irregular verbs: went, saw, ate" -> bold "Irregular verbs" + chips;
@@ -1004,15 +1004,15 @@ function termsHTML(t) {
 const lessonMins = (n) => (n ? Math.max(5, n * 2) : LESSON_MIN);
 const lessonTime = (n) => (n ? PT(`About ${Math.max(5, n * 2)} minutes · ${n} steps, each with a quick check`, `大約 ${Math.max(5, n * 2)} 分鐘 · ${n} 個步驟，每步有小測`) : PT(`About ${LESSON_MIN} minutes`, `大約 ${LESSON_MIN} 分鐘`));
 // what the card lists: the ideas taught, not the "read the story first" step
-const coverSteps = (steps) => (steps || []).filter((x) => x && x.heading && !/^(read|reading)\b/i.test(String(x.heading).trim()));
+const coverSteps = (steps, readFirst) => (steps || []).filter((x, i) => x && x.heading && !(readFirst && i === 0) && !/^(read|reading)\b/i.test(String(x.heading).trim()));
 const coverHTML = (st) => { if (!st || !st.heading) return termsHTML(st);
   let room = 30 - String(st.heading).length; const ex = [];
-  for (const y of st.examples || []) { const t = String(y).trim(); if (t.length <= 12 && (!ex.length || t.length + 2 <= room)) { ex.push(t); room -= t.length + 2; } }
+  for (const y of st.examples || []) { const t = String(y).trim(); if (t.length <= 12 && (ex.length ? t.length + 2 <= room : t.length <= room + 4)) { ex.push(t); room -= t.length + 2; } }
   return `<b>${esc(st.heading)}</b>${ex.length ? `<span class="kqs">${ex.map((y) => `<mark class="kq">${esc(y)}</mark>`).join('')}</span>` : ''}`; };
 async function stepPreview(book, c, step) {
   const known = step.kind === 'review' ? { topic: '', skills: [] } : await chapterSkills(book, c.unit);
   const lessonSteps = step.kind === 'learn' ? (((l0) => (l0 && l0.v >= 6 ? l0.steps || [] : []))(await store.get(`lesson:${book.id}:${c.unit.id}`, null).catch(() => null))).filter((x) => x && x.heading) : [];
-  const lessonHeads = coverSteps(lessonSteps);
+  const lessonHeads = coverSteps(lessonSteps, known.readFirst);
   const dueN = step.kind === 'review' ? (await dueItems()).filter((x) => x.book.id === book.id && x.unit.id === c.unit.id).length : 0;
   return new Promise((resolve) => {
     const name = shortTitle(c.unit.title, true); // 10 Dec 2026 (Alicia): full chapter names, never cut
@@ -1052,7 +1052,7 @@ async function stepPreview(book, c, step) {
       </div></div>`;
     document.body.appendChild(box);
     // a lesson not written yet: Buddy starts on it now, and its steps fill "What we'll cover" when ready (Start opens it sooner too)
-    if (step.kind === 'learn' && !lessonHeads.length) getLesson(book, c.unit).then((l) => { const ol = box.querySelector('#unCover'); if (ol && l && l.steps) ol.innerHTML = coverSteps(l.steps).map((x) => `<li data-raw><div>${coverHTML(x)}</div></li>`).join(''); const tm = box.querySelector('#unTime'); if (tm) tm.textContent = `⏱ ${lessonMins(l.steps.length)} min`; })
+    if (step.kind === 'learn' && !lessonHeads.length) getLesson(book, c.unit).then((l) => { const ol = box.querySelector('#unCover'); if (ol && l && l.steps) ol.innerHTML = coverSteps(l.steps, known.readFirst).map((x) => `<li data-raw><div>${coverHTML(x)}</div></li>`).join(''); const tm = box.querySelector('#unTime'); if (tm) tm.textContent = `⏱ ${lessonMins(l.steps.length)} min`; })
       .catch(() => { const ol = box.querySelector('#unCover'); if (ol) ol.closest('.ln3-sec').remove(); });
     const done = (v) => { box.remove(); resolve(v); };
     box.querySelector('#unGo').onclick = () => done(true); box.querySelector('#unNo').onclick = () => done(false);
