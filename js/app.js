@@ -3124,12 +3124,12 @@ async function renderLearn(bookId, unitId, done) {
         ${(local.learned || {})[lsKey] ? '' : `<button class="btn ghost ln2-skip" id="lskip">${T('Skip: I understood it in class', '略過：上課時已明白')}</button>`}</div></section>`;
     } else if (R.k >= n) {
       body = `<section class="ln2-card ln2-end"><div class="ln2-strip">${pill}<b>${T('Lesson done', '完成課堂')}</b></div>
-        <div class="ln2-in"><div class="un3-say ln2-say"><span class="un3-b" aria-hidden="true">${buddySVG('done', 48)}</span><div class="un3-bub"><b>${T('Nice work!', '做得好！')}</b><span>${T('Now show what you know in a practice set.', '現在做一組練習，看看你學到多少。')}</span></div></div>
-        ${nChk ? `<div class="un3-stats ln2-stats"><div><b>${R.right} / ${nChk}</b><small>${T('checks right first time', '小測第一次答對')}</small></div><div><b>${n}</b><small>${T('steps done', '完成步驟')}</small></div></div>` : ''}
+        <div class="ln2-in"><div class="un3-say ln2-say"><span class="un3-b" aria-hidden="true">${buddySVG('done', 48)}</span><div class="un3-bub"><b>${T('Nice work!', '做得好！')}</b><span>${nChk ? T(`${R.right} of ${nChk} quick checks right first time.`, `${nChk} 條小測中第一次答對 ${R.right} 條。`) : T('You finished the lesson.', '你完成了這一課。')}</span></div></div>
+        ${L.summary.length ? `<div class="ln2-sum"><b>${T('Remember', '記住')}</b><ul>${L.summary.map((x) => `<li><i>✓</i><span>${tutorMd(x).replace(/^<p>|<\/p>$/g, '')}</span></li>`).join('')}</ul></div>` : ''}
+        <div class="ln2-tiles"><button class="ln2-tile" id="lnotes"><span aria-hidden="true">📝</span><b>${T('Revision notes', '溫習筆記')}</b><small>${T('One-page summary', '一頁重點')}</small></button><button class="ln2-tile" id="lcards"><span aria-hidden="true">🃏</span><b>${T('Flashcards', '閃卡')}</b><small>${T('Quick-fire recall', '快速記憶')}</small></button></div>
         <button class="btn primary ln2-go" id="practise">${T('Practice set', '做練習')} →</button>
-        <div class="ln2-two"><button class="btn ghost" id="lnotes">📝 ${T('Revision notes', '溫習筆記')}</button><button class="btn ghost" id="lcards">🃏 ${T('Flashcards', '閃卡')}</button></div>
         ${UX.words.length || UX.task ? `<div class="ln2-two">${UX.words.length ? `<button class="btn ghost" id="kwdict">${T('Key words dictation', '重點詞彙默書')}</button>` : ''}${UX.task ? `<button class="btn ghost" id="utask">✍️ ${T('Writing task', '寫作任務')}</button>` : ''}</div>` : ''}
-        <div class="ln2-two"><button class="btn ghost" id="again">↺ ${T('Again', '再上一次')}</button><button class="btn ghost" id="done">${T('Back', '返回')}</button></div></div></section>`;
+        <button class="btn ghost ln2-again" id="again">↺ ${T('Do this lesson again', '再上一次這一課')}</button></div></section>`;
     } else {
       const st = L.steps[R.k], c = st.check, p = R.picked[R.k];
       body = `<section class="ln2-card ln2-step"><div class="ln2-in">

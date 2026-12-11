@@ -6732,6 +6732,14 @@ mark.kq{background:#FFF0C2;color:#7A4E00;border:1px solid #F3D27A;border-radius:
 body.mode-lesson main.qpaper .qh-lv,body.mode-lesson main.qpaper .qh-type{display:none!important}
 /* 11 Dec 2026: Skip under Start on the lesson's Up next card */
 .un3 .un3-skip{margin-top:-4px;min-height:44px;font-size:14px}
+/* 11 Dec 2026 (Philip): Lesson done: notes and flashcards as two big tiles above Practice set */
+.ln2-tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%}
+.ln2-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:118px;padding:14px 10px;border-radius:18px;border:2px solid #E9D9A8;background:#fff;box-shadow:0 4px 0 #EFE2BC;font-family:var(--ui);color:var(--ink,#24306E);cursor:pointer;text-align:center}
+.ln2-tile>span{font-size:32px;line-height:1}
+.ln2-tile>b{font-size:16.5px;font-weight:700}
+.ln2-tile>small{font-size:12.5px;color:#7A6A3A;font-weight:500}
+.ln2-tile:active{transform:translateY(3px);box-shadow:0 1px 0 #EFE2BC}
+.ln2-again{width:100%}
 </style>
 </head>
 <body>
