@@ -995,7 +995,7 @@ function termsHTML(t) {
   if (ci > 1 && ci < 40) { head = rest.slice(0, ci).trim(); rest = rest.slice(ci + 1).trim();
     const items = rest.split(/,\s*|\s+and\s+/).map((y) => y.trim()).filter(Boolean);
     if (items.length >= 2 && items.every((y) => y.split(/\s+/).length <= 3)) { chips.unshift(...items); rest = ''; } }
-  const hi = (x) => String(x).split(/(\b\w+n['’]t\b|\b\w+\s…\?)/).map((y, i) => (i % 2 ? `<mark class="kq">${esc(y)}</mark>` : esc(y))).join(''); // highlight before escaping (esc turns ' into &#39;)
+  const hi = esc; // 11 Dec 2026 (Philip: "not consistently applied"): no guessing inside sentences; only examples become chips
   return `${head ? `<b>${esc(head)}</b>${rest ? ' ' : ''}` : ''}${rest ? `<span>${hi(rest)}</span>` : ''}${chips.length ? `<span class="kqs">${chips.slice(0, 5).map((y) => `<mark class="kq">${esc(y)}</mark>`).join('')}</span>` : ''}`;
 }
 async function stepPreview(book, c, step) {
@@ -1027,7 +1027,7 @@ async function stepPreview(book, c, step) {
     box.innerHTML = `<div class="cdlg upnext un3 un-${look[1]}" role="dialog" aria-modal="true" aria-labelledby="un-t">
       <div class="un3-strip">${pill}<span class="un3-up">${PT('Up next', '下一步')}</span>${starsOn() ? `<span class="un3-st">⭐ 1</span>` : ''}<button class="un-x" id="unNo" aria-label="${PT('Close', '關閉')}">✕</button></div>
       <div class="un3-body">
-        <div class="un3-say"><span class="un3-b" aria-hidden="true">${buddySVG('happy', 48)}</span><div class="un3-bub"><small class="un3-kind">${K[0]}</small><b id="un-t" data-raw>${esc(name)}</b><span>${say}</span></div></div>
+        <div class="un3-top"><div class="un3-tt"><span class="un3-tb" aria-hidden="true">${buddySVG('happy', 42)}</span><div><small class="un3-kind">${K[0]}</small><b id="un-t" data-raw>${esc(name)}</b></div></div><span class="un3-line">${say}</span></div>
         ${step.kind === 'learn' ? `<div class="un3-sk ln3-sec"><small>${PT('What we’ll cover', '會學甚麼')}</small><ol class="ln3-cover" id="unCover">${lessonHeads.length ? lessonHeads.map((h) => `<li data-raw><div>${termsHTML(h)}</div></li>`).join('') : `<li class="ln3-wait"><span class="dots"><i></i><i></i><i></i></span>${PT('Buddy is getting the lesson ready…', 'Buddy 正在準備課堂…')}</li>`}</ol></div>
         ${(known.goals || []).length ? `<div class="un3-sk ln3-sec ln3-after"><small>${PT('After this lesson, you can', '上完這一課，你會')}</small><ul>${known.goals.map((x) => `<li data-raw><div>${termsHTML(x.charAt(0).toUpperCase() + x.slice(1))}</div></li>`).join('')}</ul></div>` : ''}` : pills}
         ${step.kind !== 'learn' && known.skills.length ? `<div class="un3-sk"><small>${PT('In this chapter', '這一章會練')}</small><ul>${known.skills.map((k) => `<li data-raw>${esc(k)}</li>`).join('')}</ul></div>` : ''}
