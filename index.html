@@ -6746,6 +6746,11 @@ body.mode-lesson main.qpaper .qh-lv,body.mode-lesson main.qpaper .qh-type{displa
 .fbsheet .rx-b{display:inline-flex;flex:0 0 auto}
 .fbsheet .rx-t{font-size:15px;line-height:1.55;color:#24306E}.fbsheet .rx-t p{margin:0 0 6px}.fbsheet .rx-t p:last-child{margin:0}
 .fbsheet .rx-t strong,.fbsheet .rx-t b{color:#B4372B}
+/* 11 Dec 2026 (Philip: Skip cut off on a phone): Up next keeps Start / Skip pinned at the bottom; only the middle scrolls */
+.cdlg.upnext:has(> .un3-foot){overflow:hidden;display:flex;flex-direction:column}
+.cdlg.upnext > .un3-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.cdlg.upnext > .un3-foot{flex:none;display:flex;flex-direction:column;gap:8px;padding:10px 14px 14px;background:#FFF8E8;border-top:1px solid #F0E2BC}
+.cdlg.upnext > .un3-foot .un3-skip{margin-top:0}
 </style>
 </head>
 <body>

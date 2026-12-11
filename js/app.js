@@ -1048,6 +1048,7 @@ async function stepPreview(book, c, step) {
           : info.unlock ? `<p class="un2-unlock">🔓 ${info.unlock}</p>` : ''}
         ${quickOK ? `<div class="un3-mode" role="radiogroup" aria-label="${PT('Question types', '題目類型')}"><button type="button" role="radio" data-umode="q" aria-checked="${!!local.quickMcq}" class="${local.quickMcq ? 'on' : ''}">⚡ ${PT('Quick · multiple choice', '快速 · 選擇題')}</button><button type="button" role="radio" data-umode="m" aria-checked="${!local.quickMcq}" class="${local.quickMcq ? '' : 'on'}">✏️ ${PT('Full mix', '全部題型')}</button></div>
         <p class="un3-mnote" ${local.quickMcq ? '' : 'hidden'}>${PT('Great for a quick review. Written questions are needed to reach Strong.', '適合快速溫習。要達到「掌握」需要做文字題。')}</p>` : ''}
+      </div><div class="un3-foot">
         <button class="btn" id="unGo">${step.kind === 'learn' ? PT('Start the lesson', '開始上課') : PT('Start', '開始')} →</button>
         ${step.kind === 'learn' && !(local.learned || {})[`${book.id}:${c.unit.id}`] ? `<button class="btn ghost un3-skip" id="unSkip">${PT('Skip: I understood it in class', '略過：上課時已明白')}</button>` : ''}
       </div></div>`;
