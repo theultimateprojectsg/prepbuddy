@@ -1049,6 +1049,7 @@ async function stepPreview(book, c, step) {
         ${quickOK ? `<div class="un3-mode" role="radiogroup" aria-label="${PT('Question types', '題目類型')}"><button type="button" role="radio" data-umode="q" aria-checked="${!!local.quickMcq}" class="${local.quickMcq ? 'on' : ''}">⚡ ${PT('Quick · multiple choice', '快速 · 選擇題')}</button><button type="button" role="radio" data-umode="m" aria-checked="${!local.quickMcq}" class="${local.quickMcq ? '' : 'on'}">✏️ ${PT('Full mix', '全部題型')}</button></div>
         <p class="un3-mnote" ${local.quickMcq ? '' : 'hidden'}>${PT('Great for a quick review. Written questions are needed to reach Strong.', '適合快速溫習。要達到「掌握」需要做文字題。')}</p>` : ''}
         <button class="btn" id="unGo">${step.kind === 'learn' ? PT('Start the lesson', '開始上課') : PT('Start', '開始')} →</button>
+        ${step.kind === 'learn' && !(local.learned || {})[`${book.id}:${c.unit.id}`] ? `<button class="btn ghost un3-skip" id="unSkip">${PT('Skip: I understood it in class', '略過：上課時已明白')}</button>` : ''}
       </div></div>`;
     document.body.appendChild(box);
     // a lesson not written yet: Buddy starts on it now, and its steps fill "What we'll cover" when ready (Start opens it sooner too)
@@ -1056,6 +1057,8 @@ async function stepPreview(book, c, step) {
       .catch(() => { const ol = box.querySelector('#unCover'); if (ol) ol.closest('.ln3-sec').remove(); });
     const done = (v) => { box.remove(); resolve(v); };
     box.querySelector('#unGo').onclick = () => done(true); box.querySelector('#unNo').onclick = () => done(false);
+    // 11 Dec 2026 (Philip): no separate lesson start page: Skip lives here. Practice comes next; the lesson comes back if a set goes under 70%
+    { const sk = box.querySelector('#unSkip'); if (sk) sk.onclick = () => { local.lessonSkip = local.lessonSkip || {}; local.lessonSkip[`${book.id}:${c.unit.id}`] = Date.now(); saveLocal(); done(false); go({ ...view }); }; }
     box.querySelectorAll('[data-umode]').forEach((b) => (b.onclick = () => { local.quickMcq = b.dataset.umode === 'q'; saveLocal(); box.querySelectorAll('[data-umode]').forEach((x) => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-checked', String(on)); }); const nt = box.querySelector('.un3-mnote'); if (nt) nt.hidden = !local.quickMcq; }));
     box.onclick = (e) => { if (e.target === box) done(false); };
     setTimeout(() => { const g = box.querySelector('#unGo'); if (g) g.focus(); }, 50);
@@ -1074,7 +1077,7 @@ function startLessonSession(book, unit, L) {
   (L.steps || []).forEach((st, k) => { lead += lessonLeadHTML(st); const c = st.check;
     if (c && Array.isArray(c.options) && c.options.length >= 2) { qs.push({ id: `lesson:${book.id}:${unit.id}:${k}`, type: 'mcq', stem: c.question, options: c.options.slice(0, 4), correct_option: 'ABCD'[c.answer] || 'A', explanation: c.why || '', level: 2, section: unit.title, lead, lessonStep: k }); lead = ''; } });
   if (lead && qs.length) qs[qs.length - 1].lead += lead;
-  if (!qs.length) return go({ name: 'learn', bookId: book.id, unitId: unit.id });
+  if (!qs.length) return false; // no quick checks: the lesson page shows it step by step
   S = newSession({ mode: 'lesson', book, unit, title: PT(`Lesson · ${shortTitle(unit.title)}`, `課堂 · ${shortTitle(unit.title)}`), qs, target: qs.length });
   renderQuestion();
 }
@@ -3037,6 +3040,8 @@ async function renderLearn(bookId, unitId, done) {
     return;
   }
   if (view !== myView) return;
+  // 11 Dec 2026 (Philip: "I don't get the value of the lesson start page"): Start on Up next goes straight into step 1
+  if (done == null && startLessonSession(book, unit, L) !== false) return;
   const UX = book.kind === 'language' || kindOfBook(book) === 'language' ? unitExtras(await store.get(`text:${bookId}:${unitId}`, '')) : { words: [], task: '' };
   const lsKey = `${bookId}:${unitId}`;
   const saved = (local.lessonAt || {})[lsKey];
@@ -3121,9 +3126,8 @@ async function renderLearn(bookId, unitId, done) {
       body = `<section class="ln2-card ln2-end"><div class="ln2-strip">${pill}<b>${T('Lesson done', '完成課堂')}</b></div>
         <div class="ln2-in"><div class="un3-say ln2-say"><span class="un3-b" aria-hidden="true">${buddySVG('done', 48)}</span><div class="un3-bub"><b>${T('Nice work!', '做得好！')}</b><span>${T('Now show what you know in a practice set.', '現在做一組練習，看看你學到多少。')}</span></div></div>
         ${nChk ? `<div class="un3-stats ln2-stats"><div><b>${R.right} / ${nChk}</b><small>${T('checks right first time', '小測第一次答對')}</small></div><div><b>${n}</b><small>${T('steps done', '完成步驟')}</small></div></div>` : ''}
-        ${L.summary.length ? `<div class="ln2-sum"><b>${T('Remember', '記住')}</b><ul>${L.summary.map((x) => `<li><i>✓</i><span>${tutorMd(x).replace(/^<p>|<\/p>$/g, '')}</span></li>`).join('')}</ul></div>` : ''}
-        ${UX.words.length ? `<div class="ln2-sum ln2-kw"><b>${T('Key words', '重點詞彙')}</b><ul>${UX.words.map((x) => `<li><i>•</i><span><b>${esc(x.w)}</b>${x.m ? ` · ${esc(x.m)}` : ''}</span></li>`).join('')}</ul></div>` : ''}
         <button class="btn primary ln2-go" id="practise">${T('Practice set', '做練習')} →</button>
+        <div class="ln2-two"><button class="btn ghost" id="lnotes">📝 ${T('Revision notes', '溫習筆記')}</button><button class="btn ghost" id="lcards">🃏 ${T('Flashcards', '閃卡')}</button></div>
         ${UX.words.length || UX.task ? `<div class="ln2-two">${UX.words.length ? `<button class="btn ghost" id="kwdict">${T('Key words dictation', '重點詞彙默書')}</button>` : ''}${UX.task ? `<button class="btn ghost" id="utask">✍️ ${T('Writing task', '寫作任務')}</button>` : ''}</div>` : ''}
         <div class="ln2-two"><button class="btn ghost" id="again">↺ ${T('Again', '再上一次')}</button><button class="btn ghost" id="done">${T('Back', '返回')}</button></div></div></section>`;
     } else {
@@ -3165,7 +3169,9 @@ async function renderLearn(bookId, unitId, done) {
     on('lskip', () => { local.lessonSkip = local.lessonSkip || {}; local.lessonSkip[lsKey] = Date.now(); saveLocal(); go({ name: 'home' }); }); // 11 Dec 2026: practice comes next; the lesson comes back if a set goes under 70%
     on('prev', () => { R.k--; draw(); });
     on('next', () => { R.k++; if (R.k >= n) finish(); draw(); });
-    on('again', () => { R.k = 0; R.picked = {}; R.right = 0; draw(); });
+    on('again', () => { if (startLessonSession(book, unit, L) !== false) return; R.k = 0; R.picked = {}; R.right = 0; draw(); });
+    on('lnotes', () => { pick = { bookId, ids: new Set([unitId]), open: new Set() }; go({ name: 'notes', bookId }); });
+    on('lcards', () => { pick = { bookId, ids: new Set([unitId]), open: new Set() }; go({ name: 'cards', bookId }); });
     on('done', () => leaveTo(bookId));
     on('kwdict', () => keyWordsDictation(book, unit, UX.words));
     on('utask', () => unitWritingTask(book, unit, UX.task));
