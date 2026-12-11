@@ -33,7 +33,8 @@
      ],
      "answer": 2,
      "why": "Scientists make a prediction first, then test it, then record and conclude."
-    }
+    },
+    "again2": "Think of it like a weather forecast before a picnic.\n**Prediction** = what you think will happen, said before the test.\n**Result** = what you actually measure afterwards.\nSo \"I think it will rain because the sky is grey\" is a prediction."
    },
    {
     "heading": "Fair tests",
@@ -66,7 +67,8 @@
      ],
      "answer": 2,
      "why": "The floor surface is the one thing Sam changes on purpose; the height and ball stay the same."
-    }
+    },
+    "again2": "Think of it like baking a cake with a fair test in mind.\n**Only one** thing gets changed, such as the sugar.\n**Everything else** stays the same, such as the oven, the time and the tin.\nThen any change in the cake can be blamed on the sugar alone."
    },
    {
     "heading": "Repeat and average",
@@ -99,7 +101,8 @@
      ],
      "answer": 2,
      "why": "40 + 46 + 43 = 129, and 129 ÷ 3 = 43 cm, so the answer is 43 cm; 44 cm is wrong."
-    }
+    },
+    "again2": "Think of it like a basketball player's free throws.\n**One shot** can be lucky or unlucky.\n**Try 1 + Try 2 + Try 3** = total, then **total ÷ 3** = average.\nThe average tells you how good the player really is."
    },
    {
     "heading": "Science can change",
@@ -132,7 +135,8 @@
      ],
      "answer": 1,
      "why": "Evidence is measured facts that show whether an idea is true; telescope measurements are such facts."
-    }
+    },
+    "again2": "Think of it like a detective changing the suspect.\n**Old idea** = the first suspect you believed.\n**Evidence** = new clues, such as fingerprints.\nWhen the clues point somewhere else, a good detective **changes their idea** and follows the new clues."
    },
    {
     "heading": "The design cycle",
@@ -165,7 +169,8 @@
      ],
      "answer": 1,
      "why": "Testing the model and then making it better is the test and improve step."
-    }
+    },
+    "again2": "Think of it like building a sandcastle and making it better.\n**Step 1:** Find the problem (the tower keeps falling).\n**Step 2:** Make a design, test it, and see where it breaks.\n**Step 3:** Improve it, then go round the cycle again."
    },
    {
     "heading": "Common mix-ups",
@@ -198,7 +203,8 @@
      ],
      "answer": 1,
      "why": "Only the surface changes; the car and ramp are kept the same, so the test is fair."
-    }
+    },
+    "again2": "Think of it like a science team that checks every part of a fair race.\n**Count the changes:** if you changed two things, the test is not fair.\n**Fix it:** change only one thing and keep the rest the same.\n**Remember:** a design is never finished after the first try, so keep testing and improving."
    }
   ],
   "summary": [
@@ -210,7 +216,7 @@
   ],
   "v": 6,
   "lang": "en",
-  "at": 1796969179701,
+  "at": 1796969718986,
   "checked": false,
   "from": "library"
  },
@@ -248,7 +254,8 @@
      ],
      "answer": 2,
      "why": "A germ is a tiny living thing that can cause disease; a symptom is a sign of illness, a vaccine helps protect us, and a vector is an animal that carries germs."
-    }
+    },
+    "again2": "Think of **germs** as **tiny hitchhikers**, too small to see.\nThey ride on a sneeze or on your hands.\nSo a **germ** is a tiny living thing that can make you ill."
    },
    {
     "heading": "Symptoms of illness",
@@ -281,7 +288,8 @@
      ],
      "answer": 0,
      "why": "High fever, headache and rash are symptoms listed for dengue fever."
-    }
+    },
+    "again2": "Think of a **symptom** as a **smoke alarm** in your body.\nIt beeps to tell you something is wrong.\nSo a **symptom** is a sign that you are ill, such as a fever or a rash."
    },
    {
     "heading": "Ways germs spread",
@@ -314,7 +322,8 @@
      ],
      "answer": 0,
      "why": "Flu spreads through droplets from sneezing, coughing or talking; cholera spreads through food and water, dengue through mosquitoes and hepatitis B through blood."
-    }
+    },
+    "again2": "Think of spreading germs like **passing a ball**.\nDroplets fly through the air, contact passes them by touch, and a **vector** carries them like a bus.\nSo each way moves germs from one person to another in its own route."
    },
    {
     "heading": "Food, water and blood",
@@ -347,7 +356,8 @@
      ],
      "answer": 0,
      "why": "Sharing a razor can pass blood, so germs such as hepatitis B can spread through blood."
-    }
+    },
+    "again2": "Think of a **water tap** that carries germs.\nIf the water or food is dirty, germs go into your mouth.\nSo **cholera** spreads through **food and water**, and **hepatitis B** spreads through **blood**."
    },
    {
     "heading": "Stopping germs",
@@ -380,7 +390,8 @@
      ],
      "answer": 0,
      "why": "Wash your hands before eating and after using the toilet to remove germs."
-    }
+    },
+    "again2": "Think of **soap** as a magnet for germs.\nIt grabs them and washing rinses them away.\nSo use **liquid soap** and wash for **at least 20 seconds**, especially before eating."
    },
    {
     "heading": "Stopping mosquitoes",
@@ -413,7 +424,8 @@
      ],
      "answer": 0,
      "why": "Clearing standing water stops mosquitoes breeding, and repellent stops bites, so both stop dengue spreading."
-    }
+    },
+    "again2": "Think of a **can of water** as a swimming pool for baby mosquitoes.\nEmpty it and the babies have nowhere to grow.\nSo emptying standing water means **fewer mosquitoes** and less dengue."
    },
    {
     "heading": "Science fights disease",
@@ -446,7 +458,8 @@
      ],
      "answer": 0,
      "why": "Biosecurity means keeping germs under control, such as testing people and wearing masks during an outbreak."
-    }
+    },
+    "again2": "Think of **biosecurity** as a **school fire drill** for germs.\nEveryone works together to keep the danger under control.\nSo **vaccines**, tests and masks protect the whole community."
    }
   ],
   "summary": [
@@ -458,7 +471,7 @@
   ],
   "v": 6,
   "lang": "en",
-  "at": 1796969179701,
+  "at": 1796969722119,
   "checked": false,
   "from": "library"
  },
@@ -496,7 +509,8 @@
      ],
      "answer": 2,
      "why": "Heart disease is not caused by germs, so it cannot spread; the other statements describe communicable diseases or wrong ideas."
-    }
+    },
+    "again2": "Think of it like a **germ test**: ask one question.\n**Does a germ cause it?**\nNo germ → **cannot spread**, so it is **non-communicable** (like diabetes)."
    },
    {
     "heading": "Four common examples",
@@ -529,7 +543,8 @@
      ],
      "answer": 0,
      "why": "This is the description of heart disease, which affects the heart and blood vessels."
-    }
+    },
+    "again2": "Think of it like a **symptom detective**: look for the clue pattern.\n**Thirsty + toilet often + tired** → **diabetes**.\n**Chest pain + out of breath** → **heart disease**.\nMatch the clues to the disease, not the other way round."
    },
    {
     "heading": "High blood pressure has no symptoms",
@@ -562,7 +577,8 @@
      ],
      "answer": 1,
      "why": "Health checks find problems early, which matters most when there are no symptoms."
-    }
+    },
+    "again2": "Think of it like a **car's warning light** that stays off until it is too late.\nHigh blood pressure often gives **no warning light**.\nSo a **regular check** is how you find it early."
    },
    {
     "heading": "Main risk factors",
@@ -595,7 +611,8 @@
      ],
      "answer": 1,
      "why": "Drinking too much alcohol raises the risk of non-communicable diseases; the other habits help protect your health."
-    }
+    },
+    "again2": "Think of it like a **dangerous path**.\nEach risk factor (smoking, too much salt, too little exercise) **adds a step** toward disease.\nSmoking adds a step; eating fruit takes steps away."
    },
    {
     "heading": "Healthy habits that prevent disease",
@@ -628,7 +645,8 @@
      ],
      "answer": 1,
      "why": "A balanced diet and daily exercise are the healthy habits that help prevent heart disease."
-    }
+    },
+    "again2": "Think of it like a **healthy recipe**: good ingredients protect you.\n**Helpful:** fruit, vegetables, 60 minutes of exercise.\n**Harmful:** salty snacks, sugary drinks, smoking.\nChoose the helpful ingredients to prevent disease."
    }
   ],
   "summary": [
@@ -640,7 +658,7 @@
   ],
   "v": 6,
   "lang": "en",
-  "at": 1796969179701,
+  "at": 1796969724783,
   "checked": false,
   "from": "library"
  }

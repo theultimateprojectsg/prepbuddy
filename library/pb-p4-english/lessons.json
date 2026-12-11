@@ -33,7 +33,8 @@
      ],
      "answer": 1,
      "why": "'Saw' is the past form of 'see'."
-    }
+    },
+    "again2": "Think of it like a **time machine** that sends the verb back.\n**Ask:** did it happen yesterday or long ago?\n**If yes,** change the verb, e.g. **go → went**, **see → saw**."
    },
    {
     "heading": "Regular verbs add -ed",
@@ -66,7 +67,8 @@
      ],
      "answer": 0,
      "why": "'Live' ends in -e, so we add only -d: lived."
-    }
+    },
+    "again2": "Think of it like a **recipe card** for adding -ed.\n**Ends in -e:** add **-d** (live → lived).\n**Short verb, one vowel + one consonant:** double the last letter, then add **-ed** (stop → stopped)."
    },
    {
     "heading": "Irregular verbs",
@@ -99,7 +101,8 @@
      ],
      "answer": 2,
      "why": "'Eat' is irregular and its past form is 'ate'."
-    }
+    },
+    "again2": "Think of it like a **memory trick**: say the three forms as a chant.\n**buy → bought**, **eat → ate**, **go → went**\nSay the chant out loud three times and the words will stick."
    },
    {
     "heading": "Negatives with didn't",
@@ -132,7 +135,8 @@
      ],
      "answer": 1,
      "why": "After didn't use the base verb 'see'."
-    }
+    },
+    "again2": "Think of it like **a sandwich with two slices**.\n**Slice 1:** didn't (always the same)\n**Filling:** the base verb (e.g. eat, see, go)\nSo: didn't + **eat** = didn't eat, never didn't ate."
    },
    {
     "heading": "Questions with Did",
@@ -165,7 +169,8 @@
      ],
      "answer": 1,
      "why": "After 'Did' use the base verb 'go'."
-    }
+    },
+    "again2": "Think of **Did** as a **question starter**, like a door that opens the question.\n**Did + subject + base verb?**\nExample: **Did** they **go** home? (not went, not gone)"
    },
    {
     "heading": "Was and were",
@@ -198,7 +203,8 @@
      ],
      "answer": 2,
      "why": "'He' takes 'was' in the past."
-    }
+    },
+    "again2": "Think of it like a **pair of shoes** again, but with a new picture.\n**I, he, she, it** wear **was** (one shoe)\n**you, we, they** wear **were** (the pair of two)\nExample: **He was** happy. **They were** happy."
    }
   ],
   "summary": [
@@ -210,7 +216,7 @@
   ],
   "v": 6,
   "lang": "en",
-  "at": 1796969179701,
+  "at": 1796969697218,
   "checked": false,
   "from": "library"
  },
@@ -248,7 +254,8 @@
      ],
      "answer": 1,
      "why": "\"is reading\" with \"now\" shows an action happening at this moment, so it is the present continuous."
-    }
+    },
+    "again2": "Think of it like this:\n**Right now** = a photo, like a camera snapping one moment.\n**Every day** = a film, the same thing played again and again.\nSo \"is sitting\" (**is + -ing**) is the photo, and \"gets up\" is the film."
    },
    {
     "heading": "Simple present for habits",
@@ -281,7 +288,8 @@
      ],
      "answer": 1,
      "why": "\"My brother\" is one person (he), so the habit verb takes -s: plays."
-    }
+    },
+    "again2": "Try this memory trick:\n**he / she / it** → the verb gets an **s** (like a little tail).\nExample: **She** go**es** to school. The **s** tells you it is a habit.\nWith **my brother**, **my sister**, **my dad**, the **s** goes on the verb too."
    },
    {
     "heading": "Adverbs of frequency",
@@ -314,7 +322,8 @@
      ],
      "answer": 0,
      "why": "After \"are\", the adverb \"often\" goes after the verb \"are\"."
-    }
+    },
+    "again2": "Think of the adverb as a **guest standing next to the action**:\n\"We **often** play.\" (the guest stands before the action word)\nBut with **is / am / are**, the guest waits **after** them: \"We **are often** late.\"\nTip: a quick check is to read the sentence aloud and see if it sounds natural."
    },
    {
     "heading": "Present continuous for now",
@@ -347,7 +356,8 @@
      ],
      "answer": 1,
      "why": "\"Listen!\" shows it is happening now, so use is + crying (the -ing form)."
-    }
+    },
+    "again2": "Try this memory trick:\n**am / is / are** + **-ing** = right now.\nExample: **I** am **eat**ing → **I am eating** (now).\nAsk: Is it happening at this moment? If yes, use am/is/are + -ing."
    },
    {
     "heading": "Spelling the -ing form",
@@ -380,7 +390,8 @@
      ],
      "answer": 0,
      "why": "\"write\" ends in silent e, so drop the e and add -ing to get writing."
-    }
+    },
+    "again2": "Spelling in three quick steps:\n**make** → drop the e → **mak** + ing = **making**\n**run** → one vowel + one consonant → double it → **runn** + ing = **running**\n**read** → two vowels → just add -ing → **reading**\nSay the rule out loud before you write the word."
    },
    {
     "heading": "Simple present or continuous?",
@@ -413,7 +424,8 @@
      ],
      "answer": 1,
      "why": "\"Listen!\" shows something happening now, so use the present continuous: is singing."
-    }
+    },
+    "again2": "Think of it like a **signal word** in a sentence:\n**every morning / always / usually** = a routine, so use the simple present (I **eat**).\n**now / Look! / at the moment** = happening this minute, so use the present continuous (I **am eating**).\nFind the signal word first, then pick the tense."
    }
   ],
   "summary": [
@@ -425,7 +437,7 @@
   ],
   "v": 6,
   "lang": "en",
-  "at": 1796969179701,
+  "at": 1796969702294,
   "checked": false,
   "from": "library"
  },
@@ -463,7 +475,8 @@
      ],
      "answer": 1,
      "why": "Is going to play shows a future plan, while the other sentences are about the present or past."
-    }
+    },
+    "again2": "Think of **going to** and **will** as two different kinds of future.\n**Going to** = a plan you already made, like a bus ticket you already bought.\n**Will** = a decision, guess or offer made in the moment. You've got this!"
    },
    {
     "heading": "Going to for plans",
@@ -496,7 +509,8 @@
      ],
      "answer": 1,
      "why": "With we, use are, and the base verb have stays the same."
-    }
+    },
+    "again2": "Think of **am / is / are + going to** as a three-piece sandwich.\n**Piece 1:** am, is or are (I am, he is, we are).\n**Piece 2:** going to.\n**Piece 3:** the base verb (have, visit, play). Keep it plain, with no -s or -ed."
    },
    {
     "heading": "Will for guesses and offers",
@@ -529,7 +543,8 @@
      ],
      "answer": 0,
      "why": "I think it will rain is a guess, and will is followed by the base verb rain."
-    }
+    },
+    "again2": "Think of **will** as a helping hand, a promise, or a crystal ball.\n**Offer:** I will help you.\n**Promise:** I will call you tonight.\n**Guess:** I think it will rain. Each time, add the base verb after will."
    },
    {
     "heading": "Choosing going to or will",
@@ -562,7 +577,8 @@
      ],
      "answer": 1,
      "why": "Maybe shows a guess about the future, so will is correct."
-    }
+    },
+    "again2": "Use a quick two-question test.\n**Question 1:** Did I already plan it, or can I already see the sign? → **going to**.\n**Question 2:** Am I deciding right now, or guessing? → **will**.\nExample: Clouds are dark, so it **is going to** rain."
    },
    {
     "heading": "Negatives and questions",
@@ -595,7 +611,8 @@
      ],
      "answer": 0,
      "why": "For going to questions, move are to the front: Are you going to buy...?"
-    }
+    },
+    "again2": "Use this memory trick: **won't** is the short form of **will not**.\n**Question:** Will you come? → Answer: **Yes, I will.** or **No, I won't.**\nFor going to, the negative is simply **isn't / aren't**: She **isn't** going to join."
    }
   ],
   "summary": [
@@ -607,7 +624,7 @@
   ],
   "v": 6,
   "lang": "en",
-  "at": 1796969179701,
+  "at": 1796969705511,
   "checked": false,
   "from": "library"
  }

@@ -33,7 +33,8 @@
      ],
      "answer": 1,
      "why": "Times 10 adds one zero, so 45 becomes 450."
-    }
+    },
+    "again2": "Think of it like **a box of 10 pencils**: 13 × 10 means 10 boxes of 13.\nWrite the number, then **add a zero** on the right: 13 → **130**.\nThe digits move one place to the left, and the zero fills the ones place."
    },
    {
     "heading": "Column form for 2-digit numbers",
@@ -66,7 +67,8 @@
      ],
      "answer": 1,
      "why": "8 × 4 = 32, so write 2 and carry 3."
-    }
+    },
+    "again2": "Think of it like **making bundles of ten** with straws.\n8 × 4 is 4 bundles of 8 straws; count them up: 8, 16, 24, 32.\nWrite the **ones digit** down and **carry the tens** to the next column."
    },
    {
     "heading": "3-digit by 2-digit",
@@ -99,7 +101,8 @@
      ],
      "answer": 0,
      "why": "Times 10 adds one zero to the end, so 302 becomes 3020."
-    }
+    },
+    "again2": "Think of it like **a shop with a 10-yuan price tag**: each item costs 10 times more.\nSo 124 × 10 is 124 with a zero on the end: **1240**.\nThe **zero** always goes on the end, never in the middle."
    },
    {
     "heading": "Watch the zero in the middle",
@@ -132,7 +135,8 @@
      ],
      "answer": 1,
      "why": "4 × 25 = 100, another pair that makes a round number."
-    }
+    },
+    "again2": "Think of it like **two friends holding hands**: 2 and 5 make **10**.\nSo 2 × 5 = 10 and 4 × 25 = **100** (four 25s make 100).\nFind the pair that makes a round number first."
    },
    {
     "heading": "Change the order to make it easy",
@@ -165,7 +169,8 @@
      ],
      "answer": 1,
      "why": "5 × 2 = 10, which makes the rest easy: 37 × 10 = 370."
-    }
+    },
+    "again2": "Think of it like **packing eggs into trays of 25**.\n4 trays of 25 eggs = 100 eggs.\nSo in 25 × 53 × 4, do **25 × 4 = 100** first, then **53 × 100 = 5300**."
    },
    {
     "heading": "Estimate to check",
@@ -198,7 +203,8 @@
      ],
      "answer": 0,
      "why": "Round 71 to 70 and 29 to 30, then 70 × 30 = 2100."
-    }
+    },
+    "again2": "Think of it like **rounding prices to the nearest 10 dollars** when shopping in your head.\n71 is about **70** (nearest ten), and 29 is about **30**.\nThen **70 × 30 = 2100**, which is close to the exact answer."
    }
   ],
   "summary": [
@@ -210,7 +216,7 @@
   ],
   "v": 6,
   "lang": "en",
-  "at": 1796969179701,
+  "at": 1796969708575,
   "checked": false,
   "from": "library"
  },
@@ -248,7 +254,8 @@
      ],
      "answer": 2,
      "why": "The quotient is the answer to the division, which is 12."
-    }
+    },
+    "again2": "Think of it like a **name tag**: in 156 ÷ 12 = 13, the number after the ÷ sign is the **divisor** (12).\n- **Divisor** = the number after ÷, the group size.\n- **Dividend** = the number before ÷, the total.\n- **Quotient** = the answer after =."
    },
    {
     "heading": "Quotient and remainder",
@@ -281,7 +288,8 @@
      ],
      "answer": 1,
      "why": "15 × 2 = 30, and 40 − 30 = 10 ... check: 15 × 2 = 30 leaves 10, so the answer is 2 R 10, which is option A."
-    }
+    },
+    "again2": "Think of it like **sharing 50 biscuits into bags of 12**.\n- Fill **4 bags**: 4 × 12 = 48 biscuits.\n- **Leftover** = 50 − 48 = 2 biscuits, the **remainder**.\n- Remember: the remainder must be **smaller than 12**, or you could fill another bag."
    },
    {
     "heading": "Two-digit divisor, estimate first",
@@ -314,7 +322,8 @@
      ],
      "answer": 0,
      "why": "31 is close to 30, and 96 ÷ 30 is about 3."
-    }
+    },
+    "again2": "Think of it like **a quick shopping trip**: 18 is about 20, so 75 ÷ 20 is about 4 bags.\n- **Round** the divisor first to an easy number.\n- Work out the rough answer in your head.\n- Then **check** with the exact times table: 18 × 4 = 72, which is close to 75."
    },
    {
     "heading": "Three-digit dividend, step by step",
@@ -347,7 +356,8 @@
      ],
      "answer": 1,
      "why": "The third digit of 630 is 0, so you bring down the 0 to make 280."
-    }
+    },
+    "again2": "Think of it like **reading a sentence one word at a time**.\n- Look at the first two digits of 468: **46**.\n- 46 ÷ 18 gives **2** (36 fits), so write 2 above the 6.\n- Then **bring down** the 8 and repeat: 108 ÷ 18 = 6."
    },
    {
     "heading": "When the first two digits are too small",
@@ -380,7 +390,8 @@
      ],
      "answer": 1,
      "why": "15 is smaller than 27, so you must use all three digits, 153."
-    }
+    },
+    "again2": "Think of it like **filling a box that is too big**: 24 sweets cannot fill one box of 32.\n- **Too small**: 24 is less than 32, so you cannot start yet.\n- **Take one more digit**: use 245, which is bigger than 32.\n- Now you can fill full groups of 32."
    },
    {
     "heading": "Check by multiplying",
@@ -413,7 +424,8 @@
      ],
      "answer": 0,
      "why": "quotient × divisor + remainder = dividend, so 2 × 15 + 10 = 40."
-    }
+    },
+    "again2": "Think of it like **putting the sweets back into the bag** after you count them.\n- Multiply the **quotient** by the **divisor**: 4 × 12 = 48.\n- Add the **remainder**: 48 + 2 = 50.\n- If you get back the **dividend**, your division is correct."
    }
   ],
   "summary": [
@@ -425,7 +437,7 @@
   ],
   "v": 6,
   "lang": "en",
-  "at": 1796969179701,
+  "at": 1796969712161,
   "checked": false,
   "from": "library"
  },
@@ -463,7 +475,8 @@
      ],
      "answer": 1,
      "why": "40 ÷ 3 = 13 R 1, so there is a remainder and 40 is not divisible by 3."
-    }
+    },
+    "again2": "Think of it like **sharing biscuits into equal bags**.\n**Count the biscuits and split them into 3 bags.**\n**If some biscuits are left outside the bags, the number is NOT divisible by 3.**\nFor 50: 16 in each bag, and **2 left over**."
    },
    {
     "heading": "Odd and even numbers",
@@ -496,7 +509,8 @@
      ],
      "answer": 3,
      "why": "10 divides by 2 with no remainder, so it is even."
-    }
+    },
+    "again2": "Think of it like **pairing shoes**.\n**Every shoe has a partner: even, nothing left.**\n**One shoe has no partner: odd.**\nSo **the ones digit tells you**: 0, 2, 4, 6 or 8 means even."
    },
    {
     "heading": "Test for 2 and 5",
@@ -529,7 +543,8 @@
      ],
      "answer": 1,
      "why": "738 ends in 8, which is an even digit, so it is divisible by 2."
-    }
+    },
+    "again2": "Use a **memory trick**: the last digit is the key.\n**Last digit 0, 2, 4, 6 or 8 → divisible by 2.**\n**Last digit 0 or 5 → divisible by 5.**\nFor 738, the last digit is **8**, so it passes the test for 2."
    },
    {
     "heading": "Test for 10",
@@ -562,7 +577,8 @@
      ],
      "answer": 0,
      "why": "1250 ends in 0, so it is divisible by 10."
-    }
+    },
+    "again2": "Think of it like a **ten-pack of stickers**.\n**A number divisible by 10 is made of whole tens, with no single ones left.**\n**So the ones digit must be 0.**\nFor 1250, the last digit is **0**, so it works."
    },
    {
     "heading": "Test for 3",
@@ -595,7 +611,8 @@
      ],
      "answer": 0,
      "why": "9 + 6 = 15, and 15 is divisible by 3, so 96 is divisible by 3."
-    }
+    },
+    "again2": "Try a **new example** with the digits added up.\n**Step 1: 9 + 6 = 15.**\n**Step 2: 15 is in the 3 times table (3 × 5), so yes.**\nSo **96 is divisible by 3**, even though the ones digit is 6."
    },
    {
     "heading": "Using more than one test",
@@ -628,7 +645,8 @@
      ],
      "answer": 0,
      "why": "355 ends in 5, so it is divisible by 5. Odd numbers can still be divisible by 5."
-    }
+    },
+    "again2": "Check each rule **separately**, like ticking a checklist.\n**Tick 1: last digit is 0 → divisible by 10, 5 and 2.**\n**Tick 2: add the digits 4 + 8 + 0 = 12 → 12 is divisible by 3.**\nAll ticks done, so **480 is divisible by 3**."
    }
   ],
   "summary": [
@@ -640,7 +658,7 @@
   ],
   "v": 6,
   "lang": "en",
-  "at": 1796969179701,
+  "at": 1796969715685,
   "checked": false,
   "from": "library"
  }
