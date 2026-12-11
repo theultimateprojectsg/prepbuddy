@@ -15,6 +15,9 @@ on:
       redo:
         description: "Write the chosen chapters again (yes/no)"
         default: 'no'
+      fill:
+        description: "Only add the third explanation to lessons already written (yes/no)"
+        default: 'no'
 permissions:
   contents: write
 concurrency: build-lessons
@@ -30,8 +33,9 @@ jobs:
           BOOK: ${{ inputs.book }}
           CHAPTERS: ${{ inputs.chapters }}
           REDO: ${{ inputs.redo }}
+          FILL: ${{ inputs.fill }}
         run: |
-          R=""; [ "$REDO" = "yes" ] && R="--redo"
+          R=""; [ "$REDO" = "yes" ] && R="--redo"; [ "$FILL" = "yes" ] && R="$R --fill"
           python3 tools/build_lessons.py --book "$BOOK" --chapters "${CHAPTERS:-0}" $R
           git config user.name "PrepBuddy lesson builder"; git config user.email "actions@users.noreply.github.com"
           git add library

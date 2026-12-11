@@ -22,6 +22,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument('--book', required=True, help="a library book id, 'starters' or 'all'")
 ap.add_argument('--chapters', type=int, default=0, help="only each book's first N chapters (0 = all)")
 ap.add_argument('--redo', action='store_true', help='write the chosen chapters again')
+ap.add_argument('--fill', action='store_true', help="add the third explanation ('again2') to lessons already written, keeping the rest")
 ap.add_argument('--dry-run', action='store_true')
 ap.add_argument('--site', default='https://prepbuddy.givingtree.sg')
 a = ap.parse_args()
@@ -58,6 +59,23 @@ for b in books:
     path = os.path.join(folder, 'lessons.json')
     saved = json.load(open(path, encoding='utf-8')) if os.path.exists(path) else {}
     units = b['units'][:a.chapters] if a.chapters else b['units']
+    if a.fill:  # 11 Dec 2026: add 'again2' to each step of lessons already written (and maybe already checked)
+        for u in units:
+            l = saved.get(u['id']) or {}
+            if not l.get('steps') or all(s.get('again2') for s in l['steps']):
+                continue
+            tp = os.path.join(folder, f"{u['id']}.txt")
+            if not os.path.exists(tp):
+                continue
+            r = post('/api/learn', {'title': u['title'], 'text': open(tp, encoding='utf-8').read(), 'lang': l.get('lang') or b.get('lang') or 'en', 'fill': 'again2', 'lesson': l})
+            got = (r or {}).get('again2') or []
+            for s, x in zip(l['steps'], got):
+                if x:
+                    s['again2'] = x
+            l['at'] = int(time.time() * 1000)
+            json.dump(saved, open(path, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+            print(f"   {u['id']}: again2 for {sum(1 for s in l['steps'] if s.get('again2'))} of {len(l['steps'])} steps")
+        continue
     todo = [u for u in units if a.redo or not (saved.get(u['id']) or {}).get('steps')]
     print(f"{b['id']}: {len(units) - len(todo)} of {len(units)} chapters have a lesson; writing {len(todo)}")
     if a.dry_run or not todo:
@@ -89,6 +107,8 @@ for b in books:
                 review.append(f"\nCheck: {c['question']} / options: {' | '.join(opts)} / answer: {ans}\n")
             if s.get('again'):
                 review.append(f"\nIf wrong, another way: {s['again']}\n")
+            if s.get('again2'):
+                review.append(f"\nIf wrong again, a third way: {s['again2']}\n")
             c2 = s.get('check2') or {}
             if c2.get('question'):
                 o2 = c2.get('options') or []

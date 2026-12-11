@@ -1076,7 +1076,7 @@ function lessonLeadHTML(st) {
 function startLessonSession(book, unit, L) {
   const qs = []; let lead = '';
   (L.steps || []).forEach((st, k) => { lead += lessonLeadHTML(st); const c = st.check;
-    if (c && Array.isArray(c.options) && c.options.length >= 2) { qs.push({ id: `lesson:${book.id}:${unit.id}:${k}`, type: 'mcq', stem: c.question, options: c.options.slice(0, 4), correct_option: 'ABCD'[c.answer] || 'A', explanation: c.why || '', level: 2, section: unit.title, lead, lessonStep: k, reteach: String(st.again || '').replace(/([.!?:)]),(?=\S)/g, '$1\n'), check2: st.check2 || null }); lead = ''; } });
+    if (c && Array.isArray(c.options) && c.options.length >= 2) { qs.push({ id: `lesson:${book.id}:${unit.id}:${k}`, type: 'mcq', stem: c.question, options: c.options.slice(0, 4), correct_option: 'ABCD'[c.answer] || 'A', explanation: c.why || '', level: 2, section: unit.title, lead, lessonStep: k, reteach: String(st.again || '').replace(/([.!?:)]),(?=\S)/g, '$1\n'), check2: st.check2 || null, reteach2: String(st.again2 || '') }); lead = ''; } });
   if (lead && qs.length) qs[qs.length - 1].lead += lead;
   if (!qs.length) return false; // no quick checks: the lesson page shows it step by step
   S = newSession({ mode: 'lesson', book, unit, title: PT(`Lesson · ${shortTitle(unit.title)}`, `課堂 · ${shortTitle(unit.title)}`), qs, target: qs.length });
@@ -12839,8 +12839,9 @@ function explHTML(q) {
 // 11 Dec 2026 (Philip): a wrong quick check in a lesson: Buddy teaches the step another way, then asks one more check
 const lessonWrong = (q) => S && S.mode === 'lesson' && !q.retry && S.answers[S.i] !== undefined && S.answers[S.i] !== q.correct_option;
 function lessonAgainHTML(q) {
-  if (!lessonWrong(q) || !q.reteach) return '';
-  return `<div class="rx"><div class="rx-h"><span class="rx-b" aria-hidden="true">${buddySVG('happy', 30)}</span><b>${PT('Let me show you another way', '換個方法看看')}</b></div><div class="rx-t" data-keep>${tutorMd(q.reteach)}</div></div>`;
+  // the first miss on a step: another way; a miss on its second check: a third way (11 Dec 2026, Philip)
+  if (!(S && S.mode === 'lesson' && S.answers[S.i] !== undefined && S.answers[S.i] !== q.correct_option) || !q.reteach) return '';
+  return `<div class="rx"><div class="rx-h"><span class="rx-b" aria-hidden="true">${buddySVG('happy', 30)}</span><b>${q.retry ? PT('Let’s look at it one more way', '再換一個方法看看') : PT('Let me show you another way', '換個方法看看')}</b></div><div class="rx-t" data-keep>${tutorMd(q.reteach)}</div></div>`;
 }
 function feedbackBits(q) {
   return `<div class="expl-box">${explHTML(q)}</div>${lessonAgainHTML(q)}
@@ -13494,7 +13495,7 @@ function advance() {
   document.querySelectorAll('.cheer-bub').forEach((x) => x.remove());
   { const q = S.mode === 'lesson' && S.qs[S.i]; // a wrong lesson check: its second check comes next (once)
     if (q && q.check2 && lessonWrong(q) && !q.retried) { const c = q.check2; q.retried = true;
-      S.qs.splice(S.i + 1, 0, { id: `${q.id}:2`, type: 'mcq', stem: c.question, options: c.options.slice(0, 4), correct_option: 'ABCD'[c.answer] || 'A', explanation: c.why || '', level: 2, section: q.section, lead: '', lessonStep: q.lessonStep, retry: true });
+      S.qs.splice(S.i + 1, 0, { id: `${q.id}:2`, type: 'mcq', stem: c.question, options: c.options.slice(0, 4), correct_option: 'ABCD'[c.answer] || 'A', explanation: c.why || '', level: 2, section: q.section, lead: '', lessonStep: q.lessonStep, retry: true, reteach: q.reteach2 || '' });
       S.target++; } }
   (S.times || (S.times = [])).push(Date.now());
   if (S.i < S.target - 1) {
