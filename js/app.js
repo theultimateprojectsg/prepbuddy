@@ -3186,7 +3186,9 @@ async function renderLearn(bookId, unitId, done) {
     if (first) { const nm = shortTitle(unit.title), nC = L.steps.filter((x) => x.check).length;
       setTimeout(() => moment({ face: 'done', confetti: true, view: 'learn', hero: { icon: '📖' }, x: true,
         chips: [lg ? ['star', `⭐ +${lg + lb.reduce((a, b) => a + b.stars, 0)}`] : null, nC ? ['ok', `✅ ${R.right}/${nC} ${PT('right first time', '第一次答對')}`] : null, ...lb.map((b) => ['star', `${b.icon} ${PT(b.en, b.zh)}`])],
-        title: PT('Lesson done! 🎉', '完成一課！🎉'), sub: PT(`You finished the lesson on ${nm}.`, `你完成了「${nm}」這一課。`),
+        // 11 Dec 2026 (Philip): which chapter, at the top (subject pill + chapter), like the results card
+        head: { name: nm, pill: book.subject ? { name: subj(book.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths'), col: coverColour(book) } : null },
+        title: PT('Lesson done! 🎉', '完成一課！🎉'),
         lines: [['📋', PT('Next on your plan: a practice set on this chapter.', '計劃的下一步：這一章的練習。')]] }), 700); }
   };
   if (done != null) { R.k = n; R.right = done; delete (local.lessonAt || {})[lsKey]; finish(); } // back from the lesson's questions: the done screen
@@ -6603,7 +6605,7 @@ async function moment(o) {
     <div class="mo-body">${o.dots
       ? `${o.what && o.what.name ? `<p class="mo-what mo-what2">${o.subjPill ? `<span class="mo-subj" style="background:${o.subjPill.col}">${esc(o.subjPill.name)}</span>` : `<span class="mo-kind">${o.what.kind}</span>`}<span data-raw>${esc(o.what.name)}</span></p>` : ''}
         <div class="mo-say"><span class="mo-sayb" aria-hidden="true">${buddySVG(face, 46)}</span><div class="mo-bub"><b id="moT">${o.title}</b>${o.sub ? `<span>${o.sub}</span>` : ''}</div></div>`
-      : `<b id="moT" class="pp-h">${o.title}</b>${o.what && o.what.name ? `<p class="mo-what"><span class="mo-kind">${o.what.kind}</span><span data-raw>${esc(o.what.name)}</span></p>` : ''}${o.sub ? `<p class="mo-sub">${o.sub}</p>` : ''}`}
+      : `${o.head ? `<p class="mo-what mo-what2 mo-head">${o.head.pill ? `<span class="mo-subj" style="background:${o.head.pill.col}">${esc(o.head.pill.name)}</span>` : ''}<span data-raw>${esc(o.head.name)}</span></p>` : ''}<b id="moT" class="pp-h">${o.title}</b>${o.what && o.what.name ? `<p class="mo-what"><span class="mo-kind">${o.what.kind}</span><span data-raw>${esc(o.what.name)}</span></p>` : ''}${o.sub ? `<p class="mo-sub">${o.sub}</p>` : ''}`}
     ${chips.length ? `<div class="mo-chips">${chips.map(([k, t]) => `<span class="mo-chip ${k}">${t}</span>`).join('')}</div>` : ''}
     ${(o.bars || []).slice(0, 3).map(bar).join('')}
     ${(o.lines || []).length ? `<ul class="mo-lines">${o.lines.map(([i, t]) => `<li><span aria-hidden="true">${i}</span><span>${t}</span></li>`).join('')}</ul>` : ''}
