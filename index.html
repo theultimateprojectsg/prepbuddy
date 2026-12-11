@@ -6668,6 +6668,16 @@ main.pv[data-view="progress"]:not(.pdash) .pv-topb{display:none!important}
 /* lesson chat: as tall as its messages on phones (it had a tall empty box) */
 .learnpage .ln-chat{min-height:0!important;border-radius:22px!important;border:1.5px solid #E9E2CF!important;box-shadow:0 3px 0 #EAD9AE}
 @media (max-width:899px){.learnpage .ln-chat{position:static!important;height:auto!important}.learnpage .ln-chat .tlog{flex:none!important;max-height:50vh}}
+/* 11 Dec 2026: Up next for a lesson: what we'll cover, what you can do after, how it works */
+.ln3-cover{margin:0;padding:0;list-style:none;counter-reset:ln3;display:flex;flex-direction:column;gap:6px}
+.ln3-cover li{counter-increment:ln3;display:flex;align-items:flex-start;gap:8px;font:600 14px/1.35 var(--ui);color:var(--ink)}
+.ln3-cover li:not(.ln3-wait)::before{content:counter(ln3);flex:none;width:20px;height:20px;border-radius:50%;background:#26357A;color:#fff;font:800 11px/20px var(--ui);text-align:center}
+.ln3-cover .ln3-wait{color:var(--muted);font-weight:600;align-items:center}
+.ln3-after li::before{content:'✓'!important;color:#2E9E6A!important;font-weight:900;background:none!important}
+.ln3-how{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.ln3-how span{background:#fff;border:1px solid #EFD9A6;border-radius:12px;padding:7px 9px;font:700 12.5px/1.25 var(--ui);color:#4A3A12}
+.ln3-cover li{padding-left:0!important}.ln3-cover li::before{position:static!important}
+.ln3-after li::before{width:auto!important;height:auto!important;top:-1px!important;left:0!important;border-radius:0!important;font-size:13px}
 </style>
 </head>
 <body>

@@ -980,11 +980,15 @@ async function chapterSkills(book, unit) {
     const topic = ((t.match(/Topic:\s*([^\n]+)/) || [])[1] || '').trim();
     const i = t.indexOf('What this chapter teaches:'), skills = [];
     if (i >= 0) for (const l of t.slice(i).split('\n').slice(1)) { const m = l.match(/^\s*[-•]\s*([^:]{3,60}):/); if (m) skills.push(m[1].trim()); else if (skills.length && !l.trim()) break; if (skills.length >= 5) break; }
-    return { topic, skills };
-  } catch (e) { return { topic: '', skills: [] }; }
+    // 11 Dec 2026: the chapter's own "In this unit you will learn to:" list (what a child can do after its lesson)
+    const goals = [], g = t.search(/you will learn to:?\s*\n/i);
+    if (g >= 0) for (const l of t.slice(g).split('\n').slice(1)) { const m = l.match(/^\s*[-•]\s*(.{3,120})$/); if (m) goals.push(m[1].trim()); else if (goals.length || !l.trim()) break; if (goals.length >= 4) break; }
+    return { topic, skills, goals };
+  } catch (e) { return { topic: '', skills: [], goals: [] }; }
 }
 async function stepPreview(book, c, step) {
   const known = step.kind === 'review' ? { topic: '', skills: [] } : await chapterSkills(book, c.unit);
+  const lessonHeads = step.kind === 'learn' ? (((await store.get(`lesson:${book.id}:${c.unit.id}`, null).catch(() => null)) || {}).steps || []).map((x) => x.heading).filter(Boolean) : [];
   const dueN = step.kind === 'review' ? (await dueItems()).filter((x) => x.book.id === book.id && x.unit.id === c.unit.id).length : 0;
   return new Promise((resolve) => {
     const name = shortTitle(c.unit.title, true); // 10 Dec 2026 (Alicia): full chapter names, never cut
@@ -1012,15 +1016,20 @@ async function stepPreview(book, c, step) {
       <div class="un3-strip">${pill}<span class="un3-up">${PT('Up next', '下一步')}</span>${starsOn() ? `<span class="un3-st">⭐ 1</span>` : ''}<button class="un-x" id="unNo" aria-label="${PT('Close', '關閉')}">✕</button></div>
       <div class="un3-body">
         <div class="un3-say"><span class="un3-b" aria-hidden="true">${buddySVG('happy', 48)}</span><div class="un3-bub"><small class="un3-kind">${K[0]}</small><b id="un-t" data-raw>${esc(name)}</b><span>${say}</span></div></div>
-        ${pills}
-        ${known.skills.length ? `<div class="un3-sk"><small>${PT('In this chapter', '這一章會練')}</small><ul>${known.skills.map((k) => `<li data-raw>${esc(k)}</li>`).join('')}</ul></div>` : ''}
+        ${step.kind === 'learn' ? `<div class="un3-sk ln3-sec"><small>${PT('What we’ll cover', '會學甚麼')}</small><ol class="ln3-cover" id="unCover">${lessonHeads.length ? lessonHeads.map((h) => `<li data-raw>${esc(h)}</li>`).join('') : `<li class="ln3-wait"><span class="dots"><i></i><i></i><i></i></span>${PT('Buddy is getting the lesson ready…', 'Buddy 正在準備課堂…')}</li>`}</ol></div>
+        ${(known.goals || []).length ? `<div class="un3-sk ln3-sec ln3-after"><small>${PT('After this lesson, you can', '上完這一課，你會')}</small><ul>${known.goals.map((x) => `<li data-raw>${esc(x.charAt(0).toUpperCase() + x.slice(1))}</li>`).join('')}</ul></div>` : ''}
+        <div class="ln3-how"><span>📖 ${PT('Short steps', '小步驟')}</span><span>💡 ${PT('An example each', '每步有例子')}</span><span>⚡ ${PT('A quick check each', '每步有小測')}</span><span>💬 ${PT('Ask Buddy anytime', '隨時問 Buddy')}</span></div>` : pills}
+        ${step.kind !== 'learn' && known.skills.length ? `<div class="un3-sk"><small>${PT('In this chapter', '這一章會練')}</small><ul>${known.skills.map((k) => `<li data-raw>${esc(k)}</li>`).join('')}</ul></div>` : ''}
         ${info.gain ? `<div class="un3-gain"><div class="un3-gl"><span>${PT('Chapter progress', '這一章的進度')}</span><span>${info.gain[0]}% → <b>${PT(`up to ${info.gain[1]}%`, `最多 ${info.gain[1]}%`)}</b></span></div><div class="un2-bar" aria-hidden="true"><i style="width:${info.gain[0]}%"></i><i class="add" style="left:${info.gain[0]}%;width:${Math.max(2, info.gain[1] - info.gain[0])}%"></i></div></div>`
           : info.unlock ? `<p class="un2-unlock">🔓 ${info.unlock}</p>` : ''}
         ${quickOK ? `<div class="un3-mode" role="radiogroup" aria-label="${PT('Question types', '題目類型')}"><button type="button" role="radio" data-umode="q" aria-checked="${!!local.quickMcq}" class="${local.quickMcq ? 'on' : ''}">⚡ ${PT('Quick · multiple choice', '快速 · 選擇題')}</button><button type="button" role="radio" data-umode="m" aria-checked="${!local.quickMcq}" class="${local.quickMcq ? '' : 'on'}">✏️ ${PT('Full mix', '全部題型')}</button></div>
         <p class="un3-mnote" ${local.quickMcq ? '' : 'hidden'}>${PT('Great for a quick review. Written questions are needed to reach Strong.', '適合快速溫習。要達到「掌握」需要做文字題。')}</p>` : ''}
-        <button class="btn" id="unGo">${PT('Start', '開始')} →</button>
+        <button class="btn" id="unGo">${step.kind === 'learn' ? PT(`Start the lesson · ~${LESSON_MIN} min`, `開始上課 · 約 ${LESSON_MIN} 分鐘`) : PT('Start', '開始')} →</button>
       </div></div>`;
     document.body.appendChild(box);
+    // a lesson not written yet: Buddy starts on it now, and its steps fill "What we'll cover" when ready (Start opens it sooner too)
+    if (step.kind === 'learn' && !lessonHeads.length) getLesson(book, c.unit).then((l) => { const ol = box.querySelector('#unCover'); if (ol && l && l.steps) ol.innerHTML = l.steps.map((x) => `<li data-raw>${esc(x.heading)}</li>`).join(''); })
+      .catch(() => { const ol = box.querySelector('#unCover'); if (ol) ol.closest('.ln3-sec').remove(); });
     const done = (v) => { box.remove(); resolve(v); };
     box.querySelector('#unGo').onclick = () => done(true); box.querySelector('#unNo').onclick = () => done(false);
     box.querySelectorAll('[data-umode]').forEach((b) => (b.onclick = () => { local.quickMcq = b.dataset.umode === 'q'; saveLocal(); box.querySelectorAll('[data-umode]').forEach((x) => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-checked', String(on)); }); const nt = box.querySelector('.un3-mnote'); if (nt) nt.hidden = !local.quickMcq; }));
