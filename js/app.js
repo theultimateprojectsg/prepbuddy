@@ -1075,7 +1075,7 @@ function lessonLeadHTML(st) {
 function startLessonSession(book, unit, L) {
   const qs = []; let lead = '';
   (L.steps || []).forEach((st, k) => { lead += lessonLeadHTML(st); const c = st.check;
-    if (c && Array.isArray(c.options) && c.options.length >= 2) { qs.push({ id: `lesson:${book.id}:${unit.id}:${k}`, type: 'mcq', stem: c.question, options: c.options.slice(0, 4), correct_option: 'ABCD'[c.answer] || 'A', explanation: c.why || '', level: 2, section: unit.title, lead, lessonStep: k }); lead = ''; } });
+    if (c && Array.isArray(c.options) && c.options.length >= 2) { qs.push({ id: `lesson:${book.id}:${unit.id}:${k}`, type: 'mcq', stem: c.question, options: c.options.slice(0, 4), correct_option: 'ABCD'[c.answer] || 'A', explanation: c.why || '', level: 2, section: unit.title, lead, lessonStep: k, reteach: st.again || '', check2: st.check2 || null }); lead = ''; } });
   if (lead && qs.length) qs[qs.length - 1].lead += lead;
   if (!qs.length) return false; // no quick checks: the lesson page shows it step by step
   S = newSession({ mode: 'lesson', book, unit, title: PT(`Lesson · ${shortTitle(unit.title)}`, `課堂 · ${shortTitle(unit.title)}`), qs, target: qs.length });
@@ -12685,7 +12685,7 @@ function qCardHead(q) {
   const typeName = (old.querySelector('.chip.grey') || {}).textContent || '';
   const lv = Math.max(1, Math.min(4, Number(q.level) || 1)), m = marksOf(q);
   const head = document.createElement('div'); head.className = 'qh';
-  head.innerHTML = `<div class="qh-top"><span class="qh-num">${S.mode === 'lesson' ? PT('⚡ Quick check', '⚡ 小測') : LANG === 'zh' ? `第 ${S.i + 1} 題` : `Question ${S.i + 1}`}</span>
+  head.innerHTML = `<div class="qh-top"><span class="qh-num">${S.mode === 'lesson' ? (S.qs[S.i] && S.qs[S.i].retry ? PT('↻ One more try', '↻ 再試一次') : PT('⚡ Quick check', '⚡ 小測')) : LANG === 'zh' ? `第 ${S.i + 1} 題` : `Question ${S.i + 1}`}</span>
     <span class="qh-meta">
       ${[...old.querySelectorAll('.chip.sec')].map((c) => `<span class="qh-pill sec">${esc(c.textContent)}</span>`).join('')}
       ${(() => { const kk = setKindInfo(); return kk ? `<button type="button" class="qh-kindic" id="qkindic" aria-label="${esc(kk[1])}">${kk[0]}</button>` : ''; })()}
@@ -12809,8 +12809,14 @@ function explHTML(q) {
   const ls = lines(t);
   return ls.length > 1 ? `<ol class="expl-steps">${ls.map((l) => `<li>${esc(l)}</li>`).join('')}</ol>` : `<p class="expl">${esc(t)}</p>`;
 }
+// 11 Dec 2026 (Philip): a wrong quick check in a lesson: Buddy teaches the step another way, then asks one more check
+const lessonWrong = (q) => S && S.mode === 'lesson' && !q.retry && S.answers[S.i] !== undefined && S.answers[S.i] !== q.correct_option;
+function lessonAgainHTML(q) {
+  if (!lessonWrong(q) || !q.reteach) return '';
+  return `<div class="rx"><div class="rx-h"><span class="rx-b" aria-hidden="true">${buddySVG('happy', 30)}</span><b>${PT('Let me show you another way', '換個方法看看')}</b></div><div class="rx-t" data-keep>${tutorMd(q.reteach)}</div></div>`;
+}
 function feedbackBits(q) {
-  return `<div class="expl-box">${explHTML(q)}</div>
+  return `<div class="expl-box">${explHTML(q)}</div>${lessonAgainHTML(q)}
     ${q.source_quote ? `<p class="src">${esc(q.section || 'Textbook')}${q.pages ? `, pp. ${esc(q.pages)}` : ''}: “${esc(q.source_quote)}”</p>` : ''}
     ${tutorFolded(q) ? tutorCTA(LANG === 'zh' ? '問 Buddy 關於這題' : 'Ask Buddy about this question') : `<div class="tutor" id="tutor">${tutorHTML(q)}</div>`}
     <div class="rbox" id="rbox">${(local.reports || []).includes(q.id) ? '<p class="rdone">You reported this question. We’ll check it.</p>' : '<div style="display:flex;justify-content:flex-end"><button class="btn-sm quiet" id="report">Report a problem</button></div>'}</div>`;
@@ -12951,7 +12957,8 @@ function bindTutor(q) {
   if (f) f.onsubmit = (e) => { e.preventDefault(); const i = document.getElementById('tq'); ask(i.value); };
 }
 function nextLabel() {
-  if (S.mode === 'lesson') return S.i < S.target - 1 ? PT('Next step', '下一步') : PT('Finish the lesson', '完成課堂');
+  if (S.mode === 'lesson') { const q = S.qs[S.i]; if (q && q.check2 && lessonWrong(q)) return PT('Try one more check', '再試一題');
+    return S.i < S.target - 1 ? PT('Next step', '下一步') : PT('Finish the lesson', '完成課堂'); }
   if (S.i < S.target - 1) return 'Next question';
   return isExam() && !S.review ? 'Finish and review' : 'See results';
 }
@@ -13458,6 +13465,10 @@ function bindCommon(q) {
 
 function advance() {
   document.querySelectorAll('.cheer-bub').forEach((x) => x.remove());
+  { const q = S.mode === 'lesson' && S.qs[S.i]; // a wrong lesson check: its second check comes next (once)
+    if (q && q.check2 && lessonWrong(q) && !q.retried) { const c = q.check2; q.retried = true;
+      S.qs.splice(S.i + 1, 0, { id: `${q.id}:2`, type: 'mcq', stem: c.question, options: c.options.slice(0, 4), correct_option: 'ABCD'[c.answer] || 'A', explanation: c.why || '', level: 2, section: q.section, lead: '', lessonStep: q.lessonStep, retry: true });
+      S.target++; } }
   (S.times || (S.times = [])).push(Date.now());
   if (S.i < S.target - 1) {
     S.i++; S.phase = S.review ? 'revealed' : 'answer';
@@ -13609,7 +13620,7 @@ function pageNext(nx, fixFirst) {
   });
 }
 function renderSummary() {
-  if (S && S.mode === 'lesson') { const right = S.qs.filter((q, i) => S.answers[i] === q.correct_option).length;
+  if (S && S.mode === 'lesson') { const right = S.qs.filter((q, i) => !q.retry && S.answers[i] === q.correct_option).length;
     const bid = S.book.id, uid = S.unit.id; S = null; return go({ name: 'learn', bookId: bid, unitId: uid, done: right }); }
   setTimeout(() => pilotSync(), 3000);
   stopTimer();

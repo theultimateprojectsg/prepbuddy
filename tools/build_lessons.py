@@ -87,4 +87,11 @@ for b in books:
                 opts = c.get('options') or []
                 ans = opts[c['answer']] if isinstance(c.get('answer'), int) and 0 <= c['answer'] < len(opts) else '?'
                 review.append(f"\nCheck: {c['question']} / options: {' | '.join(opts)} / answer: {ans}\n")
+            if s.get('again'):
+                review.append(f"\nIf wrong, another way: {s['again']}\n")
+            c2 = s.get('check2') or {}
+            if c2.get('question'):
+                o2 = c2.get('options') or []
+                a2 = o2[c2['answer']] if isinstance(c2.get('answer'), int) and 0 <= c2['answer'] < len(o2) else '?'
+                review.append(f"\nSecond check: {c2['question']} / options: {' | '.join(o2)} / answer: {a2}\n")
     open(f"/tmp/prepbuddy-lessons-review-{b['id']}.md", 'w', encoding='utf-8').write(''.join(review))
