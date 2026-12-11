@@ -8299,6 +8299,8 @@ function chapterSheet(book, c) {
   // 27 Nov: one main step (master this chapter: its plan to 100%), then only what the plan doesn't do
   const O = [
     ['master', 'practise', c.pct >= 100 ? PT(`Keep ${name} at 100%`, `保持「${name}」100%`) : PT(`Master ${name}`, `掌握「${name}」`), c.pct >= 100 ? PT('Short reviews now and then', '不時做短時間溫習') : PT('Practice sets, 3 passed chapter tests, then 2 mock exams', '練習、3 次章節測驗合格、再做 2 次模擬考試'), () => (c.pct >= 100 ? (c.due ? startReview('spaced', book.id) : startUnits(book, [c.unit], 5)) : runScopeNext({ b: book.id, ids: [c.unit.id] }))], // 8 Dec: starts the plan's first step straight away (the plan sheet's numbers are on this sheet now) // 4 Dec: with no reviews due yet, a short practice (it did nothing)
+    // 11 Dec 2026 (Philip): the chapter's lesson can always be done (again) from here
+    ['lesson', 'learn', PT('Lesson', '課堂'), PT('Key ideas step by step, with quick checks', '一步一步學重點，附小測'), () => go({ name: 'learn', bookId: book.id, unitId: c.unit.id })],
     HAS_READING.has(`${book.id}:${c.unit.id}`) ? ['reading', 'notes', PT('Reading', '閱讀'), PT('A short passage and 5–6 questions on it', '一篇短文，回答 5–6 條問題'), () => startReading(book, c.unit)] : null,
     ['test', 'test', PT('Chapter test', '章節測驗'), PT('Timed, on this chapter · aim for 80%+', '限時，只考這一章 · 目標 80% 以上'), () => startChapterTest(book, [c.unit])],
     ['notes', 'notes', PT('Revision notes', '溫習筆記'), PT('The chapter on one page', '一頁看完整章'), () => { pick = { bookId: book.id, ids: new Set([c.unit.id]), open: new Set() }; go({ name: 'notes', bookId: book.id }); }],
