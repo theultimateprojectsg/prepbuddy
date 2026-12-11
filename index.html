@@ -24,8 +24,16 @@
 <meta name="apple-mobile-web-app-title" content="PrepBuddy">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="vendor/katex/katex.min.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&family=Kalam:wght@400;700&display=swap">
+<link rel="preload" href="fonts/lexend-400.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="fonts/lexend-700.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&display=swap">
 <style>
+/* 11 Dec 2026: Lexend saved with the app (fonts/, SIL Open Font Licence) instead of loaded from Google: same look everywhere, faster first load */
+@font-face{font-family:'Lexend';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/lexend-400.woff) format('woff')}
+@font-face{font-family:'Lexend';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/lexend-500.woff) format('woff')}
+@font-face{font-family:'Lexend';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/lexend-600.woff) format('woff')}
+@font-face{font-family:'Lexend';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/lexend-700.woff) format('woff')}
+
 :root{--ink:#1E2A5A;--text:#1E2A5A;--text-2:#3F4868;--muted:#5A6380;--muted-2:#7A829C;--line:#DCE2EE;--bg:#F4F6FA;--grid:#E9EDF5;--accent:#26357A;--accent-dark:#18225A;--accent-soft:#EEF1FB;--accent-tint:#D6DCF3;--good:#18966A;--good-dark:#0E6E4D;--good-soft:#E5F5EE;--miss:#D93A2B;--miss-dark:#B22A1E;--miss-soft:#FDEEEC;--hl:#FFE066;--hl-soft:#FFF6CC;--hand:'Kalam','Lexend',cursive;--ui:'Lexend',system-ui,-apple-system,'PingFang HK','PingFang TC','Microsoft JhengHei','Noto Sans TC','Noto Sans CJK TC',sans-serif}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Lexend',system-ui,-apple-system,'PingFang HK','PingFang TC','Microsoft JhengHei','Noto Sans TC','Noto Sans CJK TC',sans-serif;-webkit-text-size-adjust:100%}
@@ -6693,6 +6701,8 @@ mark.kq{background:#FFF0C2;color:#7A4E00;border:1px solid #F3D27A;border-radius:
 .un3-line{font:500 14.5px/1.45 var(--ui);color:#4A4A5A;padding-top:8px;border-top:1px dashed #F0DFB6}
 .ln3-time{font:700 14px/1.4 var(--ui)!important;color:#5A4A1A!important}
 .un3-strip .un3-up{white-space:nowrap;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}.un3-tm{margin-left:0;margin-right:6px!important}
+.un3-strip{gap:6px!important}.un3-strip .un3-up{letter-spacing:.03em!important;font-size:13px!important}
+.un3-strip .un3-st{padding:3px 8px!important;font-size:12px!important;margin-right:0!important}.un3-strip .un-x{margin-left:4px}
 </style>
 </head>
 <body>
