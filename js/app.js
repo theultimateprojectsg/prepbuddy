@@ -1076,7 +1076,7 @@ function lessonLeadHTML(st) {
 function startLessonSession(book, unit, L) {
   const qs = []; let lead = '';
   (L.steps || []).forEach((st, k) => { lead += lessonLeadHTML(st); const c = st.check;
-    if (c && Array.isArray(c.options) && c.options.length >= 2) { qs.push({ id: `lesson:${book.id}:${unit.id}:${k}`, type: 'mcq', stem: c.question, options: c.options.slice(0, 4), correct_option: 'ABCD'[c.answer] || 'A', explanation: c.why || '', level: 2, section: unit.title, lead, lessonStep: k, reteach: st.again || '', check2: st.check2 || null }); lead = ''; } });
+    if (c && Array.isArray(c.options) && c.options.length >= 2) { qs.push({ id: `lesson:${book.id}:${unit.id}:${k}`, type: 'mcq', stem: c.question, options: c.options.slice(0, 4), correct_option: 'ABCD'[c.answer] || 'A', explanation: c.why || '', level: 2, section: unit.title, lead, lessonStep: k, reteach: String(st.again || '').replace(/([.!?:)]),(?=\S)/g, '$1\n'), check2: st.check2 || null }); lead = ''; } });
   if (lead && qs.length) qs[qs.length - 1].lead += lead;
   if (!qs.length) return false; // no quick checks: the lesson page shows it step by step
   S = newSession({ mode: 'lesson', book, unit, title: PT(`Lesson · ${shortTitle(unit.title)}`, `課堂 · ${shortTitle(unit.title)}`), qs, target: qs.length });
