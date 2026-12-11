@@ -998,9 +998,10 @@ function termsHTML(t) {
   const hi = esc; // 11 Dec 2026 (Philip: "not consistently applied"): no guessing inside sentences; only examples become chips
   return `${head ? `<b>${esc(head)}</b>${rest ? ' ' : ''}` : ''}${rest ? `<span>${hi(rest)}</span>` : ''}${chips.length ? `<span class="kqs">${chips.slice(0, 5).map((y) => `<mark class="kq">${esc(y)}</mark>`).join('')}</span>` : ''}`;
 }
+const coverHTML = (st) => (st && st.examples && st.examples.length ? `<b>${esc(st.heading)}</b><span class="kqs">${st.examples.map((y) => `<mark class="kq">${esc(y)}</mark>`).join('')}</span>` : termsHTML(st && st.heading ? st.heading : st));
 async function stepPreview(book, c, step) {
   const known = step.kind === 'review' ? { topic: '', skills: [] } : await chapterSkills(book, c.unit);
-  const lessonHeads = step.kind === 'learn' ? (((await store.get(`lesson:${book.id}:${c.unit.id}`, null).catch(() => null)) || {}).steps || []).map((x) => x.heading).filter(Boolean) : [];
+  const lessonHeads = step.kind === 'learn' ? (((l0) => (l0 && l0.v >= 6 ? l0.steps || [] : []))(await store.get(`lesson:${book.id}:${c.unit.id}`, null).catch(() => null))).filter((x) => x && x.heading) : [];
   const dueN = step.kind === 'review' ? (await dueItems()).filter((x) => x.book.id === book.id && x.unit.id === c.unit.id).length : 0;
   return new Promise((resolve) => {
     const name = shortTitle(c.unit.title, true); // 10 Dec 2026 (Alicia): full chapter names, never cut
@@ -1027,9 +1028,9 @@ async function stepPreview(book, c, step) {
     box.innerHTML = `<div class="cdlg upnext un3 un-${look[1]}" role="dialog" aria-modal="true" aria-labelledby="un-t">
       <div class="un3-strip">${pill}<span class="un3-up">${PT('Up next', '下一步')}</span>${starsOn() ? `<span class="un3-st">⭐ 1</span>` : ''}<button class="un-x" id="unNo" aria-label="${PT('Close', '關閉')}">✕</button></div>
       <div class="un3-body">
-        <div class="un3-top"><div class="un3-tt"><span class="un3-tb" aria-hidden="true">${buddySVG('happy', 42)}</span><div><small class="un3-kind">${K[0]}</small><b id="un-t" data-raw>${esc(name)}</b></div></div><span class="un3-line">${say}</span></div>
-        ${step.kind === 'learn' ? `<div class="un3-sk ln3-sec"><small>${PT('What we’ll cover', '會學甚麼')}</small><ol class="ln3-cover" id="unCover">${lessonHeads.length ? lessonHeads.map((h) => `<li data-raw><div>${termsHTML(h)}</div></li>`).join('') : `<li class="ln3-wait"><span class="dots"><i></i><i></i><i></i></span>${PT('Buddy is getting the lesson ready…', 'Buddy 正在準備課堂…')}</li>`}</ol></div>
-        ${(known.goals || []).length ? `<div class="un3-sk ln3-sec ln3-after"><small>${PT('After this lesson, you can', '上完這一課，你會')}</small><ul>${known.goals.map((x) => `<li data-raw><div>${termsHTML(x.charAt(0).toUpperCase() + x.slice(1))}</div></li>`).join('')}</ul></div>` : ''}` : pills}
+        <div class="un3-top"><div class="un3-tt"><span class="un3-tb" aria-hidden="true">${buddySVG('happy', 42)}</span><div><small class="un3-kind">${K[0]}</small><b id="un-t" data-raw>${esc(name)}</b></div></div>${step.kind === 'learn' ? ((known.goals || [])[0] ? `<span class="un3-line">🎯 ${PT('After this', '上完之後')}: ${esc(String(known.goals[0]).replace(/\s*\([^)]*\)/g, ''))}</span>` : '') : `<span class="un3-line">${say}</span>`}</div>
+        ${step.kind === 'learn' ? `<div class="un3-sk ln3-sec"><small>${PT('What we’ll cover', '會學甚麼')}</small><ol class="ln3-cover" id="unCover">${lessonHeads.length ? lessonHeads.map((h) => `<li data-raw><div>${coverHTML(h)}</div></li>`).join('') : `<li class="ln3-wait"><span class="dots"><i></i><i></i><i></i></span>${PT('Buddy is getting the lesson ready…', 'Buddy 正在準備課堂…')}</li>`}</ol></div>
+` : pills}
         ${step.kind !== 'learn' && known.skills.length ? `<div class="un3-sk"><small>${PT('In this chapter', '這一章會練')}</small><ul>${known.skills.map((k) => `<li data-raw>${esc(k)}</li>`).join('')}</ul></div>` : ''}
         ${info.gain ? `<div class="un3-gain"><div class="un3-gl"><span>${PT('Chapter progress', '這一章的進度')}</span><span>${info.gain[0]}% → <b>${PT(`up to ${info.gain[1]}%`, `最多 ${info.gain[1]}%`)}</b></span></div><div class="un2-bar" aria-hidden="true"><i style="width:${info.gain[0]}%"></i><i class="add" style="left:${info.gain[0]}%;width:${Math.max(2, info.gain[1] - info.gain[0])}%"></i></div></div>`
           : info.unlock ? `<p class="un2-unlock">🔓 ${info.unlock}</p>` : ''}
@@ -1039,7 +1040,7 @@ async function stepPreview(book, c, step) {
       </div></div>`;
     document.body.appendChild(box);
     // a lesson not written yet: Buddy starts on it now, and its steps fill "What we'll cover" when ready (Start opens it sooner too)
-    if (step.kind === 'learn' && !lessonHeads.length) getLesson(book, c.unit).then((l) => { const ol = box.querySelector('#unCover'); if (ol && l && l.steps) ol.innerHTML = l.steps.map((x) => `<li data-raw><div>${termsHTML(x.heading)}</div></li>`).join(''); })
+    if (step.kind === 'learn' && !lessonHeads.length) getLesson(book, c.unit).then((l) => { const ol = box.querySelector('#unCover'); if (ol && l && l.steps) ol.innerHTML = l.steps.map((x) => `<li data-raw><div>${coverHTML(x)}</div></li>`).join(''); })
       .catch(() => { const ol = box.querySelector('#unCover'); if (ol) ol.closest('.ln3-sec').remove(); });
     const done = (v) => { box.remove(); resolve(v); };
     box.querySelector('#unGo').onclick = () => done(true); box.querySelector('#unNo').onclick = () => done(false);
@@ -2941,11 +2942,11 @@ function getLesson(book, unit, fresh) {
     const text = await store.get(`text:${book.id}:${unit.id}`, '');
     const lg = langOf(text);
     // A lesson saved in another language than the chapter's (e.g. English for a Japanese book) is written again.
-    if (!fresh) { const have = await store.get(key, null); if (have && Array.isArray(have.steps) && have.steps.length && have.v >= 5 && (have.lang === lg || (!have.lang && lg !== 'fr' && lg !== 'ja'))) return have; }
+    if (!fresh) { const have = await store.get(key, null); if (have && Array.isArray(have.steps) && have.steps.length && have.v >= 6 && (have.lang === lg || (!have.lang && lg !== 'fr' && lg !== 'ja'))) return have; }
     if (!text) throw new Error('This chapter’s text is missing on this device.');
     const l = await api('learn', { title: unit.title, text, kind: kindOfBook(book), lang: lg });
     if (!l || !Array.isArray(l.steps) || !l.steps.length) throw new Error('Buddy couldn’t put this lesson together. Please try again.');
-    delete l.usage; l.at = Date.now(); l.v = 5; l.lang = lg; // v5 (16 Nov): teach content not the page; native-teacher review for French/Japanese
+    delete l.usage; l.at = Date.now(); l.v = 6; l.lang = lg; // v5 (16 Nov): teach content not the page; native-teacher review for French/Japanese
     await store.set(key, l);
     return l;
   })();
@@ -3084,7 +3085,7 @@ async function renderLearn(bookId, unitId) {
     } else {
       const st = L.steps[R.k], c = st.check, p = R.picked[R.k];
       body = `<section class="ln2-card ln2-step"><div class="ln2-in">
-        <h2>${esc(st.heading)}</h2>
+        <h2>${esc(st.heading)}</h2>${(st.examples || []).length ? `<span class="kqs">${st.examples.map((y) => `<mark class="kq">${esc(y)}</mark>`).join('')}</span>` : ''}
         <div class="ln2-x">${tutorMd(st.explain)}</div>
         ${st.example ? `<div class="ln2-ex"><small>💡 ${T('Example', '例子')}</small><div data-keep>${tutorMd(st.example)}</div></div>` : ''}</div></section>
         ${c ? `<section class="ln2-card ln2-chk"><div class="ln2-in"><small class="ln2-lab">⚡ ${T('Quick check', '小測')}</small><div class="ln2-q">${tutorMd(c.question)}</div>
