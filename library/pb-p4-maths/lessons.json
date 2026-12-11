@@ -1,0 +1,409 @@
+{
+ "u0": {
+  "intro": "Today you will learn how to multiply a 2-digit or 3-digit number by a 2-digit number, using the split method. This skill helps you work out totals quickly, such as the number of chairs in a hall.",
+  "steps": [
+   {
+    "heading": "Split the tens and ones",
+    "examples": [
+     "24 × 8",
+     "24 × 10",
+     "192 + 240"
+    ],
+    "explain": "To multiply by a **2-digit number**, split it into its **ones** and **tens**. Multiply by the ones first, then multiply by the tens, then **add** the two results. For 24 × 18, the 18 splits into 8 and 10.",
+    "example": "24 × 18\nStep 1: 24 × 8 = 192\nStep 2: 24 × 10 = 240\nStep 3: 192 + 240 = 432\nSo 24 × 18 = 432.",
+    "check": {
+     "question": "What is the first part you multiply in 24 × 18?",
+     "options": [
+      "24 × 10",
+      "24 × 8",
+      "18 × 2",
+      "24 × 1"
+     ],
+     "answer": 1,
+     "why": "The ones digit of 18 is 8, so you multiply 24 by 8 first."
+    }
+   },
+   {
+    "heading": "Multiply by the tens",
+    "examples": [
+     "36 × 20 = 720",
+     "tens digit = 2",
+     "write a 0"
+    ],
+    "explain": "When you multiply by the **tens**, the digit really stands for tens, so you must **write a 0** in the ones place. This is why 24 × 10 is 240, not 24. In 36 × 27, the tens digit is 2, so the tens part is 36 × 20 = 720.",
+    "example": "36 × 27\n36 × 7 = 252\n36 × 20 = 720\n252 + 720 = 972\nSo 36 × 27 = 972.",
+    "check": {
+     "question": "What is 36 × 20?",
+     "options": [
+      "72",
+      "720",
+      "7200",
+      "56"
+     ],
+     "answer": 1,
+     "why": "Multiplying by 20 means multiplying by 2 and then by 10, so 72 × 10 = 720."
+    }
+   },
+   {
+    "heading": "Carrying in column form",
+    "examples": [
+     "6 × 7 = 42",
+     "carry 4",
+     "3 × 7 + 4 = 25"
+    ],
+    "explain": "When a product of one digit is 10 or more, you **carry** the tens digit to the next column. Multiply first, then add the **carried** digit. In 36 × 7, 6 × 7 = 42, so write 2 and carry 4. Then 3 × 7 = 21, and 21 + 4 = 25.",
+    "example": "36 × 7\n6 × 7 = 42 (write 2, carry 4)\n3 × 7 = 21, plus 4 = 25\nSo 36 × 7 = 252.",
+    "check": {
+     "question": "In 36 × 7, you get 42 when multiplying the ones. What do you do with the 4?",
+     "options": [
+      "Write it and ignore it",
+      "Carry it to the tens column",
+      "Subtract it",
+      "Multiply it by 7 again"
+     ],
+     "answer": 1,
+     "why": "The 4 is the tens part of 42, so you carry it to the tens column and add it after multiplying."
+    }
+   },
+   {
+    "heading": "3-digit times 2-digit",
+    "examples": [
+     "215 × 4 = 860",
+     "215 × 30 = 6450",
+     "860 + 6450"
+    ],
+    "explain": "The same split method works for a **3-digit number**. Multiply the 3-digit number by the ones, then by the tens, then add. Remember that a 0 is written when you multiply by the tens.",
+    "example": "215 × 34\n215 × 4 = 860\n215 × 30 = 6450\n860 + 6450 = 7310\nSo 215 × 34 = 7310.",
+    "check": {
+     "question": "What is the second part you multiply in 215 × 34?",
+     "options": [
+      "215 × 3",
+      "215 × 4",
+      "215 × 30",
+      "34 × 2"
+     ],
+     "answer": 2,
+     "why": "34 splits into 4 ones and 30 tens, so after 215 × 4 you multiply by 30."
+    }
+   },
+   {
+    "heading": "Change the order to make it easy",
+    "examples": [
+     "25 × 4 = 100",
+     "8 × 125 = 1000",
+     "5 × 2 = 10"
+    ],
+    "explain": "You can multiply numbers in **any order**, and the answer stays the same. Look for pairs that make **10, 100 or 1000**, because they are easy to work out. For example, 25 × 4 = 100 makes the rest of the sum simpler.",
+    "example": "25 × 53 × 4\n= 53 × (25 × 4)\n= 53 × 100\n= 5300",
+    "check": {
+     "question": "Which pair would be the easiest to multiply first in 25 × 53 × 4?",
+     "options": [
+      "53 × 25",
+      "25 × 4",
+      "53 × 4",
+      "They are all the same difficulty"
+     ],
+     "answer": 1,
+     "why": "25 × 4 = 100 is a number that makes 10, 100 or 1000, so it is quick to work out."
+    }
+   },
+   {
+    "heading": "Estimate to check",
+    "examples": [
+     "48 → 50",
+     "31 → 30",
+     "about 1500"
+    ],
+    "explain": "To **estimate**, round each number first, then multiply. This tells you roughly what the answer should be, so you can catch big mistakes. The exact answer should be close to the estimate.",
+    "example": "48 × 31\nRound: 50 × 30 = 1500\nExact answer: 1488, which is close, so it makes sense.",
+    "check": {
+     "question": "Which answer for 48 × 31 would be a sign of a mistake?",
+     "options": [
+      "1488",
+      "1500",
+      "14 880",
+      "1450"
+     ],
+     "answer": 2,
+     "why": "14 880 is about ten times the estimate of 1500, so something went wrong."
+    }
+   }
+  ],
+  "summary": [
+   "To multiply by a 2-digit number, multiply by the ones, multiply by the tens (writing a 0 in the ones place), then add the two results.",
+   "When a one-digit product is 10 or more, write the ones digit and carry the tens digit, then add the carried digit after you multiply.",
+   "The same split method works for 3-digit numbers, such as 215 × 34 = 7310.",
+   "You may multiply in any order, so pairs like 25 × 4 = 100 or 8 × 125 = 1000 make the working easier.",
+   "Estimate by rounding the numbers first, and if your answer is far from the estimate, check your working."
+  ],
+  "v": 6,
+  "lang": "en",
+  "at": 1796951710005,
+  "checked": false,
+  "from": "library"
+ },
+ "u1": {
+  "intro": "Today you will learn how to divide a 2-digit or 3-digit number by a 2-digit number, and how to read the remainder. This helps you solve real problems, such as working out how many coaches a school trip needs.",
+  "steps": [
+   {
+    "heading": "Dividend, divisor, quotient",
+    "examples": [
+     "156 ÷ 12 = 13",
+     "dividend: 156",
+     "divisor: 12"
+    ],
+    "explain": "In a division, the **dividend** is the number being divided. The **divisor** is the number you divide by. The **quotient** is the answer. In 156 ÷ 12 = 13, the dividend is 156, the divisor is 12 and the quotient is 13.",
+    "example": "156 ÷ 12 = 13\n- 156 is the dividend\n- 12 is the divisor\n- 13 is the quotient",
+    "check": {
+     "question": "In 84 ÷ 21 = 4, which number is the divisor?",
+     "options": [
+      "84",
+      "21",
+      "4",
+      "63"
+     ],
+     "answer": 1,
+     "why": "The divisor is the number you divide by, which is 21."
+    }
+   },
+   {
+    "heading": "Remainder",
+    "examples": [
+     "50 ÷ 12 = 4 R 2",
+     "R 2",
+     "remainder 2"
+    ],
+    "explain": "Sometimes the division does not come out exactly. The amount left over is the **remainder**, written as R. The remainder must always be smaller than the divisor.",
+    "example": "50 ÷ 12\n12 × 4 = 48\n50 − 48 = 2\nSo 50 ÷ 12 = 4 R 2",
+    "check": {
+     "question": "What is the remainder when 50 is divided by 12?",
+     "options": [
+      "4",
+      "2",
+      "12",
+      "48"
+     ],
+     "answer": 1,
+     "why": "50 − 48 = 2, so 2 is left over."
+    }
+   },
+   {
+    "heading": "2-digit by 2-digit",
+    "examples": [
+     "84 ÷ 21 = 4",
+     "75 ÷ 18 = 4 R 3",
+     "think: how many 21s?"
+    ],
+    "explain": "For a 2-digit number divided by a 2-digit number, ask yourself how many times the divisor fits into the dividend. Rounding the divisor helps you estimate: 21 is about 20, and 84 ÷ 20 is about 4. Then check with multiplication.",
+    "example": "75 ÷ 18\n18 × 4 = 72 (18 × 5 = 90 is too big)\n75 − 72 = 3\nSo 75 ÷ 18 = 4 R 3",
+    "check": {
+     "question": "What is 75 ÷ 18?",
+     "options": [
+      "4 R 3",
+      "5 R 15",
+      "4 R 18",
+      "3 R 4"
+     ],
+     "answer": 0,
+     "why": "18 × 4 = 72 and 75 − 72 = 3, so the answer is 4 R 3."
+    }
+   },
+   {
+    "heading": "3-digit by 2-digit",
+    "examples": [
+     "468 ÷ 18 = 26",
+     "245 ÷ 32 = 7 R 21",
+     "bring down the 8"
+    ],
+    "explain": "For a 3-digit dividend, work in two stages. First divide the first two digits, then bring down the last digit and divide again. If the first two digits are too small, use all three digits. Each digit you find goes in the matching place: tens, then ones.",
+    "example": "468 ÷ 18\n46 ÷ 18 = 2 (write 2 in the tens), 46 − 36 = 10\nBring down the 8: 108\n108 ÷ 18 = 6 (write 6 in the ones), 108 − 108 = 0\nSo 468 ÷ 18 = 26",
+    "check": {
+     "question": "What is 468 ÷ 18?",
+     "options": [
+      "24",
+      "26",
+      "28",
+      "36"
+     ],
+     "answer": 1,
+     "why": "18 × 26 = 468, so the answer is exactly 26."
+    }
+   },
+   {
+    "heading": "Zero in the quotient",
+    "examples": [
+     "830 ÷ 41 = 20 R 10",
+     "10 ÷ 41 = 0",
+     "don't forget the 0"
+    ],
+    "explain": "Sometimes a digit in the quotient is 0. When the number you bring down is smaller than the divisor, write 0 in the answer and keep the remainder. Never leave this 0 out.",
+    "example": "830 ÷ 41\n83 ÷ 41 = 2, 83 − 82 = 1\nBring down the 0: 10\n10 ÷ 41 = 0 (write 0)\nSo 830 ÷ 41 = 20 R 10",
+    "check": {
+     "question": "What is 830 ÷ 41?",
+     "options": [
+      "2 R 10",
+      "20 R 10",
+      "202 R 10",
+      "21 R 10"
+     ],
+     "answer": 1,
+     "why": "The 0 in the ones place of the quotient must be written, so the answer is 20 R 10."
+    }
+   },
+   {
+    "heading": "Check and read the remainder",
+    "examples": [
+     "7 × 32 + 21 = 245",
+     "160 ÷ 39 = 4 R 4",
+     "5 coaches"
+    ],
+    "explain": "Check a division by multiplying: quotient × divisor + remainder should equal the dividend. In word problems, read the remainder carefully: sometimes you must round up, such as needing a 5th coach for the 4 leftover children.",
+    "example": "160 children, 39 seats per coach\n160 ÷ 39 = 4 R 4\nThe 4 leftover children still need a seat\nSo they need 5 coaches",
+    "check": {
+     "question": "160 children, 39 seats per coach. How many coaches are needed?",
+     "options": [
+      "4",
+      "4 R 4",
+      "5",
+      "6"
+     ],
+     "answer": 2,
+     "why": "4 coaches seat 156 children, so 4 children still need a fifth coach."
+    }
+   }
+  ],
+  "summary": [
+   "The dividend is divided by the divisor to give the quotient; any leftover is the remainder, which must be smaller than the divisor.",
+   "For a 3-digit dividend, divide the first two digits, bring down the next digit, and repeat; if the first two digits are too small, use all three.",
+   "Always write a 0 in the quotient when the brought-down number is smaller than the divisor, as in 830 ÷ 41 = 20 R 10.",
+   "Check any division by working out quotient × divisor + remainder, which should equal the dividend.",
+   "In word problems, decide whether to keep the remainder or round up: leftover people usually need an extra coach or bag."
+  ],
+  "v": 6,
+  "lang": "en",
+  "at": 1796951718573,
+  "checked": false,
+  "from": "library"
+ },
+ "u2": {
+  "intro": "In this lesson you will learn a quick way to tell if a number can be shared equally with no left-over, without doing the division. This skill helps you in sharing problems, fractions and many maths questions later on.",
+  "steps": [
+   {
+    "heading": "What divisible means",
+    "examples": [
+     "72 ÷ 3 = 24",
+     "50 ÷ 3 = 16 R 2",
+     "no remainder"
+    ],
+    "explain": "A number is **divisible** by another number if the division has **no remainder** (nothing left over). Mrs Wong's 72 stickers can be shared equally among 3 children because 72 ÷ 3 leaves no remainder. But 50 cannot, because 50 ÷ 3 leaves 2 left over.",
+    "example": "72 ÷ 3 = 24 with no remainder, so 72 is divisible by 3.\n50 ÷ 3 = 16 R 2, so 50 is NOT divisible by 3.",
+    "check": {
+     "question": "Is 40 divisible by 3?",
+     "options": [
+      "Yes, because 40 ends in 0",
+      "No, because 40 ÷ 3 = 13 R 1",
+      "Yes, because 4 + 0 = 4",
+      "No, because 40 is even"
+     ],
+     "answer": 1,
+     "why": "40 ÷ 3 = 13 with 1 left over, so there is a remainder."
+    }
+   },
+   {
+    "heading": "Test for 2",
+    "examples": [
+     "136 → yes",
+     "245 → no",
+     "ones digit"
+    ],
+    "explain": "Use the **ones digit** (the last digit) to test for 2. A number is divisible by 2 if its ones digit is 0, 2, 4, 6 or 8. Numbers like this are called **even numbers**, and numbers that are not divisible by 2 are **odd numbers**.",
+    "example": "136 ends in 6, so 136 is divisible by 2 and is even.\n245 ends in 5, so it is not divisible by 2 and is odd.",
+    "check": {
+     "question": "Which number is even?",
+     "options": [
+      "517",
+      "382",
+      "1027",
+      "905"
+     ],
+     "answer": 1,
+     "why": "382 ends in 2, so it is divisible by 2 and is even."
+    }
+   },
+   {
+    "heading": "Test for 5 and 10",
+    "examples": [
+     "345 → yes",
+     "780 → yes (÷5, ÷10)",
+     "785 → not ÷10"
+    ],
+    "explain": "For **5**, check that the ones digit is 0 or 5. For **10**, the ones digit must be 0. Every number divisible by 10 is also divisible by 2 and 5. Watch out: a number ending in 5 is NOT divisible by 10.",
+    "example": "345 ends in 5, so it is divisible by 5.\n780 ends in 0, so it is divisible by 5, 10 and 2.\n785 ends in 5, so it is divisible by 5 but not by 10.",
+    "check": {
+     "question": "Which number is divisible by 10?",
+     "options": [
+      "455",
+      "690",
+      "785",
+      "342"
+     ],
+     "answer": 1,
+     "why": "690 ends in 0, and only numbers ending in 0 are divisible by 10."
+    }
+   },
+   {
+    "heading": "Test for 3",
+    "examples": [
+     "72 → 7 + 2 = 9",
+     "418 → 13",
+     "5121 → 9"
+    ],
+    "explain": "For **3**, you cannot use the ones digit. Instead, add up all the digits to get the **sum of the digits**. If that sum is divisible by 3, the number is divisible by 3. Check the sum with the same test if it is big.",
+    "example": "72: 7 + 2 = 9. 9 is divisible by 3, so 72 is divisible by 3.\n418: 4 + 1 + 8 = 13. 13 is not divisible by 3, so 418 is not.",
+    "check": {
+     "question": "Is 213 divisible by 3?",
+     "options": [
+      "No, because it ends in 3",
+      "Yes, because 2 + 1 + 3 = 6 and 6 is divisible by 3",
+      "No, because 2 + 1 + 3 = 7",
+      "Yes, because it is odd"
+     ],
+     "answer": 1,
+     "why": "Add all the digits: 2 + 1 + 3 = 6, and 6 is divisible by 3, so 213 is divisible by 3."
+    }
+   },
+   {
+    "heading": "Using several tests together",
+    "examples": [
+     "690 → 2, 3, 5, 10",
+     "6 + 9 + 0 = 15",
+     "all four tests"
+    ],
+    "explain": "To check a number for several divisors, use each test in turn. Ending in 0 shows divisibility by 2, 5 and 10. Then add the digits to test for 3. Both tests together give the full answer.",
+    "example": "Is 690 divisible by 2, 3, 5 and 10?\nEnds in 0, so divisible by 2, 5 and 10.\n6 + 9 + 0 = 15, and 15 is divisible by 3.\nSo 690 is divisible by all four.",
+    "check": {
+     "question": "Is 480 divisible by 3?",
+     "options": [
+      "Yes, because 4 + 8 + 0 = 12 and 12 is divisible by 3",
+      "No, because it ends in 0",
+      "No, because 4 + 8 + 0 = 14",
+      "Yes, because it is even"
+     ],
+     "answer": 0,
+     "why": "4 + 8 + 0 = 12, and 12 is divisible by 3, so 480 is divisible by 3."
+    }
+   }
+  ],
+  "summary": [
+   "A number is divisible by another number when the division leaves no remainder.",
+   "For 2, 5 and 10, look only at the ones digit: 0, 2, 4, 6 or 8 for 2; 0 or 5 for 5; only 0 for 10.",
+   "For 3, add all the digits; if the sum is divisible by 3, the number is divisible by 3.",
+   "0 is an even number, and a number ending in 5 is odd but is divisible by 5, not by 10."
+  ],
+  "v": 6,
+  "lang": "en",
+  "at": 1796951726348,
+  "checked": false,
+  "from": "library"
+ }
+}
