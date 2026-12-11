@@ -3042,7 +3042,8 @@ async function renderLearn(bookId, unitId, done) {
   }
   if (view !== myView) return;
   // 11 Dec 2026 (Philip: "I don't get the value of the lesson start page"): Start on Up next goes straight into step 1
-  if (done == null && startLessonSession(book, unit, L) !== false) return;
+  // the lesson's questions take this screen's place in history, so Back from Lesson done goes to where the lesson was opened from
+  if (done == null) { const was = history.state; navSet({ session: 1, v: view, d: navStack.length - 1 }, false); if (startLessonSession(book, unit, L) !== false) return; if (was) navSet(was, false); }
   const UX = book.kind === 'language' || kindOfBook(book) === 'language' ? unitExtras(await store.get(`text:${bookId}:${unitId}`, '')) : { words: [], task: '' };
   const lsKey = `${bookId}:${unitId}`;
   const saved = (local.lessonAt || {})[lsKey];
@@ -3128,8 +3129,8 @@ async function renderLearn(bookId, unitId, done) {
         <div class="ln2-in"><div class="un3-say ln2-say"><span class="un3-b" aria-hidden="true">${buddySVG('done', 48)}</span><div class="un3-bub"><b>${T('Nice work!', '做得好！')}</b><span>${L.summary.length ? T(`Here are the ${L.summary.length} things to remember.`, `以下 ${L.summary.length} 點要記住。`) : T('You finished the lesson.', '你完成了這一課。')}</span></div></div>
         ${L.summary.length ? `<div class="ln2-sum"><b>${T('Remember', '記住')}</b><ul>${L.summary.map((x) => `<li><i>✓</i><span>${tutorMd(x).replace(/^<p>|<\/p>$/g, '')}</span></li>`).join('')}</ul></div>` : ''}
         <div class="ln2-tiles"><button class="ln2-tile" id="lnotes"><span aria-hidden="true">📝</span><b>${T('Revision notes', '溫習筆記')}</b><small>${T('One-page summary', '一頁重點')}</small></button><button class="ln2-tile" id="lcards"><span aria-hidden="true">🃏</span><b>${T('Flashcards', '閃卡')}</b><small>${T('Quick-fire recall', '快速記憶')}</small></button></div>
-        <button class="btn primary ln2-go" id="practise">${T('Practice set', '做練習')} →</button>
-        <button class="btn ghost ln2-again" id="again">↺ ${T('Do this lesson again', '再上一次這一課')}</button></div></section>`;
+        <button class="btn primary ln2-go" id="practise">${T('Let’s go! I’m ready to practise', '出發！我準備好做練習')} →</button>
+        <div class="ln2-two"><button class="btn ghost" id="again">↺ ${T('Do it again', '再上一次')}</button><button class="btn ghost" id="done">📚 ${T('My book', '返回課本')}</button></div></div></section>`;
     } else {
       const st = L.steps[R.k], c = st.check, p = R.picked[R.k];
       body = `<section class="ln2-card ln2-step"><div class="ln2-in">
@@ -3169,7 +3170,7 @@ async function renderLearn(bookId, unitId, done) {
     on('lskip', () => { local.lessonSkip = local.lessonSkip || {}; local.lessonSkip[lsKey] = Date.now(); saveLocal(); go({ name: 'home' }); }); // 11 Dec 2026: practice comes next; the lesson comes back if a set goes under 70%
     on('prev', () => { R.k--; draw(); });
     on('next', () => { R.k++; if (R.k >= n) finish(); draw(); });
-    on('again', () => { if (startLessonSession(book, unit, L) !== false) return; R.k = 0; R.picked = {}; R.right = 0; draw(); });
+    on('again', () => { navSet({ session: 1, v: view, d: navStack.length - 1 }, false); if (startLessonSession(book, unit, L) !== false) return; R.k = 0; R.picked = {}; R.right = 0; draw(); });
     on('lnotes', () => { pick = { bookId, ids: new Set([unitId]), open: new Set() }; go({ name: 'notes', bookId }); });
     on('lcards', () => { pick = { bookId, ids: new Set([unitId]), open: new Set() }; go({ name: 'cards', bookId }); });
     on('done', () => leaveTo(bookId));
