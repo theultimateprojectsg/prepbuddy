@@ -3125,11 +3125,10 @@ async function renderLearn(bookId, unitId, done) {
         ${(local.learned || {})[lsKey] ? '' : `<button class="btn ghost ln2-skip" id="lskip">${T('Skip: I understood it in class', '略過：上課時已明白')}</button>`}</div></section>`;
     } else if (R.k >= n) {
       body = `<section class="ln2-card ln2-end"><div class="ln2-strip">${pill}<b>${T('Lesson done', '完成課堂')}</b></div>
-        <div class="ln2-in"><div class="un3-say ln2-say"><span class="un3-b" aria-hidden="true">${buddySVG('done', 48)}</span><div class="un3-bub"><b>${T('Nice work!', '做得好！')}</b><span>${nChk ? T(`${R.right} of ${nChk} quick checks right first time.`, `${nChk} 條小測中第一次答對 ${R.right} 條。`) : T('You finished the lesson.', '你完成了這一課。')}</span></div></div>
+        <div class="ln2-in"><div class="un3-say ln2-say"><span class="un3-b" aria-hidden="true">${buddySVG('done', 48)}</span><div class="un3-bub"><b>${T('Nice work!', '做得好！')}</b><span>${L.summary.length ? T(`Here are the ${L.summary.length} things to remember.`, `以下 ${L.summary.length} 點要記住。`) : T('You finished the lesson.', '你完成了這一課。')}</span></div></div>
         ${L.summary.length ? `<div class="ln2-sum"><b>${T('Remember', '記住')}</b><ul>${L.summary.map((x) => `<li><i>✓</i><span>${tutorMd(x).replace(/^<p>|<\/p>$/g, '')}</span></li>`).join('')}</ul></div>` : ''}
         <div class="ln2-tiles"><button class="ln2-tile" id="lnotes"><span aria-hidden="true">📝</span><b>${T('Revision notes', '溫習筆記')}</b><small>${T('One-page summary', '一頁重點')}</small></button><button class="ln2-tile" id="lcards"><span aria-hidden="true">🃏</span><b>${T('Flashcards', '閃卡')}</b><small>${T('Quick-fire recall', '快速記憶')}</small></button></div>
         <button class="btn primary ln2-go" id="practise">${T('Practice set', '做練習')} →</button>
-        ${UX.words.length || UX.task ? `<div class="ln2-two">${UX.words.length ? `<button class="btn ghost" id="kwdict">${T('Key words dictation', '重點詞彙默書')}</button>` : ''}${UX.task ? `<button class="btn ghost" id="utask">✍️ ${T('Writing task', '寫作任務')}</button>` : ''}</div>` : ''}
         <button class="btn ghost ln2-again" id="again">↺ ${T('Do this lesson again', '再上一次這一課')}</button></div></section>`;
     } else {
       const st = L.steps[R.k], c = st.check, p = R.picked[R.k];
@@ -8261,7 +8260,8 @@ function chapterHowHTML() {
     <p class="rh-honest">${Z('<b>Each step is worth up to 10% of the chapter,</b> scored by marks like a school paper. The % never goes above your child’s real scores.', '<b>每一步最多佔這一章的 10%，</b>像學校試卷一樣按分數計算。百分比不會高於孩子的真實分數。')}</p>
     <p class="rh-honest">${Z('<b>Why the % can go down.</b> Children forget what they don’t use. If a chapter isn’t practised for a few days, its % slips a little. Another mock exam wins it back. Work spread over several days sticks better than cramming, so it slips more slowly.', '<b>為甚麼百分比會下降？</b>不用就會忘記。一章幾天沒有練習，百分比會稍稍下降。再做一次模擬考試就能拿回來。分開幾天溫習比臨急抱佛腳記得更牢，所以下降得更慢。')}</p>`;
 }
-function chapterSheet(book, c) {
+async function chapterSheet(book, c) {
+  const cx = book.kind === 'language' || kindOfBook(book) === 'language' ? unitExtras(await store.get(`text:${book.id}:${c.unit.id}`, '')) : { words: [], task: '' };
   const T = c.target || 10, acc = c.done ? Math.round(100 * Math.min(1, c.score.accurate / Math.max(0.01, Math.min(1, c.done / T)))) : null;
   const n = local.count || sessionSize(), name = shortTitle(c.unit.title);
   // where the chapter stands, in plain words (no formula), and what's still to do for 100%
@@ -8305,6 +8305,9 @@ function chapterSheet(book, c) {
     ['test', 'test', PT('Chapter test', '章節測驗'), PT('Timed, on this chapter · aim for 80%+', '限時，只考這一章 · 目標 80% 以上'), () => startChapterTest(book, [c.unit])],
     ['notes', 'notes', PT('Revision notes', '溫習筆記'), PT('The chapter on one page', '一頁看完整章'), () => { pick = { bookId: book.id, ids: new Set([c.unit.id]), open: new Set() }; go({ name: 'notes', bookId: book.id }); }],
     ['cards', 'flashcards', PT('Flashcards', '閃卡'), PT('Key words and ideas, quick fire', '重點詞語和概念，快速溫習'), () => { pick = { bookId: book.id, ids: new Set([c.unit.id]), open: new Set() }; go({ name: 'cards', bookId: book.id }); }],
+    // 11 Dec 2026 (Philip): moved here from the Lesson done page (language books, when the chapter has them)
+    ...(cx.words.length ? [['kwdict', 'dictation', PT('Key words', '重點詞彙'), PT('Key words dictation', '重點詞彙默書'), () => keyWordsDictation(book, c.unit, cx.words)]] : []),
+    ...(cx.task ? [['utask', 'writing', PT('Writing task', '寫作任務'), PT('A short writing task on this chapter', '這一章的短寫作任務'), () => unitWritingTask(book, c.unit, cx.task)]] : []),
   ].filter(Boolean);
   const best = O[0], rest = O.slice(1);
   const tone = c.pct >= 70 ? 'hi' : c.pct >= 40 ? 'mid' : 'lo';
@@ -8321,7 +8324,7 @@ function chapterSheet(book, c) {
   const stats = [[`${c.pct}%`, PT('of the chapter known', '這一章已掌握')], ];
   const dot = { done: '✓', part: '', todo: '' };
   box.innerHTML = `<div class="cdlg un3 cs3" role="dialog" aria-modal="true" aria-labelledby="chs-t">
-    <div class="un3-strip">${pill}<span class="un3-up">${PT('Chapter', '章節')}</span><span class="cs3-chip cs3-chip-s" style="color:${col}"><b>${c.pct}%</b>${esc(c.done ? masteryLabel(c.pct) : PT('Not started', '未開始'))}</span><button class="un-x chs-x" aria-label="${PT('Close', '關閉')}">✕</button></div>
+    <div class="un3-strip">${pill}<span class="cs3-chip cs3-chip-s" style="color:${col}"><b>${c.pct}%</b>${esc(c.done ? masteryLabel(c.pct) : (local.learned || {})[`${book.id}:${c.unit.id}`] ? PT('Lesson done', '已上課') : PT('Not started', '未開始'))}</span><button class="un-x chs-x" aria-label="${PT('Close', '關閉')}">✕</button></div>
     <div class="un3-body">
       <div class="un3-say"><span class="un3-b" aria-hidden="true">${buddySVG(c.pct >= 100 ? 'done' : 'happy', 44)}</span><div class="un3-bub"><b id="chs-t" data-raw>${esc(name)}</b><span>${why}</span></div></div>
       <div class="un3-sk cs3-lvc"><small>${PT('Question level', '題目程度')}</small>
@@ -8329,7 +8332,7 @@ function chapterSheet(book, c) {
         <p class="cs3-lvs">${c.done >= 5 ? PT('Get 80% right and Buddy moves you up a level; under 50% and he eases off.', '答對 80%，Buddy 會升你一級；低於 50% 會調低。') : PT('After 5 questions Buddy moves the level up or down to match you.', '做了 5 題之後，Buddy 會按你的表現調高或調低程度。')}</p></div>
       ${planStats}
       <div class="un3-sk cs3-list cs3-steps"><div class="cs3-sh"><small>${left ? PT(`Steps to 100% · ${steps.length - left} of ${steps.length} done`, `100% 的步驟 · 完成 ${steps.length - left}／${steps.length}`) : PT('All steps done: mastered', '全部步驟完成：已掌握')}</small><button type="button" class="info-btn cs3-ib" aria-expanded="false" aria-label="${PT('How Buddy gets a chapter to 100%', 'Buddy 怎樣令一章達到 100%')}" title="${PT('How it works', '怎樣運作')}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r="1.2" fill="currentColor" stroke="none"/></svg></button></div><div class="cs3-how" hidden>${chapterHowHTML()}</div>${steps.map(([key, l, st3, v]) => { const f = st3 === 'done' ? 100 : st3 === 'todo' ? 0 : Math.max(8, Math.min(92, Math.round(100 * (stepFrac[key] || 0)))); return `<div class="cs3-st s-${st3}"><span class="cs3-d" aria-hidden="true">${st3 === 'done' ? '✓' : `<svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="#fff" stroke="#EFE3C6" stroke-width="4"/>${f ? `<circle cx="18" cy="18" r="15" fill="none" stroke="${RAG10[Math.min(9, Math.floor(f / 10))]}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${(94.25 * f / 100).toFixed(1)} 94.25" transform="rotate(-90 18 18)"/><text x="18" y="21.5" text-anchor="middle" font-size="10" font-weight="800" fill="${RAG10[Math.min(9, Math.floor(f / 10))]}" font-family="Lexend, sans-serif">${f}</text>` : ''}</svg>`}</span><span><b>${l}</b><em>${v}</em></span></div>`; }).join('')}${inside.length ? `<p class="cs3-in">${inside.join(' · ')}</p>` : ''}</div>
-      <div class="cs3-opts" style="--n:${rest.length}">${rest.map((o, i) => `<button class="cs3-opt" data-o="${i + 1}" title="${esc(o[3])}">${actionTile(o[1], 30)}<b>${o[2]}</b></button>`).join('')}</div>
+      <div class="cs3-opts" style="--n:${rest.length <= 4 || rest.length >= 7 ? Math.min(4, rest.length) : 3}">${rest.map((o, i) => `<button class="cs3-opt" data-o="${i + 1}" title="${esc(o[3])}">${actionTile(o[1], 30)}<b>${o[2]}</b></button>`).join('')}</div>
       <button class="btn cs2-go" data-o="0">${c.pct >= 100 ? (c.due ? PT(`Review ${c.due} question${c.due > 1 ? 's' : ''}`, `溫習 ${c.due} 題`) : PT('Quick practice: 5 questions', '快速練習：5 題')) : PT('Master this chapter', '掌握這一章')} →</button>
     </div></div>`;
   document.body.appendChild(box);
@@ -11958,7 +11961,7 @@ function sessionGrew(done) {
     else if (done && S.i >= S.qs.length && !S.generating) renderWaiting();
     else paintWait();
   } else {
-    const c = document.getElementById('count'); if (c) c.textContent = `${S.i + 1} / ${S.target}`;
+    const c = document.getElementById('count'); if (c) c.textContent = S.mode === 'lesson' ? (() => { const L = lessonProg(); return `${L.cur + 1} / ${L.n}`; })() : `${S.i + 1} / ${S.target}`;
   }
 }
 
@@ -12427,8 +12430,15 @@ function navPatch(q) {
   };
   if (S.i > 0) { const bk = document.createElement('button'); bk.type = 'button'; bk.className = 'btn ghost xn-back'; bk.textContent = PT('‹ Back', '‹ 上一題'); bk.onclick = () => { S.i--; S.phase = 'answer'; renderQuestion(); }; go.parentElement.insertBefore(bk, go); go.parentElement.classList.add('xn-foot'); }
 }
+// 11 Dec 2026 (Philip): a lesson counts steps; its "one more try" belongs to the step (the total never grows)
+function lessonProg() {
+  const firsts = S.qs.map((q, k) => [q, k]).filter(([q]) => !q.retry).map(([, k]) => k), n = Math.max(firsts.length, S.target - S.qs.filter((q) => q.retry).length);
+  const cur = Math.max(0, S.qs.slice(0, S.i + 1).filter((q) => !q.retry).length - 1);
+  return { n, cur, seg: (j) => { if (j === cur) return 'cur'; const k = firsts[j]; if (k === undefined || j > cur) return ''; const q = S.qs[k]; return S.answers[k] === undefined ? 'done' : S.answers[k] === q.correct_option ? 'ok' : 'no'; } };
+}
 function header() {
-  const n = S.target, pct = Math.round(100 * S.i / Math.max(1, n));
+  const LP = S.mode === 'lesson' ? lessonProg() : null;
+  const n = LP ? LP.n : S.target, pct = Math.round(100 * (LP ? LP.cur : S.i) / Math.max(1, n));
   // 3 Dec 2026 (Philip): back arrow on the left, ✕ on the right; up to 20 questions show one segment each,
   // coloured by how it went (in tests: just answered or not, since results come at the end)
   const exam = isExam() && !S.review, live = S.view ? S.view.from : S.i;
@@ -12441,12 +12451,12 @@ function header() {
     return g >= marksOf(q) ? 'ok' : g > 0 ? 'part' : 'no';
   };
   const bar = n <= 20
-    ? `<div class="psegs" role="progressbar" aria-valuenow="${S.i}" aria-valuemin="0" aria-valuemax="${n}">${Array.from({ length: n }, (_, k) => `<i class="${seg(k)}"></i>`).join('')}</div>`
+    ? `<div class="psegs" role="progressbar" aria-valuenow="${S.i}" aria-valuemin="0" aria-valuemax="${n}">${Array.from({ length: n }, (_, k) => `<i class="${LP ? LP.seg(k) : seg(k)}"></i>`).join('')}</div>`
     : `<div class="progress" role="progressbar" aria-valuenow="${S.i}" aria-valuemin="0" aria-valuemax="${n}"><i style="width:${pct}%"></i></div>`;
   return `<div class="topbar qtop">
     ${canLookBack() ? `<button class="backbtn qprev" id="qprev" type="button" aria-label="${PT('Look at the last question', '看上一題')}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>` : S && !isExam() && !S.review ? `<button class="backbtn qprev" id="qprev" type="button" disabled aria-label="${PT('Look at the last question', '看上一題')}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>` : ''}
     ${bar}
-    <span class="count">${S.deadline && !S.review ? '<span class="timer" id="timer"></span><button class="btn-sm quiet addtime" id="addtime" title="Add 5 minutes">+5 min</button>' : `<span id="count">${S.i + 1} / ${n}</span>`}</span>
+    <span class="count">${S.deadline && !S.review ? '<span class="timer" id="timer"></span><button class="btn-sm quiet addtime" id="addtime" title="Add 5 minutes">+5 min</button>' : `<span id="count">${(LP ? LP.cur : S.i) + 1} / ${n}</span>`}</span>
     <button class="backbtn qexit" id="quit" data-kind="${exam ? 'exam' : 'practice'}" aria-label="${PT('Stop and leave', '停止並離開')}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>${PT('Exit', '離開')}</span></button>
   </div>`;
 }
@@ -12505,7 +12515,7 @@ const setKindInfo = () => {
 const sessWhere = (s) => { const us = s.units || (s.book && s.qs ? s.book.units.filter((u) => s.qs.some((q) => qUnit(q.id)[1] === u.id)) : []);
   return us.length === 1 ? shortTitle(us[0].title) : us.length ? PT(`${us.length} chapters`, `${us.length} 章`) : ''; };
 // "PRACTICE · Unit 1 · Talking about the past" above every question, so the child always knows what they're doing
-const qKindBar = () => (S && S.mode !== 'spaced' ? `<p class="qkind">${S.book && S.book.subject ? `<b class="subj" style="background:${subjectColour(S.book.subject, S.book.title)}">${esc(subj(S.book.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths'))}</b>` : `<b>${sessKind(S)}</b>`}${sessWhere(S) ? `<span data-raw>${esc(sessWhere(S))}</span>` : ''}</p>` : ''); // chapter first, then what kind of practice
+const qKindBar = () => (S && S.mode !== 'spaced' ? `<p class="qkind">${S.book && S.book.subject ? `<b class="subj" style="background:${subjectColour(S.book.subject, S.book.title)}">${esc(subj(S.book.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths'))}</b>` : `<b>${sessKind(S)}</b>`}${sessWhere(S) && S.mode !== 'lesson' ? `<span data-raw>${esc(sessWhere(S))}</span>` : ''}</p>` : ''); // chapter first, then what kind of practice
 function qWhere(q) {
   if (!S || S.mode === 'unit' || S.mode === 'dse') return '';
   const c = QCTX.get(q.id); if (!c) return '';
