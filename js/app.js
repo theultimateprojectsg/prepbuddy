@@ -12515,7 +12515,7 @@ const setKindInfo = () => {
 const sessWhere = (s) => { const us = s.units || (s.book && s.qs ? s.book.units.filter((u) => s.qs.some((q) => qUnit(q.id)[1] === u.id)) : []);
   return us.length === 1 ? shortTitle(us[0].title) : us.length ? PT(`${us.length} chapters`, `${us.length} 章`) : ''; };
 // "PRACTICE · Unit 1 · Talking about the past" above every question, so the child always knows what they're doing
-const qKindBar = () => (S && S.mode !== 'spaced' ? `<p class="qkind">${S.book && S.book.subject ? `<b class="subj" style="background:${subjectColour(S.book.subject, S.book.title)}">${esc(subj(S.book.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths'))}</b>` : `<b>${sessKind(S)}</b>`}${sessWhere(S) && S.mode !== 'lesson' ? `<span data-raw>${esc(sessWhere(S))}</span>` : ''}</p>` : ''); // chapter first, then what kind of practice
+const qKindBar = () => (S && S.mode !== 'spaced' && S.mode !== 'lesson' ? `<p class="qkind">${S.book && S.book.subject ? `<b class="subj" style="background:${subjectColour(S.book.subject, S.book.title)}">${esc(subj(S.book.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths'))}</b>` : `<b>${sessKind(S)}</b>`}${sessWhere(S) && S.mode !== 'lesson' ? `<span data-raw>${esc(sessWhere(S))}</span>` : ''}</p>` : ''); // chapter first, then what kind of practice
 function qWhere(q) {
   if (!S || S.mode === 'unit' || S.mode === 'dse') return '';
   const c = QCTX.get(q.id); if (!c) return '';
