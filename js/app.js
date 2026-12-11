@@ -1061,6 +1061,23 @@ async function stepPreview(book, c, step) {
     setTimeout(() => { const g = box.querySelector('#unGo'); if (g) g.focus(); }, 50);
   });
 }
+// 11 Dec 2026 (Philip: "follow the same as practice for the lessons"): a lesson runs on the practice question screen.
+// Each step is one question: the step's teaching (heading, examples, explanation, example) sits above its quick check,
+// then the same answer buttons, Check / Next bar, answer panel and Buddy as practice. Nothing is scored: no marks,
+// no mistake book, no % (record() and the session log skip lessons). A step without a check is read with the next one.
+function lessonLeadHTML(st) {
+  return `<section class="ln2-card ln2-step lnlead"><div class="ln2-in"><h2>${esc(st.heading)}</h2>${(st.examples || []).length ? `<span class="kqs">${st.examples.map((y) => `<mark class="kq">${esc(y)}</mark>`).join('')}</span>` : ''}
+    <div class="ln2-x">${tutorMd(st.explain)}</div>${st.example ? `<div class="ln2-ex"><small>💡 ${PT('Example', '例子')}</small><div data-keep>${tutorMd(st.example)}</div></div>` : ''}</div></section>`;
+}
+function startLessonSession(book, unit, L) {
+  const qs = []; let lead = '';
+  (L.steps || []).forEach((st, k) => { lead += lessonLeadHTML(st); const c = st.check;
+    if (c && Array.isArray(c.options) && c.options.length >= 2) { qs.push({ id: `lesson:${book.id}:${unit.id}:${k}`, type: 'mcq', stem: c.question, options: c.options.slice(0, 4), correct_option: 'ABCD'[c.answer] || 'A', explanation: c.why || '', level: 2, section: unit.title, lead, lessonStep: k }); lead = ''; } });
+  if (lead && qs.length) qs[qs.length - 1].lead += lead;
+  if (!qs.length) return go({ name: 'learn', bookId: book.id, unitId: unit.id });
+  S = newSession({ mode: 'lesson', book, unit, title: PT(`Lesson · ${shortTitle(unit.title)}`, `課堂 · ${shortTitle(unit.title)}`), qs, target: qs.length });
+  renderQuestion();
+}
 async function boostSession(book, c0 = null, step0 = null, plan = false, testId = null, scope = null, noPreview = false) {
   const m = await bookMastery(book);
   const c = c0 ? m.chapters.find((x) => x.unit.id === c0.unit.id) || c0 : weakestChapter(m);
@@ -1492,7 +1509,7 @@ async function go(v) {
   if (v.name === 'paper') return renderPaper(v.bookId, v.from);
   if (v.name === 'pick') return renderPick(v.mode);
   if (v.name === 'worksheets') return renderWorksheets();
-  if (v.name === 'learn') return renderLearn(v.bookId, v.unitId);
+  if (v.name === 'learn') return renderLearn(v.bookId, v.unitId, v.done);
   if (v.name === 'notes') return renderNotes(v.bookId);
   if (v.name === 'edit') return renderEdit(v.bookId);
   if (v.name === 'mistakes') return renderMistakes(v.tab || 'todo', v.book);
@@ -2999,7 +3016,7 @@ function unitWritingTask(book, unit, task) {
   go({ name: 'writing', id: it.id });
 }
 // Where the Back button of a lesson / notes / flashcards goes (backTo is declared above go()).
-async function renderLearn(bookId, unitId) {
+async function renderLearn(bookId, unitId, done) {
   const book = (await getBooks()).find((b) => b.id === bookId);
   const unit = book && book.units.find((u) => u.id === unitId);
   if (!unit) return go({ name: 'home' });
@@ -3144,7 +3161,7 @@ async function renderLearn(bookId, unitId) {
     if (!R.busy) drawChat();
     on('askb', () => { const c = document.getElementById('lnchat'); if (c && !desk()) c.scrollIntoView({ block: 'start', behavior: 'smooth' }); askBuddy(T('Help me with the quick check', '小測給我一點提示')); });
     on('devLn', () => { L.steps.forEach((st, i) => { if (st.check && R.picked[i] === undefined) { R.picked[i] = st.check.answer; R.right++; } }); R.k = n; finish(); draw(); });
-    on('go1', () => { R.k = 0; draw(); });
+    on('go1', () => startLessonSession(book, unit, L)); // 11 Dec 2026: the lesson runs on the practice question screen
     on('lskip', () => { local.lessonSkip = local.lessonSkip || {}; local.lessonSkip[lsKey] = Date.now(); saveLocal(); go({ name: 'home' }); }); // 11 Dec 2026: practice comes next; the lesson comes back if a set goes under 70%
     on('prev', () => { R.k--; draw(); });
     on('next', () => { R.k++; if (R.k >= n) finish(); draw(); });
@@ -3162,8 +3179,8 @@ async function renderLearn(bookId, unitId) {
     if (first) { const nm = shortTitle(unit.title); setTimeout(() => moment({ face: 'done', confetti: true, view: 'learn', hero: { icon: '📖' }, chips: [lg ? ['star', `⭐ +${lg + lb.reduce((a, b) => a + b.stars, 0)}`] : null, ...lb.map((b) => ['star', `${b.icon} ${PT(b.en, b.zh)}`])], title: PT('Lesson done! 🎉', '完成一課！🎉'), sub: PT(`You’ve learned ${nm}.`, `你學會了「${nm}」。`),
       lines: [['✏️', PT('Now show what you know: a practice set while it’s fresh.', '趁記憶猶新，做一組練習。')]],
       main: { label: PT('Practice set →', '練習 →'), run: () => { pick = { bookId, ids: new Set([unitId]) }; startUnits(book, [unit], local.count || sessionSize()); } }, alt: { label: PT('Later', '稍後'), run: () => go({ name: 'home' }) } }), 700); }
-    else go({ name: 'home' });
   };
+  if (done != null) { R.k = n; R.right = done; delete (local.lessonAt || {})[lsKey]; finish(); } // back from the lesson's questions: the done screen
   draw();
 }
 
@@ -12493,10 +12510,11 @@ function renderQuestion() {
   if (S.phase !== 'revealed' && (!S.qShown || S.qShown.q !== q)) S.qShown = { q, t: Date.now() }; // a new question stops reading the old one
   if (S.mode === 'unit' && !S.review && !q.recap) { S.metered = S.metered || new Set(); if (!S.metered.has(q.id)) { S.metered.add(q.id); meter('q'); if (!choiceType(q)) meter('written'); } }
   const body = choiceType(q) ? mcqBody(q, S.phase === 'revealed') : writtenBody(q, S.phase === 'revealed');
+  document.body.classList.toggle('mode-lesson', S.mode === 'lesson');
   $app.innerHTML = header() + `
   <main class="stack g18 qpaper" style="flex:1;padding:14px 20px 20px">
     ${viewBarHTML()}${examNavHTML()}${qKindBar()}${qWhere(q)}<div class="chips">${S.mode === 'dse' ? `<span class="chip sec">${S.i < S.sectionA ? 'Section A' : 'Section B'}</span>` : ''}<span class="chip" title="${esc(LEVEL[q.level] || '')}">${LANG === 'zh' ? '程度' : 'Level'} ${q.level}<span class="hide-sm"> · ${LEVEL[q.level]}</span></span><span class="chip grey">${q.passage ? PT('Reading', '閱讀') : q.layout ? ({ match: PT('Matching', '配對'), order: PT('Put in order', '排序'), select: PT('Tap all that fit', '選出所有'), sort: PT('Sort into groups', '分類') }[q.layout] || '') : isPrimaryKid() && LANG !== 'zh' ? { mcq: 'Pick one', graph: 'Pick one', short: 'Short answer', structured: 'Long answer', essay: 'Writing' }[q.type] || TYPE[q.type] : TYPE[q.type]} · ${marksOf(q)} mark${marksOf(q) > 1 ? 's' : ''}</span>${readAloudOn() ? `<button class="chip say" id="sayq" aria-label="${LANG === 'zh' ? '讀出題目' : 'Read the question to me'}" title="${LANG === 'zh' ? '讀出題目' : 'Read the question to me'}">🔊</button>` : ''}${S.review ? '<span class="chip grey">Review</span>' : ''}${q.recap ? '<span class="chip recap" title="Done before. A quick recap while the next new question is checked">Quick recap</span>' : ''}</div>
-    ${showPass() ? `<div class="dev-pass"><span>DEV · finish at</span>${[60, 80, 100].map((r) => `<button type="button" data-devpass="${r}">${r}%</button>`).join('')}</div>` : ''}${devAnsHTML(q, S.phase === 'revealed')}${body.main}
+    ${showPass() && S.mode !== 'lesson' ? `<div class="dev-pass"><span>DEV · finish at</span>${[60, 80, 100].map((r) => `<button type="button" data-devpass="${r}">${r}%</button>`).join('')}</div>` : ''}${q.lead || ''}${devAnsHTML(q, S.phase === 'revealed')}${body.main}
     ${preTutorOK(q) && !preTutorInSide(q) ? (tutorFolded(q) ? tutorCTA(LANG === 'zh' ? '不明白？問 Buddy' : 'Stuck? Ask Buddy') : preTutorHTML(q)) : ''}
   </main>
   ${body.footer}${/class="sheet/.test(body.footer) ? '' : qSide(q)}`;
@@ -12661,7 +12679,7 @@ function qCardHead(q) {
   const typeName = (old.querySelector('.chip.grey') || {}).textContent || '';
   const lv = Math.max(1, Math.min(4, Number(q.level) || 1)), m = marksOf(q);
   const head = document.createElement('div'); head.className = 'qh';
-  head.innerHTML = `<div class="qh-top"><span class="qh-num">${LANG === 'zh' ? `第 ${S.i + 1} 題` : `Question ${S.i + 1}`}</span>
+  head.innerHTML = `<div class="qh-top"><span class="qh-num">${S.mode === 'lesson' ? PT('⚡ Quick check', '⚡ 小測') : LANG === 'zh' ? `第 ${S.i + 1} 題` : `Question ${S.i + 1}`}</span>
     <span class="qh-meta">
       ${[...old.querySelectorAll('.chip.sec')].map((c) => `<span class="qh-pill sec">${esc(c.textContent)}</span>`).join('')}
       ${(() => { const kk = setKindInfo(); return kk ? `<button type="button" class="qh-kindic" id="qkindic" aria-label="${esc(kk[1])}">${kk[0]}</button>` : ''; })()}
@@ -12927,6 +12945,7 @@ function bindTutor(q) {
   if (f) f.onsubmit = (e) => { e.preventDefault(); const i = document.getElementById('tq'); ask(i.value); };
 }
 function nextLabel() {
+  if (S.mode === 'lesson') return S.i < S.target - 1 ? PT('Next step', '下一步') : PT('Finish the lesson', '完成課堂');
   if (S.i < S.target - 1) return 'Next question';
   return isExam() && !S.review ? 'Finish and review' : 'See results';
 }
@@ -13364,6 +13383,7 @@ function essayRevealed(q, m, ans, stem) {
 }
 
 function record(q, got) {
+  if (S && S.mode === 'lesson') return; // lessons teach: no marks, mistakes or % (11 Dec 2026)
   try { inSetCheer(q, got); } catch (e) { /* never block marking */ }
   // Getting stronger (progress.js): first attempts only, allowing for guessing and for help asked from Buddy first.
   const k_ = S && S.qs ? S.qs.indexOf(q) : -1, helped = !!(k_ >= 0 && S.chat && S.chat[k_] && S.chat[k_].msgs.length), ty = choiceType(q) ? 'c' : 'w';
@@ -13583,6 +13603,8 @@ function pageNext(nx, fixFirst) {
   });
 }
 function renderSummary() {
+  if (S && S.mode === 'lesson') { const right = S.qs.filter((q, i) => S.answers[i] === q.correct_option).length;
+    const bid = S.book.id, uid = S.unit.id; S = null; return go({ name: 'learn', bookId: bid, unitId: uid, done: right }); }
   setTimeout(() => pilotSync(), 3000);
   stopTimer();
   const qs = S.qs.slice(0, Math.max(S.i + 1, 0));
