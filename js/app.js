@@ -986,6 +986,18 @@ async function chapterSkills(book, unit) {
     return { topic, skills, goals };
   } catch (e) { return { topic: '', skills: [], goals: [] }; }
 }
+// 11 Dec 2026 (Philip): lesson topics at a glance. "Irregular verbs: went, saw, ate" -> bold "Irregular verbs" + chips;
+// "(went, played, saw)" -> chips; words like didn't / Did …? -> highlighted
+function termsHTML(t) {
+  t = String(t || '').trim(); const chips = []; let head = '', rest = t;
+  rest = rest.replace(/\s*\(([^)]{2,60})\)\s*/g, (_, x) => { chips.push(...x.split(/,\s*|\s+or\s+/).map((y) => y.trim()).filter(Boolean)); return ' '; }).trim();
+  const ci = rest.indexOf(':');
+  if (ci > 1 && ci < 40) { head = rest.slice(0, ci).trim(); rest = rest.slice(ci + 1).trim();
+    const items = rest.split(/,\s*|\s+and\s+/).map((y) => y.trim()).filter(Boolean);
+    if (items.length >= 2 && items.every((y) => y.split(/\s+/).length <= 3)) { chips.unshift(...items); rest = ''; } }
+  const hi = (x) => String(x).split(/(\b\w+n['’]t\b|\b\w+\s…\?)/).map((y, i) => (i % 2 ? `<mark class="kq">${esc(y)}</mark>` : esc(y))).join(''); // highlight before escaping (esc turns ' into &#39;)
+  return `${head ? `<b>${esc(head)}</b>${rest ? ' ' : ''}` : ''}${rest ? `<span>${hi(rest)}</span>` : ''}${chips.length ? `<span class="kqs">${chips.slice(0, 5).map((y) => `<mark class="kq">${esc(y)}</mark>`).join('')}</span>` : ''}`;
+}
 async function stepPreview(book, c, step) {
   const known = step.kind === 'review' ? { topic: '', skills: [] } : await chapterSkills(book, c.unit);
   const lessonHeads = step.kind === 'learn' ? (((await store.get(`lesson:${book.id}:${c.unit.id}`, null).catch(() => null)) || {}).steps || []).map((x) => x.heading).filter(Boolean) : [];
@@ -1016,9 +1028,8 @@ async function stepPreview(book, c, step) {
       <div class="un3-strip">${pill}<span class="un3-up">${PT('Up next', '下一步')}</span>${starsOn() ? `<span class="un3-st">⭐ 1</span>` : ''}<button class="un-x" id="unNo" aria-label="${PT('Close', '關閉')}">✕</button></div>
       <div class="un3-body">
         <div class="un3-say"><span class="un3-b" aria-hidden="true">${buddySVG('happy', 48)}</span><div class="un3-bub"><small class="un3-kind">${K[0]}</small><b id="un-t" data-raw>${esc(name)}</b><span>${say}</span></div></div>
-        ${step.kind === 'learn' ? `<div class="un3-sk ln3-sec"><small>${PT('What we’ll cover', '會學甚麼')}</small><ol class="ln3-cover" id="unCover">${lessonHeads.length ? lessonHeads.map((h) => `<li data-raw>${esc(h)}</li>`).join('') : `<li class="ln3-wait"><span class="dots"><i></i><i></i><i></i></span>${PT('Buddy is getting the lesson ready…', 'Buddy 正在準備課堂…')}</li>`}</ol></div>
-        ${(known.goals || []).length ? `<div class="un3-sk ln3-sec ln3-after"><small>${PT('After this lesson, you can', '上完這一課，你會')}</small><ul>${known.goals.map((x) => `<li data-raw>${esc(x.charAt(0).toUpperCase() + x.slice(1))}</li>`).join('')}</ul></div>` : ''}
-        <div class="ln3-how"><span>📖 ${PT('Short steps', '小步驟')}</span><span>💡 ${PT('An example each', '每步有例子')}</span><span>⚡ ${PT('A quick check each', '每步有小測')}</span><span>💬 ${PT('Ask Buddy anytime', '隨時問 Buddy')}</span></div>` : pills}
+        ${step.kind === 'learn' ? `<div class="un3-sk ln3-sec"><small>${PT('What we’ll cover', '會學甚麼')}</small><ol class="ln3-cover" id="unCover">${lessonHeads.length ? lessonHeads.map((h) => `<li data-raw><div>${termsHTML(h)}</div></li>`).join('') : `<li class="ln3-wait"><span class="dots"><i></i><i></i><i></i></span>${PT('Buddy is getting the lesson ready…', 'Buddy 正在準備課堂…')}</li>`}</ol></div>
+        ${(known.goals || []).length ? `<div class="un3-sk ln3-sec ln3-after"><small>${PT('After this lesson, you can', '上完這一課，你會')}</small><ul>${known.goals.map((x) => `<li data-raw><div>${termsHTML(x.charAt(0).toUpperCase() + x.slice(1))}</div></li>`).join('')}</ul></div>` : ''}` : pills}
         ${step.kind !== 'learn' && known.skills.length ? `<div class="un3-sk"><small>${PT('In this chapter', '這一章會練')}</small><ul>${known.skills.map((k) => `<li data-raw>${esc(k)}</li>`).join('')}</ul></div>` : ''}
         ${info.gain ? `<div class="un3-gain"><div class="un3-gl"><span>${PT('Chapter progress', '這一章的進度')}</span><span>${info.gain[0]}% → <b>${PT(`up to ${info.gain[1]}%`, `最多 ${info.gain[1]}%`)}</b></span></div><div class="un2-bar" aria-hidden="true"><i style="width:${info.gain[0]}%"></i><i class="add" style="left:${info.gain[0]}%;width:${Math.max(2, info.gain[1] - info.gain[0])}%"></i></div></div>`
           : info.unlock ? `<p class="un2-unlock">🔓 ${info.unlock}</p>` : ''}
@@ -1028,7 +1039,7 @@ async function stepPreview(book, c, step) {
       </div></div>`;
     document.body.appendChild(box);
     // a lesson not written yet: Buddy starts on it now, and its steps fill "What we'll cover" when ready (Start opens it sooner too)
-    if (step.kind === 'learn' && !lessonHeads.length) getLesson(book, c.unit).then((l) => { const ol = box.querySelector('#unCover'); if (ol && l && l.steps) ol.innerHTML = l.steps.map((x) => `<li data-raw>${esc(x.heading)}</li>`).join(''); })
+    if (step.kind === 'learn' && !lessonHeads.length) getLesson(book, c.unit).then((l) => { const ol = box.querySelector('#unCover'); if (ol && l && l.steps) ol.innerHTML = l.steps.map((x) => `<li data-raw><div>${termsHTML(x.heading)}</div></li>`).join(''); })
       .catch(() => { const ol = box.querySelector('#unCover'); if (ol) ol.closest('.ln3-sec').remove(); });
     const done = (v) => { box.remove(); resolve(v); };
     box.querySelector('#unGo').onclick = () => done(true); box.querySelector('#unNo').onclick = () => done(false);
