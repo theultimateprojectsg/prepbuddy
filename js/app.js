@@ -1037,7 +1037,7 @@ async function stepPreview(book, c, step) {
       ...(step.kind === 'practise' ? [[`<span class="un3-lv lv${step.diff ? 3 : lv}">${[1, 2, 3, 4].map((k) => `<i class="${k <= (step.diff ? 3 : lv) ? 'on' : ''}"></i>`).join('')}</span>${step.diff ? '3–4' : lv}`, PT('level', '程度')]] : [])];
     const pills = `<div class="un3-stats">${stats.map(([v, l]) => `<div><b>${v}</b><small>${l}</small></div>`).join('')}</div>`;
     box.innerHTML = `<div class="cdlg upnext un3 un-${look[1]}" role="dialog" aria-modal="true" aria-labelledby="un-t">
-      <div class="un3-strip">${pill}<span class="un3-up">${PT('Up next', '下一步')}</span>${step.kind === 'learn' ? `<span class="un3-st un3-tm" id="unTime">⏱ ${lessonMins(lessonSteps.length)} min</span>` : ''}${starsOn() ? `<span class="un3-st">⭐ 1</span>` : ''}<button class="un-x" id="unNo" aria-label="${PT('Close', '關閉')}">✕</button></div>
+      <div class="un3-strip un3-nl">${pill}${step.kind === 'learn' ? `<span class="un3-st un3-tm" id="unTime">⏱ ${lessonMins(lessonSteps.length)} min</span>` : ''}${starsOn() ? `<span class="un3-st">⭐ 1</span>` : ''}<button class="un-x" id="unNo" aria-label="${PT('Close', '關閉')}">✕</button></div>
       <div class="un3-body">
         <div class="un3-top"><div class="un3-tt">${step.kind === 'learn' ? '' : `<span class="un3-tb" aria-hidden="true">${buddySVG('happy', 42)}</span>`}<div><small class="un3-kind">${K[0]}</small><b id="un-t" data-raw>${esc(name)}</b></div></div>${step.kind === 'learn' ? '' : `<span class="un3-line">${say}</span>`}</div>
         ${step.kind === 'learn' ? `<div class="un3-sk ln3-sec"><small>${PT('What we’ll cover', '會學甚麼')}</small><ol class="ln3-cover" id="unCover">${lessonHeads.length ? lessonHeads.map((h) => `<li data-raw><div>${coverHTML(h)}</div></li>`).join('') : `<li class="ln3-wait"><span class="dots"><i></i><i></i><i></i></span>${PT('Buddy is getting the lesson ready…', 'Buddy 正在準備課堂…')}</li>`}</ol></div>
@@ -1118,7 +1118,7 @@ function askTime(title, detail, suggested, up = null) {
         const stats = [up.marks ? [up.marks, PT('marks', '分')] : [up.n, PT('questions', '題')], ...(up.mock ? [] : [['80%', PT('to pass', '合格')]]), ...(inf.setOf ? [[String(inf.setOf).replace(' of ', '/'), String(inf.setLbl || PT('Test', '第')).toLowerCase()]] : [])];
         const say = up.mock ? PT('A timed paper mixing your chapters, just like a school exam.', '限時試卷，混合你的章節，就像校內考試。') : PT('A timed test on this chapter. No hints until the end. You’ve got this!', '這一章的限時測驗，完成前沒有提示。你做得到的！');
         return `<div class="cdlg upnext un3 un3t" role="dialog" aria-modal="true" aria-labelledby="un-t">
-      <div class="un3-strip">${pill}<span class="un3-up">${PT('Up next', '下一步')}</span>${starsOn() ? `<span class="un3-st">⭐ ${up.mock ? 3 : 2}</span>` : ''}<button class="un-x" id="tm-c" aria-label="${PT('Close', '關閉')}">✕</button></div>
+      <div class="un3-strip un3-nl">${pill}${starsOn() ? `<span class="un3-st">⭐ ${up.mock ? 3 : 2}</span>` : ''}<button class="un-x" id="tm-c" aria-label="${PT('Close', '關閉')}">✕</button></div>
       <div class="un3-body">
         <div class="un3-say"><span class="un3-b" aria-hidden="true">${buddySVG('happy', 48)}</span><div class="un3-bub"><small class="un3-kind">${up.mock ? PT('Mock exam', '模擬考試') : PT('Chapter test', '章節測驗')}</small><b id="un-t" data-raw>${esc(up.name || '')}</b><span>${say}</span></div></div>
         <div class="un3-stats">${stats.map(([v, l]) => `<div><b>${v}</b><small>${l}</small></div>`).join('')}</div>
