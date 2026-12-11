@@ -12703,6 +12703,14 @@ function qCardHead(q) {
       if (!(aw.length && aw.filter((w) => inStem.has(w)).length / aw.length >= 0.85)) card.appendChild(ask); ph.classList.add('qh-moved'); } // the stem already asks it: don't say it twice
   }
 }
+// 11 Dec 2026 (Philip): "Report a problem" took a whole row: now a small flag icon at the top right of the answer panel
+function fbFlag(sheet, head) {
+  const rp = sheet.querySelector('#report'); if (!rp || head.querySelector('.fbflag')) return;
+  const fl = document.createElement('button'); fl.type = 'button'; fl.className = 'fbflag'; fl.setAttribute('aria-label', PT('Report a problem with this question', '回報題目問題'));
+  fl.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg>';
+  fl.onclick = (e) => { e.stopPropagation(); rp.click(); const bx = sheet.querySelector('#rbox'); if (bx) bx.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); fl.remove(); };
+  rp.parentElement.style.display = 'none'; sheet.appendChild(fl); // top right corner, beside Hide
+}
 function liftActions() {
   document.body.classList.remove('fb-good', 'fb-bad', 'fb-min');
   if (!matchMedia('(min-width:1024px)').matches) {
@@ -12718,6 +12726,7 @@ function liftActions() {
       sheet.classList.add(good ? 'good' : 'bad'); document.body.classList.toggle('fb-good', good); document.body.classList.toggle('fb-bad', !good);
       const head = document.createElement('div'); head.className = 'fbhead';
       head.innerHTML = `<span class="fbicon" aria-hidden="true">${good ? '✓' : '💡'}</span>`; vd.before(head); head.appendChild(vd);
+      fbFlag(sheet, head);
       // 3 Dec 2026 (Philip): the panel covers the question, so it repeats it in short (and what was picked), tap to see it all
       { const card = main.querySelector('.qcard');
         const qt = card ? [...card.querySelectorAll('.qh-ask, .stemblock .q, .stemblock .q-ctx, :scope > .q')].map((e) => e.textContent.trim()).filter(Boolean).join(' ').replace(/\s+/g, ' ') : '';
@@ -12781,6 +12790,7 @@ function liftActions() {
       const good = vd.classList.contains('ok'); sheet.classList.add('fbsheet', 'fbside', good ? 'good' : 'bad');
       const head = document.createElement('div'); head.className = 'fbhead';
       head.innerHTML = `<span class="fbicon" aria-hidden="true">${good ? '✓' : '💡'}</span>`; vd.before(head); head.appendChild(vd);
+      fbFlag(sheet, head);
       const ex = sheet.querySelector('.expl-box'); if (ex && !ex.querySelector('.expl-h, .fblab')) ex.insertAdjacentHTML('afterbegin', `<b class="fblab">${good ? PT('How it’s done', '點樣計') : PT('How to get it', '點樣計')}</b>`);
       const tu = sheet.querySelector('#tutor');
       if (tu) sheet.classList.add('fbchat'); // laptops: the chat stays open under the result, no extra tap

@@ -6751,6 +6751,10 @@ body.mode-lesson main.qpaper .qh-lv,body.mode-lesson main.qpaper .qh-type{displa
 .cdlg.upnext > .un3-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
 .cdlg.upnext > .un3-foot{flex:none;display:flex;flex-direction:column;gap:8px;padding:10px 14px 14px;background:#FFF8E8;border-top:1px solid #F0E2BC}
 .cdlg.upnext > .un3-foot .un3-skip{margin-top:0}
+/* 11 Dec 2026 (Philip): Report a problem as a small flag in the answer panel's top row */
+.fbsheet .fbflag{position:absolute;top:10px;right:14px;z-index:3;width:36px;height:36px;border-radius:50%;border:1.5px solid rgba(36,48,110,.18);background:rgba(255,255,255,.7);color:#6B7395;display:grid;place-items:center;cursor:pointer;align-self:center}
+.fbsheet .fbflag:active{transform:scale(.94)}
+.fbsheet .rbox > div:has(> #report){display:none}
 </style>
 </head>
 <body>
