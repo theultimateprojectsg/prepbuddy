@@ -1,190 +1,286 @@
 {
  "u0": {
-  "intro": "In this lesson you will learn how to talk about things that happened in the past, using the simple past tense. This helps you write diary entries and tell stories about your day out.",
+  "intro": "In this lesson you will learn how to talk about things that happened in the past, using the simple past tense. This matters because you will use it every time you tell someone about your weekend, a trip or yesterday.",
   "steps": [
    {
     "heading": "Spot the past tense",
     "examples": [
      "went",
-     "took",
-     "saw"
+     "saw",
+     "visited"
     ],
-    "explain": "Read the text 'A day at Tai O'. Look for verbs that tell us what happened last Saturday. Words like **went**, **took** and **saw** show actions that started and finished in the past. The **simple past tense** is the form of the verb we use for these finished actions.",
-    "example": "Last Saturday, Ka Yan and her family **went** to Tai O. They **took** the MTR to Tung Chung. Ka Yan **saw** green hills and the sea.",
+    "explain": "Read the story about Ka Yan's day at **Tai O**. Words like **went**, **saw** and **visited** show what happened **in the past**. We use the **simple past tense** for actions that started and finished in the past.",
+    "example": "Last Saturday, Ka Yan and her family went to Tai O.\nThe words 'went' and 'took' are past actions: they happened and finished.",
     "check": {
-     "question": "Which verb in the text is in the simple past tense?",
+     "question": "Which word from the story is in the simple past tense?",
      "options": [
-      "walk",
+      "take",
+      "walks",
       "went",
-      "go",
-      "goes"
+      "is going"
+     ],
+     "answer": 2,
+     "why": "'Went' is the past form of 'go'; the other words are present or base forms."
+    },
+    "again": "Think of it like a photo album: the past is already finished.\n**Ask:** did this happen before today?\n**If yes,** the verb changes to its past form, e.g. go → **went**.",
+    "check2": {
+     "question": "Which word in 'Ka Yan saw green hills' is in the simple past tense?",
+     "options": [
+      "looks",
+      "saw",
+      "see",
+      "seeing"
      ],
      "answer": 1,
-     "why": "'Went' is the past form of 'go', and the text says the trip happened last Saturday."
+     "why": "'Saw' is the past form of 'see'."
     }
    },
    {
-    "heading": "Past with -ed",
+    "heading": "Regular verbs add -ed",
     "examples": [
      "played",
-     "stay → stayed",
-     "study → studied"
+     "danced",
+     "stopped"
     ],
-    "explain": "Most **regular verbs** add **-ed** to make the past. If the verb ends in -e, add only -d. If it ends in a consonant + y, change the y to i and add -ed. If it ends in a vowel + y, just add -ed.",
-    "example": "play → played (add -ed)\nlike → liked (add -d)\nstudy → studied (y to i, add -ed)\nstay → stayed (vowel + y, add -ed)",
+    "explain": "Most verbs become past by adding **-ed**. A verb ending in **-e** just adds **-d**. A short verb with one vowel and one consonant doubles the last letter before adding **-ed**.",
+    "example": "play → played\ndance → danced\nstop → stopped",
     "check": {
-     "question": "What is the past simple of 'study'?",
+     "question": "What is the past form of 'stop'?",
      "options": [
-      "studyed",
-      "studied",
-      "studed",
-      "studies"
+      "stoped",
+      "stopped",
+      "stopp",
+      "stoppd"
      ],
      "answer": 1,
-     "why": "Consonant + y changes to i before adding -ed, so study becomes studied."
+     "why": "'Stop' is a short verb with one vowel and one consonant, so we double the 'p' and add -ed."
+    },
+    "again": "Think of it like a tiny rule card.\n**Step 1:** Look at the end of the verb.\n**Step 2:** If it ends in **-e**, add only **-d** (dance → danced).\n**Step 3:** If it is short (stop), double the last letter, then add **-ed**.",
+    "check2": {
+     "question": "What is the past form of 'live'?",
+     "options": [
+      "lived",
+      "livved",
+      "liveed",
+      "lives"
+     ],
+     "answer": 0,
+     "why": "'Live' ends in -e, so we add only -d: lived."
     }
    },
    {
     "heading": "Irregular verbs",
     "examples": [
      "go → went",
-     "see → saw",
-     "take → took"
+     "eat → ate",
+     "buy → bought"
     ],
-    "explain": "**Irregular verbs** do not add -ed. Their past forms change completely, so you need to learn them by heart. Common ones from the text are go → went, see → saw, buy → bought and eat → ate. The verbs **am** and **is** become **was**, and **are** becomes **were**.",
-    "example": "Ka Ho **bought** some dried fish for their grandmother.\nAt lunchtime, they **ate** fish balls.",
+    "explain": "Some verbs do **not** add -ed. These are **irregular verbs** and you must learn their past forms by heart. Common ones include **go → went**, **see → saw**, **have → had** and **take → took**.",
+    "example": "We went to Ocean Park.\nHe bought a new schoolbag.\nThey ate fish balls.",
     "check": {
      "question": "Which is the correct past form of 'buy'?",
      "options": [
       "buyed",
-      "buy",
       "bought",
-      "buying"
-     ],
-     "answer": 2,
-     "why": "'Buy' is an irregular verb, and its past form is 'bought', not 'buyed'."
-    }
-   },
-   {
-    "heading": "Making negatives with didn't",
-    "examples": [
-     "didn't see",
-     "didn't go",
-     "didn't eat"
-    ],
-    "explain": "To make a **negative** sentence about the past, use **didn't** (did not) before the **base verb**. The base verb is the plain form, so do not add -ed or change it. Compare: 'They saw dolphins' becomes 'They didn't see any dolphins'.",
-    "example": "They **didn't see** any dolphins, but they had a wonderful day.\n(NOT: They didn't saw any dolphins.)",
-    "check": {
-     "question": "Choose the correct sentence.",
-     "options": [
-      "I didn't went to school.",
-      "I didn't go to school.",
-      "I didn't goes to school.",
-      "I didn't going to school."
+      "buy",
+      "boughted"
      ],
      "answer": 1,
-     "why": "After didn't, the verb must be the base form 'go', not 'went' or 'goes'."
+     "why": "'Buy' is irregular, so its past form 'bought' must be learned by heart."
+    },
+    "again": "Think of it like a list of friends with new names.\n**Remember the pairs:** buy → **bought**, go → **went**.\n**Say them aloud** a few times until they feel natural.",
+    "check2": {
+     "question": "Which is the past form of 'eat'?",
+     "options": [
+      "eated",
+      "eat",
+      "ate",
+      "eaten"
+     ],
+     "answer": 2,
+     "why": "'Eat' is irregular and its past form is 'ate'."
     }
    },
    {
-    "heading": "Asking with Did",
+    "heading": "Negatives with didn't",
     "examples": [
-     "Did you…?",
-     "Did she eat…?",
-     "What did…?"
+     "didn't go",
+     "didn't see",
+     "didn't eat"
     ],
-    "explain": "To ask a **question** about the past, start with **Did** + subject + base verb. Answer with **Yes, I did** or **No, I didn't**. For questions with a question word, put it first: 'Where did you go?'",
-    "example": "Did she **eat** lunch? Yes, she did.\nWhere **did** you **go** last Sunday? I **went** to Ocean Park.",
+    "explain": "To make a **negative** in the past, use **didn't** (did not) before the **base verb**. The base verb stays in its normal form, with no -ed and no past form.",
+    "example": "They didn't see any dolphins.\nI didn't go to school yesterday.\n(NOT: I didn't went.)",
+    "check": {
+     "question": "Choose the correct negative: 'She ___ her vegetables yesterday.'",
+     "options": [
+      "didn't ate",
+      "didn't eat",
+      "not ate",
+      "didn't eats"
+     ],
+     "answer": 1,
+     "why": "After didn't we use the base verb 'eat', not a past form."
+    },
+    "again": "Think of it like a sandwich.\n**Bread 1:** didn't\n**Filling:** the base verb (eat, see, go)\nNever put a past form between them.",
+    "check2": {
+     "question": "Which sentence is correct?",
+     "options": [
+      "We didn't saw the bus.",
+      "We didn't see the bus.",
+      "We didn't seen the bus.",
+      "We not see the bus."
+     ],
+     "answer": 1,
+     "why": "After didn't use the base verb 'see'."
+    }
+   },
+   {
+    "heading": "Questions with Did",
+    "examples": [
+     "Did you...?",
+     "Did she eat?",
+     "Where did...?"
+    ],
+    "explain": "To ask a question in the past, start with **Did**, then the subject, then the **base verb**. Answer with **Yes, I did** or **No, I didn't**.",
+    "example": "Did you watch the match last night? — Yes, I did.\nWhere did you go last Sunday? — I went to Ocean Park.",
     "check": {
      "question": "Which question is correct?",
      "options": [
       "Did she ate lunch?",
       "Did she eat lunch?",
       "Did she eats lunch?",
-      "Was she eat lunch?"
+      "Does she ate lunch?"
      ],
      "answer": 1,
-     "why": "After Did, use the base verb 'eat', not 'ate' or 'eats'."
+     "why": "After 'Did' we use the base verb 'eat'."
+    },
+    "again": "Think of 'Did' as a helper that carries the past.\n**Start:** Did\n**Then:** the subject (she)\n**Then:** the base verb (eat)\nSo: Did + she + eat?",
+    "check2": {
+     "question": "Which is the correct question?",
+     "options": [
+      "Did they went home?",
+      "Did they go home?",
+      "Did they gone home?",
+      "Do they went home?"
+     ],
+     "answer": 1,
+     "why": "After 'Did' use the base verb 'go'."
     }
    },
    {
     "heading": "Was and were",
     "examples": [
-     "I was tired",
-     "We were",
-     "Was the film good?"
+     "I was",
+     "we were",
+     "Was it?"
     ],
-    "explain": "Use **was** with I, he, she and it, and **were** with you, we and they. These are the past forms of 'am/is' and 'are'. In the text, Ka Yan **was** very tired after the day out.",
-    "example": "Ka Yan **was** very tired, so she went to bed early.\nWe **were** at the library at four o'clock.",
+    "explain": "**Was** and **were** are the past of **is**, **am** and **are**. Use **was** with I, he, she and it; use **were** with you, we and they.",
+    "example": "Ka Yan was very tired.\nWe were at the library at four o'clock.\nWas the film good?",
     "check": {
-     "question": "Fill in the blank: 'They ___ at home yesterday.'",
+     "question": "Choose the correct word: 'They ___ at home yesterday.'",
      "options": [
       "was",
       "were",
       "is",
-      "did"
+      "are"
      ],
      "answer": 1,
-     "why": "'They' takes 'were' in the past, and 'yesterday' tells us the time is past."
+     "why": "'They' takes 'were' in the past."
+    },
+    "again": "Think of it like a pair of shoes.\n**I, he, she, it** → **was**\n**you, we, they** → **were**\nMatch the subject to its partner first.",
+    "check2": {
+     "question": "Choose the correct word: 'He ___ very happy last week.'",
+     "options": [
+      "were",
+      "are",
+      "was",
+      "is"
+     ],
+     "answer": 2,
+     "why": "'He' takes 'was' in the past."
     }
    }
   ],
   "summary": [
-   "Use the simple past tense for actions that started and finished in the past, often with time words like yesterday or last week.",
-   "Add -ed to regular verbs (played, liked, studied), but learn irregular verbs such as went, saw, bought and took by heart.",
-   "Make a negative with didn't + the base verb, for example 'didn't go', never 'didn't went'.",
-   "Ask questions with Did + subject + base verb, and answer with Yes, I did or No, I didn't.",
+   "Use the simple past tense for actions that started and finished in the past, such as 'went' or 'saw'.",
+   "Most regular verbs add -ed; verbs ending in -e add only -d, and short verbs like 'stop' double the last letter.",
+   "Irregular verbs such as go → went, buy → bought and eat → ate must be learned by heart.",
+   "Make negatives with didn't + base verb (didn't eat), and questions with Did + subject + base verb (Did she eat?).",
    "Use was with I, he, she and it, and were with you, we and they."
   ],
   "v": 6,
   "lang": "en",
-  "at": 1796951682586,
+  "at": 1796960177246,
   "checked": false,
   "from": "library"
  },
  "u1": {
-  "intro": "In this lesson you will learn how to talk about your daily habits and what is happening right now in English. This helps you describe your school day and your life clearly.",
+  "intro": "In this lesson you will learn how to talk about habits and routines with the simple present, and about what is happening right now with the present continuous. These two tenses help you describe your daily life and what you are doing at this moment.",
   "steps": [
    {
-    "heading": "Read the text first",
+    "heading": "Spot the tenses in a text",
     "examples": [
      "gets up",
      "is sitting",
-     "always eats"
+     "never walks"
     ],
-    "explain": "Read Leo's school day and notice two kinds of verbs. Words like **gets up** and **takes** show a **simple present** habit, while words like **is sitting** and **is helping** show the **present continuous**, which is used for what is happening now. Also notice how-often words such as **usually**, **always** and **never**.",
-    "example": "Leo is ten years old and he is in Primary 4. He usually gets up at half past six. He always eats breakfast with his grandfather, and they often read the newspaper together. Leo takes the school bus at seven o'clock. He never walks to school because his school is far from his home. After school, he sometimes plays basketball with his friends. Today is different. It is Saturday, and Leo is not at school. Right now, he is sitting in the living room. He is helping his grandfather to fix an old radio.",
+    "explain": "Read Leo's story and notice two kinds of verbs. **Simple present** verbs describe habits, like \"gets up\" and \"takes\". **Present continuous** verbs describe what is happening now, like \"is sitting\" and \"is helping\". Also notice the words **usually**, **always** and **never**, which tell how often.",
+    "example": "Leo is ten years old and he is in Primary 4. He usually gets up at half past six. He always eats breakfast with his grandfather. Right now, he is sitting in the living room. He is helping his grandfather to fix an old radio.",
     "check": {
-     "question": "Which words in the text show what is happening RIGHT NOW?",
+     "question": "Which sentence from the text uses the present continuous?",
      "options": [
-      "usually, always, never",
-      "is sitting, is helping",
-      "gets up, takes",
-      "every day, once a week"
+      "He usually gets up at half past six.",
+      "He always eats breakfast with his grandfather.",
+      "Right now, he is sitting in the living room.",
+      "Leo takes the school bus at seven o'clock."
+     ],
+     "answer": 2,
+     "why": "\"is sitting\" is am/is/are + verb-ing, which is the present continuous."
+    },
+    "again": "Think of it like this:\n**Habit** = something you do again and again, like every day.\n**Now** = something you are doing at this moment.\nLook for **is / am / are + verb-ing** (for example \"is sitting\") to find the present continuous.",
+    "check2": {
+     "question": "Which sentence describes something happening at this moment?",
+     "options": [
+      "Mei Ling plays the piano every evening.",
+      "She is reading a book now.",
+      "My dad watches the news after dinner.",
+      "We walk to school on Mondays."
      ],
      "answer": 1,
-     "why": "Is sitting and is helping are present continuous verbs (am/is/are + -ing), used for actions happening now."
+     "why": "\"is reading\" with \"now\" shows an action happening at this moment, so it is the present continuous."
     }
    },
    {
     "heading": "Simple present for habits",
     "examples": [
-     "He walks",
-     "She goes",
-     "I play"
+     "I walk",
+     "he plays",
+     "she goes"
     ],
-    "explain": "The **simple present** talks about habits, routines and facts. Use the base verb with I, you, we and they. With he, she or it, add **-s** or **-es** to the verb, as in Leo's **takes** the school bus.",
-    "example": "I walk to school every day. → He walks to school every day. → She goes to school by bus. (goes, not go)",
+    "explain": "Use the **simple present** for habits, routines and facts that happen again and again. With **he, she, it**, add **-s** or **-es** to the verb: \"Mei Ling plays\", \"My brother goes\". For \"y\" after a consonant, change it to **-ies**: \"cry\" becomes \"cries\".",
+    "example": "I walk to school every day.\nMy dad watches the news.\nThe baby cries a lot.",
     "check": {
-     "question": "Choose the correct sentence about a habit.",
+     "question": "Choose the correct sentence.",
      "options": [
-      "She go to school by bus.",
-      "She goes to school by bus.",
-      "She is go to school by bus.",
-      "She going to school by bus."
+      "My sister go to school by bus.",
+      "My sister goes to school by bus.",
+      "My sister is go to school by bus.",
+      "My sister going to school by bus."
      ],
      "answer": 1,
-     "why": "With she, add -es to go to make goes, because it is a habit."
+     "why": "With \"she\" or \"my sister\", add -es to \"go\" to make \"goes\" for a habit."
+    },
+    "again": "Think of it like this:\n**Step 1:** Ask \"Is it a habit?\" (every day, usually).\n**Step 2:** Is the subject he, she or it? Yes?\n**Step 3:** Add **-s** or **-es** to the verb: go → goes, play → plays.",
+    "check2": {
+     "question": "Which word is correct? My brother ___ football every Saturday.",
+     "options": [
+      "play",
+      "plays",
+      "playing",
+      "is play"
+     ],
+     "answer": 1,
+     "why": "\"My brother\" is one person (he), so the habit verb takes -s: plays."
     }
    },
    {
@@ -194,140 +290,179 @@
      "usually",
      "never"
     ],
-    "explain": "**Adverbs of frequency** tell us how often something happens. They run from **always** (100%) to **usually**, **often**, **sometimes**, and **never** (0%). They go before the main verb, but after am, is or are.",
-    "example": "Leo always eats breakfast. Leo never walks to school. Leo is always kind. (after is)",
+    "explain": "**Adverbs of frequency** tell how often something happens. They go from **always** (100%) to **usually**, **often**, **sometimes**, **rarely**, and **never** (0%). They usually go **before** the main verb, but **after** am / is / are.",
+    "example": "Leo always eats breakfast with his grandfather. (before the verb)\nHe never walks to school. (before the verb)\nShe is always kind. (after is)",
     "check": {
-     "question": "Where does the word 'never' go in this sentence? Leo ___ walks to school.",
+     "question": "Where does \"never\" go in: \"Tom eats breakfast.\"?",
      "options": [
-      "after the main verb",
-      "before the main verb",
-      "at the end of the sentence",
-      "before the subject"
+      "Tom never eats breakfast.",
+      "Never Tom eats breakfast.",
+      "Tom eats never breakfast.",
+      "Tom eats breakfast never."
      ],
-     "answer": 1,
-     "why": "Adverbs of frequency go before the main verb, so 'never walks' is correct."
-    }
-   },
-   {
-    "heading": "Negatives with don't and doesn't",
-    "examples": [
-     "don't like",
-     "doesn't eat",
-     "doesn't go"
-    ],
-    "explain": "To make a habit negative, use **don't** with I, you, we and they, and **doesn't** with he, she and it. After **doesn't**, the verb goes back to the base form with no -s.",
-    "example": "I don't like durian. He doesn't eat meat. (NOT He doesn't eats)",
-    "check": {
-     "question": "Choose the correct negative sentence.",
+     "answer": 0,
+     "why": "Adverbs of frequency go before the main verb, so \"never\" goes before \"eats\"."
+    },
+    "again": "Think of it like this:\n**Put the adverb in front of the action word.**\n\"He walks\" → \"He **never** walks.\"\nOnly when the sentence has **is / am / are**, put the adverb after them: \"She **is** always kind.\"",
+    "check2": {
+     "question": "Choose the correct sentence.",
      "options": [
-      "He doesn't eats meat.",
-      "He doesn't eat meat.",
-      "He don't eat meat.",
-      "He not eat meat."
+      "We are often late on Mondays.",
+      "We often are late on Mondays.",
+      "We are late often on Mondays.",
+      "We late are often on Mondays."
      ],
-     "answer": 1,
-     "why": "After doesn't, the verb is the base form eat, without -s."
+     "answer": 0,
+     "why": "After \"are\", the adverb \"often\" goes after the verb \"are\"."
     }
    },
    {
     "heading": "Present continuous for now",
     "examples": [
      "is sitting",
-     "am helping",
+     "am doing",
      "are playing"
     ],
-    "explain": "The **present continuous** is made with **am**, **is** or **are** plus the verb-ing form. Use it for actions happening now, with time words like **now**, **right now**, **at the moment** and **Look!**. Leo's **is helping** shows he is doing this right now.",
-    "example": "Right now, he is sitting in the living room. Look! It is raining. The children are playing in the playground.",
+    "explain": "Use the **present continuous** for things happening **now** or around now. Make it with **am / is / are** + the **verb-ing** form. Time words such as **now**, **right now**, **at the moment**, **Look!** and **Listen!** often appear with it.",
+    "example": "Look! It is raining.\nI am doing my homework now.\nThe children are playing in the playground.",
     "check": {
-     "question": "Which word completes the sentence? Look! It ___ raining.",
+     "question": "Which sentence is in the present continuous?",
      "options": [
-      "rain",
-      "rains",
-      "is",
-      "raining"
-     ],
-     "answer": 2,
-     "why": "The present continuous needs is + verb-ing, so 'is' comes before 'raining'."
-    }
-   },
-   {
-    "heading": "Spelling -ing forms",
-    "examples": [
-     "making",
-     "sitting",
-     "playing"
-    ],
-    "explain": "Change the verb before adding **-ing**. If the verb ends in silent e, drop the e (make → making). If it is a short word ending in one vowel and one consonant, double the last letter (sit → sitting). Otherwise just add -ing (play → playing).",
-    "example": "make → making, sit → sitting, play → playing",
-    "check": {
-     "question": "What is the correct -ing form of 'swim'?",
-     "options": [
-      "swiming",
-      "swimming",
-      "swimmging",
-      "swimed"
+      "I play football every day.",
+      "I am playing football now.",
+      "I always play football.",
+      "I plays football now."
      ],
      "answer": 1,
-     "why": "Swim is a short word ending in one vowel and one consonant, so double the m and add -ing."
+     "why": "\"am playing\" is am + verb-ing, and \"now\" shows it is happening at this moment."
+    },
+    "again": "Think of it like this:\n**Step 1:** Is it happening **right now**? Yes?\n**Step 2:** Use **am / is / are**. (I → am, he/she/it → is, you/we/they → are)\n**Step 3:** Add **-ing**: play → **playing**.",
+    "check2": {
+     "question": "Complete the sentence: \"Listen! The baby ___ .\" (cry)",
+     "options": [
+      "cries",
+      "is crying",
+      "crying",
+      "cry"
+     ],
+     "answer": 1,
+     "why": "\"Listen!\" shows it is happening now, so use is + crying (the -ing form)."
     }
    },
    {
-    "heading": "Choosing the right tense",
+    "heading": "Spelling the -ing form",
+    "examples": [
+     "make → making",
+     "sit → sitting",
+     "play → playing"
+    ],
+    "explain": "To add **-ing**, you may need to change the spelling. For verbs ending in silent **e**, drop the **e** and add **-ing**: make → making. For short verbs ending in one vowel and one consonant, double the last letter: sit → sitting, run → running. For verbs ending in **y** or two vowels, just add **-ing**: play → playing, read → reading.",
+    "example": "write → writing (drop the e)\nswim → swimming (double the m)\nread → reading (just add -ing)",
+    "check": {
+     "question": "What is the -ing form of \"run\"?",
+     "options": [
+      "runing",
+      "runnning",
+      "running",
+      "runing"
+     ],
+     "answer": 2,
+     "why": "\"run\" is short with one vowel and one consonant, so double the n and add -ing."
+    },
+    "again": "Think of it like this:\n**Ends in silent e?** Drop the e: make → mak + ing = making.\n**Short, one vowel + one consonant?** Double it: sit → sitt + ing = sitting.\n**Otherwise?** Just add -ing: play → playing.",
+    "check2": {
+     "question": "What is the -ing form of \"write\"?",
+     "options": [
+      "writing",
+      "writeing",
+      "writting",
+      "wrting"
+     ],
+     "answer": 0,
+     "why": "\"write\" ends in silent e, so drop the e and add -ing to get writing."
+    }
+   },
+   {
+    "heading": "Simple present or continuous?",
     "examples": [
      "every day",
      "now",
      "Look!"
     ],
-    "explain": "Use the **simple present** with time words like **every day**, **always** and **usually**. Use the **present continuous** with **now**, **right now**, **at the moment** and **Look!**. Ask yourself: is this a habit or is it happening at this moment?",
-    "example": "My mum usually cooks dinner. (habit) → Look! Mum is cooking dinner now. (happening now)",
+    "explain": "Choose the tense by the time words. **Every day**, **always** and **usually** point to a habit, so use the simple present. **Now**, **Look!** and **at the moment** point to something happening at this moment, so use the present continuous.",
+    "example": "My mum usually cooks dinner. (habit)\nLook! Mum is cooking dinner now. (right now)",
     "check": {
-     "question": "Which sentence fits the words 'at the moment'?",
+     "question": "Which sentence fits the words \"every morning\"?",
      "options": [
-      "I always walk to school.",
-      "I walk to school every day.",
-      "I am walking to school at the moment.",
-      "I usually walk to school."
+      "I am eating breakfast every morning.",
+      "I eat breakfast every morning.",
+      "I eating breakfast every morning.",
+      "I am eat breakfast every morning."
      ],
-     "answer": 2,
-     "why": "At the moment signals something happening now, so the present continuous is needed."
+     "answer": 1,
+     "why": "\"every morning\" shows a habit, so use the simple present: eat."
+    },
+    "again": "Think of it like this:\n**Habit words** (every day, always, usually) → simple present.\n**Now words** (now, Look!, at the moment) → present continuous.\nAsk yourself: Is this a routine or is it happening right now?",
+    "check2": {
+     "question": "Which sentence fits the word \"Listen!\"?",
+     "options": [
+      "The bird sings every morning.",
+      "The bird is singing now.",
+      "The bird sings on Sundays.",
+      "The bird sing always."
+     ],
+     "answer": 1,
+     "why": "\"Listen!\" shows something happening now, so use the present continuous: is singing."
     }
    }
   ],
   "summary": [
-   "Use the simple present for habits and routines, such as 'Leo takes the school bus'.",
-   "Add -s or -es to the verb after he, she or it, for example 'She goes', not 'She go'.",
-   "Put always, usually, sometimes and never before the main verb, and after am, is or are.",
-   "Use am, is or are plus verb-ing for actions happening now, with words like now, right now and Look!.",
-   "Use doesn't with he, she or it, and don't with I, you, we and they, followed by the base verb."
+   "Use the simple present (he plays, she goes) for habits, routines and facts that happen again and again.",
+   "With he, she or it, add -s or -es to the verb; for y after a consonant, change to -ies (cry → cries).",
+   "Adverbs of frequency such as always, usually, often, sometimes and never go before the main verb, but after am / is / are.",
+   "Use the present continuous (am / is / are + verb-ing) for things happening now, with words like now, right now, Look! and Listen!",
+   "Check the -ing spelling: drop the silent e (make → making), double a short consonant (sit → sitting), or just add -ing (play → playing)."
   ],
   "v": 6,
   "lang": "en",
-  "at": 1796951691908,
+  "at": 1796960190945,
   "checked": false,
   "from": "library"
  },
  "u2": {
-  "intro": "In this lesson you will learn how to talk about the future in English with **going to** (for plans) and **will** (for decisions, guesses and offers). Using these correctly will help you write about your holiday plans and predictions.",
+  "intro": "In this lesson you will learn how to talk about the future in English using **going to** and **will**. This matters because you can use these words to share your holiday plans, make guesses and offer help.",
   "steps": [
    {
-    "heading": "Spot the future in a text",
+    "heading": "Read the story",
     "examples": [
      "is going to visit",
      "will give",
-     "are going to take"
+     "We are going to take"
     ],
-    "explain": "Read the story about the children in 4C. Find the two future forms the text uses: **going to** (for plans, such as \"My family is going to visit my grandparents\") and **will** (such as \"I will give you a small task\"). Notice that both are followed by a base verb (the plain form of the verb).",
-    "example": "\"My family is going to visit my grandparents in Guangzhou,\" says Amy.\n\"I will give you a small task for the holiday,\" says Mrs Lee.",
+    "explain": "Read this short text from the textbook. Look for the words **going to** and **will**, which both point to the future. Notice that the verb after **going to** or **will** is always in its base form (visit, give, take).",
+    "example": "Amy says: \"My family is going to visit my grandparents in Guangzhou.\" Mrs Lee says: \"I will give you a small task for the holiday.\"",
     "check": {
-     "question": "Which words in the text show a plan Amy made before the holiday?",
+     "question": "Which words in the text show the future?",
      "options": [
-      "is going to visit",
-      "will give",
-      "Please write",
-      "stick one photo"
+      "is going to visit and will give",
+      "visited and gave",
+      "is visiting and gives",
+      "visit and give"
      ],
      "answer": 0,
-     "why": "\"is going to visit\" is a plan, and \"going to\" is used for plans made before."
+     "why": "Going to and will are the future words here, and both are followed by the base verb."
+    },
+    "again": "Think of **going to** and **will** as signs on a road that point to tomorrow.,Look for these two small words first: **going to** and **will**.,Then look at the word after them: visit, give, take. That is the future.",
+    "check2": {
+     "question": "Which sentence shows a future plan with going to?",
+     "options": [
+      "She plays tennis every day.",
+      "She is going to play tennis next week.",
+      "She played tennis last week.",
+      "She played tennis yesterday."
+     ],
+     "answer": 1,
+     "why": "Is going to play shows a future plan, while the other sentences are about the present or past."
     }
    },
    {
@@ -337,115 +472,142 @@
      "is going to",
      "are going to"
     ],
-    "explain": "Use **going to** for a **plan** you made before you speak. Put **am / is / are** before **going to**, then add the base verb. For example, Jason's plan is \"I am going to join a basketball camp.\" The **base verb** is the plain form: join, visit, play.",
-    "example": "I am going to visit my cousins this weekend.\nWe are going to have a class party next Friday.",
+    "explain": "Use **going to** for a **plan** you made before you speak. Put **am**, **is** or **are** before **going to**, then use the base verb. For example, Jason says he is going to join a basketball camp because he has already decided.",
+    "example": "I am going to visit my cousins this weekend.\nJason is going to stay in Hong Kong.",
     "check": {
-     "question": "Choose the correct sentence for a plan.",
+     "question": "Choose the correct sentence for a plan you made before.",
      "options": [
-      "She is going to plays tennis.",
-      "She is going to play tennis.",
-      "She going to plays tennis.",
-      "She is going play tennis."
+      "I will to visit my cousins.",
+      "I am going to visit my cousins.",
+      "I going to visit my cousins.",
+      "I am going visit my cousins."
      ],
      "answer": 1,
-     "why": "After **going to**, use the base verb \"play\", not \"plays\" or \"play\" with no \"to\" before it."
+     "why": "Use am/is/are + going to + base verb, with no extra to before the verb."
+    },
+    "again": "Think of **going to** like a train ticket you already bought.,**Step 1:** Choose am, is or are (I → am, he → is, we → are).,**Step 2:** Add going to.,**Step 3:** Add the base verb (visit, not visits or visited).",
+    "check2": {
+     "question": "Complete the sentence: We ___ going to ___ a picnic on Sunday.",
+     "options": [
+      "is / have",
+      "are / have",
+      "am / have",
+      "are / has"
+     ],
+     "answer": 1,
+     "why": "With we, use are, and the base verb have stays the same."
     }
    },
    {
-    "heading": "Going to for things we can see",
+    "heading": "Will for guesses and offers",
     "examples": [
-     "dark clouds",
-     "It is going to rain",
-     "Look!"
+     "will help",
+     "I'll answer",
+     "won't forget"
     ],
-    "explain": "**Going to** is also used when you can **see the signs** that something will happen soon. The dark clouds in the sky show that rain is coming. Use **is/are going to** with a clear sign in front of you.",
-    "example": "Look at those dark clouds! It is going to rain.",
+    "explain": "Use **will** for a **prediction**, an **offer** or a **promise**, and when you decide something **right now**. The form is the same for every person: I will, she will, they will. The short form is **I'll**, and the negative is **won't**.",
+    "example": "I think Hong Kong will be very hot tomorrow. (a guess)\nI will help you with your project. (an offer)",
     "check": {
-     "question": "Which sentence uses going to because we can see a sign now?",
+     "question": "Which sentence uses will to make an offer?",
      "options": [
-      "Look at those dark clouds! It is going to rain.",
-      "I think it will rain tomorrow.",
-      "I will help you.",
-      "The phone is ringing. I will answer it."
+      "I will help you with your project.",
+      "I am going to help you yesterday.",
+      "She will helps you.",
+      "We will to help you."
      ],
      "answer": 0,
-     "why": "The dark clouds are a sign we can see now, so **going to** is used."
-    }
-   },
-   {
-    "heading": "Will for decisions and offers",
-    "examples": [
-     "I will answer",
-     "I'll help",
-     "I won't forget"
-    ],
-    "explain": "Use **will** + base verb for a **decision made at this moment**, an **offer**, or a **promise**. The form is the same for everyone: I will, she will, they will. In speech we often shorten it: **I'll**, **we'll**, **they'll**. The negative is **won't** (will not).",
-    "example": "The phone is ringing. I will answer it.\nI will help you with your project.",
-    "check": {
-     "question": "Mum says, \"It is cold in here.\" Which reply is best?",
-     "options": [
-      "I am going to close the window, because I decided before.",
-      "I will close the window.",
-      "I will to close the window.",
-      "I am close the window."
-     ],
-     "answer": 1,
-     "why": "Deciding right now is shown with **will**, and it is followed by the base verb \"close\" with no \"to\"."
-    }
-   },
-   {
-    "heading": "Will for guesses",
-    "examples": [
-     "I think it will be",
-     "maybe will",
-     "probably will"
-    ],
-    "explain": "Use **will** to **guess** about the future, especially with words like **I think**, **maybe** or **probably**. Mrs Lee's class uses this too: \"I think it will be very tiring.\" Guesses are not based on a clear sign or a plan.",
-    "example": "I think Hong Kong will be very hot tomorrow.\nMaybe robots will teach us one day.",
-    "check": {
+     "why": "Will followed by the base verb makes an offer; the other options have grammar mistakes or are about the past."
+    },
+    "again": "Think of **will** as a helping hand you offer to someone.,**Ask yourself:** Am I offering, promising or guessing?,If yes, use **will** + base verb: will help, will be, will come.",
+    "check2": {
      "question": "Which sentence is a guess about the future?",
      "options": [
-      "We are going to fly to Taipei in July.",
-      "I think it will be fun.",
-      "I will close the door now.",
-      "She is going to join the club."
+      "I think it will rain tomorrow.",
+      "I am going to rain tomorrow.",
+      "It rained will tomorrow.",
+      "It will raining tomorrow."
      ],
-     "answer": 1,
-     "why": "\"I think it will be fun\" is a prediction. The other sentences are plans or decisions."
+     "answer": 0,
+     "why": "I think it will rain is a guess, and will is followed by the base verb rain."
     }
    },
    {
-    "heading": "Questions and short answers",
+    "heading": "Choosing going to or will",
     "examples": [
-     "Are you going to...?",
-     "Will you come...?",
-     "Yes, I will."
+     "plan before → going to",
+     "decide now → will",
+     "guess → will"
     ],
-    "explain": "To ask a **question** with **going to**, move **am / is / are** to the front: \"Are you going to buy a new bike?\" To ask with **will**, move **will** to the front: \"Will you come to my party?\" Answer with **Yes, I will** or **No, I won't**.",
-    "example": "Will you come to my party? Yes, I will. / No, I won't.\nWhat are you going to do this summer?",
+    "explain": "Choose **going to** when you already made a plan, or when you can already see the sign. Choose **will** when you decide at this moment, or when you guess. Words like I think, maybe and probably often go with **will**.",
+    "example": "\"It's cold.\" \"I'll close the window.\" (decided now, so will)\nWe are going to fly to Taipei in July. (plan made before, so going to)",
     "check": {
+     "question": "Look at the dark clouds. Which sentence fits best?",
+     "options": [
+      "It is going to rain.",
+      "It will rains.",
+      "It rain will.",
+      "It is will rain."
+     ],
+     "answer": 0,
+     "why": "We can see the clouds now, so going to is used for something we can already see will happen."
+    },
+    "again": "Ask: **Did I plan this before?** → use **going to**.,Ask: **Am I deciding this right now, or guessing?** → use **will**.,Example: the phone rings, you say \"I will answer it.\" (decided now)",
+    "check2": {
+     "question": "Tom says, \"Maybe robots ___ teach us one day.\" Which word fits?",
+     "options": [
+      "is going to",
+      "will",
+      "are going to",
+      "going to"
+     ],
+     "answer": 1,
+     "why": "Maybe shows a guess about the future, so will is correct."
+    }
+   },
+   {
+    "heading": "Negatives and questions",
+    "examples": [
+     "isn't going to",
+     "won't go",
+     "Will you...?"
+    ],
+    "explain": "For **going to**, make a negative by adding **not** after am, is or are (isn't, aren't). For a question, move am, is or are to the front. For **will**, the negative is **won't** (will not), and a question starts with **Will**. The answer is Yes, I will or No, I won't.",
+    "example": "She isn't going to join the dance club.\nWill you come to my party? — Yes, I will. / No, I won't.",
+    "check": {
+     "question": "How do you say \"No, I will not\" in a short answer?",
+     "options": [
+      "No, I won't.",
+      "No, I am not.",
+      "No, I don't.",
+      "No, I not will."
+     ],
+     "answer": 0,
+     "why": "Won't is the short form of will not, and it is the right short answer to a will question."
+    },
+    "again": "Think of **won't** as **will** + **not**, joined into one word.,**Step 1:** will not → won't.,**Step 2:** Use it in a short answer: No, I won't.",
+    "check2": {
      "question": "Which question is correct?",
      "options": [
       "Are you going to buy a new bike?",
       "You are going to buy a new bike?",
-      "Will you to come to my party?",
-      "Going you to buy a bike?"
+      "Will you going to buy a new bike?",
+      "Going you to buy a new bike?"
      ],
      "answer": 0,
-     "why": "In questions, the **is / are** moves to the front, giving \"Are you going to...?\""
+     "why": "For going to questions, move are to the front: Are you going to buy...?"
     }
    }
   ],
   "summary": [
-   "Use **going to** (am / is / are + going to + base verb) for plans made before you speak, and for things you can already see will happen, such as dark clouds and rain.",
-   "Use **will** (+ base verb, the same for every person) for decisions made right now, offers, promises, and guesses with words like I think or probably.",
-   "Never put **to** after **will**: say \"I will go\", not \"I will to go\".",
-   "After **going to** the verb is always in base form: say \"She is going to play\", not \"She is going to plays\".",
-   "Answer yes/no questions with **Yes, I will** or **No, I won't** (won't = will not)."
+   "Use **am / is / are + going to + base verb** for plans you made before (I am going to visit my cousins).",
+   "Use **will + base verb** for offers, promises, predictions and decisions made now (I will help you).",
+   "Use **going to** when you can already see a sign of the future, such as dark clouds, and **will** when you guess with words like I think or maybe.",
+   "Never put **to** after **will**: write I will go, not I will to go.",
+   "Make negatives with **isn't/aren't going to** and **won't**, and answer will questions with Yes, I will or No, I won't."
   ],
   "v": 6,
   "lang": "en",
-  "at": 1796951700995,
+  "at": 1796960202842,
   "checked": false,
   "from": "library"
  }

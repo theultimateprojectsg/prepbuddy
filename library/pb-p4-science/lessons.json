@@ -1,26 +1,38 @@
 {
  "u0": {
-  "intro": "In this lesson you will learn how scientists find things out and how to plan a fair test, which is the base for every science experiment you will do. Knowing this helps you get reliable results and trust your conclusions.",
+  "intro": "Scientists and engineers both need a fair way to find things out and a clear way to make things better. In this lesson you will learn how to plan a fair test and how to use the design cycle, two skills you will use in every science experiment.",
   "steps": [
    {
-    "heading": "How scientists work",
+    "heading": "How scientists find out",
     "examples": [
      "observe",
      "predict",
-     "conclude"
+     "record results"
     ],
-    "explain": "Scientists do not just guess. They **observe** carefully (look, listen, touch, smell, measure), ask a question that can be tested, and make a **prediction**, which is what they think will happen and why. Then they test it, record the results and draw a **conclusion**.",
-    "example": "Question: Does a paper towel soak up water fast?\nObserve: Brand A soaks up more water than Brand B.\nPredict: 'I think Brand A soaks up more because it is thicker.'\nTest, record, then conclude.",
+    "explain": "Scientists do not just guess. They **observe** carefully (look, listen, touch, smell, measure), ask a question that can be tested, and make a **prediction**, which is a sensible guess that starts with \"I think … because …\". Then they test it, record the results in a table and look for patterns.",
+    "example": "Question: Does a paper towel soak up more water when it is wet or dry?\nPrediction: I think the dry towel will soak up more water because it has more space.\nTest: Measure the water soaked up and write it in a table.",
     "check": {
-     "question": "What is a prediction?",
+     "question": "Which sentence is a prediction?",
      "options": [
-      "The result you record in a table",
-      "What you think will happen and why",
-      "The factor you keep the same",
-      "The final conclusion of a test"
+      "I measured 20 mL of water.",
+      "I think the towel will soak up more water because it is thicker.",
+      "The towel soaked up 15 mL.",
+      "I wrote the results in a table."
      ],
      "answer": 1,
-     "why": "A prediction is what you think will happen, with a reason, before you test it."
+     "why": "A prediction says what you think will happen and why, so it starts with \"I think … because …\"."
+    },
+    "again": "Think of it like a weather forecast: it is a guess about the future, made before you see the result.\n**Prediction** = what you think will happen.\n**Result** = what actually happened, found by testing.\nSo a sentence about what you measured is a result, not a prediction.",
+    "check2": {
+     "question": "Which step comes BEFORE testing an idea?",
+     "options": [
+      "Record the results in a table.",
+      "Draw a conclusion.",
+      "Make a prediction.",
+      "Share the conclusion."
+     ],
+     "answer": 2,
+     "why": "Scientists make a prediction first, then test it, then record and conclude."
     }
    },
    {
@@ -30,140 +42,245 @@
      "measure",
      "keep the same"
     ],
-    "explain": "In a **fair test**, you change only ONE thing. The **factor you change** is the thing you test on purpose. The **factor you measure** is the result you look at, and the **factors you keep the same** are everything else, such as the amount of water or the time.",
-    "example": "Kitty tests two paper towels with a big cup of water and a small cup of water.\nChanged: the cup size and the brand (two things, so NOT fair).\nFair version: change only the brand; use the same amount of water in both tests.",
+    "explain": "In a **fair test**, you change only ONE thing on purpose. This is the **factor you change**. The thing you look at is the **factor you measure**, and everything else is the **factors you keep the same**. If you change two things, you cannot tell which one caused the result.",
+    "example": "Test: Does a toy car roll further on a smooth floor or on a carpet?\nChange: the surface (smooth floor or carpet)\nMeasure: how far the car rolls (cm)\nKeep the same: the same car, ramp, height and push",
     "check": {
-     "question": "In a fair test, how many things do you change?",
+     "question": "Kitty tests Brand A with a big cup of water and Brand B with a small cup. What is wrong with this test?",
      "options": [
-      "Only one",
-      "Two",
-      "As many as you like",
-      "All of them"
+      "She measured in mL.",
+      "She changed two things (the brand and the cup size).",
+      "She used paper towel.",
+      "She did not predict anything."
      ],
-     "answer": 0,
-     "why": "A fair test changes only one factor, so you know that factor caused any difference."
+     "answer": 1,
+     "why": "A fair test changes only one thing, so the cup size and the brand were both changed and the test is not fair."
+    },
+    "again": "Think of it like a cake recipe: if you change the oven temperature AND the sugar, you cannot tell which one made the cake taste different.\n**Step 1:** Pick ONE thing to change.\n**Step 2:** Write down everything else and keep it the same.\nThen only one thing can cause the result.",
+    "check2": {
+     "question": "Sam tests how far a ball bounces. He drops it from 1 m each time, using the same ball, but he uses a hard floor for one test and a soft mat for the other. What is the factor he changes?",
+     "options": [
+      "The height of the drop",
+      "The ball",
+      "The floor surface",
+      "The distance bounced"
+     ],
+     "answer": 2,
+     "why": "The floor surface is the one thing Sam changes on purpose; the height and ball stay the same."
     }
    },
    {
-    "heading": "Planning a test",
+    "heading": "Repeat and average",
     "examples": [
-     "toy car",
-     "smooth floor",
-     "carpet"
+     "repeat",
+     "average",
+     "one mistake"
     ],
-    "explain": "Use the same three labels for any test: what you **change**, what you **measure**, and what you **keep the same**. Measuring must give a number you can compare, such as distance in cm. Repeat each test a few times and find the **average**, because one result could be a mistake.",
-    "example": "Does a toy car roll further on a smooth floor or on a carpet?\nChange: the surface (smooth floor or carpet).\nMeasure: how far the car rolls (in cm).\nKeep the same: the same car, the same ramp, the same height, no push.\nRepeat 3 times and find the average.",
+    "explain": "Repeat each test a few times, because one result could be a mistake. Then find the **average** of your results to get a more reliable answer. Repeating a test helps you check your results.",
+    "example": "Three tests of the car rolling on a carpet: 80 cm, 84 cm, 82 cm.\nAverage = (80 + 84 + 82) ÷ 3 = 246 ÷ 3 = 82 cm",
     "check": {
-     "question": "In the toy car test, which one should you keep the same?",
+     "question": "Why should a test be repeated a few times?",
      "options": [
-      "The surface",
-      "The distance rolled",
-      "The height of the ramp",
-      "The brand of paper towel"
+      "To make the test longer.",
+      "So one mistaken result does not mislead you.",
+      "To change more than one thing.",
+      "To avoid making a prediction."
+     ],
+     "answer": 1,
+     "why": "Repeating the test lets you spot a result that is a mistake and gives a more reliable average."
+    },
+    "again": "Think of it like checking your score in a game: if you only play once and get lucky, you do not know how good you really are.\n**Try 1:** 80 cm\n**Try 2:** 84 cm\n**Try 3:** 82 cm\nAdd them up and divide by 3 to get the average.",
+    "check2": {
+     "question": "A student measures a ball's bounce as 40 cm, 46 cm and 43 cm. What is the average?",
+     "options": [
+      "43 cm",
+      "42 cm",
+      "44 cm",
+      "46 cm"
      ],
      "answer": 2,
-     "why": "The surface is what you change; the ramp height must stay the same so the test is fair."
+     "why": "40 + 46 + 43 = 129, and 129 ÷ 3 = 43 cm, so the answer is 43 cm; 44 cm is wrong."
     }
    },
    {
     "heading": "Science can change",
     "examples": [
-     "evidence",
-     "new idea",
-     "change mind"
+     "new evidence",
+     "change ideas",
+     "Sun and Earth"
     ],
-    "explain": "Scientists change their ideas when there is new **evidence**, which means facts that show whether an idea is true. Long ago people believed the Sun moved around the Earth. Telescopes and careful measurements later showed that the Earth moves around the Sun.",
-    "example": "Old idea: the Sun moves around the Earth.\nNew evidence: careful telescope measurements.\nNew idea: the Earth moves around the Sun.",
+    "explain": "Scientists use **evidence**, which are facts that show whether an idea is true. Long ago, people believed the Sun moved around the Earth. When new evidence from telescopes and careful measurements came, scientists found that the Earth moves around the Sun. Good scientists **change their ideas** when the evidence shows they were wrong.",
+    "example": "Old idea: The Sun moves around the Earth.\nNew evidence: careful telescope measurements.\nNew idea: The Earth moves around the Sun.",
     "check": {
-     "question": "Why do good scientists change their ideas?",
+     "question": "What should a good scientist do when new evidence shows an old idea is wrong?",
      "options": [
-      "Because they are bored with the old idea",
-      "Because new evidence shows the old idea was wrong",
-      "Because other people vote for a new idea",
-      "Because the old idea is too old"
+      "Ignore the evidence.",
+      "Change the idea.",
+      "Repeat the old idea more often.",
+      "Stop doing science."
      ],
      "answer": 1,
-     "why": "Evidence is what decides whether an idea is right, so a good scientist changes the idea when the evidence shows it was wrong."
+     "why": "Good scientists change their ideas when the evidence shows they were wrong."
+    },
+    "again": "Think of it like a map: if a road is closed, you do not keep driving that way; you change your route.\n**Old idea** = the route you planned.\n**New evidence** = the road is closed.\n**Change** = take a new route that the evidence supports.",
+    "check2": {
+     "question": "Which is an example of evidence?",
+     "options": [
+      "A guess with no testing",
+      "Measurements from a telescope",
+      "A feeling that something is true",
+      "An opinion from a friend"
+     ],
+     "answer": 1,
+     "why": "Evidence is measured facts that show whether an idea is true; telescope measurements are such facts."
     }
    },
    {
     "heading": "The design cycle",
     "examples": [
-     "find the need",
-     "make a model",
+     "need",
+     "sketch",
      "test and improve"
     ],
-    "explain": "Engineers solve problems with the **design cycle**. They first find the need or problem, then collect information, design an idea that fits the limits (cost, size, materials, time), draw a sketch, make a model, test and improve it, and tell others. Then they go round the cycle again to make it better.",
-    "example": "Problem: 'My pencil case keeps falling off my desk.'\nDesign: a small hook that clips to the desk edge.\nMake a model with paper or card, test it, then improve it.",
+    "explain": "Engineers solve problems by making things, and they follow the **design cycle**. They start by finding the **need or problem**, then collect information, think of a design that fits the **limits** (such as cost, size, materials and time), draw a sketch, make a model, test and improve it, and tell others. Then they go round the cycle again to make it better.",
+    "example": "Problem: My pencil case keeps falling off my desk.\nSketch: a pencil case with a hook on the side.\nMake a model with card and tape.\nTest: does the hook hold the case?\nImprove: make the hook stronger, then test again.",
     "check": {
      "question": "What is the first step of the design cycle?",
      "options": [
-      "Make a model",
-      "Find the need or the problem",
-      "Tell others about the solution",
-      "Draw a sketch"
+      "Make a model.",
+      "Find the need or the problem.",
+      "Test and improve it.",
+      "Tell others about your solution."
      ],
      "answer": 1,
-     "why": "Engineers must first know the problem before they can design a solution."
+     "why": "Engineers always begin by finding the need or problem before they design anything."
+    },
+    "again": "Think of it like cooking a new dish: you first decide what problem you want to solve (for example, a quick snack), then plan, make, taste and improve.\n**Find the problem** first.\n**Make and test** next.\n**Improve** and go round again.",
+    "check2": {
+     "question": "A student builds a model bridge, tests it, finds it breaks, and makes it stronger. Which step is this?",
+     "options": [
+      "Find the need",
+      "Test and improve",
+      "Collect information",
+      "Tell others"
+     ],
+     "answer": 1,
+     "why": "Testing the model and then making it better is the test and improve step."
+    }
+   },
+   {
+    "heading": "Common mix-ups",
+    "examples": [
+     "two things changed",
+     "one test only",
+     "first try is final"
+    ],
+    "explain": "Three mistakes are common. First, changing more than one thing makes a test unfair. Second, doing only one test is not enough, so always repeat. Third, a design is not finished after the first try, because testing and improving is part of the design.",
+    "example": "Wrong: I tested the car once on the carpet and it was the best design, so I stopped.\nRight: I tested the car three times, improved the wheels, and tested again.",
+    "check": {
+     "question": "Lily tests two paper planes, but one has a bigger wing and is thrown from a higher place. What is her mistake?",
+     "options": [
+      "She made a prediction.",
+      "She changed more than one thing.",
+      "She repeated the test.",
+      "She recorded her results."
+     ],
+     "answer": 1,
+     "why": "Changing the wing size and the throwing height at the same time makes the test unfair."
+    },
+    "again": "Think of it like a race: if two runners start at different places and different times, you cannot say who was faster.\n**One** thing changed = a fair race.\n**Two** things changed = you cannot tell the reason for the result.",
+    "check2": {
+     "question": "Which of these is a fair test?",
+     "options": [
+      "Two cars rolled on different surfaces and different ramps.",
+      "The same car rolled on carpet and on wood, with the same ramp.",
+      "A ball thrown once from one height.",
+      "Sugar in hot water, and salt in cold water."
+     ],
+     "answer": 1,
+     "why": "Only the surface changes; the car and ramp are kept the same, so the test is fair."
     }
    }
   ],
   "summary": [
    "A fair test changes only ONE factor, measures one result, and keeps all other factors the same.",
-   "Repeat each test a few times and use the average, because a single result could be a mistake.",
-   "A prediction is what you expect will happen and why; a conclusion is what your results show.",
-   "Scientists change their ideas when new evidence shows the old idea was wrong, as with the Sun and the Earth.",
-   "In the design cycle, you test and improve your model, then go round the cycle again to make it better."
+   "Always make a prediction in the form \"I think … because …\" before you test.",
+   "Repeat each test a few times and find the average, because one result could be a mistake.",
+   "Good scientists change their ideas when new evidence shows the old idea was wrong, as with the Earth moving around the Sun.",
+   "The design cycle goes: find the need, collect information, design within limits, sketch, make a model, test and improve, tell others, then repeat."
   ],
   "v": 6,
   "lang": "en",
-  "at": 1796951734228,
+  "at": 1796960257511,
   "checked": false,
   "from": "library"
  },
  "u1": {
-  "intro": "You will learn what causes communicable diseases, how they spread, and how we stop them. This helps you protect yourself and your classmates when someone around you is ill.",
+  "intro": "In this lesson you will learn what causes communicable diseases, how they spread, and how we can stop them. Knowing this helps you protect yourself and your family from colds, flu and other illnesses.",
   "steps": [
    {
-    "heading": "Germs cause disease",
+    "heading": "What causes disease",
     "examples": [
      "virus",
      "bacteria",
      "germ"
     ],
-    "explain": "Communicable diseases are caused by **germs**, which are tiny living things too small to see without a microscope. The two main kinds in this unit are **viruses** (very tiny germs, such as the flu virus) and **bacteria**. A **communicable disease** is one that can pass from one living thing to another.",
-    "example": "Influenza (flu) is caused by a virus.\nCholera is caused by bacteria in dirty water or food.\nSo flu and cholera are both communicable diseases, but they have different germs.",
+    "explain": "Communicable diseases are caused by **germs**, which are tiny living things too small to see without a microscope. The two main kinds in this unit are **viruses** and **bacteria**. A **communicable disease** is one that can pass from one living thing to another.",
+    "example": "Ming sneezes in class.\nGerms from his nose are sent into the air.\nHis classmates breathe them in and catch a cold.",
     "check": {
-     "question": "Which of these causes communicable diseases?",
+     "question": "What are germs?",
      "options": [
-      "Germs such as viruses and bacteria",
-      "Heart problems",
-      "Eating too much sugar",
-      "Being too cold"
+      "Big animals that make us ill",
+      "Tiny living things that can cause disease",
+      "Medicines we take when we are ill",
+      "Dirty water in our homes"
      ],
-     "answer": 0,
-     "why": "Communicable diseases are caused by germs, which are tiny living things such as viruses and bacteria."
+     "answer": 1,
+     "why": "Germs are tiny living things, such as viruses and bacteria, that can make us ill."
+    },
+    "again": "Think of germs as **tiny living things** that are too small to see.,They are like invisible passengers that can travel from one person to another.,So a germ is a tiny living thing that can cause disease.",
+    "check2": {
+     "question": "Which of these is the best word for a tiny living thing that can cause disease?",
+     "options": [
+      "Symptom",
+      "Vaccine",
+      "Germ",
+      "Vector"
+     ],
+     "answer": 2,
+     "why": "A germ is a tiny living thing that can cause disease; a symptom is a sign of illness, a vaccine helps protect us, and a vector is an animal that carries germs."
     }
    },
    {
-    "heading": "Common symptoms",
+    "heading": "Symptoms of illness",
     "examples": [
      "fever",
      "cough",
-     "diarrhoea"
+     "rash"
     ],
-    "explain": "A **symptom** is a sign that you are ill. Different diseases have different symptoms, so doctors look at them to guess the illness. For example, flu brings a fever, cough, sore throat and tiredness, while a cold brings a runny nose and sneezing.",
-    "example": "Flu: fever, cough, sore throat, aching body.\nCommon cold: runny nose, sneezing, sore throat.\nSeeing a runny nose and sneezing suggests a cold rather than cholera.",
+    "explain": "A **symptom** is a sign that you are ill. Different diseases have different symptoms. For example, a **fever** and **tiredness** can be signs of flu, while a **runny nose** and **sneezing** are signs of a common cold. Noticing symptoms helps you know when to rest and see a doctor.",
+    "example": "Flu symptoms: fever, cough, sore throat, aching body, tiredness.\nCommon cold symptoms: runny nose, sneezing, sore throat.",
     "check": {
-     "question": "Ming has a runny nose and keeps sneezing. Which disease do these symptoms most suggest?",
+     "question": "Which symptom is most typical of the common cold?",
      "options": [
+      "Runny nose",
+      "Very bad diarrhoea",
+      "Itchy spots",
+      "Muscle pain from dengue"
+     ],
+     "answer": 0,
+     "why": "A runny nose and sneezing are typical symptoms of the common cold."
+    },
+    "again": "Think of a **symptom** as a warning sign on the road.,A red light tells you to stop. A **runny nose** tells you a cold may be starting.,So a symptom is a sign that shows you are ill.",
+    "check2": {
+     "question": "A student has a high fever, a headache and a rash. Which disease do these symptoms suggest?",
+     "options": [
+      "Dengue fever",
       "Common cold",
       "Cholera",
-      "Dengue fever",
       "Hepatitis B"
      ],
      "answer": 0,
-     "why": "A runny nose and sneezing are the symptoms of the common cold, which is caused by viruses."
+     "why": "High fever, headache and rash are symptoms listed for dengue fever."
     }
    },
    {
@@ -173,130 +290,190 @@
      "contact",
      "vectors"
     ],
-    "explain": "Germs move from person to person in several ways. **Droplets** are tiny drops from sneezing, coughing or talking. **Contact** happens when you touch an ill person or things they touched, then touch your eyes, nose or mouth. A **vector** is an animal, such as a mosquito, that carries germs from one person to another.",
-    "example": "Ming sneezes without covering his mouth, so droplets spread the cold to his classmates.\nA mosquito bites an ill person, then bites you, so it spreads dengue fever. The mosquito is the vector.",
+    "explain": "Germs spread in several ways. **Droplets** are tiny drops from sneezing, coughing or talking, and they spread flu and colds. **Contact** means touching an ill person or things they touched, then touching your eyes, nose or mouth. **Vectors** are animals, such as mosquitoes, that carry germs from person to person.",
+    "example": "Ming sneezes without covering his mouth.\nDroplets fly into the air and land on classmates.\nOne classmate touches a desk, then rubs her eyes.\nGerms enter her body through contact.",
     "check": {
-     "question": "A mosquito bites a sick person and then bites you. What is the mosquito in this case?",
+     "question": "A mosquito bites a sick person and then bites you. How do the germs spread?",
      "options": [
-      "A vector",
-      "A symptom",
-      "A vaccine",
-      "A droplet"
+      "By droplets",
+      "By contact",
+      "By a vector",
+      "By food and water"
+     ],
+     "answer": 2,
+     "why": "A mosquito that carries germs from one person to another is called a vector."
+    },
+    "again": "Think of a **vector** as a **taxi** for germs.,The germs get into the mosquito when it bites a sick person.,The mosquito then carries them to the next person when it bites again.",
+    "check2": {
+     "question": "Which disease is spread by droplets from a cough?",
+     "options": [
+      "Flu",
+      "Cholera",
+      "Dengue fever",
+      "Hepatitis B"
      ],
      "answer": 0,
-     "why": "A vector is an animal that carries germs from one person to another, and mosquitoes do this for dengue fever."
+     "why": "Flu spreads through droplets from sneezing, coughing or talking; cholera spreads through food and water, dengue through mosquitoes and hepatitis B through blood."
     }
    },
    {
     "heading": "Food, water and blood",
     "examples": [
      "cholera",
-     "hepatitis B",
-     "razor"
+     "food poisoning",
+     "hepatitis B"
     ],
-    "explain": "Germs can also spread through **food and water** that contain germs, which is how cholera and food poisoning spread. Germs can also travel **through blood**, for example when people share a needle or a razor, which spreads hepatitis B. This is why you should never share razors or needles.",
-    "example": "Drinking water with cholera bacteria can make you ill.\nSharing a razor with someone who has hepatitis B can spread the virus through blood.",
+    "explain": "Some germs spread through what we eat and drink. **Cholera** is caused by bacteria in dirty water or food. Germs can also spread through **blood**, for example when people share a needle or a razor. **Hepatitis B** is one disease that spreads this way.",
+    "example": "Dirty water contains cholera bacteria.\nA person drinks it.\nThe bacteria cause very bad diarrhoea.",
     "check": {
-     "question": "Which way of spreading is shown by sharing a razor?",
+     "question": "Which way does cholera spread?",
+     "options": [
+      "Through food and water",
+      "Through droplets from sneezing",
+      "Through sharing a razor",
+      "Through a mosquito bite"
+     ],
+     "answer": 0,
+     "why": "Cholera is caused by bacteria in dirty water or food."
+    },
+    "again": "Think of it like a **drink of dirty water**.,Germs in the water go into your mouth when you drink it.,So cholera spreads through **food and water**, not through the air.",
+    "check2": {
+     "question": "A person shares a razor with a friend. Which spreading method is this?",
      "options": [
       "Through blood",
       "Through droplets",
       "Through a vector",
-      "Through food"
+      "Through food and water"
      ],
      "answer": 0,
-     "why": "Sharing a razor can pass blood, which can spread diseases such as hepatitis B."
+     "why": "Sharing a razor can pass blood, so germs such as hepatitis B can spread through blood."
     }
    },
    {
-    "heading": "Stopping the spread",
+    "heading": "Stopping germs",
     "examples": [
      "wash hands",
-     "boil water",
-     "vaccine"
+     "cover mouth",
+     "boil water"
     ],
-    "explain": "We can **prevent** diseases by breaking these routes. Wash your hands with liquid soap for at least 20 seconds, especially before eating and after using the toilet. Cover your mouth and nose with a tissue when you sneeze, eat fully cooked food, drink boiled water, and stop mosquitoes breeding by emptying water from flower pots and cans.",
-    "example": "Stopping cholera: drink boiled water and eat fully cooked food.\nStopping dengue: empty water from flower pots and cans, and use insect repellent.\nStopping colds: cover your mouth with a tissue when you sneeze.",
+    "explain": "We can stop germs spreading in simple ways. Wash your hands with **liquid soap** for at least 20 seconds, especially before eating and after using the toilet. Cover your mouth and nose with a tissue when you sneeze, and eat food that is fully cooked and drink boiled water. Do not share towels, toothbrushes or razors.",
+    "example": "Before lunch, Ming washes his hands with liquid soap.\nHe washes for at least 20 seconds.\nThis removes germs from his hands before he eats.",
     "check": {
-     "question": "Which action best stops a cold spreading by droplets?",
+     "question": "What is the best way to protect yourself from germs on your hands?",
      "options": [
-      "Covering your mouth and nose with a tissue when you sneeze",
-      "Eating fully cooked food",
-      "Emptying water from cans",
-      "Sharing your towel"
+      "Wash with water for a few seconds",
+      "Wash with liquid soap for at least 20 seconds",
+      "Rub hands on a towel",
+      "Wipe hands on your clothes"
+     ],
+     "answer": 1,
+     "why": "Liquid soap and washing for at least 20 seconds removes germs well."
+    },
+    "again": "Think of **soap** as a tool that lifts germs off your skin.,Water alone does not remove germs well.,So wash with **liquid soap for at least 20 seconds** each time.",
+    "check2": {
+     "question": "When should you wash your hands with liquid soap?",
+     "options": [
+      "Before eating",
+      "Only when you feel dirty",
+      "After touching a pet only",
+      "Never at school"
      ],
      "answer": 0,
-     "why": "Covering your nose and mouth stops droplets from sneezing going into the air and onto other people."
+     "why": "Wash your hands before eating and after using the toilet to remove germs."
     }
    },
    {
-    "heading": "Vaccines and biosecurity",
+    "heading": "Stopping mosquitoes",
+    "examples": [
+     "flower pots",
+     "standing water",
+     "insect repellent"
+    ],
+    "explain": "Mosquitoes carry dengue fever, so we must stop them breeding. Mosquitoes lay eggs in **standing water**, so empty water from flower pots and cans. You can also use **insect repellent** to stop bites. Getting **vaccinated**, such as having a flu vaccine each year, helps your body fight some germs.",
+    "example": "A can with rainwater is left outside.\nMosquitoes lay eggs in it.\nEmptying the can stops the mosquitoes breeding.",
+    "check": {
+     "question": "Why should we empty water from flower pots and cans?",
+     "options": [
+      "To stop mosquitoes breeding",
+      "To make the pots lighter",
+      "To stop droplets spreading",
+      "To make food safe"
+     ],
+     "answer": 0,
+     "why": "Mosquitoes lay eggs in standing water, so emptying it stops them breeding."
+    },
+    "again": "Think of a **mosquito** as needing a small pond to start its family.,Standing water in a can or pot is that pond.,No water means no place for eggs, so **fewer mosquitoes** come.",
+    "check2": {
+     "question": "Which action best stops dengue fever from spreading?",
+     "options": [
+      "Clearing standing water and using insect repellent",
+      "Drinking more juice",
+      "Sharing towels with friends",
+      "Eating raw food"
+     ],
+     "answer": 0,
+     "why": "Clearing standing water stops mosquitoes breeding, and repellent stops bites, so both stop dengue spreading."
+    }
+   },
+   {
+    "heading": "Science fights disease",
     "examples": [
      "vaccine",
-     "biosecurity",
-     "outbreak"
+     "test",
+     "biosecurity"
     ],
-    "explain": "A **vaccine** is medicine that teaches the body to fight a germ, such as the yearly flu vaccine. Scientists also develop medicines and tests to find who is ill quickly. Together, these actions to keep germs and dangerous diseases under control are called **biosecurity**, and they protect everyone.",
-    "example": "Getting a flu vaccine every year helps your body fight the flu virus.\nDuring an **outbreak**, washing hands, wearing masks and testing help stop the disease spreading.",
+    "explain": "Scientists make **vaccines** that teach the body to fight a germ. They also develop medicines and tests to find out quickly who is ill. Together, these actions and simple habits like washing hands and wearing masks are called **biosecurity**, which keeps germs and dangerous diseases under control and protects everyone.",
+    "example": "A vaccine teaches the body how to fight flu.\nA quick test finds who is ill.\nPeople who are ill stay at home, so the flu spreads less.",
     "check": {
-     "question": "What does a vaccine do?",
+     "question": "What is a vaccine?",
      "options": [
-      "It teaches the body to fight a germ",
-      "It kills mosquitoes",
-      "It cleans dirty water",
-      "It cures heart disease"
+      "Medicine that helps the body fight a disease",
+      "A tiny drop from a sneeze",
+      "An animal that carries germs",
+      "A sign that you are ill"
      ],
      "answer": 0,
-     "why": "A vaccine is medicine that helps the body fight a germ, such as the flu virus."
-    }
-   },
-   {
-    "heading": "Common mix-ups",
-    "examples": [
-     "antibiotics",
-     "viruses",
-     "heart disease"
-    ],
-    "explain": "Not every disease is communicable: **heart disease** and cancer cannot spread from person to person. Also, **antibiotics** kill bacteria but not viruses, so they do not cure a cold, which is caused by viruses. Remember that mosquitoes and dirty food can spread germs too, not just people.",
-    "example": "A cold is caused by a virus, so antibiotics will not help it.\nCholera is caused by bacteria, so it is a disease antibiotics can fight.",
-    "check": {
-     "question": "Why should antibiotics not be taken for a common cold?",
+     "why": "A vaccine is medicine that helps the body fight a disease."
+    },
+    "again": "Think of a **vaccine** as a practice drill for your body.,It shows your body a harmless form of a germ.,So when the real germ comes, your body knows how to fight it.",
+    "check2": {
+     "question": "Which of these is an example of biosecurity?",
      "options": [
-      "A cold is caused by viruses, and antibiotics kill bacteria",
-      "A cold is caused by bacteria only",
-      "Antibiotics make colds spread faster",
-      "Colds are not communicable"
+      "Testing people and wearing masks during an outbreak",
+      "Sharing a drink bottle",
+      "Leaving water in flower pots",
+      "Eating food that is not cooked"
      ],
      "answer": 0,
-     "why": "Antibiotics work against bacteria, but a common cold is caused by viruses."
+     "why": "Biosecurity means keeping germs under control, such as testing people and wearing masks during an outbreak."
     }
    }
   ],
   "summary": [
-   "Communicable diseases are caused by germs such as viruses and bacteria, and they can pass from one living thing to another.",
-   "Germs spread by droplets, contact, food and water, vectors such as mosquitoes, and blood.",
-   "Wash hands with liquid soap for at least 20 seconds, cover sneezes, eat fully cooked food and drink boiled water to prevent disease.",
-   "Vaccines help the body fight germs, and biosecurity keeps germs and dangerous diseases under control.",
-   "Antibiotics kill bacteria, not viruses, so they do not cure colds or flu."
+   "Communicable diseases are caused by germs, which are viruses or bacteria, and can pass from one living thing to another.",
+   "Droplets from sneezing or coughing spread flu and colds, contact spreads hand, foot and mouth disease, food and water spread cholera, and vectors such as mosquitoes spread dengue fever and malaria.",
+   "Wash your hands with liquid soap for at least 20 seconds, cover your mouth when you sneeze, eat fully cooked food and drink boiled water.",
+   "Empty standing water from flower pots and cans and use insect repellent to stop mosquitoes breeding and biting.",
+   "Vaccines and tests help science fight disease, and biosecurity keeps germs and dangerous diseases under control to protect everyone."
   ],
   "v": 6,
   "lang": "en",
-  "at": 1796951744432,
+  "at": 1796960272739,
   "checked": false,
   "from": "library"
  },
  "u2": {
-  "intro": "You will learn what non-communicable diseases are, how they differ from diseases caused by germs, and how a healthy lifestyle can help prevent them. This matters because many of these diseases develop slowly from habits you form now.",
+  "intro": "In this lesson you will learn what non-communicable diseases are, how they differ from diseases caused by germs, and how a healthy lifestyle can help prevent them. This matters because many of these diseases develop slowly, so the habits you build now can protect your health for years.",
   "steps": [
    {
-    "heading": "Non-communicable diseases",
+    "heading": "What makes a disease non-communicable",
     "examples": [
-     "Flu: communicable",
-     "Diabetes: non-communicable",
-     "Cancer: non-communicable"
+     "flu",
+     "cancer",
+     "high blood pressure"
     ],
-    "explain": "A **non-communicable disease** is not caused by germs, so it cannot be passed from person to person. These diseases usually develop slowly over many years. Grandpa's high blood pressure cannot spread to you, even if you sit next to him.",
-    "example": "Dengue fever is caused by a virus carried by mosquitoes, so it is communicable.\nHeart disease is not caused by germs, so it is non-communicable.",
+    "explain": "A **non-communicable disease** is one that is not caused by germs, so it cannot be passed from person to person. It usually develops slowly over many years. Flu is different: it is caused by germs and can spread through droplets.",
+    "example": "Grandpa has high blood pressure.\nYou sit next to him.\nYou cannot catch his high blood pressure, because it is not caused by germs.",
     "check": {
      "question": "Which disease is non-communicable?",
      "options": [
@@ -306,124 +483,164 @@
       "Cholera"
      ],
      "answer": 2,
-     "why": "Diabetes is not caused by germs, so it cannot spread; the other three are caused by germs."
+     "why": "Diabetes is not caused by germs, so it cannot spread; flu, chickenpox and cholera are all caused by germs."
+    },
+    "again": "Think of it like this: ask yourself, **is it caused by germs?**,If **yes**, it can spread (communicable), like flu or cholera.,If **no**, it cannot spread (non-communicable), like diabetes or cancer.",
+    "check2": {
+     "question": "Which statement is true?",
+     "options": [
+      "A cough from a friend can give you heart disease.",
+      "You can catch cancer by sharing food.",
+      "Heart disease cannot be passed from person to person.",
+      "Dengue fever is non-communicable."
+     ],
+     "answer": 2,
+     "why": "Heart disease is not caused by germs, so it cannot spread; the other statements describe communicable diseases or wrong ideas."
     }
    },
    {
-    "heading": "Four common diseases",
+    "heading": "Four common examples",
     "examples": [
-     "Heart disease",
-     "High blood pressure",
-     "Diabetes"
+     "heart disease",
+     "high blood pressure",
+     "diabetes"
     ],
-    "explain": "**Heart disease** happens when blood vessels are blocked, often by fat, so the heart cannot pump blood well. **High blood pressure** means blood pushes too hard on the walls of the blood vessels, and it often has no symptoms. **Diabetes** means there is too much sugar in the blood. **Cancer** happens when some cells grow out of control and form a lump.",
-    "example": "A person with diabetes may feel very thirsty, go to the toilet often and feel tired.\nA person with heart disease may have chest pain and get out of breath easily.",
+    "explain": "The four main **non-communicable diseases** in this unit are heart disease, high blood pressure, diabetes and cancer. **Heart disease** means the heart cannot pump blood well, often because blood vessels are blocked by fat. **Diabetes** means there is too much sugar in the blood. **Cancer** means some cells grow out of control and form a lump.",
+    "example": "Symptoms of diabetes include:\n- feeling very thirsty\n- going to the toilet often\n- feeling tired",
     "check": {
-     "question": "Which symptom is linked to diabetes?",
+     "question": "A person is very thirsty, goes to the toilet often and feels tired. Which disease do these symptoms point to?",
      "options": [
-      "Feeling very thirsty",
-      "A lump that grows",
-      "Chest pain",
-      "A fever"
+      "Diabetes",
+      "High blood pressure",
+      "Cancer",
+      "Flu"
      ],
      "answer": 0,
-     "why": "The section lists feeling very thirsty, going to the toilet often and feeling tired as symptoms of diabetes."
+     "why": "Thirst, frequent urination and tiredness are symptoms of diabetes, which is too much sugar in the blood."
+    },
+    "again": "Think of it like this: match each **symptom** to its **disease**, one at a time.,**Thirsty + toilet often + tired** → diabetes (too much sugar in the blood).,**Lump + losing weight without trying** → cancer (cells growing out of control).",
+    "check2": {
+     "question": "Which disease is described as 'the heart cannot pump blood well, often because blood vessels are blocked by fat'?",
+     "options": [
+      "Heart disease",
+      "Diabetes",
+      "Cancer",
+      "Flu"
+     ],
+     "answer": 0,
+     "why": "This is the description of heart disease, which affects the heart and blood vessels."
     }
    },
    {
-    "heading": "Risk factors",
+    "heading": "High blood pressure has no symptoms",
     "examples": [
-     "Unhealthy diet",
-     "Smoking",
-     "Not enough exercise"
+     "no symptoms",
+     "check it",
+     "early"
     ],
-    "explain": "A **risk factor** is something that makes a disease more likely. Common risk factors are an unhealthy diet with too much fat, salt or sugar, not enough exercise, being overweight, smoking, breathing in **second-hand smoke**, and drinking too much alcohol. Some diseases also run in families.",
-    "example": "A child who drinks a sugary soft drink every day and never exercises has more risk factors for these diseases.",
+    "explain": "**High blood pressure** happens when blood pushes too hard on the walls of the blood vessels. Often there are **no symptoms**, so you cannot tell by feeling unwell. This is why regular checks are important, so problems are found early.",
+    "example": "Feeling fine does not mean your blood pressure is normal.\nSo: have a health check, and do not wait for symptoms.",
     "check": {
-     "question": "What is a risk factor?",
+     "question": "Why is it important to check blood pressure regularly?",
      "options": [
-      "Something that makes a disease more likely",
-      "A germ that spreads a disease",
-      "A medicine that cures a disease",
-      "A test that finds a disease"
+      "Because it always causes pain",
+      "Because it often has no symptoms",
+      "Because it spreads quickly",
+      "Because it only affects old people"
      ],
-     "answer": 0,
-     "why": "A risk factor is something that makes a disease more likely, such as smoking or an unhealthy diet."
+     "answer": 1,
+     "why": "High blood pressure often gives no warning signs, so only a check can find it early."
+    },
+    "again": "Think of it like this: a **health check** is like a smoke alarm.,You do not need to feel the fire to know it is there; the alarm finds it early.,Likewise, **regular checks** find high blood pressure before it causes harm.",
+    "check2": {
+     "question": "Which is the best reason for going to a health check?",
+     "options": [
+      "Because you have a cold today",
+      "So problems are found early, even without symptoms",
+      "Because your friend had a check",
+      "Because checks cure diseases"
+     ],
+     "answer": 1,
+     "why": "Health checks find problems early, which matters most when there are no symptoms."
     }
    },
    {
-    "heading": "Balanced diet",
+    "heading": "Main risk factors",
     "examples": [
-     "Balanced diet",
-     "Fruit and vegetables",
-     "Fried food"
+     "unhealthy diet",
+     "not enough exercise",
+     "smoking"
     ],
-    "explain": "A **balanced diet** means eating the right amounts of different foods. Eat plenty of grains, fruit and vegetables, and have less fried food, salty snacks and sugary drinks. This lowers the risk of heart disease, high blood pressure and diabetes.",
-    "example": "Swap a sugary drink for water, and swap a bag of salty chips for a piece of fruit.",
+    "explain": "A **risk factor** is something that makes a disease more likely. The main risk factors are an unhealthy diet (too much fat, salt or sugar), not enough exercise, being overweight, smoking, breathing in **second-hand smoke**, and drinking too much alcohol. Some diseases also run in families.",
+    "example": "Habit: a diet with lots of fried food and sugary drinks.\nRisk factor: unhealthy diet.\nPossible result: heart disease or diabetes later in life.",
     "check": {
-     "question": "Which choice best fits a balanced diet?",
+     "question": "Which of these is a risk factor for non-communicable diseases?",
      "options": [
-      "Plenty of fruit and vegetables",
-      "Fried food every day",
-      "Sugary drinks at every meal",
-      "Salty snacks instead of meals"
+      "Eating plenty of fruit",
+      "Smoking",
+      "Washing hands often",
+      "Sleeping 8 hours"
      ],
-     "answer": 0,
-     "why": "A balanced diet includes plenty of fruit and vegetables and avoids too much fried, salty or sugary food."
+     "answer": 1,
+     "why": "Smoking is a risk factor; the other three are healthy habits that help prevent disease."
+    },
+    "again": "Think of it like this: a **risk factor** is a habit that **raises the chance** of getting sick.,Ask yourself: does this habit make the disease **more likely**?,Smoking does (risk factor). Eating fruit does not (it helps prevent disease).",
+    "check2": {
+     "question": "Which habit is a risk factor?",
+     "options": [
+      "Going cycling every day",
+      "Drinking too much alcohol",
+      "Eating vegetables at lunch",
+      "Having a health check each year"
+     ],
+     "answer": 1,
+     "why": "Drinking too much alcohol raises the risk of non-communicable diseases; the other habits help protect your health."
     }
    },
    {
-    "heading": "Exercise and healthy habits",
+    "heading": "Healthy habits that prevent disease",
     "examples": [
-     "60 minutes a day",
-     "Never smoke",
-     "Health checks"
+     "balanced diet",
+     "60 minutes",
+     "health checks"
     ],
-    "explain": "Children should **exercise** for at least 60 minutes a day, for example running, swimming or cycling. Other healthy habits are never smoking, staying away from second-hand smoke, sleeping well, keeping a healthy weight and having regular **health checks** so problems are found early. High blood pressure often has no symptoms, so a health check is the only way to find it.",
-    "example": "Cycling to school for 30 minutes in the morning and 30 minutes in the afternoon gives a total of 60 minutes of exercise.",
+    "explain": "To **prevent** these diseases, eat a **balanced diet** with plenty of grains, fruit and vegetables, and less fried food, salty snacks and sugary drinks. Children should exercise for at least 60 minutes a day. Never smoke, stay away from second-hand smoke, sleep well and keep a healthy weight.",
+    "example": "Swap a sugary drink for water.\nGo cycling or swimming for 60 minutes a day.\nHave regular health checks.",
     "check": {
-     "question": "Why are regular health checks important?",
+     "question": "Which choice helps prevent non-communicable diseases?",
      "options": [
-      "They find problems early, even without symptoms",
-      "They cure diseases straight away",
-      "They stop germs from spreading",
-      "They replace exercise"
+      "Eating salty snacks every day",
+      "Drinking sugary drinks",
+      "Exercising for at least 60 minutes a day",
+      "Smoking when stressed"
      ],
-     "answer": 0,
-     "why": "Health checks help find problems early, which matters because diseases like high blood pressure often have no symptoms."
-    }
-   },
-   {
-    "heading": "Communicable or not",
-    "examples": [
-     "Caused by germs: communicable",
-     "Not caused by germs: non-communicable"
-    ],
-    "explain": "To decide which group a disease is in, ask one question: is it caused by germs? If yes, it is **communicable** and can spread. If no, it is non-communicable. Common mix-ups are thinking only old people get these diseases, when unhealthy habits from childhood can cause them later, and thinking you can catch diabetes or cancer from someone.",
-    "example": "Cholera is caused by germs, so it is communicable.\nCancer is not caused by germs, so you cannot catch it from another person.",
-    "check": {
-     "question": "Why can you not catch cancer from a friend?",
+     "answer": 2,
+     "why": "Regular exercise of at least 60 minutes a day for children is a healthy habit that helps prevent these diseases."
+    },
+    "again": "Think of it like this: **healthy choices** are the opposite of **risk factors**.,Too much salt, fat or sugar → **risk**.,Plenty of fruit and vegetables, plus exercise → **prevention**.",
+    "check2": {
+     "question": "A child wants to lower the risk of heart disease. What should they do?",
      "options": [
-      "It is not caused by germs, so it cannot be passed on",
-      "It only spreads in the summer",
-      "It spreads through food only",
-      "Only old people can catch it"
+      "Eat more fried food",
+      "Keep a balanced diet and exercise daily",
+      "Stay up late every night",
+      "Drink more soft drinks"
      ],
-     "answer": 0,
-     "why": "Non-communicable diseases are not caused by germs, so they cannot spread from person to person."
+     "answer": 1,
+     "why": "A balanced diet and daily exercise are the healthy habits that help prevent heart disease."
     }
    }
   ],
   "summary": [
-   "A non-communicable disease is not caused by germs, so it cannot be passed from person to person, and it usually develops slowly.",
-   "The four common non-communicable diseases in this unit are heart disease, high blood pressure, diabetes and cancer.",
+   "Non-communicable diseases are not caused by germs, so they cannot be passed from person to person, and they usually develop slowly over many years.",
+   "The four main non-communicable diseases are heart disease, high blood pressure, diabetes and cancer, and each has its own symptoms.",
+   "High blood pressure often has no symptoms, so regular health checks are the way to find it early.",
    "Risk factors such as an unhealthy diet, not enough exercise, being overweight, smoking and drinking too much alcohol make these diseases more likely.",
-   "To prevent these diseases, eat a balanced diet with less fat, salt and sugar, exercise at least 60 minutes a day, never smoke, and have regular health checks.",
-   "Children can develop these diseases later if unhealthy habits start young, so healthy habits should begin now."
+   "A balanced diet, at least 60 minutes of exercise a day for children, never smoking and regular health checks help prevent these diseases."
   ],
   "v": 6,
   "lang": "en",
-  "at": 1796951753378,
+  "at": 1796960284571,
   "checked": false,
   "from": "library"
  }
