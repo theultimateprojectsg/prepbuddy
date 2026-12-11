@@ -3184,10 +3184,10 @@ async function renderLearn(bookId, unitId, done) {
     const lg = first && starsOn() ? addStars(1, 'lesson') : 0, lb = lg ? checkBadges({}) : [];
     // 11 Dec 2026 (Philip): a celebration with what matters (stars, how the checks went, what's next); closing it just shows the Lesson done page
     if (first) { const nm = shortTitle(unit.title), nC = L.steps.filter((x) => x.check).length;
-      setTimeout(() => moment({ face: 'done', confetti: true, view: 'learn', hero: { icon: '📖' }, x: true,
+      setTimeout(() => moment({ face: 'done', confetti: true, view: 'learn', hero: { icon: '📖', name: nm }, x: true,
         chips: [lg ? ['star', `⭐ +${lg + lb.reduce((a, b) => a + b.stars, 0)}`] : null, nC ? ['ok', `✅ ${R.right}/${nC} ${PT('right first time', '第一次答對')}`] : null, ...lb.map((b) => ['star', `${b.icon} ${PT(b.en, b.zh)}`])],
         // 11 Dec 2026 (Philip): which chapter, at the top (subject pill + chapter), like the results card
-        head: { name: nm, pill: book.subject ? { name: subj(book.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths'), col: coverColour(book) } : null },
+        head: { name: PT('Lesson', '課堂'), pill: book.subject ? { name: subj(book.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths'), col: coverColour(book) } : null },
         title: PT('Lesson done! 🎉', '完成一課！🎉'),
         lines: [['📋', PT('Next on your plan: a practice set on this chapter.', '計劃的下一步：這一章的練習。')]] }), 700); }
   };
@@ -6598,6 +6598,7 @@ async function moment(o) {
       ${o.dots.length ? `<span class="mo-dots" aria-hidden="true" style="--n:${o.dots.length}">${o.dots.map((d, k) => `<i class="${d}" style="animation-delay:${0.35 + k * 0.06}s"></i>`).join('')}</span>` : ''}</div>`
     : o.hero && o.hero.pct != null
     ? `<div class="mo-ring" style="--p:${o.hero.pct}" role="img" aria-label="${o.hero.pct}%"><span><i class="mo-pct"><b class="pp-n" data-from="0" data-to="${o.hero.pct}">0</b>%</i>${o.hero.txt ? `<small>${o.hero.txt}</small>` : ''}</span></div>`
+    : o.hero && o.hero.name ? `<div class="mo-hname"><span aria-hidden="true">${o.hero.icon || '🎉'}</span><b data-raw>${esc(o.hero.name)}</b></div>` // 11 Dec 2026: what was finished, under its icon
     : `<div class="win-ico mo-ico">${(o.hero && o.hero.icon) || '🎉'}</div>`;
   const chips = (o.chips || []).filter(Boolean).filter((c) => !(o.dots && c[0] === 'star'));
   w.innerHTML = `${conf}<div class="cdlg sc-card sc2 mo-card mo-${tone}" role="dialog" aria-modal="true" aria-labelledby="moT">${o.dots || o.x ? `<button type="button" class="mo-x" id="moX" aria-label="${o.dots ? PT('Close and see my answers', '關閉並查看答案') : PT('Close', '關閉')}">✕</button>` : ''}
