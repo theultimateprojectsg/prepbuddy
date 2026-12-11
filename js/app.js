@@ -998,7 +998,12 @@ function termsHTML(t) {
   const hi = esc; // 11 Dec 2026 (Philip: "not consistently applied"): no guessing inside sentences; only examples become chips
   return `${head ? `<b>${esc(head)}</b>${rest ? ' ' : ''}` : ''}${rest ? `<span>${hi(rest)}</span>` : ''}${chips.length ? `<span class="kqs">${chips.slice(0, 5).map((y) => `<mark class="kq">${esc(y)}</mark>`).join('')}</span>` : ''}`;
 }
-const coverHTML = (st) => (st && st.examples && st.examples.length ? `<b>${esc(st.heading)}</b><span class="kqs">${st.examples.map((y) => `<mark class="kq">${esc(y)}</mark>`).join('')}</span>` : termsHTML(st && st.heading ? st.heading : st));
+// 11 Dec 2026 (Philip: "worse"): one line per topic on the card. Only short examples, and only as many as fit beside the
+// topic (about 30 characters in all); the full examples are inside the lesson
+const coverHTML = (st) => { if (!st || !st.heading) return termsHTML(st);
+  let room = 30 - String(st.heading).length; const ex = [];
+  for (const y of st.examples || []) { const t = String(y).trim(); if (t.length <= 12 && t.length + 2 <= room) { ex.push(t); room -= t.length + 2; } }
+  return `<b>${esc(st.heading)}</b>${ex.length ? `<span class="kqs">${ex.map((y) => `<mark class="kq">${esc(y)}</mark>`).join('')}</span>` : ''}`; };
 async function stepPreview(book, c, step) {
   const known = step.kind === 'review' ? { topic: '', skills: [] } : await chapterSkills(book, c.unit);
   const lessonHeads = step.kind === 'learn' ? (((l0) => (l0 && l0.v >= 6 ? l0.steps || [] : []))(await store.get(`lesson:${book.id}:${c.unit.id}`, null).catch(() => null))).filter((x) => x && x.heading) : [];
