@@ -1,0 +1,125 @@
+// Tonight's plan rules (doc "Tonight's plan: every scenario and what Buddy does", decided 11–13 Dec 2026).
+// Pure functions only: no DOM, no storage. app.js feeds them numbers and turns the answers into tasks.
+
+// Test types: when prep starts and when the child should be ready (days before the test).
+// Final revision runs from the ready-by date up to (not including) the day before.
+export const TEST_TYPES = {
+  quiz: { prep: 5, ready: 2, en: 'Quiz', zh: '小測' },
+  unit: { prep: 14, ready: 4, en: 'Unit test', zh: '單元測驗' },
+  term: { prep: 42, ready: 8, en: 'Term exam', zh: '期中／期末考' },
+  major: { prep: 70, ready: 15, en: 'Major exam', zh: '大型考試' },
+};
+export const DEFAULT_TYPE = 'unit';
+export const typeOf = (x) => (x && TEST_TYPES[x.tt] ? x.tt : x && x.kind === 'dict' ? 'quiz' : DEFAULT_TYPE);
+// the parent can change the ready-by days per test type (Settings); prep start stays with the type
+export const readyDays = (tt, custom) => Math.max(2, Math.round((custom && custom[tt]) || TEST_TYPES[tt].ready));
+export const prepDays = (tt, custom) => Math.max(TEST_TYPES[tt].prep, readyDays(tt, custom) + 1);
+
+// The stage of a test, from the number of days left (0 = test day).
+// before · early · buildup · last · learn (quiz/dictation: no stages) · final · daybefore · testday · past
+export function stageOf(tt, left, custom) {
+  if (left < 0) return 'past';
+  if (left === 0) return 'testday';
+  if (left === 1) return 'daybefore';
+  const R = readyDays(tt, custom), P = prepDays(tt, custom);
+  if (left <= R) return 'final';
+  if (left > P) return 'before';
+  if (tt === 'quiz') return 'learn';
+  const L = P - R, e = P - left; // nights of learning, and how many have gone
+  return e < L / 2 ? 'early' : e < (3 * L) / 4 ? 'buildup' : 'last';
+}
+// nights left to learn before the ready-by date (tonight included); 0 once final revision has started
+export const nightsToReady = (tt, left, custom) => Math.max(0, left - readyDays(tt, custom));
+
+// The share of the night the test gets, by stage and status (the "How tonight is split" table).
+const SHARE = {
+  early: { ontrack: 0.25, slightly: 0.5, ready: 0.15 },
+  buildup: { ontrack: 0.5, slightly: 0.75, ready: 0.25 },
+  last: { ontrack: 0.75, slightly: 1, ready: 0.5 },
+};
+export const shareOf = (stage, status) => (SHARE[stage] ? SHARE[stage][status] ?? 1 : 1);
+
+// The most a night can be when a test is coming: Buddy's own limit by age (not asked at setup), never lower
+// than the normal minutes. The parent can set another number, or no limit ('none').
+export const LIMIT_BY_BAND = { p12: 60, p34: 90, p56: 120, s13: 150, s46: 150 };
+export function testLimit(band, daily, custom) {
+  if (custom === 'none') return Infinity;
+  const base = Number(custom) > 0 ? Number(custom) : LIMIT_BY_BAND[band] || 120;
+  return Math.max(base, daily || 0);
+}
+
+// Status by minutes: the work left to be ready, spread over the nights to the ready-by date, compared with the time
+// the child has. (Ready needs a second check: the mocks; see readyCheck.)
+//   need: minutes a night the test needs · daily: the child's normal minutes · limit: testLimit
+export function statusOf(stage, need, daily, limit) {
+  if (!(need > 0)) return 'ontrack';
+  if (stage === 'final' || stage === 'daybefore') return need <= limit ? (need <= daily ? 'ontrack' : 'behind') : 'far';
+  const s = SHARE[stage] || SHARE.last;
+  if (need <= s.ontrack * daily + 0.5) return 'ontrack';
+  if (need <= s.slightly * daily + 0.5) return 'slightly';
+  return need <= limit ? 'behind' : 'far';
+}
+// minutes a night the test needs: work left ÷ nights to the ready-by date (in final revision: nights to the day before)
+export function needPerNight(workMins, tt, left, custom) {
+  if (!(workMins > 0)) return 0;
+  const n = nightsToReady(tt, left, custom) || Math.max(1, left - 1);
+  return Math.ceil(workMins / n);
+}
+
+// Tonight's minutes for the test, and the whole night's length.
+export function tonight(stage, status, need, daily, limit, tt) {
+  if (stage === 'testday' || stage === 'past' || stage === 'before') return { test: 0, night: daily };
+  // a quiz or dictation: short practice of exactly what is tested, about 10–15 min a night; class carries on
+  if (tt === 'quiz') return { test: Math.min(15, Math.max(10, need || 10)), night: daily };
+  if (stage === 'final' || stage === 'daybefore') { const t = status === 'far' ? limit : Math.min(limit, Math.max(daily, need)); return { test: t, night: Math.max(daily, t) }; }
+  if (status === 'far') return { test: limit, night: limit };
+  if (status === 'behind') { const t = Math.min(limit, need); return { test: t, night: Math.max(daily, t) }; }
+  if (stage === 'learn') return { test: Math.min(15, Math.max(10, need)), night: daily }; // quiz or dictation: a short slice; class carries on
+  return { test: Math.round(shareOf(stage, status) * daily), night: daily };
+}
+
+// Steady status: On track, Slightly behind and Behind change only after 2 nights in a row; Far behind shows at once.
+// prev: { s, cand, n, d } kept per test; day: the date (start of day). Returns the new record.
+export function steady(prev, now, day) {
+  if (!prev || !prev.s) return { s: now, cand: null, n: 0, d: day };
+  if (prev.d === day) return prev; // once a night
+  if (now === prev.s) return { s: now, cand: null, n: 0, d: day };
+  if (now === 'far') return { s: 'far', cand: null, n: 0, d: day };
+  const n = prev.cand === now ? prev.n + 1 : 1;
+  return n >= 2 ? { s: now, cand: null, n: 0, d: day } : { s: prev.s, cand: now, n, d: day };
+}
+
+// The expected mark from the last 3 timed mocks (newest last): weighted 50/30/20, a range that is wider when there are
+// few mocks or they jump around, then moved down 2. Example 75, 75, 95 → 76–90.
+export function expectedRange(scores) {
+  const s = (scores || []).filter((x) => x != null && isFinite(x)).slice(-3);
+  if (!s.length) return null;
+  const w = s.length === 3 ? [0.2, 0.3, 0.5] : s.length === 2 ? [0.4, 0.6] : [1];
+  const mid = s.reduce((a, x, i) => a + x * w[i], 0);
+  const mean = s.reduce((a, x) => a + x, 0) / s.length, sd = Math.sqrt(s.reduce((a, x) => a + (x - mean) ** 2, 0) / s.length);
+  const half = Math.min(12, Math.max(3, Math.round(0.75 * sd)) + (3 - s.length) * 2);
+  const lo = Math.max(0, Math.round(mid - half - 2)), hi = Math.min(100, Math.round(mid + half - 2));
+  return { lo, hi, mid: Math.round(mid), n: s.length };
+}
+// Ready: On track by minutes AND the low end of the expected range reaches the target
+export const readyCheck = (status, range, target) => status === 'ontrack' && !!range && range.lo >= target;
+
+// Mocks: the first comes when final revision starts, or earlier once every test chapter has passed its chapter test
+// 3 times; then at most every other day (every night for a target of 95%+). The day before always has a practice mock
+// (not for a quiz or dictation). daysSinceMock: days since the last mock of this test (Infinity if none).
+export function mockTonight(tt, stage, allPassed3, daysSinceMock, target) {
+  if (tt === 'quiz') return false;
+  if (stage === 'daybefore') return true;
+  if (stage === 'testday' || stage === 'past' || stage === 'before') return false;
+  const gap = stage === 'final' && target >= 95 ? 1 : 2;
+  return (stage === 'final' || allPassed3) && daysSinceMock >= gap;
+}
+
+// Plain words for the parent
+export const STATUS_WORDS = {
+  ready: ['Ready', '準備好'], ontrack: ['On track', '進度正常'], slightly: ['Slightly behind', '稍為落後'], behind: ['Behind', '落後'], far: ['Far behind', '嚴重落後'],
+};
+export const STAGE_WORDS = {
+  before: ['Prep not started', '未開始準備'], early: ['Early', '初段'], buildup: ['Build-up', '加強期'], last: ['Last stretch', '衝刺期'], learn: ['Learning', '學習中'],
+  final: ['Final revision', '最後溫習'], daybefore: ['Day before', '考試前一天'], testday: ['Test day', '考試日'], past: ['Done', '已完成'],
+};
