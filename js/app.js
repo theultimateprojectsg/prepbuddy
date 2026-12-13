@@ -3585,6 +3585,7 @@ async function renderHome() {
   //    weakest chapters so far, then the next new chapter, in every subject.
   // Other subjects keep at least one task a night unless the tests need every minute; then the plan says so.
   const CAL = await tutorCal(tests).catch((e) => { console.warn(e); return null; });
+  if (DEV) window.__pbCal = CAL ? { tests: CAL.tests.map((T) => ({ id: T.q.x.id, tt: T.tt, stage: T.stage, status: T.status, mins: T.mins, night: T.night, limit: T.limit })), testOnly: CAL.testOnly, total: CAL.total } : null;
   renderHome.cal = CAL; // for the test plan sheet
   const testCands = [], aheadCands = [], seenK = new Set();
   // 9 Dec 2026: a second (third…) set on the same chapter tonight: "Unit 2 · Division: practice set 2", not "a first practice set (set 2)"
@@ -14139,6 +14140,13 @@ pilotGate().then(async () => { if ((await getBooks()).some((b) => b.demo)) await
 // The saved data couldn't be opened (usually "Delete everything" waiting on another PrepBuddy tab): say so once
 setTimeout(() => { try { if (window.PB_DB_BLOCKED) toast(PT('Close any other PrepBuddy tabs, then reload. Until then, nothing here is saved.', '請關閉其他 PrepBuddy 分頁，然後重新載入。在此之前，這裡的內容不會儲存。')); } catch (e) {} }, 7000);
 
+// DEV only: the scenario matrix test (test/matrix.py) sets up tests and reads back tonight's plan without reloading
+if (DEV) window.__pbScen = async (cfg) => {
+  local.sched = cfg.tests || []; local.tstat = {}; local.devScen = cfg.dev || null; delete local.mission; saveLocal();
+  if (view.name !== 'home') await go({ name: 'home' }); else await renderHome();
+  await new Promise((r) => setTimeout(r, 150));
+  return { steps: (local.mission && local.mission.steps) || [], cards: [...document.querySelectorAll('.tqc, .tdc')].map((x) => x.innerText), cal: window.__pbCal };
+};
 // DEV only: lets the test scripts start a set directly
 if (DEV) window.__pbStart = (props) => { S = newSession(Object.assign({ title: 'Test', target: props.qs.length }, props)); renderQuestion(); };
 

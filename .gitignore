@@ -2,3 +2,4 @@
 *.pyc
 __pycache__/
 backtest-results/
+tools/qa/shots/
