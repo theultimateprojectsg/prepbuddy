@@ -3640,7 +3640,7 @@ async function renderHome() {
       if (st.kind !== 'practise' && (once[kk] || new Set()).has(st.kind)) continue;
       // 10 Dec 2026 (simulation: 4 mock exams in one night): a mock exam is one paper for the whole test, at most one a night
       if (st.kind === 'mixed') continue; // the whole test's mock exam is decided above, not per chapter
-      if (st.kind === 'learn' && T.stage === 'daybefore') continue; // 13 Dec 2026: no new learning the night before a test
+      if (st.kind === 'learn' && T.stage === 'daybefore' && T.tt !== 'quiz') continue; // 13 Dec 2026: no new learning the night before a test (a quiz is learnt in full if needed)
       // 10 Dec 2026 (Philip): under 70% the plan used to fill the night with the same extra set; one a night (two when the test is close)
       if (st.gate && st.kind === 'practise' && (gateN[kk] || 0) >= (q.left <= 7 ? 2 : 1)) continue;
       if (st.gate && st.kind === 'practise') gateN[kk] = (gateN[kk] || 0) + 1;
@@ -5133,6 +5133,7 @@ function renderSettings(sec) {
       <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><b style="font-size:16px">Developer mode</b><button type="button" class="btn-sm ${DEV ? 'primary' : 'quiet'}" id="sdev" aria-pressed="${DEV}">${DEV ? 'On' : 'Off'}</button></div>
       <span class="muted" style="font-size:14px;line-height:1.5">For the PrepBuddy team: shows answers and the “finish at 60 / 80 / 100%” bar. Turning it on needs the admin password.</span>
     </section>` : ''}
+    ${DEV ? devScenariosHTML() : ''}
 `;
   const SECS = {
     child: [PLT('Your child', '你的孩子'), 'child', `    <section class="card stack g10" style="padding:16px">
@@ -5284,6 +5285,7 @@ function renderSettings(sec) {
   $app.querySelectorAll('[data-lang]').forEach((b) => (b.onclick = () => { if (b.dataset.lang === LANG) return; setLang(b.dataset.lang); go({ name: 'settings', sec }); }));
   { const nm = document.getElementById('sname'); if (nm) nm.oninput = () => { local.name = nm.value.trim().slice(0, 30); saveLocal(); }; }
   { const u = document.getElementById('susage'); if (u) u.onclick = () => go({ name: 'usage' }); }
+  bindDevScenarios();
   { const d = document.getElementById('sdev'); if (d) d.onclick = async () => {
     const flip = () => { try { localStorage.setItem('pb.dev', DEV ? '0' : '1'); } catch (e) {} location.replace(location.pathname + location.search.replace(/[?&]dev=[01]\b/, '').replace(/^&/, '?') + location.hash); };
     if (DEV) return flip(); // switching off needs nothing
@@ -8473,14 +8475,18 @@ async function tutorCal(tests) {
     const tt = PR.typeOf(q.x), stage = PR.stageOf(tt, toTest, local.readyDays), daily = dayMins(), limit = PR.testLimit(gradeBand(), daily, local.testMax);
     const need = W ? (toReady >= 1 ? Math.ceil(W / toReady) : Math.ceil(W / Math.max(1, toTest - 1))) : 0;
     const mocks = (local.tests || []).filter((x) => (x.kind === 'paper' || x.kind === 'mini') && x.b === q.book.id && !x.nt && x.m && x.t >= (q.x.at || 0)).map((x) => Math.round((100 * x.g) / x.m));
-    const range = PR.expectedRange(mocks), target = (local.target && local.target[q.book.subject]) || local.targetAll || 90;
+    let range = PR.expectedRange(mocks); const target = (local.target && local.target[q.book.subject]) || local.targetAll || 90;
     const raw = PR.statusOf(stage, need, daily, limit), ST = local.tstat || (local.tstat = {}), held = PR.steady(ST[q.x.id], raw, t0); ST[q.x.id] = held;
-    const status = PR.readyCheck(held.s, range, target) ? 'ready' : held.s, TN = PR.tonight(stage, status, need, daily, limit, tt);
+    const dv = DEV && local.devScen && local.devScen.id === q.x.id ? local.devScen : null; // DEV test scenarios: preview a status without the work behind it
+    const status = dv && dv.status ? dv.status : PR.readyCheck(held.s, range, target) ? 'ready' : held.s;
+    const TN = PR.tonight(stage, status, dv && dv.need != null ? dv.need : need, daily, limit, tt);
+    if (dv && dv.range) range = dv.range;
     const mins = TN.test;
     out.push({ q, tasks, W, readyAt, test, toReady, toTest, mode, days, mins, chs, tt, stage, status, need, limit, range, target, night: TN.night, mocks });
   }
   const testMins = out.reduce((a, x) => a + x.mins, 0), base = dayMins();
-  const testOnly = out.some((x) => x.stage === 'final' || x.stage === 'daybefore' || x.status === 'far'), dayBefore = out.some((x) => x.stage === 'daybefore'), farFinal = out.some((x) => x.status === 'far' && (x.stage === 'final' || x.stage === 'daybefore'));
+  const big = out.filter((x) => x.tt !== 'quiz'); // a quiz or dictation never stops class work
+  const testOnly = big.some((x) => x.stage === 'final' || x.stage === 'daybefore' || x.status === 'far'), dayBefore = big.some((x) => x.stage === 'daybefore'), farFinal = big.some((x) => x.status === 'far' && (x.stage === 'final' || x.stage === 'daybefore'));
   return { tests: out, testMins, base, extra: Math.max(0, testMins - base), total: Math.max(base, testMins, ...out.map((x) => x.night || 0)), testOnly, dayBefore, farFinal };
 }
 function stepsTo100(p, chs) {
@@ -10882,6 +10888,47 @@ function planCardHTML() {
   </section>`;
 }
 
+
+/* ---------- DEV: test scenarios (13 Dec 2026) ----------
+   For the team to see each case of the tonight's-plan doc on a phone: one tap sets up a single test on the child's
+   Maths book at the right distance (and, for the status cases, a preview status). Your own tests are saved first and
+   come back with "Restore my tests". Only in developer mode. */
+const DEV_SCEN = [
+  ['Stages: unit test', [
+    ['u-before', 'Prep not started', 'unit', 16], ['u-early', 'Early', 'unit', 12], ['u-build', 'Build-up', 'unit', 8], ['u-last', 'Last stretch', 'unit', 6],
+    ['u-final', 'Final revision', 'unit', 3], ['u-dayb', 'Day before', 'unit', 1], ['u-today', 'Test day', 'unit', 0]]],
+  ['Other test types', [
+    ['q-learn', 'Quiz · learning', 'quiz', 4], ['q-final', 'Quiz · final revision', 'quiz', 2], ['q-dayb', 'Quiz · day before', 'quiz', 1],
+    ['t-early', 'Term exam · Early', 'term', 35], ['t-final', 'Term exam · final revision', 'term', 5], ['m-early', 'Major exam · Early', 'major', 60]]],
+  ['Status (unit test, Early)', [
+    ['s-ready', 'Ready', 'unit', 12, { status: 'ready', range: { lo: 90, hi: 96, n: 3 } }], ['s-on', 'On track', 'unit', 12, { status: 'ontrack', need: 5 }],
+    ['s-slight', 'Slightly behind', 'unit', 12, { status: 'slightly', need: 14 }], ['s-behind', 'Behind', 'unit', 12, { status: 'behind', need: 45 }], ['s-far', 'Far behind', 'unit', 12, { status: 'far', need: 200 }]]],
+];
+function devScenariosHTML() {
+  const on = local.devScen && local.devScen.key, bak = (() => { try { return !!localStorage.getItem('pb.scenbak'); } catch (e) { return false; } })();
+  return `<section class="card stack g10" style="padding:16px" id="devscen">
+    <span class="muted" style="font-size:13px;line-height:1.45">One tap sets up one test on your Maths book. Your own tests come back with Restore.</span>
+    ${bak ? '<div class="dv-btns"><button type="button" class="pbtn" id="scenback">↺ Restore my tests</button></div>' : ''}
+    ${DEV_SCEN.map(([h, L]) => `<div class="dv-sec"><small>${h}</small><div class="dv-btns">${L.map(([k, t]) => `<button type="button" class="pbtn ${on === k ? 'on' : ''}" data-scen="${k}">${t}</button>`).join('')}</div></div>`).join('')}
+  </section>`;
+}
+function bindDevScenarios(after) {
+  const box = document.getElementById('devscen'); if (!box) return;
+  box.querySelectorAll('[data-scen]').forEach((b) => (b.onclick = async () => {
+    const S = DEV_SCEN.flatMap((g) => g[1]).find((x) => x[0] === b.dataset.scen); if (!S) return;
+    const books = await getBooks(), bk = books.find((x) => bookSubjKey(x) === 'math' && x.units && x.units.length >= 2) || books.find((x) => x.units && x.units.length >= 2);
+    if (!bk) return toast('Add a Maths book first.');
+    try { if (!localStorage.getItem('pb.scenbak')) localStorage.setItem('pb.scenbak', JSON.stringify({ sched: local.sched || [], tstat: local.tstat || {}, tready: local.tready || {} })); } catch (e) {}
+    const [k, , tt, left, extra] = S, id = 'scen-' + k;
+    local.sched = [{ id, kind: 'test', tt, name: `${PR.TEST_TYPES[tt].en} (scenario)`, date: ymd(dayStart() + left * DAY), subj: bookSubjKey(bk), b: bk.id, u: bk.units.slice(0, 2).map((u) => u.id), at: Date.now() }];
+    local.tstat = {}; local.tready = {}; local.devScen = { key: k, id, ...(extra || {}) };
+    delete local.mission; saveLocal(); if (after) after(); toast(`Scenario: ${S[1]}`); go({ name: 'home' }); if (view && view.name === 'home') renderHome();
+  }));
+  const r = document.getElementById('scenback'); if (r) r.onclick = () => {
+    try { const B = JSON.parse(localStorage.getItem('pb.scenbak') || 'null'); if (B) { local.sched = B.sched; local.tstat = B.tstat; local.tready = B.tready; } localStorage.removeItem('pb.scenbak'); } catch (e) {}
+    delete local.devScen; delete local.mission; saveLocal(); if (after) after(); toast('Your tests are back.'); go({ name: 'home' }); if (view && view.name === 'home') renderHome();
+  };
+}
 
 /* ---------- parent dashboard (Pro) ----------
    A parent opens it on the child's device with the parent PIN and sees what the child has been doing, live from
@@ -14116,7 +14163,7 @@ if (DEV) {
       ${sw('norush', !rushOff(), '“Too fast” check', 'Off lets quick sets count for testing')}
       <div class="dv-sec"><small>Skip ahead (changes saved data)</small><div class="dv-btns">${[1, 3, 7].map((n) => `<button class="pbtn" data-dvskip="${n}">+${n} day${n > 1 ? 's' : ''}</button>`).join('')}</div></div>
       <div class="dv-sec"><small>Look</small><div class="dv-btns">${[['', 'Auto'], ['jr', 'Junior'], ['sr', 'Senior']].map(([k, l]) => `<button class="pbtn ${(local.look || '') === k ? 'on' : ''}" data-look="${k}">${l}</button>`).join('')}</div></div>
-      <div class="dv-sec"><small>Try</small><div class="dv-btns"><button class="pbtn" data-dv="draw">Drawing questions</button><button class="pbtn" data-dv="settings">All settings</button></div></div>
+      <div class="dv-sec"><small>Try</small><div class="dv-btns"><button class="pbtn" data-dv="draw">Drawing questions</button><button class="pbtn" data-dv="settings">All settings</button><button class="pbtn" data-dv="scen">Test scenarios</button></div></div>
       <div class="dv-sec"><small>Reset</small><div class="dv-btns"><button class="pbtn danger" data-dv="clear">Clear progress</button><button class="pbtn danger" data-dv="fresh">Fresh test family</button></div></div>
       <div class="dv-btns dv-offrow"><button class="pbtn" data-dv="off">⏻ Turn developer mode off</button></div>`;
     document.body.appendChild(panel); fab.classList.add('on');
@@ -14128,7 +14175,11 @@ if (DEV) {
       toast(`${b.getAttribute('aria-label')}: ${now ? 'on' : 'off'}`); if (S && k !== 'norush') renderQuestion(); }));
     panel.querySelectorAll('[data-dvskip]').forEach((b) => (b.onclick = () => { close(); devSkip(+b.dataset.dvskip); }));
     panel.querySelectorAll('[data-dv]').forEach((b) => (b.onclick = async () => { const a = b.dataset.dv; close();
-      if (a === 'draw') devDrawDemo();
+      if (a === 'scen') { const P = document.createElement('div'); P.className = 'dev-panel dv-scen'; P.setAttribute('role', 'dialog'); P.setAttribute('aria-label', 'Test scenarios');
+        P.innerHTML = `<div class="dv-h"><b>Test scenarios</b><button class="dv-x" aria-label="Close">✕</button></div>${devScenariosHTML()}`;
+        document.body.appendChild(P); P.querySelector('.dv-x').onclick = () => P.remove(); bindDevScenarios(() => P.remove());
+        setTimeout(() => document.addEventListener('click', function off(e) { if (!P.contains(e.target)) { P.remove(); document.removeEventListener('click', off, true); } }, true), 0); }
+      else if (a === 'draw') devDrawDemo();
       else if (a === 'settings') go({ name: 'settings' });
       else if (a === 'clear') { if (await confirmLeave({ title: 'Clear this child’s progress?', body: 'All practice, tests, mistakes, stars and plans go. Books, settings and sign-in stay.', stay: 'Cancel', leave: 'Clear progress' })) devClearProgress(); }
       else if (a === 'fresh') { if (await confirmLeave({ title: 'Start fresh as a test family?', body: 'Everything on this device is deleted, then a ready-made family is set up.', stay: 'Cancel', leave: 'Start fresh' })) devQuickSetup(); }
