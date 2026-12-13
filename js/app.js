@@ -3646,7 +3646,10 @@ async function renderHome() {
       if (st.gate && st.kind === 'practise' && (gateN[kk] || 0) >= (q.left <= 7 ? 2 : 1)) continue;
       if (st.gate && st.kind === 'practise') gateN[kk] = (gateN[kk] || 0) + 1;
       const it = st.kind === 'mixed' ? mockCand(q) : task({ b: q.book, c, st, tt: q, extra: st.kind === 'practise' ? pracN[kk] || 0 : 0 }), m1 = it.mins || stepMins(sessionSize(), 'q');
-      if (acc >= tonightMins) break; // a task starts while there's time left tonight (so a 40-min test isn't squeezed out)
+      if (acc >= tonightMins) break;
+      // 14 Dec 2026 (tonight's plan doc: "a task starts only if there is time left for it"): a task that doesn't fit is left
+      // for another night, unless it's the first test task tonight (so a 40-min chapter test is never squeezed out for good)
+      if (acc > 0 && acc + m1 > tonightMins + 5) { if (st.kind !== 'practise') (once[kk] = once[kk] || new Set()).add(st.kind); continue; }
       if (st.kind === 'test' && nTests >= 2) continue;
       if (st.kind === 'test') nTests++;
       per[kk] = (per[kk] || 0) + 1; seenK.add(kk);
@@ -4181,7 +4184,7 @@ async function renderHome() {
         strip = `<div class="tdc-strip" style="--n:${shown.length + (more ? 1 : 0)}">${shown.map((x) => tile(x, x.d === 0 ? 'now' : x.d === p.left ? 'end' : x.d === p.left - 1 ? 'mock' : '')).join('')}${more ? tile(plan.days[plan.days.length - 1], 'end') : ''}</div>`;
       }
       let mins = '';
-      if (CAL && CAL.tests.some((T) => T.q.x.id === p.x.id && T.mins)) { const T = CAL.tests.find((T) => T.q.x.id === p.x.id); tdMins.push(T.mins); mins = ` · ${Z(`${T.mins} min`, `${T.mins} 分鐘`)}`; }
+      if (CAL && CAL.tests.some((T) => T.q.x.id === p.x.id)) { const pm = ((local.mission && local.mission.steps) || []).filter((y) => y.tid === p.x.id).reduce((a, y) => a + (y.mins || 0), 0); if (pm) { tdMins.push(pm); mins = ` · ${Z(`${pm} min`, `${pm} 分鐘`)}`; } }
       else if (plan && p.ready != null && p.ready < aim) { const N = planNeeds(p.ready, chs.map((c) => c.pct || 0), Math.max(1, p.left), aim); tdMins.push(Math.max(10, Math.round((N.sets * SET_MIN) / Math.max(1, p.left) / 5) * 5)); mins = ` · ${Z(`${tdMins[tdMins.length - 1]} min`, `${tdMins[tdMins.length - 1]} 分鐘`)}`; }
       const job = p.step ? `<div class="tdc-job"><span class="tdc-ji">${actionIcon(p.step.icon || 'practise', 20)}</span><div><small>${Z('Today', '今天')}${mins}</small><b data-raw>${esc(p.step.t)}</b></div><button class="btn-sm primary" data-tstep="${k}">${Z('Start', '開始')}</button></div>` : '';
       jobsT[k] = job;
@@ -14140,6 +14143,8 @@ pilotGate().then(async () => { if ((await getBooks()).some((b) => b.demo)) await
 // The saved data couldn't be opened (usually "Delete everything" waiting on another PrepBuddy tab): say so once
 setTimeout(() => { try { if (window.PB_DB_BLOCKED) toast(PT('Close any other PrepBuddy tabs, then reload. Until then, nothing here is saved.', '請關閉其他 PrepBuddy 分頁，然後重新載入。在此之前，這裡的內容不會儲存。')); } catch (e) {} }, 7000);
 
+// DEV only: the real-child run (tools/qa/realchild.py) marks a lesson done the way finishing it does
+if (DEV) window.__pbLearn = (b, u) => { local.learned = local.learned || {}; local.learned[`${b}:${u}`] = Date.now(); saveLocal(); };
 // DEV only: the scenario matrix test (test/matrix.py) sets up tests and reads back tonight's plan without reloading
 if (DEV) window.__pbScen = async (cfg) => {
   local.sched = cfg.tests || []; local.tstat = {}; local.devScen = cfg.dev || null; delete local.mission; saveLocal();

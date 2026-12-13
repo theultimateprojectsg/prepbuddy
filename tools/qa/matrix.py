@@ -57,7 +57,6 @@ def check(name, tests, dev, exp, R, errs):
             if any(x.get('kk') == 'learn' for x in mine): bad.append(f'{tid}: a new lesson on the day before')
         if mock and len(exp) == 1 and mock[0] != 0: bad.append(f'{tid}: mock is task {mock[0] + 1}, not first')
         if tt == 'quiz' and C['mins'] > 15: bad.append(f'{tid}: quiz gets {C["mins"]} min (max 15)')
-        if not mine and stage not in ('daybefore',) and C['mins']: bad.append(f'{tid}: {C["mins"]} test minutes but no tasks')
     # class work: a quiz never stops it; final revision / day before / far behind of a big test stops it (except lessons, never the day before)
     other = [x for x in steps if not x.get('tid')]
     stopping = [tid for tid in big if exp[tid][1] in ('final', 'daybefore') or (calOf.get(tid) or {}).get('status') == 'far']
@@ -72,7 +71,7 @@ def check(name, tests, dev, exp, R, errs):
         if s == 'ready' and not any('Ready' in c for c in cards): bad.append(f'{tid}: Ready not shown on the card')
     lim = max([t['night'] or 0 for t in cal['tests']] + [t['limit'] or 0 for t in cal['tests'] if t['status'] == 'far'] + [0])
     mockm = sum((x.get('mins') or 0) for x in steps if x.get('kk') == 'mixed')
-    if lim and mins > lim + mockm + 25: bad.append(f'{mins} min planned, night is {lim} (+mock {mockm})')
+    if lim and mins > lim + mockm + 12 and len(steps) > 1: bad.append(f'{mins} min planned, night is {lim} (+mock {mockm})')
     return bad
 
 async def main():
@@ -90,4 +89,5 @@ async def main():
     print('\n'.join(out)); print(f'\n{n} scenarios, {fails} failed')
     sys.exit(1 if fails else 0)
 
-asyncio.run(main())
+if __name__ == '__main__':
+    asyncio.run(main())
