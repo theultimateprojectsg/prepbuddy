@@ -4498,8 +4498,9 @@ async function renderHome() {
           : T0.mode === 'learn' ? Z(`Goal is ${P.goalD}. Tonight’s plan adds a little extra to get there.`, `目標是 ${P.goalD}。今晚的計劃會多加一點，幫你追上。`)
           : Z(`Goal was ${P.goalD}. Tonight’s plan adds a little extra to catch up.`, `目標是 ${P.goalD}。今晚的計劃會多加一點，幫你追上。`))
         : '';
-      const body = `<div class="tqc-rd ${P.st}"><span><b>${pc}%</b> ${Z('ready now', '已準備')}</span><span class="tqc-rdf tqc-rdfm">${P.st === 'ready' ? `✓ ${Z('Ready', '已準備好')}` : P.fresh ? `🚩 ${Z(`Goal ${rdBy}`, `目標 ${rdBy}`)}` : P.none ? `🚩 ${Z('Not started', '未開始')}` : `<span class="${P.after ? 'late' : ''}">🚩 ${Z(`Ready by ${rdBy}`, `${rdBy} 前準備好`)}</span>`}</span></div>
-        <i class="tqc-rdbar ${P.st}"><b style="width:${P.st === 'ready' ? 100 : pc}%"></b></i>
+      // 14 Dec 2026 (Philip): before prep starts, no "at this pace, ready by …" (it said 7 Jan for a 31 Dec test while tonight had nothing for it)
+      const body = `<div class="tqc-rd ${pre ? 'new' : P.st}"><span><b>${pc}%</b> ${Z('ready now', '已準備')}</span><span class="tqc-rdf tqc-rdfm">${pre ? `🚩 ${Z(`Prep starts ${pre}`, `${pre} 開始準備`)}` : P.st === 'ready' ? `✓ ${Z('Ready', '已準備好')}` : P.fresh ? `🚩 ${Z(`Goal ${rdBy}`, `目標 ${rdBy}`)}` : P.none ? `🚩 ${Z('Not started', '未開始')}` : `<span class="${P.after ? 'late' : ''}">🚩 ${Z(`Ready by ${rdBy}`, `${rdBy} 前準備好`)}</span>`}</span></div>
+        <i class="tqc-rdbar ${pre ? 'new' : P.st}"><b style="width:${P.st === 'ready' ? 100 : pc}%"></b></i>
         ${(() => { // 10 Dec 2026 (Alicia): once tonight's plan is finished, "Do more" starts the next set for this test straight away (nothing is added to Today's list)
           const x = moreFor(q); // 10 Dec 2026 (Alicia): always there, for whenever the child has time
           if (!x) return `${note ? `<p class="tqc-rdn">${note}</p>` : ''}<div class="tqc-rdft"><span></span></div>`;
