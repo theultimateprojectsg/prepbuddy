@@ -3723,7 +3723,8 @@ async function renderHome() {
     for (const x of cands) { if (out.includes(x)) continue; if (chMk && x.key === 'mk') continue; if (out.length >= nSteps + testCands.length) break; const m = jobMin(x);
       if (paused) continue; // the tests need every minute tonight: other subjects take a short break (the plan says so)
       // 13 Dec 2026: final revision, the day before, or Far behind: test only, except a short new-chapter lesson (never the day before, nor Far behind in final revision)
-      if (CAL && CAL.testOnly && !(x.kk === 'learn' && !CAL.dayBefore && !CAL.farFinal)) continue;
+      // (a test-only night with nothing left for the test tonight, e.g. a ready child between mocks: class carries on rather than an empty plan)
+      if (CAL && CAL.testOnly && testCands.length && !(x.kk === 'learn' && !CAL.dayBefore && !CAL.farFinal)) continue;
       if (out.length && t + m > cap + 5 && !(other === 0 && aheadCands.includes(x))) continue; /* a few minutes over is fine; and one task for the other subjects */
       out.push(x); t += m; if (aheadCands.includes(x)) other++; }
     planState.paused = paused && aheadCands.length > 0;
@@ -4489,7 +4490,7 @@ async function renderHome() {
         ${(() => { // 10 Dec 2026 (Alicia): once tonight's plan is finished, "Do more" starts the next set for this test straight away (nothing is added to Today's list)
           const x = moreFor(q); // 10 Dec 2026 (Alicia): always there, for whenever the child has time
           if (!x) return `${note ? `<p class="tqc-rdn">${note}</p>` : ''}<div class="tqc-rdft"><span></span></div>`;
-          const msg = !allDone ? note : P.st === 'ready' ? '' : P.fresh ? Z('Doing more now gets you ahead of your goal.', '現在多做一點，就能比目標更早準備好。') : P.st === 'behind' ? Z('You’re a little behind. Doing some more now helps you catch up so you’re ready in time.', '你有點落後。現在多做一點，幫你追上進度，及時準備好。')
+          const msg = !allDone ? note : P.st === 'ready' ? '' : P.fresh ? Z('Doing more now gets you ahead of your goal.', '現在多做一點，就能比目標更早準備好。') : P.st === 'behind' ? Z('A bit more each night gets you ready in time. You can do it!', '每晚多做一點，就能及時準備好。你做得到！')
             : P.ahead ? Z('You’re ahead. A bit more gives you extra room before the test.', '你已經超前。多做一點，考試前更從容。')
             : Z('You’re on track. Doing more now gets you ahead.', '你的進度理想。現在多做一點就能超前。');
           // 10 Dec 2026 (Alicia): the same look as a task in Today's plan (subject, stars, time; chapter; kind and which set; Start)
@@ -8477,10 +8478,12 @@ async function tutorCal(tests) {
     const days = mode === 'learn' ? toReady : mode === 'catchup' ? toTest - 1 : 0;
     // 13 Dec 2026 (tonight's plan doc): stage, status by minutes, and tonight's share for the test
     const tt = PR.typeOf(q.x), stage = PR.stageOf(tt, toTest, local.readyDays), daily = dayMins(), limit = PR.testLimit(gradeBand(), daily, local.testMax);
-    const need = W ? (toReady >= 1 ? Math.ceil(W / toReady) : Math.ceil(W / Math.max(1, toTest - 1))) : 0;
     const mocks = (local.tests || []).filter((x) => (x.kind === 'paper' || x.kind === 'mini') && x.b === q.book.id && !x.nt && x.m && x.t >= (q.x.at || 0)).map((x) => Math.round((100 * x.g) / x.m));
     let range = PR.expectedRange(mocks); const target = (local.target && local.target[q.book.subject]) || local.targetAll || 90;
-    const raw = PR.statusOf(stage, need, daily, limit), ST = local.tstat || (local.tstat = {}), held = PR.steady(ST[q.x.id], raw, t0); ST[q.x.id] = held;
+    // 14 Dec 2026: status by laying the work left out night by night, as the plan sets it (a child who does every task is on track)
+    const nightsLeft = toReady >= 1 && stage !== 'final' && stage !== 'daybefore' ? toReady : Math.max(1, toTest - 1);
+    const FIT = PR.statusFit(stage, tasks, nightsLeft, daily, limit), need = FIT.need;
+    const raw = FIT.status, ST = local.tstat || (local.tstat = {}), held = PR.steady(ST[q.x.id], raw, t0); ST[q.x.id] = held;
     const dv = DEV && local.devScen && local.devScen.id === q.x.id ? local.devScen : null; // DEV test scenarios: preview a status without the work behind it
     const status = dv && dv.status ? dv.status : PR.readyCheck(held.s, range, target) ? 'ready' : held.s;
     const TN = PR.tonight(stage, status, dv && dv.need != null ? dv.need : need, daily, limit, tt);

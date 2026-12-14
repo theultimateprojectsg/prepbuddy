@@ -66,6 +66,40 @@ export function needPerNight(workMins, tt, left, custom) {
   return Math.ceil(workMins / n);
 }
 
+// 14 Dec 2026 (Philip: "what would a tutor do?"): a tutor lays the remaining sessions out on a calendar and checks they
+// fit before the test. tasks: the work left in order [{u: chapter or '*' for a mock, k: kind, m: minutes}]. Night by night,
+// up to `budget` minutes (the first task of a night always goes in), the way the plan sets them: a chapter's tasks in order,
+// one chapter test per chapter a night and at most 2 a night, one mock a night and never two nights running.
+export function packNights(tasks, budget, maxNights = 200) {
+  const left = tasks.map((t, i) => ({ ...t, i })); let n = 0, first = 0, lastMock = -9;
+  while (left.length && n < maxNights) {
+    let used = 0, tests = 0; const blocked = new Set(), testU = new Set(), took = [];
+    for (const t of left) {
+      const u = t.u || '*';
+      if (blocked.has(u)) continue;
+      const isMock = t.k === 'mixed', isTest = t.k === 'test';
+      const ok = (used === 0 || used + t.m <= budget + 5) && !(isTest && (testU.has(u) || tests >= 2)) && !(isMock && (n - lastMock < 2 || took.some((x) => x.k === 'mixed')));
+      if (!ok) { blocked.add(u); if (isMock) blocked.add('*'); continue; }
+      took.push(t); used += t.m; if (isTest) { tests++; testU.add(u); } if (isMock) lastMock = n;
+      if (used >= budget) break;
+    }
+    if (!took.length) { n++; continue; } // nothing could go in tonight (a mock waiting a night): the next night
+    if (n === 0) first = used;
+    took.forEach((t) => left.splice(left.indexOf(t), 1)); n++;
+  }
+  return { nights: left.length ? Infinity : n, first };
+}
+// Status by fitting the work into the nights left: On track if it fits in the test's normal share of the night,
+// Slightly behind with one step more, Behind if it needs extra time up to the limit, Far behind if not even that.
+// Returns the status and the minutes the test needs tonight at that level.
+export function statusFit(stage, tasks, nights, daily, limit) {
+  if (!tasks.length) return { status: 'ontrack', need: 0 };
+  const N = Math.max(1, nights), S = SHARE[stage] || null;
+  const levels = S ? [['ontrack', S.ontrack * daily], ['slightly', S.slightly * daily], ['behind', limit]] : [['ontrack', daily], ['behind', limit]];
+  for (const [st, b] of levels) { const P = packNights(tasks, Math.max(5, b), N + 1); if (P.nights <= N) return { status: st, need: P.first }; }
+  return { status: 'far', need: packNights(tasks, limit, 1).first || limit };
+}
+
 // Tonight's minutes for the test, and the whole night's length.
 export function tonight(stage, status, need, daily, limit, tt) {
   if (stage === 'testday' || stage === 'past' || stage === 'before') return { test: 0, night: daily };

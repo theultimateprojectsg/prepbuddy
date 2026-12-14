@@ -7,10 +7,10 @@ from matrix import check
 NOW = datetime.datetime(2026, 12, 14, 19, 0)
 MATH = 'lib-pb-p4-maths'
 PROFILES = {
-    'diligent': dict(rate=100, share=1.0, skip=set()),     # does everything, scores full marks
+    'diligent': dict(rate=100, share=1.0, skip=set(), expect='never far'),     # does everything, scores full marks
     'average':  dict(rate=80,  share=1.0, skip=set()),     # does everything at 80%
-    'half':     dict(rate=80,  share=0.5, skip=set()),     # does half of each night
-    'skipper':  dict(rate=80,  share=1.0, skip={0, 1, 2, 3}),  # does nothing for 4 nights, then everything
+    'half':     dict(rate=80,  share=0.5, skip=set(), expect='not ready'),     # does half of each night
+    'skipper':  dict(rate=80,  share=1.0, skip={0, 1, 2, 3}, expect='drops then recovers'),  # does nothing for 4 nights, then everything
 }
 async def do_step(pg, st, rate):
     if st.get('kk') == 'learn' and st.get('chk', {}).get('u'):
@@ -36,7 +36,7 @@ async def run(b, name, P, left=12, tt='unit'):
     test = {'id': 'A', 'kind': 'test', 'tt': tt, 'name': 'Maths test', 'date': ymd(NOW + datetime.timedelta(days=left)), 'subj': 'math', 'b': MATH, 'u': ['u0', 'u1'], 'at': 1}
     ctx, pg, errs = await child(b, seed={'sched': [test]}, now=NOW)
     await pg.evaluate("localStorage.setItem('pb.devpass','1');localStorage.setItem('pb.norush','1')")
-    bad_all, log = [], []
+    bad_all, log, hist = [], [], []
     for night in range(left + 1):
         day = NOW + datetime.timedelta(days=night)
         if night:
@@ -57,8 +57,17 @@ async def run(b, name, P, left=12, tt='unit'):
                 try: r = await do_step(pg, st, P['rate'])
                 except Exception as e: r = 'error ' + str(e)[:60]; await pg.evaluate("location.hash='#/home'"); await pg.wait_for_timeout(1500)
                 did.append((st.get('kk') or '?')[:5] + ':' + r)
+        hist.append((stage, T.get('status')))
         log.append(f"  night {night:2} ({left - night:2} left) {stage:10} {T.get('status', '-'):9} test {T.get('mins', 0):3} min · plan {len(steps)} tasks · did {len(did)} {[d for d in did if not d.endswith(('done','lesson'))] or ''}")
     await ctx.close()
+    # how the status should move for this child (a tutor's view)
+    st = [h[1] for h in hist]; fin = [h[1] for h in hist if h[0] in ('final', 'daybefore')]
+    exp = P.get('expect')
+    if exp == 'never far' and 'far' in st: bad_all.append(('-', ['a child doing every task was shown Far behind']))
+    if exp == 'never far' and fin and fin[-1] not in ('ready', 'ontrack'): bad_all.append(('-', [f'a child doing every task ends {fin[-1]}']))
+    if exp == 'drops then recovers' and 'far' not in st[:6]: bad_all.append(('-', ['skipping 4 nights never showed Far behind']))
+    if exp == 'drops then recovers' and fin and fin[-1] == 'far': bad_all.append(('-', ['still Far behind on the day before after catching up']))
+    if exp == 'not ready' and fin and fin[-1] == 'ready': bad_all.append(('-', ['half the work, yet Ready']))
     return bad_all, log
 async def main():
     names = sys.argv[1:] or list(PROFILES)

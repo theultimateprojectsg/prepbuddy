@@ -60,7 +60,7 @@ def check(name, tests, dev, exp, R, errs):
     # class work: a quiz never stops it; final revision / day before / far behind of a big test stops it (except lessons, never the day before)
     other = [x for x in steps if not x.get('tid')]
     stopping = [tid for tid in big if exp[tid][1] in ('final', 'daybefore') or (calOf.get(tid) or {}).get('status') == 'far']
-    if stopping:
+    if stopping and any(x.get('tid') for x in steps):
         extra = [x for x in other if x.get('kk') != 'learn' or any(exp[t][1] == 'daybefore' for t in stopping)]
         if extra: bad.append(f'class work on a test-only night: {[x["t"][:30] for x in extra]}')
     elif not other and not any(exp[t][1] in ('final', 'daybefore', 'last') or (calOf.get(t) or {}).get('status') in ('behind', 'far', 'slightly') for t in big):
