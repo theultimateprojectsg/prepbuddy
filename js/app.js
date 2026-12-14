@@ -4540,8 +4540,12 @@ async function renderHome() {
       const ST = P.st === 'ready' ? ['s', `✓ ${Z('Ready', '已準備好')}`] : P.st === 'near' ? ['s', Z('Nearly there', '差不多了')] : P.none ? ['n', Z('Not started', '未開始')]
         : P.st === 'behind' ? ['r', Z('A little behind', '有點落後')] : ['s', Z('On track', '進度理想')];
       const nx = nextOf[q.x.id], KIND = { learn: Z('Lesson', '課堂'), practise: Z('Practice', '練習'), test: Z('Chapter test', '章節測驗'), mistakes: Z('Fix mistakes', '改正錯題'), mixed: Z('Mock exam', '模擬考試'), check: Z('Quick check', '快速檢查'), review: Z('Review', '溫習') };
-      const nxt = nx ? (() => { const x = task({ b: q.book, c: nx.c, st: nx.st, tt: q }); return `<div class="tc8-sec tc8-nx"><small>${Z('Up next', '下一步')}</small><b data-raw>${esc(shortTitle(nx.c.unit.title, true))}</b><span>${KIND[nx.st.kind] || KIND.practise} · ${jobMin(x)} min</span>
-          <button class="tc8-go" data-tqnext="${id}">${Z('Continue preparing me', '繼續幫我準備')} →</button></div>`; })()
+      // 14 Dec 2026 (Philip: "I like this style for the next action, it's very clear"): the boxed task card, inside Option A
+      const KI = { learn: '📖', practise: '✏️', test: '📝', mistakes: '🔧', mixed: '🏆', check: '⚡', review: '🔁' };
+      const nxt = nx ? (() => { const x = task({ b: q.book, c: nx.c, st: nx.st, tt: q }), ms = maxStars(x), kk = nx.st.kind;
+          return `<div class="tc8-sec"><div class="tc7-next"><span class="tc7-r1"><small>${Z('Up next', '下一步')}</small>${ms ? `<span class="tq-stp">⭐ ${ms}</span>` : ''}<span class="tq-tm">⏱ ${jobMin(x)} min</span></span>
+            <b data-raw>${esc(shortTitle(nx.c.unit.title, true))}</b><span class="tq-kind k-${kk}"><i aria-hidden="true">${KI[kk] || '✏️'}</i>${KIND[kk] || KIND.practise}</span>
+            <button class="tc8-go" data-tqnext="${id}">▶ ${Z('Continue preparing me', '繼續幫我準備')}</button></div></div>`; })()
         : `<div class="tc8-sec tc8-nx"><small>${Z('Up next', '下一步')}</small><span>${Z('Everything that can move today has moved. Come back tomorrow!', '今天能進步的都完成了，明天再來！')}</span></div>`;
       const body = `<div class="tc8-sec"><div class="tc8-row"><span>${Z('Readiness', '準備程度')}</span><b>${pc}%</b></div><i class="tc8-bar"><b style="width:${P.st === 'ready' ? 100 : pc}%"></b></i>
           <div class="tc8-row"><span class="tc8-st ${ST[0]}">${ST[1]}${P.st !== 'ready' && !P.none ? ` · ${Z(`goal ${rdBy}`, `目標 ${rdBy}`)}` : ''}</span>${chs.length ? `<button class="tc8-lnk" data-tc8ch="${id}">${Z(`${chs.length} chapters`, `${chs.length} 章`)} ›</button>` : ''}</div>
