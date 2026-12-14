@@ -14189,7 +14189,14 @@ if (DEV) window.__pbScen = async (cfg) => {
   local.sched = cfg.tests || []; local.tstat = {}; local.devScen = cfg.dev || null; local.inClass = cfg.inClass ? Object.fromEntries(Object.entries(cfg.inClass).map(([b, u]) => [b, { u, t: Date.now() }])) : {}; delete local.mission; saveLocal();
   if (view.name !== 'home') await go({ name: 'home' }); else await renderHome();
   await new Promise((r) => setTimeout(r, 150));
-  return { steps: (local.mission && local.mission.steps) || [], cards: [...document.querySelectorAll('.tqc, .tdc')].map((x) => x.innerText), cal: window.__pbCal };
+  const out = { steps: (local.mission && local.mission.steps) || [], cards: [...document.querySelectorAll('.tqc, .tdc')].map((x) => x.innerText), cal: window.__pbCal };
+  if (cfg.screens) { // 14 Dec 2026: also read what a parent and child see — each test's plan sheet, and the parent page's tests
+    out.sheets = {};
+    for (const x of cfg.tests || []) { if (x.kind === 'dict') continue; try { await openTestPlan(x.id); await new Promise((r) => setTimeout(r, 80)); const d = document.querySelector('.tp4'); out.sheets[x.id] = d ? d.innerText : ''; document.querySelectorAll('.cdlg-wrap').forEach((w) => w.remove()); } catch (e) { out.sheets[x.id] = 'ERROR ' + e.message; } }
+    try { await go({ name: 'parent' }); await new Promise((r) => setTimeout(r, 250)); const sec = [...document.querySelectorAll('section')].find((z) => /Tests coming up/.test(z.innerText)); out.parent = sec ? sec.innerText : ''; } catch (e) { out.parent = 'ERROR ' + e.message; }
+    await go({ name: 'home' });
+  }
+  return out;
 };
 // DEV only: lets the test scripts start a set directly
 if (DEV) window.__pbStart = (props) => { S = newSession(Object.assign({ title: 'Test', target: props.qs.length }, props)); renderQuestion(); };

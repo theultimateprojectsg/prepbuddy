@@ -80,6 +80,46 @@ def check(name, tests, dev, exp, R, errs):
     if lim and mins > lim + mockm + 25 and len(steps) > 1: bad.append(f'{mins} min planned, night is {lim} (+mock {mockm})')
     return bad
 
+STAGE_EN = {'before': 'Prep not started', 'early': 'Early', 'buildup': 'Build-up', 'last': 'Last stretch', 'learn': 'Learning', 'final': 'Final revision', 'daybefore': 'Day before', 'testday': 'Test day'}
+STATUS_EN = {'started': 'Just started', 'ready': 'Ready', 'ontrack': 'On track', 'slightly': 'Slightly behind', 'behind': 'Behind', 'far': 'Far behind'}
+MON = {m: i for i, m in enumerate(['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], 1)}
+OLD = ['Goal was', 'Goal is', 'That’s after the test', "That's after the test", 'Nothing done for this test yet', 'Behind the goal']
+def dates(txt):  # every "<day> <Mon>" after "Ready by" / "ready by"
+    out = []
+    for m in re.finditer(r'(?:Ready by|ready by)\s*(\d{1,2}) ([A-Z][a-z]{2})|🚩\s*(\d{1,2}) ([A-Z][a-z]{2})', txt):
+        d, mo = (m.group(1), m.group(2)) if m.group(1) else (m.group(3), m.group(4))
+        if mo in MON:
+            y = NOW.year + (1 if MON[mo] < NOW.month - 1 else 0)
+            out.append(datetime.datetime(y, MON[mo], int(d)))
+    return out
+def screens(tests, exp, R):
+    bad = []; cal = {t['id']: t for t in (R['cal'] or {}).get('tests', [])}
+    for t in tests:
+        tid, (tt, stage, s) = t['id'], exp[t['id']]
+        tdate = datetime.datetime.strptime(t['date'], '%Y-%m-%d')
+        card = next((c for c in R['cards'] if t['name'] in c), '')
+        sheet = (R.get('sheets') or {}).get(tid, '')
+        C = cal.get(tid)
+        if not card: bad.append(f'{tid}: no test card'); continue
+        if stage not in ('testday', 'past'):
+            want = STAGE_EN.get(stage)
+            if want and want not in card and not (C and C['status'] == 'ready' and 'Ready' in card): bad.append(f'{tid} card: stage "{want}" missing')
+            if want and sheet and want not in sheet and not sheet.startswith('ERROR'): bad.append(f'{tid} plan sheet: stage "{want}" missing')
+        if sheet.startswith('ERROR'): bad.append(f'{tid} plan sheet: {sheet}')
+        for where, txt in (('card', card), ('plan sheet', sheet)):
+            for d in dates(txt):
+                if d >= tdate: bad.append(f'{tid} {where}: ready-by {d:%d %b} is not before the test ({tdate:%d %b})')
+            if stage != 'before':
+                for o in OLD:
+                    if o in txt: bad.append(f'{tid} {where}: old pace text "{o}"')
+            if re.search(r'\bbehind\b', txt, re.I): bad.append(f'{tid} {where}: child sees "behind"')
+        par = R.get('parent') or ''
+        if par.startswith('ERROR'): bad.append(f'parent page: {par}')
+        elif C and stage not in ('before', 'testday', 'past') and t['name'] in par:
+            line = next((l for l in par.split('\n') if t['name'] in l), '') + ' ' + par.split(t['name'], 1)[1][:120]
+            if STATUS_EN[C['status']] not in line: bad.append(f'{tid} parent page: status "{STATUS_EN[C["status"]]}" not shown')
+    return bad
+
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
@@ -88,12 +128,13 @@ async def main():
         for C in cases():
             name, tests, dev, exp = C[:4]; xtra = C[4] if len(C) > 4 else {}
             errs.clear()
-            R = await pg.evaluate('cfg => window.__pbScen(cfg)', {'tests': tests, 'dev': dev, 'inClass': xtra.get('inClass')})
+            R = await pg.evaluate('cfg => window.__pbScen(cfg)', {'tests': tests, 'dev': dev, 'inClass': xtra.get('inClass'), 'screens': True})
             bad = [] if 'newch' in xtra else check(name, tests, dev, exp, R, list(errs)); n += 1
             if 'newch' in xtra:
                 has = any(x.get('kk') == 'learn' and 'english' in str(x.get('attr', '')) and '|u2|' in str(x.get('attr', '')) for x in R['steps'])
                 if has != xtra['newch']: bad.append(f"new-chapter lesson {'missing' if xtra['newch'] else 'planned the day before'}")
                 if errs: bad.append(f'page errors: {list(errs)}')
+            bad += screens(tests, exp, R)
             if bad:
                 fails += 1; out.append(f'✗ {name}\n    ' + '\n    '.join(bad) + '\n    plan: ' + ' | '.join(f'{(x.get("tid") or "-")}:{x["s"].split(" · ", 1)[-1][:22]}({x.get("mins")})' for x in R['steps']))
         await b.close()
