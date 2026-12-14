@@ -19,10 +19,11 @@ eq(P.tonight('learn','ontrack',12,30,90).test, 12, 'quiz learn slice');
 let s = P.steady(null,'ontrack',1); s = P.steady(s,'behind',2); eq(s.s,'ontrack','1 night no change'); s = P.steady(s,'behind',3); eq(s.s,'behind','2 nights change'); s=P.steady(s,'far',4); eq(s.s,'far','far at once');
 eq(P.readyCheck('ontrack',{lo:76},90), false, 'not ready'); eq(P.readyCheck('ontrack',{lo:90},90), true, 'ready');
 eq([P.mockTonight('unit','early',false,9,90), P.mockTonight('unit','early',true,9,90), P.mockTonight('unit','final',false,1,90), P.mockTonight('unit','final',false,2,90), P.mockTonight('unit','final',false,1,95), P.mockTonight('quiz','daybefore',false,9,90), P.mockTonight('unit','daybefore',false,0,90), P.mockTonight('unit','testday',true,9,90)], [false,true,false,true,true,false,true,false], 'mocks');
-console.log(bad ? `${bad} FAILED` : 'ALL PASS');
 // packing: 2 chapters, each 3 sets + 3 chapter tests, then 2 mocks
 const T=[]; for (const u of ['a','b']) { for (let i=0;i<3;i++) T.push({u,k:'practise',m:13}); for (let i=0;i<3;i++) T.push({u,k:'test',m:15}); } T.push({u:'*',k:'mixed',m:40},{u:'*',k:'mixed',m:40});
 const P30 = P.packNights(T, 30); console.log('nights at 30 min:', P30.nights, 'first', P30.first);
 eq(P.packNights(T, 30).nights, 10, '30 min: 10 nights'); eq(P.packNights(T, 90).nights <= 8, true, 'fits in 8 nights at 90 min'); eq(P.statusFit('early', T, 8, 30, 90).status, 'behind', 'fresh 2-chapter unit test, 30 min: behind (needs extra time)');
 eq(P.statusFit('early', T, 8, 30, 90).status === 'far', false, 'diligent child not far');
 eq(P.statusFit('early', T, 2, 30, 90).status, 'far', '2 nights is far');
+eq([P.startedShown('behind',0), P.startedShown('slightly',1), P.startedShown('behind',2), P.startedShown('far',0)], ['started','started','behind','far'], 'just started');
+console.log(bad ? `${bad} FAILED` : 'ALL PASS');

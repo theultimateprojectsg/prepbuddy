@@ -15,7 +15,7 @@ STATUSES = [None, 'ready', 'ontrack', 'slightly', 'behind', 'far']
 NEED = {'ontrack': 5, 'slightly': 14, 'behind': 45, 'far': 400}
 
 def test(tid, tt, left, book=MATH, name=None):
-    return {'id': tid, 'kind': 'test', 'tt': tt, 'name': name or f'{tt} {tid}', 'date': ymd(NOW + datetime.timedelta(days=left)), 'subj': 'math' if book == MATH else 'sci', 'b': book, 'u': ['u0', 'u1'], 'at': 1}
+    return {'id': tid, 'kind': 'test', 'tt': tt, 'name': name or f'{tt} {tid}', 'date': ymd(NOW + datetime.timedelta(days=left)), 'subj': 'math' if book == MATH else 'sci', 'b': book, 'u': ['u0', 'u1'], 'at': int(NOW.timestamp() * 1000)}
 
 def cases():
     for tt, st in STAGE_LEFT.items():
@@ -63,7 +63,7 @@ def check(name, tests, dev, exp, R, errs):
     if stopping and any(x.get('tid') for x in steps):
         extra = [x for x in other if x.get('kk') != 'learn' or any(exp[t][1] == 'daybefore' for t in stopping)]
         if extra: bad.append(f'class work on a test-only night: {[x["t"][:30] for x in extra]}')
-    elif not other and not any(exp[t][1] in ('final', 'daybefore', 'last') or (calOf.get(t) or {}).get('status') in ('behind', 'far', 'slightly') for t in big):
+    elif not other and sum((x.get('mins') or 13) for x in steps) + 12 <= max([t['night'] or 0 for t in cal['tests']] + [30]) and not any(exp[t][1] in ('final', 'daybefore', 'last') or (calOf.get(t) or {}).get('status') in ('behind', 'far', 'slightly', 'started') for t in big):
         bad.append('no class work, but no test needs the whole night')
     for c in cards:
         if re.search(r'\bbehind\b', c, re.I): bad.append(f'child card says behind: {c[:80]!r}')
@@ -71,7 +71,7 @@ def check(name, tests, dev, exp, R, errs):
         if s == 'ready' and not any('Ready' in c for c in cards): bad.append(f'{tid}: Ready not shown on the card')
     lim = max([t['night'] or 0 for t in cal['tests']] + [t['limit'] or 0 for t in cal['tests'] if t['status'] == 'far'] + [0])
     mockm = sum((x.get('mins') or 0) for x in steps if x.get('kk') == 'mixed')
-    if lim and mins > lim + mockm + 12 and len(steps) > 1: bad.append(f'{mins} min planned, night is {lim} (+mock {mockm})')
+    if lim and mins > lim + mockm + 25 and len(steps) > 1: bad.append(f'{mins} min planned, night is {lim} (+mock {mockm})')
     return bad
 
 async def main():

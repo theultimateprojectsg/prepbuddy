@@ -149,9 +149,14 @@ export function mockTonight(tt, stage, allPassed3, daysSinceMock, target) {
   return (stage === 'final' || allPassed3) && daysSinceMock >= gap;
 }
 
+// 14 Dec 2026 (Philip): for the first 2 nights of a test's prep (or after it was added, if later), Behind or Slightly
+// behind shows as "Just started": a tutor says "we've just started, here's the plan". The plan still gives the extra time.
+// Far behind shows at once.
+export const startedShown = (status, nightsIn) => (nightsIn < 2 && (status === 'behind' || status === 'slightly') ? 'started' : status);
+
 // Plain words for the parent
 export const STATUS_WORDS = {
-  ready: ['Ready', '準備好'], ontrack: ['On track', '進度正常'], slightly: ['Slightly behind', '稍為落後'], behind: ['Behind', '落後'], far: ['Far behind', '嚴重落後'],
+  started: ['Just started', '剛開始'], ready: ['Ready', '準備好'], ontrack: ['On track', '進度正常'], slightly: ['Slightly behind', '稍為落後'], behind: ['Behind', '落後'], far: ['Far behind', '嚴重落後'],
 };
 export const STAGE_WORDS = {
   before: ['Prep not started', '未開始準備'], early: ['Early', '初段'], buildup: ['Build-up', '加強期'], last: ['Last stretch', '衝刺期'], learn: ['Learning', '學習中'],

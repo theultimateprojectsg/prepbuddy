@@ -8485,11 +8485,13 @@ async function tutorCal(tests) {
     const FIT = PR.statusFit(stage, tasks, nightsLeft, daily, limit), need = FIT.need;
     const raw = FIT.status, ST = local.tstat || (local.tstat = {}), held = PR.steady(ST[q.x.id], raw, t0); ST[q.x.id] = held;
     const dv = DEV && local.devScen && local.devScen.id === q.x.id ? local.devScen : null; // DEV test scenarios: preview a status without the work behind it
-    const status = dv && dv.status ? dv.status : PR.readyCheck(held.s, range, target) ? 'ready' : held.s;
-    const TN = PR.tonight(stage, status, dv && dv.need != null ? dv.need : need, daily, limit, tt);
+    const work = dv && dv.status ? dv.status : PR.readyCheck(held.s, range, target) ? 'ready' : held.s; // what the plan works to
+    const since = Math.max(dayStart(q.x.at || 0), test - PR.prepDays(tt, local.readyDays) * DAY), nightsIn = Math.round((t0 - since) / DAY);
+    const status = dv && dv.status ? dv.status : PR.startedShown(work, nightsIn); // what the parent sees
+    const TN = PR.tonight(stage, work, dv && dv.need != null ? dv.need : need, daily, limit, tt);
     if (dv && dv.range) range = dv.range;
     const mins = TN.test;
-    out.push({ q, tasks, W, readyAt, test, toReady, toTest, mode, days, mins, chs, tt, stage, status, need, limit, range, target, night: TN.night, mocks });
+    out.push({ q, tasks, W, readyAt, test, toReady, toTest, mode, days, mins, chs, tt, stage, status, work, need, limit, range, target, night: TN.night, mocks });
   }
   const testMins = out.reduce((a, x) => a + x.mins, 0), base = dayMins();
   const big = out.filter((x) => x.tt !== 'quiz'); // a quiz or dictation never stops class work
@@ -11042,7 +11044,7 @@ async function renderParent() {
     return `<div class="p3-row"><span class="p3-t"><b>${LANG === 'zh' ? z : e}</b><small>${PD('School marks', '學校成績')}</small></span><span class="pd-mk">${a1 != null ? `${a0} → <b>${a1}</b>` : `<b>${a0}</b>`}</span>${a1 != null && a1 !== a0 ? `<em class="p3-pill ${a1 > a0 ? 's' : 'r'}">${a1 > a0 ? '▲' : '▼'} ${Math.abs(a1 - a0)}</em>` : ''}</div>`; }).join('') : '';
   const workCard = `<section class="p3-card">${PH('🏫', PD('Is it working?', '有沒有成效？'))}${mkRows || `<p class="p3-sub">${PD('Add your child’s school marks from before PrepBuddy, then the next results. You’ll see, subject by subject, whether practice is paying off.', '輸入孩子使用 PrepBuddy 前的學校成績，以及之後的成績，就能逐科看到練習有沒有成效。')}</p>`}${mk0 && !mkN ? `<p class="p3-sub">${PD('Add the next results to see the change.', '輸入下一次成績，就能看到變化。')}</p>` : ''}<button class="p3-add" id="pdMarks">＋ ${PD('Add school marks', '加入學校成績')}</button></section>`;
   const testsCard2 = tests.length ? `<section class="p3-card">${PH('⏳', PD('Tests coming up', '快將來臨的測驗'))}${tests.map((p) => { const P = tPace[p.x.id], T = calOf(p), cls = p.ready == null ? 'n' : p.ready >= 70 ? 's' : p.left <= 7 && p.ready < 40 ? 'r' : 'g';
-    return `<div class="p3-row"><span class="p3-t"><b>${esc(p.x.name)}</b><small>${new Date(testDay(p.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })} · ${leftText(p.left)}${T ? ` · ${PD(...PR.STAGE_WORDS[T.stage])}` : ''}${T && T.stage !== 'before' ? ` · ${PD(...PR.STATUS_WORDS[T.status])}` : P && P.total ? ` · ${P.need > P.per ? PD('behind', '落後') : PD('on track', '進度理想')}` : ''}</small></span><em class="p3-pill ${T ? ({ ready: 's', ontrack: 's', slightly: 'g', behind: 'r', far: 'r' }[T.status]) : cls}">${T && T.range ? PD(`Expected ${T.range.lo}–${T.range.hi}`, `預計 ${T.range.lo}–${T.range.hi}`) : T ? PD('No mock yet', '未做模擬考試') : p.ready == null ? '–' : PD(`${p.ready}% ready`, `準備 ${p.ready}%`)}</em></div>`; }).join('')}</section>` : '';
+    return `<div class="p3-row"><span class="p3-t"><b>${esc(p.x.name)}</b><small>${new Date(testDay(p.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })} · ${leftText(p.left)}${T ? ` · ${PD(...PR.STAGE_WORDS[T.stage])}` : ''}${T && T.stage !== 'before' ? ` · ${PD(...PR.STATUS_WORDS[T.status])}` : P && P.total ? ` · ${P.need > P.per ? PD('behind', '落後') : PD('on track', '進度理想')}` : ''}</small></span><em class="p3-pill ${T ? ({ ready: 's', ontrack: 's', started: 'g', slightly: 'g', behind: 'r', far: 'r' }[T.status]) : cls}">${T && T.range ? PD(`Expected ${T.range.lo}–${T.range.hi}`, `預計 ${T.range.lo}–${T.range.hi}`) : T ? PD('No mock yet', '未做模擬考試') : p.ready == null ? '–' : PD(`${p.ready}% ready`, `準備 ${p.ready}%`)}</em></div>`; }).join('')}</section>` : '';
   // habits: the last 14 days, and the usual time of day
   const dMin = Array.from({ length: 14 }, (_, i) => { const d = t0 - (13 - i) * DAY; return minutesOf(log.filter((e) => e.t >= d && e.t < d + DAY)); });
   const hrs = {}; log.filter((e) => e.t >= t0 - 27 * DAY).forEach((e) => { const h = new Date(e.t).getHours(); hrs[h] = (hrs[h] || 0) + 1; });
