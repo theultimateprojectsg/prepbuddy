@@ -4548,8 +4548,9 @@ async function renderHome() {
             <b data-raw>${esc(shortTitle(nx.c.unit.title, true))}</b>
             <button class="tc9-go" data-tqnext="${id}">${Z('Continue preparing me', '繼續幫我準備')} →</button></div></div>`; })()
         : `<div class="tc8-sec tc8-nx"><small>${Z('Up next', '下一步')}</small><span>${Z('Everything that can move today has moved. Come back tomorrow!', '今天能進步的都完成了，明天再來！')}</span></div>`;
-      const body = `<div class="tc8-sec"><div class="tc8-row"><span>${Z('Readiness', '準備程度')}</span><b>${pc}%</b></div><i class="tc8-bar"><b style="width:${P.st === 'ready' ? 100 : pc}%"></b></i>
-          <div class="tc8-row"><span class="tc8-st ${ST[0]}">${ST[1]}${P.st !== 'ready' && !P.none ? ` · ${Z(`goal ${rdBy}`, `目標 ${rdBy}`)}` : ''}</span>${chs.length ? `<button class="tc8-lnk" data-tc8ch="${id}">${Z(`${chs.length} chapters`, `${chs.length} 章`)} ›</button>` : ''}</div>
+      // 15 Dec 2026: readiness folded into one line under the header (bar, then status · % · goal | chapters)
+      const body = `<div class="tc8-sec tc8-rd"><i class="tc8-bar"><b style="width:${P.st === 'ready' ? 100 : pc}%"></b></i>
+          <div class="tc8-row"><span class="tc8-st ${ST[0]}">${ST[1]} · ${pc}%${P.st !== 'ready' && !P.none ? ` · ${Z(`goal ${rdBy}`, `目標 ${rdBy}`)}` : ''}</span>${chs.length ? `<button class="tc8-lnk" data-tc8ch="${id}">${Z(`${chs.length} chapters`, `${chs.length} 章`)} ›</button>` : ''}</div>
           ${chs.length ? `<div class="tc8-chs" hidden>${chs.map((c) => `<div class="tc7-ch"><span data-raw>${esc(shortTitle(c.unit.title, true))}</span><i><b style="width:${Math.max(2, Math.round(c.pct || 0))}%"></b></i><b>${Math.round(c.pct || 0)}%</b></div>`).join('')}</div>` : ''}</div>
         ${nxt}
         <div class="tc8-sec"><div class="tc8-tools">${tool('📖', Z('Notes', '筆記'), `data-ttool="notes|${id}"`)}${tool('🃏', Z('Flashcards', '閃卡'), `data-ttool="cards|${id}"`)}${tool('⏱️', Z('Mock exam', '模擬考試'), `data-mmgo="${esc(q.book.id)}|${esc((q.units || []).map((u) => u.id).join(','))}"`)}${tool('✏️', Z('Practice', '練習'), `data-ttool="prac|${id}"`)}${tool('🎯', Z('Weak spots', '弱點'), `data-ttool="weak|${id}"`)}${tool('📄', Z('Exam sheet', '考前筆記'), `data-xsheet="${id}"`)}</div></div>`;
