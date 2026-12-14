@@ -870,6 +870,67 @@ async function runTestNext(id) {
   if (!pk) return toast(PT('Everything for this test that can move today has moved. Come back tomorrow!', '這個測驗今天能進步的都完成了，明天再來！'));
   track('test_next'); return boostSession(t.p.book, pk.c, pk.st, false, id);
 }
+/* ---------- My exam sheet, the win set and the confidence message (tonight's plan doc, stage 3, 14 Dec 2026) ----------
+   Like a tutor's mistakes notebook and the one-page "remember these" sheet before an exam: one page per test, built from the
+   child's own work. Read on the day before (first task), there on test morning, and on the parent page. */
+async function examSheetData(id) {
+  const t = await testCtx(id); if (!t) return null;
+  const { p, chs } = t, book = p.book, keys = new Set(chs.map((c) => `${book.id}:${c.unit.id}`)), LS = book.library ? await libLessons(book.library).catch(() => ({})) : {};
+  const sum = (u) => { const L = LS && LS[u]; return (L && Array.isArray(L.summary) ? L.summary : []).map((x) => (typeof x === 'string' ? x : x.text || x.point || '')).filter(Boolean); };
+  // weak spots: the chapters losing the most marks first, each with the lesson's key points
+  const weak = chs.filter((c) => (c.pct || 0) < 85).sort((a, z) => (a.pct || 0) - (z.pct || 0)).slice(0, 3).map((c) => ({ title: shortTitle(c.unit.title, true), pct: Math.round(c.pct || 0), tips: sum(c.unit.id).slice(0, 2) }));
+  // one worked example for each chapter he got wrong, with his own answer (careless slips counted separately)
+  const M = Object.entries(local.mistakes || {}).filter(([qid]) => keys.has(qUnit(qid).join(':'))), careless = M.filter(([, m]) => m.careless).length, ex = [], seenU = new Set();
+  for (const [qid, m] of M.filter(([, m]) => !m.careless).sort((a, z) => (z[1].n || 1) - (a[1].n || 1) || z[1].t - a[1].t)) {
+    const [b, u] = qUnit(qid); if (seenU.has(u) || ex.length >= 3) continue;
+    const q = (await getQs(b, u)).find((x) => x.id === qid); if (!q || !choiceType(q)) continue;
+    seenU.add(u); ex.push({ stem: String(q.stem || '').replace(/\s+/g, ' ').slice(0, 220), yours: m.ansText || '', right: (q.options || [])['ABCD'.indexOf(q.correct_option)] || '', why: String(q.explanation || '').slice(0, 260), fixed: !!m.done });
+  }
+  const great = chs.slice().sort((a, z) => (z.pct || 0) - (a.pct || 0)).filter((c) => (c.pct || 0) >= 85).slice(0, 2).map((c) => shortTitle(c.unit.title, true)); // (never the same chapters as the weak spots)
+  // true facts for the confidence message: mocks done, and the chapter that improved most (first practice set → latest)
+  const mocks = (local.tests || []).filter((x) => (x.kind === 'paper' || x.kind === 'mini') && x.b === book.id && x.t >= (p.x.at || 0)).length;
+  let best = null;
+  for (const c of chs) { const rows = (local.sess || []).filter((x) => x.b === book.id && x.u && x.u.includes(c.unit.id) && (x.n || 0) >= 5 && !x.e).sort((a, z) => a.t - z.t);
+    if (rows.length >= 2) { const a = Math.round(rows[0].p || 0), z = Math.round(rows[rows.length - 1].p || 0); if (z - a >= 10 && (!best || z - a > best.z - best.a)) best = { title: shortTitle(c.unit.title, true), a, z }; } }
+  return { p, book, weak, ex, careless, great, mocks, best, subj: bookSubjKey(book) };
+}
+const SLIP_TIP = { math: ['Show your working and check each step.', '寫出步驟，逐步檢查。'], eng: ['Check spelling and tenses before you hand in.', '交卷前檢查串字和時態。'], sci: ['Read the question twice and use the key words.', '題目讀兩次，用上關鍵詞。'] };
+function confidenceLine(D, when) {
+  if (!D) return '';
+  const Z = (en, zh) => (LANG === 'zh' ? zh : en), bits = [];
+  if (D.mocks) bits.push(Z(`You’ve done ${D.mocks} practice paper${D.mocks > 1 ? 's' : ''}.`, `你已做了 ${D.mocks} 份練習卷。`));
+  if (D.best) bits.push(Z(`${D.best.title} went from ${D.best.a}% to ${D.best.z}%.`, `${D.best.title} 由 ${D.best.a}% 進步到 ${D.best.z}%。`));
+  else if (D.great[0]) bits.push(Z(`You’re strong on ${D.great[0]}.`, `你的 ${D.great[0]} 很穩。`));
+  bits.push(Z('You know this.', '你一定做得到。'), when === 'today' ? Z('Good luck today! 🍀', '今天加油！🍀') : Z('Good luck tomorrow! 🍀', '明天加油！🍀'));
+  return bits.join(' ');
+}
+async function openExamSheet(id) {
+  const D = await examSheetData(id); if (!D) return toast(LANG === 'zh' ? '找不到這個測驗。' : 'Couldn’t find this test.');
+  const Z = (en, zh) => (LANG === 'zh' ? zh : en), tip = SLIP_TIP[D.subj] || SLIP_TIP.sci, left = testLeft(D.p.x);
+  const sec = (h, body) => body ? `<section class="tp4-card"><small class="tp4-h">${h}</small>${body}</section>` : '';
+  const box = document.createElement('div'); box.className = 'cdlg-wrap';
+  box.innerHTML = `<div class="cdlg un3 tp tp4 xs" role="dialog" aria-modal="true" aria-labelledby="xs-t">
+    <div class="un3-strip tp4-strip"><span class="tqc-cd ${left <= 1 ? 'last' : 'wk'}">${left ? `<b>${left}</b><small>${left === 1 ? Z('day', '天') : Z('days', '天')}</small>` : `<b class="sm">${Z('Today', '今天')}</b>`}</span><span class="tp4-tt"><b id="xs-t">📄 ${Z('My exam sheet', '我的考前筆記')}</b><small data-raw>${esc(D.p.x.name)}</small></span><button class="un-x cs2-x" aria-label="${Z('Close', '關閉')}">✕</button></div>
+    <div class="un3-body tp4-body">
+      ${sec(Z('Remember these', '記住這些'), D.weak.length ? `<ol class="xs-list">${D.weak.map((w) => `<li><b data-raw>${esc(w.title)}</b>${w.tips.length ? `<ul>${w.tips.map((t) => `<li data-raw>${esc(t)}</li>`).join('')}</ul>` : ''}</li>`).join('')}</ol>` : `<p class="xs-p">${Z('No weak spots right now. Keep it fresh!', '現在沒有弱項，保持記憶就好！')}</p>`)}
+      ${sec(Z('Your mistakes, and the right way', '你的錯題，和正確做法'), D.ex.map((e) => `<div class="xs-ex"><p data-raw>${esc(e.stem)}</p><div class="xs-ans"><span class="no">✗ ${Z('You wrote', '你答')}: <b data-raw>${esc(e.yours || '—')}</b></span><span class="ok">✓ ${Z('Answer', '答案')}: <b data-raw>${esc(e.right)}</b></span></div>${e.why ? `<small data-raw>${esc(e.why)}</small>` : ''}</div>`).join(''))}
+      ${D.careless ? sec(Z('Watch out', '小心'), `<p class="xs-p">${Z(`You lost marks to ${D.careless} slip${D.careless > 1 ? 's' : ''}. ${tip[0]}`, `你有 ${D.careless} 題因粗心失分。${tip[1]}`)}</p>`) : ''}
+      ${D.great.length ? sec(Z('What you’re great at', '你的強項'), `<p class="xs-p">⭐ ${D.great.map((g) => `<b data-raw>${esc(g)}</b>`).join(' · ')}</p>`) : ''}
+      <button type="button" class="btn primary xs-done">${Z('I’ve read it ✓', '我讀完了 ✓')}</button>
+    </div></div>`;
+  document.body.appendChild(box);
+  const close = () => box.remove();
+  box.querySelector('.un-x').onclick = close; box.onclick = (e) => { if (e.target === box) close(); };
+  box.querySelector('.xs-done').onclick = () => { (local.sheetRead = local.sheetRead || {})[id] = Date.now(); saveLocal(); close(); if (view.name === 'home') renderHome(); };
+}
+// the win set: 5 easier questions on the test chapter the child is strongest at, so the night ends on getting things right
+async function startWinSet(id) {
+  const t = await testCtx(id); if (!t) return;
+  const c = t.chs.slice().sort((a, z) => (z.pct || 0) - (a.pct || 0))[0]; if (!c) return;
+  await startUnits(t.p.book, [c.unit], 5, { diff: 'easy' });
+  if (S) { S.win = id; S.title = LANG === 'zh' ? '完美收尾' : 'Finish strong'; }
+}
+
 async function openTestPlan(id) { const t = await testCtx(id); if (t) testPlanSheet2(t.p, t.chs); }
 // 9 Dec 2026 (Alicia: "what would a parent want to know, and a tutor want to tell"): the test plan as a tutor's
 // briefing, in the app's own sheet: the verdict, where each chapter stands in plain words (from the highest thinking
@@ -3587,6 +3648,9 @@ async function renderHome() {
   const CAL = await tutorCal(tests).catch((e) => { console.warn(e); return null; });
   if (DEV) window.__pbCal = CAL ? { tests: CAL.tests.map((T) => ({ id: T.q.x.id, tt: T.tt, stage: T.stage, status: T.status, mins: T.mins, night: T.night, limit: T.limit })), testOnly: CAL.testOnly, total: CAL.total } : null;
   renderHome.cal = CAL; // for the test plan sheet
+  // 14 Dec 2026 (stage 3): the confidence message (true facts only) for a test tomorrow and a test today
+  const CONF = {};
+  for (const x of (local.sched || []).filter((y) => y.kind !== 'dict' && (testLeft(y) === 0 || testLeft(y) === 1))) { try { CONF[x.id] = confidenceLine(await examSheetData(x.id), testLeft(x) === 0 ? 'today' : 'tomorrow'); } catch (e) {} }
   const testCands = [], aheadCands = [], seenK = new Set();
   // 9 Dec 2026: a second (third…) set on the same chapter tonight: "Unit 2 · Division: practice set 2", not "a first practice set (set 2)"
   const setName = (t, n) => /: a first practice set$/.test(t) ? t.replace(/^Start (.*): a first practice set$/, `$1: practice set ${n}`) : /：第一組練習$/.test(t) ? t.replace(/：第一組練習$/, `：第 ${n} 組練習`) : Z(`${t} (set ${n})`, `${t}（第 ${n} 組）`);
@@ -3666,7 +3730,12 @@ async function renderHome() {
       mine.forEach((x) => { if (!first.includes(chOf(x))) first.push(chOf(x)); });
       first.sort((a, z) => (z === '~') - (a === '~')); // 13 Dec 2026 (tonight's plan doc): on a mock night the mock comes first
       const KO = { mistakes: 0, check: 1, review: 2, practise: 3, test: 4, mixed: 5 }; // each chapter's fixes first
-      testCands.push(...first.flatMap((k) => mine.filter((x) => chOf(x) === k).map((x, i) => [x, i]).sort((a, z) => ((KO[a[0].kk] ?? 3) - (KO[z[0].kk] ?? 3)) || a[1] - z[1]).map((a) => a[0]))); } }
+      testCands.push(...first.flatMap((k) => mine.filter((x) => chOf(x) === k).map((x, i) => [x, i]).sort((a, z) => ((KO[a[0].kk] ?? 3) - (KO[z[0].kk] ?? 3)) || a[1] - z[1]).map((a) => a[0]))); }
+    // 14 Dec 2026 (stage 3): the day before starts with My exam sheet; final revision and the day before end on a win
+    if (T.tt !== 'quiz' && T.stage === 'daybefore') testCands.splice(start, 0, { key: `xs:${q.x.id}`, icon: 'review', kk: 'sheet', tid: q.x.id, mins: 5, t: q.x.name,
+      s: Z(`${bookSubj(q.book, books)} · My exam sheet · Read it`, `${bookSubj(q.book, books)} · 我的考前筆記 · 讀一遍`), attr: `data-xsheet="${esc(q.x.id)}"`, chk: { y: 'sheet', tid: q.x.id }, why: Z('One page of your own weak spots and mistakes, the right way.', '一頁你自己的弱項和錯題，附正確做法。') });
+    if (T.tt !== 'quiz' && (T.stage === 'final' || T.stage === 'daybefore') && testCands.length > start) testCands.push({ key: `win:${q.x.id}`, icon: 'practice', kk: 'win', tid: q.x.id, mins: 6, t: q.x.name,
+      s: Z(`${bookSubj(q.book, books)} · Finish strong · 5 you’re good at`, `${bookSubj(q.book, books)} · 完美收尾 · 5 題你擅長的`), attr: `data-xwin="${esc(q.x.id)}"`, chk: { y: 'win', tid: q.x.id }, why: Z('End the night on getting things right.', '以答對作今晚的結尾。') }); }
   { // getting ahead, in every subject: the class's chapter, then the weakest chapters started, then the next new chapter
     const ic = local.inClass || {}, per = [];
     // 14 Dec 2026 (tonight's plan doc, No test coming): the weakest subject every night, every other subject at least every
@@ -3775,6 +3844,8 @@ async function renderHome() {
     if (c.y === 'dict') { const L = (local.dict || []).find((d) => d.id === c.L); return !!(L && (L.runs || []).some((r) => r.t >= since)); }
     if (c.y === 'wr') return (local.wr || []).some((w) => w.t >= since || (w.drafts || []).some((d) => d.t >= since));
     if (c.y === 'ctest') return (local.tests || []).some((x) => x.t >= since && x.kind === 'test' && x.b === c.b && (!c.u || !x.per || x.per[`${c.b}:${c.u}`])); // 10 Dec 2026: this chapter's test, not any test in the book
+    if (c.y === 'sheet') return ((local.sheetRead || {})[c.tid] || 0) >= since;
+    if (c.y === 'win') return ((local.winDone || {})[c.tid] || 0) >= since;
     if (c.y === 'mm') return (local.tests || []).some((x) => x.t >= since && (x.kind === 'paper' || x.kind === 'mini') && x.b === c.b);
     if (c.y === 'check') return (c.us || [])[c.all ? 'every' : 'some']((u) => { const k = (local.checks || {})[`${c.b}:${u}`]; return k && k.t >= since; });
     if (c.y === 'log') { // done when a set in this book was finished, not left halfway (or a full set's worth was answered across tries)
@@ -4520,13 +4591,13 @@ async function renderHome() {
         ${(() => { // 10 Dec 2026 (Alicia): once tonight's plan is finished, "Do more" starts the next set for this test straight away (nothing is added to Today's list)
           const x = moreFor(q); // 10 Dec 2026 (Alicia): always there, for whenever the child has time
           if (!x) return `${note ? `<p class="tqc-rdn">${note}</p>` : ''}<div class="tqc-rdft"><span></span></div>`;
-          const msg = !allDone ? note : P.st === 'ready' ? '' : P.fresh ? Z('All done for tonight! 🎉', '今晚完成了！🎉') : P.st === 'behind' ? Z('A bit more each night gets you ready in time. You can do it!', '每晚多做一點，就能及時準備好。你做得到！')
+          const msg = CONF[q.x.id] && (allDone || q.left === 0) ? CONF[q.x.id] : !allDone ? note : P.st === 'ready' ? '' : P.fresh ? Z('All done for tonight! 🎉', '今晚完成了！🎉') : P.st === 'behind' ? Z('A bit more each night gets you ready in time. You can do it!', '每晚多做一點，就能及時準備好。你做得到！')
             : P.ahead ? Z('All done for tonight! 🎉 You’re ahead.', '今晚完成了！🎉 你已經超前。')
             : Z('All done for tonight! 🎉 You’re on track.', '今晚完成了！🎉 進度理想。');
           // 10 Dec 2026 (Alicia): the same look as a task in Today's plan (subject, stars, time; chapter; kind and which set; Start)
           const sp = String(x.s || '').split(' · '), kind = sp.length > 1 ? sp[1] : '', rest = sp.slice(2).join(' · '), ms = maxStars(x);
           const IC = { practise: '✏️', mistakes: '🔧', test: '📝', mixed: '🏆', check: '⚡', review: '🔁', learn: '📖' }, kk = x.kk || 'practise';
-          return `${msg ? `<p class="tqc-rdn">${msg}</p>` : ''}<div class="tqc-more3"><button type="button" class="tqc-mbtn" aria-expanded="false" data-more3>＋ ${Z('Extra practice (optional)', '額外練習（自選）')}</button><div class="tq-c tq-c2" hidden>
+          return `${msg ? `<p class="tqc-rdn">${msg}</p>` : ''}${(() => { const T2 = CAL && CAL.tests.find((y) => y.q.x.id === q.x.id); return (T2 && T2.tt !== 'quiz' && (T2.stage === 'final' || T2.stage === 'daybefore')) || (q.left === 0 && !dict) ? `<button type="button" class="tqc-mbtn xs-btn" data-xsheet="${esc(q.x.id)}">📄 ${Z('My exam sheet', '我的考前筆記')}</button>` : ''; })()}<div class="tqc-more3"><button type="button" class="tqc-mbtn" aria-expanded="false" data-more3>＋ ${Z('Extra practice (optional)', '額外練習（自選）')}</button><div class="tq-c tq-c2" hidden>
             <span class="tq-r1"><span class="tq-sj bc" data-raw style="background:${coverColour(q.book)}">${esc(bookSubj(q.book, books))}</span>${ms ? `<span class="tq-stp">⭐ ${ms}</span>` : ''}<span class="tq-tm">⏱ ${jobMin(x)} min</span></span>
             <b data-raw>${esc(x.t)}</b><span class="tq-r3">${kind ? `<span class="tq-kind k-${kk}" data-raw><i aria-hidden="true">${IC[kk] || '✏️'}</i>${esc(kind)}</span>` : ''}${rest ? `<small data-raw>${esc(rest)}</small>` : ''}<button class="tq-mini ms-go" data-extra="1" ${x.attr}>${Z('Start', '開始')}</button></span></div></div>`; })()}`;
       return `<div class="tqc ${q.x.id === openId ? 'open' : ''}" data-tqc="${esc(q.x.id)}">${head}${icons}<div class="tqc-b">${body}</div></div>`; };
@@ -4705,6 +4776,8 @@ async function renderHome() {
   $app.querySelectorAll('[data-raise]').forEach((b) => (b.onclick = () => { const n = +b.dataset.raise; if (!confirm(Z(`Change daily study time from ${dayMins()} to ${n} minutes? You can change it back in Settings.`, `把每天溫習時間由 ${dayMins()} 分鐘改為 ${n} 分鐘？之後可在設定更改。`))) return;
     local.dayMin = n; const md = (local.mdone || {})[dayStart()]; if (local.mission && local.mission.d === dayStart() && !(md && md[0])) local.mission.v = 0; saveLocal(); toast(Z(`Daily study time: ${n} min`, `每天溫習時間：${n} 分鐘`)); renderHome(); }));
   $app.querySelectorAll('[data-unadd]').forEach((b) => (b.onclick = (e) => { e.stopPropagation(); local.mission.steps = local.mission.steps.filter((y) => y.key !== b.dataset.unadd); delete local.mission.pick; saveLocal(); renderHome(); }));
+  $app.querySelectorAll('[data-xsheet]').forEach((b) => (b.onclick = () => openExamSheet(b.dataset.xsheet)));
+  $app.querySelectorAll('[data-xwin]').forEach((b) => (b.onclick = () => startWinSet(b.dataset.xwin)));
   $app.querySelectorAll('[data-mmgo]').forEach((b) => (b.onclick = async () => { const [bid, us] = b.dataset.mmgo.split('|'); const bk = (await getBooks()).find((x) => x.id === bid); if (!bk) return; const ids = us.split(','); startMiniMock(bk, bk.units.filter((u) => ids.includes(u.id))); }));
   // tap a task card to open it up like Buddy's pick (only one open at a time)
   $app.querySelectorAll('.tq-list .tq-n[data-skey]').forEach((li) => { const open = () => { if (li.classList.contains('now')) return;
@@ -13776,6 +13849,7 @@ function pageNext(nx, fixFirst) {
   });
 }
 function renderSummary() {
+  if (S && S.win) { (local.winDone = local.winDone || {})[S.win] = Date.now(); saveLocal(); }
   if (S && S.mode === 'lesson') { const right = S.qs.filter((q, i) => !q.retry && S.answers[i] === q.correct_option).length;
     const bid = S.book.id, uid = S.unit.id; S = null; return go({ name: 'learn', bookId: bid, unitId: uid, done: right }); }
   setTimeout(() => pilotSync(), 3000);

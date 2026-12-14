@@ -59,7 +59,16 @@ def check(name, tests, dev, exp, R, errs):
         if tt != 'quiz' and stage == 'daybefore':
             if not mock: bad.append(f'{tid}: day before without a mock')
             if any(x.get('kk') == 'learn' for x in mine): bad.append(f'{tid}: a new lesson on the day before')
-        if mock and len(exp) == 1 and mock[0] != 0: bad.append(f'{tid}: mock is task {mock[0] + 1}, not first')
+        first_i = 1 if steps and steps[0].get('kk') == 'sheet' and steps[0].get('tid') == tid else 0
+        if mock and len(exp) == 1 and mock[0] != first_i: bad.append(f'{tid}: mock is task {mock[0] + 1}, not first (after the exam sheet)')
+        # stage 3: the day before starts with My exam sheet; final revision and the day before end on a win; never for a quiz
+        sheet = [i for i, x in enumerate(steps) if x.get('tid') == tid and x.get('kk') == 'sheet']
+        win = [i for i, x in enumerate(steps) if x.get('tid') == tid and x.get('kk') == 'win']
+        if tt != 'quiz' and stage == 'daybefore' and not sheet: bad.append(f'{tid}: day before without My exam sheet')
+        if (tt == 'quiz' or stage not in ('daybefore',)) and sheet: bad.append(f'{tid}: exam sheet task outside the day before (or for a quiz)')
+        if tt != 'quiz' and stage in ('final', 'daybefore') and mine and not win: bad.append(f'{tid}: {stage} night does not end on a win set')
+        if win and win[0] != max(i for i, x in enumerate(steps) if x.get('tid') == tid): bad.append(f'{tid}: win set is not the last task for the test')
+        if (tt == 'quiz' or stage not in ('final', 'daybefore')) and win: bad.append(f'{tid}: win set outside final revision / the day before')
         if tt == 'quiz' and C['mins'] > 15: bad.append(f'{tid}: quiz gets {C["mins"]} min (max 15)')
     # class work: a quiz never stops it; final revision / day before / far behind of a big test stops it (except lessons, never the day before)
     other = [x for x in steps if not x.get('tid')]

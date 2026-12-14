@@ -14,6 +14,12 @@ PROFILES = {
     'skipper':  dict(rate=80,  share=1.0, skip={0, 1, 2, 3}, expect='drops then recovers'),  # does nothing for 4 nights, then everything
 }
 async def do_step(pg, st, rate):
+    if st.get('kk') == 'sheet':  # My exam sheet: open it, read it, tick
+        el = pg.locator(f'[data-xsheet="{st.get("tid")}"]').first
+        if not await el.count(): return 'no button'
+        await el.evaluate('e => e.click()'); await pg.wait_for_timeout(1200)
+        if not await pg.locator('.xs-done').count(): return 'no sheet'
+        await pg.click('.xs-done'); await pg.wait_for_timeout(1500); return 'done'
     if st.get('kk') == 'learn' and st.get('chk', {}).get('u'):
         await pg.evaluate('([b,u]) => window.__pbLearn(b,u)', [st['chk']['b'], st['chk']['u']]); await pg.reload(); await pg.wait_for_timeout(4500); return 'lesson'
     attr = st.get('attr') or ''
@@ -98,4 +104,5 @@ async def main():
             for night, x in bad: fails += 1; print(f'  ✗ night {night}: ' + '; '.join(x))
         await b.close()
     print(f'\n{len(names)} children, {fails} bad nights'); sys.exit(1 if fails else 0)
-asyncio.run(main())
+if __name__ == '__main__':
+    asyncio.run(main())
