@@ -3738,7 +3738,7 @@ async function renderHome() {
     // 14 Dec 2026 (stage 3): the day before starts with My exam sheet; final revision and the day before end on a win
     if (T.tt !== 'quiz' && T.stage === 'daybefore') testCands.splice(start, 0, { key: `xs:${q.x.id}`, icon: 'review', kk: 'sheet', tid: q.x.id, mins: 5, t: q.x.name,
       s: Z(`${bookSubj(q.book, books)} · My exam sheet · Read it`, `${bookSubj(q.book, books)} · 我的考前筆記 · 讀一遍`), attr: `data-xsheet="${esc(q.x.id)}"`, chk: { y: 'sheet', tid: q.x.id }, why: Z('One page of your own weak spots and mistakes, the right way.', '一頁你自己的弱項和錯題，附正確做法。') });
-    if (T.tt !== 'quiz' && (T.stage === 'final' || T.stage === 'daybefore') && testCands.length > start) testCands.push({ key: `win:${q.x.id}`, icon: 'practice', kk: 'win', tid: q.x.id, mins: 6, t: q.x.name,
+    if (!SIMPLE && T.tt !== 'quiz' && (T.stage === 'final' || T.stage === 'daybefore') && testCands.length > start) testCands.push({ key: `win:${q.x.id}`, icon: 'practice', kk: 'win', tid: q.x.id, mins: 6, t: q.x.name,
       s: Z(`${bookSubj(q.book, books)} · Finish strong · 5 you’re good at`, `${bookSubj(q.book, books)} · 完美收尾 · 5 題你擅長的`), attr: `data-xwin="${esc(q.x.id)}"`, chk: { y: 'win', tid: q.x.id }, why: Z('End the night on getting things right.', '以答對作今晚的結尾。') }); }
   { // getting ahead, in every subject: the class's chapter, then the weakest chapters started, then the next new chapter
     const ic = local.inClass || {}, per = [];
@@ -3769,7 +3769,7 @@ async function renderHome() {
   const paperCands = schoolTests().filter((x) => typeof x.score === 'number' && x.mk && !x.paper && !x.paperSkip && Date.now() - x.mk.t < 14 * DAY && x.b && books.some((b) => b.id === x.b))
     .map((x) => ({ key: `gp:${x.id}`, icon: 'review', kk: 'paper', tid: x.id, mins: 10, t: x.name, s: Z(`${bookSubj(books.find((b) => b.id === x.b), books)} · Go through my paper · ${x.score}%`, `${bookSubj(books.find((b) => b.id === x.b), books)} · 一起看試卷 · ${x.score}%`),
       attr: `data-gopaper="${esc(x.id)}"`, chk: { y: 'paper', tid: x.id }, why: Z('See where the marks went, so they don’t go there again.', '看看在哪裡失分，下次不再失。') }));
-  cands.push(...testCands, ...paperCands, ...aheadCands);
+  cands.push(...testCands, ...paperCands, ...(SIMPLE ? [] : aheadCands));
   // school 默書 in the next 2 days, and a writing test in the next 3, go straight into the mission
   for (const x of (local.sched || []).filter((x) => x.kind === 'dict' && testLeft(x) >= 0 && testLeft(x) <= 2)) {
     const L = (local.dict || []).find((d) => d.id === x.L);
@@ -3778,9 +3778,9 @@ async function renderHome() {
   { const x = (local.sched || []).find((x) => x.kind !== 'dict' && /writ|compos|essay|作文|寫作/i.test(x.name || '') && testLeft(x) >= 0 && testLeft(x) <= 3);
     if (x) cands.push({ key: `wt:${x.id}`, icon: 'writing', t: Z('Practise writing', '練習寫作'), s: Z('Write a piece, Buddy gives feedback', '寫一篇，Buddy 給意見'), why: Z(`${x.name} is ${leftText(testLeft(x))}. Write a piece and Buddy marks it with feedback.`, `「${x.name}」${leftText(testLeft(x))}。寫一篇，Buddy 會批改並給意見。`), attr: 'data-wrgo="1"', chk: { y: 'wr' }, tag: ['test', Z(`Writing ${leftText(testLeft(x))}`, `${leftText(testLeft(x))}寫作`)] }); }
   // reviews come before mistakes: they're due today and slip if they wait
-  if (due.length > 10) cands.push({ key: 'rv', icon: 'review', t: Z('Go over 10 questions from before', '溫習 10 題舊題目'), s: Z(`${due.length} due · the rest over the next few days · about 6 min`, `共 ${due.length} 題到期 · 其餘留待之後幾天 · 約 6 分鐘`), attr: 'data-mode="spaced" data-cap="10"', chk: { y: 'rv', n: due.length } });
+  if (SIMPLE) { /* simple mode: reviews and mistakes come through the test's own work */ } else if (due.length > 10) cands.push({ key: 'rv', icon: 'review', t: Z('Go over 10 questions from before', '溫習 10 題舊題目'), s: Z(`${due.length} due · the rest over the next few days · about 6 min`, `共 ${due.length} 題到期 · 其餘留待之後幾天 · 約 6 分鐘`), attr: 'data-mode="spaced" data-cap="10"', chk: { y: 'rv', n: due.length } });
   else if (due.length) cands.push({ key: 'rv', icon: 'review', t: Z(`Go over ${due.length} question${due.length > 1 ? 's' : ''} from before`, `溫習 ${due.length} 題舊題目`), s: Z(`So you don’t forget · about ${Math.max(2, Math.round(due.length * 0.6))} min`, `鞏固記憶 · 約 ${Math.max(2, Math.round(due.length * 0.6))} 分鐘`), attr: 'data-mode="spaced"', chk: { y: 'rv', n: due.length } });
-  if (mk) { const n = Math.min(5, mk); cands.push({ key: 'mk', icon: 'mistakes', t: mk > n ? Z(`Fix ${n} of your ${mk} mistakes`, `改正 ${n} 題錯題（共 ${mk} 題）`) : Z(`Fix ${mk} mistake${mk > 1 ? 's' : ''}`, `改正 ${mk} 題錯題`), s: Z('Questions you didn’t get fully right', '未完全答對的題目'), attr: `data-mkgo="${n}"`, chk: { y: 'mk', n: mk, k: n } }); }
+  if (mk && !SIMPLE) { const n = Math.min(5, mk); cands.push({ key: 'mk', icon: 'mistakes', t: mk > n ? Z(`Fix ${n} of your ${mk} mistakes`, `改正 ${n} 題錯題（共 ${mk} 題）`) : Z(`Fix ${mk} mistake${mk > 1 ? 's' : ''}`, `改正 ${mk} 題錯題`), s: Z('Questions you didn’t get fully right', '未完全答對的題目'), attr: `data-mkgo="${n}"`, chk: { y: 'mk', n: mk, k: n } }); }
   // reviews and mistakes say why they're there (chapter steps already do)
   for (const c of cands) {
     const sj = (ids) => { const out = []; for (const id of ids) { const b = books.find((y) => y.id === qUnit(id)[0]); const n = b ? bookSubj(b, books) : ''; if (n && !out.includes(n)) out.push(n); } return out.slice(0, 3).join(', '); };
@@ -4347,7 +4347,7 @@ async function renderHome() {
   const missionPick = { n: steps.filter((x) => !x.done && x.now).length, mins: steps.reduce((a, x) => a + (x.done || !x.now ? 0 : jobMin(x)), 0), titles: steps.filter((x) => !x.done && x.now).map((x) => String(x.now.t).replace(/\s*[:：·,–-]\s*\d+\s*(questions?|qs|題)\s*$/i, '')) };
   planState.due = (await dueItems().catch(() => [])).length; // for the "Clear your to-dos" choice
   // "Get me closer to 100%": always there, says what it will do next
-  let closerHTML = ''; const noToday = true; // 27 Nov: Get me closer lives on the book page only
+  let closerHTML = ''; const noToday = !SIMPLE; // 27 Nov: Get me closer lives on the book page only
   if (!noToday) try { const cp = await closerPick();
     if (cp && cp.test) closerHTML = ''; // the test card's "Let's do what's next" does this
     else if (cp) { const nm = shortTitle(cp.c.unit.title), k = cp.step.kind;
@@ -4447,7 +4447,7 @@ async function renderHome() {
     open.forEach(([x]) => { if (!rank.includes(bk(x))) rank.push(bk(x)); });
     return open.sort((a, z) => rank.indexOf(bk(a[0])) - rank.indexOf(bk(z[0])) || a[1] - z[1]); })()];
   { const fo = order.find(([x]) => !x.done && x.now), pk = M.pick && steps[firstOpen] && steps[firstOpen].key === M.pick; if (fo && !pk) firstOpen = fo[1]; } // the first task shown is the open one
-  const pathHTML = `<section class="tq-path" aria-label="${Z(TNP, TNZ)}"><div class="tq-ph"><b><span class="tqm-ic" aria-hidden="true">📋</span>${Z(TNP, TNZ)}</b><span>${qDone.length} / ${qN}${qOpen.length && !allDone ? `<small class="tq-left"> · ${Z(`${mins} min left`, `尚餘 ${mins} 分鐘`)}</small>` : ''}</span></div>
+  const pathHTML = SIMPLE && !qN ? `<section class="tq-path sm5"><div class="tq-ph"><b><span class="tqm-ic" aria-hidden="true">📋</span>${Z(TNP, TNZ)}</b></div><p class="sm5-p">${Z('No test coming up. Keep every chapter moving towards 100%, one step at a time.', '暫時沒有測驗。一步一步，把每一章推向 100%。')}</p>${closerHTML}</section>` : `<section class="tq-path" aria-label="${Z(TNP, TNZ)}"><div class="tq-ph"><b><span class="tqm-ic" aria-hidden="true">📋</span>${Z(TNP, TNZ)}</b><span>${qDone.length} / ${qN}${qOpen.length && !allDone ? `<small class="tq-left"> · ${Z(`${mins} min left`, `尚餘 ${mins} 分鐘`)}</small>` : ''}</span></div>
     ${(() => { // 9 Dec 2026: which mode tonight is in, and why the evening is longer when it is
       const C = M.cal || {}, near = (tests.steps || []).filter((q) => q.left >= 1 && (q.x.kind || 'test') !== 'dict').sort((a, z) => a.left - z.left)[0];
       const mode = '';
@@ -4724,6 +4724,7 @@ async function renderHome() {
 
   }
   if (hwOn()) MOD.hw = modBox('hw', Z('Homework helper', '功課小幫手'), `<p class="hw2-sub">${Z('Stuck on a question? Buddy guides you step by step with hints. No answers given, so you really learn it.', '有題目不會做？Buddy 會一步步引導你、給你提示。不會直接給答案，讓你真正學會。')}</p><div class="hw2-row"><label class="btn hw2-go">📷 ${Z('Take a photo', '拍照')}<input type="file" accept="image/*" capture="environment" data-hwf hidden></label><label class="btn ghost hw2-go">🖼️ ${Z('Upload photos', '上載相片')}<input type="file" accept="image/*" multiple data-hwf hidden></label></div>`);
+  if (SIMPLE) Object.keys(MOD).forEach((k) => { if (!['coming', 'howdid'].includes(k)) delete MOD[k]; }); // simple mode: the tests, nothing else
   const modsHTML = `${topHTML}<div class="td-mods"><div class="td-plan">${pathHTML}${local.extra && local.extra.d === t0 && local.extra.list.some((x) => !x.key) ? `<div class="td-extra"><b>🌟 ${Z('Extra effort today', '今日額外努力')}</b>${local.extra.list.filter((x) => !x.key).map((x) => `<div class="td-exr"><span data-raw>✓ ${esc(String(x.title).replace(/^(Mistake book|錯題簿)\s*·\s*/, ''))}</span>${x.st ? `<em>+${x.st} ⭐</em>` : ''}</div>`).join('')}</div>` : ''}<div class="td-lcol">${desk() ? tdCfg.order.filter((k) => !tdCfg.hide.includes(k) && MOD[k] && tdCfg.left.includes(k)).map((k) => MOD[k]).join('') : ''}</div></div><div class="td-side">${tdCfg.order.filter((k) => !tdCfg.hide.includes(k) && MOD[k] && !(desk() && tdCfg.left.includes(k))).map((k) => MOD[k]).join('')}<button class="pbtn td-edit" id="tdEdit">⠿ ${Z('Move cards', '移動卡片')}</button></div></div>`;
   const skChip2 = juniorLook() ? `<span class="td-streak${doneToday ? ' lit' : ''}" role="button" tabindex="0" data-popopen title="${Z(`${streak} days in a row`, `連續 ${streak} 日`)}">🔥 <b>${streak}</b></span>` : '';
   $app.innerHTML = `
@@ -5417,7 +5418,7 @@ function renderSettings(sec) {
       <div class="quick pr-q">
         ${tile('child', 'child', PLT('Your child', '你的孩子'), esc(sub.child))}
         ${tile('parents', 'parent', PLT('For parents', '家長專區'), sub.parents)}
-        ${tile('plan', 'parent', PLT('Buddy’s plan', 'Buddy 的計劃'), PLT('Target, time, tests', '目標、時間、測驗'))}
+        ${SIMPLE ? '' : tile('plan', 'parent', PLT('Buddy’s plan', 'Buddy 的計劃'), PLT('Target, time, tests', '目標、時間、測驗'))}
         ${starsOn() ? `<button class="qtile" data-sec="stars"><span class="atile" style="width:44px;height:44px;background:#FFE48A" aria-hidden="true">${starSVG(26)}</span><b>${PLT('Star shop', '星星商店')}</b><span>${PLT(`${starState().bal} stars`, `${starState().bal} 粒星 · 獎勵及徽章`)}</span></button>` : ''}
         ${tile('language', 'language', PLT('Language', '語言'), sub.language)}
         ${tile('backup', 'backup', BK('Backup', '備份'), sub.backup)}
@@ -5754,6 +5755,12 @@ const gradeBand = () => { const g = gradeNow(); return !g ? '' : /^P[12]$/.test(
 // 14 Dec 2026 (Settings stage): the doc's defaults by grade — P1–P2 20 · P3–P4 30 · P5–P6 45 · Secondary 60
 const schoolMins = () => local.dayMin || ({ p12: 20, p34: 30, p56: 45, s: 60 }[gradeBand()] || (isPrimaryKid() ? 30 : 45)); // a school day
 const isWeekend = (t = Date.now()) => [0, 6].includes(new Date(t).getDay());
+// 14 Dec 2026 (Philip): simple mode, switched on the admin page for every family. Test prep only: tonight's plan is the
+// tests' work (mocks, fixing mistakes, the exam sheet, the returned paper); with no test, "Get me closer to 100%" goes
+// chapter by chapter. The parent sees the setup and each test's status. The full tutor version is kept (branch full-tutor-14dec).
+let SIMPLE = (() => { try { return localStorage.getItem('pb.mode') === 'simple'; } catch (e) { return false; } })();
+fetch('/config.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((c) => { if (!c) return; const m = c.mode === 'simple';
+  if (m === SIMPLE) return; SIMPLE = m; try { localStorage.setItem('pb.mode', m ? 'simple' : 'full'); } catch (e) {} if (local.mission) local.mission.v = 0; saveLocal(); try { go(view); } catch (e) {} }).catch(() => {});
 const baseMins = () => (isWeekend() && local.wkMin != null ? local.wkMin : schoolMins()); // the parent's own setting for today
 // 14 Dec 2026 (stage 4): "Add 15 min a night for 2 weeks" from a parent card goes on top, then ends by itself
 const boostMins = () => (local.dayAdd && local.dayAdd.until > Date.now() ? local.dayAdd.m || 0 : 0);
@@ -11204,7 +11211,7 @@ async function parentCards(PCAL, books, name) {
 // 14 Dec 2026 (Philip: "I paid the tutor so that he can handle it"): Buddy makes the change itself, the way a tutor would,
 // and the parent page tells the parent what it did, with Undo. Nothing waits for a tap.
 async function autoAdjust(CAL) {
-  if (!CAL) return false;
+  if (!CAL || SIMPLE) return false;
   const cards = await parentCards(CAL, await getBooks(), (local.name || '').trim() || PD('Your child', '你的孩子')).catch((e) => { console.error(e); return []; });
   if (!cards.length) return false;
   const notes = local.pnotes || (local.pnotes = []);
@@ -11270,14 +11277,14 @@ function planSetupHTML() {
     <button type="button" class="pc4-alt su5-mk" id="suMarks">${mk ? '✓ ' + Z('Report card added', '已加入成績表') : Z('＋ Last report card marks (optional)', '＋ 上次成績表分數（可選）')}</button>
     <dl class="su5-d">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
     <p class="pin-err" id="suErr" role="alert"></p>
-    <div class="pc4-b"><button type="button" class="pc4-main" id="suOk">${Z('Looks good', '沒問題')}</button><button type="button" class="pc4-alt" id="suCh">${Z('Change', '修改')}</button></div></section>`;
+    <div class="pc4-b"><button type="button" class="pc4-main" id="suOk">${Z('Looks good', '沒問題')}</button>${SIMPLE ? '' : `<button type="button" class="pc4-alt" id="suCh">${Z('Change', '修改')}</button>`}</div></section>`;
 }
 function bindSetupCard(pin) {
   const ok = document.getElementById('suOk'); if (!ok) return;
   const Z = (en, zh) => (LANG === 'zh' ? zh : en), sc = document.getElementById('suSchool');
   sc.oninput = () => { local.school = sc.value.trim().slice(0, 80); saveLocal(); };
   document.getElementById('suMarks').onclick = () => marksScreen();
-  document.getElementById('suCh').onclick = async () => { if (!(await pin())) return; go({ name: 'settings', sec: 'plan' }); };
+  if (document.getElementById('suCh')) document.getElementById('suCh').onclick = async () => { if (!(await pin())) return; go({ name: 'settings', sec: 'plan' }); };
   ok.onclick = () => { if (!local.school) { document.getElementById('suErr').textContent = Z('Type the school name: Buddy teaches and tests the way that school does.', '請輸入學校名稱：Buddy 會按該校的方式教和考。'); return sc.focus(); }
     local.planSet = Date.now(); saveLocal(); toast(Z('Buddy’s plan is set', 'Buddy 的計劃已設定')); renderParent(); };
 }
@@ -11398,9 +11405,9 @@ async function renderParent() {
   ${backTop({ name: 'progress' }, 'Progress')}
   <main class="pad stack g14 parentpage pd2" data-view="parent" data-raw style="flex:1">
     <div class="pd2-top"><h1 class="pagetitle" style="margin:0">${PD(`${esc(name)}’s week`, `${esc(name)}的一星期`)}</h1><span class="muted">${gradeNow() ? esc(gradeName(gradeNow())) + ' · ' : ''}${new Date(wk + DAY).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' })} – ${new Date(t0).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' })}</span></div>
-    <div class="p3">${planSetupHTML()}${parentNotesHTML()}${weekCard2}<div class="p3-cols"><div>${linkCard}${attCard}${resultsCard}${workCard}${testsCard2}</div><div>${habitCard}${setCard}</div></div></div>
+    ${SIMPLE ? `<div class="p3 sm5p">${planSetupHTML()}${resultsCard}${testsCard2 || `<section class="p3-card"><p class="p3-sub">${PD('No tests coming up. Add one from Today and Buddy plans every night up to it.', '暫時沒有測驗。在「今天」加入測驗，Buddy 會每晚安排準備。')}</p></section>`}</div>` : `<div class="p3">${planSetupHTML()}${parentNotesHTML()}${weekCard2}<div class="p3-cols"><div>${linkCard}${attCard}${resultsCard}${workCard}${testsCard2}</div><div>${habitCard}${setCard}</div></div></div>`}
   </main>`;
-  document.getElementById('pdReport').onclick = () => reportDialog();
+  { const r = document.getElementById('pdReport'); if (r) r.onclick = () => reportDialog(); }
   bindSetupCard(pdPin);
   $app.querySelectorAll('[data-pn]').forEach((b) => (b.onclick = async () => { const [t, v] = b.dataset.pn.split('|'); if (await parentNoteDo(t, v, pdPin)) renderParent(); }));
   { const sh = document.getElementById('wkShare'), cp = document.getElementById('wkCopy');

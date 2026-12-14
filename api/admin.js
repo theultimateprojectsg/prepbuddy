@@ -79,6 +79,15 @@ module.exports = async (req, res) => {
     else if (body.action === 'ref_profile') out = await REFS.profile(body.meta || {}, Array.isArray(body.questions) ? body.questions : [], body.info || []);
     else if (body.action === 'ref_save') out = { entry: await REFS.save(body.ref) };
     else if (body.action === 'ref_remove') { await REFS.remove(body.id); out = { ok: true }; }
+    else if (body.action === 'mode') { // 14 Dec 2026: simple or full, for every family. Saved as config.json (the app reads it on each start)
+      const mode = body.mode === 'simple' ? 'simple' : 'full';
+      const ref = await gh(`/git/ref/heads/${BRANCH()}`), head = ref.object.sha, base = (await gh(`/git/commits/${head}`)).tree.sha;
+      const blob = await gh('/git/blobs', { method: 'POST', body: { content: JSON.stringify({ mode }) + '\n', encoding: 'utf-8' } });
+      const tree = await gh('/git/trees', { method: 'POST', body: { base_tree: base, tree: [{ path: 'config.json', mode: '100644', type: 'blob', sha: blob.sha }] } });
+      const c = await gh('/git/commits', { method: 'POST', body: { message: `App mode: ${mode}`, tree: tree.sha, parents: [head] } });
+      await gh(`/git/refs/heads/${BRANCH()}`, { method: 'PATCH', body: { sha: c.sha } });
+      out = { ok: true, mode, commit: c.sha };
+    }
     else if (body.action === 'check') out = { ok: true, github: !!process.env.GITHUB_TOKEN, repo: REPO() };
     else if (body.action === 'blob') {
       if (typeof body.content !== 'string' || !body.content) throw err(400, 'No file content.');

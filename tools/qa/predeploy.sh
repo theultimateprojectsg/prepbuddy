@@ -12,6 +12,7 @@ grep -q "ALL ERRORS \[\]" /tmp/sweep.out
 python3 parentcards.py
 python3 aftertest.py
 python3 settings.py
+python3 simplemode.py
 [ "$QUICK" = 1 ] && { echo "PREDEPLOY OK (quick: real children not run)"; exit 0; }
 # 14 Dec 2026: all five children side by side
 for n in diligent average notest half skipper; do python3 realchild.py $n > /tmp/rc_$n.out 2>&1 & eval "P_$n=\$!"; done
