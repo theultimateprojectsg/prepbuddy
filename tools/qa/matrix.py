@@ -33,6 +33,7 @@ def cases():
     # a new chapter at school (English Unit 3 started today): its lesson tonight even on a busy test night, never the day before
     for lbl, left, st, stat, want in [('final revision, behind', 3, 'final', 'behind', True), ('final revision, far behind', 3, 'final', 'far', False), ('day before', 1, 'daybefore', 'behind', False), ('far behind, early', 12, 'early', 'far', True)]:
         yield (f'new chapter at school + maths unit {lbl}', [test('A', 'unit', left)], {'key': 'm', 'id': 'A', 'status': stat, 'need': NEED[stat]}, {'A': ('unit', st, stat)}, {'inClass': {'lib-pb-p4-english': 'u2'}, 'newch': want})
+    yield ("three (Philip's): english day before + science build-up + maths not started", [test('A', 'unit', 1, 'lib-pb-p4-english'), test('B', 'unit', 8, SCI), test('C', 'unit', 21)], None, {'A': ('unit', 'daybefore', None), 'B': ('unit', 'buildup', None), 'C': ('unit', 'before', None)})
     yield ('two: maths quiz day before + science unit early', [test('A', 'quiz', 1), test('B', 'unit', 12, SCI)], None, {'A': ('quiz', 'daybefore', None), 'B': ('unit', 'early', None)})
 
 def check(name, tests, dev, exp, R, errs):
@@ -72,6 +73,8 @@ def check(name, tests, dev, exp, R, errs):
         if re.search(r'\bbehind\b', c, re.I): bad.append(f'child card says behind: {c[:80]!r}')
     for tid, (tt, stage, s) in exp.items():
         if s == 'ready' and not any('Ready' in c for c in cards): bad.append(f'{tid}: Ready not shown on the card')
+    tm = sum((t['mins'] or 0) for t in cal['tests']); L0 = max([t['limit'] or 0 for t in cal['tests']] + [0])
+    if L0 and tm > L0: bad.append(f'tests get {tm} min together, the limit is {L0}')
     lim = max([t['night'] or 0 for t in cal['tests']] + [t['limit'] or 0 for t in cal['tests'] if t['status'] == 'far'] + [0])
     mockm = sum((x.get('mins') or 0) for x in steps if x.get('kk') == 'mixed')
     if lim and mins > lim + mockm + 25 and len(steps) > 1: bad.append(f'{mins} min planned, night is {lim} (+mock {mockm})')

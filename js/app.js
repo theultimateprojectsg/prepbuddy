@@ -4491,7 +4491,15 @@ async function renderHome() {
       const wk = P.ahead ? Math.round((P.rd - P.ahead.day) / 7) : 0, early = P.ahead ? P.rd - P.ahead.day : 0;
       // 14 Dec 2026: before prep starts there's nothing to do for this test yet (the tonight's-plan doc), so say when it starts
       const T1 = CAL && CAL.tests.find((y) => y.q.x.id === q.x.id), pre = T1 && T1.stage === 'before' ? new Date(T1.test - PR.prepDays(T1.tt, local.readyDays) * DAY).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' }) : null;
-      const note = pre ? Z(`Buddy starts getting you ready on ${pre}. Nothing to do for it yet.`, `Buddy 會在 ${pre} 開始為這個測驗準備，現在不用做。`) : P.st === 'ready' ? Z('Every chapter is done. Short reviews keep it fresh.', '每一章都完成了。做些溫習保持記憶。')
+      // 14 Dec 2026 (Philip): once prep has started, the card follows the tonight's-plan doc (the stage, the ready-by date from the
+      // test type, an encouraging line for the child), not the old "at this pace, ready by …" estimate that could fall after the test
+      const rdT = T1 && !pre ? new Date(T1.readyAt).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' }) : null;
+      const NEWNOTE = T1 && !pre ? (T1.stage === 'daybefore' ? Z('Tomorrow’s the test! Tonight: a practice paper, then fix its mistakes.', '明天就考試！今晚：做一份練習卷，然後改正錯題。')
+        : T1.stage === 'final' ? Z('Final revision: practice papers and fixing mistakes.', '最後溫習：練習卷和改正錯題。')
+        : T1.status === 'ready' ? Z('You’re ready! Short reviews keep it fresh.', '你已準備好！做些溫習保持記憶。')
+        : T1.status === 'ontrack' || T1.status === 'started' ? Z(`On track to be ready by ${rdT}. Keep going!`, `進度正常，${rdT} 前準備好。繼續加油！`)
+        : Z(`A bit more each night gets you ready by ${rdT}. You can do it!`, `每晚多做一點，${rdT} 前就能準備好。你做得到！`)) : null;
+      const note = pre ? Z(`Buddy starts getting you ready on ${pre}. Nothing to do for it yet.`, `Buddy 會在 ${pre} 開始為這個測驗準備，現在不用做。`) : NEWNOTE ? NEWNOTE : P.st === 'ready' ? Z('Every chapter is done. Short reviews keep it fresh.', '每一章都完成了。做些溫習保持記憶。')
         : P.st === 'near' ? Z('Nearly there. Mock exams and fixing their mistakes take it the rest of the way.', '差不多了。模擬考試和改正錯題會幫你完成最後一步。')
         : P.st === 'behind' ? (P.none ? Z(`Nothing done for this test yet. Start tonight to be ready ${P.rd > 0 && T0.mode === 'learn' ? `by ${P.goalD}` : 'in time'}.`, `這個測驗還未開始。今晚開始，${T0.mode === 'learn' ? `${P.goalD} 前` : '及時'}準備好。`)
           : P.after ? Z('That’s after the test! Tonight’s plan adds a little extra to be ready in time.', '這已經在測驗之後！今晚的計劃會多加一點，讓你及時準備好。')
@@ -4499,8 +4507,9 @@ async function renderHome() {
           : Z(`Goal was ${P.goalD}. Tonight’s plan adds a little extra to catch up.`, `目標是 ${P.goalD}。今晚的計劃會多加一點，幫你追上。`))
         : '';
       // 14 Dec 2026 (Philip): before prep starts, no "at this pace, ready by …" (it said 7 Jan for a 31 Dec test while tonight had nothing for it)
-      const body = `<div class="tqc-rd ${pre ? 'new' : P.st}"><span><b>${pc}%</b> ${Z('ready now', '已準備')}</span><span class="tqc-rdf tqc-rdfm">${pre ? `🚩 ${Z(`Prep starts ${pre}`, `${pre} 開始準備`)}` : P.st === 'ready' ? `✓ ${Z('Ready', '已準備好')}` : P.fresh ? `🚩 ${Z(`Goal ${rdBy}`, `目標 ${rdBy}`)}` : P.none ? `🚩 ${Z('Not started', '未開始')}` : `<span class="${P.after ? 'late' : ''}">🚩 ${Z(`Ready by ${rdBy}`, `${rdBy} 前準備好`)}</span>`}</span></div>
-        <i class="tqc-rdbar ${pre ? 'new' : P.st}"><b style="width:${P.st === 'ready' ? 100 : pc}%"></b></i>
+      const tone = T1 && !pre ? ({ ready: 'ready', ontrack: 'ok', started: 'ok' }[T1.status] || 'behind') : null;
+      const body = `<div class="tqc-rd ${pre ? 'new' : tone || P.st}"><span><b>${pc}%</b> ${Z('ready now', '已準備')}</span><span class="tqc-rdf tqc-rdfm">${pre ? `🚩 ${Z(`Prep starts ${pre}`, `${pre} 開始準備`)}` : rdT ? (T1.status === 'ready' ? `✓ ${Z('Ready', '已準備好')}` : T1.stage === 'daybefore' ? `🚩 ${Z('Test tomorrow', '明天考試')}` : T1.stage === 'final' ? `🚩 ${Z('Final revision', '最後溫習')}` : `🚩 ${Z(`Ready by ${rdT}`, `${rdT} 前準備好`)}`) : P.st === 'ready' ? `✓ ${Z('Ready', '已準備好')}` : P.fresh ? `🚩 ${Z(`Goal ${rdBy}`, `目標 ${rdBy}`)}` : P.none ? `🚩 ${Z('Not started', '未開始')}` : `<span class="${P.after ? 'late' : ''}">🚩 ${Z(`Ready by ${rdBy}`, `${rdBy} 前準備好`)}</span>`}</span></div>
+        <i class="tqc-rdbar ${pre ? 'new' : tone || P.st}"><b style="width:${P.st === 'ready' ? 100 : pc}%"></b></i>
         ${(() => { // 10 Dec 2026 (Alicia): once tonight's plan is finished, "Do more" starts the next set for this test straight away (nothing is added to Today's list)
           const x = moreFor(q); // 10 Dec 2026 (Alicia): always there, for whenever the child has time
           if (!x) return `${note ? `<p class="tqc-rdn">${note}</p>` : ''}<div class="tqc-rdft"><span></span></div>`;
@@ -8517,6 +8526,11 @@ async function tutorCal(tests) {
     const mins = TN.test;
     out.push({ q, tasks, W, readyAt, test, toReady, toTest, mode, days, mins, chs, tt, stage, status, work, need, limit, range, target, night: TN.night, mocks });
   }
+  // 14 Dec 2026 (Philip's 3 tests): the test-time limit is for the whole night, not for each test. Share it out in the
+  // doc's order: a test on its day before or in final revision first, then the bigger test type, then the one needing most.
+  { const RANK = { daybefore: 0, final: 1 }, SIZE = { major: 0, term: 1, unit: 2, quiz: 3 }, lim = Math.max(0, ...out.map((x) => x.limit || 0));
+    let left = lim; out.slice().sort((a, z) => (RANK[a.stage] ?? 2) - (RANK[z.stage] ?? 2) || (SIZE[a.tt] ?? 2) - (SIZE[z.tt] ?? 2) || (z.need || 0) - (a.need || 0))
+      .forEach((x) => { const m = Math.min(x.mins, Math.max(0, left)); x.mins = m; left -= m; x.night = Math.min(x.night, lim); }); }
   const testMins = out.reduce((a, x) => a + x.mins, 0), base = dayMins();
   const big = out.filter((x) => x.tt !== 'quiz'); // a quiz or dictation never stops class work
   const testOnly = big.some((x) => x.stage === 'final' || x.stage === 'daybefore' || x.status === 'far'), dayBefore = big.some((x) => x.stage === 'daybefore'), farFinal = big.some((x) => x.status === 'far' && (x.stage === 'final' || x.stage === 'daybefore'));
