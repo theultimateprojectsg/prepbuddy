@@ -4347,7 +4347,7 @@ async function renderHome() {
   const missionPick = { n: steps.filter((x) => !x.done && x.now).length, mins: steps.reduce((a, x) => a + (x.done || !x.now ? 0 : jobMin(x)), 0), titles: steps.filter((x) => !x.done && x.now).map((x) => String(x.now.t).replace(/\s*[:：·,–-]\s*\d+\s*(questions?|qs|題)\s*$/i, '')) };
   planState.due = (await dueItems().catch(() => [])).length; // for the "Clear your to-dos" choice
   // "Get me closer to 100%": always there, says what it will do next
-  let closerHTML = ''; const noToday = !SIMPLE; // 27 Nov: Get me closer lives on the book page only
+  let closerHTML = ''; const noToday = true; // 27 Nov: Get me closer lives on the book page only
   if (!noToday) try { const cp = await closerPick();
     if (cp && cp.test) closerHTML = ''; // the test card's "Let's do what's next" does this
     else if (cp) { const nm = shortTitle(cp.c.unit.title), k = cp.step.kind;
@@ -4447,7 +4447,8 @@ async function renderHome() {
     open.forEach(([x]) => { if (!rank.includes(bk(x))) rank.push(bk(x)); });
     return open.sort((a, z) => rank.indexOf(bk(a[0])) - rank.indexOf(bk(z[0])) || a[1] - z[1]); })()];
   { const fo = order.find(([x]) => !x.done && x.now), pk = M.pick && steps[firstOpen] && steps[firstOpen].key === M.pick; if (fo && !pk) firstOpen = fo[1]; } // the first task shown is the open one
-  const pathHTML = SIMPLE && !qN ? `<section class="tq-path sm5"><div class="tq-ph"><b><span class="tqm-ic" aria-hidden="true">📋</span>${Z(TNP, TNZ)}</b></div><p class="sm5-p">${Z('No test coming up. Keep every chapter moving towards 100%, one step at a time.', '暫時沒有測驗。一步一步，把每一章推向 100%。')}</p>${closerHTML}</section>` : `<section class="tq-path" aria-label="${Z(TNP, TNZ)}"><div class="tq-ph"><b><span class="tqm-ic" aria-hidden="true">📋</span>${Z(TNP, TNZ)}</b><span>${qDone.length} / ${qN}${qOpen.length && !allDone ? `<small class="tq-left"> · ${Z(`${mins} min left`, `尚餘 ${mins} 分鐘`)}</small>` : ''}</span></div>
+  // 14 Dec 2026 (Philip): simple mode is a test-prep tool. No test, nothing to do here: add one, or pick any chapter in Books.
+  const pathHTML = SIMPLE && !qN ? `<section class="tq-path sm5"><div class="tq-ph"><b><span class="tqm-ic" aria-hidden="true">📋</span>${Z('No tests coming up', '暫時沒有測驗')}</b></div><p class="sm5-p">${Z('Add a test and Buddy plans every night up to it. Or pick any chapter in Books for its lesson, practice, chapter test or mock exam.', '加入測驗，Buddy 會每晚安排準備。或在「書本」選任何一章，做課堂、練習、章節測驗或模擬考試。')}</p><div class="sm5-b"><button class="gm5-go" id="smAdd">＋ ${Z('Add a test', '加入測驗')}</button><button class="gm5-skip" id="smBooks">${Z('Go to Books', '前往書本')}</button></div></section>` : `<section class="tq-path" aria-label="${Z(TNP, TNZ)}"><div class="tq-ph"><b><span class="tqm-ic" aria-hidden="true">📋</span>${Z(TNP, TNZ)}</b><span>${qDone.length} / ${qN}${qOpen.length && !allDone ? `<small class="tq-left"> · ${Z(`${mins} min left`, `尚餘 ${mins} 分鐘`)}</small>` : ''}</span></div>
     ${(() => { // 9 Dec 2026: which mode tonight is in, and why the evening is longer when it is
       const C = M.cal || {}, near = (tests.steps || []).filter((q) => q.left >= 1 && (q.x.kind || 'test') !== 'dict').sort((a, z) => a.left - z.left)[0];
       const mode = '';
@@ -4741,6 +4742,7 @@ async function renderHome() {
   bindHomeCommon();
   { const n = document.getElementById('glNext'); if (n) n.onclick = () => { const r = $app.querySelector('.ms-item.is-next .ms-go') || $app.querySelector('.ms-item .ms-go'); if (r) r.click(); }; }
   { const a = document.getElementById('glAddTest'); if (a) a.onclick = () => testDialog(); }
+  { const a = document.getElementById('smAdd'); if (a) a.onclick = () => testDialog(); const b = document.getElementById('smBooks'); if (b) b.onclick = () => go({ name: 'books' }); }
   { const t = (id, f) => { const e = document.getElementById(id); if (e) e.onclick = () => f(e); };
     t('tdAdd', () => testDialog()); t('tdDict', () => allow('sched') && testWizard('dict')); t('tdDict2', () => allow('sched') && testWizard('dict')); t('tdBook', (e) => go({ name: 'book', bookId: e.dataset.bk })); t('tdMist', () => go({ name: 'mistakes' })); t('tdMock', () => go({ name: 'pick', mode: 'mock' })); }
   ['addTest3', 'addTest4'].forEach((id) => { const a = document.getElementById(id); if (a) a.onclick = () => testDialog(); });
@@ -7106,7 +7108,7 @@ function renderTabs(active = tabNow) {
   if (!active) { delete document.body.dataset.tab; return; }
   document.body.dataset.tab = active;
   const mk = mistakeCount();
-  nav.innerHTML = `<span class="brand-side">${logoSVG(30)}<span>PrepBuddy</span></span><div class="tabs-in">${TABS.map(([k, label, ic]) => `<button class="${k === active ? 'on' : ''}" data-tabgo="${k}" ${k === active ? 'aria-current="page"' : ''}>${menuIcon(k, k === active)}<span>${label}</span>${k === 'practice' && mk ? `<span class="badge">${mk > 99 ? '99+' : mk}</span>` : k === 'home' && false && local.msLeft ? `<span class="badge">${local.msLeft.n}</span>` : ''}</button>`).join('')}</div>${planId() !== 'pro' ? `<button class="side-up" id="sideUp"><span class="plan-pill ${planId()}">${PL(curPlan().name, curPlan().zh)}</span><b>${PL('Upgrade', '升級')} →</b></button>` : ''}`;
+  nav.innerHTML = `<span class="brand-side">${logoSVG(30)}<span>PrepBuddy</span></span><div class="tabs-in">${TABS.map(([k, label, ic]) => `<button class="${k === active ? 'on' : ''}" data-tabgo="${k}" ${k === active ? 'aria-current="page"' : ''}>${menuIcon(k, k === active)}<span>${SIMPLE && k === 'home' ? (LANG === 'zh' ? '測驗' : 'Tests') : label}</span>${k === 'practice' && mk ? `<span class="badge">${mk > 99 ? '99+' : mk}</span>` : k === 'home' && false && local.msLeft ? `<span class="badge">${local.msLeft.n}</span>` : ''}</button>`).join('')}</div>${planId() !== 'pro' ? `<button class="side-up" id="sideUp"><span class="plan-pill ${planId()}">${PL(curPlan().name, curPlan().zh)}</span><b>${PL('Upgrade', '升級')} →</b></button>` : ''}`;
   bindStarChips(nav);
   { const su = nav.querySelector('#sideUp'); if (su) su.onclick = () => go({ name: 'plans' }); }
   nav.querySelectorAll('[data-tabgo]').forEach((b) => (b.onclick = async () => {
