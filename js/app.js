@@ -3584,6 +3584,44 @@ function todayEdit(mods, cfg) {
   w.onclick = (e) => { if (e.target === w) w.remove(); };
   draw(); document.body.appendChild(w);
 }
+// ---- 14 Dec 2026 (Philip): simple mode's Today — subject mastery, tests with their own tools, homework helper ----
+async function bookCloser(book) { // the next step for this book: its weakest chapter that something can still move
+  const m = await bookMastery(book); let best = null;
+  for (const c of m.chapters) { if (c.pct >= 100 || NOT_TEACHING.test(String(c.unit.title))) continue;
+    const st = masterySteps({ ...m, chapters: [c] })[0]; if (!st || (st.kind === 'check' && !(c.fading >= 1))) continue;
+    const held = st.cap ? 1 : 0; if (!best || held < best.held || (held === best.held && c.pct < best.c.pct)) best = { c, step: st, held }; }
+  return { pct: m.pct || 0, best };
+}
+async function simpleTodayHTML({ tests, CAL, steps, books, hwHTML }) {
+  const Z = (en, zh) => (LANG === 'zh' ? zh : en), V = simpleVar(), real = books.filter((b) => !b.demo);
+  const sn = (b) => subj(b.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths');
+  const head = (ic, t) => `<div class="sm6-h"><span class="tqm-ic" aria-hidden="true">${ic}</span><b>${t}</b></div>`;
+  // 1. subject mastery
+  const rows = await Promise.all(real.map(async (b) => { const B = await bookCloser(b).catch(() => ({ pct: 0, best: null }));
+    return `<div class="sm6-bk"><div class="sm6-bt"><span class="rc-subj" style="background:${subjectColour(b.subject, b.title)}">${esc(sn(b))}</span><b>${B.pct}%</b></div><i class="sm6-bar"><b style="width:${Math.max(2, B.pct)}%"></b></i>
+      ${B.best ? `<small class="sm6-next" data-raw>${Z('Next: ', '下一步：')}${esc(B.best.step.text || '')}</small><button class="gm5-go sm6-go" data-smclose="${esc(b.id)}">🎯 ${Z('Get me closer to 100%', '帶我更接近 100%')}</button>` : `<small class="sm6-next">${Z('Everything that can move today has moved. 🎉', '今天能進步的都完成了 🎉')}</small>`}</div>`; }));
+  const mastery = `<section class="sm6-card">${head('📚', Z('Subject mastery', '科目掌握'))}${rows.join('') || `<p class="sm5-p">${Z('Add a book in Books to start.', '在「書本」加入課本開始。')}</p>`}</section>`;
+  // 2. tests: each its own card — status, (a) tonight's steps, then its tools
+  const up = (tests.steps || []).filter((p) => p.left >= 0 && (p.x.kind || 'test') !== 'dict' && p.book);
+  const tcards = up.map((p) => { const T = CAL && CAL.tests.find((y) => y.q.x.id === p.x.id), id = p.x.id, units = (p.units || []).map((u) => u.id);
+    const st = T && T.stage !== 'before' ? PR.STATUS_WORDS[T.status] : null, pill = T && T.status ? ({ ready: 's', ontrack: 's', started: 'g', slightly: 'g', behind: 'r', far: 'r' }[T.status]) : 'n';
+    const mine = steps.filter((x) => x.now && (x.tid === id || (x.chk && x.chk.tid === id) || units.some((u) => String(x.key).includes(`${p.book.id}:${u}`)) || String(x.key).includes(id)));
+    const tonight = V === 'a' && mine.length ? `<div class="sm6-tn"><small>${Z('Tonight', '今晚')}</small>${mine.map((x) => `<div class="sm6-st ${x.done ? 'done' : ''}"><span data-raw>${x.done ? '✓ ' : ''}${esc(x.now.t)}${x.now.s ? `<small>${esc(x.now.s)}</small>` : ''}</span>${x.done ? '' : `<button class="btn-sm primary ms-go" ${x.now.attr}>${Z('Start', '開始')}</button>`}</div>`).join('')}</div>`
+      : V === 'a' && T && T.stage === 'before' ? `<p class="sm5-p">${Z(`Buddy starts getting you ready on ${new Date(T.test - PR.prepDays(T.tt, local.readyDays) * DAY).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' })}.`, `Buddy 會在 ${new Date(T.test - PR.prepDays(T.tt, local.readyDays) * DAY).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' })} 開始幫你準備。`)}</p>` : '';
+    const tool = (ic, l, attr) => `<button class="sm6-tool" ${attr}><span aria-hidden="true">${ic}</span>${l}</button>`;
+    return `<div class="sm6-test"><div class="sm6-tt"><span><b data-raw>${esc(p.x.name)}</b><small>${new Date(testDay(p.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })} · ${leftText(p.left)}</small></span>${st ? `<em class="p3-pill ${pill}">${Z(...st)}</em>` : ''}</div>
+      ${T && T.range ? `<small class="sm6-exp">${Z(`Expected mark ${T.range.lo}–${T.range.hi} · target ${T.target}%`, `預計分數 ${T.range.lo}–${T.range.hi} · 目標 ${T.target}%`)}</small>` : ''}${tonight}
+      <div class="sm6-tools">${tool('📝', Z('Mock exam', '模擬考試'), `data-mmgo="${esc(p.book.id)}|${esc(units.join(','))}"`)}${tool('📄', Z('Exam sheet', '考前筆記'), `data-xsheet="${esc(id)}"`)}${tool('📖', Z('Revision', '溫習筆記'), `data-smtool="notes|${esc(id)}"`)}${tool('🃏', Z('Flashcards', '閃卡'), `data-smtool="cards|${esc(id)}"`)}${tool('🎯', Z('Weak spots', '弱點'), `data-smtool="weak|${esc(id)}"`)}${tool('❌', Z('Mistake book', '錯題簿'), `data-smtool="mist|${esc(id)}"`)}</div></div>`; }).join('');
+  const testsCard = `<section class="sm6-card">${head('⏳', Z('Tests', '測驗'))}${tcards || `<p class="sm5-p">${Z('No tests coming up. Add one and Buddy gets you ready for it.', '暫時沒有測驗。加入測驗，Buddy 幫你準備。')}</p>`}${tests.pastHTML || ''}<button class="gm5-skip" id="smAdd">＋ ${Z('Add a test', '加入測驗')}</button></section>`;
+  return mastery + testsCard + (hwHTML ? `<section class="sm6-card sm6-hw">${hwHTML}</section>` : '');
+}
+async function simpleTool(kind, id) {
+  const T = (await schoolTestsHTML()).steps.find((p) => p.x.id === id); if (!T || !T.book) return; const book = T.book, units = T.units || [];
+  if (kind === 'notes' || kind === 'cards') { pick = { bookId: book.id, ids: new Set(units.map((u) => u.id)), open: new Set() }; return go({ name: kind, bookId: book.id }); }
+  if (kind === 'mist') return go({ name: 'mistakes', bookId: book.id });
+  if (kind === 'weak') { const m = await bookMastery(book), w = m.chapters.filter((c) => units.some((u) => u.id === c.unit.id)).sort((a, z) => a.pct - z.pct).slice(0, 2).map((c) => c.unit);
+    if (!w.length) return; return startUnits(book, w, sessionSize()); }
+}
 async function renderHome() {
   S = null;
   const books = await getBooks();
@@ -4725,10 +4763,12 @@ async function renderHome() {
 
   }
   if (hwOn()) MOD.hw = modBox('hw', Z('Homework helper', '功課小幫手'), `<p class="hw2-sub">${Z('Stuck on a question? Buddy guides you step by step with hints. No answers given, so you really learn it.', '有題目不會做？Buddy 會一步步引導你、給你提示。不會直接給答案，讓你真正學會。')}</p><div class="hw2-row"><label class="btn hw2-go">📷 ${Z('Take a photo', '拍照')}<input type="file" accept="image/*" capture="environment" data-hwf hidden></label><label class="btn ghost hw2-go">🖼️ ${Z('Upload photos', '上載相片')}<input type="file" accept="image/*" multiple data-hwf hidden></label></div>`);
-  if (SIMPLE) Object.keys(MOD).forEach((k) => { if (!['coming', 'howdid'].includes(k)) delete MOD[k]; }); // simple mode: the tests, nothing else
+  if (SIMPLE) Object.keys(MOD).forEach((k) => { if (!['coming', 'howdid', 'hw'].includes(k)) delete MOD[k]; }); // simple mode: the tests, nothing else
   const modsHTML = `${topHTML}<div class="td-mods"><div class="td-plan">${pathHTML}${local.extra && local.extra.d === t0 && local.extra.list.some((x) => !x.key) ? `<div class="td-extra"><b>🌟 ${Z('Extra effort today', '今日額外努力')}</b>${local.extra.list.filter((x) => !x.key).map((x) => `<div class="td-exr"><span data-raw>✓ ${esc(String(x.title).replace(/^(Mistake book|錯題簿)\s*·\s*/, ''))}</span>${x.st ? `<em>+${x.st} ⭐</em>` : ''}</div>`).join('')}</div>` : ''}<div class="td-lcol">${desk() ? tdCfg.order.filter((k) => !tdCfg.hide.includes(k) && MOD[k] && tdCfg.left.includes(k)).map((k) => MOD[k]).join('') : ''}</div></div><div class="td-side">${tdCfg.order.filter((k) => !tdCfg.hide.includes(k) && MOD[k] && !(desk() && tdCfg.left.includes(k))).map((k) => MOD[k]).join('')}<button class="pbtn td-edit" id="tdEdit">⠿ ${Z('Move cards', '移動卡片')}</button></div></div>`;
   const skChip2 = juniorLook() ? `<span class="td-streak${doneToday ? ' lit' : ''}" role="button" tabindex="0" data-popopen title="${Z(`${streak} days in a row`, `連續 ${streak} 日`)}">🔥 <b>${streak}</b></span>` : '';
-  $app.innerHTML = `
+  const simpleHTML = SIMPLE ? await simpleTodayHTML({ tests, CAL, steps, books, hwHTML: MOD.hw || '' }) : '';
+  if (SIMPLE) $app.innerHTML = `<main class="pad stack today sm6" data-view="home" style="flex:1">${head.replace('<!--CHEER-->', '').replace('<!--BUD46-->', buddySVG('happy', 46)).replace('<!--BUD64-->', buddySVG('happy', 64)).replace('<!--STRIP-->', '').replace('<!--SKCHIP-->', skChip2)}${simpleHTML}</main>${footerHTML()}`;
+  else $app.innerHTML = `
   <main class="pad stack today" data-view="home" style="flex:1">
     ${head.replace('<!--CHEER-->', cheerHTML(cheer)).replace('<!--BUD46-->', buddySVG('happy', 46)).replace('<!--BUD64-->', buddySVG('happy', 64)).replace('<!--STRIP-->', '').replace('<!--SKCHIP-->', skChip2) /* 4 Dec 2026: streak back for primary; modules below */.replace('class="gr-hero"', `class="gr-hero glow-${lit ? tier : 0}"`)}
     ${profileOn() && !local.learner && !local.profSkip ? `<section class="card prof-ask"><span class="pa-ic">${buddySVG('happy', 44)}</span><div><b>${LANG === 'zh' ? '告訴 Buddy 孩子讀哪一級' : 'Tell Buddy your child’s grade'}</b><span>${LANG === 'zh' ? '題目、字詞和解釋會配合孩子的年級。只需 30 秒，家長填寫。' : 'Questions, words and explanations then fit their year. 30 seconds, for parents.'}</span></div><div class="pa-btns"><button class="btn-sm primary" id="profAsk">${LANG === 'zh' ? '設定' : 'Set up'}</button><button class="btn-sm quiet" id="profLater">${LANG === 'zh' ? '稍後' : 'Later'}</button></div></section>` : ''}
@@ -4743,6 +4783,8 @@ async function renderHome() {
   { const n = document.getElementById('glNext'); if (n) n.onclick = () => { const r = $app.querySelector('.ms-item.is-next .ms-go') || $app.querySelector('.ms-item .ms-go'); if (r) r.click(); }; }
   { const a = document.getElementById('glAddTest'); if (a) a.onclick = () => testDialog(); }
   { const a = document.getElementById('smAdd'); if (a) a.onclick = () => testDialog(); const b = document.getElementById('smBooks'); if (b) b.onclick = () => go({ name: 'books' }); }
+  $app.querySelectorAll('[data-smclose]').forEach((b) => (b.onclick = async () => { const bk = (await getBooks()).find((x) => x.id === b.dataset.smclose); if (!bk) return; const B = await bookCloser(bk); if (B.best) { track('closer'); boostSession(bk, B.best.c, B.best.step); } }));
+  $app.querySelectorAll('[data-smtool]').forEach((b) => (b.onclick = () => { const [k, id] = b.dataset.smtool.split('|'); simpleTool(k, id); }));
   { const t = (id, f) => { const e = document.getElementById(id); if (e) e.onclick = () => f(e); };
     t('tdAdd', () => testDialog()); t('tdDict', () => allow('sched') && testWizard('dict')); t('tdDict2', () => allow('sched') && testWizard('dict')); t('tdBook', (e) => go({ name: 'book', bookId: e.dataset.bk })); t('tdMist', () => go({ name: 'mistakes' })); t('tdMock', () => go({ name: 'pick', mode: 'mock' })); }
   ['addTest3', 'addTest4'].forEach((id) => { const a = document.getElementById(id); if (a) a.onclick = () => testDialog(); });
@@ -5760,8 +5802,10 @@ const isWeekend = (t = Date.now()) => [0, 6].includes(new Date(t).getDay());
 // 14 Dec 2026 (Philip): simple mode, switched on the admin page for every family. Test prep only: tonight's plan is the
 // tests' work (mocks, fixing mistakes, the exam sheet, the returned paper); with no test, "Get me closer to 100%" goes
 // chapter by chapter. The parent sees the setup and each test's status. The full tutor version is kept (branch full-tutor-14dec).
-let SIMPLE = (() => { try { return localStorage.getItem('pb.mode') === 'simple'; } catch (e) { return false; } })();
-fetch('/config.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((c) => { if (!c) return; const m = c.mode === 'simple';
+const devMode = () => { try { return DEV ? localStorage.getItem('pb.modeDev') || '' : ''; } catch (e) { return ''; } }; // DEV: '', 'full', 'a', 'b'
+let SIMPLE = (() => { try { const d = devMode(); return d ? d !== 'full' : localStorage.getItem('pb.mode') === 'simple'; } catch (e) { return false; } })();
+const simpleVar = () => (devMode() === 'b' ? 'b' : 'a'); // a: each test says what to do tonight, then its tools · b: tools only
+fetch('/config.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((c) => { if (!c || devMode()) return; const m = c.mode === 'simple';
   if (m === SIMPLE) return; SIMPLE = m; try { localStorage.setItem('pb.mode', m ? 'simple' : 'full'); } catch (e) {} if (local.mission) local.mission.v = 0; saveLocal(); try { go(view); } catch (e) {} }).catch(() => {});
 const baseMins = () => (isWeekend() && local.wkMin != null ? local.wkMin : schoolMins()); // the parent's own setting for today
 // 14 Dec 2026 (stage 4): "Add 15 min a night for 2 weeks" from a parent card goes on top, then ends by itself
@@ -7108,7 +7152,7 @@ function renderTabs(active = tabNow) {
   if (!active) { delete document.body.dataset.tab; return; }
   document.body.dataset.tab = active;
   const mk = mistakeCount();
-  nav.innerHTML = `<span class="brand-side">${logoSVG(30)}<span>PrepBuddy</span></span><div class="tabs-in">${TABS.map(([k, label, ic]) => `<button class="${k === active ? 'on' : ''}" data-tabgo="${k}" ${k === active ? 'aria-current="page"' : ''}>${menuIcon(k, k === active)}<span>${SIMPLE && k === 'home' ? (LANG === 'zh' ? '測驗' : 'Tests') : label}</span>${k === 'practice' && mk ? `<span class="badge">${mk > 99 ? '99+' : mk}</span>` : k === 'home' && false && local.msLeft ? `<span class="badge">${local.msLeft.n}</span>` : ''}</button>`).join('')}</div>${planId() !== 'pro' ? `<button class="side-up" id="sideUp"><span class="plan-pill ${planId()}">${PL(curPlan().name, curPlan().zh)}</span><b>${PL('Upgrade', '升級')} →</b></button>` : ''}`;
+  nav.innerHTML = `<span class="brand-side">${logoSVG(30)}<span>PrepBuddy</span></span><div class="tabs-in">${TABS.map(([k, label, ic]) => `<button class="${k === active ? 'on' : ''}" data-tabgo="${k}" ${k === active ? 'aria-current="page"' : ''}>${menuIcon(k, k === active)}<span>${label}</span>${k === 'practice' && mk ? `<span class="badge">${mk > 99 ? '99+' : mk}</span>` : k === 'home' && false && local.msLeft ? `<span class="badge">${local.msLeft.n}</span>` : ''}</button>`).join('')}</div>${planId() !== 'pro' ? `<button class="side-up" id="sideUp"><span class="plan-pill ${planId()}">${PL(curPlan().name, curPlan().zh)}</span><b>${PL('Upgrade', '升級')} →</b></button>` : ''}`;
   bindStarChips(nav);
   { const su = nav.querySelector('#sideUp'); if (su) su.onclick = () => go({ name: 'plans' }); }
   nav.querySelectorAll('[data-tabgo]').forEach((b) => (b.onclick = async () => {
@@ -14633,6 +14677,7 @@ if (DEV) {
       ${sw('devpass', showPass(), 'Finish-at buttons', '60 · 80 · 100% finish a set in one tap')}
       ${sw('norush', !rushOff(), '“Too fast” check', 'Off lets quick sets count for testing')}
       <div class="dv-sec"><small>Skip ahead${(() => { const o = +localStorage.getItem('pb.devoff') || 0; return o ? ` (now ${Math.round(o / DAY)} day${Math.round(o / DAY) > 1 ? 's' : ''} ahead)` : ''; })()}</small><div class="dv-btns">${[1, 3, 7].map((n) => `<button class="pbtn" data-dvskip="${n}">+${n} day${n > 1 ? 's' : ''}</button>`).join('')}${(+localStorage.getItem('pb.devoff') || 0) ? '<button class="pbtn" data-dvskip="0">Back to today</button>' : ''}</div></div>
+      <div class="dv-sec"><small>Today (this device)</small><div class="dv-btns">${[['', 'As admin set'], ['full', 'Full tutor'], ['a', 'Simple A · tonight + tools'], ['b', 'Simple B · tools only']].map(([k, l]) => `<button class="pbtn ${devMode() === k ? 'on' : ''}" data-dvmode="${k}">${l}</button>`).join('')}</div></div>
       <div class="dv-sec"><small>Look</small><div class="dv-btns">${[['', 'Auto'], ['jr', 'Junior'], ['sr', 'Senior']].map(([k, l]) => `<button class="pbtn ${(local.look || '') === k ? 'on' : ''}" data-look="${k}">${l}</button>`).join('')}</div></div>
       <div class="dv-sec"><small>Try</small><div class="dv-btns"><button class="pbtn" data-dv="draw">Drawing questions</button><button class="pbtn" data-dv="settings">All settings</button><button class="pbtn" data-dv="scen">Test scenarios</button></div></div>
       <div class="dv-sec"><small>Reset</small><div class="dv-btns"><button class="pbtn danger" data-dv="clear">Clear progress</button><button class="pbtn danger" data-dv="fresh">Fresh test family</button></div></div>
@@ -14644,6 +14689,7 @@ if (DEV) {
       try { localStorage.setItem(key, on ? (k === 'norush' ? '0' : '1') : (k === 'norush' ? '1' : '0')); } catch (e) {}
       const now = k === 'norush' ? !rushOff() : k === 'showans' ? showAns() : showPass(); b.classList.toggle('on', now); b.setAttribute('aria-checked', String(now));
       toast(`${b.getAttribute('aria-label')}: ${now ? 'on' : 'off'}`); if (S && k !== 'norush') renderQuestion(); }));
+    panel.querySelectorAll('[data-dvmode]').forEach((b) => (b.onclick = () => { try { if (b.dataset.dvmode) localStorage.setItem('pb.modeDev', b.dataset.dvmode); else localStorage.removeItem('pb.modeDev'); } catch (e) {} if (local.mission) { local.mission.v = 0; saveLocal(); } location.reload(); }));
     panel.querySelectorAll('[data-dvskip]').forEach((b) => (b.onclick = () => { close(); devSkip(+b.dataset.dvskip); }));
     panel.querySelectorAll('[data-dv]').forEach((b) => (b.onclick = async () => { const a = b.dataset.dv; close();
       if (a === 'scen') { const P = document.createElement('div'); P.className = 'dev-panel dv-scen'; P.setAttribute('role', 'dialog'); P.setAttribute('aria-label', 'Test scenarios');

@@ -13,7 +13,7 @@ def t2(tid, tt, left, u, book=MATH): t=test(tid,tt,left,book); t['u']=u; return 
 async def kid(b, mode):
     ctx,pg,errs=await child(b,now=NOW)
     await pg.route('**/config.json*', lambda r: r.fulfill(status=200, content_type='application/json', body=json.dumps({'mode':mode})))
-    await pg.evaluate("m => localStorage.setItem('pb.mode', m)", mode); await pg.reload(); await pg.wait_for_timeout(2500)
+    await pg.evaluate("m => { localStorage.setItem('pb.mode', m); localStorage.removeItem('pb.modeDev'); }", mode); await pg.reload(); await pg.wait_for_timeout(2500)
     return ctx,pg,errs
 async def main():
     async with async_playwright() as p:
@@ -21,10 +21,8 @@ async def main():
         print('No test')
         R=await scen(pg,{'tests':[],'local':{'pin':'1234'}}); t=await body(pg)
         ok(not R['steps'], f'no tasks planned ({len(R["steps"])})')
-        ok('No tests coming up' in t and 'Go to Books' in t and 'Get me closer' not in t, 'no test: add one, or go to Books')
-        ok('Tests' in (await pg.evaluate("[...document.querySelectorAll('#tabs [data-tabgo=home]')].map(x=>x.innerText).join()")), 'the Today tab is called Tests')
-        ok('Sharpen your skills' not in t and 'Homework helper' not in t, 'only the tests on Today')
-        await pg.click('#smBooks'); await pg.wait_for_timeout(1500); ok('books' in await pg.evaluate("location.hash"), 'Go to Books opens Books')
+        ok('Subject mastery' in t and 'No tests coming up' in t and 'Add a test' in t, 'no test: subject mastery, and add a test')
+        ok('Sharpen your skills' not in t, 'only mastery, tests and homework helper on Today')
         await pg.goto(BASE+'#/home'); await pg.wait_for_timeout(2500)
         print('Test coming')
         R=await scen(pg,{'tests':[t2('A','unit',10,['u0','u1'])],'local':{'pin':'1234'}})

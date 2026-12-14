@@ -17,6 +17,6 @@ async def child(b, seed=None, grade='P4', now=None):
     if now: await pg.clock.install(time=now)
     base={'consent':{'v':2,'t':1},'learner':{'grade':grade,'at':1797000000000,'country':'sg'},'toured':True,'name':'Keppel','marksAsked':1}
     base.update(seed or {})
-    await pg.add_init_script("(() => { if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded','1'); localStorage.clear(); localStorage.setItem('pb.dev','1'); localStorage.setItem('prepbuddy.v2', %s); })()" % json.dumps(json.dumps(base)))
+    await pg.add_init_script("(() => { if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded','1'); localStorage.clear(); localStorage.setItem('pb.dev','1'); localStorage.setItem('pb.modeDev','full'); localStorage.setItem('prepbuddy.v2', %s); })()" % json.dumps(json.dumps(base)))
     await pg.goto(BASE+'?dev=1#/home'); await pg.wait_for_timeout(7000)
     return ctx, pg, errs
