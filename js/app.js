@@ -11130,16 +11130,10 @@ function devClearProgress() {
   saveLocal(); toast('Progress cleared'); setTimeout(() => location.replace(location.pathname + '#/home'), 600);
 }
 function devSkip(days) {
-  const ms = days * DAY, isT = (v) => typeof v === 'number' && v > 1.6e12 && v < 2.2e12, isD = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
-  const shD = (v) => ymd(new Date(v + 'T00:00:00').getTime() - ms);
-  const val = (v) => (isT(v) ? v - ms : isD(v) ? shD(v) : (v && typeof v === 'object' ? walk(v) : v));
-  const key = (k) => (/^\d{13}$/.test(k) && isT(+k) ? String(+k - ms) : isD(k) ? shD(k) : k);
-  function walk(o) {
-    if (Array.isArray(o)) { o.forEach((v, i) => { o[i] = val(v); }); return o; }
-    const ents = Object.entries(o); ents.forEach(([k]) => delete o[k]); ents.forEach(([k, v]) => { o[key(k)] = val(v); }); return o;
-  }
-  walk(local); delete local.mastDay; saveLocal();
-  toast(`Skipped ahead ${days} day${days > 1 ? 's' : ''}`); setTimeout(() => location.reload(), 600);
+  // 14 Dec 2026: move the clock forward (see index.html), not the saved dates, so tests keep the dates the parent chose
+  try { if (days === 0) localStorage.removeItem('pb.devoff'); else localStorage.setItem('pb.devoff', String((+localStorage.getItem('pb.devoff') || 0) + days * DAY)); } catch (e) {}
+  delete local.mastDay; saveLocal();
+  toast(days === 0 ? 'Back to today' : `Skipped ahead ${days} day${days > 1 ? 's' : ''}`); setTimeout(() => location.reload(), 600);
 }
 const testDay = (x) => new Date(x.date + 'T00:00:00').getTime();
 const testLeft = (x) => Math.round((testDay(x) - dayStart()) / DAY);
@@ -14196,7 +14190,7 @@ if (DEV) {
       ${sw('showans', showAns(), 'Show answers', 'Right option and mark scheme on every question')}
       ${sw('devpass', showPass(), 'Finish-at buttons', '60 · 80 · 100% finish a set in one tap')}
       ${sw('norush', !rushOff(), '“Too fast” check', 'Off lets quick sets count for testing')}
-      <div class="dv-sec"><small>Skip ahead (changes saved data)</small><div class="dv-btns">${[1, 3, 7].map((n) => `<button class="pbtn" data-dvskip="${n}">+${n} day${n > 1 ? 's' : ''}</button>`).join('')}</div></div>
+      <div class="dv-sec"><small>Skip ahead${(() => { const o = +localStorage.getItem('pb.devoff') || 0; return o ? ` (now ${Math.round(o / DAY)} day${Math.round(o / DAY) > 1 ? 's' : ''} ahead)` : ''; })()}</small><div class="dv-btns">${[1, 3, 7].map((n) => `<button class="pbtn" data-dvskip="${n}">+${n} day${n > 1 ? 's' : ''}</button>`).join('')}${(+localStorage.getItem('pb.devoff') || 0) ? '<button class="pbtn" data-dvskip="0">Back to today</button>' : ''}</div></div>
       <div class="dv-sec"><small>Look</small><div class="dv-btns">${[['', 'Auto'], ['jr', 'Junior'], ['sr', 'Senior']].map(([k, l]) => `<button class="pbtn ${(local.look || '') === k ? 'on' : ''}" data-look="${k}">${l}</button>`).join('')}</div></div>
       <div class="dv-sec"><small>Try</small><div class="dv-btns"><button class="pbtn" data-dv="draw">Drawing questions</button><button class="pbtn" data-dv="settings">All settings</button><button class="pbtn" data-dv="scen">Test scenarios</button></div></div>
       <div class="dv-sec"><small>Reset</small><div class="dv-btns"><button class="pbtn danger" data-dv="clear">Clear progress</button><button class="pbtn danger" data-dv="fresh">Fresh test family</button></div></div>
