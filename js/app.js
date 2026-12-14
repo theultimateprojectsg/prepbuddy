@@ -5364,7 +5364,7 @@ async function wipeDevice(seed) {
   await Promise.all([...dbs].map((n) => new Promise((r) => { try { const q = indexedDB.deleteDatabase(n); q.onsuccess = q.onerror = q.onblocked = () => r(); } catch (e) { r(); } })));
   try { await caches.delete('pb-tts'); } catch (e) {}
   // developer switches (dev mode, too-fast check, show answers, preview modes) survive a wipe, so testing can start fresh
-  try { const KEEP = /^pb\.(dev|norush|showans|prog|aud|pisample)$/; Object.keys(localStorage).filter((k) => /^(prepbuddy|pb\.)/.test(k) && !KEEP.test(k)).forEach((k) => localStorage.removeItem(k)); } catch (e) {}
+  try { const KEEP = /^pb\.(dev|norush|showans|prog|aud|pisample)$/; Object.keys(localStorage).filter((k) => /^(prepbuddy|pb\.)/.test(k) && !KEEP.test(k) && k !== 'prepbuddy.ui').forEach((k) => localStorage.removeItem(k)); } catch (e) {} // the language choice stays too
   try { sessionStorage.clear(); } catch (e) {}
   if (seed) try { localStorage.setItem('prepbuddy.v2', JSON.stringify(seed)); } catch (e) {}
   location.replace(location.pathname);

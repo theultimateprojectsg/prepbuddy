@@ -675,7 +675,8 @@ export function initLang() {
   let saved = null;
   try { saved = localStorage.getItem(KEY); } catch (e) {}
   const pl = navigator.languages || [navigator.language || ''];
-  const phone = pl.some((l) => /^zh/i.test(l)) ? 'zh' : /^fr/i.test(pl[0] || '') ? 'fr' : /^ja/i.test(pl[0] || '') ? 'ja' : 'en';
+  // 14 Dec 2026: the phone's first language decides (a browser set to English with Chinese second was opening in Chinese)
+  const phone = /^zh/i.test(pl[0] || '') ? 'zh' : /^fr/i.test(pl[0] || '') ? 'fr' : /^ja/i.test(pl[0] || '') ? 'ja' : 'en';
   LANG = HTML_LANG[saved] ? saved : phone;
   document.documentElement.lang = HTML_LANG[LANG];
   loadAuto();
