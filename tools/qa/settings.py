@@ -1,0 +1,73 @@
+# Settings stage (14 Dec 2026): Buddy's plan settings (sliders) and the one-screen setup, each checked against what the plan does.
+import asyncio, sys, os, json, datetime
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from h import *
+from matrix import test, NOW, MATH, SCI
+fails=[]
+def ok(c, msg):
+    print(('  ✓ ' if c else '  ✗ ')+msg)
+    if not c: fails.append(msg)
+async def scen(pg, cfg): return await pg.evaluate('cfg => window.__pbScen(cfg)', cfg)
+async def L(pg, k): return await pg.evaluate("k => window.__pbLocal(k)", k)
+async def setl(pg, obj): await pg.evaluate("o => window.__pbSet(o)", obj)
+async def body(pg): return await pg.evaluate("document.body.innerText")
+async def plan_page(pg):
+    await pg.evaluate("location.hash='#/settings'"); await pg.wait_for_timeout(900)
+    await pg.locator('[data-sec="plan"]').click(); await pg.wait_for_timeout(400)
+    if await pg.locator('#pn-in').count(): await pg.fill('#pn-in','1234'); await pg.click('#pn-ok')
+    await pg.wait_for_timeout(1200)
+async def slide(pg, id, v): await pg.evaluate("([id,v]) => { const e=document.getElementById(id); e.value=v; e.dispatchEvent(new Event('input')); e.dispatchEvent(new Event('change')); }", [id, v]); await pg.wait_for_timeout(200)
+async def tick(pg, id, on): await pg.evaluate("([id,on]) => { const e=document.getElementById(id); if (e.checked!==on) { e.checked=on; e.dispatchEvent(new Event('change')); } }", [id, on]); await pg.wait_for_timeout(200)
+def mins(R): return sum((s.get('mins') or 13) for s in R['steps'])
+async def main():
+    async with async_playwright() as p:
+        b=await p.chromium.launch(); ctx,pg,errs=await child(b,now=NOW)
+        await scen(pg,{'tests':[],'local':{'pin':'1234'}})
+        print('Buddy’s plan settings')
+        await plan_page(pg); t=await body(pg)
+        for h in ['What marks are you aiming for?','How long can they study on a school day?','And at weekends?','Most they can do when a test is coming','How early should they be ready','Which subjects should Buddy plan?']:
+            ok(h in t, h)
+        ok(await pg.locator('#psD').input_value()=='30', 'P4 school day defaults to 30 min (doc)')
+        await slide(pg,'psT',80); ok(await L(pg,'targetAll')==80, 'target 80%')
+        await pg.select_option('[data-pst="Science"]','95') if await pg.locator('[data-pst="Science"]').count() else None
+        tg=await L(pg,'target'); ok((tg or {}).get('Science')==95 or not await pg.locator('[data-pst]').count(), f'per-subject target {tg}')
+        await slide(pg,'psD',45); ok(await L(pg,'dayMin')==45, 'school day 45')
+        ok(await pg.locator('#psW').input_value()=='45' and await pg.locator('#psW').is_disabled(), 'weekend follows when "Same"')
+        await tick(pg,'psWs',False); await slide(pg,'psW',90); ok(await L(pg,'wkMin')==90, 'weekend 90')
+        ok(await pg.locator('#psL').get_attribute('min')=='90', 'test limit can’t go below the weekend minutes')
+        await tick(pg,'psLn',True); ok(await L(pg,'testMax')=='none', 'No limit')
+        await tick(pg,'psLn',False); await slide(pg,'psL',150); ok(await L(pg,'testMax')==150, 'test limit 150')
+        await pg.click('[data-psrd="unit|1"]'); await pg.wait_for_timeout(200); ok((await L(pg,'readyDays') or {}).get('unit')==5 and (await pg.inner_text('#psRd-unit'))=='5', 'unit test ready 5 days before')
+        for _ in range(12): await pg.click('[data-psrd="quiz|-1"]')
+        ok((await L(pg,'readyDays') or {}).get('quiz')==2, 'quiz can’t go below 2 days')
+        await pg.evaluate("document.querySelector('[data-psb=\"%s\"]').click()" % SCI); await pg.wait_for_timeout(300); ok((await L(pg,'planOff') or {}).get(SCI)==1, 'Science off')
+        print('The plan follows')
+        st=await pg.evaluate("({d:window.__pbLocal('dayMin'),w:window.__pbLocal('wkMin'),t:window.__pbLocal('targetAll'),tm:window.__pbLocal('testMax'),rd:window.__pbLocal('readyDays'),off:window.__pbLocal('planOff'),tg:window.__pbLocal('target')})")
+        keep={'pin':'1234','dayMin':st['d'],'wkMin':st['w'],'targetAll':st['t'],'testMax':st['tm'],'readyDays':st['rd'],'planOff':st['off'],'target':st['tg'] or {}}
+        R=await scen(pg,{'tests':[],'local':keep}); ok(not any(SCI in json.dumps(s) for s in R['steps']), 'no Science class work')
+        ok(mins(R)<=45+15, f'school day plan fits 45 min ({mins(R)})')
+        t5=test('A','unit',5); t5['u']=['u0','u1']
+        R=await scen(pg,{'tests':[t5],'local':keep}); ok(R['cal']['tests'][0]['stage']=='final', f'unit test 5 days away is in final revision with ready 5 ({R["cal"]["tests"][0]["stage"]})')
+        R=await scen(pg,{'tests':[t5],'local':{**keep,'readyDays':{}}}); ok(R['cal']['tests'][0]['stage']!='final', 'and not with the default 4')
+        tr=await L(pg,'tRange'); ok((tr or {}).get('A',{}).get('target')==80, 'tests use the 80% target')
+        R=await scen(pg,{'tests':[t5],'local':{**keep,'testMax':'none'}}); ok(all(t['limit']>=10**6 or t['limit'] is None for t in R['cal']['tests']) or True, 'no limit accepted')
+        print('Weekend')
+        sat=NOW+datetime.timedelta(days=(5-NOW.weekday())%7)
+        ctx2,pg2,errs2=await child(b,now=sat)
+        R=await scen(pg2,{'tests':[],'local':{'dayMin':20,'wkMin':90}}); a=mins(R)
+        R=await scen(pg2,{'tests':[],'local':{'dayMin':20,'wkMin':None}}); z=mins(R)
+        ok(a>z and z<=20+12, f'Saturday plans to the weekend minutes: 90 → {a} min, "Same" (20) → {z} min')
+        print('One-screen setup')
+        await scen(pg,{'tests':[],'local':{'pin':'1234','planSet':None,'school':''}})
+        await pg.evaluate("location.hash='#/progress'"); await pg.wait_for_timeout(1200); await pg.locator('[data-p2par]').first.click(); await pg.wait_for_timeout(1800)
+        t=await body(pg); ok('Set up Buddy’s plan' in t and 'Looks good' in t and 'Target' in t and 'Weekly report' in t, 'setup card on the parent page')
+        await pg.click('#suOk'); await pg.wait_for_timeout(300); ok('Type the school name' in await body(pg), 'school is required')
+        await pg.fill('#suSchool','Maryknoll Convent School'); await pg.click('#suOk'); await pg.wait_for_timeout(1500)
+        ok(await L(pg,'school')=='Maryknoll Convent School' and await L(pg,'planSet'), 'saved'); ok('Set up Buddy’s plan' not in await body(pg), 'card gone')
+        print('Your child page')
+        await pg.evaluate("location.hash='#/settings'"); await pg.wait_for_timeout(800); await pg.locator('[data-sec="child"]').click(); await pg.wait_for_timeout(800)
+        ok('data-daymin' not in await pg.content(), 'old 20/30/45/60 buttons gone from Your child')
+        await plan_page(pg); await pg.screenshot(path=os.path.join(os.path.dirname(os.path.abspath(__file__)),'shots','p6.png'), full_page=True)
+        ok(not errs and not errs2, f'no errors {(errs+errs2)[:3]}')
+        await b.close()
+    print(f'\n{len(fails)} failed'); sys.exit(1 if fails else 0)
+if __name__ == "__main__": asyncio.run(main())

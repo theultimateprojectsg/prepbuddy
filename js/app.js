@@ -3746,7 +3746,7 @@ async function renderHome() {
     // other night. Weakest = fewest questions right, judged like a tutor: chapter tests and mocks count double, then practice;
     // before any work, the last report card. Each book's own order: the class's chapter, the weakest chapters started, the next new one.
     const lastMarks = (() => { const L = (local.marks || []).slice().sort((a, z) => (a.t || 0) - (z.t || 0)); return L.length ? L[L.length - 1].s || {} : {}; })();
-    for (const b of books.filter((x) => !x.demo)) { const m = await bookMastery(b), real = m.chapters.filter((c) => !NOT_TEACHING.test(String(c.unit.title)) && !seenK.has(`${b.id}:${c.unit.id}`));
+    for (const b of books.filter((x) => !x.demo && !(local.planOff || {})[x.id])) { const m = await bookMastery(b), real = m.chapters.filter((c) => !NOT_TEACHING.test(String(c.unit.title)) && !seenK.has(`${b.id}:${c.unit.id}`));
       const L = [], icu = ic[b.id] && Date.now() - ic[b.id].t < 21 * DAY ? real.find((c) => c.unit.id === ic[b.id].u) : null;
       if (icu && nextStep(icu)) L.push({ b, c: icu, st: nextStep(icu), newCh: nextStep(icu).kind === 'learn' && ic[b.id].t >= dayStart() - 2 * DAY });
       real.filter((c) => c.done && c !== icu).sort((a, z) => a.pct - z.pct).forEach((c) => { const st = nextStep(c); if (st) L.push({ b, c, st }); });
@@ -5230,6 +5230,46 @@ function renderAbout() {
   document.getElementById('abPlans').onclick = () => go({ name: 'plans' });
 }
 
+// ---- 14 Dec 2026 (Settings stage, the doc's "Parent settings"): what a tutor asks first, each with a slider ----
+const PLAN_TT = [['quiz', 'Quiz', '小測', 2, 7], ['unit', 'Unit test', '單元測驗', 2, 10], ['term', 'Term exam', '期中／期末考', 3, 20], ['major', 'Major exam', '大型考試', 5, 30]];
+function planSettingsHTML() {
+  const Z = (en, zh) => (LANG === 'zh' ? zh : en), tg = local.targetAll || 90, wk = local.wkMin, tm = local.testMax, band = gradeBand();
+  const lim0 = ({ p12: 60, p34: 90, p56: 120, s: 150 })[band] || 120, lim = tm === 'none' ? null : Number(tm) > 0 ? Number(tm) : lim0, floor = Math.max(schoolMins(), wk ?? 0);
+  const sl = (id, min, max, step, v, unit, extra = '') => `<div class="ps-sl"><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${v}" ${extra}><output for="${id}" id="${id}V">${v}${unit}</output></div>`;
+  const card = (h, sub, body) => `<section class="card stack g10 ps-card"><b class="ps-h">${h}</b>${sub ? `<span class="muted ps-sub">${sub}</span>` : ''}${body}</section>`;
+  return card(Z('What marks are you aiming for?', '目標分數是多少？'), Z('Buddy calls a test Ready only when the low end of the expected mark reaches this.', '預計分數的下限達到這個目標，Buddy 才會說「準備好」。'),
+      sl('psT', 70, 100, 5, tg, '%') + `<div id="psSubj" class="ps-subj"></div>`)
+    + card(Z('How long can they study on a school day?', '上學日可以溫習多久？'), '', sl('psD', 10, 120, 5, schoolMins(), Z(' min', ' 分鐘')))
+    + card(Z('And at weekends?', '週末呢？'), '', `<label class="ps-same"><input type="checkbox" id="psWs" ${wk == null ? 'checked' : ''}> ${Z('Same as school days', '和上學日一樣')}</label>` + sl('psW', 0, 180, 5, wk ?? schoolMins(), Z(' min', ' 分鐘'), wk == null ? 'disabled' : ''))
+    + card(Z('Most they can do when a test is coming', '有測驗時最多可以溫習多久'), Z('Buddy’s own limit, used only on nights the child needs extra time. Never lower than the minutes above.', 'Buddy 自己的上限，只在需要額外時間的晚上使用。不會低於上面的時間。'),
+      `<label class="ps-same"><input type="checkbox" id="psLn" ${tm === 'none' ? 'checked' : ''}> ${Z('No limit', '不設上限')}</label>` + sl('psL', floor, 240, 5, Math.max(floor, lim ?? lim0), Z(' min', ' 分鐘'), tm === 'none' ? 'disabled' : ''))
+    + card(Z('How early should they be ready before a test?', '測驗前多少天要準備好？'), Z('Days before the test. After that comes final revision: mocks and fixing mistakes.', '測驗前的日數。之後是最後衝刺：模擬考試和改正錯題。'),
+      PLAN_TT.map(([k, en, zh, mn, mx]) => `<div class="ps-rd"><span>${Z(en, zh)}</span><button type="button" data-psrd="${k}|-1" aria-label="${Z('Fewer days', '減少')}">−</button><b id="psRd-${k}">${PR.readyDays(k, local.readyDays)}</b><button type="button" data-psrd="${k}|1" aria-label="${Z('More days', '增加')}">＋</button><small>${Z('days', '天')}</small></div>`).join(''))
+    + card(Z('Which subjects should Buddy plan?', 'Buddy 要安排哪些科目？'), Z('Buddy gives the weakest one more time by itself. Tests are always prepared.', 'Buddy 會自動給最弱的科目多些時間。測驗一定會準備。'), '<div id="psBooks" class="ps-books"></div>');
+}
+async function bindPlanSettings() {
+  if (!document.getElementById('psT')) return;
+  const Z = (en, zh) => (LANG === 'zh' ? zh : en), $ = (id) => document.getElementById(id), unit = Z(' min', ' 分鐘');
+  const fresh = () => { const t0 = dayStart(), md = (local.mdone || {})[t0]; if (local.mission && local.mission.d === t0 && !(md && md[0])) local.mission.v = 0; saveLocal(); }; // tonight's plan follows at once if nothing is done yet
+  const live = (id, unitS, set) => { const el = $(id); el.oninput = () => { $(id + 'V').textContent = el.value + unitS; }; el.onchange = () => { set(+el.value); fresh(); }; };
+  live('psT', '%', (v) => { local.targetAll = v; drawSubj(); });
+  const floorUp = () => { const f = Math.max(schoolMins(), local.wkMin ?? 0), L = $('psL'); L.min = f; if (+L.value < f) { L.value = f; $('psLV').textContent = f + unit; if (local.testMax !== 'none') local.testMax = f; } };
+  live('psD', unit, (v) => { local.dayMin = v; if (local.wkMin == null) { $('psW').value = v; $('psWV').textContent = v + unit; } floorUp(); });
+  live('psW', unit, (v) => { local.wkMin = v; floorUp(); });
+  $('psWs').onchange = (e) => { if (e.target.checked) { delete local.wkMin; $('psW').disabled = true; $('psW').value = schoolMins(); $('psWV').textContent = schoolMins() + unit; } else { local.wkMin = +$('psW').value; $('psW').disabled = false; } floorUp(); fresh(); };
+  live('psL', unit, (v) => { local.testMax = v; });
+  $('psLn').onchange = (e) => { if (e.target.checked) { local.testMax = 'none'; $('psL').disabled = true; } else { local.testMax = +$('psL').value; $('psL').disabled = false; } fresh(); };
+  document.querySelectorAll('[data-psrd]').forEach((b) => (b.onclick = () => { const [k, d] = b.dataset.psrd.split('|'), T = PLAN_TT.find((x) => x[0] === k), R = local.readyDays || (local.readyDays = {});
+    R[k] = Math.max(T[3], Math.min(T[4], PR.readyDays(k, local.readyDays) + +d)); $('psRd-' + k).textContent = R[k]; fresh(); }));
+  const books = (await getBooks()).filter((b) => !b.demo), subs = [...new Set(books.map((b) => b.subject).filter(Boolean))];
+  const drawSubj = () => { const el = $('psSubj'); if (!el) return; const T = local.target || {};
+    el.innerHTML = subs.length > 1 ? `<small class="muted">${Z('A different target for a subject (optional)', '個別科目的目標（可選）')}</small>` + subs.map((sj) => `<label class="ps-row"><span>${esc(subj(sj).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths'))}</span><select data-pst="${esc(sj)}"><option value="">${Z(`Same (${local.targetAll || 90}%)`, `一樣（${local.targetAll || 90}%）`)}</option>${[70, 75, 80, 85, 90, 95, 100].map((v) => `<option value="${v}" ${T[sj] === v ? 'selected' : ''}>${v}%</option>`).join('')}</select></label>`).join('') : '';
+    el.querySelectorAll('[data-pst]').forEach((sel) => (sel.onchange = () => { const T2 = local.target || (local.target = {}); if (sel.value) T2[sel.dataset.pst] = +sel.value; else delete T2[sel.dataset.pst]; fresh(); })); };
+  drawSubj();
+  const bk = $('psBooks'); if (bk) { const sn = (x) => subj(x).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths'); bk.innerHTML = books.map((b) => `<label class="ps-row"><span>${esc(books.filter((y) => y.subject === b.subject).length > 1 ? shortTitle(b.title) : sn(b.subject))}</span><input type="checkbox" data-psb="${esc(b.id)}" ${(local.planOff || {})[b.id] ? '' : 'checked'}></label>`).join('');
+    bk.querySelectorAll('[data-psb]').forEach((c) => (c.onchange = () => { const O = local.planOff || (local.planOff = {}); if (c.checked) delete O[c.dataset.psb]; else O[c.dataset.psb] = 1;
+      if (books.every((b) => O[b.id])) { delete O[c.dataset.psb]; c.checked = true; toast(Z('Keep at least one subject', '至少保留一科')); } fresh(); })); }
+}
 function renderSettings(sec) {
   const zh = LANG === 'zh';
   const opt = (k, label, sub) => `<button class="langopt ${LANG === k ? 'on' : ''}" data-lang="${k}" aria-pressed="${LANG === k}" data-raw><b lang="${{ zh: 'zh-HK', fr: 'fr', ja: 'ja' }[k] || 'en'}">${label}</b><span>${sub}</span></button>`;
@@ -5265,11 +5305,6 @@ function renderSettings(sec) {
     <section class="card stack g10" style="padding:16px">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><b style="font-size:16px">${PLT('My goals', '我的目標')}</b><button class="btn-sm quiet" id="sgoal">${PLT('Edit', '修改')}</button></div>
       <span class="muted" style="font-size:14px;line-height:1.5" id="sgoalTxt" data-raw>${esc(goalText())}</span>
-    </section>
-    <section class="card stack g10" style="padding:16px">
-      <b style="font-size:16px">${PLT('Daily study time', '每日學習時間')}</b>
-      <span class="muted" style="font-size:14px;line-height:1.5">${PLT('Buddy’s pick for each day fits in this time. Extra is always possible.', 'Buddy 每日的推介會配合這個時間。想多做隨時可以。')}</span>
-      <div class="re-capo" role="radiogroup" aria-label="${PLT('Daily study time', '每日學習時間')}">${[20, 30, 45, 60].map((m) => `<button type="button" role="radio" data-daymin="${m}" class="${baseMins() === m ? 'on' : ''}" aria-checked="${baseMins() === m}"><b>${PLT(`${m} min`, `${m} 分鐘`)}</b><small>${{ 20: PLT('A light day', '輕鬆'), 30: PLT('Most primary kids', '大部分小學生'), 45: PLT('Steady', '穩定'), 60: PLT('Exam weeks', '考試週') }[m]}</small></button>`).join('')}</div>
     </section>
     <section class="card stack g10" style="padding:16px">
       <b style="font-size:16px">${PLT('Study time reminder', '溫習時間提醒')}</b>
@@ -5342,6 +5377,7 @@ function renderSettings(sec) {
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-sm primary" id="sbackup">${BK('Save a backup file', '儲存備份檔案')}</button><label class="btn-sm" style="cursor:pointer">${BK('Restore from a file', '從檔案還原')}<input type="file" id="srestore" accept="application/json,.json" hidden></label></div>
     </section>
 `],
+    plan: [PLT('Buddy’s plan', 'Buddy 的計劃'), 'parent', planSettingsHTML()],
     help: [PLT('Help and feedback', '說明及意見'), 'help', helpHTML],
     privacy: [PLT('Privacy and data', '私隱及資料'), 'privacy', `    <section class="card stack g10" style="padding:16px">
       <b style="font-size:16px">${PLT('Privacy', '私隱')}</b>
@@ -5381,6 +5417,7 @@ function renderSettings(sec) {
       <div class="quick pr-q">
         ${tile('child', 'child', PLT('Your child', '你的孩子'), esc(sub.child))}
         ${tile('parents', 'parent', PLT('For parents', '家長專區'), sub.parents)}
+        ${tile('plan', 'parent', PLT('Buddy’s plan', 'Buddy 的計劃'), PLT('Target, time, tests', '目標、時間、測驗'))}
         ${starsOn() ? `<button class="qtile" data-sec="stars"><span class="atile" style="width:44px;height:44px;background:#FFE48A" aria-hidden="true">${starSVG(26)}</span><b>${PLT('Star shop', '星星商店')}</b><span>${PLT(`${starState().bal} stars`, `${starState().bal} 粒星 · 獎勵及徽章`)}</span></button>` : ''}
         ${tile('language', 'language', PLT('Language', '語言'), sub.language)}
         ${tile('backup', 'backup', BK('Backup', '備份'), sub.backup)}
@@ -5393,6 +5430,7 @@ function renderSettings(sec) {
     $app.querySelectorAll('[data-sec]').forEach((b) => (b.onclick = () => {
       const k = b.dataset.sec;
       if (k === 'parents') return openParent();
+      if (k === 'plan') return (async () => { if (local.pin && !(await askPin(PLT('Enter the parent PIN to change Buddy’s plan.', '輸入家長密碼以修改 Buddy 的計劃。')))) return; go({ name: 'settings', sec: 'plan' }); })();
       if (k === 'usage') return go({ name: 'usage' });
       if (k === 'stars') return go({ name: 'stars' });
       if (k === 'about') return go({ name: 'about' });
@@ -5402,7 +5440,7 @@ function renderSettings(sec) {
   $app.querySelectorAll('[data-lang]').forEach((b) => (b.onclick = () => { if (b.dataset.lang === LANG) return; setLang(b.dataset.lang); go({ name: 'settings', sec }); }));
   { const nm = document.getElementById('sname'); if (nm) nm.oninput = () => { local.name = nm.value.trim().slice(0, 30); saveLocal(); }; }
   { const u = document.getElementById('susage'); if (u) u.onclick = () => go({ name: 'usage' }); }
-  bindDevScenarios();
+  bindDevScenarios(); bindPlanSettings();
   { const d = document.getElementById('sdev'); if (d) d.onclick = async () => {
     const flip = () => { try { localStorage.setItem('pb.dev', DEV ? '0' : '1'); } catch (e) {} location.replace(location.pathname + location.search.replace(/[?&]dev=[01]\b/, '').replace(/^&/, '?') + location.hash); };
     if (DEV) return flip(); // switching off needs nothing
@@ -5713,7 +5751,10 @@ const zhVoice = () => (local.learner && (local.learner.zhLang === 'cmn' || (loca
 const gradeBand = () => { const g = gradeNow(); return !g ? '' : /^P[12]$/.test(g) ? 'p12' : /^P[34]$/.test(g) ? 'p34' : /^P[56]$/.test(g) ? 'p56' : /^S[123]$/.test(g) ? 's13' : 's46'; };
 // Primary or not: the child's grade when the parent has set it, otherwise a guess from their books.
 // how long a day's plan should take, in minutes (parents can change it in Settings)
-const baseMins = () => local.dayMin || (isPrimaryKid() ? 30 : 45); // the parent's own setting
+// 14 Dec 2026 (Settings stage): the doc's defaults by grade — P1–P2 20 · P3–P4 30 · P5–P6 45 · Secondary 60
+const schoolMins = () => local.dayMin || ({ p12: 20, p34: 30, p56: 45, s: 60 }[gradeBand()] || (isPrimaryKid() ? 30 : 45)); // a school day
+const isWeekend = (t = Date.now()) => [0, 6].includes(new Date(t).getDay());
+const baseMins = () => (isWeekend() && local.wkMin != null ? local.wkMin : schoolMins()); // the parent's own setting for today
 // 14 Dec 2026 (stage 4): "Add 15 min a night for 2 weeks" from a parent card goes on top, then ends by itself
 const boostMins = () => (local.dayAdd && local.dayAdd.until > Date.now() ? local.dayAdd.m || 0 : 0);
 const dayMins = () => baseMins() + boostMins();
@@ -8581,13 +8622,13 @@ function paceLine(P) { const Z = (en, zh) => (LANG === 'zh' ? zh : en);
 // mistakes and a quick check, not new work. If the ready date has passed with work still left, it keeps going until
 // the day before the test.
 function readyDateOf(q) {
-  const R = local.readyAt || (local.readyAt = {}), test = dayStart(testDay(q.x)), r = R[q.x.id];
-  if (r && r.test === test && r.tt === PR.typeOf(q.x)) return r.at;
+  const R = local.readyAt || (local.readyAt = {}), test = dayStart(testDay(q.x)), r = R[q.x.id], rd0 = PR.readyDays(PR.typeOf(q.x), local.readyDays);
+  if (r && r.test === test && r.tt === PR.typeOf(q.x) && (r.rd == null || r.rd === rd0)) return r.at; // 14 Dec: a new ready-by setting moves it
   // 13 Dec 2026 (tonight's plan doc): the ready-by date comes from the test type (quiz 2 days, unit test 4, term exam 8,
   // major exam 15 days before). A test added late: halfway to the test, at least 1 day before.
   const left = Math.max(0, Math.round((test - dayStart()) / DAY)), tt = PR.typeOf(q.x), rd = PR.readyDays(tt, local.readyDays);
   const at = test - (left > rd ? rd : Math.max(1, Math.floor(left / 2))) * DAY;
-  R[q.x.id] = { test, at, tt }; saveLocal(); return at;
+  R[q.x.id] = { test, at, tt, rd }; saveLocal(); return at;
 }
 async function tutorCal(tests) {
   const t0 = dayStart(), out = [];
@@ -11149,7 +11190,7 @@ async function parentCards(PCAL, books, name) {
   { const md = local.mdone || {}, ss = (local.sess || []).filter((x) => !x.dev), wk = Math.floor(t0 / (7 * DAY));
     const days = Object.keys(md).map(Number).filter((d) => d >= t0 - 7 * DAY && d < t0).map((d) => ({ done: md[d][0], total: md[d][1], mins: ss.filter((x) => dayStart(x.t) === d).reduce((a, x) => a + (x.min || 0), 0) }));
     const H = PR.habitOf(days, daily);
-    const why = H.stopsEarly ? PD(`${name} stops after about ${H.stopsAt} minutes most nights.`, `${name}大多在約 ${H.stopsAt} 分鐘後停下。`) : PD(`${name} works the full time, but the tasks take longer than planned.`, `${name}有用足時間，但題目比預計花更多時間。`), less = Math.max(10, baseMins() - 10);
+    const why = H.stopsEarly ? PD(`${name} stops after about ${H.stopsAt} minutes most nights.`, `${name}大多在約 ${H.stopsAt} 分鐘後停下。`) : PD(`${name} works the full time, but the tasks take longer than planned.`, `${name}有用足時間，但題目比預計花更多時間。`), less = Math.max(10, schoolMins() - 10);
     if (H.unfinished && !PC[`h5:${wk}`]) cards.push({ key: `h5:${wk}`, kind: 'h5', nt: PD(`Buddy now plans about ${less} min a night`, `Buddy 現在每晚安排約 ${less} 分鐘`),
       nd: PD(`${why} A plan ${name} can finish works better than one that is always left half done.`, `${why}能完成的計劃，比每晚只做一半更有效。`), t: PD(`${name} rarely finishes the plan`, `${name}很少完成計劃`),
       d: H.stopsEarly ? PD(`${name} stops after about ${H.stopsAt} minutes most nights. The plan is ${daily} minutes.`, `${name}大多在約 ${H.stopsAt} 分鐘後停下，計劃是 ${daily} 分鐘。`) : PD(`${name} works the full time, but the tasks take longer than Buddy planned (${H.nUnf} of the last 7 nights unfinished).`, `${name}有用足時間，但題目比預計花更多時間（過去 7 晚有 ${H.nUnf} 晚未完成）。`),
@@ -11210,11 +11251,35 @@ async function parentCardDo(c, v, pin, quiet) {
     msg = v === 'add' ? PD(`+${c.tot} min a night until the tests`, `考試前每晚 +${c.tot} 分鐘`) : v === 'wk' ? PD('Weekend sessions added', '已加週末時間') : ''; }
   else if (c.kind === 'cls') { if (v === 'add') { local.dayAdd = { m: 15, until: t0 + 14 * DAY }; msg = PD('+15 min a night for 2 weeks', '兩星期內每晚 +15 分鐘'); } }
   else if (c.kind === 'h4' || c.kind === 'h5') {
-    if (v === 'add' || v === 'more') { local.dayMin = baseMins() + 10; msg = PD(`Daily study time: ${baseMins()} min`, `每天溫習時間：${baseMins()} 分鐘`); }
-    else if (v === 'fewer') { local.dayMin = Math.max(10, baseMins() - 10); msg = PD(`Buddy will plan about ${baseMins()} min a night`, `Buddy 會每晚安排約 ${baseMins()} 分鐘`); } }
+    if (v === 'add' || v === 'more') { local.dayMin = schoolMins() + 10; msg = PD(`Daily study time: ${schoolMins()} min`, `每天溫習時間：${schoolMins()} 分鐘`); }
+    else if (v === 'fewer') { local.dayMin = Math.max(10, schoolMins() - 10); msg = PD(`Buddy will plan about ${schoolMins()} min a night`, `Buddy 會每晚安排約 ${schoolMins()} 分鐘`); } }
   PC[c.key] = { c: v, t: Date.now() };
   { const md = (local.mdone || {})[t0]; if (local.mission && local.mission.d === t0 && !(md && md[0])) local.mission.v = 0; } // nothing done yet today: tonight's plan uses the new time
   saveLocal(); if (msg && !quiet) toast(msg); return true;
+}
+// 14 Dec 2026 (Settings stage): the one-screen setup a tutor does first. Typed: the school (required) and the last report
+// card (optional); everything else shown as defaults the parent accepts with "Looks good" or changes. Stays until done.
+function planSetupHTML() {
+  if (local.planSet) return '';
+  const Z = (en, zh) => (LANG === 'zh' ? zh : en), wk = local.wkMin == null ? Z('same as school days', '和上學日一樣') : Z(`${local.wkMin} min`, `${local.wkMin} 分鐘`), mk = marksList().length;
+  const rows = [[Z('Target', '目標'), `${local.targetAll || 90}%`], [Z('School days', '上學日'), Z(`${schoolMins()} min`, `${schoolMins()} 分鐘`)], [Z('Weekends', '週末'), wk],
+    [Z('Ready by', '準備好'), Z(`${PR.readyDays('unit', local.readyDays)} days before a unit test, ${PR.readyDays('term', local.readyDays)} before a term exam`, `單元測驗前 ${PR.readyDays('unit', local.readyDays)} 天，期考前 ${PR.readyDays('term', local.readyDays)} 天`)],
+    [Z('Subjects', '科目'), Z('all their books', '所有課本')], [Z('Weekly report', '每週報告'), Z('Sunday', '星期日')]];
+  return `<section class="p3-card su5"><b class="pc4-t">${Z('Set up Buddy’s plan', '設定 Buddy 的計劃')}</b><p class="pc4-d">${Z('What a tutor asks first. One minute.', '補習老師第一件會問的事。一分鐘就完成。')}</p>
+    <label class="su5-l" for="suSchool">${Z('School', '學校')}</label><input id="suSchool" class="input" autocomplete="organization" value="${esc(local.school || '')}" placeholder="${Z('e.g. St. Paul’s Primary', '例如：聖保羅小學')}">
+    <button type="button" class="pc4-alt su5-mk" id="suMarks">${mk ? '✓ ' + Z('Report card added', '已加入成績表') : Z('＋ Last report card marks (optional)', '＋ 上次成績表分數（可選）')}</button>
+    <dl class="su5-d">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
+    <p class="pin-err" id="suErr" role="alert"></p>
+    <div class="pc4-b"><button type="button" class="pc4-main" id="suOk">${Z('Looks good', '沒問題')}</button><button type="button" class="pc4-alt" id="suCh">${Z('Change', '修改')}</button></div></section>`;
+}
+function bindSetupCard(pin) {
+  const ok = document.getElementById('suOk'); if (!ok) return;
+  const Z = (en, zh) => (LANG === 'zh' ? zh : en), sc = document.getElementById('suSchool');
+  sc.oninput = () => { local.school = sc.value.trim().slice(0, 80); saveLocal(); };
+  document.getElementById('suMarks').onclick = () => marksScreen();
+  document.getElementById('suCh').onclick = async () => { if (!(await pin())) return; go({ name: 'settings', sec: 'plan' }); };
+  ok.onclick = () => { if (!local.school) { document.getElementById('suErr').textContent = Z('Type the school name: Buddy teaches and tests the way that school does.', '請輸入學校名稱：Buddy 會按該校的方式教和考。'); return sc.focus(); }
+    local.planSet = Date.now(); saveLocal(); toast(Z('Buddy’s plan is set', 'Buddy 的計劃已設定')); renderParent(); };
 }
 async function renderParent() {
   const subj_ = (x) => subjectName(x, LANG);
@@ -11325,7 +11390,7 @@ async function renderParent() {
       <button class="linkbtn pd-new" id="plNew">${PD('Make a new link (the old one stops working)', '製作新連結（舊連結會失效）')}</button>` : `<button class="p3-fix" id="plGet">${PD('Get the link', '取得連結')}</button>`) : ''}</section>`;
   const setCard = `<section class="p3-card">${PH('⚙️', PD('Settings', '設定'), `<span class="pd-lk">🔒 ${PD('PIN to change', '修改需密碼')}</span>`)}
     <div class="p3-row"><span class="p3-t"><b>${PD('Homework helper', '功課小幫手')}</b><small>${PD('Hints and step-by-step help, never the answer to copy', '提示和逐步引導，不會給答案照抄')}${hwOn() ? ` · ${hwN ? PD(`used ${hwN}× this week`, `本週用了 ${hwN} 次`) : PD('not used this week', '本週未有使用')}` : ''}</small></span><button class="switch ${hwOn() ? 'on' : ''}" id="pdHwSw" role="switch" aria-checked="${hwOn()}" aria-label="${PD('Allow the homework helper', '允許使用功課小幫手')}"><i></i></button></div>
-    <div class="p3-row"><span class="p3-t"><b>${PD('Daily study time', '每日學習時間')}</b><small>${PD('Buddy plans each day to fit this', 'Buddy 會按這個時間安排每天的計劃')}</small></span><span class="pd-mins">${[20, 30, 45, 60].map((m) => `<button class="${baseMins() === m ? 'on' : ''}" data-pdmin="${m}">${m}</button>`).join('')}</span></div>
+    <div class="p3-row"><span class="p3-t"><b>${PD('Daily study time', '每日學習時間')}</b><small>${PD('Buddy plans each day to fit this', 'Buddy 會按這個時間安排每天的計劃')}</small></span><span class="pd-mins">${[20, 30, 45, 60].map((m) => `<button class="${schoolMins() === m ? 'on' : ''}" data-pdmin="${m}">${m}</button>`).join('')}</span></div>
     ${starsOn() ? `<button class="p3-row p3-btn" id="pdStars"><span class="p3-t"><b>${PD('Stars and rewards', '星星與獎勵')}</b><small>${PD('Change rewards · approve them with the PIN', '修改獎勵 · 用密碼批准')}</small></span><i class="pd-chev">›</i></button>` : ''}
     <button class="p3-row p3-btn" id="pdBackup"><span class="p3-t"><b>${PD('Backup', '備份')}</b><small>${local.backupAt ? PD(`Last backup ${agoWords(local.backupAt)}`, `上次備份：${agoWords(local.backupAt)}`) : PD('No backup yet', '仍未備份')}</small></span><i class="pd-chev">›</i></button>
     <button class="p3-row p3-btn" id="pdData"><span class="p3-t"><b>${PD('Privacy and data', '私隱及資料')}</b><small>${PD('What’s kept, delete everything', '保存了甚麼、刪除所有資料')}</small></span><i class="pd-chev">›</i></button></section>`;
@@ -11333,15 +11398,16 @@ async function renderParent() {
   ${backTop({ name: 'progress' }, 'Progress')}
   <main class="pad stack g14 parentpage pd2" data-view="parent" data-raw style="flex:1">
     <div class="pd2-top"><h1 class="pagetitle" style="margin:0">${PD(`${esc(name)}’s week`, `${esc(name)}的一星期`)}</h1><span class="muted">${gradeNow() ? esc(gradeName(gradeNow())) + ' · ' : ''}${new Date(wk + DAY).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' })} – ${new Date(t0).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' })}</span></div>
-    <div class="p3">${parentNotesHTML()}${weekCard2}<div class="p3-cols"><div>${linkCard}${attCard}${resultsCard}${workCard}${testsCard2}</div><div>${habitCard}${setCard}</div></div></div>
+    <div class="p3">${planSetupHTML()}${parentNotesHTML()}${weekCard2}<div class="p3-cols"><div>${linkCard}${attCard}${resultsCard}${workCard}${testsCard2}</div><div>${habitCard}${setCard}</div></div></div>
   </main>`;
   document.getElementById('pdReport').onclick = () => reportDialog();
+  bindSetupCard(pdPin);
   $app.querySelectorAll('[data-pn]').forEach((b) => (b.onclick = async () => { const [t, v] = b.dataset.pn.split('|'); if (await parentNoteDo(t, v, pdPin)) renderParent(); }));
   { const sh = document.getElementById('wkShare'), cp = document.getElementById('wkCopy');
     if (sh) sh.onclick = async () => { if (navigator.share) { try { await navigator.share({ text: weekMsg }); return; } catch (e) { if (e && e.name === 'AbortError') return; } } window.open('https://wa.me/?text=' + encodeURIComponent(weekMsg), '_blank'); };
     if (cp) cp.onclick = async () => { try { await navigator.clipboard.writeText(weekMsg); toast(PD('Copied', '已複製')); } catch (e) { toast(PD('Couldn’t copy', '無法複製')); } }; }
   { const sw = document.getElementById('pdHwSw'); if (sw) sw.onclick = async () => { if (!(await pdPin())) return; local.hwOff = hwOn(); saveLocal(); toast(hwOn() ? PD('Homework helper is on', '功課小幫手已開啟') : PD('Homework helper is off', '功課小幫手已關閉')); go({ name: 'parent' }); }; }
-  $app.querySelectorAll('[data-pdmin]').forEach((b) => (b.onclick = async () => { if (+b.dataset.pdmin === baseMins()) return; if (!(await pdPin())) return; local.dayMin = +b.dataset.pdmin; saveLocal(); toast(PD(`Buddy’s plan will fit in ${b.dataset.pdmin} minutes a day`, `Buddy 的計劃會配合每日 ${b.dataset.pdmin} 分鐘`)); go({ name: 'parent' }); }));
+  $app.querySelectorAll('[data-pdmin]').forEach((b) => (b.onclick = async () => { if (+b.dataset.pdmin === schoolMins()) return; if (!(await pdPin())) return; local.dayMin = +b.dataset.pdmin; saveLocal(); toast(PD(`Buddy’s plan will fit in ${b.dataset.pdmin} minutes a day`, `Buddy 的計劃會配合每日 ${b.dataset.pdmin} 分鐘`)); go({ name: 'parent' }); }));
   { const b = document.getElementById('pdStars'); if (b) b.onclick = async () => { if (!(await pdPin())) return; go({ name: 'stars' }); setTimeout(() => renderStars(true), 50); }; }
   { const b = document.getElementById('pdBackup'); if (b) b.onclick = () => go({ name: 'settings', sec: 'backup' }); }
   { const b = document.getElementById('pdData'); if (b) b.onclick = () => go({ name: 'settings', sec: 'privacy' }); }
@@ -14521,8 +14587,9 @@ setTimeout(() => { try { if (window.PB_DB_BLOCKED) toast(PT('Close any other Pre
 if (DEV) window.__pbLearn = (b, u) => { local.learned = local.learned || {}; local.learned[`${b}:${u}`] = Date.now(); saveLocal(); };
 // DEV only: the scenario matrix test (test/matrix.py) sets up tests and reads back tonight's plan without reloading
 if (DEV) window.__pbLocal = (k) => JSON.parse(JSON.stringify(local[k] ?? null));
+if (DEV) window.__pbSet = (o) => { Object.assign(local, o); saveLocal(); };
 if (DEV) window.__pbScen = async (cfg) => {
-  local.sched = cfg.tests || []; local.tstat = {}; local.tAdd = {}; local.pcard = {}; local.pnotes = []; delete local.dayAdd; if (cfg.local) Object.assign(local, cfg.local); local.devScen = cfg.dev || null; local.inClass = cfg.inClass ? Object.fromEntries(Object.entries(cfg.inClass).map(([b, u]) => [b, { u, t: Date.now() }])) : {}; delete local.mission; saveLocal();
+  local.sched = cfg.tests || []; local.tstat = {}; local.tAdd = {}; local.pcard = {}; local.pnotes = []; delete local.dayAdd; if (cfg.local) { Object.assign(local, cfg.local); Object.keys(cfg.local).forEach((k) => { if (cfg.local[k] === null) delete local[k]; }); } local.devScen = cfg.dev || null; local.inClass = cfg.inClass ? Object.fromEntries(Object.entries(cfg.inClass).map(([b, u]) => [b, { u, t: Date.now() }])) : {}; delete local.mission; saveLocal();
   if (view.name !== 'home') await go({ name: 'home' }); else await renderHome();
   await new Promise((r) => setTimeout(r, 150));
   const out = { steps: (local.mission && local.mission.steps) || [], cards: [...document.querySelectorAll('.tqc, .tdc')].map((x) => x.innerText), cal: window.__pbCal };
