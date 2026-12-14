@@ -3645,7 +3645,8 @@ async function renderHome() {
   //  · Getting ahead: the rest of the evening (and every evening with no test): the chapter the class is on, then the
   //    weakest chapters so far, then the next new chapter, in every subject.
   // Other subjects keep at least one task a night unless the tests need every minute; then the plan says so.
-  const CAL = await tutorCal(tests).catch((e) => { console.warn(e); return null; });
+  let CAL = await tutorCal(tests).catch((e) => { console.warn(e); return null; });
+  if (await autoAdjust(CAL).catch(() => false)) CAL = await tutorCal(tests).catch(() => null); // stage 4: Buddy adds time itself and tells the parent
   if (DEV) window.__pbCal = CAL ? { tests: CAL.tests.map((T) => ({ id: T.q.x.id, tt: T.tt, stage: T.stage, status: T.status, mins: T.mins, night: T.night, limit: T.limit })), testOnly: CAL.testOnly, total: CAL.total } : null;
   renderHome.cal = CAL; // for the test plan sheet
   // 14 Dec 2026 (stage 3): the confidence message (true facts only) for a test tomorrow and a test today
@@ -8609,7 +8610,7 @@ async function tutorCal(tests) {
     const TN = PR.tonight(stage, work, dv && dv.need != null ? dv.need : need, daily, limit, tt);
     if (dv && dv.range) range = dv.range;
     const mins = TN.test;
-    out.push({ q, tasks, W, readyAt, test, toReady, toTest, mode, days, mins, chs, tt, stage, status, work, need, limit, add, extra, nightsLeft, wkN, kept: !!TA.keep, range, target, night: TN.night, mocks });
+    out.push({ q, tasks, W, readyAt, test, toReady, toTest, mode, days, mins, chs, tt, stage, status, work, need, limit, add, extra, nightsLeft, wkN, kept: !!TA.keep, raw: FIT.status, range, target, night: TN.night, mocks });
   }
   // 14 Dec 2026 (Philip's 3 tests): the test-time limit is for the whole night, not for each test. Share it out in the
   // doc's order: a test on its day before or in final revision first, then the bigger test type, then the one needing most.
@@ -11091,14 +11092,16 @@ async function parentCards(PCAL, books, name) {
   const sj = (T) => subjectName(T.q.book.subject, LANG).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths');
   const T_ = PCAL ? PCAL.tests : [], sq = PCAL && PCAL.over ? PCAL.squeezed : [];
   const sig = (T) => `${T.add || 0}`;
-  // M6: several tests and not enough night for all of them
+  // M6: several tests and not enough night for all of them (the time the night is short goes to the test that gets squeezed out)
   if (sq.length >= 2) {
     const ids = sq.map((T) => T.q.x.id).join(','), key = `m6:${ids}:${sq.map(sig).join(',')}`;
     if (!PC[key] && !PC[`m6:${ids}:keep`]) {
-      const per = sq.map((T, i) => (T.status === 'far' && T.extra && T.extra <= 60 ? T.extra : 0) + (i === 0 ? PCAL.over : 0)), tot = Math.ceil(per.reduce((a, b) => a + b, 0) / 5) * 5;
+      const per = sq.map((T, i) => (T.status === 'far' && T.extra && T.extra <= 60 ? T.extra : 0) + (i === sq.length - 1 ? PCAL.over : 0)), tot = Math.ceil(per.reduce((a, b) => a + b, 0) / 5) * 5;
       const names = sq.map((T) => `${sj(T)} (${dt(T.test)})`), first = sq[0];
       const wk = sq.some((T) => T.wkN > 0);
       cards.push({ key, ids, kind: 'm6', per, tot, nl: sq.map((T) => [T.nightsLeft, T.wkN]),
+        nt: PD(`Buddy added ${tot} min a night until ${dt(sq[sq.length - 1].test)}`, `Buddy 在 ${dt(sq[sq.length - 1].test)} 前每晚加了 ${tot} 分鐘`),
+        nd: PD(`${names.slice(0, -1).join(', ')} and ${names[names.length - 1]} ${sq.length === 2 ? 'both' : 'all'} needed more time. Buddy does ${sj(first)} first, as it comes first.`, `${names.join('、')} 都需要更多時間。Buddy 會先準備最先考的${sj(first)}。`),
         t: PD(`${names.slice(0, -1).join(', ')} and ${names[names.length - 1]} ${sq.length === 2 ? 'both' : 'all'} need more time`, `${names.join('、')} 都需要更多時間`),
         d: PD(`Buddy is doing ${sj(first)} first, as it comes first. About ${tot} more minutes a night would cover ${sq.length === 2 ? 'both' : 'all of them'}.`, `Buddy 先準備${sj(first)}，因為它最先考。每晚多約 ${tot} 分鐘就足夠應付${sq.length === 2 ? '兩個' : '全部'}測驗。`),
         b: [['add', PD(`Add ${tot} min a night`, `每晚加 ${tot} 分鐘`)], ...(wk ? [['wk', PD('Add time at weekends', '加週末時間')]] : []), ['keep', PD('Keep as is', '維持不變')]] });
@@ -11109,8 +11112,10 @@ async function parentCards(PCAL, books, name) {
     if (T.status !== 'far' || T.tt === 'quiz' || (sq.length >= 2 && sq.includes(T))) continue;
     const id = T.q.x.id, key = `far:${id}:${sig(T)}`; if (PC[key] || PC[`far:${id}:keep`]) continue;
     // more time only helps when minutes are the problem; too few nights for every chapter test and mock is not fixed by minutes
-    const x = T.extra && T.extra <= 60 ? Math.max(10, T.extra) : 0;
+    const x = T.extra && T.extra <= 60 && (((local.tAdd || {})[id] || {}).m || 0) < 60 ? Math.max(10, T.extra) : 0; // Buddy adds at most 60 a night for a test
     cards.push({ key, id, kind: 'far', x, T,
+      nt: x ? PD(`Buddy added ${x} min a night for ${sj(T)} (${dt(T.test)})`, `Buddy 為${sj(T)}（${dt(T.test)}）每晚加了 ${x} 分鐘`) : PD(`${name} is far behind for ${sj(T)} (${dt(T.test)})`, `${name}的${sj(T)}（${dt(T.test)}）進度遠遠落後`),
+      nd: x ? PD(`${name} was far behind. The extra time stays until the test.`, `${name}進度遠遠落後。考試前每晚都會有這段額外時間。`) : PD(`There aren’t enough nights left for every step, even with more time each night. Buddy is doing the most important work first, at the most time for a test night, and keeps going until the test.`, `即使每晚加時間，餘下的晚數也不夠做完所有步驟。Buddy 會用考試前的最長時間，先做最重要的部分，一直準備到考試。`),
       t: PD(`${name} needs more time for ${sj(T)} (${dt(T.test)})`, `${name}需要更多時間準備${sj(T)}（${dt(T.test)}）`),
       d: x ? PD(`About ${x} more minutes a night until the test.`, `考試前每晚多約 ${x} 分鐘。`) : PD(`There aren’t enough nights left for every step, even with more time each night. Buddy is doing the most important work first, at the most time for a test night, and keeps going until the test.`, `即使每晚加時間，餘下的晚數也不夠做完所有步驟。Buddy 會用考試前的最長時間，先做最重要的部分，一直準備到考試。`),
       b: x ? [['add', PD(`Add ${x} min a night`, `每晚加 ${x} 分鐘`)], ...(T.wkN > 0 ? [['wk', PD(`Add ${PR.weekendShare(x, T.nightsLeft, T.wkN)} min at weekends`, `週末加 ${PR.weekendShare(x, T.nightsLeft, T.wkN)} 分鐘`)]] : []), ['keep', PD('Keep as is', '維持不變')]] : [['keep', PD('OK, got it', '明白')]] });
@@ -11123,7 +11128,9 @@ async function parentCards(PCAL, books, name) {
     const key = `cls:${b.id}`, pc = PC[key];
     if (behindN >= 2 && !(pc && t0 - pc.t < 14 * DAY) && !boostMins()) {
       const s0 = subjectName(b.subject, LANG).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths');
-      cards.push({ key, kind: 'cls', t: PD(`${name} is ${behindN} chapters behind class in ${s0}`, `${name}的${s0}比班上進度落後 ${behindN} 章`),
+      cards.push({ key, kind: 'cls', nt: PD('Buddy added 15 min a night for 2 weeks', 'Buddy 在兩星期內每晚加了 15 分鐘'),
+        nd: PD(`${name} is ${behindN} chapters behind class in ${s0}. Buddy catches up one chapter at a time, oldest first.`, `${name}的${s0}比班上進度落後 ${behindN} 章。Buddy 會由最舊的一章開始，一章一章追上。`),
+        t: PD(`${name} is ${behindN} chapters behind class in ${s0}`, `${name}的${s0}比班上進度落後 ${behindN} 章`),
         d: PD('Buddy is catching up one chapter at a time, oldest first. A little more time each night closes the gap faster.', 'Buddy 會由最舊的一章開始，一章一章追上。每晚多一點時間，能更快追上。'),
         b: [['add', PD('Add 15 min a night for 2 weeks', '兩星期內每晚加 15 分鐘')], ['keep', PD('Keep as is', '維持不變')]] });
     }
@@ -11132,18 +11139,53 @@ async function parentCards(PCAL, books, name) {
   { const md = local.mdone || {}, ss = (local.sess || []).filter((x) => !x.dev), wk = Math.floor(t0 / (7 * DAY));
     const days = Object.keys(md).map(Number).filter((d) => d >= t0 - 7 * DAY && d < t0).map((d) => ({ done: md[d][0], total: md[d][1], mins: ss.filter((x) => dayStart(x.t) === d).reduce((a, x) => a + (x.min || 0), 0) }));
     const H = PR.habitOf(days, daily);
-    if (H.unfinished && !PC[`h5:${wk}`]) cards.push({ key: `h5:${wk}`, kind: 'h5', t: PD(`${name} rarely finishes the plan`, `${name}很少完成計劃`),
+    const why = H.stopsEarly ? PD(`${name} stops after about ${H.stopsAt} minutes most nights.`, `${name}大多在約 ${H.stopsAt} 分鐘後停下。`) : PD(`${name} works the full time, but the tasks take longer than planned.`, `${name}有用足時間，但題目比預計花更多時間。`), less = Math.max(10, baseMins() - 10);
+    if (H.unfinished && !PC[`h5:${wk}`]) cards.push({ key: `h5:${wk}`, kind: 'h5', nt: PD(`Buddy now plans about ${less} min a night`, `Buddy 現在每晚安排約 ${less} 分鐘`),
+      nd: PD(`${why} A plan ${name} can finish works better than one that is always left half done.`, `${why}能完成的計劃，比每晚只做一半更有效。`), t: PD(`${name} rarely finishes the plan`, `${name}很少完成計劃`),
       d: H.stopsEarly ? PD(`${name} stops after about ${H.stopsAt} minutes most nights. The plan is ${daily} minutes.`, `${name}大多在約 ${H.stopsAt} 分鐘後停下，計劃是 ${daily} 分鐘。`) : PD(`${name} works the full time, but the tasks take longer than Buddy planned (${H.nUnf} of the last 7 nights unfinished).`, `${name}有用足時間，但題目比預計花更多時間（過去 7 晚有 ${H.nUnf} 晚未完成）。`),
       b: [['more', PD('Add more time', '加時間')], ['fewer', PD('Fewer tasks a night', '每晚少一點任務')], ['keep', PD('Keep the plan', '維持計劃')]] });
-    else if (H.early && !PC[`h4:${wk}`]) cards.push({ key: `h4:${wk}`, kind: 'h4', t: PD(`${name} finishes early most nights`, `${name}大多提早完成`),
+    else if (H.early && !PC[`h4:${wk}`]) cards.push({ key: `h4:${wk}`, kind: 'h4', nt: PD('Buddy added 10 min a night', 'Buddy 每晚加了 10 分鐘'),
+      nd: PD(`${name} finished the whole plan early on ${H.nEarly} of the last 7 nights.`, `過去 7 晚有 ${H.nEarly} 晚提早完成整個計劃。`), t: PD(`${name} finishes early most nights`, `${name}大多提早完成`),
       d: PD(`The whole plan was done in well under ${daily} minutes on ${H.nEarly} of the last 7 nights.`, `過去 7 晚有 ${H.nEarly} 晚很快就完成整個計劃（少於 ${daily} 分鐘）。`),
       b: [['add', PD('Add 10 min a night', '每晚加 10 分鐘')], ['keep', PD('Keep as is', '維持不變')]] }); }
   return cards;
 }
+// 14 Dec 2026 (Philip: "I paid the tutor so that he can handle it"): Buddy makes the change itself, the way a tutor would,
+// and the parent page tells the parent what it did, with Undo. Nothing waits for a tap.
+async function autoAdjust(CAL) {
+  if (!CAL) return false;
+  const cards = await parentCards(CAL, await getBooks(), (local.name || '').trim() || PD('Your child', '你的孩子')).catch((e) => { console.error(e); return []; });
+  if (!cards.length) return false;
+  const notes = local.pnotes || (local.pnotes = []);
+  for (const c of cards) {
+    if (notes.some((n) => n.t >= dayStart() && ((c.id && n.id === c.id) || (c.ids && n.ids === c.ids) || n.kind === c.kind && !c.id && !c.ids))) continue; // one change a day each
+    const ids = c.kind === 'far' ? [c.id] : c.kind === 'm6' ? c.ids.split(',') : [];
+    const undo = { tAdd: Object.fromEntries(ids.map((id) => [id, JSON.parse(JSON.stringify((local.tAdd || {})[id] || null))])), dayMin: local.dayMin ?? null, dayAdd: local.dayAdd ? { ...local.dayAdd } : null, ids };
+    const v = c.kind === 'h5' ? 'fewer' : c.b[0][0];
+    await parentCardDo(c, v, async () => true, true);
+    notes.push({ key: c.key, kind: c.kind, id: c.id || '', ids: c.ids || '', t: Date.now(), nt: c.nt, nd: c.nd, undo: v === 'keep' ? null : undo });
+  }
+  local.pnotes = notes.filter((n) => Date.now() - n.t < 7 * DAY).slice(-8); saveLocal(); return notes.some((n) => n.t >= Date.now() - 5000);
+}
+const liveNotes = () => (local.pnotes || []).filter((n) => !n.gone && Date.now() - n.t < 7 * DAY).reverse();
+function parentNotesHTML() {
+  return liveNotes().map((n) => `<section class="p3-card pc4"><b class="pc4-t">${esc(n.nt)}</b><p class="pc4-d">${esc(n.nd)}</p><div class="pc4-b pc4-row">${n.undo ? `<button type="button" class="pc4-alt" data-pn="${n.t}|undo">${PD('Undo', '取消')}</button>` : ''}<button type="button" class="pc4-alt" data-pn="${n.t}|ok">${PD('Got it', '明白')}</button></div></section>`).join('');
+}
+async function parentNoteDo(t, v, pin) {
+  const n = (local.pnotes || []).find((x) => String(x.t) === String(t)); if (!n) return false;
+  if (v === 'undo') { if (!(await pin())) return false; const U = n.undo, TA = local.tAdd || (local.tAdd = {}), PC = local.pcard || (local.pcard = {});
+    if (n.kind === 'far' || n.kind === 'm6') { U.ids.forEach((id) => { if (U.tAdd[id]) TA[id] = U.tAdd[id]; else delete TA[id]; (TA[id] || (TA[id] = {})).keep = 1; });
+      if (n.kind === 'far') PC[`far:${n.id}:keep`] = { t: Date.now() }; else PC[`m6:${n.ids}:keep`] = { t: Date.now() }; }
+    if (n.kind === 'cls') { if (U.dayAdd) local.dayAdd = U.dayAdd; else delete local.dayAdd; }
+    if (n.kind === 'h4' || n.kind === 'h5') { if (U.dayMin == null) delete local.dayMin; else local.dayMin = U.dayMin; }
+    { const t0 = dayStart(), md = (local.mdone || {})[t0]; if (local.mission && local.mission.d === t0 && !(md && md[0])) local.mission.v = 0; }
+    toast(PD('Undone', '已取消')); }
+  n.gone = 1; saveLocal(); return true;
+}
 function parentCardsHTML(cards) {
   return cards.map((c, i) => `<section class="p3-card pc4"><b class="pc4-t">${esc(c.t)}</b><p class="pc4-d">${esc(c.d)}</p><div class="pc4-b">${c.b.map(([v, l], k) => `<button type="button" class="${k === 0 ? 'pc4-main' : 'pc4-alt'}" data-pc4="${i}|${v}">${esc(l)}</button>`).join('')}</div></section>`).join('');
 }
-async function parentCardDo(c, v, pin) {
+async function parentCardDo(c, v, pin, quiet) {
   const PC = local.pcard || (local.pcard = {}), TA = local.tAdd || (local.tAdd = {}), t0 = dayStart(), on = (id) => TA[id] || (TA[id] = {});
   if (v !== 'keep' && !(await pin())) return false;
   let msg = '';
@@ -11162,7 +11204,7 @@ async function parentCardDo(c, v, pin) {
     else if (v === 'fewer') { local.dayMin = Math.max(10, baseMins() - 10); msg = PD(`Buddy will plan about ${baseMins()} min a night`, `Buddy 會每晚安排約 ${baseMins()} 分鐘`); } }
   PC[c.key] = { c: v, t: Date.now() };
   { const md = (local.mdone || {})[t0]; if (local.mission && local.mission.d === t0 && !(md && md[0])) local.mission.v = 0; } // nothing done yet today: tonight's plan uses the new time
-  saveLocal(); if (msg) toast(msg); return true;
+  saveLocal(); if (msg && !quiet) toast(msg); return true;
 }
 async function renderParent() {
   const subj_ = (x) => subjectName(x, LANG);
@@ -11208,15 +11250,15 @@ async function renderParent() {
   let tip = '';
   const tPace = {}; for (const p of tests) tPace[p.x.id] = await testPace(p);
   // 13 Dec 2026 (tonight's plan doc): each test's stage and honest status (the parent sees it; the child's page stays encouraging)
-  const PCAL = await tutorCal({ steps: tests }).catch(() => null), calOf = (p) => (PCAL ? PCAL.tests.find((T) => T.q.x.id === p.x.id) : null);
-  const PCARDS = await parentCards(PCAL, books, (local.name || '').trim() || PD('Your child', '你的孩子')).catch((e) => { console.error(e); return []; });
+  let PCAL = await tutorCal({ steps: tests }).catch(() => null); if (await autoAdjust(PCAL).catch(() => false)) PCAL = await tutorCal({ steps: tests }).catch(() => null);
+  const calOf = (p) => (PCAL ? PCAL.tests.find((T) => T.q.x.id === p.x.id) : null), NOTES = liveNotes();
   for (const p of tests) { const when = new Date(testDay(p.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' }), P = tPace[p.x.id];
     if (p.ready != null) lines.push(PD(`• ${p.x.name} (${when}): ${p.ready}% ready now`, `• ${p.x.name}（${when}）：現在準備 ${p.ready}%`) + (P && P.total ? ` · ${paceLine(P)}` : ''));
     if (!tip && p.book) { const m = await bookMastery(p.book), ids = new Set((p.units || []).map((u) => u.id)); const w = m.chapters.filter((c) => ids.has(c.unit.id) && c.done).sort((a, b) => a.pct - b.pct)[0];
       if (w) tip = PD(`At home: ask ${kid} to explain “${shortTitle(w.unit.title)}” to you in their own words. Explaining it is the best check.`, `在家：請${kid}用自己的話向你解釋「${shortTitle(w.unit.title)}」。能解釋到，才是真正明白。`); } }
   if (wkMiss) lines.push(PD(`• ${wkMiss} mistake${wkMiss > 1 ? 's' : ''} this week${careless ? `, ${careless} of them careless (knew it, slipped)` : ''}`, `• 本週 ${wkMiss} 題錯題${careless ? `，其中 ${careless} 題是粗心（識但做錯）` : ''}`));
   if (tip) lines.push(tip);
-  if (PCARDS.length) lines.push('', PD('Needs a decision:', '需要你決定：'), ...PCARDS.map((c) => `• ${c.t}`)); // stage 4: the cards are in the week's summary too
+  if (NOTES.length) lines.push('', PD('What Buddy changed:', 'Buddy 作出的調整：'), ...NOTES.map((n) => `• ${n.nt}`)); // stage 4: Buddy's changes are in the week's summary too
   const weekMsg = lines.join('\n');
   const weekCard = `<section class="rp-card wk-msg"><div class="rp-card-head"><h2>${pIcon('send', 18)} ${PD('This week, in one message', '本週一覽')}</h2><span>${PD('like a tutor’s update', '像補習老師的匯報')}</span></div>
     <pre class="wk-pre">${esc(weekMsg)}</pre><div class="row g8"><button class="btn-sm" id="wkShare">${pIcon('send', 16)} ${PD('Send on WhatsApp', '用 WhatsApp 傳送')}</button><button class="btn-sm quiet" id="wkCopy">${PD('Copy', '複製')}</button></div></section>`;
@@ -11238,7 +11280,7 @@ async function renderParent() {
   // needs attention: only real issues, each with what to do
   const quiet = last ? Math.floor((t0 - dayStart(last)) / DAY) : null, rushed = (local.stars && local.stars.rushedQ) || 0;
   const att = [];
-  for (const p of behind.filter((p) => !PCARDS.some((c) => c.id === p.x.id || (c.ids || '').split(',').includes(p.x.id)) && tPace[p.x.id]).slice(0, 2)) { const P = tPace[p.x.id]; att.push([PD(`${p.x.name} is behind`, `「${p.x.name}」進度落後`), (P.need <= 90 ? PD(`${new Date(testDay(p.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })} · ${p.ready}% ready. About ${minWords(P.need)} a day catches up.`, `${new Date(testDay(p.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })} · 準備 ${p.ready}%。每天約 ${minWords(P.need)} 可追上。`) : PD(`${new Date(testDay(p.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })} · ${p.ready}% ready. Every session counts now; Today’s plan puts it first.`, `${new Date(testDay(p.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })} · 準備 ${p.ready}%。每次練習都重要，今日計劃以它為先。`))]); }
+  for (const p of behind.filter((p) => !NOTES.some((c) => c.id === p.x.id || (c.ids || '').split(',').includes(p.x.id)) && tPace[p.x.id]).slice(0, 2)) { const P = tPace[p.x.id]; att.push([PD(`${p.x.name} is behind`, `「${p.x.name}」進度落後`), (P.need <= 90 ? PD(`${new Date(testDay(p.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })} · ${p.ready}% ready. About ${minWords(P.need)} a day catches up.`, `${new Date(testDay(p.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })} · 準備 ${p.ready}%。每天約 ${minWords(P.need)} 可追上。`) : PD(`${new Date(testDay(p.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })} · ${p.ready}% ready. Every session counts now; Today’s plan puts it first.`, `${new Date(testDay(p.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })} · 準備 ${p.ready}%。每次練習都重要，今日計劃以它為先。`))]); }
   for (const b of books.filter((x) => !x.demo)) { const m = await bookMastery(b).catch(() => null);
     for (const c of (m ? m.chapters : []).filter((c) => c.stuck).slice(0, 2)) att.push([PD(`${shortTitle(c.unit.title)} needs some help`, `「${shortTitle(c.unit.title)}」需要幫忙`),
       PD(`Practice scores have stayed around ${Math.round(100 * c.pracAcc)}% after several extra sets. A few minutes going through the topic together, or a word with the teacher, will help more than more sets.`, `多做了幾組練習，分數仍停在約 ${Math.round(100 * c.pracAcc)}%。和孩子一起看一看這個課題，或問問老師，會比再做練習更有幫助。`)]); }
@@ -11252,7 +11294,7 @@ async function renderParent() {
     return `<div class="p3-row"><span class="p3-t"><b>${LANG === 'zh' ? z : e}</b><small>${PD('School marks', '學校成績')}</small></span><span class="pd-mk">${a1 != null ? `${a0} → <b>${a1}</b>` : `<b>${a0}</b>`}</span>${a1 != null && a1 !== a0 ? `<em class="p3-pill ${a1 > a0 ? 's' : 'r'}">${a1 > a0 ? '▲' : '▼'} ${Math.abs(a1 - a0)}</em>` : ''}</div>`; }).join('') : '';
   const workCard = `<section class="p3-card">${PH('🏫', PD('Is it working?', '有沒有成效？'))}${mkRows || `<p class="p3-sub">${PD('Add your child’s school marks from before PrepBuddy, then the next results. You’ll see, subject by subject, whether practice is paying off.', '輸入孩子使用 PrepBuddy 前的學校成績，以及之後的成績，就能逐科看到練習有沒有成效。')}</p>`}${mk0 && !mkN ? `<p class="p3-sub">${PD('Add the next results to see the change.', '輸入下一次成績，就能看到變化。')}</p>` : ''}<button class="p3-add" id="pdMarks">＋ ${PD('Add school marks', '加入學校成績')}</button></section>`;
   const testsCard2 = tests.length ? `<section class="p3-card">${PH('⏳', PD('Tests coming up', '快將來臨的測驗'))}${tests.map((p) => { const P = tPace[p.x.id], T = calOf(p), cls = p.ready == null ? 'n' : p.ready >= 70 ? 's' : p.left <= 7 && p.ready < 40 ? 'r' : 'g';
-    return `<div class="p3-row"><span class="p3-t"><b>${esc(p.x.name)}</b><small>${new Date(testDay(p.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })} · ${leftText(p.left)}${T ? ` · ${PD(...PR.STAGE_WORDS[T.stage])}` : ''}${T && T.stage !== 'before' ? ` · ${PD(...PR.STATUS_WORDS[T.status])}${T.kept && T.status === 'far' ? ` · ${PD('target may not be reached', '未必達到目標')}` : ''}` : P && P.total ? ` · ${P.need > P.per ? PD('behind', '落後') : PD('on track', '進度理想')}` : ''}</small></span><em class="p3-pill ${T ? ({ ready: 's', ontrack: 's', started: 'g', slightly: 'g', behind: 'r', far: 'r' }[T.status]) : cls}">${T && T.range ? PD(`Expected ${T.range.lo}–${T.range.hi}`, `預計 ${T.range.lo}–${T.range.hi}`) : T ? PD('No mock yet', '未做模擬考試') : p.ready == null ? '–' : PD(`${p.ready}% ready`, `準備 ${p.ready}%`)}</em></div>${(T && T.tt !== 'quiz' && (T.stage === 'final' || T.stage === 'daybefore')) || (p.left === 0 && p.x.kind !== 'dict') ? `<button type="button" class="xs-btn" data-xsheet="${esc(p.x.id)}">📄 ${PD('Their exam sheet', '考前筆記')}</button>` : ''}`; }).join('')}</section>` : '';
+    return `<div class="p3-row"><span class="p3-t"><b>${esc(p.x.name)}</b><small>${new Date(testDay(p.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })} · ${leftText(p.left)}${T ? ` · ${PD(...PR.STAGE_WORDS[T.stage])}` : ''}${T && T.stage !== 'before' ? ` · ${PD(...PR.STATUS_WORDS[T.status])}${T.kept && (T.status === 'far' || T.raw === 'far') ? ` · ${PD('target may not be reached', '未必達到目標')}` : ''}` : P && P.total ? ` · ${P.need > P.per ? PD('behind', '落後') : PD('on track', '進度理想')}` : ''}</small></span><em class="p3-pill ${T ? ({ ready: 's', ontrack: 's', started: 'g', slightly: 'g', behind: 'r', far: 'r' }[T.status]) : cls}">${T && T.range ? PD(`Expected ${T.range.lo}–${T.range.hi}`, `預計 ${T.range.lo}–${T.range.hi}`) : T ? PD('No mock yet', '未做模擬考試') : p.ready == null ? '–' : PD(`${p.ready}% ready`, `準備 ${p.ready}%`)}</em></div>${(T && T.tt !== 'quiz' && (T.stage === 'final' || T.stage === 'daybefore')) || (p.left === 0 && p.x.kind !== 'dict') ? `<button type="button" class="xs-btn" data-xsheet="${esc(p.x.id)}">📄 ${PD('Their exam sheet', '考前筆記')}</button>` : ''}`; }).join('')}</section>` : '';
   // habits: the last 14 days, and the usual time of day
   const dMin = Array.from({ length: 14 }, (_, i) => { const d = t0 - (13 - i) * DAY; return minutesOf(log.filter((e) => e.t >= d && e.t < d + DAY)); });
   const hrs = {}; log.filter((e) => e.t >= t0 - 27 * DAY).forEach((e) => { const h = new Date(e.t).getHours(); hrs[h] = (hrs[h] || 0) + 1; });
@@ -11277,10 +11319,10 @@ async function renderParent() {
   ${backTop({ name: 'progress' }, 'Progress')}
   <main class="pad stack g14 parentpage pd2" data-view="parent" data-raw style="flex:1">
     <div class="pd2-top"><h1 class="pagetitle" style="margin:0">${PD(`${esc(name)}’s week`, `${esc(name)}的一星期`)}</h1><span class="muted">${gradeNow() ? esc(gradeName(gradeNow())) + ' · ' : ''}${new Date(wk + DAY).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' })} – ${new Date(t0).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' })}</span></div>
-    <div class="p3">${parentCardsHTML(PCARDS)}${weekCard2}<div class="p3-cols"><div>${linkCard}${attCard}${workCard}${testsCard2}</div><div>${habitCard}${setCard}</div></div></div>
+    <div class="p3">${parentNotesHTML()}${weekCard2}<div class="p3-cols"><div>${linkCard}${attCard}${workCard}${testsCard2}</div><div>${habitCard}${setCard}</div></div></div>
   </main>`;
   document.getElementById('pdReport').onclick = () => reportDialog();
-  $app.querySelectorAll('[data-pc4]').forEach((b) => (b.onclick = async () => { const [i, v] = b.dataset.pc4.split('|'); if (await parentCardDo(PCARDS[+i], v, pdPin)) renderParent(); }));
+  $app.querySelectorAll('[data-pn]').forEach((b) => (b.onclick = async () => { const [t, v] = b.dataset.pn.split('|'); if (await parentNoteDo(t, v, pdPin)) renderParent(); }));
   { const sh = document.getElementById('wkShare'), cp = document.getElementById('wkCopy');
     if (sh) sh.onclick = async () => { if (navigator.share) { try { await navigator.share({ text: weekMsg }); return; } catch (e) { if (e && e.name === 'AbortError') return; } } window.open('https://wa.me/?text=' + encodeURIComponent(weekMsg), '_blank'); };
     if (cp) cp.onclick = async () => { try { await navigator.clipboard.writeText(weekMsg); toast(PD('Copied', '已複製')); } catch (e) { toast(PD('Couldn’t copy', '無法複製')); } }; }
@@ -14364,14 +14406,14 @@ if (DEV) window.__pbLearn = (b, u) => { local.learned = local.learned || {}; loc
 // DEV only: the scenario matrix test (test/matrix.py) sets up tests and reads back tonight's plan without reloading
 if (DEV) window.__pbLocal = (k) => JSON.parse(JSON.stringify(local[k] ?? null));
 if (DEV) window.__pbScen = async (cfg) => {
-  local.sched = cfg.tests || []; local.tstat = {}; local.tAdd = {}; local.pcard = {}; delete local.dayAdd; if (cfg.local) Object.assign(local, cfg.local); local.devScen = cfg.dev || null; local.inClass = cfg.inClass ? Object.fromEntries(Object.entries(cfg.inClass).map(([b, u]) => [b, { u, t: Date.now() }])) : {}; delete local.mission; saveLocal();
+  local.sched = cfg.tests || []; local.tstat = {}; local.tAdd = {}; local.pcard = {}; local.pnotes = []; delete local.dayAdd; if (cfg.local) Object.assign(local, cfg.local); local.devScen = cfg.dev || null; local.inClass = cfg.inClass ? Object.fromEntries(Object.entries(cfg.inClass).map(([b, u]) => [b, { u, t: Date.now() }])) : {}; delete local.mission; saveLocal();
   if (view.name !== 'home') await go({ name: 'home' }); else await renderHome();
   await new Promise((r) => setTimeout(r, 150));
   const out = { steps: (local.mission && local.mission.steps) || [], cards: [...document.querySelectorAll('.tqc, .tdc')].map((x) => x.innerText), cal: window.__pbCal };
   if (cfg.screens) { // 14 Dec 2026: also read what a parent and child see — each test's plan sheet, and the parent page's tests
     out.sheets = {};
     for (const x of cfg.tests || []) { if (x.kind === 'dict') continue; try { await openTestPlan(x.id); await new Promise((r) => setTimeout(r, 80)); const d = document.querySelector('.tp4'); out.sheets[x.id] = d ? d.innerText : ''; document.querySelectorAll('.cdlg-wrap').forEach((w) => w.remove()); } catch (e) { out.sheets[x.id] = 'ERROR ' + e.message; } }
-    try { await go({ name: 'parent' }); await new Promise((r) => setTimeout(r, 250)); const sec = [...document.querySelectorAll('section')].find((z) => /Tests coming up/.test(z.innerText)); out.parent = sec ? sec.innerText : ''; out.pcards = [...document.querySelectorAll('.pc4')].map((z) => z.innerText); } catch (e) { out.parent = 'ERROR ' + e.message; }
+    try { await go({ name: 'parent' }); await new Promise((r) => setTimeout(r, 250)); const sec = [...document.querySelectorAll('section')].find((z) => /Tests coming up/.test(z.innerText)); out.parent = sec ? sec.innerText : ''; out.pcards = [...document.querySelectorAll('.pc4')].map((z) => z.innerText); out.tAdd = JSON.parse(JSON.stringify(local.tAdd || {})); } catch (e) { out.parent = 'ERROR ' + e.message; }
     await go({ name: 'home' });
   }
   return out;
