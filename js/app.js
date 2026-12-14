@@ -4535,21 +4535,20 @@ async function renderHome() {
         : P.st === 'behind' && !P.none ? Z('A little behind. A bit more each day catches up.', '有點落後。每天多做一點就能追上。')
         : '';
       const chs = (T0.chs || []).slice().sort((a, z) => q.book.units.findIndex((u) => u.id === a.unit.id) - q.book.units.findIndex((u) => u.id === z.unit.id));
-      const tool = (ic, l, attr) => `<button class="sm6-tool" ${attr}><span aria-hidden="true">${ic}</span>${l}</button>`, id = esc(q.x.id);
-      const body = `<div class="tqc-rd ${P.st}"><span><b>${pc}%</b> ${Z('ready now', '已準備')}</span><span class="tqc-rdf tqc-rdfm">${P.st === 'ready' ? `✓ ${Z('Ready', '已準備好')}` : P.fresh ? `🚩 ${Z(`Goal ${rdBy}`, `目標 ${rdBy}`)}` : P.none ? `🚩 ${Z('Not started', '未開始')}` : `<span class="${P.after ? 'late' : ''}">🚩 ${Z(`Ready by ${rdBy}`, `${rdBy} 前準備好`)}</span>`}</span></div>
-        <i class="tqc-rdbar ${P.st}"><b style="width:${P.st === 'ready' ? 100 : pc}%"></b></i>${note ? `<p class="tqc-rdn">${note}</p>` : ''}
-        ${chs.length ? (() => { const w = chs.slice().sort((x, y) => (x.pct || 0) - (y.pct || 0))[0]; // 14 Dec 2026 (Philip): folded — a 20-chapter exam stays one line until opened
-          const unitNo = (u) => (shortTitle(u.title).match(/^[^·:]+/) || [shortTitle(u.title)])[0].trim();
-          return `<details class="tc7-chs"><summary><span>📚 ${Z(`${chs.length} chapter${chs.length > 1 ? 's' : ''}`, `${chs.length} 章`)}</span>${chs.length > 1 && (w.pct || 0) < 100 ? `<em class="tc7-weak" data-raw>${Z('Weakest', '最弱')}: ${esc(unitNo(w.unit))}</em>` : ''}<i aria-hidden="true">›</i></summary>${chs.map((c) => `<div class="tc7-ch"><span data-raw>${esc(shortTitle(c.unit.title, true))}</span><i><b style="width:${Math.max(2, Math.round(c.pct || 0))}%"></b></i><b>${Math.round(c.pct || 0)}%</b></div>`).join('')}</details>`; })() : ''}
-        ${(() => { const nx = nextOf[q.x.id]; if (!nx) return `<p class="tqc-rdn">${Z('Everything for this test that can move today has moved. Come back tomorrow!', '這個測驗今天能進步的都完成了，明天再來！')}</p>`;
-          // 14 Dec 2026 (Philip: "too much text"): the next step as a glanceable task card — what kind, how long, which chapter
-          const x = task({ b: q.book, c: nx.c, st: nx.st, tt: q }), kk = nx.st.kind === 'mixed' ? 'mixed' : nx.st.kind, ms = maxStars(x);
-          const KN = { learn: ['📖', Z('Lesson', '課堂')], practise: ['✏️', Z('Practice', '練習')], test: ['📝', Z('Chapter test', '章節測驗')], mistakes: ['🔧', Z('Fix mistakes', '改正錯題')], mixed: ['🏆', Z('Mock exam', '模擬考試')], check: ['⚡', Z('Quick check', '快速檢查')], review: ['🔁', Z('Review', '溫習')] }[kk] || ['✏️', Z('Practice', '練習')];
-          return `<div class="tc7-next"><span class="tc7-r1"><small>${Z('Up next', '下一步')}</small>${ms ? `<span class="tq-stp">⭐ ${ms}</span>` : ''}<span class="tq-tm">⏱ ${jobMin(x)} min</span></span>
-            <b data-raw>${esc(shortTitle(nx.c.unit.title, true))}</b><span class="tq-kind k-${kk}"><i aria-hidden="true">${KN[0]}</i>${KN[1]}</span>
-            <button class="sm6-go" data-tqnext="${id}">▶ ${Z('Continue preparing me', '繼續幫我準備')}</button></div>`; })()}
-        <div class="sm6-tools">${tool('📖', Z('Revision notes', '溫習筆記'), `data-ttool="notes|${id}"`)}${tool('🃏', Z('Flashcards', '閃卡'), `data-ttool="cards|${id}"`)}${tool('📝', Z('Mock exam', '模擬考試'), `data-mmgo="${esc(q.book.id)}|${esc((q.units || []).map((u) => u.id).join(','))}"`)}${tool('✏️', Z('Practice', '練習'), `data-ttool="prac|${id}"`)}${tool('🎯', Z('Weak spots', '弱點'), `data-ttool="weak|${id}"`)}${tool('📄', Z('Exam sheet', '考前筆記'), `data-xsheet="${id}"`)}</div>`;
-      return `<div class="tqc ${q.x.id === openId ? 'open' : ''}" data-tqc="${esc(q.x.id)}">${head}${icons}<div class="tqc-b">${body}</div></div>`; };
+      const tool = (ic, l, attr) => `<button class="tc8-tool" ${attr}><span aria-hidden="true">${ic}</span>${l}</button>`, id = esc(q.x.id);
+      // 14 Dec 2026 (Philip): Option A — calm sections in Today's style: readiness, up next with the one button, the tools
+      const ST = P.st === 'ready' ? ['s', `✓ ${Z('Ready', '已準備好')}`] : P.st === 'near' ? ['s', Z('Nearly there', '差不多了')] : P.none ? ['n', Z('Not started', '未開始')]
+        : P.st === 'behind' ? ['r', Z('A little behind', '有點落後')] : ['s', Z('On track', '進度理想')];
+      const nx = nextOf[q.x.id], KIND = { learn: Z('Lesson', '課堂'), practise: Z('Practice', '練習'), test: Z('Chapter test', '章節測驗'), mistakes: Z('Fix mistakes', '改正錯題'), mixed: Z('Mock exam', '模擬考試'), check: Z('Quick check', '快速檢查'), review: Z('Review', '溫習') };
+      const nxt = nx ? (() => { const x = task({ b: q.book, c: nx.c, st: nx.st, tt: q }); return `<div class="tc8-sec tc8-nx"><small>${Z('Up next', '下一步')}</small><b data-raw>${esc(shortTitle(nx.c.unit.title, true))}</b><span>${KIND[nx.st.kind] || KIND.practise} · ${jobMin(x)} min</span>
+          <button class="tc8-go" data-tqnext="${id}">${Z('Continue preparing me', '繼續幫我準備')} →</button></div>`; })()
+        : `<div class="tc8-sec tc8-nx"><small>${Z('Up next', '下一步')}</small><span>${Z('Everything that can move today has moved. Come back tomorrow!', '今天能進步的都完成了，明天再來！')}</span></div>`;
+      const body = `<div class="tc8-sec"><div class="tc8-row"><span>${Z('Readiness', '準備程度')}</span><b>${pc}%</b></div><i class="tc8-bar"><b style="width:${P.st === 'ready' ? 100 : pc}%"></b></i>
+          <div class="tc8-row"><span class="tc8-st ${ST[0]}">${ST[1]}${P.st !== 'ready' && !P.none ? ` · ${Z(`goal ${rdBy}`, `目標 ${rdBy}`)}` : ''}</span>${chs.length ? `<button class="tc8-lnk" data-tc8ch="${id}">${Z(`${chs.length} chapters`, `${chs.length} 章`)} ›</button>` : ''}</div>
+          ${chs.length ? `<div class="tc8-chs" hidden>${chs.map((c) => `<div class="tc7-ch"><span data-raw>${esc(shortTitle(c.unit.title, true))}</span><i><b style="width:${Math.max(2, Math.round(c.pct || 0))}%"></b></i><b>${Math.round(c.pct || 0)}%</b></div>`).join('')}</div>` : ''}</div>
+        ${nxt}
+        <div class="tc8-sec"><div class="tc8-tools">${tool('📖', Z('Notes', '筆記'), `data-ttool="notes|${id}"`)}${tool('🃏', Z('Flashcards', '閃卡'), `data-ttool="cards|${id}"`)}${tool('⏱️', Z('Mock exam', '模擬考試'), `data-mmgo="${esc(q.book.id)}|${esc((q.units || []).map((u) => u.id).join(','))}"`)}${tool('✏️', Z('Practice', '練習'), `data-ttool="prac|${id}"`)}${tool('🎯', Z('Weak spots', '弱點'), `data-ttool="weak|${id}"`)}${tool('📄', Z('Exam sheet', '考前筆記'), `data-xsheet="${id}"`)}</div></div>`;
+      return `<div class="tqc tc8 ${q.x.id === openId ? 'open' : ''}" data-tqc="${esc(q.x.id)}">${head}${icons}<div class="tqc-b">${body}</div></div>`; };
     MOD.coming = modBox('coming', Z('Coming up', '快將來臨'), `${up.map(tk).join('')}${up.length ? '' : `<p class="tqm-addp">${Z('Add a test or dictation and Buddy plans each day until it.', '加入測驗或默書，Buddy 會安排每天的溫習。')}</p>`}<div class="tqm-add2"><button class="tqm-add" id="tdAdd2"><span>+</span>${Z('Test', '測驗')}</button><button class="tqm-add" id="tdDict2"><span>+</span>${Z('Dictation', '默書')}</button></div>`,
       up.length ? `<span class="tqm-pill">${up.length}</span>` : ''); }
   // 6 Dec 2026: Buddy's hello and the streak share one slim card at the top (Buddy's line, this week's flames). It can be
@@ -4685,6 +4684,7 @@ async function renderHome() {
   { const co = document.getElementById('coachOpen'); if (co) co.onclick = () => { document.getElementById('coach').classList.remove('folded'); const q = document.getElementById('coachQ'); if (q) q.focus({ preventScroll: true }); document.getElementById('coach').scrollIntoView({ block: 'start', behavior: 'smooth' }); }; }
   bindHomeCommon();
   { const n = document.getElementById('glNext'); if (n) n.onclick = () => { const r = $app.querySelector('.ms-item.is-next .ms-go') || $app.querySelector('.ms-item .ms-go'); if (r) r.click(); }; }
+  $app.querySelectorAll('[data-tc8ch]').forEach((b) => (b.onclick = (e) => { e.stopPropagation(); const L = b.closest('.tc8-sec').querySelector('.tc8-chs'); if (L) { L.hidden = !L.hidden; b.classList.toggle('on', !L.hidden); } }));
   $app.querySelectorAll('[data-tqnext]').forEach((b) => (b.onclick = () => runTestNext(b.dataset.tqnext)));
   $app.querySelectorAll('[data-ttool]').forEach((b) => (b.onclick = async () => { const [k, id] = b.dataset.ttool.split('|'), t = await testCtx(id); if (!t) return; const book = t.p.book, units = t.p.units || [];
     if (k === 'notes' || k === 'cards') { pick = { bookId: book.id, ids: new Set(units.map((u) => u.id)), open: new Set() }; return go({ name: k, bookId: book.id }); }
