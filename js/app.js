@@ -3668,21 +3668,29 @@ async function renderHome() {
       const KO = { mistakes: 0, check: 1, review: 2, practise: 3, test: 4, mixed: 5 }; // each chapter's fixes first
       testCands.push(...first.flatMap((k) => mine.filter((x) => chOf(x) === k).map((x, i) => [x, i]).sort((a, z) => ((KO[a[0].kk] ?? 3) - (KO[z[0].kk] ?? 3)) || a[1] - z[1]).map((a) => a[0]))); } }
   { // getting ahead, in every subject: the class's chapter, then the weakest chapters started, then the next new chapter
-    const ic = local.inClass || {}, cls = [], prog = [], fresh = [];
+    const ic = local.inClass || {}, per = [];
+    // 14 Dec 2026 (tonight's plan doc, No test coming): the weakest subject every night, every other subject at least every
+    // other night. Weakest = fewest questions right, judged like a tutor: chapter tests and mocks count double, then practice;
+    // before any work, the last report card. Each book's own order: the class's chapter, the weakest chapters started, the next new one.
+    const lastMarks = (() => { const L = (local.marks || []).slice().sort((a, z) => (a.t || 0) - (z.t || 0)); return L.length ? L[L.length - 1].s || {} : {}; })();
     for (const b of books.filter((x) => !x.demo)) { const m = await bookMastery(b), real = m.chapters.filter((c) => !NOT_TEACHING.test(String(c.unit.title)) && !seenK.has(`${b.id}:${c.unit.id}`));
-      const icu = ic[b.id] && Date.now() - ic[b.id].t < 21 * DAY ? real.find((c) => c.unit.id === ic[b.id].u) : null;
-      if (icu && nextStep(icu)) cls.push({ b, c: icu, st: nextStep(icu) });
-      for (const c of real.filter((c) => c.done && c !== icu)) { const st = nextStep(c); if (st) prog.push({ b, c, st }); }
-      const f = real.find((c) => !c.done && c !== icu); if (f && nextStep(f)) fresh.push({ b, c: f, st: nextStep(f) }); }
-    prog.sort((a, z) => a.c.pct - z.c.pct);
-    // one subject doesn't take every slot: take turns between books
-    const all = [...cls, ...prog, ...fresh], used = new Set(), order = [];
-    while (order.length < all.length) { let added = false; const bs = new Set();
-      for (const x of all) { if (used.has(x) || bs.has(x.b.id)) continue; used.add(x); bs.add(x.b.id); order.push(x); added = true; }
-      if (!added) break; }
+      const L = [], icu = ic[b.id] && Date.now() - ic[b.id].t < 21 * DAY ? real.find((c) => c.unit.id === ic[b.id].u) : null;
+      if (icu && nextStep(icu)) L.push({ b, c: icu, st: nextStep(icu), newCh: nextStep(icu).kind === 'learn' && ic[b.id].t >= dayStart() - 2 * DAY });
+      real.filter((c) => c.done && c !== icu).sort((a, z) => a.pct - z.pct).forEach((c) => { const st = nextStep(c); if (st) L.push({ b, c, st }); });
+      const f = real.find((c) => !c.done && c !== icu); if (f && nextStep(f)) L.push({ b, c: f, st: nextStep(f) });
+      const tr = (local.tests || []).filter((x) => x.b === b.id && x.m && x.t > Date.now() - 45 * DAY).map((x) => (100 * x.g) / x.m);
+      const pr = m.chapters.filter((c) => c.done && c.acc != null).map((c) => 100 * c.acc);
+      const n = tr.length * 2 + pr.length, rc = lastMarks[bookSubjKey(b)];
+      const score = n ? (tr.reduce((a, x) => a + 2 * x, 0) + pr.reduce((a, x) => a + x, 0)) / n : typeof rc === 'number' ? rc : null;
+      if (L.length) per.push({ b, L, score, last: (local.subjLast || {})[b.id] || 0 }); }
+    const known = per.filter((x) => x.score != null).sort((a, z) => a.score - z.score), weakest = known.length > 1 ? known[0] : null;
+    if (planState) planState.weakest = weakest ? weakest.b.id : null;
+    per.sort((a, z) => (z === weakest) - (a === weakest) || a.last - z.last || (a.score ?? 101) - (z.score ?? 101)); // weakest, then whoever waited longest
+    const order = [];
+    for (let i = 0; per.some((x) => x.L[i]); i++) per.forEach((x) => { if (x.L[i]) order.push(x.L[i]); });
     // 10 Dec 2026 (3-week run): a chapter in an upcoming test gets its mock exam from the test (the whole paper), never a one-chapter mock here
     const inTest = new Set(((CAL && CAL.tests) || []).flatMap((T) => T.chs.map((c) => `${T.q.book.id}:${c.unit.id}`)));
-    order.filter((x) => !(x.st.kind === 'mixed' && inTest.has(`${x.b.id}:${x.c.unit.id}`))).forEach((x) => aheadCands.push(task(x))); }
+    order.filter((x) => !(x.st.kind === 'mixed' && inTest.has(`${x.b.id}:${x.c.unit.id}`))).forEach((x) => { const tk = task(x); if (x.newCh) tk.newCh = true; aheadCands.push(tk); }); }
   planState.cal = CAL ? { extra: CAL.extra, testMins: testCands.reduce((a, x) => a + (x.mins || 13), 0), names: CAL.tests.filter((x) => x.mins > 0).map((x) => x.q.x.name) } : null;
   cands.push(...testCands, ...aheadCands);
   // school 默書 in the next 2 days, and a writing test in the next 3, go straight into the mission
@@ -3721,11 +3729,12 @@ async function renderHome() {
     for (const x of testCands) { out.push(x); t += jobMin(x); }
     const paused = t >= cap; let other = 0;
     for (const x of cands) { if (out.includes(x)) continue; if (chMk && x.key === 'mk') continue; if (out.length >= nSteps + testCands.length) break; const m = jobMin(x);
-      if (paused) continue; // the tests need every minute tonight: other subjects take a short break (the plan says so)
+      const newOk = x.newCh && !(CAL && (CAL.dayBefore || CAL.farFinal)); // a new chapter at school: its lesson tonight, even on a busy test night
+      if (paused && !newOk) continue; // the tests need every minute tonight: other subjects take a short break (the plan says so)
       // 13 Dec 2026: final revision, the day before, or Far behind: test only, except a short new-chapter lesson (never the day before, nor Far behind in final revision)
       // (a test-only night with nothing left for the test tonight, e.g. a ready child between mocks: class carries on rather than an empty plan)
-      if (CAL && CAL.testOnly && testCands.length && !(x.kk === 'learn' && !CAL.dayBefore && !CAL.farFinal)) continue;
-      if (out.length && t + m > cap + 5 && !(other === 0 && aheadCands.includes(x))) continue; /* a few minutes over is fine; and one task for the other subjects */
+      if (CAL && CAL.testOnly && testCands.length && !newOk) continue;
+      if (out.length && t + m > cap + 5 && !newOk && !(other === 0 && aheadCands.includes(x))) continue; /* a few minutes over is fine; and one task for the other subjects */
       out.push(x); t += m; if (aheadCands.includes(x)) other++; }
     planState.paused = paused && aheadCands.length > 0;
     // 10 Dec 2026 (Alicia): chosen taking turns (so every subject gets a share), shown grouped by subject: all Maths, then all English
@@ -3740,6 +3749,8 @@ async function renderHome() {
   if (local.mission && local.mission.d === t0 && (local.mission.steps || []).some((st) => !st.t || /^undefined/.test(String(st.t)))) local.mission.steps = [];
   if (!local.mission || local.mission.d !== t0 || !local.mission.steps.length || local.mission.v !== 12) { local.mission = { v: 12, cal: { ...(planState.cal || {}), paused: !!planState.paused }, d: t0, at: (local.mission && local.mission.d === t0 && local.mission.at) || Date.now(), steps: fitSteps.map(({ key, icon, t, s, chk, attr, tag, why, tid, mins, kk }) => ({ key, icon, t, s, chk, attr, tag, why, tid, mins, ...(kk ? { kk } : {}) })) }; saveLocal(); }
   const M = local.mission;
+  // 14 Dec 2026: remember which subjects tonight's plan covers, so the next night gives a turn to the ones left out
+  { const SL = local.subjLast || (local.subjLast = {}); let ch = false; for (const st of M.steps || []) { const b = st.chk && st.chk.b; if (b && SL[b] !== t0) { SL[b] = t0; ch = true; } } if (ch) saveLocal(); }
   const NOT_SET = new Set(['place', 'lock', 'mistakes', 'retry', 'drill', 'spaced', 'check', 'dse', 'mock']); // 10 Dec 2026 (click-through test): fixing mistakes or reviews never ticks a practice set
   const isDone = (st) => {
     const c = st.chk || {}, since = c.from || M.at; // 10 Dec 2026: a task added later (Do more) counts only work done after it was added
@@ -14152,7 +14163,7 @@ setTimeout(() => { try { if (window.PB_DB_BLOCKED) toast(PT('Close any other Pre
 if (DEV) window.__pbLearn = (b, u) => { local.learned = local.learned || {}; local.learned[`${b}:${u}`] = Date.now(); saveLocal(); };
 // DEV only: the scenario matrix test (test/matrix.py) sets up tests and reads back tonight's plan without reloading
 if (DEV) window.__pbScen = async (cfg) => {
-  local.sched = cfg.tests || []; local.tstat = {}; local.devScen = cfg.dev || null; delete local.mission; saveLocal();
+  local.sched = cfg.tests || []; local.tstat = {}; local.devScen = cfg.dev || null; local.inClass = cfg.inClass ? Object.fromEntries(Object.entries(cfg.inClass).map(([b, u]) => [b, { u, t: Date.now() }])) : {}; delete local.mission; saveLocal();
   if (view.name !== 'home') await go({ name: 'home' }); else await renderHome();
   await new Promise((r) => setTimeout(r, 150));
   return { steps: (local.mission && local.mission.steps) || [], cards: [...document.querySelectorAll('.tqc, .tdc')].map((x) => x.innerText), cal: window.__pbCal };

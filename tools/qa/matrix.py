@@ -30,6 +30,9 @@ def cases():
     yield ('two: unit day before + science term early', [test('A', 'unit', 1), test('B', 'term', 35, SCI)], None, {'A': ('unit', 'daybefore', None), 'B': ('term', 'early', None)})
     yield ('two: both on the same day (day before)', [test('A', 'unit', 1), test('B', 'unit', 1, SCI)], None, {'A': ('unit', 'daybefore', None), 'B': ('unit', 'daybefore', None)})
     yield ('exam week: maths today, science tomorrow', [test('A', 'term', 0), test('B', 'term', 1, SCI)], None, {'A': ('term', 'testday', None), 'B': ('term', 'daybefore', None)})
+    # a new chapter at school (English Unit 3 started today): its lesson tonight even on a busy test night, never the day before
+    for lbl, left, st, stat, want in [('final revision, behind', 3, 'final', 'behind', True), ('final revision, far behind', 3, 'final', 'far', False), ('day before', 1, 'daybefore', 'behind', False), ('far behind, early', 12, 'early', 'far', True)]:
+        yield (f'new chapter at school + maths unit {lbl}', [test('A', 'unit', left)], {'key': 'm', 'id': 'A', 'status': stat, 'need': NEED[stat]}, {'A': ('unit', st, stat)}, {'inClass': {'lib-pb-p4-english': 'u2'}, 'newch': want})
     yield ('two: maths quiz day before + science unit early', [test('A', 'quiz', 1), test('B', 'unit', 12, SCI)], None, {'A': ('quiz', 'daybefore', None), 'B': ('unit', 'early', None)})
 
 def check(name, tests, dev, exp, R, errs):
@@ -79,10 +82,15 @@ async def main():
         b = await p.chromium.launch()
         ctx, pg, errs = await child(b, now=NOW)
         n = fails = 0; out = []
-        for name, tests, dev, exp in cases():
+        for C in cases():
+            name, tests, dev, exp = C[:4]; xtra = C[4] if len(C) > 4 else {}
             errs.clear()
-            R = await pg.evaluate('cfg => window.__pbScen(cfg)', {'tests': tests, 'dev': dev})
-            bad = check(name, tests, dev, exp, R, list(errs)); n += 1
+            R = await pg.evaluate('cfg => window.__pbScen(cfg)', {'tests': tests, 'dev': dev, 'inClass': xtra.get('inClass')})
+            bad = [] if 'newch' in xtra else check(name, tests, dev, exp, R, list(errs)); n += 1
+            if 'newch' in xtra:
+                has = any(x.get('kk') == 'learn' and 'english' in str(x.get('attr', '')) and '|u2|' in str(x.get('attr', '')) for x in R['steps'])
+                if has != xtra['newch']: bad.append(f"new-chapter lesson {'missing' if xtra['newch'] else 'planned the day before'}")
+                if errs: bad.append(f'page errors: {list(errs)}')
             if bad:
                 fails += 1; out.append(f'✗ {name}\n    ' + '\n    '.join(bad) + '\n    plan: ' + ' | '.join(f'{(x.get("tid") or "-")}:{x["s"].split(" · ", 1)[-1][:22]}({x.get("mins")})' for x in R['steps']))
         await b.close()

@@ -10,6 +10,7 @@ PROFILES = {
     'diligent': dict(rate=100, share=1.0, skip=set(), expect='never far'),     # does everything, scores full marks
     'average':  dict(rate=80,  share=1.0, skip=set()),     # does everything at 80%
     'half':     dict(rate=80,  share=0.5, skip=set(), expect='not ready'),     # does half of each night
+    'notest':   dict(rate={'maths': 60, 'english': 90, 'science': 100}, share=1.0, skip=set(), expect='no test', nights=6),  # no test: subjects take turns, weakest every night
     'skipper':  dict(rate=80,  share=1.0, skip={0, 1, 2, 3}, expect='drops then recovers'),  # does nothing for 4 nights, then everything
 }
 async def do_step(pg, st, rate):
@@ -33,10 +34,11 @@ async def do_step(pg, st, rate):
     await pg.reload(); await pg.wait_for_timeout(4500)
     return 'done'
 async def run(b, name, P, left=12, tt='unit'):
+    if P.get('nights'): left = P['nights']
     test = {'id': 'A', 'kind': 'test', 'tt': tt, 'name': 'Maths test', 'date': ymd(NOW + datetime.timedelta(days=left)), 'subj': 'math', 'b': MATH, 'u': ['u0', 'u1'], 'at': int(NOW.timestamp() * 1000)}
-    ctx, pg, errs = await child(b, seed={'sched': [test]}, now=NOW)
+    ctx, pg, errs = await child(b, seed={'sched': [] if P.get('expect') == 'no test' else [test]}, now=NOW)
     await pg.evaluate("localStorage.setItem('pb.devpass','1');localStorage.setItem('pb.norush','1')")
-    bad_all, log, hist = [], [], []
+    bad_all, log, hist, bk_hist = [], [], [], []
     for night in range(left + 1):
         day = NOW + datetime.timedelta(days=night)
         if night:
@@ -47,14 +49,20 @@ async def run(b, name, P, left=12, tt='unit'):
         T = (cal or {}).get('tests', [{}])
         T = next((t for t in T if t.get('id') == 'A'), {})
         stage = T.get('stage') or ('testday' if left - night == 0 else 'past')
-        bad = check(f'{name} night {night}', [test], None, {'A': (tt, stage, None)}, {'steps': steps, 'cards': cards, 'cal': cal}, list(errs))
+        if P.get('expect') == 'no test':
+            bad = [f'page errors: {errs}'] if errs else []
+            if not steps: bad.append('empty plan')
+            books = sorted({(x.get('chk') or {}).get('b') for x in steps if (x.get('chk') or {}).get('b')}); bk_hist.append(books)
+        else:
+            bad = check(f'{name} night {night}', [test], None, {'A': (tt, stage, None)}, {'steps': steps, 'cards': cards, 'cal': cal}, list(errs))
         errs.clear()
         if bad: bad_all.append((night, bad))
         did = []
         if night not in P['skip'] and left - night > 0:
             todo = steps[: max(1, round(len(steps) * P['share']))]
             for st in todo:
-                try: r = await do_step(pg, st, P['rate'])
+                rate = P['rate'] if isinstance(P['rate'], int) else next((v for k, v in P['rate'].items() if k in str(st.get('attr', '')) or k in str((st.get('chk') or {}).get('b', ''))), 80)
+                try: r = await do_step(pg, st, rate)
                 except Exception as e: r = 'error ' + str(e)[:60]; await pg.evaluate("location.hash='#/home'"); await pg.wait_for_timeout(1500)
                 did.append((st.get('kk') or '?')[:5] + ':' + r)
         hist.append((stage, T.get('status')))
@@ -63,7 +71,16 @@ async def run(b, name, P, left=12, tt='unit'):
     # how the status should move for this child (a tutor's view)
     st = [h[1] for h in hist]; fin = [h[1] for h in hist if h[0] in ('final', 'daybefore')]
     exp = P.get('expect')
-    if st and st[0] in ('behind', 'slightly'): bad_all.append(('-', [f'first night shows {st[0]}, not Just started']))
+    if exp == 'no test':
+        allb = sorted({b for n in bk_hist for b in n})
+        for i in range(1, len(bk_hist)):
+            miss = [b for b in allb if b not in bk_hist[i] and b not in bk_hist[i - 1]]
+            if miss: bad_all.append((i, [f'{", ".join(m.replace("lib-pb-p4-", "") for m in miss)} left out two nights running']))
+        for i in range(2, len(bk_hist)):
+            if 'lib-pb-p4-maths' not in bk_hist[i]: bad_all.append((i, ['weakest subject (Maths) missing']))
+        log.append('  subjects by night: ' + ' | '.join(','.join(b.replace('lib-pb-p4-', '')[:3] for b in n) for n in bk_hist))
+        return bad_all, log
+    if exp != 'no test' and st and st[0] in ('behind', 'slightly'): bad_all.append(('-', [f'first night shows {st[0]}, not Just started']))
     if exp == 'never far' and 'far' in st: bad_all.append(('-', ['a child doing every task was shown Far behind']))
     if exp == 'never far' and fin and fin[-1] not in ('ready', 'ontrack'): bad_all.append(('-', [f'a child doing every task ends {fin[-1]}']))
     if exp == 'drops then recovers' and 'far' not in st[:6]: bad_all.append(('-', ['skipping 4 nights never showed Far behind']))
