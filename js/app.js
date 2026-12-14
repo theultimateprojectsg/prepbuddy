@@ -4776,7 +4776,6 @@ async function renderHome() {
   $app.querySelectorAll('[data-raise]').forEach((b) => (b.onclick = () => { const n = +b.dataset.raise; if (!confirm(Z(`Change daily study time from ${dayMins()} to ${n} minutes? You can change it back in Settings.`, `把每天溫習時間由 ${dayMins()} 分鐘改為 ${n} 分鐘？之後可在設定更改。`))) return;
     local.dayMin = n; const md = (local.mdone || {})[dayStart()]; if (local.mission && local.mission.d === dayStart() && !(md && md[0])) local.mission.v = 0; saveLocal(); toast(Z(`Daily study time: ${n} min`, `每天溫習時間：${n} 分鐘`)); renderHome(); }));
   $app.querySelectorAll('[data-unadd]').forEach((b) => (b.onclick = (e) => { e.stopPropagation(); local.mission.steps = local.mission.steps.filter((y) => y.key !== b.dataset.unadd); delete local.mission.pick; saveLocal(); renderHome(); }));
-  $app.querySelectorAll('[data-xsheet]').forEach((b) => (b.onclick = () => openExamSheet(b.dataset.xsheet)));
   $app.querySelectorAll('[data-xwin]').forEach((b) => (b.onclick = () => startWinSet(b.dataset.xwin)));
   $app.querySelectorAll('[data-mmgo]').forEach((b) => (b.onclick = async () => { const [bid, us] = b.dataset.mmgo.split('|'); const bk = (await getBooks()).find((x) => x.id === bid); if (!bk) return; const ids = us.split(','); startMiniMock(bk, bk.units.filter((u) => ids.includes(u.id))); }));
   // tap a task card to open it up like Buddy's pick (only one open at a time)
@@ -6566,6 +6565,7 @@ function devFinish(rate, perUnit = null) { // perUnit: { unitId: rate } (testing
   S.i = n - 1; S.target = n; S.generating = false; S.phase = 'revealed';
   renderSummary();
 }
+document.addEventListener('click', (e) => { const x = e.target.closest && e.target.closest('[data-xsheet]'); if (x) { e.preventDefault(); openExamSheet(x.dataset.xsheet); } }); // 14 Dec 2026: My exam sheet, from Today and the parent page
 document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-devpass]'); if (b) { e.preventDefault(); if (S && S.mode === 'lesson') devFinishLesson(+b.dataset.devpass); else devFinish(+b.dataset.devpass); } });
 // DEV (14 Dec 2026): finish a lesson with that share of its quick checks right (the rest wrong), then its "Lesson done" page
 function devFinishLesson(rate) {
@@ -11162,7 +11162,7 @@ async function renderParent() {
     return `<div class="p3-row"><span class="p3-t"><b>${LANG === 'zh' ? z : e}</b><small>${PD('School marks', '學校成績')}</small></span><span class="pd-mk">${a1 != null ? `${a0} → <b>${a1}</b>` : `<b>${a0}</b>`}</span>${a1 != null && a1 !== a0 ? `<em class="p3-pill ${a1 > a0 ? 's' : 'r'}">${a1 > a0 ? '▲' : '▼'} ${Math.abs(a1 - a0)}</em>` : ''}</div>`; }).join('') : '';
   const workCard = `<section class="p3-card">${PH('🏫', PD('Is it working?', '有沒有成效？'))}${mkRows || `<p class="p3-sub">${PD('Add your child’s school marks from before PrepBuddy, then the next results. You’ll see, subject by subject, whether practice is paying off.', '輸入孩子使用 PrepBuddy 前的學校成績，以及之後的成績，就能逐科看到練習有沒有成效。')}</p>`}${mk0 && !mkN ? `<p class="p3-sub">${PD('Add the next results to see the change.', '輸入下一次成績，就能看到變化。')}</p>` : ''}<button class="p3-add" id="pdMarks">＋ ${PD('Add school marks', '加入學校成績')}</button></section>`;
   const testsCard2 = tests.length ? `<section class="p3-card">${PH('⏳', PD('Tests coming up', '快將來臨的測驗'))}${tests.map((p) => { const P = tPace[p.x.id], T = calOf(p), cls = p.ready == null ? 'n' : p.ready >= 70 ? 's' : p.left <= 7 && p.ready < 40 ? 'r' : 'g';
-    return `<div class="p3-row"><span class="p3-t"><b>${esc(p.x.name)}</b><small>${new Date(testDay(p.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })} · ${leftText(p.left)}${T ? ` · ${PD(...PR.STAGE_WORDS[T.stage])}` : ''}${T && T.stage !== 'before' ? ` · ${PD(...PR.STATUS_WORDS[T.status])}` : P && P.total ? ` · ${P.need > P.per ? PD('behind', '落後') : PD('on track', '進度理想')}` : ''}</small></span><em class="p3-pill ${T ? ({ ready: 's', ontrack: 's', started: 'g', slightly: 'g', behind: 'r', far: 'r' }[T.status]) : cls}">${T && T.range ? PD(`Expected ${T.range.lo}–${T.range.hi}`, `預計 ${T.range.lo}–${T.range.hi}`) : T ? PD('No mock yet', '未做模擬考試') : p.ready == null ? '–' : PD(`${p.ready}% ready`, `準備 ${p.ready}%`)}</em></div>`; }).join('')}</section>` : '';
+    return `<div class="p3-row"><span class="p3-t"><b>${esc(p.x.name)}</b><small>${new Date(testDay(p.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })} · ${leftText(p.left)}${T ? ` · ${PD(...PR.STAGE_WORDS[T.stage])}` : ''}${T && T.stage !== 'before' ? ` · ${PD(...PR.STATUS_WORDS[T.status])}` : P && P.total ? ` · ${P.need > P.per ? PD('behind', '落後') : PD('on track', '進度理想')}` : ''}</small></span><em class="p3-pill ${T ? ({ ready: 's', ontrack: 's', started: 'g', slightly: 'g', behind: 'r', far: 'r' }[T.status]) : cls}">${T && T.range ? PD(`Expected ${T.range.lo}–${T.range.hi}`, `預計 ${T.range.lo}–${T.range.hi}`) : T ? PD('No mock yet', '未做模擬考試') : p.ready == null ? '–' : PD(`${p.ready}% ready`, `準備 ${p.ready}%`)}</em></div>${(T && T.tt !== 'quiz' && (T.stage === 'final' || T.stage === 'daybefore')) || (p.left === 0 && p.x.kind !== 'dict') ? `<button type="button" class="xs-btn" data-xsheet="${esc(p.x.id)}">📄 ${PD('Their exam sheet', '考前筆記')}</button>` : ''}`; }).join('')}</section>` : '';
   // habits: the last 14 days, and the usual time of day
   const dMin = Array.from({ length: 14 }, (_, i) => { const d = t0 - (13 - i) * DAY; return minutesOf(log.filter((e) => e.t >= d && e.t < d + DAY)); });
   const hrs = {}; log.filter((e) => e.t >= t0 - 27 * DAY).forEach((e) => { const h = new Date(e.t).getHours(); hrs[h] = (hrs[h] || 0) + 1; });
@@ -13978,6 +13978,11 @@ function renderSummary() {
   $app.innerHTML = `<div class="topbar rtop2"><button class="backbtn" id="back" aria-label="${S.book ? 'Back to chapters' : 'Home'}">${ICON.back}</button><b class="rtop-t">${PT('Results', '結果')}</b><span class="rtop-sp"></span></div>
   <main class="pad results" data-view="${S.book ? 'books' : 'home'}">
     <div class="r-left">
+    ${isExam() && S.book ? (() => { // 14 Dec 2026 (stage 3): after a mock the child sees mistakes as things to fix (and fixed), not a failure
+      const nFix = qs.filter((q, k) => (S.got[k] || 0) < marksOf(q)).length, since = Date.now() - 21 * DAY;
+      const fixed = Object.entries(local.mistakes || {}).filter(([id, m]) => m.done && qUnit(id)[0] === S.book.id && (m.t || 0) >= since).length;
+      return nFix ? `<div class="r-fix3"><b>🔧 ${PT(`You found ${nFix} thing${nFix > 1 ? 's' : ''} to fix`, `你找到 ${nFix} 個要改正的地方`)}</b><span>${fixed ? PT(`You’ve already fixed ${fixed} from earlier practice. Fixing these turns them into marks.`, `之前已改正了 ${fixed} 題。改正這些，就能拿回分數。`) : PT('Fixing them turns them into marks on the day.', '改正它們，考試時就能拿回分數。')}</span></div>`
+        : `<div class="r-fix3 ok"><b>🌟 ${PT('Nothing to fix. Brilliant!', '沒有要改正的，太棒了！')}</b></div>`; })() : ''}
     ${true ? (() => { // 4 Dec 2026: every results page uses the card (sets stopped early too)
       // 3 Dec 2026 (Philip): the same look as the question card and the results card: subject strip, "N of M right", a dot per question
       const us = S.units && S.units.length === 1 ? shortTitle(S.units[0].title) : S.title;
