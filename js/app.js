@@ -3519,6 +3519,13 @@ function todayEdit(mods, cfg) {
   w.onclick = (e) => { if (e.target === w) w.remove(); };
   draw(); document.body.appendChild(w);
 }
+async function bookCloser(book) { // the next step for this book: its weakest chapter that something can still move
+  const m = await bookMastery(book); let best = null;
+  for (const c of m.chapters) { if (c.pct >= 100 || NOT_TEACHING.test(String(c.unit.title))) continue;
+    const st = masterySteps({ ...m, chapters: [c] })[0]; if (!st || (st.kind === 'check' && !(c.fading >= 1))) continue;
+    const held = st.cap ? 1 : 0; if (!best || held < best.held || (held === best.held && c.pct < best.c.pct)) best = { c, step: st, held }; }
+  return { pct: m.pct || 0, best };
+}
 async function renderHome() {
   S = null;
   const books = await getBooks();
@@ -4258,10 +4265,10 @@ async function renderHome() {
   // ---- 4 Dec 2026 (Philip): Today is made of modules. Today's plan is always first; families can hide and reorder
   // the rest (Edit Today), saved per child. A module with nothing to show hides itself.
   if (local.todayCfgV !== 2) { local.todayCfgV = 2; if (local.todayCfg) local.todayCfg.order = []; saveLocal(); } // 7 Dec 2026: new default order
-  const TD_MODS = [['coming', Z('Coming up', '快將來臨')], ['weak', Z('Sharpen your skills', '鞏固技能')], ['picks', Z('Get test-ready', '準備測驗')], ['hw', Z('Homework helper', '功課小幫手')], ['howdid', Z('How did it go?', '考得怎樣？')], ['week', Z('Streak', '連續紀錄')]];
+  const TD_MODS = [['coming', Z('Coming up', '快將來臨')], ['mastery', Z('Subject mastery', '科目掌握')], ['weak', Z('Sharpen your skills', '鞏固技能')], ['picks', Z('Get test-ready', '準備測驗')], ['hw', Z('Homework helper', '功課小幫手')], ['howdid', Z('How did it go?', '考得怎樣？')], ['week', Z('Streak', '連續紀錄')]];
   const tdCfg = (() => { const c = local.todayCfg || {}, known = TD_MODS.map((m) => m[0]); const order = (c.order || []).filter((k) => known.includes(k)); known.forEach((k, i) => { if (!order.includes(k)) order.splice(Math.min(i, order.length), 0, k); }); return { order, hide: (c.hide || []).filter((k) => known.includes(k)), left: (c.left || []).filter((k) => known.includes(k)) }; })();
   // 4 Dec 2026 (Philip): every Today card in the quest's look: cream dotted panel, gold edge, a badge and a bold title
-  const MODIC = { hw: '📚', weak: '🎯', picks: '⚡', coming: '⏳', howdid: '📝', keep: '📖', week: '🔥', more: '🎯' };
+  const MODIC = { mastery: '📈', hw: '📚', weak: '🎯', picks: '⚡', coming: '⏳', howdid: '📝', keep: '📖', week: '🔥', more: '🎯' };
   // 4 Dec 2026 (Philip): the game layer (quest, chest, flames, emoji, stars on tasks) is for primary children only;
   // secondary gets the same layout with calmer words and plain marks, so it still looks like a serious tutor
   const kid = juniorLook();
@@ -4597,6 +4604,11 @@ async function renderHome() {
 
   }
   if (hwOn()) MOD.hw = modBox('hw', Z('Homework helper', '功課小幫手'), `<p class="hw2-sub">${Z('Stuck on a question? Buddy guides you step by step with hints. No answers given, so you really learn it.', '有題目不會做？Buddy 會一步步引導你、給你提示。不會直接給答案，讓你真正學會。')}</p><div class="hw2-row"><label class="btn hw2-go">📷 ${Z('Take a photo', '拍照')}<input type="file" accept="image/*" capture="environment" data-hwf hidden></label><label class="btn ghost hw2-go">🖼️ ${Z('Upload photos', '上載相片')}<input type="file" accept="image/*" multiple data-hwf hidden></label></div>`);
+  // 14 Dec 2026 (Philip): Subject mastery — each book's mastery, its next step, and Get me closer to 100%
+  { const rows = await Promise.all(books.filter((b) => !b.demo).map(async (b) => { const B = await bookCloser(b).catch(() => ({ pct: 0, best: null })), sn = subj(b.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths');
+      return `<div class="sm6-bk"><div class="sm6-bt"><span class="rc-subj" style="background:${subjectColour(b.subject, b.title)}">${esc(sn)}</span><b>${B.pct}%</b></div><i class="sm6-bar"><b style="width:${Math.max(2, B.pct)}%"></b></i>
+        ${B.best ? `<small class="sm6-next" data-raw>${Z('Next: ', '下一步：')}${esc(B.best.step.text || '')}</small><button class="sm6-go" data-smclose="${esc(b.id)}">🎯 ${Z('Get me closer to 100%', '帶我更接近 100%')}</button>` : `<small class="sm6-next">${Z('Everything that can move today has moved. 🎉', '今天能進步的都完成了 🎉')}</small>`}</div>`; }));
+    if (rows.length) MOD.mastery = modBox('mastery', Z('Subject mastery', '科目掌握'), `<div class="sm6-list">${rows.join('')}</div>`); }
   const modsHTML = `${topHTML}<div class="td-mods"><div class="td-plan">${pathHTML}${local.extra && local.extra.d === t0 && local.extra.list.some((x) => !x.key) ? `<div class="td-extra"><b>🌟 ${Z('Extra effort today', '今日額外努力')}</b>${local.extra.list.filter((x) => !x.key).map((x) => `<div class="td-exr"><span data-raw>✓ ${esc(String(x.title).replace(/^(Mistake book|錯題簿)\s*·\s*/, ''))}</span>${x.st ? `<em>+${x.st} ⭐</em>` : ''}</div>`).join('')}</div>` : ''}<div class="td-lcol">${desk() ? tdCfg.order.filter((k) => !tdCfg.hide.includes(k) && MOD[k] && tdCfg.left.includes(k)).map((k) => MOD[k]).join('') : ''}</div></div><div class="td-side">${tdCfg.order.filter((k) => !tdCfg.hide.includes(k) && MOD[k] && !(desk() && tdCfg.left.includes(k))).map((k) => MOD[k]).join('')}<button class="pbtn td-edit" id="tdEdit">⠿ ${Z('Move cards', '移動卡片')}</button></div></div>`;
   const skChip2 = juniorLook() ? `<span class="td-streak${doneToday ? ' lit' : ''}" role="button" tabindex="0" data-popopen title="${Z(`${streak} days in a row`, `連續 ${streak} 日`)}">🔥 <b>${streak}</b></span>` : '';
   $app.innerHTML = `
@@ -4612,6 +4624,7 @@ async function renderHome() {
   { const co = document.getElementById('coachOpen'); if (co) co.onclick = () => { document.getElementById('coach').classList.remove('folded'); const q = document.getElementById('coachQ'); if (q) q.focus({ preventScroll: true }); document.getElementById('coach').scrollIntoView({ block: 'start', behavior: 'smooth' }); }; }
   bindHomeCommon();
   { const n = document.getElementById('glNext'); if (n) n.onclick = () => { const r = $app.querySelector('.ms-item.is-next .ms-go') || $app.querySelector('.ms-item .ms-go'); if (r) r.click(); }; }
+  $app.querySelectorAll('[data-smclose]').forEach((b) => (b.onclick = async () => { const bk = (await getBooks()).find((x) => x.id === b.dataset.smclose); if (!bk) return; const B = await bookCloser(bk); if (B.best) { track('closer'); boostSession(bk, B.best.c, B.best.step); } }));
   { const a = document.getElementById('glAddTest'); if (a) a.onclick = () => testDialog(); }
   { const t = (id, f) => { const e = document.getElementById(id); if (e) e.onclick = () => f(e); };
     t('tdAdd', () => testDialog()); t('tdDict', () => allow('sched') && testWizard('dict')); t('tdDict2', () => allow('sched') && testWizard('dict')); t('tdBook', (e) => go({ name: 'book', bookId: e.dataset.bk })); t('tdMist', () => go({ name: 'mistakes' })); t('tdMock', () => go({ name: 'pick', mode: 'mock' })); }
