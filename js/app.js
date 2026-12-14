@@ -908,10 +908,10 @@ function testPlanSheet2(p, chs) {
   const ahead = st === 'ok' && cs && cs.ahead ? cs.ahead : null;
   const left = Math.round((test - dayStart()) / DAY), stLab = ahead ? Z('Ahead ★', '超前 ★') : st === 'catch' ? Z('Behind', '落後') : st === 'rev' ? Z('Revision', '溫習') : st === 'ready' ? Z('Ready', '已準備好') : Z('On track', '進度理想');
   box.innerHTML = `<div class="cdlg un3 tp tp4" role="dialog" aria-modal="true" aria-labelledby="tp-t">
-    <div class="un3-strip tp4-strip"><span class="tqc-cd ${left <= 1 ? 'last' : left <= 7 ? 'wk' : ''}">${left ? `<b>${left}</b><small>${left === 1 ? Z('day', '天') : Z('days', '天')}</small>` : `<b class="sm">${Z('Today', '今天')}</b>`}</span><span class="tp4-tt">${pill}<b id="tp-t" data-raw>${esc(p.x.name)}</b><small>${new Date(test).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })}</small></span><button class="un-x cs2-x" aria-label="${Z('Close', '關閉')}">✕</button></div>
+    <div class="un3-strip tp4-strip"><span class="tqc-cd ${left <= 1 ? 'last' : left <= 7 ? 'wk' : ''}">${left ? `<b>${left}</b><small>${left === 1 ? Z('day', '天') : Z('days', '天')}</small>` : `<b class="sm">${Z('Today', '今天')}</b>`}</span><span class="tp4-tt">${pill}<b id="tp-t" data-raw>${esc(p.x.name)}</b><small>${new Date(test).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })} · ${Z(PR.TEST_TYPES[PR.typeOf(p.x)].en, PR.TEST_TYPES[PR.typeOf(p.x)].zh)}${T ? ` · ${Z(...PR.STAGE_WORDS[T.stage])}` : left > 0 ? '' : ` · ${Z(...PR.STAGE_WORDS.testday)}`}</small></span><button class="un-x cs2-x" aria-label="${Z('Close', '關閉')}">✕</button></div>
     <div class="un3-body tp4-body">
-      <section class="tp4-card tp4-hero ${st}"><div class="tp4-hr"><span class="tp4-big"><b>${p.ready || 0}%</b><small>${Z('ready now', '已準備')}</small></span>${st === 'new' ? '' : `<span class="tp3-pill ${ahead ? 'ahead' : st}">${stLab}</span>`}<span class="tp4-rd"><b>🚩 ${fmt(ahead || rd)}</b><small>${st === 'new' ? Z('goal', '目標') : Z('ready by', '準備好')}</small></span></div>
-        <i class="tp4-bar"><b style="width:${Math.max(2, Math.min(100, p.ready || 0))}%"></b></i>${st === 'catch' || st === 'rev' || st === 'ready' ? `<p class="tp4-v">${verdict}</p>` : ''}</section>
+      <section class="tp4-card tp4-hero ${st}"><div class="tp4-hr"><span class="tp4-big"><b>${p.ready || 0}%</b><small>${Z('ready now', '已準備')}</small></span>${T ? (T.stage === 'before' ? '' : T.status === 'ready' ? `<span class="tp3-pill ready">${Z('Ready', '已準備好')}</span>` : T.status === 'ontrack' || T.status === 'started' ? `<span class="tp3-pill ok">${Z('On track', '進度正常')}</span>` : '') : st === 'new' ? '' : `<span class="tp3-pill ${ahead ? 'ahead' : st}">${stLab}</span>`}<span class="tp4-rd"><b>🚩 ${fmt(T ? T.readyAt : ahead || rd)}</b><small>${st === 'new' ? Z('goal', '目標') : Z('ready by', '準備好')}</small></span></div>
+        <i class="tp4-bar"><b style="width:${Math.max(2, Math.min(100, p.ready || 0))}%"></b></i>${T ? `<p class="tp4-v">${T.stage === 'before' ? Z(`Buddy starts getting you ready on ${fmt(test - PR.prepDays(T.tt, local.readyDays) * DAY)}.`, `Buddy 會在 ${fmt(test - PR.prepDays(T.tt, local.readyDays) * DAY)} 開始準備。`) : T.stage === 'daybefore' ? Z('Tomorrow’s the test! Tonight: a practice paper, then fix its mistakes.', '明天就考試！今晚：做一份練習卷，然後改正錯題。') : T.stage === 'final' ? Z('Final revision: practice papers and fixing mistakes.', '最後溫習：練習卷和改正錯題。') : T.status === 'ready' ? Z('You’re ready! Short reviews keep it fresh.', '你已準備好！做些溫習保持記憶。') : T.status === 'ontrack' || T.status === 'started' ? Z(`On track to be ready by <b>${fmt(T.readyAt)}</b>. Keep going!`, `進度正常，<b>${fmt(T.readyAt)}</b> 前準備好。`) : Z(`A bit more each night gets you ready by <b>${fmt(T.readyAt)}</b>. You can do it!`, `每晚多做一點，<b>${fmt(T.readyAt)}</b> 前就能準備好。`)}</p>` : st === 'catch' || st === 'rev' || st === 'ready' ? `<p class="tp4-v">${verdict}</p>` : ''}</section>
       <section class="tp4-card"><small class="tp4-h">${Z('Chapters', '章節')}</small><ol class="tp4-list">${rows}</ol></section>
       <section class="tp4-card"><small class="tp4-h">${Z('The plan', '計劃')}</small>
         <div class="tp4-st ${!rev ? 'now' : ''}"><span class="tp4-n">1</span><b>${Z(`Now – ${fmt(rd)}`, `現在至 ${fmt(rd)}`)}</b><small>${Z('Every chapter to 100%', '每章做到 100%')}</small></div>
@@ -11257,7 +11257,7 @@ function testDialog(edit) {
     kind: edit ? (edit.grp ? 'exam' : edit.kind || 'test') : 'test',
     id: edit ? edit.id : uid(), name: edit ? (edit.grp ? edit.gname || '' : edit.name) : '', named: !!edit,
     date: edit ? edit.date : wk, subj: edit ? edit.subj || '' : '', b: edit ? edit.b || null : null, u: new Set(edit && edit.u ? edit.u : []),
-    lang: edit && edit.lang ? edit.lang : 'zh', L: edit ? edit.L || '' : '', aim: TEST_AIM,
+    lang: edit && edit.lang ? edit.lang : 'zh', L: edit ? edit.L || '' : '', aim: TEST_AIM, tt: edit && edit.kind !== 'dict' ? PR.typeOf(edit) : PR.DEFAULT_TYPE,
     parts: group ? group.map((x) => ({ id: x.id, subj: x.subj || '', date: x.date, b: x.b || '', score: x.score })) : [{ id: uid(), subj: '', date: wk, b: '' }],
   };
   const autoName = () => {
@@ -11312,6 +11312,7 @@ function testDialog(edit) {
     if (st.kind === 'test') {
       body = `<div class="td-two"><div><label for="td-d">${SCH('Date', '日期')}</label><input id="td-d" class="input" type="date" min="${ymd(Date.now())}" value="${esc(st.date)}"></div>
       <div><label for="td-s">${SCH('Subject', '科目')}</label><select id="td-s" class="input">${subjOpts(books, st.b, st.subj)}</select></div></div>
+      <label style="margin-top:14px">${SCH('Kind of test', '測驗類型')}</label><div class="tw-pills tw-tt">${Object.entries(PR.TEST_TYPES).map(([k, v]) => `<button type="button" class="tw-pill${st.tt === k ? ' on' : ''}" data-tdtt="${k}">${LANG === 'zh' ? v.zh : v.en}</button>`).join('')}</div>
       ${book ? `<label>${SCH('Chapters in the test', '測驗範圍')} <span class="td-opt">${SCH('optional', '可不填')}</span></label>
         <div class="td-chs">${book.units.map((u) => `<label class="td-ch"><input type="checkbox" data-u="${esc(u.id)}" ${st.u.has(u.id) ? 'checked' : ''}><span>${esc(cleanUnitTitle(u.title))}</span></label>`).join('')}</div>
         <span class="td-hint">${SCH('Not sure? Leave them all unticked: Buddy will use everything you’ve practised so far.', '不清楚範圍？全部不剔：Buddy 會用你至今練習過的內容。')}</span>`
@@ -11350,6 +11351,7 @@ function testDialog(edit) {
     box.querySelectorAll('[data-aim]').forEach((b) => (b.onclick = () => { st.aim = +b.dataset.aim; draw(); }));
     { const x = box.querySelector('#td-x'); if (x) x.onclick = () => box.remove(); }
     if ($('#td-d')) $('#td-d').oninput = (e) => (st.date = e.target.value);
+    document.querySelectorAll('[data-tdtt]').forEach((e) => (e.onclick = () => { st.tt = e.dataset.tdtt; draw(); })); // 14 Dec 2026: the test type can be changed after adding
     if ($('#td-s')) $('#td-s').onchange = (e) => { const c = parseChoice(e.target.value, books); st.subj = c.subj; st.b = c.b; st.u = new Set(); st.picked = true; draw(); };
     if ($('#td-s')) tileSelect($('#td-s'));
     box.querySelectorAll('[data-u]').forEach((c) => (c.onchange = () => (c.checked ? st.u.add(c.dataset.u) : st.u.delete(c.dataset.u))));
@@ -11377,7 +11379,7 @@ function testDialog(edit) {
         const grp = group ? edit.grp : uid();
         recs = st.parts.map((pt) => ({ id: pt.id, kind: 'test', grp, gname: name, name: `${name} · ${pt.b ? (dlgBooks.find((b) => b.id === pt.b) || {}).subject || tSubjName(pt.subj) : tSubjName(pt.subj)}`.slice(0, 60), date: pt.date, subj: pt.subj, b: pt.b || null, u: [], ...(typeof pt.score === 'number' ? { score: pt.score } : {}) }));
       } else if (st.kind === 'dict') recs = [{ id: st.id, kind: 'dict', name, date: st.date, subj: (DICT_LANGS.find((x) => x[0] === st.lang) || DICT_LANGS[0])[3], lang: st.lang, L: st.L || null }];
-      else recs = [{ id: st.id, kind: 'test', name, date: st.date, subj: st.subj, b: st.b || null, u: [...st.u], ...(st.sname ? { sname: st.sname } : {}) }];
+      else recs = [{ id: st.id, kind: 'test', tt: st.tt, name, date: st.date, subj: st.subj, b: st.b || null, u: [...st.u], ...(st.sname ? { sname: st.sname } : {}) }];
       if (edit && typeof edit.score === 'number' && !group) recs[0].score = edit.score;
       local.sched = [...others, ...recs].slice(-40);
       if (recs.some((r) => testLeft(r) <= 14)) local.mission = null; // rebuild today's mission so it includes the new test
