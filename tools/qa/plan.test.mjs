@@ -26,4 +26,16 @@ eq(P.packNights(T, 30).nights, 10, '30 min: 10 nights'); eq(P.packNights(T, 90).
 eq(P.statusFit('early', T, 8, 30, 90).status === 'far', false, 'diligent child not far');
 eq(P.statusFit('early', T, 2, 30, 90).status, 'far', '2 nights is far');
 eq([P.startedShown('behind',0), P.startedShown('slightly',1), P.startedShown('behind',2), P.startedShown('far',0)], ['started','started','behind','far'], 'just started');
+// stage 4: parent cards
+const check = (m, c) => eq(!!c, true, m), PR = P;
+{ const T = Array.from({ length: 9 }, (_, i) => ({ u: 'abc'[i % 3], k: 'practise', m: 20 }));
+  { const x = PR.extraToFit(T, 2, 60); check(`extraToFit: 180 min of sets in 2 nights at 60 needs about +30–35, whole sets (${x})`, x >= 30 && x <= 35); }
+  check('extraToFit: fits already → 5 or less', PR.extraToFit(T, 3, 60) <= 5);
+  check('weekendNights: Mon 14 Dec → Mon 21 Dec has 2', PR.weekendNights(new Date(2026, 11, 14).getTime(), new Date(2026, 11, 21).getTime()) === 2);
+  check('weekendShare: 10/night × 6 nights on 2 weekend nights = 30', PR.weekendShare(10, 6, 2) === 30);
+  const H = PR.habitOf([{ done: 3, total: 3, mins: 8 }, { done: 3, total: 3, mins: 9 }, { done: 3, total: 3, mins: 10 }], 30);
+  check('habitOf: 3 quick full nights = early', H.early && !H.unfinished);
+  const U = PR.habitOf([{ done: 1, total: 3, mins: 10 }, { done: 2, total: 3, mins: 12 }, { done: 1, total: 3, mins: 11 }], 30);
+  check('habitOf: 3 unfinished nights, stops at ~11 min', U.unfinished && U.stopsEarly && U.stopsAt === 11); }
 console.log(bad ? `${bad} FAILED` : 'ALL PASS');
+process.exit(bad ? 1 : 0);

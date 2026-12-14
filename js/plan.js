@@ -162,3 +162,27 @@ export const STAGE_WORDS = {
   before: ['Prep not started', '未開始準備'], early: ['Early', '初段'], buildup: ['Build-up', '加強期'], last: ['Last stretch', '衝刺期'], learn: ['Learning', '學習中'],
   final: ['Final revision', '最後溫習'], daybefore: ['Day before', '考試前一天'], testday: ['Test day', '考試日'], past: ['Done', '已完成'],
 };
+
+// ---- Stage 4 (14 Dec 2026): parent cards ----
+// The extra minutes a night (in 5s) that let the work left fit by the ready-by night, on top of the test-time limit.
+// null when nothing up to `cap` extra is enough.
+export function extraToFit(tasks, nights, limit, cap = 240) {
+  if (!tasks.length) return 0;
+  const N = Math.max(1, nights);
+  for (let x = 5; x <= cap; x += 5) if (packNights(tasks, limit + x, N + 1).nights <= N) return x;
+  return null;
+}
+// Saturdays and Sundays from `from` (a day start, included) up to but not including `to`.
+export function weekendNights(from, to, DAY = 864e5) {
+  let n = 0; for (let d = from; d < to; d += DAY) { const w = new Date(d).getDay(); if (w === 0 || w === 6) n++; } return n;
+}
+// The same total extra time, put on weekend nights only (in 5s).
+export function weekendShare(extra, nights, wk) { return wk ? Math.ceil((extra * Math.max(1, nights)) / wk / 5) * 5 : 0; }
+// A child's habits over the last week: full plan done in under 3/4 of the time (early) and started but unfinished nights.
+// days: [{ done, total, mins }] for each past night with a plan; daily: the night's minutes.
+export function habitOf(days, daily) {
+  const early = days.filter((d) => d.total && d.done >= d.total && d.mins > 0 && d.mins < 0.75 * daily).length;
+  const unf = days.filter((d) => d.total && d.done > 0 && d.done < d.total);
+  const avgMin = unf.length ? Math.round(unf.reduce((a, d) => a + d.mins, 0) / unf.length) : 0;
+  return { early: early >= 3, unfinished: unf.length >= 3, nUnf: unf.length, nEarly: early, stopsAt: avgMin, stopsEarly: unf.length >= 3 && avgMin > 0 && avgMin < 0.8 * daily };
+}
