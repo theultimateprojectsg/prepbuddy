@@ -3679,12 +3679,12 @@ async function renderHome() {
       real.filter((c) => c.done && c !== icu).sort((a, z) => a.pct - z.pct).forEach((c) => { const st = nextStep(c); if (st) L.push({ b, c, st }); });
       const f = real.find((c) => !c.done && c !== icu); if (f && nextStep(f)) L.push({ b, c: f, st: nextStep(f) });
       const tr = (local.tests || []).filter((x) => x.b === b.id && x.m && x.t > Date.now() - 45 * DAY).map((x) => (100 * x.g) / x.m);
-      const pr = m.chapters.filter((c) => c.done && c.acc != null).map((c) => 100 * c.acc);
+      const pr = m.chapters.filter((c) => c.setsN > 0 && c.pracAcc != null).map((c) => 100 * c.pracAcc); // recent practice accuracy (the last 3 sets)
       const n = tr.length * 2 + pr.length, rc = lastMarks[bookSubjKey(b)];
       const score = n ? (tr.reduce((a, x) => a + 2 * x, 0) + pr.reduce((a, x) => a + x, 0)) / n : typeof rc === 'number' ? rc : null;
       if (L.length) per.push({ b, L, score, last: (local.subjLast || {})[b.id] || 0 }); }
     const known = per.filter((x) => x.score != null).sort((a, z) => a.score - z.score), weakest = known.length > 1 ? known[0] : null;
-    if (planState) planState.weakest = weakest ? weakest.b.id : null;
+    planState.weakest = weakest ? weakest.b.id : null; if (DEV) window.__pbWeak = per.map((x) => [x.b.id, x.score, x.last]);
     per.sort((a, z) => (z === weakest) - (a === weakest) || a.last - z.last || (a.score ?? 101) - (z.score ?? 101)); // weakest, then whoever waited longest
     const order = [];
     for (let i = 0; per.some((x) => x.L[i]); i++) per.forEach((x) => { if (x.L[i]) order.push(x.L[i]); });
@@ -3728,13 +3728,20 @@ async function renderHome() {
     // 9 Dec 2026: what the tests need tonight always goes in, even past the daily time (the goal is 100% on time)
     for (const x of testCands) { out.push(x); t += jobMin(x); }
     const paused = t >= cap; let other = 0;
-    for (const x of cands) { if (out.includes(x)) continue; if (chMk && x.key === 'mk') continue; if (out.length >= nSteps + testCands.length) break; const m = jobMin(x);
+    // 14 Dec 2026 (tonight's plan doc): the weakest subject comes every night, so its first task is offered before the others
+    // (a strong subject's 40-min chapter test was filling a 30-min night on its own)
+    const WK = planState.weakest, ordered = WK ? [...cands.filter((y) => y.chk && y.chk.b === WK && !testCands.includes(y)).slice(0, 1), ...cands] : cands;
+    for (const x of ordered) { if (out.includes(x)) continue; if (chMk && x.key === 'mk') continue; if (out.length >= nSteps + testCands.length) break; const m = jobMin(x);
       const newOk = x.newCh && !(CAL && (CAL.dayBefore || CAL.farFinal)); // a new chapter at school: its lesson tonight, even on a busy test night
       if (paused && !newOk) continue; // the tests need every minute tonight: other subjects take a short break (the plan says so)
       // 13 Dec 2026: final revision, the day before, or Far behind: test only, except a short new-chapter lesson (never the day before, nor Far behind in final revision)
       // (a test-only night with nothing left for the test tonight, e.g. a ready child between mocks: class carries on rather than an empty plan)
       if (CAL && CAL.testOnly && testCands.length && !newOk) continue;
-      if (out.length && t + m > cap + 5 && !newOk && !(other === 0 && aheadCands.includes(x))) continue; /* a few minutes over is fine; and one task for the other subjects */
+      // 14 Dec 2026: a subject left out last night gets its task tonight even if the night runs over (a 40-min chapter test on a
+      // 30-min night kept Science out for 3 nights); one subject a night
+      const waitOk = !CAL?.testOnly && aheadCands.includes(x) && x.chk && x.chk.b && ((local.subjLast || {})[x.chk.b] || 0) < dayStart() - DAY && !out.some((y) => y.chk && y.chk.b === x.chk.b) && !out.some((y) => y.waited);
+      if (out.length && t + m > cap + 5 && !newOk && !waitOk && !(other === 0 && aheadCands.includes(x))) continue;
+      if (waitOk && t + m > cap + 5) x.waited = true; // (only one subject a night runs the night over this way) /* a few minutes over is fine; and one task for the other subjects */
       out.push(x); t += m; if (aheadCands.includes(x)) other++; }
     planState.paused = paused && aheadCands.length > 0;
     // 10 Dec 2026 (Alicia): chosen taking turns (so every subject gets a share), shown grouped by subject: all Maths, then all English

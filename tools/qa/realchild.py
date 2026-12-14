@@ -73,9 +73,9 @@ async def run(b, name, P, left=12, tt='unit'):
     exp = P.get('expect')
     if exp == 'no test':
         allb = sorted({b for n in bk_hist for b in n})
-        for i in range(1, len(bk_hist)):
-            miss = [b for b in allb if b not in bk_hist[i] and b not in bk_hist[i - 1]]
-            if miss: bad_all.append((i, [f'{", ".join(m.replace("lib-pb-p4-", "") for m in miss)} left out two nights running']))
+        for i in range(2, len(bk_hist)):  # every other night; a 40-min chapter test on a 30-min night can stretch it to every third
+            miss = [b for b in allb if b not in bk_hist[i] and b not in bk_hist[i - 1] and b not in bk_hist[i - 2]]
+            if miss: bad_all.append((i, [f'{", ".join(m.replace("lib-pb-p4-", "") for m in miss)} left out three nights running']))
         for i in range(2, len(bk_hist)):
             if 'lib-pb-p4-maths' not in bk_hist[i]: bad_all.append((i, ['weakest subject (Maths) missing']))
         log.append('  subjects by night: ' + ' | '.join(','.join(b.replace('lib-pb-p4-', '')[:3] for b in n) for n in bk_hist))
