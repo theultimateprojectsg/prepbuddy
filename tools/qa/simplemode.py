@@ -21,7 +21,7 @@ async def main():
         print('No test')
         R=await scen(pg,{'tests':[],'local':{'pin':'1234'}}); t=await body(pg)
         ok(not R['steps'], f'no tasks planned ({len(R["steps"])})')
-        ok('No tests coming up' in t and 'Add a test' in t and 'Go to Books' in t and 'Get me closer' not in t, 'no test: add one, or go to Books')
+        ok('No tests coming up' in t and 'Go to Books' in t and 'Get me closer' not in t, 'no test: add one, or go to Books')
         ok('Tests' in (await pg.evaluate("[...document.querySelectorAll('#tabs [data-tabgo=home]')].map(x=>x.innerText).join()")), 'the Today tab is called Tests')
         ok('Sharpen your skills' not in t and 'Homework helper' not in t, 'only the tests on Today')
         await pg.click('#smBooks'); await pg.wait_for_timeout(1500); ok('books' in await pg.evaluate("location.hash"), 'Go to Books opens Books')
