@@ -491,7 +491,7 @@ async function renderPilot(note, tab = route()) {
   let body = '';
   if (tab === 'overview') {
     const ov = pilotOverview(rows, fams).split('\u0001');
-    body = `<div class="card" id="modeCard"><h2>App mode</h2><p class="hint" style="margin:0 0 10px">Every family. <b>Simple</b>: test prep only (tonight's plan is the tests' work; with no test, “Get me closer to 100%”); parents see the setup and each test's status. <b>Full</b>: the whole tutor (class work every night, Buddy's notes, Settings). Takes about a minute to reach families.</p><div class="pl-acts" id="modeBtns"><span class="hint">Loading…</span></div></div>${ov[0]}${pilotInsights(rows, fams)}`;
+    body = `${ov[0]}${pilotInsights(rows, fams)}`;
   } else if (tab === 'families') {
     body = `<div class="pl-famtop"><button class="btn" id="addopen">＋ Add a family</button></div>
   <div class="card pl-add" id="addcard" ${fams.length ? 'hidden' : ''}><h2>Add a family</h2>
@@ -1583,14 +1583,3 @@ async function viewRef(id) {
     <details><summary style="cursor:pointer;font-weight:600;margin-top:8px">All ${qs.length} questions</summary>${qs.map((q) => `<div class="rq"><p><b>${esc(q.section ? q.section + ' · ' : '')}Q${esc(q.number)}</b> <span class="tag">${esc(q.type)}</span> ${q.marks ? `<span class="tag">${q.marks}m</span>` : ''} <span class="tag">d${q.difficulty || '?'}</span> <span class="muted">${esc(q.topic)}</span>${q.has_diagram ? ' <span class="tag warn">diagram</span>' : ''}</p><p style="white-space:pre-wrap">${esc(q.text)}</p>${q.answer ? `<p class="muted">Answer: ${esc(q.answer)}</p>` : ''}</div>`).join('')}</details>`;
   box.querySelector('#rv-x').onclick = () => box.remove();
 }
-// 14 Dec 2026: the App mode switch on the overview (simple / full for every family)
-async function drawMode(note) {
-  const box = document.getElementById('modeBtns'); if (!box) return;
-  let cur = 'full'; try { const r = await fetch('/config.json', { cache: 'no-store' }); if (r.ok) cur = (await r.json()).mode === 'simple' ? 'simple' : 'full'; } catch (e) {}
-  box.innerHTML = ['full', 'simple'].map((m) => `<button class="btn ${m === cur ? '' : 'ghost'} small" data-amode="${m}" aria-pressed="${m === cur}">${m === 'full' ? 'Full tutor' : 'Simple (test prep)'}</button>`).join('') + `<span class="hint">${note || `Now: ${cur === 'simple' ? 'Simple' : 'Full tutor'}`}</span>`;
-  box.querySelectorAll('[data-amode]').forEach((b) => (b.onclick = async () => { if (b.getAttribute('aria-pressed') === 'true') return; box.querySelectorAll('button').forEach((x) => (x.disabled = true));
-    try { await adminApi({ action: 'mode', mode: b.dataset.amode }); await drawModeSaved(b.dataset.amode); } catch (e) { drawMode('Couldn’t save: ' + e.message); } }));
-}
-async function drawModeSaved(m) { const box = document.getElementById('modeBtns'); if (!box) return;
-  box.innerHTML = ['full', 'simple'].map((k) => `<button class="btn ${k === m ? '' : 'ghost'} small" disabled>${k === 'full' ? 'Full tutor' : 'Simple (test prep)'}</button>`).join('') + `<span class="hint">Saved: ${m === 'simple' ? 'Simple' : 'Full tutor'}. Families get it in about a minute.</span>`; }
-new MutationObserver(() => { const c = document.getElementById('modeCard'); if (c && !c.dataset.bound) { c.dataset.bound = 1; drawMode(); } }).observe(document.getElementById('app'), { childList: true, subtree: true });

@@ -9,7 +9,6 @@ import { initLang, setLang, watch, LANG, LOCALE, setTranslator } from './i18n.js
 import { startVoice, voiceSupported } from './voice.js';
 import { logoSVG, buddySVG, buddyFace, buddyFire } from './buddy.js';
 import { PRIVACY, PRIVACY_UPDATED } from './privacy.js';
-import * as PR from './plan.js';
 import { menuIcon, subjectIcon, subjectTile, subjectColour, actionIcon, actionTile, subjectName } from './icons.js';
 const subj = (s) => subjectName(s, LANG);
 
@@ -870,70 +869,6 @@ async function runTestNext(id) {
   if (!pk) return toast(PT('Everything for this test that can move today has moved. Come back tomorrow!', '這個測驗今天能進步的都完成了，明天再來！'));
   track('test_next'); return boostSession(t.p.book, pk.c, pk.st, false, id);
 }
-/* ---------- My exam sheet, the win set and the confidence message (tonight's plan doc, stage 3, 14 Dec 2026) ----------
-   Like a tutor's mistakes notebook and the one-page "remember these" sheet before an exam: one page per test, built from the
-   child's own work. Read on the day before (first task), there on test morning, and on the parent page. */
-async function examSheetData(id) {
-  const t = await testCtx(id); if (!t) return null;
-  const { p, chs } = t, book = p.book, keys = new Set(chs.map((c) => `${book.id}:${c.unit.id}`)), LS = book.library ? await libLessons(book.library).catch(() => ({})) : {};
-  const sum = (u) => { const L = LS && LS[u]; return (L && Array.isArray(L.summary) ? L.summary : []).map((x) => (typeof x === 'string' ? x : x.text || x.point || '')).filter(Boolean); };
-  // weak spots: the chapters losing the most marks first, each with the lesson's key points
-  const weak = chs.filter((c) => (c.pct || 0) < 85).sort((a, z) => (a.pct || 0) - (z.pct || 0)).slice(0, 3).map((c) => ({ title: shortTitle(c.unit.title, true), pct: Math.round(c.pct || 0), tips: sum(c.unit.id).slice(0, 2) }));
-  // one worked example for each chapter he got wrong, with his own answer (careless slips counted separately)
-  const M = Object.entries(local.mistakes || {}).filter(([qid]) => keys.has(qUnit(qid).join(':'))), careless = M.filter(([, m]) => m.careless).length, ex = [], seenU = new Set();
-  for (const [qid, m] of M.filter(([, m]) => !m.careless).sort((a, z) => (z[1].n || 1) - (a[1].n || 1) || z[1].t - a[1].t)) {
-    const [b, u] = qUnit(qid); if (seenU.has(u) || ex.length >= 3) continue;
-    const q = (await getQs(b, u)).find((x) => x.id === qid); if (!q || !choiceType(q)) continue;
-    seenU.add(u); ex.push({ stem: String(q.stem || '').replace(/\s+/g, ' ').slice(0, 220), yours: m.ansText || '', right: (q.options || [])['ABCD'.indexOf(q.correct_option)] || '', why: String(q.explanation || '').slice(0, 260), fixed: !!m.done });
-  }
-  const great = chs.slice().sort((a, z) => (z.pct || 0) - (a.pct || 0)).filter((c) => (c.pct || 0) >= 85).slice(0, 2).map((c) => shortTitle(c.unit.title, true)); // (never the same chapters as the weak spots)
-  // true facts for the confidence message: mocks done, and the chapter that improved most (first practice set → latest)
-  const mocks = (local.tests || []).filter((x) => (x.kind === 'paper' || x.kind === 'mini') && x.b === book.id && x.t >= (p.x.at || 0)).length;
-  let best = null;
-  for (const c of chs) { const rows = (local.sess || []).filter((x) => x.b === book.id && x.u && x.u.includes(c.unit.id) && (x.n || 0) >= 5 && !x.e).sort((a, z) => a.t - z.t);
-    if (rows.length >= 2) { const a = Math.round(rows[0].p || 0), z = Math.round(rows[rows.length - 1].p || 0); if (z - a >= 10 && (!best || z - a > best.z - best.a)) best = { title: shortTitle(c.unit.title, true), a, z }; } }
-  // 14 Dec 2026 (stage 5): what the last returned paper in this subject lost marks on, not yet fixed
-  const fromPaper = schoolTests().filter((x) => x.b === book.id && x.paper && x.id !== id).slice(-1).flatMap((x) => x.paper.lost.filter((q) => !q.fixed && q.why !== 'careless').slice(0, 4).map((q) => ({ ...q, test: x.name })));
-  return { p, book, weak, ex, careless, great, mocks, best, fromPaper, subj: bookSubjKey(book) };
-}
-const SLIP_TIP = { math: ['Show your working and check each step.', '寫出步驟，逐步檢查。'], eng: ['Check spelling and tenses before you hand in.', '交卷前檢查串字和時態。'], sci: ['Read the question twice and use the key words.', '題目讀兩次，用上關鍵詞。'] };
-function confidenceLine(D, when) {
-  if (!D) return '';
-  const Z = (en, zh) => (LANG === 'zh' ? zh : en), bits = [];
-  if (D.mocks) bits.push(Z(`You’ve done ${D.mocks} practice paper${D.mocks > 1 ? 's' : ''}.`, `你已做了 ${D.mocks} 份練習卷。`));
-  if (D.best) bits.push(Z(`${D.best.title} went from ${D.best.a}% to ${D.best.z}%.`, `${D.best.title} 由 ${D.best.a}% 進步到 ${D.best.z}%。`));
-  else if (D.great[0]) bits.push(Z(`You’re strong on ${D.great[0]}.`, `你的 ${D.great[0]} 很穩。`));
-  bits.push(Z('You know this.', '你一定做得到。'), when === 'today' ? Z('Good luck today! 🍀', '今天加油！🍀') : Z('Good luck tomorrow! 🍀', '明天加油！🍀'));
-  return bits.join(' ');
-}
-async function openExamSheet(id) {
-  const D = await examSheetData(id); if (!D) return toast(LANG === 'zh' ? '找不到這個測驗。' : 'Couldn’t find this test.');
-  const Z = (en, zh) => (LANG === 'zh' ? zh : en), tip = SLIP_TIP[D.subj] || SLIP_TIP.sci, left = testLeft(D.p.x);
-  const sec = (h, body) => body ? `<section class="tp4-card"><small class="tp4-h">${h}</small>${body}</section>` : '';
-  const box = document.createElement('div'); box.className = 'cdlg-wrap';
-  box.innerHTML = `<div class="cdlg un3 tp tp4 xs" role="dialog" aria-modal="true" aria-labelledby="xs-t">
-    <div class="un3-strip tp4-strip"><span class="tqc-cd ${left <= 1 ? 'last' : 'wk'}">${left ? `<b>${left}</b><small>${left === 1 ? Z('day', '天') : Z('days', '天')}</small>` : `<b class="sm">${Z('Today', '今天')}</b>`}</span><span class="tp4-tt"><b id="xs-t">📄 ${Z('My exam sheet', '我的考前筆記')}</b><small data-raw>${esc(D.p.x.name)}</small></span><button class="un-x cs2-x" aria-label="${Z('Close', '關閉')}">✕</button></div>
-    <div class="un3-body tp4-body">
-      ${sec(Z('Remember these', '記住這些'), D.weak.length ? `<ol class="xs-list">${D.weak.map((w) => `<li><b data-raw>${esc(w.title)}</b>${w.tips.length ? `<ul>${w.tips.map((t) => `<li data-raw>${esc(t)}</li>`).join('')}</ul>` : ''}</li>`).join('')}</ol>` : `<p class="xs-p">${Z('No weak spots right now. Keep it fresh!', '現在沒有弱項，保持記憶就好！')}</p>`)}
-      ${sec(Z('From your last paper', '上次試卷'), (D.fromPaper || []).length ? `<ol class="xs-list">${D.fromPaper.map((q) => `<li><b data-raw>${esc(q.topic)}</b><ul><li data-raw>${esc(q.tip)}</li></ul></li>`).join('')}</ol>` : '')}
-      ${sec(Z('Your mistakes, and the right way', '你的錯題，和正確做法'), D.ex.map((e) => `<div class="xs-ex"><p data-raw>${esc(e.stem)}</p><div class="xs-ans"><span class="no">✗ ${Z('You wrote', '你答')}: <b data-raw>${esc(e.yours || '—')}</b></span><span class="ok">✓ ${Z('Answer', '答案')}: <b data-raw>${esc(e.right)}</b></span></div>${e.why ? `<small data-raw>${esc(e.why)}</small>` : ''}</div>`).join(''))}
-      ${D.careless ? sec(Z('Watch out', '小心'), `<p class="xs-p">${Z(`You lost marks to ${D.careless} slip${D.careless > 1 ? 's' : ''}. ${tip[0]}`, `你有 ${D.careless} 題因粗心失分。${tip[1]}`)}</p>`) : ''}
-      ${D.great.length ? sec(Z('What you’re great at', '你的強項'), `<p class="xs-p">⭐ ${D.great.map((g) => `<b data-raw>${esc(g)}</b>`).join(' · ')}</p>`) : ''}
-      <button type="button" class="btn primary xs-done">${Z('I’ve read it ✓', '我讀完了 ✓')}</button>
-    </div></div>`;
-  document.body.appendChild(box);
-  const close = () => box.remove();
-  box.querySelector('.un-x').onclick = close; box.onclick = (e) => { if (e.target === box) close(); };
-  box.querySelector('.xs-done').onclick = () => { (local.sheetRead = local.sheetRead || {})[id] = Date.now(); saveLocal(); close(); if (view.name === 'home') renderHome(); };
-}
-// the win set: 5 easier questions on the test chapter the child is strongest at, so the night ends on getting things right
-async function startWinSet(id) {
-  const t = await testCtx(id); if (!t) return;
-  const c = t.chs.slice().sort((a, z) => (z.pct || 0) - (a.pct || 0))[0]; if (!c) return;
-  await startUnits(t.p.book, [c.unit], 5, { diff: 'easy' });
-  if (S) { S.win = id; S.title = LANG === 'zh' ? '完美收尾' : 'Finish strong'; }
-}
-
 async function openTestPlan(id) { const t = await testCtx(id); if (t) testPlanSheet2(t.p, t.chs); }
 // 9 Dec 2026 (Alicia: "what would a parent want to know, and a tutor want to tell"): the test plan as a tutor's
 // briefing, in the app's own sheet: the verdict, where each chapter stands in plain words (from the highest thinking
@@ -972,10 +907,10 @@ function testPlanSheet2(p, chs) {
   const ahead = st === 'ok' && cs && cs.ahead ? cs.ahead : null;
   const left = Math.round((test - dayStart()) / DAY), stLab = ahead ? Z('Ahead ★', '超前 ★') : st === 'catch' ? Z('Behind', '落後') : st === 'rev' ? Z('Revision', '溫習') : st === 'ready' ? Z('Ready', '已準備好') : Z('On track', '進度理想');
   box.innerHTML = `<div class="cdlg un3 tp tp4" role="dialog" aria-modal="true" aria-labelledby="tp-t">
-    <div class="un3-strip tp4-strip"><span class="tqc-cd ${left <= 1 ? 'last' : left <= 7 ? 'wk' : ''}">${left ? `<b>${left}</b><small>${left === 1 ? Z('day', '天') : Z('days', '天')}</small>` : `<b class="sm">${Z('Today', '今天')}</b>`}</span><span class="tp4-tt">${pill}<b id="tp-t" data-raw>${esc(p.x.name)}</b><small>${new Date(test).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })} · ${Z(PR.TEST_TYPES[PR.typeOf(p.x)].en, PR.TEST_TYPES[PR.typeOf(p.x)].zh)}${T ? ` · ${Z(...PR.STAGE_WORDS[T.stage])}` : left > 0 ? '' : ` · ${Z(...PR.STAGE_WORDS.testday)}`}</small></span><button class="un-x cs2-x" aria-label="${Z('Close', '關閉')}">✕</button></div>
+    <div class="un3-strip tp4-strip"><span class="tqc-cd ${left <= 1 ? 'last' : left <= 7 ? 'wk' : ''}">${left ? `<b>${left}</b><small>${left === 1 ? Z('day', '天') : Z('days', '天')}</small>` : `<b class="sm">${Z('Today', '今天')}</b>`}</span><span class="tp4-tt">${pill}<b id="tp-t" data-raw>${esc(p.x.name)}</b><small>${new Date(test).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })}</small></span><button class="un-x cs2-x" aria-label="${Z('Close', '關閉')}">✕</button></div>
     <div class="un3-body tp4-body">
-      <section class="tp4-card tp4-hero ${st}"><div class="tp4-hr"><span class="tp4-big"><b>${p.ready || 0}%</b><small>${Z('ready now', '已準備')}</small></span>${T ? (T.stage === 'before' ? '' : T.status === 'ready' ? `<span class="tp3-pill ready">${Z('Ready', '已準備好')}</span>` : T.status === 'ontrack' || T.status === 'started' ? `<span class="tp3-pill ok">${Z('On track', '進度正常')}</span>` : '') : st === 'new' ? '' : `<span class="tp3-pill ${ahead ? 'ahead' : st}">${stLab}</span>`}<span class="tp4-rd"><b>🚩 ${fmt(T ? T.readyAt : ahead || rd)}</b><small>${st === 'new' ? Z('goal', '目標') : Z('ready by', '準備好')}</small></span></div>
-        <i class="tp4-bar"><b style="width:${Math.max(2, Math.min(100, p.ready || 0))}%"></b></i>${T ? `<p class="tp4-v">${T.stage === 'before' ? Z(`Buddy starts getting you ready on ${fmt(test - PR.prepDays(T.tt, local.readyDays) * DAY)}.`, `Buddy 會在 ${fmt(test - PR.prepDays(T.tt, local.readyDays) * DAY)} 開始準備。`) : T.stage === 'daybefore' ? Z('Tomorrow’s the test! Tonight: a practice paper, then fix its mistakes.', '明天就考試！今晚：做一份練習卷，然後改正錯題。') : T.stage === 'final' ? Z('Final revision: practice papers and fixing mistakes.', '最後溫習：練習卷和改正錯題。') : T.status === 'ready' ? Z('You’re ready! Short reviews keep it fresh.', '你已準備好！做些溫習保持記憶。') : T.status === 'ontrack' || T.status === 'started' ? Z(`On track to be ready by <b>${fmt(T.readyAt)}</b>. Keep going!`, `進度正常，<b>${fmt(T.readyAt)}</b> 前準備好。`) : Z(`A bit more each night gets you ready by <b>${fmt(T.readyAt)}</b>. You can do it!`, `每晚多做一點，<b>${fmt(T.readyAt)}</b> 前就能準備好。`)}</p>` : st === 'catch' || st === 'rev' || st === 'ready' ? `<p class="tp4-v">${verdict}</p>` : ''}</section>
+      <section class="tp4-card tp4-hero ${st}"><div class="tp4-hr"><span class="tp4-big"><b>${p.ready || 0}%</b><small>${Z('ready now', '已準備')}</small></span>${st === 'new' ? '' : `<span class="tp3-pill ${ahead ? 'ahead' : st}">${stLab}</span>`}<span class="tp4-rd"><b>🚩 ${fmt(ahead || rd)}</b><small>${st === 'new' ? Z('goal', '目標') : Z('ready by', '準備好')}</small></span></div>
+        <i class="tp4-bar"><b style="width:${Math.max(2, Math.min(100, p.ready || 0))}%"></b></i>${st === 'catch' || st === 'rev' || st === 'ready' ? `<p class="tp4-v">${verdict}</p>` : ''}</section>
       <section class="tp4-card"><small class="tp4-h">${Z('Chapters', '章節')}</small><ol class="tp4-list">${rows}</ol></section>
       <section class="tp4-card"><small class="tp4-h">${Z('The plan', '計劃')}</small>
         <div class="tp4-st ${!rev ? 'now' : ''}"><span class="tp4-n">1</span><b>${Z(`Now – ${fmt(rd)}`, `現在至 ${fmt(rd)}`)}</b><small>${Z('Every chapter to 100%', '每章做到 100%')}</small></div>
@@ -3584,47 +3519,6 @@ function todayEdit(mods, cfg) {
   w.onclick = (e) => { if (e.target === w) w.remove(); };
   draw(); document.body.appendChild(w);
 }
-// ---- 14 Dec 2026 (Philip): simple mode's Today — subject mastery, tests with their own tools, homework helper ----
-async function bookCloser(book) { // the next step for this book: its weakest chapter that something can still move
-  const m = await bookMastery(book); let best = null;
-  for (const c of m.chapters) { if (c.pct >= 100 || NOT_TEACHING.test(String(c.unit.title))) continue;
-    const st = masterySteps({ ...m, chapters: [c] })[0]; if (!st || (st.kind === 'check' && !(c.fading >= 1))) continue;
-    const held = st.cap ? 1 : 0; if (!best || held < best.held || (held === best.held && c.pct < best.c.pct)) best = { c, step: st, held }; }
-  return { pct: m.pct || 0, best };
-}
-async function simpleTodayHTML({ tests, CAL, steps, books, hwHTML }) {
-  const Z = (en, zh) => (LANG === 'zh' ? zh : en), V = simpleVar(), real = books.filter((b) => !b.demo);
-  const sn = (b) => subj(b.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths');
-  const head = (ic, t) => `<div class="sm6-h"><span class="tqm-ic" aria-hidden="true">${ic}</span><b>${t}</b></div>`;
-  // 1. subject mastery
-  const rows = await Promise.all(real.map(async (b) => { const B = await bookCloser(b).catch(() => ({ pct: 0, best: null }));
-    return `<div class="sm6-bk"><div class="sm6-bt"><span class="rc-subj" style="background:${subjectColour(b.subject, b.title)}">${esc(sn(b))}</span><b>${B.pct}%</b></div><i class="sm6-bar"><b style="width:${Math.max(2, B.pct)}%"></b></i>
-      ${B.best ? `<small class="sm6-next" data-raw>${Z('Next: ', '下一步：')}${esc(B.best.step.text || '')}</small><button class="gm5-go sm6-go" data-smclose="${esc(b.id)}">🎯 ${Z('Get me closer to 100%', '帶我更接近 100%')}</button>` : `<small class="sm6-next">${Z('Everything that can move today has moved. 🎉', '今天能進步的都完成了 🎉')}</small>`}</div>`; }));
-  const mastery = `<section class="sm6-card">${head('📚', Z('Subject mastery', '科目掌握'))}${rows.join('') || `<p class="sm5-p">${Z('Add a book in Books to start.', '在「書本」加入課本開始。')}</p>`}</section>`;
-  // 2. tests: each its own card — status, (a) tonight's steps, then its tools
-  const up = (tests.steps || []).filter((p) => p.left >= 0 && (p.x.kind || 'test') !== 'dict' && p.book);
-  const tcards = up.map((p) => { const T = CAL && CAL.tests.find((y) => y.q.x.id === p.x.id), id = p.x.id, units = (p.units || []).map((u) => u.id);
-    const st = T && T.stage !== 'before' ? PR.STATUS_WORDS[T.status] : null, pill = T && T.status ? ({ ready: 's', ontrack: 's', started: 'g', slightly: 'g', behind: 'r', far: 'r' }[T.status]) : 'n';
-    const mine = steps.filter((x) => x.now && (x.tid === id || (x.chk && x.chk.tid === id) || units.some((u) => String(x.key).includes(`${p.book.id}:${u}`)) || String(x.key).includes(id)));
-    const row = (x) => `<div class="sm6-st ${x.done ? 'done' : ''}"><span data-raw>${x.done ? '✓ ' : ''}${esc(x.now.t)}${x.now.s ? `<small>${esc(x.now.s)}</small>` : ''}</span>${x.done ? '' : `<button class="btn-sm primary ms-go" ${x.now.attr}>${Z('Start', '開始')}</button>`}</div>`;
-    const open = mine.filter((x) => !x.done), shown = open.slice(0, 2), rest = open.slice(2), doneN = mine.length - open.length; // 14 Dec 2026 (Philip): the next 2, the rest folded
-    const tonight = V === 'a' && mine.length ? `<div class="sm6-tn"><small>${Z('Tonight', '今晚')}${doneN ? ` · ${Z(`${doneN} done`, `已完成 ${doneN}`)}` : ''}</small>${shown.map(row).join('')}${rest.length ? `<details class="sm6-more"><summary>${Z(`+${rest.length} more`, `還有 ${rest.length} 項`)}</summary>${rest.map(row).join('')}</details>` : ''}${!open.length ? `<p class="sm5-p">${Z('All done for tonight! 🎉', '今晚全部完成！🎉')}</p>` : ''}</div>`
-      : '';
-    const tonightBefore = V === 'a' && !mine.length && T && T.stage === 'before' ? `<p class="sm5-p">${Z(`Buddy starts getting you ready on ${new Date(T.test - PR.prepDays(T.tt, local.readyDays) * DAY).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' })}.`, `Buddy 會在 ${new Date(T.test - PR.prepDays(T.tt, local.readyDays) * DAY).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' })} 開始幫你準備。`)}</p>` : '';
-    const tool = (ic, l, attr) => `<button class="sm6-tool" ${attr}><span aria-hidden="true">${ic}</span>${l}</button>`;
-    return `<div class="sm6-test"><div class="sm6-tt"><span><b data-raw>${esc(p.x.name)}</b><small>${new Date(testDay(p.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })} · ${leftText(p.left)}</small></span>${st ? `<em class="p3-pill ${pill}">${Z(...st)}</em>` : ''}</div>
-      ${T && T.range ? `<small class="sm6-exp">${Z(`Expected mark ${T.range.lo}–${T.range.hi} · target ${T.target}%`, `預計分數 ${T.range.lo}–${T.range.hi} · 目標 ${T.target}%`)}</small>` : ''}${tonight || tonightBefore}
-      <div class="sm6-tools">${tool('📝', Z('Mock exam', '模擬考試'), `data-mmgo="${esc(p.book.id)}|${esc(units.join(','))}"`)}${tool('📄', Z('Exam sheet', '考前筆記'), `data-xsheet="${esc(id)}"`)}${tool('📖', Z('Revision', '溫習筆記'), `data-smtool="notes|${esc(id)}"`)}${tool('🃏', Z('Flashcards', '閃卡'), `data-smtool="cards|${esc(id)}"`)}${tool('🎯', Z('Weak spots', '弱點'), `data-smtool="weak|${esc(id)}"`)}${tool('❌', Z('Mistake book', '錯題簿'), `data-smtool="mist|${esc(id)}"`)}</div></div>`; }).join('');
-  const testsCard = `<section class="sm6-card">${head('⏳', Z('Tests', '測驗'))}${tcards || `<p class="sm5-p">${Z('No tests coming up. Add one and Buddy gets you ready for it.', '暫時沒有測驗。加入測驗，Buddy 幫你準備。')}</p>`}${tests.pastHTML || ''}<button class="gm5-skip" id="smAdd">＋ ${Z('Add a test', '加入測驗')}</button></section>`;
-  return mastery + testsCard + (hwHTML ? `<section class="sm6-card sm6-hw">${hwHTML}</section>` : '');
-}
-async function simpleTool(kind, id) {
-  const T = (await schoolTestsHTML()).steps.find((p) => p.x.id === id); if (!T || !T.book) return; const book = T.book, units = T.units || [];
-  if (kind === 'notes' || kind === 'cards') { pick = { bookId: book.id, ids: new Set(units.map((u) => u.id)), open: new Set() }; return go({ name: kind, bookId: book.id }); }
-  if (kind === 'mist') return go({ name: 'mistakes', bookId: book.id });
-  if (kind === 'weak') { const m = await bookMastery(book), w = m.chapters.filter((c) => units.some((u) => u.id === c.unit.id)).sort((a, z) => a.pct - z.pct).slice(0, 2).map((c) => c.unit);
-    if (!w.length) return; return startUnits(book, w, sessionSize()); }
-}
 async function renderHome() {
   S = null;
   const books = await getBooks();
@@ -3689,13 +3583,8 @@ async function renderHome() {
   //  · Getting ahead: the rest of the evening (and every evening with no test): the chapter the class is on, then the
   //    weakest chapters so far, then the next new chapter, in every subject.
   // Other subjects keep at least one task a night unless the tests need every minute; then the plan says so.
-  let CAL = await tutorCal(tests).catch((e) => { console.warn(e); return null; });
-  if (await autoAdjust(CAL).catch(() => false)) CAL = await tutorCal(tests).catch(() => null); // stage 4: Buddy adds time itself and tells the parent
-  if (DEV) window.__pbCal = CAL ? { tests: CAL.tests.map((T) => ({ id: T.q.x.id, tt: T.tt, stage: T.stage, status: T.status, mins: T.mins, night: T.night, limit: T.limit })), testOnly: CAL.testOnly, total: CAL.total } : null;
+  const CAL = await tutorCal(tests).catch((e) => { console.warn(e); return null; });
   renderHome.cal = CAL; // for the test plan sheet
-  // 14 Dec 2026 (stage 3): the confidence message (true facts only) for a test tomorrow and a test today
-  const CONF = {};
-  for (const x of (local.sched || []).filter((y) => y.kind !== 'dict' && (testLeft(y) === 0 || testLeft(y) === 1))) { try { CONF[x.id] = confidenceLine(await examSheetData(x.id), testLeft(x) === 0 ? 'today' : 'tomorrow'); } catch (e) {} }
   const testCands = [], aheadCands = [], seenK = new Set();
   // 9 Dec 2026: a second (third…) set on the same chapter tonight: "Unit 2 · Division: practice set 2", not "a first practice set (set 2)"
   const setName = (t, n) => /: a first practice set$/.test(t) ? t.replace(/^Start (.*): a first practice set$/, `$1: practice set ${n}`) : /：第一組練習$/.test(t) ? t.replace(/：第一組練習$/, `：第 ${n} 組練習`) : Z(`${t} (set ${n})`, `${t}（第 ${n} 組）`);
@@ -3728,25 +3617,17 @@ async function renderHome() {
     // has passed its chapter test 3 times (then at most every other day), or the day before the test as a rehearsal.
     // The countdown (T) only sets tonight's minutes and the test card's numbers; it no longer picks the tasks.
     const allReady = chs.length && chs.every((c) => (c.passes || 0) >= 3);
-    // 13 Dec 2026 (tonight's plan doc): the first mock when final revision starts, or once every chapter passed 3 times;
-    // then every other day (every night for a 95%+ target); the day before always. Nothing for a test on its own day.
-    if (!T.mins && T.stage !== 'daybefore') continue;
-    const lastMock = Math.max(0, ...(local.tests || []).filter((x) => x.b === q.book.id && (x.kind === 'paper' || x.kind === 'mini')).map((x) => x.t));
-    const sinceMock = lastMock ? Math.round((dayStart() - dayStart(lastMock)) / DAY) : Infinity;
-    const mockOk = PR.mockTonight(T.tt, T.stage, allReady, sinceMock, T.target);
+    const mockLately = (local.tests || []).some((x) => x.t >= dayStart() - DAY && x.b === q.book.id && (x.kind === 'paper' || x.kind === 'mini'));
+    const mockOk = (allReady && !mockLately) || q.left <= 1;
     // tonight's share for this test, in task order; a chapter can come up twice or more on a big night (a second set)
     // 10 Dec 2026 (Alicia: 4 "Fix 3 mistakes" ticked at once): a chapter's second task tonight is the step AFTER its first
     // (mistakes fixed → practise, a set → the next set or its test), worked out on a copy of the chapter; a one-off step
     // (fix mistakes, a chapter test, a check, a review) comes at most once a night per chapter; only practice sets repeat
     let acc = 0; const per = {}, simC = {}, once = {}, pracN = {}, gateN = {}, start = testCands.length;
-    // 14 Dec 2026 (Philip, a Far behind Science test 2 days away): a tutor teaches before a full mock. While a test chapter
-    // still has its lesson to come, tonight's lessons go first and the mock follows only if there's time (the day before,
-    // with no new learning, the mock stays the rehearsal)
-    const unlearned = T.stage !== 'daybefore' && chs.some((c) => { const st = nextStep(c); return st && st.kind === 'learn'; });
-    if (mockOk && !unlearned && !testCands.some((y) => y.key === `mm:${q.x.id}`)) { const mc = mockCand(q); testCands.push(mc); acc += mc.mins || 20; }
+    if (mockOk && !testCands.some((y) => y.key === `mm:${q.x.id}`)) { const mc = mockCand(q); testCands.push(mc); acc += mc.mins || 20; }
     const seq = []; for (let r = 0; r < 4; r++) chs.forEach((c) => seq.push({ u: c.unit.id }));
     // 10 Dec 2026 (3-week run): at least the daily study time, at most 90 min (the weak child had 2.5 h nights); at most 2 chapter tests
-    const tonightMins = T.mins || 0; let nTests = 0; // 13 Dec 2026: tonight's share for this test, from its stage and status (no flat 90-min cap)
+    const tonightMins = Math.min(90, Math.max(T.mins || 0, dayMins())); let nTests = 0;
     for (const x of seq) {
       const kk = `${q.book.id}:${x.u}`, c0 = chs.find((y) => y.unit.id === x.u); if (!c0) continue;
       if (seenK.has(kk) && !per[kk]) continue; // another test already has this chapter tonight
@@ -3754,15 +3635,11 @@ async function renderHome() {
       if (st.kind !== 'practise' && (once[kk] || new Set()).has(st.kind)) continue;
       // 10 Dec 2026 (simulation: 4 mock exams in one night): a mock exam is one paper for the whole test, at most one a night
       if (st.kind === 'mixed') continue; // the whole test's mock exam is decided above, not per chapter
-      if (st.kind === 'learn' && T.stage === 'daybefore' && T.tt !== 'quiz') continue; // 13 Dec 2026: no new learning the night before a test (a quiz is learnt in full if needed)
       // 10 Dec 2026 (Philip): under 70% the plan used to fill the night with the same extra set; one a night (two when the test is close)
       if (st.gate && st.kind === 'practise' && (gateN[kk] || 0) >= (q.left <= 7 ? 2 : 1)) continue;
       if (st.gate && st.kind === 'practise') gateN[kk] = (gateN[kk] || 0) + 1;
       const it = st.kind === 'mixed' ? mockCand(q) : task({ b: q.book, c, st, tt: q, extra: st.kind === 'practise' ? pracN[kk] || 0 : 0 }), m1 = it.mins || stepMins(sessionSize(), 'q');
-      if (acc >= tonightMins) break;
-      // 14 Dec 2026 (tonight's plan doc: "a task starts only if there is time left for it"): a task that doesn't fit is left
-      // for another night, unless it's the first test task tonight (so a 40-min chapter test is never squeezed out for good)
-      if (acc > 0 && acc + m1 > tonightMins + 5) { if (st.kind !== 'practise') (once[kk] = once[kk] || new Set()).add(st.kind); continue; }
+      if (acc >= tonightMins) break; // a task starts while there's time left tonight (so a 40-min test isn't squeezed out)
       if (st.kind === 'test' && nTests >= 2) continue;
       if (st.kind === 'test') nTests++;
       per[kk] = (per[kk] || 0) + 1; seenK.add(kk);
@@ -3773,50 +3650,31 @@ async function renderHome() {
         : st.kind === 'test' ? { ...c, passes: (c.passes || 0) + 1, lastPass: true, prac: 50, pracVol: 1, gates: { ...g, testPart: Math.min(30, (g.testPart || 0) + 10) } }
         : st.kind === 'mixed' ? { ...c, gates: { ...g, mixed: (g.mixed || 0) + 1, mixPart: Math.min(20, (g.mixPart || 0) + 10) } } : st.kind === 'learn' ? { ...c, lessonDue: false } : { ...c, due: 0, fading: 0 };
       testCands.push(it); acc += m1; }
-    if (mockOk && unlearned && !testCands.some((y) => y.key === `mm:${q.x.id}`)) { const mc = mockCand(q); if (acc + (mc.mins || 20) <= tonightMins + 5) { mc.afterLessons = true; testCands.push(mc); acc += mc.mins || 20; } }
     // 10 Dec 2026 (Alicia): tonight's tasks for this test grouped by chapter (Unit 2, Unit 2, then Unit 3…), in the order the
     // chapters first come up; each chapter keeps its own order (fix mistakes → set → test); a mock exam goes last
     { const mine = testCands.splice(start), chOf = (x) => (x.chk && (x.chk.u || (x.chk.us || [])[0])) || (String(x.key).startsWith('mm:') ? '~' : x.key), first = [];
       mine.forEach((x) => { if (!first.includes(chOf(x))) first.push(chOf(x)); });
-      if (!mine.some((x) => x.afterLessons)) first.sort((a, z) => (z === '~') - (a === '~')); // 13 Dec 2026 (tonight's plan doc): on a mock night the mock comes first (14 Dec: after the lessons when chapters are still to be taught)
-      else first.sort((a, z) => (a === '~') - (z === '~'));
+      first.sort((a, z) => (a === '~') - (z === '~'));
       const KO = { mistakes: 0, check: 1, review: 2, practise: 3, test: 4, mixed: 5 }; // each chapter's fixes first
-      testCands.push(...first.flatMap((k) => mine.filter((x) => chOf(x) === k).map((x, i) => [x, i]).sort((a, z) => ((KO[a[0].kk] ?? 3) - (KO[z[0].kk] ?? 3)) || a[1] - z[1]).map((a) => a[0]))); }
-    // 14 Dec 2026 (stage 3): the day before starts with My exam sheet; final revision and the day before end on a win
-    if (T.tt !== 'quiz' && T.stage === 'daybefore') testCands.splice(start, 0, { key: `xs:${q.x.id}`, icon: 'review', kk: 'sheet', tid: q.x.id, mins: 5, t: q.x.name,
-      s: Z(`${bookSubj(q.book, books)} · My exam sheet · Read it`, `${bookSubj(q.book, books)} · 我的考前筆記 · 讀一遍`), attr: `data-xsheet="${esc(q.x.id)}"`, chk: { y: 'sheet', tid: q.x.id }, why: Z('One page of your own weak spots and mistakes, the right way.', '一頁你自己的弱項和錯題，附正確做法。') });
-    if (!SIMPLE && T.tt !== 'quiz' && (T.stage === 'final' || T.stage === 'daybefore') && testCands.length > start) testCands.push({ key: `win:${q.x.id}`, icon: 'practice', kk: 'win', tid: q.x.id, mins: 6, t: q.x.name,
-      s: Z(`${bookSubj(q.book, books)} · Finish strong · 5 you’re good at`, `${bookSubj(q.book, books)} · 完美收尾 · 5 題你擅長的`), attr: `data-xwin="${esc(q.x.id)}"`, chk: { y: 'win', tid: q.x.id }, why: Z('End the night on getting things right.', '以答對作今晚的結尾。') }); }
+      testCands.push(...first.flatMap((k) => mine.filter((x) => chOf(x) === k).map((x, i) => [x, i]).sort((a, z) => ((KO[a[0].kk] ?? 3) - (KO[z[0].kk] ?? 3)) || a[1] - z[1]).map((a) => a[0]))); } }
   { // getting ahead, in every subject: the class's chapter, then the weakest chapters started, then the next new chapter
-    const ic = local.inClass || {}, per = [];
-    // 14 Dec 2026 (tonight's plan doc, No test coming): the weakest subject every night, every other subject at least every
-    // other night. Weakest = fewest questions right, judged like a tutor: chapter tests and mocks count double, then practice;
-    // before any work, the last report card. Each book's own order: the class's chapter, the weakest chapters started, the next new one.
-    const lastMarks = (() => { const L = (local.marks || []).slice().sort((a, z) => (a.t || 0) - (z.t || 0)); return L.length ? L[L.length - 1].s || {} : {}; })();
-    for (const b of books.filter((x) => !x.demo && !(local.planOff || {})[x.id])) { const m = await bookMastery(b), real = m.chapters.filter((c) => !NOT_TEACHING.test(String(c.unit.title)) && !seenK.has(`${b.id}:${c.unit.id}`));
-      const L = [], icu = ic[b.id] && Date.now() - ic[b.id].t < 21 * DAY ? real.find((c) => c.unit.id === ic[b.id].u) : null;
-      if (icu && nextStep(icu)) L.push({ b, c: icu, st: nextStep(icu), newCh: nextStep(icu).kind === 'learn' && ic[b.id].t >= dayStart() - 2 * DAY });
-      real.filter((c) => c.done && c !== icu).sort((a, z) => a.pct - z.pct).forEach((c) => { const st = nextStep(c); if (st) L.push({ b, c, st }); });
-      const f = real.find((c) => !c.done && c !== icu); if (f && nextStep(f)) L.push({ b, c: f, st: nextStep(f) });
-      const tr = (local.tests || []).filter((x) => x.b === b.id && x.m && x.t > Date.now() - 45 * DAY).map((x) => (100 * x.g) / x.m);
-      const pr = m.chapters.filter((c) => c.setsN > 0 && c.pracAcc != null).map((c) => 100 * c.pracAcc); // recent practice accuracy (the last 3 sets)
-      const n = tr.length * 2 + pr.length, rc = lastMarks[bookSubjKey(b)];
-      const score = n ? (tr.reduce((a, x) => a + 2 * x, 0) + pr.reduce((a, x) => a + x, 0)) / n : typeof rc === 'number' ? rc : null;
-      if (L.length) per.push({ b, L, score, last: (local.subjLast || {})[b.id] || 0 }); }
-    const known = per.filter((x) => x.score != null).sort((a, z) => a.score - z.score), weakest = known.length > 1 ? known[0] : null;
-    planState.weakest = weakest ? weakest.b.id : null; if (DEV) window.__pbWeak = per.map((x) => [x.b.id, x.score, x.last]);
-    per.sort((a, z) => (z === weakest) - (a === weakest) || a.last - z.last || (a.score ?? 101) - (z.score ?? 101)); // weakest, then whoever waited longest
-    const order = [];
-    for (let i = 0; per.some((x) => x.L[i]); i++) per.forEach((x) => { if (x.L[i]) order.push(x.L[i]); });
+    const ic = local.inClass || {}, cls = [], prog = [], fresh = [];
+    for (const b of books.filter((x) => !x.demo)) { const m = await bookMastery(b), real = m.chapters.filter((c) => !NOT_TEACHING.test(String(c.unit.title)) && !seenK.has(`${b.id}:${c.unit.id}`));
+      const icu = ic[b.id] && Date.now() - ic[b.id].t < 21 * DAY ? real.find((c) => c.unit.id === ic[b.id].u) : null;
+      if (icu && nextStep(icu)) cls.push({ b, c: icu, st: nextStep(icu) });
+      for (const c of real.filter((c) => c.done && c !== icu)) { const st = nextStep(c); if (st) prog.push({ b, c, st }); }
+      const f = real.find((c) => !c.done && c !== icu); if (f && nextStep(f)) fresh.push({ b, c: f, st: nextStep(f) }); }
+    prog.sort((a, z) => a.c.pct - z.c.pct);
+    // one subject doesn't take every slot: take turns between books
+    const all = [...cls, ...prog, ...fresh], used = new Set(), order = [];
+    while (order.length < all.length) { let added = false; const bs = new Set();
+      for (const x of all) { if (used.has(x) || bs.has(x.b.id)) continue; used.add(x); bs.add(x.b.id); order.push(x); added = true; }
+      if (!added) break; }
     // 10 Dec 2026 (3-week run): a chapter in an upcoming test gets its mock exam from the test (the whole paper), never a one-chapter mock here
     const inTest = new Set(((CAL && CAL.tests) || []).flatMap((T) => T.chs.map((c) => `${T.q.book.id}:${c.unit.id}`)));
-    order.filter((x) => !(x.st.kind === 'mixed' && inTest.has(`${x.b.id}:${x.c.unit.id}`))).forEach((x) => { const tk = task(x); if (x.newCh) tk.newCh = true; aheadCands.push(tk); }); }
-  planState.cal = CAL ? { extra: CAL.extra, testMins: testCands.reduce((a, x) => a + (x.mins || 13), 0), names: CAL.tests.filter((x) => x.mins > 0).map((x) => x.q.x.name) } : null;
-  // 14 Dec 2026 (stage 5): a tutor always goes through the returned paper: the night the mark is in, and until it's done (14 days)
-  const paperCands = schoolTests().filter((x) => typeof x.score === 'number' && x.mk && !x.paper && !x.paperSkip && Date.now() - x.mk.t < 14 * DAY && x.b && books.some((b) => b.id === x.b))
-    .map((x) => ({ key: `gp:${x.id}`, icon: 'review', kk: 'paper', tid: x.id, mins: 10, t: x.name, s: Z(`${bookSubj(books.find((b) => b.id === x.b), books)} · Go through my paper · ${x.score}%`, `${bookSubj(books.find((b) => b.id === x.b), books)} · 一起看試卷 · ${x.score}%`),
-      attr: `data-gopaper="${esc(x.id)}"`, chk: { y: 'paper', tid: x.id }, why: Z('See where the marks went, so they don’t go there again.', '看看在哪裡失分，下次不再失。') }));
-  cands.push(...testCands, ...paperCands, ...(SIMPLE ? [] : aheadCands));
+    order.filter((x) => !(x.st.kind === 'mixed' && inTest.has(`${x.b.id}:${x.c.unit.id}`))).forEach((x) => aheadCands.push(task(x))); }
+  planState.cal = CAL ? { extra: CAL.extra, testMins: testCands.reduce((a, x) => a + (x.mins || 13), 0), names: CAL.tests.filter((x) => x.mode !== 'revise').map((x) => x.q.x.name) } : null;
+  cands.push(...testCands, ...aheadCands);
   // school 默書 in the next 2 days, and a writing test in the next 3, go straight into the mission
   for (const x of (local.sched || []).filter((x) => x.kind === 'dict' && testLeft(x) >= 0 && testLeft(x) <= 2)) {
     const L = (local.dict || []).find((d) => d.id === x.L);
@@ -3825,9 +3683,9 @@ async function renderHome() {
   { const x = (local.sched || []).find((x) => x.kind !== 'dict' && /writ|compos|essay|作文|寫作/i.test(x.name || '') && testLeft(x) >= 0 && testLeft(x) <= 3);
     if (x) cands.push({ key: `wt:${x.id}`, icon: 'writing', t: Z('Practise writing', '練習寫作'), s: Z('Write a piece, Buddy gives feedback', '寫一篇，Buddy 給意見'), why: Z(`${x.name} is ${leftText(testLeft(x))}. Write a piece and Buddy marks it with feedback.`, `「${x.name}」${leftText(testLeft(x))}。寫一篇，Buddy 會批改並給意見。`), attr: 'data-wrgo="1"', chk: { y: 'wr' }, tag: ['test', Z(`Writing ${leftText(testLeft(x))}`, `${leftText(testLeft(x))}寫作`)] }); }
   // reviews come before mistakes: they're due today and slip if they wait
-  if (SIMPLE) { /* simple mode: reviews and mistakes come through the test's own work */ } else if (due.length > 10) cands.push({ key: 'rv', icon: 'review', t: Z('Go over 10 questions from before', '溫習 10 題舊題目'), s: Z(`${due.length} due · the rest over the next few days · about 6 min`, `共 ${due.length} 題到期 · 其餘留待之後幾天 · 約 6 分鐘`), attr: 'data-mode="spaced" data-cap="10"', chk: { y: 'rv', n: due.length } });
+  if (due.length > 10) cands.push({ key: 'rv', icon: 'review', t: Z('Go over 10 questions from before', '溫習 10 題舊題目'), s: Z(`${due.length} due · the rest over the next few days · about 6 min`, `共 ${due.length} 題到期 · 其餘留待之後幾天 · 約 6 分鐘`), attr: 'data-mode="spaced" data-cap="10"', chk: { y: 'rv', n: due.length } });
   else if (due.length) cands.push({ key: 'rv', icon: 'review', t: Z(`Go over ${due.length} question${due.length > 1 ? 's' : ''} from before`, `溫習 ${due.length} 題舊題目`), s: Z(`So you don’t forget · about ${Math.max(2, Math.round(due.length * 0.6))} min`, `鞏固記憶 · 約 ${Math.max(2, Math.round(due.length * 0.6))} 分鐘`), attr: 'data-mode="spaced"', chk: { y: 'rv', n: due.length } });
-  if (mk && !SIMPLE) { const n = Math.min(5, mk); cands.push({ key: 'mk', icon: 'mistakes', t: mk > n ? Z(`Fix ${n} of your ${mk} mistakes`, `改正 ${n} 題錯題（共 ${mk} 題）`) : Z(`Fix ${mk} mistake${mk > 1 ? 's' : ''}`, `改正 ${mk} 題錯題`), s: Z('Questions you didn’t get fully right', '未完全答對的題目'), attr: `data-mkgo="${n}"`, chk: { y: 'mk', n: mk, k: n } }); }
+  if (mk) { const n = Math.min(5, mk); cands.push({ key: 'mk', icon: 'mistakes', t: mk > n ? Z(`Fix ${n} of your ${mk} mistakes`, `改正 ${n} 題錯題（共 ${mk} 題）`) : Z(`Fix ${mk} mistake${mk > 1 ? 's' : ''}`, `改正 ${mk} 題錯題`), s: Z('Questions you didn’t get fully right', '未完全答對的題目'), attr: `data-mkgo="${n}"`, chk: { y: 'mk', n: mk, k: n } }); }
   // reviews and mistakes say why they're there (chapter steps already do)
   for (const c of cands) {
     const sj = (ids) => { const out = []; for (const id of ids) { const b = books.find((y) => y.id === qUnit(id)[0]); const n = b ? bookSubj(b, books) : ''; if (n && !out.includes(n)) out.push(n); } return out.slice(0, 3).join(', '); };
@@ -3852,20 +3710,9 @@ async function renderHome() {
     // 9 Dec 2026: what the tests need tonight always goes in, even past the daily time (the goal is 100% on time)
     for (const x of testCands) { out.push(x); t += jobMin(x); }
     const paused = t >= cap; let other = 0;
-    // 14 Dec 2026 (tonight's plan doc): the weakest subject comes every night, so its first task is offered before the others
-    // (a strong subject's 40-min chapter test was filling a 30-min night on its own)
-    const WK = planState.weakest, ordered = WK ? [...cands.filter((y) => y.chk && y.chk.b === WK && !testCands.includes(y)).slice(0, 1), ...cands] : cands;
-    for (const x of ordered) { if (out.includes(x)) continue; if (chMk && x.key === 'mk') continue; if (out.length >= nSteps + testCands.length) break; const m = jobMin(x);
-      const newOk = x.newCh && !(CAL && (CAL.dayBefore || CAL.farFinal)); // a new chapter at school: its lesson tonight, even on a busy test night
-      if (paused && !newOk) continue; // the tests need every minute tonight: other subjects take a short break (the plan says so)
-      // 13 Dec 2026: final revision, the day before, or Far behind: test only, except a short new-chapter lesson (never the day before, nor Far behind in final revision)
-      // (a test-only night with nothing left for the test tonight, e.g. a ready child between mocks: class carries on rather than an empty plan)
-      if (CAL && CAL.testOnly && testCands.length && !newOk) continue;
-      // 14 Dec 2026: a subject left out last night gets its task tonight even if the night runs over (a 40-min chapter test on a
-      // 30-min night kept Science out for 3 nights); one subject a night
-      const waitOk = !CAL?.testOnly && aheadCands.includes(x) && x.chk && x.chk.b && ((local.subjLast || {})[x.chk.b] || 0) < dayStart() - DAY && !out.some((y) => y.chk && y.chk.b === x.chk.b) && !out.some((y) => y.waited);
-      if (out.length && t + m > cap + 5 && !newOk && !waitOk && !(other === 0 && aheadCands.includes(x))) continue;
-      if (waitOk && t + m > cap + 5) x.waited = true; // (only one subject a night runs the night over this way) /* a few minutes over is fine; and one task for the other subjects */
+    for (const x of cands) { if (out.includes(x)) continue; if (chMk && x.key === 'mk') continue; if (out.length >= nSteps + testCands.length) break; const m = jobMin(x);
+      if (paused) continue; // the tests need every minute tonight: other subjects take a short break (the plan says so)
+      if (out.length && t + m > cap + 5 && !(other === 0 && aheadCands.includes(x))) continue; /* a few minutes over is fine; and one task for the other subjects */
       out.push(x); t += m; if (aheadCands.includes(x)) other++; }
     planState.paused = paused && aheadCands.length > 0;
     // 10 Dec 2026 (Alicia): chosen taking turns (so every subject gets a share), shown grouped by subject: all Maths, then all English
@@ -3880,8 +3727,6 @@ async function renderHome() {
   if (local.mission && local.mission.d === t0 && (local.mission.steps || []).some((st) => !st.t || /^undefined/.test(String(st.t)))) local.mission.steps = [];
   if (!local.mission || local.mission.d !== t0 || !local.mission.steps.length || local.mission.v !== 12) { local.mission = { v: 12, cal: { ...(planState.cal || {}), paused: !!planState.paused }, d: t0, at: (local.mission && local.mission.d === t0 && local.mission.at) || Date.now(), steps: fitSteps.map(({ key, icon, t, s, chk, attr, tag, why, tid, mins, kk }) => ({ key, icon, t, s, chk, attr, tag, why, tid, mins, ...(kk ? { kk } : {}) })) }; saveLocal(); }
   const M = local.mission;
-  // 14 Dec 2026: remember which subjects tonight's plan covers, so the next night gives a turn to the ones left out
-  { const SL = local.subjLast || (local.subjLast = {}); let ch = false; for (const st of M.steps || []) { const b = st.chk && st.chk.b; if (b && SL[b] !== t0) { SL[b] = t0; ch = true; } } if (ch) saveLocal(); }
   const NOT_SET = new Set(['place', 'lock', 'mistakes', 'retry', 'drill', 'spaced', 'check', 'dse', 'mock']); // 10 Dec 2026 (click-through test): fixing mistakes or reviews never ticks a practice set
   const isDone = (st) => {
     const c = st.chk || {}, since = c.from || M.at; // 10 Dec 2026: a task added later (Do more) counts only work done after it was added
@@ -3899,9 +3744,6 @@ async function renderHome() {
     if (c.y === 'dict') { const L = (local.dict || []).find((d) => d.id === c.L); return !!(L && (L.runs || []).some((r) => r.t >= since)); }
     if (c.y === 'wr') return (local.wr || []).some((w) => w.t >= since || (w.drafts || []).some((d) => d.t >= since));
     if (c.y === 'ctest') return (local.tests || []).some((x) => x.t >= since && x.kind === 'test' && x.b === c.b && (!c.u || !x.per || x.per[`${c.b}:${c.u}`])); // 10 Dec 2026: this chapter's test, not any test in the book
-    if (c.y === 'sheet') return ((local.sheetRead || {})[c.tid] || 0) >= since;
-    if (c.y === 'win') return ((local.winDone || {})[c.tid] || 0) >= since;
-    if (c.y === 'paper') { const x = schoolTests().find((y) => y.id === c.tid); return !!(x && (x.paper || x.paperSkip)); }
     if (c.y === 'mm') return (local.tests || []).some((x) => x.t >= since && (x.kind === 'paper' || x.kind === 'mini') && x.b === c.b);
     if (c.y === 'check') return (c.us || [])[c.all ? 'every' : 'some']((u) => { const k = (local.checks || {})[`${c.b}:${u}`]; return k && k.t >= since; });
     if (c.y === 'log') { // done when a set in this book was finished, not left halfway (or a full set's worth was answered across tries)
@@ -4330,8 +4172,7 @@ async function renderHome() {
         strip = `<div class="tdc-strip" style="--n:${shown.length + (more ? 1 : 0)}">${shown.map((x) => tile(x, x.d === 0 ? 'now' : x.d === p.left ? 'end' : x.d === p.left - 1 ? 'mock' : '')).join('')}${more ? tile(plan.days[plan.days.length - 1], 'end') : ''}</div>`;
       }
       let mins = '';
-      if (CAL && CAL.tests.some((T) => T.q.x.id === p.x.id)) { const pm = ((local.mission && local.mission.steps) || []).filter((y) => y.tid === p.x.id).reduce((a, y) => a + (y.mins || 0), 0); if (pm) { tdMins.push(pm); mins = ` · ${Z(`${pm} min`, `${pm} 分鐘`)}`; } }
-      else if (plan && p.ready != null && p.ready < aim) { const N = planNeeds(p.ready, chs.map((c) => c.pct || 0), Math.max(1, p.left), aim); tdMins.push(Math.max(10, Math.round((N.sets * SET_MIN) / Math.max(1, p.left) / 5) * 5)); mins = ` · ${Z(`${tdMins[tdMins.length - 1]} min`, `${tdMins[tdMins.length - 1]} 分鐘`)}`; }
+      if (plan && p.ready != null && p.ready < aim) { const N = planNeeds(p.ready, chs.map((c) => c.pct || 0), Math.max(1, p.left), aim); tdMins.push(Math.max(10, Math.round((N.sets * SET_MIN) / Math.max(1, p.left) / 5) * 5)); mins = ` · ${Z(`${tdMins[tdMins.length - 1]} min`, `${tdMins[tdMins.length - 1]} 分鐘`)}`; }
       const job = p.step ? `<div class="tdc-job"><span class="tdc-ji">${actionIcon(p.step.icon || 'practise', 20)}</span><div><small>${Z('Today', '今天')}${mins}</small><b data-raw>${esc(p.step.t)}</b></div><button class="btn-sm primary" data-tstep="${k}">${Z('Start', '開始')}</button></div>` : '';
       jobsT[k] = job;
       const next = plan && p.left >= 2 ? plan.days[p.left - 1] : null;
@@ -4343,10 +4184,7 @@ async function renderHome() {
       // on track or not: the same verdict as Progress (where test day is heading with the usual pace, against the goal)
       const fcT = r == null || !chs.length ? null : planForecast(p.ready, chs, p.left, practiceHabit());
       const st = r == null ? '' : aimTone(fcT ?? r, aim);
-      // 13 Dec 2026 (tonight's plan doc): the child sees the stage (and Ready once the mocks show it); the honest status goes to the parent page
-      const TT = CAL && CAL.tests.find((T) => T.q.x.id === p.x.id), stg = TT ? TT.stage : p.left === 0 ? 'testday' : null;
-      const stPill = stg ? `<em class="pv-pill tdc-pill ${TT && TT.status === 'ready' ? 'ok' : stg === 'final' || stg === 'daybefore' || stg === 'testday' ? 'close' : 'ok'}">${TT && TT.status === 'ready' ? Z('Ready', '準備好') : Z(...PR.STAGE_WORDS[stg])}</em>`
-        : st ? `<em class="pv-pill tdc-pill ${st}">${{ ok: Z('On track', '進度理想'), close: Z('Close', '接近'), risk: Z('At risk', '需要加把勁') }[st]}</em>` : '';
+      const stPill = st ? `<em class="pv-pill tdc-pill ${st}">${{ ok: Z('On track', '進度理想'), close: Z('Close', '接近'), risk: Z('At risk', '需要加把勁') }[st]}</em>` : '';
       // the test's chapters as slim rows, like Progress: in book order, the 3 weakest shown, the rest one tap away
       let chRows = '';
       if (chs.length && (p.x.kind || 'test') !== 'dict') {
@@ -4494,8 +4332,7 @@ async function renderHome() {
     open.forEach(([x]) => { if (!rank.includes(bk(x))) rank.push(bk(x)); });
     return open.sort((a, z) => rank.indexOf(bk(a[0])) - rank.indexOf(bk(z[0])) || a[1] - z[1]); })()];
   { const fo = order.find(([x]) => !x.done && x.now), pk = M.pick && steps[firstOpen] && steps[firstOpen].key === M.pick; if (fo && !pk) firstOpen = fo[1]; } // the first task shown is the open one
-  // 14 Dec 2026 (Philip): simple mode is a test-prep tool. No test, nothing to do here: add one, or pick any chapter in Books.
-  const pathHTML = SIMPLE && !qN ? `<section class="tq-path sm5"><div class="tq-ph"><b><span class="tqm-ic" aria-hidden="true">📋</span>${Z('No tests coming up', '暫時沒有測驗')}</b></div><p class="sm5-p">${Z('Nothing to do here until a test is added below. Meanwhile, pick any chapter in Books for its lesson, practice, chapter test or mock exam.', '加入測驗前，這裏沒有要做的事。你可以在「書本」選任何一章，做課堂、練習、章節測驗或模擬考試。')}</p><div class="sm5-b"><button class="gm5-go" id="smBooks">${Z('Go to Books', '前往書本')}</button></div></section>` : `<section class="tq-path" aria-label="${Z(TNP, TNZ)}"><div class="tq-ph"><b><span class="tqm-ic" aria-hidden="true">📋</span>${Z(TNP, TNZ)}</b><span>${qDone.length} / ${qN}${qOpen.length && !allDone ? `<small class="tq-left"> · ${Z(`${mins} min left`, `尚餘 ${mins} 分鐘`)}</small>` : ''}</span></div>
+  const pathHTML = `<section class="tq-path" aria-label="${Z(TNP, TNZ)}"><div class="tq-ph"><b><span class="tqm-ic" aria-hidden="true">📋</span>${Z(TNP, TNZ)}</b><span>${qDone.length} / ${qN}${qOpen.length && !allDone ? `<small class="tq-left"> · ${Z(`${mins} min left`, `尚餘 ${mins} 分鐘`)}</small>` : ''}</span></div>
     ${(() => { // 9 Dec 2026: which mode tonight is in, and why the evening is longer when it is
       const C = M.cal || {}, near = (tests.steps || []).filter((q) => q.left >= 1 && (q.x.kind || 'test') !== 'dict').sort((a, z) => a.left - z.left)[0];
       const mode = '';
@@ -4504,7 +4341,7 @@ async function renderHome() {
       const nm2 = (C.names || []).slice(0, 2), mins2 = Math.round(tot / 5) * 5, per = rounds ? Math.round(tot / rounds / 5) * 5 : 0;
       const when = near && nm2.includes(near.x.name) ? (near.left === 1 ? Z('tomorrow', '明天') : Z(`in ${near.left} days`, `${near.left} 天後`)) : Z('is close', '快到');
       const hm = (n) => n < 60 ? Z(`${n} min`, `${n} 分鐘`) : Z(`${Math.floor(n / 60)} h${n % 60 ? ` ${n % 60} min` : ''}`, `${Math.floor(n / 60)} 小時${n % 60 ? ` ${n % 60} 分鐘` : ''}`);
-      const big = C.extra > 0 ? `<div class="tq-big2 tq-big3" role="note"><span class="tqb-ic" aria-hidden="true">💪</span><div class="tqb-tx"><b data-raw>${(CAL && CAL.testOnly) ? Z(`Big week: ${esc(nm2.join(' and '))} ${nm2.length > 1 ? 'are' : 'is'} close`, `大日子：${esc(nm2.join('、'))}快到了`) : Z(`Extra time for ${esc(nm2.join(' and '))}`, `為${esc(nm2.join('、'))}多溫一點`)}</b><p>${rounds ? Z(`Tonight is ${rounds} rounds of about ${per} min. Take a break between rounds.`, `今晚分 ${rounds} 輪，每輪約 ${per} 分鐘，中間休息一下。`) : Z(`Tonight is about ${hm(mins2)}.`, `今晚約 ${hm(mins2)}。`)}${C.paused ? ` ${Z('Other subjects take a short break this week.', '其他科目這星期暫停一下。')}` : ''}</p></div></div>` : '';
+      const big = C.extra > 0 ? `<div class="tq-big2 tq-big3" role="note"><span class="tqb-ic" aria-hidden="true">💪</span><div class="tqb-tx"><b data-raw>${Z(`Big week: ${esc(nm2.join(' and '))} ${nm2.length > 1 ? 'are' : 'is'} close`, `大日子：${esc(nm2.join('、'))}快到了`)}</b><p>${rounds ? Z(`Tonight is ${rounds} rounds of about ${per} min. Take a break between rounds.`, `今晚分 ${rounds} 輪，每輪約 ${per} 分鐘，中間休息一下。`) : Z(`Tonight is about ${hm(mins2)}.`, `今晚約 ${hm(mins2)}。`)}${C.paused ? ` ${Z('Other subjects take a short break this week.', '其他科目這星期暫停一下。')}` : ''}</p></div></div>` : '';
       return mode + big; })()}
     <i class="tq-prog"><b style="--from:${tqJust.size ? tqFrom : qN ? Math.round(100 * qDone.length / qN) : 0}%;width:${qN ? Math.round(100 * qDone.length / qN) : 0}%"></b></i>
     ${allDone && !tqJust.size ? `<details class="tq-alld"><summary><span aria-hidden="true">🎉</span><b>${Z(`Plan done! All ${qDone.length} task${qDone.length === 1 ? '' : 's'} finished`, `計劃完成！${qDone.length} 項全部做完`)}</b><em>${Z('See', '查看')}</em></summary>` : ''}<ol class="tq-list">${order.map(([x, k]) => nodeHTML(x, k)).join('')}
@@ -4581,7 +4418,7 @@ async function renderHome() {
     return `<div class="tqp ${P.st}"><div class="tqp-top"><span class="tqp-pill">${top[0]}</span><span class="tqp-one">${top[1]}</span></div>
       <div class="tqp-wk"><span><small>${Z('This week', '本週')}</small><small><b>${mm(P.done)}</b> / ${mm(P.week)}</small></span><i><b style="width:${Math.min(100, Math.round(100 * P.done / P.week))}%"></b>${P.due ? `<u style="left:${Math.min(100, Math.round(100 * P.due / P.week))}%" title="${Z('Where you should be by now', '現在應該到的位置')}"></u>` : ''}</i></div>
       ${y ? `<button class="tqp-next" data-catch="${esc(q.x.id)}|0"><span class="tq-dot sm">${actionIcon(y.st.kind === 'test' || y.st.kind === 'mixed' ? 'test' : y.st.kind === 'mistakes' ? 'mistakes' : 'practise', 16)}</span><span class="tqp-t"><b data-raw>${esc(shortTitle(y.c.unit.title).replace(/\s*·.*$/, ''))} · ${kindW(y.st)}</b><small>${y.mins} min · ${Z('next for this test', '這個測驗的下一步')}</small></span><em>${Z('Start', '開始')}</em></button>` : `<small class="tqp-note">✓ ${Z(`Its next steps are in ${TN}’s plan`, '下一步已在今天的計劃內')}</small>`}
-      </div>`; };
+      ${P.st === 'behind' && P.need > P.per && P.need <= 120 ? `<button class="tqp-raise" data-raise="${P.need}">${Z(`Parents: raise to ${P.need} min a day`, `家長：改為每天 ${P.need} 分鐘`)}</button>` : ''}</div>`; };
   // Coming up: each test is a chunky countdown card; a red one when it's 3 days or less
   { const up = (tests.steps || []).filter((q) => q.left >= 0).sort((a, z) => a.left - z.left).slice(0, 3);
     // 5 Dec 2026 (Philip): test cards like Today's plan. One header line (countdown, name, date · ready, status pill);
@@ -4606,9 +4443,9 @@ async function renderHome() {
       const o = task({ b: q.book, c: pick.c, st: pick.st, tt: q, extra: mineK.filter((st) => !st.doneAt).length }), n = mineK.length + 1; // open ones tonight come before this one
       if (n > 1) { o.key = `${kb}:${n}`; if (o.chk && o.chk.y === 'log') o.chk = { ...o.chk, k: n }; }
       delete o.tid; o.lab = shortTitle(pick.c.unit.title, true); return o; };
-    const tk = (q) => { const dict = (q.x.kind || 'test') === 'dict', DP = dict ? dictP(q.x) : null, r = dict ? (DP.L && DP.st !== 'new' ? DP.pct : null) : q.ready, P = ((P0) => { if (P0 && !dict && P0.st === 'behind' && !P0.none && q.left <= 7 && (r || 0) >= 85) P0.st = 'near'; return P0; })(paces[q.x.id]) /* 10 Dec 2026: the last stretch at 85%+ is "Nearly there" */, d = new Date(testDay(q.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' }), pl = dict ? (DP.st === 'nolist' ? ['new', Z('No list yet', '未有範圍')] : PILL[DP.st]) : P && (P.fresh ? null : P.ahead ? ['ahead', Z('Ahead <i>★</i>', '超前 <i>★</i>')] : ((T) => !T ? PILL[P.st] : T.stage === 'before' ? null : T.status === 'ready' ? PILL.ready || ['ready', Z('Ready', '準備好')] : T.status === 'ontrack' ? ['ok', Z('On track', '進度正常')] : null)(CAL && CAL.tests.find((y) => y.q.x.id === q.x.id))), y = P && P.catchUp[0]; // 13 Dec 2026: the child's card stays encouraging; Behind and Far behind go to the parent only
+    const tk = (q) => { const dict = (q.x.kind || 'test') === 'dict', DP = dict ? dictP(q.x) : null, r = dict ? (DP.L && DP.st !== 'new' ? DP.pct : null) : q.ready, P = ((P0) => { if (P0 && !dict && P0.st === 'behind' && !P0.none && q.left <= 7 && (r || 0) >= 85) P0.st = 'near'; return P0; })(paces[q.x.id]) /* 10 Dec 2026: the last stretch at 85%+ is "Nearly there" */, d = new Date(testDay(q.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' }), pl = dict ? (DP.st === 'nolist' ? ['new', Z('No list yet', '未有範圍')] : PILL[DP.st]) : P && (P.fresh ? null : P.ahead ? ['ahead', Z('Ahead <i>★</i>', '超前 <i>★</i>')] : PILL[P.st]), y = P && P.catchUp[0];
       const head = `<button class="tqc-h" data-tqopen="${esc(q.x.id)}"><span class="tqc-cd ${q.left <= 1 ? 'last' : q.left <= 7 ? 'wk' : ''}">${q.left ? `<b>${q.left}</b><small>${q.left === 1 ? Z('day', '天') : Z('days', '天')}</small>` : `<b class="sm">${Z('Today', '今天')}</b>`}</span>
-        <span class="tqc-t"><b data-raw>${esc(q.x.name)}</b><small>${esc(d)}${(() => { const T = !dict && CAL && CAL.tests.find((y) => y.q.x.id === q.x.id); return T ? ` · ${Z(...(T.status === 'ready' ? PR.STATUS_WORDS.ready : PR.STAGE_WORDS[T.stage]))}` : !dict && q.left === 0 ? ` · ${Z(...PR.STAGE_WORDS.testday)}` : ''; })()}${dict ? (r != null ? ` · ${Z(`${r}% ready`, `準備 ${r}%`)}` : ` · ${Z('Dictation', '默書')}`) : ''}</small></span>${pl ? `<span class="tqc-pill ${pl[0]}">${pl[1]}</span>` : P && P.fresh ? '' : '<span class="tqc-go">›</span>'}</button>`;
+        <span class="tqc-t"><b data-raw>${esc(q.x.name)}</b><small>${esc(d)}${dict ? (r != null ? ` · ${Z(`${r}% ready`, `準備 ${r}%`)}` : ` · ${Z('Dictation', '默書')}`) : ''}</small></span>${pl ? `<span class="tqc-pill ${pl[0]}">${pl[1]}</span>` : P && P.fresh ? '' : '<span class="tqc-go">›</span>'}</button>`;
       const editB = `<button class="pbtn ic" data-tedit3="${esc(q.x.id)}" aria-label="${Z('Edit or delete this test', '修改或刪除這個測驗')}" title="${Z('Edit or delete', '修改或刪除')}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button>`;
       if (dict) { const body = DP.st === 'nolist' ? `<p class="tqc-note">${Z('Snap the list your teacher gave you and Buddy reads each word aloud for practice.', '拍下老師給你的默書範圍，Buddy 會逐個讀出來讓你練習。')}</p>
           <button class="tqc-next" data-dictrow="${esc(q.x.id)}"><span class="tqc-nx">${Z('Next', '下一步')}</span><b>📷 ${Z('Snap the list', '拍下範圍')}</b><em>1 min</em><span class="tqc-start">${Z('Start', '開始')}</span></button><div class="tqc-btns">${editB}</div>`
@@ -4624,37 +4461,25 @@ async function renderHome() {
       const T0 = (CAL && CAL.tests.find((y) => y.q.x.id === q.x.id)) || {};
       const pc = Math.max(0, Math.min(100, Math.round(r || 0))), rdBy = P.ahead ? P.sd(P.ahead.day) : P.late ? P.sd(P.late) : P.sd(P.rd);
       const wk = P.ahead ? Math.round((P.rd - P.ahead.day) / 7) : 0, early = P.ahead ? P.rd - P.ahead.day : 0;
-      // 14 Dec 2026: before prep starts there's nothing to do for this test yet (the tonight's-plan doc), so say when it starts
-      const T1 = CAL && CAL.tests.find((y) => y.q.x.id === q.x.id), pre = T1 && T1.stage === 'before' ? new Date(T1.test - PR.prepDays(T1.tt, local.readyDays) * DAY).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' }) : null;
-      // 14 Dec 2026 (Philip): once prep has started, the card follows the tonight's-plan doc (the stage, the ready-by date from the
-      // test type, an encouraging line for the child), not the old "at this pace, ready by …" estimate that could fall after the test
-      const rdT = T1 && !pre ? new Date(T1.readyAt).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' }) : null;
-      const NEWNOTE = T1 && !pre ? (T1.stage === 'daybefore' ? Z('Tomorrow’s the test! Tonight: a practice paper, then fix its mistakes.', '明天就考試！今晚：做一份練習卷，然後改正錯題。')
-        : T1.stage === 'final' ? Z('Final revision: practice papers and fixing mistakes.', '最後溫習：練習卷和改正錯題。')
-        : T1.status === 'ready' ? Z('You’re ready! Short reviews keep it fresh.', '你已準備好！做些溫習保持記憶。')
-        : T1.status === 'ontrack' || T1.status === 'started' ? Z(`On track to be ready by ${rdT}. Keep going!`, `進度正常，${rdT} 前準備好。繼續加油！`)
-        : Z(`A bit more each night gets you ready by ${rdT}. You can do it!`, `每晚多做一點，${rdT} 前就能準備好。你做得到！`)) : null;
-      const note = pre ? Z(`Buddy starts getting you ready on ${pre}. Nothing to do for it yet.`, `Buddy 會在 ${pre} 開始為這個測驗準備，現在不用做。`) : NEWNOTE ? NEWNOTE : P.st === 'ready' ? Z('Every chapter is done. Short reviews keep it fresh.', '每一章都完成了。做些溫習保持記憶。')
+      const note = P.st === 'ready' ? Z('Every chapter is done. Short reviews keep it fresh.', '每一章都完成了。做些溫習保持記憶。')
         : P.st === 'near' ? Z('Nearly there. Mock exams and fixing their mistakes take it the rest of the way.', '差不多了。模擬考試和改正錯題會幫你完成最後一步。')
         : P.st === 'behind' ? (P.none ? Z(`Nothing done for this test yet. Start tonight to be ready ${P.rd > 0 && T0.mode === 'learn' ? `by ${P.goalD}` : 'in time'}.`, `這個測驗還未開始。今晚開始，${T0.mode === 'learn' ? `${P.goalD} 前` : '及時'}準備好。`)
           : P.after ? Z('That’s after the test! Tonight’s plan adds a little extra to be ready in time.', '這已經在測驗之後！今晚的計劃會多加一點，讓你及時準備好。')
           : T0.mode === 'learn' ? Z(`Goal is ${P.goalD}. Tonight’s plan adds a little extra to get there.`, `目標是 ${P.goalD}。今晚的計劃會多加一點，幫你追上。`)
           : Z(`Goal was ${P.goalD}. Tonight’s plan adds a little extra to catch up.`, `目標是 ${P.goalD}。今晚的計劃會多加一點，幫你追上。`))
         : '';
-      // 14 Dec 2026 (Philip): before prep starts, no "at this pace, ready by …" (it said 7 Jan for a 31 Dec test while tonight had nothing for it)
-      const tone = T1 && !pre ? ({ ready: 'ready', ontrack: 'ok', started: 'ok' }[T1.status] || 'behind') : null;
-      const body = `<div class="tqc-rd ${pre ? 'new' : tone || P.st}"><span><b>${pc}%</b> ${Z('ready now', '已準備')}</span><span class="tqc-rdf tqc-rdfm">${pre ? `🚩 ${Z(`Prep starts ${pre}`, `${pre} 開始準備`)}` : rdT ? (T1.status === 'ready' ? `✓ ${Z('Ready', '已準備好')}` : T1.stage === 'daybefore' ? `🚩 ${Z('Test tomorrow', '明天考試')}` : T1.stage === 'final' ? `🚩 ${Z('Final revision', '最後溫習')}` : `🚩 ${Z(`Ready by ${rdT}`, `${rdT} 前準備好`)}`) : P.st === 'ready' ? `✓ ${Z('Ready', '已準備好')}` : P.fresh ? `🚩 ${Z(`Goal ${rdBy}`, `目標 ${rdBy}`)}` : P.none ? `🚩 ${Z('Not started', '未開始')}` : `<span class="${P.after ? 'late' : ''}">🚩 ${Z(`Ready by ${rdBy}`, `${rdBy} 前準備好`)}</span>`}</span></div>
-        <i class="tqc-rdbar ${pre ? 'new' : tone || P.st}"><b style="width:${P.st === 'ready' ? 100 : pc}%"></b></i>
+      const body = `<div class="tqc-rd ${P.st}"><span><b>${pc}%</b> ${Z('ready now', '已準備')}</span><span class="tqc-rdf tqc-rdfm">${P.st === 'ready' ? `✓ ${Z('Ready', '已準備好')}` : P.fresh ? `🚩 ${Z(`Goal ${rdBy}`, `目標 ${rdBy}`)}` : P.none ? `🚩 ${Z('Not started', '未開始')}` : `<span class="${P.after ? 'late' : ''}">🚩 ${Z(`Ready by ${rdBy}`, `${rdBy} 前準備好`)}</span>`}</span></div>
+        <i class="tqc-rdbar ${P.st}"><b style="width:${P.st === 'ready' ? 100 : pc}%"></b></i>
         ${(() => { // 10 Dec 2026 (Alicia): once tonight's plan is finished, "Do more" starts the next set for this test straight away (nothing is added to Today's list)
           const x = moreFor(q); // 10 Dec 2026 (Alicia): always there, for whenever the child has time
           if (!x) return `${note ? `<p class="tqc-rdn">${note}</p>` : ''}<div class="tqc-rdft"><span></span></div>`;
-          const msg = CONF[q.x.id] && (allDone || q.left === 0) ? CONF[q.x.id] : !allDone ? note : P.st === 'ready' ? '' : P.fresh ? Z('All done for tonight! 🎉', '今晚完成了！🎉') : P.st === 'behind' ? Z('A bit more each night gets you ready in time. You can do it!', '每晚多做一點，就能及時準備好。你做得到！')
-            : P.ahead ? Z('All done for tonight! 🎉 You’re ahead.', '今晚完成了！🎉 你已經超前。')
-            : Z('All done for tonight! 🎉 You’re on track.', '今晚完成了！🎉 進度理想。');
+          const msg = !allDone ? note : P.st === 'ready' ? '' : P.fresh ? Z('Doing more now gets you ahead of your goal.', '現在多做一點，就能比目標更早準備好。') : P.st === 'behind' ? Z('You’re a little behind. Doing some more now helps you catch up so you’re ready in time.', '你有點落後。現在多做一點，幫你追上進度，及時準備好。')
+            : P.ahead ? Z('You’re ahead. A bit more gives you extra room before the test.', '你已經超前。多做一點，考試前更從容。')
+            : Z('You’re on track. Doing more now gets you ahead.', '你的進度理想。現在多做一點就能超前。');
           // 10 Dec 2026 (Alicia): the same look as a task in Today's plan (subject, stars, time; chapter; kind and which set; Start)
           const sp = String(x.s || '').split(' · '), kind = sp.length > 1 ? sp[1] : '', rest = sp.slice(2).join(' · '), ms = maxStars(x);
           const IC = { practise: '✏️', mistakes: '🔧', test: '📝', mixed: '🏆', check: '⚡', review: '🔁', learn: '📖' }, kk = x.kk || 'practise';
-          return `${msg ? `<p class="tqc-rdn">${msg}</p>` : ''}${(() => { const T2 = CAL && CAL.tests.find((y) => y.q.x.id === q.x.id); return (T2 && T2.tt !== 'quiz' && (T2.stage === 'final' || T2.stage === 'daybefore')) || (q.left === 0 && !dict) ? `<button type="button" class="tqc-mbtn xs-btn" data-xsheet="${esc(q.x.id)}">📄 ${Z('My exam sheet', '我的考前筆記')}</button>` : ''; })()}<div class="tqc-more3"><button type="button" class="tqc-mbtn" aria-expanded="false" data-more3>＋ ${Z('Extra practice (optional)', '額外練習（自選）')}</button><div class="tq-c tq-c2" hidden>
+          return `${msg ? `<p class="tqc-rdn">${msg}</p>` : ''}<div class="tqc-more3"><span class="tqc-mh">＋ ${Z('Do more', '多做一點')}</span><div class="tq-c tq-c2">
             <span class="tq-r1"><span class="tq-sj bc" data-raw style="background:${coverColour(q.book)}">${esc(bookSubj(q.book, books))}</span>${ms ? `<span class="tq-stp">⭐ ${ms}</span>` : ''}<span class="tq-tm">⏱ ${jobMin(x)} min</span></span>
             <b data-raw>${esc(x.t)}</b><span class="tq-r3">${kind ? `<span class="tq-kind k-${kk}" data-raw><i aria-hidden="true">${IC[kk] || '✏️'}</i>${esc(kind)}</span>` : ''}${rest ? `<small data-raw>${esc(rest)}</small>` : ''}<button class="tq-mini ms-go" data-extra="1" ${x.attr}>${Z('Start', '開始')}</button></span></div></div>`; })()}`;
       return `<div class="tqc ${q.x.id === openId ? 'open' : ''}" data-tqc="${esc(q.x.id)}">${head}${icons}<div class="tqc-b">${body}</div></div>`; };
@@ -4772,12 +4597,9 @@ async function renderHome() {
 
   }
   if (hwOn()) MOD.hw = modBox('hw', Z('Homework helper', '功課小幫手'), `<p class="hw2-sub">${Z('Stuck on a question? Buddy guides you step by step with hints. No answers given, so you really learn it.', '有題目不會做？Buddy 會一步步引導你、給你提示。不會直接給答案，讓你真正學會。')}</p><div class="hw2-row"><label class="btn hw2-go">📷 ${Z('Take a photo', '拍照')}<input type="file" accept="image/*" capture="environment" data-hwf hidden></label><label class="btn ghost hw2-go">🖼️ ${Z('Upload photos', '上載相片')}<input type="file" accept="image/*" multiple data-hwf hidden></label></div>`);
-  if (SIMPLE) Object.keys(MOD).forEach((k) => { if (!['coming', 'howdid', 'hw'].includes(k)) delete MOD[k]; }); // simple mode: the tests, nothing else
   const modsHTML = `${topHTML}<div class="td-mods"><div class="td-plan">${pathHTML}${local.extra && local.extra.d === t0 && local.extra.list.some((x) => !x.key) ? `<div class="td-extra"><b>🌟 ${Z('Extra effort today', '今日額外努力')}</b>${local.extra.list.filter((x) => !x.key).map((x) => `<div class="td-exr"><span data-raw>✓ ${esc(String(x.title).replace(/^(Mistake book|錯題簿)\s*·\s*/, ''))}</span>${x.st ? `<em>+${x.st} ⭐</em>` : ''}</div>`).join('')}</div>` : ''}<div class="td-lcol">${desk() ? tdCfg.order.filter((k) => !tdCfg.hide.includes(k) && MOD[k] && tdCfg.left.includes(k)).map((k) => MOD[k]).join('') : ''}</div></div><div class="td-side">${tdCfg.order.filter((k) => !tdCfg.hide.includes(k) && MOD[k] && !(desk() && tdCfg.left.includes(k))).map((k) => MOD[k]).join('')}<button class="pbtn td-edit" id="tdEdit">⠿ ${Z('Move cards', '移動卡片')}</button></div></div>`;
   const skChip2 = juniorLook() ? `<span class="td-streak${doneToday ? ' lit' : ''}" role="button" tabindex="0" data-popopen title="${Z(`${streak} days in a row`, `連續 ${streak} 日`)}">🔥 <b>${streak}</b></span>` : '';
-  const simpleHTML = SIMPLE ? await simpleTodayHTML({ tests, CAL, steps, books, hwHTML: MOD.hw || '' }) : '';
-  if (SIMPLE) $app.innerHTML = `<main class="pad stack today sm6" data-view="home" style="flex:1">${head.replace('<!--CHEER-->', '').replace('<!--BUD46-->', buddySVG('happy', 46)).replace('<!--BUD64-->', buddySVG('happy', 64)).replace('<!--STRIP-->', '').replace('<!--SKCHIP-->', skChip2)}${simpleHTML}</main>${footerHTML()}`;
-  else $app.innerHTML = `
+  $app.innerHTML = `
   <main class="pad stack today" data-view="home" style="flex:1">
     ${head.replace('<!--CHEER-->', cheerHTML(cheer)).replace('<!--BUD46-->', buddySVG('happy', 46)).replace('<!--BUD64-->', buddySVG('happy', 64)).replace('<!--STRIP-->', '').replace('<!--SKCHIP-->', skChip2) /* 4 Dec 2026: streak back for primary; modules below */.replace('class="gr-hero"', `class="gr-hero glow-${lit ? tier : 0}"`)}
     ${profileOn() && !local.learner && !local.profSkip ? `<section class="card prof-ask"><span class="pa-ic">${buddySVG('happy', 44)}</span><div><b>${LANG === 'zh' ? '告訴 Buddy 孩子讀哪一級' : 'Tell Buddy your child’s grade'}</b><span>${LANG === 'zh' ? '題目、字詞和解釋會配合孩子的年級。只需 30 秒，家長填寫。' : 'Questions, words and explanations then fit their year. 30 seconds, for parents.'}</span></div><div class="pa-btns"><button class="btn-sm primary" id="profAsk">${LANG === 'zh' ? '設定' : 'Set up'}</button><button class="btn-sm quiet" id="profLater">${LANG === 'zh' ? '稍後' : 'Later'}</button></div></section>` : ''}
@@ -4791,9 +4613,6 @@ async function renderHome() {
   bindHomeCommon();
   { const n = document.getElementById('glNext'); if (n) n.onclick = () => { const r = $app.querySelector('.ms-item.is-next .ms-go') || $app.querySelector('.ms-item .ms-go'); if (r) r.click(); }; }
   { const a = document.getElementById('glAddTest'); if (a) a.onclick = () => testDialog(); }
-  { const a = document.getElementById('smAdd'); if (a) a.onclick = () => testDialog(); const b = document.getElementById('smBooks'); if (b) b.onclick = () => go({ name: 'books' }); }
-  $app.querySelectorAll('[data-smclose]').forEach((b) => (b.onclick = async () => { const bk = (await getBooks()).find((x) => x.id === b.dataset.smclose); if (!bk) return; const B = await bookCloser(bk); if (B.best) { track('closer'); boostSession(bk, B.best.c, B.best.step); } }));
-  $app.querySelectorAll('[data-smtool]').forEach((b) => (b.onclick = () => { const [k, id] = b.dataset.smtool.split('|'); simpleTool(k, id); }));
   { const t = (id, f) => { const e = document.getElementById(id); if (e) e.onclick = () => f(e); };
     t('tdAdd', () => testDialog()); t('tdDict', () => allow('sched') && testWizard('dict')); t('tdDict2', () => allow('sched') && testWizard('dict')); t('tdBook', (e) => go({ name: 'book', bookId: e.dataset.bk })); t('tdMist', () => go({ name: 'mistakes' })); t('tdMock', () => go({ name: 'pick', mode: 'mock' })); }
   ['addTest3', 'addTest4'].forEach((id) => { const a = document.getElementById(id); if (a) a.onclick = () => testDialog(); });
@@ -4831,13 +4650,11 @@ async function renderHome() {
   $app.querySelectorAll('[data-swap]').forEach((b) => (b.onclick = (e) => { e.stopPropagation(); const k = b.dataset.swap, r = swapFor(), i = local.mission.steps.findIndex((y) => y.key === k); if (!r || i < 0) return;
     const { key, icon, t, s, chk, attr, tag, why, mins } = r; local.mission.steps[i] = { key, icon, t, s, chk, attr, tag, why, mins, u: 2 }; local.mission.pick = key; saveLocal(); toast(Z('Swapped. Buddy picked the next best task.', '已更換：Buddy 選了下一個最好的。')); renderHome(); }));
   $app.querySelectorAll('[data-tedit3]').forEach((b) => (b.onclick = () => { const x = (local.sched || []).find((y) => y.id === b.dataset.tedit3); if (x) testDialog(x); }));
-  // 14 Dec 2026 (Philip): "Do more" was always open with a Start button, so a finished night looked unfinished. Now it's an
-  // optional extra behind a button; the plan above is what counts for tonight.
-  $app.querySelectorAll('[data-more3]').forEach((b) => (b.onclick = () => { const c = b.nextElementSibling, open = c.hidden; c.hidden = !open; b.setAttribute('aria-expanded', String(open)); b.textContent = open ? `− ${Z('Hide extra practice', '收起額外練習')}` : `＋ ${Z('Extra practice (optional)', '額外練習（自選）')}`; }));
   $app.querySelectorAll('[data-tqopen]').forEach((b) => (b.onclick = () => { const c = b.closest('.tqc'), was = c.classList.contains('open'); $app.querySelectorAll('.tqc.open').forEach((x) => x.classList.remove('open')); if (!was) { c.classList.add('open'); renderHome.tqOpen = b.dataset.tqopen; } }));
   $app.querySelectorAll('[data-catch]').forEach((b) => (b.onclick = () => { const [id, i] = b.dataset.catch.split('|'), P = paces[id], y = P && P.catchUp[+i]; if (y) boostSession(P.book, y.c, y.st, true); }));
+  $app.querySelectorAll('[data-raise]').forEach((b) => (b.onclick = () => { const n = +b.dataset.raise; if (!confirm(Z(`Change daily study time from ${dayMins()} to ${n} minutes? You can change it back in Settings.`, `把每天溫習時間由 ${dayMins()} 分鐘改為 ${n} 分鐘？之後可在設定更改。`))) return;
+    local.dayMin = n; const md = (local.mdone || {})[dayStart()]; if (local.mission && local.mission.d === dayStart() && !(md && md[0])) local.mission.v = 0; saveLocal(); toast(Z(`Daily study time: ${n} min`, `每天溫習時間：${n} 分鐘`)); renderHome(); }));
   $app.querySelectorAll('[data-unadd]').forEach((b) => (b.onclick = (e) => { e.stopPropagation(); local.mission.steps = local.mission.steps.filter((y) => y.key !== b.dataset.unadd); delete local.mission.pick; saveLocal(); renderHome(); }));
-  $app.querySelectorAll('[data-xwin]').forEach((b) => (b.onclick = () => startWinSet(b.dataset.xwin)));
   $app.querySelectorAll('[data-mmgo]').forEach((b) => (b.onclick = async () => { const [bid, us] = b.dataset.mmgo.split('|'); const bk = (await getBooks()).find((x) => x.id === bid); if (!bk) return; const ids = us.split(','); startMiniMock(bk, bk.units.filter((u) => ids.includes(u.id))); }));
   // tap a task card to open it up like Buddy's pick (only one open at a time)
   $app.querySelectorAll('.tq-list .tq-n[data-skey]').forEach((li) => { const open = () => { if (li.classList.contains('now')) return;
@@ -5284,46 +5101,6 @@ function renderAbout() {
   document.getElementById('abPlans').onclick = () => go({ name: 'plans' });
 }
 
-// ---- 14 Dec 2026 (Settings stage, the doc's "Parent settings"): what a tutor asks first, each with a slider ----
-const PLAN_TT = [['quiz', 'Quiz', '小測', 2, 7], ['unit', 'Unit test', '單元測驗', 2, 10], ['term', 'Term exam', '期中／期末考', 3, 20], ['major', 'Major exam', '大型考試', 5, 30]];
-function planSettingsHTML() {
-  const Z = (en, zh) => (LANG === 'zh' ? zh : en), tg = local.targetAll || 90, wk = local.wkMin, tm = local.testMax, band = gradeBand();
-  const lim0 = ({ p12: 60, p34: 90, p56: 120, s: 150 })[band] || 120, lim = tm === 'none' ? null : Number(tm) > 0 ? Number(tm) : lim0, floor = Math.max(schoolMins(), wk ?? 0);
-  const sl = (id, min, max, step, v, unit, extra = '') => `<div class="ps-sl"><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${v}" ${extra}><output for="${id}" id="${id}V">${v}${unit}</output></div>`;
-  const card = (h, sub, body) => `<section class="card stack g10 ps-card"><b class="ps-h">${h}</b>${sub ? `<span class="muted ps-sub">${sub}</span>` : ''}${body}</section>`;
-  return card(Z('What marks are you aiming for?', '目標分數是多少？'), Z('Buddy calls a test Ready only when the low end of the expected mark reaches this.', '預計分數的下限達到這個目標，Buddy 才會說「準備好」。'),
-      sl('psT', 70, 100, 5, tg, '%') + `<div id="psSubj" class="ps-subj"></div>`)
-    + card(Z('How long can they study on a school day?', '上學日可以溫習多久？'), '', sl('psD', 10, 120, 5, schoolMins(), Z(' min', ' 分鐘')))
-    + card(Z('And at weekends?', '週末呢？'), '', `<label class="ps-same"><input type="checkbox" id="psWs" ${wk == null ? 'checked' : ''}> ${Z('Same as school days', '和上學日一樣')}</label>` + sl('psW', 0, 180, 5, wk ?? schoolMins(), Z(' min', ' 分鐘'), wk == null ? 'disabled' : ''))
-    + card(Z('Most they can do when a test is coming', '有測驗時最多可以溫習多久'), Z('Buddy’s own limit, used only on nights the child needs extra time. Never lower than the minutes above.', 'Buddy 自己的上限，只在需要額外時間的晚上使用。不會低於上面的時間。'),
-      `<label class="ps-same"><input type="checkbox" id="psLn" ${tm === 'none' ? 'checked' : ''}> ${Z('No limit', '不設上限')}</label>` + sl('psL', floor, 240, 5, Math.max(floor, lim ?? lim0), Z(' min', ' 分鐘'), tm === 'none' ? 'disabled' : ''))
-    + card(Z('How early should they be ready before a test?', '測驗前多少天要準備好？'), Z('Days before the test. After that comes final revision: mocks and fixing mistakes.', '測驗前的日數。之後是最後衝刺：模擬考試和改正錯題。'),
-      PLAN_TT.map(([k, en, zh, mn, mx]) => `<div class="ps-rd"><span>${Z(en, zh)}</span><button type="button" data-psrd="${k}|-1" aria-label="${Z('Fewer days', '減少')}">−</button><b id="psRd-${k}">${PR.readyDays(k, local.readyDays)}</b><button type="button" data-psrd="${k}|1" aria-label="${Z('More days', '增加')}">＋</button><small>${Z('days', '天')}</small></div>`).join(''))
-    + card(Z('Which subjects should Buddy plan?', 'Buddy 要安排哪些科目？'), Z('Buddy gives the weakest one more time by itself. Tests are always prepared.', 'Buddy 會自動給最弱的科目多些時間。測驗一定會準備。'), '<div id="psBooks" class="ps-books"></div>');
-}
-async function bindPlanSettings() {
-  if (!document.getElementById('psT')) return;
-  const Z = (en, zh) => (LANG === 'zh' ? zh : en), $ = (id) => document.getElementById(id), unit = Z(' min', ' 分鐘');
-  const fresh = () => { const t0 = dayStart(), md = (local.mdone || {})[t0]; if (local.mission && local.mission.d === t0 && !(md && md[0])) local.mission.v = 0; saveLocal(); }; // tonight's plan follows at once if nothing is done yet
-  const live = (id, unitS, set) => { const el = $(id); el.oninput = () => { $(id + 'V').textContent = el.value + unitS; }; el.onchange = () => { set(+el.value); fresh(); }; };
-  live('psT', '%', (v) => { local.targetAll = v; drawSubj(); });
-  const floorUp = () => { const f = Math.max(schoolMins(), local.wkMin ?? 0), L = $('psL'); L.min = f; if (+L.value < f) { L.value = f; $('psLV').textContent = f + unit; if (local.testMax !== 'none') local.testMax = f; } };
-  live('psD', unit, (v) => { local.dayMin = v; if (local.wkMin == null) { $('psW').value = v; $('psWV').textContent = v + unit; } floorUp(); });
-  live('psW', unit, (v) => { local.wkMin = v; floorUp(); });
-  $('psWs').onchange = (e) => { if (e.target.checked) { delete local.wkMin; $('psW').disabled = true; $('psW').value = schoolMins(); $('psWV').textContent = schoolMins() + unit; } else { local.wkMin = +$('psW').value; $('psW').disabled = false; } floorUp(); fresh(); };
-  live('psL', unit, (v) => { local.testMax = v; });
-  $('psLn').onchange = (e) => { if (e.target.checked) { local.testMax = 'none'; $('psL').disabled = true; } else { local.testMax = +$('psL').value; $('psL').disabled = false; } fresh(); };
-  document.querySelectorAll('[data-psrd]').forEach((b) => (b.onclick = () => { const [k, d] = b.dataset.psrd.split('|'), T = PLAN_TT.find((x) => x[0] === k), R = local.readyDays || (local.readyDays = {});
-    R[k] = Math.max(T[3], Math.min(T[4], PR.readyDays(k, local.readyDays) + +d)); $('psRd-' + k).textContent = R[k]; fresh(); }));
-  const books = (await getBooks()).filter((b) => !b.demo), subs = [...new Set(books.map((b) => b.subject).filter(Boolean))];
-  const drawSubj = () => { const el = $('psSubj'); if (!el) return; const T = local.target || {};
-    el.innerHTML = subs.length > 1 ? `<small class="muted">${Z('A different target for a subject (optional)', '個別科目的目標（可選）')}</small>` + subs.map((sj) => `<label class="ps-row"><span>${esc(subj(sj).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths'))}</span><select data-pst="${esc(sj)}"><option value="">${Z(`Same (${local.targetAll || 90}%)`, `一樣（${local.targetAll || 90}%）`)}</option>${[70, 75, 80, 85, 90, 95, 100].map((v) => `<option value="${v}" ${T[sj] === v ? 'selected' : ''}>${v}%</option>`).join('')}</select></label>`).join('') : '';
-    el.querySelectorAll('[data-pst]').forEach((sel) => (sel.onchange = () => { const T2 = local.target || (local.target = {}); if (sel.value) T2[sel.dataset.pst] = +sel.value; else delete T2[sel.dataset.pst]; fresh(); })); };
-  drawSubj();
-  const bk = $('psBooks'); if (bk) { const sn = (x) => subj(x).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths'); bk.innerHTML = books.map((b) => `<label class="ps-row"><span>${esc(books.filter((y) => y.subject === b.subject).length > 1 ? shortTitle(b.title) : sn(b.subject))}</span><input type="checkbox" data-psb="${esc(b.id)}" ${(local.planOff || {})[b.id] ? '' : 'checked'}></label>`).join('');
-    bk.querySelectorAll('[data-psb]').forEach((c) => (c.onchange = () => { const O = local.planOff || (local.planOff = {}); if (c.checked) delete O[c.dataset.psb]; else O[c.dataset.psb] = 1;
-      if (books.every((b) => O[b.id])) { delete O[c.dataset.psb]; c.checked = true; toast(Z('Keep at least one subject', '至少保留一科')); } fresh(); })); }
-}
 function renderSettings(sec) {
   const zh = LANG === 'zh';
   const opt = (k, label, sub) => `<button class="langopt ${LANG === k ? 'on' : ''}" data-lang="${k}" aria-pressed="${LANG === k}" data-raw><b lang="${{ zh: 'zh-HK', fr: 'fr', ja: 'ja' }[k] || 'en'}">${label}</b><span>${sub}</span></button>`;
@@ -5344,7 +5121,6 @@ function renderSettings(sec) {
       <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><b style="font-size:16px">Developer mode</b><button type="button" class="btn-sm ${DEV ? 'primary' : 'quiet'}" id="sdev" aria-pressed="${DEV}">${DEV ? 'On' : 'Off'}</button></div>
       <span class="muted" style="font-size:14px;line-height:1.5">For the PrepBuddy team: shows answers and the “finish at 60 / 80 / 100%” bar. Turning it on needs the admin password.</span>
     </section>` : ''}
-    ${DEV ? devScenariosHTML() : ''}
 `;
   const SECS = {
     child: [PLT('Your child', '你的孩子'), 'child', `    <section class="card stack g10" style="padding:16px">
@@ -5359,6 +5135,11 @@ function renderSettings(sec) {
     <section class="card stack g10" style="padding:16px">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><b style="font-size:16px">${PLT('My goals', '我的目標')}</b><button class="btn-sm quiet" id="sgoal">${PLT('Edit', '修改')}</button></div>
       <span class="muted" style="font-size:14px;line-height:1.5" id="sgoalTxt" data-raw>${esc(goalText())}</span>
+    </section>
+    <section class="card stack g10" style="padding:16px">
+      <b style="font-size:16px">${PLT('Daily study time', '每日學習時間')}</b>
+      <span class="muted" style="font-size:14px;line-height:1.5">${PLT('Buddy’s pick for each day fits in this time. Extra is always possible.', 'Buddy 每日的推介會配合這個時間。想多做隨時可以。')}</span>
+      <div class="re-capo" role="radiogroup" aria-label="${PLT('Daily study time', '每日學習時間')}">${[20, 30, 45, 60].map((m) => `<button type="button" role="radio" data-daymin="${m}" class="${dayMins() === m ? 'on' : ''}" aria-checked="${dayMins() === m}"><b>${PLT(`${m} min`, `${m} 分鐘`)}</b><small>${{ 20: PLT('A light day', '輕鬆'), 30: PLT('Most primary kids', '大部分小學生'), 45: PLT('Steady', '穩定'), 60: PLT('Exam weeks', '考試週') }[m]}</small></button>`).join('')}</div>
     </section>
     <section class="card stack g10" style="padding:16px">
       <b style="font-size:16px">${PLT('Study time reminder', '溫習時間提醒')}</b>
@@ -5431,7 +5212,6 @@ function renderSettings(sec) {
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-sm primary" id="sbackup">${BK('Save a backup file', '儲存備份檔案')}</button><label class="btn-sm" style="cursor:pointer">${BK('Restore from a file', '從檔案還原')}<input type="file" id="srestore" accept="application/json,.json" hidden></label></div>
     </section>
 `],
-    plan: [PLT('Buddy’s plan', 'Buddy 的計劃'), 'parent', planSettingsHTML()],
     help: [PLT('Help and feedback', '說明及意見'), 'help', helpHTML],
     privacy: [PLT('Privacy and data', '私隱及資料'), 'privacy', `    <section class="card stack g10" style="padding:16px">
       <b style="font-size:16px">${PLT('Privacy', '私隱')}</b>
@@ -5471,7 +5251,6 @@ function renderSettings(sec) {
       <div class="quick pr-q">
         ${tile('child', 'child', PLT('Your child', '你的孩子'), esc(sub.child))}
         ${tile('parents', 'parent', PLT('For parents', '家長專區'), sub.parents)}
-        ${SIMPLE ? '' : tile('plan', 'parent', PLT('Buddy’s plan', 'Buddy 的計劃'), PLT('Target, time, tests', '目標、時間、測驗'))}
         ${starsOn() ? `<button class="qtile" data-sec="stars"><span class="atile" style="width:44px;height:44px;background:#FFE48A" aria-hidden="true">${starSVG(26)}</span><b>${PLT('Star shop', '星星商店')}</b><span>${PLT(`${starState().bal} stars`, `${starState().bal} 粒星 · 獎勵及徽章`)}</span></button>` : ''}
         ${tile('language', 'language', PLT('Language', '語言'), sub.language)}
         ${tile('backup', 'backup', BK('Backup', '備份'), sub.backup)}
@@ -5484,7 +5263,6 @@ function renderSettings(sec) {
     $app.querySelectorAll('[data-sec]').forEach((b) => (b.onclick = () => {
       const k = b.dataset.sec;
       if (k === 'parents') return openParent();
-      if (k === 'plan') return (async () => { if (local.pin && !(await askPin(PLT('Enter the parent PIN to change Buddy’s plan.', '輸入家長密碼以修改 Buddy 的計劃。')))) return; go({ name: 'settings', sec: 'plan' }); })();
       if (k === 'usage') return go({ name: 'usage' });
       if (k === 'stars') return go({ name: 'stars' });
       if (k === 'about') return go({ name: 'about' });
@@ -5494,7 +5272,6 @@ function renderSettings(sec) {
   $app.querySelectorAll('[data-lang]').forEach((b) => (b.onclick = () => { if (b.dataset.lang === LANG) return; setLang(b.dataset.lang); go({ name: 'settings', sec }); }));
   { const nm = document.getElementById('sname'); if (nm) nm.oninput = () => { local.name = nm.value.trim().slice(0, 30); saveLocal(); }; }
   { const u = document.getElementById('susage'); if (u) u.onclick = () => go({ name: 'usage' }); }
-  bindDevScenarios(); bindPlanSettings();
   { const d = document.getElementById('sdev'); if (d) d.onclick = async () => {
     const flip = () => { try { localStorage.setItem('pb.dev', DEV ? '0' : '1'); } catch (e) {} location.replace(location.pathname + location.search.replace(/[?&]dev=[01]\b/, '').replace(/^&/, '?') + location.hash); };
     if (DEV) return flip(); // switching off needs nothing
@@ -5551,7 +5328,7 @@ async function wipeDevice(seed) {
   await Promise.all([...dbs].map((n) => new Promise((r) => { try { const q = indexedDB.deleteDatabase(n); q.onsuccess = q.onerror = q.onblocked = () => r(); } catch (e) { r(); } })));
   try { await caches.delete('pb-tts'); } catch (e) {}
   // developer switches (dev mode, too-fast check, show answers, preview modes) survive a wipe, so testing can start fresh
-  try { const KEEP = /^pb\.(dev|norush|showans|prog|aud|pisample)$/; Object.keys(localStorage).filter((k) => /^(prepbuddy|pb\.)/.test(k) && !KEEP.test(k) && k !== 'prepbuddy.ui').forEach((k) => localStorage.removeItem(k)); } catch (e) {} // the language choice stays too
+  try { const KEEP = /^pb\.(dev|norush|showans|prog|aud|pisample)$/; Object.keys(localStorage).filter((k) => /^(prepbuddy|pb\.)/.test(k) && !KEEP.test(k)).forEach((k) => localStorage.removeItem(k)); } catch (e) {}
   try { sessionStorage.clear(); } catch (e) {}
   if (seed) try { localStorage.setItem('prepbuddy.v2', JSON.stringify(seed)); } catch (e) {}
   location.replace(location.pathname);
@@ -5805,21 +5582,7 @@ const zhVoice = () => (local.learner && (local.learner.zhLang === 'cmn' || (loca
 const gradeBand = () => { const g = gradeNow(); return !g ? '' : /^P[12]$/.test(g) ? 'p12' : /^P[34]$/.test(g) ? 'p34' : /^P[56]$/.test(g) ? 'p56' : /^S[123]$/.test(g) ? 's13' : 's46'; };
 // Primary or not: the child's grade when the parent has set it, otherwise a guess from their books.
 // how long a day's plan should take, in minutes (parents can change it in Settings)
-// 14 Dec 2026 (Settings stage): the doc's defaults by grade — P1–P2 20 · P3–P4 30 · P5–P6 45 · Secondary 60
-const schoolMins = () => local.dayMin || ({ p12: 20, p34: 30, p56: 45, s: 60 }[gradeBand()] || (isPrimaryKid() ? 30 : 45)); // a school day
-const isWeekend = (t = Date.now()) => [0, 6].includes(new Date(t).getDay());
-// 14 Dec 2026 (Philip): simple mode, switched on the admin page for every family. Test prep only: tonight's plan is the
-// tests' work (mocks, fixing mistakes, the exam sheet, the returned paper); with no test, "Get me closer to 100%" goes
-// chapter by chapter. The parent sees the setup and each test's status. The full tutor version is kept (branch full-tutor-14dec).
-const devMode = () => { try { return DEV ? localStorage.getItem('pb.modeDev') || '' : ''; } catch (e) { return ''; } }; // DEV: '', 'full', 'a', 'b'
-let SIMPLE = (() => { try { const d = devMode(); return d ? d !== 'full' : localStorage.getItem('pb.mode') === 'simple'; } catch (e) { return false; } })();
-const simpleVar = () => (devMode() === 'b' ? 'b' : 'a'); // a: each test says what to do tonight, then its tools · b: tools only
-fetch('/config.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((c) => { if (!c || devMode()) return; const m = c.mode === 'simple';
-  if (m === SIMPLE) return; SIMPLE = m; try { localStorage.setItem('pb.mode', m ? 'simple' : 'full'); } catch (e) {} if (local.mission) local.mission.v = 0; saveLocal(); try { go(view); } catch (e) {} }).catch(() => {});
-const baseMins = () => (isWeekend() && local.wkMin != null ? local.wkMin : schoolMins()); // the parent's own setting for today
-// 14 Dec 2026 (stage 4): "Add 15 min a night for 2 weeks" from a parent card goes on top, then ends by itself
-const boostMins = () => (local.dayAdd && local.dayAdd.until > Date.now() ? local.dayAdd.m || 0 : 0);
-const dayMins = () => baseMins() + boostMins();
+const dayMins = () => local.dayMin || (isPrimaryKid() ? 30 : 45);
 // 7 Dec 2026: two modes, same design. Junior (P1–P3): stars and streaks everywhere. Senior (P4 and up): no star chips, bonus rows or streak pop-ups.
 // Parents can choose in Settings (local.look = 'jr' | 'sr'); otherwise it follows the grade.
 // 8 Dec 2026: a subject name for a book; when the child has two books of the same subject (P4 and P5 Maths),
@@ -6678,16 +6441,7 @@ function devFinish(rate, perUnit = null) { // perUnit: { unitId: rate } (testing
   S.i = n - 1; S.target = n; S.generating = false; S.phase = 'revealed';
   renderSummary();
 }
-document.addEventListener('click', (e) => { const x = e.target.closest && e.target.closest('[data-gopaper]'); if (x) { e.preventDefault(); goThroughPaper(x.dataset.gopaper); } }); // stage 5
-document.addEventListener('click', (e) => { const x = e.target.closest && e.target.closest('[data-xsheet]'); if (x) { e.preventDefault(); openExamSheet(x.dataset.xsheet); } }); // 14 Dec 2026: My exam sheet, from Today and the parent page
-document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-devpass]'); if (b) { e.preventDefault(); if (S && S.mode === 'lesson') devFinishLesson(+b.dataset.devpass); else devFinish(+b.dataset.devpass); } });
-// DEV (14 Dec 2026): finish a lesson with that share of its quick checks right (the rest wrong), then its "Lesson done" page
-function devFinishLesson(rate) {
-  if (!DEV || !S || S.mode !== 'lesson') return;
-  const ix = S.qs.map((q, i) => (q.retry ? -1 : i)).filter((i) => i >= 0), nRight = Math.round((rate / 100) * ix.length);
-  ix.forEach((i, k) => { const q = S.qs[i]; S.answers[i] = k < nRight ? q.correct_option : (['A', 'B', 'C', 'D'].find((o) => o !== q.correct_option) || 'B'); });
-  S.i = S.qs.length - 1; renderSummary();
-}
+document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-devpass]'); if (b) { e.preventDefault(); devFinish(+b.dataset.devpass); } });
 function devAnsHTML(q, revealed) {
   if (!showAns() || revealed) return '';
   const body = choiceType(q) ? `Answer: <b>${esc(q.correct_option || '?')}</b>${(q.options || [])['ABCD'.indexOf(q.correct_option)] ? ` · ${esc((q.options || [])['ABCD'.indexOf(q.correct_option)])}` : ''}`
@@ -8598,7 +8352,7 @@ async function chapterSheet(book, c) {
 // Each day's task: [label, run, kind] — kind is learn, practise, test, mixed, mock or test-day.
 // The day-by-day plan for a test: rules.md run forward. Each day fills the daily study time with the brain's next
 // steps (one step per chapter a day, so practice is spread out and holds), estimating each step's effect from the
-// rules (§2) and the child's own accuracy. The day before: a practice mock; the test day itself: nothing for that test.
+// rules (§2) and the child's own accuracy. The day before: a "Still there?" check; the day itself: a warm-up.
 function testDayPlan(p, chs, aim = TEST_AIM, perDay = dayMins()) {
   const book = p.book, units = p.units, t0 = dayStart(), left = p.left, nm = (u) => shortTitle(u.title);
   // what each chapter needs right now (the brain's step), for the "What each chapter needs" list
@@ -8636,7 +8390,7 @@ function testDayPlan(p, chs, aim = TEST_AIM, perDay = dayMins()) {
   const days = [];
   for (let d = 0; d <= left; d++) {
     const t = t0 + d * DAY, tasks = [];
-    if (d === left) tasks.push([PT('Test day: nothing to do for this test. Good luck!', '考試日：這個測驗不用再溫習，祝你好運！'), null, 'test-day']); // 13 Dec 2026: no warm-up on test day
+    if (d === left) tasks.push([PT('Test day: 5-question warm-up', '考試日：5 題熱身'), () => startUnits(book, units, 5), 'test-day']);
     else if (d === left - 1 && left >= 2) tasks.push([PT('A mock exam on all the test chapters', '所有考試章節的模擬考試'), () => startMiniMock(book, units), 'review']);
     else { let mins = 0; const used = new Set();
       for (let guard = 0; guard < 8; guard++) {
@@ -8684,13 +8438,10 @@ function paceLine(P) { const Z = (en, zh) => (LANG === 'zh' ? zh : en);
 // mistakes and a quick check, not new work. If the ready date has passed with work still left, it keeps going until
 // the day before the test.
 function readyDateOf(q) {
-  const R = local.readyAt || (local.readyAt = {}), test = dayStart(testDay(q.x)), r = R[q.x.id], rd0 = PR.readyDays(PR.typeOf(q.x), local.readyDays);
-  if (r && r.test === test && r.tt === PR.typeOf(q.x) && (r.rd == null || r.rd === rd0)) return r.at; // 14 Dec: a new ready-by setting moves it
-  // 13 Dec 2026 (tonight's plan doc): the ready-by date comes from the test type (quiz 2 days, unit test 4, term exam 8,
-  // major exam 15 days before). A test added late: halfway to the test, at least 1 day before.
-  const left = Math.max(0, Math.round((test - dayStart()) / DAY)), tt = PR.typeOf(q.x), rd = PR.readyDays(tt, local.readyDays);
-  const at = test - (left > rd ? rd : Math.max(1, Math.floor(left / 2))) * DAY;
-  R[q.x.id] = { test, at, tt, rd }; saveLocal(); return at;
+  const R = local.readyAt || (local.readyAt = {}), test = dayStart(testDay(q.x)), r = R[q.x.id];
+  if (r && r.test === test) return r.at;
+  const left = Math.max(0, Math.round((test - dayStart()) / DAY)), at = test - Math.min(7, Math.floor(left / 2)) * DAY;
+  R[q.x.id] = { test, at }; saveLocal(); return at;
 }
 async function tutorCal(tests) {
   const t0 = dayStart(), out = [];
@@ -8703,39 +8454,11 @@ async function tutorCal(tests) {
     const toReady = Math.round((readyAt - t0) / DAY), toTest = Math.round((test - t0) / DAY);
     const mode = !W ? 'revise' : toReady >= 1 ? 'learn' : toTest >= 2 ? 'catchup' : 'revise';
     const days = mode === 'learn' ? toReady : mode === 'catchup' ? toTest - 1 : 0;
-    // 13 Dec 2026 (tonight's plan doc): stage, status by minutes, and tonight's share for the test
-    const tt = PR.typeOf(q.x), stage = PR.stageOf(tt, toTest, local.readyDays), daily = dayMins(), limit0 = PR.testLimit(gradeBand(), daily, local.testMax);
-    // 14 Dec 2026 (stage 4): time a parent added from a card for this test, every night (m) and on Saturdays and Sundays (wk)
-    const TA = (local.tAdd || {})[q.x.id] || {}, wkd = [0, 6].includes(new Date(t0).getDay()), add = (TA.m || 0) + (wkd ? TA.wk || 0 : 0), limit = limit0 + add;
-    const mocks = (local.tests || []).filter((x) => (x.kind === 'paper' || x.kind === 'mini') && x.b === q.book.id && !x.nt && x.m && x.t >= (q.x.at || 0)).map((x) => Math.round((100 * x.g) / x.m));
-    let range = PR.expectedRange(mocks); const target = (local.target && local.target[q.book.subject]) || local.targetAll || 90;
-    (local.tRange || (local.tRange = {}))[q.x.id] = { lo: range ? range.lo : null, hi: range ? range.hi : null, target, n: mocks.length }; // stage 5: kept for when the mark comes back
-    // 14 Dec 2026: status by laying the work left out night by night, as the plan sets it (a child who does every task is on track)
-    const nightsLeft = toReady >= 1 && stage !== 'final' && stage !== 'daybefore' ? toReady : Math.max(1, toTest - 1);
-    const wkN = PR.weekendNights(t0, t0 + nightsLeft * DAY, DAY), limAvg = limit0 + (TA.m || 0) + (TA.wk ? Math.floor((TA.wk * wkN) / Math.max(1, nightsLeft)) : 0);
-    const FIT = PR.statusFit(stage, tasks, nightsLeft, daily, limAvg), need = FIT.need;
-    const extra = FIT.status === 'far' ? PR.extraToFit(tasks, nightsLeft, limAvg) : 0; // the card's "about N more minutes a night"
-    const raw = FIT.status, ST = local.tstat || (local.tstat = {}), held = PR.steady(ST[q.x.id], raw, t0); ST[q.x.id] = held;
-    const dv = DEV && local.devScen && local.devScen.id === q.x.id ? local.devScen : null; // DEV test scenarios: preview a status without the work behind it
-    const work = dv && dv.status ? dv.status : PR.readyCheck(held.s, range, target) ? 'ready' : held.s; // what the plan works to
-    const since = Math.max(dayStart(q.x.at || 0), test - PR.prepDays(tt, local.readyDays) * DAY), nightsIn = Math.round((t0 - since) / DAY);
-    const status = dv && dv.status ? dv.status : PR.startedShown(work, nightsIn); // what the parent sees
-    const TN = PR.tonight(stage, work, dv && dv.need != null ? dv.need : need, daily, limit, tt);
-    if (dv && dv.range) range = dv.range;
-    const mins = TN.test;
-    out.push({ q, tasks, W, readyAt, test, toReady, toTest, mode, days, mins, chs, tt, stage, status, work, need, limit, add, extra, nightsLeft, wkN, kept: !!TA.keep, raw: FIT.status, range, target, night: TN.night, mocks });
+    const mins = mode === 'revise' ? (toTest <= 1 ? 10 : 25) : Math.max(10, Math.ceil(W / days / 5) * 5);
+    out.push({ q, tasks, W, readyAt, test, toReady, toTest, mode, days, mins, chs });
   }
-  // 14 Dec 2026 (Philip's 3 tests): the test-time limit is for the whole night, not for each test. Share it out in the
-  // doc's order: a test on its day before or in final revision first, then the bigger test type, then the one needing most.
-  { const RANK = { daybefore: 0, final: 1 }, SIZE = { major: 0, term: 1, unit: 2, quiz: 3 }, lim = Math.max(0, ...out.map((x) => (x.limit || 0) - (x.add || 0))) + out.reduce((a, x) => a + (x.add || 0), 0);
-    out.wanted = out.reduce((a, x) => a + x.mins, 0); out.lim = lim; // M6: the tests want more than one night holds
-    let left = lim; out.slice().sort((a, z) => (RANK[a.stage] ?? 2) - (RANK[z.stage] ?? 2) || (SIZE[a.tt] ?? 2) - (SIZE[z.tt] ?? 2) || (z.need || 0) - (a.need || 0))
-      .forEach((x) => { const m = Math.min(x.mins, Math.max(0, left)); x.mins = m; left -= m; x.night = Math.min(x.night, lim); }); }
   const testMins = out.reduce((a, x) => a + x.mins, 0), base = dayMins();
-  const big = out.filter((x) => x.tt !== 'quiz'); // a quiz or dictation never stops class work
-  const testOnly = big.some((x) => x.stage === 'final' || x.stage === 'daybefore' || x.status === 'far'), dayBefore = big.some((x) => x.stage === 'daybefore'), farFinal = big.some((x) => x.status === 'far' && (x.stage === 'final' || x.stage === 'daybefore'));
-  const over = Math.max(0, (out.wanted || 0) - (out.lim || 0)), squeezed = out.filter((x) => x.tt !== 'quiz' && (x.work === 'behind' || x.work === 'far'));
-  return { tests: out, over: squeezed.length >= 2 ? Math.ceil(over / 5) * 5 : 0, squeezed, testMins, base, extra: Math.max(0, testMins - base), total: Math.max(base, testMins, ...out.map((x) => x.night || 0)), testOnly, dayBefore, farFinal };
+  return { tests: out, testMins, base, extra: Math.max(0, testMins - base), total: Math.max(base, testMins) };
 }
 function stepsTo100(p, chs) {
   const { sim, apply, cost, avg, acc, nm } = testDayPlan(p, chs, TEST_AIM, 'list');
@@ -11137,47 +10860,6 @@ function planCardHTML() {
 }
 
 
-/* ---------- DEV: test scenarios (13 Dec 2026) ----------
-   For the team to see each case of the tonight's-plan doc on a phone: one tap sets up a single test on the child's
-   Maths book at the right distance (and, for the status cases, a preview status). Your own tests are saved first and
-   come back with "Restore my tests". Only in developer mode. */
-const DEV_SCEN = [
-  ['Stages: unit test', [
-    ['u-before', 'Prep not started', 'unit', 16], ['u-early', 'Early', 'unit', 12], ['u-build', 'Build-up', 'unit', 8], ['u-last', 'Last stretch', 'unit', 6],
-    ['u-final', 'Final revision', 'unit', 3], ['u-dayb', 'Day before', 'unit', 1], ['u-today', 'Test day', 'unit', 0]]],
-  ['Other test types', [
-    ['q-learn', 'Quiz · learning', 'quiz', 4], ['q-final', 'Quiz · final revision', 'quiz', 2], ['q-dayb', 'Quiz · day before', 'quiz', 1],
-    ['t-early', 'Term exam · Early', 'term', 35], ['t-final', 'Term exam · final revision', 'term', 5], ['m-early', 'Major exam · Early', 'major', 60]]],
-  ['Status (unit test, Early)', [
-    ['s-ready', 'Ready', 'unit', 12, { status: 'ready', range: { lo: 90, hi: 96, n: 3 } }], ['s-on', 'On track', 'unit', 12, { status: 'ontrack', need: 5 }],
-    ['s-slight', 'Slightly behind', 'unit', 12, { status: 'slightly', need: 14 }], ['s-behind', 'Behind', 'unit', 12, { status: 'behind', need: 45 }], ['s-far', 'Far behind', 'unit', 12, { status: 'far', need: 200 }]]],
-];
-function devScenariosHTML() {
-  const on = local.devScen && local.devScen.key, bak = (() => { try { return !!localStorage.getItem('pb.scenbak'); } catch (e) { return false; } })();
-  return `<section class="card stack g10" style="padding:16px" id="devscen">
-    <span class="muted" style="font-size:13px;line-height:1.45">One tap sets up one test on your Maths book. Your own tests come back with Restore.</span>
-    ${bak ? '<div class="dv-btns"><button type="button" class="pbtn" id="scenback">↺ Restore my tests</button></div>' : ''}
-    ${DEV_SCEN.map(([h, L]) => `<div class="dv-sec"><small>${h}</small><div class="dv-btns">${L.map(([k, t]) => `<button type="button" class="pbtn ${on === k ? 'on' : ''}" data-scen="${k}">${t}</button>`).join('')}</div></div>`).join('')}
-  </section>`;
-}
-function bindDevScenarios(after) {
-  const box = document.getElementById('devscen'); if (!box) return;
-  box.querySelectorAll('[data-scen]').forEach((b) => (b.onclick = async () => {
-    const S = DEV_SCEN.flatMap((g) => g[1]).find((x) => x[0] === b.dataset.scen); if (!S) return;
-    const books = await getBooks(), bk = books.find((x) => bookSubjKey(x) === 'math' && x.units && x.units.length >= 2) || books.find((x) => x.units && x.units.length >= 2);
-    if (!bk) return toast('Add a Maths book first.');
-    try { if (!localStorage.getItem('pb.scenbak')) localStorage.setItem('pb.scenbak', JSON.stringify({ sched: local.sched || [], tstat: local.tstat || {}, tready: local.tready || {} })); } catch (e) {}
-    const [k, , tt, left, extra] = S, id = 'scen-' + k;
-    local.sched = [{ id, kind: 'test', tt, name: `${PR.TEST_TYPES[tt].en} (scenario)`, date: ymd(dayStart() + left * DAY), subj: bookSubjKey(bk), b: bk.id, u: bk.units.slice(0, 2).map((u) => u.id), at: Date.now() }];
-    local.tstat = {}; local.tready = {}; local.devScen = { key: k, id, ...(extra || {}) };
-    delete local.mission; saveLocal(); if (after) after(); toast(`Scenario: ${S[1]}`); go({ name: 'home' }); if (view && view.name === 'home') renderHome();
-  }));
-  const r = document.getElementById('scenback'); if (r) r.onclick = () => {
-    try { const B = JSON.parse(localStorage.getItem('pb.scenbak') || 'null'); if (B) { local.sched = B.sched; local.tstat = B.tstat; local.tready = B.tready; } localStorage.removeItem('pb.scenbak'); } catch (e) {}
-    delete local.devScen; delete local.mission; saveLocal(); if (after) after(); toast('Your tests are back.'); go({ name: 'home' }); if (view && view.name === 'home') renderHome();
-  };
-}
-
 /* ---------- parent dashboard (Pro) ----------
    A parent opens it on the child's device with the parent PIN and sees what the child has been doing, live from
    this device's data: today, this week, upcoming school tests, subjects, what needs attention and recent
@@ -11197,152 +10879,6 @@ const agoWords = (t) => {
   const h = Math.round(m / 60); if (h < 24) return PD(`${h} h ago`, `${h} 小時前`);
   const d = Math.round(h / 24); return d === 1 ? PD('yesterday', '昨天') : PD(`${d} days ago`, `${d} 天前`);
 };
-// 14 Dec 2026 (stage 4, the tonight's-plan doc): problems that need a parent's choice. Each is a card at the top of the parent
-// page that stays until a button is tapped, and is listed in the weekly report. No notifications. Buddy never suggests a lower target.
-async function parentCards(PCAL, books, name) {
-  const cards = [], PC = local.pcard || {}, t0 = dayStart(), daily = dayMins();
-  const dt = (t) => new Date(t).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' });
-  const sj = (T) => subjectName(T.q.book.subject, LANG).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths');
-  const T_ = PCAL ? PCAL.tests : [], sq = PCAL && PCAL.over ? PCAL.squeezed : [];
-  const sig = (T) => `${T.add || 0}`;
-  // M6: several tests and not enough night for all of them (the time the night is short goes to the test that gets squeezed out)
-  if (sq.length >= 2) {
-    const ids = sq.map((T) => T.q.x.id).join(','), key = `m6:${ids}:${sq.map(sig).join(',')}`;
-    if (!PC[key] && !PC[`m6:${ids}:keep`]) {
-      const per = sq.map((T, i) => (T.status === 'far' && T.extra && T.extra <= 60 ? T.extra : 0) + (i === sq.length - 1 ? PCAL.over : 0)), tot = Math.ceil(per.reduce((a, b) => a + b, 0) / 5) * 5;
-      const names = sq.map((T) => `${sj(T)} (${dt(T.test)})`), first = sq[0];
-      const wk = sq.some((T) => T.wkN > 0);
-      cards.push({ key, ids, kind: 'm6', per, tot, nl: sq.map((T) => [T.nightsLeft, T.wkN]),
-        nt: PD(`Buddy added ${tot} min a night until ${dt(sq[sq.length - 1].test)}`, `Buddy 在 ${dt(sq[sq.length - 1].test)} 前每晚加了 ${tot} 分鐘`),
-        nd: PD(`${names.slice(0, -1).join(', ')} and ${names[names.length - 1]} ${sq.length === 2 ? 'both' : 'all'} needed more time. Buddy does ${sj(first)} first, as it comes first.`, `${names.join('、')} 都需要更多時間。Buddy 會先準備最先考的${sj(first)}。`),
-        t: PD(`${names.slice(0, -1).join(', ')} and ${names[names.length - 1]} ${sq.length === 2 ? 'both' : 'all'} need more time`, `${names.join('、')} 都需要更多時間`),
-        d: PD(`Buddy is doing ${sj(first)} first, as it comes first. About ${tot} more minutes a night would cover ${sq.length === 2 ? 'both' : 'all of them'}.`, `Buddy 先準備${sj(first)}，因為它最先考。每晚多約 ${tot} 分鐘就足夠應付${sq.length === 2 ? '兩個' : '全部'}測驗。`),
-        b: [['add', PD(`Add ${tot} min a night`, `每晚加 ${tot} 分鐘`)], ...(wk ? [['wk', PD('Add time at weekends', '加週末時間')]] : []), ['keep', PD('Keep as is', '維持不變')]] });
-    }
-  }
-  // Far behind: one test that even the whole night can't cover
-  for (const T of T_) {
-    if (T.status !== 'far' || T.tt === 'quiz' || (sq.length >= 2 && sq.includes(T))) continue;
-    const id = T.q.x.id, key = `far:${id}:${sig(T)}`; if (PC[key] || PC[`far:${id}:keep`]) continue;
-    // more time only helps when minutes are the problem; too few nights for every chapter test and mock is not fixed by minutes
-    const x = T.extra && T.extra <= 60 && (((local.tAdd || {})[id] || {}).m || 0) < 60 ? Math.max(10, T.extra) : 0; // Buddy adds at most 60 a night for a test
-    cards.push({ key, id, kind: 'far', x, T,
-      nt: x ? PD(`Buddy added ${x} min a night for ${sj(T)} (${dt(T.test)})`, `Buddy 為${sj(T)}（${dt(T.test)}）每晚加了 ${x} 分鐘`) : PD(`${name} is far behind for ${sj(T)} (${dt(T.test)})`, `${name}的${sj(T)}（${dt(T.test)}）進度遠遠落後`),
-      nd: x ? PD(`${name} was far behind. The extra time stays until the test.`, `${name}進度遠遠落後。考試前每晚都會有這段額外時間。`) : PD(`There aren’t enough nights left for every step, even with more time each night. Buddy is doing the most important work first, at the most time for a test night, and keeps going until the test.`, `即使每晚加時間，餘下的晚數也不夠做完所有步驟。Buddy 會用考試前的最長時間，先做最重要的部分，一直準備到考試。`),
-      t: PD(`${name} needs more time for ${sj(T)} (${dt(T.test)})`, `${name}需要更多時間準備${sj(T)}（${dt(T.test)}）`),
-      d: x ? PD(`About ${x} more minutes a night until the test.`, `考試前每晚多約 ${x} 分鐘。`) : PD(`There aren’t enough nights left for every step, even with more time each night. Buddy is doing the most important work first, at the most time for a test night, and keeps going until the test.`, `即使每晚加時間，餘下的晚數也不夠做完所有步驟。Buddy 會用考試前的最長時間，先做最重要的部分，一直準備到考試。`),
-      b: x ? [['add', PD(`Add ${x} min a night`, `每晚加 ${x} 分鐘`)], ...(T.wkN > 0 ? [['wk', PD(`Add ${PR.weekendShare(x, T.nightsLeft, T.wkN)} min at weekends`, `週末加 ${PR.weekendShare(x, T.nightsLeft, T.wkN)} 分鐘`)]] : []), ['keep', PD('Keep as is', '維持不變')]] : [['keep', PD('OK, got it', '明白')]] });
-  }
-  // S3: class is 2+ chapters ahead and the child is struggling
-  for (const b of books.filter((x) => !x.demo && (local.inClass || {})[x.id])) {
-    const ci = b.units.findIndex((u) => u.id === local.inClass[b.id].u); if (ci < 2) continue;
-    const m = await bookMastery(b).catch(() => null); if (!m) continue;
-    const behindN = m.chapters.filter((c) => b.units.findIndex((u) => u.id === c.unit.id) < ci && c.pct < 70).length;
-    const key = `cls:${b.id}`, pc = PC[key];
-    if (behindN >= 2 && !(pc && t0 - pc.t < 14 * DAY) && !boostMins()) {
-      const s0 = subjectName(b.subject, LANG).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths');
-      cards.push({ key, kind: 'cls', nt: PD('Buddy added 15 min a night for 2 weeks', 'Buddy 在兩星期內每晚加了 15 分鐘'),
-        nd: PD(`${name} is ${behindN} chapters behind class in ${s0}. Buddy catches up one chapter at a time, oldest first.`, `${name}的${s0}比班上進度落後 ${behindN} 章。Buddy 會由最舊的一章開始，一章一章追上。`),
-        t: PD(`${name} is ${behindN} chapters behind class in ${s0}`, `${name}的${s0}比班上進度落後 ${behindN} 章`),
-        d: PD('Buddy is catching up one chapter at a time, oldest first. A little more time each night closes the gap faster.', 'Buddy 會由最舊的一章開始，一章一章追上。每晚多一點時間，能更快追上。'),
-        b: [['add', PD('Add 15 min a night for 2 weeks', '兩星期內每晚加 15 分鐘')], ['keep', PD('Keep as is', '維持不變')]] });
-    }
-  }
-  // H4 / H5: the last 7 nights
-  { const md = local.mdone || {}, ss = (local.sess || []).filter((x) => !x.dev), wk = Math.floor(t0 / (7 * DAY));
-    const days = Object.keys(md).map(Number).filter((d) => d >= t0 - 7 * DAY && d < t0).map((d) => ({ done: md[d][0], total: md[d][1], mins: ss.filter((x) => dayStart(x.t) === d).reduce((a, x) => a + (x.min || 0), 0) }));
-    const H = PR.habitOf(days, daily);
-    const why = H.stopsEarly ? PD(`${name} stops after about ${H.stopsAt} minutes most nights.`, `${name}大多在約 ${H.stopsAt} 分鐘後停下。`) : PD(`${name} works the full time, but the tasks take longer than planned.`, `${name}有用足時間，但題目比預計花更多時間。`), less = Math.max(10, schoolMins() - 10);
-    if (H.unfinished && !PC[`h5:${wk}`]) cards.push({ key: `h5:${wk}`, kind: 'h5', nt: PD(`Buddy now plans about ${less} min a night`, `Buddy 現在每晚安排約 ${less} 分鐘`),
-      nd: PD(`${why} A plan ${name} can finish works better than one that is always left half done.`, `${why}能完成的計劃，比每晚只做一半更有效。`), t: PD(`${name} rarely finishes the plan`, `${name}很少完成計劃`),
-      d: H.stopsEarly ? PD(`${name} stops after about ${H.stopsAt} minutes most nights. The plan is ${daily} minutes.`, `${name}大多在約 ${H.stopsAt} 分鐘後停下，計劃是 ${daily} 分鐘。`) : PD(`${name} works the full time, but the tasks take longer than Buddy planned (${H.nUnf} of the last 7 nights unfinished).`, `${name}有用足時間，但題目比預計花更多時間（過去 7 晚有 ${H.nUnf} 晚未完成）。`),
-      b: [['more', PD('Add more time', '加時間')], ['fewer', PD('Fewer tasks a night', '每晚少一點任務')], ['keep', PD('Keep the plan', '維持計劃')]] });
-    else if (H.early && !PC[`h4:${wk}`]) cards.push({ key: `h4:${wk}`, kind: 'h4', nt: PD('Buddy added 10 min a night', 'Buddy 每晚加了 10 分鐘'),
-      nd: PD(`${name} finished the whole plan early on ${H.nEarly} of the last 7 nights.`, `過去 7 晚有 ${H.nEarly} 晚提早完成整個計劃。`), t: PD(`${name} finishes early most nights`, `${name}大多提早完成`),
-      d: PD(`The whole plan was done in well under ${daily} minutes on ${H.nEarly} of the last 7 nights.`, `過去 7 晚有 ${H.nEarly} 晚很快就完成整個計劃（少於 ${daily} 分鐘）。`),
-      b: [['add', PD('Add 10 min a night', '每晚加 10 分鐘')], ['keep', PD('Keep as is', '維持不變')]] }); }
-  return cards;
-}
-// 14 Dec 2026 (Philip: "I paid the tutor so that he can handle it"): Buddy makes the change itself, the way a tutor would,
-// and the parent page tells the parent what it did, with Undo. Nothing waits for a tap.
-async function autoAdjust(CAL) {
-  if (!CAL || SIMPLE) return false;
-  const cards = await parentCards(CAL, await getBooks(), (local.name || '').trim() || PD('Your child', '你的孩子')).catch((e) => { console.error(e); return []; });
-  if (!cards.length) return false;
-  const notes = local.pnotes || (local.pnotes = []);
-  for (const c of cards) {
-    if (notes.some((n) => n.t >= dayStart() && ((c.id && n.id === c.id) || (c.ids && n.ids === c.ids) || n.kind === c.kind && !c.id && !c.ids))) continue; // one change a day each
-    const ids = c.kind === 'far' ? [c.id] : c.kind === 'm6' ? c.ids.split(',') : [];
-    const undo = { tAdd: Object.fromEntries(ids.map((id) => [id, JSON.parse(JSON.stringify((local.tAdd || {})[id] || null))])), dayMin: local.dayMin ?? null, dayAdd: local.dayAdd ? { ...local.dayAdd } : null, ids };
-    const v = c.kind === 'h5' ? 'fewer' : c.b[0][0];
-    await parentCardDo(c, v, async () => true, true);
-    notes.push({ key: c.key, kind: c.kind, id: c.id || '', ids: c.ids || '', t: Date.now(), nt: c.nt, nd: c.nd, undo: v === 'keep' ? null : undo });
-  }
-  local.pnotes = notes.filter((n) => Date.now() - n.t < 7 * DAY).slice(-8); saveLocal(); return notes.some((n) => n.t >= Date.now() - 5000);
-}
-const liveNotes = () => (local.pnotes || []).filter((n) => !n.gone && Date.now() - n.t < 7 * DAY).reverse();
-function parentNotesHTML() {
-  return liveNotes().map((n) => `<section class="p3-card pc4"><b class="pc4-t">${esc(n.nt)}</b><p class="pc4-d">${esc(n.nd)}</p><div class="pc4-b pc4-row">${n.undo ? `<button type="button" class="pc4-alt" data-pn="${n.t}|undo">${PD('Undo', '取消')}</button>` : ''}<button type="button" class="pc4-alt" data-pn="${n.t}|ok">${PD('Got it', '明白')}</button></div></section>`).join('');
-}
-async function parentNoteDo(t, v, pin) {
-  const n = (local.pnotes || []).find((x) => String(x.t) === String(t)); if (!n) return false;
-  if (v === 'undo') { if (!(await pin())) return false; const U = n.undo, TA = local.tAdd || (local.tAdd = {}), PC = local.pcard || (local.pcard = {});
-    if (n.kind === 'far' || n.kind === 'm6') { U.ids.forEach((id) => { if (U.tAdd[id]) TA[id] = U.tAdd[id]; else delete TA[id]; (TA[id] || (TA[id] = {})).keep = 1; });
-      if (n.kind === 'far') PC[`far:${n.id}:keep`] = { t: Date.now() }; else PC[`m6:${n.ids}:keep`] = { t: Date.now() }; }
-    if (n.kind === 'cls') { if (U.dayAdd) local.dayAdd = U.dayAdd; else delete local.dayAdd; }
-    if (n.kind === 'h4' || n.kind === 'h5') { if (U.dayMin == null) delete local.dayMin; else local.dayMin = U.dayMin; }
-    { const t0 = dayStart(), md = (local.mdone || {})[t0]; if (local.mission && local.mission.d === t0 && !(md && md[0])) local.mission.v = 0; }
-    toast(PD('Undone', '已取消')); }
-  n.gone = 1; saveLocal(); return true;
-}
-function parentCardsHTML(cards) {
-  return cards.map((c, i) => `<section class="p3-card pc4"><b class="pc4-t">${esc(c.t)}</b><p class="pc4-d">${esc(c.d)}</p><div class="pc4-b">${c.b.map(([v, l], k) => `<button type="button" class="${k === 0 ? 'pc4-main' : 'pc4-alt'}" data-pc4="${i}|${v}">${esc(l)}</button>`).join('')}</div></section>`).join('');
-}
-async function parentCardDo(c, v, pin, quiet) {
-  const PC = local.pcard || (local.pcard = {}), TA = local.tAdd || (local.tAdd = {}), t0 = dayStart(), on = (id) => TA[id] || (TA[id] = {});
-  if (v !== 'keep' && !(await pin())) return false;
-  let msg = '';
-  if (c.kind === 'far') { const T = c.T, o = on(c.id);
-    if (v === 'add') { o.m = (o.m || 0) + c.x; msg = PD(`+${c.x} min a night until the test`, `考試前每晚 +${c.x} 分鐘`); }
-    else if (v === 'wk') { const w = PR.weekendShare(c.x, T.nightsLeft, T.wkN); o.wk = (o.wk || 0) + w; msg = PD(`Saturdays and Sundays: +${w} min`, `星期六日：+${w} 分鐘`); }
-    else { o.keep = 1; PC[`far:${c.id}:keep`] = { t: Date.now() }; } }
-  else if (c.kind === 'm6') {
-    c.ids.split(',').forEach((id, i) => { const o = on(id), x = c.per[i] || 0, [nl, wk] = c.nl[i];
-      if (v === 'add') o.m = (o.m || 0) + x; else if (v === 'wk' && x && wk) o.wk = (o.wk || 0) + PR.weekendShare(x, nl, wk); });
-    if (v === 'keep') PC[`m6:${c.ids}:keep`] = { t: Date.now() };
-    msg = v === 'add' ? PD(`+${c.tot} min a night until the tests`, `考試前每晚 +${c.tot} 分鐘`) : v === 'wk' ? PD('Weekend sessions added', '已加週末時間') : ''; }
-  else if (c.kind === 'cls') { if (v === 'add') { local.dayAdd = { m: 15, until: t0 + 14 * DAY }; msg = PD('+15 min a night for 2 weeks', '兩星期內每晚 +15 分鐘'); } }
-  else if (c.kind === 'h4' || c.kind === 'h5') {
-    if (v === 'add' || v === 'more') { local.dayMin = schoolMins() + 10; msg = PD(`Daily study time: ${schoolMins()} min`, `每天溫習時間：${schoolMins()} 分鐘`); }
-    else if (v === 'fewer') { local.dayMin = Math.max(10, schoolMins() - 10); msg = PD(`Buddy will plan about ${schoolMins()} min a night`, `Buddy 會每晚安排約 ${schoolMins()} 分鐘`); } }
-  PC[c.key] = { c: v, t: Date.now() };
-  { const md = (local.mdone || {})[t0]; if (local.mission && local.mission.d === t0 && !(md && md[0])) local.mission.v = 0; } // nothing done yet today: tonight's plan uses the new time
-  saveLocal(); if (msg && !quiet) toast(msg); return true;
-}
-// 14 Dec 2026 (Settings stage): the one-screen setup a tutor does first. Typed: the school (required) and the last report
-// card (optional); everything else shown as defaults the parent accepts with "Looks good" or changes. Stays until done.
-function planSetupHTML() {
-  if (local.planSet) return '';
-  const Z = (en, zh) => (LANG === 'zh' ? zh : en), wk = local.wkMin == null ? Z('same as school days', '和上學日一樣') : Z(`${local.wkMin} min`, `${local.wkMin} 分鐘`), mk = marksList().length;
-  const rows = [[Z('Target', '目標'), `${local.targetAll || 90}%`], [Z('School days', '上學日'), Z(`${schoolMins()} min`, `${schoolMins()} 分鐘`)], [Z('Weekends', '週末'), wk],
-    [Z('Ready by', '準備好'), Z(`${PR.readyDays('unit', local.readyDays)} days before a unit test, ${PR.readyDays('term', local.readyDays)} before a term exam`, `單元測驗前 ${PR.readyDays('unit', local.readyDays)} 天，期考前 ${PR.readyDays('term', local.readyDays)} 天`)],
-    [Z('Subjects', '科目'), Z('all their books', '所有課本')], [Z('Weekly report', '每週報告'), Z('Sunday', '星期日')]];
-  return `<section class="p3-card su5"><b class="pc4-t">${Z('Set up Buddy’s plan', '設定 Buddy 的計劃')}</b><p class="pc4-d">${Z('What a tutor asks first. One minute.', '補習老師第一件會問的事。一分鐘就完成。')}</p>
-    <label class="su5-l" for="suSchool">${Z('School', '學校')}</label><input id="suSchool" class="input" autocomplete="organization" value="${esc(local.school || '')}" placeholder="${Z('e.g. St. Paul’s Primary', '例如：聖保羅小學')}">
-    <button type="button" class="pc4-alt su5-mk" id="suMarks">${mk ? '✓ ' + Z('Report card added', '已加入成績表') : Z('＋ Last report card marks (optional)', '＋ 上次成績表分數（可選）')}</button>
-    <dl class="su5-d">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
-    <p class="pin-err" id="suErr" role="alert"></p>
-    <div class="pc4-b"><button type="button" class="pc4-main" id="suOk">${Z('Looks good', '沒問題')}</button>${SIMPLE ? '' : `<button type="button" class="pc4-alt" id="suCh">${Z('Change', '修改')}</button>`}</div></section>`;
-}
-function bindSetupCard(pin) {
-  const ok = document.getElementById('suOk'); if (!ok) return;
-  const Z = (en, zh) => (LANG === 'zh' ? zh : en), sc = document.getElementById('suSchool');
-  sc.oninput = () => { local.school = sc.value.trim().slice(0, 80); saveLocal(); };
-  document.getElementById('suMarks').onclick = () => marksScreen();
-  if (document.getElementById('suCh')) document.getElementById('suCh').onclick = async () => { if (!(await pin())) return; go({ name: 'settings', sec: 'plan' }); };
-  ok.onclick = () => { if (!local.school) { document.getElementById('suErr').textContent = Z('Type the school name: Buddy teaches and tests the way that school does.', '請輸入學校名稱：Buddy 會按該校的方式教和考。'); return sc.focus(); }
-    local.planSet = Date.now(); saveLocal(); toast(Z('Buddy’s plan is set', 'Buddy 的計劃已設定')); renderParent(); };
-}
 async function renderParent() {
   const subj_ = (x) => subjectName(x, LANG);
   if (locked('parent')) return go({ name: 'progress' });
@@ -11386,16 +10922,12 @@ async function renderParent() {
   if (passedWk.length) lines.push(PD(`• Passed chapter tests: ${passedWk.slice(0, 3).join(', ')} (now Test-ready)`, `• 通過章節測驗：${passedWk.slice(0, 3).join('、')}（已達「準備好考試」）`));
   let tip = '';
   const tPace = {}; for (const p of tests) tPace[p.x.id] = await testPace(p);
-  // 13 Dec 2026 (tonight's plan doc): each test's stage and honest status (the parent sees it; the child's page stays encouraging)
-  let PCAL = await tutorCal({ steps: tests }).catch(() => null); if (await autoAdjust(PCAL).catch(() => false)) PCAL = await tutorCal({ steps: tests }).catch(() => null);
-  const calOf = (p) => (PCAL ? PCAL.tests.find((T) => T.q.x.id === p.x.id) : null), NOTES = liveNotes();
   for (const p of tests) { const when = new Date(testDay(p.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' }), P = tPace[p.x.id];
     if (p.ready != null) lines.push(PD(`• ${p.x.name} (${when}): ${p.ready}% ready now`, `• ${p.x.name}（${when}）：現在準備 ${p.ready}%`) + (P && P.total ? ` · ${paceLine(P)}` : ''));
     if (!tip && p.book) { const m = await bookMastery(p.book), ids = new Set((p.units || []).map((u) => u.id)); const w = m.chapters.filter((c) => ids.has(c.unit.id) && c.done).sort((a, b) => a.pct - b.pct)[0];
       if (w) tip = PD(`At home: ask ${kid} to explain “${shortTitle(w.unit.title)}” to you in their own words. Explaining it is the best check.`, `在家：請${kid}用自己的話向你解釋「${shortTitle(w.unit.title)}」。能解釋到，才是真正明白。`); } }
   if (wkMiss) lines.push(PD(`• ${wkMiss} mistake${wkMiss > 1 ? 's' : ''} this week${careless ? `, ${careless} of them careless (knew it, slipped)` : ''}`, `• 本週 ${wkMiss} 題錯題${careless ? `，其中 ${careless} 題是粗心（識但做錯）` : ''}`));
   if (tip) lines.push(tip);
-  if (NOTES.length) lines.push('', PD('What Buddy changed:', 'Buddy 作出的調整：'), ...NOTES.map((n) => `• ${n.nt}`)); // stage 4: Buddy's changes are in the week's summary too
   const weekMsg = lines.join('\n');
   const weekCard = `<section class="rp-card wk-msg"><div class="rp-card-head"><h2>${pIcon('send', 18)} ${PD('This week, in one message', '本週一覽')}</h2><span>${PD('like a tutor’s update', '像補習老師的匯報')}</span></div>
     <pre class="wk-pre">${esc(weekMsg)}</pre><div class="row g8"><button class="btn-sm" id="wkShare">${pIcon('send', 16)} ${PD('Send on WhatsApp', '用 WhatsApp 傳送')}</button><button class="btn-sm quiet" id="wkCopy">${PD('Copy', '複製')}</button></div></section>`;
@@ -11408,7 +10940,7 @@ async function renderParent() {
   const minW = minutesOf(wkLog), minP = minutesOf(prevLog), accW = firstTry(wkLog), accP = firstTry(prevLog);
   const dlt = (a, b, u = '') => (a != null && b != null && a !== b ? `<span class="pd-d ${a > b ? 'up' : 'dn'}">${a > b ? '▲' : '▼'} ${Math.abs(a - b)}${u}</span>` : '');
   const hm = (m) => (m >= 60 ? PD(`${Math.floor(m / 60)} h ${m % 60} min`, `${Math.floor(m / 60)} 小時 ${m % 60} 分`) : PD(`${m} min`, `${m} 分鐘`));
-  const behind = tests.filter((p) => { const T = calOf(p); return T ? T.status === 'behind' || T.status === 'far' : tPace[p.x.id] && tPace[p.x.id].total && tPace[p.x.id].need > tPace[p.x.id].per; });
+  const behind = tests.filter((p) => tPace[p.x.id] && tPace[p.x.id].total && tPace[p.x.id].need > tPace[p.x.id].per);
   const sumLine = !wkLog.length ? PD(`${name} hasn’t practised this week yet.`, `${name}本週仍未練習。`)
     : [PD(`Practised ${wkDays} of 7 days.`, `7 日中練習了 ${wkDays} 日。`), accW != null && accP != null && accW > accP ? PD('Getting more right first time than last week.', '第一次答對的比例比上週高。') : '', behind.length ? PD(`The ${behind[0].x.name} is behind schedule.`, `「${behind[0].x.name}」進度落後。`) : tests.length ? PD('Tests are on track.', '測驗進度理想。') : ''].filter(Boolean).join(' ');
   const weekCard2 = `<section class="p3-card p3-week">${PH('📊', PD('This week', '本週'))}<p class="pd-sum">${esc(sumLine)}</p>
@@ -11417,7 +10949,7 @@ async function renderParent() {
   // needs attention: only real issues, each with what to do
   const quiet = last ? Math.floor((t0 - dayStart(last)) / DAY) : null, rushed = (local.stars && local.stars.rushedQ) || 0;
   const att = [];
-  for (const p of behind.filter((p) => !NOTES.some((c) => c.id === p.x.id || (c.ids || '').split(',').includes(p.x.id)) && tPace[p.x.id]).slice(0, 2)) { const P = tPace[p.x.id]; att.push([PD(`${p.x.name} is behind`, `「${p.x.name}」進度落後`), (P.need <= 90 ? PD(`${new Date(testDay(p.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })} · ${p.ready}% ready. About ${minWords(P.need)} a day catches up.`, `${new Date(testDay(p.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })} · 準備 ${p.ready}%。每天約 ${minWords(P.need)} 可追上。`) : PD(`${new Date(testDay(p.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })} · ${p.ready}% ready. Every session counts now; Today’s plan puts it first.`, `${new Date(testDay(p.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })} · 準備 ${p.ready}%。每次練習都重要，今日計劃以它為先。`))]); }
+  for (const p of behind.slice(0, 2)) { const P = tPace[p.x.id]; att.push([PD(`${p.x.name} is behind`, `「${p.x.name}」進度落後`), (P.need <= 90 ? PD(`${new Date(testDay(p.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })} · ${p.ready}% ready. About ${minWords(P.need)} a day catches up.`, `${new Date(testDay(p.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })} · 準備 ${p.ready}%。每天約 ${minWords(P.need)} 可追上。`) : PD(`${new Date(testDay(p.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })} · ${p.ready}% ready. Every session counts now; Today’s plan puts it first.`, `${new Date(testDay(p.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })} · 準備 ${p.ready}%。每次練習都重要，今日計劃以它為先。`))]); }
   for (const b of books.filter((x) => !x.demo)) { const m = await bookMastery(b).catch(() => null);
     for (const c of (m ? m.chapters : []).filter((c) => c.stuck).slice(0, 2)) att.push([PD(`${shortTitle(c.unit.title)} needs some help`, `「${shortTitle(c.unit.title)}」需要幫忙`),
       PD(`Practice scores have stayed around ${Math.round(100 * c.pracAcc)}% after several extra sets. A few minutes going through the topic together, or a word with the teacher, will help more than more sets.`, `多做了幾組練習，分數仍停在約 ${Math.round(100 * c.pracAcc)}%。和孩子一起看一看這個課題，或問問老師，會比再做練習更有幫助。`)]); }
@@ -11430,12 +10962,8 @@ async function renderParent() {
   const mkRows = mk0 ? MARK_SUBJ().filter(([k]) => mk0.s && mk0.s[k] != null).map(([k, z, e]) => { const a0 = mk0.s[k], a1 = mkN && mkN.s && mkN.s[k] != null ? mkN.s[k] : null;
     return `<div class="p3-row"><span class="p3-t"><b>${LANG === 'zh' ? z : e}</b><small>${PD('School marks', '學校成績')}</small></span><span class="pd-mk">${a1 != null ? `${a0} → <b>${a1}</b>` : `<b>${a0}</b>`}</span>${a1 != null && a1 !== a0 ? `<em class="p3-pill ${a1 > a0 ? 's' : 'r'}">${a1 > a0 ? '▲' : '▼'} ${Math.abs(a1 - a0)}</em>` : ''}</div>`; }).join('') : '';
   const workCard = `<section class="p3-card">${PH('🏫', PD('Is it working?', '有沒有成效？'))}${mkRows || `<p class="p3-sub">${PD('Add your child’s school marks from before PrepBuddy, then the next results. You’ll see, subject by subject, whether practice is paying off.', '輸入孩子使用 PrepBuddy 前的學校成績，以及之後的成績，就能逐科看到練習有沒有成效。')}</p>`}${mk0 && !mkN ? `<p class="p3-sub">${PD('Add the next results to see the change.', '輸入下一次成績，就能看到變化。')}</p>` : ''}<button class="p3-add" id="pdMarks">＋ ${PD('Add school marks', '加入學校成績')}</button></section>`;
-  // 14 Dec 2026 (stage 5, D4): marks back — against the target and Buddy's range, before → now, and what the paper showed
-  const backT = schoolTests().filter((x) => typeof x.score === 'number' && testDay(x) > Date.now() - 90 * DAY).reverse().slice(0, 4);
-  const resultsCard = backT.length ? `<section class="p3-card">${PH('📝', PD('Marks back', '已派卷'))}${(await Promise.all(backT.map(async (x) => { const bk = x.b ? books.find((b) => b.id === x.b) : null, V = markVerdict(x), BN = beforeNow(x, bk);
-    return `<div class="p3-row"><span class="p3-t"><b data-raw>${esc(x.name)}</b><small>${esc(V.line || '')}${BN ? ` ${esc(BN.text)}.` : ''}${x.paper ? ` ${PD('Paper:', '試卷：')} ${esc(paperSummary(x.paper))}.` : ''}</small>${bk && !x.paper ? `<button type="button" class="xs-btn" data-gopaper="${esc(x.id)}">📄 ${PD('Go through the paper', '一起看試卷')}</button>` : x.paper ? `<button type="button" class="xs-btn" data-gopaper="${esc(x.id)}">📄 ${PD('Where the marks went', '失分的地方')}</button>` : ''}</span><em class="p3-pill ${V.k === 'top' ? 's' : V.k === 'low' ? 'r' : 'g'}">${x.score}%</em></div>`; }))).join('')}</section>` : '';
-  const testsCard2 = tests.length ? `<section class="p3-card">${PH('⏳', PD('Tests coming up', '快將來臨的測驗'))}${tests.map((p) => { const P = tPace[p.x.id], T = calOf(p), cls = p.ready == null ? 'n' : p.ready >= 70 ? 's' : p.left <= 7 && p.ready < 40 ? 'r' : 'g';
-    return `<div class="p3-row"><span class="p3-t"><b>${esc(p.x.name)}</b><small>${new Date(testDay(p.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })} · ${leftText(p.left)}${T ? ` · ${PD(...PR.STAGE_WORDS[T.stage])}` : ''}${T && T.stage !== 'before' ? ` · ${PD(...PR.STATUS_WORDS[T.status])}${T.kept && (T.status === 'far' || T.raw === 'far') ? ` · ${PD('target may not be reached', '未必達到目標')}` : ''}` : P && P.total ? ` · ${P.need > P.per ? PD('behind', '落後') : PD('on track', '進度理想')}` : ''}</small></span><em class="p3-pill ${T ? ({ ready: 's', ontrack: 's', started: 'g', slightly: 'g', behind: 'r', far: 'r' }[T.status]) : cls}">${T && T.range ? PD(`Expected ${T.range.lo}–${T.range.hi}`, `預計 ${T.range.lo}–${T.range.hi}`) : T ? PD('No mock yet', '未做模擬考試') : p.ready == null ? '–' : PD(`${p.ready}% ready`, `準備 ${p.ready}%`)}</em></div>${(T && T.tt !== 'quiz' && (T.stage === 'final' || T.stage === 'daybefore')) || (p.left === 0 && p.x.kind !== 'dict') ? `<button type="button" class="xs-btn" data-xsheet="${esc(p.x.id)}">📄 ${PD('Their exam sheet', '考前筆記')}</button>` : ''}`; }).join('')}</section>` : '';
+  const testsCard2 = tests.length ? `<section class="p3-card">${PH('⏳', PD('Tests coming up', '快將來臨的測驗'))}${tests.map((p) => { const P = tPace[p.x.id], cls = p.ready == null ? 'n' : p.ready >= 70 ? 's' : p.left <= 7 && p.ready < 40 ? 'r' : 'g';
+    return `<div class="p3-row"><span class="p3-t"><b>${esc(p.x.name)}</b><small>${new Date(testDay(p.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })} · ${leftText(p.left)}${P && P.total ? ` · ${P.need > P.per ? PD('behind', '落後') : PD('on track', '進度理想')}` : ''}</small></span><em class="p3-pill ${cls}">${p.ready == null ? '–' : PD(`${p.ready}% ready`, `準備 ${p.ready}%`)}</em></div>`; }).join('')}</section>` : '';
   // habits: the last 14 days, and the usual time of day
   const dMin = Array.from({ length: 14 }, (_, i) => { const d = t0 - (13 - i) * DAY; return minutesOf(log.filter((e) => e.t >= d && e.t < d + DAY)); });
   const hrs = {}; log.filter((e) => e.t >= t0 - 27 * DAY).forEach((e) => { const h = new Date(e.t).getHours(); hrs[h] = (hrs[h] || 0) + 1; });
@@ -11452,7 +10980,7 @@ async function renderParent() {
       <button class="linkbtn pd-new" id="plNew">${PD('Make a new link (the old one stops working)', '製作新連結（舊連結會失效）')}</button>` : `<button class="p3-fix" id="plGet">${PD('Get the link', '取得連結')}</button>`) : ''}</section>`;
   const setCard = `<section class="p3-card">${PH('⚙️', PD('Settings', '設定'), `<span class="pd-lk">🔒 ${PD('PIN to change', '修改需密碼')}</span>`)}
     <div class="p3-row"><span class="p3-t"><b>${PD('Homework helper', '功課小幫手')}</b><small>${PD('Hints and step-by-step help, never the answer to copy', '提示和逐步引導，不會給答案照抄')}${hwOn() ? ` · ${hwN ? PD(`used ${hwN}× this week`, `本週用了 ${hwN} 次`) : PD('not used this week', '本週未有使用')}` : ''}</small></span><button class="switch ${hwOn() ? 'on' : ''}" id="pdHwSw" role="switch" aria-checked="${hwOn()}" aria-label="${PD('Allow the homework helper', '允許使用功課小幫手')}"><i></i></button></div>
-    <div class="p3-row"><span class="p3-t"><b>${PD('Daily study time', '每日學習時間')}</b><small>${PD('Buddy plans each day to fit this', 'Buddy 會按這個時間安排每天的計劃')}</small></span><span class="pd-mins">${[20, 30, 45, 60].map((m) => `<button class="${schoolMins() === m ? 'on' : ''}" data-pdmin="${m}">${m}</button>`).join('')}</span></div>
+    <div class="p3-row"><span class="p3-t"><b>${PD('Daily study time', '每日學習時間')}</b><small>${PD('Buddy plans each day to fit this', 'Buddy 會按這個時間安排每天的計劃')}</small></span><span class="pd-mins">${[20, 30, 45, 60].map((m) => `<button class="${dayMins() === m ? 'on' : ''}" data-pdmin="${m}">${m}</button>`).join('')}</span></div>
     ${starsOn() ? `<button class="p3-row p3-btn" id="pdStars"><span class="p3-t"><b>${PD('Stars and rewards', '星星與獎勵')}</b><small>${PD('Change rewards · approve them with the PIN', '修改獎勵 · 用密碼批准')}</small></span><i class="pd-chev">›</i></button>` : ''}
     <button class="p3-row p3-btn" id="pdBackup"><span class="p3-t"><b>${PD('Backup', '備份')}</b><small>${local.backupAt ? PD(`Last backup ${agoWords(local.backupAt)}`, `上次備份：${agoWords(local.backupAt)}`) : PD('No backup yet', '仍未備份')}</small></span><i class="pd-chev">›</i></button>
     <button class="p3-row p3-btn" id="pdData"><span class="p3-t"><b>${PD('Privacy and data', '私隱及資料')}</b><small>${PD('What’s kept, delete everything', '保存了甚麼、刪除所有資料')}</small></span><i class="pd-chev">›</i></button></section>`;
@@ -11460,16 +10988,14 @@ async function renderParent() {
   ${backTop({ name: 'progress' }, 'Progress')}
   <main class="pad stack g14 parentpage pd2" data-view="parent" data-raw style="flex:1">
     <div class="pd2-top"><h1 class="pagetitle" style="margin:0">${PD(`${esc(name)}’s week`, `${esc(name)}的一星期`)}</h1><span class="muted">${gradeNow() ? esc(gradeName(gradeNow())) + ' · ' : ''}${new Date(wk + DAY).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' })} – ${new Date(t0).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' })}</span></div>
-    ${SIMPLE ? `<div class="p3 sm5p">${planSetupHTML()}${resultsCard}${testsCard2 || `<section class="p3-card"><p class="p3-sub">${PD('No tests coming up. Add one from Today and Buddy plans every night up to it.', '暫時沒有測驗。在「今天」加入測驗，Buddy 會每晚安排準備。')}</p></section>`}</div>` : `<div class="p3">${planSetupHTML()}${parentNotesHTML()}${weekCard2}<div class="p3-cols"><div>${linkCard}${attCard}${resultsCard}${workCard}${testsCard2}</div><div>${habitCard}${setCard}</div></div></div>`}
+    <div class="p3">${weekCard2}<div class="p3-cols"><div>${linkCard}${attCard}${workCard}${testsCard2}</div><div>${habitCard}${setCard}</div></div></div>
   </main>`;
-  { const r = document.getElementById('pdReport'); if (r) r.onclick = () => reportDialog(); }
-  bindSetupCard(pdPin);
-  $app.querySelectorAll('[data-pn]').forEach((b) => (b.onclick = async () => { const [t, v] = b.dataset.pn.split('|'); if (await parentNoteDo(t, v, pdPin)) renderParent(); }));
+  document.getElementById('pdReport').onclick = () => reportDialog();
   { const sh = document.getElementById('wkShare'), cp = document.getElementById('wkCopy');
     if (sh) sh.onclick = async () => { if (navigator.share) { try { await navigator.share({ text: weekMsg }); return; } catch (e) { if (e && e.name === 'AbortError') return; } } window.open('https://wa.me/?text=' + encodeURIComponent(weekMsg), '_blank'); };
     if (cp) cp.onclick = async () => { try { await navigator.clipboard.writeText(weekMsg); toast(PD('Copied', '已複製')); } catch (e) { toast(PD('Couldn’t copy', '無法複製')); } }; }
   { const sw = document.getElementById('pdHwSw'); if (sw) sw.onclick = async () => { if (!(await pdPin())) return; local.hwOff = hwOn(); saveLocal(); toast(hwOn() ? PD('Homework helper is on', '功課小幫手已開啟') : PD('Homework helper is off', '功課小幫手已關閉')); go({ name: 'parent' }); }; }
-  $app.querySelectorAll('[data-pdmin]').forEach((b) => (b.onclick = async () => { if (+b.dataset.pdmin === schoolMins()) return; if (!(await pdPin())) return; local.dayMin = +b.dataset.pdmin; saveLocal(); toast(PD(`Buddy’s plan will fit in ${b.dataset.pdmin} minutes a day`, `Buddy 的計劃會配合每日 ${b.dataset.pdmin} 分鐘`)); go({ name: 'parent' }); }));
+  $app.querySelectorAll('[data-pdmin]').forEach((b) => (b.onclick = async () => { if (+b.dataset.pdmin === dayMins()) return; if (!(await pdPin())) return; local.dayMin = +b.dataset.pdmin; saveLocal(); toast(PD(`Buddy’s plan will fit in ${b.dataset.pdmin} minutes a day`, `Buddy 的計劃會配合每日 ${b.dataset.pdmin} 分鐘`)); go({ name: 'parent' }); }));
   { const b = document.getElementById('pdStars'); if (b) b.onclick = async () => { if (!(await pdPin())) return; go({ name: 'stars' }); setTimeout(() => renderStars(true), 50); }; }
   { const b = document.getElementById('pdBackup'); if (b) b.onclick = () => go({ name: 'settings', sec: 'backup' }); }
   { const b = document.getElementById('pdData'); if (b) b.onclick = () => go({ name: 'settings', sec: 'privacy' }); }
@@ -11506,10 +11032,16 @@ function devClearProgress() {
   saveLocal(); toast('Progress cleared'); setTimeout(() => location.replace(location.pathname + '#/home'), 600);
 }
 function devSkip(days) {
-  // 14 Dec 2026: move the clock forward (see index.html), not the saved dates, so tests keep the dates the parent chose
-  try { if (days === 0) localStorage.removeItem('pb.devoff'); else localStorage.setItem('pb.devoff', String((+localStorage.getItem('pb.devoff') || 0) + days * DAY)); } catch (e) {}
-  delete local.mastDay; saveLocal();
-  toast(days === 0 ? 'Back to today' : `Skipped ahead ${days} day${days > 1 ? 's' : ''}`); setTimeout(() => location.reload(), 600);
+  const ms = days * DAY, isT = (v) => typeof v === 'number' && v > 1.6e12 && v < 2.2e12, isD = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
+  const shD = (v) => ymd(new Date(v + 'T00:00:00').getTime() - ms);
+  const val = (v) => (isT(v) ? v - ms : isD(v) ? shD(v) : (v && typeof v === 'object' ? walk(v) : v));
+  const key = (k) => (/^\d{13}$/.test(k) && isT(+k) ? String(+k - ms) : isD(k) ? shD(k) : k);
+  function walk(o) {
+    if (Array.isArray(o)) { o.forEach((v, i) => { o[i] = val(v); }); return o; }
+    const ents = Object.entries(o); ents.forEach(([k]) => delete o[k]); ents.forEach(([k, v]) => { o[key(k)] = val(v); }); return o;
+  }
+  walk(local); delete local.mastDay; saveLocal();
+  toast(`Skipped ahead ${days} day${days > 1 ? 's' : ''}`); setTimeout(() => location.reload(), 600);
 }
 const testDay = (x) => new Date(x.date + 'T00:00:00').getTime();
 const testLeft = (x) => Math.round((testDay(x) - dayStart()) / DAY);
@@ -11612,7 +11144,7 @@ function testDialog(edit) {
     kind: edit ? (edit.grp ? 'exam' : edit.kind || 'test') : 'test',
     id: edit ? edit.id : uid(), name: edit ? (edit.grp ? edit.gname || '' : edit.name) : '', named: !!edit,
     date: edit ? edit.date : wk, subj: edit ? edit.subj || '' : '', b: edit ? edit.b || null : null, u: new Set(edit && edit.u ? edit.u : []),
-    lang: edit && edit.lang ? edit.lang : 'zh', L: edit ? edit.L || '' : '', aim: TEST_AIM, tt: edit && edit.kind !== 'dict' ? PR.typeOf(edit) : PR.DEFAULT_TYPE,
+    lang: edit && edit.lang ? edit.lang : 'zh', L: edit ? edit.L || '' : '', aim: TEST_AIM,
     parts: group ? group.map((x) => ({ id: x.id, subj: x.subj || '', date: x.date, b: x.b || '', score: x.score })) : [{ id: uid(), subj: '', date: wk, b: '' }],
   };
   const autoName = () => {
@@ -11667,7 +11199,6 @@ function testDialog(edit) {
     if (st.kind === 'test') {
       body = `<div class="td-two"><div><label for="td-d">${SCH('Date', '日期')}</label><input id="td-d" class="input" type="date" min="${ymd(Date.now())}" value="${esc(st.date)}"></div>
       <div><label for="td-s">${SCH('Subject', '科目')}</label><select id="td-s" class="input">${subjOpts(books, st.b, st.subj)}</select></div></div>
-      <label style="margin-top:14px">${SCH('Kind of test', '測驗類型')}</label><div class="tw-pills tw-tt">${Object.entries(PR.TEST_TYPES).map(([k, v]) => `<button type="button" class="tw-pill${st.tt === k ? ' on' : ''}" data-tdtt="${k}">${LANG === 'zh' ? v.zh : v.en}</button>`).join('')}</div>
       ${book ? `<label>${SCH('Chapters in the test', '測驗範圍')} <span class="td-opt">${SCH('optional', '可不填')}</span></label>
         <div class="td-chs">${book.units.map((u) => `<label class="td-ch"><input type="checkbox" data-u="${esc(u.id)}" ${st.u.has(u.id) ? 'checked' : ''}><span>${esc(cleanUnitTitle(u.title))}</span></label>`).join('')}</div>
         <span class="td-hint">${SCH('Not sure? Leave them all unticked: Buddy will use everything you’ve practised so far.', '不清楚範圍？全部不剔：Buddy 會用你至今練習過的內容。')}</span>`
@@ -11706,7 +11237,6 @@ function testDialog(edit) {
     box.querySelectorAll('[data-aim]').forEach((b) => (b.onclick = () => { st.aim = +b.dataset.aim; draw(); }));
     { const x = box.querySelector('#td-x'); if (x) x.onclick = () => box.remove(); }
     if ($('#td-d')) $('#td-d').oninput = (e) => (st.date = e.target.value);
-    document.querySelectorAll('[data-tdtt]').forEach((e) => (e.onclick = () => { st.tt = e.dataset.tdtt; draw(); })); // 14 Dec 2026: the test type can be changed after adding
     if ($('#td-s')) $('#td-s').onchange = (e) => { const c = parseChoice(e.target.value, books); st.subj = c.subj; st.b = c.b; st.u = new Set(); st.picked = true; draw(); };
     if ($('#td-s')) tileSelect($('#td-s'));
     box.querySelectorAll('[data-u]').forEach((c) => (c.onchange = () => (c.checked ? st.u.add(c.dataset.u) : st.u.delete(c.dataset.u))));
@@ -11734,7 +11264,7 @@ function testDialog(edit) {
         const grp = group ? edit.grp : uid();
         recs = st.parts.map((pt) => ({ id: pt.id, kind: 'test', grp, gname: name, name: `${name} · ${pt.b ? (dlgBooks.find((b) => b.id === pt.b) || {}).subject || tSubjName(pt.subj) : tSubjName(pt.subj)}`.slice(0, 60), date: pt.date, subj: pt.subj, b: pt.b || null, u: [], ...(typeof pt.score === 'number' ? { score: pt.score } : {}) }));
       } else if (st.kind === 'dict') recs = [{ id: st.id, kind: 'dict', name, date: st.date, subj: (DICT_LANGS.find((x) => x[0] === st.lang) || DICT_LANGS[0])[3], lang: st.lang, L: st.L || null }];
-      else recs = [{ id: st.id, kind: 'test', tt: st.tt, name, date: st.date, subj: st.subj, b: st.b || null, u: [...st.u], ...(st.sname ? { sname: st.sname } : {}) }];
+      else recs = [{ id: st.id, kind: 'test', name, date: st.date, subj: st.subj, b: st.b || null, u: [...st.u], ...(st.sname ? { sname: st.sname } : {}) }];
       if (edit && typeof edit.score === 'number' && !group) recs[0].score = edit.score;
       local.sched = [...others, ...recs].slice(-40);
       if (recs.some((r) => testLeft(r) <= 14)) local.mission = null; // rebuild today's mission so it includes the new test
@@ -11760,7 +11290,7 @@ function testDialog(edit) {
 async function testWizard(mode = 'test') {
   const books = (await getBooks()).filter((b) => !b.demo);
   const box = document.createElement('div'); box.className = 'cdlg-wrap';
-  const st = { step: 'what', kind: mode === 'dict' ? 'dict' : 'test', tt: mode === 'dict' ? 'quiz' : PR.DEFAULT_TYPE, id: uid(), b: null, subj: '', sname: '', date: '', u: new Set(), lang: 'zh', name: '', named: false };
+  const st = { step: 'what', kind: mode === 'dict' ? 'dict' : 'test', id: uid(), b: null, subj: '', sname: '', date: '', u: new Set(), lang: 'zh', name: '', named: false };
   const chosen = () => books.find((b) => b.id === st.b);
   const flow = () => st.b ? ['what', 'chs', 'sum'] : ['what', 'sum']; // 27 Nov: subject and date on one screen
   const autoName = () => st.kind === 'dict' ? (() => { const n = DICT_LANGS.find((x) => x[0] === st.lang) || DICT_LANGS[0]; return SCH(`${n[2]} dictation`, `${n[1]}默書`); })()
@@ -11777,7 +11307,6 @@ async function testWizard(mode = 'test') {
         ${books.map((b) => T('b:' + b.id, `data-twb="${esc(b.id)}"`, subjectTile(b.subject, 40, b.title), b.subject ? subjOf(b, books) : shortTitle(b.title), '')).join('')}
 </div>`}
         ${st.kind === 'dict' ? `<div class="tw-pills tw-lang">${DICT_LANGS.slice(0, 2).map((x) => `<button class="tw-pill${st.lang === x[0] ? ' on' : ''}" data-twl="${x[0]}">${LANG === 'zh' ? x[1] : x[2]}</button>`).join('')}</div>` : ''}
-        ${st.kind === 'dict' ? '' : `<h3 class="tw-h3">${PT('What kind of test?', '哪一類測驗？')}</h3><div class="tw-pills tw-tt">${Object.entries(PR.TEST_TYPES).map(([k, v]) => `<button class="tw-pill${st.tt === k ? ' on' : ''}" data-twtt="${k}">${LANG === 'zh' ? v.zh : v.en}</button>`).join('')}</div>`}
         <h3 class="tw-h3">${PT('When is it?', '甚麼時候？')}</h3>
         <input type="date" id="twDate" class="input tw-date" min="${ymd(Date.now())}" value="${esc(st.date)}" aria-label="${PT('Test date', '測驗日期')}">`;
     } else if (st.step === 'chs') {
@@ -11799,7 +11328,7 @@ async function testWizard(mode = 'test') {
       body = `<h2 class="tw-q">${PT('All set?', '準備好了嗎？')}</h2><p class="tw-sub">${st.kind === 'dict' ? PT('Next, add the words.', '下一步：加入詞語。') : PT('Buddy will plan practice up to test day.', 'Buddy 會安排練習，直到測驗日。')}</p>
         <div class="tw-card"><div class="tw-days${dLeft != null && dLeft <= 7 ? ' soon' : ''}"><b>${dLeft === 0 ? PT('Today', '今天') : dLeft}</b>${dLeft ? `<span>${PT(dLeft === 1 ? 'day' : 'days', '日')}</span>` : ''}</div>
           <div class="tw-cm"><label class="tw-nm"><input id="twName" maxlength="60" value="${esc(st.name)}" aria-label="${PT('Test name', '測驗名稱')}" placeholder="${PT('Name it', '輸入名稱')}"><span aria-hidden="true">✎</span></label>
-            <small>${esc(fs)}</small><div class="tw-chips">${subjLab ? `<span data-raw>${esc(subjLab)}</span>` : ''}${b ? `<span>${esc(chLab)}</span>` : ''}${st.kind !== 'dict' ? `<span>${esc(LANG === 'zh' ? PR.TEST_TYPES[st.tt].zh : PR.TEST_TYPES[st.tt].en)}</span>` : ''}</div></div></div>
+            <small>${esc(fs)}</small><div class="tw-chips">${subjLab ? `<span data-raw>${esc(subjLab)}</span>` : ''}${b ? `<span>${esc(chLab)}</span>` : ''}</div></div></div>
         <p class="tw-err" id="twErr" hidden></p>`;
     }
     const foot = st.step === 'what' ? `<div class="tw-foot"><button class="btn" id="twNext" ${(st.b || st.subj || st.kind === 'dict') && st.date ? '' : 'disabled'}>${PT('Next', '下一步')} →</button></div>`
@@ -11814,7 +11343,6 @@ async function testWizard(mode = 'test') {
     box.querySelectorAll('[data-tws]').forEach((e) => (e.onclick = () => { Object.assign(st, { kind: 'test', b: null, subj: e.dataset.tws, sname: '' }); draw(); }));
     box.querySelectorAll('[data-twd]').forEach((e) => (e.onclick = () => { Object.assign(st, { kind: 'dict', b: null, subj: '' }); draw(); }));
     box.querySelectorAll('[data-twl]').forEach((e) => (e.onclick = () => { st.lang = e.dataset.twl; draw(); }));
-    box.querySelectorAll('[data-twtt]').forEach((e) => (e.onclick = () => { st.tt = e.dataset.twtt; draw(); })); // 13 Dec 2026: the test type sets when prep starts and the ready-by date
     box.querySelectorAll('[data-twdate]').forEach((e) => (e.onclick = () => { st.date = e.dataset.twdate; draw(); }));
     if ($('#twDate')) $('#twDate').onchange = (e) => { st.date = e.target.value && testLeft({ date: e.target.value }) >= 0 ? e.target.value : ''; const n = $('#twNext'); if (n) n.disabled = !((st.b || st.subj || st.kind === 'dict') && st.date); };
     box.querySelectorAll('[data-twu]').forEach((e) => (e.onclick = () => { const id = e.dataset.twu; st.u.has(id) ? st.u.delete(id) : st.u.add(id); draw(); }));
@@ -11826,7 +11354,7 @@ async function testWizard(mode = 'test') {
       if (!name) { err.textContent = PT('Give it a name.', '請輸入名稱。'); err.hidden = false; return; }
       if (limitOf('sched') !== UNL && new Set(upcomingTests().map((x) => x.grp || x.id)).size >= limitOf('sched')) { box.remove(); return upsell('sched', 'limit'); }
       const rec = st.kind === 'dict' ? { id: st.id, kind: 'dict', name, date: st.date, subj: (DICT_LANGS.find((x) => x[0] === st.lang) || DICT_LANGS[0])[3], lang: st.lang, L: null }
-        : { id: st.id, kind: 'test', tt: st.tt, name, date: st.date, subj: st.subj, b: st.b || null, u: [...st.u], ...(st.sname ? { sname: st.sname } : {}) };
+        : { id: st.id, kind: 'test', name, date: st.date, subj: st.subj, b: st.b || null, u: [...st.u], ...(st.sname ? { sname: st.sname } : {}) };
       local.sched = [...(local.sched || []), rec].slice(-40);
       if (testLeft(rec) <= 14) local.mission = null;
       track('test_added');
@@ -11842,121 +11370,20 @@ async function testWizard(mode = 'test') {
   box.onclick = (e) => { if (e.target === box) box.remove(); };
   document.body.appendChild(box); draw();
 }
-// ---- 14 Dec 2026 (stage 5): after the test — the mark, before → now, and going through the paper ----
-const subjMarkKey = (book, x) => { const k = (x && x.subj && x.subj !== 'other' ? x.subj : bookSubjKey(book)) || ''; return k === 'sci' ? 'gs' : k; };
-function markVerdict(x) { // compared with the parent's target and Buddy's expected range (D4/D5)
-  const R = (local.tRange || {})[x.id] || {}, pct = x.score, tg = R.target || local.targetAll || 90, Z = (en, zh) => (LANG === 'zh' ? zh : en);
-  if (pct >= tg) return { k: 'top', head: Z(`🎉 ${pct}%! At or above the ${tg}% target`, `🎉 ${pct}%！達到 ${tg}% 目標`), line: R.lo != null ? Z(`Buddy expected ${R.lo}–${R.hi}.`, `Buddy 預計 ${R.lo}–${R.hi}。`) : '' };
-  if (R.lo != null && pct >= R.lo) return { k: 'exp', head: Z(`${pct}%: as expected`, `${pct}%：和預計一樣`), line: Z(`Buddy expected ${R.lo}–${R.hi}. The target is ${tg}%: going through the paper shows the quickest marks to win.`, `Buddy 預計 ${R.lo}–${R.hi}，目標是 ${tg}%。一起看試卷，找出最容易拿回的分數。`) };
-  if (R.lo != null) return { k: 'low', head: Z(`${pct}%: lower than Buddy expected`, `${pct}%：比 Buddy 預計低`), line: Z(`Buddy expected ${R.lo}–${R.hi}. Going through the paper shows where the marks went, so Buddy can fix those chapters.`, `Buddy 預計 ${R.lo}–${R.hi}。一起看試卷，Buddy 就知道在哪裡失分，再針對那些章節練習。`) };
-  return { k: 'none', head: Z(`${pct}%`, `${pct}%`), line: Z(`No timed mock before this test, so Buddy had nothing to compare with. The target is ${tg}%.`, `考前沒有做模擬考試，所以沒有預計分數可比較。目標是 ${tg}%。`) };
-}
-function beforeNow(x, book) { // the last report card before this test, if one was added
-  const key = subjMarkKey(book, x), card = marksList().filter((m) => m.s && typeof m.s[key] === 'number' && (m.when || '') <= String(x.date).slice(0, 7)).pop();
-  if (!card || typeof x.score !== 'number') return null;
-  const nm = (MARK_SUBJ().find(([k]) => k === key) || [])[LANG === 'zh' ? 1 : 2] || '', a = card.s[key], d = x.score - a;
-  return { a, b: x.score, d, text: LANG === 'zh' ? `${nm}：上次成績表 ${a} → 今次 ${x.score}（${d >= 0 ? '+' : ''}${d}）` : `${nm}: ${a} on the last report card → ${x.score} now (${d >= 0 ? '+' : ''}${d})` };
-}
-function gotMarkDialog(id) {
-  const x = schoolTests().find((y) => y.id === id); if (!x) return;
-  const Z = (en, zh) => (LANG === 'zh' ? zh : en), box = document.createElement('div'); box.className = 'cdlg-wrap';
-  box.innerHTML = `<div class="cdlg un3 gm5d" role="dialog" aria-modal="true" aria-labelledby="gm-t">
-    <b id="gm-t" class="gm5d-t" data-raw>${esc(x.name)}</b><span class="gm5d-s">${Z('What did you get?', '你考到幾多分？')}</span>
-    <div class="gm5d-row"><input id="gm-g" class="input" type="number" inputmode="decimal" min="0" placeholder="${Z('Mark', '分數')}" aria-label="${Z('Your mark', '你的分數')}"><span>${Z('out of', '滿分')}</span><input id="gm-m" class="input" type="number" inputmode="numeric" min="1" value="100" aria-label="${Z('Full marks', '滿分')}"></div>
-    <p class="pin-err" id="gm-err" role="alert"></p>
-    <button class="gm5-go" id="gm-ok">${Z('Save', '儲存')}</button>
-    <label class="gm5-alt">📷 ${Z('Snap the marked paper instead', '或拍下已批改的試卷')}<input id="gm-ph" type="file" accept="image/*" capture="environment" multiple hidden></label>
-    <button class="gm5-skip" id="gm-no">${Z('Not yet', '還未派卷')}</button></div>`;
-  document.body.appendChild(box);
-  const close = () => box.remove(); box.onclick = (e) => { if (e.target === box) close(); }; box.querySelector('#gm-no').onclick = close;
-  const g = box.querySelector('#gm-g'), m = box.querySelector('#gm-m'), err = box.querySelector('#gm-err');
-  box.querySelector('#gm-ok').onclick = () => { const G = Number(g.value), M = Number(m.value);
-    if (g.value === '' || !Number.isFinite(G) || G < 0 || !(M > 0) || G > M) { err.textContent = Z('Type the mark and the full marks.', '請輸入分數和滿分。'); return g.focus(); }
-    close(); saveMark(id, G, M); };
-  box.querySelector('#gm-ph').onchange = async (e) => { const files = [...(e.target.files || [])].slice(0, 6); if (!files.length) return;
-    err.textContent = Z('Reading the paper…', '正在讀取試卷…');
-    try { const images = []; for (const f of files) images.push(await shrinkPhoto(f, 1800)); const r = await api('homework', { step: 'marks', images, lang: LANG });
-      const P = (r.papers || []).find((p) => p.score != null); if (!P) { err.textContent = r.note || Z('I couldn’t find the mark. Type it in instead.', '找不到分數，請輸入。'); return; }
-      g.value = P.score; if (P.total) m.value = P.total; err.textContent = Z('Read from your photo. Please check, then Save.', '從相片讀到的分數，請核對後儲存。');
-    } catch (e2) { err.textContent = e2.message || Z('Couldn’t read the photo.', '讀取相片失敗。'); } };
-  setTimeout(() => g.focus(), 50);
-}
-function saveMark(id, g, m) {
-  const pct = Math.round((100 * g) / m);
-  local.sched = (local.sched || []).map((x) => (x.id === id ? { ...x, score: pct, mk: { g, m, t: Date.now() } } : x)); saveLocal();
-  { const t0 = dayStart(), md = (local.mdone || {})[t0]; if (local.mission && local.mission.d === t0 && !(md && md[0])) local.mission.v = 0; } // nothing done yet tonight: the plan picks up Go through my paper
-  markResultDialog(id); if (view.name === 'home') renderHome();
-}
-async function markResultDialog(id) {
-  const x = schoolTests().find((y) => y.id === id); if (!x || typeof x.score !== 'number') return;
-  const book = x.b ? (await getBooks()).find((b) => b.id === x.b) : null, V = markVerdict(x), BN = beforeNow(x, book), Z = (en, zh) => (LANG === 'zh' ? zh : en);
-  const box = document.createElement('div'); box.className = 'cdlg-wrap';
-  box.innerHTML = `<div class="cdlg un3 gm5d gm5r ${V.k}" role="dialog" aria-modal="true" aria-labelledby="gr-t">
-    <small class="gm5d-s" data-raw>${esc(x.name)}${x.mk ? ` · ${x.mk.g} / ${x.mk.m}` : ''}</small><b id="gr-t" class="gm5d-t">${esc(V.head)}</b>${V.line ? `<p class="gm5d-p">${esc(V.line)}</p>` : ''}
-    ${BN ? `<p class="gm5-bn">${esc(BN.text)}</p>` : ''}
-    ${book && !x.paper ? `<button class="gm5-go" data-gopaper="${esc(x.id)}">📄 ${Z('Go through my paper', '一起看試卷')}</button><small class="gm5d-s">${Z('A tutor always goes through the returned paper, even after a good mark: the same topics come back.', '即使考得好，好老師也會一起看試卷：同樣的題目會再出現。')}</small>` : ''}
-    <button class="gm5-skip" id="gr-ok">${Z('Done', '完成')}</button></div>`;
-  document.body.appendChild(box); const close = () => box.remove();
-  box.onclick = (e) => { if (e.target === box || e.target.closest('[data-gopaper]')) close(); }; box.querySelector('#gr-ok').onclick = close;
-}
-const WHY5 = { careless: ['✏️', 'Careless slip', '粗心'], concept: ['📘', 'Not understood yet', '未明白'], working: ['📝', 'Missing working or units', '欠步驟／單位'] };
-async function goThroughPaper(id) {
-  const x = schoolTests().find((y) => y.id === id); if (!x) return;
-  const book = x.b ? (await getBooks()).find((b) => b.id === x.b) : null, Z = (en, zh) => (LANG === 'zh' ? zh : en);
-  if (x.paper) return paperDialog(id);
-  const box = document.createElement('div'); box.className = 'cdlg-wrap';
-  box.innerHTML = `<div class="cdlg un3 gm5d" role="dialog" aria-modal="true" aria-labelledby="gp-t">
-    <b id="gp-t" class="gm5d-t">📄 ${Z('Go through my paper', '一起看試卷')}</b>
-    <p class="gm5d-p">${Z('Take a photo of each page of the marked paper. Buddy finds every question where marks were lost, says why, and how to get them next time.', '為改好的試卷每一頁拍照。Buddy 會找出每一題失分的地方，說明原因和下次怎樣拿分。')}</p>
-    <p class="pin-err" id="gp-err" role="alert"></p>
-    <label class="gm5-go" id="gp-cam">📷 ${Z('Take photos', '拍照')}<input id="gp-ph" type="file" accept="image/*" capture="environment" multiple hidden></label>
-    <button class="gm5-skip" id="gp-skip">${Z('Skip it this time', '這次略過')}</button><button class="gm5-skip" id="gp-no">${Z('Later', '稍後')}</button></div>`;
-  document.body.appendChild(box); const close = () => box.remove();
-  box.onclick = (e) => { if (e.target === box) close(); }; box.querySelector('#gp-no').onclick = close;
-  box.querySelector('#gp-skip').onclick = () => { local.sched = (local.sched || []).map((y) => (y.id === id ? { ...y, paperSkip: Date.now() } : y)); saveLocal(); close(); if (view.name === 'home') renderHome(); };
-  box.querySelector('#gp-ph').onchange = async (e) => { const files = [...(e.target.files || [])].slice(0, 8); if (!files.length) return; const err = box.querySelector('#gp-err');
-    err.textContent = Z('Buddy is going through it… (about a minute)', 'Buddy 正在看試卷…（約一分鐘）'); box.querySelector('#gp-cam').classList.add('busy');
-    try { const images = []; for (const f of files) images.push(await shrinkPhoto(f, 1800));
-      const units = book ? book.units.filter((u) => !(x.u && x.u.length) || x.u.includes(u.id)) : [];
-      const r = await api('homework', { step: 'paper', images, chapters: units.map((u) => u.title), subject: book ? book.subject : '', lang: LANG });
-      const lost = (r.lost || []).map((q) => { const u = units.find((y) => y.title === q.chapter); return { ...q, u: u ? u.id : '' }; });
-      local.sched = (local.sched || []).map((y) => (y.id === id ? { ...y, paper: { t: Date.now(), lost, note: r.note || '' } } : y)); saveLocal();
-      close(); paperDialog(id); if (view.name === 'home') renderHome();
-    } catch (e2) { box.querySelector('#gp-cam').classList.remove('busy'); err.textContent = e2.status === 0 ? Z('You seem to be offline.', '你好像離線了。') : (e2.message || Z('Couldn’t read the photos. Try clearer photos.', '讀取相片失敗，請拍清楚一點。')); } };
-}
-function paperSummary(P) { const n = (k) => P.lost.filter((q) => q.why === k).length, Z = (en, zh) => (LANG === 'zh' ? zh : en);
-  if (!P.lost.length) return Z('No lost marks found. Brilliant!', '沒有找到失分的地方，太棒了！');
-  return [n('concept') && Z(`${n('concept')} not understood yet`, `${n('concept')} 題未明白`), n('careless') && Z(`${n('careless')} careless`, `${n('careless')} 題粗心`), n('working') && Z(`${n('working')} missing working`, `${n('working')} 題欠步驟`)].filter(Boolean).join(' · '); }
-function paperDialog(id) {
-  const x = schoolTests().find((y) => y.id === id); if (!x || !x.paper) return; const P = x.paper, Z = (en, zh) => (LANG === 'zh' ? zh : en);
-  const order = { concept: 0, working: 1, careless: 2 }, L = P.lost.map((q, i) => ({ ...q, i })).sort((a, z) => order[a.why] - order[z.why]);
-  const box = document.createElement('div'); box.className = 'cdlg-wrap';
-  const draw = () => { box.innerHTML = `<div class="cdlg un3 gm5d gm5p" role="dialog" aria-modal="true" aria-labelledby="pp-t">
-    <small class="gm5d-s" data-raw>${esc(x.name)} · ${x.score}%</small><b id="pp-t" class="gm5d-t">${Z('Where the marks went', '失分的地方')}</b><p class="gm5d-p">${esc(paperSummary(P))}</p>
-    ${P.note ? `<p class="gm5d-s" data-raw>${esc(P.note)}</p>` : ''}
-    <ol class="gm5-list">${L.map((q) => `<li class="${q.fixed ? 'fixed' : ''}"><div><b data-raw>Q${esc(q.label)} · ${esc(q.topic)}</b><small>${WHY5[q.why][0]} ${LANG === 'zh' ? WHY5[q.why][2] : WHY5[q.why][1]}${q.marks ? Z(` · ${q.marks} mark${q.marks > 1 ? 's' : ''}`, ` · ${q.marks} 分`) : ''}</small><span data-raw>${esc(q.tip)}</span></div><button type="button" data-pfix="${q.i}" aria-pressed="${!!q.fixed}">${q.fixed ? '✓ ' + Z('Fixed', '已改正') : Z('I’ve fixed it', '我改正了')}</button></li>`).join('')}</ol>
-    <small class="gm5d-s">${Z('Do each one again on the paper, then tap “I’ve fixed it”. They also go on My exam sheet for the next test.', '在試卷上重做每一題，然後按「我改正了」。它們也會放進下次測驗的考前筆記。')}</small>
-    <button class="gm5-skip" id="pp-ok">${Z('Done', '完成')}</button></div>`;
-    box.querySelector('#pp-ok').onclick = () => box.remove();
-    box.querySelectorAll('[data-pfix]').forEach((b) => (b.onclick = () => { const q = P.lost[+b.dataset.pfix]; q.fixed = !q.fixed; L.forEach((y) => { if (y.i === +b.dataset.pfix) y.fixed = q.fixed; }); saveLocal(); draw(); })); };
-  draw(); box.onclick = (e) => { if (e.target === box) box.remove(); }; document.body.appendChild(box);
-}
 // Today: a "School tests" section, and how-did-it-go for tests just passed.
 async function schoolTestsHTML() {
   const up = upcomingTests().slice(0, 12);
   const steps = (await Promise.all(up.map(testStep))).filter(Boolean)
     .sort((a, b) => a.left - b.left || (a.ready ?? 101) - (b.ready ?? 101)); // same day (e.g. exams): weakest first
-  // 14 Dec 2026 (stage 5, D3/D6): "Got your mark back?" stays however long it takes, until a mark is entered or "Skip this one"
-  const past = schoolTests().filter((x) => testLeft(x) < 0 && x.score === undefined && (x.kind || 'test') !== 'dict');
-  const paperDue = schoolTests().filter((x) => typeof x.score === 'number' && x.mk && !x.paper && !x.paperSkip && Date.now() - x.mk.t < 14 * DAY && x.b);
+  const past = schoolTests().filter((x) => testLeft(x) < 0 && testLeft(x) >= -21 && x.score === undefined); // papers often come back 1-2 weeks later
   const rows = steps.map((p) => `<div class="stx ${p.left <= 1 ? 'soon' : ''}"><button class="stx-main" data-tedit="${esc(p.x.id)}" aria-label="${SCH('Edit', '修改')} ${esc(p.x.name)}">
       ${calTile(testDay(p.x), 'sm')}
       <span class="stx-t"><b data-raw>${esc(p.x.name)}</b><small>${leftText(p.left)} · <span data-raw>${esc(testScope(p))}</span></small></span>
       <span class="stx-r"><b>${p.ready == null ? '–' : p.ready + '%'}</b><small>${SCH('ready', '準備度')}</small></span></button></div>`).join('');
-  const pastHTML = past.map((x) => `<div class="card stx-past stx-done gm5" data-raw><div class="stx-dh"><span class="stx-dic" aria-hidden="true">✅</span><span><b>${esc(x.name)}</b><small>${new Date(testDay(x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })} · ${SCH('done', '已完成')}</small></span></div><button class="gm5-go" data-gotmark="${esc(x.id)}">${SCH('Got your mark back?', '派卷了嗎？')}</button><button class="gm5-skip" data-skipscore="${esc(x.id)}">${SCH('Skip this one', '略過這次')}</button></div>`).join('')
-    + paperDue.map((x) => `<div class="card stx-past stx-done gm5" data-raw><div class="stx-dh"><span class="stx-dic" aria-hidden="true">📄</span><span><b>${esc(x.name)}: ${x.score}%</b><small>${SCH('A tutor always goes through the returned paper', '好老師一定會和你一起看改好的試卷')}</small></span></div><button class="gm5-go" data-gopaper="${esc(x.id)}">${SCH('Go through my paper', '一起看試卷')}</button></div>`).join('');
+  const pastHTML = past.map((x) => `<div class="card stx-past stx-done" data-raw><div class="stx-dh"><span class="stx-dic" aria-hidden="true">✅</span><span><b>${esc(x.name)}</b><small>${new Date(testDay(x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })} · ${SCH('done', '已完成')}</small></span></div><span>${SCH('How did it go? Add your score so Buddy can see how the practice matched up.', '考得怎樣？輸入分數，Buddy 就知道練習的效果。')}</span><button class="btn-sm primary stx-snap" data-snapscore="${esc(x.id)}">${SCH('Snap the marked paper', '拍下已批改的試卷')}</button><span class="stx-sc"><span class="muted" style="font-size:14px">${SCH('or type it:', '或輸入：')}</span><input class="input" type="number" min="0" max="100" inputmode="numeric" placeholder="%" data-score="${esc(x.id)}" aria-label="${SCH('Score in percent', '分數（百分比）')}"><button class="btn-sm" data-savescore="${esc(x.id)}">${SCH('Save', '儲存')}</button><button class="btn-sm quiet" data-skipscore="${esc(x.id)}">${SCH('Skip', '略過')}</button></span></div>`).join('');
   return { steps, pastHTML, html: `<section class="stack g10" aria-label="${SCH('School tests', '學校測驗')}">
       <div class="sect-head"><h2>${SCH('School tests', '學校測驗')}</h2><button class="btn-sm" id="addTest">+ ${SCH('Add a test', '加入測驗')}${locked('sched') ? ' 🔒' : ''}</button></div>
+      ${past.map((x) => `<div class="card stx-past" data-raw><span>${SCH(`How did <b>${esc(x.name)}</b> go?`, `「<b>${esc(x.name)}</b>」考得怎樣？`)}</span><button class="btn-sm primary stx-snap" data-snapscore="${esc(x.id)}">${SCH('Snap the marked paper', '拍下已批改的試卷')}</button><span class="stx-sc"><span class="muted" style="font-size:14px">${SCH('or type it:', '或輸入：')}</span><input class="input" type="number" min="0" max="100" inputmode="numeric" placeholder="%" data-score="${esc(x.id)}" aria-label="${SCH('Score in percent', '分數（百分比）')}"><button class="btn-sm" data-savescore="${esc(x.id)}">${SCH('Save', '儲存')}</button><button class="btn-sm quiet" data-skipscore="${esc(x.id)}">${SCH('Skip', '略過')}</button></span></div>`).join('')}
       ${rows ? `<div class="card stx-list">${rows}</div>` : `<button class="weekstrip" id="addTest2"><span class="wt"><b>${SCH('Got a test coming up?', '快要測驗？')}</b><span>${SCH('Add it and Today’s plan will count down to it, day by day.', '加入後，今日計劃會每天幫你倒數準備。')}</span></span><span aria-hidden="true" style="color:var(--accent);font-weight:700">+</span></button>`}
     </section>` };
 }
@@ -11967,7 +11394,6 @@ function bindSchoolTests() {
   const setScore = (id, v) => { local.sched = (local.sched || []).map((x) => (x.id === id ? { ...x, score: v } : x)); saveLocal(); renderHome(); };
   $app.querySelectorAll('[data-savescore]').forEach((b) => (b.onclick = () => { const i = $app.querySelector(`[data-score="${b.dataset.savescore}"]`); const v = Math.max(0, Math.min(100, Math.round(Number(i.value)))); if (i.value === '' || !Number.isFinite(v)) return i.focus(); setScore(b.dataset.savescore, v); toast(SCH('Saved. Well done for getting it done!', '已儲存。辛苦了！')); }));
   $app.querySelectorAll('[data-skipscore]').forEach((b) => (b.onclick = () => setScore(b.dataset.skipscore, null)));
-  $app.querySelectorAll('[data-gotmark]').forEach((b) => (b.onclick = () => gotMarkDialog(b.dataset.gotmark)));
   // Snap the marked paper: the marks form reads it (and any other papers), saves it to School results, and the score fills in here.
   $app.querySelectorAll('[data-snapscore]').forEach((b) => (b.onclick = async () => {
     const x = (local.sched || []).find((t) => t.id === b.dataset.snapscore); if (!x) return;
@@ -13115,7 +12541,7 @@ function renderQuestion() {
   $app.innerHTML = header() + `
   <main class="stack g18 qpaper" style="flex:1;padding:14px 20px 20px">
     ${viewBarHTML()}${examNavHTML()}${qKindBar()}${qWhere(q)}<div class="chips">${S.mode === 'dse' ? `<span class="chip sec">${S.i < S.sectionA ? 'Section A' : 'Section B'}</span>` : ''}<span class="chip" title="${esc(LEVEL[q.level] || '')}">${LANG === 'zh' ? '程度' : 'Level'} ${q.level}<span class="hide-sm"> · ${LEVEL[q.level]}</span></span><span class="chip grey">${q.passage ? PT('Reading', '閱讀') : q.layout ? ({ match: PT('Matching', '配對'), order: PT('Put in order', '排序'), select: PT('Tap all that fit', '選出所有'), sort: PT('Sort into groups', '分類') }[q.layout] || '') : isPrimaryKid() && LANG !== 'zh' ? { mcq: 'Pick one', graph: 'Pick one', short: 'Short answer', structured: 'Long answer', essay: 'Writing' }[q.type] || TYPE[q.type] : TYPE[q.type]} · ${marksOf(q)} mark${marksOf(q) > 1 ? 's' : ''}</span>${readAloudOn() ? `<button class="chip say" id="sayq" aria-label="${LANG === 'zh' ? '讀出題目' : 'Read the question to me'}" title="${LANG === 'zh' ? '讀出題目' : 'Read the question to me'}">🔊</button>` : ''}${S.review ? '<span class="chip grey">Review</span>' : ''}${q.recap ? '<span class="chip recap" title="Done before. A quick recap while the next new question is checked">Quick recap</span>' : ''}</div>
-    ${showPass() ? `<div class="dev-pass"><span>${S.mode === 'lesson' ? 'DEV · checks right' : 'DEV · finish at'}</span>${[60, 70, 80, 90, 100].map((r) => `<button type="button" data-devpass="${r}">${r}%</button>`).join('')}</div>` : ''}${q.lead || ''}${devAnsHTML(q, S.phase === 'revealed')}${body.main}
+    ${showPass() && S.mode !== 'lesson' ? `<div class="dev-pass"><span>DEV · finish at</span>${[60, 80, 100].map((r) => `<button type="button" data-devpass="${r}">${r}%</button>`).join('')}</div>` : ''}${q.lead || ''}${devAnsHTML(q, S.phase === 'revealed')}${body.main}
     ${preTutorOK(q) && !preTutorInSide(q) ? (tutorFolded(q) ? tutorCTA(LANG === 'zh' ? '不明白？問 Buddy' : 'Stuck? Ask Buddy') : preTutorHTML(q)) : ''}
   </main>
   ${body.footer}${/class="sheet/.test(body.footer) ? '' : qSide(q)}`;
@@ -14226,7 +13652,6 @@ function pageNext(nx, fixFirst) {
   });
 }
 function renderSummary() {
-  if (S && S.win) { (local.winDone = local.winDone || {})[S.win] = Date.now(); saveLocal(); }
   if (S && S.mode === 'lesson') { const right = S.qs.filter((q, i) => !q.retry && S.answers[i] === q.correct_option).length;
     const bid = S.book.id, uid = S.unit.id; S = null; return go({ name: 'learn', bookId: bid, unitId: uid, done: right }); }
   setTimeout(() => pilotSync(), 3000);
@@ -14355,11 +13780,6 @@ function renderSummary() {
   $app.innerHTML = `<div class="topbar rtop2"><button class="backbtn" id="back" aria-label="${S.book ? 'Back to chapters' : 'Home'}">${ICON.back}</button><b class="rtop-t">${PT('Results', '結果')}</b><span class="rtop-sp"></span></div>
   <main class="pad results" data-view="${S.book ? 'books' : 'home'}">
     <div class="r-left">
-    ${isExam() && S.book ? (() => { // 14 Dec 2026 (stage 3): after a mock the child sees mistakes as things to fix (and fixed), not a failure
-      const nFix = qs.filter((q, k) => (S.got[k] || 0) < marksOf(q)).length, since = Date.now() - 21 * DAY;
-      const fixed = Object.entries(local.mistakes || {}).filter(([id, m]) => m.done && qUnit(id)[0] === S.book.id && (m.t || 0) >= since).length;
-      return nFix ? `<div class="r-fix3"><b>🔧 ${PT(`You found ${nFix} thing${nFix > 1 ? 's' : ''} to fix`, `你找到 ${nFix} 個要改正的地方`)}</b><span>${fixed ? PT(`You’ve already fixed ${fixed} from earlier practice. Fixing these turns them into marks.`, `之前已改正了 ${fixed} 題。改正這些，就能拿回分數。`) : PT('Fixing them turns them into marks on the day.', '改正它們，考試時就能拿回分數。')}</span></div>`
-        : `<div class="r-fix3 ok"><b>🌟 ${PT('Nothing to fix. Brilliant!', '沒有要改正的，太棒了！')}</b></div>`; })() : ''}
     ${true ? (() => { // 4 Dec 2026: every results page uses the card (sets stopped early too)
       // 3 Dec 2026 (Philip): the same look as the question card and the results card: subject strip, "N of M right", a dot per question
       const us = S.units && S.units.length === 1 ? shortTitle(S.units[0].title) : S.title;
@@ -14645,24 +14065,6 @@ pilotGate().then(async () => { if ((await getBooks()).some((b) => b.demo)) await
 // The saved data couldn't be opened (usually "Delete everything" waiting on another PrepBuddy tab): say so once
 setTimeout(() => { try { if (window.PB_DB_BLOCKED) toast(PT('Close any other PrepBuddy tabs, then reload. Until then, nothing here is saved.', '請關閉其他 PrepBuddy 分頁，然後重新載入。在此之前，這裡的內容不會儲存。')); } catch (e) {} }, 7000);
 
-// DEV only: the real-child run (tools/qa/realchild.py) marks a lesson done the way finishing it does
-if (DEV) window.__pbLearn = (b, u) => { local.learned = local.learned || {}; local.learned[`${b}:${u}`] = Date.now(); saveLocal(); };
-// DEV only: the scenario matrix test (test/matrix.py) sets up tests and reads back tonight's plan without reloading
-if (DEV) window.__pbLocal = (k) => JSON.parse(JSON.stringify(local[k] ?? null));
-if (DEV) window.__pbSet = (o) => { Object.assign(local, o); saveLocal(); };
-if (DEV) window.__pbScen = async (cfg) => {
-  local.sched = cfg.tests || []; local.tstat = {}; local.tAdd = {}; local.pcard = {}; local.pnotes = []; delete local.dayAdd; if (cfg.local) { Object.assign(local, cfg.local); Object.keys(cfg.local).forEach((k) => { if (cfg.local[k] === null) delete local[k]; }); } local.devScen = cfg.dev || null; local.inClass = cfg.inClass ? Object.fromEntries(Object.entries(cfg.inClass).map(([b, u]) => [b, { u, t: Date.now() }])) : {}; delete local.mission; saveLocal();
-  if (view.name !== 'home') await go({ name: 'home' }); else await renderHome();
-  await new Promise((r) => setTimeout(r, 150));
-  const out = { steps: (local.mission && local.mission.steps) || [], cards: [...document.querySelectorAll('.tqc, .tdc')].map((x) => x.innerText), cal: window.__pbCal };
-  if (cfg.screens) { // 14 Dec 2026: also read what a parent and child see — each test's plan sheet, and the parent page's tests
-    out.sheets = {};
-    for (const x of cfg.tests || []) { if (x.kind === 'dict') continue; try { await openTestPlan(x.id); await new Promise((r) => setTimeout(r, 80)); const d = document.querySelector('.tp4'); out.sheets[x.id] = d ? d.innerText : ''; document.querySelectorAll('.cdlg-wrap').forEach((w) => w.remove()); } catch (e) { out.sheets[x.id] = 'ERROR ' + e.message; } }
-    try { await go({ name: 'parent' }); await new Promise((r) => setTimeout(r, 250)); const sec = [...document.querySelectorAll('section')].find((z) => /Tests coming up/.test(z.innerText)); out.parent = sec ? sec.innerText : ''; out.pcards = [...document.querySelectorAll('.pc4')].map((z) => z.innerText); out.tAdd = JSON.parse(JSON.stringify(local.tAdd || {})); } catch (e) { out.parent = 'ERROR ' + e.message; }
-    await go({ name: 'home' });
-  }
-  return out;
-};
 // DEV only: lets the test scripts start a set directly
 if (DEV) window.__pbStart = (props) => { S = newSession(Object.assign({ title: 'Test', target: props.qs.length }, props)); renderQuestion(); };
 
@@ -14685,10 +14087,9 @@ if (DEV) {
       ${sw('showans', showAns(), 'Show answers', 'Right option and mark scheme on every question')}
       ${sw('devpass', showPass(), 'Finish-at buttons', '60 · 80 · 100% finish a set in one tap')}
       ${sw('norush', !rushOff(), '“Too fast” check', 'Off lets quick sets count for testing')}
-      <div class="dv-sec"><small>Skip ahead${(() => { const o = +localStorage.getItem('pb.devoff') || 0; return o ? ` (now ${Math.round(o / DAY)} day${Math.round(o / DAY) > 1 ? 's' : ''} ahead)` : ''; })()}</small><div class="dv-btns">${[1, 3, 7].map((n) => `<button class="pbtn" data-dvskip="${n}">+${n} day${n > 1 ? 's' : ''}</button>`).join('')}${(+localStorage.getItem('pb.devoff') || 0) ? '<button class="pbtn" data-dvskip="0">Back to today</button>' : ''}</div></div>
-      <div class="dv-sec"><small>Today (this device)</small><div class="dv-btns">${[['', 'As admin set'], ['full', 'Full tutor'], ['a', 'Simple A · tonight + tools'], ['b', 'Simple B · tools only']].map(([k, l]) => `<button class="pbtn ${devMode() === k ? 'on' : ''}" data-dvmode="${k}">${l}</button>`).join('')}</div></div>
+      <div class="dv-sec"><small>Skip ahead (changes saved data)</small><div class="dv-btns">${[1, 3, 7].map((n) => `<button class="pbtn" data-dvskip="${n}">+${n} day${n > 1 ? 's' : ''}</button>`).join('')}</div></div>
       <div class="dv-sec"><small>Look</small><div class="dv-btns">${[['', 'Auto'], ['jr', 'Junior'], ['sr', 'Senior']].map(([k, l]) => `<button class="pbtn ${(local.look || '') === k ? 'on' : ''}" data-look="${k}">${l}</button>`).join('')}</div></div>
-      <div class="dv-sec"><small>Try</small><div class="dv-btns"><button class="pbtn" data-dv="draw">Drawing questions</button><button class="pbtn" data-dv="settings">All settings</button><button class="pbtn" data-dv="scen">Test scenarios</button></div></div>
+      <div class="dv-sec"><small>Try</small><div class="dv-btns"><button class="pbtn" data-dv="draw">Drawing questions</button><button class="pbtn" data-dv="settings">All settings</button></div></div>
       <div class="dv-sec"><small>Reset</small><div class="dv-btns"><button class="pbtn danger" data-dv="clear">Clear progress</button><button class="pbtn danger" data-dv="fresh">Fresh test family</button></div></div>
       <div class="dv-btns dv-offrow"><button class="pbtn" data-dv="off">⏻ Turn developer mode off</button></div>`;
     document.body.appendChild(panel); fab.classList.add('on');
@@ -14698,14 +14099,9 @@ if (DEV) {
       try { localStorage.setItem(key, on ? (k === 'norush' ? '0' : '1') : (k === 'norush' ? '1' : '0')); } catch (e) {}
       const now = k === 'norush' ? !rushOff() : k === 'showans' ? showAns() : showPass(); b.classList.toggle('on', now); b.setAttribute('aria-checked', String(now));
       toast(`${b.getAttribute('aria-label')}: ${now ? 'on' : 'off'}`); if (S && k !== 'norush') renderQuestion(); }));
-    panel.querySelectorAll('[data-dvmode]').forEach((b) => (b.onclick = () => { try { if (b.dataset.dvmode) localStorage.setItem('pb.modeDev', b.dataset.dvmode); else localStorage.removeItem('pb.modeDev'); } catch (e) {} if (local.mission) { local.mission.v = 0; saveLocal(); } location.reload(); }));
     panel.querySelectorAll('[data-dvskip]').forEach((b) => (b.onclick = () => { close(); devSkip(+b.dataset.dvskip); }));
     panel.querySelectorAll('[data-dv]').forEach((b) => (b.onclick = async () => { const a = b.dataset.dv; close();
-      if (a === 'scen') { const P = document.createElement('div'); P.className = 'dev-panel dv-scen'; P.setAttribute('role', 'dialog'); P.setAttribute('aria-label', 'Test scenarios');
-        P.innerHTML = `<div class="dv-h"><b>Test scenarios</b><button class="dv-x" aria-label="Close">✕</button></div>${devScenariosHTML()}`;
-        document.body.appendChild(P); P.querySelector('.dv-x').onclick = () => P.remove(); bindDevScenarios(() => P.remove());
-        setTimeout(() => document.addEventListener('click', function off(e) { if (!P.contains(e.target)) { P.remove(); document.removeEventListener('click', off, true); } }, true), 0); }
-      else if (a === 'draw') devDrawDemo();
+      if (a === 'draw') devDrawDemo();
       else if (a === 'settings') go({ name: 'settings' });
       else if (a === 'clear') { if (await confirmLeave({ title: 'Clear this child’s progress?', body: 'All practice, tests, mistakes, stars and plans go. Books, settings and sign-in stay.', stay: 'Cancel', leave: 'Clear progress' })) devClearProgress(); }
       else if (a === 'fresh') { if (await confirmLeave({ title: 'Start fresh as a test family?', body: 'Everything on this device is deleted, then a ready-made family is set up.', stay: 'Cancel', leave: 'Start fresh' })) devQuickSetup(); }
