@@ -3606,11 +3606,14 @@ async function simpleTodayHTML({ tests, CAL, steps, books, hwHTML }) {
   const tcards = up.map((p) => { const T = CAL && CAL.tests.find((y) => y.q.x.id === p.x.id), id = p.x.id, units = (p.units || []).map((u) => u.id);
     const st = T && T.stage !== 'before' ? PR.STATUS_WORDS[T.status] : null, pill = T && T.status ? ({ ready: 's', ontrack: 's', started: 'g', slightly: 'g', behind: 'r', far: 'r' }[T.status]) : 'n';
     const mine = steps.filter((x) => x.now && (x.tid === id || (x.chk && x.chk.tid === id) || units.some((u) => String(x.key).includes(`${p.book.id}:${u}`)) || String(x.key).includes(id)));
-    const tonight = V === 'a' && mine.length ? `<div class="sm6-tn"><small>${Z('Tonight', '今晚')}</small>${mine.map((x) => `<div class="sm6-st ${x.done ? 'done' : ''}"><span data-raw>${x.done ? '✓ ' : ''}${esc(x.now.t)}${x.now.s ? `<small>${esc(x.now.s)}</small>` : ''}</span>${x.done ? '' : `<button class="btn-sm primary ms-go" ${x.now.attr}>${Z('Start', '開始')}</button>`}</div>`).join('')}</div>`
-      : V === 'a' && T && T.stage === 'before' ? `<p class="sm5-p">${Z(`Buddy starts getting you ready on ${new Date(T.test - PR.prepDays(T.tt, local.readyDays) * DAY).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' })}.`, `Buddy 會在 ${new Date(T.test - PR.prepDays(T.tt, local.readyDays) * DAY).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' })} 開始幫你準備。`)}</p>` : '';
+    const row = (x) => `<div class="sm6-st ${x.done ? 'done' : ''}"><span data-raw>${x.done ? '✓ ' : ''}${esc(x.now.t)}${x.now.s ? `<small>${esc(x.now.s)}</small>` : ''}</span>${x.done ? '' : `<button class="btn-sm primary ms-go" ${x.now.attr}>${Z('Start', '開始')}</button>`}</div>`;
+    const open = mine.filter((x) => !x.done), shown = open.slice(0, 2), rest = open.slice(2), doneN = mine.length - open.length; // 14 Dec 2026 (Philip): the next 2, the rest folded
+    const tonight = V === 'a' && mine.length ? `<div class="sm6-tn"><small>${Z('Tonight', '今晚')}${doneN ? ` · ${Z(`${doneN} done`, `已完成 ${doneN}`)}` : ''}</small>${shown.map(row).join('')}${rest.length ? `<details class="sm6-more"><summary>${Z(`+${rest.length} more`, `還有 ${rest.length} 項`)}</summary>${rest.map(row).join('')}</details>` : ''}${!open.length ? `<p class="sm5-p">${Z('All done for tonight! 🎉', '今晚全部完成！🎉')}</p>` : ''}</div>`
+      : '';
+    const tonightBefore = V === 'a' && !mine.length && T && T.stage === 'before' ? `<p class="sm5-p">${Z(`Buddy starts getting you ready on ${new Date(T.test - PR.prepDays(T.tt, local.readyDays) * DAY).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' })}.`, `Buddy 會在 ${new Date(T.test - PR.prepDays(T.tt, local.readyDays) * DAY).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' })} 開始幫你準備。`)}</p>` : '';
     const tool = (ic, l, attr) => `<button class="sm6-tool" ${attr}><span aria-hidden="true">${ic}</span>${l}</button>`;
     return `<div class="sm6-test"><div class="sm6-tt"><span><b data-raw>${esc(p.x.name)}</b><small>${new Date(testDay(p.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })} · ${leftText(p.left)}</small></span>${st ? `<em class="p3-pill ${pill}">${Z(...st)}</em>` : ''}</div>
-      ${T && T.range ? `<small class="sm6-exp">${Z(`Expected mark ${T.range.lo}–${T.range.hi} · target ${T.target}%`, `預計分數 ${T.range.lo}–${T.range.hi} · 目標 ${T.target}%`)}</small>` : ''}${tonight}
+      ${T && T.range ? `<small class="sm6-exp">${Z(`Expected mark ${T.range.lo}–${T.range.hi} · target ${T.target}%`, `預計分數 ${T.range.lo}–${T.range.hi} · 目標 ${T.target}%`)}</small>` : ''}${tonight || tonightBefore}
       <div class="sm6-tools">${tool('📝', Z('Mock exam', '模擬考試'), `data-mmgo="${esc(p.book.id)}|${esc(units.join(','))}"`)}${tool('📄', Z('Exam sheet', '考前筆記'), `data-xsheet="${esc(id)}"`)}${tool('📖', Z('Revision', '溫習筆記'), `data-smtool="notes|${esc(id)}"`)}${tool('🃏', Z('Flashcards', '閃卡'), `data-smtool="cards|${esc(id)}"`)}${tool('🎯', Z('Weak spots', '弱點'), `data-smtool="weak|${esc(id)}"`)}${tool('❌', Z('Mistake book', '錯題簿'), `data-smtool="mist|${esc(id)}"`)}</div></div>`; }).join('');
   const testsCard = `<section class="sm6-card">${head('⏳', Z('Tests', '測驗'))}${tcards || `<p class="sm5-p">${Z('No tests coming up. Add one and Buddy gets you ready for it.', '暫時沒有測驗。加入測驗，Buddy 幫你準備。')}</p>`}${tests.pastHTML || ''}<button class="gm5-skip" id="smAdd">＋ ${Z('Add a test', '加入測驗')}</button></section>`;
   return mastery + testsCard + (hwHTML ? `<section class="sm6-card sm6-hw">${hwHTML}</section>` : '');
@@ -3736,7 +3739,11 @@ async function renderHome() {
     // (mistakes fixed → practise, a set → the next set or its test), worked out on a copy of the chapter; a one-off step
     // (fix mistakes, a chapter test, a check, a review) comes at most once a night per chapter; only practice sets repeat
     let acc = 0; const per = {}, simC = {}, once = {}, pracN = {}, gateN = {}, start = testCands.length;
-    if (mockOk && !testCands.some((y) => y.key === `mm:${q.x.id}`)) { const mc = mockCand(q); testCands.push(mc); acc += mc.mins || 20; }
+    // 14 Dec 2026 (Philip, a Far behind Science test 2 days away): a tutor teaches before a full mock. While a test chapter
+    // still has its lesson to come, tonight's lessons go first and the mock follows only if there's time (the day before,
+    // with no new learning, the mock stays the rehearsal)
+    const unlearned = T.stage !== 'daybefore' && chs.some((c) => { const st = nextStep(c); return st && st.kind === 'learn'; });
+    if (mockOk && !unlearned && !testCands.some((y) => y.key === `mm:${q.x.id}`)) { const mc = mockCand(q); testCands.push(mc); acc += mc.mins || 20; }
     const seq = []; for (let r = 0; r < 4; r++) chs.forEach((c) => seq.push({ u: c.unit.id }));
     // 10 Dec 2026 (3-week run): at least the daily study time, at most 90 min (the weak child had 2.5 h nights); at most 2 chapter tests
     const tonightMins = T.mins || 0; let nTests = 0; // 13 Dec 2026: tonight's share for this test, from its stage and status (no flat 90-min cap)
@@ -3766,11 +3773,13 @@ async function renderHome() {
         : st.kind === 'test' ? { ...c, passes: (c.passes || 0) + 1, lastPass: true, prac: 50, pracVol: 1, gates: { ...g, testPart: Math.min(30, (g.testPart || 0) + 10) } }
         : st.kind === 'mixed' ? { ...c, gates: { ...g, mixed: (g.mixed || 0) + 1, mixPart: Math.min(20, (g.mixPart || 0) + 10) } } : st.kind === 'learn' ? { ...c, lessonDue: false } : { ...c, due: 0, fading: 0 };
       testCands.push(it); acc += m1; }
+    if (mockOk && unlearned && !testCands.some((y) => y.key === `mm:${q.x.id}`)) { const mc = mockCand(q); if (acc + (mc.mins || 20) <= tonightMins + 5) { mc.afterLessons = true; testCands.push(mc); acc += mc.mins || 20; } }
     // 10 Dec 2026 (Alicia): tonight's tasks for this test grouped by chapter (Unit 2, Unit 2, then Unit 3…), in the order the
     // chapters first come up; each chapter keeps its own order (fix mistakes → set → test); a mock exam goes last
     { const mine = testCands.splice(start), chOf = (x) => (x.chk && (x.chk.u || (x.chk.us || [])[0])) || (String(x.key).startsWith('mm:') ? '~' : x.key), first = [];
       mine.forEach((x) => { if (!first.includes(chOf(x))) first.push(chOf(x)); });
-      first.sort((a, z) => (z === '~') - (a === '~')); // 13 Dec 2026 (tonight's plan doc): on a mock night the mock comes first
+      if (!mine.some((x) => x.afterLessons)) first.sort((a, z) => (z === '~') - (a === '~')); // 13 Dec 2026 (tonight's plan doc): on a mock night the mock comes first (14 Dec: after the lessons when chapters are still to be taught)
+      else first.sort((a, z) => (a === '~') - (z === '~'));
       const KO = { mistakes: 0, check: 1, review: 2, practise: 3, test: 4, mixed: 5 }; // each chapter's fixes first
       testCands.push(...first.flatMap((k) => mine.filter((x) => chOf(x) === k).map((x, i) => [x, i]).sort((a, z) => ((KO[a[0].kk] ?? 3) - (KO[z[0].kk] ?? 3)) || a[1] - z[1]).map((a) => a[0]))); }
     // 14 Dec 2026 (stage 3): the day before starts with My exam sheet; final revision and the day before end on a win

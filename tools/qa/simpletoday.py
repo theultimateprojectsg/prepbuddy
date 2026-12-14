@@ -37,6 +37,11 @@ async def main():
             await pg.goto(BASE+'#/home'); await pg.wait_for_timeout(2000)
             await pg.locator('[data-smtool^="weak|A"]').click(); await pg.wait_for_timeout(2500); ok('QUESTION 1' in (await body(pg)).upper(), 'Weak spots starts a set')
             await pg.goto(BASE+'#/home'); await pg.wait_for_timeout(2000)
+            if v=='a':
+                R=await scen(pg,{'tests':[t2('S','unit',2,['u0','u1','u2'],SCI,'Science test')]}); ks=[x.get('kk') or x.get('key') for x in R['steps']]
+                fm=[i for i,x in enumerate(R['steps']) if str(x.get('key','')).startswith('mm:')]; fl=[i for i,x in enumerate(R['steps']) if 'Lesson' in json.dumps(x)]
+                ok(fl and (not fm or fm[0]>fl[-1]), f'chapters not taught yet: lessons before the mock {[x.get("key") for x in R["steps"]]}')
+                t=await body(pg); ok('more' in t and t.count('Start')<=4+0, 'only the next 2 shown, the rest folded')
             ok(not errs, f'no errors {errs[:3]}')
             await ctx.close()
         await b.close()
