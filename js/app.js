@@ -916,6 +916,25 @@ async function openTestPlan(id) { const t = await testCtx(id); if (t) testPlanSh
 // 9 Dec 2026 (Alicia: "what would a parent want to know, and a tutor want to tell"): the test plan as a tutor's
 // briefing, in the app's own sheet: the verdict, where each chapter stands in plain words (from the highest thinking
 // level answered right), the plan in two stages, results so far for this test, and what's needed each night.
+// 15 Dec 2026 (Alicia): tap Expected mark to see what it means and how it's worked out (planForecast)
+function markInfo(fc, ready, day) {
+  const Z = (en, zh) => (LANG === 'zh' ? zh : en), n = practiceDays();
+  document.querySelectorAll('.cdlg-wrap').forEach((x) => x.remove());
+  const w = document.createElement('div'); w.className = 'cdlg-wrap stw-wrap';
+  const top = fc == null
+    ? `<div class="mki-big n"><b>${Z('Not yet', '未有')}</b><span>${Z(`It shows after 3 days of practice. So far: ${n} day${n === 1 ? '' : 's'}.`, `練習 3 天後顯示，目前：${n} 天。`)}</span></div>`
+    : `<div class="mki-big"><b>${fc}%</b><span>${Z(`If you keep practising like you have been, you'll likely get about ${fc}% on ${day}.`, `如果照現在這樣練習，${day} 的測驗大概可得 ${fc}%。`)}</span></div>`;
+  const L = [Z(`It starts from how ready you are now (${ready}%).`, `由你現在的準備程度（${ready}%）開始計算。`),
+    Z('Each day you practise before the test adds to it.', '考試前每練習一天，分數都會提高。'),
+    Z('Skipping days lowers it, because some of it is forgotten.', '沒有練習的日子會令它下降，因為會忘記一些。'),
+    Z('If a real school mark comes in lower than expected, later ones are adjusted down to match.', '如果學校的真實分數比預計低，之後的預計會向下調整。')];
+  w.innerHTML = `<div class="cdlg stw mki" role="dialog" aria-modal="true" aria-labelledby="mkiT"><b id="mkiT" class="stw-h">🎯 ${Z('Expected mark', '預計分數')}</b>${top}
+    <small class="mki-h">${Z('How it works', '怎樣計算')}</small><ul class="mki-l">${L.map((t) => `<li>${t}</li>`).join('')}</ul>
+    <button class="btn" data-ok>${Z('Got it', '明白')}</button></div>`;
+  document.body.appendChild(w);
+  const close = () => w.remove();
+  w.querySelector('[data-ok]').onclick = close; w.onclick = (e) => { if (e.target === w) close(); };
+}
 // 15 Dec 2026 (Alicia): tap a test's status pill to see what each status means (theirs is highlighted)
 function statusInfo(cur, aim = '', keep = false) {
   const Z = (en, zh) => (LANG === 'zh' ? zh : en);
@@ -4656,7 +4675,7 @@ async function renderHome() {
       // 15 Dec 2026: readiness folded into one line under the header (bar, then status · % · goal | chapters)
       const fc0 = locked('forecast') ? null : planForecast(q.ready, T0.chs || [], q.left), fc = fc0 == null ? null : Math.round(fc0 * calibration().f);
       const body = `<div class="tc8-sec tc8-rd">
-          <div class="tc8-row tc10-x"><span class="tc10-em">🎯 ${Z('Expected mark', '預計分數')} ${fc == null ? `<i>${Z('after 3 days', '練習 3 天後顯示')}</i>` : `<b>${fc}%</b>`}</span>${chs.length ? `<button class="tc8-lnk" data-tc8ch="${id}">${Z(`${chs.length} chapter${chs.length > 1 ? 's' : ''}`, `${chs.length} 章`)} ›</button>` : ''}</div>
+          <div class="tc8-row tc10-x"><button class="tc10-em" data-emwhy="${fc == null ? '' : fc}" data-rd="${q.ready || 0}" data-day="${esc(new Date(testDay(q.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' }))}">🎯 ${Z('Expected mark', '預計分數')} ${fc == null ? `<i>${Z('after 3 days', '練習 3 天後顯示')}</i>` : `<b>${fc}%</b>`} <i class="tc10-i" aria-hidden="true">ⓘ</i></button>${chs.length ? `<button class="tc8-lnk" data-tc8ch="${id}">${Z(`${chs.length} chapter${chs.length > 1 ? 's' : ''}`, `${chs.length} 章`)} ›</button>` : ''}</div>
           ${chs.length ? `<div class="tc8-chs" hidden>${chs.map((c) => `<div class="tc7-ch"><span data-raw>${esc(shortTitle(c.unit.title, true))}</span><i><b style="width:${Math.max(2, Math.round(c.pct || 0))}%;background:${ragColour(c.pct || 0)}"></b></i><b>${Math.round(c.pct || 0)}%</b></div>`).join('')}</div>` : ''}</div>
 ${nxt}
         <div class="tc8-sec tc8-tsec"><div class="tc8-tools">${tool('📖', Z('Notes', '筆記'), `data-ttool="notes|${id}"`)}${tool('🃏', Z('Flashcards', '閃卡'), `data-ttool="cards|${id}"`)}${tool('⏱️', Z('Mock exam', '模擬考試'), `data-mmgo="${esc(q.book.id)}|${esc((q.units || []).map((u) => u.id).join(','))}"`)}${tool('✏️', Z('Practice', '練習'), `data-ttool="prac|${id}"`)}${tool('🎯', Z('Weak spots', '弱點'), `data-ttool="weak|${id}"`)}${tool('📄', Z('Exam sheet', '考前筆記'), `data-xsheet="${id}"`)}</div></div>`;
@@ -4869,6 +4888,7 @@ ${nxt}
   $app.querySelectorAll('[data-tedit3]').forEach((b) => (b.onclick = () => { const x = (local.sched || []).find((y) => y.id === b.dataset.tedit3); if (x) testDialog(x); }));
   // 15 Dec 2026 (Alicia): test cards are always open (no expand/collapse)
   $app.querySelectorAll('[data-stwhy]').forEach((b) => (b.onclick = (e) => { e.stopPropagation(); statusInfo(b.dataset.stwhy, b.dataset.aim || ''); }));
+  $app.querySelectorAll('[data-emwhy]').forEach((b) => (b.onclick = () => markInfo(b.dataset.emwhy === '' ? null : +b.dataset.emwhy, +b.dataset.rd || 0, b.dataset.day)));
   $app.querySelectorAll('[data-catch]').forEach((b) => (b.onclick = () => { const [id, i] = b.dataset.catch.split('|'), P = paces[id], y = P && P.catchUp[+i]; if (y) boostSession(P.book, y.c, y.st, true); }));
   $app.querySelectorAll('[data-raise]').forEach((b) => (b.onclick = () => { const n = +b.dataset.raise; if (!confirm(Z(`Change daily study time from ${dayMins()} to ${n} minutes? You can change it back in Settings.`, `把每天溫習時間由 ${dayMins()} 分鐘改為 ${n} 分鐘？之後可在設定更改。`))) return;
     local.dayMin = n; const md = (local.mdone || {})[dayStart()]; if (local.mission && local.mission.d === dayStart() && !(md && md[0])) local.mission.v = 0; saveLocal(); toast(Z(`Daily study time: ${n} min`, `每天溫習時間：${n} 分鐘`)); renderHome(); }));
