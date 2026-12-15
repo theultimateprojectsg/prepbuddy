@@ -4886,7 +4886,7 @@ ${nxt}
       const KN = { learn: ['📖', Z('Lesson', '課堂')], practise: ['✏️', Z('Practice', '練習')], test: ['📝', Z('Chapter test', '章節測驗')], mistakes: ['🔧', Z('Fix mistakes', '改正錯題')], mixed: ['🏆', Z('Mock exam', '模擬考試')], check: ['⚡', Z('Quick check', '快速檢查')], review: ['🔁', Z('Review', '溫習')] }[B.best.step.kind] || ['✏️', Z('Practice', '練習')];
       let mins = 12, ms = 1; try { const x = task({ b, c: B.best.c, st: B.best.step }); mins = jobMin(x); ms = maxStars(x); } catch (e) {}
       // 15 Dec 2026 (Alicia): one white card; Up next with the chapter and its chips, a small Go on the right
-      return `<div class="sm6-bk sm12">${head}<div class="sm12-nx"><div class="sm16-r1"><small>${Z('Up next', '下一步')}</small><span class="sm12-chips"><span class="tc9-chip">${KN[0]} ${KN[1]}</span><span class="tc9-chip">⏱ ${mins} min${ms ? ` · ⭐ ${ms}` : ''}</span></span></div><b class="sm16-t" data-raw>${esc(shortTitle(B.best.c.unit.title, true))}</b>
+      return `<div class="sm6-bk sm12">${head}<div class="sm12-nx"><div class="sm16-r1"><small>${Z('Up next', '下一步')}</small><span class="sm12-chips"><span class="tc9-chip">${KN[0]} ${KN[1]}</span><span class="tc9-chip">⏱ ${mins} min</span>${ms ? `<span class="tc9-chip">⭐ ${ms}</span>` : ''}</span></div><b class="sm16-t" data-raw>${esc(shortTitle(B.best.c.unit.title, true))}</b>
         <button class="sm12-go" data-smclose="${esc(b.id)}" aria-label="${Z('Continue learning', '繼續學習')}">${Z('Go', '開始')} <span aria-hidden="true">→</span></button></div></div>`; }));
     if (rows.length) MOD.mastery = modBox('mastery', Z('My subjects', '我的科目'), `<div class="sm6-list">${rows.join('')}</div>`); }
   delete MOD.weak; delete MOD.picks; // 14 Dec 2026 (Philip): no Tonight's plan; the tools live on each test card
