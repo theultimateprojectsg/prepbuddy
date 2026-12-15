@@ -6959,6 +6959,11 @@ body.mode-lesson main.qpaper .qh-lv,body.mode-lesson main.qpaper .qh-type{displa
 /* Go through it: no repeat of the question in the panel (it's just above); Buddy's answer reads as Buddy explaining, not a question the child typed */
 body.walking #tutor .tmsg.me:first-of-type{display:none}
 body.walking #tutor{margin-top:4px}
+.fbq-ans{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.fbq-a{display:flex;flex-direction:column;gap:2px;padding:8px 12px;border-radius:12px;font:600 15px/1.4 var(--ui)}
+.fbq-a small{font:700 11px var(--ui);letter-spacing:.05em;text-transform:uppercase;opacity:.8}
+.fbq-a span b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;margin-right:6px;font-size:12.5px;background:rgba(255,255,255,.7)}
+.fbq-a.ok{background:#EAF7F0;color:#1E6B47}.fbq-a.no{background:#FDEEEC;color:#9A3028}
 </style>
 </head>
 <body>

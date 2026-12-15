@@ -12957,7 +12957,10 @@ function liftActions() {
         const wrongO = main.querySelector('.opt.wrong'), rightO = main.querySelector('.opt.right');
         if (qt) { const fq = document.createElement('div'); fq.className = 'fbq';
           const cq = S && S.qs && S.qs[S.i]; // 4 Dec: the whole question as written (bullet lists and tables too), not a text scrape
-          fq.innerHTML = `<small>${PT('The question', '題目')}</small>${cq && cq.stem ? `<div class="fbq-t rfx-q">${renderStem(cq.stem)}</div>` : `<span class="fbq-t">${esc(qt)}</span>`}`;
+          // 15 Dec 2026 (Alicia): the panel covers the options, so it says which one they picked and which is right
+          const ansRows = (() => { if (!cq || !choiceType(cq) || good) return ''; const opt = (L) => (cq.options || [])['ABCD'.indexOf(L)] || '', mine = S.answers[S.i], ok = cq.correct_option;
+            return `<div class="fbq-ans">${mine && mine !== ok ? `<div class="fbq-a no"><small>${PT('Your answer', '你的答案')}</small><span><b>${esc(mine)}</b> ${esc(opt(mine))}</span></div>` : ''}${ok ? `<div class="fbq-a ok"><small>${PT('Right answer', '正確答案')}</small><span><b>${esc(ok)}</b> ${esc(opt(ok))}</span></div>` : ''}</div>`; })();
+          fq.innerHTML = `<small>${PT('The question', '題目')}</small>${cq && cq.stem ? `<div class="fbq-t rfx-q">${renderStem(cq.stem)}</div>` : `<span class="fbq-t">${esc(qt)}</span>`}${ansRows}`;
           head.after(fq); } }
       // 3 Dec 2026 (Philip): right or wrong, the worked steps are shown open
       const ex = sheet.querySelector('.expl-box'); if (ex && !ex.querySelector('.expl-h')) ex.insertAdjacentHTML('afterbegin', `<b class="fblab">${good ? PT('How it’s done', '點樣計') : PT('How to get it', '點樣計')}</b>`);
