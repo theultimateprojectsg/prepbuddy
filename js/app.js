@@ -975,6 +975,10 @@ async function runCloser() {
 // practice sets done on a chapter (about 10 questions a set), for "Set 2 of 5" on the plan and the Up next card
 // 10 Dec 2026: practice sets finished on a chapter (5+ questions, not stopped early; fixing mistakes, reviews and tests don't count)
 const SET_SKIP = new Set(['place', 'lock', 'mistakes', 'retry', 'drill', 'spaced', 'check', 'dse', 'mock']);
+// 15 Dec 2026 (Alicia): one solid colour for a progress bar, picked along red (0%) → amber (50%) → green (100%)
+const ragColour = (p) => { const S = [[0, [229, 72, 77]], [50, [245, 165, 36]], [100, [47, 163, 107]]], x = Math.max(0, Math.min(100, +p || 0));
+  const i = x <= 50 ? 0 : 1, [a, A] = S[i], [b, Bc] = S[i + 1], t = (x - a) / (b - a);
+  return `rgb(${A.map((v, k) => Math.round(v + (Bc[k] - v) * t)).join(',')})`; };
 const setsFinished = (bookId, unitId) => (local.sess || []).filter((x) => x.b === bookId && x.u && x.u.includes(unitId) && !SET_SKIP.has(x.k) && !x.e && (x.n || 0) >= 5).length;
 const setsDone = (bookId, unitId) => { const pre = `${bookId}:${unitId}:`; let n = 0; for (const e of local.log || []) if (e.q && e.q.startsWith(pre) && (e.k === 'unit' || e.k === 'practice')) n++; return Math.round(n / 10); };
 const LEVEL_NM = () => [null, PT('Remember', '記憶'), PT('Understand', '理解'), PT('Apply', '應用'), PT('Analyse', '分析')];
@@ -4723,7 +4727,7 @@ ${nxt}
       // 15 Dec 2026 (Philip: "they do the same thing, they should look the same"): each subject reads like the test card —
       // subject and chapters; "N% mastered" over its bar; the Up next block with the same chips and a yellow Continue
       // 15 Dec 2026 (Alicia): one compact row — subject, its bar, the % at the end
-      const head = `<div class="sm11-h"><span class="rc-subj" style="background:${subjectColour(b.subject, b.title)}">${esc(sn)}</span><i class="tc8-bar sm11-bar" title="${Z(`${B.n} chapters`, `${B.n} 章`)}"><b style="width:${B.pct}%;background-size:${B.pct ? Math.round(10000 / B.pct) : 100}% 100%"></b></i><b class="sm11-pc">${B.pct}%</b></div>`;
+      const head = `<div class="sm11-h"><span class="rc-subj" style="background:${subjectColour(b.subject, b.title)}">${esc(sn)}</span><i class="tc8-bar sm11-bar" title="${Z(`${B.n} chapters`, `${B.n} 章`)}"><b style="width:${B.pct}%;background:${ragColour(B.pct)}"></b></i><b class="sm11-pc">${B.pct}%</b></div>`;
       if (!B.best) return `<div class="sm6-bk">${head}<small class="sm6-next">${Z('Everything that can move today has moved. 🎉', '今天能進步的都完成了 🎉')}</small></div>`;
       const KN = { learn: ['📖', Z('Lesson', '課堂')], practise: ['✏️', Z('Practice', '練習')], test: ['📝', Z('Chapter test', '章節測驗')], mistakes: ['🔧', Z('Fix mistakes', '改正錯題')], mixed: ['🏆', Z('Mock exam', '模擬考試')], check: ['⚡', Z('Quick check', '快速檢查')], review: ['🔁', Z('Review', '溫習')] }[B.best.step.kind] || ['✏️', Z('Practice', '練習')];
       let mins = 12, ms = 1; try { const x = task({ b, c: B.best.c, st: B.best.step }); mins = jobMin(x); ms = maxStars(x); } catch (e) {}
