@@ -6956,6 +6956,9 @@ body.mode-lesson main.qpaper .qh-lv,body.mode-lesson main.qpaper .qh-type{displa
 .cfm3 .cfm2-say{margin-top:14px!important}
 .cfm3 .cfm2-set{margin-top:12px!important}
 .cfm3 .cfm2-btns{margin-top:14px!important;margin-bottom:16px!important}
+/* Go through it: no repeat of the question in the panel (it's just above); Buddy's answer reads as Buddy explaining, not a question the child typed */
+body.walking #tutor .tmsg.me:first-of-type{display:none}
+body.walking #tutor{margin-top:4px}
 </style>
 </head>
 <body>

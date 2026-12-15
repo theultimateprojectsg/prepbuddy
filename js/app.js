@@ -1546,6 +1546,7 @@ let lastPlace = null;
 async function go(v) {
   if (v && ['home', 'book', 'books', 'practice', 'progress', 'chapters', 'mistakes', 'pick'].includes(v.name)) lastPlace = v;
   if (!document.querySelector('.mo-pop')) document.body.classList.remove('mo-lock');
+  document.body.classList.remove('walking');
   if (v && v.name === 'home') homeVisit++;
   if (!['notes', 'cards'].includes(v.name)) backTo = null;
   try { if (window.speechSynthesis && VC.state === 'off') speechSynthesis.cancel(); } catch (e) {}
@@ -13680,7 +13681,12 @@ function endEarly() {
   S.i = S.qs.length - 1; S.target = S.qs.length; S.endedEarly = true;
   renderSummary();
 }
+// Go through it (15 Dec 2026): Buddy's explanation sits right under "Not quite", the panel starts at the top
+function walkTidy() { if (!S || !S.walk) return; const sh = document.querySelector('.sheet'), tu = document.getElementById('tutor'), head = sh && (sh.querySelector('.fbq') || sh.querySelector('.fbhead'));
+  if (sh && tu && head && tu.previousElementSibling !== head) head.after(tu);
+  if (sh) sh.scrollTop = 0; window.scrollTo(0, 0); }
 function bindCommon(q) {
+  document.body.classList.toggle('walking', !!S.walk);
   document.getElementById('quit').onclick = async () => {
     if (S.view) { S.i = S.view.from; S.phase = S.view.phase; S.view = null; }
     if (await confirmLeave(leaveText(isExam() && !S.review ? 'exam' : 'practice'))) endEarly();
@@ -13704,7 +13710,8 @@ function bindCommon(q) {
   if (S.walk && S.phase === 'revealed') { const c = chatOf();
     if (!c.msgs.length && !c.busy && !c.auto) { c.auto = true; const i0 = S.i;
       setTimeout(() => { if (!S || !S.walk || S.i !== i0) return; const ab = document.querySelector('.sheet .fbask') || document.getElementById('tutorOpen'); if (ab) ab.click();
-        const ch = document.querySelector('#tutor [data-chip="why"]') || document.querySelector('#tutor [data-chip="steps"]'); if (ch) ch.click(); }, 350); } }
+        const ch = document.querySelector('#tutor [data-chip="why"]') || document.querySelector('#tutor [data-chip="steps"]'); if (ch) ch.click(); walkTidy(); }, 350); }
+    else setTimeout(walkTidy, 350); }
 }
 
 function advance() {
