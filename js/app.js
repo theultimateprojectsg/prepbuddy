@@ -976,6 +976,11 @@ async function runCloser() {
 // 10 Dec 2026: practice sets finished on a chapter (5+ questions, not stopped early; fixing mistakes, reviews and tests don't count)
 const SET_SKIP = new Set(['place', 'lock', 'mistakes', 'retry', 'drill', 'spaced', 'check', 'dse', 'mock']);
 // 15 Dec 2026 (Alicia): one solid colour for a progress bar, picked along red (0%) → amber (50%) → green (100%)
+// 15 Dec 2026 (Alicia): the results button says what actually comes next ("Next: Fix mistakes · Unit 1"), not just the test's name
+function resNextLabel(x) { const Z = (en, zh) => (LANG === 'zh' ? zh : en), k = x && x.st ? x.st.kind : '';
+  const KN = { learn: Z('Lesson', '課堂'), practise: Z('Practice', '練習'), test: Z('Chapter test', '章節測驗'), mistakes: Z('Fix mistakes', '改正錯題'), mixed: Z('Mock exam', '模擬考試'), check: Z('Quick check', '快速檢查'), review: Z('Review', '溫習') }[k] || Z('Practice', '練習');
+  const u = x && x.c ? (String(x.c.unit.title).match(/^((?:Unit|Chapter|Topic|Lesson)\s*\d+[A-Za-z]?|第\s*\S+?\s*[課章單元]+)/) || [])[1] : '';
+  return Z(`Next: ${KN}${u ? ` · ${u}` : ''} →`, `下一步：${KN}${u ? `・${u}` : ''} →`); }
 const ragColour = (p) => { const S = [[0, [229, 72, 77]], [50, [245, 165, 36]], [100, [47, 163, 107]]], x = Math.max(0, Math.min(100, +p || 0));
   const i = x <= 50 ? 0 : 1, [a, A] = S[i], [b, Bc] = S[i + 1], t = (x - a) / (b - a);
   return `rgb(${A.map((v, k) => Math.round(v + (Bc[k] - v) * t)).join(',')})`; };
@@ -13715,12 +13720,12 @@ async function resultMoment(sess, qs, pct, got, total) {
       // started from a test card: keep going on that test; otherwise (or if that test has nothing left) the yellow button's pick
       const t = sess.boostTest ? await testCtx(sess.boostTest).catch(() => null) : null, tp = t && testPick(t);
       const sp = sess.boostScope ? await scopePick(sess.boostScope).catch(() => null) : null;
-      if (sp) { nextPk = { u: sp.c.unit.id, k: sp.st.kind }; const nm = scopeName(sp.book, sess.boostScope.ids), shortNm = nm.length <= 24 && nm !== sp.book.title; home = { label: shortNm ? Z(`Keep going: ${nm} →`, `繼續：${nm} →`) : Z('Keep going →', '繼續 →'), run: () => runScopeNext(sess.boostScope) }; }
+      if (sp) { nextPk = { u: sp.c.unit.id, k: sp.st.kind }; const nm = scopeName(sp.book, sess.boostScope.ids), shortNm = nm.length <= 24 && nm !== sp.book.title; home = { label: resNextLabel(sp), run: () => runScopeNext(sess.boostScope) }; }
       else if (sess.boostScope) { const bk = sess.book; home = { label: Z('Back to the book', '返回課本'), run: () => go(bk ? { name: 'book', bookId: bk.id } : { name: 'books' }) }; }
-      else if (tp) { nextPk = { u: tp.c.unit.id, k: tp.st.kind }; home = { label: Z(`Keep going: ${t.p.x.name} →`, `繼續：${t.p.x.name} →`), run: () => runTestNext(sess.boostTest) }; }
+      else if (tp) { nextPk = { u: tp.c.unit.id, k: tp.st.kind }; home = { label: resNextLabel(tp), run: () => runTestNext(sess.boostTest) }; }
       else { const nx = await closerPick().catch(() => null);
         if (nx) nextPk = { u: nx.c.unit.id, k: nx.step.kind };
-        if (nx) home = { label: Z('Keep going: closer to 100% →', '繼續：更接近 100% →'), run: () => runCloser() }; else boostLast = true; } }
+        if (nx) home = { label: resNextLabel({ c: nx.c, st: nx.step }), run: () => runCloser() }; else boostLast = true; } }
     else if (M && M.cur && M.curAt && M.d === dayStart() && sess.from === 'home' && Date.now() - M.curAt < 3 * 3600000) {
       const nx = (M.open || []).find(([k]) => k !== M.cur); delete M.cur; saveLocal(); // used once
       if (nx) home = { label: Z(`Next: ${String(nx[1]).replace(/\s*[:：·,–-]\s*\d+\s*(questions?|qs|題)\s*$/i, '')} →`, `下一步：${nx[1]} →`), run: () => { local.autoNext = Date.now(); saveLocal(); go({ name: 'home' }); } };
