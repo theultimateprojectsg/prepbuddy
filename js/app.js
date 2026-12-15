@@ -4678,7 +4678,10 @@ async function renderHome() {
       return `<div class="sm6-bk"><div class="sm6-bt"><span class="rc-subj" style="background:${subjectColour(b.subject, b.title)}">${esc(sn)}</span><b>${B.pct}%</b></div><i class="sm6-bar"><b style="width:${Math.max(2, B.pct)}%"></b></i>
         ${B.best ? (() => { // 15 Dec 2026 (Philip): compact like the test card's Up next — what kind, which chapter, one small Go
           const KN = { learn: ['📖', Z('Lesson', '課堂')], practise: ['✏️', Z('Practice', '練習')], test: ['📝', Z('Chapter test', '章節測驗')], mistakes: ['🔧', Z('Fix mistakes', '改正錯題')], mixed: ['🏆', Z('Mock exam', '模擬考試')], check: ['⚡', Z('Quick check', '快速檢查')], review: ['🔁', Z('Review', '溫習')] }[B.best.step.kind] || ['✏️', Z('Practice', '練習')];
-          return `<button class="sm7-nx" data-smclose="${esc(b.id)}"><span class="sm7-t"><small>${KN[0]} ${KN[1]}</small><b data-raw>${esc(shortTitle(B.best.c.unit.title, true))}</b></span><span class="sm7-go">${Z('Go', '開始')} →</span></button>`; })()
+          let mins = 12, ms = 1; try { const x = task({ b, c: B.best.c, st: B.best.step }); mins = jobMin(x); ms = maxStars(x); } catch (e) {}
+          // 15 Dec 2026 (Philip): the light version of Up next — kind, time and stars top right, the chapter, a yellow Go
+          return `<div class="sm8"><span class="sm8-r1"><small>${Z('Next', '下一步')}</small><span class="sm8-chips"><span class="sm8-chip">${KN[0]} ${KN[1]}</span><span class="sm8-chip">⏱ ${mins} min</span>${ms ? `<span class="sm8-chip">⭐ ${ms}</span>` : ''}</span></span>
+            <span class="sm8-r2"><b data-raw>${esc(shortTitle(B.best.c.unit.title, true))}</b><button class="sm7-go" data-smclose="${esc(b.id)}">${Z('Go', '開始')} →</button></span></div>`; })()
           : `<small class="sm6-next">${Z('Everything that can move today has moved. 🎉', '今天能進步的都完成了 🎉')}</small>`}</div>`; }));
     if (rows.length) MOD.mastery = modBox('mastery', Z('Subject mastery', '科目掌握'), `<div class="sm6-list">${rows.join('')}</div>`); }
   delete MOD.weak; delete MOD.picks; // 14 Dec 2026 (Philip): no Tonight's plan; the tools live on each test card
