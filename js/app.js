@@ -736,7 +736,7 @@ async function bookMastery(book) {
   const w = chapters.reduce((t, c) => t + c.weight, 0) || 1;
   const raw = chapters.reduce((t, c) => t + c.pct * c.weight, 0) / w, pct = raw > 0 ? Math.max(1, Math.round(raw)) : 0; // started = at least 1%
   const areas = Object.fromEntries(AREAS.map(([k]) => [k, chapters.reduce((t, c) => t + c.score[k] * c.weight, 0) / w]));
-  return { pct, chapters, areas };
+  return { pct, chapters, areas, bookId: book.id };
 }
 const cleanUnitTitle = (t) => String(t).replace(/\s*\*+\s*$/, '');
 // Where space is tight: "Unit 1: Multiplication (2-digit and 3-digit numbers × 2-digit numbers)" → "Unit 1 · Multiplication".
@@ -776,7 +776,7 @@ const NOT_TEACHING = /^\s*(chapter\s+\d*\s*)?(chapter summary|summary|key terms|
 function weakestChapter(m) {
   const left = m.chapters.filter((c) => c.pct < 100);
   const real = left.filter((c) => !NOT_TEACHING.test(String(c.unit.title)));
-  const op = openCount(m.chapters), L = (real.length ? real : left).map((c) => ({ c, i: m.chapters.indexOf(c), op }));
+  const op = focusCtx(m.chapters, m.bookId), L = (real.length ? real : left).map((c) => ({ c, i: m.chapters.indexOf(c), op }));
   return L.length ? focusSort(L)[0].c : null; // 15 Dec 2026: one chapter at a time (focusRank)
 }
 // THE "what next" brain (rules.md §5). One answer per chapter, used by the yellow button, Buddy's plan, the results
@@ -817,7 +817,7 @@ function nextStep(c) {
 // The next step for the weakest chapters (up to 3), for screens that list a few.
 function masterySteps(m) {
   const left = m.chapters.filter((c) => c.pct < 100 || c.cracked), real = left.filter((c) => !NOT_TEACHING.test(String(c.unit.title)));
-  return focusSort((real.length ? real : left).map((c) => ({ c, st: nextStep(c), i: m.chapters.indexOf(c), op: openCount(m.chapters) })).filter((y) => y.st && !(m.chapters.length > 1 && focusRank(y.c, openCount(m.chapters)) >= 5)).map((y) => ({ ...y, held: y.st.cap ? 1 : 0 }))).map((y) => y.st).slice(0, 3); // 15 Dec 2026: one chapter at a time; then held chapters after ones that can move
+  return focusSort((real.length ? real : left).map((c) => ({ c, st: nextStep(c), i: m.chapters.indexOf(c), op: focusCtx(m.chapters, m.bookId) })).filter((y) => y.st && !(m.chapters.length > 1 && focusRank(y.c, focusCtx(m.chapters, m.bookId)) >= 5)).map((y) => ({ ...y, held: y.st.cap ? 1 : 0 }))).map((y) => y.st).slice(0, 3); // 15 Dec 2026: one chapter at a time; then held chapters after ones that can move
 }
 function masteryCard(m) {
   // Only the next step: it's what the button does, so it's written on the button.
@@ -847,7 +847,7 @@ async function closerPick() {
       if ((ids && !ids.includes(c.unit.id)) || c.pct >= 100 || NOT_TEACHING.test(String(c.unit.title))) continue;
       const st = masterySteps({ ...m, chapters: [c] })[0]; if (!st) continue;
       if (st.kind === 'check' && !(c.fading >= 1)) continue; // a check only helps a chapter that has faded
-      const op = openCount(ids ? m.chapters.filter((x) => ids.includes(x.unit.id)) : m.chapters); if (focusRank(c, op) >= 5) continue; const held = st.cap ? 1 : 0, cand = { book, c, step: st, test, held, i: m.chapters.indexOf(c), op }; if (!best || (best.book === book ? focusBetter(cand, best) : (held < best.held || (held === best.held && c.pct < best.c.pct)))) best = cand;
+      const op = focusCtx(ids ? m.chapters.filter((x) => ids.includes(x.unit.id)) : m.chapters, book.id); if (focusRank(c, op) >= 5) continue; const held = st.cap ? 1 : 0, cand = { book, c, step: st, test, held, i: m.chapters.indexOf(c), op }; if (!best || (best.book === book ? focusBetter(cand, best) : (held < best.held || (held === best.held && c.pct < best.c.pct)))) best = cand;
     }
   }
   return best;
@@ -867,7 +867,7 @@ const scopeName = (book, ids) => { if (!ids || !ids.length) return shortTitle(bo
 async function scopePick(sc) {
   const book = (await getBooks()).find((b) => b.id === sc.b); if (!book) return null;
   const m = await bookMastery(book), chs = m.chapters.filter((c) => (sc.ids ? sc.ids.includes(c.unit.id) : !NOT_TEACHING.test(String(c.unit.title))));
-  const op = openCount(chs), pk = focusSort(chs.map((c) => ({ c, st: nextStep(c), i: m.chapters.indexOf(c), op })).filter((x) => x.st && !(x.st.kind === 'review') && focusRank(x.c, op) < 5).map((x) => ({ ...x, held: x.st.cap ? 1 : 0 })))[0];
+  const op = focusCtx(chs, book.id), pk = focusSort(chs.map((c) => ({ c, st: nextStep(c), i: m.chapters.indexOf(c), op })).filter((x) => x.st && !(x.st.kind === 'review') && focusRank(x.c, op) < 5).map((x) => ({ ...x, held: x.st.cap ? 1 : 0 })))[0];
   return pk ? { book, c: pk.c, st: pk.st } : null;
 }
 async function scopePlan(sc) {
@@ -899,8 +899,14 @@ const stuckLearning = (c) => !learnedBar(c) && ((c.setsN || 0) >= 6 || (isFinite
 // the one after waits (6 = a new chapter that has to wait). Mock exams (they mix chapters) come once chapters are through.
 const chStarted = (c) => !!c.done || (c.setsN || 0) > 0 || !c.lessonDue;
 const openCount = (chs) => chs.filter((c) => chStarted(c) && (c.passes || 0) < 3 && !stuckLearning(c) && !NOT_TEACHING.test(String(c.unit.title))).length;
-function focusRank(c, op = 0) { if (testBlocked(c)) return 5; const passes = c.passes || 0;
-  if (!chStarted(c)) return op >= 2 ? 6 : 2;
+// 15 Dec 2026 (Alicia: the teacher skips ahead to Unit 7): the chapter the class is on (book page / My subjects, clears after
+// 3 weeks) goes first until it's through its 3 chapter tests; new chapters wait meanwhile, then carry on in book order
+const classUnit = (bookId) => { const x = (local.inClass || {})[bookId]; return x && Date.now() - x.t < 21 * DAY ? x.u : null; };
+const focusCtx = (chs, bookId) => { const cu = bookId ? classUnit(bookId) : null, cc = cu && chs.find((c) => c.unit.id === cu);
+  return { n: openCount(chs), cu: cc ? cu : null, clsOpen: !!(cc && (cc.passes || 0) < 3) }; };
+function focusRank(c, op = 0) { if (testBlocked(c)) return 5; const passes = c.passes || 0, fx = typeof op === 'number' ? { n: op } : op || {};
+  if (fx.cu && c.unit.id === fx.cu && passes < 3) return -1; // the class's chapter
+  if (!chStarted(c)) return fx.n >= 2 || fx.clsOpen ? 6 : 2;
   if (passes >= 3) return 3;
   if (learnedBar(c)) return 0; // learned: its next chapter test (or the practice before a retest)
   if (passes > 0) return 0; // part-way through its tests
@@ -922,7 +928,7 @@ function testPick(t) {
   if (fresh.length && aim <= fresh.length) return fresh[0];
   // 2. the same order as every other screen (focusRank): the next chapter test due, the chapter being learned, a new
   // chapter (at most 2 open at once), a stuck one, then mocks lowest % first. Tests never on a day the chapter was worked on.
-  const op = openCount(L.map((x) => x.c)), R = L.map((x) => ({ ...x, i: ix(x.c), op, held: x.st.cap ? 1 : 0 })).filter((x) => focusRank(x.c, op) < 5);
+  const op = focusCtx(L.map((x) => x.c), book.id), R = L.map((x) => ({ ...x, i: ix(x.c), op, held: x.st.cap ? 1 : 0 })).filter((x) => focusRank(x.c, op) < 5);
   return R.length ? focusSort(R)[0] : null; // nothing that can move today: come back tomorrow
 }
 async function runTestNext(id) {
@@ -976,6 +982,29 @@ function statusInfo(cur, aim = '', keep = false) {
   requestAnimationFrame(() => { const d = w.querySelector('.stw'), l = w.querySelector('.stw-l'); /* fits the screen: shrink the list, never scroll */
     for (const z of [0.92, 0.85, 0.78, 0.72, 0.66]) { if (d.scrollHeight <= d.clientHeight + 2) break; l.style.zoom = z; } });
 }
+// 15 Dec 2026 (Alicia): "Class is on: Unit 7 · Change" on My subjects and the book page; Buddy's one button follows it
+function classRow(book) { const cu = classUnit(book.id), u = cu && book.units.find((x) => x.id === cu);
+  const lab = u ? shortTitle(u.title).replace(/\s*·.*$/, '') : '';
+  return `<button class="cls-row" data-clspick="${esc(book.id)}"><span aria-hidden="true">📍</span><span class="cls-t">${u ? PT(`Class is on: <b>${esc(lab)}</b>`, `班上進度：<b>${esc(lab)}</b>`) : PT('Which chapter is your class on?', '班上現在教哪一章？')}</span><span class="cls-c">${u ? PT('Change', '更改') : PT('Set', '設定')}</span></button>`; }
+async function classPick(bookId, after) {
+  const book = (await getBooks()).find((b) => b.id === bookId); if (!book) return; const cu = classUnit(bookId);
+  document.querySelectorAll('.cdlg-wrap').forEach((x) => x.remove());
+  const w = document.createElement('div'); w.className = 'cdlg-wrap stw-wrap';
+  const us = book.units.filter((u) => !NOT_TEACHING.test(String(u.title)));
+  w.innerHTML = `<div class="cdlg stw clsp" role="dialog" aria-modal="true" aria-labelledby="clsT"><b id="clsT" class="stw-h">${PT('Which chapter is your class on?', '班上現在教哪一章？')}</b>
+    <small class="clsp-s">${PT('Buddy works on it first, then carries on with the others in order.', 'Buddy 會先溫習這一章，然後按次序繼續其他章節。')}</small>
+    <div class="clsp-l">${us.map((u) => `<button class="clsp-o ${u.id === cu ? 'on' : ''}" data-u="${esc(u.id)}" data-raw>${esc(shortTitle(u.title, true))}</button>`).join('')}
+    <button class="clsp-o clsp-none ${cu ? '' : 'on'}" data-u="">${PT('Not set: just go in book order', '不設定：按課本次序')}</button></div></div>`;
+  document.body.appendChild(w);
+  const close = () => w.remove(); w.onclick = (e) => { if (e.target === w) close(); };
+  w.querySelectorAll('[data-u]').forEach((b) => (b.onclick = () => { local.inClass = local.inClass || {};
+    if (b.dataset.u) local.inClass[bookId] = { u: b.dataset.u, t: Date.now() }; else delete local.inClass[bookId];
+    { const md = (local.mdone || {})[dayStart()]; if (local.mission && !(md && md[0])) local.mission.v = 0; } saveLocal(); close();
+    toast(b.dataset.u ? PT('Got it: Buddy will keep in step with your class', '收到：Buddy 會跟上班上進度') : PT('Cleared', '已清除')); if (after) after(); }));
+  requestAnimationFrame(() => { const d = w.querySelector('.stw'), l = w.querySelector('.clsp-l'); for (const z of [0.92, 0.85, 0.78, 0.72]) { if (d.scrollHeight <= d.clientHeight + 2) break; l.style.zoom = z; } });
+}
+document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-clspick]'); if (!b) return; e.preventDefault(); e.stopPropagation();
+  classPick(b.dataset.clspick, () => { if (view && view.name === 'home') renderHome(); else if (view && view.name === 'book') go({ name: 'book', bookId: b.dataset.clspick }); }); }, true);
 function testPlanSheet2(p, chs) {
   const Z = (en, zh) => (LANG === 'zh' ? zh : en), book = p.book, fmt = (t) => new Date(t).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' });
   const test = dayStart(testDay(p.x)), rd = readyDateOf(p), T = renderHome.cal && renderHome.cal.tests.find((y) => y.q.x.id === p.x.id);
@@ -3724,7 +3753,7 @@ async function bookCloser(book) { // the next step for this book: its weakest ch
   const m = await bookMastery(book); let best = null;
   for (const c of m.chapters) { if (c.pct >= 100 || NOT_TEACHING.test(String(c.unit.title))) continue;
     const st = masterySteps({ ...m, chapters: [c] })[0]; if (!st || (st.kind === 'check' && !(c.fading >= 1))) continue;
-    const op = openCount(m.chapters); if (focusRank(c, op) >= 5) continue; const cand = { c, step: st, held: st.cap ? 1 : 0, i: m.chapters.indexOf(c), op }; if (!best || focusBetter(cand, best)) best = cand; }
+    const op = focusCtx(m.chapters, book.id); if (focusRank(c, op) >= 5) continue; const cand = { c, step: st, held: st.cap ? 1 : 0, i: m.chapters.indexOf(c), op }; if (!best || focusBetter(cand, best)) best = cand; }
   return { pct: m.pct || 0, best, n: m.chapters.filter((c) => !NOT_TEACHING.test(String(c.unit.title))).length };
 }
 async function renderHome() {
@@ -4833,11 +4862,11 @@ ${nxt}
       // subject and chapters; "N% mastered" over its bar; the Up next block with the same chips and a yellow Continue
       // 15 Dec 2026 (Alicia): one compact row — subject, its bar, the % at the end
       const head = `<div class="sm11-h"><span class="rc-subj" style="background:${subjectColour(b.subject, b.title)}">${esc(sn)}</span><i class="tc8-bar sm11-bar" title="${Z(`${B.n} chapters`, `${B.n} 章`)}"><b style="width:${B.pct}%;background:${ragColour(B.pct)}"></b></i><b class="sm11-pc">${B.pct}%</b></div>`;
-      if (!B.best) return `<div class="sm6-bk">${head}<small class="sm6-next">${Z('Everything that can move today has moved. 🎉', '今天能進步的都完成了 🎉')}</small></div>`;
+      if (!B.best) return `<div class="sm6-bk">${head}${b.units.length > 1 ? classRow(b) : ''}<small class="sm6-next">${Z('Everything that can move today has moved. 🎉', '今天能進步的都完成了 🎉')}</small></div>`;
       const KN = { learn: ['📖', Z('Lesson', '課堂')], practise: ['✏️', Z('Practice', '練習')], test: ['📝', Z('Chapter test', '章節測驗')], mistakes: ['🔧', Z('Fix mistakes', '改正錯題')], mixed: ['🏆', Z('Mock exam', '模擬考試')], check: ['⚡', Z('Quick check', '快速檢查')], review: ['🔁', Z('Review', '溫習')] }[B.best.step.kind] || ['✏️', Z('Practice', '練習')];
       let mins = 12, ms = 1; try { const x = task({ b, c: B.best.c, st: B.best.step }); mins = jobMin(x); ms = maxStars(x); } catch (e) {}
       // 15 Dec 2026 (Alicia): one white card; Up next with the chapter and its chips, a small Go on the right
-      return `<div class="sm6-bk sm12">${head}<div class="sm12-nx"><div class="sm12-m"><small>${Z('Up next', '下一步')}</small><b data-raw>${esc(shortTitle(B.best.c.unit.title, true))}</b>
+      return `<div class="sm6-bk sm12">${head}${b.units.length > 1 ? classRow(b) : ''}<div class="sm12-nx"><div class="sm12-m"><small>${Z('Up next', '下一步')}</small><b data-raw>${esc(shortTitle(B.best.c.unit.title, true))}</b>
         <span class="sm12-chips"><span class="tc9-chip">${KN[0]} ${KN[1]}</span><span class="tc9-chip">⏱ ${mins} min</span>${ms ? `<span class="tc9-chip">⭐ ${ms}</span>` : ''}</span></div>
         <button class="sm12-go" data-smclose="${esc(b.id)}" aria-label="${Z('Continue learning', '繼續學習')}">${Z('Go', '開始')} <span aria-hidden="true">→</span></button></div></div>`; }));
     if (rows.length) MOD.mastery = modBox('mastery', Z('My subjects', '我的科目'), `<div class="sm6-list">${rows.join('')}</div>`); }
@@ -7634,6 +7663,7 @@ async function renderBook(bookId) {
           <div class="un3-say bk3-say"><span class="un3-b" aria-hidden="true">${buddySVG('happy', 40)}</span><div class="un3-bub"><small class="un3-kind">${hp >= 100 ? PT('All done', '全部完成') : PT('Next step', '下一步')}</small><span data-raw>${hp >= 100 ? PT('You’ve mastered this book! Keep it sharp with a mock exam.', '你已掌握這本書！做模擬考試保持水準。') : hs[0] ? esc(trStep(hs[0].text)) : PT('Start with the first chapter.', '從第一章開始。')}</span><small class="bk3-meta">${[`${book.units.length} ${PT(book.units.length === 1 ? 'chapter' : 'chapters', '章')}`, answered ? `${answered} ${PT('answered', '題已答')}` : '', book.library ? '' : PT('Uploaded by you', '自行上載')].filter(Boolean).join(' · ')}</small></div></div>
         </div>
         ${dStats}
+        ${book.units.length > 1 ? classRow(book) : ''}
         ${hp < 100 ? `<button class="btn boost bk2-boost bk3-go">${ICON.target} ${PT('Get me closer to 100%', '帶我更接近 100%')} →</button>` : ''}
       </div>
     </section>`;
