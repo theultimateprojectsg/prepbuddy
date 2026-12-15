@@ -7082,6 +7082,44 @@ button.tc10-em{border:0;background:none;padding:6px 0;font-family:inherit;font-w
 .bt-other{align-self:flex-start;border:0;background:none;padding:4px 2px;font:700 13.5px var(--ui);color:#26357A;cursor:pointer}
 .tform.bt-hide{display:none!important}
 #tutor .tmsg.bt-turn{position:relative}#tutor .bt-turn>.say-mini{position:absolute;top:10px;right:10px;margin:0!important}#tutor .bt-turn>.bt-key{padding-right:40px}
+/* 15 Dec 2026 (Alicia): Buddy comes out full screen; one thing at a time, big reply buttons */
+body.bt2-lock{overflow:hidden}
+.bt2-wrap{position:fixed;inset:0;z-index:10050;background:#FFF8E8;display:flex;justify-content:center;animation:bt2in .22s ease-out}
+.bt2-wrap.out{opacity:0;transition:opacity .2s}
+@keyframes bt2in{from{opacity:0}to{opacity:1}}
+.bt2{width:100%;max-width:480px;height:100%;display:flex;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));gap:12px;background:radial-gradient(circle at 50% 38%,#FFF1C4 0,#FFF8E8 55%)}
+.bt2-top{display:flex;align-items:center;justify-content:space-between;gap:10px;font:700 13.5px var(--ui);color:#8A6400}
+.bt2-top span{min-width:0}
+.bt2-x{flex:none;width:38px;height:38px;border-radius:50%;border:1.5px solid #EAD9AE;background:#fff;font:800 15px var(--ui);color:#26357A;cursor:pointer}
+.bt2-stage{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;overflow-y:auto;padding:6px 2px}
+.bt2-bud{flex:none;animation:bt2pop .45s cubic-bezier(.2,1.4,.4,1)}
+.bt2-bud svg{display:block;filter:drop-shadow(0 8px 14px rgba(170,120,0,.18))}
+.bt2-bud.think svg{animation:bt2tilt 1.6s ease-in-out infinite}
+.bt2-bud.done svg{animation:bt2hop .6s ease-out 2}
+@keyframes bt2pop{from{transform:scale(.4) translateY(30px);opacity:0}to{transform:none;opacity:1}}
+@keyframes bt2tilt{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+@keyframes bt2hop{0%,100%{transform:none}40%{transform:translateY(-14px)}}
+.bt2-say{position:relative;background:#fff;border:1.5px solid #F0DFB4;border-radius:20px;padding:16px 18px;max-width:100%;width:100%;text-align:center;font:600 17px/1.5 var(--ui);color:#1B2559;box-shadow:0 4px 0 #F0DFB4;animation:bt2say .3s ease-out}
+.bt2-say::before{content:'';position:absolute;top:-10px;left:50%;margin-left:-10px;border:10px solid transparent;border-top:0;border-bottom-color:#F0DFB4}
+.bt2-say::after{content:'';position:absolute;top:-7px;left:50%;margin-left:-8px;border:8px solid transparent;border-top:0;border-bottom-color:#fff}
+.bt2-say small{display:block;font:800 11px var(--ui);letter-spacing:.06em;text-transform:uppercase;color:#A1520A;margin-bottom:6px}
+.bt2-say p{margin:0}.bt2-say ul,.bt2-say ol{text-align:left;margin:6px 0 0;padding-left:20px}
+.bt2-say.busy{color:#6A7192;display:flex;align-items:center;justify-content:center;gap:10px}
+@keyframes bt2say{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.bt2-dots{display:flex;gap:6px}.bt2-dots i{width:8px;height:8px;border-radius:50%;background:#EAD9AE}.bt2-dots i.on{background:#E8A23B}
+.bt2-rep{display:flex;flex-direction:column;gap:8px}
+.bt2-b{border:0;border-radius:16px;background:#26357A;color:#fff;font:800 16px/1.3 var(--ui);padding:14px 16px;cursor:pointer;box-shadow:0 4px 0 #1B2559}
+.bt2-b:active{transform:translateY(3px);box-shadow:none}
+.bt2-b.ghost{background:#fff;color:#26357A;border:1.5px solid #D6DEF5;box-shadow:0 3px 0 #D6DEF5}
+.bt2-b.ans{background:#fff;color:#1B2559;border:1.5px solid #D6DEF5;box-shadow:0 3px 0 #D6DEF5;text-align:left}
+.bt2-b p{margin:0;display:inline}
+.bt2-alt{display:flex;justify-content:center;gap:14px}
+.bt2-ic{width:48px;height:48px;border-radius:50%;border:1.5px solid #EAD9AE;background:#fff;color:#26357A;font-size:20px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.bt2-ic.on{background:#FFE7E5;border-color:#E5534B;color:#B4321F;animation:bt2tilt 1s ease-in-out infinite}
+.bt2-type{display:flex;gap:8px}.bt2-type[hidden]{display:none}
+.bt2-in{flex:1;min-width:0;border:1.5px solid #D6DEF5;border-radius:14px;padding:12px 14px;font:600 15px var(--ui)}
+.bt2-send{width:48px;border:0;border-radius:14px;background:#26357A;color:#fff;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.bt2-bud,.bt2-bud svg,.bt2-say,.bt2-ic.on{animation:none!important}}
 </style>
 </head>
 <body>
