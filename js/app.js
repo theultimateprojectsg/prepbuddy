@@ -1538,7 +1538,10 @@ window.addEventListener('popstate', (e) => {
 
 // backTo: the screen notes / flashcards were opened from, so Back returns there.
 let backTo = null;
+// 15 Dec 2026 (Alicia): the screen a set was started from, so leaving a set with nothing answered goes back there
+let lastPlace = null;
 async function go(v) {
+  if (v && ['home', 'book', 'books', 'practice', 'progress', 'chapters', 'mistakes', 'pick'].includes(v.name)) lastPlace = v;
   if (!document.querySelector('.mo-pop')) document.body.classList.remove('mo-lock');
   if (v && v.name === 'home') homeVisit++;
   if (!['notes', 'cards'].includes(v.name)) backTo = null;
@@ -13649,10 +13652,11 @@ function record(q, got) {
 }
 
 function endEarly() {
-  if (isExam() && !S.review) return S.book ? go({ name: 'book', bookId: S.book.id }) : go({ name: 'home' });
+  const back = () => go(lastPlace || (S.book ? { name: 'book', bookId: S.book.id } : { name: 'home' }));
+  if (isExam() && !S.review) return back();
   saveOpenAnswer();
   const answered = S.qs.map((_, k) => k).filter((k) => S.got[k] !== undefined && S.got[k] !== null);
-  if (!answered.length) return S.book ? go({ name: 'book', bookId: S.book.id }) : go({ name: 'home' });
+  if (!answered.length) return back();
   const pickK = (arr) => answered.map((k) => (arr || [])[k]);
   const pickMap = (obj) => Object.fromEntries(answered.map((k, j) => [j, (obj || {})[k]]).filter(([, v]) => v !== undefined));
   S.answers = pickK(S.answers); S.ticks = pickMap(S.ticks); S.marks = pickMap(S.marks);
