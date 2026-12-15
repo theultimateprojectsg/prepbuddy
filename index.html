@@ -7153,6 +7153,27 @@ body.bt2-lock{overflow:hidden}
 .twiz .tw-subr{margin:0 0 14px!important}.twiz .tw-subr .tw-sub{margin:0!important}
 .twiz .tw-h3:first-of-type{margin-top:12px!important}
 .twiz .tw-foot{padding:14px 20px 18px!important}
+/* 16 Dec 2026 (Alicia): the step, minutes and stars sit on the Up next line; the chapter and Go share the next row */
+.sm12-nx{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center;column-gap:10px;row-gap:6px}
+.sm12-nx>.sm12-m{display:contents!important}
+.sm12-nx>.sm12-m>small{grid-column:1!important;grid-row:1!important;white-space:nowrap}
+.sm12-nx>.sm12-m>.sm12-chips{grid-column:1/-1!important;grid-row:1!important;justify-self:end;flex-wrap:nowrap!important;gap:5px!important}
+.sm12-nx>.sm12-m>b{grid-column:1!important;grid-row:2!important}
+.sm12-nx>.sm12-go{grid-column:2!important;grid-row:2!important;align-self:center}
+.sm12-chips .tc9-chip{font-size:11.5px!important;padding:2px 8px!important;white-space:nowrap}
+/* 16 Dec 2026 (Alicia): Up next line = label + step/minutes/stars (they drop under the label only on very narrow phones);
+   then the chapter name with Go beside it */
+.sm12 .sm12-nx{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center;column-gap:10px;row-gap:8px}
+.sm16-r1{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 8px}
+.sm16-r1>small{font:700 11px var(--ui);letter-spacing:.06em;text-transform:uppercase;color:#8A6400;white-space:nowrap}
+.sm16-r1 .sm12-chips{display:flex;flex-wrap:nowrap!important;gap:5px!important;margin-left:auto}
+.sm16-r1 .tc9-chip{font-size:11.5px!important;padding:2px 7px!important;white-space:nowrap}
+.sm16-t{grid-column:1;font:700 15.5px/1.3 var(--ui);color:var(--ink);min-width:0}
+.sm12 .sm12-nx>.sm12-go{grid-column:2!important;grid-row:auto!important;align-self:center;justify-self:end}
+.sm16-r1 .tc9-chip{padding:2px 7px!important;font-size:11.5px!important}.sm16-r1{gap:6px!important}
+@media (max-width:380px){.sm16-r1 .tc9-chip{font-size:10.5px!important;padding:2px 5px!important}.sm16-r1 .sm12-chips{gap:4px!important}.sm16-r1>small{letter-spacing:.03em;font-size:10.5px}}
+.today .td-mod[data-mod="mastery"] .sm16-r1 .sm12-chips .tc9-chip{font-size:11.5px!important;padding:2px 7px!important;white-space:nowrap}
+@media (max-width:380px){.today .td-mod[data-mod="mastery"] .sm16-r1 .sm12-chips .tc9-chip{font-size:10.5px!important;padding:2px 5px!important}}
 </style>
 </head>
 <body>
