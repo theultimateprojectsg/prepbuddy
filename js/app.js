@@ -199,6 +199,11 @@ function confirmLeave({ title, body, stay, leave, yes = false, extra = '', look 
   });
 }
 // What the pop-up says depends on what the student is leaving.
+function leaveHead(zh, kindOverride) { try { if (!S || !S.qs || !S.book) return ''; const b = S.book, uid = qUnit(S.qs[0].id)[1], u = (b.units || []).find((x) => x.id === uid);
+    const kind = kindOverride || (S.check ? (zh ? '快速檢查' : 'Quick check') : ['mistakes', 'retry', 'drill'].includes(S.mode) ? (zh ? '改正錯題' : 'Fixing mistakes') : S.mode === 'spaced' ? (zh ? '溫習' : 'Review') : S.mode === 'test' ? (zh ? '章節測驗' : 'Chapter test') : (zh ? '練習' : 'Practice'));
+    const sn = subj(b.subject || '').replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths');
+    return `<div class="un3-strip un4-strip cfm3-strip"><span class="un4-l">${sn ? `<span class="rc-subj" style="background:${coverColour(b)}">${esc(sn)}</span>` : ''}</span><span class="un4-r">${starsOn() && !kindOverride ? `<span class="un3-st">⭐ 1</span>` : ''}</span></div>
+      <div class="cfm3-ch"><small>${kind}</small><b data-raw>${esc(u ? shortTitle(u.title, true) : b.title)}</b></div>`; } catch (e) { return ''; } }
 function leaveText(kind, viaMenu) {
   const zh = LANG === 'zh';
   if (kind === 'exam') return zh ? { title: '離開呢份試卷？', body: '試卷會停止計時，亦唔會評分。', stay: '繼續作答', leave: '離開' }
@@ -220,11 +225,7 @@ function leaveText(kind, viaMenu) {
     <div class="cfm2-stats"><span><b>${st.done}</b>${zh ? '題已答' : ' answered'}</span><span><b>${st.right}</b>${zh ? '題答對' : ' right'}</span><span><b>${st.left}</b>${zh ? '題未做' : ' to go'}</span></div></div>` : '';
   const near = st && st.left > 0 && st.left <= 3;
   // 15 Dec 2026 (Alicia): the same header as Up next (subject, what this is, which chapter) and what finishing is worth
-  const head = (() => { try { if (!S || !S.qs || !S.book) return ''; const b = S.book, uid = qUnit(S.qs[0].id)[1], u = (b.units || []).find((x) => x.id === uid);
-    const kind = S.check ? (zh ? '快速檢查' : 'Quick check') : ['mistakes', 'retry', 'drill'].includes(S.mode) ? (zh ? '改正錯題' : 'Fixing mistakes') : S.mode === 'spaced' ? (zh ? '溫習' : 'Review') : S.mode === 'test' ? (zh ? '章節測驗' : 'Chapter test') : (zh ? '練習' : 'Practice');
-    const sn = subj(b.subject || '').replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths');
-    return `<div class="un3-strip un4-strip cfm3-strip"><span class="un4-l">${sn ? `<span class="rc-subj" style="background:${coverColour(b)}">${esc(sn)}</span>` : ''}</span><span class="un4-r">${starsOn() ? `<span class="un3-st">⭐ 1</span>` : ''}</span></div>
-      <div class="cfm3-ch"><small>${kind}</small><b data-raw>${esc(u ? shortTitle(u.title, true) : b.title)}</b></div>`; } catch (e) { return ''; } })();
+  const head = leaveHead(zh);
   return zh ? { title: near ? `只差 ${st.left} 題！` : '離開呢次練習？', body: st && st.done ? '已答嘅題目會儲存，離開後會見到你嘅成績。' : '你仲未答任何題目。', stay: near ? '做埋佢' : '繼續練習', leave: st && st.done ? '停止並看成績' : '離開', extra, head, look: 'cfm2-p' }
     : { title: near ? `Only ${st.left} to go!` : 'Leave this practice?', body: st && st.done ? 'Your answers are saved. You’ll see your results next.' : 'You haven’t answered any questions yet.', stay: near ? 'Finish the set' : 'Keep practising', leave: st && st.done ? 'Stop and see my results' : 'Leave', extra, head, look: 'cfm2-p' };
 }
@@ -13711,7 +13712,10 @@ function bindCommon(q) {
   // Go through it (15 Dec 2026): ✕ leaves without asking; the last question's button goes on to what's next
   if (S.walk) { const W = S.walk;
     document.getElementById('quit').onclick = async () => { const left = S.target - S.i - 1;
-      if (left > 0 && !(await confirmLeave({ title: PT('Stop going through them?', '停止看錯題？'), body: PT(`${left} more to look at. They stay in your mistake book, and you’ll fix them tomorrow.`, `還有 ${left} 題未看。它們會留在錯題簿，明天再改正。`), stay: PT('Keep going', '繼續'), leave: PT('Stop', '停止') }))) return;
+      const zh = LANG === 'zh', seen = S.i + 1, T = S.target;
+      const extra = `<div class="cfm2-set"><div class="cfm2-dots" style="--n:${T}">${Array.from({ length: T }, (_, k) => `<i class="${k < S.i ? 'ok' : k === S.i ? 'now' : ''}"></i>`).join('')}</div>
+        <div class="cfm2-stats"><span><b>${seen}</b>${zh ? '題已看' : ' looked at'}</span><span><b>${left}</b>${zh ? '題未看' : ' to go'}</span></div></div>`;
+      if (left > 0 && !(await confirmLeave({ title: PT('Stop going through them?', '停止看錯題？'), body: PT('They stay in your mistake book, and you’ll fix them tomorrow.', '它們會留在錯題簿，明天再改正。'), stay: PT('Keep going', '繼續'), leave: PT('Stop', '停止'), extra, head: leaveHead(zh, PT('Going through your mistakes', '一起看錯題')), look: 'cfm2-p' }))) return;
       S = null; W.out.run(); };
     if (n && S.i >= S.target - 1) { n.textContent = W.next ? W.next.label : PT('Done', '完成'); n.onclick = () => { S = null; (W.next || W.out).run(); }; } }
   // 15 Dec 2026 (Alicia): the book's explanation first; "I still don't understand" asks Buddy (one tap, Buddy answers straight away)
