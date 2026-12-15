@@ -776,7 +776,7 @@ const NOT_TEACHING = /^\s*(chapter\s+\d*\s*)?(chapter summary|summary|key terms|
 function weakestChapter(m) {
   const left = m.chapters.filter((c) => c.pct < 100);
   const real = left.filter((c) => !NOT_TEACHING.test(String(c.unit.title)));
-  const L = (real.length ? real : left).map((c) => ({ c, i: m.chapters.indexOf(c) }));
+  const op = openCount(m.chapters), L = (real.length ? real : left).map((c) => ({ c, i: m.chapters.indexOf(c), op }));
   return L.length ? focusSort(L)[0].c : null; // 15 Dec 2026: one chapter at a time (focusRank)
 }
 // THE "what next" brain (rules.md §5). One answer per chapter, used by the yellow button, Buddy's plan, the results
@@ -817,7 +817,7 @@ function nextStep(c) {
 // The next step for the weakest chapters (up to 3), for screens that list a few.
 function masterySteps(m) {
   const left = m.chapters.filter((c) => c.pct < 100 || c.cracked), real = left.filter((c) => !NOT_TEACHING.test(String(c.unit.title)));
-  return focusSort((real.length ? real : left).map((c) => ({ c, st: nextStep(c), i: m.chapters.indexOf(c) })).filter((y) => y.st && !(m.chapters.length > 1 && testBlocked(y.c))).map((y) => ({ ...y, held: y.st.cap ? 1 : 0 }))).map((y) => y.st).slice(0, 3); // 15 Dec 2026: one chapter at a time; then held chapters after ones that can move
+  return focusSort((real.length ? real : left).map((c) => ({ c, st: nextStep(c), i: m.chapters.indexOf(c), op: openCount(m.chapters) })).filter((y) => y.st && !(m.chapters.length > 1 && focusRank(y.c, openCount(m.chapters)) >= 5)).map((y) => ({ ...y, held: y.st.cap ? 1 : 0 }))).map((y) => y.st).slice(0, 3); // 15 Dec 2026: one chapter at a time; then held chapters after ones that can move
 }
 function masteryCard(m) {
   // Only the next step: it's what the button does, so it's written on the button.
@@ -847,7 +847,7 @@ async function closerPick() {
       if ((ids && !ids.includes(c.unit.id)) || c.pct >= 100 || NOT_TEACHING.test(String(c.unit.title))) continue;
       const st = masterySteps({ ...m, chapters: [c] })[0]; if (!st) continue;
       if (st.kind === 'check' && !(c.fading >= 1)) continue; // a check only helps a chapter that has faded
-      if (testBlocked(c)) continue; const held = st.cap ? 1 : 0, cand = { book, c, step: st, test, held, i: m.chapters.indexOf(c) }; if (!best || (best.book === book ? focusBetter(cand, best) : (held < best.held || (held === best.held && c.pct < best.c.pct)))) best = cand;
+      const op = openCount(ids ? m.chapters.filter((x) => ids.includes(x.unit.id)) : m.chapters); if (focusRank(c, op) >= 5) continue; const held = st.cap ? 1 : 0, cand = { book, c, step: st, test, held, i: m.chapters.indexOf(c), op }; if (!best || (best.book === book ? focusBetter(cand, best) : (held < best.held || (held === best.held && c.pct < best.c.pct)))) best = cand;
     }
   }
   return best;
@@ -867,7 +867,7 @@ const scopeName = (book, ids) => { if (!ids || !ids.length) return shortTitle(bo
 async function scopePick(sc) {
   const book = (await getBooks()).find((b) => b.id === sc.b); if (!book) return null;
   const m = await bookMastery(book), chs = m.chapters.filter((c) => (sc.ids ? sc.ids.includes(c.unit.id) : !NOT_TEACHING.test(String(c.unit.title))));
-  const pk = focusSort(chs.map((c) => ({ c, st: nextStep(c), i: m.chapters.indexOf(c) })).filter((x) => x.st && !(x.st.kind === 'review') && !testBlocked(x.c)).map((x) => ({ ...x, held: x.st.cap ? 1 : 0 })))[0];
+  const op = openCount(chs), pk = focusSort(chs.map((c) => ({ c, st: nextStep(c), i: m.chapters.indexOf(c), op })).filter((x) => x.st && !(x.st.kind === 'review') && focusRank(x.c, op) < 5).map((x) => ({ ...x, held: x.st.cap ? 1 : 0 })))[0];
   return pk ? { book, c: pk.c, st: pk.st } : null;
 }
 async function scopePlan(sc) {
@@ -894,11 +894,20 @@ const learnedBar = (c) => (c.setsN || 0) >= 3 && (c.pracAcc || 0) >= PRAC_GATE &
 // 2.5 = stuck (6 sets, or 3 days since its first set, and still not learned): the next chapter starts; this one stays in the plan
 const testBlocked = (c) => { const st = nextStep(c); return !!(st && st.kind === 'test' && (c.lastTouchT || 0) >= dayStart()); };
 const stuckLearning = (c) => !learnedBar(c) && ((c.setsN || 0) >= 6 || (isFinite(c.firstSetT) && c.firstSetT > 0 && dayStart() - dayStart(c.firstSetT) >= 3 * DAY));
-function focusRank(c) { if (testBlocked(c)) return 5; const passed = (c.passes || 0) > 0, started = !!c.done || (c.setsN || 0) > 0 || !c.lessonDue;
-  if (passed) return 3; if (!started) return 2; return learnedBar(c) ? 0 : stuckLearning(c) ? 2.5 : 1; }
-// a ahead of b? {c, held, i}: i = book order
-const focusBetter = (a, b) => { const ra = focusRank(a.c), rb = focusRank(b.c); if (ra !== rb) return ra < rb;
-  if (ra >= 2.5) return (a.held || 0) !== (b.held || 0) ? (a.held || 0) < (b.held || 0) : a.c.pct !== b.c.pct ? a.c.pct < b.c.pct : (a.i || 0) < (b.i || 0);
+// 15 Dec 2026 (Alicia: "master each chapter before moving on"): a chapter stays open until it has passed its 3 chapter
+// tests. At most 2 open at once: the next chapter can be learned while the last one waits a day between its tests, but
+// the one after waits (6 = a new chapter that has to wait). Mock exams (they mix chapters) come once chapters are through.
+const chStarted = (c) => !!c.done || (c.setsN || 0) > 0 || !c.lessonDue;
+const openCount = (chs) => chs.filter((c) => chStarted(c) && (c.passes || 0) < 3 && !stuckLearning(c) && !NOT_TEACHING.test(String(c.unit.title))).length;
+function focusRank(c, op = 0) { if (testBlocked(c)) return 5; const passes = c.passes || 0;
+  if (!chStarted(c)) return op >= 2 ? 6 : 2;
+  if (passes >= 3) return 3;
+  if (learnedBar(c)) return 0; // learned: its next chapter test (or the practice before a retest)
+  if (passes > 0) return 0; // part-way through its tests
+  return stuckLearning(c) ? 2.5 : 1; }
+// a ahead of b? {c, held, i, op}: i = book order, op = open chapters in that book or test
+const focusBetter = (a, b) => { const ra = focusRank(a.c, a.op), rb = focusRank(b.c, b.op); if (ra !== rb) return ra < rb;
+  if (ra >= 2.5 && ra !== 6) return (a.held || 0) !== (b.held || 0) ? (a.held || 0) < (b.held || 0) : a.c.pct !== b.c.pct ? a.c.pct < b.c.pct : (a.i || 0) < (b.i || 0);
   return (a.i || 0) < (b.i || 0); };
 const focusSort = (xs) => xs.slice().sort((a, b) => (focusBetter(a, b) ? -1 : focusBetter(b, a) ? 1 : 0));
 function testPick(t) {
@@ -911,19 +920,10 @@ function testPick(t) {
   // 1. safety net: the aim date is close and chapters aren't started: start the next one now
   let aim = 99; try { aim = Math.round((readyDateOf(t.p) - T0) / DAY); } catch (e) {}
   if (fresh.length && aim <= fresh.length) return fresh[0];
-  const learning = L.filter((x) => !passed(x) && started(x));
-  // 2. a learned chapter whose first chapter test is due (learned on an earlier day)
-  const due = learning.find((x) => learnedBar(x.c) && !today(x) && x.st.kind === 'test') || learning.find((x) => learnedBar(x.c) && !today(x));
-  if (due) return due;
-  // 3. keep going on the chapter being learned (not one that's struggling and already had its go today)
-  const cur = learning.find((x) => !learnedBar(x.c) && !stuckLearning(x.c)); // 15 Dec 2026: a stuck chapter lets the next one start
-  if (cur) return cur;
-  // 4. the next chapter's lesson, in book order
-  if (fresh.length) return fresh[0];
-  { const st = learning.find((x) => !learnedBar(x.c)); if (st) return st; }
-  // 5. everything learned and tested once: rotate (lowest % first), no chapter test on the day it was learned
-  const R = L.filter((x) => !(x.st.kind === 'test' && today(x))); // 15 Dec 2026: no chapter test on a day the chapter was already worked on
-  return R.length ? R.slice().sort((a, z) => (a.st.cap ? 1 : 0) - (z.st.cap ? 1 : 0) || a.c.pct - z.c.pct)[0] : null; // only same-day tests left: come back tomorrow
+  // 2. the same order as every other screen (focusRank): the next chapter test due, the chapter being learned, a new
+  // chapter (at most 2 open at once), a stuck one, then mocks lowest % first. Tests never on a day the chapter was worked on.
+  const op = openCount(L.map((x) => x.c)), R = L.map((x) => ({ ...x, i: ix(x.c), op, held: x.st.cap ? 1 : 0 })).filter((x) => focusRank(x.c, op) < 5);
+  return R.length ? focusSort(R)[0] : null; // nothing that can move today: come back tomorrow
 }
 async function runTestNext(id) {
   const t = await testCtx(id); if (!t) return;
@@ -3724,7 +3724,7 @@ async function bookCloser(book) { // the next step for this book: its weakest ch
   const m = await bookMastery(book); let best = null;
   for (const c of m.chapters) { if (c.pct >= 100 || NOT_TEACHING.test(String(c.unit.title))) continue;
     const st = masterySteps({ ...m, chapters: [c] })[0]; if (!st || (st.kind === 'check' && !(c.fading >= 1))) continue;
-    if (testBlocked(c)) continue; const cand = { c, step: st, held: st.cap ? 1 : 0, i: m.chapters.indexOf(c) }; if (!best || focusBetter(cand, best)) best = cand; }
+    const op = openCount(m.chapters); if (focusRank(c, op) >= 5) continue; const cand = { c, step: st, held: st.cap ? 1 : 0, i: m.chapters.indexOf(c), op }; if (!best || focusBetter(cand, best)) best = cand; }
   return { pct: m.pct || 0, best, n: m.chapters.filter((c) => !NOT_TEACHING.test(String(c.unit.title))).length };
 }
 async function renderHome() {
