@@ -878,9 +878,11 @@ function testPlanSheet2(p, chs) {
   const test = dayStart(testDay(p.x)), rd = readyDateOf(p), T = renderHome.cal && renderHome.cal.tests.find((y) => y.q.x.id === p.x.id);
   const mins = T && T.mins ? Math.max(5, Math.round(T.mins / 5) * 5) : 0, rev = dayStart() >= rd, allDone = chs.length && chs.every((c) => (c.pct || 0) >= 100);
   const cs = (local.paceSt || {})[p.x.id], st = allDone ? 'ready' : rev && !(T && T.mode === 'catchup') ? 'rev' : (cs && cs.st === 'behind') || (T && T.mode === 'catchup') ? 'catch' : cs && cs.st === 'new' ? 'new' : 'ok';
+  // 15 Dec 2026 (Philip): match the test card: nothing done yet is "Not started", not "Behind"; 85%+ in the last week is "Nearly there"
+  const lft0 = Math.round((test - dayStart()) / DAY), st2 = st === 'catch' && !((p.ready || 0) > 0) ? 'new' : st, near = st2 === 'catch' && lft0 <= 7 && (p.ready || 0) >= 85;
   const verdict = st === 'ready' ? Z('All chapters at 100%! 🎉', '每一章都 100%！🎉')
     : st === 'rev' ? Z('Revision week.', '溫習週。')
-    : st === 'catch' ? Z(`Behind the goal of <b>${fmt(rd)}</b>. Tonight’s plan adds a little extra.`, `落後於目標 <b>${fmt(rd)}</b>。今晚的計劃會多加一點。`)
+    : st === 'catch' ? Z(`A little behind the aim of <b>${fmt(rd)}</b>. A bit more each day catches up.`, `比目標 <b>${fmt(rd)}</b> 有點落後。每天多做一點就能追上。`)
     : Z(`${p.ready || 0}% ready now. On track for <b>${fmt(rd)}</b>.`, `現在 ${p.ready || 0}%。按進度 <b>${fmt(rd)}</b> 前準備好。`);
   const pill = book.subject ? `<span class="rc-subj" style="background:${coverColour(book)}">${esc(subj(book.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths'))}</span>` : '';
   const stats = [[`${p.ready || 0}%`, Z('ready now', '現在')], ['100%', Z('goal', '目標')], [fmt(rd), Z('ready by', '準備好')]];
@@ -905,18 +907,19 @@ function testPlanSheet2(p, chs) {
   const res = (L) => L.slice(-3).map((x) => `<span class="tp3-sc ${pc(x) >= 80 ? 'ok' : ''}">${pc(x)}%</span>`).join('');
   const box = document.createElement('div'); box.className = 'cdlg-wrap';
   const ahead = st === 'ok' && cs && cs.ahead ? cs.ahead : null;
-  const left = Math.round((test - dayStart()) / DAY), stLab = ahead ? Z('Ahead ★', '超前 ★') : st === 'catch' ? Z('Behind', '落後') : st === 'rev' ? Z('Revision', '溫習') : st === 'ready' ? Z('Ready', '已準備好') : Z('On track', '進度理想');
+  const left = lft0, stLab = ahead ? Z('Ahead ★', '超前 ★') : st2 === 'new' ? Z('Not started', '未開始') : near ? Z('Nearly there', '差不多了') : st === 'catch' ? Z('A little behind', '有點落後') : st === 'rev' ? Z('Revision', '溫習') : st === 'ready' ? Z('Ready', '已準備好') : Z('On track', '進度理想');
   box.innerHTML = `<div class="cdlg un3 tp tp4" role="dialog" aria-modal="true" aria-labelledby="tp-t">
     <div class="un3-strip tp4-strip"><span class="tqc-cd ${left <= 1 ? 'last' : left <= 7 ? 'wk' : ''}">${left ? `<b>${left}</b><small>${left === 1 ? Z('day', '天') : Z('days', '天')}</small>` : `<b class="sm">${Z('Today', '今天')}</b>`}</span><span class="tp4-tt">${pill}<b id="tp-t" data-raw>${esc(p.x.name)}</b><small>${new Date(test).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })}</small></span><button class="un-x cs2-x" aria-label="${Z('Close', '關閉')}">✕</button></div>
     <div class="un3-body tp4-body">
-      <section class="tp4-card tp4-hero ${st}"><div class="tp4-hr"><span class="tp4-big"><b>${p.ready || 0}%</b><small>${Z('ready now', '已準備')}</small></span>${st === 'new' ? '' : `<span class="tp3-pill ${ahead ? 'ahead' : st}">${stLab}</span>`}<span class="tp4-rd"><b>🚩 ${fmt(ahead || rd)}</b><small>${st === 'new' ? Z('goal', '目標') : Z('ready by', '準備好')}</small></span></div>
-        <i class="tp4-bar"><b style="width:${Math.max(2, Math.min(100, p.ready || 0))}%"></b></i>${st === 'catch' || st === 'rev' || st === 'ready' ? `<p class="tp4-v">${verdict}</p>` : ''}</section>
+      <section class="tp4-card tp4-hero ${near ? 'ok' : st2}"><div class="tp4-hr"><span class="tp4-big"><b>${p.ready || 0}%</b><small>${Z('ready now', '已準備')}</small></span><span class="tp3-pill ${ahead ? 'ahead' : st2 === 'new' ? 'new' : near ? 'ok' : st}">${stLab}</span><span class="tp4-rd"><b>🚩 ${fmt(ahead || rd)}</b><small>${st2 === 'new' ? Z('aim', '目標') : Z('ready by', '準備好')}</small></span></div>
+        <i class="tp4-bar"><b style="width:${Math.max(2, Math.min(100, p.ready || 0))}%"></b></i>${(st2 === 'catch' && !near) || st === 'rev' || st === 'ready' ? `<p class="tp4-v">${verdict}</p>` : ''}</section>
       <section class="tp4-card"><small class="tp4-h">${Z('Chapters', '章節')}</small><ol class="tp4-list">${rows}</ol></section>
       <section class="tp4-card"><small class="tp4-h">${Z('The plan', '計劃')}</small>
         <div class="tp4-st ${!rev ? 'now' : ''}"><span class="tp4-n">1</span><b>${Z(`Now – ${fmt(rd)}`, `現在至 ${fmt(rd)}`)}</b><small>${Z('Every chapter to 100%', '每章做到 100%')}</small></div>
         <div class="tp4-st ${rev ? 'now' : ''}"><span class="tp4-n">2</span><b>${fmt(rd)} – ${fmt(test)}</b><small>${Z('Revision and mock exams', '溫習和模擬考試')}</small></div>
+        ${test > rd ? `<p class="tp4-why">💡 ${Z(`Chapters are finished ${Math.round((test - rd) / DAY)} day${Math.round((test - rd) / DAY) === 1 ? '' : 's'} before the test, so the last days are for mock exams and fixing mistakes, not new lessons.`, `所有章節會在考試前 ${Math.round((test - rd) / DAY)} 天完成，最後幾天用來做模擬考試和改正錯題，不再學新課。`)}</p>` : ''}
         ${ct.length ? `<div class="tp4-rs"><span>${Z('Chapter tests', '章節測驗')}</span><span>${res(ct)}</span></div>` : ''}${mk.length ? `<div class="tp4-rs"><span>${Z('Mock exams', '模擬考試')}</span><span>${res(mk)}</span></div>` : ''}
-        ${mins && st !== 'ready' ? `<p class="tp4-ni">⏱ ${Z(`About ${mins} min a night, in tonight’s plan`, `每晚約 ${mins} 分鐘，在今晚的計劃裏`)}</p>` : ''}</section>
+        ${mins && st !== 'ready' ? `<p class="tp4-ni">⏱ ${Z(`About ${mins} min a night. “Continue preparing me” takes you through it.`, `每晚約 ${mins} 分鐘。按「繼續幫我準備」就會一步步帶你做。`)}</p>` : ''}</section>
     </div></div>`;
   document.body.appendChild(box);
   const close = () => box.remove();
