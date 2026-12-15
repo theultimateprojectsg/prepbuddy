@@ -3252,12 +3252,16 @@ async function renderLearn(bookId, unitId, done) {
     const lg = first && starsOn() ? addStars(1, 'lesson') : 0, lb = lg ? checkBadges({}) : [];
     // 11 Dec 2026 (Philip): a celebration with what matters (stars, how the checks went, what's next); closing it just shows the Lesson done page
     if (first) { const nm = shortTitle(unit.title), nC = L.steps.filter((x) => x.check).length;
-      setTimeout(() => moment({ face: 'done', confetti: true, view: 'learn', hero: { icon: '📖', name: nm }, x: true,
+      setTimeout(async () => moment({ face: 'done', confetti: true, view: 'learn', hero: { icon: '📖', name: nm }, x: true,
         chips: [lg ? ['star', `⭐ +${lg + lb.reduce((a, b) => a + b.stars, 0)}`] : null, nC ? ['ok', `✅ ${R.right}/${nC} ${PT('right first time', '第一次答對')}`] : null, ...lb.map((b) => ['star', `${b.icon} ${PT(b.en, b.zh)}`])],
         // 11 Dec 2026 (Philip): which chapter, at the top (subject pill + chapter), like the results card
         head: { name: PT('Lesson', '課堂'), pill: book.subject ? { name: subj(book.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths'), col: coverColour(book) } : null },
         title: PT('Lesson done! 🎉', '完成一課！🎉'),
-        lines: [['📋', PT('Next on your plan: a practice set on this chapter.', '計劃的下一步：這一章的練習。')]] }), 700); }
+        // 15 Dec 2026 (Alicia): like the results card: a button that starts what's next, and Back to Today
+        ...(await (async () => { try { const m = await bookMastery(book), c = m.chapters.find((x) => x.unit.id === unitId), st = c && nextStep(c);
+          if (!st) return { lines: [['📋', PT('Next on your plan: a practice set on this chapter.', '計劃的下一步：這一章的練習。')]] };
+          return { main: { label: resNextLabel({ c, st }), run: () => boostSession(book, c, st, false) }, alt: { label: PT('Back to Today', '返回今天'), run: () => go({ name: 'home' }) } };
+        } catch (e) { return {}; } })()) }), 700); }
   };
   if (done != null) { R.k = n; R.right = done; delete (local.lessonAt || {})[lsKey]; finish(); } // back from the lesson's questions: the done screen
   draw();
