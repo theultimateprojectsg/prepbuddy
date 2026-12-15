@@ -4586,9 +4586,10 @@ async function renderHome() {
       const KI = { learn: '📖', practise: '✏️', test: '📝', mistakes: '🔧', mixed: '🏆', check: '⚡', review: '🔁' };
       const nxt = nx ? (() => { const x = task({ b: q.book, c: nx.c, st: nx.st, tt: q }), ms = maxStars(x), kk = nx.st.kind;
           // 15 Dec 2026 (Philip, design 1): Up next is the card's hero — a navy block, kind / time / stars top right, a yellow button
-          return `<div class="tc8-sec"><div class="tc9-hero"><span class="tc9-r1"><small>${Z('Up next', '下一步')}</small><span class="tc9-chips"><span class="tc9-chip">${KI[kk] || '✏️'} ${KIND[kk] || KIND.practise}</span><span class="tc9-chip">⏱ ${jobMin(x)} min</span>${ms ? `<span class="tc9-chip">⭐ ${ms}</span>` : ''}</span></span>
-            <b data-raw>${esc(shortTitle(nx.c.unit.title, true))}</b>
-            <button class="tc9-go" data-tqnext="${id}">${Z('Continue preparing me', '繼續幫我準備')} →</button></div></div>`; })()
+          // 15 Dec 2026 (Alicia): the same Up next row as the subject cards (chapter, chips, a small Go)
+          return `<div class="tc8-sec tc8-up"><div class="sm12-nx"><div class="sm12-m"><small>${Z('Up next', '下一步')}</small><b data-raw>${esc(shortTitle(nx.c.unit.title, true))}</b>
+            <span class="sm12-chips"><span class="tc9-chip">${KI[kk] || '✏️'} ${KIND[kk] || KIND.practise}</span><span class="tc9-chip">⏱ ${jobMin(x)} min</span>${ms ? `<span class="tc9-chip">⭐ ${ms}</span>` : ''}</span></div>
+            <button class="sm12-go" data-tqnext="${id}" aria-label="${Z('Continue preparing me', '繼續幫我準備')}">${Z('Go', '開始')} <span aria-hidden="true">→</span></button></div></div>`; })()
         : `<div class="tc8-sec tc8-nx"><small>${Z('Up next', '下一步')}</small><span>${Z('Everything that can move today has moved. Come back tomorrow!', '今天能進步的都完成了，明天再來！')}</span></div>`;
       // 15 Dec 2026: readiness folded into one line under the header (bar, then status · % · goal | chapters)
       const fc0 = locked('forecast') ? null : planForecast(q.ready, T0.chs || [], q.left), fc = fc0 == null ? null : Math.round(fc0 * calibration().f);
@@ -4605,7 +4606,7 @@ ${nxt}
         : P.late && P.late > q.left ? `<em class="tc8-late">${Z('At this pace: not ready in time', '照這個進度：考試前未準備好')}</em>`
         : Z(`At this pace: ready by ${rdBy}`, `照這個進度：${rdBy} 準備好`);
       const head8 = `<button class="tqc-h tc10-h" data-tqopen="${esc(q.x.id)}">${calTile(testDay(q.x), 'lg')}<span class="tqc-t"><b data-raw>${esc(q.x.name)}</b><small>${paceL}</small>
-        <span class="tc10-rd"><span class="tc8-pc"><b>${pc}%</b> ${Z('ready', '準備好')}</span><span class="tc8-pill ${ST[0]}">${ST[1]}</span></span><i class="tc8-bar"><b style="width:${P.st === 'ready' ? 100 : pc}%"></b></i></span></button>`;
+        <span class="tc10-rd"><span class="tc8-pc"><b>${pc}%</b> ${Z('ready', '準備好')}</span><span class="tc8-pill ${ST[0]}">${ST[1]}</span></span><i class="tc8-bar"><b style="width:${P.st === 'ready' ? 100 : pc}%;background:${ragColour(P.st === 'ready' ? 100 : pc)}"></b></i></span></button>`;
       return `<div class="tqc tc8 ${q.x.id === openId ? 'open' : ''}" data-tqc="${esc(q.x.id)}">${head8}${icons}<div class="tqc-b">${body}</div></div>`; };
     // 15 Dec 2026 (Philip): adding a test is a + in the card's top right corner (a small menu: test or dictation)
     MOD.coming = modBox('coming', Z('Coming up', '快將來臨'), `${up.map(tk).join('')}${up.length ? '' : `<p class="tqm-addp">${Z('No tests coming up. Tap + to add a test or dictation, and Buddy plans each day until it.', '暫時沒有測驗。按 + 加入測驗或默書，Buddy 會安排每天的溫習。')}</p>`}`,
