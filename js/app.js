@@ -4589,7 +4589,9 @@ async function renderHome() {
       const nxt = nx ? (() => { const x = task({ b: q.book, c: nx.c, st: nx.st, tt: q }), ms = maxStars(x), kk = nx.st.kind;
           // 15 Dec 2026 (Philip, design 1): Up next is the card's hero — a navy block, kind / time / stars top right, a yellow button
           return `<div class="tc8-sec"><div class="tc9-hero"><span class="tc9-r1"><small>${Z('Up next', '下一步')}</small><span class="tc9-chips"><span class="tc9-chip">${KI[kk] || '✏️'} ${KIND[kk] || KIND.practise}</span><span class="tc9-chip">⏱ ${jobMin(x)} min</span>${ms ? `<span class="tc9-chip">⭐ ${ms}</span>` : ''}</span></span>
-            <b data-raw>${esc(shortTitle(nx.c.unit.title, true))}</b>
+            ${(() => { // 15 Dec 2026 (Alicia): the chapter as a small box (subject icon, unit label in the subject's colour, the name)
+              const full = shortTitle(nx.c.unit.title, true), m = full.match(/^((?:Unit|Chapter|Topic|Lesson)\s*\d+[A-Za-z]?|第\s*\S+\s*[課章單元]+)\s*[·:.\-–]\s*(.+)$/), col = subjectColour(q.book.subject, q.book.title);
+              return `<div class="tc-ch"><span class="tc-chic">${subjectTile(q.book.subject, 40, q.book.title)}</span><span class="tc-cht">${m ? `<small style="color:${col}">${esc(m[1])}</small>` : ''}<b data-raw>${esc(m ? m[2] : full)}</b></span></div>`; })()}
             <button class="tc9-go" data-tqnext="${id}">${Z('Continue preparing me', '繼續幫我準備')} →</button></div></div>`; })()
         : `<div class="tc8-sec tc8-nx"><small>${Z('Up next', '下一步')}</small><span>${Z('Everything that can move today has moved. Come back tomorrow!', '今天能進步的都完成了，明天再來！')}</span></div>`;
       // 15 Dec 2026: readiness folded into one line under the header (bar, then status · % · goal | chapters)
