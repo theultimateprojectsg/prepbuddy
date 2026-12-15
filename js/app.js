@@ -916,6 +916,28 @@ async function openTestPlan(id) { const t = await testCtx(id); if (t) testPlanSh
 // 9 Dec 2026 (Alicia: "what would a parent want to know, and a tutor want to tell"): the test plan as a tutor's
 // briefing, in the app's own sheet: the verdict, where each chapter stands in plain words (from the highest thinking
 // level answered right), the plan in two stages, results so far for this test, and what's needed each night.
+// 15 Dec 2026 (Alicia): tap a test's status pill to see what each status means (theirs is highlighted)
+function statusInfo(cur, aim = '', keep = false) {
+  const Z = (en, zh) => (LANG === 'zh' ? zh : en);
+  const L = [['ahead', Z('Ahead ★', '超前 ★'), Z('Doing more than the plan asks, so every chapter will be ready early.', '做得比計劃多，所有章節會提早準備好。')],
+    ['ok', Z('On track', '進度理想'), aim ? Z(`Doing enough each day for every chapter to be ready by ${aim}.`, `每天做的份量足夠，所有章節會在 ${aim} 前準備好。`) : Z('Doing enough each day to be ready in time.', '每天做的份量足夠，會準時準備好。')],
+    ['near', Z('Nearly there', '差不多了'), Z('Close to ready, with only a few days left. Keep going.', '快準備好了，只剩幾天，繼續加油。')],
+    ['behind', Z('A little behind', '有點落後'), Z('Not enough done lately to be ready in time. A little extra each day catches up.', '最近做得不夠，未必能準時準備好。每天多做一點就能追上。')],
+    ['rev', Z('Revision', '溫習'), Z('All chapters are done. The last days are for mock exams and fixing mistakes.', '所有章節已完成，最後幾天做模擬考試和改正錯題。')],
+    ['ready', Z('Ready', '已準備好'), Z('Every chapter is ready. Short reviews keep it fresh.', '所有章節已準備好，做些溫習保持記憶。')],
+    ['new', Z('Not started', '未開始'), Z('Nothing done for this test yet.', '這個測驗還未開始溫習。')]];
+  const C = { behind: 'r', new: 'n' };
+  if (!keep) document.querySelectorAll('.cdlg-wrap').forEach((x) => x.remove());
+  const w = document.createElement('div'); w.className = 'cdlg-wrap stw-wrap';
+  w.innerHTML = `<div class="cdlg stw" role="dialog" aria-modal="true" aria-labelledby="stwT"><b id="stwT" class="stw-h">${Z('What the status means', '狀態是甚麼意思')}</b>
+    <ul class="stw-l">${L.map(([k, t, d]) => `<li class="${k === cur ? 'me' : ''}"><span class="tc8-pill ${C[k] || 's'}">${t}</span><span>${d}</span></li>`).join('')}</ul>
+    <button class="btn" data-ok>${Z('Got it', '明白')}</button></div>`;
+  document.body.appendChild(w);
+  const close = () => w.remove();
+  w.querySelector('[data-ok]').onclick = close; w.onclick = (e) => { if (e.target === w) close(); };
+  requestAnimationFrame(() => { const d = w.querySelector('.stw'), l = w.querySelector('.stw-l'); /* fits the screen: shrink the list, never scroll */
+    for (const z of [0.92, 0.85, 0.78, 0.72, 0.66]) { if (d.scrollHeight <= d.clientHeight + 2) break; l.style.zoom = z; } });
+}
 function testPlanSheet2(p, chs) {
   const Z = (en, zh) => (LANG === 'zh' ? zh : en), book = p.book, fmt = (t) => new Date(t).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' });
   const test = dayStart(testDay(p.x)), rd = readyDateOf(p), T = renderHome.cal && renderHome.cal.tests.find((y) => y.q.x.id === p.x.id);
@@ -954,7 +976,7 @@ function testPlanSheet2(p, chs) {
   box.innerHTML = `<div class="cdlg un3 tp tp4" role="dialog" aria-modal="true" aria-labelledby="tp-t">
     <div class="un3-strip tp4-strip"><span class="tqc-cd ${left <= 1 ? 'last' : left <= 7 ? 'wk' : ''}">${left ? `<b>${left}</b><small>${left === 1 ? Z('day', '天') : Z('days', '天')}</small>` : `<b class="sm">${Z('Today', '今天')}</b>`}</span><span class="tp4-tt"><span class="tp4-meta">${pill}<small>${new Date(test).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })}</small></span><b id="tp-t" data-raw>${esc(p.x.name)}</b></span><button class="un-x cs2-x" aria-label="${Z('Close', '關閉')}">✕</button></div>
     <div class="un3-body tp4-body">
-      <section class="tp4-card tp4-hero ${near ? 'ok' : st2}"><div class="tp4-hr"><span class="tp4-big"><b>${p.ready || 0}%</b><small>${Z('ready now', '已準備')}</small></span><span class="tp4-rd"><span class="tp3-pill ${ahead ? 'ahead' : st2 === 'new' ? 'new' : near ? 'ok' : st}">${stLab}</span><small>🚩 ${st2 === 'new' ? Z('Aim', '目標') : Z('Ready by', '準備好')} <b>${fmt(ahead || rd)}</b></small></span></div>
+      <section class="tp4-card tp4-hero ${near ? 'ok' : st2}"><div class="tp4-hr"><span class="tp4-big"><b>${p.ready || 0}%</b><small>${Z('ready now', '已準備')}</small></span><span class="tp4-rd"><button class="tp3-pill ${ahead ? 'ahead' : st2 === 'new' ? 'new' : near ? 'ok' : st}" data-stwhy="${ahead ? 'ahead' : st2 === 'new' ? 'new' : near ? 'near' : st === 'catch' ? 'behind' : st === 'rev' ? 'rev' : st}" data-aim="${esc(fmt(ahead || rd))}">${stLab} <i aria-hidden="true">ⓘ</i></button><small>🚩 ${st2 === 'new' ? Z('Aim', '目標') : Z('Ready by', '準備好')} <b>${fmt(ahead || rd)}</b></small></span></div>
         <i class="tp4-bar"><b style="width:${Math.max(2, Math.min(100, p.ready || 0))}%;background:${ragColour(p.ready || 0)}"></b></i>${(st2 === 'catch' && !near) || st === 'rev' || st === 'ready' ? `<p class="tp4-v">${verdict}</p>` : ''}</section>
       <section class="tp4-card"><small class="tp4-h">${Z('Chapters', '章節')}</small><ol class="tp4-list">${rows}</ol></section>
       <section class="tp4-card"><small class="tp4-h">${Z('The plan', '計劃')}</small>
@@ -966,6 +988,7 @@ function testPlanSheet2(p, chs) {
     </div></div>`;
   document.body.appendChild(box); fitUpNext(box); /* 15 Dec 2026 (Alicia): shrinks to fit the screen like Up next */
   const close = () => box.remove();
+  box.querySelectorAll('[data-stwhy]').forEach((b) => (b.onclick = () => statusInfo(b.dataset.stwhy, b.dataset.aim || '', true)));
   box.querySelector('.cs2-x').onclick = close;
   box.onclick = (e) => { if (e.target === box) close(); };
 }
@@ -4598,8 +4621,8 @@ async function renderHome() {
           <button class="tqc-wordsb" data-dictedit="${esc(DP.L.id)}"><span data-raw>${esc(DP.L.items.slice(0, 6).join(' · '))}${DP.n > 6 ? ' …' : ''}</span><em>${Z('Edit words', '修改詞語')} ›</em></button>
           <button class="tqc-next" data-dictrun="${esc(DP.L.id)}"><span class="tqc-nx">${Z('Next', '下一步')}</span><b data-raw>${DP.st === 'ready' ? Z('Quick run-through', '快速溫習') : DP.part ? Z(`${DP.miss} missed word${DP.miss === 1 ? '' : 's'}`, `寫錯的 ${DP.miss} 個`) : Z('Whole list', '整個範圍')}</b><em>${DP.mins} min</em><span class="tqc-start">${Z('Start', '開始')}</span></button>
           ${DP.st === 'behind' ? `<p class="tqc-note cheer">💪 ${Z('A quick practice today and these words will stick!', '今天練習一次，就會記得這些詞語！')}</p>` : ''}`;
-        return `<div class="tqc ${q.x.id === openId ? 'open' : ''}" data-tqc="${esc(q.x.id)}">${head}<div class="tqc-b">${body}</div></div>`; }
-      if (!P) return `<div class="tqc ${q.x.id === openId ? 'open' : ''}" data-tqc="${esc(q.x.id)}">${head.replace('<span class="tqc-go">›</span>', '<span class="tqc-go">›</span>')}<div class="tqc-b"><div class="tqc-btns">${editB}</div></div></div>`;
+        return `<div class="tqc open" data-tqc="${esc(q.x.id)}">${head}<div class="tqc-b">${body}</div></div>`; }
+      if (!P) return `<div class="tqc open" data-tqc="${esc(q.x.id)}">${head.replace('<span class="tqc-go">›</span>', '<span class="tqc-go">›</span>')}<div class="tqc-b"><div class="tqc-btns">${editB}</div></div></div>`;
       // 9 Dec 2026 (Alicia): one bar from how ready they are now to 100%, with the ready-by date at the end of it;
       // a line under it only when ahead or catching up. Tonight's tasks are in tonight's plan, not repeated here.
       const icons = `<span class="tqc-ics">${editB}<button class="pbtn ic" data-tplan2="${esc(q.x.id)}" aria-label="${Z('Full plan for this test', '這個測驗的完整計劃')}" title="${Z('Full plan', '完整計劃')}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4h6v3H9z"/><path d="M8.5 12l1.5 1.5 2.5-2.5M8.5 17h7"/></svg></button></span>`;
@@ -4617,8 +4640,8 @@ async function renderHome() {
       const TIC = { '📖': 'notes', '🃏': 'flashcards', '⏱️': 'mock', '✏️': 'practise', '🎯': 'weak', '📄': 'test' };
       const tool = (ic, l, attr) => `<button class="tc8-tool" ${attr}><span aria-hidden="true">${TIC[ic] ? actionTile(TIC[ic], 34) : ic}</span>${l}</button>`, id = esc(q.x.id);
       // 14 Dec 2026 (Philip): Option A — calm sections in Today's style: readiness, up next with the one button, the tools
-      const ST = P.st === 'ready' ? ['s', `✓ ${Z('Ready', '已準備好')}`] : P.st === 'near' ? ['s', Z('Nearly there', '差不多了')] : P.none ? ['n', Z('Not started', '未開始')]
-        : P.st === 'behind' ? ['r', Z('A little behind', '有點落後')] : ['s', Z('On track', '進度理想')];
+      const ST = P.st === 'ready' ? ['s', `✓ ${Z('Ready', '已準備好')}`, 'ready'] : P.st === 'near' ? ['s', Z('Nearly there', '差不多了'), 'near'] : P.none ? ['n', Z('Not started', '未開始'), 'new']
+        : P.st === 'behind' ? ['r', Z('A little behind', '有點落後'), 'behind'] : ['s', Z('On track', '進度理想'), 'ok'];
       const nx = nextOf[q.x.id], KIND = { learn: Z('Lesson', '課堂'), practise: Z('Practice', '練習'), test: Z('Chapter test', '章節測驗'), mistakes: Z('Fix mistakes', '改正錯題'), mixed: Z('Mock exam', '模擬考試'), check: Z('Quick check', '快速檢查'), review: Z('Review', '溫習') };
       // 14 Dec 2026 (Philip: "I like this style for the next action, it's very clear"): the boxed task card, inside Option A
       const KI = { learn: '📖', practise: '✏️', test: '📝', mistakes: '🔧', mixed: '🏆', check: '⚡', review: '🔁' };
@@ -4644,9 +4667,9 @@ ${nxt}
         : P.none || P.fresh ? Z(`Aim: ready by ${P.goalD}`, `目標：${P.goalD} 前準備好`)
         : P.late && P.late > q.left ? `<em class="tc8-late">${Z('At this pace: not ready in time', '照這個進度：考試前未準備好')}</em>`
         : Z(`At this pace: ready by ${rdBy}`, `照這個進度：${rdBy} 準備好`);
-      const head8 = `<button class="tqc-h tc10-h" data-tqopen="${esc(q.x.id)}">${calTile(testDay(q.x), 'lg')}<span class="tqc-t"><b data-raw>${esc(q.x.name)}</b><small>${paceL}</small>
-        <span class="tc10-rd"><span class="tc8-pc"><b>${pc}%</b> ${Z('ready', '準備好')}</span><span class="tc8-pill ${ST[0]}">${ST[1]}</span></span><i class="tc8-bar"><b style="width:${P.st === 'ready' ? 100 : pc}%;background:${ragColour(P.st === 'ready' ? 100 : pc)}"></b></i></span></button>`;
-      return `<div class="tqc tc8 ${q.x.id === openId ? 'open' : ''}" data-tqc="${esc(q.x.id)}">${head8}${icons}<div class="tqc-b">${body}</div></div>`; };
+      const head8 = `<div class="tqc-h tc10-h">${calTile(testDay(q.x), 'lg')}<span class="tqc-t"><b data-raw>${esc(q.x.name)}</b><small>${paceL}</small>
+        <span class="tc10-rd"><span class="tc8-pc"><b>${pc}%</b> ${Z('ready', '準備好')}</span><button class="tc8-pill ${ST[0]}" data-stwhy="${ST[2]}" data-aim="${esc(rdBy || '')}">${ST[1]} <i aria-hidden="true">ⓘ</i></button></span><i class="tc8-bar"><b style="width:${P.st === 'ready' ? 100 : pc}%;background:${ragColour(P.st === 'ready' ? 100 : pc)}"></b></i></span></div>`;
+      return `<div class="tqc tc8 open" data-tqc="${esc(q.x.id)}">${head8}${icons}<div class="tqc-b">${body}</div></div>`; };
     // 15 Dec 2026 (Philip): adding a test is a + in the card's top right corner (a small menu: test or dictation)
     MOD.coming = modBox('coming', Z('My upcoming tests', '我即將來臨的測驗'), `${up.map(tk).join('')}${up.length ? '' : `<p class="tqm-addp">${Z('No tests coming up. Tap + to add a test or dictation, and Buddy plans each day until it.', '暫時沒有測驗。按 + 加入測驗或默書，Buddy 會安排每天的溫習。')}</p>`}`,
       `<span class="tqm-hr"><button class="tqm-plus" id="tdPlus" aria-label="${Z('Add a test or dictation', '加入測驗或默書')}"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/></svg></button></span>`); } // 15 Dec 2026 (Philip): no count; a calendar-plus (a pencil already means edit on the test card)
@@ -4844,7 +4867,8 @@ ${nxt}
   $app.querySelectorAll('[data-swap]').forEach((b) => (b.onclick = (e) => { e.stopPropagation(); const k = b.dataset.swap, r = swapFor(), i = local.mission.steps.findIndex((y) => y.key === k); if (!r || i < 0) return;
     const { key, icon, t, s, chk, attr, tag, why, mins } = r; local.mission.steps[i] = { key, icon, t, s, chk, attr, tag, why, mins, u: 2 }; local.mission.pick = key; saveLocal(); toast(Z('Swapped. Buddy picked the next best task.', '已更換：Buddy 選了下一個最好的。')); renderHome(); }));
   $app.querySelectorAll('[data-tedit3]').forEach((b) => (b.onclick = () => { const x = (local.sched || []).find((y) => y.id === b.dataset.tedit3); if (x) testDialog(x); }));
-  $app.querySelectorAll('[data-tqopen]').forEach((b) => (b.onclick = () => { const c = b.closest('.tqc'), was = c.classList.contains('open'); $app.querySelectorAll('.tqc.open').forEach((x) => x.classList.remove('open')); if (!was) { c.classList.add('open'); renderHome.tqOpen = b.dataset.tqopen; } }));
+  // 15 Dec 2026 (Alicia): test cards are always open (no expand/collapse)
+  $app.querySelectorAll('[data-stwhy]').forEach((b) => (b.onclick = (e) => { e.stopPropagation(); statusInfo(b.dataset.stwhy, b.dataset.aim || ''); }));
   $app.querySelectorAll('[data-catch]').forEach((b) => (b.onclick = () => { const [id, i] = b.dataset.catch.split('|'), P = paces[id], y = P && P.catchUp[+i]; if (y) boostSession(P.book, y.c, y.st, true); }));
   $app.querySelectorAll('[data-raise]').forEach((b) => (b.onclick = () => { const n = +b.dataset.raise; if (!confirm(Z(`Change daily study time from ${dayMins()} to ${n} minutes? You can change it back in Settings.`, `把每天溫習時間由 ${dayMins()} 分鐘改為 ${n} 分鐘？之後可在設定更改。`))) return;
     local.dayMin = n; const md = (local.mdone || {})[dayStart()]; if (local.mission && local.mission.d === dayStart() && !(md && md[0])) local.mission.v = 0; saveLocal(); toast(Z(`Daily study time: ${n} min`, `每天溫習時間：${n} 分鐘`)); renderHome(); }));
