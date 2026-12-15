@@ -3770,7 +3770,7 @@ async function bookCloser(book) { // the next step for this book: its weakest ch
   for (const c of m.chapters) { if (c.pct >= 100 || NOT_TEACHING.test(String(c.unit.title))) continue;
     const st = masterySteps({ ...m, chapters: [c] })[0]; if (!st || (st.kind === 'check' && !(c.fading >= 1))) continue;
     const op = focusCtx(m.chapters, book.id); if (focusRank(c, op) >= 5) continue; const cand = { c, step: st, held: st.cap ? 1 : 0, i: m.chapters.indexOf(c), op }; if (!best || focusBetter(cand, best)) best = cand; }
-  return { pct: m.pct || 0, best, n: m.chapters.filter((c) => !NOT_TEACHING.test(String(c.unit.title))).length };
+  return { pct: m.pct || 0, best, n: m.chapters.filter((c) => !NOT_TEACHING.test(String(c.unit.title))).length, chs: m.chapters.filter((c) => !NOT_TEACHING.test(String(c.unit.title))) };
 }
 async function renderHome() {
   S = null;
@@ -4877,12 +4877,27 @@ ${nxt}
       // 15 Dec 2026 (Philip: "they do the same thing, they should look the same"): each subject reads like the test card —
       // subject and chapters; "N% mastered" over its bar; the Up next block with the same chips and a yellow Continue
       // 15 Dec 2026 (Alicia): one compact row — subject, its bar, the % at the end
-      const head = `<div class="sm11-h"><span class="rc-subj" style="background:${subjectColour(b.subject, b.title)}">${esc(sn)}</span><i class="tc8-bar sm11-bar" title="${Z(`${B.n} chapters`, `${B.n} 章`)}"><b style="width:${B.pct}%;background:${ragColour(B.pct)}"></b></i><b class="sm11-pc">${B.pct}%</b>${b.units.length > 1 ? `<button class="sm11-gear" data-clspick="${esc(b.id)}" aria-label="${Z('Which chapter is your class on?', '班上現在教哪一章？')}" title="${Z('Which chapter is your class on?', '班上現在教哪一章？')}">${menuIcon('settings', false, 18)}</button>` : ''}</div>`;
+      // 15 Dec 2026 (Alicia: "not enough info"): % mastered by the name; a strip with one block per chapter (red → green,
+      // the current one outlined, 📍 the class's); chapters mastered, mistakes to fix, days since practice; why this step
+      const col = subjectColour(b.subject, b.title), chs = B.chs || [], curId = B.best ? B.best.c.unit.id : null, clsU = classUnit(b.id);
+      const mastered = chs.filter((c) => c.pct >= 100).length, mist = chs.reduce((a, c) => a + (c.open || 0), 0);
+      const lastT = (local.log || []).reduce((a, e) => (e.t > a && String(e.q || '').startsWith(b.id + ':') ? e.t : a), 0), ago = lastT ? Math.round((dayStart() - dayStart(lastT)) / DAY) : null;
+      const strip = chs.length > 1 ? `<div class="sm14-strip" style="--n:${chs.length}" aria-label="${Z(`${chs.length} chapters`, `${chs.length} 章`)}">${chs.map((c) => `<i class="${c.unit.id === curId ? 'now' : ''}" style="background:${c.pct > 0 ? ragColour(c.pct) : '#EFE6D0'}" title="${esc(shortTitle(c.unit.title, true))} · ${c.pct}%">${c.unit.id === clsU ? '<em>📍</em>' : ''}</i>`).join('')}</div>
+        <div class="sm14-leg"><span>${esc(shortTitle(chs[0].unit.title).replace(/\s*·.*$/, ''))}</span><span>${Z(`${chs.length} chapters`, `${chs.length} 章`)}</span><span>${esc(shortTitle(chs[chs.length - 1].unit.title).replace(/\s*·.*$/, ''))}</span></div>` : '';
+      const stats = `<div class="sm14-stats"><span><b>${mastered} / ${chs.length}</b><small>${Z('chapters mastered', '章已掌握')}</small></span><span class="${mist ? 'warn' : ''}"><b>${mist}</b><small>${Z(mist === 1 ? 'mistake to fix' : 'mistakes to fix', '題錯題要改')}</small></span><span><b>${ago == null ? '–' : ago === 0 ? Z('Today', '今天') : ago === 1 ? Z('1 day', '1 天') : Z(`${ago} days`, `${ago} 天`)}</b><small>${ago == null ? Z('not started yet', '未開始') : ago === 0 ? Z('last practised', '最近練習') : Z('since practice', '沒有練習')}</small></span></div>`;
+      const head = `<div class="sm11-h sm14-h"><span class="rc-subj" style="background:${col}">${esc(sn)}</span><span class="sm14-pc"><b>${B.pct}%</b> ${Z('mastered', '已掌握')}</span>${b.units.length > 1 ? `<button class="sm11-gear" data-clspick="${esc(b.id)}" aria-label="${Z('Which chapter is your class on?', '班上現在教哪一章？')}" title="${Z('Which chapter is your class on?', '班上現在教哪一章？')}">${menuIcon('settings', false, 18)}</button>` : ''}</div>${strip}${stats}`;
       if (!B.best) return `<div class="sm6-bk">${head}<small class="sm6-next">${Z('Everything that can move today has moved. 🎉', '今天能進步的都完成了 🎉')}</small></div>`;
       const KN = { learn: ['📖', Z('Lesson', '課堂')], practise: ['✏️', Z('Practice', '練習')], test: ['📝', Z('Chapter test', '章節測驗')], mistakes: ['🔧', Z('Fix mistakes', '改正錯題')], mixed: ['🏆', Z('Mock exam', '模擬考試')], check: ['⚡', Z('Quick check', '快速檢查')], review: ['🔁', Z('Review', '溫習')] }[B.best.step.kind] || ['✏️', Z('Practice', '練習')];
       let mins = 12, ms = 1; try { const x = task({ b, c: B.best.c, st: B.best.step }); mins = jobMin(x); ms = maxStars(x); } catch (e) {}
       // 15 Dec 2026 (Alicia): one white card; Up next with the chapter and its chips, a small Go on the right
-      return `<div class="sm6-bk sm12">${head}<div class="sm12-nx"><div class="sm12-m"><small>${Z('Up next', '下一步')}</small><b data-raw>${esc(shortTitle(B.best.c.unit.title, true))}</b>
+      const c0 = B.best.c, st0 = B.best.step, k0 = st0.kind, a0 = Math.round(100 * (c0.pracAcc || 0));
+      const why = k0 === 'learn' ? Z('First time on this chapter: start with the lesson', '第一次學這一章：先上課')
+        : k0 === 'mistakes' ? Z(`Fix ${c0.open || ''} mistake${c0.open === 1 ? '' : 's'} first`, `先改正 ${c0.open || ''} 題錯題`)
+        : k0 === 'practise' && st0.gate ? Z(`Practise until 70% (now ${a0}%), then its chapter test`, `練習到 70%（現在 ${a0}%），然後做章節測驗`)
+        : k0 === 'practise' && !(c0.passes > 0) && (c0.setsN || 0) < 3 ? Z(`Practice set ${(c0.setsN || 0) + 1} of 3, then its chapter test`, `第 ${(c0.setsN || 0) + 1}／3 組練習，然後做章節測驗`)
+        : k0 === 'test' ? Z(`Chapter test ${Math.min(3, (c0.passes || 0) + 1)} of 3 · 80% to pass`, `第 ${Math.min(3, (c0.passes || 0) + 1)}／3 次章節測驗 · 80% 合格`)
+        : k0 === 'mixed' ? Z('A mock exam mixing it with other chapters', '和其他章節一起的模擬考試') : k0 === 'review' ? Z('A short review so it doesn’t fade', '簡短溫習，免得忘記') : '';
+      return `<div class="sm6-bk sm12">${head}<div class="sm12-nx"><div class="sm12-m"><small>${Z('Up next', '下一步')}</small><b data-raw>${esc(shortTitle(B.best.c.unit.title, true))}</b>${why ? `<span class="sm14-why">${why}</span>` : ''}
         <span class="sm12-chips"><span class="tc9-chip">${KN[0]} ${KN[1]}</span><span class="tc9-chip">⏱ ${mins} min</span>${ms ? `<span class="tc9-chip">⭐ ${ms}</span>` : ''}</span></div>
         <button class="sm12-go" data-smclose="${esc(b.id)}" aria-label="${Z('Continue learning', '繼續學習')}">${Z('Go', '開始')} <span aria-hidden="true">→</span></button></div></div>`; }));
     if (rows.length) MOD.mastery = modBox('mastery', Z('My subjects', '我的科目'), `<div class="sm6-list">${rows.join('')}</div>`); }
