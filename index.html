@@ -6895,6 +6895,13 @@ body.mode-lesson main.qpaper .qh-lv,body.mode-lesson main.qpaper .qh-type{displa
 .tp4-why{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#FFF6E0;font-size:13px;line-height:1.45;color:#5A4A25}
 .tp3-pill.new{background:#EEF0F4!important;color:#5A6180!important}
 .tp4-rd b{white-space:nowrap}
+
+/* 15 Dec 2026 (Alicia): Today's sections read as sections — more room between sections than between cards in one,
+   a hairline above each section after the first, the heading sits close to its own cards */
+.today .td-side{gap:34px!important}
+.today .td-side>.td-mod+.td-mod{position:relative}
+.today .td-side>.td-mod+.td-mod::before{content:"";position:absolute;left:4px;right:4px;top:-18px;height:1.5px;border-radius:2px;background:#EADBB6}
+.today .td-mod[data-mod="coming"],.today .td-mod[data-mod="mastery"]{gap:10px!important}
 </style>
 </head>
 <body>
