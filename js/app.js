@@ -4561,7 +4561,7 @@ async function renderHome() {
       return `<div class="tqc tc8 ${q.x.id === openId ? 'open' : ''}" data-tqc="${esc(q.x.id)}">${head8}${icons}<div class="tqc-b">${body}</div></div>`; };
     // 15 Dec 2026 (Philip): adding a test is a + in the card's top right corner (a small menu: test or dictation)
     MOD.coming = modBox('coming', Z('Coming up', '快將來臨'), `${up.map(tk).join('')}${up.length ? '' : `<p class="tqm-addp">${Z('No tests coming up. Tap + to add a test or dictation, and Buddy plans each day until it.', '暫時沒有測驗。按 + 加入測驗或默書，Buddy 會安排每天的溫習。')}</p>`}`,
-      `<span class="tqm-hr">${up.length ? `<span class="tqm-pill">${up.length}</span>` : ''}<button class="tqm-plus" id="tdPlus" aria-label="${Z('Add a test or dictation', '加入測驗或默書')}">+</button></span>`); }
+      `<span class="tqm-hr"><button class="tqm-plus" id="tdPlus" aria-label="${Z('Add a test or dictation', '加入測驗或默書')}"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/></svg></button></span>`); } // 15 Dec 2026 (Philip): no count; a calendar-plus (a pencil already means edit on the test card)
   // 6 Dec 2026: Buddy's hello and the streak share one slim card at the top (Buddy's line, this week's flames). It can be
   // closed (✕ or a swipe) and comes back tomorrow; a fresh cheer (a task just finished) brings it back the same day.
   let topHTML = '';
