@@ -1117,7 +1117,7 @@ async function stepPreview(book, c, step, testId = null) {
         <p class="un3-mnote" ${local.quickMcq ? '' : 'hidden'}>${PT('Great for a quick review. Written questions are needed to reach Strong.', '適合快速溫習。要達到「掌握」需要做文字題。')}</p>` : ''}
       </div><div class="un3-foot">
         <button class="btn" id="unGo">${step.kind === 'learn' ? PT('Start the lesson', '開始上課') : PT('Start', '開始')} →</button>
-        ${step.kind === 'learn' && !(local.learned || {})[`${book.id}:${c.unit.id}`] ? `<button class="btn ghost un3-skip" id="unSkip">${PT('Skip: I understood it in class', '略過：上課時已明白')}</button>` : ''}
+        ${step.kind === 'learn' && !(local.learned || {})[`${book.id}:${c.unit.id}`] && !(local.lessonSkip || {})[`${book.id}:${c.unit.id}`] /* 15 Dec 2026 (Alicia): skipped once and then a weak set: no second skip */ ? `<button class="btn ghost un3-skip" id="unSkip">${PT('Skip: I understood it in class', '略過：上課時已明白')}</button>` : ''}
       </div></div>`;
     document.body.appendChild(box); fitUpNext(box);
     // a lesson not written yet: Buddy starts on it now, and its steps fill "What we'll cover" when ready (Start opens it sooner too)
@@ -3195,7 +3195,7 @@ async function renderLearn(bookId, unitId, done) {
         <div class="un3-say ln2-say"><span class="un3-b" aria-hidden="true">${buddySVG('happy', 44)}</span><div class="un3-bub">${L.intro ? `<div class="ln2-x">${tutorMd(L.intro)}</div>` : `<span>${T('Let’s go over the key ideas together.', '一起看看重點。')}</span>`}</div></div>
         <div class="un3-stats ln2-stats"><div><b>${n}</b><small>${T('short steps', '小步驟')}</small></div><div><b>${nChk}</b><small>${T('quick checks', '小測')}</small></div><div><b>~${Math.max(5, n * 2)}</b><small>${T('minutes', '分鐘')}</small></div></div>
         <button class="btn primary ln2-go" id="go1">${T('Start the lesson', '開始上課')} →</button>
-        ${(local.learned || {})[lsKey] ? '' : `<button class="btn ghost ln2-skip" id="lskip">${T('Skip: I understood it in class', '略過：上課時已明白')}</button>`}</div></section>`;
+        ${(local.learned || {})[lsKey] || (local.lessonSkip || {})[lsKey] ? '' : `<button class="btn ghost ln2-skip" id="lskip">${T('Skip: I understood it in class', '略過：上課時已明白')}</button>`}</div></section>`;
     } else if (R.k >= n) {
       body = `<section class="ln2-card ln2-end"><div class="ln2-strip">${pill}<b>${T('Lesson done', '完成課堂')}</b></div>
         <div class="ln2-in"><div class="un3-say ln2-say"><span class="un3-b" aria-hidden="true">${buddySVG('done', 48)}</span><div class="un3-bub"><b>${T('Nice work!', '做得好！')}</b><span>${L.summary.length ? T(`Here are the ${L.summary.length} things to remember.`, `以下 ${L.summary.length} 點要記住。`) : T('You finished the lesson.', '你完成了這一課。')}</span></div></div>
