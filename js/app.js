@@ -701,6 +701,9 @@ function chapterMastery(book, u, qs, text, ntextPre) {
   const lvNow = Math.max(1, Math.min(4, 2 + levelShift(book.id, u.id)));
   const lvTop = [4, 3, 2, 1].find((l) => done.some((q) => (q.level || 2) === l && good(q))) || 0;
   return {
+    // 15 Dec 2026 (Alicia): a fix-mistakes set on this chapter was finished today: whatever is still wrong waits for
+    // tomorrow (doing the same questions again tonight only repeats the miss), so the next step moves on
+    fixedToday: (local.sess || []).some((x) => x.t >= startOfToday() && !x.e && ['mistakes', 'retry', 'drill'].includes(x.k) && x.b === book.id && (!x.u || !x.u.length || x.u.includes(u.id))),
     pct, likely, earned, fading, strength, idle, canFade, stuck, weak, lessonDue, rested: (() => { // its test is over and no upcoming test has it: fading isn't pushed
       const T0 = startOfToday(), inT = (x) => x.b === book.id && (!(x.u && x.u.length) || x.u.includes(u.id)), L = local.sched || [];
       return L.some((x) => inT(x) && testDay(x) < T0) && !L.some((x) => inT(x) && testDay(x) >= T0); })(), cracked: fading >= 8, checkWeak: (() => { const k = (local.checks || {})[key]; return !!(k && k.sc < 0.8 && now - k.t < 2 * DAY); })(), gates, prac: pracPart, pracVol, pracAcc, pracLast, lastSetT, pracSince, setsN, lastPct: tests.length ? Math.round(100 * tests[tests.length - 1].r[0] / tests[tests.length - 1].r[1]) : null, capScore, capFrom, capped, pracSince, lastTestT: tests.length ? tests[tests.length - 1].t : 0, score, target: T, done: done.length, lvNow, lvTop, l3n, l4n, written, b4, b5, passes: passes.length, memTarget, hit: hit.size, firstPass: passes.length ? passes[0].t : 0, lastTest: tests.length ? tests[tests.length - 1].t : 0, nextDue: done.reduce((m, q) => Math.min(m, st(q).due || Infinity), Infinity), parts, uncovered: parts - hit.size,
@@ -782,14 +785,14 @@ function nextStep(c) {
   // 10 Dec 2026 (Philip): no quick checks. A chapter that slipped takes its next step; at the last stage that's another
   // mock exam, and the chapter follows the last two mocks (a weaker one brings it down honestly)
   if (c.lessonDue) return S('learn', `Lesson: ${t}, the key ideas step by step`, `上課：「${t}」的重點，一步一步`); // 11 Dec 2026 (Philip): like a tutor going over the concepts first
-  if ((c.open || 0) >= 3) return S('mistakes', `Fix ${c.open} mistakes in ${t}`, `改正「${t}」的 ${c.open} 條錯題`);
+  if ((c.open || 0) >= 3 && !c.fixedToday) return S('mistakes', `Fix ${c.open} mistakes in ${t}`, `改正「${t}」的 ${c.open} 條錯題`);
   if (!c.done) return S('practise', `Start ${t}: a first practice set`, `開始「${t}」：第一組練習`);
   // 10 Dec 2026 (Philip): three practice sets, then the chapter test (if 70%+ right); passing it proves the practice
   if (!(c.passes > 0) && (c.setsN != null ? c.setsN < 3 : (c.prac || 0) < 30)) return S('practise', `Practise more of ${t}`, `多練習「${t}」`);
   // a chapter test needs 80% to pass: under 70% right in practice it would almost surely fail, so get the scores up first
   if (((c.pracAcc != null && c.pracAcc > 0 && c.pracAcc < PRAC_GATE) || (!(c.passes > 0) && c.pracLast != null && c.pracLast < 0.6)) && (c.passes < 3 || !c.lastPass)) { const a = Math.round(100 * c.pracAcc);
     if (c.pracAcc >= PRAC_GATE) { const st = S('practise', `One more good practice set on ${t}, then its chapter test`, `「${t}」再做一組好的練習，然後做章節測驗`); st.cap = true; st.gate = true; return st; }
-    const st = (c.open || 0) >= 1 ? S('mistakes', `Fix your mistakes in ${t} and get to 70% (now ${a}%), then its chapter test`, `改正「${t}」的錯題，做到 70%（現在 ${a}%），然後做章節測驗`)
+    const st = (c.open || 0) >= 1 && !c.fixedToday ? S('mistakes', `Fix your mistakes in ${t} and get to 70% (now ${a}%), then its chapter test`, `改正「${t}」的錯題，做到 70%（現在 ${a}%），然後做章節測驗`)
       : S('practise', `Practise ${t} until you get 70% (now ${a}%), then its chapter test`, `練習「${t}」，直到做到 70%（現在 ${a}%），然後做章節測驗`);
     st.cap = true; st.gate = true; return st; }
   // 10 Dec 2026 (Philip): after a chapter test that wasn't passed, a tutor has the child practise before the retest
@@ -801,7 +804,7 @@ function nextStep(c) {
   if ((c.prac || 0) < 49.5) return S('practise', `Practise more of ${t} to top up its practice part`, `多練習「${t}」，補滿練習部分`);
   // 10 Dec 2026 (Philip): every step done but under 100% (each step is scored by marks, and the % follows real scores):
   // keep doing mock exams, aiming for full marks, until it reaches 100%. Open mistakes are fixed first.
-  if (c.pct < 100) { const st = (c.open || 0) >= 1 ? S('mistakes', `Fix your ${c.open} mistake${c.open > 1 ? 's' : ''} in ${t}, then aim for full marks (you're at ${c.pct}%)`, `改正「${t}」的 ${c.open} 條錯題，然後目標滿分（現在 ${c.pct}%）`)
+  if (c.pct < 100) { const st = (c.open || 0) >= 1 && !c.fixedToday ? S('mistakes', `Fix your ${c.open} mistake${c.open > 1 ? 's' : ''} in ${t}, then aim for full marks (you're at ${c.pct}%)`, `改正「${t}」的 ${c.open} 條錯題，然後目標滿分（現在 ${c.pct}%）`)
       : S('mixed', `Another mock exam with ${t}: aim for full marks (you're at ${c.pct}%)`, `再做一次包含「${t}」的模擬考試：目標滿分（現在 ${c.pct}%）`);
     st.cap = true; return st; }
   return c.due ? S('review', `Review ${c.due} question${c.due > 1 ? 's' : ''} in ${t}`, `溫習「${t}」的 ${c.due} 條題目`) : null;
@@ -13781,7 +13784,7 @@ async function resultMoment(sess, qs, pct, got, total) {
     ...(fgNew ? [['🔧', Z(`${fgNew} mistake${fgNew === 1 ? '' : 's'} fixed for good: still right days later, so ${fgNew === 1 ? 'it has' : 'they have'} really stuck.`, `${fgNew} 題錯題真正改正了：幾天後仍然答對，真的記住了。`)]] : [])];
   const dots = qs.map((q, k) => ((sess.got[k] || 0) >= marksOf(q) ? 'ok' : (sess.got[k] || 0) > 0 ? 'part' : 'no'));
   const subjPill = sess.book && sess.book.subject ? { name: subj(sess.book.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths'), col: subjectColour(sess.book.subject, sess.book.title) } : null;
-  const say = (o) => { pageNext(o.main === fix ? out : o.main, o.main === fix); return moment({ ...o, ...(o.hero === hero ? { dots, score: qs.some((q) => marksOf(q) > 1) ? [qs.reduce((a, q, k) => a + Math.min(marksOf(q), sess.got[k] || 0), 0), qs.reduce((a, q) => a + marksOf(q), 0), 1] : [right, qs.length], subjPill, ...(o.alt === seeAns ? { alt: false, link: seeAns } : {}), chips: (o.chips || []).filter((c) => c && c[0] !== 'ok' && c[0] !== 'miss' && c[0] !== 'fix') } : {}), ...(mastered.length ? { title: Z(`You mastered ${mastered[0]}! 🏆`, `你掌握了「${mastered[0]}」！🏆`), confetti: true, face: 'done' } : {}), sess, what, bars: (o.bars || []).map((b) => (wUnits.length === 1 && b.lab === what.name ? { ...b, lab: Z('Chapter progress', '這一章的進度') } : b)), lines: [...winLines, ...(o.lines || []), ...sml] }); };
+  const say = (o) => { pageNext(o.main === fix ? (fwdHome ? home : out) : o.main, o.main === fix && !fwdHome); /* 15 Dec 2026: after Review, the page offers the next step too */ return moment({ ...o, ...(o.hero === hero ? { dots, score: qs.some((q) => marksOf(q) > 1) ? [qs.reduce((a, q, k) => a + Math.min(marksOf(q), sess.got[k] || 0), 0), qs.reduce((a, q) => a + marksOf(q), 0), 1] : [right, qs.length], subjPill, ...(o.alt === seeAns ? { alt: false, link: seeAns } : {}), chips: (o.chips || []).filter((c) => c && c[0] !== 'ok' && c[0] !== 'miss' && c[0] !== 'fix') } : {}), ...(mastered.length ? { title: Z(`You mastered ${mastered[0]}! 🏆`, `你掌握了「${mastered[0]}」！🏆`), confetti: true, face: 'done' } : {}), sess, what, bars: (o.bars || []).map((b) => (wUnits.length === 1 && b.lab === what.name ? { ...b, lab: Z('Chapter progress', '這一章的進度') } : b)), lines: [...winLines, ...(o.lines || []), ...sml] }); };
   // the gain is celebrated here, so Today's step pop-up doesn't show the same chapter again
   { const P = local.impPrev, ids = qs.map((q) => qUnit(q.id)[1]); if (P && P.s && sess.book) { Object.values(P.s).forEach((x) => { if (x.b === sess.book.id && ids.includes(x.u)) x.shown = 1; }); saveLocal(); } }
   // No % gain this time: say exactly what moves this chapter next (and offer it), instead of a generic "keep going"
