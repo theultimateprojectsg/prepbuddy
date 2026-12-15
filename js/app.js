@@ -1657,7 +1657,9 @@ async function go(v) {
   if ((v.name === 'paper' || (v.name === 'pick' && v.mode === 'mock')) && !allow('mock')) return; // plan checks before leaving the screen
   { const f = { homework: 'homework', writing: 'writing', speaking: 'speaking', stars: 'stars' }[v.name]; if (f && locked(f) && !TOURING) return upsell(f, 'locked'); }
   // a screen's back button pointing at the screen we came from = a real step back
-  if (!navPopping && navStack.length >= 2 && navKey(navStack[navStack.length - 2]) === navKey(v) && !(history.state && history.state.session)) { try { navLeaving = true; history.back(); return; } catch (e) { navLeaving = false; } }
+  // 15 Dec 2026 (Alicia: tapping Today went back through old screens): a tab tap always goes straight to that tab
+  if (!v.fromTab && !navPopping && navStack.length >= 2 && navKey(navStack[navStack.length - 2]) === navKey(v) && !(history.state && history.state.session)) { try { navLeaving = true; history.back(); return; } catch (e) { navLeaving = false; } }
+  if (v.fromTab) { v = { ...v }; delete v.fromTab; }
   navPush(v);
   view = v;
   track('screen:' + v.name);
@@ -7282,7 +7284,7 @@ function renderTabs(active = tabNow) {
       if (!(await confirmLeave(leaveText(q.dataset.kind, true)))) return;
       if (q.dataset.kind === 'practice' && S && S.qs) { saveOpenAnswer(); if (S.qs.some((_, k) => S.got[k] !== undefined && S.got[k] !== null)) return endEarly(); }
     }
-    go({ name: b.dataset.tabgo });
+    go({ name: b.dataset.tabgo, fromTab: 1 });
   }));
 }
 // The menu shows on every screen except timed papers (mock exams, chapter tests, mini mocks), which get the
