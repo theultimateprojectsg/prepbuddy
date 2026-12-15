@@ -920,7 +920,7 @@ function testPlanSheet2(p, chs) {
   const Z = (en, zh) => (LANG === 'zh' ? zh : en), book = p.book, fmt = (t) => new Date(t).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' });
   const test = dayStart(testDay(p.x)), rd = readyDateOf(p), T = renderHome.cal && renderHome.cal.tests.find((y) => y.q.x.id === p.x.id);
   const mins = T && T.mins ? Math.max(5, Math.round(T.mins / 5) * 5) : 0, rev = dayStart() >= rd, allDone = chs.length && chs.every((c) => (c.pct || 0) >= 100);
-  const cs = (local.paceSt || {})[p.x.id], st = allDone ? 'ready' : rev && !(T && T.mode === 'catchup') ? 'rev' : (cs && cs.st === 'behind') || (T && T.mode === 'catchup') ? 'catch' : cs && cs.st === 'new' ? 'new' : 'ok';
+  const cs = (local.paceSt || {})[p.x.id], st = allDone ? 'ready' : rev && !(T && T.mode === 'catchup') ? 'rev' : (cs && cs.st === 'behind') || (T && T.mode === 'catchup') ? 'catch' : 'ok'; /* 15 Dec 2026 (Alicia): same pill as the test card (Not started only when behind with nothing done, below) */
   // 15 Dec 2026 (Philip): match the test card: nothing done yet is "Not started", not "Behind"; 85%+ in the last week is "Nearly there"
   const lft0 = Math.round((test - dayStart()) / DAY), st2 = st === 'catch' && !((p.ready || 0) > 0) ? 'new' : st, near = st2 === 'catch' && lft0 <= 7 && (p.ready || 0) >= 85;
   const verdict = st === 'ready' ? Z('All chapters at 100%! 🎉', '每一章都 100%！🎉')
