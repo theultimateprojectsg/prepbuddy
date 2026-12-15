@@ -4686,8 +4686,8 @@ ${nxt}
         : P.none || P.fresh ? Z(`Aim: ready by ${P.goalD}`, `目標：${P.goalD} 前準備好`)
         : P.late && P.late > q.left ? `<em class="tc8-late">${Z('At this pace: not ready in time', '照這個進度：考試前未準備好')}</em>`
         : Z(`At this pace: ready by ${rdBy}`, `照這個進度：${rdBy} 準備好`);
-      const head8 = `<div class="tqc-h tc10-h">${calTile(testDay(q.x), 'lg')}<span class="tqc-t"><b data-raw>${esc(q.x.name)}</b><small>${paceL}</small>
-        <span class="tc10-rd"><span class="tc8-pc"><b>${pc}%</b> ${Z('ready', '準備好')}</span><button class="tc8-pill ${ST[0]}" data-stwhy="${ST[2]}" data-aim="${esc(rdBy || '')}">${ST[1]} <i aria-hidden="true">ⓘ</i></button></span><i class="tc8-bar"><b style="width:${P.st === 'ready' ? 100 : pc}%;background:${ragColour(P.st === 'ready' ? 100 : pc)}"></b></i></span></div>`;
+      const head8 = `<div class="tqc-h tc10-h tc11"><span class="tc11-top">${calTile(testDay(q.x), 'lg')}<span class="tqc-t"><b data-raw>${esc(q.x.name)}</b><small>${paceL}</small></span></span>
+        <span class="tc11-rdw"><span class="tc10-rd"><span class="tc8-pc"><b>${pc}%</b> ${Z('ready', '準備好')}</span><button class="tc8-pill ${ST[0]}" data-stwhy="${ST[2]}" data-aim="${esc(rdBy || '')}">${ST[1]} <i aria-hidden="true">ⓘ</i></button></span><i class="tc8-bar"><b style="width:${P.st === 'ready' ? 100 : pc}%;background:${ragColour(P.st === 'ready' ? 100 : pc)}"></b></i></span></div>`;
       return `<div class="tqc tc8 open" data-tqc="${esc(q.x.id)}">${head8}${icons}<div class="tqc-b">${body}</div></div>`; };
     // 15 Dec 2026 (Philip): adding a test is a + in the card's top right corner (a small menu: test or dictation)
     MOD.coming = modBox('coming', Z('My upcoming tests', '我即將來臨的測驗'), `${up.map(tk).join('')}${up.length ? '' : `<p class="tqm-addp">${Z('No tests coming up. Tap + to add a test or dictation, and Buddy plans each day until it.', '暫時沒有測驗。按 + 加入測驗或默書，Buddy 會安排每天的溫習。')}</p>`}`,
