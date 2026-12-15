@@ -34,9 +34,9 @@ FORMAT (the app lays these out; write ONLY these labelled lines, each label at t
 KEY: the one idea they must get, in one short sentence. **Bold** the most important words.
 PICTURE: one short everyday comparison or concrete example that makes it click (1-2 sentences). For a calculation, write STEPS: instead, then one step per line starting "- ".
 WHY: only if their answer was wrong or they asked why: one sentence on exactly where their thinking went wrong. Leave this line out otherwise.
-CHECK: one short new question to check they understood (not the practice question again, and not answerable by copying a sentence above).
-RIGHT: the right answer to CHECK, a few words.
-WRONG: one tempting wrong answer to CHECK, a few words, the same length as RIGHT.
+CHECK: one short new question to check they understood (not the practice question again, and not answerable by copying a sentence above). The question only: do NOT list options or letters; the app shows the two answers as buttons.
+RIGHT: the right answer to CHECK, a few words, no letter.
+WRONG: one tempting wrong answer to CHECK, a few words, no letter, about the same length as RIGHT.
 If they asked something that isn't about this question, write only KEY: with your short answer.`;
 const TURN_BEFORE = `
 FORMAT (the app lays these out; write ONLY these labelled lines, each label at the start of a line, no other text, no greeting):
