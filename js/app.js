@@ -4723,7 +4723,7 @@ ${nxt}
       // 15 Dec 2026 (Philip: "they do the same thing, they should look the same"): each subject reads like the test card —
       // subject and chapters; "N% mastered" over its bar; the Up next block with the same chips and a yellow Continue
       // 15 Dec 2026 (Alicia): one compact row — subject, its bar, the % at the end
-      const head = `<div class="sm11-h"><span class="rc-subj" style="background:${subjectColour(b.subject, b.title)}">${esc(sn)}</span><i class="tc8-bar sm11-bar" title="${Z(`${B.n} chapters`, `${B.n} 章`)}"><b style="width:${B.pct}%"></b></i><b class="sm11-pc">${B.pct}%</b></div>`;
+      const head = `<div class="sm11-h"><span class="rc-subj" style="background:${subjectColour(b.subject, b.title)}">${esc(sn)}</span><i class="tc8-bar sm11-bar" title="${Z(`${B.n} chapters`, `${B.n} 章`)}"><b style="width:${B.pct}%;background-size:${B.pct ? Math.round(10000 / B.pct) : 100}% 100%"></b></i><b class="sm11-pc">${B.pct}%</b></div>`;
       if (!B.best) return `<div class="sm6-bk">${head}<small class="sm6-next">${Z('Everything that can move today has moved. 🎉', '今天能進步的都完成了 🎉')}</small></div>`;
       const KN = { learn: ['📖', Z('Lesson', '課堂')], practise: ['✏️', Z('Practice', '練習')], test: ['📝', Z('Chapter test', '章節測驗')], mistakes: ['🔧', Z('Fix mistakes', '改正錯題')], mixed: ['🏆', Z('Mock exam', '模擬考試')], check: ['⚡', Z('Quick check', '快速檢查')], review: ['🔁', Z('Review', '溫習')] }[B.best.step.kind] || ['✏️', Z('Practice', '練習')];
       let mins = 12, ms = 1; try { const x = task({ b, c: B.best.c, st: B.best.step }); mins = jobMin(x); ms = maxStars(x); } catch (e) {}
