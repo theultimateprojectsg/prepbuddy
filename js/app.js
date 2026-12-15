@@ -11655,8 +11655,11 @@ async function testWizard(mode = 'test') {
     } else if (st.step === 'chs') {
       const b = chosen();
       if (!Object.keys(pcts).length) { try { (await bookMastery(b)).chapters.forEach((c) => { pcts[c.unit.id] = c.done ? c.pct : null; }); } catch (e) { /* no % */ } }
-      body = `<h2 class="tw-q">${PT('Which chapters are in it?', '測驗考哪幾章？')}</h2><p class="tw-sub">${PT('Tap to tick. Buddy plans only these.', '按一下選擇，Buddy 只會安排這幾章。')}</p>
-        <div class="tw-chs">${b.units.map((u) => { const p = pcts[u.id]; return `<button class="tw-ch ${st.u.has(u.id) ? 'on' : ''}" data-twu="${esc(u.id)}"><span class="tw-box" aria-hidden="true">${st.u.has(u.id) ? '✓' : ''}</span><span class="tw-cn" data-raw>${esc(cleanUnitTitle(u.title))}</span><em>${p == null ? PT('Not started', '未開始') : p + '%'}</em></button>`; }).join('')}</div>`;
+      // 16 Dec 2026 (Alicia): short rows: the unit in the subject's colour over the chapter name, a small % pill; Select all
+      const col = coverColour(b), all = b.units.every((u) => st.u.has(u.id));
+      body = `<h2 class="tw-q">${PT('Which chapters are in it?', '測驗考哪幾章？')}</h2><div class="tw-subr"><p class="tw-sub">${PT('Buddy plans only the ones you tick.', 'Buddy 只會安排你選的章節。')}</p><button class="tw-all" data-twall>${all ? PT('Clear all', '全部取消') : PT('Select all', '全選')}</button></div>
+        <div class="tw-chs">${b.units.map((u) => { const p = pcts[u.id], full = shortTitle(u.title, true), m = full.match(/^(.*?)\s*·\s*(.*)$/);
+          return `<button class="tw-ch ${st.u.has(u.id) ? 'on' : ''}" data-twu="${esc(u.id)}"><span class="tw-box" aria-hidden="true">${st.u.has(u.id) ? '✓' : ''}</span><span class="tw-cn">${m ? `<small style="color:${col}">${esc(m[1])}</small>` : ''}<b data-raw>${esc(m ? m[2] : full)}</b></span><em class="tw-pc ${p == null ? 'n' : ''}" ${p == null ? '' : `style="color:${ragColour(p)}"`}>${p == null ? PT('New', '未開始') : p + '%'}</em></button>`; }).join('')}</div>`;
     } else {
       if (!st.named) st.name = autoName();
       const b = chosen(), f = st.date ? new Date(st.date + 'T00:00:00').toLocaleDateString(LOCALE(), { weekday: 'long', day: 'numeric', month: 'long' }) : '';
@@ -11689,6 +11692,7 @@ async function testWizard(mode = 'test') {
     box.querySelectorAll('[data-twdate]').forEach((e) => (e.onclick = () => { st.date = e.dataset.twdate; draw(); }));
     if ($('#twDate')) $('#twDate').onchange = (e) => { st.date = e.target.value && testLeft({ date: e.target.value }) >= 0 ? e.target.value : ''; const n = $('#twNext'); if (n) n.disabled = !((st.b || st.subj || st.kind === 'dict') && st.date); };
     box.querySelectorAll('[data-twu]').forEach((e) => (e.onclick = () => { const id = e.dataset.twu; st.u.has(id) ? st.u.delete(id) : st.u.add(id); draw(); }));
+    { const a = box.querySelector('[data-twall]'); if (a) a.onclick = () => { const b = chosen(), all = b.units.every((u) => st.u.has(u.id)); b.units.forEach((u) => (all ? st.u.delete(u.id) : st.u.add(u.id))); draw(); }; }
     if ($('#twNext')) $('#twNext').onclick = next;
     if ($('#twAll')) $('#twAll').onclick = () => { st.u = new Set(); next(); };
     if ($('#twName')) $('#twName').oninput = (e) => { st.name = e.target.value; st.named = true; };
