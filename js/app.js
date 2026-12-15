@@ -6624,7 +6624,14 @@ function devFinish(rate, perUnit = null) { // perUnit: { unitId: rate } (testing
   S.i = n - 1; S.target = n; S.generating = false; S.phase = 'revealed';
   renderSummary();
 }
-document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-devpass]'); if (b) { e.preventDefault(); devFinish(+b.dataset.devpass); } });
+document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-devpass]'); if (b) { e.preventDefault(); if (S && S.mode === 'lesson') devFinishLesson(+b.dataset.devpass); else devFinish(+b.dataset.devpass); } });
+// DEV (restored 15 Dec 2026): finish a lesson with that share of its quick checks right (the rest wrong), then its "Lesson done" page
+function devFinishLesson(rate) {
+  if (!DEV || !S || S.mode !== 'lesson') return;
+  const ix = S.qs.map((q, i) => (q.retry ? -1 : i)).filter((i) => i >= 0), nRight = Math.round((rate / 100) * ix.length);
+  ix.forEach((i, k) => { const q = S.qs[i]; S.answers[i] = k < nRight ? q.correct_option : (['A', 'B', 'C', 'D'].find((o) => o !== q.correct_option) || 'B'); });
+  S.i = S.qs.length - 1; renderSummary();
+}
 function devAnsHTML(q, revealed) {
   if (!showAns() || revealed) return '';
   const body = choiceType(q) ? `Answer: <b>${esc(q.correct_option || '?')}</b>${(q.options || [])['ABCD'.indexOf(q.correct_option)] ? ` · ${esc((q.options || [])['ABCD'.indexOf(q.correct_option)])}` : ''}`
@@ -12727,7 +12734,7 @@ function renderQuestion() {
   $app.innerHTML = header() + `
   <main class="stack g18 qpaper" style="flex:1;padding:14px 20px 20px">
     ${viewBarHTML()}${examNavHTML()}${qKindBar()}${qWhere(q)}<div class="chips">${S.mode === 'dse' ? `<span class="chip sec">${S.i < S.sectionA ? 'Section A' : 'Section B'}</span>` : ''}<span class="chip" title="${esc(LEVEL[q.level] || '')}">${LANG === 'zh' ? '程度' : 'Level'} ${q.level}<span class="hide-sm"> · ${LEVEL[q.level]}</span></span><span class="chip grey">${q.passage ? PT('Reading', '閱讀') : q.layout ? ({ match: PT('Matching', '配對'), order: PT('Put in order', '排序'), select: PT('Tap all that fit', '選出所有'), sort: PT('Sort into groups', '分類') }[q.layout] || '') : isPrimaryKid() && LANG !== 'zh' ? { mcq: 'Pick one', graph: 'Pick one', short: 'Short answer', structured: 'Long answer', essay: 'Writing' }[q.type] || TYPE[q.type] : TYPE[q.type]} · ${marksOf(q)} mark${marksOf(q) > 1 ? 's' : ''}</span>${readAloudOn() ? `<button class="chip say" id="sayq" aria-label="${LANG === 'zh' ? '讀出題目' : 'Read the question to me'}" title="${LANG === 'zh' ? '讀出題目' : 'Read the question to me'}">🔊</button>` : ''}${S.review ? '<span class="chip grey">Review</span>' : ''}${q.recap ? '<span class="chip recap" title="Done before. A quick recap while the next new question is checked">Quick recap</span>' : ''}</div>
-    ${showPass() && S.mode !== 'lesson' ? `<div class="dev-pass"><span>DEV · finish at</span>${[60, 80, 100].map((r) => `<button type="button" data-devpass="${r}">${r}%</button>`).join('')}</div>` : ''}${q.lead || ''}${devAnsHTML(q, S.phase === 'revealed')}${body.main}
+    ${showPass() ? `<div class="dev-pass"><span>${S.mode === 'lesson' ? 'DEV · checks right' : 'DEV · finish at'}</span>${[60, 80, 100].map((r) => `<button type="button" data-devpass="${r}">${r}%</button>`).join('')}</div>` : ''}${q.lead || ''}${devAnsHTML(q, S.phase === 'revealed')}${body.main}
     ${preTutorOK(q) && !preTutorInSide(q) ? (tutorFolded(q) ? tutorCTA(LANG === 'zh' ? '不明白？問 Buddy' : 'Stuck? Ask Buddy') : preTutorHTML(q)) : ''}
   </main>
   ${body.footer}${/class="sheet/.test(body.footer) ? '' : qSide(q)}`;
