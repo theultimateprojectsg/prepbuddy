@@ -4551,13 +4551,21 @@ async function renderHome() {
             <button class="tc9-go" data-tqnext="${id}">${Z('Continue preparing me', '繼續幫我準備')} →</button></div></div>`; })()
         : `<div class="tc8-sec tc8-nx"><small>${Z('Up next', '下一步')}</small><span>${Z('Everything that can move today has moved. Come back tomorrow!', '今天能進步的都完成了，明天再來！')}</span></div>`;
       // 15 Dec 2026: readiness folded into one line under the header (bar, then status · % · goal | chapters)
-      const body = `<div class="tc8-sec tc8-rd"><div class="tc8-row"><span class="tc8-pc"><b>${pc}%</b> ${Z('ready', '準備好')}</span><span class="tc8-pill ${ST[0]}">${ST[1]}</span></div><i class="tc8-bar"><b style="width:${P.st === 'ready' ? 100 : pc}%"></b></i>
-          <div class="tc8-row"><span class="tc8-aim">${P.st === 'ready' ? Z('Every chapter done', '每一章都完成了') : Z(`Aim: ready by ${P.goalD}`, `目標：${P.goalD} 前準備好`)}</span>${chs.length ? `<button class="tc8-lnk" data-tc8ch="${id}">${Z(`${chs.length} chapter${chs.length > 1 ? 's' : ''}`, `${chs.length} 章`)} ›</button>` : ''}</div>
+      const fc0 = locked('forecast') ? null : planForecast(q.ready, T0.chs || [], q.left), fc = fc0 == null ? null : Math.round(fc0 * calibration().f);
+      const body = `<div class="tc8-sec tc8-rd">
+          <div class="tc8-row tc10-x"><span class="tc10-em">🎯 ${Z('Expected mark', '預計分數')} ${fc == null ? `<i>${Z('after 3 days', '練習 3 天後顯示')}</i>` : `<b>${fc}%</b>`}</span>${chs.length ? `<button class="tc8-lnk" data-tc8ch="${id}">${Z(`${chs.length} chapter${chs.length > 1 ? 's' : ''}`, `${chs.length} 章`)} ›</button>` : ''}</div>
           ${chs.length ? `<div class="tc8-chs" hidden>${chs.map((c) => `<div class="tc7-ch"><span data-raw>${esc(shortTitle(c.unit.title, true))}</span><i><b style="width:${Math.max(2, Math.round(c.pct || 0))}%"></b></i><b>${Math.round(c.pct || 0)}%</b></div>`).join('')}</div>` : ''}</div>
 ${nxt}
         <div class="tc8-sec tc8-tsec"><div class="tc8-tools">${tool('📖', Z('Notes', '筆記'), `data-ttool="notes|${id}"`)}${tool('🃏', Z('Flashcards', '閃卡'), `data-ttool="cards|${id}"`)}${tool('⏱️', Z('Mock exam', '模擬考試'), `data-mmgo="${esc(q.book.id)}|${esc((q.units || []).map((u) => u.id).join(','))}"`)}${tool('✏️', Z('Practice', '練習'), `data-ttool="prac|${id}"`)}${tool('🎯', Z('Weak spots', '弱點'), `data-ttool="weak|${id}"`)}${tool('📄', Z('Exam sheet', '考前筆記'), `data-xsheet="${id}"`)}</div></div>`;
       // 15 Dec 2026 (Philip): the test date is the highlight (a calendar tile); "in 16 days" sits under the name
-      const head8 = `<button class="tqc-h" data-tqopen="${esc(q.x.id)}">${calTile(testDay(q.x), 'lg')}<span class="tqc-t"><b data-raw>${esc(q.x.name)}</b><small class="${q.left <= 7 ? 'tc8-soon' : ''}">${q.left === 0 ? Z('Today', '今天') : q.left === 1 ? Z('Tomorrow', '明天') : Z(`In ${q.left} days`, `${q.left} 天後`)}</small></span></button>`;
+      // 15 Dec 2026 (Philip): the date tile on the left; beside it the name, the pace date, and how ready with the bar.
+      // "In 16 days" is gone (the tile already says when); the expected mark sits under the header.
+      const paceL = P.st === 'ready' ? Z('Ready for the test ✓', '已準備好應考 ✓')
+        : P.none || P.fresh ? Z(`Aim: ready by ${P.goalD}`, `目標：${P.goalD} 前準備好`)
+        : P.late && P.late > q.left ? `<em class="tc8-late">${Z('At this pace: not ready in time', '照這個進度：考試前未準備好')}</em>`
+        : Z(`At this pace: ready by ${rdBy}`, `照這個進度：${rdBy} 準備好`);
+      const head8 = `<button class="tqc-h tc10-h" data-tqopen="${esc(q.x.id)}">${calTile(testDay(q.x), 'lg')}<span class="tqc-t"><b data-raw>${esc(q.x.name)}</b><small>${paceL}</small>
+        <span class="tc10-rd"><span class="tc8-pc"><b>${pc}%</b> ${Z('ready', '準備好')}</span><span class="tc8-pill ${ST[0]}">${ST[1]}</span></span><i class="tc8-bar"><b style="width:${P.st === 'ready' ? 100 : pc}%"></b></i></span></button>`;
       return `<div class="tqc tc8 ${q.x.id === openId ? 'open' : ''}" data-tqc="${esc(q.x.id)}">${head8}${icons}<div class="tqc-b">${body}</div></div>`; };
     // 15 Dec 2026 (Philip): adding a test is a + in the card's top right corner (a small menu: test or dictation)
     MOD.coming = modBox('coming', Z('Coming up', '快將來臨'), `${up.map(tk).join('')}${up.length ? '' : `<p class="tqm-addp">${Z('No tests coming up. Tap + to add a test or dictation, and Buddy plans each day until it.', '暫時沒有測驗。按 + 加入測驗或默書，Buddy 會安排每天的溫習。')}</p>`}`,
