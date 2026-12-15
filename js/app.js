@@ -13682,8 +13682,11 @@ function endEarly() {
   renderSummary();
 }
 // Go through it (15 Dec 2026): Buddy's explanation sits right under "Not quite", the panel starts at the top
-function walkTidy() { if (!S || !S.walk) return; const sh = document.querySelector('.sheet'), tu = document.getElementById('tutor'), head = sh && (sh.querySelector('.fbq') || sh.querySelector('.fbhead'));
-  if (sh && tu && head && tu.previousElementSibling !== head) head.after(tu);
+function walkTidy() { if (!S || !S.walk) return; const sh = document.querySelector('.sheet'), i0 = S.i;
+  const ab = sh && sh.querySelector('.fbask');
+  if (ab && !ab.dataset.walk) { ab.dataset.walk = '1'; const sp = ab.querySelector('span'); if (sp) sp.textContent = PT('I still don’t understand', '我還是不明白');
+    ab.addEventListener('click', () => setTimeout(() => { if (!S || S.i !== i0) return; const c = chatOf(); if (c.msgs.length || c.busy) return;
+      const ch = document.querySelector('#tutor [data-chip="why"]') || document.querySelector('#tutor [data-chip="steps"]'); if (ch) ch.click(); }, 60)); }
   if (sh) sh.scrollTop = 0; window.scrollTo(0, 0); }
 function bindCommon(q) {
   document.body.classList.toggle('walking', !!S.walk);
@@ -13706,12 +13709,8 @@ function bindCommon(q) {
   if (S.walk) { const W = S.walk;
     document.getElementById('quit').onclick = () => { S = null; W.out.run(); };
     if (n && S.i >= S.target - 1) { n.textContent = W.next ? W.next.label : PT('Done', '完成'); n.onclick = () => { S = null; (W.next || W.out).run(); }; } }
-  // 15 Dec 2026 (Alicia): Buddy's step-by-step explanation is already open on each missed question (no tap needed)
-  if (S.walk && S.phase === 'revealed') { const c = chatOf();
-    if (!c.msgs.length && !c.busy && !c.auto) { c.auto = true; const i0 = S.i;
-      setTimeout(() => { if (!S || !S.walk || S.i !== i0) return; const ab = document.querySelector('.sheet .fbask') || document.getElementById('tutorOpen'); if (ab) ab.click();
-        const ch = document.querySelector('#tutor [data-chip="why"]') || document.querySelector('#tutor [data-chip="steps"]'); if (ch) ch.click(); walkTidy(); }, 350); }
-    else setTimeout(walkTidy, 350); }
+  // 15 Dec 2026 (Alicia): the book's explanation first; "I still don't understand" asks Buddy (one tap, Buddy answers straight away)
+  if (S.walk && S.phase === 'revealed') setTimeout(walkTidy, 300);
 }
 
 function advance() {
