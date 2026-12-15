@@ -4886,7 +4886,13 @@ ${nxt}
         <div class="sm14-leg"><span>${esc(shortTitle(chs[0].unit.title).replace(/\s*·.*$/, ''))}</span><span>${Z(`${chs.length} chapters`, `${chs.length} 章`)}</span><span>${esc(shortTitle(chs[chs.length - 1].unit.title).replace(/\s*·.*$/, ''))}</span></div>` : '';
       const stats = `<div class="sm14-stats"><span><b>${mastered} / ${chs.length}</b><small>${Z('chapters mastered', '章已掌握')}</small></span><span class="${mist ? 'warn' : ''}"><b>${mist}</b><small>${Z(mist === 1 ? 'mistake to fix' : 'mistakes to fix', '題錯題要改')}</small></span><span><b>${ago == null ? '–' : ago === 0 ? Z('Today', '今天') : ago === 1 ? Z('1 day', '1 天') : Z(`${ago} days`, `${ago} 天`)}</b><small>${ago == null ? Z('not started yet', '未開始') : ago === 0 ? Z('last practised', '最近練習') : Z('since practice', '沒有練習')}</small></span></div>`;
       const head = `<div class="sm11-h sm14-h"><span class="rc-subj" style="background:${col}">${esc(sn)}</span><span class="sm14-pc"><b>${B.pct}%</b> ${Z('mastered', '已掌握')}</span>${b.units.length > 1 ? `<button class="sm11-gear" data-clspick="${esc(b.id)}" aria-label="${Z('Which chapter is your class on?', '班上現在教哪一章？')}" title="${Z('Which chapter is your class on?', '班上現在教哪一章？')}">${menuIcon('settings', false, 18)}</button>` : ''}</div>${strip}`; // 15 Dec 2026 (Alicia): the strip says enough; no number boxes
-      if (!B.best) return `<div class="sm6-bk">${head}<small class="sm6-next">${Z('Everything that can move today has moved. 🎉', '今天能進步的都完成了 🎉')}</small></div>`;
+      // 15 Dec 2026 (Alicia): nothing left today in this subject: say what's waiting and when
+      if (!B.best) { const lab = (c) => esc(shortTitle(c.unit.title).replace(/\s*·.*$/, '')), tm = chs.filter((c) => testBlocked(c)), all = chs.length && chs.every((c) => c.pct >= 100);
+        const ls = (a) => a.length <= 2 ? a.map(lab).join(Z(' and ', '和')) : `${a.slice(0, -1).map(lab).join(', ')}${Z(' and ', '和')}${lab(a[a.length - 1])}`;
+        const msg = all ? Z('Every chapter mastered! Short reviews keep it fresh.', '所有章節已掌握！做些溫習保持記憶。')
+          : tm.length ? Z(`Tomorrow: chapter test${tm.length > 1 ? 's' : ''} for ${ls(tm)}. A new chapter starts once one is through its tests.`, `明天：${ls(tm)} 的章節測驗。完成測驗後會開始新的一章。`)
+          : Z('Come back tomorrow for the next step.', '明天再來做下一步。');
+        return `<div class="sm6-bk sm12">${head}<div class="sm14-done"><span aria-hidden="true">🎉</span><div><b>${Z('Done for today!', '今天完成了！')}</b><small>${msg}</small></div></div></div>`; }
       const KN = { learn: ['📖', Z('Lesson', '課堂')], practise: ['✏️', Z('Practice', '練習')], test: ['📝', Z('Chapter test', '章節測驗')], mistakes: ['🔧', Z('Fix mistakes', '改正錯題')], mixed: ['🏆', Z('Mock exam', '模擬考試')], check: ['⚡', Z('Quick check', '快速檢查')], review: ['🔁', Z('Review', '溫習')] }[B.best.step.kind] || ['✏️', Z('Practice', '練習')];
       let mins = 12, ms = 1; try { const x = task({ b, c: B.best.c, st: B.best.step }); mins = jobMin(x); ms = maxStars(x); } catch (e) {}
       // 15 Dec 2026 (Alicia): one white card; Up next with the chapter and its chips, a small Go on the right
@@ -4924,7 +4930,7 @@ ${nxt}
     if (k === 'prac') return startUnits(book, units, sessionSize());
     if (k === 'weak') { const w = t.chs.slice().sort((a, z) => a.pct - z.pct).slice(0, 2).map((c) => c.unit); if (w.length) startUnits(book, w, sessionSize()); } }));
   document.querySelectorAll('[data-xsheet]').forEach((b) => (b.onclick = () => openExamSheet(b.dataset.xsheet)));
-  $app.querySelectorAll('[data-smclose]').forEach((b) => (b.onclick = async () => { const bk = (await getBooks()).find((x) => x.id === b.dataset.smclose); if (!bk) return; const B = await bookCloser(bk); if (B.best) { track('closer'); boostSession(bk, B.best.c, B.best.step, false, null, { b: bk.id, ids: null }); } })); // 15 Dec 2026 (Alicia): Next after a set stays in this subject
+  $app.querySelectorAll('[data-smclose]').forEach((b) => (b.onclick = async () => { const bk = (await getBooks()).find((x) => x.id === b.dataset.smclose); if (!bk) return; const B = await bookCloser(bk); if (B.best) { track('closer'); boostSession(bk, B.best.c, B.best.step, false, null, { b: bk.id, ids: null, home: 1 }); } })); // 15 Dec 2026 (Alicia): Next after a set stays in this subject
   { const pl = document.getElementById('tdPlus'); if (pl) pl.onclick = (e) => { e.stopPropagation(); // 15 Dec 2026 (Philip): a choice of two tiles, never a text menu
       const w = document.createElement('div'); w.className = 'cdlg-wrap';
       w.innerHTML = `<div class="cdlg un3 add9" role="dialog" aria-modal="true" aria-labelledby="add9t"><div class="add9-h"><b id="add9t">${Z('What’s coming up?', '有甚麼測驗？')}</b><button class="un-x" aria-label="${Z('Close', '關閉')}">✕</button></div>
@@ -10966,7 +10972,7 @@ function streakInfo(has, t0 = startOfToday()) {
   return { n, rests };
 }
 function newSession(props) {
-  const sess = Object.assign({ from: view && view.name, sharpen: Date.now() - sharpenAt < 60000, sharpenKey: Date.now() - sharpenAt < 60000 ? sharpenKey : '', boost: Date.now() - boostAt < 60000, boostTest: boostTest && Date.now() - boostTest.at < 60000 ? boostTest.id : null, boostScope: boostScope && Date.now() - boostScope.at < 60000 ? { b: boostScope.b, ids: boostScope.ids || null } : null, at: Date.now(), i: 0, answers: [], got: [], ticks: {}, marks: {}, phase: 'answer', review: false, deadline: null, waiting: false, generating: false, error: null }, props);
+  const sess = Object.assign({ from: view && view.name, sharpen: Date.now() - sharpenAt < 60000, sharpenKey: Date.now() - sharpenAt < 60000 ? sharpenKey : '', boost: Date.now() - boostAt < 60000, boostTest: boostTest && Date.now() - boostTest.at < 60000 ? boostTest.id : null, boostScope: boostScope && Date.now() - boostScope.at < 60000 ? { b: boostScope.b, ids: boostScope.ids || null, ...(boostScope.home ? { home: 1 } : {}) } : null, at: Date.now(), i: 0, answers: [], got: [], ticks: {}, marks: {}, phase: 'answer', review: false, deadline: null, waiting: false, generating: false, error: null }, props);
   snapPre(sess);
   try { sess.preMk = mistakeCount(); } catch (e) {}
   return sess;
@@ -14005,7 +14011,7 @@ async function resultMoment(sess, qs, pct, got, total) {
       const t = sess.boostTest ? await testCtx(sess.boostTest).catch(() => null) : null, tp = t && testPick(t);
       const sp = sess.boostScope ? await scopePick(sess.boostScope).catch(() => null) : null;
       if (sp) { nextPk = { u: sp.c.unit.id, k: sp.st.kind }; prefetchLesson(sp.book, sp.c, sp.st); const nm = scopeName(sp.book, sess.boostScope.ids), shortNm = nm.length <= 24 && nm !== sp.book.title; home = { label: resNextLabel(sp), run: () => runScopeNext(sess.boostScope) }; }
-      else if (sess.boostScope && sess.from !== 'home') { const bk = sess.book; home = { label: Z('Back to the book', '返回課本'), run: () => go(bk ? { name: 'book', bookId: bk.id } : { name: 'books' }) }; }
+      else if (sess.boostScope && sess.from !== 'home' && !sess.boostScope.home) { const bk = sess.book; home = { label: Z('Back to the book', '返回課本'), run: () => go(bk ? { name: 'book', bookId: bk.id } : { name: 'books' }) }; }
       else if (tp) { nextPk = { u: tp.c.unit.id, k: tp.st.kind }; prefetchLesson(t.p.book, tp.c, tp.st); home = { label: resNextLabel(tp), run: () => runTestNext(sess.boostTest) }; }
       else { const nx = await closerPick().catch(() => null);
         if (nx) { nextPk = { u: nx.c.unit.id, k: nx.step.kind }; prefetchLesson(nx.book, nx.c, nx.step); }
