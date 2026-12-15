@@ -3169,6 +3169,12 @@ function getLesson(book, unit, fresh) {
   p.catch(() => lessonJobs.delete(key));
   return p;
 }
+// 15 Dec 2026 (Alicia): a lesson that's Up next is written quietly in the background, so it's ready when it's tapped.
+// Once per chapter per session (a failure isn't retried until the app is opened again); library lessons cost nothing.
+const lessonPre = new Set();
+function prefetchLesson(book, c, st) { try { if (!book || !c || !st || st.kind !== 'learn' || !navigator.onLine) return;
+  const k = `${book.id}:${c.unit.id}`; if (lessonPre.has(k)) return; lessonPre.add(k);
+  setTimeout(() => getLesson(book, c.unit).catch(() => {}), 1500); } catch (e) {} }
 // Starter-book extras in a chapter's text: a "Key words" list ("- word: meaning") and a "Your task" writing task.
 function unitExtras(text) {
   const t = String(text || '').replace(/\r/g, '');
@@ -4621,7 +4627,7 @@ async function renderHome() {
   const paces = {};
   for (const q of (tests.steps || []).filter((q) => q.left >= 0).sort((a, z) => a.left - z.left).slice(0, 3)) { try { paces[q.x.id] = await paceOf(q); } catch (e) {} }
   const nextOf = {}; // 14 Dec 2026 (Philip): the test card says what's next, above Continue preparing me
-  for (const q of (tests.steps || []).filter((q) => q.left >= 0 && q.book)) { try { const t = await testCtx(q.x.id), pk = t && testPick(t); if (pk) nextOf[q.x.id] = pk; } catch (e) {} }
+  for (const q of (tests.steps || []).filter((q) => q.left >= 0 && q.book)) { try { const t = await testCtx(q.x.id), pk = t && testPick(t); if (pk) { nextOf[q.x.id] = pk; prefetchLesson(q.book, pk.c, pk.st); } } catch (e) {} }
   local.paceSt = Object.fromEntries(Object.entries(paces).filter(([, P]) => P).map(([id, P]) => [id, { st: P.st, need: P.need }])); // for the parent link's Today tab
   // 9 Dec 2026: the tutor calendar's status wins (on track / catch up / revision), so the parent link says what the card says
   // 9 Dec 2026 (Alicia): the card uses the calendar's numbers (what tonight's plan gives this test), so they agree;
@@ -4867,7 +4873,7 @@ ${nxt}
   }
   if (hwOn()) MOD.hw = modBox('hw', Z('Homework helper', '功課小幫手'), `<p class="hw2-sub">${Z('Stuck on a question? Buddy guides you step by step with hints. No answers given, so you really learn it.', '有題目不會做？Buddy 會一步步引導你、給你提示。不會直接給答案，讓你真正學會。')}</p><div class="hw2-row"><label class="btn hw2-go">📷 ${Z('Take a photo', '拍照')}<input type="file" accept="image/*" capture="environment" data-hwf hidden></label><label class="btn ghost hw2-go">🖼️ ${Z('Upload photos', '上載相片')}<input type="file" accept="image/*" multiple data-hwf hidden></label></div>`);
   // 14 Dec 2026 (Philip): Subject mastery — each book's mastery, its next step, and Get me closer to 100%
-  { const rows = await Promise.all(books.filter((b) => !b.demo).map(async (b) => { const B = await bookCloser(b).catch(() => ({ pct: 0, best: null })), sn = subj(b.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths');
+  { const rows = await Promise.all(books.filter((b) => !b.demo).map(async (b) => { const B = await bookCloser(b).catch(() => ({ pct: 0, best: null })); if (B.best) prefetchLesson(b, B.best.c, B.best.step); const sn = subj(b.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths');
       // 15 Dec 2026 (Philip: "they do the same thing, they should look the same"): each subject reads like the test card —
       // subject and chapters; "N% mastered" over its bar; the Up next block with the same chips and a yellow Continue
       // 15 Dec 2026 (Alicia): one compact row — subject, its bar, the % at the end
@@ -13877,11 +13883,11 @@ async function resultMoment(sess, qs, pct, got, total) {
       // started from a test card: keep going on that test; otherwise (or if that test has nothing left) the yellow button's pick
       const t = sess.boostTest ? await testCtx(sess.boostTest).catch(() => null) : null, tp = t && testPick(t);
       const sp = sess.boostScope ? await scopePick(sess.boostScope).catch(() => null) : null;
-      if (sp) { nextPk = { u: sp.c.unit.id, k: sp.st.kind }; const nm = scopeName(sp.book, sess.boostScope.ids), shortNm = nm.length <= 24 && nm !== sp.book.title; home = { label: resNextLabel(sp), run: () => runScopeNext(sess.boostScope) }; }
+      if (sp) { nextPk = { u: sp.c.unit.id, k: sp.st.kind }; prefetchLesson(sp.book, sp.c, sp.st); const nm = scopeName(sp.book, sess.boostScope.ids), shortNm = nm.length <= 24 && nm !== sp.book.title; home = { label: resNextLabel(sp), run: () => runScopeNext(sess.boostScope) }; }
       else if (sess.boostScope) { const bk = sess.book; home = { label: Z('Back to the book', '返回課本'), run: () => go(bk ? { name: 'book', bookId: bk.id } : { name: 'books' }) }; }
-      else if (tp) { nextPk = { u: tp.c.unit.id, k: tp.st.kind }; home = { label: resNextLabel(tp), run: () => runTestNext(sess.boostTest) }; }
+      else if (tp) { nextPk = { u: tp.c.unit.id, k: tp.st.kind }; prefetchLesson(t.p.book, tp.c, tp.st); home = { label: resNextLabel(tp), run: () => runTestNext(sess.boostTest) }; }
       else { const nx = await closerPick().catch(() => null);
-        if (nx) nextPk = { u: nx.c.unit.id, k: nx.step.kind };
+        if (nx) { nextPk = { u: nx.c.unit.id, k: nx.step.kind }; prefetchLesson(nx.book, nx.c, nx.step); }
         if (nx) home = { label: resNextLabel({ c: nx.c, st: nx.step }), run: () => runCloser() }; else boostLast = true; } }
     else if (M && M.cur && M.curAt && M.d === dayStart() && sess.from === 'home' && Date.now() - M.curAt < 3 * 3600000) {
       const nx = (M.open || []).find(([k]) => k !== M.cur); delete M.cur; saveLocal(); // used once
