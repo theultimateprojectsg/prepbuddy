@@ -606,7 +606,7 @@ function chapterMastery(book, u, qs, text, ntextPre) {
      KEPT: 2 days' grace after the last proof, then 3 / 1.5 / 0.75 / 0.4% a day by strength, never below 60% once a
      test is passed or it was practised again 3+ days later (else 30%). A "Still there?" check wins it back. */
   let likely = 0, earned = 0, gates = {}, fading = 0, strength = 0, idle = 0, canFade = false, stuck = false, lessonDue = false;
-  let pracPart = 0, pracSince = 0, pracVol = 0, pracAcc = 0, setsN = 0, capScore = 100, capFrom = '', capped = false;
+  let weak = false, pracPart = 0, pracSince = 0, pracVol = 0, pracAcc = 0, pracLast = null, lastSetT = 0, setsN = 0, capScore = 100, capFrom = '', capped = false;
   { const L = chapterLog(key).filter((e) => e.m && e.k !== 'place'), P = L.filter((e) => e.k !== 'dse' && e.k !== 'mock'), seen = new Map(); let pts = 0;
     // practice fills over several sets, never in one: the points needed are at least 5 sets' worth of right answers
     // at Understand level. No daily limit: a child may practise as much as they like; crammed practice fades (below)
@@ -627,7 +627,11 @@ function chapterMastery(book, u, qs, text, ntextPre) {
     const recS = setRows.slice(-3), acc = recS.length ? recS.reduce((a, x) => a + x.r, 0) / recS.length : (rec.length ? rec.reduce((a, e) => a + Math.max(0, Math.min(1, e.g / e.m)), 0) / rec.length : 0);
     pracPart = Math.round(prac); pracVol = prac / 50; pracAcc = acc; setsN = setRows.length;
     // 10 Dec 2026 (Philip): extra sets that aren't helping: tell the parent (a topic gap needs a person to explain it)
-    { const ex = setRows.slice(3).slice(-3); stuck = !passes.length && acc < PRAC_GATE && ex.length >= 3 && ex[2].r - ex[0].r < 0.05; }
+    // 15 Dec 2026 (Philip): a chapter is learned when the last 3 practice sets average 70%+ AND the latest is 60%+.
+    // 3 sets under that: Buddy's help session; 2 more and still under: tell the parent and move on for today.
+    pracLast = setRows.length ? setRows[setRows.length - 1].r : null; lastSetT = setRows.length ? setRows[setRows.length - 1].t : 0;
+    const bar = setRows.length >= 3 && acc >= PRAC_GATE && pracLast >= 0.6;
+    weak = !passes.length && setRows.length >= 3 && !bar; stuck = !passes.length && setRows.length >= 6 && !bar; // 15 Dec 2026 (Philip): 3 = tell the parent, 6 = tell them urgently
     // 11 Dec 2026 (Philip): the chapter's lesson comes first for a new chapter (unless skipped: "I understood it in class"),
     // and comes back if it was skipped and a practice set after that went under 70%
     { const learned = !!(local.learned || {})[key], skip = (local.lessonSkip || {})[key] || 0, ls = setRows[setRows.length - 1];
@@ -691,9 +695,9 @@ function chapterMastery(book, u, qs, text, ntextPre) {
   const lvNow = Math.max(1, Math.min(4, 2 + levelShift(book.id, u.id)));
   const lvTop = [4, 3, 2, 1].find((l) => done.some((q) => (q.level || 2) === l && good(q))) || 0;
   return {
-    pct, likely, earned, fading, strength, idle, canFade, stuck, lessonDue, rested: (() => { // its test is over and no upcoming test has it: fading isn't pushed
+    pct, likely, earned, fading, strength, idle, canFade, stuck, weak, lessonDue, rested: (() => { // its test is over and no upcoming test has it: fading isn't pushed
       const T0 = startOfToday(), inT = (x) => x.b === book.id && (!(x.u && x.u.length) || x.u.includes(u.id)), L = local.sched || [];
-      return L.some((x) => inT(x) && testDay(x) < T0) && !L.some((x) => inT(x) && testDay(x) >= T0); })(), cracked: fading >= 8, checkWeak: (() => { const k = (local.checks || {})[key]; return !!(k && k.sc < 0.8 && now - k.t < 2 * DAY); })(), gates, prac: pracPart, pracVol, pracAcc, pracSince, setsN, lastPct: tests.length ? Math.round(100 * tests[tests.length - 1].r[0] / tests[tests.length - 1].r[1]) : null, capScore, capFrom, capped, pracSince, lastTestT: tests.length ? tests[tests.length - 1].t : 0, score, target: T, done: done.length, lvNow, lvTop, l3n, l4n, written, b4, b5, passes: passes.length, memTarget, hit: hit.size, firstPass: passes.length ? passes[0].t : 0, lastTest: tests.length ? tests[tests.length - 1].t : 0, nextDue: done.reduce((m, q) => Math.min(m, st(q).due || Infinity), Infinity), parts, uncovered: parts - hit.size,
+      return L.some((x) => inT(x) && testDay(x) < T0) && !L.some((x) => inT(x) && testDay(x) >= T0); })(), cracked: fading >= 8, checkWeak: (() => { const k = (local.checks || {})[key]; return !!(k && k.sc < 0.8 && now - k.t < 2 * DAY); })(), gates, prac: pracPart, pracVol, pracAcc, pracLast, lastSetT, pracSince, setsN, lastPct: tests.length ? Math.round(100 * tests[tests.length - 1].r[0] / tests[tests.length - 1].r[1]) : null, capScore, capFrom, capped, pracSince, lastTestT: tests.length ? tests[tests.length - 1].t : 0, score, target: T, done: done.length, lvNow, lvTop, l3n, l4n, written, b4, b5, passes: passes.length, memTarget, hit: hit.size, firstPass: passes.length ? passes[0].t : 0, lastTest: tests.length ? tests[tests.length - 1].t : 0, nextDue: done.reduce((m, q) => Math.min(m, st(q).due || Infinity), Infinity), parts, uncovered: parts - hit.size,
     more: Math.max(0, T - done.length), needL3: l3n < 3, needL4: l4n < 2, needWritten: Math.max(0, 2 - written),
     due: done.filter((q) => st(q).due <= now).length, open, tests: tests.length, passDays, lastPass,
     weight: u.endPage && u.startPage ? u.endPage - u.startPage + 1 : (u.chars || 30000) / 2500,
@@ -777,7 +781,8 @@ function nextStep(c) {
   // 10 Dec 2026 (Philip): three practice sets, then the chapter test (if 70%+ right); passing it proves the practice
   if (!(c.passes > 0) && (c.setsN != null ? c.setsN < 3 : (c.prac || 0) < 30)) return S('practise', `Practise more of ${t}`, `多練習「${t}」`);
   // a chapter test needs 80% to pass: under 70% right in practice it would almost surely fail, so get the scores up first
-  if (c.pracAcc != null && c.pracAcc > 0 && c.pracAcc < PRAC_GATE && (c.passes < 3 || !c.lastPass)) { const a = Math.round(100 * c.pracAcc);
+  if (((c.pracAcc != null && c.pracAcc > 0 && c.pracAcc < PRAC_GATE) || (!(c.passes > 0) && c.pracLast != null && c.pracLast < 0.6)) && (c.passes < 3 || !c.lastPass)) { const a = Math.round(100 * c.pracAcc);
+    if (c.pracAcc >= PRAC_GATE) { const st = S('practise', `One more good practice set on ${t}, then its chapter test`, `「${t}」再做一組好的練習，然後做章節測驗`); st.cap = true; st.gate = true; return st; }
     const st = (c.open || 0) >= 1 ? S('mistakes', `Fix your mistakes in ${t} and get to 70% (now ${a}%), then its chapter test`, `改正「${t}」的錯題，做到 70%（現在 ${a}%），然後做章節測驗`)
       : S('practise', `Practise ${t} until you get 70% (now ${a}%), then its chapter test`, `練習「${t}」，直到做到 70%（現在 ${a}%），然後做章節測驗`);
     st.cap = true; st.gate = true; return st; }
@@ -862,7 +867,35 @@ async function runScopeNext(sc) {
   if (!pk) return toast(PT('Everything here that can move today has moved. Brilliant!', '這裏今天能進步的都完成了，做得好！'));
   track('scope_next'); return boostSession(pk.book, pk.c, pk.st, false, null, sc);
 }
-const testPick = (t) => t.chs.map((c) => ({ c, st: nextStep(c) })).filter((x) => x.st && !(x.st.kind === 'check' && !(x.c.fading >= 1))).sort((a, z) => (a.st.cap ? 1 : 0) - (z.st.cap ? 1 : 0) || a.c.pct - z.c.pct)[0]; // held chapters after ones that can move
+const testPickOld = (t) => t.chs.map((c) => ({ c, st: nextStep(c) })).filter((x) => x.st && !(x.st.kind === 'check' && !(x.c.fading >= 1))).sort((a, z) => (a.st.cap ? 1 : 0) - (z.st.cap ? 1 : 0) || a.c.pct - z.c.pct)[0]; // held chapters after ones that can move
+// 15 Dec 2026 (Philip): like a tutor: learn one chapter at a time, in book order. A chapter is learned when the last 3
+// practice sets average 70%+ and the latest is 60%+; its first chapter test is the NEXT day (did it stick?). A chapter
+// that's still under stays the one being worked on (Buddy's help sessions); the parent is told at 3 sets and urgently at 6. Once every chapter
+// is learned, chapter tests and mock exams rotate across them (lowest % first).
+const learnedBar = (c) => (c.setsN || 0) >= 3 && (c.pracAcc || 0) >= PRAC_GATE && (c.pracLast == null || c.pracLast >= 0.6);
+function testPick(t) {
+  const T0 = dayStart(), book = t.p.book, ix = (c) => { const i = (book.units || []).findIndex((u) => u.id === c.unit.id); return i < 0 ? 999 : i; };
+  const L = t.chs.filter((c) => !NOT_TEACHING.test(String(c.unit.title))).slice().sort((a, z) => ix(a) - ix(z)).map((c) => ({ c, st: nextStep(c) })).filter((x) => x.st && !(x.st.kind === 'check' && !(x.c.fading >= 1)));
+  if (!L.length) return testPickOld(t);
+  const passed = (x) => (x.c.passes || 0) > 0, today = (x) => (x.c.lastSetT || 0) >= T0;
+  const started = (x) => !!x.c.done || (x.c.setsN || 0) > 0 || !!(local.learned || {})[`${book.id}:${x.c.unit.id}`];
+  const fresh = L.filter((x) => !passed(x) && !started(x));
+  // 1. safety net: the aim date is close and chapters aren't started: start the next one now
+  let aim = 99; try { aim = Math.round((readyDateOf(t.p) - T0) / DAY); } catch (e) {}
+  if (fresh.length && aim <= fresh.length) return fresh[0];
+  const learning = L.filter((x) => !passed(x) && started(x));
+  // 2. a learned chapter whose first chapter test is due (learned on an earlier day)
+  const due = learning.find((x) => learnedBar(x.c) && !today(x) && x.st.kind === 'test') || learning.find((x) => learnedBar(x.c) && !today(x));
+  if (due) return due;
+  // 3. keep going on the chapter being learned (not one that's struggling and already had its go today)
+  const cur = learning.find((x) => !learnedBar(x.c));
+  if (cur) return cur;
+  // 4. the next chapter's lesson, in book order
+  if (fresh.length) return fresh[0];
+  // 5. everything learned and tested once: rotate (lowest % first), no chapter test on the day it was learned
+  const R = L.filter((x) => !(x.st.kind === 'test' && !passed(x) && today(x)));
+  return (R.length ? R : L).slice().sort((a, z) => (a.st.cap ? 1 : 0) - (z.st.cap ? 1 : 0) || a.c.pct - z.c.pct)[0];
+}
 async function runTestNext(id) {
   const t = await testCtx(id); if (!t) return;
   const pk = testPick(t);
@@ -11066,8 +11099,11 @@ async function renderParent() {
   const att = [];
   for (const p of behind.slice(0, 2)) { const P = tPace[p.x.id]; att.push([PD(`${p.x.name} is behind`, `「${p.x.name}」進度落後`), (P.need <= 90 ? PD(`${new Date(testDay(p.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })} · ${p.ready}% ready. About ${minWords(P.need)} a day catches up.`, `${new Date(testDay(p.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })} · 準備 ${p.ready}%。每天約 ${minWords(P.need)} 可追上。`) : PD(`${new Date(testDay(p.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })} · ${p.ready}% ready. Every session counts now; Today’s plan puts it first.`, `${new Date(testDay(p.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })} · 準備 ${p.ready}%。每次練習都重要，今日計劃以它為先。`))]); }
   for (const b of books.filter((x) => !x.demo)) { const m = await bookMastery(b).catch(() => null);
-    for (const c of (m ? m.chapters : []).filter((c) => c.stuck).slice(0, 2)) att.push([PD(`${shortTitle(c.unit.title)} needs some help`, `「${shortTitle(c.unit.title)}」需要幫忙`),
-      PD(`Practice scores have stayed around ${Math.round(100 * c.pracAcc)}% after several extra sets. A few minutes going through the topic together, or a word with the teacher, will help more than more sets.`, `多做了幾組練習，分數仍停在約 ${Math.round(100 * c.pracAcc)}%。和孩子一起看一看這個課題，或問問老師，會比再做練習更有幫助。`)]); }
+    // 15 Dec 2026 (Philip): after 3 practice sets under the bar, a heads-up; after 6, urgent (first in the list)
+    for (const c of (m ? m.chapters : []).filter((c) => c.stuck).slice(0, 2)) att.unshift([PD(`❗ ${shortTitle(c.unit.title)}: still finding it hard`, `❗「${shortTitle(c.unit.title)}」：仍然覺得困難`),
+      PD(`After 6 practice sets, scores are around ${Math.round(100 * c.pracAcc)}%. Buddy keeps working on it with them, but please sit with them on this chapter soon, or have a word with the teacher.`, `做了 6 組練習，分數仍約 ${Math.round(100 * c.pracAcc)}%。Buddy 會繼續幫孩子，但請盡快陪孩子看一看這一章，或問問老師。`)]);
+    for (const c of (m ? m.chapters : []).filter((c) => c.weak && !c.stuck).slice(0, 2)) att.push([PD(`${shortTitle(c.unit.title)} is a weak spot`, `「${shortTitle(c.unit.title)}」是弱項`),
+      PD(`We noticed practice scores are around ${Math.round(100 * c.pracAcc)}%. Buddy is giving extra help on exactly what's going wrong.`, `我們留意到練習分數約 ${Math.round(100 * c.pracAcc)}%。Buddy 會針對出錯的地方額外幫忙。`)]); }
   if (quiet != null && quiet >= 3) att.push([PD(`No practice for ${quiet} days`, `${quiet} 日沒有練習`), PD('A short session today keeps the habit going.', '今天練習一會兒，保持習慣。')]);
   if (careless >= 3) att.push([PD(`${careless} careless slips this week`, `本週 ${careless} 題粗心錯`), PD('Questions they usually get right. Encourage re-reading before answering.', '平時會做對的題目。鼓勵孩子作答前再讀一次題目。')]);
   if (mk >= 10) att.push([PD(`${mk} mistakes waiting to be fixed`, `${mk} 題錯題待改正`), PD('Fixing them within a few days is what makes them stick.', '幾天內改正，才會記得牢。')]);
@@ -14227,3 +14263,4 @@ if (DEV) {
   document.addEventListener('click', (e) => { if (panel && !panel.contains(e.target) && !fab.contains(e.target) && !e.target.closest('.cdlg-wrap')) close(); }, true);
   const add = () => document.body.appendChild(fab); if (document.body) add(); else addEventListener('DOMContentLoaded', add);
 }
+if (DEV) window.__pbPick = (t) => testPick(t);
