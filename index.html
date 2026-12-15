@@ -7120,23 +7120,6 @@ body.bt2-lock{overflow:hidden}
 .bt2-in{flex:1;min-width:0;border:1.5px solid #D6DEF5;border-radius:14px;padding:12px 14px;font:600 15px var(--ui)}
 .bt2-send{width:48px;border:0;border-radius:14px;background:#26357A;color:#fff;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.bt2-bud,.bt2-bud svg,.bt2-say,.bt2-ic.on{animation:none!important}}
-/* 15 Dec 2026 (Alicia: "not enough info"): subject cards with a chapter strip, three numbers and why this step */
-.sm14-h{display:flex;align-items:center;gap:10px}
-.sm14-pc{font:600 13px var(--ui);color:#5A6180;flex:1}.sm14-pc b{font:800 17px var(--ui);color:#1B2559}
-.sm14-strip{display:flex;gap:3px;margin-top:12px}
-.sm14-strip i{flex:1;min-width:0;height:10px;border-radius:3px;position:relative}
-.sm14-strip i.now{outline:2px solid #26357A;outline-offset:1px}
-.sm14-strip i em{position:absolute;left:50%;top:-17px;transform:translateX(-50%);font-style:normal;font-size:12px}
-.sm14-leg{display:flex;justify-content:space-between;font:600 11px var(--ui);color:#8A90AA;margin-top:4px}
-.sm14-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:12px}
-.sm14-stats>span{background:#FBF6EA;border-radius:10px;padding:8px 6px;text-align:center;display:flex;flex-direction:column;gap:1px}
-.sm14-stats b{font:800 15px var(--ui);color:#1B2559}.sm14-stats small{font:600 11px/1.25 var(--ui);color:#6A7192}
-.sm14-stats .warn b{color:#B4321F}
-.sm14-why{grid-column:1/-1;font:600 12.5px/1.35 var(--ui);color:#6A7192}
-.sm12-nx>.sm12-go{grid-row:auto!important}
-.sm14-done{display:flex;gap:10px;align-items:flex-start;border-top:1.5px solid #F2E7CC;padding-top:12px;margin-top:2px}.sm14-done>span{font-size:22px;line-height:1.2}
-.sm14-done b{display:block;font:800 15px var(--ui);color:#1F7A50}.sm14-done small{display:block;font:600 13px/1.4 var(--ui);color:#5A6180;margin-top:2px}
-.sm14-leg{margin-bottom:2px}
 /* 15 Dec 2026 (Alicia): the chapter's path on the results and Lesson done cards */
 .cpath{display:flex;flex-direction:column;gap:8px;background:#fff;border:1.5px solid #F0DFB4;border-radius:14px;padding:10px 10px 12px}
 .cpath-row{display:flex;align-items:flex-start;justify-content:space-between}
@@ -7149,28 +7132,6 @@ body.bt2-lock{overflow:hidden}
 .cpath-s.now b{background:#FFF3CF;border-color:#E8A23B;box-shadow:0 0 0 3px #FFE8A8}.cpath-s.now small{color:#1B2559}.cpath-s.now em{color:#A1520A}
 .cpath-s.lock b{opacity:.75}
 .cpath-n{margin:0;font:700 13px/1.4 var(--ui);color:#26357A;text-align:center}
-/* 15 Dec 2026 (Alicia): chips wrap instead of squeezing Go, whatever the step's label */
-.today .td-mod[data-mod="mastery"] .sm12-chips,.sm12-chips{flex-wrap:wrap!important;gap:6px!important;align-self:center}
-.sm12-nx>.sm12-go{align-self:end;white-space:nowrap}
-.sm12-chips .tc9-chip{white-space:nowrap}
-/* 15 Dec 2026 (Alicia: sizes right for every step): chips get the full width on one row; Go is a full-width button
-   under them, like Continue on the test card, so a long label never squeezes it */
-.sm12-nx>.sm12-m>.sm12-chips{grid-column:1/-1!important;flex-wrap:nowrap!important}
-.sm12-nx>.sm12-go{grid-column:1/-1!important;grid-row:auto!important;justify-self:stretch;align-self:stretch;margin-top:4px;padding:12px 18px!important;font-size:15.5px!important;text-align:center}
-/* 15 Dec 2026 (Alicia): a round play button instead of the wide gold Go: on the Up next row, top right */
-.sm12-nx>.sm12-go.sm15-play{grid-column:2!important;grid-row:1!important;justify-self:end;align-self:center;width:48px;height:48px;padding:0!important;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0}
-.sm12-nx>.sm12-go.sm15-play svg{margin-left:3px}
-.sm12-nx>.sm12-m>small{grid-column:1!important;grid-row:1;align-self:center}
-.sm12-nx>.sm12-go.sm15-play{width:44px;height:44px;margin:-6px 0 -10px!important;box-shadow:0 3px 0 #D9A21F}
-.sm12-nx>.sm12-go.sm15-play{grid-column:2!important;grid-row:auto!important;margin:0!important;align-self:center}
-.sm12-nx>.sm12-m>.sm12-chips{grid-column:1!important;flex-wrap:nowrap!important;min-width:0}
-.sm12-nx>.sm12-m>small{grid-column:1/-1!important;grid-row:auto}
-.sm12-chips .tc9-chip{padding:3px 8px!important}
-/* final: play button on the Up next row (never beside the chips or the chapter name), chips get the full row */
-.sm12-nx>.sm12-go.sm15-play{grid-column:2!important;grid-row:1!important;width:42px;height:42px;margin:0!important;align-self:center}
-.sm12-nx>.sm12-m>small{grid-column:1!important;grid-row:1!important;align-self:center}
-.sm12-nx>.sm12-m>.sm12-chips{grid-column:1/-1!important}
-.sm12-nx{row-gap:4px!important}
 </style>
 </head>
 <body>
