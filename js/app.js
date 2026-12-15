@@ -4526,7 +4526,7 @@ async function renderHome() {
       if (!P) return `<div class="tqc ${q.x.id === openId ? 'open' : ''}" data-tqc="${esc(q.x.id)}">${head.replace('<span class="tqc-go">›</span>', '<span class="tqc-go">›</span>')}<div class="tqc-b"><div class="tqc-btns">${editB}</div></div></div>`;
       // 9 Dec 2026 (Alicia): one bar from how ready they are now to 100%, with the ready-by date at the end of it;
       // a line under it only when ahead or catching up. Tonight's tasks are in tonight's plan, not repeated here.
-      const icons = `<span class="tqc-ics">${editB}<button class="pbtn ic" data-tplan2="${esc(q.x.id)}" aria-label="${Z('Full plan for this test', '這個測驗的完整計劃')}" title="${Z('Full plan', '完整計劃')}">${ICON_LIST}</button></span>`;
+      const icons = `<span class="tqc-ics">${editB}<button class="pbtn ic" data-tplan2="${esc(q.x.id)}" aria-label="${Z('Full plan for this test', '這個測驗的完整計劃')}" title="${Z('Full plan', '完整計劃')}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4h6v3H9z"/><path d="M8.5 12l1.5 1.5 2.5-2.5M8.5 17h7"/></svg></button></span>`;
       const T0 = (CAL && CAL.tests.find((y) => y.q.x.id === q.x.id)) || {};
       const pc = Math.max(0, Math.min(100, Math.round(r || 0))), rdBy = P.ahead ? P.sd(P.ahead.day) : P.late ? P.sd(P.late) : P.sd(P.rd);
       const wk = P.ahead ? Math.round((P.rd - P.ahead.day) / 7) : 0, early = P.ahead ? P.rd - P.ahead.day : 0;
