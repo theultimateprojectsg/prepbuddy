@@ -3584,7 +3584,7 @@ async function bookCloser(book) { // the next step for this book: its weakest ch
   for (const c of m.chapters) { if (c.pct >= 100 || NOT_TEACHING.test(String(c.unit.title))) continue;
     const st = masterySteps({ ...m, chapters: [c] })[0]; if (!st || (st.kind === 'check' && !(c.fading >= 1))) continue;
     const held = st.cap ? 1 : 0; if (!best || held < best.held || (held === best.held && c.pct < best.c.pct)) best = { c, step: st, held }; }
-  return { pct: m.pct || 0, best };
+  return { pct: m.pct || 0, best, n: m.chapters.filter((c) => !NOT_TEACHING.test(String(c.unit.title))).length };
 }
 async function renderHome() {
   S = null;
@@ -4676,14 +4676,15 @@ async function renderHome() {
   if (hwOn()) MOD.hw = modBox('hw', Z('Homework helper', '功課小幫手'), `<p class="hw2-sub">${Z('Stuck on a question? Buddy guides you step by step with hints. No answers given, so you really learn it.', '有題目不會做？Buddy 會一步步引導你、給你提示。不會直接給答案，讓你真正學會。')}</p><div class="hw2-row"><label class="btn hw2-go">📷 ${Z('Take a photo', '拍照')}<input type="file" accept="image/*" capture="environment" data-hwf hidden></label><label class="btn ghost hw2-go">🖼️ ${Z('Upload photos', '上載相片')}<input type="file" accept="image/*" multiple data-hwf hidden></label></div>`);
   // 14 Dec 2026 (Philip): Subject mastery — each book's mastery, its next step, and Get me closer to 100%
   { const rows = await Promise.all(books.filter((b) => !b.demo).map(async (b) => { const B = await bookCloser(b).catch(() => ({ pct: 0, best: null })), sn = subj(b.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths');
-      return `<div class="sm6-bk"><div class="sm6-bt"><span class="rc-subj" style="background:${subjectColour(b.subject, b.title)}">${esc(sn)}</span><b>${B.pct}%</b></div><i class="sm6-bar"><b style="width:${Math.max(2, B.pct)}%"></b></i>
-        ${B.best ? (() => { // 15 Dec 2026 (Philip): compact like the test card's Up next — what kind, which chapter, one small Go
-          const KN = { learn: ['📖', Z('Lesson', '課堂')], practise: ['✏️', Z('Practice', '練習')], test: ['📝', Z('Chapter test', '章節測驗')], mistakes: ['🔧', Z('Fix mistakes', '改正錯題')], mixed: ['🏆', Z('Mock exam', '模擬考試')], check: ['⚡', Z('Quick check', '快速檢查')], review: ['🔁', Z('Review', '溫習')] }[B.best.step.kind] || ['✏️', Z('Practice', '練習')];
-          let mins = 12, ms = 1; try { const x = task({ b, c: B.best.c, st: B.best.step }); mins = jobMin(x); ms = maxStars(x); } catch (e) {}
-          // 15 Dec 2026 (Philip): the light version of Up next — kind, time and stars top right, the chapter, a yellow Go
-          return `<div class="sm8"><span class="sm8-r1"><small>${Z('Next', '下一步')}</small><span class="sm8-chips"><span class="sm8-chip">${KN[0]} ${KN[1]}</span><span class="sm8-chip">⏱ ${mins} min</span>${ms ? `<span class="sm8-chip">⭐ ${ms}</span>` : ''}</span></span>
-            <span class="sm8-r2"><b data-raw>${esc(shortTitle(B.best.c.unit.title, true))}</b><button class="sm7-go" data-smclose="${esc(b.id)}">${Z('Go', '開始')} →</button></span></div>`; })()
-          : `<small class="sm6-next">${Z('Everything that can move today has moved. 🎉', '今天能進步的都完成了 🎉')}</small>`}</div>`; }));
+      // 15 Dec 2026 (Philip: "they do the same thing, they should look the same"): each subject reads like the test card —
+      // subject and chapters; "N% mastered" over its bar; the Up next block with the same chips and a yellow Continue
+      const head = `<div class="tc8-row sm9-h"><span class="rc-subj" style="background:${subjectColour(b.subject, b.title)}">${esc(sn)}</span><span class="sm9-n">${Z(`${B.n} chapters`, `${B.n} 章`)}</span></div>
+        <div class="tc8-row"><span class="tc8-pc"><b>${B.pct}%</b> ${Z('mastered', '已掌握')}</span></div><i class="tc8-bar sm9-bar"><b style="width:${B.pct}%"></b></i>`;
+      if (!B.best) return `<div class="sm6-bk">${head}<small class="sm6-next">${Z('Everything that can move today has moved. 🎉', '今天能進步的都完成了 🎉')}</small></div>`;
+      const KN = { learn: ['📖', Z('Lesson', '課堂')], practise: ['✏️', Z('Practice', '練習')], test: ['📝', Z('Chapter test', '章節測驗')], mistakes: ['🔧', Z('Fix mistakes', '改正錯題')], mixed: ['🏆', Z('Mock exam', '模擬考試')], check: ['⚡', Z('Quick check', '快速檢查')], review: ['🔁', Z('Review', '溫習')] }[B.best.step.kind] || ['✏️', Z('Practice', '練習')];
+      let mins = 12, ms = 1; try { const x = task({ b, c: B.best.c, st: B.best.step }); mins = jobMin(x); ms = maxStars(x); } catch (e) {}
+      return `<div class="sm6-bk">${head}<div class="tc9-hero"><span class="tc9-r1"><small>${Z('Up next', '下一步')}</small><span class="tc9-chips"><span class="tc9-chip">${KN[0]} ${KN[1]}</span><span class="tc9-chip">⏱ ${mins} min</span>${ms ? `<span class="tc9-chip">⭐ ${ms}</span>` : ''}</span></span>
+        <b data-raw>${esc(shortTitle(B.best.c.unit.title, true))}</b><button class="tc9-go" data-smclose="${esc(b.id)}">${Z('Continue learning', '繼續學習')} →</button></div></div>`; }));
     if (rows.length) MOD.mastery = modBox('mastery', Z('Subject mastery', '科目掌握'), `<div class="sm6-list">${rows.join('')}</div>`); }
   delete MOD.weak; delete MOD.picks; // 14 Dec 2026 (Philip): no Tonight's plan; the tools live on each test card
   const modsHTML = `${topHTML}<div class="td-mods"><div class="td-plan">${''}${local.extra && local.extra.d === t0 && local.extra.list.some((x) => !x.key) ? `<div class="td-extra"><b>🌟 ${Z('Extra effort today', '今日額外努力')}</b>${local.extra.list.filter((x) => !x.key).map((x) => `<div class="td-exr"><span data-raw>✓ ${esc(String(x.title).replace(/^(Mistake book|錯題簿)\s*·\s*/, ''))}</span>${x.st ? `<em>+${x.st} ⭐</em>` : ''}</div>`).join('')}</div>` : ''}<div class="td-lcol">${desk() ? tdCfg.order.filter((k) => !tdCfg.hide.includes(k) && MOD[k] && tdCfg.left.includes(k)).map((k) => MOD[k]).join('') : ''}</div></div><div class="td-side">${tdCfg.order.filter((k) => !tdCfg.hide.includes(k) && MOD[k] && !(desk() && tdCfg.left.includes(k))).map((k) => MOD[k]).join('')}<button class="pbtn td-edit" id="tdEdit">⠿ ${Z('Move cards', '移動卡片')}</button></div></div>`;
