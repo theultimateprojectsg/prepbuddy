@@ -13700,6 +13700,11 @@ function bindCommon(q) {
   if (S.walk) { const W = S.walk;
     document.getElementById('quit').onclick = () => { S = null; W.out.run(); };
     if (n && S.i >= S.target - 1) { n.textContent = W.next ? W.next.label : PT('Done', '完成'); n.onclick = () => { S = null; (W.next || W.out).run(); }; } }
+  // 15 Dec 2026 (Alicia): Buddy's step-by-step explanation is already open on each missed question (no tap needed)
+  if (S.walk && S.phase === 'revealed') { const c = chatOf();
+    if (!c.msgs.length && !c.busy && !c.auto) { c.auto = true; const i0 = S.i;
+      setTimeout(() => { if (!S || !S.walk || S.i !== i0) return; const ab = document.querySelector('.sheet .fbask') || document.getElementById('tutorOpen'); if (ab) ab.click();
+        const ch = document.querySelector('#tutor [data-chip="why"]') || document.querySelector('#tutor [data-chip="steps"]'); if (ch) ch.click(); }, 350); } }
 }
 
 function advance() {
