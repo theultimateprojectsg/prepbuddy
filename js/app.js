@@ -3375,7 +3375,7 @@ async function renderLearn(bookId, unitId, done) {
         ...(nC ? { dots, score: [R.right, nC, 0], subjPill: pillS, what: { kind: PT('Lesson', '課堂'), name: nm } }
           : { hero: { icon: '📖', name: nm }, head: { name: PT('Lesson', '課堂'), pill: pillS } }),
         chips: [lg ? ['star', `⭐ +${lg + lb.reduce((a, b) => a + b.stars, 0)}`] : null, ...lb.map((b) => ['star', `${b.icon} ${PT(b.en, b.zh)}`])],
-        title: PT('Lesson done! 🎉', '完成一課！🎉'),
+        title: PT('Lesson done! 🎉', '完成一課！🎉'), path: await chapterPathHTML(book, unitId),
         // 15 Dec 2026 (Alicia): like the results card: a button that starts what's next, and Back to Today
         ...(await (async () => { try { const m = await bookMastery(book), c = m.chapters.find((x) => x.unit.id === unitId), st = c && nextStep(c);
           if (!st) return { lines: [['📋', PT('Next on your plan: a practice set on this chapter.', '計劃的下一步：這一章的練習。')]] };
@@ -6910,6 +6910,27 @@ function homeMoments(due) {
 // ---------- moments: every finish gets Buddy's word: celebrate (or encourage), what you did, one next step ----------
 // o: { face, title, sub, bars: [{ lab, from, to, u }], lines: [[icon, text]], main: { label, run }, alt: { label, run }, confetti }
 // Waits for any other pop-up (stars, streak, wins) to close first, so they never stack.
+// 15 Dec 2026 (Alicia: "after a set I can't tell what's coming, so another practice set feels like a repeat"): where the
+// chapter is on its path (lesson → 3 practice sets → 3 chapter tests → mock exams) and what unlocks the next stage
+async function chapterPathHTML(book, unitId) { try {
+  const Z = (en, zh) => (LANG === 'zh' ? zh : en), m = await bookMastery(book), c = m.chapters.find((x) => x.unit.id === unitId); if (!c) return '';
+  const key = `${book.id}:${unitId}`, lessonOk = !!((local.learned || {})[key] || (local.lessonSkip || {})[key] || !c.lessonDue), sets = Math.min(3, c.setsN || 0), passes = Math.min(3, c.passes || 0), mocks = Math.min(2, (c.gates || {}).mixed || 0);
+  const learned = learnedBar(c) || passes > 0, a = Math.round(100 * (c.pracAcc || 0)), blocked = testBlocked(c);
+  const st = [
+    ['📖', Z('Lesson', '課堂'), lessonOk ? 'done' : 'now', lessonOk ? '✓' : ''],
+    ['✏️', Z('Practice', '練習'), learned ? 'done' : lessonOk ? 'now' : 'lock', learned ? '✓' : `${sets}/3`],
+    ['📝', Z('Chapter tests', '章節測驗'), passes >= 3 ? 'done' : learned ? 'now' : 'lock', passes >= 3 ? '✓' : `${passes}/3`],
+    ['🏆', Z('Mock exams', '模擬考試'), c.pct >= 100 ? 'done' : passes >= 3 ? 'now' : 'lock', c.pct >= 100 ? '✓' : `${mocks}/2`]];
+  const note = c.pct >= 100 ? Z('Chapter mastered! 🏆', '這一章已掌握！🏆')
+    : passes >= 3 ? Z('All 3 chapter tests passed! Mock exams take it to 100%.', '3 次章節測驗都合格了！模擬考試會帶你到 100%。')
+    : learned ? (passes ? Z(`Chapter test ${passes} of 3 passed. The next one is ${blocked ? 'tomorrow' : 'ready now'}: 80% to pass.`, `已通過 ${passes}／3 次章節測驗。下一次${blocked ? '明天' : '現在'}可以做：80% 合格。`)
+      : Z(`Chapter test unlocked! ${blocked ? 'It’s ready tomorrow' : 'It’s ready now'}: 80% to pass.`, `章節測驗已解鎖！${blocked ? '明天' : '現在'}可以做：80% 合格。`))
+    : !lessonOk ? Z('Start with the lesson: the key ideas, step by step.', '先上課：一步一步學重點。')
+    : sets === 0 ? Z('Next: 3 practice sets. A 70%+ average unlocks the chapter test.', '下一步：3 組練習。平均 70% 以上就解鎖章節測驗。')
+    : sets < 3 ? Z(`${3 - sets} more practice set${3 - sets === 1 ? '' : 's'} to go. A 70%+ average unlocks the chapter test.`, `還有 ${3 - sets} 組練習。平均 70% 以上就解鎖章節測驗。`)
+    : Z(`Your practice average is ${a}%. Reach 70% to unlock the chapter test.`, `你的練習平均是 ${a}%。做到 70% 就解鎖章節測驗。`);
+  return `<div class="cpath"><div class="cpath-row">${st.map(([i, l, s2, n]) => `<span class="cpath-s ${s2}"><b>${s2 === 'lock' ? '🔒' : i}</b><small>${l}</small><em>${n}</em></span>`).join('<i aria-hidden="true"></i>')}</div><p class="cpath-n">${note}</p></div>`;
+} catch (e) { return ''; } }
 async function moment(o) {
   document.querySelectorAll('.cheer-bub').forEach((x) => x.remove()); // 8 Dec: a mid-set cheer ("Halfway there!") mustn't linger behind the results
   const busy = () => document.querySelector('.cdlg-wrap, [aria-modal="true"], dialog[open], .skc-wrap');
@@ -6944,6 +6965,7 @@ async function moment(o) {
       ? `${o.what && o.what.name ? `<p class="mo-what mo-what2">${o.subjPill ? `<span class="mo-subj" style="background:${o.subjPill.col}">${esc(o.subjPill.name)}</span>` : `<span class="mo-kind">${o.what.kind}</span>`}<span data-raw>${esc(o.what.name)}</span></p>` : ''}
         <div class="mo-say"><span class="mo-sayb" aria-hidden="true">${buddySVG(face, 46)}</span><div class="mo-bub"><b id="moT">${o.title}</b>${o.sub ? `<span>${o.sub}</span>` : ''}</div></div>`
       : `<b id="moT" class="pp-h">${o.title}</b>${o.what && o.what.name ? `<p class="mo-what"><span class="mo-kind">${o.what.kind}</span><span data-raw>${esc(o.what.name)}</span></p>` : ''}${o.sub ? `<p class="mo-sub">${o.sub}</p>` : ''}`}
+    ${o.path || ''}
     ${chips.length ? `<div class="mo-chips">${chips.map(([k, t]) => `<span class="mo-chip ${k}">${t}</span>`).join('')}</div>` : ''}
     ${(o.bars || []).slice(0, 3).map(bar).join('')}
     ${(o.lines || []).length ? `<ul class="mo-lines">${o.lines.map(([i, t]) => `<li><span aria-hidden="true">${i}</span><span>${t}</span></li>`).join('')}</ul>` : ''}
@@ -14057,7 +14079,8 @@ async function resultMoment(sess, qs, pct, got, total) {
     ...(fgNew ? [['🔧', Z(`${fgNew} mistake${fgNew === 1 ? '' : 's'} fixed for good: still right days later, so ${fgNew === 1 ? 'it has' : 'they have'} really stuck.`, `${fgNew} 題錯題真正改正了：幾天後仍然答對，真的記住了。`)]] : [])];
   const dots = qs.map((q, k) => ((sess.got[k] || 0) >= marksOf(q) ? 'ok' : (sess.got[k] || 0) > 0 ? 'part' : 'no'));
   const subjPill = sess.book && sess.book.subject ? { name: subj(sess.book.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths'), col: subjectColour(sess.book.subject, sess.book.title) } : null;
-  const say = (o) => { pageNext(o.main === fix ? (fwdHome ? home : out) : o.main, o.main === fix && !fwdHome); /* 15 Dec 2026: after Review, the page offers the next step too */ return moment({ ...o, ...(o.hero === hero ? { dots, score: qs.some((q) => marksOf(q) > 1) ? [qs.reduce((a, q, k) => a + Math.min(marksOf(q), sess.got[k] || 0), 0), qs.reduce((a, q) => a + marksOf(q), 0), 1] : [right, qs.length], subjPill, ...(o.alt === seeAns ? { alt: false, link: seeAns } : {}), chips: (o.chips || []).filter((c) => c && c[0] !== 'ok' && c[0] !== 'miss' && c[0] !== 'fix') } : {}), ...(mastered.length ? { title: Z(`You mastered ${mastered[0]}! 🏆`, `你掌握了「${mastered[0]}」！🏆`), confetti: true, face: 'done' } : {}), sess, what, bars: (o.bars || []).map((b) => (wUnits.length === 1 && b.lab === what.name ? { ...b, lab: Z('Chapter progress', '這一章的進度') } : b)), lines: [...winLines, ...(o.lines || []), ...sml] }); };
+  let pathH = ''; try { if (sess.book && wUnits.length === 1 && !(sess.mode === 'dse' || sess.mode === 'mock')) pathH = await chapterPathHTML(sess.book, wUnits[0].id); } catch (e) {}
+  const say = (o) => { pageNext(o.main === fix ? (fwdHome ? home : out) : o.main, o.main === fix && !fwdHome); /* 15 Dec 2026: after Review, the page offers the next step too */ return moment({ ...o, path: pathH, ...(o.hero === hero ? { dots, score: qs.some((q) => marksOf(q) > 1) ? [qs.reduce((a, q, k) => a + Math.min(marksOf(q), sess.got[k] || 0), 0), qs.reduce((a, q) => a + marksOf(q), 0), 1] : [right, qs.length], subjPill, ...(o.alt === seeAns ? { alt: false, link: seeAns } : {}), chips: (o.chips || []).filter((c) => c && c[0] !== 'ok' && c[0] !== 'miss' && c[0] !== 'fix') } : {}), ...(mastered.length ? { title: Z(`You mastered ${mastered[0]}! 🏆`, `你掌握了「${mastered[0]}」！🏆`), confetti: true, face: 'done' } : {}), sess, what, bars: (o.bars || []).map((b) => (wUnits.length === 1 && b.lab === what.name ? { ...b, lab: Z('Chapter progress', '這一章的進度') } : b)), lines: [...winLines, ...(o.lines || []), ...sml] }); };
   // the gain is celebrated here, so Today's step pop-up doesn't show the same chapter again
   { const P = local.impPrev, ids = qs.map((q) => qUnit(q.id)[1]); if (P && P.s && sess.book) { Object.values(P.s).forEach((x) => { if (x.b === sess.book.id && ids.includes(x.u)) x.shown = 1; }); saveLocal(); } }
   // No % gain this time: say exactly what moves this chapter next (and offer it), instead of a generic "keep going"
