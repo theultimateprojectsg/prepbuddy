@@ -13275,7 +13275,11 @@ function buddyTalk(q, opts = {}) {
     : [...(wrong ? [['why', PT('Why was mine wrong?', '為甚麼我錯了？')]] : []), ['simple', PT('Explain it another way', '換個方法解釋')], ['steps', PT('Step by step', '一步一步')], ...(wrong ? [] : [['example', PT('Another example', '再舉個例子')]])];
   const ASK = { why: 'Why is my answer wrong?', simple: 'Explain it more simply', steps: 'Go through it step by step', example: 'Give me another example', mean: 'What is this question asking?', words: 'Explain the key words', hint: 'Give me a hint', more: 'I’m still confused. Explain it another way, more simply.' };
   const close = () => { try { speechSynthesis.cancel(); } catch (e) {} w.classList.add('out'); setTimeout(() => w.remove(), 220); document.body.classList.remove('bt2-lock'); if (opts.onClose) opts.onClose(); };
-  const say = (text) => { if (readAloudOn() && text) { try { sayAloud(plain(text)); } catch (e) {} } };
+  // 15 Dec 2026 (Alicia: "the voice sounds robotic"): Buddy speaks after waiting for the tutor, outside the tap, and phones
+  // then refuse to play the natural voice, so it fell back to the phone's robot voice. The tap that opens Buddy unlocks
+  // the player first. Emoji aren't read out.
+  const say = (text) => { if (readAloudOn() && text) { try { sayAloud(plain(text).replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '').trim()); } catch (e) {} } };
+  if (readAloudOn()) { try { const a = ttsPlayer(); a.muted = true; a.src = 'data:audio/mp3;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4Ljc2LjEwMAAAAAAAAAAAAAAA//tQxAADB8AhSmxhIIEVCSiJrDCQBTcu3UrAIwUdkRgQbFAZC1CQEwTJ9mjRvBA4UOLD8nKVOWfh+UlK3z/177OXrfOdKl7pyn3Xf//WreyTRUoAWgBgkOAGbZHBgG1OF6zM82DWbZaUmMBptgQhGjsyYqc9ae9XFz280948NMBWInljyzsNRFLPWdnZGWrddDsjK1unuSrVN9jJsK8KuQtQCtMBjCEtImISdNKJOopIpBFpNSMbIHCSRpRR5iakjTiyzLhchUUBwCgyKiweBv/7UsQbg8isVNoMPMjAAAA0gAAABEVFGmgqK////9bP/6XCykxBTUUzLjEwMKqqqqqqqqqqqqqq'; const pp = a.play(); if (pp) pp.then(() => { a.pause(); a.muted = false; }).catch(() => { a.muted = false; }); } catch (e) {} }
   const draw = (o) => { cur = o;
     const dots = o.dots ? `<div class="bt2-dots">${Array.from({ length: o.dots[1] }, (_, i) => `<i class="${i <= o.dots[0] ? 'on' : ''}"></i>`).join('')}</div>` : '';
     w.querySelector('.bt2-stage').innerHTML = `<div class="bt2-bud ${o.mood || 'happy'}">${buddySVG(o.mood || 'happy', 128)}</div>
