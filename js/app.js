@@ -13707,7 +13707,9 @@ function bindCommon(q) {
   bindReport(q);
   // Go through it (15 Dec 2026): ✕ leaves without asking; the last question's button goes on to what's next
   if (S.walk) { const W = S.walk;
-    document.getElementById('quit').onclick = () => { S = null; W.out.run(); };
+    document.getElementById('quit').onclick = async () => { const left = S.target - S.i - 1;
+      if (left > 0 && !(await confirmLeave({ title: PT('Stop going through them?', '停止看錯題？'), body: PT(`${left} more to look at. They stay in your mistake book, and you’ll fix them tomorrow.`, `還有 ${left} 題未看。它們會留在錯題簿，明天再改正。`), stay: PT('Keep going', '繼續'), leave: PT('Stop', '停止') }))) return;
+      S = null; W.out.run(); };
     if (n && S.i >= S.target - 1) { n.textContent = W.next ? W.next.label : PT('Done', '完成'); n.onclick = () => { S = null; (W.next || W.out).run(); }; } }
   // 15 Dec 2026 (Alicia): the book's explanation first; "I still don't understand" asks Buddy (one tap, Buddy answers straight away)
   if (S.walk && S.phase === 'revealed') setTimeout(walkTidy, 300);
