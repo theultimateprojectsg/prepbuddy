@@ -991,17 +991,17 @@ async function classPick(bookId, after) {
   document.querySelectorAll('.cdlg-wrap').forEach((x) => x.remove());
   const w = document.createElement('div'); w.className = 'cdlg-wrap stw-wrap';
   const us = book.units.filter((u) => !NOT_TEACHING.test(String(u.title)));
-  w.innerHTML = `<div class="cdlg stw clsp" role="dialog" aria-modal="true" aria-labelledby="clsT"><b id="clsT" class="stw-h">${PT('Which chapter is your class on?', '班上現在教哪一章？')}</b>
+  w.innerHTML = `<div class="cdlg stw clsp" role="dialog" aria-modal="true" aria-labelledby="clsT"><button class="un-x cs2-x clsp-x" aria-label="${PT('Close', '關閉')}">✕</button><b id="clsT" class="stw-h">${PT('Which chapter is your class on?', '班上現在教哪一章？')}</b>
     <small class="clsp-s">${PT('Buddy works on it first, then carries on with the others in order.', 'Buddy 會先溫習這一章，然後按次序繼續其他章節。')}</small>
     <div class="clsp-l">${us.map((u) => `<button class="clsp-o ${u.id === cu ? 'on' : ''}" data-u="${esc(u.id)}" data-raw>${esc(shortTitle(u.title, true))}</button>`).join('')}
     <button class="clsp-o clsp-none ${cu ? '' : 'on'}" data-u="">${PT('Not set: just go in book order', '不設定：按課本次序')}</button></div></div>`;
   document.body.appendChild(w);
-  const close = () => w.remove(); w.onclick = (e) => { if (e.target === w) close(); };
+  const close = () => w.remove(); w.onclick = (e) => { if (e.target === w) close(); }; w.querySelector('.clsp-x').onclick = close;
   w.querySelectorAll('[data-u]').forEach((b) => (b.onclick = () => { local.inClass = local.inClass || {};
     if (b.dataset.u) local.inClass[bookId] = { u: b.dataset.u, t: Date.now() }; else delete local.inClass[bookId];
     { const md = (local.mdone || {})[dayStart()]; if (local.mission && !(md && md[0])) local.mission.v = 0; } saveLocal(); close();
     toast(b.dataset.u ? PT('Got it: Buddy will keep in step with your class', '收到：Buddy 會跟上班上進度') : PT('Cleared', '已清除')); if (after) after(); }));
-  requestAnimationFrame(() => { const d = w.querySelector('.stw'), l = w.querySelector('.clsp-l'); for (const z of [0.92, 0.85, 0.78, 0.72]) { if (d.scrollHeight <= d.clientHeight + 2) break; l.style.zoom = z; } });
+  requestAnimationFrame(() => { const on = w.querySelector('.clsp-o.on:not(.clsp-none)'); if (on) on.scrollIntoView({ block: 'center' }); }); // 15 Dec 2026 (Alicia): big enough to read; the list scrolls
 }
 document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-clspick]'); if (!b) return; e.preventDefault(); e.stopPropagation();
   classPick(b.dataset.clspick, () => { if (view && view.name === 'home') renderHome(); else if (view && view.name === 'book') go({ name: 'book', bookId: b.dataset.clspick }); }); }, true);
@@ -4861,12 +4861,12 @@ ${nxt}
       // 15 Dec 2026 (Philip: "they do the same thing, they should look the same"): each subject reads like the test card —
       // subject and chapters; "N% mastered" over its bar; the Up next block with the same chips and a yellow Continue
       // 15 Dec 2026 (Alicia): one compact row — subject, its bar, the % at the end
-      const head = `<div class="sm11-h"><span class="rc-subj" style="background:${subjectColour(b.subject, b.title)}">${esc(sn)}</span><i class="tc8-bar sm11-bar" title="${Z(`${B.n} chapters`, `${B.n} 章`)}"><b style="width:${B.pct}%;background:${ragColour(B.pct)}"></b></i><b class="sm11-pc">${B.pct}%</b></div>`;
-      if (!B.best) return `<div class="sm6-bk">${head}${b.units.length > 1 ? classRow(b) : ''}<small class="sm6-next">${Z('Everything that can move today has moved. 🎉', '今天能進步的都完成了 🎉')}</small></div>`;
+      const head = `<div class="sm11-h"><span class="rc-subj" style="background:${subjectColour(b.subject, b.title)}">${esc(sn)}</span><i class="tc8-bar sm11-bar" title="${Z(`${B.n} chapters`, `${B.n} 章`)}"><b style="width:${B.pct}%;background:${ragColour(B.pct)}"></b></i><b class="sm11-pc">${B.pct}%</b>${b.units.length > 1 ? `<button class="sm11-gear" data-clspick="${esc(b.id)}" aria-label="${Z('Which chapter is your class on?', '班上現在教哪一章？')}" title="${Z('Which chapter is your class on?', '班上現在教哪一章？')}">${menuIcon('settings', false, 18)}</button>` : ''}</div>`;
+      if (!B.best) return `<div class="sm6-bk">${head}<small class="sm6-next">${Z('Everything that can move today has moved. 🎉', '今天能進步的都完成了 🎉')}</small></div>`;
       const KN = { learn: ['📖', Z('Lesson', '課堂')], practise: ['✏️', Z('Practice', '練習')], test: ['📝', Z('Chapter test', '章節測驗')], mistakes: ['🔧', Z('Fix mistakes', '改正錯題')], mixed: ['🏆', Z('Mock exam', '模擬考試')], check: ['⚡', Z('Quick check', '快速檢查')], review: ['🔁', Z('Review', '溫習')] }[B.best.step.kind] || ['✏️', Z('Practice', '練習')];
       let mins = 12, ms = 1; try { const x = task({ b, c: B.best.c, st: B.best.step }); mins = jobMin(x); ms = maxStars(x); } catch (e) {}
       // 15 Dec 2026 (Alicia): one white card; Up next with the chapter and its chips, a small Go on the right
-      return `<div class="sm6-bk sm12">${head}${b.units.length > 1 ? classRow(b) : ''}<div class="sm12-nx"><div class="sm12-m"><small>${Z('Up next', '下一步')}</small><b data-raw>${esc(shortTitle(B.best.c.unit.title, true))}</b>
+      return `<div class="sm6-bk sm12">${head}<div class="sm12-nx"><div class="sm12-m"><small>${Z('Up next', '下一步')}</small><b data-raw>${esc(shortTitle(B.best.c.unit.title, true))}</b>
         <span class="sm12-chips"><span class="tc9-chip">${KN[0]} ${KN[1]}</span><span class="tc9-chip">⏱ ${mins} min</span>${ms ? `<span class="tc9-chip">⭐ ${ms}</span>` : ''}</span></div>
         <button class="sm12-go" data-smclose="${esc(b.id)}" aria-label="${Z('Continue learning', '繼續學習')}">${Z('Go', '開始')} <span aria-hidden="true">→</span></button></div></div>`; }));
     if (rows.length) MOD.mastery = modBox('mastery', Z('My subjects', '我的科目'), `<div class="sm6-list">${rows.join('')}</div>`); }
