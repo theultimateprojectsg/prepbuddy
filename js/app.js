@@ -12743,7 +12743,7 @@ function renderQuestion() {
   $app.innerHTML = header() + `
   <main class="stack g18 qpaper" style="flex:1;padding:14px 20px 20px">
     ${viewBarHTML()}${examNavHTML()}${qKindBar()}${qWhere(q)}<div class="chips">${S.mode === 'dse' ? `<span class="chip sec">${S.i < S.sectionA ? 'Section A' : 'Section B'}</span>` : ''}<span class="chip" title="${esc(LEVEL[q.level] || '')}">${LANG === 'zh' ? '程度' : 'Level'} ${q.level}<span class="hide-sm"> · ${LEVEL[q.level]}</span></span><span class="chip grey">${q.passage ? PT('Reading', '閱讀') : q.layout ? ({ match: PT('Matching', '配對'), order: PT('Put in order', '排序'), select: PT('Tap all that fit', '選出所有'), sort: PT('Sort into groups', '分類') }[q.layout] || '') : isPrimaryKid() && LANG !== 'zh' ? { mcq: 'Pick one', graph: 'Pick one', short: 'Short answer', structured: 'Long answer', essay: 'Writing' }[q.type] || TYPE[q.type] : TYPE[q.type]} · ${marksOf(q)} mark${marksOf(q) > 1 ? 's' : ''}</span>${readAloudOn() ? `<button class="chip say" id="sayq" aria-label="${LANG === 'zh' ? '讀出題目' : 'Read the question to me'}" title="${LANG === 'zh' ? '讀出題目' : 'Read the question to me'}">🔊</button>` : ''}${S.review ? '<span class="chip grey">Review</span>' : ''}${q.recap ? '<span class="chip recap" title="Done before. A quick recap while the next new question is checked">Quick recap</span>' : ''}</div>
-    ${showPass() ? `<div class="dev-pass"><span>${S.mode === 'lesson' ? 'DEV · checks right' : 'DEV · finish at'}</span>${[60, 80, 100].map((r) => `<button type="button" data-devpass="${r}">${r}%</button>`).join('')}</div>` : ''}${q.lead || ''}${devAnsHTML(q, S.phase === 'revealed')}${body.main}
+    ${showPass() && !S.walk ? `<div class="dev-pass"><span>${S.mode === 'lesson' ? 'DEV · checks right' : 'DEV · finish at'}</span>${[60, 80, 100].map((r) => `<button type="button" data-devpass="${r}">${r}%</button>`).join('')}</div>` : ''}${q.lead || ''}${devAnsHTML(q, S.phase === 'revealed')}${body.main}
     ${preTutorOK(q) && !preTutorInSide(q) ? (tutorFolded(q) ? tutorCTA(LANG === 'zh' ? '不明白？問 Buddy' : 'Stuck? Ask Buddy') : preTutorHTML(q)) : ''}
   </main>
   ${body.footer}${/class="sheet/.test(body.footer) ? '' : qSide(q)}`;
@@ -13696,6 +13696,10 @@ function bindCommon(q) {
   };
   bindTutor(q); bindTutorCTA(q, S.phase === 'revealed' ? 'tutor' : 'tutor pre');
   bindReport(q);
+  // Go through it (15 Dec 2026): ✕ leaves without asking; the last question's button goes on to what's next
+  if (S.walk) { const W = S.walk;
+    document.getElementById('quit').onclick = () => { S = null; W.out.run(); };
+    if (n && S.i >= S.target - 1) { n.textContent = W.next ? W.next.label : PT('Done', '完成'); n.onclick = () => { S = null; (W.next || W.out).run(); }; } }
 }
 
 function advance() {
@@ -13761,7 +13765,14 @@ async function resultMoment(sess, qs, pct, got, total) {
   const seeAns = { label: Z('Review my answers', '檢視我的答案'), run: toAnswers0 }, done = seeAns;
   // 10 Dec 2026 (Alicia): right after a set, look at the right answers (feedback now); trying them again counts from
   // tomorrow, when getting it right shows it stuck. They wait in the mistake book and tomorrow's plan.
-  const fix = missed ? { label: Z(`Review the ${missed} you missed`, `看看答錯的 ${missed} 題`), run: toAnswers0 } : null;
+  // 15 Dec 2026 (Alicia): "Go through it": the missed questions again, one at a time, on the question screen
+  // (their answer, the right one, how to get it, Ask Buddy), instead of scrolling the answer list. Nothing is re-marked.
+  const walkIdx = qs.map((q, k) => k).filter((k) => (sess.got[k] || 0) < marksOf(qs[k]));
+  const startWalk = () => { if (!walkIdx.length) return toAnswers0(); const pick = (o) => Object.fromEntries(walkIdx.map((k, j) => [j, (o || {})[k]]).filter(([, v]) => v !== undefined));
+    S = { ...sess, qs: walkIdx.map((k) => qs[k]), answers: walkIdx.map((k) => (sess.answers || [])[k]), got: walkIdx.map((k) => sess.got[k]), marks: pick(sess.marks), ticks: pick(sess.ticks),
+      i: 0, target: walkIdx.length, phase: 'revealed', review: true, view: null, deadline: null, units: null, fill: null, generating: false, times: [], walk: { next: fwdHome ? home : null, out } };
+    renderQuestion(); window.scrollTo(0, 0); };
+  const fix = missed ? { label: Z(`Go through the ${missed} you missed`, `一起看看答錯的 ${missed} 題`), run: startWalk } : null;
   // One way forward, one way out: the big button is Buddy's next step (named), the outline one always stops
   const fwdHome = !!nextPk || /^(Next|下一步)/.test(home.label);
   const outBook = !!(sess.book && (sess.from === 'book' || sess.boostScope));
