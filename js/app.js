@@ -4902,14 +4902,14 @@ ${nxt}
       // 15 Dec 2026 (Alicia): one white card; Up next with the chapter and its chips, a small Go on the right
       const c0 = B.best.c, st0 = B.best.step, k0 = st0.kind, a0 = Math.round(100 * (c0.pracAcc || 0));
       // 15 Dec 2026 (Alicia: a long chip cramped the Go button): the line names the step, so the kind chip goes
-      const why = k0 === 'learn' ? Z('📖 Lesson: first time on this chapter', '📖 課堂：第一次學這一章')
-        : k0 === 'mistakes' ? Z(`🔧 Fix ${c0.open || ''} mistake${c0.open === 1 ? '' : 's'} first`, `🔧 先改正 ${c0.open || ''} 題錯題`)
-        : k0 === 'practise' && st0.gate ? Z(`✏️ Practise until 70% (now ${a0}%), then its chapter test`, `練習到 70%（現在 ${a0}%），然後做章節測驗`)
-        : k0 === 'practise' && !(c0.passes > 0) && (c0.setsN || 0) < 3 ? Z(`✏️ Practice set ${(c0.setsN || 0) + 1} of 3, then its chapter test`, `第 ${(c0.setsN || 0) + 1}／3 組練習，然後做章節測驗`)
-        : k0 === 'test' ? Z(`📝 Chapter test ${Math.min(3, (c0.passes || 0) + 1)} of 3 · 80% to pass`, `第 ${Math.min(3, (c0.passes || 0) + 1)}／3 次章節測驗 · 80% 合格`)
-        : k0 === 'mixed' ? Z('🏆 Mock exam, mixed with other chapters', '🏆 模擬考試，和其他章節一起') : k0 === 'review' ? Z('🔁 A short review so it doesn’t fade', '🔁 簡短溫習，免得忘記') : '';
+      const why = k0 === 'learn' ? Z('First time on this chapter', '第一次學這一章')
+        : k0 === 'mistakes' ? Z(`${c0.open || ''} mistake${c0.open === 1 ? '' : 's'} to fix first`, `先改正 ${c0.open || ''} 題錯題`)
+        : k0 === 'practise' && st0.gate ? Z(`Get to 70% (now ${a0}%) to unlock the test`, `練習到 70%（現在 ${a0}%），然後做章節測驗`)
+        : k0 === 'practise' && !(c0.passes > 0) && (c0.setsN || 0) < 3 ? Z(`Set ${(c0.setsN || 0) + 1} of 3 · then the chapter test`, `第 ${(c0.setsN || 0) + 1}／3 組練習，然後做章節測驗`)
+        : k0 === 'test' ? Z(`Test ${Math.min(3, (c0.passes || 0) + 1)} of 3 · 80% to pass`, `第 ${Math.min(3, (c0.passes || 0) + 1)}／3 次章節測驗 · 80% 合格`)
+        : k0 === 'mixed' ? Z('Mixed with other chapters', '和其他章節一起') : k0 === 'review' ? Z('So it doesn’t fade', '免得忘記') : '';
       return `<div class="sm6-bk sm12">${head}<div class="sm12-nx"><div class="sm12-m"><small>${Z('Up next', '下一步')}</small><b data-raw>${esc(shortTitle(B.best.c.unit.title, true))}</b>${why ? `<span class="sm14-why">${why}</span>` : ''}
-        <span class="sm12-chips">${why ? '' : `<span class="tc9-chip">${KN[0]} ${KN[1]}</span>`}<span class="tc9-chip">⏱ ${mins} min</span>${ms ? `<span class="tc9-chip">⭐ ${ms}</span>` : ''}</span></div>
+        <span class="sm12-chips"><span class="tc9-chip">${KN[0]} ${KN[1]}</span><span class="tc9-chip">⏱ ${mins} min</span>${ms ? `<span class="tc9-chip">⭐ ${ms}</span>` : ''}</span></div>
         <button class="sm12-go" data-smclose="${esc(b.id)}" aria-label="${Z('Continue learning', '繼續學習')}">${Z('Go', '開始')} <span aria-hidden="true">→</span></button></div></div>`; }));
     if (rows.length) MOD.mastery = modBox('mastery', Z('My subjects', '我的科目'), `<div class="sm6-list">${rows.join('')}</div>`); }
   delete MOD.weak; delete MOD.picks; // 14 Dec 2026 (Philip): no Tonight's plan; the tools live on each test card

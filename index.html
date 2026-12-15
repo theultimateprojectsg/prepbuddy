@@ -7149,6 +7149,14 @@ body.bt2-lock{overflow:hidden}
 .cpath-s.now b{background:#FFF3CF;border-color:#E8A23B;box-shadow:0 0 0 3px #FFE8A8}.cpath-s.now small{color:#1B2559}.cpath-s.now em{color:#A1520A}
 .cpath-s.lock b{opacity:.75}
 .cpath-n{margin:0;font:700 13px/1.4 var(--ui);color:#26357A;text-align:center}
+/* 15 Dec 2026 (Alicia): chips wrap instead of squeezing Go, whatever the step's label */
+.today .td-mod[data-mod="mastery"] .sm12-chips,.sm12-chips{flex-wrap:wrap!important;gap:6px!important;align-self:center}
+.sm12-nx>.sm12-go{align-self:end;white-space:nowrap}
+.sm12-chips .tc9-chip{white-space:nowrap}
+/* 15 Dec 2026 (Alicia: sizes right for every step): chips get the full width on one row; Go is a full-width button
+   under them, like Continue on the test card, so a long label never squeezes it */
+.sm12-nx>.sm12-m>.sm12-chips{grid-column:1/-1!important;flex-wrap:nowrap!important}
+.sm12-nx>.sm12-go{grid-column:1/-1!important;grid-row:auto!important;justify-self:stretch;align-self:stretch;margin-top:4px;padding:12px 18px!important;font-size:15.5px!important;text-align:center}
 </style>
 </head>
 <body>
