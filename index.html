@@ -7027,6 +7027,12 @@ button.tc10-em{border:0;background:none;padding:6px 0;font-family:inherit;font-w
 .clsp .clsp-o.on::after{content:'✓';float:right;color:#26357A;font-weight:800}
 .clsp-x{position:absolute}
 .cdlg.clsp{position:relative}.clsp .clsp-x{position:absolute;top:12px;right:12px}.clsp .stw-h{padding-right:44px}
+/* 15 Dec 2026 (Alicia): the chapter name uses the full card width; chips and Go share the row under it */
+.sm12-nx{display:grid!important;grid-template-columns:1fr auto;align-items:center;column-gap:10px;row-gap:6px}
+.sm12-nx>.sm12-m{display:contents}
+.sm12-nx>.sm12-m>small,.sm12-nx>.sm12-m>b{grid-column:1/-1}
+.sm12-nx>.sm12-m>.sm12-chips{grid-column:1;min-width:0}
+.sm12-nx>.sm12-go{grid-column:2;grid-row:3}
 </style>
 </head>
 <body>
