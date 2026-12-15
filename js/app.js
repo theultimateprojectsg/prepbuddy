@@ -4709,10 +4709,12 @@ async function renderHome() {
     if (k === 'weak') { const w = t.chs.slice().sort((a, z) => a.pct - z.pct).slice(0, 2).map((c) => c.unit); if (w.length) startUnits(book, w, sessionSize()); } }));
   document.querySelectorAll('[data-xsheet]').forEach((b) => (b.onclick = () => openExamSheet(b.dataset.xsheet)));
   $app.querySelectorAll('[data-smclose]').forEach((b) => (b.onclick = async () => { const bk = (await getBooks()).find((x) => x.id === b.dataset.smclose); if (!bk) return; const B = await bookCloser(bk); if (B.best) { track('closer'); boostSession(bk, B.best.c, B.best.step); } }));
-  { const pl = document.getElementById('tdPlus'); if (pl) pl.onclick = (e) => { e.stopPropagation(); document.querySelectorAll('.tqm-menu').forEach((m) => m.remove());
-      const m = document.createElement('div'); m.className = 'tqm-menu'; m.innerHTML = `<button data-tqmk="t">📝 ${Z('Add a test', '加入測驗')}</button><button data-tqmk="d">✍️ ${Z('Add a dictation', '加入默書')}</button>`;
-      pl.closest('.td-mh').appendChild(m); m.querySelector('[data-tqmk="t"]').onclick = () => { m.remove(); testDialog(); }; m.querySelector('[data-tqmk="d"]').onclick = () => { m.remove(); if (allow('sched')) testWizard('dict'); };
-      setTimeout(() => document.addEventListener('click', function off(ev) { if (!m.contains(ev.target)) { m.remove(); document.removeEventListener('click', off); } }), 0); }; }
+  { const pl = document.getElementById('tdPlus'); if (pl) pl.onclick = (e) => { e.stopPropagation(); // 15 Dec 2026 (Philip): a choice of two tiles, never a text menu
+      const w = document.createElement('div'); w.className = 'cdlg-wrap';
+      w.innerHTML = `<div class="cdlg un3 add9" role="dialog" aria-modal="true" aria-labelledby="add9t"><div class="add9-h"><b id="add9t">${Z('What’s coming up?', '有甚麼測驗？')}</b><button class="un-x" aria-label="${Z('Close', '關閉')}">✕</button></div>
+        <div class="add9-tiles"><button class="add9-tile" data-add9="t"><span aria-hidden="true">📝</span><b>${Z('Test or exam', '測驗或考試')}</b><small>${Z('Quiz, unit test, term exam', '小測、單元測驗、考試')}</small></button><button class="add9-tile" data-add9="d"><span aria-hidden="true">✍️</span><b>${Z('Dictation', '默書')}</b><small>${Z('Spelling or 默書 list', '英文串字或默書')}</small></button></div></div>`;
+      document.body.appendChild(w); const close = () => w.remove(); w.onclick = (ev) => { if (ev.target === w) close(); }; w.querySelector('.un-x').onclick = close;
+      w.querySelector('[data-add9="t"]').onclick = () => { close(); testDialog(); }; w.querySelector('[data-add9="d"]').onclick = () => { close(); if (allow('sched')) testWizard('dict'); }; }; }
   { const a = document.getElementById('glAddTest'); if (a) a.onclick = () => testDialog(); }
   { const t = (id, f) => { const e = document.getElementById(id); if (e) e.onclick = () => f(e); };
     t('tdAdd', () => testDialog()); t('tdDict', () => allow('sched') && testWizard('dict')); t('tdDict2', () => allow('sched') && testWizard('dict')); t('tdBook', (e) => go({ name: 'book', bookId: e.dataset.bk })); t('tdMist', () => go({ name: 'mistakes' })); t('tdMock', () => go({ name: 'pick', mode: 'mock' })); }
