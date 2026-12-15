@@ -3097,7 +3097,9 @@ async function renderLearn(bookId, unitId, done) {
   $app.innerHTML = `<div class="topbar"><button class="backbtn" id="back">${ICON.back}<span>${backLabel(T('Chapter', '章節'))}</span></button><span style="font-weight:600;font-size:16px" data-raw>${esc(shortTitle(unit.title))}</span></div>
     <main class="pad stack g18 learnpage" data-view="learn" style="flex:1;align-items:center;justify-content:center;text-align:center">
       ${buddySVG('think', 64)}<b style="font-size:18px">${T('Getting your lesson ready…', '正在準備你的課堂…')}</b><span class="muted">${T('Buddy is reading the chapter and planning how to teach it. This takes up to a minute the first time.', 'Buddy 正在閱讀這一章並準備教學，第一次大約需要半分鐘。')}</span><div class="spinner" aria-hidden="true"></div><div class="wslot" id="lwait" hidden></div></main>`;
-  document.getElementById('back').onclick = () => leaveTo(bookId);
+  // 15 Dec 2026 (Alicia): Back goes to where the lesson was started from (Today, the book, …)
+  const backOut = () => (backTo ? go(backTo) : go(lastPlace || { name: 'book', bookId }));
+  document.getElementById('back').onclick = () => backOut();
   const stopWait = mountWaitCards(document.getElementById('lwait'), book, [unit]);
   let L;
   try { L = await getLesson(book, unit); } catch (e) {
@@ -3240,7 +3242,7 @@ async function renderLearn(bookId, unitId, done) {
     on('again', () => { navSet({ session: 1, v: view, d: navStack.length - 1 }, false); if (startLessonSession(book, unit, L) !== false) return; R.k = 0; R.picked = {}; R.right = 0; draw(); });
     on('lnotes', () => { pick = { bookId, ids: new Set([unitId]), open: new Set() }; go({ name: 'notes', bookId }); });
     on('lcards', () => { pick = { bookId, ids: new Set([unitId]), open: new Set() }; go({ name: 'cards', bookId }); });
-    on('done', () => leaveTo(bookId));
+    on('done', () => backOut());
     on('kwdict', () => keyWordsDictation(book, unit, UX.words));
     on('utask', () => unitWritingTask(book, unit, UX.task));
     on('practise', () => { pick = { bookId, ids: new Set([unitId]) }; startUnits(book, [unit], local.count || sessionSize()); });
