@@ -4559,8 +4559,9 @@ async function renderHome() {
       // 15 Dec 2026 (Philip): the test date is the highlight (a calendar tile); "in 16 days" sits under the name
       const head8 = `<button class="tqc-h" data-tqopen="${esc(q.x.id)}">${calTile(testDay(q.x), 'lg')}<span class="tqc-t"><b data-raw>${esc(q.x.name)}</b><small class="${q.left <= 7 ? 'tc8-soon' : ''}">${q.left === 0 ? Z('Today', '今天') : q.left === 1 ? Z('Tomorrow', '明天') : Z(`In ${q.left} days`, `${q.left} 天後`)}</small></span></button>`;
       return `<div class="tqc tc8 ${q.x.id === openId ? 'open' : ''}" data-tqc="${esc(q.x.id)}">${head8}${icons}<div class="tqc-b">${body}</div></div>`; };
-    MOD.coming = modBox('coming', Z('Coming up', '快將來臨'), `${up.map(tk).join('')}${up.length ? '' : `<p class="tqm-addp">${Z('Add a test or dictation and Buddy plans each day until it.', '加入測驗或默書，Buddy 會安排每天的溫習。')}</p>`}<div class="tqm-add2"><button class="tqm-add" id="tdAdd2"><span>+</span>${Z('Add a test', '加入測驗')}</button><button class="tqm-add" id="tdDict2"><span>+</span>${Z('Add dictation', '加入默書')}</button></div>`,
-      up.length ? `<span class="tqm-pill">${up.length}</span>` : ''); }
+    // 15 Dec 2026 (Philip): adding a test is a + in the card's top right corner (a small menu: test or dictation)
+    MOD.coming = modBox('coming', Z('Coming up', '快將來臨'), `${up.map(tk).join('')}${up.length ? '' : `<p class="tqm-addp">${Z('No tests coming up. Tap + to add a test or dictation, and Buddy plans each day until it.', '暫時沒有測驗。按 + 加入測驗或默書，Buddy 會安排每天的溫習。')}</p>`}`,
+      `<span class="tqm-hr">${up.length ? `<span class="tqm-pill">${up.length}</span>` : ''}<button class="tqm-plus" id="tdPlus" aria-label="${Z('Add a test or dictation', '加入測驗或默書')}">+</button></span>`); }
   // 6 Dec 2026: Buddy's hello and the streak share one slim card at the top (Buddy's line, this week's flames). It can be
   // closed (✕ or a swipe) and comes back tomorrow; a fresh cheer (a task just finished) brings it back the same day.
   let topHTML = '';
@@ -4708,6 +4709,10 @@ async function renderHome() {
     if (k === 'weak') { const w = t.chs.slice().sort((a, z) => a.pct - z.pct).slice(0, 2).map((c) => c.unit); if (w.length) startUnits(book, w, sessionSize()); } }));
   document.querySelectorAll('[data-xsheet]').forEach((b) => (b.onclick = () => openExamSheet(b.dataset.xsheet)));
   $app.querySelectorAll('[data-smclose]').forEach((b) => (b.onclick = async () => { const bk = (await getBooks()).find((x) => x.id === b.dataset.smclose); if (!bk) return; const B = await bookCloser(bk); if (B.best) { track('closer'); boostSession(bk, B.best.c, B.best.step); } }));
+  { const pl = document.getElementById('tdPlus'); if (pl) pl.onclick = (e) => { e.stopPropagation(); document.querySelectorAll('.tqm-menu').forEach((m) => m.remove());
+      const m = document.createElement('div'); m.className = 'tqm-menu'; m.innerHTML = `<button data-tqmk="t">📝 ${Z('Add a test', '加入測驗')}</button><button data-tqmk="d">✍️ ${Z('Add a dictation', '加入默書')}</button>`;
+      pl.closest('.td-mh').appendChild(m); m.querySelector('[data-tqmk="t"]').onclick = () => { m.remove(); testDialog(); }; m.querySelector('[data-tqmk="d"]').onclick = () => { m.remove(); if (allow('sched')) testWizard('dict'); };
+      setTimeout(() => document.addEventListener('click', function off(ev) { if (!m.contains(ev.target)) { m.remove(); document.removeEventListener('click', off); } }), 0); }; }
   { const a = document.getElementById('glAddTest'); if (a) a.onclick = () => testDialog(); }
   { const t = (id, f) => { const e = document.getElementById(id); if (e) e.onclick = () => f(e); };
     t('tdAdd', () => testDialog()); t('tdDict', () => allow('sched') && testWizard('dict')); t('tdDict2', () => allow('sched') && testWizard('dict')); t('tdBook', (e) => go({ name: 'book', bookId: e.dataset.bk })); t('tdMist', () => go({ name: 'mistakes' })); t('tdMock', () => go({ name: 'pick', mode: 'mock' })); }
