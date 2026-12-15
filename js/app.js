@@ -12959,8 +12959,8 @@ function liftActions() {
         if (qt) { const fq = document.createElement('div'); fq.className = 'fbq';
           const cq = S && S.qs && S.qs[S.i]; // 4 Dec: the whole question as written (bullet lists and tables too), not a text scrape
           // 15 Dec 2026 (Alicia): the panel covers the options, so it says which one they picked and which is right
-          const ansRows = (() => { if (!cq || !choiceType(cq) || good) return ''; const opt = (L) => (cq.options || [])['ABCD'.indexOf(L)] || '', mine = S.answers[S.i], ok = cq.correct_option;
-            return `<div class="fbq-ans">${mine && mine !== ok ? `<div class="fbq-a no"><small>${PT('Your answer', '你的答案')}</small><span><b>${esc(mine)}</b> ${esc(opt(mine))}</span></div>` : ''}${ok ? `<div class="fbq-a ok"><small>${PT('Right answer', '正確答案')}</small><span><b>${esc(ok)}</b> ${esc(opt(ok))}</span></div>` : ''}</div>`; })();
+          const ansRows = (() => { if (!cq || !choiceType(cq)) return ''; const opt = (L) => (cq.options || [])['ABCD'.indexOf(L)] || '', mine = S.answers[S.i], ok = cq.correct_option;
+            return `<div class="fbq-ans">${mine && mine !== ok ? `<div class="fbq-a no"><small>${PT('Your answer', '你的答案')}</small><span><b>${esc(mine)}</b> ${esc(opt(mine))}</span></div>` : ''}${ok ? `<div class="fbq-a ok"><small>${mine === ok ? PT('Your answer', '你的答案') : PT('Right answer', '正確答案')}</small><span><b>${esc(ok)}</b> ${esc(opt(ok))}</span></div>` : ''}</div>`; })();
           fq.innerHTML = `<small>${PT('The question', '題目')}</small>${cq && cq.stem ? `<div class="fbq-t rfx-q">${renderStem(cq.stem)}</div>` : `<span class="fbq-t">${esc(qt)}</span>`}${ansRows}`;
           head.after(fq); } }
       // 3 Dec 2026 (Philip): right or wrong, the worked steps are shown open
