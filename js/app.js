@@ -988,20 +988,30 @@ function classRow(book) { const cu = classUnit(book.id), u = cu && book.units.fi
   return `<button class="cls-row" data-clspick="${esc(book.id)}"><span aria-hidden="true">📍</span><span class="cls-t">${u ? PT(`Class is on: <b>${esc(lab)}</b>`, `班上進度：<b>${esc(lab)}</b>`) : PT('Which chapter is your class on?', '班上現在教哪一章？')}</span><span class="cls-c">${u ? PT('Change', '更改') : PT('Set', '設定')}</span></button>`; }
 async function classPick(bookId, after) {
   const book = (await getBooks()).find((b) => b.id === bookId); if (!book) return; const cu = classUnit(bookId);
+  let pcts = {}; try { const m = await bookMastery(book); for (const c of m.chapters) pcts[c.unit.id] = c.pct || 0; } catch (e) {}
   document.querySelectorAll('.cdlg-wrap').forEach((x) => x.remove());
   const w = document.createElement('div'); w.className = 'cdlg-wrap stw-wrap';
-  const us = book.units.filter((u) => !NOT_TEACHING.test(String(u.title)));
-  w.innerHTML = `<div class="cdlg stw clsp" role="dialog" aria-modal="true" aria-labelledby="clsT"><button class="un-x cs2-x clsp-x" aria-label="${PT('Close', '關閉')}">✕</button><b id="clsT" class="stw-h">${PT('Which chapter is your class on?', '班上現在教哪一章？')}</b>
-    <small class="clsp-s">${PT('Buddy works on it first, then carries on with the others in order.', 'Buddy 會先溫習這一章，然後按次序繼續其他章節。')}</small>
-    <div class="clsp-l">${us.map((u) => `<button class="clsp-o ${u.id === cu ? 'on' : ''}" data-u="${esc(u.id)}" data-raw>${esc(shortTitle(u.title, true))}</button>`).join('')}
-    <button class="clsp-o clsp-none ${cu ? '' : 'on'}" data-u="">${PT('Not set: just go in book order', '不設定：按課本次序')}</button></div></div>`;
+  const us = book.units.filter((u) => !NOT_TEACHING.test(String(u.title))), col = coverColour(book);
+  const pill = book.subject ? `<span class="rc-subj" style="background:${col}">${esc(subj(book.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths'))}</span>` : '';
+  // 15 Dec 2026 (Alicia): in the app's pop-up style: subject strip, Buddy asks, "book order" first, each chapter with its %
+  const row = (u) => { const full = shortTitle(u.title, true), m = full.match(/^(.*?)\s*·\s*(.*)$/), p = pcts[u.id] || 0;
+    return `<button class="clsp-o2 ${u.id === cu ? 'on' : ''}" data-u="${esc(u.id)}"><span class="clsp-t">${m ? `<small style="color:${col}">${esc(m[1])}</small>` : ''}<b data-raw>${esc(m ? m[2] : full)}</b></span>
+      <span class="clsp-p" style="color:${p >= 100 ? '#1F7A50' : ragColour(p)}">${p >= 100 ? '✓' : `${p}%`}</span>${u.id === cu ? `<span class="clsp-now">${PT('Class', '班上')}</span>` : ''}</button>`; };
+  w.innerHTML = `<div class="cdlg un3 clsp2" role="dialog" aria-modal="true" aria-labelledby="clsT">
+    <div class="un3-strip">${pill}<b id="clsT">${PT('Class chapter', '班上進度')}</b><button class="un-x cs2-x clsp-x" aria-label="${PT('Close', '關閉')}">✕</button></div>
+    <div class="un3-body clsp-b">
+      <div class="un3-say"><span class="un3-b" aria-hidden="true">${buddySVG('think', 44)}</span><div class="un3-bub"><b>${PT('Which chapter is your class on?', '班上現在教哪一章？')}</b><span>${PT('I’ll work on it first, then carry on with the others in order.', '我會先溫習這一章，然後按次序繼續其他章節。')}</span></div></div>
+      <button class="clsp-o2 clsp-none2 ${cu ? '' : 'on'}" data-u=""><span class="clsp-ic" aria-hidden="true">📚</span><span class="clsp-t"><b>${PT('Just go in book order', '按課本次序')}</b><small class="clsp-sub">${PT('Buddy picks the next chapter', 'Buddy 會選下一章')}</small></span></button>
+      <small class="clsp-h">${PT('Or pick the chapter', '或選擇章節')}</small>
+      <div class="clsp-l2">${us.map(row).join('')}</div>
+    </div></div>`;
   document.body.appendChild(w);
   const close = () => w.remove(); w.onclick = (e) => { if (e.target === w) close(); }; w.querySelector('.clsp-x').onclick = close;
   w.querySelectorAll('[data-u]').forEach((b) => (b.onclick = () => { local.inClass = local.inClass || {};
     if (b.dataset.u) local.inClass[bookId] = { u: b.dataset.u, t: Date.now() }; else delete local.inClass[bookId];
     { const md = (local.mdone || {})[dayStart()]; if (local.mission && !(md && md[0])) local.mission.v = 0; } saveLocal(); close();
-    toast(b.dataset.u ? PT('Got it: Buddy will keep in step with your class', '收到：Buddy 會跟上班上進度') : PT('Cleared', '已清除')); if (after) after(); }));
-  requestAnimationFrame(() => { const on = w.querySelector('.clsp-o.on:not(.clsp-none)'); if (on) on.scrollIntoView({ block: 'center' }); }); // 15 Dec 2026 (Alicia): big enough to read; the list scrolls
+    toast(b.dataset.u ? PT('Got it: Buddy will keep in step with your class', '收到：Buddy 會跟上班上進度') : PT('Buddy will go in book order', 'Buddy 會按課本次序')); if (after) after(); }));
+  requestAnimationFrame(() => { const on = w.querySelector('.clsp-l2 .clsp-o2.on'); if (on) on.scrollIntoView({ block: 'center' }); });
 }
 document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-clspick]'); if (!b) return; e.preventDefault(); e.stopPropagation();
   classPick(b.dataset.clspick, () => { if (view && view.name === 'home') renderHome(); else if (view && view.name === 'book') go({ name: 'book', bookId: b.dataset.clspick }); }); }, true);
