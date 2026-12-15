@@ -493,7 +493,7 @@ function simStep(book, u, qs, text, ntext, base, kind, n) {
     if (kind === 'practise') { local.sess = local.sess || []; local.sess.push({ t: now + n, k: 'unit', b: book.id, u: [u.id], pu: { [u.id]: [n, n, n] }, n, p: 100 }); } // 10 Dec 2026: sets count by their marks
     return Math.max(0, chapterMastery(book, u, qs, text, ntext).pct - base);
   } catch (e) { console.warn(e); return 0; }
-  finally { local.log.length = logLen; if (local.tests) local.tests.length = tl; if (local.sess) local.sess.length = sl; local.mastDay = JSON.parse(md); }
+  finally { local.log.length = logLen; if (local.tests) local.tests.length = tl; if (local.sess) local.sess.length = sl; local.mastDay = JSON.parse(md.split('|')[0]); } // 15 Dec 2026: md carries extra keys after '|'; parsing all of it threw, so every estimate failed
 }
 /* ---------- mastery: how ready you are, per chapter and per book ----------
    A chapter earns its % in six areas. 100% means it has been covered, answered well (including hard and written
@@ -1096,6 +1096,7 @@ async function stepPreview(book, c, step, testId = null) {
         ${(known.goals || []).length ? `<div class="un3-sk ln3-sec ln3-after"><small>${PT('After this lesson, you can', '上完這一課，你會')}</small><ul>${known.goals.map((x) => `<li data-raw><div><span>${esc(x.charAt(0).toUpperCase() + x.slice(1))}</span></div></li>`).join('')}</ul></div>` : ''}
 ` : pills}
         ${step.kind !== 'learn' && known.skills.length ? `<div class="un3-sk"><small>${PT('In this chapter', '這一章會練')}</small><ul>${known.skills.map((k) => `<li data-raw>${esc(k)}</li>`).join('')}</ul></div>` : ''}
+        ${step.kind !== 'learn' && step.kind !== 'review' && !known.skills.length && (known.goals || []).length ? `<div class="un3-sk ln3-sec ln3-after"><small>${step.kind === 'mistakes' ? PT('Get these right', '要做對的') : PT('What you’ll practise', '這一組會練')}</small><ul>${known.goals.slice(0, 4).map((x) => `<li data-raw><div><span>${esc(x.charAt(0).toUpperCase() + x.slice(1))}</span></div></li>`).join('')}</ul></div>` : ''}
         ${info.gain ? `<div class="un3-gain"><div class="un3-gl"><span>${PT('Chapter progress', '這一章的進度')}</span><span>${info.gain[0]}% → <b>${PT(`up to ${info.gain[1]}%`, `最多 ${info.gain[1]}%`)}</b></span></div><div class="un2-bar" aria-hidden="true"><i style="width:${info.gain[0]}%"></i><i class="add" style="left:${info.gain[0]}%;width:${Math.max(2, info.gain[1] - info.gain[0])}%"></i></div></div>`
           : info.unlock ? `<p class="un2-unlock">🔓 ${info.unlock}</p>` : ''}
         ${quickOK ? `<div class="un3-mode" role="radiogroup" aria-label="${PT('Question types', '題目類型')}"><button type="button" role="radio" data-umode="q" aria-checked="${!!local.quickMcq}" class="${local.quickMcq ? 'on' : ''}">⚡ ${PT('Quick · multiple choice', '快速 · 選擇題')}</button><button type="button" role="radio" data-umode="m" aria-checked="${!local.quickMcq}" class="${local.quickMcq ? '' : 'on'}">✏️ ${PT('Full mix', '全部題型')}</button></div>
