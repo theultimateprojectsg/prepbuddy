@@ -28,6 +28,22 @@ const BEFORE = `You are a patient tutor. A student is working on the practice qu
 - If you asked them something and they reply without answering it ("ok", "right", "yes", "I know"), don't say "Good!" as if they had. Ask once more, more simply, so they show it (e.g. "So what is 1.25 × 10? Try writing the digits after the move.").
 - Keep it short: 2-5 sentences. Use **bold** for the key idea. Formulas in LaTeX between $ signs.
 - Use the textbook section as the source of truth.${OTHER}`;
+// 15 Dec 2026 (Alicia: "not a chat box"): the screen shows Buddy's reply as a tutor's turn, built from labelled parts
+const TURN_AFTER = `
+FORMAT (the app lays these out; write ONLY these labelled lines, each label at the start of a line, no other text, no greeting):
+KEY: the one idea they must get, in one short sentence. **Bold** the most important words.
+PICTURE: one short everyday comparison or concrete example that makes it click (1-2 sentences). For a calculation, write STEPS: instead, then one step per line starting "- ".
+WHY: only if their answer was wrong or they asked why: one sentence on exactly where their thinking went wrong. Leave this line out otherwise.
+CHECK: one short new question to check they understood (not the practice question again, and not answerable by copying a sentence above).
+RIGHT: the right answer to CHECK, a few words.
+WRONG: one tempting wrong answer to CHECK, a few words, the same length as RIGHT.
+If they asked something that isn't about this question, write only KEY: with your short answer.`;
+const TURN_BEFORE = `
+FORMAT (the app lays these out; write ONLY these labelled lines, each label at the start of a line, no other text, no greeting):
+KEY: what the question is really asking, or the idea it is about, in one short sentence (never the answer). **Bold** the key words.
+PICTURE: one small example or everyday comparison of that idea that does NOT give the answer away (1-2 sentences).
+TRY: one short question back to them that nudges them to the first step, without giving the answer.
+If they asked something that isn't about this question, write only KEY: with your short answer.`;
 const ZH = `Reply in Traditional Chinese as used in Hong Kong (standard written Chinese, with Hong Kong subject terms). The student may write in English, Chinese or Cantonese.`;
 
 module.exports = handler(async (body, usage, emit) => {
@@ -40,9 +56,10 @@ module.exports = handler(async (body, usage, emit) => {
     .map((m) => ({ role: m.role, content: m.text.slice(0, 3000) }));
   const fig = q.figure && typeof body.figure === 'string' ? [{ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: body.figure } }] : [];
   // Before answering, the tutor doesn't even see the answer key, so it can't give it away.
+  const turn = body.turn && !body.voice ? (body.before ? TURN_BEFORE : TURN_AFTER) : '';
   const context = body.before
-    ? `${BEFORE}${replyLang(body.lang) ? '\n' + replyLang(body.lang) : ''}${voiceNote(body.voice)}\n\n<question>\n${questionForChecker(q, false, body.learner)}\n</question>`
-    : `${TUTOR}${replyLang(body.lang) ? '\n' + replyLang(body.lang) : ''}${voiceNote(body.voice)}\n\n<question>\n${questionForChecker(q, true, body.learner)}\n</question>\n` +
+    ? `${BEFORE}${turn}${replyLang(body.lang) ? '\n' + replyLang(body.lang) : ''}${voiceNote(body.voice)}\n\n<question>\n${questionForChecker(q, false, body.learner)}\n</question>`
+    : `${TUTOR}${turn}${replyLang(body.lang) ? '\n' + replyLang(body.lang) : ''}${voiceNote(body.voice)}\n\n<question>\n${questionForChecker(q, true, body.learner)}\n</question>\n` +
       `<explanation_shown>${String(q.explanation || '')}</explanation_shown>\n<student_answer>${String(body.answer || '(none)').slice(0, 3000)}</student_answer>`;
   // First turn carries the context; later turns are the conversation so far.
   const list = [];

@@ -7062,6 +7062,25 @@ button.tc10-em{border:0;background:none;padding:6px 0;font-family:inherit;font-w
 @keyframes ln3sk{0%{background-position:100% 0}100%{background-position:-100% 0}}
 @media (prefers-reduced-motion:reduce){.ln3-sk i{animation:none}}
 .un3-sk .ln3-wait small{text-transform:none!important;letter-spacing:0!important;font:600 12.5px var(--ui)!important;color:#8A90AA!important}
+/* 15 Dec 2026 (Alicia: "not a chat box"): Buddy's reply as a tutor's turn, no bubbles */
+#tutor .tmsg.bt-you{align-self:stretch;max-width:none;background:none!important;color:#6A7192!important;border:0!important;box-shadow:none!important;padding:2px 2px 0!important;font:600 13px/1.4 var(--ui)!important;text-align:left;border-radius:0!important}
+#tutor .tmsg.bt-you span{font-weight:800;color:#A1520A;text-transform:uppercase;letter-spacing:.05em;font-size:11px;margin-right:4px}
+#tutor .tmsg.bt-turn{align-self:stretch;max-width:none;background:#fff!important;border:1.5px solid #E8DEC4!important;border-radius:14px!important;padding:14px!important;display:flex;flex-direction:column;gap:10px;box-shadow:none!important;color:#1B2559}
+#tutor .bt-turn::before,#tutor .bt-turn::after{display:none!important}
+.bt-key{font:700 16px/1.45 var(--ui);color:#1B2559}.bt-key p{margin:0}
+.bt-pic{display:flex;gap:10px;align-items:flex-start;background:#EEF3FF;border-radius:12px;padding:10px 12px;font:600 14px/1.5 var(--ui);color:#26357A}.bt-pic>span{font-size:18px;line-height:1.3}.bt-pic p{margin:0}
+.bt-steps{font:600 14px/1.55 var(--ui);color:#1B2559}.bt-steps ul{margin:0;padding-left:18px}
+.bt-why{font:600 13.5px/1.5 var(--ui);color:#6A7192}.bt-why p{margin:0}
+.bt-chk{border-top:1.5px dashed #EADFC2;padding-top:10px;display:flex;flex-direction:column;gap:8px}
+.bt-chk small{font:800 11px var(--ui);letter-spacing:.06em;text-transform:uppercase;color:#A1520A}
+.bt-q{font:700 14.5px/1.45 var(--ui);color:#1B2559}.bt-q p{margin:0}
+.bt-opts{display:flex;flex-direction:column;gap:6px}
+.bt-opt{border:1.5px solid #D6DEF5;background:#F7F9FF;border-radius:12px;padding:10px 12px;text-align:left;font:700 14px/1.4 var(--ui);color:#1B2559;cursor:pointer}.bt-opt p{margin:0}
+.bt-opt.r{border-color:#2BB673;background:#E8F7EF;color:#1F7A50}.bt-opt.w{border-color:#E5534B;background:#FDEDEC;color:#B4321F}.bt-opt.off{opacity:.55}
+.bt-res{margin:0;font:700 13.5px var(--ui)}.bt-res.ok{color:#1F7A50}.bt-res.no{color:#B4321F}.bt-res p{display:inline;margin:0}
+#tutor .tmsg.bt-busy{flex-direction:row;align-items:center;gap:10px;color:#6A7192;font:600 13.5px var(--ui)}
+.bt-other{align-self:flex-start;border:0;background:none;padding:4px 2px;font:700 13.5px var(--ui);color:#26357A;cursor:pointer}
+.tform.bt-hide{display:none!important}
 </style>
 </head>
 <body>

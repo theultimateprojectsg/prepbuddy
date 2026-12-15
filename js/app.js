@@ -11830,7 +11830,7 @@ function mistakeCard(q, m) {
     <div class="mrow bad"><span>${LANG === 'zh' ? '你的答案' : 'Your answer'}</span><p class="nomath">${esc(yours)}</p></div>
     ${m.done ? `${right ? `<div class="mrow good"><span>${LANG === 'zh' ? '答案' : 'Answer'}</span><p>${esc(right)}</p></div>` : ''}
     <p class="expl">${esc(q.explanation || '')}</p>` : `<div class="mk-hint" data-hintbox="${esc(q.id)}">${m.hint2 ? mkHintHTML(m.hint2) : `<button class="mk-hintbtn" data-hint="${esc(q.id)}">${buddySVG('think', 28)}<span>${LANG === 'zh' ? '請 Buddy 給提示' : 'Get a hint from Buddy'}</span></button>`}</div>`}
-    ${m.done && m.chat && m.chat.length ? `<details class="mchat"><summary>${LANG === 'zh' ? '你和 AI 導師的對話' : 'Your chat with the tutor'} (${m.chat.length})</summary>${m.chat.map((x) => x.role === 'user' ? `<div class="tmsg me nomath">${esc(x.text)}</div>` : `<div class="tmsg ai">${tutorMd(x.text)}</div>`).join('')}</details>` : ''}
+    ${m.done && m.chat && m.chat.length ? `<details class="mchat"><summary>${LANG === 'zh' ? '你和 AI 導師的對話' : 'Your chat with the tutor'} (${m.chat.length})</summary>${m.chat.map((x) => x.role === 'user' ? `<div class="tmsg me nomath">${esc(x.text)}</div>` : `<div class="tmsg ai">${tutorMd(turnPlain(x.text))}</div>`).join('')}</details>` : ''}
     ${m.done ? '' : `<div class="mfoot"><button class="btn-sm primary" data-redo1="${esc(q.id)}">${LANG === 'zh' ? '再試這一題' : 'Try it again'}</button></div><div class="mk-rbox"><button class="mk-rm" data-mkreport="${esc(q.id)}">${LANG === 'zh' ? '這題有問題？' : 'Something wrong with this question?'}</button></div>`}
   </div>`;
 }
@@ -13236,6 +13236,26 @@ function wrongAnswer(q) {
   if (choiceType(q)) return S.answers[k] && S.answers[k] !== q.correct_option;
   return S.got[k] !== undefined && S.got[k] !== null ? S.got[k] < marksOf(q) : true;
 }
+// 15 Dec 2026 (Alicia: "not a chat box"): Buddy's reply is a tutor's turn: the key idea, a picture of it, where it went
+// wrong, then a tap-to-answer check. Replies come back as labelled lines (api/explain.js, turn: true); plain text still shows.
+function parseTurn(t) { const o = {}; let cur = null;
+  for (const line of String(t || '').replace(/\r/g, '').split('\n')) { const m = /^\s*\**(KEY|PICTURE|STEPS|WHY|CHECK|RIGHT|WRONG|TRY)\**\s*[:：]\s*(.*)$/i.exec(line);
+    if (m) { cur = m[1].toUpperCase(); o[cur] = m[2].trim(); } else if (cur && line.trim()) o[cur] += '\n' + line; }
+  return o.KEY ? o : null; }
+// the same reply as plain text (saved chats, history shown elsewhere)
+const turnPlain = (t) => { const o = parseTurn(t); if (!o) return t; return [o.KEY, o.PICTURE, o.STEPS, o.WHY, o.TRY, o.CHECK].filter(Boolean).join('\n'); };
+function turnHTML(m, k) { const o = parseTurn(m.text); if (!o) return `<div class="tmsg ai bt-turn bt-plain" data-raw>${tutorMd(m.text)}</div>`;
+  const flip = (String(o.CHECK || '').length % 2) === 1, opts = o.CHECK && o.RIGHT && o.WRONG ? (flip ? [['w', o.WRONG], ['r', o.RIGHT]] : [['r', o.RIGHT], ['w', o.WRONG]]) : null;
+  const res = m.pick ? (m.pick === 'r' ? `<p class="bt-res ok">✓ ${PT('Yes! You’ve got it.', '答對了！你明白了。')}</p>` : `<p class="bt-res no">${PT('Not quite: the green one is right. Look at the 💡 again.', '差一點：綠色的才是對的。再看看 💡。')}</p>`) : '';
+  return `<div class="tmsg ai bt-turn" data-raw>
+    <div class="bt-key">${tutorMd(o.KEY)}</div>
+    ${o.PICTURE ? `<div class="bt-pic"><span aria-hidden="true">💡</span><div>${tutorMd(o.PICTURE)}</div></div>` : ''}
+    ${o.STEPS ? `<div class="bt-steps">${tutorMd(o.STEPS)}</div>` : ''}
+    ${o.WHY ? `<div class="bt-why">${tutorMd(o.WHY)}</div>` : ''}
+    ${o.TRY ? `<div class="bt-chk"><small>${PT('Think about it', '想一想')}</small><div class="bt-q">${tutorMd(o.TRY)}</div></div>` : ''}
+    ${o.CHECK ? `<div class="bt-chk"><small>${PT('Your turn', '到你')}</small><div class="bt-q">${tutorMd(o.CHECK)}</div>
+      ${opts ? `<div class="bt-opts">${opts.map(([v, x]) => `<button class="bt-opt ${m.pick ? (v === 'r' ? 'r' : m.pick === v ? 'w' : 'off') : ''}" data-turn="${k}" data-pick="${v}" ${m.pick ? 'disabled' : ''}>${tutorMd(x)}</button>`).join('')}</div>` : ''}${res}</div>` : ''}
+  </div>`; }
 function tutorHTML(q) {
   const c = chatOf();
   const vkey = `${q.id}#${S.i}`, von = voiceOn('tutor', vkey);
@@ -13254,12 +13274,13 @@ function tutorHTML(q) {
     <div class="thead"><b class="thead-t">${buddySVG('happy', 28)}<span>Ask Buddy<small>About this question, or anything else</small></span></b><span style="display:flex;gap:6px">${von ? '' : `<button class="vtalk" id="tutorTalk">${ICON.mic} Talk${locked('voice') ? ' 🔒' : ''}</button>`}</span></div>
     ${von ? voicePanelHTML() + (c.error ? `<p class="hint" style="margin:0;color:var(--miss-dark)">${esc(c.error)}</p>` : '') : `
     <div class="tlog" id="tlog">${!c.msgs.length && !c.busy ? `<div class="tempty"><span class="tbud">${buddySVG('happy', 64)}</span><div class="tbub"><b>${before ? 'Stuck? Ask me.' : 'Want to understand it better?'}</b><span>${before ? 'I can explain what the question means or give you a hint, without giving away the answer. You can also ask me about anything else, like how to use the app.' : 'Ask why the answer is right, or have it explained another way.'}</span></div>${before ? `<span class="tnote">${choiceType(q) ? 'Pick an answer to see if it’s right, with the explanation.' : 'Your marks and feedback appear here when you press Mark my answer.'}</span>` : ''}</div>` : ''}
-    ${c.msgs.map((m) => m.role === 'user' ? `<div class="tmsg me nomath" data-raw>${esc(m.text)}</div>` : `<div class="tmsg ai" data-raw>${tutorMd(m.text)}</div>`).join('')}
-    ${c.busy ? '<div class="tmsg ai"><span class="dots"><i></i><i></i><i></i></span></div>' : ''}</div>
+    ${c.msgs.map((m, k) => m.role === 'user' ? `<div class="tmsg me nomath bt-you" data-raw><span>${PT('You asked', '你問')}</span> ${esc(m.text)}</div>` : turnHTML(m, k)).join('')}
+    ${c.busy ? `<div class="tmsg ai bt-turn bt-busy"><span class="dots"><i></i><i></i><i></i></span><span>${PT('Buddy is thinking…', 'Buddy 正在想…')}</span></div>` : ''}</div>
     ${c.error ? `<p class="hint" style="margin:0;color:var(--miss-dark)">${esc(c.error)}</p>` : ''}
     ${voiceNoticeHTML('tutor')}
     ${c.busy ? '' : `<div class="tchips">${chips.filter(([k]) => !c.msgs.some((m) => m.chip === k)).map(([k, l]) => `<button class="tchip" data-chip="${k}">${l}</button>`).join('')}</div>`}
-    <form class="tform" id="tform"><input id="tq" class="tinput" placeholder="${!before && wrongAnswer(q) ? 'Which part is confusing you?' : 'Type your question…'}" autocomplete="off" ${c.busy ? 'disabled' : ''}><button class="tsend" aria-label="Send" ${c.busy ? 'disabled' : ''}>${ICON.send}</button></form>`}
+    ${c.busy || c.typeOpen ? '' : `<button class="bt-other" id="tOther">✏️ ${PT('Ask Buddy something else', '問 Buddy 其他問題')}</button>`}
+    <form class="tform ${c.typeOpen ? '' : 'bt-hide'}" id="tform"><input id="tq" class="tinput" placeholder="${!before && wrongAnswer(q) ? 'Which part is confusing you?' : 'Type your question…'}" autocomplete="off" ${c.busy ? 'disabled' : ''}><button class="tsend" aria-label="Send" ${c.busy ? 'disabled' : ''}>${ICON.send}</button></form>`}
   </div>`;
 }
 function studentAnswerText(q) {
@@ -13282,7 +13303,7 @@ function bindTutor(q) {
       const chapter = await store.get(`text:${bookId}:${unitId}`, '');
       if (!chapter) throw new Error('This chapter’s text is missing on this device.');
       const before = S.phase !== 'revealed';
-      const req = { title: q.section, text: chapter, question: qForServer(q), figure: figB64(q), answer: before ? '' : studentAnswerText(q), before, ask: text, history, lang: voice ? ({ yue: 'zh-HK', fr: 'fr', ja: 'ja' }[voice] || 'en') : langOf(chapter), voice };
+      const req = { title: q.section, text: chapter, question: qForServer(q), figure: figB64(q), answer: before ? '' : studentAnswerText(q), before, ask: text, history, lang: voice ? ({ yue: 'zh-HK', fr: 'fr', ja: 'ja' }[voice] || 'en') : langOf(chapter), voice, turn: !voice };
       const r = onChunk ? await apiStream('explain', req, onChunk) : await api('explain', req);
       c.msgs.push({ role: 'assistant', text: r.reply }); reply = r.reply;
       const mk = local.mistakes[q.id];
@@ -13305,6 +13326,8 @@ function bindTutor(q) {
   };
   bindVoiceBar();
   box.querySelectorAll('[data-chip]').forEach((b) => (b.onclick = () => ask(b.textContent, b.dataset.chip)));
+  box.querySelectorAll('[data-turn]').forEach((b) => (b.onclick = () => { const m = c.msgs[+b.dataset.turn]; if (!m || m.pick) return; m.pick = b.dataset.pick; sfx(m.pick === 'r' ? 'right' : 'wrong'); redraw(); }));
+  { const o = document.getElementById('tOther'); if (o) o.onclick = () => { c.typeOpen = true; redraw(); setTimeout(() => { const i = document.getElementById('tq'); if (i) i.focus(); }, 50); }; }
   const f = document.getElementById('tform');
   if (f) f.onsubmit = (e) => { e.preventDefault(); const i = document.getElementById('tq'); ask(i.value); };
 }
