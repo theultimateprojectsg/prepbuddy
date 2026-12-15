@@ -898,7 +898,9 @@ const stuckLearning = (c) => !learnedBar(c) && ((c.setsN || 0) >= 6 || (isFinite
 // tests. At most 2 open at once: the next chapter can be learned while the last one waits a day between its tests, but
 // the one after waits (6 = a new chapter that has to wait). Mock exams (they mix chapters) come once chapters are through.
 const chStarted = (c) => !!c.done || (c.setsN || 0) > 0 || !c.lessonDue;
-const openCount = (chs) => chs.filter((c) => chStarted(c) && (c.passes || 0) < 3 && !stuckLearning(c) && !NOT_TEACHING.test(String(c.unit.title))).length;
+// 15 Dec 2026 (Alicia: "a strong kid shouldn't be stuck waiting for tomorrow"): a chapter that's only waiting for
+// tomorrow's chapter test doesn't hold up the next one, so she can keep learning tonight; the tests still come tomorrow
+const openCount = (chs) => chs.filter((c) => chStarted(c) && (c.passes || 0) < 3 && !stuckLearning(c) && !testBlocked(c) && !NOT_TEACHING.test(String(c.unit.title))).length;
 // 15 Dec 2026 (Alicia: the teacher skips ahead to Unit 7): the chapter the class is on (book page / My subjects, clears after
 // 3 weeks) goes first until it's through its 3 chapter tests; new chapters wait meanwhile, then carry on in book order
 const classUnit = (bookId) => { const x = (local.inClass || {})[bookId]; return x && Date.now() - x.t < 21 * DAY ? x.u : null; };
