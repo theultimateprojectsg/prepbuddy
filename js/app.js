@@ -4577,7 +4577,9 @@ async function renderHome() {
         : P.st === 'behind' && !P.none ? Z('A little behind. A bit more each day catches up.', '有點落後。每天多做一點就能追上。')
         : '';
       const chs = (T0.chs || []).slice().sort((a, z) => q.book.units.findIndex((u) => u.id === a.unit.id) - q.book.units.findIndex((u) => u.id === z.unit.id));
-      const tool = (ic, l, attr) => `<button class="tc8-tool" ${attr}><span aria-hidden="true">${ic}</span>${l}</button>`, id = esc(q.x.id);
+      // 15 Dec 2026 (Alicia): the same icons as the Practice tab
+      const TIC = { '📖': 'notes', '🃏': 'flashcards', '⏱️': 'mock', '✏️': 'practise', '🎯': 'weak', '📄': 'test' };
+      const tool = (ic, l, attr) => `<button class="tc8-tool" ${attr}><span aria-hidden="true">${TIC[ic] ? actionTile(TIC[ic], 34) : ic}</span>${l}</button>`, id = esc(q.x.id);
       // 14 Dec 2026 (Philip): Option A — calm sections in Today's style: readiness, up next with the one button, the tools
       const ST = P.st === 'ready' ? ['s', `✓ ${Z('Ready', '已準備好')}`] : P.st === 'near' ? ['s', Z('Nearly there', '差不多了')] : P.none ? ['n', Z('Not started', '未開始')]
         : P.st === 'behind' ? ['r', Z('A little behind', '有點落後')] : ['s', Z('On track', '進度理想')];
