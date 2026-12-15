@@ -3377,7 +3377,7 @@ async function renderLearn(bookId, unitId, done) {
         // 15 Dec 2026 (Alicia): like the results card: a button that starts what's next, and Back to Today
         ...(await (async () => { try { const m = await bookMastery(book), c = m.chapters.find((x) => x.unit.id === unitId), st = c && nextStep(c);
           if (!st) return { lines: [['📋', PT('Next on your plan: a practice set on this chapter.', '計劃的下一步：這一章的練習。')]] };
-          return { main: { label: resNextLabel({ c, st }), run: () => boostSession(book, c, st, false) }, alt: { label: PT('Back to Today', '返回今天'), run: () => go({ name: 'home' }) } };
+          return { main: { label: resNextLabel({ c, st }), run: () => boostSession(book, c, st, false, null, { b: book.id, ids: null }) }, alt: { label: PT('Back to Today', '返回今天'), run: () => go({ name: 'home' }) } };
         } catch (e) { return {}; } })()) }), 700); }
   };
   if (done != null) { R.k = n; R.right = done; delete (local.lessonAt || {})[lsKey]; finish(); } // back from the lesson's questions: the done screen
@@ -4924,7 +4924,7 @@ ${nxt}
     if (k === 'prac') return startUnits(book, units, sessionSize());
     if (k === 'weak') { const w = t.chs.slice().sort((a, z) => a.pct - z.pct).slice(0, 2).map((c) => c.unit); if (w.length) startUnits(book, w, sessionSize()); } }));
   document.querySelectorAll('[data-xsheet]').forEach((b) => (b.onclick = () => openExamSheet(b.dataset.xsheet)));
-  $app.querySelectorAll('[data-smclose]').forEach((b) => (b.onclick = async () => { const bk = (await getBooks()).find((x) => x.id === b.dataset.smclose); if (!bk) return; const B = await bookCloser(bk); if (B.best) { track('closer'); boostSession(bk, B.best.c, B.best.step); } }));
+  $app.querySelectorAll('[data-smclose]').forEach((b) => (b.onclick = async () => { const bk = (await getBooks()).find((x) => x.id === b.dataset.smclose); if (!bk) return; const B = await bookCloser(bk); if (B.best) { track('closer'); boostSession(bk, B.best.c, B.best.step, false, null, { b: bk.id, ids: null }); } })); // 15 Dec 2026 (Alicia): Next after a set stays in this subject
   { const pl = document.getElementById('tdPlus'); if (pl) pl.onclick = (e) => { e.stopPropagation(); // 15 Dec 2026 (Philip): a choice of two tiles, never a text menu
       const w = document.createElement('div'); w.className = 'cdlg-wrap';
       w.innerHTML = `<div class="cdlg un3 add9" role="dialog" aria-modal="true" aria-labelledby="add9t"><div class="add9-h"><b id="add9t">${Z('What’s coming up?', '有甚麼測驗？')}</b><button class="un-x" aria-label="${Z('Close', '關閉')}">✕</button></div>
@@ -14005,7 +14005,7 @@ async function resultMoment(sess, qs, pct, got, total) {
       const t = sess.boostTest ? await testCtx(sess.boostTest).catch(() => null) : null, tp = t && testPick(t);
       const sp = sess.boostScope ? await scopePick(sess.boostScope).catch(() => null) : null;
       if (sp) { nextPk = { u: sp.c.unit.id, k: sp.st.kind }; prefetchLesson(sp.book, sp.c, sp.st); const nm = scopeName(sp.book, sess.boostScope.ids), shortNm = nm.length <= 24 && nm !== sp.book.title; home = { label: resNextLabel(sp), run: () => runScopeNext(sess.boostScope) }; }
-      else if (sess.boostScope) { const bk = sess.book; home = { label: Z('Back to the book', '返回課本'), run: () => go(bk ? { name: 'book', bookId: bk.id } : { name: 'books' }) }; }
+      else if (sess.boostScope && sess.from !== 'home') { const bk = sess.book; home = { label: Z('Back to the book', '返回課本'), run: () => go(bk ? { name: 'book', bookId: bk.id } : { name: 'books' }) }; }
       else if (tp) { nextPk = { u: tp.c.unit.id, k: tp.st.kind }; prefetchLesson(t.p.book, tp.c, tp.st); home = { label: resNextLabel(tp), run: () => runTestNext(sess.boostTest) }; }
       else { const nx = await closerPick().catch(() => null);
         if (nx) { nextPk = { u: nx.c.unit.id, k: nx.step.kind }; prefetchLesson(nx.book, nx.c, nx.step); }
