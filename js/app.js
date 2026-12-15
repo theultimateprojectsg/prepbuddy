@@ -173,14 +173,14 @@ const ICON = {
   clock: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>',
 };
 // A small pop-up asking the student to confirm before leaving a practice. Resolves true to leave.
-function confirmLeave({ title, body, stay, leave, yes = false, extra = '', look = '' }) { // yes: the action is the good one (no red, it leads)
+function confirmLeave({ title, body, stay, leave, yes = false, extra = '', look = '', head = '' }) { // yes: the action is the good one (no red, it leads)
   return new Promise((resolve) => {
     document.querySelectorAll('.cdlg-wrap').forEach((x) => x.remove());
     const back = document.activeElement;
     const w = document.createElement('div');
     w.className = 'cdlg-wrap';
     // 4 Dec 2026 (Philip): Buddy asks, the safe choice is the big button, leaving is the quiet one underneath
-    w.innerHTML = `<div class="cdlg cfm2${look ? ` ${look}` : ''}" role="alertdialog" aria-modal="true" aria-labelledby="cdlgT" aria-describedby="cdlgB">
+    w.innerHTML = `<div class="cdlg cfm2${look ? ` ${look}` : ''}${head ? ' cfm3' : ''}" role="alertdialog" aria-modal="true" aria-labelledby="cdlgT" aria-describedby="cdlgB">${head}
       <div class="un3-say cfm2-say"><span class="un3-b" aria-hidden="true">${buddySVG(yes ? 'think' : 'sad', 48)}</span><div class="un3-bub"><b id="cdlgT">${esc(title)}</b>${body ? `<span id="cdlgB">${esc(body)}</span>` : ''}</div></div>${extra}
       <div class="cfm2-btns">${yes ? `<button class="btn" data-v="1">${esc(leave)}</button><button class="btn ghost" data-v="0">${esc(stay)}</button>` : `<button class="btn" data-v="0">${esc(stay)}</button><button class="btn cfm2-leave" data-v="1">${esc(leave)}</button>`}</div></div>`;
     const btns = [...w.querySelectorAll('button')];
@@ -219,8 +219,14 @@ function leaveText(kind, viaMenu) {
   const extra = st ? `<div class="cfm2-set"><div class="cfm2-dots" style="--n:${st.T}">${st.dots}</div>
     <div class="cfm2-stats"><span><b>${st.done}</b>${zh ? '題已答' : ' answered'}</span><span><b>${st.right}</b>${zh ? '題答對' : ' right'}</span><span><b>${st.left}</b>${zh ? '題未做' : ' to go'}</span></div></div>` : '';
   const near = st && st.left > 0 && st.left <= 3;
-  return zh ? { title: near ? `只差 ${st.left} 題！` : '離開呢次練習？', body: st && st.done ? '已答嘅題目會儲存，離開後會見到你嘅成績。' : '你仲未答任何題目。', stay: near ? '做埋佢' : '繼續練習', leave: st && st.done ? '停止並看成績' : '離開', extra, look: 'cfm2-p' }
-    : { title: near ? `Only ${st.left} to go!` : 'Leave this practice?', body: st && st.done ? 'Your answers are saved. You’ll see your results next.' : 'You haven’t answered any questions yet.', stay: near ? 'Finish the set' : 'Keep practising', leave: st && st.done ? 'Stop and see my results' : 'Leave', extra, look: 'cfm2-p' };
+  // 15 Dec 2026 (Alicia): the same header as Up next (subject, what this is, which chapter) and what finishing is worth
+  const head = (() => { try { if (!S || !S.qs || !S.book) return ''; const b = S.book, uid = qUnit(S.qs[0].id)[1], u = (b.units || []).find((x) => x.id === uid);
+    const kind = S.check ? (zh ? '快速檢查' : 'Quick check') : ['mistakes', 'retry', 'drill'].includes(S.mode) ? (zh ? '改正錯題' : 'Fixing mistakes') : S.mode === 'spaced' ? (zh ? '溫習' : 'Review') : S.mode === 'test' ? (zh ? '章節測驗' : 'Chapter test') : (zh ? '練習' : 'Practice');
+    const sn = subj(b.subject || '').replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths');
+    return `<div class="un3-strip un4-strip cfm3-strip"><span class="un4-l">${sn ? `<span class="rc-subj" style="background:${coverColour(b)}">${esc(sn)}</span>` : ''}</span><span class="un4-r">${starsOn() ? `<span class="un3-st">⭐ 1</span>` : ''}</span></div>
+      <div class="cfm3-ch"><small>${kind}</small><b data-raw>${esc(u ? shortTitle(u.title, true) : b.title)}</b></div>`; } catch (e) { return ''; } })();
+  return zh ? { title: near ? `只差 ${st.left} 題！` : '離開呢次練習？', body: st && st.done ? '已答嘅題目會儲存，離開後會見到你嘅成績。' : '你仲未答任何題目。', stay: near ? '做埋佢' : '繼續練習', leave: st && st.done ? '停止並看成績' : '離開', extra, head, look: 'cfm2-p' }
+    : { title: near ? `Only ${st.left} to go!` : 'Leave this practice?', body: st && st.done ? 'Your answers are saved. You’ll see your results next.' : 'You haven’t answered any questions yet.', stay: near ? 'Finish the set' : 'Keep practising', leave: st && st.done ? 'Stop and see my results' : 'Leave', extra, head, look: 'cfm2-p' };
 }
 // A written answer that's been marked but not yet counted (the student hadn't pressed Next) is counted now.
 function saveOpenAnswer() {
