@@ -1049,6 +1049,16 @@ const coverHTML = (st) => { if (!st || !st.heading) return termsHTML(st);
   let room = 30 - String(st.heading).length; const ex = [];
   for (const y of st.examples || []) { const t = String(y).trim(); if (t.length <= 12 && (ex.length ? t.length + 2 <= room : t.length <= room + 4)) { ex.push(t); room -= t.length + 2; } }
   return `<b>${esc(st.heading)}</b>${ex.length ? `<span class="kqs">${ex.map((y) => `<mark class="kq">${esc(y)}</mark>`).join('')}</span>` : ''}`; };
+// 15 Dec 2026 (Alicia): an Up next card should fit a phone screen without scrolling. If its middle overflows,
+// shrink the middle a step at a time (down to 72%); it re-checks when the lesson's topics arrive and when the screen turns.
+function fitUpNext(box) {
+  const fit = () => { const b = box.querySelector('.un3-body'); if (!b) return; b.style.zoom = '';
+    for (const z of [0.92, 0.85, 0.78, 0.72]) { if (b.scrollHeight <= b.clientHeight + 2) break; b.style.zoom = z; } };
+  requestAnimationFrame(fit);
+  try { const mo = new MutationObserver(() => requestAnimationFrame(fit)); const b = box.querySelector('.un3-body'); if (b) mo.observe(b, { childList: true, subtree: true });
+    const onR = () => { if (!box.isConnected) { window.removeEventListener('resize', onR); mo.disconnect(); return; } fit(); }; window.addEventListener('resize', onR);
+    setTimeout(() => mo.disconnect(), 60000); } catch (e) {}
+}
 async function stepPreview(book, c, step, testId = null) {
   const known = step.kind === 'review' ? { topic: '', skills: [] } : await chapterSkills(book, c.unit);
   const lessonSteps = step.kind === 'learn' ? (((l0) => (l0 && l0.v >= 6 ? l0.steps || [] : []))(await store.get(`lesson:${book.id}:${c.unit.id}`, null).catch(() => null))).filter((x) => x && x.heading) : [];
@@ -1079,7 +1089,7 @@ async function stepPreview(book, c, step, testId = null) {
     box.innerHTML = `<div class="cdlg upnext un3 un-${look[1]}" role="dialog" aria-modal="true" aria-labelledby="un-t">
       ${(() => { // 15 Dec 2026 (Philip): the same look as the test card — which subject and test on the left; time, stars and ✕ on the right
         const T = testId ? (local.sched || []).find((x) => x.id === testId) : null, tn = T ? T.name : '';
-        return `<div class="un3-strip un4-strip"><span class="un4-l">${pill}${tn ? `<small data-raw>${esc(tn)}</small>` : ''}</span><span class="un4-r"><span class="un3-st un3-tm" id="unTime">⏱ ${step.kind === 'learn' ? lessonMins(lessonSteps.length) : `~${mins}`} min</span>${starsOn() ? `<span class="un3-st">⭐ 1</span>` : ''}<button class="un-x" id="unNo" aria-label="${PT('Close', '關閉')}">✕</button></span></div>`; })()}
+        return `<div class="un3-strip un4-strip"><span class="un4-l">${pill}</span><span class="un4-r"><span class="un3-st un3-tm" id="unTime">⏱ ${step.kind === 'learn' ? lessonMins(lessonSteps.length) : `~${mins}`} min</span>${starsOn() ? `<span class="un3-st">⭐ 1</span>` : ''}<button class="un-x" id="unNo" aria-label="${PT('Close', '關閉')}">✕</button></span></div>`; })()}
       <div class="un3-body">
         <div class="un3-top"><div class="un3-tt">${step.kind === 'learn' ? '' : `<span class="un3-tb" aria-hidden="true">${buddySVG('happy', 42)}</span>`}<div><small class="un3-kind">${K[0]}</small><b id="un-t" data-raw>${esc(name)}</b></div></div>${step.kind === 'learn' || (step.kind === 'practise' && !step.diff) ? '' : `<span class="un3-line">${say}</span>`}</div>
         ${step.kind === 'learn' ? `<div class="un3-sk ln3-sec"><small>${PT('What we’ll cover', '會學甚麼')}</small><ol class="ln3-cover" id="unCover">${lessonHeads.length ? lessonHeads.map((h) => `<li data-raw><div>${coverHTML(h)}</div></li>`).join('') : `<li class="ln3-wait"><span class="dots"><i></i><i></i><i></i></span>${PT('Buddy is getting the lesson ready…', 'Buddy 正在準備課堂…')}</li>`}</ol></div>
@@ -1094,7 +1104,7 @@ async function stepPreview(book, c, step, testId = null) {
         <button class="btn" id="unGo">${step.kind === 'learn' ? PT('Start the lesson', '開始上課') : PT('Start', '開始')} →</button>
         ${step.kind === 'learn' && !(local.learned || {})[`${book.id}:${c.unit.id}`] ? `<button class="btn ghost un3-skip" id="unSkip">${PT('Skip: I understood it in class', '略過：上課時已明白')}</button>` : ''}
       </div></div>`;
-    document.body.appendChild(box);
+    document.body.appendChild(box); fitUpNext(box);
     // a lesson not written yet: Buddy starts on it now, and its steps fill "What we'll cover" when ready (Start opens it sooner too)
     if (step.kind === 'learn' && !lessonHeads.length) getLesson(book, c.unit).then((l) => { const ol = box.querySelector('#unCover'); if (ol && l && l.steps) ol.innerHTML = coverSteps(l.steps, known.readFirst).map((x) => `<li data-raw><div>${coverHTML(x)}</div></li>`).join(''); const tm = box.querySelector('#unTime'); if (tm) tm.textContent = `⏱ ${lessonMins(l.steps.length)} min`; })
       .catch(() => { const ol = box.querySelector('#unCover'); if (ol) ol.closest('.ln3-sec').remove(); });
