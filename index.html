@@ -6821,6 +6821,16 @@ body.mode-lesson main.qpaper .qh-lv,body.mode-lesson main.qpaper .qh-type{displa
 .mo-card .mo-hname span{font-size:44px;line-height:1}
 .mo-card .mo-hname b{font:800 19px/1.25 var(--ui);color:#24306E}
 .mo-card .sc2-top:has(.mo-hname){display:flex!important;align-items:center;justify-content:center;height:auto!important;min-height:0!important;padding:18px 0!important}
+
+/* 15 Dec 2026 (Philip): one rule for the lift — only things you tap have it; containers are flat.
+   Main buttons 4px, tiles and small buttons 3px, in a darker shade of their colour; pressing pushes them down. */
+.today .td-mod.tqm,.today .tqc.tc8,.today .sm6-bk,.today .tc9-hero{box-shadow:none!important}
+.tc9-go,.tc8-go,.sm6-go,.gm5-go{box-shadow:0 4px 0 var(--lift,#1A2457)!important;transition:transform .08s,box-shadow .08s}
+.tc9-go{--lift:#D9A223}
+.tc8-tool,.add9-tile,.sm7-go,.tqm-plus{box-shadow:0 3px 0 var(--lift,#E3CF9C)!important;transition:transform .08s,box-shadow .08s}
+.sm7-go{--lift:#D9A223}.tqm-plus{--lift:#1A2457}
+.tc9-go:active,.tc8-go:active,.sm6-go:active,.gm5-go:active{transform:translateY(4px);box-shadow:none!important}
+.tc8-tool:active,.add9-tile:active,.sm7-go:active,.tqm-plus:active{transform:translateY(3px);box-shadow:none!important}
 </style>
 </head>
 <body>
