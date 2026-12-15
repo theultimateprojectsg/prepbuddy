@@ -773,7 +773,8 @@ const NOT_TEACHING = /^\s*(chapter\s+\d*\s*)?(chapter summary|summary|key terms|
 function weakestChapter(m) {
   const left = m.chapters.filter((c) => c.pct < 100);
   const real = left.filter((c) => !NOT_TEACHING.test(String(c.unit.title)));
-  return (real.length ? real : left).sort((a, b) => a.pct - b.pct)[0] || null;
+  const L = (real.length ? real : left).map((c) => ({ c, i: m.chapters.indexOf(c) }));
+  return L.length ? focusSort(L)[0].c : null; // 15 Dec 2026: one chapter at a time (focusRank)
 }
 // THE "what next" brain (rules.md §5). One answer per chapter, used by the yellow button, Buddy's plan, the results
 // pop-up and the chapter page, so they can never disagree. kind is what runs; diff 'hard' asks for harder questions.
@@ -813,7 +814,7 @@ function nextStep(c) {
 // The next step for the weakest chapters (up to 3), for screens that list a few.
 function masterySteps(m) {
   const left = m.chapters.filter((c) => c.pct < 100 || c.cracked), real = left.filter((c) => !NOT_TEACHING.test(String(c.unit.title)));
-  return (real.length ? real : left).map((c) => ({ c, st: nextStep(c) })).filter((y) => y.st).sort((a, b) => (a.st.cap ? 1 : 0) - (b.st.cap ? 1 : 0) || a.c.pct - b.c.pct).map((y) => y.st).slice(0, 3); // held chapters after ones that can move
+  return focusSort((real.length ? real : left).map((c) => ({ c, st: nextStep(c), i: m.chapters.indexOf(c) })).filter((y) => y.st).map((y) => ({ ...y, held: y.st.cap ? 1 : 0 }))).map((y) => y.st).slice(0, 3); // 15 Dec 2026: one chapter at a time; then held chapters after ones that can move
 }
 function masteryCard(m) {
   // Only the next step: it's what the button does, so it's written on the button.
@@ -843,7 +844,7 @@ async function closerPick() {
       if ((ids && !ids.includes(c.unit.id)) || c.pct >= 100 || NOT_TEACHING.test(String(c.unit.title))) continue;
       const st = masterySteps({ ...m, chapters: [c] })[0]; if (!st) continue;
       if (st.kind === 'check' && !(c.fading >= 1)) continue; // a check only helps a chapter that has faded
-      const held = !!st.cap; if (!best || (held ? 1 : 0) < (best.held ? 1 : 0) || ((held ? 1 : 0) === (best.held ? 1 : 0) && c.pct < best.c.pct)) best = { book, c, step: st, test, held };
+      const held = st.cap ? 1 : 0, cand = { book, c, step: st, test, held, i: m.chapters.indexOf(c) }; if (!best || (best.book === book ? focusBetter(cand, best) : (held < best.held || (held === best.held && c.pct < best.c.pct)))) best = cand;
     }
   }
   return best;
@@ -863,8 +864,8 @@ const scopeName = (book, ids) => { if (!ids || !ids.length) return shortTitle(bo
 async function scopePick(sc) {
   const book = (await getBooks()).find((b) => b.id === sc.b); if (!book) return null;
   const m = await bookMastery(book), chs = m.chapters.filter((c) => (sc.ids ? sc.ids.includes(c.unit.id) : !NOT_TEACHING.test(String(c.unit.title))));
-  const pk = chs.map((c) => ({ c, st: nextStep(c) })).filter((x) => x.st && !(x.st.kind === 'review')).sort((a, z) => (a.st.cap ? 1 : 0) - (z.st.cap ? 1 : 0) || a.c.pct - z.c.pct)[0];
-  return pk ? { book, ...pk } : null;
+  const pk = focusSort(chs.map((c) => ({ c, st: nextStep(c), i: m.chapters.indexOf(c) })).filter((x) => x.st && !(x.st.kind === 'review')).map((x) => ({ ...x, held: x.st.cap ? 1 : 0 })))[0];
+  return pk ? { book, c: pk.c, st: pk.st } : null;
 }
 async function scopePlan(sc) {
   const book = (await getBooks()).find((b) => b.id === sc.b); if (!book) return;
@@ -883,6 +884,16 @@ const testPickOld = (t) => t.chs.map((c) => ({ c, st: nextStep(c) })).filter((x)
 // that's still under stays the one being worked on (Buddy's help sessions); the parent is told at 3 sets and urgently at 6. Once every chapter
 // is learned, chapter tests and mock exams rotate across them (lowest % first).
 const learnedBar = (c) => (c.setsN || 0) >= 3 && (c.pracAcc || 0) >= PRAC_GATE && (c.pracLast == null || c.pracLast >= 0.6);
+// 15 Dec 2026 (Alicia): every screen picks the chapter the same way as the test card: finish learning one chapter
+// (lesson, 3 practice sets, its first chapter test the next day) before the next; once all are learned, lowest % first.
+// 0 = learned, first chapter test due · 1 = being learned · 2 = not started (book order) · 3 = the rest
+function focusRank(c) { const passed = (c.passes || 0) > 0, started = !!c.done || (c.setsN || 0) > 0 || !c.lessonDue;
+  if (passed) return 3; if (!started) return 2; return learnedBar(c) ? ((c.lastSetT || 0) >= dayStart() ? 3 : 0) : 1; }
+// a ahead of b? {c, held, i}: i = book order
+const focusBetter = (a, b) => { const ra = focusRank(a.c), rb = focusRank(b.c); if (ra !== rb) return ra < rb;
+  if (ra === 3) return (a.held || 0) !== (b.held || 0) ? (a.held || 0) < (b.held || 0) : a.c.pct !== b.c.pct ? a.c.pct < b.c.pct : (a.i || 0) < (b.i || 0);
+  return (a.i || 0) < (b.i || 0); };
+const focusSort = (xs) => xs.slice().sort((a, b) => (focusBetter(a, b) ? -1 : focusBetter(b, a) ? 1 : 0));
 function testPick(t) {
   const T0 = dayStart(), book = t.p.book, ix = (c) => { const i = (book.units || []).findIndex((u) => u.id === c.unit.id); return i < 0 ? 999 : i; };
   const L = t.chs.filter((c) => !NOT_TEACHING.test(String(c.unit.title))).slice().sort((a, z) => ix(a) - ix(z)).map((c) => ({ c, st: nextStep(c) })).filter((x) => x.st && !(x.st.kind === 'check' && !(x.c.fading >= 1)));
@@ -3705,7 +3716,7 @@ async function bookCloser(book) { // the next step for this book: its weakest ch
   const m = await bookMastery(book); let best = null;
   for (const c of m.chapters) { if (c.pct >= 100 || NOT_TEACHING.test(String(c.unit.title))) continue;
     const st = masterySteps({ ...m, chapters: [c] })[0]; if (!st || (st.kind === 'check' && !(c.fading >= 1))) continue;
-    const held = st.cap ? 1 : 0; if (!best || held < best.held || (held === best.held && c.pct < best.c.pct)) best = { c, step: st, held }; }
+    const cand = { c, step: st, held: st.cap ? 1 : 0, i: m.chapters.indexOf(c) }; if (!best || focusBetter(cand, best)) best = cand; }
   return { pct: m.pct || 0, best, n: m.chapters.filter((c) => !NOT_TEACHING.test(String(c.unit.title))).length };
 }
 async function renderHome() {
