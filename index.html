@@ -7052,6 +7052,16 @@ button.tc10-em{border:0;background:none;padding:6px 0;font-family:inherit;font-w
 .clsp2 .clsp-o2{padding:9px 12px;gap:10px;border-radius:12px}.clsp2 .clsp-l2{gap:6px}
 .clsp2 .clsp-t b{font-size:14px}.clsp2 .clsp-t small{font-size:10.5px}.clsp2 .clsp-t .clsp-sub{font-size:12px!important}
 .clsp2 .clsp-p{font-size:13px}.clsp2 .clsp-ic{font-size:20px}.clsp2 .clsp-now{font-size:11px;padding:2px 8px}
+/* 15 Dec 2026 (Alicia): "What we'll cover" while the lesson is written: three soft placeholder lines, no stray dots */
+.ln3-cover .ln3-wait{list-style:none!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:8px}
+.ln3-cover .ln3-wait::marker,.ln3-cover .ln3-wait::before{content:none!important;display:none!important}
+.ln3-sk{display:flex;flex-direction:column;gap:8px}
+.ln3-sk i{display:block;height:12px;border-radius:99px;background:linear-gradient(90deg,#F3EAD3 0%,#FBF5E6 50%,#F3EAD3 100%);background-size:200% 100%;animation:ln3sk 1.4s ease-in-out infinite}
+.ln3-sk i:nth-child(1){width:88%}.ln3-sk i:nth-child(2){width:72%}.ln3-sk i:nth-child(3){width:80%}
+.ln3-wait small{font:600 12.5px var(--ui);color:#8A90AA}
+@keyframes ln3sk{0%{background-position:100% 0}100%{background-position:-100% 0}}
+@media (prefers-reduced-motion:reduce){.ln3-sk i{animation:none}}
+.un3-sk .ln3-wait small{text-transform:none!important;letter-spacing:0!important;font:600 12.5px var(--ui)!important;color:#8A90AA!important}
 </style>
 </head>
 <body>
