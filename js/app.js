@@ -919,7 +919,7 @@ function testPlanSheet2(p, chs) {
         <div class="tp4-st ${rev ? 'now' : ''}"><span class="tp4-n">2</span><b>${fmt(rd)} – ${fmt(test)}</b><small>${Z('Revision and mock exams', '溫習和模擬考試')}</small></div>
         ${test > rd ? `<p class="tp4-why">💡 ${Z(`Chapters are finished ${Math.round((test - rd) / DAY)} day${Math.round((test - rd) / DAY) === 1 ? '' : 's'} before the test, so the last days are for mock exams and fixing mistakes, not new lessons.`, `所有章節會在考試前 ${Math.round((test - rd) / DAY)} 天完成，最後幾天用來做模擬考試和改正錯題，不再學新課。`)}</p>` : ''}
         ${ct.length ? `<div class="tp4-rs"><span>${Z('Chapter tests', '章節測驗')}</span><span>${res(ct)}</span></div>` : ''}${mk.length ? `<div class="tp4-rs"><span>${Z('Mock exams', '模擬考試')}</span><span>${res(mk)}</span></div>` : ''}
-        ${mins && st !== 'ready' ? `<p class="tp4-ni">⏱ ${Z(`About ${mins} min a night. “Continue preparing me” takes you through it.`, `每晚約 ${mins} 分鐘。按「繼續幫我準備」就會一步步帶你做。`)}</p>` : ''}</section>
+        </section>
     </div></div>`;
   document.body.appendChild(box);
   const close = () => box.remove();
