@@ -3682,6 +3682,8 @@ function readyHowHTML(id = 'howReady') {
     <ul class="how-easy">${rows.map(([i, t, d]) => `<li><span>${i}</span><div><p>${t}</p>${d ? `<small>${d}</small>` : ''}</div></li>`).join('')}</ul></div></details>`;
 }
 // Edit Today (4 Dec 2026): show or hide each card and move it up or down; Today's plan always stays first.
+// 16 Dec 2026 (Alicia): moving and hiding Today's cards is switched off for now (the code stays; set to true to bring it back)
+const CARD_MOVE = false;
 // 7 Dec 2026: Today's cards move like widgets. Edit (or press and hold a card's title) → cards get a handle and ✕;
 // drag a card by its handle to move it, ✕ hides it, hidden cards wait at the bottom with + to bring them back. Today's plan stays on top.
 function tdWidgets(mods, cfg) {
@@ -4552,7 +4554,7 @@ async function renderHome() {
   // the rest (Edit Today), saved per child. A module with nothing to show hides itself.
   if (local.todayCfgV !== 2) { local.todayCfgV = 2; if (local.todayCfg) local.todayCfg.order = []; saveLocal(); } // 7 Dec 2026: new default order
   const TD_MODS = [['coming', Z('My upcoming tests', '我即將來臨的測驗')], ['mastery', Z('My subjects', '我的科目')], ['weak', Z('Sharpen your skills', '鞏固技能')], ['picks', Z('Get test-ready', '準備測驗')], ['hw', Z('Homework helper', '功課小幫手')], ['howdid', Z('How did it go?', '考得怎樣？')], ['week', Z('Streak', '連續紀錄')]];
-  const tdCfg = (() => { const c = local.todayCfg || {}, known = TD_MODS.map((m) => m[0]); const order = (c.order || []).filter((k) => known.includes(k)); known.forEach((k, i) => { if (!order.includes(k)) order.splice(Math.min(i, order.length), 0, k); }); return { order, hide: (c.hide || []).filter((k) => known.includes(k)), left: (c.left || []).filter((k) => known.includes(k)) }; })();
+  const tdCfg = (() => { const c = CARD_MOVE ? local.todayCfg || {} : {}, /* moving cards switched off: the standard layout for everyone */ known = TD_MODS.map((m) => m[0]); const order = (c.order || []).filter((k) => known.includes(k)); known.forEach((k, i) => { if (!order.includes(k)) order.splice(Math.min(i, order.length), 0, k); }); return { order, hide: (c.hide || []).filter((k) => known.includes(k)), left: (c.left || []).filter((k) => known.includes(k)) }; })();
   // 4 Dec 2026 (Philip): every Today card in the quest's look: cream dotted panel, gold edge, a badge and a bold title
   const STEPART = { learn: 'learn', practise: 'practise', test: 'test', mistakes: 'mistakes', mixed: 'mock', check: 'sprint', review: 'review' }; // 16 Dec 2026: drawn step icons, not emoji
   const MODIC = { mastery: '📈', hw: '📚', weak: '🎯', picks: '⚡', coming: '⏳', howdid: '📝', keep: '📖', week: '🔥', more: '🎯' };
@@ -4935,7 +4937,7 @@ ${nxt}
       return `<div class="sm6-bk sm17">${head}<button class="sm17-nx" data-smclose="${esc(b.id)}" aria-label="${Z('Continue learning', '繼續學習')}"><span class="sm17-ni" aria-hidden="true">${actionTile(STEPART[B.best.step.kind] || 'practise', 38)}</span><span class="sm17-nt"><small>${KN[1]} · ${mins} min${ms ? ` · ${mi('star')} ${ms}` : ''}</small><b data-raw>${esc(shortTitle(B.best.c.unit.title, true))}</b></span><span class="sm17-ar" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button></div>`; }));
     if (rows.length) MOD.mastery = modBox('mastery', Z('My subjects', '我的科目'), `<div class="sm6-list">${rows.join('')}</div>`); }
   delete MOD.weak; delete MOD.picks; // 14 Dec 2026 (Philip): no Tonight's plan; the tools live on each test card
-  const modsHTML = `${topHTML}<div class="td-mods"><div class="td-plan">${''}${local.extra && local.extra.d === t0 && local.extra.list.some((x) => !x.key) ? `<div class="td-extra"><b>🌟 ${Z('Extra effort today', '今日額外努力')}</b>${local.extra.list.filter((x) => !x.key).map((x) => `<div class="td-exr"><span data-raw>✓ ${esc(String(x.title).replace(/^(Mistake book|錯題簿)\s*·\s*/, ''))}</span>${x.st ? `<em>+${x.st} ${mi('star')}</em>` : ''}</div>`).join('')}</div>` : ''}<div class="td-lcol">${desk() ? tdCfg.order.filter((k) => !tdCfg.hide.includes(k) && MOD[k] && tdCfg.left.includes(k)).map((k) => MOD[k]).join('') : ''}</div></div><div class="td-side">${tdCfg.order.filter((k) => !tdCfg.hide.includes(k) && MOD[k] && !(desk() && tdCfg.left.includes(k))).map((k) => MOD[k]).join('')}<button class="pbtn td-edit" id="tdEdit">⠿ ${Z('Move cards', '移動卡片')}</button></div></div>`;
+  const modsHTML = `${topHTML}<div class="td-mods"><div class="td-plan">${''}${local.extra && local.extra.d === t0 && local.extra.list.some((x) => !x.key) ? `<div class="td-extra"><b>🌟 ${Z('Extra effort today', '今日額外努力')}</b>${local.extra.list.filter((x) => !x.key).map((x) => `<div class="td-exr"><span data-raw>✓ ${esc(String(x.title).replace(/^(Mistake book|錯題簿)\s*·\s*/, ''))}</span>${x.st ? `<em>+${x.st} ${mi('star')}</em>` : ''}</div>`).join('')}</div>` : ''}<div class="td-lcol">${desk() ? tdCfg.order.filter((k) => !tdCfg.hide.includes(k) && MOD[k] && tdCfg.left.includes(k)).map((k) => MOD[k]).join('') : ''}</div></div><div class="td-side">${tdCfg.order.filter((k) => !tdCfg.hide.includes(k) && MOD[k] && !(desk() && tdCfg.left.includes(k))).map((k) => MOD[k]).join('')}${CARD_MOVE ? `<button class="pbtn td-edit" id="tdEdit">⠿ ${Z('Move cards', '移動卡片')}</button>` : ''}</div></div>`;
   const skChip2 = juniorLook() ? `<span class="td-streak${doneToday ? ' lit' : ''}" role="button" tabindex="0" data-popopen title="${Z(`${streak} days in a row`, `連續 ${streak} 日`)}">${mi('fire')} <b>${streak}</b></span>` : '';
   $app.innerHTML = `
   <main class="pad stack today" data-view="home" style="flex:1">
@@ -4971,12 +4973,12 @@ ${nxt}
   { const t = (id, f) => { const e = document.getElementById(id); if (e) e.onclick = () => f(e); };
     t('tdAddT', () => testDialog()); t('tdAdd2', () => testDialog()); t('qpAdd', () => testDialog()); $app.querySelectorAll('[data-hwopen]').forEach((b) => (b.onclick = () => go({ name: 'homework', id: b.dataset.hwopen }))); $app.querySelectorAll('[data-hwf]').forEach((i) => (i.onchange = (e) => { if (e.target.files && e.target.files.length) hwFromToday(e.target.files); })); t('tdEdit', () => tdWidgets(TD_MODS, tdCfg));
     // 7 Dec 2026: show once that cards can be moved: a small tip on the first card, with a hand that presses and drags
-    if (!local.wTip) { const h0 = $app.querySelector('.td-side .td-mod[data-mod] .td-mh, .td-lcol .td-mod[data-mod] .td-mh');
+    if (CARD_MOVE && !local.wTip) { const h0 = $app.querySelector('.td-side .td-mod[data-mod] .td-mh, .td-lcol .td-mod[data-mod] .td-mh');
       if (h0) { const tip = document.createElement('div'); tip.className = 'tdw-tip'; tip.setAttribute('role', 'note');
         tip.innerHTML = `<span class="tdw-hand" aria-hidden="true">👆</span><span>${Z('Tip: press and hold a card’s title to move it or hide it.', '小貼士：按住卡片標題不放，就可以移動或隱藏卡片。')}</span><button>${Z('Got it', '知道了')}</button>`;
         h0.parentElement.insertBefore(tip, h0.nextSibling);
         tip.querySelector('button').onclick = () => { local.wTip = 1; saveLocal(); tip.remove(); }; } }
-    $app.querySelectorAll('.td-side .td-mod .td-mh, .td-lcol .td-mod .td-mh').forEach((h) => { let tm = null; const clear = () => clearTimeout(tm);
+    if (CARD_MOVE) $app.querySelectorAll('.td-side .td-mod .td-mh, .td-lcol .td-mod .td-mh').forEach((h) => { let tm = null; const clear = () => clearTimeout(tm);
       h.addEventListener('pointerdown', () => { clear(); tm = setTimeout(() => { try { navigator.vibrate && navigator.vibrate(15); } catch (e) {} tdWidgets(TD_MODS, tdCfg); }, 550); });
       ['pointerup', 'pointerleave', 'pointercancel', 'pointermove'].forEach((ev) => h.addEventListener(ev, (e) => { if (ev !== 'pointermove' || Math.abs(e.movementY) + Math.abs(e.movementX) > 6) clear(); })); });
     $app.querySelectorAll('[data-qp]').forEach((b) => (b.onclick = () => { const f = QUICK_RUNS[b.dataset.qp]; if (f) f(); }));
