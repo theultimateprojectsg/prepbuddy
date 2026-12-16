@@ -8303,11 +8303,9 @@ function drawCard() {
       <span class="ffront" data-raw>${esc(c.front)}</span>
       ${C.flipped ? `<span class="fback" data-raw>${c.back.length > 18 && /\s=\s/.test(c.back) ? esc(c.back).replace(/\s=\s/g, '<br>= ') : esc(c.back)}</span>` : ''}
     </button>
-  </main>
-  <div class="sheet">
     ${C.flipped ? `<div class="revise-row"><button class="btn ghost" id="again" data-hotkey="ArrowLeft">${zh ? '未記得' : 'Not yet'}</button><button class="btn" id="know" data-hotkey="ArrowRight">${zh ? '記得' : 'Got it'}</button></div>`
       : `<button class="btn" id="show">${zh ? '看答案' : 'Show answer'}</button>`}
-  </div>`;
+  </main>`;
   const flip = () => { C.flipped = !C.flipped; drawCard(); };
   document.getElementById('flip').onclick = flip;
   const sh = document.getElementById('show'); if (sh) sh.onclick = flip;
