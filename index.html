@@ -7641,6 +7641,11 @@ body.nav-off main.nc{min-height:calc(100dvh - 4px)}
 .nc-foot{position:sticky;bottom:calc(var(--tabsH,64px) + 70px);z-index:3;background:linear-gradient(180deg,rgba(251,246,234,0),#FBF6EA 14px);padding-top:14px;margin-top:-14px}
 body.nav-off .nc-foot{bottom:70px}
 @media (min-width:1024px){.nc-foot{bottom:12px}}
+/* notes are reading mode, like a lesson: no menu, no floating Buddy; the buttons sit at the bottom of the screen */
+body:has(main.nc) .tabs,body:has(main.nc) #navTog{display:none!important}
+body:has(main.nc) .app{padding-bottom:0!important}
+main.nc{min-height:100dvh!important;padding-bottom:calc(14px + env(safe-area-inset-bottom))!important}
+.nc-foot{bottom:0!important;padding-bottom:calc(4px + env(safe-area-inset-bottom))}
 </style>
 </head>
 <body>
