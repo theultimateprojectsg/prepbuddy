@@ -1697,6 +1697,8 @@ async function go(v) {
   // 15 Dec 2026 (Alicia: tapping Today went back through old screens): a tab tap always goes straight to that tab
   if (!v.fromTab && !navPopping && navStack.length >= 2 && navKey(navStack[navStack.length - 2]) === navKey(v) && !(history.state && history.state.session)) { try { navLeaving = true; history.back(); return; } catch (e) { navLeaving = false; } }
   if (v.fromTab) { v = { ...v }; delete v.fromTab; }
+  // 17 Dec 2026 (Alicia): notes / flashcards opened from anywhere but the book come Back to where they were opened
+  if (['notes', 'cards'].includes(v.name) && !backTo && view && !['notes', 'cards', 'book'].includes(view.name)) backTo = { ...view };
   navPush(v);
   view = v;
   track('screen:' + v.name);
