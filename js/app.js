@@ -10242,7 +10242,49 @@ async function renderProgress(PO = {}) {
     const SB = starState().badges || {}, nB = BADGES.filter((x) => SB[x.id]).length;
     const kBadges = !starsOn() ? '' : `<section class="p3-card">${kh('🎖️', PT('My badges', '我的徽章'), `<span class="p3-chip">${nB}/${BADGES.length}</span>`, 'howBadgeK')}<div class="p3-bdg">${BADGES.map((x) => btn(`<span>${x.icon}</span><b>${LANG === 'zh' ? x.zh : x.en}</b>`, () => toast(SB[x.id] ? PT(`${x.en}: earned ${new Date(SB[x.id]).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' })}!`, `${x.zh}：${new Date(SB[x.id]).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' })} 獲得！`) : PT(`To earn it: ${x.den}`, `獲得方法：${x.dzh}`)), `p3-bd${SB[x.id] ? ' got' : ''}`)).join('')}</div></section>`;
     const kPar = PO.parent ? '' : `<button class="p3-card p3-par" data-p2par><span class="tqm-ic" aria-hidden="true">👪</span><span class="p3-t"><b>${PT('For parents', '家長專區')}</b><small>${PT('Reports, habits, is it working', '報告、習慣、成效')}</small></span><i aria-hidden="true">›</i></button>`;
-    v2Body = `<div class="p3">${kWeek}${kSubj}<div class="p3-cols"><div>${kUp}${kTests}</div><div>${kWork}${kBests}</div></div>${kBadges}${kPar}</div>`;
+    // 16 Dec 2026 (Alicia): two student Progress pages, split by the Look setting (Junior P1–P3, Senior P4 up; the
+    // split lives in juniorLook() alone). Today's style: navy header strips on cream, white cards inside.
+    const pmod = (ic, t, body, right = '') => `<section class="pm-mod"><div class="pm-h"><span class="pm-ic" aria-hidden="true">${ic}</span><h2>${t}</h2>${right}</div><div class="pm-b">${body}</div></section>`;
+    const sbj = (b) => sname(b).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths');
+    const SBK = books.filter((b) => !b.demo);
+    const subjRow = (b, extra = '') => { const m = MB.get(b.id), chs = (m.chapters || []).filter((c) => !NOT_TEACHING.test(String(c.unit.title))), pc = Math.round(m.pct || 0);
+      return `<button class="pm-card pm-sub" data-pmbook="${esc(b.id)}"><span class="pm-sr"><span class="rc-subj" style="background:${coverColour(b)}">${esc(sbj(b))}</span><i class="pm-bar"><b style="width:${pc}%;background:${ragColour(pc)}"></b></i><b class="pm-pc">${pc}%</b></span>
+        <span class="pm-chs">${chs.map((c) => `<i style="background:${fresh(c) ? '#EFE3C4' : ragColour(c.pct)}" title="${esc(chName(c.unit))}"></i>`).join('')}</span>${extra}</button>`; };
+    const nMastered = books.flatMap((b) => MB.get(b.id).chapters).filter((c) => !fresh(c) && c.pct >= 100).length;
+    const nFixed = Object.values(local.mistakes || {}).filter((m) => m.done).length, nOpen = mistakeCount();
+    const chart = `<div class="p2-wkc pm-wkc">${wkR.map((v, i) => `<div class="${i === 3 ? 'now' : ''}"><i style="height:${Math.max(4, Math.round(44 * v / wkMax))}px"></i><b>${v}</b><span>${wkLab[i]}</span></div>`).join('')}</div>`;
+    const kParN = PO.parent ? '' : `<button class="pm-par" data-p2par><span class="pm-ic" aria-hidden="true">👪</span><span class="pm-pt"><b>${PT('For parents', '家長專區')}</b><small>${PT('Reports, habits, is it working', '報告、習慣、成效')}</small></span><span aria-hidden="true">›</span></button>`;
+    if (juniorLook()) {
+      const stJ = starState(), rw = (stJ.rewards || []).filter((r) => r && r.cost), goal = rw.find((r) => r.id === stJ.saving) || rw.filter((r) => r.cost > stJ.bal).sort((x, y) => x.cost - y.cost)[0] || null;
+      const jWeek = pmod('🔥', PT('This week', '本週'), `<div class="pm-card pm-wk"><span class="pm-wt"><b class="pm-big">${sk ? PT(`🔥 ${sk} day${sk === 1 ? '' : 's'} in a row`, `🔥 連續 ${sk} 日`) : PT('Start a streak today!', '今天開始連續練習！')}</b><small>${PT(`${wkR[3]} right answer${wkR[3] === 1 ? '' : 's'} this week`, `本週答對 ${wkR[3]} 題`)}</small></span>${chart}</div>`);
+      const jReward = !starsOn() || !goal ? '' : pmod('🎁', PT('Next reward', '下一個獎勵'), `<button class="pm-card pm-rw" data-pmstars><span class="pm-rwi">${esc(goal.icon || '🎁')}</span><span class="pm-rwt"><b data-raw>${esc(goal.name)}</b><i class="pm-bar"><b style="width:${Math.min(100, Math.round(100 * stJ.bal / goal.cost))}%;background:#E0A100"></b></i></span><b class="pm-pc">${Math.min(stJ.bal, goal.cost)}/${goal.cost} ⭐</b></button>`);
+      const jSubj = SBK.length ? pmod('📚', PT('My subjects', '我的科目'), SBK.map((b) => subjRow(b)).join('')) : '';
+      const SBJ = starState().badges || {};
+      const jTroph = pmod('🏆', PT('My trophies', '我的獎盃'), `<div class="pm-two"><div class="pm-card pm-tile"><b>🏆 ${nMastered}</b><small>${PT('chapters mastered', '章節已掌握')}</small></div><div class="pm-card pm-tile"><b>💪 ${nFixed}</b><small>${PT('mistakes fixed', '錯題已改正')}</small></div></div>
+        ${starsOn() ? `<div class="pm-card pm-bdg">${BADGES.map((x) => `<span class="${SBJ[x.id] ? 'on' : ''}" title="${esc(PT(x.en, x.zh))}">${x.icon}</span>`).join('')}</div>` : ''}`);
+      v2Body = `<div class="pm">${jWeek}${jReward}${jSubj}${jTroph}${kParN}</div>`;
+    } else {
+      // study time: answers less than 5 minutes apart count as one sitting
+      const mins = (from, to) => { const ts = local.log.filter((e) => e.q && e.t >= from && e.t < to).map((e) => e.t).sort((a, z) => a - z); let ms = 0; for (let i = 1; i < ts.length; i++) { const d = ts[i] - ts[i - 1]; if (d < 5 * 60000) ms += d; } return Math.round(ms / 60000 + ts.length * 0.3); };
+      const wk0 = t0 - 6 * DAY, mNow = mins(wk0, now + 1), mPrev = mins(wk0 - 7 * DAY, wk0), dM = mNow - mPrev;
+      const wkLog = local.log.filter((e) => e.q && e.m && e.t >= wk0), acc = wkLog.length ? Math.round(100 * wkLog.filter((e) => e.g >= e.m).length / wkLog.length) : null;
+      const hm = (m) => (m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} m` : `${m} m`);
+      const sWeek = pmod('📅', PT('This week', '本週'), `<div class="pm-two"><div class="pm-card pm-tile"><b>${hm(mNow)}</b><small>${PT('study time', '溫習時間')}${mPrev || mNow ? ` · ${dM >= 0 ? '▲' : '▼'} ${hm(Math.abs(dM))}` : ''}</small></div><div class="pm-card pm-tile"><b>${acc == null ? '–' : `${acc}%`}</b><small>${PT(`accuracy · ${wkLog.length} questions`, `準確率 · ${wkLog.length} 題`)}</small></div></div>${sk ? `<p class="pm-note">🔥 ${PT(`${sk}-day streak`, `連續 ${sk} 日`)}</p>` : ''}`);
+      // per subject: weakest chapter started, and how often harder questions (level 3–4) come out right
+      const lvOf = (b) => { const L = local.log.filter((e) => e.q && e.m && qUnit(e.q)[0] === b.id); const hard = L.filter((e) => (e.l || 2) >= 3), easy = L.filter((e) => (e.l || 2) < 3);
+        const r = (x) => (x.length >= 4 ? Math.round(100 * x.filter((e) => e.g >= e.m).length / x.length) : null); return [r(easy), r(hard)]; };
+      const sSubj = SBK.length ? pmod('📊', PT('Subject mastery', '科目掌握'), SBK.map((b) => { const chs = MB.get(b.id).chapters.filter((c) => !fresh(c) && c.pct < 100 && !NOT_TEACHING.test(String(c.unit.title))).sort((a, z) => a.pct - z.pct), w = chs[0], [e1, h1] = lvOf(b);
+        const meta = (w || e1 != null || h1 != null); return subjRow(b, !meta ? '' : `<span class="pm-meta">${w ? `<small>${PT('Weakest', '最弱')}: <b data-raw>${esc(chName(w.unit))}</b> · ${w.pct}%</small>` : ''}${e1 != null || h1 != null ? `<small>${PT('Basic questions', '基本題')} ${e1 == null ? '–' : `${e1}%`} · ${PT('harder questions', '較難題')} ${h1 == null ? '–' : `${h1}%`} ${PT('right', '答對')}</small>` : ''}</span>`); }).join('')) : '';
+      const sTests = upRows.length ? pmod('🎯', PT('Test readiness', '測驗準備'), `<div class="pm-card pm-list">${upRows.join('')}</div>`) : '';
+      const TLc = TL.slice(0, 8).reverse(), spark = TLc.length >= 2 ? (() => { const W = 300, H = 56, x = (i) => 12 + (i * (W - 24)) / (TLc.length - 1), y = (v) => H - 8 - (v * (H - 16)) / 100, pts = TLc.map((t, i) => [x(i), y(Math.round(100 * t.g / t.m)), Math.round(100 * t.g / t.m)]);
+        return `<svg class="pm-spark" viewBox="0 0 ${W} ${H}" role="img" aria-label="${PT('Results over time', '成績走勢')}"><polyline points="${pts.map((p) => `${p[0]},${p[1]}`).join(' ')}" fill="none" stroke="#26337A" stroke-width="2.5" stroke-linejoin="round"/>${pts.map((p) => `<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="${ragColour(p[2])}"/>`).join('')}</svg>`; })() : '';
+      const sRes = pmod('📈', PT('Results over time', '成績走勢'), `<div class="pm-card pm-list">${spark}${schoolRows.join('')}${mkRow || ''}${scoreRows.join('')}${!schoolRows.length && !mkRow && !scoreRows.length ? `<p class="p3-sub">${PT('Do a chapter test or add a school mark and it shows up here.', '做一次章節測驗或加入學校分數，就會在這裏顯示。')}</p>` : ''}${addMk}</div>`);
+      const sMist = pmod('🛠️', PT('Mistakes', '錯題'), `<div class="pm-card pm-mk"><span class="p3-t"><b>${PT(`${nFixed} fixed · ${nOpen} open`, `已改正 ${nFixed} · 未改正 ${nOpen}`)}</b><small>${nOpen ? PT('Fixing them is the quickest way up.', '改正錯題是進步最快的方法。') : PT('Nothing to fix right now.', '現在沒有錯題要改。')}</small></span>${nOpen ? `<button class="pm-go" data-pmmist>${PT('Fix now', '去改正')} ›</button>` : ''}</div>`);
+      const tile = (ic, v, l) => `<div class="pm-card pm-tile"><b>${ic} ${v}</b><small>${l}</small></div>`;
+      const sBests = pmod('🏆', PT('Personal bests', '個人紀錄'), `<div class="pm-two">${tile('✅', bestDay || '–', PT('most right in a day', '一天最多答對'))}${tile('🔥', Math.max(bestRun || 0, sk) || '–', PT('longest streak (days)', '最長連續日數'))}${tile('📝', bestTest ? bestTest + '%' : '–', PT('best test or mock', '最佳測驗／模擬考'))}${tile('🏆', nMastered || '–', PT('chapters mastered', '章節已掌握'))}</div>`);
+      const SBS = starState().badges || {}, sBdg = !starsOn() ? '' : pmod('🎖️', PT('Badges', '徽章'), `<div class="pm-card pm-bdg">${BADGES.map((x) => `<span class="${SBS[x.id] ? 'on' : ''}" title="${esc(PT(x.en, x.zh))}">${x.icon}</span>`).join('')}</div>`, `<span class="pm-chip">${BADGES.filter((x) => SBS[x.id]).length}/${BADGES.length}</span>`);
+      v2Body = `<div class="pm">${sWeek}${sSubj}${sTests}${sRes}${sMist}${sBests}${sBdg}${kParN}</div>`;
+    }
   }
 
   $app.innerHTML = `
@@ -10255,6 +10297,8 @@ async function renderProgress(PO = {}) {
   </main>`;
   $app.querySelectorAll('[data-pv]').forEach((b) => (b.onclick = (e) => { e.preventDefault(); const f = acts[+b.dataset.pv]; if (f) f(); }));
   { const pp = $app.querySelector('[data-p2par]'); if (pp) pp.onclick = () => openParent(); }
+  $app.querySelectorAll('[data-pmbook]').forEach((b) => (b.onclick = () => go({ name: 'book', bookId: b.dataset.pmbook })));
+  { const x = $app.querySelector('[data-pmstars]'); if (x) x.onclick = () => go({ name: 'stars' }); const y = $app.querySelector('[data-pmmist]'); if (y) y.onclick = () => go({ name: 'mistakes' }); }
   { const mb = $app.querySelector('[data-p2more]'); if (mb) mb.onclick = () => { $app.querySelectorAll('.p2-hid').forEach((x) => x.classList.remove('p2-hid')); mb.remove(); }; }
   $app.querySelectorAll('.p2-ins').forEach((c) => (c.onclick = (e) => { if (e.target.closest('button, a')) return; c.classList.toggle('open'); }));
   // findings topics: one open at a time, shown under the tiles
@@ -14605,6 +14649,7 @@ if (DEV) {
       ${sw('devpass', showPass(), 'Finish-at buttons', '60 · 80 · 100% finish a set in one tap')}
       ${sw('norush', !rushOff(), '“Too fast” check', 'Off lets quick sets count for testing')}
       <div class="dv-sec"><small>Skip ahead (changes saved data)</small><div class="dv-btns">${[1, 3, 7].map((n) => `<button class="pbtn" data-dvskip="${n}">+${n} day${n > 1 ? 's' : ''}</button>`).join('')}</div></div>
+      <div class="dv-sec"><small>Grade (switch child level, keeps progress)</small><div class="dv-btns dv-grades">${GRADE_LIST.map((g) => `<button class="pbtn ${gradeNow() === g ? 'on' : ''}" data-dvgrade="${g}">${g}</button>`).join('')}</div></div>
       <div class="dv-sec"><small>Look</small><div class="dv-btns">${[['', 'Auto'], ['jr', 'Junior'], ['sr', 'Senior']].map(([k, l]) => `<button class="pbtn ${(local.look || '') === k ? 'on' : ''}" data-look="${k}">${l}</button>`).join('')}</div></div>
       <div class="dv-sec"><small>Try</small><div class="dv-btns"><button class="pbtn" data-dv="draw">Drawing questions</button><button class="pbtn" data-dv="settings">All settings</button></div></div>
       <div class="dv-sec"><small>Reset</small><div class="dv-btns"><button class="pbtn danger" data-dv="clear">Clear progress</button><button class="pbtn danger" data-dv="fresh">Fresh test family</button></div></div>
@@ -14616,6 +14661,9 @@ if (DEV) {
       try { localStorage.setItem(key, on ? (k === 'norush' ? '0' : '1') : (k === 'norush' ? '1' : '0')); } catch (e) {}
       const now = k === 'norush' ? !rushOff() : k === 'showans' ? showAns() : showPass(); b.classList.toggle('on', now); b.setAttribute('aria-checked', String(now));
       toast(`${b.getAttribute('aria-label')}: ${now ? 'on' : 'off'}`); if (S && k !== 'norush') renderQuestion(); }));
+    // 16 Dec 2026 (Alicia): flip between a P1 and a P6 (or S3) child in one tap to see both looks
+    panel.querySelectorAll('[data-dvgrade]').forEach((b) => (b.onclick = () => { const g = b.dataset.dvgrade; local.learner = { ...(local.learner || {}), grade: g, at: Date.now() }; saveLocal();
+      try { kidMeta(); } catch (e) {} document.body.classList.toggle('look-sr', !juniorLook()); close(); toast(`Grade: ${g} · ${juniorLook() ? 'Junior' : 'Senior'} look`); if (view) go({ ...view }); }));
     panel.querySelectorAll('[data-dvskip]').forEach((b) => (b.onclick = () => { close(); devSkip(+b.dataset.dvskip); }));
     panel.querySelectorAll('[data-dv]').forEach((b) => (b.onclick = async () => { const a = b.dataset.dv; close();
       if (a === 'draw') devDrawDemo();
