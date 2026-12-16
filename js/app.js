@@ -3794,16 +3794,19 @@ function confidenceLine(D, when) {
 async function openExamSheet(id) {
   const D = await examSheetData(id); if (!D) return toast(LANG === 'zh' ? '找不到這個測驗。' : 'Couldn’t find this test.');
   const Z = (en, zh) => (LANG === 'zh' ? zh : en), tip = SLIP_TIP[D.subj] || SLIP_TIP.sci, left = testLeft(D.p.x);
-  const sec = (h, body) => body ? `<section class="tp4-card"><small class="tp4-h">${h}</small>${body}</section>` : '';
+  // 17 Dec 2026 redesign: icon + sentence-case titles, flat cards, sums broken at each "=" onto their own line
+  const sec = (ic, h, body, side = '') => body ? `<section class="xs2-card"><div class="xs2-h">${mi(ic, 18)}<b>${h}</b>${side ? `<small>${side}</small>` : ''}</div>${body}</section>` : '';
+  const wk = (t) => String(t || '').split(/(?<=[.!?])\s+/).map((x) => (x.match(/\s=\s/g) || []).length >= 2 ? `<div class="xs2-work">${esc(x).replace(/\.$/, '').replace(/\s=\s/g, '<br>= ')}</div>` : `<span>${esc(x)} </span>`).join('');
+  const book = D.book, td = new Date(testDay(D.p.x));
   const box = document.createElement('div'); box.className = 'cdlg-wrap';
   box.innerHTML = `<div class="cdlg un3 tp tp4 xs" role="dialog" aria-modal="true" aria-labelledby="xs-t">
-    <div class="un3-strip tp4-strip"><span class="tqc-cd ${left <= 1 ? 'last' : 'wk'}">${left ? `<b>${left}</b><small>${left === 1 ? Z('day', '天') : Z('days', '天')}</small>` : `<b class="sm">${Z('Today', '今天')}</b>`}</span><span class="tp4-tt"><b id="xs-t">📄 ${Z('My exam sheet', '我的考前筆記')}</b><small data-raw>${esc(D.p.x.name)}</small></span><button class="un-x cs2-x" aria-label="${Z('Close', '關閉')}">✕</button></div>
+    <div class="un3-strip tp4-strip tp5-strip"><span class="scal" style="background:${subjectTint(book.subject)}" aria-hidden="true"><i>${td.toLocaleDateString(LOCALE(), { month: 'short', day: 'numeric' })}</i>${subjectArt(book.subject, 40, true)}</span><span class="tp5-tt"><b id="xs-t">${Z('My exam sheet', '我的考前筆記')}</b><small data-raw>${esc(D.p.x.name)} · ${left ? Z(`${left} day${left > 1 ? 's' : ''} to go`, `還有 ${left} 天`) : Z('today', '今天')}</small></span><button class="un-x cs2-x" aria-label="${Z('Close', '關閉')}">✕</button></div>
     <div class="un3-body tp4-body">
-      ${sec(Z('Remember these', '記住這些'), D.weak.length ? `<ol class="xs-list">${D.weak.map((w) => `<li><b data-raw>${esc(w.title)}</b>${w.tips.length ? `<ul>${w.tips.map((t) => `<li data-raw>${esc(t)}</li>`).join('')}</ul>` : ''}</li>`).join('')}</ol>` : `<p class="xs-p">${Z('No weak spots right now. Keep it fresh!', '現在沒有弱項，保持記憶就好！')}</p>`)}
-      ${sec(Z('From your last paper', '上次試卷'), (D.fromPaper || []).length ? `<ol class="xs-list">${D.fromPaper.map((q) => `<li><b data-raw>${esc(q.topic)}</b><ul><li data-raw>${esc(q.tip)}</li></ul></li>`).join('')}</ol>` : '')}
-      ${sec(Z('Your mistakes, and the right way', '你的錯題，和正確做法'), D.ex.map((e) => `<div class="xs-ex"><p data-raw>${esc(e.stem)}</p><div class="xs-ans"><span class="no">✗ ${Z('You wrote', '你答')}: <b data-raw>${esc(e.yours || '—')}</b></span><span class="ok">✓ ${Z('Answer', '答案')}: <b data-raw>${esc(e.right)}</b></span></div>${e.why ? `<small data-raw>${esc(e.why)}</small>` : ''}</div>`).join(''))}
-      ${D.careless ? sec(Z('Watch out', '小心'), `<p class="xs-p">${Z(`You lost marks to ${D.careless} slip${D.careless > 1 ? 's' : ''}. ${tip[0]}`, `你有 ${D.careless} 題因粗心失分。${tip[1]}`)}</p>`) : ''}
-      ${D.great.length ? sec(Z('What you’re great at', '你的強項'), `<p class="xs-p">⭐ ${D.great.map((g) => `<b data-raw>${esc(g)}</b>`).join(' · ')}</p>`) : ''}
+      ${sec('brain', Z('Remember', '記住'), D.weak.length ? `${D.weak.map((w) => `<div class="xs2-ch" data-raw>${esc(w.title)}</div>${w.tips.map((t) => `<p class="xs2-ln" data-raw>${wk(t)}</p>`).join('')}`).join('')}` : `<p class="xs-p">${Z('No weak spots right now. Keep it fresh!', '現在沒有弱項，保持記憶就好！')}</p>`, D.weak.length > 1 && D.weak[0].pct < D.weak[D.weak.length - 1].pct ? Z('Weakest chapter first', '最弱的一章排先') : '')}
+      ${sec('paper', Z('From your last paper', '上次試卷'), (D.fromPaper || []).length ? D.fromPaper.map((q) => `<div class="xs2-ch" data-raw>${esc(q.topic)}</div><p class="xs2-ln" data-raw>${wk(q.tip)}</p>`).join('') : '')}
+      ${sec('target', Z('Fix your mistakes', '改正錯題'), D.ex.map((e) => `<div class="xs-ex"><p data-raw>${esc(e.stem)}</p><div class="xs-ans"><span class="no">✗ ${Z('You wrote', '你答')}: <b data-raw>${esc(e.yours || '—')}</b></span><span class="ok">✓ ${Z('Right way', '正確做法')}: <b data-raw>${esc(e.right)}</b></span></div>${e.why ? `<div class="xs2-why" data-raw>${wk(e.why)}</div>` : ''}</div>`).join(''))}
+      ${D.careless ? sec('info', Z('Watch out', '小心'), `<p class="xs-p">${Z(`You lost marks to ${D.careless} slip${D.careless > 1 ? 's' : ''}. ${tip[0]}`, `你有 ${D.careless} 題因粗心失分。${tip[1]}`)}</p>`) : ''}
+      ${D.great.length ? sec('star', Z('What you’re great at', '你的強項'), `<div class="xs2-chips">${D.great.map((g) => `<span data-raw>${esc(g)}</span>`).join('')}</div>`) : ''}
       <button type="button" class="btn primary xs-done">${Z('I’ve read it ✓', '我讀完了 ✓')}</button>
     </div></div>`;
   document.body.appendChild(box);
