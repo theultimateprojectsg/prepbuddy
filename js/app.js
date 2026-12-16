@@ -8159,7 +8159,14 @@ async function renderNotes(bookId, ui = 0) {
   const head = `<div class="nc-top"><button class="backbtn nc-back" id="back" aria-label="${Z('Back', '返回')}">${ICON.back}</button><span class="nc-ic" aria-hidden="true">${subjectArt(book.subject, 34)}</span><span class="nc-tt"><b data-raw>${esc(shortTitle(u.title, true))}</b><small>${Z(`${sn} notes`, `${sn} 筆記`)}${units.length > 1 ? Z(` · chapter ${NC.u + 1} of ${units.length}`, ` · 第 ${NC.u + 1}／${units.length} 章`) : ''}</small></span><button class="nc-more" id="ncPrint" aria-label="${Z('Print the notes', '列印筆記')}" title="${Z('Print', '列印')}"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg></button></div>`;
   $app.innerHTML = `<main class="nc">${head}<div class="nc-dots" id="ncDots"></div><div class="nc-stage" id="ncStage"><div class="nc-card nc-wait"><span class="nc-wb" aria-hidden="true">${buddySVG('think', 64)}</span><b>${Z('Writing your notes…', '正在寫筆記…')}</b><small>${Z('From your textbook. The first time takes about 20–40 seconds.', '根據你的課本。第一次大約需要 20–40 秒。')}</small><div class="spinner small" aria-hidden="true"></div></div><div class="wslot" id="nwaitc" hidden></div></div><div class="nc-foot" id="ncFoot"></div></main>`;
   document.getElementById('back').onclick = () => leaveTo(bookId);
-  document.getElementById('ncPrint').onclick = async () => { await renderNotesFull(bookId); setTimeout(() => window.print(), 600); };
+  // Print = this chapter's cards, one under another, same look as on screen; the screen itself doesn't change
+  document.getElementById('ncPrint').onclick = () => { if (!NC.cards) return;
+    document.getElementById('ncPrintBox')?.remove();
+    const pb = document.createElement('div'); pb.id = 'ncPrintBox';
+    pb.innerHTML = `<div class="ncp-h">${subjectArt(book.subject, 36)}<div><b data-raw>${esc(u.title)}</b><small>${esc(sn)} ${Z('notes', '筆記')}</small></div></div>${NC.cards.join('')}<p class="ncp-f">${Z('Written by AI from your textbook. If something looks wrong, check it against the book.', '由AI根據課本編寫，如有疑問請對照課本。')}</p>`;
+    document.body.appendChild(pb);
+    const gone = () => { pb.remove(); removeEventListener('afterprint', gone); }; addEventListener('afterprint', gone);
+    setTimeout(() => window.print(), 100); };
   const stopWait = mountWaitCards(document.getElementById('nwaitc'), book, units);
   let n; try { n = await getNotes(book, u); } catch (e) {
     stopWait(); if (view !== myView) return;

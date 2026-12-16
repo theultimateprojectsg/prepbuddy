@@ -7646,6 +7646,20 @@ body:has(main.nc) .tabs,body:has(main.nc) #navTog{display:none!important}
 body:has(main.nc) .app{padding-bottom:0!important}
 main.nc{min-height:100dvh!important;padding-bottom:calc(14px + env(safe-area-inset-bottom))!important}
 .nc-foot{bottom:0!important;padding-bottom:calc(4px + env(safe-area-inset-bottom))}
+/* printing notes: the chapter's cards stacked, nothing else on the page */
+#ncPrintBox{display:none}
+@media print{
+  body:has(#ncPrintBox)>*:not(#ncPrintBox){display:none!important}
+  html:has(#ncPrintBox),body:has(#ncPrintBox){background:#fff!important;padding:0!important}
+  #ncPrintBox{display:flex;flex-direction:column;gap:12px;padding:0;color:#26357A}
+  #ncPrintBox .ncp-h{display:flex;align-items:center;gap:12px;margin-bottom:4px}
+  #ncPrintBox .ncp-h b{display:block;font-size:20px}
+  #ncPrintBox .ncp-h small{color:#6b7280;font-size:13px}
+  #ncPrintBox .nc-card{break-inside:avoid;box-shadow:none!important;min-height:0!important;height:auto!important;overflow:visible!important}
+  #ncPrintBox .nc-end .nc-wb{display:none}
+  #ncPrintBox .ncp-f{font-size:11px;color:#6b7280;margin:4px 0 0}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
 </style>
 </head>
 <body>
