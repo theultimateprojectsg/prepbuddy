@@ -859,7 +859,7 @@ async function testCtx(id) {
   return { p, chs, aim: TEST_AIM };
 }
 // The test a "Let's do what's next" set came from: its results pop-up keeps going on the SAME test (not the nearest one)
-let boostTest = null, boostScope = null;
+let boostTest = null, boostScope = null, lessonScope = null;
 // Book page: "Get me closer" (whole book) or "Master Unit 4 & 5" (ticked chapters) keep going inside that scope
 const scopeName = (book, ids) => { if (!ids || !ids.length) return shortTitle(book.title);
   const us = book.units.filter((u) => ids.includes(u.id)).map((u) => shortTitle(u.title).replace(/\s*·.*$/, ''));
@@ -1259,6 +1259,7 @@ async function boostSession(book, c0 = null, step0 = null, plan = false, testId 
   if (!c) return toast(PT('Every chapter is at 100%. Keep up your reviews!', '每一章都到 100% 了，記得繼續溫習！'));
   const step = step0 || masterySteps({ ...m, chapters: [c] })[0] || { kind: 'practise' };
   if (!noPreview && step.kind !== 'test' && step.kind !== 'mixed' && !(await stepPreview(book, c, step, testId))) return;
+  lessonScope = step.kind === 'learn' && scope ? { ...scope } : null; // 16 Dec 2026: Lesson done's Next keeps where the lesson was started from
   if (step.kind === 'learn') return go({ name: 'learn', bookId: book.id, unitId: c.unit.id }); // 11 Dec 2026: the lesson the step names, not a practice set
   if (!plan) boostAt = Date.now(); boostTest = testId ? { id: testId, at: Date.now() } : null; boostScope = scope ? { ...scope, at: Date.now() } : null; // timed from Start, not from the tap that opened 'Up next'
   // why, in plain words: where the chapter is and what this paper does for it (rules §2)
@@ -3384,7 +3385,7 @@ async function renderLearn(bookId, unitId, done) {
         // 15 Dec 2026 (Alicia): like the results card: a button that starts what's next, and Back to Today
         ...(await (async () => { try { const m = await bookMastery(book), c = m.chapters.find((x) => x.unit.id === unitId), st = c && nextStep(c);
           if (!st) return { lines: [['📋', PT('Next on your plan: a practice set on this chapter.', '計劃的下一步：這一章的練習。')]] };
-          return { main: { label: resNextLabel({ c, st }), run: () => boostSession(book, c, st, false, null, { b: book.id, ids: null }) }, alt: { label: PT('Back to Today', '返回今天'), run: () => go({ name: 'home' }) } };
+          return { main: { label: resNextLabel({ c, st }), run: () => { const hs = lessonScope && lessonScope.b === book.id ? lessonScope : null; boostSession(book, c, st, false, null, { b: book.id, ids: hs ? hs.ids : null, ...(hs && hs.home ? { home: 1 } : {}) }); } }, alt: { label: PT('Back to Today', '返回今天'), run: () => go({ name: 'home' }) } };
         } catch (e) { return {}; } })()) }), 700); }
   };
   if (done != null) { R.k = n; R.right = done; delete (local.lessonAt || {})[lsKey]; finish(); } // back from the lesson's questions: the done screen
@@ -14047,7 +14048,7 @@ async function resultMoment(sess, qs, pct, got, total) {
   const fix = missed ? { label: Z(`Go through the ${missed} you missed`, `一起看看答錯的 ${missed} 題`), run: startWalk } : null;
   // One way forward, one way out: the big button is Buddy's next step (named), the outline one always stops
   const fwdHome = !!nextPk || /^(Next|下一步)/.test(home.label);
-  const outBook = !!(sess.book && (sess.from === 'book' || sess.boostScope));
+  const outBook = !!(sess.book && (sess.from === 'book' || (sess.boostScope && !sess.boostScope.home)));
   const out = { label: outBook ? Z('Back to chapters', '返回章節') : Z('Back to Today', '返回今天'), run: () => go(outBook ? { name: 'book', bookId: sess.book.id } : { name: 'home' }) };
   const mkNow = mistakeCount(), fixedN = sess.preMk != null ? Math.max(0, sess.preMk - mkNow) : 0, stars = sess.won && sess.won.n ? sess.won.n : 0;
   const chBars = bars.map((b) => ({ lab: b.lab, from: b.from, to: b.to })), grew = bars.some((b) => b.to > b.from) || fixedN > 0;
@@ -14265,7 +14266,7 @@ function renderSummary() {
   // Results show the side menu (as part of Books, or Today) and a back button, so it's clear where to go next.
   document.querySelectorAll('.toast').forEach((x) => x.remove());
   $app.innerHTML = `<div class="topbar rtop2"><button class="backbtn" id="back" aria-label="${S.book ? 'Back to chapters' : 'Home'}">${ICON.back}</button><b class="rtop-t">${PT('Results', '結果')}</b><span class="rtop-sp"></span></div>
-  <main class="pad results" data-view="${S.book ? 'books' : 'home'}">
+  <main class="pad results" data-view="${S.book && !(S.boostScope && S.boostScope.home) ? 'books' : 'home'}">
     <div class="r-left">
     ${true ? (() => { // 4 Dec 2026: every results page uses the card (sets stopped early too)
       // 3 Dec 2026 (Philip): the same look as the question card and the results card: subject strip, "N of M right", a dot per question
@@ -14299,7 +14300,7 @@ function renderSummary() {
     <div class="ractions">
       ${(() => {
         // 10 Dec 2026 (Alicia): this page is for looking at the right answers; the misses are fixed tomorrow, so the way out is back to Today
-        const Z = (en, zh) => (LANG === 'zh' ? zh : en), toBook = !!(S.book && (S.from === 'book' || S.boostScope));
+        const Z = (en, zh) => (LANG === 'zh' ? zh : en), toBook = !!(S.book && (S.from === 'book' || (S.boostScope && !S.boostScope.home)));
         const fixB = `<button class="btn ghost rfixb" id="rback">${toBook ? Z('Back to chapters', '返回章節') : Z('Back to Today', '返回今天')}</button>`;
         return `<div class="rbtns2">${fixB}</div>`;
       })()}
@@ -14311,11 +14312,11 @@ function renderSummary() {
     </main>`;
   $app.querySelectorAll('.rrow.rtog').forEach((r) => { const t = (e) => { if (e.target.closest('.rfix')) return; const o = r.classList.toggle('open'); r.setAttribute('aria-expanded', String(o)); };
     r.onclick = t; r.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); t(e); } }; });
-  const leave = () => (S.book ? go({ name: 'book', bookId: S.book.id }) : go({ name: 'home' }));
+  const leave = () => (S.book && !(S.boostScope && S.boostScope.home) ? go({ name: 'book', bookId: S.book.id }) : go({ name: 'home' }));
   { const h = document.getElementById('home'); if (h) h.onclick = leave; }
   document.getElementById('back').onclick = leave;
   const m = document.getElementById('more'); if (m) m.onclick = () => startUnits(unitRef.book, unitRef.units, S.count || sessionSize());
-  { const bk = document.getElementById('rback'); if (bk) bk.onclick = () => go(S.book && (S.from === 'book' || S.boostScope) ? { name: 'book', bookId: S.book.id } : { name: 'home' }); }
+  { const bk = document.getElementById('rback'); if (bk) bk.onclick = () => go(S.book && (S.from === 'book' || (S.boostScope && !S.boostScope.home)) ? { name: 'book', bookId: S.book.id } : { name: 'home' }); }
   const r = document.getElementById('retry');
   const again = (list, title) => { const l = shuffle(list).map(shuffleOptions), was = S; S = newSession({ mode: 'retry', title, book: S.book, qs: l, target: l.length }); S.boost = was.boost; S.boostTest = was.boostTest; S.boostScope = was.boostScope; S.from = was.from; renderQuestion(); };
   if (r) r.onclick = () => again(missed, 'Retry');
