@@ -2271,7 +2271,7 @@ function hwRowHTML(x, attr = 'data-open') {
     <span class="hw5-r"><span class="hw5-t"><b data-raw>${esc(x.title || HW('Homework', '功課'))}</b><span class="hw5-chips"><span class="tc9-chip">📅 ${new Date(x.t).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' })}</span>${d >= n && n ? `<span class="tc9-chip">✅ ${HW('Done', '完成')}</span>` : `<span class="tc9-chip">📝 ${n} ${HW(n === 1 ? 'question' : 'questions', '題')}</span>`}</span></span><span class="sm12-go">${d >= n && n ? HW('Open', '打開') : HW('Go →', '開始 →')}</span></span></button>`;
 }
 function hwSnapHTML(camAttr, pickAttr, extra = '') {
-  return `<div class="hw5-snap"><div class="hw5-sh">${buddySVG('happy', 42)}<span><b>${HW('Stuck? Snap it!', '不會做？拍下來！')}</b><span class="hw5-chips"><span class="tc9-chip">💡 ${HW('Hints', '提示')}</span><span class="tc9-chip">✅ ${HW('Checks', '檢查')}</span><span class="tc9-chip">⭐ ${HW('Stars', '星星')}</span></span></span></div>${extra}
+  return `<div class="hw5-snap"><div class="hw5-sh">${buddySVG('happy', 42)}<span><b>${HW('Stuck? Snap it!', '不會做？拍下來！')}</b><span class="hw5-chips"><span class="tc9-chip">💡 ${HW('Hints', '提示')}</span><span class="tc9-chip">✅ ${HW('Checks', '檢查')}</span></span></span></div>${extra}
     <div class="hw5-btns"><label class="hw5-go">📷 ${HW('Take a photo', '拍照')}<input type="file" accept="image/*" capture="environment" ${camAttr} hidden></label><label class="hw5-up">🖼️ ${HW('Upload', '上載')}<input type="file" accept="image/*" multiple ${pickAttr} hidden></label></div></div>`;
 }
 async function renderHomework(id) {
@@ -2333,7 +2333,7 @@ async function hwFromToday(files) {
 const hwChat = { busy: false, error: null };
 async function renderHomeworkChat(hw) {
   // 7 Dec 2026: warmer homework screen: question tabs, the current question pinned in a card with a step + hints tracker,
-  // Buddy as a character (face changes, a star for each right step), worked examples in their own box, big action buttons
+  // Buddy as a character (face changes), worked examples in their own box, big action buttons
   const photos = await store.get(`hwimg:${hw.id}`, []);
   hw.qst = hw.qst || {}; if (hw.cur !== undefined) hw.msgs.forEach((m) => { if (m.q === undefined) m.q = hw.cur; }); // older chats: keep them under the question they were on
   const st = (i) => hw.qst[i] || (hw.qst[i] = { step: null, steps: null, name: '', hints: 0, done: false, stars: 0 });
@@ -2345,7 +2345,7 @@ async function renderHomeworkChat(hw) {
     String(m.text).split('\n').forEach((ln) => { if (/^\s*(example|例子)\s*[:：]/i.test(ln)) { if (buf.length) parts.push(['t', buf.join('\n')]); buf = []; parts.push(['x', ln.replace(/^\s*(example|例子)\s*[:：]\s*/i, '')]); } else buf.push(ln); });
     if (buf.length) parts.push(['t', buf.join('\n')]);
     const face = m.meta && m.meta.ok === 1 ? 'done' : m.meta && m.meta.ok === 0 ? 'think' : 'happy';
-    return `<div class="hwm"><div class="hwm-b">${parts.map(([k, t]) => (k === 'x' ? `<div class="hwm-ex"><small>${HW('Example', '例子')}</small>${tutorMd(t)}</div>` : tutorMd(t))).join('')}${m.meta && m.meta.ok === 1 ? `<span class="hwm-star">⭐</span>` : ''}</div></div>`; };
+    return `<div class="hwm"><div class="hwm-b">${parts.map(([k, t]) => (k === 'x' ? `<div class="hwm-ex"><small>${HW('Example', '例子')}</small>${tutorMd(t)}</div>` : tutorMd(t))).join('')}</div></div>`; };
   const draw = () => {
     const cur = hw.cur, q = cur !== undefined ? hw.questions[cur] : null, S = cur !== undefined ? st(cur) : null;
     const msgs = hw.msgs.filter((m) => (cur === undefined ? m.q === undefined : m.q === cur));
@@ -2356,7 +2356,7 @@ async function renderHomeworkChat(hw) {
     <main class="hwchat hw2" id="hwchat" data-view="homework" data-raw style="flex:1">
       <div class="hw3-l"><div class="hwt-row">${photos.length ? `<button class="hwt-ph" data-zoom="0" aria-label="${HW('Open the photo', '打開相片')}"><img src="${photos[0]}" alt=""></button>` : ''}${tabs}</div>
       ${q ? `<section class="hwq ${S.done ? 'dn' : ''}"><span class="hw5-qh">${hw.subject ? `<span class="rc-subj" style="background:${subjectColour(hw.subject, hw.title || '')}" data-raw>${esc(subj(hw.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths'))}</span>` : ''}<span class="tc9-chip">${HW(`Question ${esc(qName(q, cur))}`, `第 ${esc(qName(q, cur))} 題`)}</span></span><div class="hwq-x">${qText(q.text)}</div>
-        ${q.student_answer ? `<p class="hwq-a">${HW('Your answer', '你的答案')}: <b data-raw>${esc(q.student_answer)}</b></p>` : ''}${S.done ? `<p class="hwq-dn">🎉 ${HW('You did it!', '你做到了！')}${S.stars ? ` +${S.stars} ⭐` : ''}</p>` : tracker}</section>`
+        ${q.student_answer ? `<p class="hwq-a">${HW('Your answer', '你的答案')}: <b data-raw>${esc(q.student_answer)}</b></p>` : ''}${S.done ? `<p class="hwq-dn">🎉 ${HW('You did it!', '你做到了！')}</p>` : tracker}</section>`
       : `<section class="hwq"><span class="hw5-qh">${hw.subject ? `<span class="rc-subj" style="background:${subjectColour(hw.subject, hw.title || '')}" data-raw>${esc(subj(hw.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths'))}</span>` : ''}<span class="tc9-chip">📝 ${HW(`${hw.questions.length} question${hw.questions.length === 1 ? '' : 's'}`, `${hw.questions.length} 題`)}</span></span><div class="hwq-x">${HW('Pick a question to start ☝️', '揀一題開始 ☝️')}</div></section>`}</div>
       <section class="hwpanel">
         <div class="hwp-h"><span class="tqm-ic" aria-hidden="true">${buddySVG('happy', 24)}</span><b>${HW('Ask Buddy', '問 Buddy')}</b><span class="hw5-chips"><span class="tc9-chip">💡 ${HW('Hints, not answers', '提示，不給答案')}</span></span></div>
@@ -2393,8 +2393,7 @@ async function renderHomeworkChat(hw) {
       if (cq !== undefined && r.meta) { const S = st(cq), M = r.meta;
         if (M.steps) { S.step = M.step; S.steps = M.steps; } if (M.name) S.name = M.name;
         if (M.hint) S.hints = Math.min(3, S.hints + 1);
-        if (M.ok === 1) { S.stars += addStars(1, 'homework') || 0; }
-        if (M.done && !S.done) { S.done = true; S.stars += addStars(2, 'homework-done') || 0; } }
+        if (M.done && !S.done) S.done = true; } // 16 Dec 2026: homework earns no stars
     } catch (e) {
       hw.msgs.pop();
       hwChat.error = e.status === 0 ? HW('You seem to be offline.', '你好像離線了。') : (e.message || HW('Buddy is not available right now.', 'Buddy 暫時未能回答。'));
