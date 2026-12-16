@@ -90,8 +90,8 @@ const ACT = {
   usage: ['#FFF6CC', `<path d="M4 20V10M10 20V5M16 20v-7M21 20H3" stroke="${NAVY}" stroke-width="2"/><rect x="8.6" y="5" width="2.8" height="15" fill="${Y}" stroke="none" opacity=".8"/>`],
   flashcards: ['#E5F5EE', `<rect x="3" y="6" width="13" height="15" rx="2.5" stroke="${NAVY}" stroke-width="2" transform="rotate(-8 9.5 13.5)"/><rect x="8" y="3.5" width="13" height="15" rx="2.5" fill="${Y}" stroke="${NAVY}" stroke-width="2"/><path d="M12 9.5h5M12 12.5h3.5" stroke="${NAVY}" stroke-width="1.6"/>`],
 };
-export const actionIcon = (kind, size = 22) => wrap((ACT[kind] || ACT.practise)[1], size);
-export const actionTile = (kind, size = 44) => `<span class="atile" style="width:${size}px;height:${size}px;background:${(ACT[kind] || ACT.practise)[0]}" aria-hidden="true">${actionIcon(kind, Math.round(size * 0.58))}</span>`;
+export const actionIcon = (kind, size = 22) => (ACT2[kind] ? `<svg width="${size}" height="${size}" viewBox="0 0 56 56" aria-hidden="true" focusable="false">${ACT2[kind][1]}</svg>` : wrap((ACT[kind] || ACT.practise)[1], size));
+export const actionTile = (kind, size = 44) => (ACT2[kind] ? `<span class="atile atile2" style="width:${size}px;height:${size}px" aria-hidden="true"><svg width="${size}" height="${size}" viewBox="0 0 56 56" focusable="false"><rect width="56" height="56" rx="15" fill="${ACT2[kind][0]}"/>${ACT2[kind][1]}</svg></span>` : `<span class="atile" style="width:${size}px;height:${size}px;background:${(ACT[kind] || ACT.practise)[0]}" aria-hidden="true">${actionIcon(kind, Math.round(size * 0.58))}</span>`);
 
 /* ---------- 16 Dec 2026 (Alicia: "icons look ugly and not imaginative"): illustrated subject tiles, full colour on a soft tint ---------- */
 const T = (s) => `font-family:var(--ui,sans-serif);font-weight:800;${s || ''}`;
@@ -116,3 +116,32 @@ export function subjectArt(subject, size = 48) {
   const k = subjectKey(subject), [bg, inner] = (k && ART[k]) || ART_OTHER;
   return `<svg width="${size}" height="${size}" viewBox="0 0 56 56" aria-hidden="true" focusable="false"><rect width="56" height="56" rx="15" fill="${bg}"/>${inner}</svg>`;
 }
+
+/* ---------- 16 Dec 2026 (Alicia: "I like the latest set of icons, that style"): tools and steps in the subject-icon style ---------- */
+const ACT2 = {
+  notes: ['#FFF3C9', `<path d="M16 10h17l8 8v26a3 3 0 0 1-3 3H16a3 3 0 0 1-3-3V13a3 3 0 0 1 3-3z" fill="#fff" ${O}/><path d="M33 10v8h8" fill="${YEL}" ${O}/><path d="M19 26h16M19 32h16M19 38h10" stroke="${BLUE}" stroke-width="2.4" stroke-linecap="round"/>`],
+  flashcards: ['#DDF3E8', `<rect x="18" y="10" width="26" height="32" rx="4" fill="${GRN}" ${O} transform="rotate(8 31 26)"/><rect x="11" y="15" width="26" height="32" rx="4" fill="#fff" ${O}/><text x="24" y="36" text-anchor="middle" font-size="14" fill="${RED}" style="${T()}">A</text>`],
+  mock: ['#E3E7F7', `<path d="M24 9h8M28 9v5" ${O} stroke-width="2.4"/><circle cx="28" cy="31" r="16" fill="${YEL}" ${O}/><circle cx="28" cy="31" r="11" fill="#fff" ${O}/><path d="M28 31v-7M28 31l5 3" stroke="${RED}" stroke-width="2.6" stroke-linecap="round"/>`],
+  practise: ['#FDE3DC', `<rect x="11" y="14" width="26" height="32" rx="3" fill="#fff" ${O}/><path d="M16 23h12M16 29h14M16 35h9" stroke="#C9CDE0" stroke-width="2.2" stroke-linecap="round"/><path d="M42 12l5 5-15 15-6.5 1.5L27 27z" fill="${YEL}" ${O}/><path d="M38 16l5 5" ${O}/>`],
+  weak: ['#FFF3C9', `<circle cx="26" cy="30" r="16" fill="#fff" ${O}/><circle cx="26" cy="30" r="10.5" fill="${RED}" ${O}/><circle cx="26" cy="30" r="5" fill="#fff" ${O}/><path d="M26 30L43 13" ${O} stroke-width="2.4"/><path d="M37.5 11.5l6 .5.5 6" fill="${BLUE}" ${O}/>`],
+  learn: ['#DDF3E8', `<path d="M10 15c6-3 12-3 18 1v28c-6-4-12-4-18-1z" fill="#fff" ${O}/><path d="M46 15c-6-3-12-3-18 1v28c6-4 12-4 18-1z" fill="${GRN}" ${O}/><path d="M14 23h9M14 29h9M33 23h9" stroke="${BLUE}" stroke-width="2.2" stroke-linecap="round"/>`],
+  mistakes: ['#FDE3DC', `<path d="M37 11l8 8-20 20-10 2 2-10z" fill="${PUR}" ${O}/><path d="M33 15l8 8" ${O}/><path d="M12 45h14" stroke="${RED}" stroke-width="2.6" stroke-linecap="round"/>`],
+  test: ['#E3E7F7', `<rect x="12" y="12" width="32" height="35" rx="4" fill="#fff" ${O}/><rect x="21" y="8" width="14" height="8" rx="2.5" fill="${YEL}" ${O}/><path d="M18 26l3 3 5-5M18 37l3 3 5-5" fill="none" stroke="${GRN}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M30 27h8M30 38h8" stroke="#C9CDE0" stroke-width="2.4" stroke-linecap="round"/>`],
+  review: ['#DDEEFB', `<circle cx="28" cy="28" r="17" fill="#fff" ${O}/><path d="M19 25a10 10 0 0 1 17-5" fill="none" stroke="${BLUE}" stroke-width="3" stroke-linecap="round"/><path d="M37 15v6h-6" fill="none" stroke="${BLUE}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M37 31a10 10 0 0 1-17 5" fill="none" stroke="${GRN}" stroke-width="3" stroke-linecap="round"/><path d="M19 41v-6h6" fill="none" stroke="${GRN}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`],
+  homework: ['#DDEEFB', `<rect x="9" y="19" width="38" height="25" rx="5" fill="${BLUE}" ${O}/><path d="M20 19l3.5-6h9l3.5 6" fill="#fff" ${O}/><circle cx="28" cy="31.5" r="7.5" fill="#fff" ${O}/><circle cx="28" cy="31.5" r="3" fill="${YEL}"/><circle cx="40.5" cy="25" r="1.8" fill="${YEL}"/>`],
+  dictation: ['#DDF3E8', `<path d="M10 23h7l10-8v26l-10-8h-7z" fill="${YEL}" ${O}/><path d="M33 22a8 8 0 0 1 0 12M38 17a15 15 0 0 1 0 22" fill="none" stroke="${BLUE}" stroke-width="2.6" stroke-linecap="round"/>`],
+  writing: ['#FBE0EA', `<rect x="11" y="10" width="26" height="36" rx="3" fill="#fff" ${O}/><path d="M11 17h-3M11 25h-3M11 33h-3M11 41h-3" ${O}/><path d="M17 20h14M17 27h14M17 34h8" stroke="${PINK}" stroke-width="2.2" stroke-linecap="round"/><path d="M45 18l3 3-12 18-4.5 1.5.5-4.5z" fill="${PUR}" ${O}/>`],
+  speaking: ['#ECE6F8', `<rect x="21" y="8" width="14" height="24" rx="7" fill="${RED}" ${O}/><path d="M15 27a13 13 0 0 0 26 0" fill="none" ${O} stroke-width="2.4"/><path d="M28 40v7M21 47h14" ${O} stroke-width="2.4"/><path d="M25 15h6M25 21h6" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`],
+  listening: ['#DDEEFB', `<path d="M12 33v-5a16 16 0 0 1 32 0v5" fill="none" ${O} stroke-width="2.6"/><rect x="9" y="30" width="10" height="15" rx="4" fill="${BLUE}" ${O}/><rect x="37" y="30" width="10" height="15" rx="4" fill="${BLUE}" ${O}/><path d="M13 34v7M43 34v7" stroke="${YEL}" stroke-width="2.4" stroke-linecap="round"/>`],
+  sprint: ['#FFF3C9', `<path d="M31 8L14 31h12l-3 17 19-25H30z" fill="${YEL}" ${O}/>`],
+  ask: ['#ECE6F8', `<path d="M12 12h32a4 4 0 0 1 4 4v18a4 4 0 0 1-4 4H26l-9 7v-7h-5a4 4 0 0 1-4-4V16a4 4 0 0 1 4-4z" fill="${YEL}" ${O}/><path d="M23.5 21.5a4.5 4.5 0 1 1 6.5 4c-1.4.7-2 1.6-2 3" fill="none" ${O} stroke-width="2.6"/><circle cx="28" cy="33.5" r="1.7" fill="${N}"/>`],
+  level: ['#ECE6F8', `<path d="M28 9l4.5 11.5L45 22l-9.5 7.5L39 42l-11-7-11 7 3.5-12.5L11 22l12.5-1.5z" fill="${YEL}" ${O}/>`],
+};
+// Section headers on Today: tests (paper + clock), subjects (books + apple), homework (idea bulb)
+const HEAD = {
+  coming: `<rect x="12" y="10" width="26" height="34" rx="3" fill="#fff" ${O} transform="rotate(-6 25 27)"/><text x="24" y="33" text-anchor="middle" font-size="15" fill="${RED}" style="${T()}" transform="rotate(-6 25 27)">A+</text><circle cx="39" cy="38" r="9" fill="${YEL}" ${O}/><path d="M39 38v-4.5M39 38l3 2" ${O}/>`,
+  mastery: `<rect x="11" y="36" width="34" height="7" rx="2" fill="${BLUE}" ${O}/><rect x="14" y="29" width="30" height="7" rx="2" fill="${GRN}" ${O}/><rect x="12" y="22" width="31" height="7" rx="2" fill="${PUR}" ${O}/><circle cx="29" cy="15" r="6" fill="${RED}" ${O}/><path d="M29 9c0-2 1-3 3-3" fill="none" ${O}/>`,
+  hw: `<path d="M28 9a12 12 0 0 1 7 21.7V36H21v-5.3A12 12 0 0 1 28 9z" fill="${YEL}" ${O}/><rect x="21" y="36" width="14" height="7" rx="2" fill="#fff" ${O}/><path d="M24 46h8" ${O} stroke-width="2.4"/><path d="M8 18l4 2M48 18l-4 2M28 3v3" stroke="${RED}" stroke-width="2.4" stroke-linecap="round"/>`,
+};
+export const headIcon = (k, size = 30) => (HEAD[k] ? `<svg width="${size}" height="${size}" viewBox="0 0 56 56" aria-hidden="true" focusable="false"><circle cx="28" cy="28" r="28" fill="#FFE9A8"/>${HEAD[k]}</svg>` : '');
+export const hasArt = (k) => !!ACT2[k];

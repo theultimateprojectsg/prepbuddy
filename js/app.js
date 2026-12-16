@@ -9,7 +9,7 @@ import { initLang, setLang, watch, LANG, LOCALE, setTranslator } from './i18n.js
 import { startVoice, voiceSupported } from './voice.js';
 import { logoSVG, buddySVG, buddyFace, buddyFire } from './buddy.js';
 import { PRIVACY, PRIVACY_UPDATED } from './privacy.js';
-import { menuIcon, subjectIcon, subjectArt, subjectTile, subjectColour, actionIcon, actionTile, subjectName } from './icons.js';
+import { menuIcon, subjectIcon, subjectArt, headIcon, subjectTile, subjectColour, actionIcon, actionTile, subjectName } from './icons.js';
 const subj = (s) => subjectName(s, LANG);
 
 /* ---------- settings ---------- */
@@ -4545,11 +4545,12 @@ async function renderHome() {
   const TD_MODS = [['coming', Z('My upcoming tests', '我即將來臨的測驗')], ['mastery', Z('My subjects', '我的科目')], ['weak', Z('Sharpen your skills', '鞏固技能')], ['picks', Z('Get test-ready', '準備測驗')], ['hw', Z('Homework helper', '功課小幫手')], ['howdid', Z('How did it go?', '考得怎樣？')], ['week', Z('Streak', '連續紀錄')]];
   const tdCfg = (() => { const c = local.todayCfg || {}, known = TD_MODS.map((m) => m[0]); const order = (c.order || []).filter((k) => known.includes(k)); known.forEach((k, i) => { if (!order.includes(k)) order.splice(Math.min(i, order.length), 0, k); }); return { order, hide: (c.hide || []).filter((k) => known.includes(k)), left: (c.left || []).filter((k) => known.includes(k)) }; })();
   // 4 Dec 2026 (Philip): every Today card in the quest's look: cream dotted panel, gold edge, a badge and a bold title
+  const STEPART = { learn: 'learn', practise: 'practise', test: 'test', mistakes: 'mistakes', mixed: 'mock', check: 'sprint', review: 'review' }; // 16 Dec 2026: drawn step icons, not emoji
   const MODIC = { mastery: '📈', hw: '📚', weak: '🎯', picks: '⚡', coming: '⏳', howdid: '📝', keep: '📖', week: '🔥', more: '🎯' };
   // 4 Dec 2026 (Philip): the game layer (quest, chest, flames, emoji, stars on tasks) is for primary children only;
   // secondary gets the same layout with calmer words and plain marks, so it still looks like a serious tutor
   const kid = juniorLook();
-  const modBox = (k, title, body, right = '') => `<section class="td-mod tqm" data-mod="${k}"><div class="td-mh"><h2>${`<span class="tqm-ic" aria-hidden="true">${MODIC[k] || '⭐'}</span>`}${title}</h2>${right}</div>${body}</section>`;
+  const modBox = (k, title, body, right = '') => `<section class="td-mod tqm" data-mod="${k}"><div class="td-mh"><h2>${headIcon(k) ? `<span class="tqm-ic tqm-ic2" aria-hidden="true">${headIcon(k, 34)}</span>` : `<span class="tqm-ic" aria-hidden="true">${MODIC[k] || '⭐'}</span>`}${title}</h2>${right}</div>${body}</section>`;
   const MOD = {};
   { const up = (tests.steps || []).filter((q) => q.left >= 0).slice(0, 4);
     const row = (q) => { const dict = (q.x.kind || 'test') === 'dict', d = new Date(testDay(q.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' });
@@ -4767,7 +4768,7 @@ async function renderHome() {
       const nxt = nx ? (() => { const x = task({ b: q.book, c: nx.c, st: nx.st, tt: q }), ms = maxStars(x), kk = nx.st.kind;
           // 15 Dec 2026 (Philip, design 1): Up next is the card's hero — a navy block, kind / time / stars top right, a yellow button
           // 16 Dec 2026 (Alicia: "do the same for the upcoming test"): the next step is the same soft tappable row as My subjects
-          return `<button class="sm17-nx tcx-nx" data-tqnext="${id}" aria-label="${Z('Continue preparing me', '繼續幫我準備')}"><span class="sm17-ni" aria-hidden="true">${KI[kk] || '✏️'}</span><span class="sm17-nt"><small>${nx.st.extra && kk === 'practise' ? Z('Extra practice', '額外練習') : KIND[kk] || KIND.practise} · ${jobMin(x)} min${ms ? ` · ⭐ ${ms}` : ''}</small><b data-raw>${esc(shortTitle(nx.c.unit.title, true))}</b></span><span class="sm17-ar" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>`; })()
+          return `<button class="sm17-nx tcx-nx" data-tqnext="${id}" aria-label="${Z('Continue preparing me', '繼續幫我準備')}"><span class="sm17-ni" aria-hidden="true">${actionTile(STEPART[kk] || 'practise', 38)}</span><span class="sm17-nt"><small>${nx.st.extra && kk === 'practise' ? Z('Extra practice', '額外練習') : KIND[kk] || KIND.practise} · ${jobMin(x)} min${ms ? ` · ⭐ ${ms}` : ''}</small><b data-raw>${esc(shortTitle(nx.c.unit.title, true))}</b></span><span class="sm17-ar" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>`; })()
         : `<div class="tc8-sec tc8-nx"><small>${Z('Up next', '下一步')}</small><span>${Z('Everything that can move today has moved. Come back tomorrow!', '今天能進步的都完成了，明天再來！')}</span></div>`;
       // 15 Dec 2026: readiness folded into one line under the header (bar, then status · % · goal | chapters)
       const fc0 = locked('forecast') ? null : planForecast(q.ready, T0.chs || [], q.left), fc = fc0 == null ? null : Math.round(fc0 * calibration().f);
@@ -4919,7 +4920,7 @@ ${nxt}
       let mins = 12, ms = 1; try { const x = task({ b, c: B.best.c, st: B.best.step }); mins = jobMin(x); ms = maxStars(x); } catch (e) {}
       // 15 Dec 2026 (Alicia): one white card; Up next with the chapter and its chips, a small Go on the right
       // 16 Dec 2026 (Alicia): the next step is one soft row you can tap anywhere
-      return `<div class="sm6-bk sm17">${head}<button class="sm17-nx" data-smclose="${esc(b.id)}" aria-label="${Z('Continue learning', '繼續學習')}"><span class="sm17-ni" aria-hidden="true">${KN[0]}</span><span class="sm17-nt"><small>${KN[1]} · ${mins} min${ms ? ` · ⭐ ${ms}` : ''}</small><b data-raw>${esc(shortTitle(B.best.c.unit.title, true))}</b></span><span class="sm17-ar" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button></div>`; }));
+      return `<div class="sm6-bk sm17">${head}<button class="sm17-nx" data-smclose="${esc(b.id)}" aria-label="${Z('Continue learning', '繼續學習')}"><span class="sm17-ni" aria-hidden="true">${actionTile(STEPART[B.best.step.kind] || 'practise', 38)}</span><span class="sm17-nt"><small>${KN[1]} · ${mins} min${ms ? ` · ⭐ ${ms}` : ''}</small><b data-raw>${esc(shortTitle(B.best.c.unit.title, true))}</b></span><span class="sm17-ar" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button></div>`; }));
     if (rows.length) MOD.mastery = modBox('mastery', Z('My subjects', '我的科目'), `<div class="sm6-list">${rows.join('')}</div>`); }
   delete MOD.weak; delete MOD.picks; // 14 Dec 2026 (Philip): no Tonight's plan; the tools live on each test card
   const modsHTML = `${topHTML}<div class="td-mods"><div class="td-plan">${''}${local.extra && local.extra.d === t0 && local.extra.list.some((x) => !x.key) ? `<div class="td-extra"><b>🌟 ${Z('Extra effort today', '今日額外努力')}</b>${local.extra.list.filter((x) => !x.key).map((x) => `<div class="td-exr"><span data-raw>✓ ${esc(String(x.title).replace(/^(Mistake book|錯題簿)\s*·\s*/, ''))}</span>${x.st ? `<em>+${x.st} ⭐</em>` : ''}</div>`).join('')}</div>` : ''}<div class="td-lcol">${desk() ? tdCfg.order.filter((k) => !tdCfg.hide.includes(k) && MOD[k] && tdCfg.left.includes(k)).map((k) => MOD[k]).join('') : ''}</div></div><div class="td-side">${tdCfg.order.filter((k) => !tdCfg.hide.includes(k) && MOD[k] && !(desk() && tdCfg.left.includes(k))).map((k) => MOD[k]).join('')}<button class="pbtn td-edit" id="tdEdit">⠿ ${Z('Move cards', '移動卡片')}</button></div></div>`;
@@ -5111,7 +5112,7 @@ function renderPractice() {
     ${sec(Z('Learn', '學習'), Z('Understand a chapter', '弄懂一個章節'),
       tile('notesgo', 'notes', Z('Revision notes', '溫習筆記'), Z('Key points for each chapter', '每一章的重點'))
       + tile('cardsgo', 'flashcards', Z('Flashcards', '閃卡'), Z('Quick-fire recall', '快速記憶'))
-      + tile('askgo', 'help', Z('Ask Buddy', '問 Buddy'), Z('Explain anything', '解釋任何問題')))}
+      + tile('askgo', 'ask', Z('Ask Buddy', '問 Buddy'), Z('Explain anything', '解釋任何問題')))}
     ${sec(Z('Practise', '練習'), Z('Get better, a bit at a time', '一點一點進步'),
       tile('questionsgo', 'practise', Z('Practice questions', '練習題'), Z('Pick a book, then chapters', '選課本，再選章節'))
       + `<button class="qtile" data-mode="spaced" data-cap="10" title="${Z('Questions due back today', '今天到期的題目')}">${actionTile('review', 44)}<b>${Z('Quick review', '快速溫習')}</b><span>${Z('Questions due today', '今天到期的題目')}</span></button>`
