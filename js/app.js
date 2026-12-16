@@ -1345,7 +1345,7 @@ function askTime(title, detail, suggested, up = null) {
         ${up.unitId && !up.mock ? `<div class="un3-path">${pathH}</div>` : ''}
         <div class="un3-stats">${stats.map(([v, l]) => `<div><b>${v}</b><small>${l}</small></div>`).join('')}</div>
         ${inf.gain ? `<div class="un3-gain"><div class="un3-gl"><span>${inf.this || PT('This test', '這個測驗')}</span><span>${inf.gain[0]}% → <b style="color:${ragInk(inf.gain[1])}">${PT(`up to ${inf.gain[1]}%`, `最多 ${inf.gain[1]}%`)}</b></span></div>${gainBar(inf.gain)}</div>` : inf.unlock ? `<p class="un2-unlock">🔓 ${inf.unlock}</p>` : ''}
-        <div class="un3-time"><span id="tm-l">⏱️ ${PT('Time allowed', '作答時間')}</span>
+        <div class="un3-time"><span id="tm-l">${mi('clock', 18)} ${PT('Time allowed', '作答時間')}</span>
           <div class="stepper" role="group" aria-labelledby="tm-l"><button id="tm-m" aria-label="Less time" ${none || mins <= 5 ? 'disabled' : ''}>−</button><output>${none ? '—' : mins + ' min'}</output><button id="tm-p" aria-label="More time" ${none || mins >= 180 ? 'disabled' : ''}>+</button></div>
           <label class="tm-none"><input type="checkbox" id="tm-n" ${none ? 'checked' : ''}> ${PT('No time limit', '不限時')}</label></div>
         <button class="btn" id="tm-s">${PT('Start', '開始')} →</button>
@@ -7284,6 +7284,46 @@ function rewardEditor() {
 const TABS = [['home', 'Today', 'today'], ['books', 'Books', 'books'], ['practice', 'Practice', 'practice'], ['progress', 'Progress', 'chart'], ['settings', 'Settings', 'gear']]; // the Mistake book is a block on Practice
 let tabNow = null;
 // 16 Dec 2026 (Alicia, option A): a small tab on top of the bottom menu hides it; the tab stays at the bottom to bring it back
+// 16 Dec 2026 (Alicia: "one frame for every pop-up"): every pop-up gets the same cream header band — a drawn icon,
+// the title, ✕ top right — and a cream body. Applied automatically when a pop-up opens, so new pop-ups match too.
+// Pop-ups that already have a band (step pop-ups, Add a textbook) only get the subject icon in place of the MATHS pill.
+const PBF_SKIP = ['isbn-camd', 'bkmenu', 'sc3', 'pp-card', 'mo-card', 'rp-sheet'];
+const PBF_IC = [['pin-dlg', 'lock'], ['re-dlg', 'gift'], ['tdlg', 'calendar'], ['mki', 'target'], ['stw', 'info'], ['updlg', 'star'], ['qp-dlg', 'books'], ['gd2', 'target'], ['ds', 'calendar'], ['rvs', 'brain'], ['mem', 'brain'], ['rs', 'report'], ['mg', 'target'], ['twiz', 'calendar'], ['rdlg', 'report'], ['qq', 'paper'], ['cfm2', 'flag']];
+function pbfSubj(dlg) {
+  dlg.querySelectorAll('.un3-strip .rc-subj, .un4-strip .rc-subj, .mo-hstrip .rc-subj, .cs3 .rc-subj').forEach((p) => {
+    const nm = p.textContent.trim(), name = nm.charAt(0) + nm.slice(1).toLowerCase();
+    const sp = document.createElement('span'); sp.className = 'pbf-subj'; sp.innerHTML = `${subjectArt(nm, 28)}<b data-raw>${esc(name)}</b>`;
+    p.replaceWith(sp);
+  });
+}
+function pbfFrame(dlg) {
+  if (dlg.dataset.pbf === 'skip' || dlg.querySelector(':scope > .pbf-band')) return; // a pop-up that redraws itself gets its band back
+  if (PBF_SKIP.some((c) => dlg.classList.contains(c))) { dlg.dataset.pbf = 'skip'; return; }
+  pbfSubj(dlg);
+  if (dlg.querySelector('.un3-strip, .un4-strip, .mo-hstrip')) return;
+  const lid = dlg.getAttribute('aria-labelledby'), tEl = lid ? dlg.querySelector('#' + CSS.escape(lid)) : null;
+  let title = (tEl ? tEl.textContent : dlg.getAttribute('aria-label') || '').replace(/^[^\p{L}\p{N}]+/u, '').trim();
+  if (!title) return;
+  const icon = (PBF_IC.find(([c]) => dlg.classList.contains(c)) || [0, 'info'])[1];
+  // the pop-up's own close: an ✕ (hidden, the band's ✕ presses it) or a Close / Cancel / Got it button (kept)
+  const xs = [...dlg.querySelectorAll('.un-x, .cs2-x, .chs-x, .x, [aria-label="Close"], [aria-label="關閉"]')];
+  const words = /^(close|cancel|not now|got it|done|ok|關閉|取消|知道了|完成|稍後)$/i;
+  const shut = xs[0] || [...dlg.querySelectorAll('button')].find((b) => words.test(b.textContent.trim())) || (dlg.classList.contains('cfm2') ? dlg.querySelector('button') : null); // a "Leave?" pop-up: ✕ = stay
+  xs.forEach((x) => { x.style.display = 'none'; });
+  if (tEl) { tEl.classList.add('pbf-hid'); const hd = tEl.closest('header, .gl-dh, .qp-h'); if (hd && !hd.textContent.replace(tEl.textContent, '').trim()) hd.classList.add('pbf-hid'); }
+  dlg.querySelectorAll('h2, h3, .tw-q, header b, .qp-h b').forEach((h) => { if (h !== tEl && h.textContent.replace(/^[^\p{L}\p{N}]+/u, '').trim() === title) h.classList.add('pbf-hid'); });
+  const cs = getComputedStyle(dlg), band = document.createElement('div'); band.className = 'pbf-band';
+  band.style.margin = `-${cs.paddingTop} -${cs.paddingRight} 12px -${cs.paddingLeft}`;
+  band.innerHTML = `<span class="pbf-ic" aria-hidden="true">${mi(icon, 22)}</span><b class="pbf-t" data-raw>${esc(title)}</b>${shut ? `<button type="button" class="pbf-x" aria-label="${LANG === 'zh' ? '關閉' : 'Close'}">✕</button>` : ''}`;
+  dlg.insertBefore(band, dlg.firstChild);
+  const bx = band.querySelector('.pbf-x'); if (bx) bx.onclick = () => shut.click();
+  dlg.classList.add('pbf');
+}
+function initPopFrame() {
+  const run = () => document.querySelectorAll('.cdlg').forEach((d) => { try { pbfFrame(d); } catch (e) {} });
+  new MutationObserver(() => requestAnimationFrame(run)).observe(document.body, { childList: true, subtree: true });
+}
+initPopFrame();
 function navToggle(nav) {
   let t = document.getElementById('navTog');
   if (!t) {
