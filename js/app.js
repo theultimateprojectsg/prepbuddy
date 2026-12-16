@@ -3845,16 +3845,13 @@ async function renderHome() {
       <p>${LANG === 'zh' ? '跟足香港課程，即刻有練習、筆記和測驗，之後再加入學校課本。' : 'Follows the Hong Kong curriculum. Practice, notes and tests straight away, then add your school textbook later.'}</p>
       ${starters.map((b) => `<button class="starter-book" data-starter="${esc(b.id)}"><span class="cover" aria-hidden="true" style="background:${subjectColour(b.subject, b.title)}1F">${subjectIcon(b.subject, 26, null, b.title)}</span><span><b data-raw>${esc(b.title)}</b><small>${esc([subj(b.subject), b.level].filter(Boolean).join(' · '))} · ${b.units.length} ${LANG === 'zh' ? '單元' : 'units'}</small></span><span class="st-go">${LANG === 'zh' ? '加入' : 'Add'}</span></button>`).join('')}</section>` : ''}
     <section class="empty-start" aria-label="Add a textbook">
-      <h2>Start with your textbook</h2>
-      <p style="margin:0;line-height:1.55;color:var(--text-2)">Search the library by title, subject or book code. PrepBuddy turns each chapter into exam practice, notes and flashcards, and marks your answers.</p>
-      <form id="find" class="searchbox" role="search"><span aria-hidden="true" style="color:var(--muted);display:flex">${ICON.search}</span>
-        <input id="q" type="search" placeholder="Search by title, subject or book code" aria-label="Search the library" autocomplete="off"></form>
+      <h2>${LANG === 'zh' ? '先加入你的課本' : 'Start with your textbook'}</h2>
+      <p style="margin:0;line-height:1.55;color:var(--text-2)">${LANG === 'zh' ? '掃描課本封底的條碼，Buddy 會把每一章變成練習、筆記和測驗。' : 'Scan the barcode on the back cover. Buddy turns each chapter into practice, notes and tests.'}</p>
+      <button class="abp-scan es-add" id="esAdd"><span aria-hidden="true">📷</span>${LANG === 'zh' ? '加入課本' : 'Add a textbook'}</button>
     </section></main>${footerHTML()}`;
     bindHomeCommon();
     $app.querySelectorAll('[data-starter]').forEach((b) => (b.onclick = async () => { b.disabled = true; const cat = await getCatalog(); addFromLibrary(cat.find((x) => x.id === b.dataset.starter), b.querySelector('.st-go')); }));
-    const q = document.getElementById('q');
-    q.onfocus = () => go({ name: 'library', query: q.value });
-    document.getElementById('find').onsubmit = (e) => { e.preventDefault(); go({ name: 'library', query: q.value }); };
+    { const ea = document.getElementById('esAdd'); if (ea) ea.onclick = () => addBookPop(); }
     return window.scrollTo(0, 0);
   }
   const due = await dueItems();
@@ -7335,7 +7332,7 @@ function isbnUI(full, mine, root = document, onAdd = null) {
     if (!n) { out.innerHTML = `<p class="isbn-err">${Z('That doesn’t look like an ISBN. Check the 13 digits under the barcode.', '這不像 ISBN，請檢查條碼下的 13 個數字。')}</p>`; return; }
     inp.value = byAlias ? raw.toUpperCase() : n; const hit = byAlias || full.find((b) => isbnOf(b).includes(n));
     if (hit) { const added = mine.has(libBookId(hit));
-      out.innerHTML = `<div class="isbn-hit"><span class="isbn-ok">✓ ${Z('Found it!', '找到了！')}</span><b data-raw>${esc(hit.title)}</b><small>${esc([subj(hit.subject), hit.level].filter(Boolean).join(' · '))} · ${hit.units.length} ${Z('chapters', '章')}</small>
+      out.innerHTML = `<div class="isbn-hit"><span class="isbn-bk" style="background:${subjectColour(hit.subject, hit.title)}" aria-hidden="true">${subjectIcon(hit.subject, 22, null, hit.title)}</span><span class="isbn-ok">✓ ${Z('Found it!', '找到了！')}</span><b data-raw>${esc(hit.title)}</b><small>${esc([subj(hit.subject), hit.level].filter(Boolean).join(' · '))} · ${hit.units.length} ${Z('chapters', '章')}</small>
         ${added ? `<button class="btn ghost" data-iopen="${esc(hit.id)}">${Z('Added · open', '已加入 · 打開')}</button>` : `<button class="btn" data-iadd="${esc(hit.id)}">＋ ${Z('Add to my books', '加入我的課本')}</button>`}</div>`;
       const ad = out.querySelector('[data-iadd]'); if (ad) ad.onclick = async () => { if (!onAdd) return addFromLibrary(hit, ad); const ok = await addFromLibrary(hit, ad, { quiet: true }); if (ok) onAdd(hit); else { ad.disabled = false; ad.textContent = `＋ ${Z('Add to my books', '加入我的課本')}`; } };
       const op = out.querySelector('[data-iopen]'); if (op) op.onclick = () => go({ name: 'book', bookId: libBookId(hit) }); return; }
@@ -7358,23 +7355,29 @@ async function addBookPop() {
   const ic = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2.5z"/><path d="M6 21h13v-3"/></svg>`;
   const close = () => { w.remove(); if (added && view && view.name === 'books') go({ name: 'books' }); };
   const form = () => {
-    w.innerHTML = `<div class="cdlg abp" role="dialog" aria-modal="true" aria-labelledby="abpT"><div class="abp-h"><span class="abp-ic">${ic}</span><b id="abpT">${Z('Add a textbook', '加入課本')}</b><button class="abp-x" aria-label="${Z('Close', '關閉')}">✕</button></div>
-      <div class="abp-b"><span class="isbn-sub">${Z('It’s the number on the barcode on the back cover, starting with 978.', 'ISBN 在課本封底的條碼上，以 978 開頭。')}</span>
-        <form id="isbnF" class="isbn-row"><input id="isbnIn" class="input" autocomplete="off" autocapitalize="characters" placeholder="978-…" aria-label="ISBN"><button class="btn isbn-go">${Z('Find', '找書')}</button></form>
-        <button class="btn ghost isbn-scan" id="isbnScan" type="button">📷 ${Z('Scan the barcode', '掃描條碼')}</button>
+    w.innerHTML = `<div class="cdlg un3 abp2" role="dialog" aria-modal="true" aria-labelledby="abpT">
+      <div class="un3-strip"><span class="abp-ic" aria-hidden="true">${ic}</span><b id="abpT">${Z('Add a textbook', '加入課本')}</b><button class="un-x cs2-x abp-x2" aria-label="${Z('Close', '關閉')}">✕</button></div>
+      <div class="un3-body abp-b2">
+        <div class="un3-say"><span class="un3-b" aria-hidden="true">${buddySVG('happy', 44)}</span><div class="un3-bub"><b>${Z('Show me the barcode!', '給我看看條碼！')}</b><span>${Z('It’s on the back cover of the textbook.', '在課本的封底。')}</span></div></div>
+        <button class="abp-scan" id="isbnScan" type="button"><span aria-hidden="true">📷</span>${Z('Scan the barcode', '掃描條碼')}</button>
+        <div class="abp-or"><span>${Z('or type the ISBN', '或輸入 ISBN')}</span></div>
+        <form id="isbnF" class="abp-row"><input id="isbnIn" class="abp-in" autocomplete="off" autocapitalize="characters" placeholder="978-…" aria-label="ISBN"><button class="abp-find">${Z('Find', '找書')}</button></form>
         <div id="isbnOut" aria-live="polite"></div>
-        <button class="linkbtn abp-lib" type="button">${Z('Or try a free starter book', '或試試免費入門書')} ›</button></div></div>`;
-    w.querySelector('.abp-x').onclick = close;
+        <button class="abp-lib" type="button">📚 ${Z('Or try a free starter book', '或試試免費入門書')} ›</button></div></div>`;
+    w.querySelector('.abp-x2').onclick = close;
     w.querySelector('.abp-lib').onclick = () => { w.remove(); go({ name: 'library', query: '' }); };
     isbnUI(full, mine, w, (book) => { added++; mine.add(libBookId(book)); done(book); });
-    setTimeout(() => { const i = w.querySelector('#isbnIn'); if (i && !('ontouchstart' in window)) i.focus(); }, 60);
   };
   const done = (book) => {
-    sfx('right');
-    w.innerHTML = `<div class="cdlg abp abp-done" role="dialog" aria-modal="true" aria-labelledby="abpD"><span class="abp-tick" aria-hidden="true">✓</span>
-      <b id="abpD">${Z('Textbook added!', '課本已加入！')}</b><span class="abp-dt"><b data-raw>${esc(book.title)}</b> ${Z('is on your shelf. Buddy will plan it into each day.', '已放上書架，Buddy 會把它安排進每天的溫習。')}</span>
-      <button class="btn abp-ok">${Z('Done', '完成')}</button><button class="linkbtn abp-more" type="button">${Z('Add another textbook', '再加一本課本')}</button></div>`;
-    w.querySelector('.abp-ok').onclick = close; w.querySelector('.abp-more').onclick = form;
+    sfx('right'); const col = subjectColour(book.subject, book.title), sn = subj(book.subject || '').replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths');
+    w.innerHTML = `<div class="cdlg un3 abp2" role="dialog" aria-modal="true" aria-labelledby="abpD">
+      <div class="un3-strip"><span class="abp-ic" aria-hidden="true">${ic}</span><b>${Z('Add a textbook', '加入課本')}</b><button class="un-x cs2-x abp-x2" aria-label="${Z('Close', '關閉')}">✕</button></div>
+      <div class="un3-body abp-b2 abp-done2">
+        <div class="abp-cel"><span class="abp-cover" style="background:${col}"><small>${esc(sn)}</small><b data-raw>${esc(shortTitle(book.title))}</b><i>${esc(book.level || '')}</i></span><span class="abp-ticks" aria-hidden="true">✓</span></div>
+        <div class="un3-say"><span class="un3-b" aria-hidden="true">${buddySVG('done', 44)}</span><div class="un3-bub"><b id="abpD">${Z('Textbook added! 🎉', '課本已加入！🎉')}</b><span>${Z('It’s on your shelf. I’ll plan it into each day.', '已放上書架，我會把它安排進每天的溫習。')}</span></div></div>
+        <button class="abp-scan abp-ok">${Z('Done', '完成')}</button>
+        <button class="abp-lib abp-more" type="button">＋ ${Z('Add another textbook', '再加一本課本')}</button></div></div>`;
+    w.querySelector('.abp-x2').onclick = close; w.querySelector('.abp-ok').onclick = close; w.querySelector('.abp-more').onclick = form;
   };
   w.onclick = (e) => { if (e.target === w) close(); };
   document.body.appendChild(w); form();

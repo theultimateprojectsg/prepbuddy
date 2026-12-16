@@ -7364,6 +7364,27 @@ button.pm-card{cursor:pointer}
 .abp-tick{width:68px;height:68px;border-radius:50%;background:#E3F5EC;color:#137A4B;display:grid;place-items:center;font:800 34px var(--ui);animation:bt2pop .45s cubic-bezier(.2,1.4,.4,1)}
 .abp-done>b{font:800 20px var(--ui);color:var(--ink)}.abp-dt{font:500 14px/1.45 var(--ui);color:var(--text-2)}.abp-dt b{color:var(--ink)}
 .abp-ok{width:100%;background:#FFC94A!important;color:#1E2A5A!important;border-radius:999px!important;box-shadow:0 3px 0 #D9A21F!important}.abp-more{font:700 14px var(--ui);color:#26337A}
+/* 16 Dec 2026: Add a textbook pop-up in the app's pop-up style */
+.abp2{width:calc(100% - 24px);max-width:420px}
+.abp2 .un3-strip b{flex:1}.abp2 .abp-ic{width:30px;height:30px;border-radius:9px;background:#26337A;color:#FFC94A;display:grid;place-items:center;flex:none}
+.abp-b2{display:flex;flex-direction:column;gap:12px;padding:14px!important;background:#FFF8E8}
+.abp-scan{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border-radius:999px;background:#FFC94A;color:#1E2A5A;font:800 17px var(--ui);box-shadow:0 4px 0 #D9A21F}
+.abp-scan:active{transform:translateY(2px);box-shadow:0 2px 0 #D9A21F}.abp-scan span{font-size:20px}
+.abp-or{display:flex;align-items:center;gap:10px;font:700 12px var(--ui);letter-spacing:.04em;text-transform:uppercase;color:#8A6400}.abp-or::before,.abp-or::after{content:'';flex:1;height:1px;background:#EAD9AE}
+.abp-row{display:flex;gap:8px;background:#fff;border:1.5px solid #EFE3C4;border-radius:16px;padding:6px}
+.abp-in{all:unset;flex:1;min-width:0;padding:8px 10px;font:700 18px var(--ui);letter-spacing:.05em;color:var(--ink)}.abp-in::placeholder{color:#B9B09A}
+.abp-find{all:unset;cursor:pointer;flex:none;background:#26337A;color:#fff;font:800 15px var(--ui);padding:0 18px;border-radius:12px}
+.abp-lib{all:unset;cursor:pointer;align-self:center;font:700 14px var(--ui);color:#26337A;padding:6px 10px}
+.abp2 .isbn-hit{display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:12px;row-gap:3px;background:#fff;border:1.5px solid #EFE3C4;border-radius:16px;padding:12px}
+.abp2 .isbn-hit .isbn-bk{grid-row:1/4;width:44px;height:56px;border-radius:8px;display:grid;place-items:center;color:#fff}.abp2 .isbn-hit .isbn-bk svg{filter:brightness(0) invert(1)}
+.abp2 .isbn-hit .btn{grid-column:1/-1;margin-top:8px}
+.abp2 .isbn-miss{background:#fff;border:1.5px solid #EFE3C4}
+.abp-cel{position:relative;display:flex;justify-content:center;padding:6px 0 2px}
+.abp-cover{width:96px;height:124px;border-radius:6px 12px 12px 6px;color:#fff;display:flex;flex-direction:column;justify-content:space-between;padding:10px 9px;box-shadow:inset 6px 0 0 rgba(0,0,0,.15),0 6px 14px rgba(60,40,0,.18);animation:bt2pop .5s cubic-bezier(.2,1.4,.4,1)}
+.abp-cover small{font:800 9.5px var(--ui);letter-spacing:.06em;text-transform:uppercase;opacity:.9}.abp-cover b{font:800 12px/1.2 var(--ui)}.abp-cover i{font:800 11px var(--ui);font-style:normal;opacity:.9}
+.abp-ticks{position:absolute;left:calc(50% + 34px);bottom:-4px;width:34px;height:34px;border-radius:50%;background:#2FA36B;color:#fff;display:grid;place-items:center;font:800 18px var(--ui);box-shadow:0 0 0 3px #FFF8E8;animation:bt2pop .5s .25s cubic-bezier(.2,1.4,.4,1) both}
+.empty-start .es-add{margin-top:4px}
+.abp2 .isbn-hit .btn{background:#FFC94A!important;color:#1E2A5A!important;border-radius:999px!important;box-shadow:0 3px 0 #D9A21F!important;border:0!important;font-weight:800}
 </style>
 </head>
 <body>
