@@ -8170,13 +8170,18 @@ async function renderNotes(bookId, ui = 0) {
   const md = (t) => tutorMd(String(t)).replace(/^<p>|<\/p>$/g, '');
   const split = (p) => { p = String(p).trim(); let m = p.match(/^\*\*(.+?)\*\*\s*[:：]?\s*(.*)$/s); if (m) return [m[1].replace(/[:：]\s*$/, ''), m[2]];
     m = p.match(/^([^:：.。]{2,48})[:：]\s*(.+)$/); if (m && m[1].trim().split(/\s+/).length <= 7) return [m[1].trim(), m[2]]; return ['', p]; };
-  const point = (p) => { const [b, t] = split(p);
+  const cap = (t) => String(t).replace(/^(\s*)([a-z])/, (_, a, c) => a + c.toUpperCase()); // a line under a bold label starts with a capital
+  const point = (p) => { const [b, t0] = split(p), t = b ? cap(t0) : t0;
     if (/^(example|e\.g\.|例子|例如)/i.test(b)) return `<div class="nc-ex"><small>${Z('Example', '例子')}</small>${md(t)}</div>`;
     return `<div class="nc-pt">${b ? `<b>${md(b)}</b>` : ''}${t ? `<span>${md(t)}</span>` : ''}</div>`; };
   const cards = [];
-  (n.sections || []).forEach((sec, i) => cards.push(`<div class="nc-card"><h2 class="nc-h"><i>${i + 1}</i><span data-raw>${esc(sec.heading)}</span></h2>
-    ${(sec.steps || []).length >= 2 ? `<ol class="nc-steps">${sec.steps.map((x) => `<li data-raw>${esc(x)}</li>`).join('')}</ol>` : ''}
-    <div class="nc-pts" data-raw>${(sec.points || []).map(point).join('')}</div></div>`));
+  // a "Step 1: …" point goes inside its step chip, so the steps aren't shown twice
+  (n.sections || []).forEach((sec, i) => { const steps = (sec.steps || []).length >= 2 ? sec.steps.map((x) => ({ t: x, d: '' })) : [];
+    const rest = (sec.points || []).filter((p) => { const [b, t] = split(p), m = String(b).match(/^(?:step|第)\s*(\d+)/i);
+      if (m && steps[+m[1] - 1] && !steps[+m[1] - 1].d) { steps[+m[1] - 1].d = t; return false; } return true; });
+    cards.push(`<div class="nc-card"><h2 class="nc-h"><i>${i + 1}</i><span data-raw>${esc(sec.heading)}</span></h2>
+    ${steps.length ? `<ol class="nc-steps">${steps.map((x) => `<li data-raw><span><b>${esc(x.t)}</b>${x.d ? `<small>${md(cap(x.d))}</small>` : ''}</span></li>`).join('')}</ol>` : ''}
+    ${rest.length ? `<div class="nc-pts" data-raw>${rest.map(point).join('')}</div>` : ''}</div>`); });
   if ((n.key_terms || []).length) cards.push(`<div class="nc-card"><h2 class="nc-h"><i>${mi('books', 16)}</i><span>${Z('Key words', '關鍵詞')}</span></h2><div class="nc-kw" data-raw>${n.key_terms.map((k) => `<div><b>${esc(k.term)}</b><span>${esc(k.meaning)}</span></div>`).join('')}</div></div>`);
   if ((n.formulas || []).length) cards.push(`<div class="nc-card"><h2 class="nc-h"><i>${mi('paper', 16)}</i><span>${Z('Formulas', '公式')}</span></h2><div class="nc-fm" data-raw>${n.formulas.map((f) => `<div><b>${md(f.formula)}</b><span>${md(f.meaning)}</span></div>`).join('')}</div></div>`);
   cards.push(`<div class="nc-card nc-end"><span class="nc-wb" aria-hidden="true">${buddySVG('done', 60)}</span><h2 class="nc-h nc-h2">${Z(`Remember these ${Math.max(1, (n.remember || []).length)} things`, '記住這幾點')}</h2><div class="nc-rm" data-raw>${(n.remember || []).map((r) => `<div><i aria-hidden="true">✓</i><span>${md(r)}</span></div>`).join('')}</div></div>`);
