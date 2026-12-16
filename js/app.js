@@ -8284,39 +8284,57 @@ async function renderCards(bookId, only) {
     }
     only = shuffle(deck);
   }
-  C = { bookId, queue: [...only], total: only.length, seen: 0, missed: [], firstTry: new Set(), flipped: false };
+  C = { bookId, queue: [...only], total: only.length, seen: 0, missed: [], firstTry: new Set(), flipped: false, round: 1, rDone: 0, rGot: 0, rMiss: 0 };
   drawCard();
 }
+// 17 Dec 2026 redesign: study mode (no menu), rounds of 10, no caps pills, no "tap" hint, buttons right under the card.
+const FC_ROUND = 10;
 function drawCard() {
   const c = C.queue[0];
   if (!c) return cardsDone();
-  const done = C.total - C.queue.length;
+  const left = C.queue.length, inRound = Math.min(FC_ROUND, C.rDone + left), zh = LANG === 'zh';
   $app.innerHTML = `
-  <div class="topbar"><button class="backbtn" id="quit" data-kind="cards">${ICON.back}<span>Back</span></button><div class="progress"><i style="width:${Math.round(100 * done / C.total)}%"></i></div><span class="count">${done + 1} / ${C.total}</span></div>
-  <main class="pad stack g18" style="flex:1;padding-top:12px">
+  <div class="topbar"><button class="backbtn" id="quit" data-kind="cards">${ICON.back}<span>Back</span></button><div class="progress"><i style="width:${Math.round(100 * C.rDone / inRound)}%"></i></div><span class="count">${zh ? `${C.rDone + 1} / ${inRound}` : `${C.rDone + 1} of ${inRound}`}</span></div>
+  <main class="pad stack fcx" style="padding-top:12px">
     <span class="fc-unit" data-raw>${esc(c.unit)}</span>
     <button class="fcard ${C.flipped ? 'flipped' : ''}" id="flip" aria-live="polite" data-hotkey=" ">
-      <span class="fc-top"><span class="fc-bud" aria-hidden="true">${buddySVG(C.flipped ? 'done' : 'think', 52)}</span><span class="fside">${C.flipped ? (LANG === 'zh' ? '答案' : 'Answer') : (LANG === 'zh' ? '問題' : 'Question')}</span></span>
+      <span class="fc-bud" aria-hidden="true">${buddySVG(C.flipped ? 'done' : 'think', 44)}</span>
+      ${C.flipped ? '' : `<span class="fside">${zh ? '問題' : 'Question'}</span>`}
       <span class="ffront" data-raw>${esc(c.front)}</span>
-      ${C.flipped ? `<span class="fback" data-raw>${esc(c.back)}</span>` : `<span class="fc-tap">👆 ${LANG === 'zh' ? '按一下看答案' : 'Tap to see the answer'}</span>`}
+      ${C.flipped ? `<span class="fback" data-raw>${esc(c.back)}</span>` : ''}
     </button>
-  </main>
-  <div class="sheet">
-    ${C.flipped ? `<div class="revise-row"><button class="btn ghost" id="again" data-hotkey="ArrowLeft">Again</button><button class="btn" id="know" data-hotkey="ArrowRight">Got it</button></div>`
-      : `<button class="btn" id="show">Show answer</button>`}
-  </div>`;
+    ${C.flipped ? `<div class="revise-row"><button class="btn ghost" id="again" data-hotkey="ArrowLeft">${zh ? '未記得' : 'Not yet'}</button><button class="btn" id="know" data-hotkey="ArrowRight">${zh ? '記得' : 'Got it'}</button></div>`
+      : `<button class="btn" id="show">${zh ? '看答案' : 'Show answer'}</button>`}
+  </main>`;
   const flip = () => { C.flipped = !C.flipped; drawCard(); };
   document.getElementById('flip').onclick = flip;
   const sh = document.getElementById('show'); if (sh) sh.onclick = flip;
   const k = (knew) => {
-    const card = C.queue.shift(); C.flipped = false;
-    if (knew) { if (!C.missed.includes(card)) C.firstTry.add(card); }
-    else { if (!C.missed.includes(card)) C.missed.push(card); C.queue.splice(Math.min(C.queue.length, 4), 0, card); }
+    const card = C.queue.shift(); C.flipped = false; C.rDone++;
+    if (knew) { C.rGot++; if (!C.missed.includes(card)) C.firstTry.add(card); }
+    else { C.rMiss++; if (!C.missed.includes(card)) C.missed.push(card); C.queue.splice(Math.min(C.queue.length, 4), 0, card); }
+    if (C.rDone >= FC_ROUND && C.queue.length) return roundDone();
     drawCard();
   };
   const a = document.getElementById('again'); if (a) a.onclick = () => k(false);
   const n = document.getElementById('know'); if (n) n.onclick = () => k(true);
   document.getElementById('quit').onclick = async () => { if (await confirmLeave(leaveText('cards'))) leaveTo(C.bookId); };
+}
+// Between rounds: how this round went, how many are left, then the next 10 or stop.
+function roundDone() {
+  const zh = LANG === 'zh', left = C.queue.length, nxt = Math.min(FC_ROUND, left);
+  $app.innerHTML = `<div class="topbar"><button class="backbtn" id="quit">${ICON.back}<span>Back</span></button></div>
+  <main class="pad stack fcx" style="padding-top:12px">
+    <section class="fc-done fc-rd"><span aria-hidden="true">${buddySVG(C.rMiss ? 'happy' : 'done', 56)}</span>
+      <h2>${zh ? `第 ${C.round} 輪完成！` : `Round ${C.round} done!`}</h2>
+      <div class="fc-chips"><span><b>${C.rGot}</b><small>${zh ? '記得' : 'Got it'}</small></span><span><b>${C.rMiss}</b><small>${zh ? '未記得' : 'Not yet'}</small></span></div>
+      <p>${zh ? `還有 ${left} 張。` : `${left} card${left > 1 ? 's' : ''} left.`}${C.rMiss ? (zh ? '未記得的稍後會再出現。' : ` The ${C.rMiss === 1 ? 'one' : C.rMiss} you missed come${C.rMiss === 1 ? 's' : ''} back soon.`) : ''}</p></section>
+    <button class="btn" id="nextR">${zh ? `下 ${nxt} 張` : nxt === FC_ROUND ? `Next ${nxt} cards` : `Last ${nxt} card${nxt > 1 ? 's' : ''}`}</button>
+    <button class="btn ghost" id="stopR">${zh ? '先停一停' : 'Stop for now'}</button>
+  </main>`;
+  document.getElementById('nextR').onclick = () => { C.round++; C.rDone = 0; C.rGot = 0; C.rMiss = 0; drawCard(); };
+  document.getElementById('stopR').onclick = () => leaveTo(C.bookId);
+  document.getElementById('quit').onclick = () => leaveTo(C.bookId);
 }
 function cardsDone() {
   const missed = C.missed.length;
