@@ -7329,9 +7329,11 @@ const isbnOf = (b) => (Array.isArray(b.isbn) ? b.isbn : b.isbn ? [b.isbn] : []).
 function isbnUI(full, mine) {
   const Z = (en, zh) => (LANG === 'zh' ? zh : en), out = document.getElementById('isbnOut'), inp = document.getElementById('isbnIn');
   const show = async (raw) => {
-    const n = isbn13(raw);
+    // 16 Dec 2026 (Alicia): short test codes (P4S, P4M, P4E) find a book too, from its "alias" list in the catalog
+    const al = normCode(raw), byAlias = al && full.find((b) => (b.alias || []).map(normCode).includes(al));
+    const n = byAlias ? (isbnOf(byAlias)[0] || al) : isbn13(raw);
     if (!n) { out.innerHTML = `<p class="isbn-err">${Z('That doesn’t look like an ISBN. Check the 13 digits under the barcode.', '這不像 ISBN，請檢查條碼下的 13 個數字。')}</p>`; return; }
-    inp.value = n; const hit = full.find((b) => isbnOf(b).includes(n));
+    inp.value = byAlias ? raw.toUpperCase() : n; const hit = byAlias || full.find((b) => isbnOf(b).includes(n));
     if (hit) { const added = mine.has(libBookId(hit));
       out.innerHTML = `<div class="isbn-hit"><span class="isbn-ok">✓ ${Z('Found it!', '找到了！')}</span><b data-raw>${esc(hit.title)}</b><small>${esc([subj(hit.subject), hit.level].filter(Boolean).join(' · '))} · ${hit.units.length} ${Z('chapters', '章')}</small>
         ${added ? `<button class="btn ghost" data-iopen="${esc(hit.id)}">${Z('Added · open', '已加入 · 打開')}</button>` : `<button class="btn" data-iadd="${esc(hit.id)}">＋ ${Z('Add to my books', '加入我的課本')}</button>`}</div>`;
@@ -7382,7 +7384,7 @@ async function renderLibrary(query) {
   <div class="topbar"><button class="backbtn" id="back">${ICON.back}<span>Books</span></button><span style="font-weight:600;font-size:16px">${LANG === 'zh' ? '加入課本' : 'Add a book'}</span></div>
   <main class="stack g14" data-view="books" style="flex:1;padding:4px 20px 24px">
     <section class="isbn-card"><b class="isbn-h">${LANG === 'zh' ? '用 ISBN 加入課本' : 'Add your textbook with its ISBN'}</b><span class="isbn-sub">${LANG === 'zh' ? 'ISBN 在課本封底的條碼上，以 978 開頭。' : 'It’s the number on the barcode on the back cover, starting with 978.'}</span>
-      <form id="isbnF" class="isbn-row"><input id="isbnIn" class="input" inputmode="numeric" autocomplete="off" placeholder="978-…" aria-label="ISBN"><button class="btn isbn-go">${LANG === 'zh' ? '找書' : 'Find'}</button></form>
+      <form id="isbnF" class="isbn-row"><input id="isbnIn" class="input" autocomplete="off" autocapitalize="characters" placeholder="978-…" aria-label="ISBN"><button class="btn isbn-go">${LANG === 'zh' ? '找書' : 'Find'}</button></form>
       <button class="btn ghost isbn-scan" id="isbnScan" type="button">📷 ${LANG === 'zh' ? '掃描條碼' : 'Scan the barcode'}</button>
       <div id="isbnOut" aria-live="polite"></div></section>
     <input id="q" type="hidden" value="${esc(query || '')}"><h2 class="isbn-lh">${LANG === 'zh' ? '免費入門書' : 'Free starter books'}</h2>
