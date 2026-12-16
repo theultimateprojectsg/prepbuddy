@@ -2271,7 +2271,7 @@ function hwRowHTML(x, attr = 'data-open') {
     <span class="hw5-r"><span class="hw5-t"><b data-raw>${esc(x.title || HW('Homework', '功課'))}</b><span class="hw5-chips"><span class="tc9-chip">📅 ${new Date(x.t).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' })}</span>${d >= n && n ? `<span class="tc9-chip">✅ ${HW('Done', '完成')}</span>` : `<span class="tc9-chip">📝 ${n} ${HW(n === 1 ? 'question' : 'questions', '題')}</span>`}</span></span><span class="sm12-go">${d >= n && n ? HW('Open', '打開') : HW('Go →', '開始 →')}</span></span></button>`;
 }
 function hwSnapHTML(camAttr, pickAttr, extra = '') {
-  return `<div class="hw5-snap"><div class="hw5-sh">${buddySVG('happy', 42)}<span><b>${HW('Stuck? Snap it!', '不會做？拍下來！')}</b><span class="hw5-chips"><span class="tc9-chip">💡 ${HW('Hints', '提示')}</span><span class="tc9-chip">✅ ${HW('Checks', '檢查')}</span></span></span></div>${extra}
+  return `<div class="hw5-snap"><div class="hw5-sh">${buddySVG('happy', 42)}<span><b>${HW('Stuck? Snap it!', '不會做？拍下來！')}</b><span class="hw5-d">${HW('Snap a question you’re stuck on. Buddy helps you work it out step by step and checks your answer.', '拍下不會做的題目。Buddy 會一步步幫你想，再檢查你的答案。')}</span></span></div>${extra}
     <div class="hw5-btns"><label class="hw5-go">📷 ${HW('Take a photo', '拍照')}<input type="file" accept="image/*" capture="environment" ${camAttr} hidden></label><label class="hw5-up">🖼️ ${HW('Upload', '上載')}<input type="file" accept="image/*" multiple ${pickAttr} hidden></label></div></div>`;
 }
 async function renderHomework(id) {
