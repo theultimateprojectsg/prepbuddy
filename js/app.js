@@ -14102,7 +14102,7 @@ async function resultMoment(sess, qs, pct, got, total) {
     const passed = pct >= 80, near = pct >= 60;
     return say({ face: passed ? 'done' : 'happy', confetti: passed, sel: 'main.results', hero: passed ? { icon: '🏆' } : hero, chips, tone: passed ? 'great' : near ? 'ok' : 'tough',
       title: passed ? Z('You’ve got it! 🎉', '你掌握了！🎉') : near ? Z(`Nearly there! ${pct}%`, `就快到了！${pct}%`) : Z(`Good effort: ${pct}%`, `努力了：${pct}%`),
-      sub: passed ? Z(`${pct}%: this chapter is Test-ready.`, `${pct}%：這一章已準備好考試。`) : Z(`80% shows you’ve got this chapter. ${near ? `You’re ${80 - pct}% away.` : 'Every test shows Buddy exactly what to work on.'}`, `80% 或以上代表你掌握了這一章。${near ? `還差 ${80 - pct}%。` : '每次測驗都讓 Buddy 知道要練甚麼。'}`),
+      sub: passed ? Z(`You scored ${pct}% on this chapter test.`, `你在這個章節測驗得到 ${pct}%。`) : Z(`You scored ${pct}% on this chapter test. 80% shows you’ve got it. ${near ? `You’re ${80 - pct}% away.` : 'Every test shows Buddy exactly what to work on.'}`, `你在這個章節測驗得到 ${pct}%。80% 或以上代表你掌握了。${near ? `還差 ${80 - pct}%。` : '每次測驗都讓 Buddy 知道要練甚麼。'}`),
       bars: chBars,
       lines: passed ? bars.filter((b) => b.passed).map((b) => ['🏆', Z(`${b.lab}: proven in a timed test`, `${b.lab}：已在限時測驗中證明實力`)])
         : [...(dropLine.length ? dropLine : [['📌', Z(`Fix the ${missed} you missed in the next ${MK_GRACE} days. Buddy will bring the test back in your plan.`, `在 ${MK_GRACE} 日內改正答錯的 ${missed} 題。Buddy 會在任務中再安排測驗。`)]])],
