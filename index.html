@@ -7245,6 +7245,18 @@ body.bt2-lock{overflow:hidden}
 .today .greet-r .gr-logo{display:inline-flex!important;align-items:center;gap:8px;margin-right:auto}
 .today .greet-r .gr-logo b{display:inline!important;font:700 19px 'Lexend',sans-serif!important;color:var(--ink);letter-spacing:-.01em}
 .today .greet-r .gr-hi{order:10;flex:1 0 100%;display:flex;align-items:center;gap:12px;min-width:0}
+/* 16 Dec 2026: greeting as a navy card with Buddy (option 2) */
+.today .greet-r .gr-hi.gr-card{background:#26337A;border-radius:20px;padding:14px 14px 14px 16px;gap:12px;box-shadow:0 4px 0 #1B2559}
+.today .gr-card .gr-gt{flex:1;min-width:0;gap:2px}
+.today .gr-card .gr-gt small{color:#FFC94A!important}
+.today .gr-card .gr-gt b{color:#fff!important;font-size:20px!important}
+.today .gr-card .gr-cheer{display:block;font:500 13.5px/1.4 var(--ui);color:#C9D0EE;margin-top:3px}
+.today .gr-card .gr-cheer ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:3px}
+.today .gr-card .gr-cheer li{display:flex;align-items:center;gap:6px;color:#C9D0EE}
+.today .gr-card .gr-cheer .gr-ic{display:inline-flex;filter:brightness(1.6)}
+.today .gr-card .gr-cb{flex:none;width:60px;height:60px;border-radius:50%;background:#FFE58A;display:grid;place-items:center}
+.today .gr-card .gr-cb svg{width:46px;height:46px}
+@media (max-width:370px){.today .gr-card .gr-gt b{font-size:18px!important}.today .gr-card .gr-cb{width:52px;height:52px}.today .gr-card .gr-cb svg{width:40px;height:40px}}
 </style>
 </head>
 <body>
