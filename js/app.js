@@ -8226,17 +8226,18 @@ async function renderNotes(bookId, ui = 0) {
     cards.forEach((html) => {
       if (room < 200 || !tall(html)) { out.push(html); return; }
       const t = document.createElement('template'); t.innerHTML = html.trim();
-      const card = t.content.firstElementChild, pts = card.querySelector('.nc-pts');
-      if (!pts || pts.children.length < 2) { out.push(html); return; }
+      // any card with a list splits: topic points, key words, formulas
+      const card = t.content.firstElementChild, pts = card.querySelector('.nc-pts, .nc-kw, .nc-fm');
+      if (!pts || pts.children.length < 2 || !card.querySelector('.nc-h')) { out.push(html); return; }
       const head = card.querySelector('.nc-h').outerHTML, steps = card.querySelector('.nc-steps')?.outerHTML || '';
       const items = [...pts.children].map((x) => x.outerHTML), parts = [];
       let cur = [], first = true;
-      const make = (list, withSteps) => `<div class="nc-card">${head}${withSteps ? steps : ''}<div class="nc-pts" data-raw>${list.join('')}</div></div>`;
+      const make = (list, withSteps) => `<div class="${card.className}">${head}${withSteps ? steps : ''}<div class="${pts.className}" data-raw>${list.join('')}</div></div>`;
       items.forEach((it) => {
         if (cur.length && tall(make([...cur, it], first))) { parts.push(make(cur, first)); cur = []; first = false; }
         cur.push(it); });
       if (cur.length) parts.push(make(cur, first));
-      parts.forEach((ph, i) => out.push(parts.length < 2 ? ph : ph.replace(/(<h2 class="nc-h">[\s\S]*?<span data-raw[^>]*>[\s\S]*?)<\/span>/, `$1<small class="nc-part">${Z(`Part ${i + 1} of ${parts.length}`, `第${i + 1}部分（共${parts.length}部分）`)}</small></span>`)));
+      parts.forEach((ph, i) => out.push(parts.length < 2 ? ph : ph.replace(/(<h2 class="nc-h">[\s\S]*?<\/i><span[^>]*>[\s\S]*?)<\/span>/, `$1<small class="nc-part">${Z(`Part ${i + 1} of ${parts.length}`, `第${i + 1}部分（共${parts.length}部分）`)}</small></span>`)));
     });
     return out; })();
   const draw = () => {
