@@ -37,13 +37,15 @@ WHY: only if their answer was wrong or they asked why: one sentence on exactly w
 CHECK: one short new question to check they understood (not the practice question again, and not answerable by copying a sentence above). The question only: do NOT list options or letters; the app shows the two answers as buttons.
 RIGHT: the right answer to CHECK, a few words, no letter.
 WRONG: one tempting wrong answer to CHECK, a few words, no letter, about the same length as RIGHT.
-If they asked something that isn't about this question, write only KEY: with your short answer.`;
+If they asked something that isn't about this question, write only KEY: with your short answer.
+KEEP IT SHORT: a child reads this on a phone. Every line at most 20 words (at most 12 words for P1-P4). Simple everyday words. No line repeats another.`;
 const TURN_BEFORE = `
 FORMAT (the app lays these out; write ONLY these labelled lines, each label at the start of a line, no other text, no greeting):
-KEY: what the question is really asking, or the idea it is about, in one short sentence (never the answer). **Bold** the key words.
+KEY: what the question is really asking, or the idea it is about, in one short sentence (never the answer). Write it as a statement, not a question, e.g. "It wants you to find …". **Bold** the key words.
 PICTURE: one small example or everyday comparison of that idea that does NOT give the answer away (1-2 sentences).
 TRY: one short question back to them that nudges them to the first step, without giving the answer.
-If they asked something that isn't about this question, write only KEY: with your short answer.`;
+If they asked something that isn't about this question, write only KEY: with your short answer.
+KEEP IT SHORT: a child reads this on a phone. Every line at most 20 words (at most 12 words for P1-P4). Simple everyday words. No line repeats another.`;
 const ZH = `Reply in Traditional Chinese as used in Hong Kong (standard written Chinese, with Hong Kong subject terms). The student may write in English, Chinese or Cantonese.`;
 
 module.exports = handler(async (body, usage, emit) => {

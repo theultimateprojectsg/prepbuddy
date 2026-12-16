@@ -13298,7 +13298,7 @@ function buddyTalk(q, opts = {}) {
   const plain = (t) => { const d = document.createElement('div'); d.innerHTML = tutorMd(t); return d.textContent.trim(); };
   const starters = before ? [['mean', PT('What is it asking?', '題目問甚麼？')], ['words', PT('Explain the key words', '解釋關鍵字')], ['hint', PT('Give me a hint', '給我提示')]]
     : [...(wrong ? [['why', PT('Why was mine wrong?', '為甚麼我錯了？')]] : []), ['simple', PT('Explain it another way', '換個方法解釋')], ['steps', PT('Step by step', '一步一步')], ...(wrong ? [] : [['example', PT('Another example', '再舉個例子')]])];
-  const ASK = { why: 'Why is my answer wrong?', simple: 'Explain it more simply', steps: 'Go through it step by step', example: 'Give me another example', mean: 'What is this question asking?', words: 'Explain the key words', hint: 'Give me a hint', more: 'I’m still confused. Explain it another way, more simply.' };
+  const ASK = { why: 'Why is my answer wrong?', simple: 'Explain it more simply', steps: 'Go through it step by step', example: 'Give me another example', mean: 'What is this question asking?', words: 'Explain the key words', hint: 'Give me a hint', start: 'I don’t know how to start. What is the first step?', more: 'I’m still confused. Explain it another way, more simply.' };
   const close = () => { try { speechSynthesis.cancel(); } catch (e) {} w.classList.add('out'); setTimeout(() => w.remove(), 220); document.body.classList.remove('bt2-lock'); if (opts.onClose) opts.onClose(); };
   // 15 Dec 2026 (Alicia: "the voice sounds robotic"): Buddy speaks after waiting for the tutor, outside the tap, and phones
   // then refuse to play the natural voice, so it fell back to the phone's robot voice. The tap that opens Buddy unlocks
@@ -13322,11 +13322,14 @@ function buddyTalk(q, opts = {}) {
         if (cur && cur.picked) return; if (c.msgs.length) c.msgs[c.msgs.length - 1].pick = v; sfx(v === 'r' ? 'right' : 'wrong');
         if (v === 'r') draw({ mood: 'done', picked: 1, html: PT('Yes! You’ve got it. 🎉', '答對了！你明白了 🎉'), speak: PT('Yes! You’ve got it.', '答對了！'), dots, btns: [{ html: PT('Back to the question', '返回題目'), run: finish }, { html: PT('Explain a bit more', '再解釋多一點'), cls: 'ghost', run: () => ask(ASK.example, 'example') }] });
         else draw({ mood: 'think', picked: 1, html: `${PT('Not quite. It’s', '差一點，答案是')} <b>${tutorMd(g.right)}</b>`, speak: `${PT('Not quite. It’s', '差一點，答案是')} ${plain(g.right)}`, dots, btns: [{ html: PT('Explain it another way', '換個方法解釋'), run: () => ask(ASK.more, 'more') }, { html: PT('Ok, I see', '明白了'), cls: 'ghost', run: finish }] }); } })) }); }
+    if (g.kind === 'tricky') return draw({ mood: 'happy', html: `${tutorMd(g.text)}<p class="bt2-ask">${PT('Which bit is tricky?', '哪部分不明白？')}</p>`, speak: `${g.text} ${PT('Which bit is tricky?', '哪部分不明白？')}`, dots,
+      btns: [{ html: PT('A word I don’t know', '有字不明白'), run: () => ask(ASK.words, 'words') }, { html: PT('How do I start?', '怎樣開始？'), run: () => ask(ASK.start, 'start') }, { html: PT('Give me a hint', '給我提示'), run: () => ask(ASK.hint, 'hint') }, { html: PT('I get it, let me try', '明白了，我試試'), cls: 'ghost', run: close }] });
     if (g.kind === 'try') return draw({ mood: 'happy', label: PT('Think about it', '想一想'), html: tutorMd(g.text), speak: g.text, dots, btns: [{ html: PT('Let me try', '我試試'), run: close }, { html: PT('Still stuck', '還是不會'), cls: 'ghost', run: () => ask(ASK.hint, 'hint') }] });
     draw({ mood: g.mood || 'happy', label: g.label || '', html: tutorMd(g.text), speak: g.text, dots,
       btns: last ? [{ html: PT('I get it now', '我明白了'), run: finish }, { html: PT('Still confused', '還是不明白'), cls: 'ghost', run: () => ask(ASK.more, 'more') }]
         : [{ html: PT('Go on →', '繼續 →'), run: () => { si++; showSeg(); } }, { html: PT('Still confused', '還是不明白'), cls: 'ghost', run: () => ask(ASK.more, 'more') }] }); };
-  const toSegs = (reply) => { const o = parseTurn(reply);
+  const toSegs = (reply, chip) => { const o = parseTurn(reply);
+    if (o && before && chip === 'mean') return [{ kind: 'tricky', text: o.KEY }]; // 16 Dec 2026: say what it's asking, then ask which bit is tricky
     if (!o) { const parts = String(reply || '').split(/\n{2,}|(?<=[.!?。！？])\s+(?=[A-Z一-龥])/).map((x) => x.trim()).filter(Boolean), out = [];
       for (let i = 0; i < parts.length; i += 2) out.push({ kind: 'say', text: parts.slice(i, i + 2).join(' ') }); return out.length ? out : [{ kind: 'say', text: reply }]; }
     return [{ kind: 'say', text: o.KEY }, ...(o.PICTURE ? [{ kind: 'say', text: o.PICTURE, label: PT('Picture it', '想像一下') }] : []), ...(o.STEPS ? [{ kind: 'say', text: o.STEPS, label: PT('Step by step', '一步一步') }] : []),
@@ -13339,7 +13342,7 @@ function buddyTalk(q, opts = {}) {
       if (!chapter) throw new Error('This chapter’s text is missing on this device.');
       const r = await api('explain', { title: q.section, text: chapter, question: qForServer(q), figure: figB64(q), answer: before ? '' : studentAnswerText(q), before, ask: text, history, lang: langOf(chapter), turn: true });
       c.msgs.push({ role: 'assistant', text: r.reply }); const mk = local.mistakes[q.id]; if (mk) { mk.chat = c.msgs.slice(-12).map((x) => ({ role: x.role, text: x.text.slice(0, 2500) })); saveLocal(); }
-      c.busy = false; if (!w.isConnected || S !== sess || S.i !== idx) return; segs = toSegs(r.reply); si = 0; showSeg();
+      c.busy = false; if (!w.isConnected || S !== sess || S.i !== idx) return; segs = toSegs(r.reply, chip); si = 0; showSeg();
     } catch (e) { c.msgs.pop(); c.busy = false; if (!w.isConnected) return;
       draw({ mood: 'sad', html: e.status === 0 ? PT('You seem to be offline. Try again when you’re connected.', '你好像離線了，連線後再試。') : PT('Sorry, I couldn’t think of an answer just now. Try again?', '對不起，我剛才想不到答案。再試一次？'), btns: [{ html: PT('Try again', '再試一次'), run: () => ask(text, chip) }, { html: PT('Close', '關閉'), cls: 'ghost', run: close }] }); } };
   const mic = !!SREC;
@@ -13361,6 +13364,7 @@ function buddyTalk(q, opts = {}) {
       r.onerror = r.onend = () => { mb.classList.remove('on'); if (cur && cur.mood === 'listen' && !c.busy) home(PT('I didn’t catch that. Tap the mic and try again, or pick one below.', '我聽不清楚。再按咪試試，或選下面一個。'), 'think'); };
       r.start(); } catch (e) { mb.remove(); } }; }
   // what Buddy says first: straight into an answer when asked for (Go through it / I still don't understand), otherwise a greeting
+  if (!opts.auto && !opts.greet) opts.auto = before ? 'mean' : wrong ? 'why' : 'simple'; // 16 Dec 2026 (Alicia): tapping Ask Buddy already says 'I'm stuck', so Buddy starts helping
   if (opts.auto && ASK[opts.auto]) { draw({ mood: 'think', busy: 1, html: PT('Hmm, let me think…', '嗯，讓我想想…') }); ask(ASK[opts.auto], opts.auto); }
   else home(before ? PT('Stuck? I can tell you what it’s asking or give you a hint. I won’t give the answer away!', '卡住了？我可以解釋題目或給你提示，不會直接說答案！')
     : wrong ? PT('That one was tricky! Want me to show you where it went wrong?', '這題有點難！想我告訴你哪裏出錯嗎？') : PT('Nice one! Want to understand it even better?', '做得好！想更明白一點嗎？'));
