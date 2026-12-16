@@ -868,7 +868,9 @@ async function scopePick(sc) {
   const book = (await getBooks()).find((b) => b.id === sc.b); if (!book) return null;
   const m = await bookMastery(book), chs = m.chapters.filter((c) => (sc.ids ? sc.ids.includes(c.unit.id) : !NOT_TEACHING.test(String(c.unit.title))));
   const op = focusCtx(chs, book.id), pk = focusSort(chs.map((c) => ({ c, st: nextStep(c), i: m.chapters.indexOf(c), op })).filter((x) => x.st && !(x.st.kind === 'review') && focusRank(x.c, op) < 5).map((x) => ({ ...x, held: x.st.cap ? 1 : 0 })))[0];
-  return pk ? { book, c: pk.c, st: pk.st } : null;
+  if (pk) return { book, c: pk.c, st: pk.st };
+  const w = chs.filter((c) => testBlocked(c)).sort((a, z) => (a.pct || 0) - (z.pct || 0))[0]; // 16 Dec 2026: waiting for tomorrow's tests: extra work
+  return w ? { book, c: w, st: extraStep(w) } : null;
 }
 async function scopePlan(sc) {
   const book = (await getBooks()).find((b) => b.id === sc.b); if (!book) return;
@@ -892,7 +894,18 @@ const learnedBar = (c) => (c.setsN || 0) >= 3 && (c.pracAcc || 0) >= PRAC_GATE &
 // 0 = learned, first chapter test due · 1 = being learned · 2 = not started (book order) · 3 = the rest
 // 15 Dec 2026 (Alicia): 5 = its next step is a chapter test but the chapter was worked on today (tests land on a different day: skipped today)
 // 2.5 = stuck (6 sets, or 3 days since its first set, and still not learned): the next chapter starts; this one stays in the plan
-const testBlocked = (c) => { const st = nextStep(c); return !!(st && st.kind === 'test' && (c.lastTouchT || 0) >= dayStart()); };
+// 16 Dec 2026 (Alicia): a chapter test passed today with 80%+ shows it has stuck, so the next one can come the same day
+const testBlocked = (c, crunch = false) => { if (crunch) return false; const st = nextStep(c), T0 = dayStart();
+  return !!(st && st.kind === 'test' && (c.lastTouchT || 0) >= T0 && !((c.lastTestT || 0) >= T0 && (c.lastPct || 0) >= 80)); };
+// 16 Dec 2026 (Alicia: "a kid who couldn't study earlier and is cramming"): crunch time = the test is 3 days away or less,
+// or the plan says it won't be ready in time. Tests stop waiting a day, and every chapter gets its basics first.
+const crunchOf = (x) => { if (!x) return false; const left = Math.round((dayStart(testDay(x)) - dayStart()) / DAY), ps = (local.paceSt || {})[x.id];
+  return left >= 0 && (left <= 3 || !!(ps && ps.late)); };
+// When a test's chapters all have to wait for tomorrow: something useful tonight that doesn't rush the plan
+function extraStep(c) { const Z = (en, zh) => (LANG === 'zh' ? zh : en), t = shortTitle(c.unit.title), S = (kind, en, zh) => ({ unit: c.unit, kind, text: Z(en, zh), extra: true });
+  if ((c.open || 0) >= 1 && !c.fixedToday) return S('mistakes', `Fix your mistakes in ${t} (its next chapter test is tomorrow)`, `改正「${t}」的錯題（下一次章節測驗在明天）`);
+  if (c.due) return S('review', `Review ${c.due} question${c.due > 1 ? 's' : ''} in ${t} (its next chapter test is tomorrow)`, `溫習「${t}」的 ${c.due} 條題目（下一次章節測驗在明天）`);
+  return S('practise', `Extra practice on ${t} (its next chapter test is tomorrow)`, `「${t}」額外練習（下一次章節測驗在明天）`); }
 const stuckLearning = (c) => !learnedBar(c) && ((c.setsN || 0) >= 6 || (isFinite(c.firstSetT) && c.firstSetT > 0 && dayStart() - dayStart(c.firstSetT) >= 3 * DAY));
 // 15 Dec 2026 (Alicia: "master each chapter before moving on"): a chapter stays open until it has passed its 3 chapter
 // tests. At most 2 open at once: the next chapter can be learned while the last one waits a day between its tests, but
@@ -906,8 +919,9 @@ const openCount = (chs) => chs.filter((c) => chStarted(c) && (c.passes || 0) < 3
 const classUnit = (bookId) => { const x = (local.inClass || {})[bookId]; return x && Date.now() - x.t < 21 * DAY ? x.u : null; };
 const focusCtx = (chs, bookId) => { const cu = bookId ? classUnit(bookId) : null, cc = cu && chs.find((c) => c.unit.id === cu);
   return { n: openCount(chs), cu: cc ? cu : null, clsOpen: !!(cc && (cc.passes || 0) < 3) }; };
-function focusRank(c, op = 0) { if (testBlocked(c)) return 5; const passes = c.passes || 0, fx = typeof op === 'number' ? { n: op } : op || {};
+function focusRank(c, op = 0) { const passes = c.passes || 0, fx = typeof op === 'number' ? { n: op } : op || {}; if (testBlocked(c, fx.crunch)) return 5;
   if (fx.cu && c.unit.id === fx.cu && passes < 3) return -1; // the class's chapter
+  if (fx.crunch && !c.done) return -0.5; // crunch time: every chapter gets its lesson and a first practice set first
   if (!chStarted(c)) return fx.n >= 2 || fx.clsOpen ? 6 : 2;
   if (passes >= 3) return 3;
   if (learnedBar(c)) return 0; // learned: its next chapter test (or the practice before a retest)
@@ -915,6 +929,7 @@ function focusRank(c, op = 0) { if (testBlocked(c)) return 5; const passes = c.p
   return stuckLearning(c) ? 2.5 : 1; }
 // a ahead of b? {c, held, i, op}: i = book order, op = open chapters in that book or test
 const focusBetter = (a, b) => { const ra = focusRank(a.c, a.op), rb = focusRank(b.c, b.op); if (ra !== rb) return ra < rb;
+  if (a.op && a.op.crunch && ra >= 0 && ra < 2.5 && a.c.pct !== b.c.pct) return a.c.pct < b.c.pct; // crunch time: weakest chapter first
   if (ra >= 2.5 && ra !== 6) return (a.held || 0) !== (b.held || 0) ? (a.held || 0) < (b.held || 0) : a.c.pct !== b.c.pct ? a.c.pct < b.c.pct : (a.i || 0) < (b.i || 0);
   return (a.i || 0) < (b.i || 0); };
 const focusSort = (xs) => xs.slice().sort((a, b) => (focusBetter(a, b) ? -1 : focusBetter(b, a) ? 1 : 0));
@@ -930,8 +945,11 @@ function testPick(t) {
   if (fresh.length && aim <= fresh.length) return fresh[0];
   // 2. the same order as every other screen (focusRank): the next chapter test due, the chapter being learned, a new
   // chapter (at most 2 open at once), a stuck one, then mocks lowest % first. Tests never on a day the chapter was worked on.
-  const op = focusCtx(L.map((x) => x.c), book.id), R = L.map((x) => ({ ...x, i: ix(x.c), op, held: x.st.cap ? 1 : 0 })).filter((x) => focusRank(x.c, op) < 5);
-  return R.length ? focusSort(R)[0] : null; // nothing that can move today: come back tomorrow
+  const crunch = crunchOf(t.p.x), op = { ...focusCtx(L.map((x) => x.c), book.id), crunch }, R = L.map((x) => ({ ...x, i: ix(x.c), op, held: x.st.cap ? 1 : 0 })).filter((x) => focusRank(x.c, op) < 5);
+  if (R.length) return focusSort(R)[0];
+  // 16 Dec 2026 (Alicia): every chapter is waiting for tomorrow's test: extra work instead of "come back tomorrow"
+  const W = L.filter((x) => testBlocked(x.c)).sort((a, z) => (a.c.pct || 0) - (z.c.pct || 0))[0];
+  return W ? { c: W.c, st: extraStep(W.c), extra: true } : null;
 }
 async function runTestNext(id) {
   const t = await testCtx(id); if (!t) return;
@@ -1091,8 +1109,9 @@ const SET_SKIP = new Set(['place', 'lock', 'mistakes', 'retry', 'drill', 'spaced
 // 15 Dec 2026 (Alicia): the results button says what actually comes next ("Next: Fix mistakes · Unit 1"), not just the test's name
 function resNextLabel(x) { const Z = (en, zh) => (LANG === 'zh' ? zh : en), k = x && x.st ? x.st.kind : '';
   const KN = { learn: Z('Lesson', '課堂'), practise: Z('Practice', '練習'), test: Z('Chapter test', '章節測驗'), mistakes: Z('Fix mistakes', '改正錯題'), mixed: Z('Mock exam', '模擬考試'), check: Z('Quick check', '快速檢查'), review: Z('Review', '溫習') }[k] || Z('Practice', '練習');
+  const KN2 = x && x.st && x.st.extra && k === 'practise' ? Z('Extra practice', '額外練習') : KN;
   const u = x && x.c ? (String(x.c.unit.title).match(/^((?:Unit|Chapter|Topic|Lesson)\s*\d+[A-Za-z]?|第\s*\S+?\s*[課章單元]+)/) || [])[1] : '';
-  return Z(`Next: ${KN}${u ? ` · ${u}` : ''} →`, `下一步：${KN}${u ? `・${u}` : ''} →`); }
+  return Z(`Next: ${KN2}${u ? ` · ${u}` : ''} →`, `下一步：${KN2}${u ? `・${u}` : ''} →`); }
 const ragColour = (p) => { const S = [[0, [229, 72, 77]], [50, [245, 165, 36]], [100, [47, 163, 107]]], x = Math.max(0, Math.min(100, +p || 0));
   const i = x <= 50 ? 0 : 1, [a, A] = S[i], [b, Bc] = S[i + 1], t = (x - a) / (b - a);
   return `rgb(${A.map((v, k) => Math.round(v + (Bc[k] - v) * t)).join(',')})`; };
@@ -3782,6 +3801,8 @@ async function bookCloser(book) { // the next step for this book: its weakest ch
   for (const c of m.chapters) { if (c.pct >= 100 || NOT_TEACHING.test(String(c.unit.title))) continue;
     const st = masterySteps({ ...m, chapters: [c] })[0]; if (!st || (st.kind === 'check' && !(c.fading >= 1))) continue;
     const op = focusCtx(m.chapters, book.id); if (focusRank(c, op) >= 5) continue; const cand = { c, step: st, held: st.cap ? 1 : 0, i: m.chapters.indexOf(c), op }; if (!best || focusBetter(cand, best)) best = cand; }
+  // 16 Dec 2026 (Alicia): every chapter is waiting for tomorrow's test: extra work on the weakest instead of "come back tomorrow"
+  if (!best) { const w = m.chapters.filter((c) => !NOT_TEACHING.test(String(c.unit.title)) && testBlocked(c)).sort((a, z) => (a.pct || 0) - (z.pct || 0))[0]; if (w) best = { c: w, step: extraStep(w), extra: true }; }
   return { pct: m.pct || 0, best, n: m.chapters.filter((c) => !NOT_TEACHING.test(String(c.unit.title))).length, chs: m.chapters.filter((c) => !NOT_TEACHING.test(String(c.unit.title))) };
 }
 async function renderHome() {
@@ -4663,7 +4684,7 @@ async function renderHome() {
     // behind: the date they'd be ready at this pace, even if that's after the test; nothing done yet has no date
     P.goalD = new Date(T.readyAt).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' });
     P.late = P.st === 'behind' && pace > 0 ? late : null; P.none = P.st === 'behind' && !pace && !((T.q.ready || 0) > 0); // 10 Dec 2026 (3-week run): not at 86% ready P.after = !!P.late && P.late >= T.toTest;
-    local.paceSt[T.q.x.id] = { st: P.fresh ? 'new' : P.st === 'near' ? 'ok' : P.st, need: 0 };
+    local.paceSt[T.q.x.id] = { st: P.fresh ? 'new' : P.st === 'near' ? 'ok' : P.st, need: 0, late: !!(P.late && P.late > (T.q.left || 0)) };
     // 9 Dec 2026 (Alicia): ahead when they've done more than the plan asked (including tonight's share); the earlier
     // date is the work left at their own pace over these days, never later than the goal date
     P.ahead = null;
@@ -4746,7 +4767,7 @@ async function renderHome() {
       const KI = { learn: '📖', practise: '✏️', test: '📝', mistakes: '🔧', mixed: '🏆', check: '⚡', review: '🔁' };
       const nxt = nx ? (() => { const x = task({ b: q.book, c: nx.c, st: nx.st, tt: q }), ms = maxStars(x), kk = nx.st.kind;
           // 15 Dec 2026 (Philip, design 1): Up next is the card's hero — a navy block, kind / time / stars top right, a yellow button
-          return `<div class="tc8-sec"><div class="tc9-hero"><span class="tc9-r1"><small>${Z('Up next', '下一步')}</small><span class="tc9-chips"><span class="tc9-chip">${KI[kk] || '✏️'} ${KIND[kk] || KIND.practise}</span><span class="tc9-chip">⏱ ${jobMin(x)} min</span>${ms ? `<span class="tc9-chip">⭐ ${ms}</span>` : ''}</span></span>
+          return `<div class="tc8-sec"><div class="tc9-hero"><span class="tc9-r1"><small>${Z('Up next', '下一步')}</small><span class="tc9-chips"><span class="tc9-chip">${KI[kk] || '✏️'} ${nx.st.extra && kk === 'practise' ? Z('Extra practice', '額外練習') : KIND[kk] || KIND.practise}</span><span class="tc9-chip">⏱ ${jobMin(x)} min</span>${ms ? `<span class="tc9-chip">⭐ ${ms}</span>` : ''}</span></span>
             ${(() => { // 15 Dec 2026 (Alicia): the chapter as a small box (subject icon, unit label in the subject's colour, the name)
               const full = shortTitle(nx.c.unit.title, true), m = full.match(/^((?:Unit|Chapter|Topic|Lesson)\s*\d+[A-Za-z]?|第\s*\S+\s*[課章單元]+)\s*[·:.\-–]\s*(.+)$/), col = subjectColour(q.book.subject, q.book.title);
               return `<div class="tc-ch"><span class="tc-chic">${subjectTile(q.book.subject, 40, q.book.title)}</span><span class="tc-cht">${m ? `<small style="color:${col}">${esc(m[1])}</small>` : ''}<b data-raw>${esc(m ? m[2] : full)}</b></span></div>`; })()}
@@ -4762,7 +4783,7 @@ ${nxt}
       // 15 Dec 2026 (Philip): the test date is the highlight (a calendar tile); "in 16 days" sits under the name
       // 15 Dec 2026 (Philip): the date tile on the left; beside it the name, the pace date, and how ready with the bar.
       // "In 16 days" is gone (the tile already says when); the expected mark sits under the header.
-      const paceL = P.st === 'ready' ? Z('Ready for the test ✓', '已準備好應考 ✓')
+      const paceL = P.st !== 'ready' && crunchOf(q.x) ? `<em class="tc8-crunch">⚡ ${Z('Crunch time: every chapter first', '衝刺：先溫好每一章')}</em>` : P.st === 'ready' ? Z('Ready for the test ✓', '已準備好應考 ✓')
         : P.none || P.fresh ? Z(`Ready by ${P.goalD}`, `目標：${P.goalD} 前準備好`)
         : P.late && P.late > q.left ? `<em class="tc8-late">${Z('At this pace: not ready in time', '照這個進度：考試前未準備好')}</em>`
         : Z(`At this pace: ready by ${rdBy}`, `照這個進度：${rdBy} 準備好`);
@@ -4892,7 +4913,7 @@ ${nxt}
       // 15 Dec 2026 (Alicia): one compact row — subject, its bar, the % at the end
       const head = `<div class="sm11-h"><span class="rc-subj" style="background:${subjectColour(b.subject, b.title)}">${esc(sn)}</span><i class="tc8-bar sm11-bar" title="${Z(`${B.n} chapters`, `${B.n} 章`)}"><b style="width:${B.pct}%;background:${ragColour(B.pct)}"></b></i><b class="sm11-pc">${B.pct}%</b>${b.units.length > 1 ? `<button class="sm11-gear" data-clspick="${esc(b.id)}" aria-label="${Z('Which chapter is your class on?', '班上現在教哪一章？')}" title="${Z('Which chapter is your class on?', '班上現在教哪一章？')}">${menuIcon('settings', false, 18)}</button>` : ''}</div>`;
       if (!B.best) return `<div class="sm6-bk">${head}<small class="sm6-next">${Z('Everything that can move today has moved. 🎉', '今天能進步的都完成了 🎉')}</small></div>`;
-      const KN = { learn: ['📖', Z('Lesson', '課堂')], practise: ['✏️', Z('Practice', '練習')], test: ['📝', Z('Chapter test', '章節測驗')], mistakes: ['🔧', Z('Fix mistakes', '改正錯題')], mixed: ['🏆', Z('Mock exam', '模擬考試')], check: ['⚡', Z('Quick check', '快速檢查')], review: ['🔁', Z('Review', '溫習')] }[B.best.step.kind] || ['✏️', Z('Practice', '練習')];
+      const KN = { learn: ['📖', Z('Lesson', '課堂')], practise: ['✏️', Z('Practice', '練習')], test: ['📝', Z('Chapter test', '章節測驗')], mistakes: ['🔧', Z('Fix mistakes', '改正錯題')], mixed: ['🏆', Z('Mock exam', '模擬考試')], check: ['⚡', Z('Quick check', '快速檢查')], review: ['🔁', Z('Review', '溫習')] }[B.best.step.kind] || ['✏️', Z('Practice', '練習')]; if (B.best.step.extra && B.best.step.kind === 'practise') KN[1] = Z('Extra practice', '額外練習');
       let mins = 12, ms = 1; try { const x = task({ b, c: B.best.c, st: B.best.step }); mins = jobMin(x); ms = maxStars(x); } catch (e) {}
       // 15 Dec 2026 (Alicia): one white card; Up next with the chapter and its chips, a small Go on the right
       return `<div class="sm6-bk sm12">${head}<div class="sm12-nx"><div class="sm16-r1"><small>${Z('Up next', '下一步')}</small><span class="sm12-chips"><span class="tc9-chip">${KN[0]} ${KN[1]}</span><span class="tc9-chip">⏱ ${mins} min</span>${ms ? `<span class="tc9-chip">⭐ ${ms}</span>` : ''}</span></div><b class="sm16-t" data-raw>${esc(shortTitle(B.best.c.unit.title, true))}</b>
