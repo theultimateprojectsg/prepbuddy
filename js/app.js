@@ -8199,6 +8199,9 @@ async function renderNotes(bookId, ui = 0) {
   const point = (p) => { const [b, t0] = split(p), t = b ? cap(t0) : t0;
     if (/^(example|e\.g\.|例子|例如)/i.test(b)) return exBox(t);
     const { h, ex } = body(t0);
+    // a short rule with word chips under it sits on the label's line ("Most verbs  Add -ed."), so the card stays short
+    const m = b && h.match(/^<span>([^<]{1,40})<\/span>(<div class="nc-prs">[\s\S]*)$/);
+    if (m) return `<div class="nc-pt"><div class="nc-ln"><b>${md(b)}</b><span>${m[1]}</span></div>${m[2]}</div>${ex.map(exBox).join('')}`;
     return `<div class="nc-pt">${b ? `<b>${md(b)}</b>` : ''}${h}</div>${ex.map(exBox).join('')}`; };
   const cards = [];
   // a "Step 1: …" point goes inside its step chip, so the steps aren't shown twice
