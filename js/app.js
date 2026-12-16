@@ -1249,7 +1249,7 @@ async function stepPreview(book, c, step, testId = null) {
         ${step.kind === 'learn' && !(local.learned || {})[`${book.id}:${c.unit.id}`] && !(local.lessonSkip || {})[`${book.id}:${c.unit.id}`] /* 15 Dec 2026 (Alicia): skipped once and then a weak set: no second skip */ ? `<button class="btn ghost un3-skip" id="unSkip">${PT('Skip: I understood it in class', '略過：上課時已明白')}</button>` : ''}
       </div></div>`;
     // 16 Dec 2026 (Alicia): where this step sits on the chapter's path (the finish card's path)
-    chapterPathHTML(book, c.unit.id).then((h) => { const el = box.querySelector('.un3-path'); if (el) el.innerHTML = h; }).catch(() => {});
+    chapterPathHTML(book, c.unit.id, true).then((h) => { const el = box.querySelector('.un3-path'); if (el) el.innerHTML = h; }).catch(() => {});
     document.body.appendChild(box); fitUpNext(box);
     // a lesson not written yet: Buddy starts on it now, and its steps fill "What we'll cover" when ready (Start opens it sooner too)
     if (step.kind === 'learn' && !lessonHeads.length) getLesson(book, c.unit).then((l) => { const ol = box.querySelector('#unCover'); if (ol && l && l.steps) ol.innerHTML = coverSteps(l.steps, known.readFirst).map((x) => `<li data-raw><div>${coverHTML(x)}</div></li>`).join(''); const tm = box.querySelector('#unTime'); if (tm) tm.innerHTML = `${mi('clock')} ${lessonMins(l.steps.length)} min`; })
@@ -1330,7 +1330,7 @@ async function boostSession(book, c0 = null, step0 = null, plan = false, testId 
 function askTime(title, detail, suggested, up = null) {
   return new Promise((resolve) => {
     let mins = suggested, none = false, pathH = ''; // 16 Dec 2026 (Alicia): the chapter's path (as on the finish card) on the test pop-up
-    if (up && up.unitId && !up.mock && up.book) chapterPathHTML(up.book, up.unitId).then((h) => { pathH = h; const el = box.querySelector('.un3-path'); if (el) el.innerHTML = h; });
+    if (up && up.unitId && !up.mock && up.book) chapterPathHTML(up.book, up.unitId, true).then((h) => { pathH = h; const el = box.querySelector('.un3-path'); if (el) el.innerHTML = h; });
     const box = document.createElement('div');
     box.className = 'cdlg-wrap';
     const draw = () => {
@@ -6927,7 +6927,7 @@ function homeMoments(due) {
 // Waits for any other pop-up (stars, streak, wins) to close first, so they never stack.
 // 15 Dec 2026 (Alicia: "after a set I can't tell what's coming, so another practice set feels like a repeat"): where the
 // chapter is on its path (lesson → 3 practice sets → 3 chapter tests → mock exams) and what unlocks the next stage
-async function chapterPathHTML(book, unitId) { try {
+async function chapterPathHTML(book, unitId, slim = false) { try { // slim: the pop-up version (16 Dec 2026, Alicia: keep pop-ups from growing)
   const Z = (en, zh) => (LANG === 'zh' ? zh : en), m = await bookMastery(book), c = m.chapters.find((x) => x.unit.id === unitId); if (!c) return '';
   const key = `${book.id}:${unitId}`, lessonOk = !!((local.learned || {})[key] || (local.lessonSkip || {})[key] || !c.lessonDue), sets = Math.min(3, c.setsN || 0), passes = Math.min(3, c.passes || 0), mocks = Math.min(2, (c.gates || {}).mixed || 0);
   const learned = learnedBar(c) || passes > 0, a = Math.round(100 * (c.pracAcc || 0)), blocked = testBlocked(c);
@@ -6944,7 +6944,7 @@ async function chapterPathHTML(book, unitId) { try {
     : sets === 0 ? Z('Next: 3 practice sets. A 70%+ average unlocks the chapter test.', '下一步：3 組練習。平均 70% 以上就解鎖章節測驗。')
     : sets < 3 ? Z(`${3 - sets} more practice set${3 - sets === 1 ? '' : 's'} to go. A 70%+ average unlocks the chapter test.`, `還有 ${3 - sets} 組練習。平均 70% 以上就解鎖章節測驗。`)
     : Z(`Your practice average is ${a}%. Reach 70% to unlock the chapter test.`, `你的練習平均是 ${a}%。做到 70% 就解鎖章節測驗。`);
-  return `<div class="cpath"><div class="cpath-row">${st.map(([i, l, s2, n]) => `<span class="cpath-s ${s2}"><b>${actionIcon(i, 22)}${s2 === 'lock' ? `<span class="cpath-lk">${mi('lock', 14)}</span>` : ''}</b><small>${l}</small><em>${n}</em></span>`).join('<i aria-hidden="true"></i>')}</div><p class="cpath-n">${note}</p></div>`;
+  return `<div class="cpath${slim ? ' cpath-slim' : ''}"><div class="cpath-row">${st.map(([i, l, s2, n]) => `<span class="cpath-s ${s2}"><b>${actionIcon(i, slim ? 16 : 22)}${s2 === 'lock' ? `<span class="cpath-lk">${mi('lock', 14)}</span>` : ''}</b><small>${l}</small><em>${n}</em></span>`).join('<i aria-hidden="true"></i>')}</div>${slim ? '' : `<p class="cpath-n">${note}</p>`}</div>`;
 } catch (e) { return ''; } }
 async function moment(o) {
   document.querySelectorAll('.cheer-bub').forEach((x) => x.remove()); // 8 Dec: a mid-set cheer ("Halfway there!") mustn't linger behind the results
