@@ -1730,7 +1730,7 @@ function coverColour(b) { return b.cc || subjectColour(b.subject, b.title); }
 const coverTitleOf = (b) => { const t = String(b.title || ''), m = t.match(/^\s*(maths?|mathematics|english(?: language)?|science|chinese|中文|數學|英文|常識)\s*[·:|-]\s*(.+)$/i); return m ? m[2] : t; };
 const COVER_COLS = ['#C0392B', '#D4582A', '#B7791F', '#2E8B57', '#1F8A8A', '#2F6FB5', '#5B4FC4', '#B83D7A', '#3B4252'];
 const COVER_STK = ['⭐', '🚀', '🦄', '🐱', '🐶', '🦖', '⚽', '🌈', '🎨', '🍩', '🔥', '🌸'];
-const coverIcon = (b, size, col) => (b.stk ? `<span class="c-stk" style="font-size:${Math.round(size * 0.95)}px" aria-hidden="true">${b.stk}</span>` : subjectIcon(b.subject, size, col, b.title));
+const coverIcon = (b, size, col) => (b.stk ? `<span class="c-stk" style="font-size:${Math.round(size * 0.95)}px" aria-hidden="true">${b.stk}</span>` : `<span class="sart">${subjectArt(b.subject, Math.round(size * 1.35))}</span>`); // 16 Dec 2026: the illustrated subject icon
 async function bookSummary(b) {
   const qs = (await store.getMany(b.units.map((u) => `qs:${b.id}:${u.id}`), [])).flat().filter((q) => q && !blocked(q));
   return { n: qs.length, sc: scoreOf(qs) };
@@ -3843,7 +3843,7 @@ async function renderHome() {
     ${starters.length && inHK() ? `<section class="starter-card" aria-label="${LANG === 'zh' ? '免費入門書' : 'Free starter books'}"><span class="st-tag">${LANG === 'zh' ? '免費 · PrepBuddy 編寫' : 'Free · written by PrepBuddy'}</span>
       <h2>${LANG === 'zh' ? '先試一本入門書' : 'Try a free starter book'}</h2>
       <p>${LANG === 'zh' ? '跟足香港課程，即刻有練習、筆記和測驗，之後再加入學校課本。' : 'Follows the Hong Kong curriculum. Practice, notes and tests straight away, then add your school textbook later.'}</p>
-      ${starters.map((b) => `<button class="starter-book" data-starter="${esc(b.id)}"><span class="cover" aria-hidden="true" style="background:${subjectColour(b.subject, b.title)}1F">${subjectIcon(b.subject, 26, null, b.title)}</span><span><b data-raw>${esc(b.title)}</b><small>${esc([subj(b.subject), b.level].filter(Boolean).join(' · '))} · ${b.units.length} ${LANG === 'zh' ? '單元' : 'units'}</small></span><span class="st-go">${LANG === 'zh' ? '加入' : 'Add'}</span></button>`).join('')}</section>` : ''}
+      ${starters.map((b) => `<button class="starter-book" data-starter="${esc(b.id)}"><span class="cover" aria-hidden="true" style="background:${subjectColour(b.subject, b.title)}1F">${subjectArt(b.subject, 40)}</span><span><b data-raw>${esc(b.title)}</b><small>${esc([subj(b.subject), b.level].filter(Boolean).join(' · '))} · ${b.units.length} ${LANG === 'zh' ? '單元' : 'units'}</small></span><span class="st-go">${LANG === 'zh' ? '加入' : 'Add'}</span></button>`).join('')}</section>` : ''}
     <section class="empty-start" aria-label="Add a textbook">
       <h2>${LANG === 'zh' ? '先加入你的課本' : 'Start with your textbook'}</h2>
       <p style="margin:0;line-height:1.55;color:var(--text-2)">${LANG === 'zh' ? '掃描課本封底的條碼，Buddy 會把每一章變成練習、筆記和測驗。' : 'Scan the barcode on the back cover. Buddy turns each chapter into practice, notes and tests.'}</p>
@@ -5247,7 +5247,7 @@ function groupBySubject(items, subj) {
 }
 function subjectChips(groups, picked, total) {
   if (groups.length < 2) return '';
-  const ic = (k, on) => (k === 'all' ? '' : subjectIcon(k === 'Other' || k === 'My uploads' ? '' : k, 18, on ? '#FFFFFF' : null, k));
+  const ic = (k, on) => (k === 'all' ? '' : subjectArt(k === 'Other' || k === 'My uploads' ? '' : k, 22));
   const chip = (k, label, n) => `<button class="fchip ${picked === k ? 'on' : ''}" data-subj="${esc(k)}" aria-pressed="${picked === k}">${ic(k, picked === k)}<span data-raw>${esc(label)}</span><small>${n}</small></button>`;
   return `<div class="fchips" role="group" aria-label="Subjects">${chip('all', subjLabel('all'), total)}${groups.map(([k, xs]) => chip(k, subjLabel(k), xs.length)).join('')}</div>`;
 }
@@ -5289,7 +5289,7 @@ async function renderBooks() {
     <div class="bk-bar"><div id="chips">${subjectChips(groupsAll, booksPick, books.length)}</div>
       ${books.length > 1 ? `<div class="bk-view" role="group" aria-label="${W('Show as', '顯示方式')}">${viewBtn('grid', GRID, W('Covers', '封面'))}${viewBtn('list', LIST, W('List', '清單'))}</div>` : ''}</div>
     <div id="shelf" aria-live="polite"></div>`
-    : `<div class="card bk-empty"><span class="bk-empty-ic">${subjectIcon('', 34, null, '')}</span><b>${W('No textbooks yet', '仍未加入課本')}</b><p>${W('Add the textbooks you use at school, then practise any chapter.', '加入你在學校用的課本，就可以練習任何一章。')}</p></div>`}
+    : `<div class="card bk-empty"><span class="bk-empty-ic">${subjectArt('', 52)}</span><b>${W('No textbooks yet', '仍未加入課本')}</b><p>${W('Add the textbooks you use at school, then practise any chapter.', '加入你在學校用的課本，就可以練習任何一章。')}</p></div>`}
     <div id="bkReqs"></div>
   </main>`;
   drawBookReqs(new Set(books.map((b) => b.id))).catch(() => {});
@@ -5308,7 +5308,7 @@ async function renderBooks() {
     </button>`; };
   // A row: spine in the subject colour, title, subject and level, and a progress ring.
   const row = (it) => { const { b, sc, t } = it; return `<button class="bkrow" data-book="${esc(b.id)}" aria-label="${esc(b.title)}, ${sc}%">
-      <span class="bkr-spine" style="background:${coverColour(b)}">${coverIcon(b, 20, '#FFFFFF')}</span>
+      <span class="bkr-spine" style="background:${coverColour(b)}">${coverIcon(b, 22, '#FFFFFF')}</span>
       <span class="bkr-main"><b data-raw>${esc(b.title)}</b><span class="bkr-meta"><span data-raw>${esc(b.subject ? subj(b.subject) : W('My upload', '我上載的'))}</span>${b.level ? ` · <span data-raw>${esc(b.level)}</span>` : ''} · ${chN(b.units.length)}${b.id === recentId ? ` · <span class="bkr-recent">${W('Last used', '最近使用')}</span>` : ''}</span></span>
       ${sc || t ? `<span class="bkr-ring" style="--p:${sc};--c:${coverColour(b)}"><span>${sc}%</span></span>` : `<span class="c-new on-light">${W('New', '新')}</span>`}
       <span class="bkr-go" aria-hidden="true">›</span>
@@ -7339,7 +7339,7 @@ function isbnUI(full, mine, root = document, onAdd = null, onReq = null) {
     if (!n) { out.innerHTML = `<p class="isbn-err">${Z('That doesn’t look like an ISBN. Check the 13 digits under the barcode.', '這不像 ISBN，請檢查條碼下的 13 個數字。')}</p>`; return; }
     inp.value = byAlias ? raw.toUpperCase() : n; const hit = byAlias || full.find((b) => isbnOf(b).includes(n));
     if (hit) { const added = mine.has(libBookId(hit));
-      out.innerHTML = `<div class="isbn-hit"><span class="isbn-bk" style="background:${subjectColour(hit.subject, hit.title)}" aria-hidden="true">${subjectIcon(hit.subject, 22, null, hit.title)}</span><span class="isbn-ok">${added ? `📚 ${Z('Already on your shelf', '已在你的書架上')}` : `✓ ${Z('Found it!', '找到了！')}`}</span><b data-raw>${esc(hit.title)}</b><small>${esc([subj(hit.subject), hit.level].filter(Boolean).join(' · '))} · ${hit.units.length} ${Z('chapters', '章')}</small>
+      out.innerHTML = `<div class="isbn-hit"><span class="isbn-bk sart2" aria-hidden="true">${subjectArt(hit.subject, 44)}</span><span class="isbn-ok">${added ? `📚 ${Z('Already on your shelf', '已在你的書架上')}` : `✓ ${Z('Found it!', '找到了！')}`}</span><b data-raw>${esc(hit.title)}</b><small>${esc([subj(hit.subject), hit.level].filter(Boolean).join(' · '))} · ${hit.units.length} ${Z('chapters', '章')}</small>
         ${added ? `<button class="btn" data-iopen="${esc(hit.id)}">${Z('Open this book', '打開這本書')} ›</button>` : `<button class="btn" data-iadd="${esc(hit.id)}">＋ ${Z('Add to my books', '加入我的課本')}</button>`}</div>`;
       const ad = out.querySelector('[data-iadd]'); if (ad) ad.onclick = async () => { if (!onAdd) return addFromLibrary(hit, ad); const ok = await addFromLibrary(hit, ad, { quiet: true }); if (ok) onAdd(hit); else { ad.disabled = false; ad.textContent = `＋ ${Z('Add to my books', '加入我的課本')}`; } };
       const op = out.querySelector('[data-iopen]'); if (op) op.onclick = () => { document.querySelectorAll('.cdlg-wrap').forEach((x) => x.remove()); go({ name: 'book', bookId: libBookId(hit) }); }; return; }
@@ -7444,7 +7444,7 @@ async function drawBookReqs(mineIds) {
   if (keep.length !== R.length) { local.bookReq = keep; saveLocal(); R = keep; }
   if (!R.length) { box.innerHTML = ''; return; }
   box.innerHTML = `<div class="bkrq-h">${W('Requested books', '已要求的課本')}</div>` + R.slice().reverse().map((r) => { const h = hitOf(r);
-    return h ? `<div class="bkrq ready"><span class="bkrq-bk" style="background:${subjectColour(h.subject, h.title)}">${subjectIcon(h.subject, 22, null, h.title)}</span><span class="bkrq-m"><span class="bkrq-pill ok">✓ ${W('Ready', '已準備好')}</span><b data-raw>${esc(h.title)}</b><small>${esc([subj(h.subject), h.level].filter(Boolean).join(' · '))}</small></span><button class="btn bkrq-add" data-rqadd="${esc(h.id)}">＋ ${W('Add to my books', '加入我的課本')}</button></div>`
+    return h ? `<div class="bkrq ready"><span class="bkrq-bk sart2">${subjectArt(h.subject, 44)}</span><span class="bkrq-m"><span class="bkrq-pill ok">✓ ${W('Ready', '已準備好')}</span><b data-raw>${esc(h.title)}</b><small>${esc([subj(h.subject), h.level].filter(Boolean).join(' · '))}</small></span><button class="btn bkrq-add" data-rqadd="${esc(h.id)}">＋ ${W('Add to my books', '加入我的課本')}</button></div>`
       : `<div class="bkrq"><span class="bkrq-bk wait" aria-hidden="true">🕒</span><span class="bkrq-m"><span class="bkrq-pill">${W('Requested', '已要求')}</span><b>ISBN ${esc(r.isbn)}</b><small>${W(`Sent ${reqDate(r.t)} · We’re making it`, `${reqDate(r.t)} 送出 · 製作中`)}</small></span></div>`; }).join('');
   box.querySelectorAll('[data-rqadd]').forEach((bt) => (bt.onclick = async () => { const h = cat.find((b) => b.id === bt.dataset.rqadd); if (!h) return;
     const ok = await addFromLibrary(h, bt, { quiet: true }); if (ok) { toast(W('Textbook added! 🎉', '課本已加入！🎉')); go({ name: 'books' }); } }));
@@ -7481,7 +7481,7 @@ async function renderLibrary(query) {
   const card = (b) => {
     const added = mine.has(libBookId(b));
     return `<div class="card libcard">
-          <div class="cover" aria-hidden="true" style="background:${subjectColour(b.subject, b.title)}1F">${subjectIcon(b.subject, 30, null, b.title)}</div>
+          <div class="cover" aria-hidden="true" style="background:${subjectColour(b.subject, b.title)}1F">${subjectArt(b.subject, 44)}</div>
           <div class="stack g6" style="flex:1;min-width:0">
             ${b.starter ? `<span class="st-badge">${LANG === 'zh' ? '免費入門書 · PrepBuddy 編寫' : 'Free starter book · by PrepBuddy'}</span>` : ''}<b style="font-size:16px;line-height:1.35" data-raw>${esc(b.title)}</b>
             <span class="muted" style="font-size:14px" data-raw>${esc([subj(b.subject), b.level, b.publisher].filter(Boolean).join(' · '))}</span>
@@ -7502,7 +7502,7 @@ async function renderLibrary(query) {
     const codeHit = code.length >= 4 && hits.find((b) => normCode(b.code) === code);
     const grouped = groupBySubject(hits, subjectOf);
     document.getElementById('results').innerHTML = (codeHit ? '<p class="hint" style="margin:0;font-weight:600;color:var(--good)">Book code matched</p>' : '') + (hits.length
-      ? (grouped.length > 1 ? grouped.map(([k, xs]) => `<section class="stack g10 bgroup" aria-label="${esc(subjLabel(k))}"><h2>${subjectIcon(k === 'Other' || k === 'My uploads' ? '' : k, 22, null, k)}<span data-raw>${esc(subjLabel(k))}</span><small>${xs.length}</small></h2>${xs.map(card).join('')}</section>`).join('') : hits.map(card).join(''))
+      ? (grouped.length > 1 ? grouped.map(([k, xs]) => `<section class="stack g10 bgroup" aria-label="${esc(subjLabel(k))}"><h2>${subjectArt(k === 'Other' || k === 'My uploads' ? '' : k, 28)}<span data-raw>${esc(subjLabel(k))}</span><small>${xs.length}</small></h2>${xs.map(card).join('')}</section>`).join('') : hits.map(card).join(''))
       : `<div class="card" style="padding:18px 16px"><p style="margin:0;line-height:1.5">No textbook matches “${esc(raw)}”.</p><p class="muted" style="margin:8px 0 0;font-size:14px;line-height:1.5">Check the spelling or the book code and try again.</p></div>`);
     document.querySelectorAll('[data-add]').forEach((btn) => (btn.onclick = () => addFromLibrary(list.find((b) => b.id === btn.dataset.add), btn)));
     document.querySelectorAll('[data-open]').forEach((btn) => (btn.onclick = () => go({ name: 'book', bookId: 'lib-' + btn.dataset.open })));
@@ -7932,7 +7932,7 @@ async function renderBook(bookId) {
       <small class="bkm-l bkm-l2">${PT('Colour', '顏色')}</small>
       <div class="bkm-cols" role="group" aria-label="${PT('Cover colour', '封面顏色')}"><button class="bkm-col def${book.cc ? '' : ' on'}" data-cc="" style="--cc:${subjectColour(book.subject, book.title)}" aria-label="${PT('Subject colour', '科目顏色')}"></button>${COVER_COLS.map((c) => `<button class="bkm-col${book.cc === c ? ' on' : ''}" data-cc="${c}" style="--cc:${c}" aria-label="${c}"></button>`).join('')}</div>
       <small class="bkm-l bkm-l2">${PT('Sticker', '貼紙')}</small>
-      <div class="bkm-stks" role="group" aria-label="${PT('Sticker', '貼紙')}"><button class="bkm-stk${book.stk ? '' : ' on'}" data-stk="" aria-label="${PT('Subject icon', '科目圖示')}">${subjectIcon(book.subject, 20, null, book.title)}</button>${COVER_STK.map((k) => `<button class="bkm-stk${book.stk === k ? ' on' : ''}" data-stk="${k}">${k}</button>`).join('')}</div>
+      <div class="bkm-stks" role="group" aria-label="${PT('Sticker', '貼紙')}"><button class="bkm-stk${book.stk ? '' : ' on'}" data-stk="" aria-label="${PT('Subject icon', '科目圖示')}">${subjectArt(book.subject, 26)}</button>${COVER_STK.map((k) => `<button class="bkm-stk${book.stk === k ? ' on' : ''}" data-stk="${k}">${k}</button>`).join('')}</div>
       <button class="btn" id="dkok">${PT('Done', '完成')}</button></div>`;
     document.body.appendChild(w);
     const close = () => w.remove();
@@ -11660,7 +11660,7 @@ async function testStep(x) {
 // becomes a grid of tappable tiles (icon + name); the hidden select keeps its value and change handler.
 function tileSelect(sel) {
   const tiles = document.createElement('div'); tiles.className = 'tsel';
-  const opt = (o) => `<button type="button" class="tsel-t ${o.selected ? 'on' : ''}" data-v="${esc(o.value)}" role="radio" aria-checked="${o.selected}"><span class="tsel-ic">${subjectIcon(o.textContent, 20, null, o.textContent)}</span><b>${esc(o.textContent)}</b></button>`;
+  const opt = (o) => `<button type="button" class="tsel-t ${o.selected ? 'on' : ''}" data-v="${esc(o.value)}" role="radio" aria-checked="${o.selected}"><span class="tsel-ic">${subjectArt(o.textContent, 32)}</span><b>${esc(o.textContent)}</b></button>`;
   let h = '';
   for (const n of sel.children) { if (n.tagName === 'OPTGROUP') h += `<small class="tsel-g">${esc(n.label)}</small><div class="tsel-grid">${[...n.children].map(opt).join('')}</div>`; else if (n.value) h += `<div class="tsel-grid">${opt(n)}</div>`; }
   tiles.innerHTML = h; tiles.setAttribute('role', 'radiogroup'); sel.hidden = true; sel.after(tiles);

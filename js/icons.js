@@ -58,8 +58,8 @@ export function subjectIcon(subject, size = 22, colour = null, fallbackName = ''
 }
 // The icon on a soft tile of its colour.
 export function subjectTile(subject, size = 40, fallbackName = '') {
-  const c = subjectColour(subject, fallbackName);
-  return `<span class="stile" style="width:${size}px;height:${size}px;background:${c}1F" aria-hidden="true">${subjectIcon(subject, Math.round(size * 0.6), null, fallbackName)}</span>`;
+  // 16 Dec 2026 (Alicia: "make them all consistent"): every subject tile is the illustrated one
+  return `<span class="stile stile2" style="width:${size}px;height:${size}px" aria-hidden="true">${subjectArt(subject, size)}</span>`;
 }
 
 /* ---------- actions ---------- */
