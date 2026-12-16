@@ -989,8 +989,9 @@ function statusInfo(cur, aim = '', keep = false) {
     ['behind', Z('A little behind', '有點落後'), Z('Not enough done lately to be ready in time. A little extra each day catches up.', '最近做得不夠，未必能準時準備好。每天多做一點就能追上。')],
     ['rev', Z('Revision', '溫習'), Z('All chapters are done. The last days are for mock exams and fixing mistakes.', '所有章節已完成，最後幾天做模擬考試和改正錯題。')],
     ['ready', Z('Ready', '已準備好'), Z('Every chapter is ready. Short reviews keep it fresh.', '所有章節已準備好，做些溫習保持記憶。')],
-    ['new', Z('Not started', '未開始'), Z('Nothing done for this test yet.', '這個測驗還未開始溫習。')]];
-  const C = { behind: 'r', new: 'n' };
+    ['new', Z('Not started', '未開始'), Z('Nothing done for this test yet.', '這個測驗還未開始溫習。')],
+    ['crunch', Z('⚡ Crunch time', '⚡ 衝刺'), Z('The test is very close. Buddy covers every chapter first, then tests the weakest ones. No waiting a day between chapter tests.', '測驗很快就到。Buddy 會先溫好每一章，再測驗最弱的章節，章節測驗不用隔天。')]];
+  const C = { behind: 'r', new: 'n', crunch: 'c' };
   if (!keep) document.querySelectorAll('.cdlg-wrap').forEach((x) => x.remove());
   const w = document.createElement('div'); w.className = 'cdlg-wrap stw-wrap';
   w.innerHTML = `<div class="cdlg stw" role="dialog" aria-modal="true" aria-labelledby="stwT"><b id="stwT" class="stw-h">${Z('What the status means', '狀態是甚麼意思')}</b>
@@ -4760,7 +4761,8 @@ async function renderHome() {
       const TIC = { '📖': 'notes', '🃏': 'flashcards', '⏱️': 'mock', '✏️': 'practise', '🎯': 'weak', '📄': 'test' };
       const tool = (ic, l, attr) => `<button class="tc8-tool" ${attr}><span aria-hidden="true">${TIC[ic] ? actionTile(TIC[ic], 34) : ic}</span>${l}</button>`, id = esc(q.x.id);
       // 14 Dec 2026 (Philip): Option A — calm sections in Today's style: readiness, up next with the one button, the tools
-      const ST = P.st === 'ready' ? ['s', `✓ ${Z('Ready', '已準備好')}`, 'ready'] : P.st === 'near' ? ['s', Z('Nearly there', '差不多了'), 'near'] : P.none ? ['n', Z('Not started', '未開始'), 'new']
+      const crunch = P.st !== 'ready' && crunchOf(q.x); // 16 Dec 2026 (Alicia): one orange Crunch time pill, not On track + a crunch line
+      const ST = crunch ? ['c', `⚡ ${Z('Crunch time', '衝刺')}`, 'crunch'] : P.st === 'ready' ? ['s', `✓ ${Z('Ready', '已準備好')}`, 'ready'] : P.st === 'near' ? ['s', Z('Nearly there', '差不多了'), 'near'] : P.none ? ['n', Z('Not started', '未開始'), 'new']
         : P.st === 'behind' ? ['r', Z('A little behind', '有點落後'), 'behind'] : ['s', Z('On track', '進度理想'), 'ok'];
       const nx = nextOf[q.x.id], KIND = { learn: Z('Lesson', '課堂'), practise: Z('Practice', '練習'), test: Z('Chapter test', '章節測驗'), mistakes: Z('Fix mistakes', '改正錯題'), mixed: Z('Mock exam', '模擬考試'), check: Z('Quick check', '快速檢查'), review: Z('Review', '溫習') };
       // 14 Dec 2026 (Philip: "I like this style for the next action, it's very clear"): the boxed task card, inside Option A
@@ -4783,7 +4785,7 @@ ${nxt}
       // 15 Dec 2026 (Philip): the test date is the highlight (a calendar tile); "in 16 days" sits under the name
       // 15 Dec 2026 (Philip): the date tile on the left; beside it the name, the pace date, and how ready with the bar.
       // "In 16 days" is gone (the tile already says when); the expected mark sits under the header.
-      const paceL = P.st !== 'ready' && crunchOf(q.x) ? `<em class="tc8-crunch">⚡ ${Z('Crunch time: every chapter first', '衝刺：先溫好每一章')}</em>` : P.st === 'ready' ? Z('Ready for the test ✓', '已準備好應考 ✓')
+      const paceL = crunch ? (q.left <= 0 ? Z('Test today', '今天測驗') : q.left === 1 ? Z('Test tomorrow', '明天測驗') : Z(`Test in ${q.left} days`, `還有 ${q.left} 天測驗`)) : P.st === 'ready' ? Z('Ready for the test ✓', '已準備好應考 ✓')
         : P.none || P.fresh ? Z(`Ready by ${P.goalD}`, `目標：${P.goalD} 前準備好`)
         : P.late && P.late > q.left ? `<em class="tc8-late">${Z('At this pace: not ready in time', '照這個進度：考試前未準備好')}</em>`
         : Z(`At this pace: ready by ${rdBy}`, `照這個進度：${rdBy} 準備好`);
