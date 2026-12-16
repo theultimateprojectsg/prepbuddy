@@ -900,7 +900,7 @@ const testBlocked = (c, crunch = false) => { if (crunch) return false; const st 
 // 16 Dec 2026 (Alicia: "a kid who couldn't study earlier and is cramming"): crunch time = the test is 3 days away or less,
 // or the plan says it won't be ready in time. Tests stop waiting a day, and every chapter gets its basics first.
 const crunchOf = (x) => { if (!x) return false; const left = Math.round((dayStart(testDay(x)) - dayStart()) / DAY), ps = (local.paceSt || {})[x.id];
-  return left >= 0 && (left <= 3 || !!(ps && ps.late)); };
+  return left >= 0 && (left <= 3 || (left <= 7 && !!(ps && ps.late))); }; // the pace guess is shaky early on, so 'not ready in time' only counts in the last week
 // When a test's chapters all have to wait for tomorrow: something useful tonight that doesn't rush the plan
 function extraStep(c) { const Z = (en, zh) => (LANG === 'zh' ? zh : en), t = shortTitle(c.unit.title), S = (kind, en, zh) => ({ unit: c.unit, kind, text: Z(en, zh), extra: true });
   if ((c.open || 0) >= 1 && !c.fixedToday) return S('mistakes', `Fix your mistakes in ${t} (its next chapter test is tomorrow)`, `改正「${t}」的錯題（下一次章節測驗在明天）`);
