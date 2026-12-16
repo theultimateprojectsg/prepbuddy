@@ -4958,7 +4958,7 @@ ${nxt}
   $app.querySelectorAll('[data-tc8ch]').forEach((b) => (b.onclick = (e) => { e.stopPropagation(); const L = b.closest('.tc8-sec').querySelector('.tc8-chs'); if (L) { L.hidden = !L.hidden; b.classList.toggle('on', !L.hidden); } }));
   $app.querySelectorAll('[data-tqnext]').forEach((b) => (b.onclick = () => runTestNext(b.dataset.tqnext)));
   $app.querySelectorAll('[data-ttool]').forEach((b) => (b.onclick = async () => { const [k, id] = b.dataset.ttool.split('|'), t = await testCtx(id); if (!t) return; const book = t.p.book, units = t.p.units || [];
-    if (k === 'notes' || k === 'cards') { pick = { bookId: book.id, ids: new Set(units.map((u) => u.id)), open: new Set() }; return go({ name: k, bookId: book.id }); }
+    if (k === 'notes' || k === 'cards') { pick = { bookId: book.id, ids: new Set(units.map((u) => u.id)), open: new Set() }; backTo = { name: 'home' }; return go({ name: k, bookId: book.id }); } // 17 Dec 2026 (Alicia): Back returns to Today, not the book
     if (k === 'prac') return startUnits(book, units, sessionSize());
     if (k === 'weak') { const w = t.chs.slice().sort((a, z) => a.pct - z.pct).slice(0, 2).map((c) => c.unit); if (w.length) startUnits(book, w, sessionSize()); } }));
   document.querySelectorAll('[data-xsheet]').forEach((b) => (b.onclick = () => openExamSheet(b.dataset.xsheet)));
