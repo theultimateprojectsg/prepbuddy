@@ -2262,6 +2262,18 @@ function shrinkPhoto(file, max = 1600) {
     img.src = url;
   });
 }
+// 16 Dec 2026: homework cards in the app style (subject pill, bar, chips, yellow Go), shared by Today and the homework page
+const hwDone = (x) => Object.values(x.qst || {}).filter((q) => q && q.done).length;
+function hwRowHTML(x, attr = 'data-open') {
+  const n = (x.questions || []).length, d = Math.min(n, hwDone(x)), pct = n ? Math.round((d / n) * 100) : 0;
+  const sn = x.subject ? subj(x.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths') : HW('Homework', '功課');
+  return `<button class="hw5-bk" ${attr}="${esc(x.id)}"><span class="hw5-h"><span class="rc-subj" style="background:${x.subject ? subjectColour(x.subject, x.title || '') : '#26337A'}">${esc(sn)}</span><i class="tc8-bar hw5-bar"><b style="width:${pct}%;background:${ragColour(pct)}"></b></i><b class="hw5-pc">${d}/${n}</b></span>
+    <span class="hw5-r"><span class="hw5-t"><b data-raw>${esc(x.title || HW('Homework', '功課'))}</b><span class="hw5-chips"><span class="tc9-chip">📅 ${new Date(x.t).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' })}</span>${d >= n && n ? `<span class="tc9-chip">✅ ${HW('Done', '完成')}</span>` : `<span class="tc9-chip">📝 ${n} ${HW(n === 1 ? 'question' : 'questions', '題')}</span>`}</span></span><span class="sm12-go">${d >= n && n ? HW('Open', '打開') : HW('Go →', '開始 →')}</span></span></button>`;
+}
+function hwSnapHTML(camAttr, pickAttr, extra = '') {
+  return `<div class="hw5-snap"><div class="hw5-sh">${buddySVG('happy', 42)}<span><b>${HW('Stuck? Snap it!', '不會做？拍下來！')}</b><span class="hw5-chips"><span class="tc9-chip">💡 ${HW('Hints', '提示')}</span><span class="tc9-chip">✅ ${HW('Checks', '檢查')}</span><span class="tc9-chip">⭐ ${HW('Stars', '星星')}</span></span></span></div>${extra}
+    <div class="hw5-btns"><label class="hw5-go">📷 ${HW('Take a photo', '拍照')}<input type="file" accept="image/*" capture="environment" ${camAttr} hidden></label><label class="hw5-up">🖼️ ${HW('Upload', '上載')}<input type="file" accept="image/*" multiple ${pickAttr} hidden></label></div></div>`;
+}
 async function renderHomework(id) {
   if (!hwOn()) { $app.innerHTML = `${backTop({ name: 'home' }, 'Today')}<main class="pad stack g18 hwpage" data-view="homework" style="flex:1"><h1 class="pagetitle">${HW('Homework help', '功課輔導')}</h1>
     <section class="card stack g10" style="padding:16px"><b>${HW('Homework helper is turned off', '功課小幫手已關閉')}</b><span class="muted">${HW('A parent has turned this off. Ask them if you’d like to use it.', '家長已關閉這個功能。如想使用，請問問家長。')}</span></section></main>`; return; }
@@ -2273,20 +2285,13 @@ async function renderHomework(id) {
   ${backTop({name:'home'}, 'Today')}
   <main class="pad stack g18 hwpage" data-view="homework" data-raw style="flex:1">
     <h1 class="pagetitle">${HW('Homework help', '功課輔導')}</h1>
-    <section class="hw-hero">${buddySVG('happy', 56)}<div><b>${HW('Snap your homework, then work through it with Buddy.', '拍下你的功課，再和 Buddy 一起完成。')}</b>
-      <span>${HW('Buddy explains, gives hints and checks your answers, so you learn how to do it yourself.', 'Buddy 會解釋、給提示和檢查你的答案，讓你學會自己做。')}</span></div></section>
-    <section class="card hw-cap">
-      ${ph.length ? `<div class="hw-thumbs">${ph.map((p, i) => `<div class="hw-th"><img src="${p}" alt="${HW(`Photo ${i + 1}`, `相片 ${i + 1}`)}"><button class="hw-del" data-del="${i}" aria-label="${HW('Remove photo', '刪除相片')}">✕</button></div>`).join('')}</div>` : `<p class="muted" style="margin:0">${HW('Take a clear photo of each page, flat and in good light. Up to 6 pages.', '每頁拍一張清晰的相片，平放並光線充足。最多 6 頁。')}</p>`}
-      <div class="hw-btns">
-        <label class="btn ${ph.length ? 'ghost' : ''}">${HW(ph.length ? 'Add another page' : 'Take a photo', ph.length ? '再加一頁' : '拍照')}<input type="file" accept="image/*" capture="environment" id="hwCam" hidden></label>
-        <label class="btn ghost">${HW('Choose photos', '選擇相片')}<input type="file" accept="image/*" multiple id="hwPick" hidden></label>
-      </div>
-      ${ph.length ? `<button class="btn" id="hwRead" ${hwState.busy ? 'disabled' : ''}>${hwState.busy ? HW('Reading your homework…', '正在讀取你的功課…') : HW(`Read my homework (${ph.length} page${ph.length > 1 ? 's' : ''})`, `讀取我的功課（${ph.length} 頁）`)}</button>` : ''}
-      ${hwState.busy ? `<div class="spinner" aria-hidden="true" style="align-self:center"></div>` : ''}
-      ${hwState.error ? `<p class="hw-err" role="alert">${esc(hwState.error)}</p>` : ''}
-    </section>
+    ${ph.length ? `<section class="hw5-snap"><div class="hw-thumbs">${ph.map((p, i) => `<div class="hw-th"><img src="${p}" alt="${HW(`Photo ${i + 1}`, `相片 ${i + 1}`)}"><button class="hw-del" data-del="${i}" aria-label="${HW('Remove photo', '刪除相片')}">✕</button></div>`).join('')}</div>
+      <button class="hw5-go hw5-read" id="hwRead" ${hwState.busy ? 'disabled' : ''}>${hwState.busy ? HW('Reading your homework…', '正在讀取你的功課…') : HW(`Read my homework (${ph.length} page${ph.length > 1 ? 's' : ''}) →`, `讀取我的功課（${ph.length} 頁）→`)}</button>
+      ${hwState.busy ? `<div class="spinner" aria-hidden="true" style="align-self:center"></div>` : `<div class="hw5-btns">${ph.length < 6 ? `<label class="hw5-up">📷 ${HW('Add a page', '再加一頁')}<input type="file" accept="image/*" capture="environment" id="hwCam" hidden></label><label class="hw5-up">🖼️ ${HW('Upload', '上載')}<input type="file" accept="image/*" multiple id="hwPick" hidden></label>` : ''}</div>`}
+      ${hwState.error ? `<p class="hw-err" role="alert">${esc(hwState.error)}</p>` : ''}</section>`
+    : `<section>${hwSnapHTML('id="hwCam"', 'id="hwPick"', `<span class="hw5-chips hw5-tips"><span class="tc9-chip">☀️ ${HW('Good light', '光線充足')}</span><span class="tc9-chip">📄 ${HW('Up to 6 pages', '最多 6 頁')}</span></span>`)}${hwState.error ? `<p class="hw-err" role="alert">${esc(hwState.error)}</p>` : ''}</section>`}
     ${list.length ? `<section class="stack g10"><h2 class="st-h">${HW('Recent homework', '最近的功課')}</h2>
-      <div class="hw-list">${list.slice().reverse().map((x) => `<button class="hw-item" data-open="${x.id}"><span class="hw-ic">${actionIcon('homework', 22)}</span><span class="hw-it"><b>${esc(x.title || HW('Homework', '功課'))}</b><small>${esc([x.subject, x.level].filter(Boolean).join(' · '))}${x.subject || x.level ? ' · ' : ''}${new Date(x.t).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' })} · ${x.questions.length} ${HW('questions', '題')}</small></span><span aria-hidden="true">›</span></button>`).join('')}</div></section>` : ''}
+      <div class="hw5-list">${list.slice().reverse().map((x) => hwRowHTML(x)).join('')}</div></section>` : ''}
   </main>`;
   const add = async (files) => {
     hwState.error = null;
@@ -2295,8 +2300,7 @@ async function renderHomework(id) {
     }
     renderHomework();
   };
-  document.getElementById('hwCam').onchange = (e) => add(e.target.files);
-  document.getElementById('hwPick').onchange = (e) => add(e.target.files);
+  { const c = document.getElementById('hwCam'), k = document.getElementById('hwPick'); if (c) c.onchange = (e) => add(e.target.files); if (k) k.onchange = (e) => add(e.target.files); }
   $app.querySelectorAll('[data-del]').forEach((b) => (b.onclick = () => { hwState.photos.splice(+b.dataset.del, 1); renderHomework(); }));
   $app.querySelectorAll('[data-open]').forEach((b) => (b.onclick = () => go({ name: 'homework', id: b.dataset.open })));
   const rd = document.getElementById('hwRead');
@@ -2346,18 +2350,18 @@ async function renderHomeworkChat(hw) {
     const cur = hw.cur, q = cur !== undefined ? hw.questions[cur] : null, S = cur !== undefined ? st(cur) : null;
     const msgs = hw.msgs.filter((m) => (cur === undefined ? m.q === undefined : m.q === cur));
     const tabs = hw.questions.map((x, i) => `<button class="hwt ${st(i).done ? 'dn' : ''} ${cur === i ? 'on' : ''}" data-help="${i}">${esc(qName(x, i))}${st(i).done ? ' ✓' : ''}</button>`).join('');
-    const tracker = S && S.steps ? `<div class="hwq-trk"><span>${HW(`Step ${S.step} of ${S.steps}`, `第 ${S.step} 步，共 ${S.steps} 步`)}${S.name ? ` · <span data-raw>${esc(S.name)}</span>` : ''}</span><span class="hwq-h" aria-label="${HW(`${S.hints} hints used`, `用了 ${S.hints} 個提示`)}">💡 ${[0, 1, 2].map((k) => `<i class="${k < S.hints ? 'on' : ''}"></i>`).join('')}</span></div>` : '';
+    const tracker = S && S.steps ? `<div class="hwq-trk"><span class="hw5-chips"><span class="tc9-chip">👣 ${HW(`Step ${S.step} of ${S.steps}`, `第 ${S.step}/${S.steps} 步`)}</span>${S.name ? `<span class="hw5-sn" data-raw>${esc(S.name)}</span>` : ''}</span><span class="hwq-h" aria-label="${HW(`${S.hints} hints used`, `用了 ${S.hints} 個提示`)}">💡 ${[0, 1, 2].map((k) => `<i class="${k < S.hints ? 'on' : ''}"></i>`).join('')}</span></div>` : '';
     $app.innerHTML = `
     <div class="topbar"><button class="backbtn" id="back">${ICON.back}<span>${HW('Homework', '功課')}</span></button><span style="font-weight:600;font-size:16px" data-raw>${esc(hw.title || '')}</span></div>
     <main class="hwchat hw2" id="hwchat" data-view="homework" data-raw style="flex:1">
       <div class="hw3-l"><div class="hwt-row">${photos.length ? `<button class="hwt-ph" data-zoom="0" aria-label="${HW('Open the photo', '打開相片')}"><img src="${photos[0]}" alt=""></button>` : ''}${tabs}</div>
-      ${q ? `<section class="hwq ${S.done ? 'dn' : ''}"><small>${HW(`Question ${esc(qName(q, cur))}`, `第 ${esc(qName(q, cur))} 題`)}${hw.subject ? ` · <span data-raw>${esc(hw.subject)}</span>` : ''}</small><div class="hwq-x">${qText(q.text)}</div>
+      ${q ? `<section class="hwq ${S.done ? 'dn' : ''}"><span class="hw5-qh">${hw.subject ? `<span class="rc-subj" style="background:${subjectColour(hw.subject, hw.title || '')}" data-raw>${esc(subj(hw.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths'))}</span>` : ''}<span class="tc9-chip">${HW(`Question ${esc(qName(q, cur))}`, `第 ${esc(qName(q, cur))} 題`)}</span></span><div class="hwq-x">${qText(q.text)}</div>
         ${q.student_answer ? `<p class="hwq-a">${HW('Your answer', '你的答案')}: <b data-raw>${esc(q.student_answer)}</b></p>` : ''}${S.done ? `<p class="hwq-dn">🎉 ${HW('You did it!', '你做到了！')}${S.stars ? ` +${S.stars} ⭐` : ''}</p>` : tracker}</section>`
-      : `<section class="hwq"><small>${HW(`${hw.questions.length} question${hw.questions.length === 1 ? '' : 's'} found`, `找到 ${hw.questions.length} 題`)}</small><div class="hwq-x">${HW('Pick a question above to start. Try it first, then show me your answer!', '在上面揀一題開始。先自己試，再給我看你的答案！')}</div></section>`}</div>
+      : `<section class="hwq"><span class="hw5-qh">${hw.subject ? `<span class="rc-subj" style="background:${subjectColour(hw.subject, hw.title || '')}" data-raw>${esc(subj(hw.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths'))}</span>` : ''}<span class="tc9-chip">📝 ${HW(`${hw.questions.length} question${hw.questions.length === 1 ? '' : 's'}`, `${hw.questions.length} 題`)}</span></span><div class="hwq-x">${HW('Pick a question to start ☝️', '揀一題開始 ☝️')}</div></section>`}</div>
       <section class="hwpanel">
-        <div class="hwp-h">${buddySVG('happy', 30)}<span><b>${HW('Ask Buddy', '問 Buddy')}</b><small>${HW('Hints and checking, not answers to copy', '提示和檢查，不是直接給答案')}</small></span></div>
+        <div class="hwp-h"><span class="tqm-ic" aria-hidden="true">${buddySVG('happy', 24)}</span><b>${HW('Ask Buddy', '問 Buddy')}</b><span class="hw5-chips"><span class="tc9-chip">💡 ${HW('Hints, not answers', '提示，不給答案')}</span></span></div>
         <div class="hwlog" id="hwlog">
-        ${!msgs.length ? `<div class="hwempty"><span class="hwe-bud" aria-hidden="true">${buddySVG('happy', 56)}</span><div class="hwe-bub"><b>${q ? HW('Let’s do this one together!', '我們一起做這一題！') : HW('Stuck? Ask me.', '不會做？問我吧。')}</b><span>${q ? HW('Tell me what you think the question is asking, or tap Hint to start.', '說說你覺得題目要你做甚麼，或者按「提示」開始。') : HW('Pick a question above. I’ll give you hints and check your answers, without giving the answer away.', '在上面揀一題。我會給你提示和檢查答案，但不會直接給你答案。')}</span></div></div>` : ''}
+        ${!msgs.length ? `<div class="hwempty"><span class="hwe-bud" aria-hidden="true">${buddySVG('happy', 56)}</span><div class="hwe-bub"><b>${q ? HW('Let’s do this one together!', '我們一起做這一題！') : HW('Stuck? Ask me.', '不會做？問我吧。')}</b><span>${q ? HW('Try it, or tap Hint.', '先試試，或按「提示」。') : HW('Pick a question above.', '在上面揀一題。')}</span></div></div>` : ''}
         ${msgs.map((m) => (m.role === 'user' ? `<div class="hwme nomath">${esc(m.text)}</div>` : bubble(m))).join('')}
         ${hwChat.busy ? `<div class="hwm"><div class="hwm-b"><span class="dots"><i></i><i></i><i></i></span></div></div>` : ''}
         ${hwChat.error ? `<p class="hint" style="margin:0;color:var(--miss-dark)">${esc(hwChat.error)}</p>` : ''}
@@ -4875,7 +4879,8 @@ ${nxt}
       ${dictSoon ? `<div class="qp-grid one">${tile('dict', 'dictation', Z('默書 practice', '默書練習'), `${dictSoon.name || Z('School 默書', '學校默書')} · ${leftText(testLeft(dictSoon))}`)}</div>` : ''}`);
 
   }
-  if (hwOn()) MOD.hw = modBox('hw', Z('Homework helper', '功課小幫手'), `<p class="hw2-sub">${Z('Stuck on a question? Buddy guides you step by step with hints. No answers given, so you really learn it.', '有題目不會做？Buddy 會一步步引導你、給你提示。不會直接給答案，讓你真正學會。')}</p><div class="hw2-row"><label class="btn hw2-go">📷 ${Z('Take a photo', '拍照')}<input type="file" accept="image/*" capture="environment" data-hwf hidden></label><label class="btn ghost hw2-go">🖼️ ${Z('Upload photos', '上載相片')}<input type="file" accept="image/*" multiple data-hwf hidden></label></div>`);
+  if (hwOn()) { const open = (local.hw || []).slice().reverse().find((x) => (x.questions || []).length && hwDone(x) < x.questions.length && Date.now() - x.t < 3 * DAY);
+    MOD.hw = modBox('hw', Z('Homework helper', '功課小幫手'), `<div class="hw5-card">${hwSnapHTML('data-hwf', 'data-hwf')}${open ? `<div class="hw5-keep"><small>${Z('Keep going', '繼續')}</small>${hwRowHTML(open, 'data-hwopen')}</div>` : ''}</div>`); }
   // 14 Dec 2026 (Philip): Subject mastery — each book's mastery, its next step, and Get me closer to 100%
   { const rows = await Promise.all(books.filter((b) => !b.demo).map(async (b) => { const B = await bookCloser(b).catch(() => ({ pct: 0, best: null })); if (B.best) prefetchLesson(b, B.best.c, B.best.step); const sn = subj(b.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths');
       // 15 Dec 2026 (Philip: "they do the same thing, they should look the same"): each subject reads like the test card —
@@ -4924,7 +4929,7 @@ ${nxt}
     t('tdAdd', () => testDialog()); t('tdDict', () => allow('sched') && testWizard('dict')); t('tdDict2', () => allow('sched') && testWizard('dict')); t('tdBook', (e) => go({ name: 'book', bookId: e.dataset.bk })); t('tdMist', () => go({ name: 'mistakes' })); t('tdMock', () => go({ name: 'pick', mode: 'mock' })); }
   ['addTest3', 'addTest4'].forEach((id) => { const a = document.getElementById(id); if (a) a.onclick = () => testDialog(); });
   { const t = (id, f) => { const e = document.getElementById(id); if (e) e.onclick = () => f(e); };
-    t('tdAddT', () => testDialog()); t('tdAdd2', () => testDialog()); t('qpAdd', () => testDialog()); $app.querySelectorAll('[data-hwf]').forEach((i) => (i.onchange = (e) => { if (e.target.files && e.target.files.length) hwFromToday(e.target.files); })); t('tdEdit', () => tdWidgets(TD_MODS, tdCfg));
+    t('tdAddT', () => testDialog()); t('tdAdd2', () => testDialog()); t('qpAdd', () => testDialog()); $app.querySelectorAll('[data-hwopen]').forEach((b) => (b.onclick = () => go({ name: 'homework', id: b.dataset.hwopen }))); $app.querySelectorAll('[data-hwf]').forEach((i) => (i.onchange = (e) => { if (e.target.files && e.target.files.length) hwFromToday(e.target.files); })); t('tdEdit', () => tdWidgets(TD_MODS, tdCfg));
     // 7 Dec 2026: show once that cards can be moved: a small tip on the first card, with a hand that presses and drags
     if (!local.wTip) { const h0 = $app.querySelector('.td-side .td-mod[data-mod] .td-mh, .td-lcol .td-mod[data-mod] .td-mh');
       if (h0) { const tip = document.createElement('div'); tip.className = 'tdw-tip'; tip.setAttribute('role', 'note');
