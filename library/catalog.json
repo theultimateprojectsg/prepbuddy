@@ -1,9 +1,15 @@
 [
  {
-  "id": "pb-p4-english", "country": "hk",
+  "id": "pb-p4-english",
+  "country": "hk",
   "code": "ENG-P4PB",
-  "isbn": ["9789880000010", "9789880000027"],
-  "alias": ["P4E"],
+  "isbn": [
+   "9789880000010",
+   "9789880000027"
+  ],
+  "alias": [
+   "P4E"
+  ],
   "title": "PrepBuddy P4 English: Grammar, Reading and Writing",
   "subject": "English Language",
   "level": "P4",
@@ -126,10 +132,15 @@
   "rev": 10
  },
  {
-  "id": "pb-p4-maths", "country": "hk",
+  "id": "pb-p4-maths",
+  "country": "hk",
   "code": "MATH-P4PB",
-  "isbn": ["9789880000119"],
-  "alias": ["P4M"],
+  "isbn": [
+   "9789880000119"
+  ],
+  "alias": [
+   "P4M"
+  ],
   "title": "PrepBuddy P4 Maths: Numbers, Shapes and Data",
   "subject": "Mathematics",
   "level": "P4",
@@ -273,10 +284,15 @@
   "rev": 1
  },
  {
-  "id": "pb-p4-science", "country": "hk",
+  "id": "pb-p4-science",
+  "country": "hk",
   "code": "SCI-P4PB",
-  "isbn": ["9789880000218"],
-  "alias": ["P4S"],
+  "isbn": [
+   "9789880000218"
+  ],
+  "alias": [
+   "P4S"
+  ],
   "title": "PrepBuddy P4 Science: Living Things, Materials, Earth and Space",
   "subject": "Science",
   "level": "P4",
@@ -420,7 +436,8 @@
   "rev": 1
  },
  {
-  "id": "ifec-eli-booklet-en-235b", "country": "hk",
+  "id": "ifec-eli-booklet-en-235b",
+  "country": "hk",
   "code": "FIN-65TQ",
   "title": "Equity Linked Notes (Basic)",
   "subject": "Finance",
@@ -444,10 +461,14 @@
   ],
   "families": [
    "FUMI273Y8QE8"
+  ],
+  "isbn": [
+   "9780306406157"
   ]
  },
  {
-  "id": "longman-english-leap-2a--a532", "country": "hk",
+  "id": "longman-english-leap-2a--a532",
+  "country": "hk",
   "code": "ENG-SR53",
   "title": "Longman English Leap 2A - Chapter 5 About me",
   "subject": "English",
@@ -471,7 +492,8 @@
   ]
  },
  {
-  "id": "match-sg-p5-math-px32", "country": "sg",
+  "id": "match-sg-p5-math-px32",
+  "country": "sg",
   "code": "MAT-P5MWWM",
   "title": "Math · PrepBuddy practice",
   "subject": "Mathematics",
