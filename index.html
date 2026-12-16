@@ -7477,6 +7477,26 @@ main:is([data-view="practice"],[data-view="settings"]) .pr-q .qtile .atile.atile
 .pm-sub:has(.pm-sr2) .pm-chs{margin-top:10px}
 .pm-sub .pm-bar.pm-bar2{flex:none!important}
 .mi{display:inline-block;vertical-align:-0.18em;flex:none}
+/* 16 Dec 2026 (Alicia: option B): % at the end of the bar, the expected mark and chapters as two chips */
+.tcx-nm{display:flex;align-items:center;gap:7px}.tcx-si{flex:none;line-height:0}.tcx-si svg{display:block}
+.tcx-bar{display:flex;align-items:center;gap:12px;margin:14px 0 12px}.tcx-bar .sm17-track{flex:1;margin:0 2px}
+.tcx-pc{flex:none;display:flex;align-items:baseline;gap:4px;font:800 19px var(--ui);color:var(--ink)}.tcx-pc small{font:600 12px var(--ui);color:var(--text-2)}
+.tcx-chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tqc.tcx .tcx-chip{display:flex;align-items:center;gap:9px;background:#FFF8E8;border:1px solid #F3E4BC;border-radius:12px;padding:8px 10px;margin:0;text-align:left;cursor:pointer;color:var(--ink);font:inherit;min-width:0}
+.tcx-chip>span{display:flex;flex-direction:column;min-width:0}.tcx-chip b{font:800 18px/1.1 var(--ui);color:var(--ink)}.tcx-chip small{font:600 12px/1.25 var(--ui);color:var(--text-2)}
+.tcx-chip.on{border-color:#E3C77E;background:#F6EEDA}
+.tcx-dt{position:relative;display:block;width:52px}.tcx-dt .tcx-si{position:absolute;right:-8px;bottom:-6px;line-height:0;filter:drop-shadow(0 1px 2px rgba(30,42,90,.25))}.tcx-dt .tcx-si svg{display:block}
+.tcx-sub .tcx-si{line-height:0;flex:none}.tcx-sub .tcx-si svg{display:block}
+.tcx-pg{display:inline-flex;align-items:center;gap:6px;flex-wrap:nowrap;white-space:nowrap}
+@media (max-width:380px){.tcx-pg .tcx-si svg{width:20px;height:20px}.tcx-pg .tc8-pill{font-size:11.5px;padding:2px 7px}.tcx .tcx-h{column-gap:10px}.tcx .tcx-h .tqc-ics{gap:4px}.tcx .tcx-h .tqc-ics .pbtn.ic{width:34px;height:34px}}
+.tcx-sub{flex-direction:column;align-items:flex-start!important;gap:4px!important}.tcx-pg{white-space:normal!important;align-items:center}.tcx-pg small{min-width:0}
+/* the status line runs under the buttons too, so it never gets squeezed */
+.tqc.tcx .tcx-h{grid-template-columns:52px minmax(0,1fr) auto;grid-template-rows:auto auto;row-gap:2px;align-items:start}
+.tqc.tcx .tcx-h>.cal-tile{grid-column:1;grid-row:1/3;align-self:center}
+.tqc.tcx .tcx-h>.sm17-m{display:contents}
+.tqc.tcx .tcx-h .sm17-n{grid-column:2;grid-row:1;align-self:center}
+.tqc.tcx .tcx-h>.tqc-ics{grid-column:3;grid-row:1;align-self:center}
+.tqc.tcx .tcx-h .tcx-sub{grid-column:2/4;grid-row:2;margin-top:0}
 </style>
 </head>
 <body>
