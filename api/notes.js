@@ -8,6 +8,9 @@ const NOTES_RULES = `You are now writing revision notes for a student revising t
 - Cover the examinable ideas in the order the section teaches them. Be accurate and concise; no padding.
 - Points are short (one idea each, ideally one line) and use the section's own key terms.
 - Start each point with its key phrase in **bold**, then a colon or the rest of the sentence (e.g. "**Fair test:** change only one thing."). Bold nothing else.
+- Keep the rule in each point to ONE short sentence (about 12 words or fewer for primary grades). No long explanations.
+- Show examples as short pairs after the rule, separated by commas: "**Most verbs:** Add -ed. play → played, walk → walked". Use → for any change (word forms, singular → plural, before → after). Lists of examples are pairs or single words, never long sentences.
+- A full example sentence goes in its own point that starts "**Example:**", one sentence only.
 - Flashcards test one fact or idea each; mix definitions, explanations ("why…"), processes and, if any, formulas or calculations.
 - Use only what the section says.
 - Write everything, key terms included, in the textbook's language. No translations into another language in brackets, unless ABOUT THIS STUDENT asks you to explain in Chinese.`;

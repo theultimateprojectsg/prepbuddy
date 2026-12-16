@@ -8178,9 +8178,28 @@ async function renderNotes(bookId, ui = 0) {
   const split = (p) => { p = String(p).trim(); let m = p.match(/^\*\*(.+?)\*\*\s*[:：]?\s*(.*)$/s); if (m) return [m[1].replace(/[:：]\s*$/, ''), m[2]];
     m = p.match(/^([^:：.。]{2,48})[:：]\s*(.+)$/); if (m && m[1].trim().split(/\s+/).length <= 7) return [m[1].trim(), m[2]]; return ['', p]; };
   const cap = (t) => String(t).replace(/^(\s*)([a-z])/, (_, a, c) => a + c.toUpperCase()); // a line under a bold label starts with a capital
+  // 16 Dec 2026 (Alicia: "a wall of text"): "go → went, eat → ate" lists become word chips (new ending highlighted),
+  // and an "Example: …" sentence inside a point goes into the example box. Works on notes already saved.
+  const pairOf = (x) => { const m = String(x).trim().replace(/[.。]$/, '').match(/^(.{1,30}?)\s*(?:→|->|=>)\s*(.{1,30})$/);
+    return m && m[1].split(/\s+/).length <= 4 && m[2].split(/\s+/).length <= 4 ? [m[1], m[2]] : null; };
+  const chip = ([a, b]) => { let i = 0; while (i < a.length && i < b.length && a[i].toLowerCase() === b[i].toLowerCase()) i++;
+    const to = i >= 2 && i >= a.length - 1 && b.length > i ? `${esc(b.slice(0, i))}<em>${esc(b.slice(i))}</em>` : esc(b);
+    return `<span class="nc-pr">${esc(a)} → <b>${to}</b></span>`; };
+  const body = (t) => { const out = [], ex = [];
+    String(t).split(/(?<=[.。!?])\s+/).forEach((sen) => {
+      const e = sen.match(/^(?:example|e\.g\.|for example|例子|例如)\s*[:：,]?\s*(.+)$/i); if (e) { ex.push(e[1]); return; }
+      const bits = sen.split(/\s*[,，;]\s*/).filter(Boolean), prs = bits.map(pairOf);
+      if (bits.length && prs.every(Boolean)) out.push({ prs }); else out.push({ txt: sen }); });
+    let h = '', txt = '';
+    const flush = () => { if (txt) h += `<span>${md(h ? txt.trim() : cap(txt.trim()))}</span>`; txt = ''; };
+    out.forEach((o) => { if (o.txt) txt += (txt ? ' ' : '') + o.txt; else { flush(); h += `<div class="nc-prs">${o.prs.map(chip).join('')}</div>`; } });
+    flush();
+    return { h, ex }; };
+  const exBox = (t) => `<div class="nc-ex"><small>${Z('Example', '例子')}</small>${md(t)}</div>`;
   const point = (p) => { const [b, t0] = split(p), t = b ? cap(t0) : t0;
-    if (/^(example|e\.g\.|例子|例如)/i.test(b)) return `<div class="nc-ex"><small>${Z('Example', '例子')}</small>${md(t)}</div>`;
-    return `<div class="nc-pt">${b ? `<b>${md(b)}</b>` : ''}${t ? `<span>${md(t)}</span>` : ''}</div>`; };
+    if (/^(example|e\.g\.|例子|例如)/i.test(b)) return exBox(t);
+    const { h, ex } = body(t0);
+    return `<div class="nc-pt">${b ? `<b>${md(b)}</b>` : ''}${h}</div>${ex.map(exBox).join('')}`; };
   const cards = [];
   // a "Step 1: …" point goes inside its step chip, so the steps aren't shown twice
   (n.sections || []).forEach((sec, i) => { const steps = (sec.steps || []).length >= 2 ? sec.steps.map((x) => ({ t: x, d: '' })) : [];
