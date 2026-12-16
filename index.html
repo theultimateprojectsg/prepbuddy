@@ -7602,6 +7602,38 @@ main:is([data-view="practice"],[data-view="settings"]) .pr-q .qtile .atile.atile
 .mk2-w em{font:800 12.5px var(--ui);font-style:normal;padding:3px 10px;border-radius:99px;white-space:nowrap}
 .mk2-w.up em{background:#E3F4EA;color:#137A4B}.mk2-w.dn em{background:#FDE8E4;color:#B3402C}
 .mk2-note{margin:12px 0 14px;text-align:center;font:600 12.5px var(--ui);color:#8A90AA}
+/* 16 Dec 2026: revision notes as swipe cards */
+main.nc{flex:1;display:flex;flex-direction:column;gap:12px;padding:12px 16px calc(16px + env(safe-area-inset-bottom));max-width:620px;margin:0 auto;width:100%;box-sizing:border-box;min-height:0}
+.nc-top{display:grid;grid-template-columns:40px 34px minmax(0,1fr) 40px;align-items:center;gap:10px}
+.nc-back{width:40px;height:40px;padding:0!important;justify-content:center}.nc-back span{display:none}
+.nc-ic{line-height:0}.nc-tt{display:flex;flex-direction:column;min-width:0}.nc-tt b{font:800 16px/1.25 var(--ui);color:var(--ink)}.nc-tt small{font:600 12.5px var(--ui);color:var(--text-2)}
+.nc-more{width:40px;height:40px;border-radius:50%;border:1.5px solid #E6E8F0;background:#fff;color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.nc-dots{display:flex;gap:5px}.nc-dots i{flex:1;height:6px;border-radius:9px;background:#EADFC4}.nc-dots i.on{background:#26357A}
+.nc-stage{flex:1;min-height:0;overflow:auto}
+.nc-card{background:#fff;border:1.5px solid #F0E4C6;border-radius:18px;padding:18px 16px;display:flex;flex-direction:column;gap:14px}
+.nc-h{margin:0;display:flex;align-items:center;gap:10px;font:800 19px/1.25 var(--ui);color:var(--ink)}
+.nc-h i{flex:none;width:28px;height:28px;border-radius:9px;background:#EEF1FB;color:#26357A;font:800 14px var(--ui);font-style:normal;display:grid;place-items:center}
+.nc-steps{margin:0;padding:0;list-style:none;counter-reset:s;display:flex;flex-direction:column;gap:6px}
+.nc-steps li{counter-increment:s;display:flex;align-items:center;gap:10px;background:#E9F6EF;color:#1F5E40;border-radius:12px;padding:8px 10px;font:700 14.5px var(--ui)}
+.nc-steps li::before{content:counter(s);flex:none;width:22px;height:22px;border-radius:50%;background:#5FCB8A;color:#fff;font:800 12px var(--ui);display:grid;place-items:center}
+.nc-pts{display:flex;flex-direction:column;gap:12px}
+.nc-pt{display:flex;flex-direction:column;gap:2px;font:500 15px/1.45 var(--ui);color:var(--ink)}.nc-pt b{font-weight:800}.nc-pt span{color:#3D4466}
+.nc-ex{background:#FFF8E8;border:1.5px dashed #E3C77E;border-radius:12px;padding:10px 12px;font:500 14.5px/1.45 var(--ui);color:var(--ink)}.nc-ex small{display:block;font:800 11.5px var(--ui);color:#8A6400;margin-bottom:2px}
+.nc-kw,.nc-fm{display:flex;flex-direction:column;gap:10px}
+.nc-kw div,.nc-fm div{display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.nc-kw b{display:inline-block;background:#FFF3CF;border:1px solid #F0D58A;border-radius:99px;padding:1px 10px;font:800 14px var(--ui);color:var(--ink)}
+.nc-kw span,.nc-fm span{font:500 14.5px/1.4 var(--ui);color:#3D4466}
+.nc-fm b{font:800 17px var(--ui);color:var(--ink);background:#F6F1E4;border-radius:10px;padding:6px 10px}
+.nc-end{align-items:center;text-align:center}.nc-h2{justify-content:center}
+.nc-rm{display:flex;flex-direction:column;gap:10px;align-self:stretch;text-align:left}
+.nc-rm div{display:flex;gap:10px;background:#F3FAF6;border:1px solid #CDEBD9;border-radius:12px;padding:10px 12px;font:600 15px/1.4 var(--ui);color:var(--ink)}.nc-rm i{color:#2BB673;font-style:normal;font-weight:800}
+.nc-wait{align-items:center;text-align:center;gap:8px;padding:28px 16px}.nc-wait b{font:800 18px var(--ui);color:var(--ink)}.nc-wait small{font:500 14px/1.4 var(--ui);color:var(--text-2);max-width:280px}
+.nc-foot{display:flex;flex-direction:column;gap:8px}.nc-foot .btn{width:100%;justify-content:center}
+.nc-row2{display:flex;gap:8px}.nc-row2 .btn{flex:1}
+.nc-foot .btn .mi{margin-right:4px}
+main.nc{min-height:calc(100dvh - var(--tabsH,64px) - 4px);padding-bottom:calc(78px + env(safe-area-inset-bottom))!important}
+body.nav-off main.nc{min-height:calc(100dvh - 4px)}
+@media (min-width:1024px){main.nc{min-height:calc(100dvh - 40px);padding-bottom:24px!important}}
 </style>
 </head>
 <body>

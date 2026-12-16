@@ -8103,7 +8103,7 @@ function notesHTML(u, n) {
     </div>`;
 }
 
-async function renderNotes(bookId) {
+async function renderNotesFull(bookId) { // 16 Dec 2026: the one-page version, kept for printing
   const book = (await getBooks()).find((b) => b.id === bookId);
   if (!book) return go({ name: 'home' });
   const units = await studyUnits(book), myView = view;
@@ -8146,6 +8146,61 @@ async function renderNotes(bookId) {
   units.forEach((u) => fill(u, false));
 }
 
+// 16 Dec 2026 (Alicia: "kids won't read a wall of notes"): revision notes as swipe cards — one topic per card, then the
+// key words, the formulas, and a Remember card that leads into a quick check. Same notes the AI already writes.
+let NC = null; // { bookId, units, u, k }
+async function renderNotes(bookId, ui = 0) {
+  const book = (await getBooks()).find((b) => b.id === bookId);
+  if (!book) return go({ name: 'home' });
+  const units = await studyUnits(book), myView = view, Z = (en, zh) => (LANG === 'zh' ? zh : en);
+  if (!units.length) return go({ name: 'book', bookId });
+  NC = { bookId, units, u: Math.max(0, Math.min(units.length - 1, ui)), k: 0, cards: null };
+  const u = units[NC.u], sn = subj(book.subject || '').replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths');
+  const head = `<div class="nc-top"><button class="backbtn nc-back" id="back" aria-label="${Z('Back', '返回')}">${ICON.back}</button><span class="nc-ic" aria-hidden="true">${subjectArt(book.subject, 34)}</span><span class="nc-tt"><b data-raw>${esc(shortTitle(u.title, true))}</b><small>${Z(`${sn} notes`, `${sn} 筆記`)}${units.length > 1 ? Z(` · chapter ${NC.u + 1} of ${units.length}`, ` · 第 ${NC.u + 1}／${units.length} 章`) : ''}</small></span><button class="nc-more" id="ncPrint" aria-label="${Z('Print the notes', '列印筆記')}" title="${Z('Print', '列印')}"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg></button></div>`;
+  $app.innerHTML = `<main class="nc" data-view="notes">${head}<div class="nc-dots" id="ncDots"></div><div class="nc-stage" id="ncStage"><div class="nc-card nc-wait"><span class="nc-wb" aria-hidden="true">${buddySVG('think', 64)}</span><b>${Z('Writing your notes…', '正在寫筆記…')}</b><small>${Z('From your textbook. The first time takes about 20–40 seconds.', '根據你的課本。第一次大約需要 20–40 秒。')}</small><div class="spinner small" aria-hidden="true"></div></div><div class="wslot" id="nwaitc" hidden></div></div><div class="nc-foot" id="ncFoot"></div></main>`;
+  document.getElementById('back').onclick = () => leaveTo(bookId);
+  document.getElementById('ncPrint').onclick = async () => { await renderNotesFull(bookId); setTimeout(() => window.print(), 600); };
+  const stopWait = mountWaitCards(document.getElementById('nwaitc'), book, units);
+  let n; try { n = await getNotes(book, u); } catch (e) {
+    stopWait(); if (view !== myView) return;
+    document.getElementById('ncStage').innerHTML = `<div class="nc-card nc-wait"><span class="nc-wb" aria-hidden="true">${buddySVG('sad', 64)}</span><b>${Z('These notes didn’t load', '筆記未能載入')}</b><small>${esc(notesError(e))}</small><button class="btn" id="ncRetry">${Z('Try again', '再試一次')}</button></div>`;
+    document.getElementById('ncRetry').onclick = () => renderNotes(bookId, NC.u); return;
+  }
+  stopWait(); if (view !== myView) return;
+  const md = (t) => tutorMd(String(t)).replace(/^<p>|<\/p>$/g, '');
+  const split = (p) => { p = String(p).trim(); let m = p.match(/^\*\*(.+?)\*\*\s*[:：]?\s*(.*)$/s); if (m) return [m[1].replace(/[:：]\s*$/, ''), m[2]];
+    m = p.match(/^([^:：.。]{2,48})[:：]\s*(.+)$/); if (m && m[1].trim().split(/\s+/).length <= 7) return [m[1].trim(), m[2]]; return ['', p]; };
+  const point = (p) => { const [b, t] = split(p);
+    if (/^(example|e\.g\.|例子|例如)/i.test(b)) return `<div class="nc-ex"><small>${Z('Example', '例子')}</small>${md(t)}</div>`;
+    return `<div class="nc-pt">${b ? `<b>${md(b)}</b>` : ''}${t ? `<span>${md(t)}</span>` : ''}</div>`; };
+  const cards = [];
+  (n.sections || []).forEach((sec, i) => cards.push(`<div class="nc-card"><h2 class="nc-h"><i>${i + 1}</i><span data-raw>${esc(sec.heading)}</span></h2>
+    ${(sec.steps || []).length >= 2 ? `<ol class="nc-steps">${sec.steps.map((x) => `<li data-raw>${esc(x)}</li>`).join('')}</ol>` : ''}
+    <div class="nc-pts" data-raw>${(sec.points || []).map(point).join('')}</div></div>`));
+  if ((n.key_terms || []).length) cards.push(`<div class="nc-card"><h2 class="nc-h"><i>${mi('books', 16)}</i><span>${Z('Key words', '關鍵詞')}</span></h2><div class="nc-kw" data-raw>${n.key_terms.map((k) => `<div><b>${esc(k.term)}</b><span>${esc(k.meaning)}</span></div>`).join('')}</div></div>`);
+  if ((n.formulas || []).length) cards.push(`<div class="nc-card"><h2 class="nc-h"><i>${mi('paper', 16)}</i><span>${Z('Formulas', '公式')}</span></h2><div class="nc-fm" data-raw>${n.formulas.map((f) => `<div><b>${md(f.formula)}</b><span>${md(f.meaning)}</span></div>`).join('')}</div></div>`);
+  cards.push(`<div class="nc-card nc-end"><span class="nc-wb" aria-hidden="true">${buddySVG('done', 60)}</span><h2 class="nc-h nc-h2">${Z(`Remember these ${Math.max(1, (n.remember || []).length)} things`, '記住這幾點')}</h2><div class="nc-rm" data-raw>${(n.remember || []).map((r) => `<div><i aria-hidden="true">✓</i><span>${md(r)}</span></div>`).join('')}</div></div>`);
+  NC.cards = cards;
+  const draw = () => {
+    const k = NC.k, last = k === cards.length - 1;
+    document.getElementById('ncDots').innerHTML = cards.map((_, i) => `<i class="${i <= k ? 'on' : ''}"></i>`).join('');
+    const st = document.getElementById('ncStage'); st.innerHTML = cards[k]; st.scrollTop = 0;
+    const nxU = NC.u < units.length - 1 ? units[NC.u + 1] : null;
+    document.getElementById('ncFoot').innerHTML = last
+      ? `<button class="btn" id="ncCheck">${mi('target', 18)} ${Z('Quick check', '快速檢查')} →</button><div class="nc-row2"><button class="btn ghost" id="ncAgain">${Z('Read again', '再看一次')}</button>${nxU ? `<button class="btn ghost" id="ncNextU">${Z('Next chapter', '下一章')} ›</button>` : ''}</div>`
+      : `<div class="nc-row2">${k ? `<button class="btn ghost" id="ncPrev">← ${Z('Back', '上一張')}</button>` : ''}<button class="btn" id="ncNext">${Z('Next', '下一張')} →</button></div>`;
+    const on = (id, f) => { const b = document.getElementById(id); if (b) b.onclick = f; };
+    on('ncPrev', () => { NC.k--; draw(); }); on('ncNext', () => { NC.k++; draw(); });
+    on('ncAgain', () => { NC.k = 0; draw(); }); on('ncNextU', () => renderNotes(bookId, NC.u + 1));
+    on('ncCheck', () => startCheck(book, [u]));
+  };
+  draw();
+  // swipe left / right between cards
+  { const stg = document.getElementById('ncStage'); let x0 = null, y0 = null;
+    stg.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+    stg.addEventListener('touchend', (e) => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+      if (Math.abs(dx) > 60 && Math.abs(dx) > 1.5 * Math.abs(dy)) { if (dx < 0 && NC.k < cards.length - 1) { NC.k++; draw(); } else if (dx > 0 && NC.k > 0) { NC.k--; draw(); } } }, { passive: true }); }
+}
 let C = null; // the flashcard session
 async function renderCards(bookId, only) {
   const book = (await getBooks()).find((b) => b.id === bookId);
