@@ -8214,11 +8214,35 @@ async function renderNotes(bookId, ui = 0) {
   if ((n.key_terms || []).length) cards.push(`<div class="nc-card"><h2 class="nc-h"><i>${mi('books', 16)}</i><span>${Z('Key words', '關鍵詞')}</span></h2><div class="nc-kw" data-raw>${n.key_terms.map((k) => `<div><b>${esc(k.term)}</b><span>${esc(cap(k.meaning))}</span></div>`).join('')}</div></div>`);
   if ((n.formulas || []).length) cards.push(`<div class="nc-card"><h2 class="nc-h"><i>${mi('paper', 16)}</i><span>${Z('Formulas', '公式')}</span></h2><div class="nc-fm" data-raw>${n.formulas.map((f) => `<div><b>${md(f.formula)}</b><span>${md(f.meaning)}</span></div>`).join('')}</div></div>`);
   cards.push(`<div class="nc-card nc-end"><span class="nc-wb" aria-hidden="true">${buddySVG('done', 60)}</span><h2 class="nc-h nc-h2">${Z(`Remember these ${Math.max(1, (n.remember || []).length)} things`, '記住這幾點')}</h2><div class="nc-rm" data-raw>${(n.remember || []).map((r) => `<div><i aria-hidden="true">✓</i><span>${md(r)}</span></div>`).join('')}</div></div>`);
-  NC.cards = cards;
+  NC.cards = cards; // print uses these whole
+  // 17 Dec 2026 (Alicia: "if it's too tall, split into part 1 and part 2"): a topic card taller than the screen
+  // becomes Part 1, Part 2… so nothing hides behind the buttons and there's never a scroll inside a card.
+  const shown = (() => {
+    const st = document.getElementById('ncStage'), ft = document.getElementById('ncFoot');
+    ft.innerHTML = `<div class="nc-row2"><button class="btn ghost">x</button><button class="btn">x</button></div>`;
+    const room = innerHeight - st.getBoundingClientRect().top - ft.offsetHeight - 34; // 22px kept for the "Part 1 of 2" line
+    const tall = (html) => { st.innerHTML = html; return st.firstElementChild.offsetHeight > room; };
+    const out = [];
+    cards.forEach((html) => {
+      if (room < 200 || !tall(html)) { out.push(html); return; }
+      const t = document.createElement('template'); t.innerHTML = html.trim();
+      const card = t.content.firstElementChild, pts = card.querySelector('.nc-pts');
+      if (!pts || pts.children.length < 2) { out.push(html); return; }
+      const head = card.querySelector('.nc-h').outerHTML, steps = card.querySelector('.nc-steps')?.outerHTML || '';
+      const items = [...pts.children].map((x) => x.outerHTML), parts = [];
+      let cur = [], first = true;
+      const make = (list, withSteps) => `<div class="nc-card">${head}${withSteps ? steps : ''}<div class="nc-pts" data-raw>${list.join('')}</div></div>`;
+      items.forEach((it) => {
+        if (cur.length && tall(make([...cur, it], first))) { parts.push(make(cur, first)); cur = []; first = false; }
+        cur.push(it); });
+      if (cur.length) parts.push(make(cur, first));
+      parts.forEach((ph, i) => out.push(parts.length < 2 ? ph : ph.replace(/(<h2 class="nc-h">[\s\S]*?<span data-raw[^>]*>[\s\S]*?)<\/span>/, `$1<small class="nc-part">${Z(`Part ${i + 1} of ${parts.length}`, `第${i + 1}部分（共${parts.length}部分）`)}</small></span>`)));
+    });
+    return out; })();
   const draw = () => {
-    const k = NC.k, last = k === cards.length - 1;
-    document.getElementById('ncDots').innerHTML = cards.map((_, i) => `<i class="${i <= k ? 'on' : ''}"></i>`).join('');
-    const st = document.getElementById('ncStage'); st.innerHTML = cards[k]; st.scrollTop = 0;
+    const k = NC.k, last = k === shown.length - 1;
+    document.getElementById('ncDots').innerHTML = shown.map((_, i) => `<i class="${i <= k ? 'on' : ''}"></i>`).join('');
+    const st = document.getElementById('ncStage'); st.innerHTML = shown[k]; st.scrollTop = 0;
     const nxU = NC.u < units.length - 1 ? units[NC.u + 1] : null;
     document.getElementById('ncFoot').innerHTML = last
       ? `<button class="btn" id="ncCheck">${mi('target', 18)} ${Z('Quick check', '快速檢查')} →</button><div class="nc-row2"><button class="btn ghost" id="ncAgain">${Z('Read again', '再看一次')}</button>${nxU ? `<button class="btn ghost" id="ncNextU">${Z('Next chapter', '下一章')} ›</button>` : ''}</div>`
@@ -8233,7 +8257,7 @@ async function renderNotes(bookId, ui = 0) {
   { const stg = document.getElementById('ncStage'); let x0 = null, y0 = null;
     stg.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
     stg.addEventListener('touchend', (e) => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
-      if (Math.abs(dx) > 60 && Math.abs(dx) > 1.5 * Math.abs(dy)) { if (dx < 0 && NC.k < cards.length - 1) { NC.k++; draw(); } else if (dx > 0 && NC.k > 0) { NC.k--; draw(); } } }, { passive: true }); }
+      if (Math.abs(dx) > 60 && Math.abs(dx) > 1.5 * Math.abs(dy)) { if (dx < 0 && NC.k < shown.length - 1) { NC.k++; draw(); } else if (dx > 0 && NC.k > 0) { NC.k--; draw(); } } }, { passive: true }); }
 }
 let C = null; // the flashcard session
 async function renderCards(bookId, only) {
