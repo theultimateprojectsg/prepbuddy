@@ -9,7 +9,7 @@ import { initLang, setLang, watch, LANG, LOCALE, setTranslator } from './i18n.js
 import { startVoice, voiceSupported } from './voice.js';
 import { logoSVG, buddySVG, buddyFace, buddyFire } from './buddy.js';
 import { PRIVACY, PRIVACY_UPDATED } from './privacy.js';
-import { menuIcon, subjectIcon, subjectTile, subjectColour, actionIcon, actionTile, subjectName } from './icons.js';
+import { menuIcon, subjectIcon, subjectArt, subjectTile, subjectColour, actionIcon, actionTile, subjectName } from './icons.js';
 const subj = (s) => subjectName(s, LANG);
 
 /* ---------- settings ---------- */
@@ -4912,7 +4912,7 @@ ${nxt}
       // 15 Dec 2026 (Alicia): one compact row — subject, its bar, the % at the end
       // 16 Dec 2026 (Alicia: "looks so plain… so sad"): the subject's icon tile, its name and %, and Buddy walking along the bar like the test card
       const col = subjectColour(b.subject, b.title);
-      const head = `<div class="sm13-h"><span class="sm13-ic" style="background:${col}" aria-hidden="true">${subjectIcon(b.subject, 24, null, b.title)}</span><span class="sm13-m"><span class="sm13-r"><b class="sm13-n" data-raw>${esc(sn)}</b><b class="sm11-pc">${B.pct}%</b></span><span class="sm13-track" title="${Z(`${B.n} chapters`, `${B.n} 章`)}"><i class="tc8-bar sm11-bar"><b style="width:${B.pct}%;background:${ragColour(B.pct)}"></b></i><span class="tc12-bud" style="--p:${B.pct}" aria-hidden="true">${buddySVG(B.pct >= 100 ? 'done' : 'happy', 26)}</span></span></span>${b.units.length > 1 ? `<button class="sm11-gear" data-clspick="${esc(b.id)}" aria-label="${Z('Which chapter is your class on?', '班上現在教哪一章？')}" title="${Z('Which chapter is your class on?', '班上現在教哪一章？')}">${menuIcon('settings', false, 18)}</button>` : ''}</div>`;
+      const head = `<div class="sm13-h"><span class="sm13-ic" aria-hidden="true">${subjectArt(b.subject, 48)}</span><span class="sm13-m"><span class="sm13-r"><b class="sm13-n" data-raw>${esc(sn)}</b><b class="sm11-pc">${B.pct}%</b></span><span class="sm13-track" title="${Z(`${B.n} chapters`, `${B.n} 章`)}"><i class="tc8-bar sm11-bar"><b style="width:${B.pct}%;background:${ragColour(B.pct)}"></b></i><span class="tc12-bud" style="--p:${B.pct}" aria-hidden="true">${buddySVG(B.pct >= 100 ? 'done' : 'happy', 26)}</span></span></span>${b.units.length > 1 ? `<button class="sm11-gear" data-clspick="${esc(b.id)}" aria-label="${Z('Which chapter is your class on?', '班上現在教哪一章？')}" title="${Z('Which chapter is your class on?', '班上現在教哪一章？')}">${menuIcon('settings', false, 18)}</button>` : ''}</div>`;
       if (!B.best) return `<div class="sm6-bk">${head}<small class="sm6-next">${Z('Everything that can move today has moved. 🎉', '今天能進步的都完成了 🎉')}</small></div>`;
       const KN = { learn: ['📖', Z('Lesson', '課堂')], practise: ['✏️', Z('Practice', '練習')], test: ['📝', Z('Chapter test', '章節測驗')], mistakes: ['🔧', Z('Fix mistakes', '改正錯題')], mixed: ['🏆', Z('Mock exam', '模擬考試')], check: ['⚡', Z('Quick check', '快速檢查')], review: ['🔁', Z('Review', '溫習')] }[B.best.step.kind] || ['✏️', Z('Practice', '練習')]; if (B.best.step.extra && B.best.step.kind === 'practise') KN[1] = Z('Extra practice', '額外練習');
       let mins = 12, ms = 1; try { const x = task({ b, c: B.best.c, st: B.best.step }); mins = jobMin(x); ms = maxStars(x); } catch (e) {}
