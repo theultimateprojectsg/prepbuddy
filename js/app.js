@@ -7320,7 +7320,7 @@ function pbfFrame(dlg) {
   dlg.classList.add('pbf');
 }
 function initPopFrame() {
-  const run = () => document.querySelectorAll('.cdlg').forEach((d) => { try { pbfFrame(d); } catch (e) {} });
+  const run = () => { document.querySelectorAll('.cdlg').forEach((d) => { try { pbfFrame(d); } catch (e) {} }); try { navSync(); } catch (e) {} };
   new MutationObserver(() => requestAnimationFrame(run)).observe(document.body, { childList: true, subtree: true });
 }
 initPopFrame();
@@ -7336,9 +7336,11 @@ function navToggle(nav) {
 }
 function navSync() {
   const nav = document.getElementById('tabs'), t = document.getElementById('navTog'); if (!nav || !t) return;
-  const shown = !!document.body.dataset.tab && nav.style.display !== 'none';
-  t.hidden = !shown;
-  const off = shown && !!local.navHid; document.body.classList.toggle('nav-off', off);
+  const shown = !!document.body.dataset.tab && nav.style.display !== 'none' && getComputedStyle(nav).display !== 'none' && (nav.offsetHeight > 0 || document.body.classList.contains('nav-off')); // 16 Dec: no tab where the menu itself is hidden (lessons, sets)
+  const off = shown && !!local.navHid, key = `${shown ? 1 : 0}${off ? 1 : 0}${LANG}`;
+  if (t.dataset.k === key) return; // nothing changed: touch nothing (this runs on every screen change)
+  t.dataset.k = key; t.hidden = !shown;
+  document.body.classList.toggle('nav-off', off);
   if (nav.offsetHeight) document.documentElement.style.setProperty('--tabsH', nav.offsetHeight + 'px');
   t.setAttribute('aria-label', off ? (LANG === 'zh' ? '顯示選單' : 'Show the menu') : (LANG === 'zh' ? '收起選單' : 'Hide the menu'));
   t.setAttribute('aria-expanded', String(!off));
