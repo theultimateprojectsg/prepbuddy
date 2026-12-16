@@ -4958,7 +4958,7 @@ ${nxt}
   { const pl = document.getElementById('tdPlus'); if (pl) pl.onclick = (e) => { e.stopPropagation(); // 15 Dec 2026 (Philip): a choice of two tiles, never a text menu
       const w = document.createElement('div'); w.className = 'cdlg-wrap';
       w.innerHTML = `<div class="cdlg un3 add9" role="dialog" aria-modal="true" aria-labelledby="add9t"><div class="add9-h"><b id="add9t">${Z('What’s coming up?', '有甚麼測驗？')}</b><button class="un-x" aria-label="${Z('Close', '關閉')}">✕</button></div>
-        <div class="add9-tiles"><button class="add9-tile" data-add9="t"><span aria-hidden="true">📝</span><b>${Z('Test or exam', '測驗或考試')}</b><small>${Z('Quiz, unit test, term exam', '小測、單元測驗、考試')}</small></button><button class="add9-tile" data-add9="d"><span aria-hidden="true">✍️</span><b>${Z('Dictation', '默書')}</b><small>${Z('Spelling or 默書 list', '英文串字或默書')}</small></button></div></div>`;
+        <div class="add9-tiles"><button class="add9-tile" data-add9="t"><span aria-hidden="true">${actionTile('test', 56)}</span><b>${Z('Test or exam', '測驗或考試')}</b><small>${Z('Quiz, unit test, term exam', '小測、單元測驗、考試')}</small></button><button class="add9-tile" data-add9="d"><span aria-hidden="true">${actionTile('dictation', 56)}</span><b>${Z('Dictation', '默書')}</b><small>${Z('Spelling or 默書 list', '英文串字或默書')}</small></button></div></div>`;
       document.body.appendChild(w); const close = () => w.remove(); w.onclick = (ev) => { if (ev.target === w) close(); }; w.querySelector('.un-x').onclick = close;
       w.querySelector('[data-add9="t"]').onclick = () => { close(); testDialog(); }; w.querySelector('[data-add9="d"]').onclick = () => { close(); if (allow('sched')) testWizard('dict'); }; }; }
   { const a = document.getElementById('glAddTest'); if (a) a.onclick = () => testDialog(); }
@@ -7310,10 +7310,10 @@ function pbfFrame(dlg) {
   const words = /^(close|cancel|not now|got it|done|ok|關閉|取消|知道了|完成|稍後)$/i;
   const shut = xs[0] || [...dlg.querySelectorAll('button')].find((b) => words.test(b.textContent.trim())) || (dlg.classList.contains('cfm2') ? dlg.querySelector('button') : null); // a "Leave?" pop-up: ✕ = stay
   xs.forEach((x) => { x.style.display = 'none'; });
-  if (tEl) { tEl.classList.add('pbf-hid'); const hd = tEl.closest('header, .gl-dh, .qp-h'); if (hd && !hd.textContent.replace(tEl.textContent, '').trim()) hd.classList.add('pbf-hid'); }
+  if (tEl) { tEl.classList.add('pbf-hid'); const hd = tEl.closest('header, .gl-dh, .qp-h, .add9-h'); if (hd && !hd.textContent.replace(tEl.textContent, '').trim()) hd.classList.add('pbf-hid'); }
   dlg.querySelectorAll('h2, h3, .tw-q, header b, .qp-h b').forEach((h) => { if (h !== tEl && h.textContent.replace(/^[^\p{L}\p{N}]+/u, '').trim() === title) h.classList.add('pbf-hid'); });
   const cs = getComputedStyle(dlg), band = document.createElement('div'); band.className = 'pbf-band';
-  band.style.margin = `-${cs.paddingTop} -${cs.paddingRight} 12px -${cs.paddingLeft}`;
+  band.style.setProperty('margin', `-${cs.paddingTop} -${cs.paddingRight} 12px -${cs.paddingLeft}`, 'important'); band.style.setProperty('width', 'auto', 'important');
   band.innerHTML = `<span class="pbf-ic" aria-hidden="true">${mi(icon, 22)}</span><b class="pbf-t" data-raw>${esc(title)}</b>${shut ? `<button type="button" class="pbf-x" aria-label="${LANG === 'zh' ? '關閉' : 'Close'}">✕</button>` : ''}`;
   dlg.insertBefore(band, dlg.firstChild);
   const bx = band.querySelector('.pbf-x'); if (bx) bx.onclick = () => shut.click();
@@ -11937,7 +11937,7 @@ async function testWizard(mode = 'test') {
       const subjLab = b ? (b.subject ? subj(b.subject) : shortTitle(b.title)) : st.kind === 'dict' ? PT('Dictation', '默書') : (st.sname || '');
       body = `<h2 class="tw-q">${PT('All set?', '準備好了嗎？')}</h2><p class="tw-sub">${st.kind === 'dict' ? PT('Next, add the words.', '下一步：加入詞語。') : PT('Buddy will plan practice up to test day.', 'Buddy 會安排練習，直到測驗日。')}</p>
         <div class="tw-card"><div class="tw-days${dLeft != null && dLeft <= 7 ? ' soon' : ''}"><b>${dLeft === 0 ? PT('Today', '今天') : dLeft}</b>${dLeft ? `<span>${PT(dLeft === 1 ? 'day' : 'days', '日')}</span>` : ''}</div>
-          <div class="tw-cm"><label class="tw-nm"><input id="twName" maxlength="60" value="${esc(st.name)}" aria-label="${PT('Test name', '測驗名稱')}" placeholder="${PT('Name it', '輸入名稱')}"><span aria-hidden="true">✎</span></label>
+          <div class="tw-cm"><label class="tw-nm"><input id="twName" maxlength="60" value="${esc(st.name)}" aria-label="${PT('Test name', '測驗名稱')}" placeholder="${PT('Name it', '輸入名稱')}"><span aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5l4 4L8.5 19.5 4 20l.5-4.5z"/></svg></span></label>
             <small>${esc(fs)}</small><div class="tw-chips">${subjLab ? `<span data-raw>${esc(subjLab)}</span>` : ''}${b ? `<span>${esc(chLab)}</span>` : ''}</div></div></div>
         <p class="tw-err" id="twErr" hidden></p>`;
     }
