@@ -7535,6 +7535,8 @@ main:is([data-view="practice"],[data-view="settings"]) .pr-q .qtile .atile.atile
 .pbf-hid{display:none!important}
 .pbf-subj{display:inline-flex;align-items:center;gap:8px;min-width:0}.pbf-subj svg{display:block;flex:none}.pbf-subj b{font:800 15px var(--ui);color:var(--ink)}
 .cdlg.pbf .tw-x{display:none!important}.cdlg.pbf .tw-top{min-height:0}
+/* 16 Dec 2026 (Alicia: "I can scroll way past"): with the menu hidden, drop the space kept for it */
+@media (max-width:1023px){body[data-tab].nav-off .app{padding-bottom:calc(10px + env(safe-area-inset-bottom))!important}}
 </style>
 </head>
 <body>
