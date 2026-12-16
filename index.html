@@ -7218,6 +7218,19 @@ body.bt2-lock{overflow:hidden}
 .hw5-d{font:500 13.5px/1.4 var(--ui);color:#5A4A2A}
 @media (max-width:380px){.hw5-go,.hw5-up{font-size:14px;padding:0 8px;gap:4px}}
 .bt2-ask{margin:12px 0 0;padding-top:10px;border-top:1px dashed #EAD9AE;font:800 15px var(--ui);color:#8A6400}
+/* 16 Dec 2026: Buddy talks, emoji pictures, the question's diagram */
+.bt2-bud.talk svg{animation:bt2talk .42s ease-in-out infinite alternate}
+.bt2-bud.happy:not(.talk) svg,.bt2-bud.smile:not(.talk) svg{animation:bt2float 3s ease-in-out infinite}
+@keyframes bt2talk{from{transform:scale(1,1) translateY(0)}to{transform:scale(1.04,.96) translateY(3px)}}
+@keyframes bt2float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.bt2-emo{display:flex;justify-content:center;gap:10px;font-size:40px;line-height:1.1;margin:0 0 10px}
+.bt2-emo span{display:inline-block;animation:bt2emo .5s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes bt2emo{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
+.bt2-fig{all:unset;cursor:zoom-in;flex:none;max-width:100%;background:#fff;border:1.5px solid #F0DFB4;border-radius:14px;padding:6px;box-sizing:border-box}
+.bt2-fig .bt2-figi{margin:0}.bt2-fig img,.bt2-fig svg{display:block;max-height:110px;max-width:100%;width:auto;margin:0 auto}
+.bt2-fig.big{cursor:zoom-out}.bt2-fig.big img,.bt2-fig.big svg{max-height:60dvh}
+@media (prefers-reduced-motion:reduce){.bt2-bud.talk svg,.bt2-bud svg,.bt2-emo span{animation:none!important}}
+.bt2-stage{justify-content:safe center!important}.bt2-stage.hasfig{gap:10px}.bt2-stage.hasfig .bt2-bud svg{width:84px;height:84px}.bt2-stage.hasfig .bt2-emo{font-size:32px;margin-bottom:6px}.bt2-stage.hasfig .bt2-fig img,.bt2-stage.hasfig .bt2-fig svg{max-height:90px}
 </style>
 </head>
 <body>

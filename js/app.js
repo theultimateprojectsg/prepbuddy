@@ -13265,11 +13265,12 @@ function wrongAnswer(q) {
 // 15 Dec 2026 (Alicia: "not a chat box"): Buddy's reply is a tutor's turn: the key idea, a picture of it, where it went
 // wrong, then a tap-to-answer check. Replies come back as labelled lines (api/explain.js, turn: true); plain text still shows.
 function parseTurn(t) { const o = {}; let cur = null;
-  for (const line of String(t || '').replace(/\r/g, '').split('\n')) { const m = /^\s*\**(KEY|PICTURE|STEPS|WHY|CHECK|RIGHT|WRONG|TRY)\**\s*[:：]\s*(.*)$/i.exec(line);
+  for (const line of String(t || '').replace(/\r/g, '').split('\n')) { const m = /^\s*\**(KEY|PICTURE|STEPS|WHY|CHECK|RIGHT|WRONG|TRY|EMOJI)\**\s*[:：]\s*(.*)$/i.exec(line);
     if (m) { cur = m[1].toUpperCase(); o[cur] = m[2].trim(); } else if (cur && line.trim()) o[cur] += '\n' + line; }
   // the check is the question alone (an A-D list written into it would repeat the two buttons); answers lose any letter
   if (o.CHECK && o.RIGHT && o.WRONG) o.CHECK = o.CHECK.split('\n').filter((l) => !/^\s*(?:\(?[A-Da-d][.)：:]|[-•])\s+/.test(l)).join('\n').trim();
   for (const k of ['RIGHT', 'WRONG']) if (o[k]) o[k] = o[k].replace(/^\s*\(?[A-Da-d][.)：:]\s+/, '').trim();
+  if (o.EMOJI) { const em = String(o.EMOJI).match(/\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*|[➜→+=]/gu); o.EMOJI = em ? em.slice(0, 6).join(' ') : ''; }
   return o.KEY ? o : null; }
 // the same reply as plain text (saved chats, history shown elsewhere)
 const turnPlain = (t) => { const o = parseTurn(t); if (!o) return t; return [o.KEY, o.PICTURE, o.STEPS, o.WHY, o.TRY, o.CHECK].filter(Boolean).join('\n'); };
@@ -13294,7 +13295,7 @@ function buddyTalk(q, opts = {}) {
   document.querySelectorAll('.bt2-wrap').forEach((x) => x.remove());
   const before = S.phase !== 'revealed', wrong = !before && wrongAnswer(q);
   const w = document.createElement('div'); w.className = 'bt2-wrap'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', 'Buddy');
-  let segs = [], si = 0, cur = null;
+  let segs = [], si = 0, cur = null; const fig = figHTML(q, 'bt2-figi');
   const plain = (t) => { const d = document.createElement('div'); d.innerHTML = tutorMd(t); return d.textContent.trim(); };
   const starters = before ? [['mean', PT('What is it asking?', '題目問甚麼？')], ['words', PT('Explain the key words', '解釋關鍵字')], ['hint', PT('Give me a hint', '給我提示')]]
     : [...(wrong ? [['why', PT('Why was mine wrong?', '為甚麼我錯了？')]] : []), ['simple', PT('Explain it another way', '換個方法解釋')], ['steps', PT('Step by step', '一步一步')], ...(wrong ? [] : [['example', PT('Another example', '再舉個例子')]])];
@@ -13307,8 +13308,11 @@ function buddyTalk(q, opts = {}) {
   if (readAloudOn()) { try { const a = ttsPlayer(); a.muted = true; a.src = 'data:audio/mp3;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4Ljc2LjEwMAAAAAAAAAAAAAAA//tQxAADB8AhSmxhIIEVCSiJrDCQBTcu3UrAIwUdkRgQbFAZC1CQEwTJ9mjRvBA4UOLD8nKVOWfh+UlK3z/177OXrfOdKl7pyn3Xf//WreyTRUoAWgBgkOAGbZHBgG1OF6zM82DWbZaUmMBptgQhGjsyYqc9ae9XFz280948NMBWInljyzsNRFLPWdnZGWrddDsjK1unuSrVN9jJsK8KuQtQCtMBjCEtImISdNKJOopIpBFpNSMbIHCSRpRR5iakjTiyzLhchUUBwCgyKiweBv/7UsQbg8isVNoMPMjAAAA0gAAABEVFGmgqK////9bP/6XCykxBTUUzLjEwMKqqqqqqqqqqqqqq'; const pp = a.play(); if (pp) pp.then(() => { a.pause(); a.muted = false; }).catch(() => { a.muted = false; }); } catch (e) {} }
   const draw = (o) => { cur = o;
     const dots = o.dots ? `<div class="bt2-dots">${Array.from({ length: o.dots[1] }, (_, i) => `<i class="${i <= o.dots[0] ? 'on' : ''}"></i>`).join('')}</div>` : '';
-    w.querySelector('.bt2-stage').innerHTML = `<div class="bt2-bud ${o.mood || 'happy'}">${buddySVG(o.mood || 'happy', 128)}</div>
-      <div class="bt2-say ${o.busy ? 'busy' : ''}">${o.busy ? `<span class="dots"><i></i><i></i><i></i></span>` : ''}${o.label ? `<small>${o.label}</small>` : ''}<div>${o.html}</div></div>${dots}`;
+    // 16 Dec 2026 (Alicia: pictures or animation): Buddy moves while he talks, a big emoji picture of the idea, and the question's own diagram
+    w.querySelector('.bt2-stage').innerHTML = `<div class="bt2-bud ${o.mood || 'happy'}${o.speak && readAloudOn() && !o.busy ? ' talk' : ''}">${buddySVG(o.mood || 'happy', 128)}</div>
+      <div class="bt2-say ${o.busy ? 'busy' : ''}">${o.busy ? `<span class="dots"><i></i><i></i><i></i></span>` : ''}${o.label ? `<small>${o.label}</small>` : ''}${o.emo ? `<div class="bt2-emo" aria-hidden="true">${esc(o.emo).split(' ').map((e, i) => `<span style="animation-delay:${i * 0.15}s">${e}</span>`).join('')}</div>` : ''}<div>${o.html}</div></div>${dots}${fig && !o.busy ? `<button class="bt2-fig" aria-label="${PT('See the picture from the question', '看題目的圖')}">${fig}</button>` : ''}`;
+    { const bd = w.querySelector('.bt2-bud.talk'); if (bd) { clearTimeout(w._talk); w._talk = setTimeout(() => bd.classList.remove('talk'), Math.min(9000, 900 + plain(o.speak).split(/\s+/).length * 330)); } }
+    { const fb = w.querySelector('.bt2-fig'); w.querySelector('.bt2-stage').classList.toggle('hasfig', !!fb); if (fb) fb.onclick = () => fb.classList.toggle('big'); }
     w.querySelector('.bt2-rep').innerHTML = (o.btns || []).map((b, i) => `<button class="bt2-b ${b.cls || ''}" data-i="${i}">${b.html}</button>`).join('');
     w.querySelectorAll('.bt2-rep [data-i]').forEach((el) => (el.onclick = () => { const b = o.btns[+el.dataset.i]; if (b && b.run) b.run(); }));
     if (o.speak) say(o.speak); };
@@ -13322,17 +13326,17 @@ function buddyTalk(q, opts = {}) {
         if (cur && cur.picked) return; if (c.msgs.length) c.msgs[c.msgs.length - 1].pick = v; sfx(v === 'r' ? 'right' : 'wrong');
         if (v === 'r') draw({ mood: 'done', picked: 1, html: PT('Yes! You’ve got it. 🎉', '答對了！你明白了 🎉'), speak: PT('Yes! You’ve got it.', '答對了！'), dots, btns: [{ html: PT('Back to the question', '返回題目'), run: finish }, { html: PT('Explain a bit more', '再解釋多一點'), cls: 'ghost', run: () => ask(ASK.example, 'example') }] });
         else draw({ mood: 'think', picked: 1, html: `${PT('Not quite. It’s', '差一點，答案是')} <b>${tutorMd(g.right)}</b>`, speak: `${PT('Not quite. It’s', '差一點，答案是')} ${plain(g.right)}`, dots, btns: [{ html: PT('Explain it another way', '換個方法解釋'), run: () => ask(ASK.more, 'more') }, { html: PT('Ok, I see', '明白了'), cls: 'ghost', run: finish }] }); } })) }); }
-    if (g.kind === 'tricky') return draw({ mood: 'happy', html: `${tutorMd(g.text)}<p class="bt2-ask">${PT('Which bit is tricky?', '哪部分不明白？')}</p>`, speak: `${g.text} ${PT('Which bit is tricky?', '哪部分不明白？')}`, dots,
+    if (g.kind === 'tricky') return draw({ mood: 'happy', emo: g.emo, html: `${tutorMd(g.text)}<p class="bt2-ask">${PT('Which bit is tricky?', '哪部分不明白？')}</p>`, speak: `${g.text} ${PT('Which bit is tricky?', '哪部分不明白？')}`, dots,
       btns: [{ html: PT('A word I don’t know', '有字不明白'), run: () => ask(ASK.words, 'words') }, { html: PT('How do I start?', '怎樣開始？'), run: () => ask(ASK.start, 'start') }, { html: PT('Give me a hint', '給我提示'), run: () => ask(ASK.hint, 'hint') }, { html: PT('I get it, let me try', '明白了，我試試'), cls: 'ghost', run: close }] });
     if (g.kind === 'try') return draw({ mood: 'happy', label: PT('Think about it', '想一想'), html: tutorMd(g.text), speak: g.text, dots, btns: [{ html: PT('Let me try', '我試試'), run: close }, { html: PT('Still stuck', '還是不會'), cls: 'ghost', run: () => ask(ASK.hint, 'hint') }] });
-    draw({ mood: g.mood || 'happy', label: g.label || '', html: tutorMd(g.text), speak: g.text, dots,
+    draw({ mood: g.mood || 'happy', emo: g.emo, label: g.label || '', html: tutorMd(g.text), speak: g.text, dots,
       btns: last ? [{ html: PT('I get it now', '我明白了'), run: finish }, { html: PT('Still confused', '還是不明白'), cls: 'ghost', run: () => ask(ASK.more, 'more') }]
         : [{ html: PT('Go on →', '繼續 →'), run: () => { si++; showSeg(); } }, { html: PT('Still confused', '還是不明白'), cls: 'ghost', run: () => ask(ASK.more, 'more') }] }); };
   const toSegs = (reply, chip) => { const o = parseTurn(reply);
-    if (o && before && chip === 'mean') return [{ kind: 'tricky', text: o.KEY }]; // 16 Dec 2026: say what it's asking, then ask which bit is tricky
+    if (o && before && chip === 'mean') return [{ kind: 'tricky', text: o.KEY, emo: o.EMOJI }]; // 16 Dec 2026: say what it's asking, then ask which bit is tricky
     if (!o) { const parts = String(reply || '').split(/\n{2,}|(?<=[.!?。！？])\s+(?=[A-Z一-龥])/).map((x) => x.trim()).filter(Boolean), out = [];
       for (let i = 0; i < parts.length; i += 2) out.push({ kind: 'say', text: parts.slice(i, i + 2).join(' ') }); return out.length ? out : [{ kind: 'say', text: reply }]; }
-    return [{ kind: 'say', text: o.KEY }, ...(o.PICTURE ? [{ kind: 'say', text: o.PICTURE, label: PT('Picture it', '想像一下') }] : []), ...(o.STEPS ? [{ kind: 'say', text: o.STEPS, label: PT('Step by step', '一步一步') }] : []),
+    return [{ kind: 'say', text: o.KEY, emo: o.PICTURE ? '' : o.EMOJI }, ...(o.PICTURE ? [{ kind: 'say', text: o.PICTURE, emo: o.EMOJI, label: PT('Picture it', '想像一下') }] : []), ...(o.STEPS ? [{ kind: 'say', text: o.STEPS, label: PT('Step by step', '一步一步') }] : []),
       ...(o.WHY ? [{ kind: 'say', text: o.WHY, mood: 'smile', label: PT('About your answer', '關於你的答案') }] : []),
       ...(o.CHECK && o.RIGHT && o.WRONG ? [{ kind: 'check', q: o.CHECK, right: o.RIGHT, wrong: o.WRONG }] : o.CHECK ? [{ kind: 'try', text: o.CHECK }] : []), ...(o.TRY ? [{ kind: 'try', text: o.TRY }] : [])]; };
   const ask = async (text, chip) => { text = String(text || '').trim(); if (!text || c.busy) return;
