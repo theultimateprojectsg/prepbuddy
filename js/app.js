@@ -7278,6 +7278,27 @@ function rewardEditor() {
 /* ---------- tab bar ---------- */
 const TABS = [['home', 'Today', 'today'], ['books', 'Books', 'books'], ['practice', 'Practice', 'practice'], ['progress', 'Progress', 'chart'], ['settings', 'Settings', 'gear']]; // the Mistake book is a block on Practice
 let tabNow = null;
+// 16 Dec 2026 (Alicia, option A): a small tab on top of the bottom menu hides it; the tab stays at the bottom to bring it back
+function navToggle(nav) {
+  let t = document.getElementById('navTog');
+  if (!t) {
+    t = document.createElement('button'); t.id = 'navTog'; t.type = 'button'; document.body.appendChild(t);
+    t.onclick = () => { local.navHid = !local.navHid; saveLocal(); navSync(); };
+    new MutationObserver(navSync).observe(nav, { attributes: true, attributeFilter: ['style'] });
+    window.addEventListener('resize', navSync);
+  }
+  navSync();
+}
+function navSync() {
+  const nav = document.getElementById('tabs'), t = document.getElementById('navTog'); if (!nav || !t) return;
+  const shown = !!document.body.dataset.tab && nav.style.display !== 'none';
+  t.hidden = !shown;
+  const off = shown && !!local.navHid; document.body.classList.toggle('nav-off', off);
+  if (nav.offsetHeight) document.documentElement.style.setProperty('--tabsH', nav.offsetHeight + 'px');
+  t.setAttribute('aria-label', off ? (LANG === 'zh' ? '顯示選單' : 'Show the menu') : (LANG === 'zh' ? '收起選單' : 'Hide the menu'));
+  t.setAttribute('aria-expanded', String(!off));
+  t.innerHTML = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${off ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'}"/></svg>`;
+}
 function renderTabs(active = tabNow) {
   tabNow = active;
   const nav = document.getElementById('tabs');
@@ -7286,6 +7307,7 @@ function renderTabs(active = tabNow) {
   const mk = mistakeCount();
   nav.innerHTML = `<span class="brand-side">${logoSVG(30)}<span>PrepBuddy</span></span><div class="tabs-in">${TABS.map(([k, label, ic]) => `<button class="${k === active ? 'on' : ''}" data-tabgo="${k}" ${k === active ? 'aria-current="page"' : ''}>${menuIcon(k, k === active)}<span>${label}</span>${k === 'practice' && mk ? `<span class="badge">${mk > 99 ? '99+' : mk}</span>` : k === 'home' && false && local.msLeft ? `<span class="badge">${local.msLeft.n}</span>` : ''}</button>`).join('')}</div>${planId() !== 'pro' ? `<button class="side-up" id="sideUp"><span class="plan-pill ${planId()}">${PL(curPlan().name, curPlan().zh)}</span><b>${PL('Upgrade', '升級')} →</b></button>` : ''}`;
   bindStarChips(nav);
+  navToggle(nav);
   { const su = nav.querySelector('#sideUp'); if (su) su.onclick = () => go({ name: 'plans' }); }
   nav.querySelectorAll('[data-tabgo]').forEach((b) => (b.onclick = async () => {
     const q = inSession();

@@ -7504,6 +7504,18 @@ main:is([data-view="practice"],[data-view="settings"]) .pr-q .qtile .atile.atile
 .tqc.tcx .tcx-h{grid-template-columns:56px minmax(0,1fr) auto}
 .tcx-chip small{white-space:normal;overflow-wrap:anywhere}
 @media (max-width:380px){.tqc.tcx .tcx-chip{gap:7px;padding:8px}.tcx-chip .mi{width:20px;height:20px}}
+/* 16 Dec 2026 (Alicia): hide/show tab for the bottom menu (phones and tablets only) */
+#navTog{display:none}
+@media (max-width:1023px){
+  .tabs{transition:transform .25s ease}
+  body.nav-off .tabs{transform:translateY(100%)}
+  #navTog{display:grid;place-items:center;position:fixed;left:50%;bottom:var(--tabsH,64px);z-index:6;width:56px;height:22px;margin-left:-28px;padding:0;border:1px solid var(--line);border-bottom:0;border-radius:12px 12px 0 0;background:rgba(255,255,255,.96);color:#26357A;cursor:pointer;transition:bottom .25s ease}
+  #navTog[hidden]{display:none}
+  #navTog::before{content:'';position:absolute;inset:-12px -10px 0}
+  body.nav-off #navTog{bottom:0;height:calc(24px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -2px 8px rgba(30,42,90,.08)}
+  body.nav-off .helper-fab,body.nav-off .dev-fab,body.nav-off .rp-fab{translate:0 calc(var(--tabsH,64px) - 30px);transition:translate .25s ease}
+  .helper-fab,.dev-fab,.rp-fab{transition:translate .25s ease}
+}
 </style>
 </head>
 <body>
