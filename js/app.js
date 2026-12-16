@@ -1234,6 +1234,7 @@ async function stepPreview(book, c, step, testId = null) {
         return `<div class="un3-strip un4-strip"><span class="un4-l">${pill}</span><span class="un4-r"><span class="un3-st un3-tm" id="unTime">${mi('clock')} ${step.kind === 'learn' ? lessonMins(lessonSteps.length) : `~${mins}`} min</span>${starsOn() ? `<span class="un3-st">${mi('star')} 1</span>` : ''}<button class="un-x" id="unNo" aria-label="${PT('Close', '關閉')}">✕</button></span></div>`; })()}
       <div class="un3-body">
         <div class="un3-top"><div class="un3-tt">${step.kind === 'learn' ? '' : `<span class="un3-tb" aria-hidden="true">${buddySVG('happy', 42)}</span>`}<div><small class="un3-kind">${K[0]}</small><b id="un-t" data-raw>${esc(name)}</b></div></div>${step.kind === 'learn' || (step.kind === 'practise' && !step.diff) ? '' : `<span class="un3-line">${say}</span>`}</div>
+        ${step.kind !== 'review' ? '<div class="un3-path"></div>' : ''}
         ${step.kind === 'learn' ? `<div class="un3-sk ln3-sec"><small>${PT('What we’ll cover', '會學甚麼')}</small><ol class="ln3-cover" id="unCover">${lessonHeads.length ? lessonHeads.map((h) => `<li data-raw><div>${coverHTML(h)}</div></li>`).join('') : `<li class="ln3-wait"><span class="ln3-sk"><i></i><i></i><i></i></span><small>${PT('Buddy is writing the lesson…', 'Buddy 正在寫課堂…')}</small></li>`}</ol></div>
         ${(known.goals || []).length ? `<div class="un3-sk ln3-sec ln3-after"><small>${PT('After this lesson, you can', '上完這一課，你會')}</small><ul>${known.goals.map((x) => `<li data-raw><div><span>${esc(x.charAt(0).toUpperCase() + x.slice(1))}</span></div></li>`).join('')}</ul></div>` : ''}
 ` : pills}
@@ -1247,6 +1248,8 @@ async function stepPreview(book, c, step, testId = null) {
         <button class="btn" id="unGo">${step.kind === 'learn' ? PT('Start the lesson', '開始上課') : PT('Start', '開始')} →</button>
         ${step.kind === 'learn' && !(local.learned || {})[`${book.id}:${c.unit.id}`] && !(local.lessonSkip || {})[`${book.id}:${c.unit.id}`] /* 15 Dec 2026 (Alicia): skipped once and then a weak set: no second skip */ ? `<button class="btn ghost un3-skip" id="unSkip">${PT('Skip: I understood it in class', '略過：上課時已明白')}</button>` : ''}
       </div></div>`;
+    // 16 Dec 2026 (Alicia): where this step sits on the chapter's path (the finish card's path)
+    chapterPathHTML(book, c.unit.id).then((h) => { const el = box.querySelector('.un3-path'); if (el) el.innerHTML = h; }).catch(() => {});
     document.body.appendChild(box); fitUpNext(box);
     // a lesson not written yet: Buddy starts on it now, and its steps fill "What we'll cover" when ready (Start opens it sooner too)
     if (step.kind === 'learn' && !lessonHeads.length) getLesson(book, c.unit).then((l) => { const ol = box.querySelector('#unCover'); if (ol && l && l.steps) ol.innerHTML = coverSteps(l.steps, known.readFirst).map((x) => `<li data-raw><div>${coverHTML(x)}</div></li>`).join(''); const tm = box.querySelector('#unTime'); if (tm) tm.innerHTML = `${mi('clock')} ${lessonMins(l.steps.length)} min`; })
@@ -1326,7 +1329,8 @@ async function boostSession(book, c0 = null, step0 = null, plan = false, testId 
 // Resolves to minutes (0 = no limit), or null if cancelled.
 function askTime(title, detail, suggested, up = null) {
   return new Promise((resolve) => {
-    let mins = suggested, none = false;
+    let mins = suggested, none = false, pathH = ''; // 16 Dec 2026 (Alicia): the chapter's path (as on the finish card) on the test pop-up
+    if (up && up.unitId && !up.mock && up.book) chapterPathHTML(up.book, up.unitId).then((h) => { pathH = h; const el = box.querySelector('.un3-path'); if (el) el.innerHTML = h; });
     const box = document.createElement('div');
     box.className = 'cdlg-wrap';
     const draw = () => {
@@ -1338,6 +1342,7 @@ function askTime(title, detail, suggested, up = null) {
       <div class="un3-strip un3-nl">${pill}${starsOn() ? `<span class="un3-st">${mi('star')} ${up.mock ? 3 : 2}</span>` : ''}<button class="un-x" id="tm-c" aria-label="${PT('Close', '關閉')}">✕</button></div>
       <div class="un3-body">
         <div class="un3-say"><span class="un3-b" aria-hidden="true">${buddySVG('happy', 48)}</span><div class="un3-bub"><small class="un3-kind">${up.mock ? PT('Mock exam', '模擬考試') : PT('Chapter test', '章節測驗')}</small><b id="un-t" data-raw>${esc(up.name || '')}</b><span>${say}</span></div></div>
+        ${up.unitId && !up.mock ? `<div class="un3-path">${pathH}</div>` : ''}
         <div class="un3-stats">${stats.map(([v, l]) => `<div><b>${v}</b><small>${l}</small></div>`).join('')}</div>
         ${inf.gain ? `<div class="un3-gain"><div class="un3-gl"><span>${inf.this || PT('This test', '這個測驗')}</span><span>${inf.gain[0]}% → <b style="color:${ragInk(inf.gain[1])}">${PT(`up to ${inf.gain[1]}%`, `最多 ${inf.gain[1]}%`)}</b></span></div>${gainBar(inf.gain)}</div>` : inf.unlock ? `<p class="un2-unlock">🔓 ${inf.unlock}</p>` : ''}
         <div class="un3-time"><span id="tm-l">⏱️ ${PT('Time allowed', '作答時間')}</span>
@@ -1395,7 +1400,7 @@ async function startChapterTest(book, units, up = null) {
   if (!allow('test')) return;
   track('chapter_test');
   const [nA, nB] = testSize(units.length);
-  const mins = await askTime(`${LANG === 'zh' ? '章節測驗' : 'Chapter test'} · ${units.map((u) => shortTitle(u.title)).join(', ')}`, LANG === 'zh' ? `只考這一章，滿分 ${MARKS().test} 分。考到 80% 或以上，代表你掌握了這一章。` : `On this chapter only, out of ${MARKS().test} marks. Score 80% or more to show you’ve got this chapter.`, paperMinutes(nA, nB), up && { ...up, n: nA + nB, marks: MARKS().test, book });
+  const mins = await askTime(`${LANG === 'zh' ? '章節測驗' : 'Chapter test'} · ${units.map((u) => shortTitle(u.title)).join(', ')}`, LANG === 'zh' ? `只考這一章，滿分 ${MARKS().test} 分。考到 80% 或以上，代表你掌握了這一章。` : `On this chapter only, out of ${MARKS().test} marks. Score 80% or more to show you’ve got this chapter.`, paperMinutes(nA, nB), up && { ...up, n: nA + nB, marks: MARKS().test, book, unitId: units.length === 1 ? units[0].id : null });
   if (mins === null) return;
   try {
     const paper = await preparePaper(book, units, nA, nB, 'sit', null, 'test');
@@ -6927,10 +6932,10 @@ async function chapterPathHTML(book, unitId) { try {
   const key = `${book.id}:${unitId}`, lessonOk = !!((local.learned || {})[key] || (local.lessonSkip || {})[key] || !c.lessonDue), sets = Math.min(3, c.setsN || 0), passes = Math.min(3, c.passes || 0), mocks = Math.min(2, (c.gates || {}).mixed || 0);
   const learned = learnedBar(c) || passes > 0, a = Math.round(100 * (c.pracAcc || 0)), blocked = testBlocked(c);
   const st = [
-    ['📖', Z('Lesson', '課堂'), lessonOk ? 'done' : 'now', lessonOk ? '✓' : ''],
-    ['✏️', Z('Practice', '練習'), learned ? 'done' : lessonOk ? 'now' : 'lock', learned ? '✓' : `${sets}/3`],
-    ['📝', Z('Chapter tests', '章節測驗'), passes >= 3 ? 'done' : learned ? 'now' : 'lock', passes >= 3 ? '✓' : `${passes}/3`],
-    ['🏆', Z('Mock exams', '模擬考試'), c.pct >= 100 ? 'done' : passes >= 3 ? 'now' : 'lock', c.pct >= 100 ? '✓' : `${mocks}/2`]];
+    ['learn', Z('Lesson', '課堂'), lessonOk ? 'done' : 'now', lessonOk ? '✓' : ''],
+    ['practise', Z('Practice', '練習'), learned ? 'done' : lessonOk ? 'now' : 'lock', learned ? '✓' : `${sets}/3`],
+    ['test', Z('Chapter tests', '章節測驗'), passes >= 3 ? 'done' : learned ? 'now' : 'lock', passes >= 3 ? '✓' : `${passes}/3`],
+    ['mock', Z('Mock exams', '模擬考試'), c.pct >= 100 ? 'done' : passes >= 3 ? 'now' : 'lock', c.pct >= 100 ? '✓' : `${mocks}/2`]];
   const note = c.pct >= 100 ? Z('Chapter mastered! 🏆', '這一章已掌握！🏆')
     : passes >= 3 ? Z('All 3 chapter tests passed! Mock exams take it to 100%.', '3 次章節測驗都合格了！模擬考試會帶你到 100%。')
     : learned ? (passes ? Z(`Chapter test ${passes} of 3 passed. The next one is ${blocked ? 'tomorrow' : 'ready now'}: 80% to pass.`, `已通過 ${passes}／3 次章節測驗。下一次${blocked ? '明天' : '現在'}可以做：80% 合格。`)
@@ -6939,7 +6944,7 @@ async function chapterPathHTML(book, unitId) { try {
     : sets === 0 ? Z('Next: 3 practice sets. A 70%+ average unlocks the chapter test.', '下一步：3 組練習。平均 70% 以上就解鎖章節測驗。')
     : sets < 3 ? Z(`${3 - sets} more practice set${3 - sets === 1 ? '' : 's'} to go. A 70%+ average unlocks the chapter test.`, `還有 ${3 - sets} 組練習。平均 70% 以上就解鎖章節測驗。`)
     : Z(`Your practice average is ${a}%. Reach 70% to unlock the chapter test.`, `你的練習平均是 ${a}%。做到 70% 就解鎖章節測驗。`);
-  return `<div class="cpath"><div class="cpath-row">${st.map(([i, l, s2, n]) => `<span class="cpath-s ${s2}"><b>${s2 === 'lock' ? '🔒' : i}</b><small>${l}</small><em>${n}</em></span>`).join('<i aria-hidden="true"></i>')}</div><p class="cpath-n">${note}</p></div>`;
+  return `<div class="cpath"><div class="cpath-row">${st.map(([i, l, s2, n]) => `<span class="cpath-s ${s2}"><b>${actionIcon(i, 22)}${s2 === 'lock' ? `<span class="cpath-lk">${mi('lock', 14)}</span>` : ''}</b><small>${l}</small><em>${n}</em></span>`).join('<i aria-hidden="true"></i>')}</div><p class="cpath-n">${note}</p></div>`;
 } catch (e) { return ''; } }
 async function moment(o) {
   document.querySelectorAll('.cheer-bub').forEach((x) => x.remove()); // 8 Dec: a mid-set cheer ("Halfway there!") mustn't linger behind the results
