@@ -5286,7 +5286,9 @@ async function renderBooks() {
       ${books.length > 1 ? `<div class="bk-view" role="group" aria-label="${W('Show as', '顯示方式')}">${viewBtn('grid', GRID, W('Covers', '封面'))}${viewBtn('list', LIST, W('List', '清單'))}</div>` : ''}</div>
     <div id="shelf" aria-live="polite"></div>`
     : `<div class="card bk-empty"><span class="bk-empty-ic">${subjectIcon('', 34, null, '')}</span><b>${W('No textbooks yet', '仍未加入課本')}</b><p>${W('Add the textbooks you use at school, then practise any chapter.', '加入你在學校用的課本，就可以練習任何一章。')}</p></div>`}
+    <div id="bkReqs"></div>
   </main>`;
+  drawBookReqs(new Set(books.map((b) => b.id))).catch(() => {});
   // A cover in the subject's colour. A book not started yet says "New" instead of a discouraging 0%.
   const prog = ({ sc, t }) => (sc || t ? `<b>${sc}%<small class="c-stage">${esc(masteryLabel(sc))}</small></b><span class="c-meter" aria-hidden="true"><i style="width:${sc}%"></i></span>` : `<span class="c-new">${W('New', '新')}</span>`);
   // the label shows the book's own name: drop a leading subject word ("Math · PrepBuddy practice" → "PrepBuddy practice")
@@ -7323,7 +7325,8 @@ function isbn13(raw) { let d = String(raw || '').toUpperCase().replace(/[^0-9X]/
   if (d.length === 10) { let sum = 0; for (let i = 0; i < 9; i++) sum += (10 - i) * +d[i]; const c = d[9] === 'X' ? 10 : +d[9]; if ((sum + c) % 11) return null; d = '978' + d.slice(0, 9); let t = 0; for (let i = 0; i < 12; i++) t += (i % 2 ? 3 : 1) * +d[i]; return d + ((10 - (t % 10)) % 10); }
   if (d.length !== 13 || /X/.test(d)) return null; let t = 0; for (let i = 0; i < 12; i++) t += (i % 2 ? 3 : 1) * +d[i]; return (10 - (t % 10)) % 10 === +d[12] ? d : null; }
 const isbnOf = (b) => (Array.isArray(b.isbn) ? b.isbn : b.isbn ? [b.isbn] : []).map(isbn13).filter(Boolean);
-function isbnUI(full, mine, root = document, onAdd = null) {
+const reqDate = (t) => new Date(t).toLocaleDateString(LANG === 'zh' ? 'zh-HK' : 'en-GB', { day: 'numeric', month: 'short' });
+function isbnUI(full, mine, root = document, onAdd = null, onReq = null) {
   const Z = (en, zh) => (LANG === 'zh' ? zh : en), out = root.querySelector('#isbnOut'), inp = root.querySelector('#isbnIn');
   const show = async (raw) => {
     // 16 Dec 2026 (Alicia): short test codes (P4S, P4M, P4E) find a book too, from its "alias" list in the catalog
@@ -7336,9 +7339,15 @@ function isbnUI(full, mine, root = document, onAdd = null) {
         ${added ? `<button class="btn" data-iopen="${esc(hit.id)}">${Z('Open this book', '打開這本書')} ›</button>` : `<button class="btn" data-iadd="${esc(hit.id)}">＋ ${Z('Add to my books', '加入我的課本')}</button>`}</div>`;
       const ad = out.querySelector('[data-iadd]'); if (ad) ad.onclick = async () => { if (!onAdd) return addFromLibrary(hit, ad); const ok = await addFromLibrary(hit, ad, { quiet: true }); if (ok) onAdd(hit); else { ad.disabled = false; ad.textContent = `＋ ${Z('Add to my books', '加入我的課本')}`; } };
       const op = out.querySelector('[data-iopen]'); if (op) op.onclick = () => { document.querySelectorAll('.cdlg-wrap').forEach((x) => x.remove()); go({ name: 'book', bookId: libBookId(hit) }); }; return; }
-    const asked = (local.bookReq || []).some((x) => x.isbn === n);
-    out.innerHTML = `<div class="isbn-miss"><b>📚 ${Z('We’re making this one', '我們正在製作這本書')}</b><span>${Z('We don’t have this book yet. We’ve noted it, and we’ll tell you here when it’s ready. Meanwhile, try a free starter book below.', '我們還未有這本書。已記下了，準備好時會在這裏通知你。你可先試下面的免費入門書。')}</span></div>`;
-    if (!asked) { local.bookReq = [...(local.bookReq || []), { isbn: n, t: Date.now() }].slice(-20); saveLocal(); try { await pilotPost({ step: 'bookreq', code: local.code, device: local.device, isbn: n, grade: gradeNow() || '' }); } catch (e) {} }
+    const asked = (local.bookReq || []).find((x) => x.isbn === n);
+    if (asked) { out.innerHTML = `<div class="isbn-miss isbn-req"><span class="isbn-rq-pill">🕒 ${Z('Already requested', '已提出要求')}</span><b>ISBN ${esc(n)}</b><span>${Z(`You asked for this book on ${reqDate(asked.t)}. We’ll tell you when it’s ready. It’s on your Books tab.`, `你在 ${reqDate(asked.t)} 要求了這本書。準備好時會通知你，可在「課本」頁查看。`)}</span></div>`; return; }
+    out.innerHTML = `<div class="isbn-miss isbn-req"><b>${Z('We don’t have this book yet', '我們還未有這本書')}</b><small class="isbn-rq-n">ISBN ${esc(n)}</small><span>${Z('Send us a request and we’ll make it for you.', '提出要求，我們會為你製作。')}</span><button class="btn isbn-rq-go" data-ireq>${Z('Request this book', '要求這本書')}</button></div>`;
+    const rq = out.querySelector('[data-ireq]');
+    rq.onclick = async () => { rq.disabled = true; rq.textContent = Z('Sending…', '傳送中…');
+      local.bookReq = [...(local.bookReq || []).filter((x) => x.isbn !== n), { isbn: n, t: Date.now() }].slice(-20); saveLocal();
+      try { await pilotPost({ step: 'bookreq', code: local.code, device: local.device, isbn: n, grade: gradeNow() || '' }); } catch (e) {}
+      if (onReq) return onReq(n);
+      out.innerHTML = `<div class="isbn-miss isbn-req"><span class="isbn-rq-pill ok">✓ ${Z('Request sent', '已送出要求')}</span><b>ISBN ${esc(n)}</b><span>${Z('We got it. You’ll see it on your Books tab, and we’ll tell you when it’s ready.', '收到了。你可在「課本」頁看到，準備好時會通知你。')}</span></div>`; };
   };
   root.querySelector('#isbnF').onsubmit = (e) => { e.preventDefault(); inp.blur(); show(inp.value); };
   root.querySelector('#isbnScan').onclick = () => scanIsbn((code) => { inp.value = code; show(code); });
@@ -7366,7 +7375,7 @@ async function addBookPop() {
         <button class="abp-lib" type="button">📚 ${Z('Or try a free starter book', '或試試免費入門書')} ›</button></div></div>`;
     w.querySelector('.abp-x2').onclick = close;
     w.querySelector('.abp-lib').onclick = () => { w.remove(); go({ name: 'library', query: '' }); };
-    isbnUI(full, mine, w, (book) => { added++; mine.add(libBookId(book)); done(book); });
+    isbnUI(full, mine, w, (book) => { added++; mine.add(libBookId(book)); done(book); }, (n) => { added++; sent(n); });
   };
   const done = (book) => {
     sfx('right'); const col = subjectColour(book.subject, book.title), sn = subj(book.subject || '').replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths');
@@ -7375,6 +7384,19 @@ async function addBookPop() {
       <div class="un3-body abp-b2 abp-done2">
         <div class="abp-cel"><span class="abp-cover" style="background:${col}"><small>${esc(sn)}</small><b data-raw>${esc(shortTitle(book.title))}</b><i>${esc(book.level || '')}</i></span><span class="abp-ticks" aria-hidden="true">✓</span></div>
         <div class="un3-say"><span class="un3-b" aria-hidden="true">${buddySVG('done', 44)}</span><div class="un3-bub"><b id="abpD">${Z('Textbook added! 🎉', '課本已加入！🎉')}</b><span>${Z('It’s on your shelf. I’ll plan it into each day.', '已放上書架，我會把它安排進每天的溫習。')}</span></div></div>
+        <button class="abp-scan abp-ok">${Z('Done', '完成')}</button>
+        <button class="abp-lib abp-more" type="button">＋ ${Z('Add another textbook', '再加一本課本')}</button></div></div>`;
+    w.querySelector('.abp-x2').onclick = close; w.querySelector('.abp-ok').onclick = close; w.querySelector('.abp-more').onclick = form;
+  };
+  const sent = (n) => {
+    sfx('right');
+    w.innerHTML = `<div class="cdlg un3 abp2" role="dialog" aria-modal="true" aria-labelledby="abpS">
+      <div class="un3-strip"><span class="abp-ic" aria-hidden="true">${ic}</span><b>${Z('Add a textbook', '加入課本')}</b><button class="un-x cs2-x abp-x2" aria-label="${Z('Close', '關閉')}">✕</button></div>
+      <div class="un3-body abp-b2 abp-sent">
+        <span class="abp-sent-tick" aria-hidden="true">✓</span>
+        <b id="abpS">${Z('Request sent', '已送出要求')}</b>
+        <span class="abp-sent-n">ISBN ${esc(n)}</span>
+        <p>${Z('We got it. You’ll see it on your Books tab, and we’ll tell you when it’s ready.', '收到了。你可在「課本」頁看到，準備好時會通知你。')}</p>
         <button class="abp-scan abp-ok">${Z('Done', '完成')}</button>
         <button class="abp-lib abp-more" type="button">＋ ${Z('Add another textbook', '再加一本課本')}</button></div></div>`;
     w.querySelector('.abp-x2').onclick = close; w.querySelector('.abp-ok').onclick = close; w.querySelector('.abp-more').onclick = form;
@@ -7404,9 +7426,25 @@ async function scanIsbn(done) {
 }
 // A book they asked for is ready now: say so once (checked when the app opens)
 async function bookReqReady() { const R = local.bookReq || []; if (!R.length) return; let cat; try { cat = await getCatalog(); } catch (e) { return; }
-  const ready = R.map((r) => ({ r, b: cat.find((b) => isbnOf(b).includes(r.isbn)) })).filter((x) => x.b);
-  if (!ready.length) return; local.bookReq = R.filter((r) => !ready.some((x) => x.r === r)); saveLocal();
-  toast(LANG === 'zh' ? `你要的課本已準備好：${ready[0].b.title}。到「課本」→ 加入課本。` : `Your book is ready: ${ready[0].b.title}. Add it in Books → Add a book.`); }
+  const ready = R.filter((r) => !r.told && cat.some((b) => isbnOf(b).includes(r.isbn))); if (!ready.length) return;
+  ready.forEach((r) => { r.told = true; }); saveLocal();
+  toast(LANG === 'zh' ? '你要求的課本已準備好！到「課本」頁加入。' : 'Your requested book is ready! Add it on your Books tab.'); }
+// Books tab: the books this family asked for. Waiting → "Requested"; once it's in the library → "Ready" with Add.
+async function drawBookReqs(mineIds) {
+  const box = document.getElementById('bkReqs'); if (!box) return;
+  const W = (en, zh) => (LANG === 'zh' ? zh : en);
+  let cat = []; try { cat = await getCatalog(); } catch (e) {}
+  let R = local.bookReq || [];
+  const hitOf = (r) => cat.find((b) => isbnOf(b).includes(r.isbn));
+  const keep = R.filter((r) => { const h = hitOf(r); return !(h && mineIds.has(libBookId(h))); });
+  if (keep.length !== R.length) { local.bookReq = keep; saveLocal(); R = keep; }
+  if (!R.length) { box.innerHTML = ''; return; }
+  box.innerHTML = `<div class="bkrq-h">${W('Requested books', '已要求的課本')}</div>` + R.slice().reverse().map((r) => { const h = hitOf(r);
+    return h ? `<div class="bkrq ready"><span class="bkrq-bk" style="background:${subjectColour(h.subject, h.title)}">${subjectIcon(h.subject, 22, null, h.title)}</span><span class="bkrq-m"><span class="bkrq-pill ok">✓ ${W('Ready', '已準備好')}</span><b data-raw>${esc(h.title)}</b><small>${esc([subj(h.subject), h.level].filter(Boolean).join(' · '))}</small></span><button class="btn bkrq-add" data-rqadd="${esc(h.id)}">＋ ${W('Add to my books', '加入我的課本')}</button></div>`
+      : `<div class="bkrq"><span class="bkrq-bk wait" aria-hidden="true">🕒</span><span class="bkrq-m"><span class="bkrq-pill">${W('Requested', '已要求')}</span><b>ISBN ${esc(r.isbn)}</b><small>${W(`Sent ${reqDate(r.t)} · We’re making it`, `${reqDate(r.t)} 送出 · 製作中`)}</small></span></div>`; }).join('');
+  box.querySelectorAll('[data-rqadd]').forEach((bt) => (bt.onclick = async () => { const h = cat.find((b) => b.id === bt.dataset.rqadd); if (!h) return;
+    const ok = await addFromLibrary(h, bt, { quiet: true }); if (ok) { toast(W('Textbook added! 🎉', '課本已加入！🎉')); go({ name: 'books' }); } }));
+}
 setTimeout(() => { bookReqReady().catch(() => {}); }, 4000);
 
 const normCode = (s) => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
