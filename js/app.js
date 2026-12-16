@@ -8301,7 +8301,7 @@ function drawCard() {
       <span class="fc-bud" aria-hidden="true">${buddySVG(C.flipped ? 'done' : 'think', 44)}</span>
       ${C.flipped ? '' : `<span class="fside">${zh ? '問題' : 'Question'}</span>`}
       <span class="ffront" data-raw>${esc(c.front)}</span>
-      ${C.flipped ? `<span class="fback" data-raw>${c.back.length > 18 && /\s=\s/.test(c.back) ? esc(c.back).replace(/\s=\s/g, '<br>= ') : esc(c.back)}</span>` : ''}
+      ${C.flipped ? `<span class="fback" data-raw>${esc(c.back)}</span>` : ''}
     </button>
     ${C.flipped ? `<div class="revise-row"><button class="btn ghost" id="again" data-hotkey="ArrowLeft">${zh ? '未記得' : 'Not yet'}</button><button class="btn" id="know" data-hotkey="ArrowRight">${zh ? '記得' : 'Got it'}</button></div>`
       : `<button class="btn" id="show">${zh ? '看答案' : 'Show answer'}</button>`}
