@@ -112,10 +112,12 @@ const ART = {
   finance: ['#DCF0E6', `<g transform="rotate(-10 36 21)"><rect x="25" y="14" width="22" height="14" rx="2.5" fill="${GRN}" ${O}/><circle cx="36" cy="21" r="3.4" fill="none" stroke="#fff" stroke-width="1.8"/></g><path d="M10 36v6c0 2 4 3.6 9 3.6s9-1.6 9-3.6v-6" fill="${YEL}" ${O}/><ellipse cx="19" cy="36" rx="9" ry="3.4" fill="${YEL}" ${O}/><path d="M10 27v6c0 2 4 3.6 9 3.6s9-1.6 9-3.6v-6" fill="${YEL}" ${O}/><ellipse cx="19" cy="27" rx="9" ry="3.4" fill="${YEL}" ${O}/><text x="19" y="29.6" text-anchor="middle" font-size="7" fill="${N}" style="${T()}">$</text>`],
 };
 const ART_OTHER = ['#E8EAF4', `<rect x="12" y="14" width="8" height="30" rx="2" fill="${RED}" ${O}/><rect x="22" y="10" width="8" height="34" rx="2" fill="${BLUE}" ${O}/><rect x="33" y="15" width="8" height="29" rx="2" fill="${YEL}" ${O} transform="rotate(10 37 29.5)"/><path d="M9 45h38" ${O}/><path d="M24.5 15h3M14.5 19h3" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`];
-export function subjectArt(subject, size = 48) {
+export function subjectArt(subject, size = 48, bare = false) {
   const k = subjectKey(subject), [bg, inner] = (k && ART[k]) || ART_OTHER;
-  return `<svg width="${size}" height="${size}" viewBox="0 0 56 56" aria-hidden="true" focusable="false"><rect width="56" height="56" rx="15" fill="${bg}"/>${inner}</svg>`;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 56 56" aria-hidden="true" focusable="false">${bare ? '' : `<rect width="56" height="56" rx="15" fill="${bg}"/>`}${inner}</svg>`;
 }
+// The soft tint behind a subject's illustration (for a subject-coloured calendar tile)
+export const subjectTint = (subject) => { const k = subjectKey(subject); return ((k && ART[k]) || ART_OTHER)[0]; };
 
 /* ---------- 16 Dec 2026 (Alicia: "I like the latest set of icons, that style"): tools and steps in the subject-icon style ---------- */
 const ACT2 = {

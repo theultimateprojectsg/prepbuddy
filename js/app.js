@@ -9,7 +9,7 @@ import { initLang, setLang, watch, LANG, LOCALE, setTranslator } from './i18n.js
 import { startVoice, voiceSupported } from './voice.js';
 import { logoSVG, buddySVG, buddyFace, buddyFire } from './buddy.js';
 import { PRIVACY, PRIVACY_UPDATED } from './privacy.js';
-import { menuIcon, subjectIcon, subjectArt, headIcon, mi, subjectTile, subjectColour, actionIcon, actionTile, subjectName } from './icons.js';
+import { menuIcon, subjectIcon, subjectArt, subjectTint, headIcon, mi, subjectTile, subjectColour, actionIcon, actionTile, subjectName } from './icons.js';
 const MIE = { '✅': 'check', '📝': 'paper', '🔥': 'fire', '⭐': 'star', '🏆': 'trophy', '🎯': 'target' }; // 16 Dec 2026: emoji → drawn mini icon
 const subj = (s) => subjectName(s, LANG);
 
@@ -4773,7 +4773,7 @@ async function renderHome() {
         : `<div class="tc8-sec tc8-nx"><small>${Z('Up next', '下一步')}</small><span>${Z('Everything that can move today has moved. Come back tomorrow!', '今天能進步的都完成了，明天再來！')}</span></div>`;
       // 15 Dec 2026: readiness folded into one line under the header (bar, then status · % · goal | chapters)
       const fc0 = locked('forecast') ? null : planForecast(q.ready, T0.chs || [], q.left), fc = fc0 == null ? null : Math.round(fc0 * calibration().f);
-      const body = `<div class="tc8-sec tcx-in"><div class="tcx-chips"><button class="tcx-chip tc10-em" data-emwhy="${fc == null ? '' : fc}" data-rd="${q.ready || 0}" data-day="${esc(new Date(testDay(q.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' }))}">${mi('target', 22)}<span><b>${fc == null ? '–' : `${fc}%`}</b><small>${fc == null ? Z('mark in 3 days', '3 天後顯示分數') : Z('expected mark', '預計分數')}</small></span></button>${chs.length ? `<button class="tcx-chip tc8-lnk" data-tc8ch="${id}">${mi('books', 22)}<span><b>${chs.length}</b><small>${Z(chs.length > 1 ? 'chapters ›' : 'chapter ›', '章 ›')}</small></span></button>` : ''}</div>
+      const body = `<div class="tc8-sec tcx-in"><div class="tcx-chips">${chs.length ? `<button class="tcx-chip tc8-lnk" data-tc8ch="${id}">${mi('books', 22)}<span><b>${chs.length}</b><small>${Z(chs.length > 1 ? 'chapters ›' : 'chapter ›', '章 ›')}</small></span></button>` : ''}<button class="tcx-chip tc10-em" data-emwhy="${fc == null ? '' : fc}" data-rd="${q.ready || 0}" data-day="${esc(new Date(testDay(q.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' }))}">${mi('target', 22)}<span><b>${fc == null ? '–' : `${fc}%`}</b><small>${fc == null ? Z('mark in 3 days', '3 天後顯示分數') : Z('expected mark', '預計分數')}</small></span></button></div>
           ${chs.length ? `<div class="tc8-chs" hidden>${chs.map((c) => `<div class="tc7-ch"><span data-raw>${esc(shortTitle(c.unit.title, true))}</span><i><b style="width:${Math.max(2, Math.round(c.pct || 0))}%;background:${ragColour(c.pct || 0)}"></b></i><b>${Math.round(c.pct || 0)}%</b></div>`).join('')}</div>` : ''}</div>
 ${nxt}
         <div class="tc8-sec tc8-tsec"><div class="tc8-tools">${tool('📖', Z('Notes', '筆記'), `data-ttool="notes|${id}"`)}${tool('🃏', Z('Flashcards', '閃卡'), `data-ttool="cards|${id}"`)}${tool('⏱️', Z('Mock exam', '模擬考試'), `data-mmgo="${esc(q.book.id)}|${esc((q.units || []).map((u) => u.id).join(','))}"`)}${tool('✏️', Z('Practice', '練習'), `data-ttool="prac|${id}"`)}${tool('🎯', Z('Weak spots', '弱點'), `data-ttool="weak|${id}"`)}${tool('📄', Z('Exam sheet', '考前筆記'), `data-xsheet="${id}"`)}</div></div>`;
@@ -4785,7 +4785,10 @@ ${nxt}
         : P.late && P.late > q.left ? `<em class="tc8-late">${Z('At this pace: not ready in time', '照這個進度：考試前未準備好')}</em>`
         : Z(`At this pace: ready by ${rdBy}`, `照這個進度：${rdBy} 準備好`);
       // 16 Dec 2026 (Alicia): the same header as My subjects — date tile, name, a small line (status pill, pace), buttons in one slot; the Buddy bar full width
-      const head8 = `<div class="sm17-h tcx-h">${calTile(testDay(q.x), 'lg')}<span class="sm17-m"><b class="sm17-n" data-raw>${esc(q.x.name)}</b><span class="tcx-sub"><button class="tc8-pill ${ST[0]}" data-stwhy="${ST[2]}" data-aim="${esc(rdBy || '')}">${ST[1]} <i aria-hidden="true">ⓘ</i></button><span class="tcx-pg">${q.book ? `<span class="tcx-si" title="${esc(subj(q.book.subject || ''))}">${subjectArt(q.book.subject, 22)}</span>` : ''}<small>${paceL}</small></span></span></span>${icons}</div>
+      const tdD = new Date(testDay(q.x)), wkD = tdD.toLocaleDateString(LOCALE(), { weekday: 'short' });
+      // 16 Dec 2026 (Alicia, option B): the calendar tile is the subject's — its tint, the date in the band, the subject's picture
+      const dtile = q.book ? `<span class="scal" style="background:${subjectTint(q.book.subject)}" aria-hidden="true"><i>${tdD.toLocaleDateString(LOCALE(), { month: 'short', day: 'numeric' })}</i>${subjectArt(q.book.subject, 40, true)}</span>` : calTile(testDay(q.x), 'lg');
+      const head8 = `<div class="sm17-h tcx-h">${dtile}<span class="sm17-m"><b class="sm17-n" data-raw>${esc(q.x.name)}</b><span class="tcx-sub"><button class="tc8-pill ${ST[0]}" data-stwhy="${ST[2]}" data-aim="${esc(rdBy || '')}">${ST[1]} <i aria-hidden="true">ⓘ</i></button><small>${!q.book ? paceL : crunch ? `${paceL} (${wkD})` : `${Z(`Test on ${wkD}`, `${wkD}測驗`)} · ${paceL}`}</small></span></span>${icons}</div>
         <span class="tcx-bar"><span class="sm13-track sm17-track"><i class="tc8-bar sm11-bar"><b style="width:${P.st === 'ready' ? 100 : pc}%;background:${ragColour(P.st === 'ready' ? 100 : pc)}"></b></i><span class="tc12-bud" style="--p:${P.st === 'ready' ? 100 : pc}" aria-hidden="true">${buddySVG(P.st === 'ready' ? 'done' : 'happy', 26)}</span></span><b class="tcx-pc">${P.st === 'ready' ? 100 : pc}%<small>${Z('ready', '準備好')}</small></b></span>`;
       return `<div class="tqc tc8 tcx open" data-tqc="${esc(q.x.id)}">${head8}<div class="tqc-b">${body}</div></div>`; };
     // 15 Dec 2026 (Philip): adding a test is a + in the card's top right corner (a small menu: test or dictation)
