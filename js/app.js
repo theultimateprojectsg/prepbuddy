@@ -8071,11 +8071,11 @@ function getNotes(book, unit, fresh) {
     // Notes saved before a chapter's language was recognised (French, Japanese) are written again in that language.
     // 7 Dec 2026 (v3): notes have a Remember box and step flows; older saved notes are written again once, and kept if that fails
     const have = await store.get(key, null), ok = have && Array.isArray(have.sections) && ((have.lang === lg && (have.v >= 2 || (lg !== 'fr' && lg !== 'ja'))) || (!have.lang && lg !== 'fr' && lg !== 'ja'));
-    if (!fresh && ok && have.v >= 3) return have;
+    if (!fresh && ok && have.v >= 4) return have;
     if (!text) { if (ok) return have; throw new Error('This chapter’s text is missing on this device.'); }
     let n; try { n = await api('notes', { title: unit.title, text, kind: kindOfBook(book), lang: lg }); } catch (e) { if (ok && !fresh) return have; throw e; }
     delete n.usage;
-    n.at = Date.now(); n.lang = lg; n.v = 3; // v2: classroom style for French/Japanese; v3: remember + steps
+    n.at = Date.now(); n.lang = lg; n.v = 4; // v2: classroom style for French/Japanese; v3: remember + steps; v4 (16 Dec 2026): short rules + example pairs
     await store.set(key, n);
     return n;
   })();
