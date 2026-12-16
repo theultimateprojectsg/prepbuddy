@@ -1063,7 +1063,7 @@ function testPlanSheet2(p, chs) {
   // 10 Dec 2026 (Alicia: fit one screen, chapters in order): one compact row per chapter in book order — name and %, then a thin bar with the next step
   const uIx = (c) => { const i = (book.units || []).findIndex((u) => u.id === c.unit.id); return i < 0 ? 999 : i; };
   const rows = chs.slice().sort((a, z) => uIx(a) - uIx(z)).map((c) => { const pct = Math.max(0, Math.min(100, Math.round(c.pct || 0))), nx = said(c).replace(/^Next:\s*/, '').replace(/^下一步：/, '');
-    return `<li class="tp4-c ${grp(c)}"><div class="tp4-ct"><b data-raw>${esc(shortTitle(c.unit.title, true))}</b><span class="tp4-pc ${grp(c)}">${pct}%</span></div><div class="tp4-cb"><i><b style="width:${pct}%;background:${ragColour(pct)}"></b></i></div></li>`; }).join('');
+    return `<li class="tp4-c tp5-c ${grp(c)}"><b class="tp5-cn" data-raw>${esc(shortTitle(c.unit.title, true))}</b><span class="tp5-cr"><i class="tp5-cb"><b style="width:${pct}%;background:${ragColour(pct)}"></b></i><b class="tp5-cp">${pct}%</b></span></li>`; }).join(''); // 16 Dec 2026: name, then the bar with its % at the end (as on the test card)
   // results so far: chapter tests and mock exams on these chapters since the test was added
   const since = p.x.at || 0, keys = new Set(chs.map((c) => `${book.id}:${c.unit.id}`));
   const R = (local.tests || []).filter((x) => x.t >= since && x.b === book.id && x.m && (!x.per || Object.keys(x.per).some((k) => keys.has(k))));
@@ -1079,9 +1079,9 @@ function testPlanSheet2(p, chs) {
         <span class="tcx-bar"><span class="sm13-track sm17-track"><i class="tc8-bar sm11-bar"><b style="width:${Math.max(0, Math.min(100, p.ready || 0))}%;background:${ragColour(p.ready || 0)}"></b></i><span class="tc12-bud" style="--p:${Math.max(0, Math.min(100, p.ready || 0))}" aria-hidden="true">${buddySVG('happy', 26)}</span></span><b class="tcx-pc">${p.ready || 0}%<small>${Z('ready', '準備好')}</small></b></span>${(st2 === 'catch' && !near) || st === 'rev' || st === 'ready' ? `<p class="tp4-v">${verdict}</p>` : ''}</section>
       <section class="tp4-card"><small class="tp4-h">${Z('Chapters', '章節')}</small><ol class="tp4-list">${rows}</ol></section>
       <section class="tp4-card"><small class="tp4-h">${Z('The plan', '計劃')}</small>
-        <div class="tp4-st ${!rev ? 'now' : ''}"><span class="tp4-n">1</span><span class="tp4-sx"><b>${Z(`Now – ${fmt(rd)}`, `現在至 ${fmt(rd)}`)}</b><small>${Z('Every chapter to 100%', '每章做到 100%')}</small></span></div>
-        <div class="tp4-st ${rev ? 'now' : ''}"><span class="tp4-n">2</span><span class="tp4-sx"><b>${fmt(rd)} – ${fmt(test)}</b><small>${Z('Revision and mock exams', '溫習和模擬考試')}</small></span></div>
-        ${test > rd ? `<p class="tp4-why">${mi('info', 18)} ${Z(`Chapters are finished ${Math.round((test - rd) / DAY)} day${Math.round((test - rd) / DAY) === 1 ? '' : 's'} before the test, so the last days are for mock exams and fixing mistakes, not new lessons.`, `所有章節會在考試前 ${Math.round((test - rd) / DAY)} 天完成，最後幾天用來做模擬考試和改正錯題，不再學新課。`)}</p>` : ''}
+        <div class="tp4-st ${!rev ? 'now' : ''}"><span class="tp4-n">1</span><span class="tp4-sx"><b>${fmt(Date.now())} – ${fmt(rd)}${!rev ? ` <em class="tp5-now">${Z('Now', '現在')}</em>` : ''}</b><small>${Z('Every chapter to 100%', '每章做到 100%')}</small></span></div>
+        <div class="tp4-st ${rev ? 'now' : ''}"><span class="tp4-n">2</span><span class="tp4-sx"><b>${fmt(rd)} – ${fmt(test)}${rev ? ` <em class="tp5-now">${Z('Now', '現在')}</em>` : ''}</b><small>${Z('Revision and mock exams', '溫習和模擬考試')}</small></span></div>
+        
         ${ct.length ? `<div class="tp4-rs"><span>${Z('Chapter tests', '章節測驗')}</span><span>${res(ct)}</span></div>` : ''}${mk.length ? `<div class="tp4-rs"><span>${Z('Mock exams', '模擬考試')}</span><span>${res(mk)}</span></div>` : ''}
         </section>
     </div></div>`;
