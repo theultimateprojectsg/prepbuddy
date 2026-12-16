@@ -151,3 +151,19 @@ const HEAD = {
 };
 export const headIcon = (k, size = 30) => (HEAD[k] ? `<svg width="${size}" height="${size}" viewBox="0 0 56 56" aria-hidden="true" focusable="false"><circle cx="28" cy="28" r="28" fill="#FFE9A8"/>${HEAD[k]}</svg>` : '');
 export const hasArt = (k) => !!ACT2[k];
+
+/* ---------- 16 Dec 2026 (Alicia: "so the style is the same across the app"): small inline icons that replace emoji in chips, buttons and tiles ---------- */
+const MINI = {
+  star: `<path d="M28 6l6.2 14.2 15.3 1.4-11.6 10.1 3.5 15L28 39l-13.4 7.7 3.5-15L6.5 21.6l15.3-1.4z" fill="${YEL}" ${O} stroke-width="3"/>`,
+  fire: `<path d="M28 5c3 9 15 14 15 28a15 15 0 0 1-30 0c0-7 4-11 7-14 0 5 2 8 5 9-1-9 1-16 3-23z" fill="#F09A4A" ${O} stroke-width="3"/><path d="M28 30c3 4 7 6 7 11a7 7 0 0 1-14 0c0-4 4-6 7-11z" fill="${YEL}" ${O} stroke-width="2.4"/>`,
+  check: `<circle cx="28" cy="28" r="22" fill="${GRN}" ${O} stroke-width="3"/><path d="M17 29l7.5 7.5L40 21" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`,
+  paper: `<path d="M14 6h20l10 10v32a3 3 0 0 1-3 3H14a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3z" fill="#fff" ${O} stroke-width="3"/><path d="M34 6v10h10" fill="${YEL}" ${O} stroke-width="3"/><path d="M18 28h18M18 36h18M18 44h10" stroke="${BLUE}" stroke-width="3.4" stroke-linecap="round"/>`,
+  target: `<circle cx="26" cy="30" r="21" fill="#fff" ${O} stroke-width="3"/><circle cx="26" cy="30" r="13" fill="${RED}" ${O} stroke-width="3"/><circle cx="26" cy="30" r="5.5" fill="#fff" ${O} stroke-width="2.6"/><path d="M26 30L47 9" ${O} stroke-width="3.4"/><path d="M40 7l8 1 1 8" fill="${BLUE}" ${O} stroke-width="2.6"/>`,
+  clock: `<circle cx="28" cy="30" r="21" fill="#fff" ${O} stroke-width="3"/><path d="M28 30V18M28 30l9 5" stroke="${RED}" stroke-width="4" stroke-linecap="round"/><path d="M22 5h12" ${O} stroke-width="4"/>`,
+  camera: `<rect x="5" y="17" width="46" height="32" rx="7" fill="${BLUE}" ${O} stroke-width="3"/><path d="M18 17l4-8h12l4 8" fill="#fff" ${O} stroke-width="3"/><circle cx="28" cy="33" r="9.5" fill="#fff" ${O} stroke-width="3"/><circle cx="28" cy="33" r="3.8" fill="${YEL}"/>`,
+  image: `<rect x="6" y="9" width="44" height="38" rx="6" fill="#fff" ${O} stroke-width="3"/><path d="M8 43l13-14 9 9 6-6 12 11" fill="${GRN}" ${O} stroke-width="3"/><circle cx="37" cy="21" r="5" fill="${YEL}" ${O} stroke-width="2.6"/>`,
+  books: `<rect x="7" y="38" width="42" height="10" rx="3" fill="${BLUE}" ${O} stroke-width="3"/><rect x="11" y="27" width="37" height="11" rx="3" fill="${GRN}" ${O} stroke-width="3"/><rect x="8" y="16" width="38" height="11" rx="3" fill="${PUR}" ${O} stroke-width="3"/>`,
+  family: `<circle cx="19" cy="16" r="8" fill="${YEL}" ${O} stroke-width="3"/><path d="M5 47c0-10 6-17 14-17s14 7 14 17z" fill="${BLUE}" ${O} stroke-width="3"/><circle cx="39" cy="25" r="6.5" fill="${YEL}" ${O} stroke-width="3"/><path d="M28 48c0-8 5-13 11-13s11 5 11 13z" fill="${RED}" ${O} stroke-width="3"/>`,
+  trophy: `<path d="M16 6h24v14a12 12 0 0 1-24 0z" fill="${YEL}" ${O} stroke-width="3"/><path d="M16 10H9a7 7 0 0 0 7 11M40 10h7a7 7 0 0 1-7 11" fill="none" ${O} stroke-width="3"/><path d="M28 32v7" ${O} stroke-width="4"/><rect x="16" y="39" width="24" height="10" rx="3" fill="${PUR}" ${O} stroke-width="3"/>`,
+};
+export const mi = (k, size = 16) => (MINI[k] ? `<svg class="mi" width="${size}" height="${size}" viewBox="0 0 56 56" aria-hidden="true" focusable="false">${MINI[k]}</svg>` : '');

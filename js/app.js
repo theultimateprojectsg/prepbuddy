@@ -9,7 +9,8 @@ import { initLang, setLang, watch, LANG, LOCALE, setTranslator } from './i18n.js
 import { startVoice, voiceSupported } from './voice.js';
 import { logoSVG, buddySVG, buddyFace, buddyFire } from './buddy.js';
 import { PRIVACY, PRIVACY_UPDATED } from './privacy.js';
-import { menuIcon, subjectIcon, subjectArt, headIcon, subjectTile, subjectColour, actionIcon, actionTile, subjectName } from './icons.js';
+import { menuIcon, subjectIcon, subjectArt, headIcon, mi, subjectTile, subjectColour, actionIcon, actionTile, subjectName } from './icons.js';
+const MIE = { '✅': 'check', '📝': 'paper', '🔥': 'fire', '⭐': 'star', '🏆': 'trophy', '🎯': 'target' }; // 16 Dec 2026: emoji → drawn mini icon
 const subj = (s) => subjectName(s, LANG);
 
 /* ---------- settings ---------- */
@@ -202,7 +203,7 @@ function confirmLeave({ title, body, stay, leave, yes = false, extra = '', look 
 function leaveHead(zh, kindOverride) { try { if (!S || !S.qs || !S.book) return ''; const b = S.book, uid = qUnit(S.qs[0].id)[1], u = (b.units || []).find((x) => x.id === uid);
     const kind = kindOverride || (S.check ? (zh ? '快速檢查' : 'Quick check') : ['mistakes', 'retry', 'drill'].includes(S.mode) ? (zh ? '改正錯題' : 'Fixing mistakes') : S.mode === 'spaced' ? (zh ? '溫習' : 'Review') : S.mode === 'test' ? (zh ? '章節測驗' : 'Chapter test') : (zh ? '練習' : 'Practice'));
     const sn = subj(b.subject || '').replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths');
-    return `<div class="un3-strip un4-strip cfm3-strip"><span class="un4-l">${sn ? `<span class="rc-subj" style="background:${coverColour(b)}">${esc(sn)}</span>` : ''}</span><span class="un4-r">${starsOn() && !kindOverride ? `<span class="un3-st">⭐ 1</span>` : ''}</span></div>
+    return `<div class="un3-strip un4-strip cfm3-strip"><span class="un4-l">${sn ? `<span class="rc-subj" style="background:${coverColour(b)}">${esc(sn)}</span>` : ''}</span><span class="un4-r">${starsOn() && !kindOverride ? `<span class="un3-st">${mi('star')} 1</span>` : ''}</span></div>
       <div class="cfm3-ch"><small>${kind}</small><b data-raw>${esc(u ? shortTitle(u.title, true) : b.title)}</b></div>`; } catch (e) { return ''; } }
 function leaveText(kind, viaMenu) {
   const zh = LANG === 'zh';
@@ -973,7 +974,7 @@ function markInfo(fc, ready, day) {
     Z('Each day you practise before the test adds to it.', '考試前每練習一天，分數都會提高。'),
     Z('Skipping days lowers it, because some of it is forgotten.', '沒有練習的日子會令它下降，因為會忘記一些。'),
     Z('If a real school mark comes in lower than expected, later ones are adjusted down to match.', '如果學校的真實分數比預計低，之後的預計會向下調整。')];
-  w.innerHTML = `<div class="cdlg stw mki" role="dialog" aria-modal="true" aria-labelledby="mkiT"><b id="mkiT" class="stw-h">🎯 ${Z('Expected mark', '預計分數')}</b>${top}
+  w.innerHTML = `<div class="cdlg stw mki" role="dialog" aria-modal="true" aria-labelledby="mkiT"><b id="mkiT" class="stw-h">${mi('target', 20)} ${Z('Expected mark', '預計分數')}</b>${top}
     <small class="mki-h">${Z('How it works', '怎樣計算')}</small><ul class="mki-l">${L.map((t) => `<li>${t}</li>`).join('')}</ul>
     <button class="btn" data-ok>${Z('Got it', '明白')}</button></div>`;
   document.body.appendChild(w);
@@ -1022,7 +1023,7 @@ async function classPick(bookId, after) {
     <div class="un3-strip">${pill}<b id="clsT">${PT('Class chapter', '班上進度')}</b><button class="un-x cs2-x clsp-x" aria-label="${PT('Close', '關閉')}">✕</button></div>
     <div class="un3-body clsp-b">
       <div class="un3-say"><span class="un3-b" aria-hidden="true">${buddySVG('think', 44)}</span><div class="un3-bub"><b>${PT('Which chapter is your class on?', '班上現在教哪一章？')}</b><span>${PT('I’ll work on it first, then carry on with the others in order.', '我會先溫習這一章，然後按次序繼續其他章節。')}</span></div></div>
-      <button class="clsp-o2 clsp-none2 ${cu ? '' : 'on'}" data-u=""><span class="clsp-ic" aria-hidden="true">📚</span><span class="clsp-t"><b>${PT('Just go in book order', '按課本次序')}</b><small class="clsp-sub">${PT('Buddy picks the next chapter', 'Buddy 會選下一章')}</small></span></button>
+      <button class="clsp-o2 clsp-none2 ${cu ? '' : 'on'}" data-u=""><span class="clsp-ic" aria-hidden="true">${mi('books', 20)}</span><span class="clsp-t"><b>${PT('Just go in book order', '按課本次序')}</b><small class="clsp-sub">${PT('Buddy picks the next chapter', 'Buddy 會選下一章')}</small></span></button>
       <small class="clsp-h">${PT('Or pick the chapter', '或選擇章節')}</small>
       <div class="clsp-l2">${us.map(row).join('')}</div>
     </div></div>`;
@@ -1230,7 +1231,7 @@ async function stepPreview(book, c, step, testId = null) {
     box.innerHTML = `<div class="cdlg upnext un3 un-${look[1]}" role="dialog" aria-modal="true" aria-labelledby="un-t">
       ${(() => { // 15 Dec 2026 (Philip): the same look as the test card — which subject and test on the left; time, stars and ✕ on the right
         const T = testId ? (local.sched || []).find((x) => x.id === testId) : null, tn = T ? T.name : '';
-        return `<div class="un3-strip un4-strip"><span class="un4-l">${pill}</span><span class="un4-r"><span class="un3-st un3-tm" id="unTime">⏱ ${step.kind === 'learn' ? lessonMins(lessonSteps.length) : `~${mins}`} min</span>${starsOn() ? `<span class="un3-st">⭐ 1</span>` : ''}<button class="un-x" id="unNo" aria-label="${PT('Close', '關閉')}">✕</button></span></div>`; })()}
+        return `<div class="un3-strip un4-strip"><span class="un4-l">${pill}</span><span class="un4-r"><span class="un3-st un3-tm" id="unTime">${mi('clock')} ${step.kind === 'learn' ? lessonMins(lessonSteps.length) : `~${mins}`} min</span>${starsOn() ? `<span class="un3-st">${mi('star')} 1</span>` : ''}<button class="un-x" id="unNo" aria-label="${PT('Close', '關閉')}">✕</button></span></div>`; })()}
       <div class="un3-body">
         <div class="un3-top"><div class="un3-tt">${step.kind === 'learn' ? '' : `<span class="un3-tb" aria-hidden="true">${buddySVG('happy', 42)}</span>`}<div><small class="un3-kind">${K[0]}</small><b id="un-t" data-raw>${esc(name)}</b></div></div>${step.kind === 'learn' || (step.kind === 'practise' && !step.diff) ? '' : `<span class="un3-line">${say}</span>`}</div>
         ${step.kind === 'learn' ? `<div class="un3-sk ln3-sec"><small>${PT('What we’ll cover', '會學甚麼')}</small><ol class="ln3-cover" id="unCover">${lessonHeads.length ? lessonHeads.map((h) => `<li data-raw><div>${coverHTML(h)}</div></li>`).join('') : `<li class="ln3-wait"><span class="ln3-sk"><i></i><i></i><i></i></span><small>${PT('Buddy is writing the lesson…', 'Buddy 正在寫課堂…')}</small></li>`}</ol></div>
@@ -1248,7 +1249,7 @@ async function stepPreview(book, c, step, testId = null) {
       </div></div>`;
     document.body.appendChild(box); fitUpNext(box);
     // a lesson not written yet: Buddy starts on it now, and its steps fill "What we'll cover" when ready (Start opens it sooner too)
-    if (step.kind === 'learn' && !lessonHeads.length) getLesson(book, c.unit).then((l) => { const ol = box.querySelector('#unCover'); if (ol && l && l.steps) ol.innerHTML = coverSteps(l.steps, known.readFirst).map((x) => `<li data-raw><div>${coverHTML(x)}</div></li>`).join(''); const tm = box.querySelector('#unTime'); if (tm) tm.textContent = `⏱ ${lessonMins(l.steps.length)} min`; })
+    if (step.kind === 'learn' && !lessonHeads.length) getLesson(book, c.unit).then((l) => { const ol = box.querySelector('#unCover'); if (ol && l && l.steps) ol.innerHTML = coverSteps(l.steps, known.readFirst).map((x) => `<li data-raw><div>${coverHTML(x)}</div></li>`).join(''); const tm = box.querySelector('#unTime'); if (tm) tm.innerHTML = `${mi('clock')} ${lessonMins(l.steps.length)} min`; })
       .catch(() => { const ol = box.querySelector('#unCover'); if (ol) ol.closest('.ln3-sec').remove(); });
     const done = (v) => { box.remove(); resolve(v); };
     box.querySelector('#unGo').onclick = () => done(true); box.querySelector('#unNo').onclick = () => done(false);
@@ -1334,7 +1335,7 @@ function askTime(title, detail, suggested, up = null) {
         const stats = [up.marks ? [up.marks, PT('marks', '分')] : [up.n, PT('questions', '題')], ...(up.mock ? [] : [['80%', PT('to pass', '合格')]]), ...(inf.setOf ? [[String(inf.setOf).replace(' of ', '/'), String(inf.setLbl || PT('Test', '第')).toLowerCase()]] : [])];
         const say = up.mock ? PT('A timed paper mixing your chapters, just like a school exam.', '限時試卷，混合你的章節，就像校內考試。') : PT('A timed test on this chapter. No hints until the end. You’ve got this!', '這一章的限時測驗，完成前沒有提示。你做得到的！');
         return `<div class="cdlg upnext un3 un3t" role="dialog" aria-modal="true" aria-labelledby="un-t">
-      <div class="un3-strip un3-nl">${pill}${starsOn() ? `<span class="un3-st">⭐ ${up.mock ? 3 : 2}</span>` : ''}<button class="un-x" id="tm-c" aria-label="${PT('Close', '關閉')}">✕</button></div>
+      <div class="un3-strip un3-nl">${pill}${starsOn() ? `<span class="un3-st">${mi('star')} ${up.mock ? 3 : 2}</span>` : ''}<button class="un-x" id="tm-c" aria-label="${PT('Close', '關閉')}">✕</button></div>
       <div class="un3-body">
         <div class="un3-say"><span class="un3-b" aria-hidden="true">${buddySVG('happy', 48)}</span><div class="un3-bub"><small class="un3-kind">${up.mock ? PT('Mock exam', '模擬考試') : PT('Chapter test', '章節測驗')}</small><b id="un-t" data-raw>${esc(up.name || '')}</b><span>${say}</span></div></div>
         <div class="un3-stats">${stats.map(([v, l]) => `<div><b>${v}</b><small>${l}</small></div>`).join('')}</div>
@@ -2108,7 +2109,7 @@ function planHTML(missionDone, pick, askOnly) {
   ];
   if (quick.length % 2) quick.splice(quick.findIndex((x) => x[0] === '🎯'), 1); // an even grid: the subject tile gives way
   if (planState.busy) return `<section class="ms-card bp-ask2" aria-label="${PT('More with Buddy', '和 Buddy 多做一點')}">${planThinkingHTML()}</section>`;
-  const pickHTML = pick ? `<button class="bpq-pick" id="bpPick" type="button" ${pick.fresh ? 'data-fresh="1"' : ''}><span class="bpq-ic" aria-hidden="true">⭐</span><span class="bpq-tx"><b>${pick.fresh ? PT('Buddy’s pick: what next', 'Buddy 推介：下一步') : PT('Buddy’s pick for today', 'Buddy 今日推介')}</b><small>${pick.fresh ? PT('A fresh set chosen for you · about 15 min', '為你挑選新的一組 · 約 15 分鐘') : PT(`${pick.n} step${pick.n === 1 ? '' : 's'} · ${pick.mins} min${starsOn() ? ' · +5 bonus stars' : ''}`, `${pick.n} 個步驟 · ${pick.mins} 分鐘${starsOn() ? ' · 額外 +5 粒星' : ''}`)}</small>${pick.fresh ? '' : `<em data-raw>${esc(pick.titles.join(' · '))}</em>`}</span><span class="bpq-go" aria-hidden="true">›</span></button><div class="bpq-or"><span>${PT('or pick something else', '或者選別的')}</span></div>` : '';
+  const pickHTML = pick ? `<button class="bpq-pick" id="bpPick" type="button" ${pick.fresh ? 'data-fresh="1"' : ''}><span class="bpq-ic" aria-hidden="true">${mi('star', 20)}</span><span class="bpq-tx"><b>${pick.fresh ? PT('Buddy’s pick: what next', 'Buddy 推介：下一步') : PT('Buddy’s pick for today', 'Buddy 今日推介')}</b><small>${pick.fresh ? PT('A fresh set chosen for you · about 15 min', '為你挑選新的一組 · 約 15 分鐘') : PT(`${pick.n} step${pick.n === 1 ? '' : 's'} · ${pick.mins} min${starsOn() ? ' · +5 bonus stars' : ''}`, `${pick.n} 個步驟 · ${pick.mins} 分鐘${starsOn() ? ' · 額外 +5 粒星' : ''}`)}</small>${pick.fresh ? '' : `<em data-raw>${esc(pick.titles.join(' · '))}</em>`}</span><span class="bpq-go" aria-hidden="true">›</span></button><div class="bpq-or"><span>${PT('or pick something else', '或者選別的')}</span></div>` : '';
   return `<section class="ms-card bp-ask2" aria-label="${PT('More with Buddy', '和 Buddy 多做一點')}"><div class="ms-head"><h2>${pick ? (missionDone ? PT('What next?', '下一步做甚麼？') : PT('What shall we do today?', '今天做甚麼好？')) : missionDone ? PT('Want to do more?', '想再做多一點？') : PT('Want something different?', '想做點別的？')}</h2><span class="bpq-bud" aria-hidden="true">${buddySVG('happy', 34)}</span></div>
     ${pickHTML}<div class="bpq-grid">${quick.map(([ic, t, sub, ask, m]) => `<button class="bpq" data-pask="${esc(ask)}" ${planState.busy ? 'disabled' : ''}><span class="bpq-top"><span class="bpq-ic" aria-hidden="true">${ic}</span><em class="bpq-min">${PT(`${m} min`, `${m} 分鐘`)}</em></span><span class="bpq-tx"><b>${t}</b><small>${sub}</small></span></button>`).join('')}</div>
     ${planState.busy ? `<p class="bpq-busy">${buddySVG('happy', 22)} ${PT('Buddy is planning…', 'Buddy 正在計劃…')}</p>` : ''}
@@ -2219,7 +2220,7 @@ function coachHTML() {
       ${coach.error ? `<p class="hint" style="margin:0;color:var(--miss-dark)">${esc(coach.error)}</p>` : ''}
       ${voiceNoticeHTML('coach')}
     </div>
-    ${coach.busy ? '' : `<div class="tchips">${hwOn() ? `<button class="tchip" data-hwchip>📷 ${LANG === 'zh' ? '功課求助' : 'Help with homework'}</button>` : ''}${(helper.open ? helperChips() : COACH_CHIPS).filter((t) => !msgs.some((m) => m.chip === t)).map((t) => `<button class="tchip" data-coach="${esc(t)}">${t}</button>`).join('')}</div>`}
+    ${coach.busy ? '' : `<div class="tchips">${hwOn() ? `<button class="tchip" data-hwchip>${mi('camera')} ${LANG === 'zh' ? '功課求助' : 'Help with homework'}</button>` : ''}${(helper.open ? helperChips() : COACH_CHIPS).filter((t) => !msgs.some((m) => m.chip === t)).map((t) => `<button class="tchip" data-coach="${esc(t)}">${t}</button>`).join('')}</div>`}
     <form class="tform" id="coachForm"><input id="coachQ" class="tinput" placeholder="${helper.open ? 'Ask me anything…' : 'Ask about your progress…'}" autocomplete="off" ${coach.busy ? 'disabled' : ''}><button class="tsend" aria-label="Send" ${coach.busy ? 'disabled' : ''}>${ICON.send}</button></form>`}`;
 }
 function bindCoach() {
@@ -2293,11 +2294,11 @@ function hwRowHTML(x, attr = 'data-open') {
   const n = (x.questions || []).length, d = Math.min(n, hwDone(x)), pct = n ? Math.round((d / n) * 100) : 0;
   const sn = x.subject ? subj(x.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths') : HW('Homework', '功課');
   return `<button class="hw5-bk" ${attr}="${esc(x.id)}"><span class="hw5-h"><span class="rc-subj" style="background:${x.subject ? subjectColour(x.subject, x.title || '') : '#26337A'}">${esc(sn)}</span><i class="tc8-bar hw5-bar"><b style="width:${pct}%;background:${ragColour(pct)}"></b></i><b class="hw5-pc">${d}/${n}</b></span>
-    <span class="hw5-r"><span class="hw5-t"><b data-raw>${esc(x.title || HW('Homework', '功課'))}</b><span class="hw5-chips"><span class="tc9-chip">📅 ${new Date(x.t).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' })}</span>${d >= n && n ? `<span class="tc9-chip">✅ ${HW('Done', '完成')}</span>` : `<span class="tc9-chip">📝 ${n} ${HW(n === 1 ? 'question' : 'questions', '題')}</span>`}</span></span><span class="sm12-go">${d >= n && n ? HW('Open', '打開') : HW('Go →', '開始 →')}</span></span></button>`;
+    <span class="hw5-r"><span class="hw5-t"><b data-raw>${esc(x.title || HW('Homework', '功課'))}</b><span class="hw5-chips"><span class="tc9-chip">📅 ${new Date(x.t).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' })}</span>${d >= n && n ? `<span class="tc9-chip">${mi('check')} ${HW('Done', '完成')}</span>` : `<span class="tc9-chip">${mi('paper')} ${n} ${HW(n === 1 ? 'question' : 'questions', '題')}</span>`}</span></span><span class="sm12-go">${d >= n && n ? HW('Open', '打開') : HW('Go →', '開始 →')}</span></span></button>`;
 }
 function hwSnapHTML(camAttr, pickAttr, extra = '') {
   return `<div class="hw5-snap"><div class="hw5-sh">${buddySVG('happy', 42)}<span><b>${HW('Stuck? Snap it!', '不會做？拍下來！')}</b><span class="hw5-d">${HW('Snap a question you’re stuck on. Buddy helps you work it out step by step and checks your answer.', '拍下不會做的題目。Buddy 會一步步幫你想，再檢查你的答案。')}</span></span></div>${extra}
-    <div class="hw5-btns"><label class="hw5-go">📷 ${HW('Take a photo', '拍照')}<input type="file" accept="image/*" capture="environment" ${camAttr} hidden></label><label class="hw5-up">🖼️ ${HW('Upload', '上載')}<input type="file" accept="image/*" multiple ${pickAttr} hidden></label></div></div>`;
+    <div class="hw5-btns"><label class="hw5-go">${mi('camera', 20)} ${HW('Take a photo', '拍照')}<input type="file" accept="image/*" capture="environment" ${camAttr} hidden></label><label class="hw5-up">${mi('image', 20)} ${HW('Upload', '上載')}<input type="file" accept="image/*" multiple ${pickAttr} hidden></label></div></div>`;
 }
 async function renderHomework(id) {
   if (!hwOn()) { $app.innerHTML = `${backTop({ name: 'home' }, 'Today')}<main class="pad stack g18 hwpage" data-view="homework" style="flex:1"><h1 class="pagetitle">${HW('Homework help', '功課輔導')}</h1>
@@ -2312,7 +2313,7 @@ async function renderHomework(id) {
     <h1 class="pagetitle">${HW('Homework help', '功課輔導')}</h1>
     ${ph.length ? `<section class="hw5-snap"><div class="hw-thumbs">${ph.map((p, i) => `<div class="hw-th"><img src="${p}" alt="${HW(`Photo ${i + 1}`, `相片 ${i + 1}`)}"><button class="hw-del" data-del="${i}" aria-label="${HW('Remove photo', '刪除相片')}">✕</button></div>`).join('')}</div>
       <button class="hw5-go hw5-read" id="hwRead" ${hwState.busy ? 'disabled' : ''}>${hwState.busy ? HW('Reading your homework…', '正在讀取你的功課…') : HW(`Read my homework (${ph.length} page${ph.length > 1 ? 's' : ''}) →`, `讀取我的功課（${ph.length} 頁）→`)}</button>
-      ${hwState.busy ? `<div class="spinner" aria-hidden="true" style="align-self:center"></div>` : `<div class="hw5-btns">${ph.length < 6 ? `<label class="hw5-up">📷 ${HW('Add a page', '再加一頁')}<input type="file" accept="image/*" capture="environment" id="hwCam" hidden></label><label class="hw5-up">🖼️ ${HW('Upload', '上載')}<input type="file" accept="image/*" multiple id="hwPick" hidden></label>` : ''}</div>`}
+      ${hwState.busy ? `<div class="spinner" aria-hidden="true" style="align-self:center"></div>` : `<div class="hw5-btns">${ph.length < 6 ? `<label class="hw5-up">${mi('camera', 20)} ${HW('Add a page', '再加一頁')}<input type="file" accept="image/*" capture="environment" id="hwCam" hidden></label><label class="hw5-up">${mi('image', 20)} ${HW('Upload', '上載')}<input type="file" accept="image/*" multiple id="hwPick" hidden></label>` : ''}</div>`}
       ${hwState.error ? `<p class="hw-err" role="alert">${esc(hwState.error)}</p>` : ''}</section>`
     : `<section>${hwSnapHTML('id="hwCam"', 'id="hwPick"', `<span class="hw5-chips hw5-tips"><span class="tc9-chip">☀️ ${HW('Good light', '光線充足')}</span><span class="tc9-chip">📄 ${HW('Up to 6 pages', '最多 6 頁')}</span></span>`)}${hwState.error ? `<p class="hw-err" role="alert">${esc(hwState.error)}</p>` : ''}</section>`}
     ${list.length ? `<section class="stack g10"><h2 class="st-h">${HW('Recent homework', '最近的功課')}</h2>
@@ -2382,7 +2383,7 @@ async function renderHomeworkChat(hw) {
       <div class="hw3-l"><div class="hwt-row">${photos.length ? `<button class="hwt-ph" data-zoom="0" aria-label="${HW('Open the photo', '打開相片')}"><img src="${photos[0]}" alt=""></button>` : ''}${tabs}</div>
       ${q ? `<section class="hwq ${S.done ? 'dn' : ''}"><span class="hw5-qh">${hw.subject ? `<span class="rc-subj" style="background:${subjectColour(hw.subject, hw.title || '')}" data-raw>${esc(subj(hw.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths'))}</span>` : ''}<span class="tc9-chip">${HW(`Question ${esc(qName(q, cur))}`, `第 ${esc(qName(q, cur))} 題`)}</span></span><div class="hwq-x">${qText(q.text)}</div>
         ${q.student_answer ? `<p class="hwq-a">${HW('Your answer', '你的答案')}: <b data-raw>${esc(q.student_answer)}</b></p>` : ''}${S.done ? `<p class="hwq-dn">🎉 ${HW('You did it!', '你做到了！')}</p>` : tracker}</section>`
-      : `<section class="hwq"><span class="hw5-qh">${hw.subject ? `<span class="rc-subj" style="background:${subjectColour(hw.subject, hw.title || '')}" data-raw>${esc(subj(hw.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths'))}</span>` : ''}<span class="tc9-chip">📝 ${HW(`${hw.questions.length} question${hw.questions.length === 1 ? '' : 's'}`, `${hw.questions.length} 題`)}</span></span><div class="hwq-x">${HW('Pick a question to start ☝️', '揀一題開始 ☝️')}</div></section>`}</div>
+      : `<section class="hwq"><span class="hw5-qh">${hw.subject ? `<span class="rc-subj" style="background:${subjectColour(hw.subject, hw.title || '')}" data-raw>${esc(subj(hw.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths'))}</span>` : ''}<span class="tc9-chip">${mi('paper')} ${HW(`${hw.questions.length} question${hw.questions.length === 1 ? '' : 's'}`, `${hw.questions.length} 題`)}</span></span><div class="hwq-x">${HW('Pick a question to start ☝️', '揀一題開始 ☝️')}</div></section>`}</div>
       <section class="hwpanel">
         <div class="hwp-h"><span class="tqm-ic" aria-hidden="true">${buddySVG('happy', 24)}</span><b>${HW('Ask Buddy', '問 Buddy')}</b><span class="hw5-chips"><span class="tc9-chip">💡 ${HW('Hints, not answers', '提示，不給答案')}</span></span></div>
         <div class="hwlog" id="hwlog">
@@ -3042,7 +3043,7 @@ function editDictation(L) {
         <h2 class="dl2-h">${DT('Add a dictation', '加入默書')}</h2>
         <div class="dl2-bud">${buddySVG(st.busy ? 'think' : 'happy', 44)}<p>${st.busy ? DT('Reading your list…', '正在讀取你的默書…') : DT('Snap the list your teacher gave you. I’ll read the words for you.', '拍下老師給你的默書範圍，我會幫你讀出詞語。')}</p></div>
         ${st.busy ? `<div class="spinner" aria-hidden="true" style="align-self:center"></div>` : `
-        <label class="btn dl2-big">📷 ${DT('Take a photo of the list', '拍下默書範圍')}<input type="file" accept="image/*" capture="environment" data-dlf hidden></label>
+        <label class="btn dl2-big">${mi('camera', 20)} ${DT('Take a photo of the list', '拍下默書範圍')}<input type="file" accept="image/*" capture="environment" data-dlf hidden></label>
         <label class="btn ghost dl2-sec">🖼️ ${DT('Upload photos', '上載相片')}<input type="file" accept="image/*" multiple data-dlf hidden></label>
         <button class="linkbtn dl2-type" id="dltype">${DT('or type the words instead', '或者自己輸入詞語')}</button>`}
         ${st.err ? `<p class="hw-err" role="alert">${esc(st.err)}</p>` : ''}
@@ -3342,7 +3343,7 @@ async function renderLearn(bookId, unitId, done) {
         ${L.summary.length ? `<div class="ln2-sum"><b>${T('Remember', '記住')}</b><ul>${L.summary.map((x) => `<li><i>✓</i><span>${tutorMd(x).replace(/^<p>|<\/p>$/g, '')}</span></li>`).join('')}</ul></div>` : ''}
         <div class="ln2-tiles"><button class="ln2-tile" id="lnotes"><span aria-hidden="true">📝</span><b>${T('Revision notes', '溫習筆記')}</b><small>${T('One-page summary', '一頁重點')}</small></button><button class="ln2-tile" id="lcards"><span aria-hidden="true">🃏</span><b>${T('Flashcards', '閃卡')}</b><small>${T('Quick-fire recall', '快速記憶')}</small></button></div>
         <button class="btn primary ln2-go" id="practise">${T('Let’s go! I’m ready to practise', '出發！我準備好做練習')} →</button>
-        <div class="ln2-two"><button class="btn ghost" id="again">↺ ${T('Do it again', '再上一次')}</button><button class="btn ghost" id="done">📚 ${T('My book', '返回課本')}</button></div></div></section>`;
+        <div class="ln2-two"><button class="btn ghost" id="again">↺ ${T('Do it again', '再上一次')}</button><button class="btn ghost" id="done">${mi('books')} ${T('My book', '返回課本')}</button></div></div></section>`;
     } else {
       const st = L.steps[R.k], c = st.check, p = R.picked[R.k];
       body = `<section class="ln2-card ln2-step"><div class="ln2-in">
@@ -3847,7 +3848,7 @@ async function renderHome() {
     <section class="empty-start" aria-label="Add a textbook">
       <h2>${LANG === 'zh' ? '先加入你的課本' : 'Start with your textbook'}</h2>
       <p style="margin:0;line-height:1.55;color:var(--text-2)">${LANG === 'zh' ? '掃描課本封底的條碼，Buddy 會把每一章變成練習、筆記和測驗。' : 'Scan the barcode on the back cover. Buddy turns each chapter into practice, notes and tests.'}</p>
-      <button class="abp-scan es-add" id="esAdd"><span aria-hidden="true">📷</span>${LANG === 'zh' ? '加入課本' : 'Add a textbook'}</button>
+      <button class="abp-scan es-add" id="esAdd"><span aria-hidden="true">${mi('camera', 22)}</span>${LANG === 'zh' ? '加入課本' : 'Add a textbook'}</button>
     </section></main>${footerHTML()}`;
     bindHomeCommon();
     $app.querySelectorAll('[data-starter]').forEach((b) => (b.onclick = async () => { b.disabled = true; const cat = await getCatalog(); addFromLibrary(cat.find((x) => x.id === b.dataset.starter), b.querySelector('.st-go')); }));
@@ -4420,7 +4421,7 @@ async function renderHome() {
     sfx('win');
     box.innerHTML = `<div class="skc ms-party" style="position:relative">${conf}<span class="ms-pbud">${buddySVG('done', 96)}</span><b class="ms-ph">${Z('Plan done!', '計劃完成！')}</b>
       <span class="ms-ps">${(() => { const nn = planWin ? planSteps.length : steps.length; return Z(`All ${nn} steps done today.`, `今天 ${nn} 項全部完成。`); })()}</span>
-      <div class="ms-pchips">${got ? `<span class="ms-pc star">⭐ ${Z(`+${got} bonus stars`, `+${got} 粒獎勵星星`)}</span>` : ''}<span class="ms-pc fire">🔥 ${streak > 1 ? Z(`${streak}-day streak safe`, `連續 ${streak} 日，保住了`) : Z('Streak safe for today', '今天的連續紀錄保住了')}</span></div>
+      <div class="ms-pchips">${got ? `<span class="ms-pc star">${mi('star')} ${Z(`+${got} bonus stars`, `+${got} 粒獎勵星星`)}</span>` : ''}<span class="ms-pc fire">${mi('fire')} ${streak > 1 ? Z(`${streak}-day streak safe`, `連續 ${streak} 日，保住了`) : Z('Streak safe for today', '今天的連續紀錄保住了')}</span></div>
       <button class="btn" id="msOk">${Z('Brilliant!', '太好了！')}</button>${extra ? `<button class="linkbtn" id="msMore2">${esc(extra.label)} ›</button>` : ''}</div>`;
     document.body.appendChild(box);
     const close = () => { box.remove(); renderHome(); };
@@ -4521,7 +4522,7 @@ async function renderHome() {
     if (cp && cp.test) closerHTML = ''; // the test card's "Let's do what's next" does this
     else if (cp) { const nm = shortTitle(cp.c.unit.title), k = cp.step.kind;
       const what = cp.step.text; // the brain's own words, the same as Buddy's plan and the chapter page
-      closerHTML = `<button class="closer-btn" id="closerGo"><span class="cl-ic" aria-hidden="true">🎯</span><span class="cl-t"><b>${Z('Get me closer to 100%', '帶我更接近 100%')}</b><small data-raw>${esc(Z('Next: ', '下一步：') + what + (cp.test ? Z(` · for your ${cp.test}`, ` · 為「${cp.test}」`) : ''))} · ${cp.c.pct}%</small></span><span class="cl-go" aria-hidden="true">→</span></button>`; }
+      closerHTML = `<button class="closer-btn" id="closerGo"><span class="cl-ic" aria-hidden="true">${mi('target', 22)}</span><span class="cl-t"><b>${Z('Get me closer to 100%', '帶我更接近 100%')}</b><small data-raw>${esc(Z('Next: ', '下一步：') + what + (cp.test ? Z(` · for your ${cp.test}`, ` · 為「${cp.test}」`) : ''))} · ${cp.c.pct}%</small></span><span class="cl-go" aria-hidden="true">→</span></button>`; }
     else if (books.length) closerHTML = `<div class="closer-btn cl-done" role="status"><span class="cl-ic" aria-hidden="true">🏁</span><span class="cl-t"><b>${Z('As close as you can get today', '今天已盡力更接近 100%')}</b><small>${Z('Everything that can move today has moved. Come back tomorrow for more.', '今天能進步的都完成了，明天再來。')}</small></span></div>`; } catch (e) { console.warn(e); }
   // no test: four clear tiles instead (27 Nov)
   let tilesHTML = '';
@@ -4593,7 +4594,7 @@ async function renderHome() {
   const nodeHTML = (x, k) => {
     const ms = maxStars(x), mn = jobMin(x); // 10 Dec 2026 (Alicia): stars show whenever the parent has them on, any grade
     if (x.done) { const R = doneStat(x), sj = (x.now && x.now.subj) || '', sub = String((x.now && x.now.s) || x.s || '').replace(/\s*·\s*in \d+ days?$|\s*·\s*tomorrow$/i, '');
-      return `<li class="tq-n done${tqJust.has(x.key) ? ' just' : ''}" data-dkey="${esc(x.key)}" tabindex="0" role="button" aria-expanded="false">${tqJust.has(x.key) ? `<span class="tq-burst" aria-hidden="true">${'<i></i>'.repeat(10)}</span>` : ''}<span class="tq-dot">${ICON.check}</span><div class="tq-c"><div class="tq-dh"><b data-raw>${esc(cleanT(x.t))}</b><small>${Z('Done', '完成')}${ms ? ` · ⭐ ${ms}` : ''} ›</small></div>
+      return `<li class="tq-n done${tqJust.has(x.key) ? ' just' : ''}" data-dkey="${esc(x.key)}" tabindex="0" role="button" aria-expanded="false">${tqJust.has(x.key) ? `<span class="tq-burst" aria-hidden="true">${'<i></i>'.repeat(10)}</span>` : ''}<span class="tq-dot">${ICON.check}</span><div class="tq-c"><div class="tq-dh"><b data-raw>${esc(cleanT(x.t))}</b><small>${Z('Done', '完成')}${ms ? ` · ${mi('star')} ${ms}` : ''} ›</small></div>
         <div class="tq-dx">${sj || sub ? `<em data-raw>${esc([sj, sub].filter(Boolean).join(' · '))}</em>` : ''}
           ${R && R.n ? `<div class="tq-dst"><span class="g"><b>${R.right} / ${R.n}</b><small>${R.marks ? Z('marks', '分') : Z('right', '答對')}</small></span>${R.min ? `<span><b>${R.min} min${R.dev ? '*' : ''}</b><small>${Z('time', '時間')}</small></span>` : ''}${(() => { const fx = R.fix != null ? R.fix : R.marks ? null : R.n - R.right; return fx == null ? '' : `<span class="${fx ? 'a' : 'g'}"><b>${fx}</b><small>${Z('to fix', '要改正')}</small></span>`; })()}</div>` : ''}</div></div></li>`; }
     if (!x.now) return '';
@@ -4603,7 +4604,7 @@ async function renderHome() {
       <div class="tq-c tq-c2">${(() => { // 10 Dec 2026 (Alicia): labels, not lines: subject (top left), time (top right), the chapter in full, then the kind of task and which one
         const sp = String(x.now.s || '').split(' · '), kind = x.now.subj && sp.length > 1 ? sp[0] : '', rest = kind ? sp.slice(1).join(' · ') : String(x.now.s || '');
         const bk0 = books.find((b) => b.id === ((x.chk && x.chk.b) || String(x.now.attr || '').replace(/^data-[a-z]+="([^|"]*).*$/, '$1'))); // 10 Dec 2026 (Alicia): the subject label in the textbook's own colour
-        return `<span class="tq-r1">${x.now.subj ? `<span class="tq-sj${bk0 ? ' bc' : ''}" data-raw${bk0 ? ` style="background:${coverColour(bk0)}"` : ''}>${esc(x.now.subj)}</span>` : ''}${x.u === 1 ? `<em class="tq-up mine">${Z('Added', '已加入')}</em>` : ''}${ms ? `<span class="tq-stp">⭐ ${ms}</span>` : ''}<span class="tq-tm">⏱ ${mn} min</span></span>
+        return `<span class="tq-r1">${x.now.subj ? `<span class="tq-sj${bk0 ? ' bc' : ''}" data-raw${bk0 ? ` style="background:${coverColour(bk0)}"` : ''}>${esc(x.now.subj)}</span>` : ''}${x.u === 1 ? `<em class="tq-up mine">${Z('Added', '已加入')}</em>` : ''}${ms ? `<span class="tq-stp">${mi('star')} ${ms}</span>` : ''}<span class="tq-tm">⏱ ${mn} min</span></span>
         <b data-raw>${esc(cleanT(x.now.t))}</b><span class="tq-r3">${kind ? (() => { // 10 Dec 2026 (Alicia): each kind of task has its own colour and icon, readable at a glance
           const kk = x.now.kk || (x.icon === 'mistakes' ? 'mistakes' : x.icon === 'review' ? 'review' : x.icon === 'test' ? 'test' : 'practise');
           const IC = { practise: '✏️', mistakes: '🔧', test: '📝', mixed: '🏆', check: '⚡', review: '🔁', learn: '📖' };
@@ -4735,7 +4736,7 @@ async function renderHome() {
         <span class="tqc-t"><b data-raw>${esc(q.x.name)}</b><small>${esc(d)}${dict ? (r != null ? ` · ${Z(`${r}% ready`, `準備 ${r}%`)}` : ` · ${Z('Dictation', '默書')}`) : ''}</small></span>${pl ? `<span class="tqc-pill ${pl[0]}">${pl[1]}</span>` : P && P.fresh ? '' : '<span class="tqc-go">›</span>'}</button>`;
       const editB = `<button class="pbtn ic" data-tedit3="${esc(q.x.id)}" aria-label="${Z('Edit or delete this test', '修改或刪除這個測驗')}" title="${Z('Edit or delete', '修改或刪除')}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button>`;
       if (dict) { const body = DP.st === 'nolist' ? `<p class="tqc-note">${Z('Snap the list your teacher gave you and Buddy reads each word aloud for practice.', '拍下老師給你的默書範圍，Buddy 會逐個讀出來讓你練習。')}</p>
-          <button class="tqc-next" data-dictrow="${esc(q.x.id)}"><span class="tqc-nx">${Z('Next', '下一步')}</span><b>📷 ${Z('Snap the list', '拍下範圍')}</b><em>1 min</em><span class="tqc-start">${Z('Start', '開始')}</span></button><div class="tqc-btns">${editB}</div>`
+          <button class="tqc-next" data-dictrow="${esc(q.x.id)}"><span class="tqc-nx">${Z('Next', '下一步')}</span><b>${mi('camera')} ${Z('Snap the list', '拍下範圍')}</b><em>1 min</em><span class="tqc-start">${Z('Start', '開始')}</span></button><div class="tqc-btns">${editB}</div>`
         : `<div class="tqc-tlw tqc-dtl"><div class="tqc-wk2"><small>${Z(`Words right: <b>${DP.known}</b> of ${DP.n}`, `寫對：<b>${DP.known}</b>／${DP.n}`)}</small><i><b style="width:${DP.pct}%"></b></i></div><span class="tqc-ics">${editB}<button class="pbtn ic" data-dictedit="${esc(DP.L.id)}" aria-label="${Z('Edit the words', '修改詞語')}" title="${Z('Edit the words', '修改詞語')}">${ICON_LIST}</button></span></div>
           <button class="tqc-wordsb" data-dictedit="${esc(DP.L.id)}"><span data-raw>${esc(DP.L.items.slice(0, 6).join(' · '))}${DP.n > 6 ? ' …' : ''}</span><em>${Z('Edit words', '修改詞語')} ›</em></button>
           <button class="tqc-next" data-dictrun="${esc(DP.L.id)}"><span class="tqc-nx">${Z('Next', '下一步')}</span><b data-raw>${DP.st === 'ready' ? Z('Quick run-through', '快速溫習') : DP.part ? Z(`${DP.miss} missed word${DP.miss === 1 ? '' : 's'}`, `寫錯的 ${DP.miss} 個`) : Z('Whole list', '整個範圍')}</b><em>${DP.mins} min</em><span class="tqc-start">${Z('Start', '開始')}</span></button>
@@ -4768,11 +4769,11 @@ async function renderHome() {
       const nxt = nx ? (() => { const x = task({ b: q.book, c: nx.c, st: nx.st, tt: q }), ms = maxStars(x), kk = nx.st.kind;
           // 15 Dec 2026 (Philip, design 1): Up next is the card's hero — a navy block, kind / time / stars top right, a yellow button
           // 16 Dec 2026 (Alicia: "do the same for the upcoming test"): the next step is the same soft tappable row as My subjects
-          return `<button class="sm17-nx tcx-nx" data-tqnext="${id}" aria-label="${Z('Continue preparing me', '繼續幫我準備')}"><span class="sm17-ni" aria-hidden="true">${actionTile(STEPART[kk] || 'practise', 38)}</span><span class="sm17-nt"><small>${nx.st.extra && kk === 'practise' ? Z('Extra practice', '額外練習') : KIND[kk] || KIND.practise} · ${jobMin(x)} min${ms ? ` · ⭐ ${ms}` : ''}</small><b data-raw>${esc(shortTitle(nx.c.unit.title, true))}</b></span><span class="sm17-ar" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>`; })()
+          return `<button class="sm17-nx tcx-nx" data-tqnext="${id}" aria-label="${Z('Continue preparing me', '繼續幫我準備')}"><span class="sm17-ni" aria-hidden="true">${actionTile(STEPART[kk] || 'practise', 38)}</span><span class="sm17-nt"><small>${nx.st.extra && kk === 'practise' ? Z('Extra practice', '額外練習') : KIND[kk] || KIND.practise} · ${jobMin(x)} min${ms ? ` · ${mi('star')} ${ms}` : ''}</small><b data-raw>${esc(shortTitle(nx.c.unit.title, true))}</b></span><span class="sm17-ar" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>`; })()
         : `<div class="tc8-sec tc8-nx"><small>${Z('Up next', '下一步')}</small><span>${Z('Everything that can move today has moved. Come back tomorrow!', '今天能進步的都完成了，明天再來！')}</span></div>`;
       // 15 Dec 2026: readiness folded into one line under the header (bar, then status · % · goal | chapters)
       const fc0 = locked('forecast') ? null : planForecast(q.ready, T0.chs || [], q.left), fc = fc0 == null ? null : Math.round(fc0 * calibration().f);
-      const body = `<div class="tc8-sec tcx-in"><div class="tcx-row"><span class="tcx-l"><b>${P.st === 'ready' ? 100 : pc}%</b> ${Z('ready', '準備好')}${chs.length ? ` · <button class="tc8-lnk" data-tc8ch="${id}">${Z(`${chs.length} chapter${chs.length > 1 ? 's' : ''}`, `${chs.length} 章`)} ›</button>` : ''}</span><button class="tc10-em tcx-em" data-emwhy="${fc == null ? '' : fc}" data-rd="${q.ready || 0}" data-day="${esc(new Date(testDay(q.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' }))}">🎯 ${fc == null ? Z('Expected mark in 3 days', '3 天後顯示預計分數') : Z(`Expected mark ${fc}%`, `預計分數 ${fc}%`)} <i class="tc10-i" aria-hidden="true">ⓘ</i></button></div>
+      const body = `<div class="tc8-sec tcx-in"><div class="tcx-row"><span class="tcx-l"><b>${P.st === 'ready' ? 100 : pc}%</b> ${Z('ready', '準備好')}${chs.length ? ` · <button class="tc8-lnk" data-tc8ch="${id}">${Z(`${chs.length} chapter${chs.length > 1 ? 's' : ''}`, `${chs.length} 章`)} ›</button>` : ''}</span><button class="tc10-em tcx-em" data-emwhy="${fc == null ? '' : fc}" data-rd="${q.ready || 0}" data-day="${esc(new Date(testDay(q.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' }))}">${mi('target')} ${fc == null ? Z('Expected mark in 3 days', '3 天後顯示預計分數') : Z(`Expected mark ${fc}%`, `預計分數 ${fc}%`)} <i class="tc10-i" aria-hidden="true">ⓘ</i></button></div>
           ${chs.length ? `<div class="tc8-chs" hidden>${chs.map((c) => `<div class="tc7-ch"><span data-raw>${esc(shortTitle(c.unit.title, true))}</span><i><b style="width:${Math.max(2, Math.round(c.pct || 0))}%;background:${ragColour(c.pct || 0)}"></b></i><b>${Math.round(c.pct || 0)}%</b></div>`).join('')}</div>` : ''}</div>
 ${nxt}
         <div class="tc8-sec tc8-tsec"><div class="tc8-tools">${tool('📖', Z('Notes', '筆記'), `data-ttool="notes|${id}"`)}${tool('🃏', Z('Flashcards', '閃卡'), `data-ttool="cards|${id}"`)}${tool('⏱️', Z('Mock exam', '模擬考試'), `data-mmgo="${esc(q.book.id)}|${esc((q.units || []).map((u) => u.id).join(','))}"`)}${tool('✏️', Z('Practice', '練習'), `data-ttool="prac|${id}"`)}${tool('🎯', Z('Weak spots', '弱點'), `data-ttool="weak|${id}"`)}${tool('📄', Z('Exam sheet', '考前筆記'), `data-xsheet="${id}"`)}</div></div>`;
@@ -4800,7 +4801,7 @@ ${nxt}
     const sub = [`${hello}${who ? `, ${who}` : ''}`, n ? Z(`${n} day${n === 1 ? '' : 's'} in a row`, `連續 ${n} 日`) : ''].filter(Boolean).join(' · ');
     topHTML = `<section class="tq-top${tqJust.size ? ' cheer' : ''}${hint ? ' hint' : ''}" id="tdStreak" aria-label="${Z('Buddy and your streak', 'Buddy 和連續紀錄')}"><button class="tq-x" data-popx aria-label="${Z('Close', '關閉')}">✕</button>
       <div class="tq-tm"><span class="tq-bud" aria-hidden="true">${buddySVG(allDone ? 'done' : 'happy', 46)}</span><div><small>${esc(sub)}</small><b data-raw>${esc(budLine)}</b></div></div>
-      <div class="tqm-wk">${wk.map((d, i) => `<span class="${d.on ? 'on' : ''}${d.today ? ' now' : ''}"><i>${!kid ? '' : d.on ? '🔥' : d.today ? '★' : ''}</i><small>${DN[i]}</small></span>`).join('')}</div>
+      <div class="tqm-wk">${wk.map((d, i) => `<span class="${d.on ? 'on' : ''}${d.today ? ' now' : ''}"><i>${!kid ? '' : d.on ? mi('fire', 14) : d.today ? mi('star', 14) : ''}</i><small>${DN[i]}</small></span>`).join('')}</div>
       <button class="btn tq-popgo" data-popx>${Z('Let’s go', '開始吧')}</button></section>`;
     topHTML = `<div class="tq-pop${popShow ? ' show' : ''}" id="tdPop" role="dialog" aria-modal="true" aria-label="${Z('Your streak', '連續紀錄')}">${topHTML}</div>`;
   }
@@ -4859,7 +4860,7 @@ ${nxt}
         if (x.k === 'ty') return Z(`Missed ${n[0]} of your last ${n[1]}`, `最近 ${n[1]} 題錯了 ${n[0]} 題`);
         return x.ev; };
       MOD.weak = modBox('weak', Z('Sharpen your skills', '鞏固技能'), `<p class="ws2-sub">${kid ? Z('Buddy spotted these in your answers. Get half right for extra stars!', 'Buddy 從你的答案中發現這些。答對一半就有額外星星！') : Z('Buddy spotted these in your answers.', 'Buddy 從你的答案中發現這些。')}</p><ul class="ws2">${top.map((x, i) => { const dn = local.extra && local.extra.d === t0 && local.extra.list.find((y) => y.key === x.t), ic = WSI[x.k] || ['🎯', 'ch'];
-        return `<li class="${dn ? 'dn' : ''}"><i class="ws2-ic" aria-hidden="true">${dn ? '✅' : ic[0]}</i><div class="ws2-tx"><b data-raw>${esc(vsOf(x))}</b><span>${dn ? Z('Done today. Nice!', '今日完成，好棒！') : esc(whyOf(x))}</span></div>${dn ? `<em class="ws2-got">${kid ? `+${dn.st || 0} ⭐` : '✓'}</em>` : `<button class="ws2-go" data-ws="${i}" data-wsk="${esc(x.t)}">${Z('Go', '開始')}${kid ? ' · +2 ⭐' : ''}</button>`}</li>`; }).join('')}</ul>`);
+        return `<li class="${dn ? 'dn' : ''}"><i class="ws2-ic" aria-hidden="true">${dn ? '✅' : ic[0]}</i><div class="ws2-tx"><b data-raw>${esc(vsOf(x))}</b><span>${dn ? Z('Done today. Nice!', '今日完成，好棒！') : esc(whyOf(x))}</span></div>${dn ? `<em class="ws2-got">${kid ? `+${dn.st || 0} ${mi('star')}` : '✓'}</em>` : `<button class="ws2-go" data-ws="${i}" data-wsk="${esc(x.t)}">${Z('Go', '開始')}${kid ? ` · +2 ${mi('star')}` : ''}</button>`}</li>`; }).join('')}</ul>`);
     } else if (local.log.filter((e) => e.q).length < 20) {
       MOD.weak = modBox('weak', Z('Sharpen your skills', '鞏固技能'), `<p class="ws-empty">${Z('Practise a bit more and Buddy will find your weak spots here.', '多練習一點，Buddy 就會在這裏找出你的弱項。')}</p>`);
     } else {
@@ -4920,11 +4921,11 @@ ${nxt}
       let mins = 12, ms = 1; try { const x = task({ b, c: B.best.c, st: B.best.step }); mins = jobMin(x); ms = maxStars(x); } catch (e) {}
       // 15 Dec 2026 (Alicia): one white card; Up next with the chapter and its chips, a small Go on the right
       // 16 Dec 2026 (Alicia): the next step is one soft row you can tap anywhere
-      return `<div class="sm6-bk sm17">${head}<button class="sm17-nx" data-smclose="${esc(b.id)}" aria-label="${Z('Continue learning', '繼續學習')}"><span class="sm17-ni" aria-hidden="true">${actionTile(STEPART[B.best.step.kind] || 'practise', 38)}</span><span class="sm17-nt"><small>${KN[1]} · ${mins} min${ms ? ` · ⭐ ${ms}` : ''}</small><b data-raw>${esc(shortTitle(B.best.c.unit.title, true))}</b></span><span class="sm17-ar" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button></div>`; }));
+      return `<div class="sm6-bk sm17">${head}<button class="sm17-nx" data-smclose="${esc(b.id)}" aria-label="${Z('Continue learning', '繼續學習')}"><span class="sm17-ni" aria-hidden="true">${actionTile(STEPART[B.best.step.kind] || 'practise', 38)}</span><span class="sm17-nt"><small>${KN[1]} · ${mins} min${ms ? ` · ${mi('star')} ${ms}` : ''}</small><b data-raw>${esc(shortTitle(B.best.c.unit.title, true))}</b></span><span class="sm17-ar" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button></div>`; }));
     if (rows.length) MOD.mastery = modBox('mastery', Z('My subjects', '我的科目'), `<div class="sm6-list">${rows.join('')}</div>`); }
   delete MOD.weak; delete MOD.picks; // 14 Dec 2026 (Philip): no Tonight's plan; the tools live on each test card
-  const modsHTML = `${topHTML}<div class="td-mods"><div class="td-plan">${''}${local.extra && local.extra.d === t0 && local.extra.list.some((x) => !x.key) ? `<div class="td-extra"><b>🌟 ${Z('Extra effort today', '今日額外努力')}</b>${local.extra.list.filter((x) => !x.key).map((x) => `<div class="td-exr"><span data-raw>✓ ${esc(String(x.title).replace(/^(Mistake book|錯題簿)\s*·\s*/, ''))}</span>${x.st ? `<em>+${x.st} ⭐</em>` : ''}</div>`).join('')}</div>` : ''}<div class="td-lcol">${desk() ? tdCfg.order.filter((k) => !tdCfg.hide.includes(k) && MOD[k] && tdCfg.left.includes(k)).map((k) => MOD[k]).join('') : ''}</div></div><div class="td-side">${tdCfg.order.filter((k) => !tdCfg.hide.includes(k) && MOD[k] && !(desk() && tdCfg.left.includes(k))).map((k) => MOD[k]).join('')}<button class="pbtn td-edit" id="tdEdit">⠿ ${Z('Move cards', '移動卡片')}</button></div></div>`;
-  const skChip2 = juniorLook() ? `<span class="td-streak${doneToday ? ' lit' : ''}" role="button" tabindex="0" data-popopen title="${Z(`${streak} days in a row`, `連續 ${streak} 日`)}">🔥 <b>${streak}</b></span>` : '';
+  const modsHTML = `${topHTML}<div class="td-mods"><div class="td-plan">${''}${local.extra && local.extra.d === t0 && local.extra.list.some((x) => !x.key) ? `<div class="td-extra"><b>🌟 ${Z('Extra effort today', '今日額外努力')}</b>${local.extra.list.filter((x) => !x.key).map((x) => `<div class="td-exr"><span data-raw>✓ ${esc(String(x.title).replace(/^(Mistake book|錯題簿)\s*·\s*/, ''))}</span>${x.st ? `<em>+${x.st} ${mi('star')}</em>` : ''}</div>`).join('')}</div>` : ''}<div class="td-lcol">${desk() ? tdCfg.order.filter((k) => !tdCfg.hide.includes(k) && MOD[k] && tdCfg.left.includes(k)).map((k) => MOD[k]).join('') : ''}</div></div><div class="td-side">${tdCfg.order.filter((k) => !tdCfg.hide.includes(k) && MOD[k] && !(desk() && tdCfg.left.includes(k))).map((k) => MOD[k]).join('')}<button class="pbtn td-edit" id="tdEdit">⠿ ${Z('Move cards', '移動卡片')}</button></div></div>`;
+  const skChip2 = juniorLook() ? `<span class="td-streak${doneToday ? ' lit' : ''}" role="button" tabindex="0" data-popopen title="${Z(`${streak} days in a row`, `連續 ${streak} 日`)}">${mi('fire')} <b>${streak}</b></span>` : '';
   $app.innerHTML = `
   <main class="pad stack today" data-view="home" style="flex:1">
     ${head.replaceAll('<!--BUDC-->', buddySVG('happy', 56)).replaceAll('<!--CHEER-->', cheerHTML(cheer)).replace('<!--BUD46-->', buddySVG('happy', 46)).replace('<!--BUD64-->', buddySVG('happy', 64)).replace('<!--STRIP-->', '').replace('<!--SKCHIP-->', skChip2) /* 4 Dec 2026: streak back for primary; modules below */.replace('class="gr-hero"', `class="gr-hero glow-${lit ? tier : 0}"`)}
@@ -7339,7 +7340,7 @@ function isbnUI(full, mine, root = document, onAdd = null, onReq = null) {
     if (!n) { out.innerHTML = `<p class="isbn-err">${Z('That doesn’t look like an ISBN. Check the 13 digits under the barcode.', '這不像 ISBN，請檢查條碼下的 13 個數字。')}</p>`; return; }
     inp.value = byAlias ? raw.toUpperCase() : n; const hit = byAlias || full.find((b) => isbnOf(b).includes(n));
     if (hit) { const added = mine.has(libBookId(hit));
-      out.innerHTML = `<div class="isbn-hit"><span class="isbn-bk sart2" aria-hidden="true">${subjectArt(hit.subject, 44)}</span><span class="isbn-ok">${added ? `📚 ${Z('Already on your shelf', '已在你的書架上')}` : `✓ ${Z('Found it!', '找到了！')}`}</span><b data-raw>${esc(hit.title)}</b><small>${esc([subj(hit.subject), hit.level].filter(Boolean).join(' · '))} · ${hit.units.length} ${Z('chapters', '章')}</small>
+      out.innerHTML = `<div class="isbn-hit"><span class="isbn-bk sart2" aria-hidden="true">${subjectArt(hit.subject, 44)}</span><span class="isbn-ok">${added ? `${mi('books')} ${Z('Already on your shelf', '已在你的書架上')}` : `✓ ${Z('Found it!', '找到了！')}`}</span><b data-raw>${esc(hit.title)}</b><small>${esc([subj(hit.subject), hit.level].filter(Boolean).join(' · '))} · ${hit.units.length} ${Z('chapters', '章')}</small>
         ${added ? `<button class="btn" data-iopen="${esc(hit.id)}">${Z('Open this book', '打開這本書')} ›</button>` : `<button class="btn" data-iadd="${esc(hit.id)}">＋ ${Z('Add to my books', '加入我的課本')}</button>`}</div>`;
       const ad = out.querySelector('[data-iadd]'); if (ad) ad.onclick = async () => { if (!onAdd) return addFromLibrary(hit, ad); const ok = await addFromLibrary(hit, ad, { quiet: true }); if (ok) onAdd(hit); else { ad.disabled = false; ad.textContent = `＋ ${Z('Add to my books', '加入我的課本')}`; } };
       const op = out.querySelector('[data-iopen]'); if (op) op.onclick = () => { document.querySelectorAll('.cdlg-wrap').forEach((x) => x.remove()); go({ name: 'book', bookId: libBookId(hit) }); }; return; }
@@ -7372,11 +7373,11 @@ async function addBookPop() {
       <div class="un3-strip"><span class="abp-ic" aria-hidden="true">${ic}</span><b id="abpT">${Z('Add a textbook', '加入課本')}</b><button class="un-x cs2-x abp-x2" aria-label="${Z('Close', '關閉')}">✕</button></div>
       <div class="un3-body abp-b2">
         <div class="un3-say"><span class="un3-b" aria-hidden="true">${buddySVG('happy', 44)}</span><div class="un3-bub"><b>${Z('Show me the barcode!', '給我看看條碼！')}</b><span>${Z('It’s on the back cover of the textbook.', '在課本的封底。')}</span></div></div>
-        <button class="abp-scan" id="isbnScan" type="button"><span aria-hidden="true">📷</span>${Z('Scan the barcode', '掃描條碼')}</button>
+        <button class="abp-scan" id="isbnScan" type="button"><span aria-hidden="true">${mi('camera', 22)}</span>${Z('Scan the barcode', '掃描條碼')}</button>
         <div class="abp-or"><span>${Z('or type the ISBN', '或輸入 ISBN')}</span></div>
         <form id="isbnF" class="abp-row"><input id="isbnIn" class="abp-in" autocomplete="off" autocapitalize="characters" placeholder="978-…" aria-label="ISBN"><button class="abp-find">${Z('Find', '找書')}</button></form>
         <div id="isbnOut" aria-live="polite"></div>
-        <button class="abp-lib" type="button">📚 ${Z('Or try a free starter book', '或試試免費入門書')} ›</button></div></div>`;
+        <button class="abp-lib" type="button">${mi('books')} ${Z('Or try a free starter book', '或試試免費入門書')} ›</button></div></div>`;
     w.querySelector('.abp-x2').onclick = close;
     w.querySelector('.abp-lib').onclick = () => { w.remove(); go({ name: 'library', query: '' }); };
     isbnUI(full, mine, w, (book) => { added++; mine.add(libBookId(book)); done(book); }, (n) => { added++; sent(n); });
@@ -7463,7 +7464,7 @@ async function renderLibrary(query) {
   <main class="stack g14" data-view="books" style="flex:1;padding:4px 20px 24px">
     <section class="isbn-card"><b class="isbn-h">${LANG === 'zh' ? '用 ISBN 加入課本' : 'Add your textbook with its ISBN'}</b><span class="isbn-sub">${LANG === 'zh' ? 'ISBN 在課本封底的條碼上，以 978 開頭。' : 'It’s the number on the barcode on the back cover, starting with 978.'}</span>
       <form id="isbnF" class="isbn-row"><input id="isbnIn" class="input" autocomplete="off" autocapitalize="characters" placeholder="978-…" aria-label="ISBN"><button class="btn isbn-go">${LANG === 'zh' ? '找書' : 'Find'}</button></form>
-      <button class="btn ghost isbn-scan" id="isbnScan" type="button">📷 ${LANG === 'zh' ? '掃描條碼' : 'Scan the barcode'}</button>
+      <button class="btn ghost isbn-scan" id="isbnScan" type="button">${mi('camera', 20)} ${LANG === 'zh' ? '掃描條碼' : 'Scan the barcode'}</button>
       <div id="isbnOut" aria-live="polite"></div></section>
     <input id="q" type="hidden" value="${esc(query || '')}"><h2 class="isbn-lh">${LANG === 'zh' ? '免費入門書' : 'Free starter books'}</h2>
     <div id="chips"></div>
@@ -10230,7 +10231,7 @@ async function renderProgress(PO = {}) {
     const tri = (n, lab, cls) => `<div class="p2-n ${cls}"><b>${n}</b><span>${lab}</span></div>`;
     const storyHTML = `<section class="p2-story"><small>${PT('This week', '本週')} · ${wkFrom} – ${wkTo}</small><p>${esc(story)}</p>
       ${jump ? `<div class="p2-jump">📈 ${PT('Biggest jump', '最大進步')}: <b data-raw>${esc(sname(jump.b))} · ${esc(chName(jump.c.unit))}</b>, ${jump.was}% → ${jump.c.pct}%</div>` : ''}
-      <div class="p2-nums">${chW ? tri(chW, PT(`chapter${chW === 1 ? '' : 's'} practised this week`, '個章節（本週）'), 'g') : tri(ch28, PT('chapters practised in 4 weeks', '個章節（4 星期）'), 'g')}${tri(D.longTerm || 0, PT('questions remembered a week later', '題一星期後仍記得'), 'b')}${sk ? tri(`🔥 ${sk}`, PT(`day${sk === 1 ? '' : 's'} in a row`, '日連續'), 'o') : tri(`🏆 ${bestRun}`, PT('best streak so far', '最長連續日數'), 'o')}</div></section>`;
+      <div class="p2-nums">${chW ? tri(chW, PT(`chapter${chW === 1 ? '' : 's'} practised this week`, '個章節（本週）'), 'g') : tri(ch28, PT('chapters practised in 4 weeks', '個章節（4 星期）'), 'g')}${tri(D.longTerm || 0, PT('questions remembered a week later', '題一星期後仍記得'), 'b')}${sk ? tri(`${mi('fire')} ${sk}`, PT(`day${sk === 1 ? '' : 's'} in a row`, '日連續'), 'o') : tri(`🏆 ${bestRun}`, PT('best streak so far', '最長連續日數'), 'o')}</div></section>`;
     // 2. tests: one card each; same pace model and status as Today
     const tCards = [];
     for (const p of tests.steps.filter((q) => q.left >= 0)) {
@@ -10295,7 +10296,7 @@ async function renderProgress(PO = {}) {
     const wkLab = [PT('3 wks ago', '3 週前'), PT('2 wks', '2 週前'), PT('last wk', '上週'), PT('this wk', '本週')];
     const weekHTML = `<section class="p2-card p2-wk"><div class="p2-wkh"><div class="p2-wkb">${buddySVG(wkR[3] ? 'happy' : 'think', 44)}</div><div><b>${PT(`${wkR[3]} right this week`, `本週答對 ${wkR[3]} 題`)}</b><span>${!wkR[2] && !wkR[3] ? PT('Answer a few questions to start your chart.', '答幾題就會開始記錄。') : dW > 0 ? PT(`${dW} more than last week`, `比上週多 ${dW} 題`) : dW === 0 ? PT('Same as last week', '和上週一樣') : PT(`Last week: ${wkR[2]}. A few sessions catch up.`, `上週：${wkR[2]} 題。練習幾次就追上。`)}</span></div></div>
       <div class="p2-wkc">${wkR.map((v, i) => `<div class="${i === 3 ? 'now' : ''}"><i style="height:${Math.max(4, Math.round(52 * v / wkMax))}px"></i><b>${v}</b><span>${wkLab[i]}</span></div>`).join('')}</div>
-      <div class="p2-wkt">${juniorLook() && sk ? `<span>🔥 ${PT(`${sk}-day streak`, `連續 ${sk} 日`)}</span>` : ''}${ret != null ? `<span>🧠 ${PT(`Remembers ${ret}% a week later`, `一星期後仍記得 ${ret}%`)}</span>` : ''}</div></section>`;
+      <div class="p2-wkt">${juniorLook() && sk ? `<span>${mi('fire')} ${PT(`${sk}-day streak`, `連續 ${sk} 日`)}</span>` : ''}${ret != null ? `<span>🧠 ${PT(`Remembers ${ret}% a week later`, `一星期後仍記得 ${ret}%`)}</span>` : ''}</div></section>`;
     // b. chapters that moved up a level since about a week ago
     const lvName = (v) => (v == null || v <= 0 ? PT('Not started', '未開始') : v >= 80 ? PT('Strong', '掌握') : v >= 50 ? PT('Getting there', '漸入佳境') : PT('Started', '已開始'));
     const lvCls = (v) => (v == null || v <= 0 ? 'n' : v >= 80 ? 's' : v >= 50 ? 'g' : 'b');
@@ -10311,13 +10312,13 @@ async function renderProgress(PO = {}) {
     const glanceHTML = subjBooks.length ? `<section class="p2-card"><div class="p2-h"><h2>${PT('My subjects at a glance', '科目一覽')}</h2></div>${glance}
       <div class="p2-key"><span><i class="s"></i>${PT('Strong', '掌握')}</span><span><i class="g"></i>${PT('Getting there', '漸入佳境')}</span><span><i class="b"></i>${PT('Started', '已開始')}</span></div></section>` : '';
     // d. the parent things, behind one row
-    const forParHTML = PO.parent ? '' : `<button class="p2-card p2-par" data-p2par><span>👪</span><div><b>${PT('For parents', '家長專區')}</b><small>${PT('Is it working · habits · weekly report', '成效 · 習慣 · 每週報告')}</small></div><i>›</i></button>`;
+    const forParHTML = PO.parent ? '' : `<button class="p2-card p2-par" data-p2par><span>${mi('family', 24)}</span><div><b>${PT('For parents', '家長專區')}</b><small>${PT('Is it working · habits · weekly report', '成效 · 習慣 · 每週報告')}</small></div><i>›</i></button>`;
     // 8 Dec 2026 (Alicia): the kid's Progress page. Five short answers, wins first, in the Today card style
     // (emoji in a yellow circle). Parent things (is it working, habits, reports) sit behind one row.
     const kh = (ic, t, right = '', how = '') => `<div class="p3-h"><span class="tqm-ic" aria-hidden="true">${ic}</span><h2 class="h-info">${t}${how ? ib(how, PT(`${t}: what it means`, `「${t}」是甚麼意思？`)) : ''}</h2>${right}</div>${how ? `<div class="how-pop" id="${how}" hidden><div></div></div>` : ''}`;
     const perDay = {}; local.log.forEach((e) => { if (e.q && e.m && e.g >= e.m) { const d = dayStart(e.t); perDay[d] = (perDay[d] || 0) + 1; } });
     const bestDay = Math.max(0, ...Object.values(perDay)), quietWk = !wkR[3] && bestDay > 0;
-    const kWeek = `<section class="p3-card p3-week">${kh('⭐', PT('This week', '本週'), sk ? `<span class="p3-chip">🔥 ${PT(`${sk} day${sk === 1 ? '' : 's'}`, `${sk} 日`)}</span>` : '', 'howWkK')}
+    const kWeek = `<section class="p3-card p3-week">${kh('⭐', PT('This week', '本週'), sk ? `<span class="p3-chip">${mi('fire')} ${PT(`${sk} day${sk === 1 ? '' : 's'}`, `${sk} 日`)}</span>` : '', 'howWkK')}
       <b class="p3-big">${quietWk ? PT(`Your best day: ${bestDay} right`, `你最好的一天：答對 ${bestDay} 題`) : PT(`${wkR[3]} right answer${wkR[3] === 1 ? '' : 's'}`, `答對 ${wkR[3]} 題`)}</b>
       <p class="p3-sub">${quietWk ? PT('A new week has started. Can you beat it?', '新的一星期開始了，你能打破紀錄嗎？') : !wkR[2] && !wkR[3] ? PT('Answer a few questions and your chart starts here.', '答幾題，你的圖表就會在這裏開始。') : dW > 0 ? PT(`${dW} more than last week. You’re getting better!`, `比上週多 ${dW} 題，越來越好！`) : dW === 0 ? PT('Same as last week. Keep it going!', '和上週一樣，繼續加油！') : PT(`Last week: ${wkR[2]}. A few sessions and you’ll catch up.`, `上週：${wkR[2]} 題。練習幾次就追上。`)}</p>
       <div class="p2-wkc">${wkR.map((v, i) => `<div class="${i === 3 ? 'now' : ''}"><i style="height:${Math.max(4, Math.round(52 * v / wkMax))}px"></i><b>${v}</b><span>${wkLab[i]}</span></div>`).join('')}</div></section>`;
@@ -10355,11 +10356,11 @@ async function renderProgress(PO = {}) {
       ${!upRows.length && !schoolRows.length && !mkRow && !scoreRows.length ? `<p class="p3-sub">${PT('Add a school test on Today, or do a chapter test, and it shows up here.', '在「今日」加入學校測驗，或做一次章節測驗，就會在這裏出現。')}</p>` : ''}${addMk}</section>`;
     const bestTest = TL.length ? Math.max(...TL.map((x) => Math.round(100 * x.g / x.m))) : 0;
     const allCh = books.flatMap((b) => MB.get(b.id).chapters), mastered = allCh.filter((c) => !fresh(c) && c.pct >= 80).length;
-    const pb = (ic, v, l) => `<div class="p3-pb"><span>${ic}</span><b>${v}</b><small>${l}</small></div>`;
+    const pb = (ic, v, l) => `<div class="p3-pb"><span>${MIE[ic] ? mi(MIE[ic], 22) : ic}</span><b>${v}</b><small>${l}</small></div>`;
     const kBests = `<section class="p3-card">${kh('🏆', PT('Personal bests', '個人紀錄'), '', 'howBestK')}<div class="p3-pbs">${pb('✅', bestDay || '–', PT('most right in a day', '一天最多答對'))}${pb('🔥', Math.max(bestRun || 0, sk) || '–', PT('longest streak (days)', '最長連續日數'))}${pb('📝', bestTest ? bestTest + '%' : '–', PT('best test or mock', '最佳測驗／模擬考'))}${pb('🟩', mastered || '–', PT(mastered === 1 ? 'chapter all green' : 'chapters all green', '章已變綠'))}</div></section>`;
     const SB = starState().badges || {}, nB = BADGES.filter((x) => SB[x.id]).length;
     const kBadges = !starsOn() ? '' : `<section class="p3-card">${kh('🎖️', PT('My badges', '我的徽章'), `<span class="p3-chip">${nB}/${BADGES.length}</span>`, 'howBadgeK')}<div class="p3-bdg">${BADGES.map((x) => btn(`<span>${x.icon}</span><b>${LANG === 'zh' ? x.zh : x.en}</b>`, () => toast(SB[x.id] ? PT(`${x.en}: earned ${new Date(SB[x.id]).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' })}!`, `${x.zh}：${new Date(SB[x.id]).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' })} 獲得！`) : PT(`To earn it: ${x.den}`, `獲得方法：${x.dzh}`)), `p3-bd${SB[x.id] ? ' got' : ''}`)).join('')}</div></section>`;
-    const kPar = PO.parent ? '' : `<button class="p3-card p3-par" data-p2par><span class="tqm-ic" aria-hidden="true">👪</span><span class="p3-t"><b>${PT('For parents', '家長專區')}</b><small>${PT('Reports, habits, is it working', '報告、習慣、成效')}</small></span><i aria-hidden="true">›</i></button>`;
+    const kPar = PO.parent ? '' : `<button class="p3-card p3-par" data-p2par><span class="tqm-ic" aria-hidden="true">${mi('family', 22)}</span><span class="p3-t"><b>${PT('For parents', '家長專區')}</b><small>${PT('Reports, habits, is it working', '報告、習慣、成效')}</small></span><i aria-hidden="true">›</i></button>`;
     // 16 Dec 2026 (Alicia): two student Progress pages, split by the Look setting (Junior P1–P3, Senior P4 up; the
     // split lives in juniorLook() alone). Today's style: navy header strips on cream, white cards inside.
     // 16 Dec 2026 (Alicia): drawn header icons, the same family as Today's
@@ -10376,15 +10377,15 @@ async function renderProgress(PO = {}) {
     // 16 Dec 2026: badges as earned ones + the next one to aim for (a row of grey icons felt empty)
     const SBA = starState().badges || {}, gotB = BADGES.filter((x) => SBA[x.id]), nextB = BADGES.find((x) => !SBA[x.id]);
     const bdgCard = `<div class="pm-card pm-bdg2">${gotB.length ? `<span class="pm-got">${gotB.map((x) => `<span title="${esc(PT(x.en, x.zh))}">${x.icon}</span>`).join('')}</span>` : ''}${nextB ? `<span class="pm-nb"><span class="pm-nbi">${nextB.icon}</span><span><small>${gotB.length ? PT('Next badge', '下一個徽章') : PT('Your first badge', '你的第一個徽章')}</small><b>${esc(PT(nextB.en, nextB.zh))}</b><small>${esc(PT(nextB.den, nextB.dzh))}</small></span></span>` : `<small>${PT('Every badge collected! 🎉', '所有徽章都拿到了！🎉')}</small>`}</div>`;
-    const kParN = PO.parent ? '' : `<button class="pm-par" data-p2par><span class="pm-ic" aria-hidden="true">👪</span><span class="pm-pt"><b>${PT('For parents', '家長專區')}</b><small>${PT('Reports, habits, is it working', '報告、習慣、成效')}</small></span><span aria-hidden="true">›</span></button>`;
+    const kParN = PO.parent ? '' : `<button class="pm-par" data-p2par><span class="pm-ic" aria-hidden="true">${mi('family', 22)}</span><span class="pm-pt"><b>${PT('For parents', '家長專區')}</b><small>${PT('Reports, habits, is it working', '報告、習慣、成效')}</small></span><span aria-hidden="true">›</span></button>`;
     if (juniorLook()) {
       const stJ = starState(), rw = (stJ.rewards || []).filter((r) => r && r.cost), goal = rw.find((r) => r.id === stJ.saving) || rw.filter((r) => r.cost > stJ.bal).sort((x, y) => x.cost - y.cost)[0] || null;
       // Junior (P1–P3): Buddy cheers first, few big things, simple words
       const cheer = sk >= 2 ? PT(`You practised ${sk} days in a row! 🎉`, `你連續練習了 ${sk} 日！🎉`) : wkR[3] ? PT(`${wkR[3]} right answers this week. Great work!`, `本週答對 ${wkR[3]} 題，好棒！`) : PT('Let’s practise today and start a streak!', '今天一起練習，開始連續紀錄吧！');
-      const jWeek = `<section class="pm-hi"><span class="pm-bud" aria-hidden="true">${buddySVG(sk >= 2 || wkR[3] ? 'done' : 'happy', 58)}</span><span class="pm-hit"><b>${cheer}</b><span class="pm-chips"><span>🔥 ${PT(`${sk} day${sk === 1 ? '' : 's'}`, `${sk} 日`)}</span><span>✅ ${PT(`${wkR[3]} right`, `答對 ${wkR[3]}`)}</span></span></span></section>`;
-      const jReward = !starsOn() || !goal ? '' : pmod('🎁', PT('Next reward', '下一個獎勵'), `<button class="pm-card pm-rw" data-pmstars><span class="pm-rwi">${esc(goal.icon || '🎁')}</span><span class="pm-rwt"><b data-raw>${esc(goal.name)}</b><i class="pm-bar"><b style="width:${Math.min(100, Math.round(100 * stJ.bal / goal.cost))}%;background:#E0A100"></b></i></span><b class="pm-pc">${Math.min(stJ.bal, goal.cost)}/${goal.cost} ⭐</b></button>`);
+      const jWeek = `<section class="pm-hi"><span class="pm-bud" aria-hidden="true">${buddySVG(sk >= 2 || wkR[3] ? 'done' : 'happy', 58)}</span><span class="pm-hit"><b>${cheer}</b><span class="pm-chips"><span>${mi('fire')} ${PT(`${sk} day${sk === 1 ? '' : 's'}`, `${sk} 日`)}</span><span>${mi('check')} ${PT(`${wkR[3]} right`, `答對 ${wkR[3]}`)}</span></span></span></section>`;
+      const jReward = !starsOn() || !goal ? '' : pmod('🎁', PT('Next reward', '下一個獎勵'), `<button class="pm-card pm-rw" data-pmstars><span class="pm-rwi">${esc(goal.icon || '🎁')}</span><span class="pm-rwt"><b data-raw>${esc(goal.name)}</b><i class="pm-bar"><b style="width:${Math.min(100, Math.round(100 * stJ.bal / goal.cost))}%;background:#E0A100"></b></i></span><b class="pm-pc">${Math.min(stJ.bal, goal.cost)}/${goal.cost} ${mi('star')}</b></button>`);
       const jSubj = SBK.length ? pmod('📚', PT('My subjects', '我的科目'), SBK.map((b) => { const pc = Math.round(MB.get(b.id).pct || 0); return `<button class="pm-card pm-sub" data-pmbook="${esc(b.id)}"><span class="pm-sr2">${subjectArt(b.subject, 44)}<b class="pm-sn" data-raw>${esc(sbj(b))}</b><b class="pm-pc">${pc}%</b></span><i class="pm-bar pm-bar-lg pm-bar2"><b style="width:${pc}%;background:${ragColour(pc)}"></b></i></button>`; }).join('')) : '';
-      const jTroph = pmod('🏆', PT('My trophies', '我的獎盃'), `<div class="pm-two"><div class="pm-card pm-tile"><b>🏆 ${nMastered}</b><small>${PT('chapters I know', '學會了的章節')}</small></div><div class="pm-card pm-tile"><b>💪 ${nFixed}</b><small>${PT('mistakes I fixed', '我改正的錯題')}</small></div></div>${starsOn() ? bdgCard : ''}`);
+      const jTroph = pmod('🏆', PT('My trophies', '我的獎盃'), `<div class="pm-two"><div class="pm-card pm-tile"><b>${mi('trophy', 20)} ${nMastered}</b><small>${PT('chapters I know', '學會了的章節')}</small></div><div class="pm-card pm-tile"><b>${mi('check', 20)} ${nFixed}</b><small>${PT('mistakes I fixed', '我改正的錯題')}</small></div></div>${starsOn() ? bdgCard : ''}`);
       v2Body = `<div class="pm">${jWeek}${jReward}${jSubj}${jTroph}${kParN}</div>`;
     } else {
       // study time: answers less than 5 minutes apart count as one sitting
@@ -10392,7 +10393,7 @@ async function renderProgress(PO = {}) {
       const wk0 = t0 - 6 * DAY, mNow = mins(wk0, now + 1), mPrev = mins(wk0 - 7 * DAY, wk0), dM = mNow - mPrev;
       const wkLog = local.log.filter((e) => e.q && e.m && e.t >= wk0), acc = wkLog.length ? Math.round(100 * wkLog.filter((e) => e.g >= e.m).length / wkLog.length) : null;
       const hm = (m) => (m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} m` : `${m} m`);
-      const sWeek = pmod('📅', PT('This week', '本週'), !wkLog.length ? `<div class="pm-card"><b class="pm-big">${PT('Nothing yet this week', '本週還未開始')}</b><small class="pm-s">${PT('Your study time and accuracy show here once you practise.', '練習後，溫習時間和準確率會在這裏顯示。')}</small></div>` : `<div class="pm-two"><div class="pm-card pm-tile"><b>${mNow < 5 ? PT('< 5 m', '< 5 分鐘') : `≈ ${hm(Math.round(mNow / 5) * 5)}`}</b><small>${PT('study time', '溫習時間')}${mPrev && Math.round(Math.abs(dM) / 5) ? ` · ${dM >= 0 ? '▲' : '▼'} ${hm(Math.round(Math.abs(dM) / 5) * 5)}` : ''}</small></div><div class="pm-card pm-tile"><b>${acc == null ? '–' : `${acc}%`}</b><small>${PT(`accuracy · ${wkLog.length} questions`, `準確率 · ${wkLog.length} 題`)}</small></div></div>${sk ? `<p class="pm-note">🔥 ${PT(`${sk}-day streak`, `連續 ${sk} 日`)}</p>` : ''}`);
+      const sWeek = pmod('📅', PT('This week', '本週'), !wkLog.length ? `<div class="pm-card"><b class="pm-big">${PT('Nothing yet this week', '本週還未開始')}</b><small class="pm-s">${PT('Your study time and accuracy show here once you practise.', '練習後，溫習時間和準確率會在這裏顯示。')}</small></div>` : `<div class="pm-two"><div class="pm-card pm-tile"><b>${mNow < 5 ? PT('< 5 m', '< 5 分鐘') : `≈ ${hm(Math.round(mNow / 5) * 5)}`}</b><small>${PT('study time', '溫習時間')}${mPrev && Math.round(Math.abs(dM) / 5) ? ` · ${dM >= 0 ? '▲' : '▼'} ${hm(Math.round(Math.abs(dM) / 5) * 5)}` : ''}</small></div><div class="pm-card pm-tile"><b>${acc == null ? '–' : `${acc}%`}</b><small>${PT(`accuracy · ${wkLog.length} questions`, `準確率 · ${wkLog.length} 題`)}</small></div></div>${sk ? `<p class="pm-note">${mi('fire')} ${PT(`${sk}-day streak`, `連續 ${sk} 日`)}</p>` : ''}`);
       // per subject: weakest chapter started, and how often harder questions (level 3–4) come out right
       const lvOf = (b) => { const L = local.log.filter((e) => e.q && e.m && qUnit(e.q)[0] === b.id); const hard = L.filter((e) => (e.l || 2) >= 3), easy = L.filter((e) => (e.l || 2) < 3);
         const r = (x) => (x.length >= 4 ? Math.round(100 * x.filter((e) => e.g >= e.m).length / x.length) : null); return [r(easy), r(hard)]; };
@@ -10403,7 +10404,7 @@ async function renderProgress(PO = {}) {
         return `<svg class="pm-spark" viewBox="0 0 ${W} ${H}" role="img" aria-label="${PT('Results over time', '成績走勢')}"><polyline points="${pts.map((p) => `${p[0]},${p[1]}`).join(' ')}" fill="none" stroke="#26337A" stroke-width="2.5" stroke-linejoin="round"/>${pts.map((p) => `<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="${ragColour(p[2])}"/>`).join('')}</svg>`; })() : '';
       const sRes = pmod('📈', PT('Results over time', '成績走勢'), `<div class="pm-card pm-list">${spark}${schoolRows.join('')}${mkRow || ''}${scoreRows.join('')}${!schoolRows.length && !mkRow && !scoreRows.length ? `<p class="p3-sub">${PT('Do a chapter test or add a school mark and it shows up here.', '做一次章節測驗或加入學校分數，就會在這裏顯示。')}</p>` : ''}${addMk}</div>`);
       const sMist = pmod('🛠️', PT('Mistakes', '錯題'), `<div class="pm-card pm-mk"><span class="p3-t"><b>${PT(`${nFixed} fixed · ${nOpen} open`, `已改正 ${nFixed} · 未改正 ${nOpen}`)}</b><small>${nOpen ? PT('Fixing them is the quickest way up.', '改正錯題是進步最快的方法。') : PT('Nothing to fix right now.', '現在沒有錯題要改。')}</small></span>${nOpen ? `<button class="pm-go" data-pmmist>${PT('Fix now', '去改正')} ›</button>` : ''}</div>`);
-      const tile = (ic, v, l) => `<div class="pm-card pm-tile"><b>${ic} ${v}</b><small>${l}</small></div>`;
+      const tile = (ic, v, l) => `<div class="pm-card pm-tile"><b>${MIE[ic] ? mi(MIE[ic], 20) : ic} ${v}</b><small>${l}</small></div>`;
       const sBests = pmod('🏆', PT('Personal bests', '個人紀錄'), `<div class="pm-two">${tile('✅', bestDay || '–', PT('most right in a day', '一天最多答對'))}${tile('🔥', Math.max(bestRun || 0, sk) || '–', PT('longest streak (days)', '最長連續日數'))}${tile('📝', bestTest ? bestTest + '%' : '–', PT('best test or mock', '最佳測驗／模擬考'))}${tile('🏆', nMastered || '–', PT('chapters mastered', '章節已掌握'))}</div>`);
       const SBS = starState().badges || {}, sBdg = !starsOn() ? '' : pmod('🎖️', PT('Badges', '徽章'), `<div class="pm-card pm-bdg">${BADGES.map((x) => `<span class="${SBS[x.id] ? 'on' : ''}" title="${esc(PT(x.en, x.zh))}">${x.icon}</span>`).join('')}</div>`, `<span class="pm-chip">${BADGES.filter((x) => SBS[x.id]).length}/${BADGES.length}</span>`);
       const sBB = pmod('🏆', PT('Bests and badges', '紀錄與徽章'), `<div class="pm-two">${tile('✅', bestDay || '–', PT('most right in a day', '一天最多答對'))}${tile('📝', bestTest ? bestTest + '%' : '–', PT('best test or mock', '最佳測驗／模擬考'))}</div>${starsOn() ? bdgCard : ''}`);
