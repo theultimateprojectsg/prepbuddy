@@ -5155,7 +5155,7 @@ async function renderChapters(mode) {
     : `<button class="weekstrip" id="pcadd"><span class="wt"><b>${Z('Add a textbook', '加入課本')}</b><span>${Z('Then pick it here', '之後便可在這裏選擇')}</span></span><span aria-hidden="true" style="color:var(--accent);font-weight:700">›</span></button>`}
   </main>`;
   $app.querySelectorAll('[data-bk]').forEach((b) => (b.onclick = () => { local.pracBook = b.dataset.bk; saveLocal(); go({ name: 'book', bookId: b.dataset.bk, focus }); }));
-  { const a = document.getElementById('pcadd'); if (a) a.onclick = () => go({ name: 'library' }); }
+  { const a = document.getElementById('pcadd'); if (a) a.onclick = () => addBookPop(); }
   window.scrollTo(0, 0);
 }
 function bindGear() {} // the gear is handled for every screen by the click listener below
@@ -5317,10 +5317,10 @@ async function renderBooks() {
     const hits = items.filter((it) => (booksPick === 'all' || subjectOf(it.b) === booksPick) &&
       textMatch(words, `${it.b.title} ${it.b.subject || ''} ${subjectName(it.b.subject, 'zh')} ${it.b.code || ''} ${it.b.level || ''}`.toLowerCase()));
     shelf.innerHTML = hits.length
-      ? (view === 'list' ? `<div class="bklist">${hits.map(row).join('')}</div>` : `<div class="covergrid">${hits.map(cover).join('')}${booksPick === 'all' && !words.length ? `<button class="bookcover addcover" id="addcover"><span class="ac-plus" aria-hidden="true">＋</span><b>${W('Add a book', '加入課本')}</b><span>${W('Type or scan its ISBN', '輸入或掃描 ISBN')}</span></button>` : ''}</div>`)
+      ? (view === 'list' ? `<div class="bklist">${hits.map(row).join('')}</div>` : `<div class="covergrid">${hits.map(cover).join('')}${booksPick === 'all' && !words.length ? `<button class="bookcover addcover ac2" id="addcover"><span class="ac2-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2.5z"/><path d="M6 21h13v-3"/></svg><i>+</i></span><b>${W('Add a textbook', '加入課本')}</b><span>${W('Scan or type the ISBN', '掃描或輸入 ISBN')}</span></button>` : ''}</div>`)
       : `<div class="card" style="padding:18px 16px"><p style="margin:0;line-height:1.5">None of your textbooks match.</p><p class="muted" style="margin:8px 0 0;font-size:14px;line-height:1.5">Try another word, or tap Add a textbook to search the library.</p></div>`;
     shelf.querySelectorAll('[data-book]').forEach((b) => (b.onclick = (e) => { const nx = e.target.closest('[data-next]'); if (nx) return runScopeNext({ b: nx.dataset.next, ids: null }); go({ name: 'book', bookId: b.dataset.book }); }));
-    { const ac = document.getElementById('addcover'); if (ac) ac.onclick = () => go({ name: 'library', query: '' }); }
+    { const ac = document.getElementById('addcover'); if (ac) ac.onclick = () => addBookPop(); }
   };
   const bindChips = () => document.querySelectorAll('#chips [data-subj]').forEach((c) => (c.onclick = () => {
     booksPick = c.dataset.subj;
@@ -5329,7 +5329,7 @@ async function renderBooks() {
   bindChips();
   $app.querySelectorAll('[data-view-set]').forEach((v) => (v.onclick = () => { local.bookView = v.dataset.viewSet; saveLocal(); renderBooks(); }));
   if (q) { q.oninput = draw; document.getElementById('find').onsubmit = (e) => { e.preventDefault(); q.blur(); }; }
-  document.getElementById('addbook').onclick = () => go({ name: 'library', query: '' });
+  document.getElementById('addbook').onclick = () => addBookPop();
   draw();
   window.scrollTo(0, 0);
 }
@@ -7326,8 +7326,8 @@ function isbn13(raw) { let d = String(raw || '').toUpperCase().replace(/[^0-9X]/
   if (d.length === 10) { let sum = 0; for (let i = 0; i < 9; i++) sum += (10 - i) * +d[i]; const c = d[9] === 'X' ? 10 : +d[9]; if ((sum + c) % 11) return null; d = '978' + d.slice(0, 9); let t = 0; for (let i = 0; i < 12; i++) t += (i % 2 ? 3 : 1) * +d[i]; return d + ((10 - (t % 10)) % 10); }
   if (d.length !== 13 || /X/.test(d)) return null; let t = 0; for (let i = 0; i < 12; i++) t += (i % 2 ? 3 : 1) * +d[i]; return (10 - (t % 10)) % 10 === +d[12] ? d : null; }
 const isbnOf = (b) => (Array.isArray(b.isbn) ? b.isbn : b.isbn ? [b.isbn] : []).map(isbn13).filter(Boolean);
-function isbnUI(full, mine) {
-  const Z = (en, zh) => (LANG === 'zh' ? zh : en), out = document.getElementById('isbnOut'), inp = document.getElementById('isbnIn');
+function isbnUI(full, mine, root = document, onAdd = null) {
+  const Z = (en, zh) => (LANG === 'zh' ? zh : en), out = root.querySelector('#isbnOut'), inp = root.querySelector('#isbnIn');
   const show = async (raw) => {
     // 16 Dec 2026 (Alicia): short test codes (P4S, P4M, P4E) find a book too, from its "alias" list in the catalog
     const al = normCode(raw), byAlias = al && full.find((b) => (b.alias || []).map(normCode).includes(al));
@@ -7337,14 +7337,47 @@ function isbnUI(full, mine) {
     if (hit) { const added = mine.has(libBookId(hit));
       out.innerHTML = `<div class="isbn-hit"><span class="isbn-ok">✓ ${Z('Found it!', '找到了！')}</span><b data-raw>${esc(hit.title)}</b><small>${esc([subj(hit.subject), hit.level].filter(Boolean).join(' · '))} · ${hit.units.length} ${Z('chapters', '章')}</small>
         ${added ? `<button class="btn ghost" data-iopen="${esc(hit.id)}">${Z('Added · open', '已加入 · 打開')}</button>` : `<button class="btn" data-iadd="${esc(hit.id)}">＋ ${Z('Add to my books', '加入我的課本')}</button>`}</div>`;
-      const ad = out.querySelector('[data-iadd]'); if (ad) ad.onclick = () => addFromLibrary(hit, ad);
+      const ad = out.querySelector('[data-iadd]'); if (ad) ad.onclick = async () => { if (!onAdd) return addFromLibrary(hit, ad); const ok = await addFromLibrary(hit, ad, { quiet: true }); if (ok) onAdd(hit); else { ad.disabled = false; ad.textContent = `＋ ${Z('Add to my books', '加入我的課本')}`; } };
       const op = out.querySelector('[data-iopen]'); if (op) op.onclick = () => go({ name: 'book', bookId: libBookId(hit) }); return; }
     const asked = (local.bookReq || []).some((x) => x.isbn === n);
     out.innerHTML = `<div class="isbn-miss"><b>📚 ${Z('We’re making this one', '我們正在製作這本書')}</b><span>${Z('We don’t have this book yet. We’ve noted it, and we’ll tell you here when it’s ready. Meanwhile, try a free starter book below.', '我們還未有這本書。已記下了，準備好時會在這裏通知你。你可先試下面的免費入門書。')}</span></div>`;
     if (!asked) { local.bookReq = [...(local.bookReq || []), { isbn: n, t: Date.now() }].slice(-20); saveLocal(); try { await pilotPost({ step: 'bookreq', code: local.code, device: local.device, isbn: n, grade: gradeNow() || '' }); } catch (e) {} }
   };
-  document.getElementById('isbnF').onsubmit = (e) => { e.preventDefault(); inp.blur(); show(inp.value); };
-  document.getElementById('isbnScan').onclick = () => scanIsbn((code) => { inp.value = code; show(code); });
+  root.querySelector('#isbnF').onsubmit = (e) => { e.preventDefault(); inp.blur(); show(inp.value); };
+  root.querySelector('#isbnScan').onclick = () => scanIsbn((code) => { inp.value = code; show(code); });
+}
+
+// 16 Dec 2026 (Alicia): adding a textbook is a pop-up over Books: ISBN (typed or scanned) → Found it → Add →
+// "Textbook added!" → Done shows it on the shelf, or Add another
+async function addBookPop() {
+  const Z = (en, zh) => (LANG === 'zh' ? zh : en);
+  let full = []; try { full = await getCatalog(); } catch (e) { return toast(e.message); }
+  const mine = new Set((await getBooks()).map((b) => b.id));
+  document.querySelectorAll('.cdlg-wrap').forEach((x) => x.remove());
+  const w = document.createElement('div'); w.className = 'cdlg-wrap abp-wrap'; let added = 0;
+  const ic = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2.5z"/><path d="M6 21h13v-3"/></svg>`;
+  const close = () => { w.remove(); if (added && view && view.name === 'books') go({ name: 'books' }); };
+  const form = () => {
+    w.innerHTML = `<div class="cdlg abp" role="dialog" aria-modal="true" aria-labelledby="abpT"><div class="abp-h"><span class="abp-ic">${ic}</span><b id="abpT">${Z('Add a textbook', '加入課本')}</b><button class="abp-x" aria-label="${Z('Close', '關閉')}">✕</button></div>
+      <div class="abp-b"><span class="isbn-sub">${Z('It’s the number on the barcode on the back cover, starting with 978.', 'ISBN 在課本封底的條碼上，以 978 開頭。')}</span>
+        <form id="isbnF" class="isbn-row"><input id="isbnIn" class="input" autocomplete="off" autocapitalize="characters" placeholder="978-…" aria-label="ISBN"><button class="btn isbn-go">${Z('Find', '找書')}</button></form>
+        <button class="btn ghost isbn-scan" id="isbnScan" type="button">📷 ${Z('Scan the barcode', '掃描條碼')}</button>
+        <div id="isbnOut" aria-live="polite"></div>
+        <button class="linkbtn abp-lib" type="button">${Z('Or try a free starter book', '或試試免費入門書')} ›</button></div></div>`;
+    w.querySelector('.abp-x').onclick = close;
+    w.querySelector('.abp-lib').onclick = () => { w.remove(); go({ name: 'library', query: '' }); };
+    isbnUI(full, mine, w, (book) => { added++; mine.add(libBookId(book)); done(book); });
+    setTimeout(() => { const i = w.querySelector('#isbnIn'); if (i && !('ontouchstart' in window)) i.focus(); }, 60);
+  };
+  const done = (book) => {
+    sfx('right');
+    w.innerHTML = `<div class="cdlg abp abp-done" role="dialog" aria-modal="true" aria-labelledby="abpD"><span class="abp-tick" aria-hidden="true">✓</span>
+      <b id="abpD">${Z('Textbook added!', '課本已加入！')}</b><span class="abp-dt"><b data-raw>${esc(book.title)}</b> ${Z('is on your shelf. Buddy will plan it into each day.', '已放上書架，Buddy 會把它安排進每天的溫習。')}</span>
+      <button class="btn abp-ok">${Z('Done', '完成')}</button><button class="linkbtn abp-more" type="button">${Z('Add another textbook', '再加一本課本')}</button></div>`;
+    w.querySelector('.abp-ok').onclick = close; w.querySelector('.abp-more').onclick = form;
+  };
+  w.onclick = (e) => { if (e.target === w) close(); };
+  document.body.appendChild(w); form();
 }
 // Camera barcode scan: the browser's own BarcodeDetector where there is one (Android Chrome), else ZXing from a CDN (iPhone)
 async function scanIsbn(done) {
