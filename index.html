@@ -7240,6 +7240,11 @@ body.bt2-lock{overflow:hidden}
 .today .gr-hi .gr-gt small{font:700 12px var(--ui);color:#8A6400;letter-spacing:.02em}
 .today .gr-hi .gr-gt b{display:block!important;font:800 21px/1.2 var(--ui)!important;color:var(--ink);white-space:normal;overflow-wrap:anywhere}
 @media (max-width:370px){.today .gr-hi .gr-gt b{font-size:18px!important}.today .gr-hi .gr-av{width:40px;height:40px;font-size:22px}}
+/* 16 Dec 2026: header option 2: slim brand line (logo, stars) then the greeting */
+.today .greet-r:has(.gr-hi){flex-wrap:wrap!important;row-gap:14px!important}
+.today .greet-r .gr-logo{display:inline-flex!important;align-items:center;gap:8px;margin-right:auto}
+.today .greet-r .gr-logo b{display:inline!important;font:700 19px 'Lexend',sans-serif!important;color:var(--ink);letter-spacing:-.01em}
+.today .greet-r .gr-hi{order:10;flex:1 0 100%;display:flex;align-items:center;gap:12px;min-width:0}
 </style>
 </head>
 <body>
