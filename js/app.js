@@ -1125,8 +1125,12 @@ const upFacts = (rows, info) => { const all = [...rows];
   if (info && info.setOf) all.push([info.setLbl || PT('Set', '第'), info.setOf]);
   if (info && info.level) all.push([PT('Level', '程度'), info.level]);
   return `<dl class="un2-facts">${all.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`; };
-const upGain = (info) => !info ? '' : info.gain ? `<div class="un2-gain"><div class="un2-bar" aria-hidden="true"><i style="width:${info.gain[0]}%"></i><i class="add" style="left:${info.gain[0]}%;width:${Math.max(2, info.gain[1] - info.gain[0])}%"></i></div>
-    <span>${info.this || PT('This set', '這一組')}: ${info.gain[0]}% → <b>${PT(`up to ${info.gain[1]}%`, `最多 ${info.gain[1]}%`)}</b></span></div>`
+// 16 Dec 2026 (Alicia): the chapter-progress bar in the same red-amber-green as every other bar: where it is now, and the
+// possible gain as a lighter, striped piece in the colour it would reach
+const ragInk = (p) => (p >= 80 ? '#137A4B' : p >= 50 ? '#9A5B00' : '#B4232A');
+const gainBar = (g) => `<div class="un2-bar rag" aria-hidden="true"><i style="width:${g[0]}%;--cc:${ragColour(g[0])}"></i><i class="add" style="left:${g[0]}%;width:${Math.max(2, g[1] - g[0])}%;--gc:${ragColour(g[1])}"></i></div>`;
+const upGain = (info) => !info ? '' : info.gain ? `<div class="un2-gain">${gainBar(info.gain)}
+    <span>${info.this || PT('This set', '這一組')}: ${info.gain[0]}% → <b style="color:${ragInk(info.gain[1])}">${PT(`up to ${info.gain[1]}%`, `最多 ${info.gain[1]}%`)}</b></span></div>`
   : info.unlock ? `<p class="un2-unlock">🔓 ${info.unlock}</p>` : '';
 const upHead = (ic, title, ch, closeId) => `<div class="un2-top"><small class="un-tag">${PT('Up next', '下一步')}</small><button class="un-x" id="${closeId}" aria-label="${PT('Close', '關閉')}">✕</button></div>
   <div class="un2-head">${actionTile(ic, 52)}<div><b id="un-t">${title}</b>${ch ? `<span class="un-ch" data-raw>${esc(ch)}</span>` : ''}</div></div>`;
@@ -1214,7 +1218,7 @@ async function stepPreview(book, c, step, testId = null) {
 ` : pills}
         ${step.kind !== 'learn' && known.skills.length ? `<div class="un3-sk"><small>${PT('In this chapter', '這一章會練')}</small><ul>${known.skills.map((k) => `<li data-raw>${esc(k)}</li>`).join('')}</ul></div>` : ''}
         ${step.kind !== 'learn' && step.kind !== 'review' && !known.skills.length && (known.goals || []).length ? `<div class="un3-sk ln3-sec ln3-after"><small>${step.kind === 'mistakes' ? PT('Get these right', '要做對的') : PT('What you’ll practise', '這一組會練')}</small><ul>${known.goals.slice(0, 4).map((x) => `<li data-raw><div><span>${esc(x.charAt(0).toUpperCase() + x.slice(1))}</span></div></li>`).join('')}</ul></div>` : ''}
-        ${info.gain ? `<div class="un3-gain"><div class="un3-gl"><span>${PT('Chapter progress', '這一章的進度')}</span><span>${info.gain[0]}% → <b>${PT(`up to ${info.gain[1]}%`, `最多 ${info.gain[1]}%`)}</b></span></div><div class="un2-bar" aria-hidden="true"><i style="width:${info.gain[0]}%"></i><i class="add" style="left:${info.gain[0]}%;width:${Math.max(2, info.gain[1] - info.gain[0])}%"></i></div></div>`
+        ${info.gain ? `<div class="un3-gain"><div class="un3-gl"><span>${PT('Chapter progress', '這一章的進度')}</span><span>${info.gain[0]}% → <b style="color:${ragInk(info.gain[1])}">${PT(`up to ${info.gain[1]}%`, `最多 ${info.gain[1]}%`)}</b></span></div>${gainBar(info.gain)}</div>`
           : info.unlock ? `<p class="un2-unlock">🔓 ${info.unlock}</p>` : ''}
         ${quickOK ? `<div class="un3-mode" role="radiogroup" aria-label="${PT('Question types', '題目類型')}"><button type="button" role="radio" data-umode="q" aria-checked="${!!local.quickMcq}" class="${local.quickMcq ? 'on' : ''}">⚡ ${PT('Quick · multiple choice', '快速 · 選擇題')}</button><button type="button" role="radio" data-umode="m" aria-checked="${!local.quickMcq}" class="${local.quickMcq ? '' : 'on'}">✏️ ${PT('Full mix', '全部題型')}</button></div>
         <p class="un3-mnote" ${local.quickMcq ? '' : 'hidden'}>${PT('Great for a quick review. Written questions are needed to reach Strong.', '適合快速溫習。要達到「掌握」需要做文字題。')}</p>` : ''}
@@ -1314,7 +1318,7 @@ function askTime(title, detail, suggested, up = null) {
       <div class="un3-body">
         <div class="un3-say"><span class="un3-b" aria-hidden="true">${buddySVG('happy', 48)}</span><div class="un3-bub"><small class="un3-kind">${up.mock ? PT('Mock exam', '模擬考試') : PT('Chapter test', '章節測驗')}</small><b id="un-t" data-raw>${esc(up.name || '')}</b><span>${say}</span></div></div>
         <div class="un3-stats">${stats.map(([v, l]) => `<div><b>${v}</b><small>${l}</small></div>`).join('')}</div>
-        ${inf.gain ? `<div class="un3-gain"><div class="un3-gl"><span>${inf.this || PT('This test', '這個測驗')}</span><span>${inf.gain[0]}% → <b>${PT(`up to ${inf.gain[1]}%`, `最多 ${inf.gain[1]}%`)}</b></span></div><div class="un2-bar" aria-hidden="true"><i style="width:${inf.gain[0]}%"></i><i class="add" style="left:${inf.gain[0]}%;width:${Math.max(2, inf.gain[1] - inf.gain[0])}%"></i></div></div>` : inf.unlock ? `<p class="un2-unlock">🔓 ${inf.unlock}</p>` : ''}
+        ${inf.gain ? `<div class="un3-gain"><div class="un3-gl"><span>${inf.this || PT('This test', '這個測驗')}</span><span>${inf.gain[0]}% → <b style="color:${ragInk(inf.gain[1])}">${PT(`up to ${inf.gain[1]}%`, `最多 ${inf.gain[1]}%`)}</b></span></div>${gainBar(inf.gain)}</div>` : inf.unlock ? `<p class="un2-unlock">🔓 ${inf.unlock}</p>` : ''}
         <div class="un3-time"><span id="tm-l">⏱️ ${PT('Time allowed', '作答時間')}</span>
           <div class="stepper" role="group" aria-labelledby="tm-l"><button id="tm-m" aria-label="Less time" ${none || mins <= 5 ? 'disabled' : ''}>−</button><output>${none ? '—' : mins + ' min'}</output><button id="tm-p" aria-label="More time" ${none || mins >= 180 ? 'disabled' : ''}>+</button></div>
           <label class="tm-none"><input type="checkbox" id="tm-n" ${none ? 'checked' : ''}> ${PT('No time limit', '不限時')}</label></div>
