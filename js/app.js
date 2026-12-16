@@ -964,18 +964,21 @@ async function openTestPlan(id) { const t = await testCtx(id); if (t) testPlanSh
 // level answered right), the plan in two stages, results so far for this test, and what's needed each night.
 // 15 Dec 2026 (Alicia): tap Expected mark to see what it means and how it's worked out (planForecast)
 function markInfo(fc, ready, day) {
+  // 16 Dec 2026 (Alicia: "can be designed better"): show where the mark comes from — ready now → expected on test day —
+  // then the two things that move it; the school-mark detail is one quiet line for parents
   const Z = (en, zh) => (LANG === 'zh' ? zh : en), n = practiceDays();
   document.querySelectorAll('.cdlg-wrap').forEach((x) => x.remove());
   const w = document.createElement('div'); w.className = 'cdlg-wrap stw-wrap';
-  const top = fc == null
-    ? `<div class="mki-big n"><b>${Z('Not yet', '未有')}</b><span>${Z(`It shows after 3 days of practice. So far: ${n} day${n === 1 ? '' : 's'}.`, `練習 3 天後顯示，目前：${n} 天。`)}</span></div>`
-    : `<div class="mki-big"><b>${fc}%</b><span>${Z(`If you keep practising like you have been, you'll likely get about ${fc}% on ${day}.`, `如果照現在這樣練習，${day} 的測驗大概可得 ${fc}%。`)}</span></div>`;
-  const L = [Z(`It starts from how ready you are now (${ready}%).`, `由你現在的準備程度（${ready}%）開始計算。`),
-    Z('Each day you practise before the test adds to it.', '考試前每練習一天，分數都會提高。'),
-    Z('Skipping days lowers it, because some of it is forgotten.', '沒有練習的日子會令它下降，因為會忘記一些。'),
-    Z('If a real school mark comes in lower than expected, later ones are adjusted down to match.', '如果學校的真實分數比預計低，之後的預計會向下調整。')];
-  w.innerHTML = `<div class="cdlg stw mki" role="dialog" aria-modal="true" aria-labelledby="mkiT"><b id="mkiT" class="stw-h">${mi('target', 20)} ${Z('Expected mark', '預計分數')}</b>${top}
-    <small class="mki-h">${Z('How it works', '怎樣計算')}</small><ul class="mki-l">${L.map((t) => `<li>${t}</li>`).join('')}</ul>
+  const right = fc == null
+    ? `<span class="mk2-pt mk2-to n"><b>?</b><small>${Z('after 3 days of practice', '練習 3 天後')}</small></span>`
+    : `<span class="mk2-pt mk2-to"><b>${fc}%</b><small>${Z(`on ${day}`, `${day}`)}</small></span>`;
+  w.innerHTML = `<div class="cdlg stw mki mk2" role="dialog" aria-modal="true" aria-labelledby="mkiT"><b id="mkiT" class="stw-h">${Z('Expected mark', '預計分數')}</b>
+    <div class="mk2-card"><div class="mk2-row"><span class="mk2-pt"><b>${ready}%</b><small>${Z('ready now', '現在準備度')}</small></span><span class="mk2-ar" aria-hidden="true"><i></i><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>${right}</div>
+      <p class="mk2-if">${fc == null ? Z(`Practise on 3 days and Buddy works it out. So far: ${n} day${n === 1 ? '' : 's'}.`, `練習 3 天，Buddy 就能計算。目前：${n} 天。`) : Z('If you keep practising like you have been.', '如果照現在這樣練習。')}</p></div>
+    <small class="mki-h">${Z('What moves it', '甚麼會影響它')}</small>
+    <div class="mk2-ws"><div class="mk2-w up">${mi('fire', 24)}<span><b>${Z('Practise often', '經常練習')}</b></span><em>${Z('↑ goes up', '↑ 上升')}</em></div>
+      <div class="mk2-w dn">${mi('calendar', 24)}<span><b>${Z('Skip days', '沒有練習')}</b></span><em>${Z('↓ goes down', '↓ 下降')}</em></div></div>
+    <p class="mk2-note">${Z('Real school marks fine-tune it.', '學校的真實分數會用來微調。')}</p>
     <button class="btn" data-ok>${Z('Got it', '明白')}</button></div>`;
   document.body.appendChild(w);
   const close = () => w.remove();
