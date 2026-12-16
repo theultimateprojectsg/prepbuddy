@@ -2,6 +2,7 @@
  {
   "id": "pb-p4-english", "country": "hk",
   "code": "ENG-P4PB",
+  "isbn": ["9789880000010", "9789880000027"],
   "title": "PrepBuddy P4 English: Grammar, Reading and Writing",
   "subject": "English Language",
   "level": "P4",
@@ -126,6 +127,7 @@
  {
   "id": "pb-p4-maths", "country": "hk",
   "code": "MATH-P4PB",
+  "isbn": ["9789880000119"],
   "title": "PrepBuddy P4 Maths: Numbers, Shapes and Data",
   "subject": "Mathematics",
   "level": "P4",
@@ -271,6 +273,7 @@
  {
   "id": "pb-p4-science", "country": "hk",
   "code": "SCI-P4PB",
+  "isbn": ["9789880000218"],
   "title": "PrepBuddy P4 Science: Living Things, Materials, Earth and Space",
   "subject": "Science",
   "level": "P4",

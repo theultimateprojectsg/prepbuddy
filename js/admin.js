@@ -116,7 +116,7 @@ async function renderLibrary(note) {
   <div class="card">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h2>Books in the library (${cat.length})</h2><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="addMatch">Make a matching book</button><button class="btn ghost" id="add">Add an open-licence book</button><button class="btn ghost" id="supply">Question supply</button>${cat.some((b) => (b.gaps || []).length) ? `<button class="btn ghost" id="gaps">Formats we can’t make yet (${new Set(cat.flatMap((b) => (b.gaps || []).map((g) => g.format.toLowerCase()))).size})</button>` : ''}</span></div>
     <div>${cat.map((b) => `<div class="row" data-id="${esc(b.id)}"><div class="meta"><b>${esc(b.title)}</b><span>${b.match ? `Matches ${esc(b.match.series)} · ${esc(b.match.city)} · ` : ''}${esc(b.subject || '')}${b.level ? ' · ' + esc(b.level) : ''} · ${b.units.length} chapters · code ${esc(b.code)}${b.match && b.match.schools && b.match.schools.length ? ` · ${b.match.schools.length} school${b.match.schools.length === 1 ? '' : 's'}` : ''}</span></div>
-      <div class="acts">${b.starter ? '<span class="fam on" title="PrepBuddy’s own starter book: always in the families’ library">Families: always</span>' : `<button class="fam ${b.families ? 'on' : ''}" data-fam="${esc(b.id)}" title="Which families can find and add this book in the app’s library">Who can find it: <b>${b.families === true ? 'All families' : Array.isArray(b.families) ? `${b.families.length} famil${b.families.length === 1 ? 'y' : 'ies'}` : 'Hidden'}</b></button>`}${b.questionCount ? `<span class="hint" style="align-self:center">${b.questionCount} questions</span>` : ''}${b.questionCount ? `<button class="link" data-review="${esc(b.id)}">Review questions</button>` : ''}<button class="link" data-starter="${esc(b.id)}">${b.questionCount ? 'Add more questions' : 'Add starter questions'}</button><button class="link" data-edit="${esc(b.id)}">Edit details</button><button class="link red" data-remove="${esc(b.id)}">Remove</button></div></div>`).join('') || '<p class="muted">No books yet.</p>'}</div>
+      <div class="acts">${b.starter ? '<span class="fam on" title="PrepBuddy’s own starter book: always in the families’ library">Families: always</span>' : `<button class="fam ${b.families ? 'on' : ''}" data-fam="${esc(b.id)}" title="Which families can find and add this book in the app’s library">Who can find it: <b>${b.families === true ? 'All families' : Array.isArray(b.families) ? `${b.families.length} famil${b.families.length === 1 ? 'y' : 'ies'}` : 'Hidden'}</b></button>`}<button class="link" data-isbn="${esc(b.id)}" title="ISBNs that add this book in the app">ISBN: <b>${Array.isArray(b.isbn) && b.isbn.length ? esc(b.isbn.join(', ')) : 'none'}</b></button>${b.questionCount ? `<span class="hint" style="align-self:center">${b.questionCount} questions</span>` : ''}${b.questionCount ? `<button class="link" data-review="${esc(b.id)}">Review questions</button>` : ''}<button class="link" data-starter="${esc(b.id)}">${b.questionCount ? 'Add more questions' : 'Add starter questions'}</button><button class="link" data-edit="${esc(b.id)}">Edit details</button><button class="link red" data-remove="${esc(b.id)}">Remove</button></div></div>`).join('') || '<p class="muted">No books yet.</p>'}</div>
   </div>
   <p class="hint">Changes go live in about 1–2 minutes, while Vercel updates the site. Students who already added a book keep their copy. Families only find PrepBuddy’s starter books plus books set to “All families”, or to a list of families that includes theirs.</p>`);
   $('add').onclick = () => renderUpload();
@@ -133,6 +133,11 @@ async function renderLibrary(note) {
   }));
   // Families only see books switched on here (and PrepBuddy's starter books). Only for books you have the right to share.
   app.querySelectorAll('[data-fam]').forEach((b) => (b.onclick = () => whoDialog(cat.find((x) => x.id === b.dataset.fam))));
+  // 16 Dec 2026: the ISBNs that find this book (families add books by ISBN only)
+  app.querySelectorAll('[data-isbn]').forEach((b) => (b.onclick = async () => { const book = cat.find((x) => x.id === b.dataset.isbn); if (!book) return;
+    const v = prompt(`ISBNs for “${book.title}” (13 digits, separate with commas; include every volume, edition and workbook):`, (book.isbn || []).join(', ')); if (v == null) return;
+    const list = [...new Set(v.split(/[,\s]+/).map((x) => x.replace(/[^0-9]/g, '')).filter((x) => /^97[89]\d{10}$/.test(x)))];
+    try { await adminApi({ action: 'update', id: book.id, changes: { isbn: list } }); renderLibrary(`Saved ${list.length} ISBN${list.length === 1 ? '' : 's'} for “${book.title}”. The library updates in about 1–2 minutes.`); } catch (e) { alert(e.message); } }));
   app.querySelectorAll('[data-remove]').forEach((b) => (b.onclick = async () => {
     const book = cat.find((x) => x.id === b.dataset.remove);
     if (!confirm(`Remove “${book.title}” from the library? Students who already added it keep their copy; nobody new can add it.`)) return;
@@ -485,7 +490,7 @@ async function renderPilot(note, tab = route()) {
   const rows = fams.map((f) => ({ f, a: mergeFamily(P.activity[f.code] || []) })).sort((x, y) => (y.a.last || 0) - (x.a.last || 0));
   const fb = P.feedback || [];
   const famName = (code) => (fams.find((f) => f.code === code) || {}).name || code;
-  navBadge = { feedback: fb.length || 0, families: fams.length || 0, updates: fams.filter((f) => f.phone && !(f.sent > Date.now() - 6 * 864e5)).length || 0 };
+  navBadge = { feedback: (fb.length + (P.bookReqs || []).length) || 0, families: fams.length || 0, updates: fams.filter((f) => f.phone && !(f.sent > Date.now() - 6 * 864e5)).length || 0 };
   const acts = `<div class="pl-acts"><button class="btn ghost small" id="reload">↻ Refresh</button><button class="btn ghost small" id="csv">Download all stats (CSV)</button><span class="hint">Updated ${new Date(P.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</span></div>`;
   const head = `<header><h1>${TITLE}</h1></header>${note ? `<div class="ok">${note}</div>` : ''}${acts}`;
   let body = '';
@@ -509,7 +514,11 @@ async function renderPilot(note, tab = route()) {
   } else if (tab === 'numbers') {
     body = pilotOverview(rows, fams).split('\u0001')[1];
   } else {
-    body = `<div class="card"><h2>Feedback (${fb.length})</h2>
+    // 16 Dec 2026: ISBNs families asked for that aren't in the library yet (most families first)
+    const BR = P.bookReqs || [];
+    const brHTML = `<div class="card"><h2>Book requests (${BR.length})</h2><p class="hint" style="margin:0 0 8px">ISBNs families typed or scanned that we don't have yet. Add the ISBN to a library book (its "isbn" list) and they're told it's ready.</p>
+    ${BR.length ? `<table class="pl-tbl"><tr><th>ISBN</th><th>Families</th><th>Grades</th><th>Last asked</th></tr>${BR.map((x) => `<tr><td><b>${esc(x.isbn)}</b> <a href="https://isbnsearch.org/isbn/${esc(x.isbn)}" target="_blank" rel="noopener">look up</a></td><td>${x.codes.length}</td><td>${esc((x.grades || []).join(', '))}</td><td>${ago(x.last)}</td></tr>`).join('')}</table>` : '<p class="muted" style="margin:0">No requests yet.</p>'}</div>`;
+    body = brHTML + `<div class="card"><h2>Feedback (${fb.length})</h2>
     ${fb.length ? fb.map((x) => `<div class="pl-fb"><div><b>${esc(famName(x.code))}</b>${x.name ? ` · ${esc(x.name)}` : ''} <small>${ago(x.at)}</small></div><p>${esc(x.text)}</p></div>`).join('') : '<p class="muted" style="margin:0">No feedback yet. Families send it from Settings in the app.</p>'}</div>`;
   }
   shell(tab, head + body);

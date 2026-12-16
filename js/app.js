@@ -5317,7 +5317,7 @@ async function renderBooks() {
     const hits = items.filter((it) => (booksPick === 'all' || subjectOf(it.b) === booksPick) &&
       textMatch(words, `${it.b.title} ${it.b.subject || ''} ${subjectName(it.b.subject, 'zh')} ${it.b.code || ''} ${it.b.level || ''}`.toLowerCase()));
     shelf.innerHTML = hits.length
-      ? (view === 'list' ? `<div class="bklist">${hits.map(row).join('')}</div>` : `<div class="covergrid">${hits.map(cover).join('')}${booksPick === 'all' && !words.length ? `<button class="bookcover addcover" id="addcover"><span class="ac-plus" aria-hidden="true">＋</span><b>${W('Add a book', '加入課本')}</b><span>${W('From the library or your own PDF', '從書庫或自己的 PDF')}</span></button>` : ''}</div>`)
+      ? (view === 'list' ? `<div class="bklist">${hits.map(row).join('')}</div>` : `<div class="covergrid">${hits.map(cover).join('')}${booksPick === 'all' && !words.length ? `<button class="bookcover addcover" id="addcover"><span class="ac-plus" aria-hidden="true">＋</span><b>${W('Add a book', '加入課本')}</b><span>${W('Type or scan its ISBN', '輸入或掃描 ISBN')}</span></button>` : ''}</div>`)
       : `<div class="card" style="padding:18px 16px"><p style="margin:0;line-height:1.5">None of your textbooks match.</p><p class="muted" style="margin:8px 0 0;font-size:14px;line-height:1.5">Try another word, or tap Add a textbook to search the library.</p></div>`;
     shelf.querySelectorAll('[data-book]').forEach((b) => (b.onclick = (e) => { const nx = e.target.closest('[data-next]'); if (nx) return runScopeNext({ b: nx.dataset.next, ids: null }); go({ name: 'book', bookId: b.dataset.book }); }));
     { const ac = document.getElementById('addcover'); if (ac) ac.onclick = () => go({ name: 'library', query: '' }); }
@@ -6349,7 +6349,7 @@ async function startTour(replay) {
     { go: 'settings', sel: tab('settings'), t: C('Settings', '設定'), d: C('Your child’s details and stars, the parent area, language, backup, help and privacy, each behind its own button.', '孩子的資料和星星、家長專區、語言、備份、說明及私隱，各有自己的按鈕。') },
     { go: { name: 'settings', sec: 'help' }, sel: '#sfb', skipIfMissing: true, t: C('Tell us what you think', '告訴我們你的意見'), d: C('Something confusing, or a great idea? Type it here. We read every message.', '有地方令你困惑，或有好主意？在這裏輸入，我們會細閱每一個訊息。') },
     { go: 'progress', sel: '#helperFab', skipIfMissing: true, t: C('Ask Buddy any time', '隨時問 Buddy'), d: C('On any screen, tap here to ask a question, get study advice, or find your way around.', '在任何頁面按這裏，都可以發問、取得溫習建議，或問怎樣使用。') },
-    { go: 'home', t: C('Now add your own textbook!', '現在加入你自己的課本！'), d: C('The sample book goes away now. Search for your textbook, then start its first chapter. You can replay this tour in Settings.', '示範課本現在會移除。搜尋你的課本，然後開始第一章。你可以在設定中再看一次導覽。'), face: 'done', cta: C('Let’s go!', '開始吧！') },
+    { go: 'home', t: C('Now add your own textbook!', '現在加入你自己的課本！'), d: C('The sample book goes away now. Add your textbook with its ISBN (on the back cover), then start its first chapter. You can replay this tour in Settings.', '示範課本現在會移除。用課本封底的 ISBN 加入課本，然後開始第一章。你可以在設定中再看一次導覽。'), face: 'done', cta: C('Let’s go!', '開始吧！') },
   ];
   await coachTour(steps, (how, k) => { local.toured = Date.now(); delete local.tourStep; delete local.tourBreaks; saveLocal(); track(replay ? 'tour_replay' : how === 'done' ? 'tour_done' : `tour_skip:${k}`); });
   S = null; pick = { bookId: null, ids: new Set() };
@@ -7318,38 +7318,79 @@ async function getCatalog() {
   return catalog;
 }
 const libBookId = (entry) => 'lib-' + entry.id;
+// ---------- 16 Dec 2026 (Alicia): add a book by ISBN ----------
+// Each PrepBuddy book lists the ISBNs it matches (catalog "isbn": [...], textbook volumes, editions, workbooks).
+// Typed or scanned; checked with the ISBN check digit; ISBN-10s become ISBN-13s. Not found: the family asks for it
+// (it shows on the admin page) and the app tells them when it's ready.
+function isbn13(raw) { let d = String(raw || '').toUpperCase().replace(/[^0-9X]/g, '');
+  if (d.length === 10) { let sum = 0; for (let i = 0; i < 9; i++) sum += (10 - i) * +d[i]; const c = d[9] === 'X' ? 10 : +d[9]; if ((sum + c) % 11) return null; d = '978' + d.slice(0, 9); let t = 0; for (let i = 0; i < 12; i++) t += (i % 2 ? 3 : 1) * +d[i]; return d + ((10 - (t % 10)) % 10); }
+  if (d.length !== 13 || /X/.test(d)) return null; let t = 0; for (let i = 0; i < 12; i++) t += (i % 2 ? 3 : 1) * +d[i]; return (10 - (t % 10)) % 10 === +d[12] ? d : null; }
+const isbnOf = (b) => (Array.isArray(b.isbn) ? b.isbn : b.isbn ? [b.isbn] : []).map(isbn13).filter(Boolean);
+function isbnUI(full, mine) {
+  const Z = (en, zh) => (LANG === 'zh' ? zh : en), out = document.getElementById('isbnOut'), inp = document.getElementById('isbnIn');
+  const show = async (raw) => {
+    const n = isbn13(raw);
+    if (!n) { out.innerHTML = `<p class="isbn-err">${Z('That doesn’t look like an ISBN. Check the 13 digits under the barcode.', '這不像 ISBN，請檢查條碼下的 13 個數字。')}</p>`; return; }
+    inp.value = n; const hit = full.find((b) => isbnOf(b).includes(n));
+    if (hit) { const added = mine.has(libBookId(hit));
+      out.innerHTML = `<div class="isbn-hit"><span class="isbn-ok">✓ ${Z('Found it!', '找到了！')}</span><b data-raw>${esc(hit.title)}</b><small>${esc([subj(hit.subject), hit.level].filter(Boolean).join(' · '))} · ${hit.units.length} ${Z('chapters', '章')}</small>
+        ${added ? `<button class="btn ghost" data-iopen="${esc(hit.id)}">${Z('Added · open', '已加入 · 打開')}</button>` : `<button class="btn" data-iadd="${esc(hit.id)}">＋ ${Z('Add to my books', '加入我的課本')}</button>`}</div>`;
+      const ad = out.querySelector('[data-iadd]'); if (ad) ad.onclick = () => addFromLibrary(hit, ad);
+      const op = out.querySelector('[data-iopen]'); if (op) op.onclick = () => go({ name: 'book', bookId: libBookId(hit) }); return; }
+    const asked = (local.bookReq || []).some((x) => x.isbn === n);
+    out.innerHTML = `<div class="isbn-miss"><b>📚 ${Z('We’re making this one', '我們正在製作這本書')}</b><span>${Z('We don’t have this book yet. We’ve noted it, and we’ll tell you here when it’s ready. Meanwhile, try a free starter book below.', '我們還未有這本書。已記下了，準備好時會在這裏通知你。你可先試下面的免費入門書。')}</span></div>`;
+    if (!asked) { local.bookReq = [...(local.bookReq || []), { isbn: n, t: Date.now() }].slice(-20); saveLocal(); try { await pilotPost({ step: 'bookreq', code: local.code, device: local.device, isbn: n, grade: gradeNow() || '' }); } catch (e) {} }
+  };
+  document.getElementById('isbnF').onsubmit = (e) => { e.preventDefault(); inp.blur(); show(inp.value); };
+  document.getElementById('isbnScan').onclick = () => scanIsbn((code) => { inp.value = code; show(code); });
+}
+// Camera barcode scan: the browser's own BarcodeDetector where there is one (Android Chrome), else ZXing from a CDN (iPhone)
+async function scanIsbn(done) {
+  const Z = (en, zh) => (LANG === 'zh' ? zh : en);
+  const w = document.createElement('div'); w.className = 'cdlg-wrap isbn-cam';
+  w.innerHTML = `<div class="cdlg isbn-camd" role="dialog" aria-modal="true" aria-label="${Z('Scan the barcode', '掃描條碼')}"><video playsinline muted></video><i class="isbn-aim" aria-hidden="true"></i><p>${Z('Point at the barcode on the back cover', '對準封底的條碼')}</p><button class="btn ghost" data-x>${Z('Cancel', '取消')}</button></div>`;
+  document.body.appendChild(w); const v = w.querySelector('video'); let stream = null, stop = false, zr = null;
+  const end = () => { stop = true; try { zr && zr.reset && zr.reset(); } catch (e) {} try { stream && stream.getTracks().forEach((t) => t.stop()); } catch (e) {} w.remove(); };
+  w.querySelector('[data-x]').onclick = end;
+  const got = (txt) => { const n = isbn13(txt); if (!n || stop) return false; end(); done(n); return true; };
+  try {
+    if ('BarcodeDetector' in window) {
+      const bd = new window.BarcodeDetector({ formats: ['ean_13'] });
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }); v.srcObject = stream; await v.play();
+      const tick = async () => { if (stop) return; try { const r = await bd.detect(v); for (const c of r) if (got(c.rawValue)) return; } catch (e) {} setTimeout(tick, 250); }; tick();
+    } else {
+      const m = await import('https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5/+esm'); zr = new m.BrowserMultiFormatReader();
+      const ctl = await zr.decodeFromVideoDevice(undefined, v, (res) => { if (res && got(res.getText())) { try { ctl.stop(); } catch (e) {} } }); zr = { reset: () => { try { ctl.stop(); } catch (e) {} } };
+    }
+  } catch (e) { end(); toast(Z('The camera couldn’t start. Type the ISBN instead.', '相機未能開啟，請改為輸入 ISBN。')); }
+}
+// A book they asked for is ready now: say so once (checked when the app opens)
+async function bookReqReady() { const R = local.bookReq || []; if (!R.length) return; let cat; try { cat = await getCatalog(); } catch (e) { return; }
+  const ready = R.map((r) => ({ r, b: cat.find((b) => isbnOf(b).includes(r.isbn)) })).filter((x) => x.b);
+  if (!ready.length) return; local.bookReq = R.filter((r) => !ready.some((x) => x.r === r)); saveLocal();
+  toast(LANG === 'zh' ? `你要的課本已準備好：${ready[0].b.title}。到「課本」→ 加入課本。` : `Your book is ready: ${ready[0].b.title}. Add it in Books → Add a book.`); }
+setTimeout(() => { bookReqReady().catch(() => {}); }, 4000);
+
 const normCode = (s) => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 
 async function renderLibrary(query) {
   let list;
   try { list = await getCatalog(); } catch (e) { toast(e.message); return go({ name: 'home' }); }
   if (!DEV) { const me = normCode(local.code); list = list.filter((b) => b.starter || b.families === true || (Array.isArray(b.families) && !!me && b.families.map(normCode).includes(me))); } // PrepBuddy's own books, books on for every family, and books the admin turned on for this family
-  const mine = new Set((await getBooks()).map((b) => b.id));
+  const mine = new Set((await getBooks()).map((b) => b.id)), full = list; list = list.filter((b) => b.starter || DEV);
   $app.innerHTML = `
-  <div class="topbar"><button class="backbtn" id="back">${ICON.back}<span>Books</span></button><span style="font-weight:600;font-size:16px">Textbook library</span></div>
+  <div class="topbar"><button class="backbtn" id="back">${ICON.back}<span>Books</span></button><span style="font-weight:600;font-size:16px">${LANG === 'zh' ? '加入課本' : 'Add a book'}</span></div>
   <main class="stack g14" data-view="books" style="flex:1;padding:4px 20px 24px">
-    <form id="find" class="searchbox light" role="search">
-      <span aria-hidden="true" style="color:var(--muted);display:flex">${ICON.search}</span>
-      <input id="q" type="search" placeholder="Search by title, subject or book code" aria-label="Search the library" autocomplete="off" value="${esc(query)}">
-    </form>
-    <label class="card up-card">
-      <span class="up-ic" aria-hidden="true">${ICON.upload}</span>
-      <span class="stack" style="gap:2px;min-width:0"><b>${LANG === 'zh' ? '上載你自己的課本（PDF）' : 'Upload your own textbook (PDF)'}</b><span class="muted">${LANG === 'zh' ? '例如學校課本或作業的 PDF。PrepBuddy 會把它分成章節，並為每章出題。' : 'A PDF of your child’s school textbook or workbook. PrepBuddy splits it into chapters and makes practice for each one.'}</span></span>
-      <input type="file" id="file" accept="application/pdf,.pdf" style="position:absolute;width:1px;height:1px;opacity:0">
-    </label>
+    <section class="isbn-card"><b class="isbn-h">${LANG === 'zh' ? '用 ISBN 加入課本' : 'Add your textbook with its ISBN'}</b><span class="isbn-sub">${LANG === 'zh' ? 'ISBN 在課本封底的條碼上，以 978 開頭。' : 'It’s the number on the barcode on the back cover, starting with 978.'}</span>
+      <form id="isbnF" class="isbn-row"><input id="isbnIn" class="input" inputmode="numeric" autocomplete="off" placeholder="978-…" aria-label="ISBN"><button class="btn isbn-go">${LANG === 'zh' ? '找書' : 'Find'}</button></form>
+      <button class="btn ghost isbn-scan" id="isbnScan" type="button">📷 ${LANG === 'zh' ? '掃描條碼' : 'Scan the barcode'}</button>
+      <div id="isbnOut" aria-live="polite"></div></section>
+    <input id="q" type="hidden" value="${esc(query || '')}"><h2 class="isbn-lh">${LANG === 'zh' ? '免費入門書' : 'Free starter books'}</h2>
     <div id="chips"></div>
     <div id="results" class="stack g10" aria-live="polite"></div>
   </main>`;
-  // Families add only books they own, for their child's own study (content-copyright model, 13 Nov 2026): asked once per upload.
-  document.getElementById('file').onchange = async (e) => {
-    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-    if (limitOf('books') !== UNL && (await getBooks()).length >= limitOf('books')) return upsell('books', 'limit');
-    const zh = LANG === 'zh';
-    const ok = await confirmLeave({ yes: true, title: zh ? '這是你家庭擁有的書嗎？' : 'Is this a book your family owns?', body: zh ? '請只上載你家庭擁有的課本或作業，供孩子自己溫習。書的內容只保存在這部裝置，不會與其他家庭分享。' : 'Please upload only textbooks or workbooks your family owns, for your child’s own study. The book stays on this device and is never shared with other families.', stay: zh ? '取消' : 'Cancel', leave: zh ? '是，上載' : 'Yes, upload it' });
-    if (!ok) return;
-    local.ownBooksOk = Date.now(); saveLocal();
-    uploadBook(f);
-  };
+  // 16 Dec 2026 (Alicia): books are added by ISBN only (no PDF uploads); each ISBN maps to a PrepBuddy book
+  isbnUI(full, mine);
   const q = document.getElementById('q');
   const groupsAll = groupBySubject(list, subjectOf);
   let pickSubj = 'all';
@@ -7386,12 +7427,9 @@ async function renderLibrary(query) {
     document.querySelectorAll('[data-add]').forEach((btn) => (btn.onclick = () => addFromLibrary(list.find((b) => b.id === btn.dataset.add), btn)));
     document.querySelectorAll('[data-open]').forEach((btn) => (btn.onclick = () => go({ name: 'book', bookId: 'lib-' + btn.dataset.open })));
   };
-  q.oninput = draw;
-  document.getElementById('find').onsubmit = (e) => { e.preventDefault(); q.blur(); };
   document.getElementById('back').onclick = () => go({ name: 'books' });
   drawChips();
   draw();
-  q.focus();
 }
 
 async function addFromLibrary(entry, btn, opts = {}) {
