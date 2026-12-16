@@ -490,7 +490,10 @@ async function renderPilot(note, tab = route()) {
   const rows = fams.map((f) => ({ f, a: mergeFamily(P.activity[f.code] || []) })).sort((x, y) => (y.a.last || 0) - (x.a.last || 0));
   const fb = P.feedback || [];
   const famName = (code) => (fams.find((f) => f.code === code) || {}).name || code;
-  navBadge = { feedback: (fb.length + (P.bookReqs || []).length) || 0, families: fams.length || 0, updates: fams.filter((f) => f.phone && !(f.sent > Date.now() - 6 * 864e5)).length || 0 };
+  // 16 Dec 2026 (Alicia): a request whose ISBN is now on a library book is done, so it leaves the list
+  let linked = new Set(); try { linked = new Set((await catalog()).flatMap((b) => (Array.isArray(b.isbn) ? b.isbn : b.isbn ? [b.isbn] : []).map((x) => String(x).replace(/[^0-9]/g, '')))); } catch (e) {}
+  const BR = (P.bookReqs || []).filter((x) => !linked.has(x.isbn));
+  navBadge = { feedback: (fb.length + BR.length) || 0, families: fams.length || 0, updates: fams.filter((f) => f.phone && !(f.sent > Date.now() - 6 * 864e5)).length || 0 };
   const acts = `<div class="pl-acts"><button class="btn ghost small" id="reload">↻ Refresh</button><button class="btn ghost small" id="csv">Download all stats (CSV)</button><span class="hint">Updated ${new Date(P.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</span></div>`;
   const head = `<header><h1>${TITLE}</h1></header>${note ? `<div class="ok">${note}</div>` : ''}${acts}`;
   let body = '';
@@ -515,9 +518,9 @@ async function renderPilot(note, tab = route()) {
     body = pilotOverview(rows, fams).split('\u0001')[1];
   } else {
     // 16 Dec 2026: ISBNs families asked for that aren't in the library yet (most families first)
-    const BR = P.bookReqs || [];
-    const brHTML = `<div class="card"><h2>Book requests (${BR.length})</h2><p class="hint" style="margin:0 0 8px">ISBNs families typed or scanned that we don't have yet. Add the ISBN to a library book (its "isbn" list) and they're told it's ready.</p>
-    ${BR.length ? `<table class="pl-tbl"><tr><th>ISBN</th><th>Families</th><th>Grades</th><th>Last asked</th></tr>${BR.map((x) => `<tr><td><b>${esc(x.isbn)}</b> <a href="https://isbnsearch.org/isbn/${esc(x.isbn)}" target="_blank" rel="noopener">look up</a></td><td>${x.codes.length}</td><td>${esc((x.grades || []).join(', '))}</td><td>${ago(x.last)}</td></tr>`).join('')}</table>` : '<p class="muted" style="margin:0">No requests yet.</p>'}</div>`;
+    const brHTML = `<div class="card"><h2>Book requests (${BR.length})</h2><p class="hint" style="margin:0 0 10px">Books families asked for. Link the ISBN to a library book (Library tab → ISBN button) and they're told it's ready. It then leaves this list.</p>
+    ${BR.length ? BR.map((x) => `<div class="br-card"><div class="br-top"><b>${esc(x.isbn)}</b><small>${ago(x.last)}</small></div><a href="https://isbnsearch.org/isbn/${esc(x.isbn)}" target="_blank" rel="noopener">look up</a>
+      <div class="br-who">${(x.who || x.codes.map((c) => ({ code: c, grade: '' }))).map((w) => `<span>${esc(famName(w.code))}${w.grade ? ` · ${esc(w.grade)}` : ''}</span>`).join('')}</div></div>`).join('') : '<p class="muted" style="margin:0">No requests waiting.</p>'}</div>`;
     body = brHTML + `<div class="card"><h2>Feedback (${fb.length})</h2>
     ${fb.length ? fb.map((x) => `<div class="pl-fb"><div><b>${esc(famName(x.code))}</b>${x.name ? ` · ${esc(x.name)}` : ''} <small>${ago(x.at)}</small></div><p>${esc(x.text)}</p></div>`).join('') : '<p class="muted" style="margin:0">No feedback yet. Families send it from Settings in the app.</p>'}</div>`;
   }
