@@ -13270,6 +13270,8 @@ function parseTurn(t) { const o = {}; let cur = null;
   // the check is the question alone (an A-D list written into it would repeat the two buttons); answers lose any letter
   if (o.CHECK && o.RIGHT && o.WRONG) o.CHECK = o.CHECK.split('\n').filter((l) => !/^\s*(?:\(?[A-Da-d][.)：:]|[-•])\s+/.test(l)).join('\n').trim();
   for (const k of ['RIGHT', 'WRONG']) if (o[k]) o[k] = o[k].replace(/^\s*\(?[A-Da-d][.)：:]\s+/, '').trim();
+  // 16 Dec 2026: the tutor sometimes writes EMOJI: at the end of another line; lift it out so the label never shows
+  for (const k of Object.keys(o)) { if (k === 'EMOJI') continue; const mm = /\s*\**EMOJI\**\s*[:：]\s*([^\n]*)/i.exec(o[k]); if (mm) { o[k] = o[k].replace(mm[0], '').trim(); if (!o.EMOJI) o.EMOJI = mm[1]; } }
   if (o.EMOJI) { const em = String(o.EMOJI).match(/\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*|[➜→+=]/gu); o.EMOJI = em ? em.slice(0, 6).join(' ') : ''; }
   return o.KEY ? o : null; }
 // the same reply as plain text (saved chats, history shown elsewhere)

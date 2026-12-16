@@ -38,7 +38,7 @@ CHECK: one short new question to check they understood (not the practice questio
 RIGHT: the right answer to CHECK, a few words, no letter.
 WRONG: one tempting wrong answer to CHECK, a few words, no letter, about the same length as RIGHT.
 If they asked something that isn't about this question, write only KEY: with your short answer.
-EMOJI: optional: 2-4 emoji that picture the idea (e.g. 🌧️ ➜ 🌱 for rain helping plants grow), separated by spaces. Only if they really show it; leave the line out otherwise.
+EMOJI: optional, on its own line right after KEY: 2-4 emoji that picture a concrete thing in the idea (e.g. 🌧️ ➜ 🌱 for rain helping plants grow), separated by spaces. Only when a child would instantly see the link; for abstract ideas leave the line out. Never put emoji or the word EMOJI in any other line.
 KEEP IT SHORT: a child reads this on a phone. Every line at most 20 words (at most 12 words for P1-P4). Simple everyday words. No line repeats another.`;
 const TURN_BEFORE = `
 FORMAT (the app lays these out; write ONLY these labelled lines, each label at the start of a line, no other text, no greeting):
@@ -46,7 +46,7 @@ KEY: what the question is really asking, or the idea it is about, in one short s
 PICTURE: one small example or everyday comparison of that idea that does NOT give the answer away (1-2 sentences).
 TRY: one short question back to them that nudges them to the first step, without giving the answer.
 If they asked something that isn't about this question, write only KEY: with your short answer.
-EMOJI: optional: 2-4 emoji that picture the idea (e.g. 🌧️ ➜ 🌱 for rain helping plants grow), separated by spaces. Only if they really show it; leave the line out otherwise.
+EMOJI: optional, on its own line right after KEY: 2-4 emoji that picture a concrete thing in the idea (e.g. 🌧️ ➜ 🌱 for rain helping plants grow), separated by spaces. Only when a child would instantly see the link; for abstract ideas leave the line out. Never put emoji or the word EMOJI in any other line.
 KEEP IT SHORT: a child reads this on a phone. Every line at most 20 words (at most 12 words for P1-P4). Simple everyday words. No line repeats another.`;
 const ZH = `Reply in Traditional Chinese as used in Hong Kong (standard written Chinese, with Hong Kong subject terms). The student may write in English, Chinese or Cantonese.`;
 
