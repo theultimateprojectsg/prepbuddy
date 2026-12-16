@@ -3779,7 +3779,49 @@ async function examSheetData(id) {
     if (rows.length >= 2) { const a = Math.round(rows[0].p || 0), z = Math.round(rows[rows.length - 1].p || 0); if (z - a >= 10 && (!best || z - a > best.z - best.a)) best = { title: shortTitle(c.unit.title, true), a, z }; } }
   // 14 Dec 2026 (stage 5): what the last returned paper in this subject lost marks on, not yet fixed
   const fromPaper = schoolTests().filter((x) => x.b === book.id && x.paper && x.id !== id).slice(-1).flatMap((x) => x.paper.lost.filter((q) => !q.fixed && q.why !== 'careless').slice(0, 4).map((q) => ({ ...q, test: x.name })));
-  return { p, book, weak, ex, careless, great, mocks, best, fromPaper, subj: bookSubjKey(book) };
+  // ---- 17 Dec 2026 (Alicia: "a final checkpoint before the exam, really personal, what a tutor would remind them") ----
+  const now = Date.now(), Z = (en, zh) => (LANG === 'zh' ? zh : en), nm = (c) => shortTitle(c.unit.title, true);
+  const inT = (q) => keys.has(String(q).split(':').slice(0, 2).join(':'));
+  // what Buddy noticed on THIS test's chapters: AI-spotted mix-ups, chapters going rusty or not started, the weakest one
+  const noticed = [];
+  const ins = local.insights && local.insights.lang === LANG ? local.insights.list || [] : [];
+  ins.filter((m) => (m.ids || []).some(inT)).slice(0, 2).forEach((m) => noticed.push({ ic: 'wrench', t: m.title, d: m.detail || '' }));
+  const lastT = (c) => Math.max(0, ...(local.log || []).filter((e) => e.q && String(e.q).startsWith(`${book.id}:${c.unit.id}:`)).map((e) => e.t));
+  // chapters never practised: one line however many (names short), then chapters going rusty
+  const un = (c) => nm(c).split(' · ')[0], notYet = chs.filter((c) => !lastT(c));
+  if (notYet.length) noticed.push({ ic: 'flag', t: notYet.length === 1 ? Z(`You haven’t practised ${nm(notYet[0])} yet`, `你還未練習「${nm(notYet[0])}」`) : Z(`${notYet.length} chapters not practised yet`, `${notYet.length} 章還未練習`), d: notYet.length === 1 ? Z('It’s on the test. Do one short set before then.', '它會考，考試前做一組短練習。') : Z(`${notYet.map(un).join(', ')}. They’re on the test: one short set each.`, `${notYet.map(un).join('、')}。它們會考，每章做一組短練習。`) });
+  chs.forEach((c) => { const lt = lastT(c), d = Math.floor((now - lt) / DAY);
+    if (lt && d >= 7) noticed.push({ ic: 'clock', t: Z(`${nm(c)} is getting rusty`, `「${nm(c)}」開始生疏`), d: Z(`Not practised for ${d} days.`, `已經 ${d} 天沒有練習。`) }); });
+  const wk = chs.filter((c) => lastT(c) && (c.pct || 0) < 60).sort((a, z) => (a.pct || 0) - (z.pct || 0))[0];
+  if (wk && !noticed.some((x) => x.t.includes(nm(wk)))) noticed.push({ ic: 'target', t: Z(`${nm(wk)} is your weakest chapter`, `「${nm(wk)}」是最弱的一章`), d: Z(`${Math.round(wk.pct || 0)}% mastered. Most of your marks are waiting here.`, `掌握了 ${Math.round(wk.pct || 0)}%，最多分數可以在這裏拿。`) });
+  // habits, from the last 30 days of answers (the same signals as Progress › What Buddy has noticed), turned into test-day advice
+  const L30 = (local.log || []).filter((e) => e.t > now - 30 * DAY && e.q && e.m), acc = (es) => { const m = es.reduce((x, e) => x + e.m, 0); return m ? Math.round(100 * es.reduce((x, e) => x + e.g, 0) / m) : null; };
+  const seen = new Set(), firsts = []; for (const e of local.log || []) { if (!e.q || !e.m || seen.has(e.q)) continue; seen.add(e.q); if (e.t > now - 30 * DAY && e.k !== 'mistakes' && e.k !== 'spaced') firsts.push(e); }
+  const tips = [];
+  { const tt = (local.tests || []).filter((x) => x.t > now - 30 * DAY && x.m); if (tt.length >= 2 && firsts.length >= 20) { const at = Math.round(100 * tt.reduce((a, x) => a + x.g, 0) / tt.reduce((a, x) => a + x.m, 0)), ap = acc(firsts);
+    if (ap - at >= 15) tips.push({ ic: 'clock', t: Z('Watch the clock', '留意時間'), d: Z(`You score ${ap}% in practice but ${at}% when timed. Check the time at the halfway point.`, `練習 ${ap}%，限時只有 ${at}%。做到一半時看看時間。`) }); } }
+  { const sess2 = []; let cur = null; for (const e of L30) { if (cur && e.t - cur.end < 20 * 60000) { cur.end = e.t; cur.es.push(e); } else { cur = { start: e.t, end: e.t, es: [e] }; sess2.push(cur); } }
+    const long = sess2.filter((x) => x.end - x.start >= 30 * 60000 && x.es.length >= 20);
+    if (long.length >= 2) { const ae = acc(long.flatMap((x) => x.es.filter((e) => e.t - x.start < 15 * 60000))), al = acc(long.flatMap((x) => x.es.filter((e) => e.t - x.start >= 20 * 60000)));
+      if (ae != null && al != null && ae - al >= 15) tips.push({ ic: 'check', t: Z('Check your last page twice', '最後一頁檢查兩次'), d: Z(`Your marks drop after 20 minutes (${ae}% → ${al}%). The last questions need extra care.`, `20 分鐘後分數下降（${ae}% → ${al}%），最後幾題要特別小心。`) }); } }
+  { const c = firsts.filter((e) => e.ty === 'c'), w = firsts.filter((e) => e.ty === 'w'); if (c.length >= 15 && w.length >= 8) { const ac = acc(c), aw = acc(w);
+    if (ac - aw >= 25) tips.push({ ic: 'paper', t: Z('Write full answers', '寫完整答案'), d: Z(`${aw}% on written answers vs ${ac}% on multiple choice. Show every step: marks are in the working.`, `文字題 ${aw}%，選擇題 ${ac}%。寫出每一步，分數在步驟裏。`) }); } }
+  { const lo = firsts.filter((e) => (e.l || 2) <= 2), hi = firsts.filter((e) => (e.l || 2) >= 3); if (lo.length >= 15 && hi.length >= 8) { const al = acc(lo), ah = acc(hi);
+    if (al >= 75 && ah <= 50) tips.push({ ic: 'flag', t: Z('Easy ones first', '先做容易的'), d: Z('Do the questions you know first, then come back to the hard ones.', '先做會做的題目，再回頭做難題。') }); } }
+  { const own = L30.filter((e) => e.t > now - 14 * DAY); if (own.length >= 30) { const h = Math.round(100 * own.filter((e) => e.h).length / own.length);
+    if (h >= 25) tips.push({ ic: 'star', t: Z('Try it on your own first', '先自己試'), d: Z(`You asked Buddy for help on ${h}% of questions lately. In the test, read it twice and have a go.`, `最近 ${h}% 題目有問 Buddy。考試時讀兩次，自己試試。`) }); } }
+  { const late = L30.filter((e) => { const h = new Date(e.t).getHours(); return h >= 22 || h < 5; }), day = L30.filter((e) => { const h = new Date(e.t).getHours(); return h >= 14 && h < 20; });
+    if (late.length >= 30 && day.length >= 30) { const al = acc(late), ad = acc(day); if (ad - al >= 15) tips.push({ ic: 'calendar', t: Z('Revise early, sleep early', '早溫習，早睡'), d: Z(`After 10pm you score ${al}%, in the afternoon ${ad}%. Finish before 8pm the night before.`, `晚上 10 點後 ${al}%，下午 ${ad}%。考試前一晚 8 點前溫完。`) }); } }
+  // must-know facts: formulas, then key words, from the saved notes of the weakest chapters first (never makes new notes)
+  const must = [];
+  for (const c of chs.slice().sort((a, z) => (a.pct || 0) - (z.pct || 0))) { if (must.length >= 4) break;
+    const n = await store.get(`notes:${book.id}:${c.unit.id}`, null).catch(() => null); if (!n) continue;
+    (n.formulas || []).slice(0, 2).forEach((f) => must.length < 4 && must.push({ a: f.formula, b: f.meaning }));
+    (n.key_terms || []).slice(0, must.length < 2 ? 2 : 1).forEach((k) => must.length < 4 && must.push({ a: k.term, b: k.meaning })); }
+  // the 5 questions of the final check: unfixed mistakes on these chapters, then what the mix-ups were found on
+  const mkIds = M.filter(([, m]) => !m.done).map(([qid]) => qid), mixIds = ins.flatMap((m) => m.ids || []).filter(inT);
+  const finalIds = [...new Set([...mkIds, ...mixIds])].slice(0, 5), open = mkIds.length;
+  return { p, book, chs, weak, ex, careless, great, mocks, best, fromPaper, subj: bookSubjKey(book), noticed: noticed.slice(0, 3), tips: tips.slice(0, 3), must, finalIds, open };
 }
 const SLIP_TIP = { math: ['Show your working and check each step.', '寫出步驟，逐步檢查。'], eng: ['Check spelling and tenses before you hand in.', '交卷前檢查串字和時態。'], sci: ['Read the question twice and use the key words.', '題目讀兩次，用上關鍵詞。'] };
 function confidenceLine(D, when) {
@@ -3791,28 +3833,58 @@ function confidenceLine(D, when) {
   bits.push(Z('You know this.', '你一定做得到。'), when === 'today' ? Z('Good luck today! 🍀', '今天加油！🍀') : Z('Good luck tomorrow! 🍀', '明天加油！🍀'));
   return bits.join(' ');
 }
+// 17 Dec 2026 (Alicia): the exam sheet is a FINAL CHECK, personal: what Buddy noticed, the mistakes to fix with a
+// 5-question check on them, must-know facts, a before-you-hand-in checklist, test-day tips from the child's own habits,
+// and proof they're ready. Each section only shows when Buddy has something real for it (at most 3–4 items).
+const XS_CHECK = {
+  math: [['Working shown for every question', '每題都寫出步驟'], ['Answers checked the other way (× back for ÷)', '用相反方法驗算（÷ 用 × 驗）'], ['Units and remainders written', '寫上單位和餘數']],
+  eng: [['Same tense all the way through', '時態前後一致'], ['Capital letters and full stops', '大楷和句號'], ['Spelling of new words checked', '檢查新詞語的串法']],
+  sci: [['Used the key words from the chapter', '用了課文的關鍵詞'], ['Said “because” in every explanation', '解釋時寫「因為」'], ['Read the labels and units on diagrams', '看清圖表的標籤和單位']],
+  chi: [['Read each question twice', '每題讀兩次'], ['Strokes and radicals checked', '檢查筆畫和部首'], ['Full sentences in written answers', '文字題用完整句子']],
+  any: [['Read each question twice', '每題讀兩次'], ['No question left blank', '沒有留空'], ['Answers checked before handing in', '交卷前檢查答案']],
+};
+const XS_HOW = { math: ['Show your working: you get marks even if the answer is wrong.', '寫出步驟：答案錯了也可以拿步驟分。'], sci: ['Explain with “because”: that’s where the marks are.', '用「因為」解釋，分數就在這裏。'], eng: ['Read the whole passage once before the questions.', '先讀完整篇文章，再做題目。'] };
 async function openExamSheet(id) {
   const D = await examSheetData(id); if (!D) return toast(LANG === 'zh' ? '找不到這個測驗。' : 'Couldn’t find this test.');
-  const Z = (en, zh) => (LANG === 'zh' ? zh : en), tip = SLIP_TIP[D.subj] || SLIP_TIP.sci, left = testLeft(D.p.x);
-  // 17 Dec 2026 redesign: icon + sentence-case titles, flat cards, sums broken at each "=" onto their own line
+  const Z = (en, zh) => (LANG === 'zh' ? zh : en), left = testLeft(D.p.x), book = D.book, td = new Date(testDay(D.p.x));
   const sec = (ic, h, body, side = '') => body ? `<section class="xs2-card"><div class="xs2-h">${mi(ic, 18)}<b>${h}</b>${side ? `<small>${side}</small>` : ''}</div>${body}</section>` : '';
   const wk = (t) => String(t || '').split(/(?<=[.!?])\s+/).map((x) => (x.match(/\s=\s/g) || []).length >= 2 ? `<div class="xs2-work">${esc(x).replace(/\.$/, '').replace(/\s=\s/g, '<br>= ')}</div>` : `<span>${esc(x)} </span>`).join('');
-  const book = D.book, td = new Date(testDay(D.p.x));
+  const row = (x) => `<div class="xs2-nt">${mi(x.ic, 18)}<div><b data-raw>${esc(x.t)}</b>${x.d ? `<span data-raw>${esc(x.d)}</span>` : ''}</div></div>`;
+  const fc0 = locked('forecast') ? null : planForecast(D.p.ready, D.chs || [], D.p.left), fc = fc0 == null ? null : Math.round(fc0 * calibration().f);
+  const sk = D.subj === 'gs' ? 'sci' : D.subj, chk = XS_CHECK[sk] || XS_CHECK.any, how = XS_HOW[sk];
+  const tips = [...D.tips, ...(how && D.tips.length < 3 ? [{ ic: 'paper', t: Z('How to get the marks', '怎樣拿分'), d: Z(how[0], how[1]) }] : [])].slice(0, 3);
+  const exs = D.ex.filter((e) => !e.fixed).concat(D.ex.filter((e) => e.fixed)).slice(0, 2), moreMk = Math.max(0, D.open - exs.filter((e) => !e.fixed).length);
+  const proud = [D.best ? Z(`${D.best.title} went from ${D.best.a}% to ${D.best.z}%.`, `${D.best.title} 由 ${D.best.a}% 進步到 ${D.best.z}%。`) : '', D.mocks ? Z(`You’ve done ${D.mocks} practice paper${D.mocks > 1 ? 's' : ''} for this test.`, `你為這個測驗做了 ${D.mocks} 份練習卷。`) : ''].filter(Boolean);
   const box = document.createElement('div'); box.className = 'cdlg-wrap';
   box.innerHTML = `<div class="cdlg un3 tp tp4 xs" role="dialog" aria-modal="true" aria-labelledby="xs-t">
-    <div class="un3-strip tp4-strip tp5-strip"><span class="scal" style="background:${subjectTint(book.subject)}" aria-hidden="true"><i>${td.toLocaleDateString(LOCALE(), { month: 'short', day: 'numeric' })}</i>${subjectArt(book.subject, 40, true)}</span><span class="tp5-tt"><b id="xs-t">${Z('My exam sheet', '我的考前筆記')}</b><small data-raw>${esc(D.p.x.name)} · ${left ? Z(`${left} day${left > 1 ? 's' : ''} to go`, `還有 ${left} 天`) : Z('today', '今天')}</small></span><button class="un-x cs2-x" aria-label="${Z('Close', '關閉')}">✕</button></div>
+    <div class="un3-strip tp4-strip tp5-strip"><span class="scal" style="background:${subjectTint(book.subject)}" aria-hidden="true"><i>${td.toLocaleDateString(LOCALE(), { month: 'short', day: 'numeric' })}</i>${subjectArt(book.subject, 40, true)}</span><span class="tp5-tt"><b id="xs-t">${Z('Final check', '考前檢查')}</b><small data-raw>${esc(D.p.x.name)} · ${left ? Z(`${left} day${left > 1 ? 's' : ''} to go`, `還有 ${left} 天`) : Z('today', '今天')}</small></span><button class="un-x cs2-x" aria-label="${Z('Close', '關閉')}">✕</button></div>
     <div class="un3-body tp4-body">
-      ${sec('brain', Z('Remember', '記住'), D.weak.length ? `${D.weak.map((w) => `<div class="xs2-ch" data-raw>${esc(w.title)}</div>${w.tips.map((t) => `<p class="xs2-ln" data-raw>${wk(t)}</p>`).join('')}`).join('')}` : `<p class="xs-p">${Z('No weak spots right now. Keep it fresh!', '現在沒有弱項，保持記憶就好！')}</p>`, D.weak.length > 1 && D.weak[0].pct < D.weak[D.weak.length - 1].pct ? Z('Weakest chapter first', '最弱的一章排先') : '')}
-      ${sec('paper', Z('From your last paper', '上次試卷'), (D.fromPaper || []).length ? D.fromPaper.map((q) => `<div class="xs2-ch" data-raw>${esc(q.topic)}</div><p class="xs2-ln" data-raw>${wk(q.tip)}</p>`).join('') : '')}
-      ${sec('target', Z('Fix your mistakes', '改正錯題'), D.ex.map((e) => `<div class="xs-ex"><p data-raw>${esc(e.stem)}</p><div class="xs-ans"><span class="no">✗ ${Z('You wrote', '你答')}: <b data-raw>${esc(e.yours || '—')}</b></span><span class="ok">✓ ${Z('Right way', '正確做法')}: <b data-raw>${esc(e.right)}</b></span></div>${e.why ? `<div class="xs2-why" data-raw>${wk(e.why)}</div>` : ''}</div>`).join(''))}
-      ${D.careless ? sec('info', Z('Watch out', '小心'), `<p class="xs-p">${Z(`You lost marks to ${D.careless} slip${D.careless > 1 ? 's' : ''}. ${tip[0]}`, `你有 ${D.careless} 題因粗心失分。${tip[1]}`)}</p>`) : ''}
-      ${D.great.length ? sec('star', Z('What you’re great at', '你的強項'), `<div class="xs2-chips">${D.great.map((g) => `<span data-raw>${esc(g)}</span>`).join('')}</div>`) : ''}
-      <button type="button" class="btn primary xs-done">${Z('I’ve read it ✓', '我讀完了 ✓')}</button>
+      <div class="xs2-top"><span><b>${D.chs.length}</b><small>${Z(D.chs.length === 1 ? 'chapter on the test' : 'chapters on the test', '章會考')}</small></span>${fc != null ? `<span><b>${fc}%</b><small>${Z('expected mark', '預計分數')}</small></span>` : ''}</div>
+      ${sec('brain', Z('Buddy noticed', 'Buddy 留意到'), D.noticed.map(row).join(''))}
+      ${sec('target', Z('Fix these first', '先改正這些'), exs.length ? exs.map((e) => `<div class="xs-ex"><p data-raw>${esc(e.stem)}</p><div class="xs-ans"><span class="no">✗ ${Z('You wrote', '你答')}: <b data-raw>${esc(e.yours || '—')}</b></span><span class="ok">✓ ${Z('Right way', '正確做法')}: <b data-raw>${esc(e.right)}</b></span></div>${e.why ? `<div class="xs2-why" data-raw>${wk(e.why)}</div>` : ''}</div>`).join('') + (moreMk ? `<p class="xs2-more">${Z(`+ ${moreMk} more mistake${moreMk > 1 ? 's' : ''} to fix`, `還有 ${moreMk} 題錯題`)}</p>` : '') : '')}
+      <button type="button" class="btn xs2-go" id="xsGo">${Z('Do the final check · 5 questions', '做考前檢查 · 5 題')}</button>
+      ${sec('star', Z('Must know', '必須記住'), D.must.length ? D.must.map((m) => `<div class="xs2-mk"><b data-raw>${esc(m.a)}</b><span data-raw>${esc(cap(m.b || ''))}</span></div>`).join('') : '')}
+      ${(D.fromPaper || []).length ? sec('paper', Z('From your last school paper', '上次學校試卷'), D.fromPaper.slice(0, 3).map((q) => `<div class="xs2-ch" data-raw>${esc(q.topic)}</div><p class="xs2-ln" data-raw>${wk(q.tip)}</p>`).join('')) : ''}
+      ${sec('check', Z('Before you hand in', '交卷前'), `${D.careless ? `<p class="xs2-ln">${Z(`You lost marks to ${D.careless} careless slip${D.careless > 1 ? 's' : ''}. Tick these off:`, `你有 ${D.careless} 題因粗心失分，交卷前逐項檢查：`)}</p>` : ''}<ul class="xs2-tick">${chk.map((c) => `<li>${Z(c[0], c[1])}</li>`).join('')}</ul>`)}
+      ${sec('flag', Z('On test day', '考試當天'), tips.map(row).join('') + row({ ic: 'info', t: Z('Stuck? Skip it', '卡住？先跳過'), d: Z('Come back at the end, and never leave a blank.', '最後再回來做，不要留空。') }))}
+      ${D.great.length || proud.length ? sec('trophy', Z('You’re ready for this', '你準備好了'), `${proud.map((x) => `<p class="xs2-ln" data-raw>${esc(x)}</p>`).join('')}${D.great.length ? `<div class="xs2-chips">${D.great.map((g) => `<span data-raw>${esc(g)}</span>`).join('')}</div>` : ''}`) : ''}
+      <details class="xs2-par"><summary>${mi('family', 16)}${Z('For parents', '家長')}</summary>
+        <p>${Z('Tonight: ', '今晚：')}${esc(D.best ? Z(`tell them ${D.best.title} went from ${D.best.a}% to ${D.best.z}%, that's real progress.`, `告訴孩子「${D.best.title}」由 ${D.best.a}% 進步到 ${D.best.z}%。`) : D.great[0] ? Z(`tell them they're strong on ${D.great[0]}.`, `告訴孩子「${D.great[0]}」很穩。`) : Z('ask them to show you one thing they learned for this test.', '請孩子講一樣為這次測驗學到的東西。'))}</p>
+        <p>${Z('At breakfast: ask what’s on their “before you hand in” list.', '早餐時：問孩子「交卷前」要檢查甚麼。')}</p>
+        <p>${Z('Bed on time matters more than one more hour of revision.', '準時睡覺比多溫一小時更重要。')}</p></details>
+      <button type="button" class="btn ghost xs-done">${Z('I’m ready ✓', '我準備好了 ✓')}</button>
     </div></div>`;
   document.body.appendChild(box);
   const close = () => box.remove();
   box.querySelector('.un-x').onclick = close; box.onclick = (e) => { if (e.target === box) close(); };
   box.querySelector('.xs-done').onclick = () => { (local.sheetRead = local.sheetRead || {})[id] = Date.now(); saveLocal(); close(); if (view.name === 'home') renderHome(); };
+  box.querySelector('#xsGo').onclick = async () => {
+    const qs = []; for (const qid of D.finalIds) { const [b, u] = qUnit(qid); const q = (await getQs(b, u)).find((x) => x.id === qid); if (q) qs.push(q); }
+    close(); track('final_check');
+    if (qs.length >= 3) { S = newSession({ mode: 'mistakes', title: Z('Final check', '考前檢查'), qs: shuffle(qs).map(shuffleOptions), target: qs.length }); return renderQuestion(); }
+    const weakU = (D.chs || []).slice().sort((a, z) => (a.pct || 0) - (z.pct || 0)).slice(0, 2).map((c) => c.unit);
+    startUnits(book, weakU.length ? weakU : D.p.units || [], 5);
+  };
 }
 // the win set: 5 easier questions on the test chapter the child is strongest at, so the night ends on getting things right
 
