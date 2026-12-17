@@ -2,7 +2,7 @@
 // body: { title, text, lang }
 // returns: { sections, key_terms, formulas, flashcards }
 
-const { langNote, callTool, sectionBlock, handler } = require('../lib/claude');
+const { MATH_STEPS, langNote, callTool, sectionBlock, handler } = require('../lib/claude');
 
 const NOTES_RULES = `You are now writing revision notes for a student revising this section for exams. Write them at the reading level of their grade (ABOUT THIS STUDENT, when given; secondary school if not).
 - Cover the examinable ideas in the order the section teaches them. Be accurate and concise; no padding.
@@ -13,7 +13,8 @@ const NOTES_RULES = `You are now writing revision notes for a student revising t
 - A full example sentence goes in its own point that starts "**Example:**", one sentence only.
 - Flashcards test one fact or idea each; mix definitions, explanations ("why…"), processes and, if any, formulas or calculations.
 - Use only what the section says.
-- Write everything, key terms included, in the textbook's language. No translations into another language in brackets, unless ABOUT THIS STUDENT asks you to explain in Chinese.`;
+- Write everything, key terms included, in the textbook's language. No translations into another language in brackets, unless ABOUT THIS STUDENT asks you to explain in Chinese.
+${MATH_STEPS}`;
 
 // how notes are written in Japanese and French classrooms (was shared with the old lessons)
 const TEACH = {

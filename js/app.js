@@ -13667,19 +13667,19 @@ function liftActions() {
 // one step per line (3 Dec 2026).
 function explHTML(q) {
   const t = String(q.explanation || '').trim(); if (!t) return '';
-  const lines = (x) => x.split(/(?<=[.!?])\s+(?=[A-Z(0-9$£€])/).map((y) => y.trim()).filter(Boolean);
+  const lines = (x) => x.split(/\n+|(?<=[.!?])\s+(?=[A-Z0-9$£€])|(?<=\))\s+(?=[A-Z0-9$£€])/).map((y) => y.trim()).filter(Boolean);
   const chunks = t.split(/\s*(?=\((?:[a-h]|i{1,3}|iv|v)\)\s)/).map((x) => x.trim()).filter(Boolean);
   const labelled = chunks.length > 1 && chunks.filter((c) => /^\([a-z]+\)\s/.test(c)).length >= 2;
   if (labelled) {
     const head = !choiceType(q) ? `<b class="expl-h">${PT(`How to get all ${marksOf(q)} marks`, `點樣攞齊 ${marksOf(q)} 分`)}</b>` : '';
     return `${head}<ol class="expl-parts">${chunks.map((c) => {
-      const m = c.match(/^(\([a-z]+\))\s*(.*)$/s); if (!m) return `<li class="expl-intro">${lines(c).map((l) => `<span>${esc(l)}</span>`).join('')}</li>`;
+      const m = c.match(/^(\([a-z]+\))\s*(.*)$/s); if (!m) return `<li class="expl-intro">${lines(c).map((l) => `<span>${stepWhy(esc(l))}</span>`).join('')}</li>`;
       const part = (q.parts || []).find((p) => String(p.label || '').replace(/[()\s]/g, '') === m[1].replace(/[()]/g, ''));
-      return `<li><span class="expl-lab">${esc(m[1])}${part ? `<em>${part.marks} mark${part.marks === 1 ? '' : 's'}</em>` : ''}</span><span class="expl-lines">${lines(m[2]).map((l) => `<span>${esc(l)}</span>`).join('')}</span></li>`;
+      return `<li><span class="expl-lab">${esc(m[1])}${part ? `<em>${part.marks} mark${part.marks === 1 ? '' : 's'}</em>` : ''}</span><span class="expl-lines">${lines(m[2]).map((l) => `<span>${stepWhy(esc(l))}</span>`).join('')}</span></li>`;
     }).join('')}</ol>`;
   }
   const ls = lines(t);
-  return ls.length > 1 ? `<ol class="expl-steps">${ls.map((l) => `<li>${esc(l)}</li>`).join('')}</ol>` : `<p class="expl">${esc(t)}</p>`;
+  return ls.length > 1 ? `<ol class="expl-steps">${ls.map((l) => `<li>${stepWhy(esc(l))}</li>`).join('')}</ol>` : `<p class="expl">${esc(t)}</p>`;
 }
 // 11 Dec 2026 (Philip): a wrong quick check in a lesson: Buddy teaches the step another way, then asks one more check
 const lessonWrong = (q) => S && S.mode === 'lesson' && !q.retry && S.answers[S.i] !== undefined && S.answers[S.i] !== q.correct_option;
@@ -13740,8 +13740,11 @@ const figB64 = (q) => (q.figure && q.figure.img ? q.figure.img.split(',')[1] : u
 // The tutor chat is always open under every question: no extra tap to start asking.
 function chatOf() { S.chat = S.chat || {}; return S.chat[S.i] || (S.chat[S.i] = { open: true, msgs: [], busy: false }); }
 // Tutor replies: **bold**, "- " bullets and line breaks; formulas are drawn by KaTeX afterwards.
+// 17 Dec 2026 (Alicia): maths working says what each step does, e.g. "24 × 10 = 240 (tens digit, so add a 0)".
+// The bracket shows small and grey under the sum, so the working stays easy to read. Takes escaped HTML.
+function stepWhy(h) { return String(h).replace(/^(.*[=＝].*?)\s+\(((?=[^()]*[A-Za-z\u4e00-\u9fff]{2})[^()]{4,60})\)\s*[.。]?\s*$/, (m, a, b) => /\s/.test(b) || /[\u4e00-\u9fff]/.test(b) ? `${a}<small class="swhy">(${b})</small>` : m); }
 function tutorMd(t) {
-  const lines = esc(t).split('\n');
+  const lines = esc(t).split('\n').map(stepWhy);
   let html = '', list = false;
   for (const raw of lines) {
     const l = raw.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');

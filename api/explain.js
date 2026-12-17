@@ -2,7 +2,7 @@
 // body: { title, text, before: true if the student hasn't answered yet, question, answer: what the student answered, ask: the student's question, history: [{role, text}], lang, figure, voice: 'en' | 'yue' when it's a spoken chat }
 // returns: { reply }
 
-const { callText, streamText, MODELS, TOOLS, voiceNote, replyLang, systemBlocks, sectionBlock, questionForChecker, handler, httpError, APP_GUIDE } = require('../lib/claude');
+const { MATH_STEPS, callText, streamText, MODELS, TOOLS, voiceNote, replyLang, systemBlocks, sectionBlock, questionForChecker, handler, httpError, APP_GUIDE } = require('../lib/claude');
 
 // You are "Buddy", the one chat the student sees on this screen, so it also helps with things beyond this question.
 const OTHER = `
@@ -18,7 +18,8 @@ const TUTOR = `You are now a patient tutor. A student is stuck on the practice q
 - Use the textbook section as the source of truth. A simple everyday analogy is fine if it helps.
 - Do not just repeat the explanation they already saw; explain it a different way.
 - Use **bold** for the key idea. Formulas in LaTeX between $ signs.
-- If they ask about something unrelated to this subject, gently bring them back to the question.${OTHER}`;
+- If they ask about something unrelated to this subject, gently bring them back to the question.${OTHER}
+${MATH_STEPS}`;
 // Before the student has answered: help them understand the question, never give the answer away.
 const BEFORE = `You are a patient tutor. A student is working on the practice question below and has NOT answered it yet (their grade and age are in ABOUT THIS STUDENT when given; explain at their reading level). They want help understanding it.
 - Help them understand what the question is asking: rephrase it in plain words, explain words or terms they don't know, and remind them of the idea it is about, with a small example (don't say "the textbook").
@@ -27,7 +28,8 @@ const BEFORE = `You are a patient tutor. A student is working on the practice qu
 - If they ask for the answer, kindly say you'll go through it with them once they've had a go, and give them a nudge on how to start.
 - If you asked them something and they reply without answering it ("ok", "right", "yes", "I know"), don't say "Good!" as if they had. Ask once more, more simply, so they show it (e.g. "So what is 1.25 × 10? Try writing the digits after the move.").
 - Keep it short: 2-5 sentences. Use **bold** for the key idea. Formulas in LaTeX between $ signs.
-- Use the textbook section as the source of truth.${OTHER}`;
+- Use the textbook section as the source of truth.${OTHER}
+${MATH_STEPS}`;
 // 15 Dec 2026 (Alicia: "not a chat box"): the screen shows Buddy's reply as a tutor's turn, built from labelled parts
 const TURN_AFTER = `
 FORMAT (the app lays these out; write ONLY these labelled lines, each label at the start of a line, no other text, no greeting):
@@ -39,7 +41,8 @@ RIGHT: the right answer to CHECK, a few words, no letter.
 WRONG: one tempting wrong answer to CHECK, a few words, no letter, about the same length as RIGHT.
 If they asked something that isn't about this question, write only KEY: with your short answer.
 EMOJI: optional, on its own line right after KEY: 2-4 emoji that picture a concrete thing in the idea (e.g. 🌧️ ➜ 🌱 for rain helping plants grow), separated by spaces. Only when a child would instantly see the link; for abstract ideas leave the line out. Never put emoji or the word EMOJI in any other line.
-KEEP IT SHORT: a child reads this on a phone. Every line at most 20 words (at most 12 words for P1-P4). Simple everyday words. No line repeats another.`;
+KEEP IT SHORT: a child reads this on a phone. Every line at most 20 words (at most 12 words for P1-P4). Simple everyday words. No line repeats another.
+${MATH_STEPS}`;
 const TURN_BEFORE = `
 FORMAT (the app lays these out; write ONLY these labelled lines, each label at the start of a line, no other text, no greeting):
 KEY: what the question is really asking, or the idea it is about, in one short sentence (never the answer). Write it as a statement, not a question, e.g. "It wants you to find …". **Bold** the key words.
@@ -47,7 +50,8 @@ PICTURE: one small example or everyday comparison of that idea that does NOT giv
 TRY: one short question back to them that nudges them to the first step, without giving the answer.
 If they asked something that isn't about this question, write only KEY: with your short answer.
 EMOJI: optional, on its own line right after KEY: 2-4 emoji that picture a concrete thing in the idea (e.g. 🌧️ ➜ 🌱 for rain helping plants grow), separated by spaces. Only when a child would instantly see the link; for abstract ideas leave the line out. Never put emoji or the word EMOJI in any other line.
-KEEP IT SHORT: a child reads this on a phone. Every line at most 20 words (at most 12 words for P1-P4). Simple everyday words. No line repeats another.`;
+KEEP IT SHORT: a child reads this on a phone. Every line at most 20 words (at most 12 words for P1-P4). Simple everyday words. No line repeats another.
+${MATH_STEPS}`;
 const ZH = `Reply in Traditional Chinese as used in Hong Kong (standard written Chinese, with Hong Kong subject terms). The student may write in English, Chinese or Cantonese.`;
 
 module.exports = handler(async (body, usage, emit) => {
