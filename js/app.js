@@ -1370,7 +1370,7 @@ function askTime(title, detail, suggested, up = null) {
         const stats = [up.marks ? [up.marks, PT('marks', '分')] : [up.n, PT('questions', '題')], ...(up.mock ? [] : [['80%', PT('to pass', '合格')]]), ...(inf.setOf ? [[String(inf.setOf).replace(' of ', '/'), String(inf.setLbl || PT('Test', '第')).toLowerCase()]] : [])];
         const say = up.mock ? PT('A timed paper mixing your chapters, just like a school exam.', '限時試卷，混合你的章節，就像校內考試。') : PT('A timed test on this chapter. No hints until the end. You’ve got this!', '這一章的限時測驗，完成前沒有提示。你做得到的！');
         return `<div class="cdlg upnext un3 un3t" role="dialog" aria-modal="true" aria-labelledby="un-t">
-      <div class="un3-strip un3-nl">${pill}${starsOn() ? `<span class="un3-st">${mi('star')} ${up.mock ? 3 : 2}</span>` : ''}<button class="un-x" id="tm-c" aria-label="${PT('Close', '關閉')}">✕</button></div>
+      <div class="un3-strip un3-nl un4-strip"><span class="un4-l">${pill}</span><span class="un4-r">${starsOn() ? `<span class="un3-st">${mi('star')} ${up.mock ? 3 : 2}</span>` : ''}<button class="un-x" id="tm-c" aria-label="${PT('Close', '關閉')}">✕</button></span></div>
       <div class="un3-body">
         <div class="un3-say"><span class="un3-b" aria-hidden="true">${buddySVG('happy', 48)}</span><div class="un3-bub"><small class="un3-kind">${up.mock ? PT('Mock exam', '模擬考試') : PT('Chapter test', '章節測驗')}</small><b id="un-t" data-raw>${esc(up.name || '')}</b><span>${say}</span></div></div>
         ${up.unitId && !up.mock ? `<div class="un3-path">${pathH}</div>` : ''}
@@ -15466,3 +15466,4 @@ if (DEV) {
 }
 if (DEV) window.__pbPick = (t) => testPick(t);
 if (DEV) window.__pbMoment = (o) => moment(o);
+if (DEV) window.__pbAskTime = (...a) => askTime(...a);
