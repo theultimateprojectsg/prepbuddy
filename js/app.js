@@ -3899,7 +3899,7 @@ async function openExamSheet(id) {
   // each step can carry a small "(what this step does)" for younger children
   const work = (x) => { const lines = (Array.isArray(x) ? x : String(x || '').split(/(?<=[.;。；])\s+(?=\S)/)).map((l) => (l && typeof l === 'object' ? l : { line: l, why: '' }))
       .map((l) => ({ line: String(l.line || '').trim().replace(/[.;。；]$/, ''), why: String(l.why || '').trim().replace(/^\(|\)$/g, '') })).filter((l) => l.line);
-    return lines.length ? `<div class="xs2-work" data-raw>${lines.map((l, i) => `<span${i === 0 && lines.length > 2 && !l.why ? ' class="xs2-w1"' : ''}>${esc(l.line)}${l.why ? `<small>(${esc(l.why)})</small>` : ''}</span>`).join('')}</div>` : ''; };
+    return lines.length ? `<div class="xs2-work" data-raw>${lines.map((l, i) => `<span${i === 0 && lines.length > 2 && !l.why ? ' class="xs2-w1"' : ''}>${fracs(esc(l.line))}${l.why ? `<small>(${fracs(esc(l.why))})</small>` : ''}</span>`).join('')}</div>` : ''; };
   const sk = D.subj === 'gs' ? 'sci' : D.subj, how = XS_HOW[sk];
   const tips = [...D.tips, ...(how && D.tips.length < 3 ? [{ t: Z(how[0], how[1]) }] : []), { t: Z('Stuck? Skip it and come back. Never leave a blank.', '卡住？先跳過，最後再做，不要留空。') }].slice(0, 3);
   const box = document.createElement('div'); box.className = 'cdlg-wrap';
@@ -13700,15 +13700,15 @@ function explHTML(q) {
   if (labelled) {
     const head = !choiceType(q) ? `<b class="expl-h">${PT(`How to get all ${marksOf(q)} marks`, `點樣攞齊 ${marksOf(q)} 分`)}</b>` : '';
     return `${head}<ol class="expl-parts">${chunks.map((c) => {
-      const m = c.match(/^(\([a-z]+\))\s*(.*)$/s); if (!m) return `<li class="expl-intro">${lines(c).map((l) => `<span>${stepWhy(esc(l))}</span>`).join('')}</li>`;
+      const m = c.match(/^(\([a-z]+\))\s*(.*)$/s); if (!m) return `<li class="expl-intro">${lines(c).map((l) => `<span>${fracs(stepWhy(esc(l)))}</span>`).join('')}</li>`;
       const part = (q.parts || []).find((p) => String(p.label || '').replace(/[()\s]/g, '') === m[1].replace(/[()]/g, ''));
-      return `<li><span class="expl-lab">${esc(m[1])}${part ? `<em>${part.marks} mark${part.marks === 1 ? '' : 's'}</em>` : ''}</span><span class="expl-lines">${lines(m[2]).map((l) => `<span>${stepWhy(esc(l))}</span>`).join('')}</span></li>`;
+      return `<li><span class="expl-lab">${esc(m[1])}${part ? `<em>${part.marks} mark${part.marks === 1 ? '' : 's'}</em>` : ''}</span><span class="expl-lines">${lines(m[2]).map((l) => `<span>${fracs(stepWhy(esc(l)))}</span>`).join('')}</span></li>`;
     }).join('')}</ol>`;
   }
   const ls = lines(t);
   // a first line that is just the sum being worked out ("36 × 27") is its title, not step 1
   const sum = ls.length > 2 && !/[=＝]/.test(ls[0]) && /\d\s*[×÷+−\-]\s*\d/.test(ls[0]) && ls[0].length < 40 ? ls.shift() : '';
-  return ls.length > 1 ? `${sum ? `<b class="expl-sum">${esc(sum)}</b>` : ''}<ol class="expl-steps">${ls.map((l) => `<li><span>${stepWhy(esc(l))}</span></li>`).join('')}</ol>` : `<p class="expl">${esc(t)}</p>`;
+  return ls.length > 1 ? `${sum ? `<b class="expl-sum">${fracs(esc(sum))}</b>` : ''}<ol class="expl-steps">${ls.map((l) => `<li><span>${fracs(stepWhy(esc(l)))}</span></li>`).join('')}</ol>` : `<p class="expl">${esc(t)}</p>`;
 }
 // 11 Dec 2026 (Philip): a wrong quick check in a lesson: Buddy teaches the step another way, then asks one more check
 const lessonWrong = (q) => S && S.mode === 'lesson' && !q.retry && S.answers[S.i] !== undefined && S.answers[S.i] !== q.correct_option;
@@ -13772,8 +13772,11 @@ function chatOf() { S.chat = S.chat || {}; return S.chat[S.i] || (S.chat[S.i] = 
 // 17 Dec 2026 (Alicia): maths working says what each step does, e.g. "24 × 10 = 240 (tens digit, so add a 0)".
 // The bracket shows small and grey under the sum, so the working stays easy to read. Takes escaped HTML.
 function stepWhy(h) { return String(h).replace(/^((?:.*(?:[=＝]|→|&gt;)|Answer\s*:|答案\s*[:：]).*?)\s+\(((?=[^()]*[A-Za-z\u4e00-\u9fff]{2})[^()]{4,60})\)\s*[.。]?\s*$/, (m, a, b) => /\s/.test(b) || /[\u4e00-\u9fff]/.test(b) ? `${a}<small class="swhy">(${b})</small>` : m); }
+// 17 Dec 2026 (Alicia: "what does 4 − 1 3/8 − 7/8 even mean"): fractions typed as 1 3/8 or 7/8 are drawn stacked,
+// like in the textbook (the page's maths renderer turns $…$ into proper fractions). Dates like 12/05/2026 are left alone.
+function fracs(h) { return String(h).replace(/(^|[^\d\/.$\\])(?:(\d+)\s+)?(\d{1,3})\/(\d{1,3})(?![\d\/])/g, (m, pre, w, a, b) => `${pre}$${w || ''}\\dfrac{${a}}{${b}}$`); }
 function tutorMd(t) {
-  const lines = esc(t).split('\n').map(stepWhy);
+  const lines = esc(t).split('\n').map((l) => fracs(stepWhy(l)));
   let html = '', list = false;
   for (const raw of lines) {
     const l = raw.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
@@ -14724,7 +14727,7 @@ function renderSummary() {
           if (h) lines.push(`<div class="rfx-p">${h}</div>`);
         });
       }
-      if (q.explanation) lines.push(`<div class="rfx-why2"><span class="rfx-bulb" aria-hidden="true">💡</span><span data-keep>${String(q.explanation).split(/\n+/).map((l) => plain(l)).filter(Boolean).map((l) => `<span class="rfx-ln">${stepWhy(esc(l))}</span>`).join('')}</span></div>`); // one step per line (17 Dec 2026)
+      if (q.explanation) lines.push(`<div class="rfx-why2"><span class="rfx-bulb" aria-hidden="true">💡</span><span data-keep>${String(q.explanation).split(/\n+/).map((l) => plain(l)).filter(Boolean).map((l) => `<span class="rfx-ln">${fracs(stepWhy(esc(l)))}</span>`).join('')}</span></div>`); // one step per line (17 Dec 2026)
       if (lines.length) fix = `<div class="rfix">${lines.join('')}</div>`;
     }
     const tog = full && fix ? ` rtog" role="button" tabindex="0" aria-expanded="false` : '';
