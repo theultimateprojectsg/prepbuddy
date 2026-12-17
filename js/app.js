@@ -7948,7 +7948,7 @@ async function renderBook(bookId) {
   backTo = null;
   const book = (await getBooks()).find((b) => b.id === bookId);
   if (!book) return go({ name: 'home' });
-  if (pick.bookId !== bookId) pick = { bookId, ids: new Set(book.units.length === 1 ? [book.units[0].id] : []), open: new Set() };
+  if (pick.bookId !== bookId) pick = { bookId, ids: new Set(book.units.length === 1 && bookTool && bookTool.bookId === bookId ? [book.units[0].id] : []), open: new Set() };
   if (!book.kind) {
     const books = await store.get('books', []); const b = books.find((x) => x.id === bookId);
     const sample = book.units[0] ? await store.get(`text:${bookId}:${book.units[0].id}`, '') : '';
@@ -8005,7 +8005,7 @@ async function renderBook(bookId) {
     return `<button class="crow c3s ${on ? 'picked' : ''}${u.id === hereId && !sel ? ' here' : ''}" data-unit="${esc(u.id)}" aria-pressed="${on}" data-name="${esc(String(u.title).toLowerCase())}" title="${u.startPage ? `pp. ${u.startPage}–${u.endPage}` : ''}${sh > 0 ? ' · harder questions now' : sh < 0 ? ' · more basics first' : ''}">
       ${sel ? `<span class="box ${on ? 'on' : ''}" aria-hidden="true">${on ? ICON.check : ''}</span>` : `<span class="c-num" style="background:${coverColour(book)}" aria-hidden="true">${(i || 0) + 1}</span>`}
       <span class="ct" data-raw>${esc(cleanTitle(u.title))}${stepBarHTML(c, false)}</span>
-      <span class="cp2">${c.done ? `<b style="color:${stCol(c.pct)}">${c.pct}%</b>` : ''}<small style="color:${c.done ? stCol(c.pct) : ''}">${stLab(c)}</small></span><span class="cgo" aria-hidden="true">›</span>
+      <span class="cp2">${c.done ? `<b style="color:${stCol(c.pct)}">${c.pct}%</b>` : ''}${u.id === hereId && !sel ? `<small class="c-up">${PT('Up next', '下一步')}</small>` : `<small style="color:${c.done ? stCol(c.pct) : ''}">${stLab(c)}</small>`}</span><span class="cgo" aria-hidden="true">›</span>
     </button>`;
   };
   const listHTML = grouped
@@ -8058,20 +8058,23 @@ async function renderBook(bookId) {
     <section class="bkd-box"><h4>${PT('This week in this book', '本週在這本書')}</h4><div class="bkd-days">${DN.map((d, i) => `<i class="${wk.days.has(i) ? 'on' : ''}${i === wk.today ? ' now' : ''}">${d}</i>`).join('')}</div>
       <p class="bkd-sum">${wk.n ? PT(`${wk.days.size} day${wk.days.size === 1 ? '' : 's'} · ${wk.n} question${wk.n === 1 ? '' : 's'} · ${wk.acc}% right`, `${wk.days.size} 天 · ${wk.n} 題 · 答對 ${wk.acc}%`) : PT('Not practised this week yet.', '本週還未練習。')}</p></section>
   </aside>`;
-  const head = `<section class="bk-head bk2 bk3">
-      <div class="un3-strip bk3-strip">${bkPill}<span data-raw title="${esc(book.title)}">${esc(book.title)}</span></div>
-      <div class="bk3-body">
-        <div class="bk3-row">
-          <div class="bk2-ring"><div class="ring ${hp >= 80 ? 'good' : hp >= 40 ? 'mid' : ''}" style="--p:${hp};--c:${hp >= 80 ? '#2BB673' : hp >= 40 ? '#E8A93B' : '#E0662F'}" role="img" aria-label="${hp}% ready"><span>${hp}%</span></div><small>${masteryLabel(hp)}</small></div>
-          <div class="un3-say bk3-say"><span class="un3-b" aria-hidden="true">${buddySVG('happy', 40)}</span><div class="un3-bub"><small class="un3-kind">${hp >= 100 ? PT('All done', '全部完成') : PT('Next step', '下一步')}</small><span data-raw>${hp >= 100 ? PT('You’ve mastered this book! Keep it sharp with a mock exam.', '你已掌握這本書！做模擬考試保持水準。') : hs[0] ? esc(trStep(hs[0].text)) : PT('Start with the first chapter.', '從第一章開始。')}</span><small class="bk3-meta">${[`${book.units.length} ${PT(book.units.length === 1 ? 'chapter' : 'chapters', '章')}`, answered ? `${answered} ${PT('answered', '題已答')}` : '', book.library ? '' : PT('Uploaded by you', '自行上載')].filter(Boolean).join(' · ')}</small></div></div>
-        </div>
-        ${dStats}
-        ${book.units.length > 1 ? classRow(book) : ''}
-        ${hp < 100 ? `<button class="btn boost bk2-boost bk3-go">${ICON.target} ${PT('Get me closer to 100%', '帶我更接近 100%')} →</button>` : ''}
-      </div>
-    </section>`;
+  // 17 Dec 2026 (Alicia): the book page header matches the Books cards: a spine in the cover colour, the subject (or
+  // sticker), the book's full title, one progress line, Decorate, Buddy's next step and one button that names it
+  const sbjB = book.subject ? String(subj(book.subject)).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths') : shortTitle(book.title);
+  const nxT = hp >= 100 ? PT('You’ve mastered this book! Keep it sharp with a mock exam.', '你已掌握這本書！做模擬考試保持水準。') : hs[0] ? trStep(hs[0].text).replace(/\s*[（(][^)）]*[)）]\s*$/, '').replace(/[,，]\s*(the key ideas|一步一步).*$/i, '') : PT('Start with the first chapter.', '從第一章開始。');
+  const goL = /^lesson|^課堂|^上課/i.test(nxT) ? PT('Start the lesson', '開始上課') : /mock|模擬/i.test(nxT) ? PT('Start the mock exam', '開始模擬考試') : /chapter test|章節測驗/i.test(nxT) ? PT('Start the chapter test', '開始章節測驗') : /mistake|錯題/i.test(nxT) ? PT('Fix my mistakes', '改正錯題') : /practi|練習/i.test(nxT) ? PT('Start practising', '開始練習') : PT('Let’s go', '開始');
+  const started = answered > 0 || hp > 0;
+  const head = `<section class="bkh" style="--cc:${coverColour(book)}"><span class="bkh-sp" aria-hidden="true"></span><div class="bkh-in">
+      <div class="bkh-t"><span class="bkh-ic" style="background:${book.cc ? `color-mix(in srgb, ${book.cc} 18%, #fff)` : subjectTint(book.subject)}" aria-hidden="true">${coverIcon(book, 28, null)}</span><span class="bkh-nm"><b data-raw>${esc(sbjB)}${book.level ? ` <i>${esc(book.level)}</i>` : ''}</b><small data-raw>${esc(coverTitleOf(book))}</small></span>
+        <button class="bkh-deco" id="bkdeco" aria-label="${PT('Decorate the cover', '設計封面')}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.8-1.7H17a4 4 0 0 0 4-4c0-4.6-4-8.2-9-8.2z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="15" cy="7" r="1.2"/></svg><span>${PT('Decorate', '裝飾')}</span></button></div>
+      <div class="bkh-pr"><i class="bkh-bar"><b style="width:${started ? Math.max(3, hp) : 0}%;background:${ragColour(hp)}"></b></i><span><b>${started ? `${hp}%` : PT('New', '新')}</b> · ${PT(`${book.units.length} chapter${book.units.length === 1 ? '' : 's'}`, `${book.units.length} 章`)}</span></div>
+      <div class="bk-dstats">${dStats}</div>
+      <div class="bkh-nx"><span class="bkh-b" aria-hidden="true">${buddySVG('happy', 34)}</span><span><small>${hp >= 100 ? PT('All done', '全部完成') : PT('Buddy’s next step', 'Buddy 的下一步')}</small><span data-raw>${esc(nxT)}</span></span></div>
+      ${book.units.length > 1 ? classRow(book) : ''}
+      ${hp < 100 ? `<button class="bk2-boost bkh-go">${goL}</button>` : ''}
+    </div></section>`;
   $app.innerHTML = `
-    <div class="topbar rtop2 bktop"><button class="backbtn" id="bkback" aria-label="${PT('Back to my books', '返回我的課本')}">${ICON.back}</button><b class="rtop-t bk-where">${book.subject ? `<i class="bk-dot" style="background:${coverColour(book)}" aria-hidden="true"></i>${esc(subj(book.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths'))}` : esc(shortTitle(book.title))}${book.level ? `<span class="bk-lvl2">· ${esc(book.level)}</span>` : ''}</b><button class="backbtn bkmore bkdeco" id="bkdeco" aria-label="${PT('Decorate the cover', '設計封面')}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.8-1.7H17a4 4 0 0 0 4-4c0-4.6-4-8.2-9-8.2z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="15" cy="7" r="1.2"/></svg></button><button class="backbtn bkmore" id="bkmore" aria-label="${PT('About this book', '關於這本書')}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r="1.1" fill="currentColor" stroke="none"/></svg></button></div>
+    <div class="topbar rtop2 bktop"><button class="backbtn" id="bkback" aria-label="${PT('Back to my books', '返回我的課本')}">${ICON.back}</button><b class="rtop-t bk-where">${book.subject ? `<i class="bk-dot" style="background:${coverColour(book)}" aria-hidden="true"></i>${esc(subj(book.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths'))}` : esc(shortTitle(book.title))}${book.level ? `<span class="bk-lvl2">· ${esc(book.level)}</span>` : ''}</b><button class="backbtn bkmore" id="bkmore" aria-label="${PT('About this book', '關於這本書')}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r="1.1" fill="currentColor" stroke="none"/></svg></button></div>
     <div class="bookpage">
   <div class="bk-head-m">${head}</div>
   <main class="bk-main stack g14">
@@ -8079,7 +8082,7 @@ async function renderBook(bookId) {
     
     <div class="chtools">
       <p style="margin:0;font-size:16px;font-weight:600">${PT('Chapters', '章節')} <span class="muted" style="font-weight:500">(${book.units.length})</span></p>
-      ${book.units.length > 1 ? (sel ? `<span class="chsel"><button class="btn-sm" id="all">${n === book.units.length ? PT('Clear all', '全部取消') : PT('Select all', '全選')}</button><button class="btn-sm" id="seldone">${PT('Done', '完成')}</button></span>` : `<button class="btn-sm" id="selon">${PT('Choose chapters', '選擇章節')}</button>`) : ''}
+      ${book.units.length > 1 ? (sel ? `<span class="chsel"><button class="btn-sm" id="all">${n === book.units.length ? PT('Clear all', '全部取消') : PT('Select all', '全選')}</button><button class="btn-sm" id="seldone">${PT('Done', '完成')}</button></span>` : `<button class="linkbtn bk-pick" id="selon">${PT('Pick chapters', '選擇章節')}</button>`) : ''}
     </div>
     
     <div class="chlist" id="chlist">${listHTML}</div>
