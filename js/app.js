@@ -7467,7 +7467,7 @@ let tabNow = null;
 // the title, ✕ top right — and a cream body. Applied automatically when a pop-up opens, so new pop-ups match too.
 // Pop-ups that already have a band (step pop-ups, Add a textbook) only get the subject icon in place of the MATHS pill.
 const PBF_SKIP = ['isbn-camd', 'sc3', 'pp-card', 'mo-card', 'rp-sheet'];
-const PBF_IC = [['dkmenu', 'star'], ['bkmenu', 'books'], ['pin-dlg', 'lock'], ['re-dlg', 'gift'], ['tdlg', 'calendar'], ['mki', 'target'], ['stw', 'info'], ['updlg', 'star'], ['qp-dlg', 'books'], ['gd2', 'target'], ['ds', 'calendar'], ['rvs', 'brain'], ['mem', 'brain'], ['rs', 'report'], ['mg', 'target'], ['twiz', 'calendar'], ['rdlg', 'report'], ['qq', 'paper'], ['cfm2', 'flag']];
+const PBF_IC = [['rkdlg', 'star'], ['dkmenu', 'star'], ['bkmenu', 'books'], ['pin-dlg', 'lock'], ['re-dlg', 'gift'], ['tdlg', 'calendar'], ['mki', 'target'], ['stw', 'info'], ['updlg', 'star'], ['qp-dlg', 'books'], ['gd2', 'target'], ['ds', 'calendar'], ['rvs', 'brain'], ['mem', 'brain'], ['rs', 'report'], ['mg', 'target'], ['twiz', 'calendar'], ['rdlg', 'report'], ['qq', 'paper'], ['cfm2', 'flag']];
 function pbfSubj(dlg) {
   dlg.querySelectorAll('.un3-strip .rc-subj, .un4-strip .rc-subj, .mo-hstrip .rc-subj, .cs3 .rc-subj').forEach((p) => {
     const nm = p.textContent.trim(), name = nm.charAt(0) + nm.slice(1).toLowerCase();
@@ -10092,6 +10092,17 @@ function certCanvas(C) {
   ctr(new Date().toLocaleDateString(LOCALE(), { day: 'numeric', month: 'long', year: 'numeric' }) + ' · PrepBuddy', H - 150, F(500, 30), '#8A8FA8');
   return cv;
 }
+// 17 Dec 2026 (Philip): tap the star jar to see every title, which ones are earned and how many stars the next ones need
+function showRanks({ RANKS, ri, marbles, unit }) {
+  document.querySelectorAll('.cdlg-wrap').forEach((x) => x.remove());
+  const w = document.createElement('div'); w.className = 'cdlg-wrap';
+  const row = ([n, name], i) => { const got = i < ri, now = i === ri, nx = RANKS[i + 1];
+    const bar = now && nx ? `<i class="rk-bar"><b style="width:${Math.round(100 * (marbles - n) / (nx[0] - n))}%"></b></i><small>${nx[0] - marbles} ${unit(nx[0] - marbles)} ${PT('to', '升到')} ${esc(nx[1])}</small>` : '';
+    return `<div class="rk-row${got ? ' got' : now ? ' now' : ''}"><span class="rk-ic">${got ? '✓' : now ? '★' : '🔒'}</span><span class="rk-t"><b>${esc(name)}</b>${now ? bar : `<small>${n} ${unit(n)}</small>`}</span>${now ? `<span class="rk-you">${PT('You', '你')}</span>` : ''}</div>`; };
+  w.innerHTML = `<div class="cdlg rkdlg" role="dialog" aria-modal="true" aria-label="${PT('My titles', '我的稱號')}"><button class="mo-x" aria-label="${PT('Close', '關閉')}">✕</button><div class="rk-list">${RANKS.map(row).join('')}</div></div>`;
+  document.body.appendChild(w);
+  const close = () => w.remove(); w.onclick = (e) => { if (e.target === w) close(); }; w.querySelector('.mo-x').onclick = close;
+}
 async function showCert(C) {
   const Z = (en, zh) => (LANG === 'zh' ? zh : en);
   try { await document.fonts.ready; } catch (e) { /* draw anyway */ }
@@ -10663,7 +10674,7 @@ async function renderProgress(PO = {}) {
   // ---------- 7 Dec 2026: the Progress page, redesigned ----------
   // Five questions, each answered once: how did this week go, am I ready for my tests, what has Buddy noticed,
   // how much of each book do I know, is it working, and am I keeping it up. Growth first; red only for tests behind.
-  let v2Body = '', jCert = null;
+  let jRanks = null; let v2Body = '', jCert = null;
   if (PMODE === 'v2') {
     const nm = (local.name || '').trim(), you = nm || PT('You', '你');
     const BASE = new Map(); for (const b of books) BASE.set(b.id, chapSnap(b, MB.get(b.id).chapters));
@@ -10856,13 +10867,14 @@ async function renderProgress(PO = {}) {
       const unit = (n) => (useSt ? PT(`star${n === 1 ? '' : 's'}`, '粒星') : PT(`right answer${n === 1 ? '' : 's'}`, '題答對'));
       const RANKS = RANK_LIST.map(([n, en, zh]) => [useSt ? n : n * 2, PT(en, zh)]);
       const ri = RANKS.reduce((k, r, i) => (marbles >= r[0] ? i : k), 0), rNow = RANKS[ri], rNext = RANKS[ri + 1] || null;
+      jRanks = { RANKS, ri, marbles, unit };
       const fill = rNext ? (marbles - rNow[0]) / (rNext[0] - rNow[0]) : 1;
       // the jar: up to 21 marbles in rows from the bottom, more as it fills toward the next title
       const MC = ['#FF7A59', '#5B8DEF', '#2EAD6B', '#FFC531', '#B57AF0'], spots = [];
       for (let r = 0; r < 4; r++) for (let c = 0; c < (r % 2 ? 5 : 6) - (r === 3 ? 1 : 0); c++) spots.push([(r % 2 ? 22 : 16) + c * 12 + (r === 3 ? 6 : 0), 89 - r * 10.5]);
       const nM = marbles ? Math.max(1, Math.round(fill * spots.length)) : 0;
       const jar = `<svg class="pmj-jar" width="84" height="96" viewBox="0 0 92 104" aria-hidden="true"><rect x="22" y="4" width="48" height="12" rx="4" fill="#C99A1E"/><path d="M18 18h56v6c8 6 12 16 12 28v34a14 14 0 0 1-14 14H20A14 14 0 0 1 6 86V52c0-12 4-22 12-28z" fill="#EAF4FF" stroke="#26337A" stroke-width="2.5"/>${spots.slice(0, nM).map(([x, y], i) => `<path transform="translate(${x} ${y}) rotate(${(i * 23) % 40 - 20})" d="M0-6.6l1.9 4.2 4.4.4-3.3 3 1 4.4L0 3.1l-4 2.3 1-4.4-3.3-3 4.4-.4z" fill="${['#FFC531', '#F0A400', '#FFD966'][i % 3]}" stroke="#C99A1E" stroke-width=".8" stroke-linejoin="round"/>`).join('')}<path d="M14 40c4-6 8-8 12-9" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
-      const jHero = `<section class="pmj-hero"><div class="pmj-top">${jar}<div><span class="pmj-rank">${rNow[1]}</span><b class="pmj-mb">${marbles} ${unit(marbles)}</b><small>${mWk ? PT(`+${mWk} this week`, `本週 +${mWk}`) : useSt ? PT('Practise to fill your jar', '練習就能裝滿瓶子') : PT('One for every right answer', '每答對一題就有一粒')}</small></div></div>
+      const jHero = `<section class="pmj-hero"><button type="button" class="pmj-top pmj-tap" data-pmrank aria-label="${PT('See all titles', '看所有稱號')}">${jar}<div><span class="pmj-rank">${rNow[1]}</span><b class="pmj-mb">${marbles} ${unit(marbles)}</b><small>${mWk ? PT(`+${mWk} this week`, `本週 +${mWk}`) : useSt ? PT('Practise to fill your jar', '練習就能裝滿瓶子') : PT('One for every right answer', '每答對一題就有一粒')}</small></div><span class="pmj-more" aria-hidden="true">›</span></button>
         ${rNext ? `<div class="pmj-next"><span>${PT(`${rNext[0] - marbles} more ${unit(rNext[0] - marbles)} to become a <b>${rNext[1]}!</b>`, `再 ${rNext[0] - marbles} ${unit(2)}就成為<b>${rNext[1]}</b>！`)}</span><i class="pmj-trk"><b style="width:${Math.max(4, Math.round(100 * fill))}%"></b></i></div>` : `<div class="pmj-next"><span>${PT('You’re the top title of all!', '你已經是最高稱號！')}</span></div>`}</section>`;
       const doneT = local.log.some((e) => e.q && e.t >= t0);
       const jGo = `<button class="pmj-go" data-pmgo><b>${(useSt ? PT('Earn more stars', '賺更多星星') : PT('Get more right', '答對更多'))}</b><small>${doneT ? PT(`You practised today. ${sk} day${sk === 1 ? '' : 's'} in a row!`, `今天已練習，連續 ${sk} 日！`) : sk ? PT(`Practise today for ${sk + 1} days in a row`, `今天練習就連續 ${sk + 1} 日`) : PT('Practise today to start a streak', '今天練習，開始連續紀錄')}</small></button>`;
@@ -10938,7 +10950,7 @@ async function renderProgress(PO = {}) {
   $app.querySelectorAll('[data-pv]').forEach((b) => (b.onclick = (e) => { e.preventDefault(); const f = acts[+b.dataset.pv]; if (f) f(); }));
   { const pp = $app.querySelector('[data-p2par]'); if (pp) pp.onclick = () => openParent(); }
   $app.querySelectorAll('[data-pmbook]').forEach((b) => (b.onclick = () => go({ name: 'book', bookId: b.dataset.pmbook })));
-  { const g2 = $app.querySelector('[data-pmgo]'); if (g2) g2.onclick = () => go({ name: 'home' }); const sh = $app.querySelector('[data-pmshow]'); if (sh && jCert) sh.onclick = () => showCert(jCert); }
+  { const g2 = $app.querySelector('[data-pmgo]'); if (g2) g2.onclick = () => go({ name: 'home' }); const rk = $app.querySelector('[data-pmrank]'); if (rk && jRanks) rk.onclick = () => showRanks(jRanks); const sh = $app.querySelector('[data-pmshow]'); if (sh && jCert) sh.onclick = () => showCert(jCert); }
   devPCwire();
   $app.querySelectorAll('[data-pmch]').forEach((el) => (el.onclick = async () => { const [bid, uid] = el.dataset.pmch.split('|'), bk = books.find((y) => y.id === bid), c = bk && MB.get(bid).chapters.find((x) => x.unit.id === uid); if (c) chapterSheet(bk, c); else go({ name: 'book', bookId: bid }); }));
   { $app.querySelectorAll('[data-pmstars]').forEach((x) => (x.onclick = () => go({ name: 'stars' }))); const y = $app.querySelector('[data-pmmist]'); if (y) y.onclick = () => go({ name: 'mistakes' }); }
