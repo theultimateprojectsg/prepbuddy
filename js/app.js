@@ -3948,6 +3948,22 @@ async function bookCloser(book) { // the next step for this book: its weakest ch
   if (!best) { const w = m.chapters.filter((c) => !NOT_TEACHING.test(String(c.unit.title)) && testBlocked(c)).sort((a, z) => (a.pct || 0) - (z.pct || 0))[0]; if (w) best = { c: w, step: extraStep(w), extra: true }; }
   return { pct: m.pct || 0, best, n: m.chapters.filter((c) => !NOT_TEACHING.test(String(c.unit.title))).length, chs: m.chapters.filter((c) => !NOT_TEACHING.test(String(c.unit.title))) };
 }
+// 17 Dec 2026: the kids' titles (Progress star jar), shared with the Today greeting
+const RANK_LIST = [[0, 'Explorer', '探險家'], [50, 'Star Explorer', '星級探險家'], [150, 'Adventurer', '冒險家'], [300, 'Super Adventurer', '超級冒險家'], [500, 'Hero', '英雄'], [800, 'Super Hero', '超級英雄'], [1200, 'Legend', '傳奇'], [2000, 'Super Legend', '超級傳奇']];
+// 17 Dec 2026 (Alicia: "use more of what Buddy knows"): what the Today greeting can mention: today's right answers
+// against the best day before, days since the last practice, stars to the next title, stars to the next reward
+function buddyFacts() {
+  const t0 = dayStart(), per = {}, L = local.log || [];
+  L.forEach((e) => { if (e.q && e.m && e.g >= e.m) { const d = dayStart(e.t); per[d] = (per[d] || 0) + 1; } });
+  const todR = per[t0] || 0, bestBefore = Math.max(0, ...Object.entries(per).filter(([d]) => +d < t0).map(([, n]) => n));
+  const last = L.reduce((m, e) => (e.q && e.t < t0 && e.t > m ? e.t : m), 0), gap = last ? Math.round((t0 - dayStart(last)) / DAY) : 0;
+  const K = { todR, bestBefore, gap, rankLeft: 0, rankNext: '', rwLeft: 0, rwName: '' };
+  if (starsOn()) { const st = starState(), zh = LANG === 'zh';
+    if (juniorLook()) { const nx = RANK_LIST.find((r) => r[0] > (st.total || 0)); if (nx) { K.rankLeft = nx[0] - (st.total || 0); K.rankNext = zh ? nx[2] : nx[1]; } }
+    const rw = (st.rewards || []).filter((r) => r && r.cost), goal = rw.find((r) => r.id === st.saving) || rw.filter((r) => r.cost > st.bal).sort((x, y) => x.cost - y.cost)[0];
+    if (goal && goal.cost > st.bal) { K.rwLeft = goal.cost - st.bal; K.rwName = goal.name; } }
+  return K;
+}
 async function renderHome() {
   S = null;
   const books = await getBooks();
@@ -3967,7 +3983,21 @@ async function renderHome() {
     const tLine = (q) => [tIc(q), q.left === 0 ? Z(`${q.x.name} today`, `今天「${q.x.name}」`) : q.left === 1 ? Z(`${q.x.name} tomorrow`, `明天「${q.x.name}」`) : Z(`${q.x.name} in ${q.left} days`, `「${q.x.name}」還有 ${q.left} 日`), q.left <= 2];
     if (nt && nt.left === 0) return [...soon.map(tLine), ['practise', Z('A quick warm-up first? You’ve got this!', '先熱熱身？你一定得！')]];
     if (nt && nt.left === 1) return [...soon.map(tLine), ['practise', Z('A practice run tonight, then a good sleep', '今晚做一次模擬，然後好好睡一覺')]];
-    if (F.doneToday) return Z('Nice work today!', '今天做得好！'); // simplified 26 Nov: no plan, streak or weekly-goal lines
+    // 17 Dec 2026 (Alicia): the most useful thing Buddy knows, in order; the time-of-day lines are the fallback
+    const K = buddyFacts(), an = (w) => (/^[AEIOU]/i.test(w) ? 'an' : 'a'), st = (n) => (n === 1 ? 'star' : 'stars');
+    if (F.doneToday) {
+      if (K.bestBefore >= 5 && K.todR > K.bestBefore) return Z(`New record: ${K.todR} right today! 🎉`, `新紀錄：今天答對 ${K.todR} 題！🎉`);
+      if (K.rankLeft && K.rankLeft <= 10) return Z(`Only ${K.rankLeft} more ${st(K.rankLeft)} to become ${an(K.rankNext)} ${K.rankNext}!`, `再 ${K.rankLeft} 粒星就成為${K.rankNext}！`);
+      if (K.rwLeft && K.rwLeft <= 10) return Z(`${K.rwName} is just ${K.rwLeft} ${st(K.rwLeft)} away!`, `「${K.rwName}」只差 ${K.rwLeft} 粒星！`);
+      if (F.streak >= 2) return Z(`${F.streak} days in a row! See you tomorrow for ${F.streak + 1}.`, `連續 ${F.streak} 日！明天見，挑戰 ${F.streak + 1} 日。`);
+      return Z('Nice work today!', '今天做得好！');
+    }
+    if (K.gap >= 3) return Z('Welcome back! Let’s ease in with a few questions.', '歡迎回來！先做幾題熱熱身。');
+    if (F.streak >= 2) return Z(`Keep your ${F.streak}-day streak going today!`, `今天繼續，保持連續 ${F.streak} 日！`);
+    if (F.fixedY >= 2) return Z(`You fixed ${F.fixedY} mistakes yesterday. Keep it up!`, `你昨天改正了 ${F.fixedY} 題錯題，繼續加油！`);
+    if (K.rankLeft && K.rankLeft <= 15) return Z(`${K.rankLeft} more ${st(K.rankLeft)} to become ${an(K.rankNext)} ${K.rankNext}!`, `再 ${K.rankLeft} 粒星就成為${K.rankNext}！`);
+    if (K.rwLeft && K.rwLeft <= 15) return Z(`${K.rwName}: just ${K.rwLeft} ${st(K.rwLeft)} to go!`, `「${K.rwName}」：還差 ${K.rwLeft} 粒星！`);
+    if (nt && nt.x && nt.left >= 2 && nt.left <= 7) return Z(`${nt.x.name} in ${nt.left} days. A little each day adds up.`, `「${nt.x.name}」還有 ${nt.left} 日，每天做一點就夠。`);
     const L = LANG === 'zh'
       ? (hr < 12 ? ['新的一天，先做一點點吧！', '早上的腦袋最清醒，來幾題吧！', '先做一點點，今天就輕鬆得多。'] : hr < 18 ? ['今天也來練習一下吧！', '放學後做幾題？', '十分鐘就夠，開始吧！'] : ['睡前做十分鐘，明天更有信心。', '今晚做一點，明天記得更牢。', '一個小任務，然後好好休息。'])
       : (hr < 12 ? ['A little practice now, a lot easier later.', 'Fresh brain, fresh start. Let’s go!', 'A few questions before the day gets busy?'] : hr < 18 ? ['Ready for a quick practice?', 'A few questions after school?', 'Ten minutes is all it takes. Let’s go!'] : ['Ten minutes before bed goes a long way.', 'A little tonight helps it stick tomorrow.', 'A few questions, then time to relax.']);
@@ -10824,7 +10854,7 @@ async function renderProgress(PO = {}) {
       // 17 Dec 2026 (Alicia): the jar holds stars (all stars ever earned, spending doesn't take them out); right answers if stars are off
       const wk0 = t0 - 6 * DAY, RL = local.log.filter((e) => e.q && e.m && e.g >= e.m), useSt = starsOn(), marbles = useSt ? (stJ.total || 0) : RL.length, mWk = useSt ? (stJ.log || []).filter((x) => x.t >= wk0 && x.n > 0).reduce((a2, x) => a2 + x.n, 0) : RL.filter((e) => e.t >= wk0).length;
       const unit = (n) => (useSt ? PT(`star${n === 1 ? '' : 's'}`, '粒星') : PT(`right answer${n === 1 ? '' : 's'}`, '題答對'));
-      const RANKS = [[0, PT('Explorer', '探險家')], [50, PT('Star Explorer', '星級探險家')], [150, PT('Adventurer', '冒險家')], [300, PT('Super Adventurer', '超級冒險家')], [500, PT('Hero', '英雄')], [800, PT('Super Hero', '超級英雄')], [1200, PT('Legend', '傳奇')], [2000, PT('Super Legend', '超級傳奇')]].map(([n, t]) => [useSt ? n : n * 2, t]);
+      const RANKS = RANK_LIST.map(([n, en, zh]) => [useSt ? n : n * 2, PT(en, zh)]);
       const ri = RANKS.reduce((k, r, i) => (marbles >= r[0] ? i : k), 0), rNow = RANKS[ri], rNext = RANKS[ri + 1] || null;
       const fill = rNext ? (marbles - rNow[0]) / (rNext[0] - rNow[0]) : 1;
       // the jar: up to 21 marbles in rows from the bottom, more as it fills toward the next title
