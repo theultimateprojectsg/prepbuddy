@@ -10092,6 +10092,37 @@ function certCanvas(C) {
   ctr(new Date().toLocaleDateString(LOCALE(), { day: 'numeric', month: 'long', year: 'numeric' }) + ' · PrepBuddy', H - 150, F(500, 30), '#8A8FA8');
   return cv;
 }
+// 17 Dec 2026 (Philip: "fun stuff is good but static"): new stars fly into the jar and the number counts up;
+// a new title unlocks on the path (lock wobbles, pops gold, sparkles) once any celebration pop-up is closed
+function animJar(J) {
+  const total = J.marbles, from = Math.max(0, Math.min(total, J.from || 0)), n0 = total - from;
+  local.jarSeen = total; saveLocal();
+  const still = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
+  const jarEl = $app.querySelector('.pmp .pmj-jar'), nEl = $app.querySelector('.pmp .pmp-n'), node = $app.querySelector('.pmp-nd.now');
+  if (still) return;
+  if (J.up && node) node.classList.add('unl');
+  const unlock = () => {
+    if (!node || !J.up || !node.isConnected) return;
+    if (document.querySelector('.mo-pop, .cdlg-wrap')) { setTimeout(unlock, 400); return; } // after the "You're a …!" pop-up
+    node.classList.add('wob'); setTimeout(() => { node.classList.remove('unl', 'wob'); node.classList.add('pop');
+      for (let i = 0; i < 10; i++) { const sp = document.createElement('i'); sp.className = 'pmp-spk'; sp.style.setProperty('--a', `${i * 36}deg`); node.querySelector('.pmp-c').appendChild(sp); }
+      try { sfx('win'); } catch (e) {} setTimeout(() => node.classList.remove('pop'), 1200); }, 650);
+  };
+  setTimeout(unlock, n0 > 0 ? 2700 : 300); // after the stars land and the "You're a …!" pop-up opens
+  const n = total - from; if (!(n > 0) || !jarEl || !nEl) return;
+  nEl.textContent = from;
+  const jr = jarEl.getBoundingClientRect(), k = Math.min(8, n), t0 = 350;
+  for (let i = 0; i < k; i++) {
+    const st = document.createElement('span'); st.className = 'pmp-fly'; st.textContent = '⭐';
+    const sx = innerWidth * (0.35 + Math.random() * 0.5), sy = -30, ex = jr.left + jr.width * (0.3 + Math.random() * 0.4), ey = jr.top + jr.height * 0.62;
+    st.style.cssText = `left:${sx}px;top:${sy}px;--dx:${ex - sx}px;--dy:${ey - sy}px;animation-delay:${t0 + i * 110}ms`;
+    document.body.appendChild(st); setTimeout(() => st.remove(), t0 + i * 110 + 900);
+  }
+  const dur = Math.min(1400, 300 + k * 140), start = performance.now() + t0 + 500;
+  const tick = (now) => { const f = Math.max(0, Math.min(1, (now - start) / dur)); if (nEl.isConnected) nEl.textContent = Math.round(from + n * f); if (f < 1) requestAnimationFrame(tick); else { jarEl.classList.remove('bump'); void jarEl.offsetWidth; jarEl.classList.add('bump'); } };
+  requestAnimationFrame(tick);
+  setTimeout(() => { jarEl.classList.add('bump'); setTimeout(() => jarEl.classList.remove('bump'), 500); }, t0 + 700);
+}
 // 17 Dec 2026 (Philip): tap the star jar to see every title, which ones are earned and how many stars the next ones need
 function showRanks({ RANKS, ri, marbles, unit }) {
   document.querySelectorAll('.cdlg-wrap').forEach((x) => x.remove());
@@ -10867,7 +10898,7 @@ async function renderProgress(PO = {}) {
       const unit = (n) => (useSt ? PT(`star${n === 1 ? '' : 's'}`, '粒星') : PT(`right answer${n === 1 ? '' : 's'}`, '題答對'));
       const RANKS = RANK_LIST.map(([n, en, zh]) => [useSt ? n : n * 2, PT(en, zh)]);
       const ri = RANKS.reduce((k, r, i) => (marbles >= r[0] ? i : k), 0), rNow = RANKS[ri], rNext = RANKS[ri + 1] || null;
-      jRanks = { RANKS, ri, marbles, unit };
+      jRanks = { RANKS, ri, marbles, unit, up: local.rankSeen != null && ri > local.rankSeen, from: local.jarSeen == null ? 0 : local.jarSeen };
       const fill = rNext ? (marbles - rNow[0]) / (rNext[0] - rNow[0]) : 1;
       // the jar: up to 21 marbles in rows from the bottom, more as it fills toward the next title
       const MC = ['#FF7A59', '#5B8DEF', '#2EAD6B', '#FFC531', '#B57AF0'], spots = [];
@@ -10880,7 +10911,7 @@ async function renderProgress(PO = {}) {
       const pNode = (r, now) => `<span class="pmp-nd${now ? ' now' : ''}"><span class="pmp-c">${now ? pStar : '🔒'}</span><b>${r[1]}</b><em>${now ? PT('now', '現在') : r[0]}</em></span>`;
       const back = RANKS.slice(Math.max(0, ri - (2 - ahead.length)), ri); // near the top: show the titles already earned before it
       const pathH = `<button type="button" class="pmp-path" data-pmrank aria-label="${PT('See all titles', '看所有稱號')}">${back.map((r) => `<span class="pmp-nd got"><span class="pmp-c">✓</span><b>${r[1]}</b><em>${r[0]}</em></span><span class="pmp-ln got"></span>`).join('')}${pNode(rNow, true)}${ahead.map((r, k) => `<span class="pmp-ln${k ? ' d' : ''}">${k ? '' : `<i style="width:${Math.max(6, Math.round(100 * fill))}%"></i>`}</span>${pNode(r, false)}`).join('')}${restN ? `<span class="pmp-ln d sh"></span><span class="pmp-nd more"><span class="pmp-c">+${restN}</span></span>` : ''}</button>`;
-      const jHero = `<section class="pmj-hero pmp"><div class="pmj-top">${jar}<div><small class="pmp-you">${PT(`You're ${art(rNow[1])}`, '你是')}</small><b class="pmp-rank">${rNow[1]}</b><small class="pmp-st">⭐ ${marbles} ${unit(marbles)}${mWk ? ` · <i>${PT(`+${mWk} this week`, `本週 +${mWk}`)}</i>` : ''}</small></div></div>
+      const jHero = `<section class="pmj-hero pmp"><div class="pmj-top">${jar}<div><small class="pmp-you">${PT(`You're ${art(rNow[1])}`, '你是')}</small><b class="pmp-rank">${rNow[1]}</b><small class="pmp-st">⭐ <span class="pmp-n">${marbles}</span> ${unit(marbles)}${mWk ? ` · <i>${PT(`+${mWk} this week`, `本週 +${mWk}`)}</i>` : ''}</small></div></div>
         ${pathH}<p class="pmp-tip">${rNext ? PT(`Just <b>${rNext[0] - marbles} more ${unit(rNext[0] - marbles)}</b> to ${rNext[1]}!`, `再 <b>${rNext[0] - marbles} ${unit(2)}</b>就成為${rNext[1]}！`) : PT('You’re the top title of all!', '你已經是最高稱號！')}</p></section>`;
       const doneT = local.log.some((e) => e.q && e.t >= t0);
       const jGo = `<button class="pmj-go" data-pmgo><b>${(useSt ? PT('Earn more stars', '賺更多星星') : PT('Get more right', '答對更多'))}</b><small>${doneT ? PT(`You practised today. ${sk} day${sk === 1 ? '' : 's'} in a row!`, `今天已練習，連續 ${sk} 日！`) : sk ? PT(`Practise today for ${sk + 1} days in a row`, `今天練習就連續 ${sk + 1} 日`) : PT('Practise today to start a streak', '今天練習，開始連續紀錄')}</small></button>`;
@@ -10916,7 +10947,7 @@ async function renderProgress(PO = {}) {
       v2Body = `<div class="pm pmj-lite">${jHero}${jGo}${jReward}${jAdv2}${jCan}${jBdg}${jRec}${jShow}${kParN}</div>`;
       setTimeout(() => fillCanDo(fixedL.slice(0, 8).map(([id]) => id)), 300);
       // a new title: confetti once
-      if (ri > (local.rankSeen || 0)) { const was = local.rankSeen; local.rankSeen = ri; saveLocal(); if (was != null) setTimeout(() => moment({ face: 'done', confetti: true, view: 'progress', hero: { icon: '🌟' }, title: PT(`You’re a ${rNow[1]}!`, `你成為${rNow[1]}了！`), sub: PT(`${marbles} ${unit(marbles)} in your jar. Amazing!`, `你的瓶子有 ${marbles} ${unit(marbles)}，好厲害！`), lines: [], main: { label: PT('Yay!', '好耶！'), run: () => {} } }), 600); }
+      if (ri > (local.rankSeen || 0)) { const was = local.rankSeen; local.rankSeen = ri; saveLocal(); if (was != null) setTimeout(() => moment({ face: 'done', confetti: true, view: 'progress', hero: { icon: '🌟' }, title: PT(`You’re a ${rNow[1]}!`, `你成為${rNow[1]}了！`), sub: PT(`${marbles} ${unit(marbles)} in your jar. Amazing!`, `你的瓶子有 ${marbles} ${unit(marbles)}，好厲害！`), lines: [], main: { label: PT('Yay!', '好耶！'), run: () => {} } }), (local.jarSeen || 0) < marbles ? 2400 : 600); }
       else if (local.rankSeen == null) { local.rankSeen = ri; saveLocal(); }
       jCert = { marbles, mWk, unit: unit(marbles), rank: rNow[1], sk, bdg: bGot.filter((x) => SBj[x.id] >= wk0).map((x) => `${x.icon} ${PT(x.en, x.zh)}`).slice(0, 3), stk: stkS.filter((x) => x.t >= wk0).map((x) => (x.id ? { id: x.id } : { txt: x.txt })) };
     } else {
@@ -10956,7 +10987,7 @@ async function renderProgress(PO = {}) {
   $app.querySelectorAll('[data-pv]').forEach((b) => (b.onclick = (e) => { e.preventDefault(); const f = acts[+b.dataset.pv]; if (f) f(); }));
   { const pp = $app.querySelector('[data-p2par]'); if (pp) pp.onclick = () => openParent(); }
   $app.querySelectorAll('[data-pmbook]').forEach((b) => (b.onclick = () => go({ name: 'book', bookId: b.dataset.pmbook })));
-  { const g2 = $app.querySelector('[data-pmgo]'); if (g2) g2.onclick = () => go({ name: 'home' }); const rk = $app.querySelector('[data-pmrank]'); if (rk && jRanks) rk.onclick = () => showRanks(jRanks); const sh = $app.querySelector('[data-pmshow]'); if (sh && jCert) sh.onclick = () => showCert(jCert); }
+  { const g2 = $app.querySelector('[data-pmgo]'); if (g2) g2.onclick = () => go({ name: 'home' }); const rk = $app.querySelector('[data-pmrank]'); if (rk && jRanks) rk.onclick = () => showRanks(jRanks); if (jRanks) animJar(jRanks); const sh = $app.querySelector('[data-pmshow]'); if (sh && jCert) sh.onclick = () => showCert(jCert); }
   devPCwire();
   $app.querySelectorAll('[data-pmch]').forEach((el) => (el.onclick = async () => { const [bid, uid] = el.dataset.pmch.split('|'), bk = books.find((y) => y.id === bid), c = bk && MB.get(bid).chapters.find((x) => x.unit.id === uid); if (c) chapterSheet(bk, c); else go({ name: 'book', bookId: bid }); }));
   { $app.querySelectorAll('[data-pmstars]').forEach((x) => (x.onclick = () => go({ name: 'stars' }))); const y = $app.querySelector('[data-pmmist]'); if (y) y.onclick = () => go({ name: 'mistakes' }); }

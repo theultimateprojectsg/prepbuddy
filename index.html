@@ -8032,6 +8032,24 @@ body *:not(.dev-pass):not(.dev-pass *):not(#devBtn):not(#devBtn *){letter-spacin
 .pmp,.pmp *{font-family:'Lexend','PingFang HK','PingFang TC','Microsoft JhengHei','Noto Sans TC',sans-serif}
 .pmp-path .pmp-nd b{font-size:11.5px!important}
 .pmp-nd.got .pmp-c{background:#E3F5EA;border:0;color:#1F7A50;font-weight:700}.pmp-ln.got{background:#9AD4B1}
+/* 17 Dec: motion — bars fill, stars fly into the jar, a new title unlocks */
+@keyframes pbfill{from{width:0}}
+.tc8-bar>b,.pmj-trk>b,.rk-bar>b,.pmp-ln>i,.pm-bar>b,.bkh-bar>b,.bkc-bar>b,.sc3-bar>b,.td-bar>b{animation:pbfill 1.2s cubic-bezier(.3,1.1,.5,1) both}
+.pmp-fly{position:fixed;z-index:9999;font-size:22px;pointer-events:none;opacity:0;animation:pbfly .8s cubic-bezier(.4,0,.6,1) both}
+@keyframes pbfly{0%{opacity:0;transform:translate(0,0) scale(.6)}15%{opacity:1}70%{opacity:1;transform:translate(calc(var(--dx)*.85),calc(var(--dy)*.6)) scale(1.15) rotate(160deg)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.5) rotate(300deg)}}
+.pmj-jar.bump{animation:pbbump .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pbbump{0%{transform:scale(1)}40%{transform:scale(1.08,.94)}70%{transform:scale(.97,1.04)}100%{transform:scale(1)}}
+.pmp-nd.now.unl .pmp-c{background:#F1E8D2!important;box-shadow:none!important;border:1.5px dashed #D9C79A!important}
+.pmp-nd.now.unl .pmp-c svg{opacity:0}.pmp-nd.now.unl .pmp-c::after{content:'🔒';position:absolute;font-size:18px}
+.pmp-c{position:relative}
+.pmp-nd.now.wob .pmp-c{animation:pbwob .6s ease-in-out}
+@keyframes pbwob{0%,100%{transform:rotate(0)}20%{transform:rotate(-14deg)}40%{transform:rotate(12deg)}60%{transform:rotate(-9deg)}80%{transform:rotate(6deg)}}
+.pmp-nd.now.pop .pmp-c{animation:pbpop .6s cubic-bezier(.3,1.7,.5,1)}
+@keyframes pbpop{0%{transform:scale(.5)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+.pmp-spk{position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:#FFC94A;pointer-events:none;animation:pbspk .8s ease-out forwards;transform:rotate(var(--a)) translateY(0)}
+.pmp-spk:nth-child(even){background:#F0A818;width:5px;height:5px}
+@keyframes pbspk{0%{opacity:1;transform:rotate(var(--a)) translateY(0)}100%{opacity:0;transform:rotate(var(--a)) translateY(-40px)}}
+@media (prefers-reduced-motion: reduce){.tc8-bar>b,.pmj-trk>b,.rk-bar>b,.pmp-ln>i,.pm-bar>b,.bkh-bar>b,.bkc-bar>b,.sc3-bar>b,.td-bar>b,.pmp-fly,.pmj-jar.bump,.pmp-c{animation:none!important}}
 </style>
 </head>
 <body>
