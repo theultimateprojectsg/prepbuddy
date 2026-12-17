@@ -10793,6 +10793,7 @@ async function renderProgress(PO = {}) {
 
   $app.innerHTML = `
   <main class="pad pgpage pv${PO.parent ? ' pdash' : ''}" data-view="progress" data-raw style="flex:1">
+    ${PO.parent ? '' : devPC('child')}
     <div class="pv-top"><div><h1 class="pagetitle" style="margin:0">${PO.parent ? PT('Parent dashboard', '家長主頁') : PT('Progress', '進度')}</h1>${PO.parent ? `<p>${PT('How you’re doing, whether it’s working, and what to do next.', '你的學習情況、練習有沒有成效，以及下一步。')}</p>` : ''}</div>
       <div class="pv-topb">${btn(`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg><span>${PT('Weekly report', '每週報告')}</span>`, () => reportDialog(), 'pv-btn primary pv-topbtn')}${PO.parent ? `<button class="pv-btn pv-topbtn" id="pdLock2">🔒 <span>${PT('Lock', '鎖上')}</span></button>` : btn(`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2a5 5 0 0 1 5.5 5"/></svg><span>${PT('Parent dashboard', '家長主頁')}${locked('parent') ? ' 🔒' : ''}</span>`, () => openParent(), 'pv-btn primary pv-topbtn')}</div></div>
     ${pvDev}${PMODE === 'v2' ? v2Body : PPAR || PSTU ? parBody : PNEW ? newBody : `${goalPHTML}
@@ -10802,6 +10803,7 @@ async function renderProgress(PO = {}) {
   $app.querySelectorAll('[data-pv]').forEach((b) => (b.onclick = (e) => { e.preventDefault(); const f = acts[+b.dataset.pv]; if (f) f(); }));
   { const pp = $app.querySelector('[data-p2par]'); if (pp) pp.onclick = () => openParent(); }
   $app.querySelectorAll('[data-pmbook]').forEach((b) => (b.onclick = () => go({ name: 'book', bookId: b.dataset.pmbook })));
+  devPCwire();
   $app.querySelectorAll('[data-pmch]').forEach((el) => (el.onclick = async () => { const [bid, uid] = el.dataset.pmch.split('|'), bk = books.find((y) => y.id === bid), c = bk && MB.get(bid).chapters.find((x) => x.unit.id === uid); if (c) chapterSheet(bk, c); else go({ name: 'book', bookId: bid }); }));
   { const x = $app.querySelector('[data-pmstars]'); if (x) x.onclick = () => go({ name: 'stars' }); const y = $app.querySelector('[data-pmmist]'); if (y) y.onclick = () => go({ name: 'mistakes' }); }
   { const mb = $app.querySelector('[data-p2more]'); if (mb) mb.onclick = () => { $app.querySelectorAll('.p2-hid').forEach((x) => x.classList.remove('p2-hid')); mb.remove(); }; }
@@ -11791,6 +11793,9 @@ const agoWords = (t) => {
   const h = Math.round(m / 60); if (h < 24) return PD(`${h} h ago`, `${h} 小時前`);
   const d = Math.round(h / 24); return d === 1 ? PD('yesterday', '昨天') : PD(`${d} days ago`, `${d} 天前`);
 };
+// 17 Dec 2026 (Alicia): DEV only — a Child / Parent switch at the top of both Progress pages, to flip between them quickly
+const devPC = (on) => (DEV ? `<div class="dev-pc" role="group" aria-label="Dev: switch view"><span>DEV</span><button class="${on === 'child' ? 'on' : ''}" data-devpc="progress">Child</button><button class="${on === 'parent' ? 'on' : ''}" data-devpc="parent">Parent</button></div>` : '');
+const devPCwire = () => $app.querySelectorAll('[data-devpc]').forEach((b) => (b.onclick = () => { if (!b.classList.contains('on')) go({ name: b.dataset.devpc }); }));
 async function renderParent() {
   const subj_ = (x) => subjectName(x, LANG);
   if (locked('parent')) return go({ name: 'progress' });
@@ -11947,6 +11952,7 @@ async function renderParent() {
   $app.innerHTML = `
   ${backTop({ name: 'progress' }, 'Progress')}
   <main class="pad stack g14 parentpage pd2" data-view="parent" data-raw style="flex:1">
+    ${devPC('parent')}
     <div class="pd2-top"><h1 class="pagetitle" style="margin:0">${PD(`${esc(name)}’s week`, `${esc(name)}的一星期`)}</h1><span class="muted">${gradeNow() ? esc(gradeName(gradeNow())) + ' · ' : ''}${new Date(wk + DAY).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' })} – ${new Date(t0).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' })}</span></div>
     ${PRIP ? priBody : `<div class="p3">${weekCard2}<div class="p3-cols"><div>${linkCard}${attCard}${workCard}${testsCard2}</div><div>${habitCard}${setCard}</div></div></div>`}
   </main>`;
@@ -11961,6 +11967,7 @@ async function renderParent() {
   { const b = document.getElementById('pdData'); if (b) b.onclick = () => go({ name: 'settings', sec: 'privacy' }); }
   { const b = document.getElementById('pdMarks'); if (b) b.onclick = async () => { await marksScreen(); go({ name: 'parent' }); }; }
   $app.querySelectorAll('[data-pdbook]').forEach((b) => (b.onclick = () => go({ name: 'book', bookId: b.dataset.pdbook })));
+  devPCwire();
   { const getL = async (fresh, b) => { if (b) b.disabled = true;
       try { const r = await pilotPost({ step: 'link', code: local.code, device: local.device, fresh: !!fresh }); local.parentUrl = r.url; saveLocal(); pilotSync(true); toast(fresh ? PD('New link made. The old one no longer works.', '已製作新連結，舊連結已失效。') : PD('Your link is ready', '連結已準備好')); renderParent(); }
       catch (e) { if (b) b.disabled = false; toast(e.status === 0 || !navigator.onLine ? PD('You seem to be offline.', '你好像離線了。') : PD('Couldn’t make the link. Try again in a moment.', '暫時未能製作連結，請稍後再試。')); } };
