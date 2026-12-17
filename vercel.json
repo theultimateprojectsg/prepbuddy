@@ -6,6 +6,10 @@
   },
   "rewrites": [
     {
+      "source": "/api/helptip",
+      "destination": "/api/study?fn=helptip"
+    },
+    {
       "source": "/api/cando",
       "destination": "/api/study?fn=cando"
     },
