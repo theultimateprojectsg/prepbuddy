@@ -5465,7 +5465,7 @@ async function renderBooks() {
   const card2 = (it) => { const { b, sc, t } = it, started = sc || t, nx = (it.nextFull || it.next || '').replace(/ › ?$/, '').replace(/\s*[（(][^)）]*[)）]\s*$/, '').replace(/[,，]\s*(the key ideas|一步一步).*$/i, '');
     return `<button class="bk2" data-book="${esc(b.id)}" style="--cc:${coverColour(b)}" aria-label="${esc(sbjN(b))}: ${esc(b.title)}">
       <span class="bk2-sp" aria-hidden="true"></span><span class="bk2-in">
-      <span class="bk2-t"><span class="bk2-ic" style="background:${subjectTint(b.subject)}" aria-hidden="true">${coverIcon(b, 28, null)}</span><span class="bk2-nm"><b data-raw>${esc(sbjN(b))}${b.level ? ` <i>${esc(b.level)}</i>` : ''}</b><small data-raw>${esc(coverTitle(b))}</small></span>${b.id === recentId ? `<span class="bk2-tag">${W('Last used', '最近使用')}</span>` : ''}</span>
+      <span class="bk2-t"><span class="bk2-ic" style="background:${b.cc ? `color-mix(in srgb, ${b.cc} 18%, #fff)` : subjectTint(b.subject)}" aria-hidden="true">${coverIcon(b, 28, null)}</span><span class="bk2-nm"><b data-raw>${esc(sbjN(b))}${b.level ? ` <i>${esc(b.level)}</i>` : ''}</b><small data-raw>${esc(coverTitle(b))}</small></span>${b.id === recentId ? `<span class="bk2-tag">${W('Last used', '最近使用')}</span>` : ''}</span>
       <span class="bk2-pr"><i class="bk2-bar"><b style="width:${started ? Math.max(3, sc) : 0}%;background:${ragColour(sc)}"></b></i><span><b>${started ? `${sc}%` : W('New', '新')}</b> · ${chN(b.units.length)}</span></span>
       ${nx ? `<span class="bk2-nx" role="button" data-next="${esc(b.id)}"><span><small>${W('Next', '下一步')}</small><span data-raw>${esc(nx)}</span></span><em aria-hidden="true">›</em></span>` : ''}
       </span></button>`; };
