@@ -7769,6 +7769,49 @@ small.swhy{display:block;font:600 .82em/1.3 var(--ui)!important;color:#7A8099!im
 /* 17 Dec 2026 (design rule: no caps labels): every small label in sentence case, letters at normal spacing */
 body *:not(.dev-pass):not(.dev-pass *):not(#devBtn):not(#devBtn *){text-transform:none!important}
 body *:not(.dev-pass):not(.dev-pass *):not(#devBtn):not(#devBtn *){letter-spacing:normal!important}
+
+/* 17 Dec 2026: junior Progress — My adventure trail, I can do this now!, Level ups */
+.pmj-sub{gap:6px!important}
+.pmj-sh{display:flex;align-items:center;gap:10px;min-width:0}
+.pmj-snm{display:flex;flex-direction:column;min-width:0;flex:1}
+.pmj-snm b{font-size:16px;color:#26337A}
+.pmj-snm small{font-size:13px;color:#5A6180;line-height:1.3}
+.pmj-won{display:inline-flex;align-items:center;gap:4px;background:#FFF1CC;border:1.5px solid #F0D58A;border-radius:99px;padding:3px 9px;font-weight:700;color:#26337A;font-size:13.5px;flex:none}
+.pmj-tr{position:relative;display:flex;justify-content:space-between;padding:26px 0 0}
+.pmj-tr::before{content:'';position:absolute;left:8%;right:8%;top:41px;border-top:3px dashed #E8DCBC}
+.pmj-st{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;min-width:0}
+.pmj-st>i{position:relative;z-index:1;width:30px;height:30px;box-sizing:border-box;border-radius:50%;background:#EEF0F7;border:2px solid #DFE2EE;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11.5px;font-weight:700;color:#8A8FA8}
+.pmj-st.done>i{background:#2EAD6B;border-color:#2EAD6B}
+.pmj-st.now>i{background:#FFC94A;border-color:#C99A1E;color:#26337A;width:34px;height:34px;margin-top:-2px}
+.pmj-st.cup>i{background:#fff}.pmj-st.cup:not(.done) .mi{opacity:.35;filter:grayscale(1)}
+.pmj-st.cup.done>i{background:#FFF1CC;border-color:#E2A400}
+.pmj-st small{font-size:11.5px;color:#5A6180}
+.pmj-st.now small{color:#26337A;font-weight:700}
+.pmj-bud{position:absolute;bottom:calc(100% - 4px);left:50%;transform:translateX(-50%);line-height:0}
+.pmj-cans{gap:0!important;padding-top:4px!important;padding-bottom:4px!important}
+.pmj-can{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1.5px dashed #F0E4C6}
+.pmj-can:first-child{border-top:0}
+.pmj-can>i{width:28px;height:28px;border-radius:50%;background:#2EAD6B;display:flex;align-items:center;justify-content:center;flex:none}
+.pmj-can>span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.pmj-can b{font-size:15px;color:#26337A;line-height:1.3}
+.pmj-can small{font-size:12.5px;color:#5A6180}
+.pmj-empty{margin:4px 0;font-size:14px;color:#5A6180}
+.pmj-lvs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pmj-lv{background:#FFF6DC;border:1.5px solid #F3D27A;border-radius:14px;padding:10px 6px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px}
+.pmj-m{width:40px;height:40px;border-radius:50%;background:#26337A;color:#FFC94A;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;font-weight:700;margin-bottom:4px;line-height:1.1}
+.pmj-lv b{font-size:13px;color:#26337A}
+.pmj-lv small{font-size:11.5px;color:#5A6180;line-height:1.25;overflow-wrap:anywhere}
+.pmj-lv.lock{background:#F4F5FA;border-color:#E2E4EE}
+.pmj-lv.lock .pmj-m{background:#C9CDDD;color:#fff}.pmj-lv.lock .pmj-m .mi{filter:brightness(0) invert(1);margin-bottom:1px}
+.pmj-how{color:#26337A!important;font-weight:600;margin-top:2px}
+.pmj-nb{display:block;font-size:12.5px;color:#5A6180;margin-top:4px}
+
+.pm .pmj-sub small,.pm .pmj-cans small,.pm .pmj-lvs small,.pm small.pmj-nb{display:block!important}
+.pmj-sh{justify-content:flex-start}.pmj-snm{align-items:flex-start!important;text-align:left!important}.pmj-snm b{align-self:flex-start;text-align:left}
+
+.pm .pmj-lv b,.pm .pmj-lv small,.pm .pmj-can b,.pm .pmj-can small,.pm .pmj-nb,.pm .pmj-snm small{white-space:normal!important;text-overflow:clip!important;overflow:visible!important}
+.pm .pmj-can>span,.pm .pmj-can b,.pm .pmj-can small{text-align:left!important;align-self:stretch}
+.pm .pmj-lv,.pm .pmj-lv b,.pm .pmj-lv small{text-align:center!important}
 </style>
 </head>
 <body>
