@@ -246,7 +246,8 @@ function toast(msg) { document.querySelectorAll('.toast').forEach((x) => x.remov
 const ASKS = /[?？]\s*$|^(what|which|how|why|when|who|calculate|find|explain|state|describe|determine|show|work out|estimate|suggest|compare|evaluate|name|identify|give|outline|discuss|deduce|predict)\b|^(計算|求|解釋|說明|試|列出|指出|比較|描述|分析|評估|為甚麼|為什麼|哪)/i;
 const CONDITION = /^(assume|assuming|ignore|given that|suppose|you may assume|假設|忽略)/i;
 const NUM = /((?:HKD|HK\$|US\$|USD|RMB|\$|£|€)\s?\d[\d,]*(?:\.\d+)?|\d[\d,]*(?:\.\d+)?\s?(?:%|kg|g|mg|km|cm|mm|m|s|ms|min|h|N|J|kJ|W|kW|V|A|Ω|K|°C|mol|dm³|cm³|L|ml|mL|years?|months?|days?|shares?)(?![A-Za-z]))/g;
-const nums = (h) => h.replace(NUM, '<b class="num">$1</b>');
+// never inside $…$ maths: "$3\dfrac{2}{5}$" is a mixed number, not three dollars (17 Dec 2026)
+const nums = (h) => String(h).split(/(\$[^$]*\\[A-Za-z][^$]*\$)/).map((x, i) => (i % 2 ? x : x.replace(NUM, '<b class="num">$1</b>'))).join('');
 function splitSentences(t) {
   let s = t.split(/(?<=[.!?])\s+(?=[A-Z"“(\d])/);
   if (s.length < 3 && /[。！？]/.test(t)) s = t.split(/(?<=[。！？])/);
