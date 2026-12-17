@@ -3388,7 +3388,7 @@ async function renderLearn(bookId, unitId, done) {
         <h2>${esc(st.heading)}</h2>${(st.examples || []).length ? `<span class="kqs">${st.examples.map((y) => `<mark class="kq">${esc(y)}</mark>`).join('')}</span>` : ''}
         <div class="ln2-x">${tutorMd(st.explain)}</div>
         ${st.example ? `<div class="ln2-ex"><small>💡 ${T('Example', '例子')}</small><div data-keep>${tutorMd(st.example)}</div></div>` : ''}</div></section>
-        ${c ? `<section class="ln2-card ln2-chk"><div class="ln2-in"><small class="ln2-lab">⚡ ${T('Quick check', '小測')}</small><div class="ln2-q">${tutorMd(c.question)}</div>
+        ${c ? `<section class="ln2-card ln2-chk"><div class="ln2-in"><small class="ln2-lab">${T('Quick check', '小測')}</small><div class="ln2-q">${tutorMd(c.question)}</div>
           <div class="ln2-opts">${c.options.map((o, i) => `<button class="opt ${p !== undefined ? (i === c.answer ? 'right' : i === p ? 'wrong' : '') : ''}" data-opt="${i}" ${p !== undefined ? 'disabled' : ''}><span class="dot">${p !== undefined && i === c.answer ? ICON.check : 'ABCD'[i]}</span><span>${tutorMd(o).replace(/^<p>|<\/p>$/g, '')}</span></button>`).join('')}</div>
           ${p !== undefined ? `<div class="ln-why ln2-why ${p === c.answer ? 'ok' : 'no'}"><b>${p === c.answer ? T('Yes! ', '答對了！') : T('Not quite. ', '差一點。')}</b><span data-keep>${esc(c.why)}</span></div>`
             : ''}</div></section>` : ''}
@@ -13571,7 +13571,7 @@ function qCardHead(q) {
   const typeName = (old.querySelector('.chip.grey') || {}).textContent || '';
   const lv = Math.max(1, Math.min(4, Number(q.level) || 1)), m = marksOf(q);
   const head = document.createElement('div'); head.className = 'qh';
-  head.innerHTML = `<div class="qh-top"><span class="qh-num">${S.mode === 'lesson' ? (S.qs[S.i] && S.qs[S.i].retry ? PT('↻ One more try', '↻ 再試一次') : PT('⚡ Quick check', '⚡ 小測')) : LANG === 'zh' ? `第 ${S.i + 1} 題` : `Question ${S.i + 1}`}</span>
+  head.innerHTML = `<div class="qh-top"><span class="qh-num">${S.mode === 'lesson' ? (S.qs[S.i] && S.qs[S.i].retry ? PT('↻ One more try', '↻ 再試一次') : PT('Quick check', '小測')) : LANG === 'zh' ? `第 ${S.i + 1} 題` : `Question ${S.i + 1}`}</span>
     <span class="qh-meta">
       ${[...old.querySelectorAll('.chip.sec')].map((c) => `<span class="qh-pill sec">${esc(c.textContent)}</span>`).join('')}
       ${(() => { const kk = setKindInfo(); return kk ? `<button type="button" class="qh-kindic" id="qkindic" aria-label="${esc(kk[1])}">${kk[0]}</button>` : ''; })()}
@@ -13783,7 +13783,7 @@ function tutorMd(t) {
     const li = l.match(/^\s*(?:[-•*]|\d+[.)])\s+(.*)$/);
     if (li) { if (!list) { html += '<ul>'; list = true; } html += `<li>${li[1]}</li>`; continue; }
     if (list) { html += '</ul>'; list = false; }
-    if (l.trim()) html += `<p>${l}</p>`;
+    if (l.trim()) html += /[:：]\s*(?:<\/b>)?\s*$/.test(l) && !/<small/.test(l) && l.length < 140 ? `<p class="md-h">${l}</p>` : `<p>${l}</p>`; // "Expand 2/3 by 2:" heads its own example
   }
   return html + (list ? '</ul>' : '');
 }
@@ -15014,9 +15014,19 @@ function boxBlanks(root) {
     }
   }
 }
+const FRAC_IN = `${QTEXT}, .ln2-card, .kq, .expl, .expl-steps, .expl-lines, .expl-sum, .rfx-why2, .xs2-work, .nc-card, .ropt, .tutor, .rx`;
+function fracsIn(root) {
+  const els = [...(root.matches && root.matches(FRAC_IN) ? [root] : []), ...root.querySelectorAll(FRAC_IN)];
+  for (const el of els) {
+    const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.parentElement && n.parentElement.closest('svg, .katex, .nomath, input, textarea, script, style, code, .qbox') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
+    const nodes = []; while (walk.nextNode()) nodes.push(walk.currentNode);
+    for (const n of nodes) { const v = n.nodeValue; if (!/\d\/\d/.test(v) || v.includes('$')) continue; const t = fracs(v); if (t !== v) n.nodeValue = t; }
+  }
+}
 function renderMath(root) {
   if (!root || root.nodeType !== 1) return;
   try { boxBlanks(root); } catch (e) {}
+  try { fracsIn(root); } catch (e) {}
   if (/\$|\{,\}/.test(root.textContent || '')) tidyMathIn(root);
   if (!window.renderMathInElement) return;
   if (!/\$|\\\(/.test(root.textContent || '')) return;

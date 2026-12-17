@@ -7724,6 +7724,17 @@ main.nc{min-height:100dvh!important;padding-bottom:calc(14px + env(safe-area-ins
 .expl-sum{display:block;font-weight:800;color:#8A6400;margin:0 0 6px}.expl-steps li>span{display:block;min-width:0}
 .part>.ptools+.ansbox{margin-top:8px}
 .part:has(.inkpad) .ahint{display:none}
+/* 17 Dec 2026: maths look — step notes always small grey sentence case; fractions in the app's font with room around them */
+small.swhy{display:block;font:600 .82em/1.3 var(--ui)!important;color:#7A8099!important;letter-spacing:0!important;text-transform:none!important;margin-top:1px}
+.katex .mord,.katex .mbin,.katex .mrel,.katex .mpunct,.katex .mopen,.katex .mclose{font-family:var(--ui)!important}
+.katex .mfrac .mord{font-weight:inherit}
+.katex:has(.mfrac){display:inline-block;vertical-align:middle;margin:3px 1px;line-height:1.2}
+.opt:has(.mfrac),.ropt:has(.mfrac){align-items:center}
+.kq:has(.mfrac){padding-top:4px;padding-bottom:4px}
+.md-h{font-weight:800;color:var(--ink)}
+.ln2-ex .md-h:not(:first-child),.hwm-ex .md-h:not(:first-child),.nc-ex .md-h:not(:first-child){margin-top:10px;padding-top:10px;border-top:1.5px dashed #F3D27A}
+.qh-num{text-transform:none!important;letter-spacing:0!important}
+.ln2-lab{text-transform:none!important;letter-spacing:0!important}
 </style>
 </head>
 <body>
