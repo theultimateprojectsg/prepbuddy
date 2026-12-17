@@ -7750,6 +7750,20 @@ small.swhy{display:block;font:600 .82em/1.3 var(--ui)!important;color:#7A8099!im
 .cs4-steps li.done b::after{content:' ✓';color:#1E9A5C}
 .cs4 .cs2-go{width:100%}
 .cs4-more[hidden]{display:none!important}.cs4-more .cs2-lv{padding-top:4px!important;margin-top:0!important;min-height:0!important}
+/* 17 Dec 2026 (PC/tablet audit): on wide screens the greeting sits above the cards, not on top of them; the sidebar has the logo */
+@media (min-width:1024px){
+  .today .greet>.greet-r{position:static!important}
+  .today .greet{display:block!important;margin-bottom:4px}
+  .today .greet-r .gr-brand{display:none!important}
+  .today .greet-r{justify-content:stretch!important}
+  .today .greet-r>.gr-card{flex:1}
+}
+@media (min-width:1024px){.today .greet-r>*:not(.gr-card){order:2}.today .td-plan,.today .td-lcol{margin-top:0!important;padding-top:0!important}.today .td-mods{align-items:start}}
+/* 17 Dec 2026 (PC audit): the book header's ring column was taking the room the next step and numbers need */
+@media (min-width:1024px){.bookpage .bk3-body{grid-template-columns:130px minmax(0,1fr)!important}.bookpage .bk3-row>.bk2-ring{width:130px;min-width:0;justify-self:center}.bookpage .bk3-stats span{min-width:0;overflow-wrap:anywhere}}
+@media (min-width:1024px){.bookpage .bk3-body>:not(.bk3-row):not(.bk3-stats):not(.bk3-go){grid-column:1/-1}}
+@media (min-width:760px){main.nc{max-width:760px!important;width:100%!important;margin-left:auto!important;margin-right:auto!important;min-height:0!important;flex:none!important}main.nc .nc-stage{flex:none!important}main.nc .nc-foot{position:static!important;margin-top:14px}}
+@media (min-width:700px){.cdlg.xs{max-width:600px!important;width:100%}}
 </style>
 </head>
 <body>
