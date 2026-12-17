@@ -3851,7 +3851,7 @@ async function lastLookInput(D) {
     said: choiceType(q) ? m.ansText || '' : (Array.isArray(m.ans) ? m.ans.filter(Boolean).join(' / ') : '').slice(0, 400), n: m.n || 1 }));
   const ins = local.insights && local.insights.lang === LANG ? local.insights.list || [] : [];
   const mixups = ins.filter((m) => (m.ids || []).some((id) => keys.has(String(id).split(':').slice(0, 2).join(':')))).map((m) => ({ title: m.title, detail: m.detail }));
-  const sig = [...items.map((x) => `${x.id}.${x.n}`), ...mixups.map((m) => m.title)].sort().join('|');
+  const sig = 'v2|' + [...items.map((x) => `${x.id}.${x.n}`), ...mixups.map((m) => m.title)].sort().join('|');
   return { items, mixups, sig, top };
 }
 async function prepareLastLook(id, D) {
@@ -3870,8 +3870,9 @@ async function openExamSheet(id) {
   const D = await examSheetData(id); if (!D) return toast(LANG === 'zh' ? '找不到這個測驗。' : 'Couldn’t find this test.');
   const Z = (en, zh) => (LANG === 'zh' ? zh : en), left = testLeft(D.p.x), book = D.book, td = new Date(testDay(D.p.x));
   const sec = (ic, h, body, side = '') => body ? `<section class="xs2-card"><div class="xs2-h">${mi(ic, 18)}<b>${h}</b>${side ? `<small>${side}</small>` : ''}</div>${body}</section>` : '';
-  const work = (t) => { t = String(t || '').trim(); if (!t) return ''; const n = (t.match(/\s=\s/g) || []).length;
-    return `<div class="xs2-work" data-raw>${n >= 2 && t.length > 22 && /\d/.test(t) && !/[;；]/.test(t) ? esc(t).replace(/\s=\s/g, '<br>= ') : esc(t)}</div>`; };
+  // a worked example: one step per line (older write-ups were one string: split at full stops / semicolons, never inside a sum)
+  const work = (x) => { const lines = (Array.isArray(x) ? x : String(x || '').split(/(?<=[.;。；])\s+(?=\S)/)).map((l) => String(l).trim().replace(/[.;。；]$/, '')).filter(Boolean);
+    return lines.length ? `<div class="xs2-work" data-raw>${lines.map((l, i) => `<span${i === 0 && lines.length > 2 ? ' class="xs2-w1"' : ''}>${esc(l)}</span>`).join('')}</div>` : ''; };
   const sk = D.subj === 'gs' ? 'sci' : D.subj, how = XS_HOW[sk];
   const tips = [...D.tips, ...(how && D.tips.length < 3 ? [{ t: Z(how[0], how[1]) }] : []), { t: Z('Stuck? Skip it and come back. Never leave a blank.', '卡住？先跳過，最後再做，不要留空。') }].slice(0, 3);
   const box = document.createElement('div'); box.className = 'cdlg-wrap';
@@ -3885,11 +3886,11 @@ async function openExamSheet(id) {
     // without Buddy's write-up (offline the first time): the right answers to what they keep missing
     const forget = L ? L.forget : inp.top.slice(0, 4).map(({ q }) => ({ rule: choiceType(q) ? (q.options || [])['ABCD'.indexOf(q.correct_option)] || '' : '', example: '' , stem: (q.stem || writtenStem(q) || '').slice(0, 120) })).filter((x) => x.rule);
     const mix = L ? L.mixups : [];
-    const must = [...(L ? L.must.map((m) => ({ a: m.fact, ex: m.example })) : []), ...D.must.map((m) => ({ a: m.a, b: m.b }))].slice(0, 4);
+    const must = [...(L ? L.must.map((m) => ({ a: m.fact, ex: m.steps || m.example })) : []), ...D.must.map((m) => ({ a: m.a, b: m.b }))].slice(0, 4);
     const rmx = !L ? (draw.inp ? draw.inp.mixups : []) : [];
     body.innerHTML = `${loading ? `<div class="xs2-load">${buddySVG('think', 40)}<span>${Z('Buddy is getting your last look ready…', 'Buddy 正在準備你的考前一覽…')}</span></div>` : ''}
-      ${sec('brain', Z('You keep forgetting', '你常常忘記'), forget.map((f) => `<div class="xs2-it">${f.stem ? `<span class="xs2-q" data-raw>${esc(f.stem)}</span>` : ''}<b data-raw>${esc(f.rule)}</b>${work(f.example)}</div>`).join(''))}
-      ${sec('wrench', Z('Don’t mix these up', '不要混淆'), mix.map((m) => `<div class="xs2-vs"><div><b data-raw>${esc(m.a)}</b><span data-raw>${esc(m.a_means)}</span></div><em>${Z('vs', '對比')}</em><div><b data-raw>${esc(m.b)}</b><span data-raw>${esc(m.b_means)}</span></div></div>${work(m.example)}`).join('') + rmx.map((m) => `<div class="xs2-it"><b data-raw>${esc(m.title)}</b><span class="xs2-q" data-raw>${esc(m.detail || '')}</span></div>`).join(''))}
+      ${sec('brain', Z('You keep forgetting', '你常常忘記'), forget.map((f) => `<div class="xs2-it">${f.stem ? `<span class="xs2-q" data-raw>${esc(f.stem)}</span>` : ''}<b data-raw>${esc(f.rule)}</b>${work(f.steps || f.example)}</div>`).join(''))}
+      ${sec('wrench', Z('Don’t mix these up', '不要混淆'), mix.map((m) => `<div class="xs2-vs"><div><b data-raw>${esc(m.a)}</b><span data-raw>${esc(m.a_means)}</span></div><em>${Z('vs', '對比')}</em><div><b data-raw>${esc(m.b)}</b><span data-raw>${esc(m.b_means)}</span></div></div>${work(m.steps || m.example)}`).join('') + rmx.map((m) => `<div class="xs2-it"><b data-raw>${esc(m.title)}</b><span class="xs2-q" data-raw>${esc(m.detail || '')}</span></div>`).join(''))}
       ${sec('star', Z('Must know', '必須記住'), must.map((m) => `<div class="xs2-it"><b data-raw>${esc(m.a)}</b>${m.b ? `<span class="xs2-q" data-raw>${esc(cap(m.b))}</span>` : ''}${work(m.ex)}</div>`).join(''))}
       ${(D.fromPaper || []).length ? sec('paper', Z('From your last school paper', '上次學校試卷'), D.fromPaper.slice(0, 3).map((q) => `<div class="xs2-it"><b data-raw>${esc(q.topic)}</b><span class="xs2-q" data-raw>${esc(q.tip)}</span></div>`).join('')) : ''}
       ${!loading && !forget.length && !mix.length && !rmx.length ? `<p class="xs2-none">${buddySVG('happy', 36)}<span>${Z('Buddy hasn’t seen anything you keep getting wrong on these chapters. Here are the must-knows to keep fresh.', 'Buddy 未發現你在這幾章經常出錯。看看必須記住的重點吧。')}</span></p>` : ''}
