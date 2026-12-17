@@ -10805,12 +10805,14 @@ async function renderProgress(PO = {}) {
       // Look what I can do!: mistakes put right (Buddy's skill line) and levels won, as stickers, newest first
       const fixedL = Object.entries(local.mistakes || {}).filter(([, m]) => m && m.done && !m.manual && m.doneAt).sort((x, z) => z[1].doneAt - x[1].doneAt);
       const CD = local.canDo || {}, dayW = (t) => { const d = Math.round((dayStart() - dayStart(t)) / DAY); return d <= 0 ? PT('today', '今天') : d === 1 ? PT('yesterday', '昨天') : d < 7 ? PT(`on ${new Date(t).toLocaleDateString(LOCALE(), { weekday: 'long' })}`, new Date(t).toLocaleDateString(LOCALE(), { weekday: 'long' })) : d < 14 ? PT('last week', '上星期') : PT('a while ago', '早前'); };
-      const stk = fixedL.slice(0, 6).map(([id, m]) => { const [bid, uid] = qUnit(id), bk = books.find((y) => y.id === bid), u = bk && bk.units.find((y) => y.id === uid);
+      const stk = fixedL.slice(0, 40).map(([id, m]) => { const [bid, uid] = qUnit(id), bk = books.find((y) => y.id === bid), u = bk && bk.units.find((y) => y.id === uid);
         return { t: m.doneAt, id, txt: CD[id] || (u ? PT(`A ${chName(u).replace(/^[^·]*·\s*/, '')} question`, `「${chName(u).replace(/^[^·]*·\s*/, '')}」的一題`) : PT('A tricky question', '一條難題')), sub: (m.n || 1) > 1 ? PT(`after ${m.n} tries!`, `試了 ${m.n} 次！`) : PT(`got it ${dayW(m.doneAt)}`, `${dayW(m.doneAt)}學會`) }; });
       const lvFirst = {}; for (const e of local.log) if (e.q && e.m && e.g >= e.m && (e.l || 2) >= 2) { const k = `${qUnit(e.q).join(':')}|${e.l || 2}`; if (!lvFirst[k]) lvFirst[k] = e.t; }
       const lvTopK = {}; for (const k of Object.keys(lvFirst)) { const [ku, l] = k.split('|'); lvTopK[ku] = Math.max(lvTopK[ku] || 0, +l); }
       for (const [k, t] of Object.entries(lvFirst)) { const [ku, l] = k.split('|'); if (+l !== lvTopK[ku]) continue; const [bid, uid] = ku.split(':'), bk = books.find((y) => y.id === bid), u = bk && bk.units.find((y) => y.id === uid); if (u && +l >= 2) stk.push({ t, txt: chName(u).replace(/^[^·]*·\s*/, ''), sub: PT(`Level ${l} · ${LVN[l - 1]}`, `第 ${l} 級 · ${LVN[l - 1]}`) }); }
-      const nStk = fixedL.length + stk.filter((x) => !x.id).length, stkS = stk.sort((x, z) => z.t - x.t).slice(0, 6);
+      // 17 Dec 2026: two questions can make the same skill line: one sticker each, keeping the one with the most tries
+      const stkU = [], skey = (x) => (x.id && !CD[x.id] ? x.id : String(x.txt).toLowerCase().trim()); for (const x of stk.sort((a2, z) => z.t - a2.t)) { const k = skey(x), o = stkU.find((y) => skey(y) === k); if (!o) stkU.push(x); else if (/\d/.test(x.sub) && !/\d/.test(o.sub)) o.sub = x.sub; }
+      const nStk = stkU.length, stkS = stkU.slice(0, 6);
       const jCan = pmod('🛠️', PT('Look what I can do!', '看看我會做甚麼！'), stkS.length ? `<div class="pmj-stks">${stkS.map((x) => `<div class="pmj-stk">${x.t >= wk0 ? `<em>${PT('NEW', '新')}</em>` : ''}<b ${x.id ? `data-cando="${esc(x.id)}"` : ''} data-raw>${esc(x.txt)}</b><small>${x.sub}</small></div>`).join('')}</div>` : `<div class="pm-card"><p class="pmj-empty">${PT('Got one wrong? Get it right later and you win a sticker here.', '答錯了？之後答對，就會在這裏得到一張貼紙。')}</p></div>`, nStk ? `<span class="pm-chip">${PT(`${nStk} sticker${nStk === 1 ? '' : 's'}`, `${nStk} 張貼紙`)}</span>` : '');
       // My records: most right in one day, and the longest streak, each with how close today is
       const jPer = {}; RL.forEach((e) => { const d = dayStart(e.t); jPer[d] = (jPer[d] || 0) + 1; });
@@ -10826,7 +10828,7 @@ async function renderProgress(PO = {}) {
       const wonN = SBK.reduce((s2, b) => s2 + teach(b).filter((x) => x.pct >= 100).length, 0);
       const jAdv2 = jAdv.replace(`<h2>${PT('My adventure', '我的冒險')}</h2>`, `<h2>${PT('My adventure', '我的冒險')}</h2>${wonN ? `<span class="pm-chip">${mi('trophy', 14)} ${PT(`${wonN} won`, `贏了 ${wonN} 章`)}</span>` : ''}`);
       v2Body = `<div class="pm">${jHero}${jGo}${jReward}${jAdv2}${jCan}${jBdg}${jRec}${jShow}${kParN}</div>`;
-      setTimeout(() => fillCanDo(fixedL.slice(0, 6).map(([id]) => id)), 300);
+      setTimeout(() => fillCanDo(fixedL.slice(0, 8).map(([id]) => id)), 300);
       // a new title: confetti once
       if (ri > (local.rankSeen || 0)) { const was = local.rankSeen; local.rankSeen = ri; saveLocal(); if (was != null) setTimeout(() => moment({ face: 'done', confetti: true, view: 'progress', hero: { icon: '🌟' }, title: PT(`You’re a ${rNow[1]}!`, `你成為${rNow[1]}了！`), sub: PT(`${marbles} ${unit(marbles)} in your jar. Amazing!`, `你的瓶子有 ${marbles} ${unit(marbles)}，好厲害！`), lines: [], main: { label: PT('Yay!', '好耶！'), run: () => {} } }), 600); }
       else if (local.rankSeen == null) { local.rankSeen = ri; saveLocal(); }
