@@ -10019,6 +10019,7 @@ function certCanvas(C) {
   ctr(`${C.marbles}`, 690, F(800, 110), '#FFC94A'); ctr(Z(`marbles${C.mWk ? ` · +${C.mWk} this week` : ''}`, `粒彈珠${C.mWk ? ` · 本週 +${C.mWk}` : ''}`), 750, F(600, 34), '#FFFFFF');
   let y = 860;
   if (C.sk) { ctr(Z(`🔥 ${C.sk} day${C.sk === 1 ? '' : 's'} in a row`, `🔥 連續 ${C.sk} 日`), y, F(700, 44), '#26337A'); y += 90; }
+  if (C.bdg && C.bdg.length) { ctr(Z('New badges: ', '新徽章：') + C.bdg.join('   '), y, F(700, 36), '#26337A'); y += 80; }
   if (C.stk.length) { ctr(Z('New things I can do:', '我新學會的：'), y, F(700, 40), '#5A6180'); y += 66; C.stk.forEach((t) => { ctr(`✓ ${String(t).slice(0, 40)}`, y, F(700, 42), '#17804A'); y += 62; }); }
   ctr(new Date().toLocaleDateString(LOCALE(), { day: 'numeric', month: 'long', year: 'numeric' }) + ' · PrepBuddy', H - 150, F(500, 30), '#8A8FA8');
   return cv;
@@ -10813,15 +10814,21 @@ async function renderProgress(PO = {}) {
       const jPer = {}; RL.forEach((e) => { const d = dayStart(e.t); jPer[d] = (jPer[d] || 0) + 1; });
       const bestD = Math.max(0, ...Object.values(jPer)), todR = jPer[t0] || 0, bestS = Math.max(bestRun || 0, sk);
       const jRec = !marbles ? '' : pmod('🏆', PT('My records', '我的紀錄'), `<div class="pmj-recs"><div class="pmj-rec"><b>${bestD}</b><small>${PT('most right in one day', '一天最多答對')}</small><em>${todR && todR >= bestD ? PT('New record today! 🎉', '今天破紀錄！🎉') : todR ? PT(`today ${todR}, ${bestD - todR + 1} more to beat it!`, `今天 ${todR}，再 ${bestD - todR + 1} 題就破紀錄！`) : PT('Can you beat it?', '你能打破嗎？')}</em></div><div class="pmj-rec"><b>${bestS}</b><small>${PT(bestS === 1 ? 'day in a row, best ever' : 'days in a row, best ever', '最長連續日數')}</small><em>${sk && sk >= bestS ? PT('That’s now! Keep going!', '就是現在！繼續！') : PT(`now ${sk}`, `現在 ${sk}`)}</em></div></div>`, `<span class="pm-chip">${PT('can you beat them?', '你能打破嗎？')}</span>`);
+      // 17 Dec 2026 (Alicia: "how about the badges we had before"): the badge shelf is back. Earned ones in colour with the
+      // day won; the rest greyed, each with what to do and, where it counts up, how far along
+      const SBj = stJ.badges || {}, bc = badgeCounts(), BPROG = { first: [bc.sets, 1], q100: [bc.answered, 100], streak3: [bc.streak, 3], streak7: [bc.streak, 7], fix10: [bc.fixed, 10], q500: [bc.answered, 500], test: [bc.testsPassed, 1], goal: [bc.goalWeeks, 1] };
+      const bGot = BADGES.filter((x) => SBj[x.id]).sort((x, z) => SBj[z.id] - SBj[x.id]), bTodo = BADGES.filter((x) => !SBj[x.id]).sort((x, z) => { const p = (b) => (BPROG[b.id] ? BPROG[b.id][0] / BPROG[b.id][1] : 0); return p(z) - p(x); });
+      const bTile = (x, got) => { const P = BPROG[x.id]; return `<div class="pmj-bdg${got ? ' got' : ''}"><span class="pmj-bi" aria-hidden="true">${x.icon}${got ? '' : `<i>${mi('lock', 12)}</i>`}</span><b>${esc(PT(x.en, x.zh))}</b><small>${got ? (SBj[x.id] >= wk0 ? `<em>${PT('NEW', '新')}</em>` : esc(new Date(SBj[x.id]).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' }))) : esc(PT(x.den, x.dzh))}</small>${!got && P && P[1] > 1 ? `<i class="pmj-trk"><b style="width:${Math.max(4, Math.min(100, Math.round(100 * P[0] / P[1])))}%"></b></i><small class="pmj-bn">${Math.min(P[0], P[1])} / ${P[1]}</small>` : ''}</div>`; };
+      const jBdg = !starsOn() ? '' : pmod('🎖️', PT('My badges', '我的徽章'), `<div class="pmj-bdgs">${[...bGot.map((x) => bTile(x, true)), ...bTodo.slice(0, bGot.length % 3 ? 3 - (bGot.length % 3) : 3).map((x) => bTile(x, false))].join('')}</div>${bTodo.length > (bGot.length % 3 ? 3 - (bGot.length % 3) : 3) ? `<button class="linkbtn pmj-all" data-pmstars>${PT(`See all ${BADGES.length} badges`, `查看全部 ${BADGES.length} 個徽章`)} ›</button>` : ''}`, `<span class="pm-chip">${bGot.length} / ${BADGES.length}</span>`);
       const jShow = `<button class="pmj-show" data-pmshow><span class="pmj-cert" aria-hidden="true">${mi('trophy', 26)}</span><span><b>${PT('Show my family', '給家人看')}</b><small>${PT('Make a certificate of my week', '製作我這星期的獎狀')}</small></span><i aria-hidden="true">›</i></button>`;
       const wonN = SBK.reduce((s2, b) => s2 + teach(b).filter((x) => x.pct >= 100).length, 0);
       const jAdv2 = jAdv.replace(`<h2>${PT('My adventure', '我的冒險')}</h2>`, `<h2>${PT('My adventure', '我的冒險')}</h2>${wonN ? `<span class="pm-chip">${mi('trophy', 14)} ${PT(`${wonN} won`, `贏了 ${wonN} 章`)}</span>` : ''}`);
-      v2Body = `<div class="pm">${jHero}${jGo}${jReward}${jAdv2}${jCan}${jRec}${jShow}${kParN}</div>`;
+      v2Body = `<div class="pm">${jHero}${jGo}${jReward}${jAdv2}${jCan}${jBdg}${jRec}${jShow}${kParN}</div>`;
       setTimeout(() => fillCanDo(fixedL.slice(0, 6).map(([id]) => id)), 300);
       // a new title: confetti once
       if (ri > (local.rankSeen || 0)) { const was = local.rankSeen; local.rankSeen = ri; saveLocal(); if (was != null) setTimeout(() => moment({ face: 'done', confetti: true, view: 'progress', hero: { icon: '🌟' }, title: PT(`You’re a ${rNow[1]}!`, `你成為${rNow[1]}了！`), sub: PT(`${marbles} marbles in your jar. Amazing!`, `你的瓶子有 ${marbles} 粒彈珠，好厲害！`), lines: [], main: { label: PT('Yay!', '好耶！'), run: () => {} } }), 600); }
       else if (local.rankSeen == null) { local.rankSeen = ri; saveLocal(); }
-      jCert = { marbles, mWk, rank: rNow[1], sk, stk: stkS.filter((x) => x.t >= wk0).map((x) => (x.id ? { id: x.id } : { txt: x.txt })) };
+      jCert = { marbles, mWk, rank: rNow[1], sk, bdg: bGot.filter((x) => SBj[x.id] >= wk0).map((x) => `${x.icon} ${PT(x.en, x.zh)}`).slice(0, 3), stk: stkS.filter((x) => x.t >= wk0).map((x) => (x.id ? { id: x.id } : { txt: x.txt })) };
     } else {
       // study time: answers less than 5 minutes apart count as one sitting
       const mins = (from, to) => { const ts = local.log.filter((e) => e.q && e.t >= from && e.t < to).map((e) => e.t).sort((a, z) => a - z); let ms = 0; for (let i = 1; i < ts.length; i++) { const d = ts[i] - ts[i - 1]; if (d < 5 * 60000) ms += d; } return Math.round(ms / 60000 + ts.length * 0.3); };
@@ -10862,7 +10869,7 @@ async function renderProgress(PO = {}) {
   { const g2 = $app.querySelector('[data-pmgo]'); if (g2) g2.onclick = () => go({ name: 'home' }); const sh = $app.querySelector('[data-pmshow]'); if (sh && jCert) sh.onclick = () => showCert(jCert); }
   devPCwire();
   $app.querySelectorAll('[data-pmch]').forEach((el) => (el.onclick = async () => { const [bid, uid] = el.dataset.pmch.split('|'), bk = books.find((y) => y.id === bid), c = bk && MB.get(bid).chapters.find((x) => x.unit.id === uid); if (c) chapterSheet(bk, c); else go({ name: 'book', bookId: bid }); }));
-  { const x = $app.querySelector('[data-pmstars]'); if (x) x.onclick = () => go({ name: 'stars' }); const y = $app.querySelector('[data-pmmist]'); if (y) y.onclick = () => go({ name: 'mistakes' }); }
+  { $app.querySelectorAll('[data-pmstars]').forEach((x) => (x.onclick = () => go({ name: 'stars' }))); const y = $app.querySelector('[data-pmmist]'); if (y) y.onclick = () => go({ name: 'mistakes' }); }
   { const mb = $app.querySelector('[data-p2more]'); if (mb) mb.onclick = () => { $app.querySelectorAll('.p2-hid').forEach((x) => x.classList.remove('p2-hid')); mb.remove(); }; }
   $app.querySelectorAll('.p2-ins').forEach((c) => (c.onclick = (e) => { if (e.target.closest('button, a')) return; c.classList.toggle('open'); }));
   // findings topics: one open at a time, shown under the tiles
