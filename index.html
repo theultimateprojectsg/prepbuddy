@@ -7917,6 +7917,30 @@ body *:not(.dev-pass):not(.dev-pass *):not(#devBtn):not(#devBtn *){letter-spacin
 .pmj-bdg.got .pmj-bi svg{transform:rotate(-4deg)}.pmj-bdg.got:nth-child(2n) .pmj-bi svg{transform:rotate(4deg)}
 .pmj-bi>i{right:-2px!important;bottom:-2px!important}
 .pmj-bdg{background:#fff!important;border-color:#EFE3C4!important}.pmj-bdg:not(.got){background:#F7F8FB!important;border-color:#E2E4EE!important;border-style:dashed!important}
+
+/* 17 Dec 2026: Books tab, one card per book in the app's style */
+.bk2-list{display:flex;flex-direction:column;gap:12px;width:100%;max-width:760px;margin:0 auto}
+@media (min-width:900px){.bk2-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:1000px}}
+.bk2{all:unset;box-sizing:border-box;display:flex;width:100%;background:#fff;border:1.5px solid #EFE3C4;border-radius:18px;overflow:hidden;cursor:pointer;text-align:left}
+.bk2:focus-visible,.bk2-add:focus-visible{outline:3px solid #26337A;outline-offset:2px}
+.bk2-sp{width:12px;flex:none;background:var(--cc)}
+.bk2-in{flex:1;min-width:0;padding:12px 14px;display:flex;flex-direction:column;gap:9px}
+.bk2-t{display:flex;gap:11px;align-items:center}
+.bk2-ic{width:46px;height:46px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex:none}
+.bk2-nm{display:flex;flex-direction:column;min-width:0;flex:1}
+.bk2-nm b{font:800 17px var(--ui);color:#26337A}.bk2-nm b i{font-style:normal;font-size:12px;background:#EEF0F7;border-radius:99px;padding:1px 7px;vertical-align:2px;margin-left:2px}
+.bk2-nm small{font-size:13px;color:#5A6180;line-height:1.35}
+.bk2-tag{align-self:flex-start;font:700 11.5px var(--ui);background:#FFF1CC;border:1.5px solid #F0D58A;border-radius:99px;padding:2px 9px;white-space:nowrap;color:#26337A}
+.bk2-pr{display:flex;align-items:center;gap:10px;font-size:13px;color:#5A6180}
+.bk2-bar{flex:1;height:8px;border-radius:9px;background:#F0E4C6;overflow:hidden;display:block}.bk2-bar b{display:block;height:100%;border-radius:9px}
+.bk2-pr>span{flex:none}.bk2-pr>span b{color:#26337A;font-size:13.5px}
+.bk2-nx{display:flex;align-items:center;gap:10px;background:#FFF6DC;border:1.5px solid #F3D27A;border-radius:12px;padding:9px 10px 9px 12px;font-size:14px;color:#26337A;font-weight:600;line-height:1.35}
+.bk2-nx>span{flex:1;min-width:0;display:flex;flex-direction:column}.bk2-nx small{font-size:11.5px;color:#8A6A10;font-weight:700}
+.bk2-nx em{font-style:normal;width:32px;height:32px;border-radius:50%;background:#FFC531;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;flex:none;box-shadow:0 2px 0 #C99A1E}
+.bk2-add{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:12px;background:#fff;border:2px dashed #E3C77E;border-radius:18px;padding:14px;cursor:pointer}
+.bk2-plus{width:46px;height:46px;border-radius:13px;background:#26337A;color:#FFC531;display:flex;align-items:center;justify-content:center;font:800 26px var(--ui);flex:none}
+.bk2-add b{display:block;font:800 16px var(--ui);color:#26337A}.bk2-add small{font-size:13px;color:#5A6180}
+.bk2{padding:0!important;margin:0!important;min-height:0!important}.bk2-add{margin:0!important}
 </style>
 </head>
 <body>

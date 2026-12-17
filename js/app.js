@@ -5413,7 +5413,7 @@ async function renderBooks() {
   for (const b of books) {
     const { n } = await bookSummary(b); const bm = await bookMastery(b), sc = bm.pct;
     const st = sc < 100 ? (masterySteps(bm) || [])[0] : null; // 4 Dec: the cover says what's next
-    items.push({ b, n, sc, t: lastT[b.id] || 0, next: st ? trStep(st.text).split(' · ')[0].replace(/^(Practise more|Harder questions|Fix \d+ mistakes?) (of|in|on) .+$/i, '$1').replace(/: a first practice set$/i, '').replace(/：第一組練習$/, '') : '' });
+    items.push({ b, n, sc, t: lastT[b.id] || 0, nextFull: st ? trStep(st.text) : '', next: st ? trStep(st.text).split(' · ')[0].replace(/^(Practise more|Harder questions|Fix \d+ mistakes?) (of|in|on) .+$/i, '$1').replace(/: a first practice set$/i, '').replace(/：第一組練習$/, '') : '' });
   }
   items.sort((x, y) => (y.t - x.t) || subjectOf(x.b).localeCompare(subjectOf(y.b)) || x.b.title.localeCompare(y.b.title));
   const recentId = items.length > 1 && items[0].t ? items[0].b.id : '';
@@ -5429,15 +5429,13 @@ async function renderBooks() {
   $app.innerHTML = `
   <main class="pad stack g18" data-view="books" style="flex:1">
     <div class="bks-head">
-      <div class="stack" style="gap:2px"><h1 class="pagetitle" style="margin:0">Books</h1><span class="muted bk-count bk-sub">${W('All your textbooks in one place.', '你所有的課本都在這裏。')}</span></div>
-      <button class="btn small" id="addbook" style="width:auto;padding:10px 16px;display:inline-flex;gap:6px;align-items:center">${ICON.plus} <span>${LANG === 'zh' ? '加入<span class="hide-sm">課本</span>' : 'Add<span class="hide-sm"> a textbook</span>'}</span></button>${gearBtn()}
+      <div class="stack" style="gap:2px"><h1 class="pagetitle" style="margin:0">Books</h1><span class="muted bk-count bk-sub">${books.length ? W(`${books.length} textbook${books.length === 1 ? '' : 's'} · tap one to see its chapters`, `${books.length} 本課本 · 按一下查看章節`) : W('All your textbooks in one place.', '你所有的課本都在這裏。')}</span></div>
+      ${gearBtn()}
     </div>
     ${books.length ? `${many ? `<div class="bk-tools"><form id="find" class="searchbox light" role="search"><span aria-hidden="true" style="color:var(--muted);display:flex">${ICON.search}</span>
       <input id="q" type="search" placeholder="Find in my textbooks" aria-label="Find in my textbooks" autocomplete="off"></form></div>` : ''}
-    <div class="bk-bar"><div id="chips">${subjectChips(groupsAll, booksPick, books.length)}</div>
-      ${books.length > 1 ? `<div class="bk-view" role="group" aria-label="${W('Show as', '顯示方式')}">${viewBtn('grid', GRID, W('Covers', '封面'))}${viewBtn('list', LIST, W('List', '清單'))}</div>` : ''}</div>
     <div id="shelf" aria-live="polite"></div>`
-    : `<div class="card bk-empty"><span class="bk-empty-ic">${subjectArt('', 52)}</span><b>${W('No textbooks yet', '仍未加入課本')}</b><p>${W('Add the textbooks you use at school, then practise any chapter.', '加入你在學校用的課本，就可以練習任何一章。')}</p></div>`}
+    : `<div class="card bk-empty"><span class="bk-empty-ic">${subjectArt('', 52)}</span><b>${W('No textbooks yet', '仍未加入課本')}</b><p>${W('Add the textbooks you use at school, then practise any chapter.', '加入你在學校用的課本，就可以練習任何一章。')}</p></div><div id="shelf"></div>`}
     <div id="bkReqs"></div>
   </main>`;
   drawBookReqs(new Set(books.map((b) => b.id))).catch(() => {});
@@ -5461,14 +5459,25 @@ async function renderBooks() {
       ${sc || t ? `<span class="bkr-ring" style="--p:${sc};--c:${coverColour(b)}"><span>${sc}%</span></span>` : `<span class="c-new on-light">${W('New', '新')}</span>`}
       <span class="bkr-go" aria-hidden="true">›</span>
     </button>`; };
+  // 17 Dec 2026 (Alicia: "Books looks out of place"): one card per book in the app's style. A thin spine keeps the subject
+  // colour; the subject leads, the book's own title sits under it in full, one progress line, and the next step in full.
+  const sbjN = (b) => (b.subject ? String(subj(b.subject)).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths') : W('My upload', '我上載的'));
+  const card2 = (it) => { const { b, sc, t } = it, started = sc || t, nx = (it.nextFull || it.next || '').replace(/ › ?$/, '').replace(/\s*[（(][^)）]*[)）]\s*$/, '').replace(/[,，]\s*(the key ideas|一步一步).*$/i, '');
+    return `<button class="bk2" data-book="${esc(b.id)}" style="--cc:${coverColour(b)}" aria-label="${esc(sbjN(b))}: ${esc(b.title)}">
+      <span class="bk2-sp" aria-hidden="true"></span><span class="bk2-in">
+      <span class="bk2-t"><span class="bk2-ic" style="background:${subjectTint(b.subject)}" aria-hidden="true">${coverIcon(b, 28, null)}</span><span class="bk2-nm"><b data-raw>${esc(sbjN(b))}${b.level ? ` <i>${esc(b.level)}</i>` : ''}</b><small data-raw>${esc(coverTitle(b))}</small></span>${b.id === recentId ? `<span class="bk2-tag">${W('Last used', '最近使用')}</span>` : ''}</span>
+      <span class="bk2-pr"><i class="bk2-bar"><b style="width:${started ? Math.max(3, sc) : 0}%;background:${ragColour(sc)}"></b></i><span><b>${started ? `${sc}%` : W('New', '新')}</b> · ${chN(b.units.length)}</span></span>
+      ${nx ? `<span class="bk2-nx" role="button" data-next="${esc(b.id)}"><span><small>${W('Next', '下一步')}</small><span data-raw>${esc(nx)}</span></span><em aria-hidden="true">›</em></span>` : ''}
+      </span></button>`; };
+  const addRow = `<button class="bk2-add" id="addcover"><span class="bk2-plus" aria-hidden="true">+</span><span><b>${W('Add a textbook', '加入課本')}</b><small>${W('Scan or type the ISBN', '掃描或輸入 ISBN')}</small></span></button>`;
   const q = document.getElementById('q');
   const draw = () => {
     const shelf = document.getElementById('shelf'); if (!shelf) return;
     const words = (q ? q.value : '').toLowerCase().split(/\s+/).filter(Boolean);
     const hits = items.filter((it) => (booksPick === 'all' || subjectOf(it.b) === booksPick) &&
       textMatch(words, `${it.b.title} ${it.b.subject || ''} ${subjectName(it.b.subject, 'zh')} ${it.b.code || ''} ${it.b.level || ''}`.toLowerCase()));
-    shelf.innerHTML = hits.length
-      ? (view === 'list' ? `<div class="bklist">${hits.map(row).join('')}</div>` : `<div class="covergrid">${hits.map(cover).join('')}${booksPick === 'all' && !words.length ? `<button class="bookcover addcover ac2" id="addcover"><span class="ac2-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2.5z"/><path d="M6 21h13v-3"/></svg><i>+</i></span><b>${W('Add a textbook', '加入課本')}</b><span>${W('Scan or type the ISBN', '掃描或輸入 ISBN')}</span></button>` : ''}</div>`)
+    shelf.innerHTML = !items.length ? addRow : hits.length
+      ? `<div class="bk2-list">${hits.map(card2).join('')}${!words.length ? addRow : ''}</div>`
       : `<div class="card" style="padding:18px 16px"><p style="margin:0;line-height:1.5">None of your textbooks match.</p><p class="muted" style="margin:8px 0 0;font-size:14px;line-height:1.5">Try another word, or tap Add a textbook to search the library.</p></div>`;
     shelf.querySelectorAll('[data-book]').forEach((b) => (b.onclick = (e) => { const nx = e.target.closest('[data-next]'); if (nx) return runScopeNext({ b: nx.dataset.next, ids: null }); go({ name: 'book', bookId: b.dataset.book }); }));
     { const ac = document.getElementById('addcover'); if (ac) ac.onclick = () => addBookPop(); }
@@ -5480,7 +5489,6 @@ async function renderBooks() {
   bindChips();
   $app.querySelectorAll('[data-view-set]').forEach((v) => (v.onclick = () => { local.bookView = v.dataset.viewSet; saveLocal(); renderBooks(); }));
   if (q) { q.oninput = draw; document.getElementById('find').onsubmit = (e) => { e.preventDefault(); q.blur(); }; }
-  document.getElementById('addbook').onclick = () => addBookPop();
   draw();
   window.scrollTo(0, 0);
 }
