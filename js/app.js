@@ -8149,9 +8149,10 @@ async function renderBook(bookId) {
   // 🎨: the child makes the cover their own — a colour and a sticker, with a live preview
   document.getElementById('bkdeco').onclick = () => {
     const w = document.createElement('div'); w.className = 'cdlg-wrap';
-    const prev = () => `<span class="dk-prev" style="--cc:${coverColour(book)}"><span class="dk-ic">${coverIcon(book, 26, null)}</span></span>`;
+    // 17 Dec 2026: the preview is the new Books card (spine, tinted tile, sticker), so they see what they'll get
+    const prev = () => `<span class="dk-prev2" style="--cc:${coverColour(book)}"><span class="dk-sp"></span><span class="dk-tile" style="background:${book.cc ? `color-mix(in srgb, ${book.cc} 18%, #fff)` : subjectTint(book.subject)}">${coverIcon(book, 26, null)}</span></span>`;
     w.innerHTML = `<div class="cdlg bkmenu dkmenu" role="dialog" aria-modal="true"><button class="mo-x" id="dkx" aria-label="${PT('Close', '關閉')}">✕</button>
-      <div class="dk-top"><span id="dkp">${prev()}</span><span class="dk-h"><small class="bkm-l">${PT('Make the cover yours', '設計你的封面')}</small><b class="bkm-t" data-raw>${esc(coverTitleOf(book))}</b></span></div>
+      <div class="dk-top"><span id="dkp">${prev()}</span><span class="dk-h"><small class="bkm-l">${PT('Make the cover yours', '設計你的封面')}</small><b class="bkm-t dk-t" data-raw>${esc(book.subject ? String(subj(book.subject)).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths') : shortTitle(book.title))}</b><small class="dk-bt" data-raw>${esc(coverTitleOf(book))}</small></span></div>
       <small class="bkm-l bkm-l2">${PT('Colour', '顏色')}</small>
       <div class="bkm-cols" role="group" aria-label="${PT('Cover colour', '封面顏色')}"><button class="bkm-col def${book.cc ? '' : ' on'}" data-cc="" style="--cc:${subjectColour(book.subject, book.title)}" aria-label="${PT('Subject colour', '科目顏色')}"></button>${COVER_COLS.map((c) => `<button class="bkm-col${book.cc === c ? ' on' : ''}" data-cc="${c}" style="--cc:${c}" aria-label="${c}"></button>`).join('')}</div>
       <small class="bkm-l bkm-l2">${PT('Sticker', '貼紙')}</small>
