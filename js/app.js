@@ -3523,6 +3523,8 @@ function helperOpen() {
 // The helper window can be resized: drag its top-left corner (top edge on phones), or tap the bigger/smaller button.
 // The size is remembered on this device.
 const desk = () => matchMedia('(min-width:1024px)').matches;
+// 17 Dec 2026 (Alicia): touch tablets get the phone's bottom bar at every width (CSS: body.tnav); computers keep the left menu
+{ const tq = matchMedia('(hover: none) and (pointer: coarse)'), setT = () => document.body.classList.toggle('tnav', tq.matches); setT(); try { tq.addEventListener('change', setT); } catch (e) {} }
 function helperBigIcon() { const big = local.helperSize && local.helperSize.big; return `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${big ? '<path d="M9 4v5H4M15 20v-5h5M4 9l6-6M20 15l-6 6" transform="rotate(0)"/>' : '<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>'}</svg>`; }
 function applyHelperSize(panel) {
   const z = local.helperSize || {};
