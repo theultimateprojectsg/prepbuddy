@@ -7125,6 +7125,28 @@ async function chapterPathHTML(book, unitId, slim = false) { try { // slim: the 
     : Z(`Your practice average is ${a}%. Reach 70% to unlock the chapter test.`, `你的練習平均是 ${a}%。做到 70% 就解鎖章節測驗。`);
   return `<div class="cpath${slim ? ' cpath-slim' : ''}"><div class="cpath-row">${st.map(([i, l, s2, n]) => `<span class="cpath-s ${s2}"><b>${actionIcon(i, slim ? 16 : 22)}${s2 === 'lock' ? `<span class="cpath-lk">${mi('lock', 14)}</span>` : ''}</b><small>${l}</small><em>${n}</em></span>`).join('<i aria-hidden="true"></i>')}</div>${slim ? '' : `<p class="cpath-n">${note}</p>`}</div>`;
 } catch (e) { return ''; } }
+// 17 Dec 2026 (Philip): on the results pop-up, the stars won burst out of the top and fly into the "⭐ +N" chip,
+// which counts up from +0 and pops; off with reduce-motion
+function starBurst(w) {
+  const chip = [...w.querySelectorAll('.mo-chip.star')].find((c) => /⭐\s*\+\d+/.test(c.textContent)); if (!chip) return;
+  try { if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; } catch (e) {}
+  const N = +chip.textContent.match(/\+(\d+)/)[1]; if (!(N > 0)) return;
+  chip.textContent = '⭐ +0';
+  setTimeout(() => {
+    if (!chip.isConnected) return;
+    const dlg = w.querySelector('.cdlg') || w, d = dlg.getBoundingClientRect(), c = chip.getBoundingClientRect();
+    const sx0 = d.left + d.width / 2, sy0 = d.top + 70, ex = c.left + 16, ey = c.top + c.height / 2 - 12, k = Math.min(8, N);
+    for (let i = 0; i < k; i++) {
+      const st = document.createElement('span'); st.className = 'pmp-fly mo-fly'; st.textContent = '⭐';
+      const sx = sx0 + (Math.random() - 0.5) * 120, sy = sy0 + (Math.random() - 0.5) * 40;
+      st.style.cssText = `left:${sx}px;top:${sy}px;--dx:${ex - sx}px;--dy:${ey - sy}px;animation-delay:${i * 90}ms`;
+      document.body.appendChild(st); setTimeout(() => st.remove(), i * 90 + 900);
+    }
+    const start = performance.now() + 450, dur = Math.min(1000, 250 + k * 110);
+    const tick = (now) => { const f = Math.max(0, Math.min(1, (now - start) / dur)); if (chip.isConnected) chip.textContent = `⭐ +${Math.round(N * f)}`; if (f < 1) requestAnimationFrame(tick); else { chip.classList.add('mo-bump'); setTimeout(() => chip.classList.remove('mo-bump'), 500); } };
+    requestAnimationFrame(tick);
+  }, 500);
+}
 async function moment(o) {
   document.querySelectorAll('.cheer-bub').forEach((x) => x.remove()); // 8 Dec: a mid-set cheer ("Halfway there!") mustn't linger behind the results
   const busy = () => document.querySelector('.cdlg-wrap, [aria-modal="true"], dialog[open], .skc-wrap');
@@ -7167,6 +7189,7 @@ async function moment(o) {
     </div></div><div class="mo-btns">${o.main ? `<button class="btn" id="moMain">${o.main.label}</button>` : ''}${o.alt === false && o.main ? '' : `<button class="btn ${o.main ? 'ghost' : ''}" id="moAlt">${o.alt ? o.alt.label : PT('Nice!', '好！')}</button>`}${o.link && !o.dots ? `<button class="mo-link" id="moLink">${o.link.label}</button>` : ''}</div></div>`;
   document.body.classList.add('mo-lock'); document.body.appendChild(w);
   const close = () => { w.remove(); if (!document.querySelector('.mo-pop')) document.body.classList.remove('mo-lock'); };
+  starBurst(w); // 17 Dec 2026 (Philip): stars won fly into the ⭐ chip as soon as the set is done
   const mA = w.querySelector('#moAlt'); if (mA) mA.onclick = () => { close(); if (o.alt && o.alt.run) o.alt.run(); };
   const m = w.querySelector('#moMain'); if (m) m.onclick = () => { close(); o.main.run(); };
   const mL = w.querySelector('#moLink'); if (mL) mL.onclick = () => { close(); o.link.run(); };
@@ -15442,3 +15465,4 @@ if (DEV) {
   const add = () => document.body.appendChild(fab); if (document.body) add(); else addEventListener('DOMContentLoaded', add);
 }
 if (DEV) window.__pbPick = (t) => testPick(t);
+if (DEV) window.__pbMoment = (o) => moment(o);
