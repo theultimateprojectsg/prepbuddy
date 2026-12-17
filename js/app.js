@@ -7434,8 +7434,8 @@ let tabNow = null;
 // 16 Dec 2026 (Alicia: "one frame for every pop-up"): every pop-up gets the same cream header band — a drawn icon,
 // the title, ✕ top right — and a cream body. Applied automatically when a pop-up opens, so new pop-ups match too.
 // Pop-ups that already have a band (step pop-ups, Add a textbook) only get the subject icon in place of the MATHS pill.
-const PBF_SKIP = ['isbn-camd', 'bkmenu', 'sc3', 'pp-card', 'mo-card', 'rp-sheet'];
-const PBF_IC = [['pin-dlg', 'lock'], ['re-dlg', 'gift'], ['tdlg', 'calendar'], ['mki', 'target'], ['stw', 'info'], ['updlg', 'star'], ['qp-dlg', 'books'], ['gd2', 'target'], ['ds', 'calendar'], ['rvs', 'brain'], ['mem', 'brain'], ['rs', 'report'], ['mg', 'target'], ['twiz', 'calendar'], ['rdlg', 'report'], ['qq', 'paper'], ['cfm2', 'flag']];
+const PBF_SKIP = ['isbn-camd', 'sc3', 'pp-card', 'mo-card', 'rp-sheet'];
+const PBF_IC = [['dkmenu', 'star'], ['bkmenu', 'books'], ['pin-dlg', 'lock'], ['re-dlg', 'gift'], ['tdlg', 'calendar'], ['mki', 'target'], ['stw', 'info'], ['updlg', 'star'], ['qp-dlg', 'books'], ['gd2', 'target'], ['ds', 'calendar'], ['rvs', 'brain'], ['mem', 'brain'], ['rs', 'report'], ['mg', 'target'], ['twiz', 'calendar'], ['rdlg', 'report'], ['qq', 'paper'], ['cfm2', 'flag']];
 function pbfSubj(dlg) {
   dlg.querySelectorAll('.un3-strip .rc-subj, .un4-strip .rc-subj, .mo-hstrip .rc-subj, .cs3 .rc-subj').forEach((p) => {
     const nm = p.textContent.trim(), name = nm.charAt(0) + nm.slice(1).toLowerCase();
@@ -8136,8 +8136,8 @@ async function renderBook(bookId) {
   // ⋯: about this book (source and licence) and removing it, out of the way of the chapters
   document.getElementById('bkmore').onclick = () => {
     const w = document.createElement('div'); w.className = 'cdlg-wrap';
-    w.innerHTML = `<div class="cdlg bkmenu" role="dialog" aria-modal="true"><button class="mo-x" id="bmx" aria-label="${PT('Close', '關閉')}">✕</button>
-      <small class="bkm-l">${PT('About this book', '關於這本書')}</small><b class="bkm-t" data-raw>${esc(book.title)}</b><p class="bkm-c">${book.library
+    w.innerHTML = `<div class="cdlg bkmenu" role="dialog" aria-modal="true" aria-label="${PT('About this book', '關於這本書')}"><button class="mo-x" id="bmx" aria-label="${PT('Close', '關閉')}">✕</button>
+      <b class="bkm-t" data-raw>${esc(book.title)}</b><p class="bkm-c">${book.library
       ? `From the PrepBuddy library · book code ${esc(book.code)}${book.credit ? `<br>Source: ${esc(book.credit)}` : ''}`
       : `Uploaded by you · ${book.pageCount} pages · chapters found from ${book.method === 'ai' ? 'the contents page and headings, checked by AI' : book.method === 'bookmarks' ? 'the book’s bookmarks' : book.method === 'headings' ? 'numbered headings' : '8-page blocks (no headings found)'}`}</p>
       <button class="bkm-rm" id="bmrm"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>${PT('Remove from my textbooks', '從我的課本移除')}</button></div>`;
@@ -8151,8 +8151,8 @@ async function renderBook(bookId) {
     const w = document.createElement('div'); w.className = 'cdlg-wrap';
     // 17 Dec 2026: the preview is the new Books card (spine, tinted tile, sticker), so they see what they'll get
     const prev = () => `<span class="dk-prev2" style="--cc:${coverColour(book)}"><span class="dk-sp"></span><span class="dk-tile" style="background:${book.cc ? `color-mix(in srgb, ${book.cc} 18%, #fff)` : subjectTint(book.subject)}">${coverIcon(book, 26, null)}</span></span>`;
-    w.innerHTML = `<div class="cdlg bkmenu dkmenu" role="dialog" aria-modal="true"><button class="mo-x" id="dkx" aria-label="${PT('Close', '關閉')}">✕</button>
-      <div class="dk-top"><span id="dkp">${prev()}</span><span class="dk-h"><small class="bkm-l">${PT('Make the cover yours', '設計你的封面')}</small><b class="bkm-t dk-t" data-raw>${esc(book.subject ? String(subj(book.subject)).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths') : shortTitle(book.title))}</b><small class="dk-bt" data-raw>${esc(coverTitleOf(book))}</small></span></div>
+    w.innerHTML = `<div class="cdlg bkmenu dkmenu" role="dialog" aria-modal="true" aria-label="${PT('Decorate my book', '裝飾我的課本')}"><button class="mo-x" id="dkx" aria-label="${PT('Close', '關閉')}">✕</button>
+      <div class="dk-top"><span id="dkp">${prev()}</span><span class="dk-h"><b class="bkm-t dk-t" data-raw>${esc(book.subject ? String(subj(book.subject)).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths') : shortTitle(book.title))}</b><small class="dk-bt" data-raw>${esc(coverTitleOf(book))}</small></span></div>
       <small class="bkm-l bkm-l2">${PT('Colour', '顏色')}</small>
       <div class="bkm-cols" role="group" aria-label="${PT('Cover colour', '封面顏色')}"><button class="bkm-col def${book.cc ? '' : ' on'}" data-cc="" style="--cc:${subjectColour(book.subject, book.title)}" aria-label="${PT('Subject colour', '科目顏色')}"></button>${COVER_COLS.map((c) => `<button class="bkm-col${book.cc === c ? ' on' : ''}" data-cc="${c}" style="--cc:${c}" aria-label="${c}"></button>`).join('')}</div>
       <small class="bkm-l bkm-l2">${PT('Sticker', '貼紙')}</small>
