@@ -13694,7 +13694,7 @@ function liftActions() {
 // one step per line (3 Dec 2026).
 function explHTML(q) {
   const t = String(q.explanation || '').trim(); if (!t) return '';
-  const lines = (x) => x.split(/\n+|(?<=[.!?])\s+(?=[A-Z0-9$£€])|(?<=\))\s+(?=[A-Z0-9$£€])/).map((y) => y.trim()).filter(Boolean);
+  const lines = (x) => (/\n/.test(x.trim()) ? x.split(/\n+/) : x.split(/(?<=[.!?])\s+(?=[A-Z0-9$£€])|(?<=\))\s+(?=[A-Z0-9$£€])/)).map((y) => y.trim()).filter(Boolean); // written one step per line: keep those lines
   const chunks = t.split(/\s*(?=\((?:[a-h]|i{1,3}|iv|v)\)\s)/).map((x) => x.trim()).filter(Boolean);
   const labelled = chunks.length > 1 && chunks.filter((c) => /^\([a-z]+\)\s/.test(c)).length >= 2;
   if (labelled) {
@@ -13771,7 +13771,7 @@ function chatOf() { S.chat = S.chat || {}; return S.chat[S.i] || (S.chat[S.i] = 
 // Tutor replies: **bold**, "- " bullets and line breaks; formulas are drawn by KaTeX afterwards.
 // 17 Dec 2026 (Alicia): maths working says what each step does, e.g. "24 × 10 = 240 (tens digit, so add a 0)".
 // The bracket shows small and grey under the sum, so the working stays easy to read. Takes escaped HTML.
-function stepWhy(h) { return String(h).replace(/^(.*[=＝].*?)\s+\(((?=[^()]*[A-Za-z\u4e00-\u9fff]{2})[^()]{4,60})\)\s*[.。]?\s*$/, (m, a, b) => /\s/.test(b) || /[\u4e00-\u9fff]/.test(b) ? `${a}<small class="swhy">(${b})</small>` : m); }
+function stepWhy(h) { return String(h).replace(/^((?:.*(?:[=＝]|→|&gt;)|Answer\s*:|答案\s*[:：]).*?)\s+\(((?=[^()]*[A-Za-z\u4e00-\u9fff]{2})[^()]{4,60})\)\s*[.。]?\s*$/, (m, a, b) => /\s/.test(b) || /[\u4e00-\u9fff]/.test(b) ? `${a}<small class="swhy">(${b})</small>` : m); }
 function tutorMd(t) {
   const lines = esc(t).split('\n').map(stepWhy);
   let html = '', list = false;
