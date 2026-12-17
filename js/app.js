@@ -10003,6 +10003,30 @@ async function fillCanDo(ids) {
     if (Object.keys(out).length) saveLocal();
   } catch (e) { /* tries again next visit */ } finally { fillCanDo.busy = false; }
 }
+// 17 Dec 2026 (Alicia picked B): badges as stitched patches, each its own shape, colour and drawn picture; locked ones grey
+const PATCH_SHAPE = {
+  circle: ['<circle cx="37" cy="37" r="34"/>', '<circle cx="37" cy="37" r="28.5"/>'],
+  shield: ['<path d="M37 3l30 12v20c0 18-13 30-30 36C20 65 7 53 7 35V15z"/>', '<path d="M37 9l24.5 10v16c0 15-10.5 25-24.5 30C23 60 12.5 50 12.5 35V19z"/>'],
+  star: ['<path d="M37 2l9.6 21.6 23.4 2.3-17.6 15.6 5.2 23L37 52.4 16.4 64.5l5.2-23L4 25.9l23.4-2.3z"/>', '<path d="M37 11.5l7.4 16.6 18 1.8-13.6 12 4 17.7L37 50.4 21.2 59.6l4-17.7-13.6-12 18-1.8z"/>'],
+  hex: ['<path d="M37 3l30 17v34L37 71 7 54V20z"/>', '<path d="M37 9.5l24.5 14v27L37 64.5l-24.5-14v-27z"/>'],
+};
+const PATCH_ICON = {
+  sprout: '<path d="M37 54V38" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M37 40c-2-8-9-12-16-11 1 8 8 12 16 11zM37 36c1-9 8-14 17-13-1 9-8 14-17 13z" fill="#fff"/>',
+  flame: '<path d="M37 18c7 8 12 13 12 21a12 12 0 0 1-24 0c0-6 3-9 6-12 0 6 2 7 4 7 0-7-1-11 2-16z" fill="#FFE08A"/><path d="M37 34c3 4 5 6 5 9a5 5 0 0 1-10 0c0-3 2-5 5-9z" fill="#fff"/>',
+  wrench: '<path d="M46 20a9 9 0 0 0-11 11L22 44a4 4 0 0 0 6 6l13-13a9 9 0 0 0 11-11l-6 5-5-1-1-5z" fill="#fff"/>',
+  check: '<path d="M26 38l8 8 15-17" stroke="#26337A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+  cap: '<path d="M37 24l20 9-20 9-20-9z" fill="#fff"/><path d="M27 38v7c6 5 14 5 20 0v-7l-10 4.5z" fill="#fff"/><path d="M55 34v10" stroke="#FFC531" stroke-width="3" stroke-linecap="round"/>',
+  target: '<circle cx="37" cy="37" r="15" fill="none" stroke="#fff" stroke-width="4"/><circle cx="37" cy="37" r="7" fill="none" stroke="#fff" stroke-width="4"/><circle cx="37" cy="37" r="2.5" fill="#fff"/>',
+  n100: '<text x="37" y="44" text-anchor="middle" font-size="21" font-weight="800" fill="#fff" font-family="Lexend, system-ui, sans-serif">100</text>',
+  n500: '<text x="37" y="44" text-anchor="middle" font-size="21" font-weight="800" fill="#fff" font-family="Lexend, system-ui, sans-serif">500</text>',
+  n7: '<path d="M37 16c6 7 10 11 10 17a10 10 0 0 1-20 0c0-5 2-8 5-10 0 5 2 6 3 6 0-6-1-9 2-13z" fill="#FFE08A"/><text x="37" y="58" text-anchor="middle" font-size="16" font-weight="800" fill="#fff" font-family="Lexend, system-ui, sans-serif">7</text>',
+};
+const PATCH = { first: ['circle', '#2EAD6B', 'sprout'], streak3: ['circle', '#F07A3A', 'flame'], q100: ['shield', '#5B8DEF', 'n100'], streak7: ['shield', '#E5534B', 'n7'],
+  fix10: ['hex', '#8A6BD8', 'wrench'], perfect: ['star', '#FFC531', 'check'], test: ['shield', '#26337A', 'cap'], goal: ['circle', '#E5534B', 'target'], q500: ['hex', '#159A9C', 'n500'] };
+function patchSVG(id, got, size = 64) {
+  const [sh, col, ic] = PATCH[id] || ['circle', '#5B8DEF', 'check'], S = PATCH_SHAPE[sh];
+  return `<svg width="${size}" height="${size}" viewBox="0 0 74 74" aria-hidden="true" focusable="false"><g fill="${got ? col : '#CDD1DC'}">${S[0]}</g><g fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 3" opacity="${got ? 0.9 : 0.8}">${S[1]}</g><g opacity="${got ? 1 : 0.55}">${got ? PATCH_ICON[ic] : PATCH_ICON[ic].replace(/#FFE08A|#FFC531|#26337A/g, '#fff')}</g></svg>`;
+}
 // 17 Dec 2026 (Alicia: "make me want to show my parents"): a certificate of the week, drawn as a picture to send or save
 function certCanvas(C) {
   const Z = (en, zh) => (LANG === 'zh' ? zh : en), W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
@@ -10822,7 +10846,7 @@ async function renderProgress(PO = {}) {
       // day won; the rest greyed, each with what to do and, where it counts up, how far along
       const SBj = stJ.badges || {}, bc = badgeCounts(), BPROG = { first: [bc.sets, 1], q100: [bc.answered, 100], streak3: [bc.streak, 3], streak7: [bc.streak, 7], fix10: [bc.fixed, 10], q500: [bc.answered, 500], test: [bc.testsPassed, 1], goal: [bc.goalWeeks, 1] };
       const bGot = BADGES.filter((x) => SBj[x.id]).sort((x, z) => SBj[z.id] - SBj[x.id]), bTodo = BADGES.filter((x) => !SBj[x.id]).sort((x, z) => { const p = (b) => (BPROG[b.id] ? BPROG[b.id][0] / BPROG[b.id][1] : 0); return p(z) - p(x); });
-      const bTile = (x, got) => { const P = BPROG[x.id]; return `<div class="pmj-bdg${got ? ' got' : ''}"><span class="pmj-bi" aria-hidden="true">${x.icon}${got ? '' : `<i>${mi('lock', 12)}</i>`}</span><b>${esc(PT(x.en, x.zh))}</b><small>${got ? (SBj[x.id] >= wk0 ? `<em>${PT('NEW', '新')}</em>` : esc(new Date(SBj[x.id]).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' }))) : esc(PT(x.den, x.dzh))}</small>${!got && P && P[1] > 1 ? `<i class="pmj-trk"><b style="width:${Math.max(4, Math.min(100, Math.round(100 * P[0] / P[1])))}%"></b></i><small class="pmj-bn">${Math.min(P[0], P[1])} / ${P[1]}</small>` : ''}</div>`; };
+      const bTile = (x, got) => { const P = BPROG[x.id]; return `<div class="pmj-bdg${got ? ' got' : ''}"><span class="pmj-bi" aria-hidden="true">${patchSVG(x.id, got, 66)}${got ? '' : `<i>${mi('lock', 12)}</i>`}</span><b>${esc(PT(x.en, x.zh))}</b><small>${got ? (SBj[x.id] >= wk0 ? `<em>${PT('NEW', '新')}</em>` : esc(new Date(SBj[x.id]).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' }))) : esc(PT(x.den, x.dzh))}</small>${!got && P && P[1] > 1 ? `<i class="pmj-trk"><b style="width:${Math.max(4, Math.min(100, Math.round(100 * P[0] / P[1])))}%"></b></i><small class="pmj-bn">${Math.min(P[0], P[1])} / ${P[1]}</small>` : ''}</div>`; };
       const jBdg = !starsOn() ? '' : pmod('🎖️', PT('My badges', '我的徽章'), `<div class="pmj-bdgs">${[...bGot.map((x) => bTile(x, true)), ...bTodo.slice(0, bGot.length % 3 ? 3 - (bGot.length % 3) : 3).map((x) => bTile(x, false))].join('')}</div>${bTodo.length > (bGot.length % 3 ? 3 - (bGot.length % 3) : 3) ? `<button class="linkbtn pmj-all" data-pmstars>${PT(`See all ${BADGES.length} badges`, `查看全部 ${BADGES.length} 個徽章`)} ›</button>` : ''}`, `<span class="pm-chip">${bGot.length} / ${BADGES.length}</span>`);
       const jShow = `<button class="pmj-show" data-pmshow><span class="pmj-cert" aria-hidden="true">${mi('trophy', 26)}</span><span><b>${PT('Show my family', '給家人看')}</b><small>${PT('Make a certificate of my week', '製作我這星期的獎狀')}</small></span><i aria-hidden="true">›</i></button>`;
       const wonN = SBK.reduce((s2, b) => s2 + teach(b).filter((x) => x.pct >= 100).length, 0);
