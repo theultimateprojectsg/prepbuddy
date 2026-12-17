@@ -3851,7 +3851,7 @@ async function lastLookInput(D) {
     said: choiceType(q) ? m.ansText || '' : (Array.isArray(m.ans) ? m.ans.filter(Boolean).join(' / ') : '').slice(0, 400), n: m.n || 1 }));
   const ins = local.insights && local.insights.lang === LANG ? local.insights.list || [] : [];
   const mixups = ins.filter((m) => (m.ids || []).some((id) => keys.has(String(id).split(':').slice(0, 2).join(':')))).map((m) => ({ title: m.title, detail: m.detail }));
-  const sig = 'v2|' + [...items.map((x) => `${x.id}.${x.n}`), ...mixups.map((m) => m.title)].sort().join('|');
+  const sig = 'v3|' + [...items.map((x) => `${x.id}.${x.n}`), ...mixups.map((m) => m.title)].sort().join('|');
   return { items, mixups, sig, top };
 }
 async function prepareLastLook(id, D) {
@@ -3871,8 +3871,10 @@ async function openExamSheet(id) {
   const Z = (en, zh) => (LANG === 'zh' ? zh : en), left = testLeft(D.p.x), book = D.book, td = new Date(testDay(D.p.x));
   const sec = (ic, h, body, side = '') => body ? `<section class="xs2-card"><div class="xs2-h">${mi(ic, 18)}<b>${h}</b>${side ? `<small>${side}</small>` : ''}</div>${body}</section>` : '';
   // a worked example: one step per line (older write-ups were one string: split at full stops / semicolons, never inside a sum)
-  const work = (x) => { const lines = (Array.isArray(x) ? x : String(x || '').split(/(?<=[.;。；])\s+(?=\S)/)).map((l) => String(l).trim().replace(/[.;。；]$/, '')).filter(Boolean);
-    return lines.length ? `<div class="xs2-work" data-raw>${lines.map((l, i) => `<span${i === 0 && lines.length > 2 ? ' class="xs2-w1"' : ''}>${esc(l)}</span>`).join('')}</div>` : ''; };
+  // each step can carry a small "(what this step does)" for younger children
+  const work = (x) => { const lines = (Array.isArray(x) ? x : String(x || '').split(/(?<=[.;。；])\s+(?=\S)/)).map((l) => (l && typeof l === 'object' ? l : { line: l, why: '' }))
+      .map((l) => ({ line: String(l.line || '').trim().replace(/[.;。；]$/, ''), why: String(l.why || '').trim().replace(/^\(|\)$/g, '') })).filter((l) => l.line);
+    return lines.length ? `<div class="xs2-work" data-raw>${lines.map((l, i) => `<span${i === 0 && lines.length > 2 && !l.why ? ' class="xs2-w1"' : ''}>${esc(l.line)}${l.why ? `<small>(${esc(l.why)})</small>` : ''}</span>`).join('')}</div>` : ''; };
   const sk = D.subj === 'gs' ? 'sci' : D.subj, how = XS_HOW[sk];
   const tips = [...D.tips, ...(how && D.tips.length < 3 ? [{ t: Z(how[0], how[1]) }] : []), { t: Z('Stuck? Skip it and come back. Never leave a blank.', '卡住？先跳過，最後再做，不要留空。') }].slice(0, 3);
   const box = document.createElement('div'); box.className = 'cdlg-wrap';
