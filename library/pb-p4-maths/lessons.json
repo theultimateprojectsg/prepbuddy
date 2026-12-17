@@ -10,7 +10,7 @@
      "24 × 10 = 240"
     ],
     "explain": "To multiply by a **2-digit number**, split it into its **ones** and **tens**. Multiply by the ones first, then multiply by the tens (the tens part is worth 10 times more), and then **add** the two results together.",
-    "example": "24 × 18\nStep 1: 24 × 8 = 192\nStep 2: 24 × 10 = 240\nStep 3: 192 + 240 = 432\nSo 24 × 18 = 432.",
+    "example": "24 × 18\n24 × 8 = 192 (multiply by the ones digit)\n24 × 10 = 240 (tens digit, so add a 0)\n192 + 240 = 432 (add the two rows)\nSo 24 × 18 = 432.",
     "check": {
      "question": "What is 13 × 10?",
      "options": [
@@ -44,7 +44,7 @@
      "252 + 720"
     ],
     "explain": "In **column form**, write the numbers one above the other, with the ones under the ones. Each row is one part of the split. The **carry** is the small ten you move to the next column; add it after you multiply, not before.",
-    "example": "36 × 27\n36 × 7 = 252 (6 × 7 = 42, write 2, carry 4; 3 × 7 = 21, add the carried 4 to get 25)\n36 × 20 = 720\n252 + 720 = 972\nSo 36 × 27 = 972.",
+    "example": "36 × 27\n6 × 7 = 42 (ones first: write 2, carry 4)\n3 × 7 = 21, 21 + 4 = 25 (then the tens, add the carried 4)\n36 × 7 = 252 (first row)\n36 × 20 = 720 (tens digit, so add a 0)\n252 + 720 = 972 (add the two rows)",
     "check": {
      "question": "In 36 × 7, what is 6 × 7?",
      "options": [
@@ -78,7 +78,7 @@
      "860 + 6450"
     ],
     "explain": "The same method works for a **3-digit number**. Multiply it by the ones digit, then by the tens digit (with the zero at the end), and add the two rows. A 0 in the middle of the 2-digit number, such as 25, still needs its own row.",
-    "example": "215 × 34\n215 × 4 = 860\n215 × 30 = 6450\n860 + 6450 = 7310\nSo 215 × 34 = 7310.",
+    "example": "215 × 34\n215 × 4 = 860 (multiply by the ones digit)\n215 × 30 = 6450 (tens digit, so add a 0)\n860 + 6450 = 7310 (add the two rows)\nSo 215 × 34 = 7310.",
     "check": {
      "question": "What is 124 × 10?",
      "options": [
@@ -112,7 +112,7 @@
      "2040 + 8160"
     ],
     "explain": "When the number has a **0** in it, do not skip a row or a column. Work out each row carefully and add the two rows at the end.",
-    "example": "408 × 25\n408 × 5 = 2040\n408 × 20 = 8160\n2040 + 8160 = 10 200\nSo 408 × 25 = 10 200.",
+    "example": "408 × 25\n408 × 5 = 2040 (multiply by the ones digit)\n408 × 20 = 8160 (tens digit, so add a 0)\n2040 + 8160 = 10 200 (add the two rows)\nSo 408 × 25 = 10 200.",
     "check": {
      "question": "What is 2 × 5?",
      "options": [
@@ -180,7 +180,7 @@
      "1488"
     ],
     "explain": "To **estimate**, round each number to the nearest ten, then multiply. If your exact answer is close to the estimate, it probably makes sense. If you get a number far away, check your working again.",
-    "example": "48 × 31\nRound: 50 × 30 = 1500\nExact: 48 × 31 = 1488, which is close to 1500, so it makes sense.",
+    "example": "48 × 31\n50 × 30 = 1500 (round each number to the nearest ten)\n48 × 31 = 1488 (the exact answer)\n1488 is close to 1500, so it makes sense.",
     "check": {
      "question": "Which estimate is best for 19 × 42?",
      "options": [
@@ -265,7 +265,7 @@
      "R is remainder"
     ],
     "explain": "Sometimes the divisor does not fit exactly, so something is left over. This is the **remainder**, and we write it with R. The remainder must always be smaller than the divisor.",
-    "example": "50 ÷ 12:\n- 12 × 4 = 48\n- 50 − 48 = 2\n- So 50 ÷ 12 = 4 R 2",
+    "example": "50 ÷ 12\n12 × 4 = 48 (the biggest multiple of 12 under 50)\n50 − 48 = 2 (what is left over)\nSo 50 ÷ 12 = 4 R 2.",
     "check": {
      "question": "What is 50 ÷ 12?",
      "options": [
@@ -299,7 +299,7 @@
      "84 ÷ 20 ≈ 4"
     ],
     "explain": "To divide by a 2-digit number, first **estimate** by rounding the divisor. Then try the multiplication table of the exact divisor to find the quotient. For 84 ÷ 21, round 21 to 20, and 84 ÷ 20 is about 4.",
-    "example": "84 ÷ 21:\n- Round 21 to 20\n- 84 ÷ 20 is about 4\n- Try 21 × 4 = 84\n- So 84 ÷ 21 = 4",
+    "example": "84 ÷ 21\n21 → 20 (round the divisor to an easy number)\n84 ÷ 20 ≈ 4 (a rough guess)\n21 × 4 = 84 (check the guess with the real number)\nSo 84 ÷ 21 = 4.",
     "check": {
      "question": "Which is a good first estimate for 75 ÷ 18?",
      "options": [
@@ -333,7 +333,7 @@
      "108 ÷ 18 = 6"
     ],
     "explain": "When the dividend has 3 digits, work in steps. Divide the first two digits, subtract, then **bring down** the next digit and divide again. Write each digit of the answer above the matching digit of the dividend.",
-    "example": "468 ÷ 18:\n- 46 ÷ 18 = 2 (18 × 2 = 36), write 2 in the tens\n- 46 − 36 = 10, bring down the 8 to make 108\n- 108 ÷ 18 = 6, write 6 in the ones\n- 108 − 108 = 0\n- So 468 ÷ 18 = 26",
+    "example": "468 ÷ 18\n46 ÷ 18 = 2, 18 × 2 = 36 (divide the first two digits; write 2 in the tens)\n46 − 36 = 10 (find what is left)\n108 ÷ 18 = 6 (bring down the 8 to make 108; write 6 in the ones)\n108 − 108 = 0 (nothing left over)\nSo 468 ÷ 18 = 26.",
     "check": {
      "question": "In 468 ÷ 18, what is the first number you divide?",
      "options": [
@@ -367,7 +367,7 @@
      "245 ÷ 32 = 7 R 21"
     ],
     "explain": "If the first two digits are smaller than the divisor, you cannot divide them yet. Use all three digits instead. There is then no tens digit in the quotient.",
-    "example": "245 ÷ 32:\n- 24 is smaller than 32, so use all of 245\n- 32 × 7 = 224, and 32 × 8 = 256 is too big\n- 245 − 224 = 21\n- So 245 ÷ 32 = 7 R 21",
+    "example": "245 ÷ 32\n24 is smaller than 32, so use all of 245 (we need 3 digits)\n32 × 7 = 224 (32 × 8 = 256 is too big)\n245 − 224 = 21 (what is left over)\nSo 245 ÷ 32 = 7 R 21.",
     "check": {
      "question": "Why do we use all three digits in 245 ÷ 32?",
      "options": [
@@ -401,7 +401,7 @@
      "quotient × divisor + remainder"
     ],
     "explain": "You can check any division by multiplying. Multiply the quotient by the divisor, then add the remainder. The answer should match the dividend.",
-    "example": "Check 245 ÷ 32 = 7 R 21:\n- 7 × 32 = 224\n- 224 + 21 = 245 ✓",
+    "example": "Check 245 ÷ 32 = 7 R 21\n7 × 32 = 224 (quotient × divisor)\n224 + 21 = 245 (add the remainder) ✓\nWe got back 245, so the division is right.",
     "check": {
      "question": "Which calculation checks 50 ÷ 12 = 4 R 2?",
      "options": [
@@ -452,7 +452,7 @@
      "No remainder"
     ],
     "explain": "A number is **divisible** by another number if the division has **no remainder**. 72 shared among 3 gives 24 each with nothing left, so 72 is divisible by 3. 50 shared among 3 leaves 2 left over, so 50 is not divisible by 3.",
-    "example": "Is 72 divisible by 3?\n72 ÷ 3 = 24, with no remainder.\nSo yes, 72 is divisible by 3.",
+    "example": "Is 72 divisible by 3?\n72 ÷ 3 = 24 (no remainder)\nSo yes, 72 is divisible by 3.",
     "check": {
      "question": "Is 50 divisible by 3?",
      "options": [
@@ -588,7 +588,7 @@
      "13 is not divisible by 3"
     ],
     "explain": "For **3**, you cannot just look at the ones digit. You must **add all the digits** (the **sum of the digits**). If the sum is divisible by 3, the number is divisible by 3. 13 ends in 3 but is not divisible by 3, so the ones digit does not help.",
-    "example": "Is 418 divisible by 3?\n4 + 1 + 8 = 13\n13 is not divisible by 3.\nSo 418 is not divisible by 3.",
+    "example": "Is 418 divisible by 3?\n4 + 1 + 8 = 13 (add the digits)\n13 is not in the 3 times table (so it is not divisible by 3)\nSo 418 is not divisible by 3.",
     "check": {
      "question": "Is 5121 divisible by 3?",
      "options": [
@@ -622,7 +622,7 @@
      "690 is divisible by 2, 3, 5, 10"
     ],
     "explain": "To check a number for several divisors, use each test in turn. Look at the **ones digit** for 2, 5 and 10, then add the digits for 3. If all tests pass, the number is divisible by all of them.",
-    "example": "Is 690 divisible by 2, 3, 5 and 10?\nEnds in 0, so divisible by 2, 5 and 10.\n6 + 9 + 0 = 15, and 15 is divisible by 3, so divisible by 3.\nSo 690 is divisible by all four.",
+    "example": "Is 690 divisible by 2, 3, 5 and 10?\n690 ends in 0 (so it is divisible by 2, 5 and 10)\n6 + 9 + 0 = 15 (add the digits)\n15 ÷ 3 = 5 (15 is divisible by 3, so 690 is too)\nSo 690 is divisible by all four.",
     "check": {
      "question": "Is 480 divisible by 3?",
      "options": [

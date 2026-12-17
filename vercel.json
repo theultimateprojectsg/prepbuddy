@@ -6,6 +6,10 @@
   },
   "rewrites": [
     {
+      "source": "/api/restep",
+      "destination": "/api/study?fn=restep"
+    },
+    {
       "source": "/api/lastlook",
       "destination": "/api/study?fn=lastlook"
     },

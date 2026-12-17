@@ -395,6 +395,30 @@ function renderStem0(stem, cls = 'stem') {
 // Each book's subject (grouped: two maths books are one subject), kept in memory for the progress tracker.
 const BOOK_SUBJ = {};
 async function getBooks() { const bs = await store.get('books', []); bs.forEach((b) => { BOOK_SUBJ[b.id] = PG.subjectKey(b.subject, b.id); const k = bookSubjKey(b); if (k === 'fre' || k === 'jpn') EXTRA_SUBJ.add(k); }); if (!libSynced && bs.some((b) => b.library)) { libSynced = true; setTimeout(() => refreshLibBooks().catch(() => {}), 2500); } return bs; }
+// 17 Dec 2026 (Alicia: "rewrite everything"): explanations of maths questions made on this device are rewritten once
+// in the maths working style (each step with "(what it does)"), quietly in the background, 20 at a time.
+async function restepMaths() {
+  if (restepMaths.busy || !navigator.onLine) return; restepMaths.busy = true;
+  try {
+    const done = (local.restep = local.restep || {});
+    const noted = (t) => String(t).split('\n').some((l) => stepWhy(esc(l)) !== esc(l));
+    for (const b of await getBooks()) {
+      if (kindOfBook(b) !== 'maths' || done[b.id]) continue;
+      for (const u of b.units || []) {
+        const qs = await store.get(`qs:${b.id}:${u.id}`, []);
+        const todo = qs.filter((q) => q.explanation && /[=＝]/.test(q.explanation) && !noted(q.explanation));
+        for (let i = 0; i < todo.length; i += 20) {
+          const part = todo.slice(i, i + 20);
+          const r = await api('restep', { items: part.map((q) => ({ id: q.id, q: [q.stem, ...(q.parts || []).map((x) => x.prompt)].filter(Boolean).join('\n'), answer: choiceType(q) ? (q.options || [])['ABCD'.indexOf(q.correct_option)] || '' : (q.parts || []).map((x) => (x.mark_scheme || []).join('; ')).join(' / '), explanation: q.explanation })), lang: LANG === 'zh' ? 'zh' : LANG });
+          const out = (r && r.out) || {}; if (!Object.keys(out).length) continue;
+          const cur = await store.get(`qs:${b.id}:${u.id}`, []);
+          await store.set(`qs:${b.id}:${u.id}`, cur.map((q) => (out[q.id] ? { ...q, explanation: out[q.id] } : q)));
+        }
+      }
+      done[b.id] = Date.now(); saveLocal();
+    }
+  } catch (e) { /* tries again next time the app opens */ } finally { restepMaths.busy = false; }
+}
 // Library books we update (e.g. PrepBuddy starter books) carry "rev" in the catalog: a newer rev re-downloads the chapter
 // texts and chapter list on this device, keeping the student's questions and progress.
 let libSynced = false;
@@ -3203,11 +3227,12 @@ function getLesson(book, unit, fresh) {
       if (lib && Array.isArray(lib.steps) && lib.steps.length && (lib.v || 0) >= 6) { // the book's own lesson (newer than this device's copy wins)
         if (!have || have.from !== 'library' || (have.at || 0) < (lib.at || 0)) await store.set(key, lib);
         return lib; } }
-    if (!fresh) { if (have && Array.isArray(have.steps) && have.steps.length && have.v >= 6 && (have.lang === lg || (!have.lang && lg !== 'fr' && lg !== 'ja'))) return have; }
+    const lv = kindOfBook(book) === 'maths' ? 7 : 6; // v7 (17 Dec 2026): maths working says what each step does
+    if (!fresh) { if (have && Array.isArray(have.steps) && have.steps.length && have.v >= lv && (have.lang === lg || (!have.lang && lg !== 'fr' && lg !== 'ja'))) return have; }
     if (!text) throw new Error('This chapter’s text is missing on this device.');
     const l = await api('learn', { title: unit.title, text, kind: kindOfBook(book), lang: lg });
     if (!l || !Array.isArray(l.steps) || !l.steps.length) throw new Error('Buddy couldn’t put this lesson together. Please try again.');
-    delete l.usage; l.at = Date.now(); l.v = 6; l.lang = lg; // v5 (16 Nov): teach content not the page; native-teacher review for French/Japanese
+    delete l.usage; l.at = Date.now(); l.v = lv; l.lang = lg; // v5 (16 Nov): teach content not the page; native-teacher review for French/Japanese
     await store.set(key, l);
     return l;
   })();
@@ -5062,6 +5087,7 @@ ${nxt}
     if (k === 'prac') return startUnits(book, units, sessionSize());
     if (k === 'weak') { const w = t.chs.slice().sort((a, z) => a.pct - z.pct).slice(0, 2).map((c) => c.unit); if (w.length) startUnits(book, w, sessionSize()); } }));
   document.querySelectorAll('[data-xsheet]').forEach((b) => (b.onclick = () => openExamSheet(b.dataset.xsheet)));
+  if (!restepMaths.started) { restepMaths.started = true; setTimeout(() => restepMaths().catch(() => {}), 20000); }
   // Last look is written ahead (a test 0–3 days away), so it's there on the bus even without a signal
   const pl = (prepareLastLook.did = prepareLastLook.did || new Set());
   document.querySelectorAll('[data-xsheet]').forEach((b) => { const x = schoolTests().find((t) => t.id === b.dataset.xsheet), l = x ? testLeft(x) : 99;
@@ -8175,11 +8201,12 @@ function getNotes(book, unit, fresh) {
     // Notes saved before a chapter's language was recognised (French, Japanese) are written again in that language.
     // 7 Dec 2026 (v3): notes have a Remember box and step flows; older saved notes are written again once, and kept if that fails
     const have = await store.get(key, null), ok = have && Array.isArray(have.sections) && ((have.lang === lg && (have.v >= 2 || (lg !== 'fr' && lg !== 'ja'))) || (!have.lang && lg !== 'fr' && lg !== 'ja'));
-    if (!fresh && ok && have.v >= 4) return have;
+    const nv = kindOfBook(book) === 'maths' ? 5 : 4; // v5 (17 Dec 2026): maths steps say what they do
+    if (!fresh && ok && have.v >= nv) return have;
     if (!text) { if (ok) return have; throw new Error('This chapter’s text is missing on this device.'); }
     let n; try { n = await api('notes', { title: unit.title, text, kind: kindOfBook(book), lang: lg }); } catch (e) { if (ok && !fresh) return have; throw e; }
     delete n.usage;
-    n.at = Date.now(); n.lang = lg; n.v = 4; // v2: classroom style for French/Japanese; v3: remember + steps; v4 (16 Dec 2026): short rules + example pairs
+    n.at = Date.now(); n.lang = lg; n.v = nv; // v2: classroom style for French/Japanese; v3: remember + steps; v4 (16 Dec 2026): short rules + example pairs
     await store.set(key, n);
     return n;
   })();
@@ -13679,7 +13706,9 @@ function explHTML(q) {
     }).join('')}</ol>`;
   }
   const ls = lines(t);
-  return ls.length > 1 ? `<ol class="expl-steps">${ls.map((l) => `<li>${stepWhy(esc(l))}</li>`).join('')}</ol>` : `<p class="expl">${esc(t)}</p>`;
+  // a first line that is just the sum being worked out ("36 × 27") is its title, not step 1
+  const sum = ls.length > 2 && !/[=＝]/.test(ls[0]) && /\d\s*[×÷+−\-]\s*\d/.test(ls[0]) && ls[0].length < 40 ? ls.shift() : '';
+  return ls.length > 1 ? `${sum ? `<b class="expl-sum">${esc(sum)}</b>` : ''}<ol class="expl-steps">${ls.map((l) => `<li><span>${stepWhy(esc(l))}</span></li>`).join('')}</ol>` : `<p class="expl">${esc(t)}</p>`;
 }
 // 11 Dec 2026 (Philip): a wrong quick check in a lesson: Buddy teaches the step another way, then asks one more check
 const lessonWrong = (q) => S && S.mode === 'lesson' && !q.retry && S.answers[S.i] !== undefined && S.answers[S.i] !== q.correct_option;
@@ -14695,7 +14724,7 @@ function renderSummary() {
           if (h) lines.push(`<div class="rfx-p">${h}</div>`);
         });
       }
-      if (q.explanation) lines.push(`<div class="rfx-why2"><span class="rfx-bulb" aria-hidden="true">💡</span><span data-keep>${esc(plain(q.explanation))}</span></div>`);
+      if (q.explanation) lines.push(`<div class="rfx-why2"><span class="rfx-bulb" aria-hidden="true">💡</span><span data-keep>${String(q.explanation).split(/\n+/).map((l) => plain(l)).filter(Boolean).map((l) => `<span class="rfx-ln">${stepWhy(esc(l))}</span>`).join('')}</span></div>`); // one step per line (17 Dec 2026)
       if (lines.length) fix = `<div class="rfix">${lines.join('')}</div>`;
     }
     const tog = full && fix ? ` rtog" role="button" tabindex="0" aria-expanded="false` : '';
