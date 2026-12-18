@@ -76,6 +76,7 @@ const starterItems = (e) => (e.kind === 'language' && (e.lang || 'en') === 'en' 
 const okQ = (q) => q && (q.type === 'mcq' ? Array.isArray(q.options) && q.options.length === 4 && 'ABCD'.includes(q.correct_option || '?')
   : Array.isArray(q.parts) && q.parts.length > 0 && q.parts.every((p) => p && p.prompt && Array.isArray(p.mark_scheme) && p.marks > 0));
 const newUse = () => ({ calls: 0, input: 0, output: 0, cache_write: 0, cache_read: 0, usd: 0 });
+const USE_KEYS = ['calls', 'input', 'output', 'cache_write', 'cache_read', 'usd'];
 // Vercel keeps the function running after the reply for work handed to waitUntil (up to maxDuration).
 function later(p) {
   const ctx = globalThis[Symbol.for('@vercel/request-context')];
@@ -95,7 +96,7 @@ async function jobChapter(job, book, unit, existingStems) {
   const save = (st) => pilot.writeFile(jobPath(job, unit.id), { id: unit.id, title: unit.title, t: Date.now(), ...st }, `Job ${job}: ${unit.id} ${st.state}`).catch(() => {});
   const use = newUse(), why = {}, errs = [];
   const W = (p) => { const k = String((p || [])[0] || 'other').replace(/^checker chose.*/, 'checker got a different answer').replace(/^checker notes:.*/, 'other'); why[k] = (why[k] || 0) + 1; };
-  const add = (u) => { if (u) for (const k of Object.keys(use)) use[k] += u[k] || 0; };
+  const add = (u) => { if (u) for (const k of USE_KEYS) use[k] += u[k] || 0; };
   try {
     let text = await ghFile(`library/${book.id}/${unit.id}.txt`).catch(() => '');
     text = text.slice(0, 80000);
@@ -103,7 +104,11 @@ async function jobChapter(job, book, unit, existingStems) {
     const G = require('./generate').run, V = require('./verify').run;
     const items = Array.isArray(unit.mix) && unit.mix.length >= 4 ? unit.mix.slice(0, 8) : starterItems(book);
     const base = { title: unit.title, text, kind: book.kind, bookLevel: book.level || '', lang: book.lang || 'en', avoid: existingStems.slice(-30) };
-    const write = async (its) => { const u = newUse(); try { return (await G({ ...base, items: its }, u)).questions || []; } finally { add(u); } };
+    // a reply with no usable questions counts as a failure (so it is retried), and says why
+    const write = async (its) => { const u = newUse(); try { const r = await G({ ...base, items: its }, u); const qs = r.questions || [];
+      if (!qs.length) { const sh = r.short || {}; throw new Error(`Buddy wrote no usable questions (${sh.wrote || 0} written, reply ended: ${sh.stop || u.stop || 'unknown'})`); }
+      if (r.short) errs.push(`asked for ${r.short.asked}, ${r.short.usable} usable (reply ended: ${r.short.stop || 'unknown'})`);
+      return qs; } finally { add(u); } };
     await save({ state: 'writing', n: items.length });
     let got = null;
     try { got = await write(items); } catch (e) { errs.push(String(e.message).slice(0, 200)); }
