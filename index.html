@@ -8224,6 +8224,10 @@ button.tcx-pl-done{width:100%;text-align:left;font:inherit;cursor:pointer;margin
 .tcx-pl-rows[hidden]{display:none!important}
 .tcx-pl-rows{margin-bottom:14px}button.tcx-pl-done{margin-bottom:14px}.tcx-pl-tg[aria-expanded="true"]{margin-bottom:10px}
 .tcx-chip.tc10-em small{white-space:nowrap;font-size:11.5px;letter-spacing:-.1px}
+
+/* 18 Dec 2026 (Philip): the Ask Buddy button can be dragged; it glides to the nearer side when let go */
+.helper-fab{transition:left .2s ease,top .2s ease,translate .25s ease}
+.helper-fab.dragging{transition:none;transform:scale(1.08);box-shadow:0 12px 30px rgba(20,30,80,.35);cursor:grabbing}
 </style>
 </head>
 <body>

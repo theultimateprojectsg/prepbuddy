@@ -3699,6 +3699,7 @@ function helperWanted() {
 // Phones: the floating Buddy sits just above any bar stuck to the bottom (the book page's Start bar), never on top of it.
 let fabRO = null;
 function fabLift(fab) {
+  if (fabPlace(fab)) return; // moved by the child: stays where they put it
   const bar = matchMedia('(max-width:1023.98px)').matches && $app.querySelector('.sheet.sticky');
   if (fabRO) { fabRO.disconnect(); fabRO = null; }
   if (!bar) { fab.style.bottom = ''; return; }
@@ -3715,8 +3716,9 @@ function helperSync() {
     fab.id = 'helperFab'; fab.className = 'helper-fab';
     fab.setAttribute('aria-label', LANG === 'zh' ? '問 PrepBuddy' : 'Ask PrepBuddy');
     fab.innerHTML = `${buddySVG('happy', 40)}<span>${LANG === 'zh' ? '問我' : 'Ask me'}</span>`;
-    fab.onclick = () => (helper.open ? helperClose() : helperOpen());
+    fab.onclick = () => { if (fab.dataset.dragged) { delete fab.dataset.dragged; return; } helper.open ? helperClose() : helperOpen(); };
     document.body.appendChild(fab);
+    fabDraggable(fab);
   }
   if (fab.parentElement !== document.body) { document.body.appendChild(fab); fab.classList.remove('inhead'); fab.style.marginLeft = ''; }
   fabLift(fab);
@@ -15727,3 +15729,36 @@ function barBud(pct) {
 if (DEV) window.__pbBarBud = (p) => barBud(p);
 
 const wkDay = (t) => new Date(t).toLocaleDateString(LOCALE(), { weekday: 'long' });
+
+// 18 Dec 2026 (Philip): the Ask Buddy button can be dragged anywhere up or down either side; it snaps to the nearer
+// side and is remembered on this device. A tap still opens Buddy; only a real drag (more than 8px) moves it.
+function fabPlace(fab) {
+  const P = local.fabPos; if (!P || !fab) return false;
+  const w = fab.offsetWidth || 50, h = fab.offsetHeight || 50, vw = innerWidth, vh = innerHeight;
+  const nav = document.querySelector('.tabbar, nav.tabs, .bottomnav'), navH = nav && nav.getBoundingClientRect().height < vh / 3 ? nav.getBoundingClientRect().height : 64;
+  const top = Math.max(70, Math.min(vh - navH - h - 8, Math.round(P.y * vh)));
+  Object.assign(fab.style, { left: P.side === 'l' ? '12px' : `${vw - w - 12}px`, top: `${top}px`, right: 'auto', bottom: 'auto', translate: 'none' });
+  return true;
+}
+function fabDraggable(fab) {
+  fab.style.touchAction = 'none';
+  let st = null;
+  fab.addEventListener('pointerdown', (e) => { const r = fab.getBoundingClientRect(); st = { x: e.clientX, y: e.clientY, dx: e.clientX - r.left, dy: e.clientY - r.top, moving: false, id: e.pointerId }; try { fab.setPointerCapture(e.pointerId); } catch (er) {} }); // follow the finger even when it leaves the button
+  fab.addEventListener('pointermove', (e) => {
+    if (!st || e.pointerId !== st.id) return;
+    if (!st.moving && Math.hypot(e.clientX - st.x, e.clientY - st.y) < 8) return;
+    if (!st.moving) { st.moving = true; fab.classList.add('dragging'); }
+    Object.assign(fab.style, { left: `${e.clientX - st.dx}px`, top: `${e.clientY - st.dy}px`, right: 'auto', bottom: 'auto', translate: 'none' });
+  });
+  const end = (e) => {
+    if (!st) return; const was = st.moving; st = null; fab.classList.remove('dragging');
+    if (!was) return;
+    fab.dataset.dragged = '1'; setTimeout(() => { delete fab.dataset.dragged; }, 400); // the click that follows a drag doesn't open Buddy
+    const r = fab.getBoundingClientRect();
+    local.fabPos = { side: r.left + r.width / 2 < innerWidth / 2 ? 'l' : 'r', y: Math.max(0, Math.min(1, r.top / innerHeight)) }; saveLocal();
+    fabPlace(fab);
+  };
+  fab.addEventListener('pointerup', end); fab.addEventListener('pointercancel', end);
+  addEventListener('resize', () => fabPlace(fab));
+  fabPlace(fab);
+}
