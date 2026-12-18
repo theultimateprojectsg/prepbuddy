@@ -26,7 +26,7 @@ function verdict(q, check, problems, fig, adult) {
 async function batch(body, usage) {
   const qs = body.questions.slice(0, 10), block = sectionBlock(body.title, body.text);
   const adult = isAdult(body.bookLevel) && !body.learner;
-  const existing = (Array.isArray(body.existing) ? body.existing : []).slice(-40).map((x) => String(x).slice(0, 240));
+  const existing = (Array.isArray(body.existing) ? body.existing : []).slice(-200).map((x) => String(x).slice(0, 260)); // the chapter's whole history
   const reader = adult ? '\n\nREADER: these questions are for an ADULT learner (professional / own study), not a school student: judge them as a professional exam would. Ignore phone and school-grade concerns.' : '';
   const res = qs.map((q, i) => ({ q, n: i + 1, problems: q && typeof q === 'object' && !q.figure ? formatProblems(q, body.text) : ['not checkable here'] }));
   const live = res.filter((r) => !r.problems.length);
