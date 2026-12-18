@@ -3230,51 +3230,111 @@ function runDictation(L) {
   // missed items first (they're "due"), then the rest in the list's order, like a real 默書
   const order = L.items.map((_, i) => i);
   const due = order.filter((i) => L.res[i] && L.res[i].due);
-  const R = { mode: local.dictMode || 'paper', order: [...due, ...order.filter((i) => !due.includes(i))], k: 0, shown: false, typed: '', marks: {}, onlyMissed: false };
+  // 18 Dec 2026 (Philip): three ways to answer. Paper: Buddy reads every word, then the child snaps the paper for Buddy to mark
+  // (or marks it themselves). On screen: they write each word with a finger and Buddy marks them all at the end. Type: checked as they go.
+  const M0 = local.dictMode === 'type' || local.dictMode === 'screen' ? local.dictMode : 'paper';
+  const R = { mode: M0, order: [...due, ...order.filter((i) => !due.includes(i))], k: 0, shown: false, typed: '', marks: {}, ink: {}, rev: null };
   const finish = () => {
     const n = Object.keys(R.marks).length, g = Object.values(R.marks).filter(Boolean).length;
     L.runs = [...(L.runs || []), { t: Date.now(), n, g }].slice(-20); saveLocal();
-    const won = n && g / n >= STAR_PASS / 100 ? (() => { const a = addStars(1, 'dictation'); const b = g === n && n >= 3 && R.mode !== 'paper' ? addStars(1, 'dictation-perfect') : 0; return a + b ? { n: a + b, lines: [[DT('Finished a dictation', '完成默書'), a], ...(b ? [[DT('Every word right!', '全部正確！'), b]] : [])].filter((x) => x[1]), badges: checkBadges({}), capped: false } : null; })() : null;
+    const won = n && g / n >= STAR_PASS / 100 ? (() => { const a = addStars(1, 'dictation'); const b = g === n && n >= 3 && R.checked ? addStars(1, 'dictation-perfect') : 0; return a + b ? { n: a + b, lines: [[DT('Finished a dictation', '完成默書'), a], ...(b ? [[DT('Every word right!', '全部正確！'), b]] : [])].filter((x) => x[1]), badges: checkBadges({}), capped: false } : null; })() : null;
     const miss = Object.entries(R.marks).filter(([, ok]) => !ok).map(([i]) => L.items[i]);
     $app.innerHTML = `
     <div class="topbar"><button class="backbtn" id="back">${ICON.back}<span>${DT('Dictation', '默書')}</span></button></div>
     <main class="pad stack g18 dictpage" data-view="dictation" data-raw style="flex:1;align-items:stretch">
       <section class="dl-done">${buddySVG(g === n ? 'happy' : 'think', 72)}<b class="dl-score">${g} / ${n}</b><span>${g === n ? DT('Every word right. Brilliant!', '全部正確，好叻！') : DT('Good effort! Practise the ones you missed.', '做得好！再練習寫錯的詞語。')}</span></section>
       ${miss.length ? `<section class="card stack g10" style="padding:16px"><b>${DT('To practise again', '要再練習')}</b><div class="dl-miss-list">${miss.map((t) => `<span>${esc(t)}</span>`).join('')}</div>
-        <button class="btn" id="again">${DT(`Practise these ${miss.length} again`, `再練習這 ${miss.length} 個`)}</button></section>` : ''}
+        <button class="dc-go" id="again">${DT(`Practise these ${miss.length} again`, `再練習這 ${miss.length} 個`)} →</button></section>` : ''}
       <button class="btn ghost" id="fin">${DT('Done', '完成')}</button>
     </main>`;
     document.getElementById('back').onclick = document.getElementById('fin').onclick = () => go({ name: 'dictation' });
-    const a = document.getElementById('again'); if (a) a.onclick = () => { R.order = Object.entries(R.marks).filter(([, ok]) => !ok).map(([i]) => +i); R.k = 0; R.marks = {}; R.shown = false; R.typed = ''; draw(); };
+    const a = document.getElementById('again'); if (a) a.onclick = () => { R.order = Object.entries(R.marks).filter(([, ok]) => !ok).map(([i]) => +i); R.k = 0; R.marks = {}; R.ink = {}; R.rev = null; R.shown = false; R.typed = ''; draw(); setTimeout(() => sayItem(L.items[R.order[0]], L.lang, false, true), 500); };
     if (won && starsOn()) setTimeout(() => celebrate(won), 400);
   };
-  const mark = (ok) => {
-    const i = R.order[R.k], r = L.res[i] || (L.res[i] = { n: 0, wrong: 0 });
-    r.n++; if (!ok) r.wrong++; r.due = !ok; r.last = Date.now();
-    R.marks[i] = ok; saveLocal();
+  const record = (i, ok) => { const r = L.res[i] || (L.res[i] = { n: 0, wrong: 0 }); r.n++; if (!ok) r.wrong++; r.due = !ok; r.last = Date.now(); R.marks[i] = ok; };
+  const mark = (ok) => { // type mode: one word at a time
+    record(R.order[R.k], ok); saveLocal();
     R.k++; R.shown = false; R.typed = '';
-    if (R.k >= R.order.length) return finish();
+    if (R.k >= R.order.length) { R.checked = true; return finish(); }
     draw(); setTimeout(() => sayItem(L.items[R.order[R.k]], L.lang, false, true), 350);
   };
+  const nextWord = () => { // paper / screen: on to the next word, marking comes at the end
+    if (R.mode === 'screen') R.ink[R.order[R.k]] = padImage();
+    R.k++;
+    if (R.k >= R.order.length) return markStage();
+    draw(); setTimeout(() => sayItem(L.items[R.order[R.k]], L.lang, false, true), 350);
+  };
+  // ---- the writing pad (on screen)
+  let pad = null;
+  const padImage = () => { if (!pad || !pad.strokes) return ''; const c = pad.c, k = Math.min(1, 700 / c.width), o = document.createElement('canvas'); o.width = Math.round(c.width * k); o.height = Math.round(c.height * k);
+    const g = o.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, o.width, o.height); g.drawImage(c, 0, 0, o.width, o.height); return o.toDataURL('image/jpeg', 0.8); };
+  const setupPad = () => {
+    const c = document.getElementById('dlpad'); if (!c) { pad = null; return; }
+    const dpr = Math.min(2, window.devicePixelRatio || 1), w = c.clientWidth, h = c.clientHeight; c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+    const g = c.getContext('2d'); g.scale(dpr, dpr);
+    const bg = () => { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.strokeStyle = '#E8DDC0'; g.lineWidth = 1; g.setLineDash([6, 6]); g.beginPath(); g.moveTo(0, h / 2); g.lineTo(w, h / 2); g.stroke(); g.setLineDash([]); };
+    bg(); pad = { c, strokes: 0, clear: () => { bg(); pad.strokes = 0; } };
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    let down = false, lx = 0, ly = 0;
+    const pt = (e) => { const r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+    c.onpointerdown = (e) => { e.preventDefault(); c.setPointerCapture(e.pointerId); down = true; [lx, ly] = pt(e); g.strokeStyle = '#1B2559'; g.lineWidth = 5; g.beginPath(); g.arc(lx, ly, 2.2, 0, 7); g.fillStyle = '#1B2559'; g.fill(); pad.strokes++; };
+    c.onpointermove = (e) => { if (!down) return; e.preventDefault(); const [x, y] = pt(e); g.strokeStyle = '#1B2559'; g.lineWidth = 5; g.beginPath(); g.moveTo(lx, ly); g.lineTo(x, y); g.stroke(); lx = x; ly = y; };
+    c.onpointerup = c.onpointercancel = () => { down = false; };
+  };
+  // ---- marking at the end (paper and screen)
+  const askBuddy = async (images) => {
+    R.rev = { busy: true }; drawRev();
+    try {
+      const r = await api('homework', { step: 'dictmark', items: R.order.map((i) => L.items[i]), images, lang: LANG });
+      R.rev = { list: R.order.map((i, k) => ({ i, ok: !!(r.marks[k] && r.marks[k].ok), wrote: (r.marks[k] || {}).wrote || '', note: (r.marks[k] || {}).note || '', img: R.ink[i] || '' })), by: 'buddy' };
+    } catch (err) { R.rev = { err: err.status === 0 ? DT('You seem to be offline.', '你好像離線了。') : (err.message || DT('Buddy couldn’t mark it this time.', 'Buddy 這次未能批改。')) }; }
+    drawRev();
+  };
+  const markStage = () => {
+    stopSaying();
+    if (R.mode === 'screen') { const imgs = R.order.map((i, k) => R.ink[i] ? { data: R.ink[i], label: `Item ${k + 1}:` } : null).filter(Boolean); return imgs.length ? askBuddy(imgs) : selfMark(); }
+    R.rev = { pick: true }; drawRev();
+  };
+  const selfMark = () => { R.rev = { list: R.order.map((i) => ({ i, ok: true, img: R.ink[i] || '' })), by: 'me' }; drawRev(); };
+  const drawRev = () => {
+    const V = R.rev || {};
+    const body = V.busy ? `<section class="dl-done">${buddySVG('think', 72)}<b>${DT('Buddy is marking…', 'Buddy 正在批改…')}</b><span>${DT('Checking every word carefully.', '逐個詞語仔細檢查。')}</span></section>`
+      : V.pick ? `<section class="dl-done">${buddySVG('happy', 64)}<b>${DT('All done! Now let’s mark it.', '默完了！現在來批改。')}</b><span>${DT('Snap your paper and I’ll mark every word.', '拍下你的默書，我幫你逐個批改。')}</span></section>
+          <div class="dc-how dl-markhow"><label class="dc-tile"><i>📷</i>${DT('Snap my paper', '拍下默書')}<input type="file" accept="image/*" capture="environment" id="dlsnap" hidden></label><label class="dc-tile"><i>🖼️</i>${DT('Upload a photo', '上載相片')}<input type="file" accept="image/*" multiple id="dlsnap2" hidden></label><button class="dc-tile" id="dlself"><i>✓</i>${DT('Mark it myself', '自己批改')}</button></div>`
+      : V.err ? `<section class="dl-done">${buddySVG('think', 64)}<b>${esc(V.err)}</b></section><div class="dc-how dl-markhow" style="grid-template-columns:1fr 1fr"><button class="dc-tile" id="dlretry"><i>↻</i>${DT('Try again', '再試一次')}</button><button class="dc-tile" id="dlself"><i>✓</i>${DT('Mark it myself', '自己批改')}</button></div>`
+      : `<p class="dc-hint" style="margin:0">${V.by === 'buddy' ? DT('Buddy marked it. Tap a word if he got it wrong.', 'Buddy 批改好了。如果改錯了，可以按一下更正。') : DT('Tap the words you didn’t get exactly right.', '按一下寫錯了的詞語。')}</p>
+        <div class="dl-rev">${V.list.map((x, k) => `<button class="dl-rw ${x.ok ? 'ok' : 'no'}" data-rv="${k}"><span class="dl-rk">${x.ok ? '✓' : '✗'}</span><span class="dl-rt"><b data-keep>${esc(L.items[x.i])}</b>${!x.ok && (x.wrote || x.note) ? `<small>${x.wrote ? `${DT('You wrote', '你寫了')}: <em data-keep>${esc(x.wrote)}</em>` : ''}${x.note ? `${x.wrote ? ' · ' : ''}${esc(x.note)}` : ''}</small>` : ''}</span>${x.img ? `<img src="${x.img}" alt="">` : ''}</button>`).join('')}</div>
+        <button class="dc-save" id="dlsave">${DT(`Save · ${V.list.filter((x) => x.ok).length} of ${V.list.length} right`, `儲存 · 答對 ${V.list.filter((x) => x.ok).length}／${V.list.length}`)} ✓</button>`;
+    $app.innerHTML = `<div class="topbar"><button class="backbtn" id="back">${ICON.back}<span>${DT('Dictation', '默書')}</span></button><span style="font-weight:600;font-size:16px">${DT('Mark it', '批改')}</span></div>
+      <main class="pad stack g14 dictpage dc-page" data-view="dictation" data-raw style="flex:1">${body}</main>`;
+    document.getElementById('back').onclick = async () => { if (await confirmLeave({ title: DT('Leave without marking?', '不批改就離開？'), body: DT('This dictation won’t be saved.', '這次默書不會保存。'), leave: DT('Leave', '離開'), stay: DT('Stay', '留下') })) go({ name: 'dictation' }); };
+    const snap = async (files) => { const fs = [...(files || [])].slice(0, 3); if (!fs.length) return; const imgs = []; for (const f of fs) imgs.push({ data: await shrinkPhoto(f, 1800), label: `Photo ${imgs.length + 1}:` }); askBuddy(imgs); };
+    ['dlsnap', 'dlsnap2'].forEach((id) => { const el = document.getElementById(id); if (el) el.onchange = (e) => snap(e.target.files); });
+    const sm = document.getElementById('dlself'); if (sm) sm.onclick = selfMark;
+    const rt = document.getElementById('dlretry'); if (rt) rt.onclick = markStage;
+    $app.querySelectorAll('[data-rv]').forEach((b) => (b.onclick = () => { const x = R.rev.list[+b.dataset.rv]; x.ok = !x.ok; drawRev(); }));
+    const sv = document.getElementById('dlsave'); if (sv) sv.onclick = () => { R.rev.list.forEach((x) => record(x.i, x.ok)); R.checked = R.rev.by === 'buddy'; saveLocal(); finish(); };
+  };
   const draw = () => {
-    const i = R.order[R.k], text = L.items[i], n = R.order.length;
+    const i = R.order[R.k], text = L.items[i], n = R.order.length, lastW = R.k === n - 1;
     const okTyped = R.mode === 'type' && R.shown ? normDict(R.typed) === normDict(text) : null;
+    const modes = [['paper', '📝', DT('On paper', '寫在紙上')], ['screen', '✍️', DT('On screen', '在螢幕寫')], ['type', '⌨️', DT('Type it', '打字')]];
     $app.innerHTML = `
     <div class="topbar"><button class="backbtn" id="quit" data-kind="dict">${ICON.back}<span>${DT('Stop', '停止')}</span></button><div class="progress"><i style="width:${Math.round(100 * R.k / n)}%"></i></div><span class="count">${R.k + 1} / ${n}</span></div>
-    <main class="pad stack g18 dictrun" data-view="dictation" data-raw style="flex:1">
-      <div class="seg dl-mode" role="radiogroup" aria-label="${DT('How to answer', '作答方式')}"><button role="radio" class="${R.mode === 'paper' ? 'on' : ''}" data-mode="paper">${DT('Write on paper', '寫在紙上')}</button><button role="radio" class="${R.mode === 'type' ? 'on' : ''}" data-mode="type">${DT('Type it', '打字')}</button></div>
+    <main class="pad stack g14 dictrun" data-view="dictation" data-raw style="flex:1">
+      ${R.k === 0 && !R.shown ? `<div class="dl-modes" role="radiogroup" aria-label="${DT('How to answer', '作答方式')}">${modes.map(([k, ic, t]) => `<button role="radio" aria-checked="${R.mode === k}" class="dl-md${R.mode === k ? ' on' : ''}" data-mode="${k}"><i>${ic}</i>${t}</button>`).join('')}</div>` : ''}
       <section class="dl-play">
-        <p class="dl3-say">${buddySVG('listen', 34)}<span>${R.shown ? DT('Let’s check it.', '我們來對答案。') : R.mode === 'type' ? DT('Listen, then type what you hear.', '聽清楚，然後打出你聽到的。') : DT('Listen, then write it on paper.', '聽清楚，然後寫在紙上。')}</span></p>
+        <p class="dl3-say">${buddySVG('listen', 34)}<span>${R.shown ? DT('Let’s check it.', '我們來對答案。') : R.mode === 'type' ? DT('Listen, then type what you hear.', '聽清楚，然後打出你聽到的。') : R.mode === 'screen' ? DT('Listen, then write it below.', '聽清楚，然後寫在下面。') : DT('Listen, then write it on paper.', '聽清楚，然後寫在紙上。')}</span></p>
         <button class="dl-big" id="play" aria-label="${DT('Read it aloud', '朗讀')}">🔊</button>
         <div class="dl-ctrls"><button class="btn-sm" id="again1">${DT('Again', '再聽一次')}</button><button class="btn-sm" id="slow">${DT('Slowly', '慢一點')}</button></div>
         ${L.res[i] && L.res[i].due ? `<span class="dl-tag">${DT('You missed this last time', '上次寫錯了')}</span>` : ''}
         <p class="hint" id="novoice" hidden>${DT('No voice for this language on this device. A parent can read it out instead:', '這部機沒有這種語言的聲音，請家長讀出來：')} <b>${esc(text)}</b></p>
       </section>
+      ${R.mode === 'screen' ? `<div class="dl-padw"><canvas id="dlpad" class="dl-pad" aria-label="${DT('Write here', '在這裏寫')}"></canvas><button class="dl-clr" id="dlclr" aria-label="${DT('Clear', '清除')}">↺</button></div>` : ''}
       ${R.mode === 'type' ? `<input id="dtyped" class="input dl-type" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${DT('Type what you hear', '輸入你聽到的')}" value="${esc(R.typed)}" ${R.shown ? 'disabled' : ''}>` : ''}
-      ${R.shown ? `<section class="dl-ans ${okTyped === null ? '' : okTyped ? 'ok' : 'no'}"><small>${DT('Answer', '答案')}</small><b>${esc(text)}</b>${okTyped === false ? `<small>${DT('You wrote', '你寫了')}: ${esc(R.typed || '—')}</small>` : ''}</section>
-        ${R.mode === 'paper' ? `<p class="dl-q">${DT('Did you write it exactly right?', '你寫對了嗎？')}</p><div class="rd-row"><button class="btn ghost" id="no">✗ ${DT('Not quite', '寫錯了')}</button><button class="btn" id="yes">✓ ${DT('Right', '寫對了')}</button></div>`
-          : `<button class="btn" id="next">${DT('Next', '下一個')}</button>`}`
-        : `<button class="btn" id="show">${R.mode === 'type' ? DT('Check', '檢查') : DT('I’ve written it: show the answer', '寫好了，看答案')}</button>`}
+      ${R.mode === 'type' ? (R.shown ? `<section class="dl-ans ${okTyped ? 'ok' : 'no'}"><small>${DT('Answer', '答案')}</small><b>${esc(text)}</b>${okTyped === false ? `<small>${DT('You wrote', '你寫了')}: ${esc(R.typed || '—')}</small>` : ''}</section><button class="dc-go" id="next">${DT('Next', '下一個')} →</button>`
+          : `<button class="dc-go" id="show">${DT('Check', '檢查')}</button>`)
+        : `<button class="dc-go" id="nextw">${lastW ? DT('Finish and mark it', '完成，去批改') : DT('Next word', '下一個詞語')} →</button>`}
     </main>`;
     const say = (slow) => { if (sayItem(text, L.lang, slow) === false) document.getElementById('novoice').hidden = false; };
     ttsPrefetch(L.items[R.order[R.k + 1]], L.lang);
@@ -3283,12 +3343,13 @@ function runDictation(L) {
     document.getElementById('slow').onclick = () => say(true);
     if (TTS_OFF && !dictVoice(L.lang) && speechSynthesis.getVoices().length) document.getElementById('novoice').hidden = false;
     $app.querySelectorAll('[data-mode]').forEach((b) => (b.onclick = () => { R.mode = local.dictMode = b.dataset.mode; saveLocal(); R.shown = false; draw(); }));
-    document.getElementById('quit').onclick = async () => { stopSaying(); if (!R.k || await confirmLeave({ title: DT('Stop this dictation?', '停止這次默書？'), body: DT('Words you’ve marked so far are saved.', '已核對的詞語會保存。'), leave: DT('Stop', '停止'), stay: DT('Keep going', '繼續') })) go({ name: 'dictation' }); };
+    document.getElementById('quit').onclick = async () => { stopSaying(); if (!R.k || await confirmLeave({ title: DT('Stop this dictation?', '停止這次默書？'), body: R.mode === 'type' ? DT('Words you’ve checked so far are saved.', '已核對的詞語會保存。') : DT('It hasn’t been marked yet, so it won’t be saved.', '還未批改，所以不會保存。'), leave: DT('Stop', '停止'), stay: DT('Keep going', '繼續') })) go({ name: 'dictation' }); };
+    setupPad();
+    { const cl = document.getElementById('dlclr'); if (cl) cl.onclick = () => pad && pad.clear(); }
     const sh = document.getElementById('show'); if (sh) sh.onclick = () => { const t = document.getElementById('dtyped'); if (t) R.typed = t.value; R.shown = true; draw(); };
     const ty = document.getElementById('dtyped'); if (ty && !R.shown) { ty.focus(); ty.onkeydown = (e) => { if (e.key === 'Enter') sh.click(); }; }
-    const y = document.getElementById('yes'); if (y) y.onclick = () => mark(true);
-    const no = document.getElementById('no'); if (no) no.onclick = () => mark(false);
     const nx = document.getElementById('next'); if (nx) { nx.onclick = () => mark(okTyped); nx.focus(); }
+    const nw = document.getElementById('nextw'); if (nw) nw.onclick = nextWord;
   };
   draw();
   setTimeout(() => sayItem(L.items[R.order[0]], L.lang, false, true), 500);
