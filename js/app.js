@@ -1139,7 +1139,7 @@ function testPlanSheet2(p, chs) {
     <div class="un3-strip tp4-strip tp5-strip"><span class="scal" style="background:${subjectTint(book.subject)}" aria-hidden="true"><i>${new Date(test).toLocaleDateString(LOCALE(), { month: 'short', day: 'numeric' })}</i>${subjectArt(book.subject, 40, true)}</span><span class="tp5-tt"><b id="tp-t" data-raw>${esc(p.x.name)}</b><small>${new Date(test).toLocaleDateString(LOCALE(), { weekday: 'long' })} · ${left ? Z(`${left} day${left === 1 ? '' : 's'} to go`, `還有 ${left} 天`) : Z('Today', '今天')}</small></span><button class="un-x cs2-x" aria-label="${Z('Close', '關閉')}">✕</button></div>
     <div class="un3-body tp4-body">
       <section class="tp4-card tp4-hero tp5-hero ${near ? 'ok' : st2}"><div class="tp5-top"><button class="tp3-pill ${crunch ? 'crunch' : ahead ? 'ahead' : st2 === 'new' ? 'new' : near ? 'ok' : st}" data-stwhy="${crunch ? 'crunch' : ahead ? 'ahead' : st2 === 'new' ? 'new' : near ? 'near' : st === 'catch' ? 'behind' : st === 'rev' ? 'rev' : st}" data-aim="${esc(fmt(ahead || rd))}">${stLab} <i aria-hidden="true">ⓘ</i></button><small>${late ? Z(`Test in ${left} day${left === 1 ? '' : 's'}`, `還有 ${left} 天測驗`) : `${st2 === 'new' ? Z('Aim', '目標') : Z('Ready by', '準備好')} <b>${fmt(ahead || rd)}</b>`}</small></div>
-        <span class="tcx-bar"><span class="sm13-track sm17-track"><i class="tc8-bar sm11-bar"><b style="width:${Math.max(0, Math.min(100, p.ready || 0))}%;background:${ragColour(p.ready || 0)}"></b></i><span class="tc12-bud" style="--p:${Math.max(0, Math.min(100, p.ready || 0))}" aria-hidden="true">${buddySVG('happy', 26)}</span></span><b class="tcx-pc">${p.ready || 0}%<small>${Z('ready', '準備好')}</small></b></span>${st === 'ready' ? `<p class="tp4-v">${verdict}</p>` : ''}</section>
+        <span class="tcx-bar"><span class="sm13-track sm17-track"><i class="tc8-bar sm11-bar"><b style="width:${Math.max(0, Math.min(100, p.ready || 0))}%;background:${ragColour(p.ready || 0)}"></b></i>${barBud(p.ready || 0)}</span><b class="tcx-pc">${p.ready || 0}%<small>${Z('ready', '準備好')}</small></b></span>${st === 'ready' ? `<p class="tp4-v">${verdict}</p>` : ''}</section>
       <section class="tp4-card"><small class="tp4-h">${Z('Chapters', '章節')}</small><ol class="tp4-list">${rows}</ol></section>
       <section class="tp4-card"><small class="tp4-h">${Z('The plan', '計劃')}</small>
         ${late ? `<div class="tp4-st now"><span class="tp4-n">1</span><span class="tp4-sx"><b>${fmt(Date.now())} – ${fmt(test)} <em class="tp5-now">${Z('Now', '現在')}</em></b><small>${Z('Weakest chapters first, then a mock exam', '先做最弱的章節，再做模擬考試')}</small></span></div>`
@@ -3149,7 +3149,7 @@ function dictTcxHTML(x, L) {
   const ST = st === 'nolist' ? ['n', Z('No words yet', '未有詞語')] : st === 'new' ? ['n', Z('Not started', '未開始')] : st === 'ready' ? ['s', `✓ ${Z('Ready', '已準備好')}`] : st === 'behind' ? ['r', Z('A little behind', '有點落後')] : pc >= 70 ? ['s', Z('Nearly there', '差不多了')] : ['s', Z('On track', '進度理想')];
   const edit = `<span class="tqc-ics"><button class="pbtn ic" ${L ? `data-dictedit="${esc(L.id)}"` : `data-tedit3="${esc(x.id)}"`} aria-label="${Z('Edit', '修改')}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M14 6l4 4"/></svg></button></span>`;
   const head = `<div class="sm17-h tcx-h">${dtile}<span class="sm17-m"><b class="sm17-n" data-raw>${esc(x ? x.name : L.title)}</b><span class="tcx-sub"><span class="tc8-pill ${ST[0]}">${ST[1]}</span><small>${dayL}</small></span></span>${edit}</div>
-    <span class="tcx-bar"><span class="sm13-track sm17-track"><i class="tc8-bar sm11-bar"><b style="width:${pc}%;background:${ragColour(pc)}"></b></i><span class="tc12-bud" style="--p:${pc}" aria-hidden="true">${buddySVG(st === 'ready' ? 'done' : 'happy', 26)}</span></span><b class="tcx-pc">${pc}%<small>${Z('ready', '準備好')}</small></b></span>`;
+    <span class="tcx-bar"><span class="sm13-track sm17-track"><i class="tc8-bar sm11-bar"><b style="width:${pc}%;background:${ragColour(pc)}"></b></i>${barBud(pc)}</span><b class="tcx-pc">${pc}%<small>${Z('ready', '準備好')}</small></b></span>`;
   const arrow = `<span class="sm17-ar" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>`;
   const id = esc(x ? x.id : L.id);
   if (!L) return `<div class="tqc tc8 tcx open" data-tqc="${id}">${head}<div class="tqc-b">
@@ -5175,7 +5175,7 @@ ${nxt}
       // 16 Dec 2026 (Alicia, option B): the calendar tile is the subject's — its tint, the date in the band, the subject's picture
       const dtile = q.book ? `<span class="scal" style="background:${subjectTint(q.book.subject)}" aria-hidden="true"><i>${tdD.toLocaleDateString(LOCALE(), { month: 'short', day: 'numeric' })}</i>${subjectArt(q.book.subject, 40, true)}</span>` : calTile(testDay(q.x), 'lg');
       const head8 = `<div class="sm17-h tcx-h">${dtile}<span class="sm17-m"><b class="sm17-n" data-raw>${esc(q.x.name)}</b><span class="tcx-sub"><button class="tc8-pill ${ST[0]}" data-stwhy="${ST[2]}" data-aim="${esc(rdBy || '')}">${ST[1]} <i aria-hidden="true">ⓘ</i></button><small>${!q.book ? paceL : crunch ? `${paceL} (${wkD})` : `${Z(`Test on ${wkD}`, `${wkD}測驗`)} · ${paceL}`}</small></span></span>${icons}</div>
-        <span class="tcx-bar"><span class="sm13-track sm17-track"><i class="tc8-bar sm11-bar"><b style="width:${P.st === 'ready' ? 100 : pc}%;background:${ragColour(P.st === 'ready' ? 100 : pc)}"></b></i><span class="tc12-bud" style="--p:${P.st === 'ready' ? 100 : pc}" aria-hidden="true">${buddySVG(P.st === 'ready' ? 'done' : 'happy', 26)}</span></span><b class="tcx-pc">${P.st === 'ready' ? 100 : pc}%<small>${Z('ready', '準備好')}</small></b></span>`;
+        <span class="tcx-bar"><span class="sm13-track sm17-track"><i class="tc8-bar sm11-bar"><b style="width:${P.st === 'ready' ? 100 : pc}%;background:${ragColour(P.st === 'ready' ? 100 : pc)}"></b></i>${barBud(P.st === 'ready' ? 100 : pc)}</span><b class="tcx-pc">${P.st === 'ready' ? 100 : pc}%<small>${Z('ready', '準備好')}</small></b></span>`;
       return `<div class="tqc tc8 tcx open" data-tqc="${esc(q.x.id)}">${head8}<div class="tqc-b">${body}</div></div>`; };
     // 15 Dec 2026 (Philip): adding a test is a + in the card's top right corner (a small menu: test or dictation)
     MOD.coming = modBox('coming', Z('My upcoming tests', '我即將來臨的測驗'), `${up.map(tk).join('')}${up.length ? '' : `<p class="tqm-addp">${Z('No tests coming up. Tap + to add a test or dictation, and Buddy plans each day until it.', '暫時沒有測驗。按 + 加入測驗或默書，Buddy 會安排每天的溫習。')}</p>`}`,
@@ -5304,7 +5304,7 @@ ${nxt}
       // the bar full width under it (same on every card); the gear always in the same top-right slot
       const gear = b.units.length > 1 ? `<button class="sm11-gear" data-clspick="${esc(b.id)}" aria-label="${Z('Which chapter is your class on?', '班上現在教哪一章？')}" title="${Z('Which chapter is your class on?', '班上現在教哪一章？')}">${menuIcon('settings', false, 18)}</button>` : '<span></span>';
       const head = `<div class="sm17-h"><span class="sm13-ic" aria-hidden="true">${subjectArt(b.subject, 48)}</span><span class="sm17-m"><b class="sm17-n" data-raw>${esc(sn)}</b><small>${Z(`${B.pct}% mastered`, `已掌握 ${B.pct}%`)}</small></span>${gear}</div>
-        <span class="sm13-track sm17-track"><i class="tc8-bar sm11-bar"><b style="width:${B.pct}%;background:${ragColour(B.pct)}"></b></i><span class="tc12-bud" style="--p:${B.pct}" aria-hidden="true">${buddySVG(B.pct >= 100 ? 'done' : 'happy', 26)}</span></span>`;
+        <span class="sm13-track sm17-track"><i class="tc8-bar sm11-bar"><b style="width:${B.pct}%;background:${ragColour(B.pct)}"></b></i>${barBud(B.pct)}</span>`;
       if (!B.best) return `<div class="sm6-bk">${head}<small class="sm6-next">${Z('Everything that can move today has moved. 🎉', '今天能進步的都完成了 🎉')}</small></div>`;
       const KN = { learn: ['📖', Z('Lesson', '課堂')], practise: ['✏️', Z('Practice', '練習')], test: ['📝', Z('Chapter test', '章節測驗')], mistakes: ['🔧', Z('Fix mistakes', '改正錯題')], mixed: ['🏆', Z('Mock exam', '模擬考試')], check: ['⚡', Z('Quick check', '快速檢查')], review: ['🔁', Z('Review', '溫習')] }[B.best.step.kind] || ['✏️', Z('Practice', '練習')]; if (B.best.step.extra && B.best.step.kind === 'practise') KN[1] = Z('Extra practice', '額外練習');
       let mins = 12, ms = 1; try { const x = task({ b, c: B.best.c, st: B.best.step }); mins = jobMin(x); ms = maxStars(x); } catch (e) {}
@@ -7825,18 +7825,19 @@ const libBookId = (entry) => 'lib-' + entry.id;
 function isbn13(raw) { let d = String(raw || '').toUpperCase().replace(/[^0-9X]/g, '');
   if (d.length === 10) { let sum = 0; for (let i = 0; i < 9; i++) sum += (10 - i) * +d[i]; const c = d[9] === 'X' ? 10 : +d[9]; if ((sum + c) % 11) return null; d = '978' + d.slice(0, 9); let t = 0; for (let i = 0; i < 12; i++) t += (i % 2 ? 3 : 1) * +d[i]; return d + ((10 - (t % 10)) % 10); }
   if (d.length !== 13 || /X/.test(d)) return null; let t = 0; for (let i = 0; i < 12; i++) t += (i % 2 ? 3 : 1) * +d[i]; return (10 - (t % 10)) % 10 === +d[12] ? d : null; }
-const isbnOf = (b) => (Array.isArray(b.isbn) ? b.isbn : b.isbn ? [b.isbn] : []).map(isbn13).filter(Boolean);
+// 18 Dec 2026 (Philip): codes are matched as typed (letters and digits only, any case), no ISBN check: a library book
+// is found by any code saved on it (its ISBNs or test codes); a real 10-digit ISBN also matches its 13-digit form.
+const isbnOf = (b) => { const l = (Array.isArray(b.isbn) ? b.isbn : b.isbn ? [b.isbn] : []).map(String); return [...new Set([...l.map(normCode), ...l.map(isbn13)].filter(Boolean))]; };
 const reqDate = (t) => new Date(t).toLocaleDateString(LANG === 'zh' ? 'zh-HK' : 'en-GB', { day: 'numeric', month: 'short' });
 function isbnUI(full, mine, root = document, onAdd = null, onReq = null) {
   const Z = (en, zh) => (LANG === 'zh' ? zh : en), out = root.querySelector('#isbnOut'), inp = root.querySelector('#isbnIn');
   const show = async (raw) => {
     // 16 Dec 2026 (Alicia): short test codes (P4S, P4M, P4E) find a book too, from its "alias" list in the catalog
-    // 18 Dec 2026 (Philip): an ISBN typed exactly as it's saved in the library finds the book even if its check digit is off
-    const dig = String(raw || '').replace(/\D/g, ''), byRaw = dig.length >= 10 ? full.find((b) => (Array.isArray(b.isbn) ? b.isbn : b.isbn ? [b.isbn] : []).some((x) => String(x || '').replace(/\D/g, '') === dig)) : null;
-    const al = normCode(raw), byAlias = (al && full.find((b) => (b.alias || []).map(normCode).includes(al))) || byRaw;
-    const n = byRaw && !(al && full.find((b) => (b.alias || []).map(normCode).includes(al))) ? dig : byAlias ? (isbnOf(byAlias)[0] || al) : isbn13(raw);
-    if (!n) { out.innerHTML = `<p class="isbn-err">${Z('That doesn’t look like an ISBN. Check the 13 digits under the barcode.', '這不像 ISBN，請檢查條碼下的 13 個數字。')}</p>`; return; }
-    inp.value = byAlias ? raw.toUpperCase() : n; const hit = byAlias || full.find((b) => isbnOf(b).includes(n));
+    // 18 Dec 2026 (Philip): any code is searched as typed (no ISBN check): letters and digits, any case
+    const code = normCode(raw), i13 = isbn13(raw);
+    if (!code) { out.innerHTML = `<p class="isbn-err">${Z('Type the code first.', '請先輸入號碼。')}</p>`; return; }
+    const hit = full.find((b) => (b.alias || []).map(normCode).includes(code)) || full.find((b) => { const k = isbnOf(b); return k.includes(code) || (i13 && k.includes(i13)); });
+    const n = i13 || code; inp.value = code;
     if (hit) { const added = mine.has(libBookId(hit));
       out.innerHTML = `<div class="isbn-hit"><span class="isbn-bk sart2" aria-hidden="true">${subjectArt(hit.subject, 44)}</span><span class="isbn-ok">${added ? `${mi('books')} ${Z('Already on your shelf', '已在你的書架上')}` : `✓ ${Z('Found it!', '找到了！')}`}</span><b data-raw>${esc(hit.title)}</b><small>${esc([subj(hit.subject), hit.level].filter(Boolean).join(' · '))} · ${hit.units.length} ${Z('chapters', '章')}</small>
         ${added ? `<button class="btn" data-iopen="${esc(hit.id)}">${Z('Open this book', '打開這本書')} ›</button>` : `<button class="btn" data-iadd="${esc(hit.id)}">＋ ${Z('Add to my books', '加入我的課本')}</button>`}</div>`;
@@ -7915,7 +7916,7 @@ async function scanIsbn(done) {
   document.body.appendChild(w); const v = w.querySelector('video'); let stream = null, stop = false, zr = null;
   const end = () => { stop = true; try { zr && zr.reset && zr.reset(); } catch (e) {} try { stream && stream.getTracks().forEach((t) => t.stop()); } catch (e) {} w.remove(); };
   w.querySelector('[data-x]').onclick = end;
-  const got = (txt) => { const n = isbn13(txt); if (!n || stop) return false; end(); done(n); return true; };
+  const got = (txt) => { const n = isbn13(txt) || (normCode(txt).length >= 8 ? normCode(txt) : null); if (!n || stop) return false; end(); done(n); return true; }; // any barcode, not only ISBNs (18 Dec 2026)
   try {
     if ('BarcodeDetector' in window) {
       const bd = new window.BarcodeDetector({ formats: ['ean_13'] });
@@ -15701,3 +15702,14 @@ if (DEV) window.__pbStart = (bid, uids, n) => getBooks().then((bs) => { const b 
 if (DEV) window.__pbQs = async (b, u) => { const bs = await store.get('books', []); return { lib: (bs.find((x) => x.id === b) || {}).library, n: (await getQs(b, u)).length, ids: (await getQs(b, u)).map((q) => q.id).slice(0, 30), purged: local.aiPurged }; };
 if (DEV) window.__pbS = () => S && { target: S.target, n: S.qs.length, uniq: new Set(S.qs.map((q) => q.id)).size, i: S.i, mode: S.mode, gen: S.generating };
 if (DEV) window.__pbPreview = async (bid, uid, kind) => { const b = (await getBooks()).find((x) => x.id === bid); const c = (await bookMastery(b)).chapters.find((x) => x.unit.id === uid); return stepPreview(b, c, { kind, unit: c.unit, text: '' }); };
+
+// 18 Dec 2026 (Philip): Buddy on a progress bar cheers more as it fills — thinking, then smiling, happy, delighted,
+// twinkling from 90%, and a little party at 100%, where he stands right at the end of the bar.
+function barBud(pct) {
+  const p = Math.max(0, Math.min(100, Math.round(Number(pct) || 0)));
+  const t = p >= 100 ? 5 : p >= 90 ? 4 : p >= 75 ? 3 : p >= 50 ? 2 : p >= 25 ? 1 : 0;
+  const face = ['think', 'smile', 'happy', 'done', 'done', 'done'][t];
+  const fx = t >= 4 ? `<i class="bb-sp bb-s1">✦</i><i class="bb-sp bb-s2">✦</i>${t === 5 ? '<i class="bb-sp bb-s3">✦</i><i class="bb-cf"></i>' : ''}` : '';
+  return `<span class="tc12-bud bb-t${t}" style="--p:${p}" aria-hidden="true">${buddySVG(face, 26)}${fx}</span>`;
+}
+if (DEV) window.__pbBarBud = (p) => barBud(p);

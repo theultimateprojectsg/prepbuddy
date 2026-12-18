@@ -8184,6 +8184,21 @@ body *:not(.dev-pass):not(.dev-pass *):not(#devBtn):not(#devBtn *){letter-spacin
 .rs5-k{margin:10px 0 0;font-size:11.5px;color:#8A8FA8;display:flex;align-items:center;gap:5px;flex-wrap:wrap}.rs5-k span{width:9px;height:9px;border-radius:50%;display:inline-block;margin-left:6px}.rs5-k span:first-child{margin-left:0}
 .rs5-k .g{background:#2FA36B}.rs5-k .a{background:#E8A13A}.rs5-k .r{background:#D9534F}
 .tp4-card.rs5 .rs5-k{font-size:11.5px!important;font-weight:500!important;color:#8A8FA8!important;line-height:1.3!important}
+
+/* 18 Dec 2026 (Philip): Buddy cheers more as the bar fills (js/app.js barBud); at 100% he stands at the very end */
+.tc12-bud.bb-t5{left:calc(100% - 6px)}
+.tc12-bud.bb-t0 svg{scale:.88}.tc12-bud.bb-t1 svg{scale:.95}.tc12-bud.bb-t3 svg{scale:1.06}.tc12-bud.bb-t4 svg{scale:1.12}.tc12-bud.bb-t5 svg{scale:1.22}
+.tc12-bud .bb-sp{position:absolute;font-style:normal;font-size:13px;line-height:1;color:#F2B705;opacity:0;pointer-events:none;animation:bbtw 1.6s ease-in-out infinite}
+.tc12-bud .bb-s1{top:-7px;left:-4px}.tc12-bud .bb-s2{top:-9px;right:-5px;animation-delay:.5s}.tc12-bud .bb-s3{bottom:-4px;right:-9px;animation-delay:1s;color:#2BB673}
+@keyframes bbtw{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1)}}
+.tc12-bud.bb-t3 svg{animation:tc12bob .5s ease-in-out 1.2s 3 alternate}
+.tc12-bud.bb-t4 svg{animation:tc12bob .45s ease-in-out 1.2s 5 alternate}
+.tc12-bud.bb-t5 svg{animation:bbjump .7s cubic-bezier(.3,1.6,.5,1) 1.2s 3}
+@keyframes bbjump{0%,100%{transform:translateY(0) rotate(0)}40%{transform:translateY(-7px) rotate(-8deg)}70%{transform:translateY(-2px) rotate(6deg)}}
+.tc12-bud .bb-cf{position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:1px;pointer-events:none;opacity:0;
+  box-shadow:-14px -16px 0 #FF8F8F,13px -18px 0 #26357A,-18px 2px 0 #2BB673,17px -2px 0 #F2B705,-8px -24px 0 #F2B705,9px -25px 0 #FF8F8F;animation:bbcf 1s ease-out 1.25s 1 both}
+@keyframes bbcf{0%{opacity:1;transform:scale(.2)}70%{opacity:1}100%{opacity:0;transform:scale(1.25) translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){.tc12-bud .bb-sp,.tc12-bud .bb-cf,.tc12-bud.bb-t3 svg,.tc12-bud.bb-t4 svg,.tc12-bud.bb-t5 svg{animation:none}.tc12-bud .bb-sp{opacity:1}}
 </style>
 </head>
 <body>
