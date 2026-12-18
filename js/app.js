@@ -2260,7 +2260,7 @@ function buddyPanelHTML() {
     ${tile(`data-coach="${Q('Explain a chapter to me simply. Ask me which chapter first.', '用簡單的方法解釋一章給我聽。先問我是哪一章。')}"`, '💡', '#E9F6EE', Q('Explain it', '解釋給我聽'), Q('Any chapter, simply', '任何一章，簡單講'))}
     ${tile(`data-coach="${Q('Quiz me: 5 quick questions on my next test’s chapters, one at a time. Tell me if I’m right after each one.', '考考我：就我下次測驗的章節出 5 條快問快答，一次一題，每題答完告訴我對不對。')}"`, '❓', '#FBE9EF', Q('Quiz me', '考考我'), Q('5 quick questions', '5 條快問快答'))}</div>`;
   const body = !msgs.length && !coach.busy
-    ? `<div class="bp2-hero">${face(74)}<div class="bp2-say">${hi}</div></div>${tiles}${coach.error ? `<p class="hint" style="margin:8px 16px 0;color:var(--miss-dark)">${esc(coach.error)}</p>` : ''}`
+    ? `<div class="bp2-hero">${face(62)}<div class="bp2-say">${hi}</div></div>${tiles}${coach.error ? `<p class="hint" style="margin:8px 16px 0;color:var(--miss-dark)">${esc(coach.error)}</p>` : ''}`
     : `<div class="bp2-chat" id="coachMsgs">
       <div class="bp2-m ai">${face(32)}<div class="bp2-bb">${hi}</div></div>
       ${msgs.map((m, k) => m.role === 'user' ? `<div class="bp2-m me"><div class="bp2-bb nomath" data-raw>${esc(m.show || m.text)}</div></div>` : `<div class="bp2-m ai">${face(32)}<div class="bp2-bb tmsg-ai2" data-raw>${tutorMd(m.text)}</div></div>${m.picked ? `<div class="coach-picked" data-raw>✓ ${esc(m.picked)}</div>` : ''}${m.setup ? setupCardHTML(m, k) : ''}${m.btns && k === msgs.length - 1 && !coach.busy ? `<div class="coach-acts bp2-acts">${m.btns.map((b, j) => `<button class="${j ? 'btn-sm' : 'btn-sm primary'}" data-cact="${j}" data-raw>${j ? '' : '▶ '}${esc(b.label)}</button>`).join('')}</div>` : ''}`).join('')}
