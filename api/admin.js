@@ -6,6 +6,8 @@
 // actions:
 //   { action: 'ref_list' | 'ref_get' | 'ref_read' | 'ref_profile' | 'ref_save' | 'ref_remove' }  the private reference shelf (lib/refs.js)
 //   { action: 'check' }                                  -> { ok, github }
+//   { action: 'job_start', id, units?, pending?, replace? } -> { job }   writes + checks questions on the server (18 Dec 2026)
+//   { action: 'job_status', job }                        -> progress per chapter; adds the questions to the bank once all are done
 //   { action: 'blob', content (base64) }                 -> { sha }      one file at a time (keeps requests small)
 //   { action: 'publish', entry, files: [{ path, sha }] } -> { ok, commit } adds/replaces the book in library/catalog.json
 //   { action: 'update', id, changes }                    -> { ok, commit } edits a book's details in the catalog
@@ -62,6 +64,126 @@ const safeId = (s) => /^[a-z0-9][a-z0-9-]{1,40}$/.test(String(s || ''));
 
 // WhatsApp number: digits only, with country code (Hong Kong 852 added to 8-digit local numbers).
 function phoneOf(v) { let d = String(v || '').replace(/[^0-9]/g, '').slice(0, 15); if (d.length === 8) d = '852' + d; return d || null; }
+
+// ---------- 18 Dec 2026: question-writing jobs that run on the server ----------
+// The admin taps "Make more" / "Replace all" / starter questions; the server writes and checks every chapter by itself
+// (all chapters at the same time) and adds the passing questions to the book's bank, so the page can be closed.
+// Progress is kept in the private pilot repo (jobs/<job>/<chapter>.json); the admin page only reads it.
+const pilot = require('../lib/pilot');
+const STARTER = [{ level: 1, type: 'mcq' }, { level: 2, type: 'mcq' }, { level: 3, type: 'mcq' }, { level: 2, type: 'short' }];
+const STARTER_PEN = [{ level: 1, type: 'mcq' }, { level: 2, type: 'mcq' }, { level: 2, type: 'short' }, { level: 3, type: 'structured' }];
+const starterItems = (e) => (e.kind === 'language' && (e.lang || 'en') === 'en' && /^P[1-6]$/i.test(String(e.level || '').trim()) ? STARTER_PEN : STARTER);
+const okQ = (q) => q && (q.type === 'mcq' ? Array.isArray(q.options) && q.options.length === 4 && 'ABCD'.includes(q.correct_option || '?')
+  : Array.isArray(q.parts) && q.parts.length > 0 && q.parts.every((p) => p && p.prompt && Array.isArray(p.mark_scheme) && p.marks > 0));
+const newUse = () => ({ calls: 0, input: 0, output: 0, cache_write: 0, cache_read: 0, usd: 0 });
+// Vercel keeps the function running after the reply for work handed to waitUntil (up to maxDuration).
+function later(p) {
+  const ctx = globalThis[Symbol.for('@vercel/request-context')];
+  const wu = ctx && ctx.get && ctx.get() && ctx.get().waitUntil;
+  if (wu) { wu(p); return true; }
+  return false;
+}
+async function ghFile(path) {
+  const f = await gh(`/contents/${path}?ref=${BRANCH()}`);
+  if (f.content) return Buffer.from(f.content, 'base64').toString('utf8');
+  const b = await gh(`/git/blobs/${f.sha}`); return Buffer.from(b.content, 'base64').toString('utf8'); // files over 1 MB
+}
+async function ghJson(path, dflt) { try { return JSON.parse(await ghFile(path)); } catch (e) { if (/GitHub 404/.test(e.message)) return dflt; throw e; } }
+const jobPath = (job, f) => `jobs/${pilot.safe(job)}/${f}.json`;
+
+async function jobChapter(job, book, unit, existingStems) {
+  const save = (st) => pilot.writeFile(jobPath(job, unit.id), { id: unit.id, title: unit.title, t: Date.now(), ...st }, `Job ${job}: ${unit.id} ${st.state}`).catch(() => {});
+  const use = newUse(), why = {}, errs = [];
+  const W = (p) => { const k = String((p || [])[0] || 'other').replace(/^checker chose.*/, 'checker got a different answer').replace(/^checker notes:.*/, 'other'); why[k] = (why[k] || 0) + 1; };
+  const add = (u) => { if (u) for (const k of Object.keys(use)) use[k] += u[k] || 0; };
+  try {
+    let text = await ghFile(`library/${book.id}/${unit.id}.txt`).catch(() => '');
+    text = text.slice(0, 80000);
+    if (text.length < 300) return save({ state: 'done', kept: [], wrote: 0, why: { 'no chapter text': 1 }, use });
+    const G = require('./generate').run, V = require('./verify').run;
+    const items = Array.isArray(unit.mix) && unit.mix.length >= 4 ? unit.mix.slice(0, 8) : starterItems(book);
+    const base = { title: unit.title, text, kind: book.kind, bookLevel: book.level || '', lang: book.lang || 'en', avoid: existingStems.slice(-30) };
+    const write = async (its) => { const u = newUse(); try { return (await G({ ...base, items: its }, u)).questions || []; } finally { add(u); } };
+    await save({ state: 'writing', n: items.length });
+    let got = null;
+    try { got = await write(items); } catch (e) { errs.push(String(e.message).slice(0, 200)); }
+    if (!got && items.length > 4) {
+      const halves = await Promise.all([items.slice(0, 4), items.slice(4)].map((h) => write(h).catch((e) => { errs.push(String(e.message).slice(0, 200)); return null; })));
+      if (halves.some(Boolean)) got = halves.flatMap((h) => h || []);
+    } else if (!got) { try { got = await write(items); } catch (e) { errs.push(String(e.message).slice(0, 200)); } }
+    if (!got) return save({ state: 'failed', kept: [], wrote: 0, why: { 'request failed': 1 }, errs, use });
+    const qs = got.filter((q) => { const ok = !q.figure && okQ(q); if (!ok) W(['badly formed']); return ok; });
+    await save({ state: 'checking', n: qs.length });
+    let res = null;
+    if (qs.length) { const u = newUse(); try { res = (await V({ title: unit.title, text, questions: qs }, u)).results; } catch (e) { errs.push(String(e.message).slice(0, 200)); } finally { add(u); } }
+    const kept = [];
+    (res || qs.map(() => ({ passed: false, problems: ['check failed'] }))).forEach((v, k) => { if (v && v.passed) kept.push({ ...qs[k], ...(v.level ? { level: v.level } : {}) }); else W(v && v.problems); });
+    return save({ state: 'done', kept, wrote: qs.length, why, errs, use });
+  } catch (e) { return save({ state: 'failed', kept: [], wrote: 0, why: { 'request failed': 1 }, errs: [...errs, String(e.message).slice(0, 200)], use }); }
+}
+
+// Adds every finished chapter's questions to the book's bank in one commit. Safe to run twice (ids are checked).
+async function jobMerge(job, meta, chs) {
+  const bank = await ghJson(`library/${meta.id}/questions.json`, {});
+  if (meta.replace && !bank._replaced?.includes(job)) {
+    const old = Object.entries(bank).filter(([k]) => !k.startsWith('_')).flatMap(([, l]) => l.map((q) => String(q.id)));
+    for (const k of Object.keys(bank)) if (!k.startsWith('_')) delete bank[k];
+    bank._removed = [...new Set([...(bank._removed || []), ...old])].slice(-2000);
+    bank._replaced = [...(bank._replaced || []), job].slice(-20);
+  }
+  const have = new Set(Object.entries(bank).filter(([k]) => !k.startsWith('_')).flatMap(([, l]) => l.map((q) => String(q.id))));
+  let added = 0;
+  chs.forEach((c, ci) => (c.kept || []).forEach((q, k) => {
+    const id = `j${String(job).slice(-5)}${ci}${k}`;
+    if (have.has(id)) return;
+    (bank[c.id] = bank[c.id] || []).push({ ...q, ...(meta.pending ? { pending: true } : {}), id }); added++;
+  }));
+  if (added || meta.replace) {
+    const total = Object.entries(bank).filter(([k]) => !k.startsWith('_')).reduce((a, [, l]) => a + l.length, 0);
+    const b = await gh('/git/blobs', { method: 'POST', body: { content: Buffer.from(JSON.stringify(bank)).toString('base64'), encoding: 'base64' } });
+    await commitWith({ files: [{ path: `library/${meta.id}/questions.json`, sha: b.sha }], message: `Library: ${added} new questions for ${meta.id} (job ${job})`,
+      change: (cat) => cat.map((x) => (x.id === meta.id ? { ...x, questionCount: total, rev: (x.rev || 1) + 1 } : x)) });
+  }
+  return added;
+}
+
+async function jobStatus(job) {
+  const meta = (await pilot.readFile(jobPath(job, 'job'))).data;
+  if (!meta) throw err(404, 'No such job.');
+  const files = await pilot.listDir(`jobs/${pilot.safe(job)}`);
+  const chs = (await Promise.all(meta.units.map((u) => (files.some((f) => f.name === `${u.id}.json`) ? pilot.readFile(jobPath(job, u.id)).then((r) => r.data) : null))))
+    .map((c, i) => c || { id: meta.units[i].id, title: meta.units[i].title, state: 'waiting' });
+  // a chapter not updated for 6 minutes was cut off (the server's time limit)
+  for (const c of chs) if (!['done', 'failed'].includes(c.state) && Date.now() - (c.t || meta.t0) > 360000) { c.state = 'failed'; c.why = { 'ran out of time': 1 }; }
+  const finished = chs.every((c) => c.state === 'done' || c.state === 'failed');
+  if (finished && !meta.merged) {
+    meta.added = await jobMerge(job, meta, chs); meta.merged = Date.now();
+    await pilot.writeFile(jobPath(job, 'job'), meta, `Job ${job}: merged`);
+  }
+  const use = chs.reduce((a, c) => { for (const k of Object.keys(a)) a[k] += (c.use || {})[k] || 0; return a; }, newUse());
+  return { job, id: meta.id, title: meta.title, t0: meta.t0, merged: meta.merged || null, added: meta.added || 0, pending: !!meta.pending, replace: !!meta.replace, use,
+    chapters: chs.map((c) => ({ id: c.id, title: c.title, state: c.state, n: c.n || 0, wrote: c.wrote || 0, kept: (c.kept || []).length, why: c.why || {}, errs: c.errs || [] })) };
+}
+
+async function jobStart(body) {
+  if (!pilot.pilotOn()) throw err(500, 'PILOT_REPO is not set in Vercel (job progress is kept there).');
+  if (!safeId(body.id)) throw err(400, 'Bad book id.');
+  const cat = await ghJson(CATALOG, []);
+  const book = cat.find((x) => x.id === body.id);
+  if (!book) throw err(404, 'That book is not in the library.');
+  const only = Array.isArray(body.units) && body.units.length ? new Set(body.units.map(String)) : null;
+  const units = (book.units || []).filter((u) => !only || only.has(u.id)).slice(0, 12);
+  if (!units.length) throw err(400, 'No chapters chosen.');
+  const job = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
+  const meta = { job, id: book.id, title: book.title, t0: Date.now(), pending: body.pending !== false, replace: !!body.replace, units: units.map((u) => ({ id: u.id, title: u.title })) };
+  await pilot.writeFile(jobPath(job, 'job'), meta, `Job ${job}: ${book.id}`);
+  const bank = await ghJson(`library/${book.id}/questions.json`, {});
+  const work = Promise.all(units.map((u) => jobChapter(job, book, u, body.replace ? [] : (bank[u.id] || []).map((q) => q.stem || ''))))
+    .then(() => jobStatus(job)).catch(() => {}); // merge as soon as everything is done
+  if (!later(work)) await work; // without waitUntil (local), finish before replying
+  return { job };
+}
+
 module.exports = async (req, res) => {
   res.setHeader('content-type', 'application/json');
   try {
@@ -79,6 +201,8 @@ module.exports = async (req, res) => {
     else if (body.action === 'ref_profile') out = await REFS.profile(body.meta || {}, Array.isArray(body.questions) ? body.questions : [], body.info || []);
     else if (body.action === 'ref_save') out = { entry: await REFS.save(body.ref) };
     else if (body.action === 'ref_remove') { await REFS.remove(body.id); out = { ok: true }; }
+    else if (body.action === 'job_start') out = await jobStart(body);
+    else if (body.action === 'job_status') out = await jobStatus(String(body.job || ''));
     else if (body.action === 'check') out = { ok: true, github: !!process.env.GITHUB_TOKEN, repo: REPO() };
     else if (body.action === 'blob') {
       if (typeof body.content !== 'string' || !body.content) throw err(400, 'No file content.');

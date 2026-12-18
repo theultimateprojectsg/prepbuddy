@@ -8,7 +8,7 @@ const { levelText, langNote, kindNote, primaryEnRules, KIND_RULES, LEVELS, GEN_S
 const DRAW = { shape: 'a labelled shape (kind "shape")', bar: 'a bar graph (kind "bar")', line: 'a line graph (kind "line")', model: 'a bar model (kind "model")', numberline: 'a number line (kind "numberline")', fraction: 'fraction bars (kind "fraction")', clock: 'a clock (kind "clock")', measure: 'a measuring instrument (kind "measure")', dnl: 'a double number line (kind "dnl")', column: 'a sum in vertical form (kind "column")', longdiv: 'a long division (kind "longdiv")', solid: 'a solid (kind "solid")', circle: 'a circle (kind "circle")', pie: 'a pie chart (kind "pie")', band: 'a band graph (kind "band")', placevalue: 'a place value chart (kind "placevalue")', dotgrid: 'a figure on a dot grid (kind "dotgrid")' };
 const TYPES = { select: 'SELECT-ALL', sort: 'SORT-INTO-GROUPS', drawchoice: 'PICK-THE-DRAWING', griddraw: 'DRAW-ON-THE-GRID', sketch: 'FREEHAND-DRAWING', match: 'MATCHING', order: 'PUT-IN-ORDER', mcq: 'MCQ', graph: 'CHOOSE-THE-GRAPH', short: 'SHORT-ANSWER', structured: 'STRUCTURED', essay: 'ESSAY (extended writing)' };
 
-module.exports = handler(async (body, usage) => {
+const run = async (body, usage) => {
   const items = Array.isArray(body.items) ? body.items.slice(0, 8) : [];
   if (!items.length) throw httpError(400, 'No questions requested.');
   for (const it of items) {
@@ -154,4 +154,6 @@ module.exports = handler(async (body, usage) => {
     };
   });
   return { questions: questions.filter(Boolean) };
-});
+};
+module.exports = handler(run);
+module.exports.run = run; // used by the server's own question-writing jobs (api/admin.js, 18 Dec 2026)
