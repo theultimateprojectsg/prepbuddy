@@ -6084,6 +6084,10 @@ function noteError(msg) {
 }
 window.addEventListener('error', (e) => noteError(e.message));
 window.addEventListener('unhandledrejection', (e) => noteError(e.reason && (e.reason.message || e.reason)));
+// 18 Dec 2026 (Philip: Progress did nothing after testing dictation): on dev, show the error so a screenshot tells us what broke
+if (DEV) { const show = (m, st) => { try { toast(`⚠️ ${String(m || 'Error').slice(0, 140)}${st ? ` · ${String(st).split('\n').slice(1, 3).map((x) => x.trim().replace(/^at /, '').replace(/\(?https?:[^)]*\/js\//, '').replace(/\)$/, '')).join(' ← ')}` : ''}`); } catch (er) {} };
+  window.addEventListener('error', (e) => show(e.message, e.error && e.error.stack));
+  window.addEventListener('unhandledrejection', (e) => show(e.reason && (e.reason.message || e.reason), e.reason && e.reason.stack)); }
 async function pilotPost(body) {
   const r = await fetch('/api/pilot', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), keepalive: true });
   const d = await r.json().catch(() => ({}));
