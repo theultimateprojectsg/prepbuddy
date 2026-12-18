@@ -218,8 +218,7 @@
   "lang": "en",
   "at": 1797612646168,
   "from": "library",
-  "checked": false,
-  "pending": true
+  "checked": true
  },
  "u1": {
   "intro": "In this lesson you will learn how an airbag (knock-in) feature works in a Bull ELI and what you actually receive at maturity. Knowing this helps you judge the real risk before you invest.",
@@ -406,8 +405,7 @@
   "lang": "en",
   "at": 1797612643797,
   "from": "library",
-  "checked": false,
-  "pending": true
+  "checked": true
  },
  "u2": {
   "intro": "You will learn how a bull ELI with a daily accrual feature pays out, based on how many days the reference stock closes at or above its coupon accrual price. This matters because the coupon you receive can range from nothing to the full amount, and you need to know what drives it before you invest.",
@@ -594,8 +592,7 @@
   "lang": "en",
   "at": 1797612646461,
   "from": "library",
-  "checked": false,
-  "pending": true
+  "checked": true
  },
  "u3": {
   "intro": "You will learn how a bull ELI (equity-linked investment) can be terminated early through an early call feature, and how that changes your gain or loss. Knowing this matters because an early call ends your investment on a set date and you may then have to reinvest the money at a different return.",
@@ -782,8 +779,7 @@
   "lang": "en",
   "at": 1797612648206,
   "from": "library",
-  "checked": false,
-  "pending": true
+  "checked": true
  },
  "u4": {
   "intro": "Equity-linked investments (ELIs) can pay more than a normal deposit, but they are not the same as owning the asset behind them, and you can lose money. In this lesson you will learn the main risks to understand before you buy one.",
@@ -1004,7 +1000,6 @@
   "lang": "en",
   "at": 1797612663679,
   "from": "library",
-  "checked": false,
-  "pending": true
+  "checked": true
  }
 }
