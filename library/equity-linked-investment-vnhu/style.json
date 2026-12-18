@@ -1,14 +1,36 @@
 {
+ "layouts": [
+  {
+   "name": "Key dates list",
+   "use": "At the start of a product explanation, to list the dated stages of a deal in order, each with a one-line meaning.",
+   "example": "Subscription period\nThe stretch of time when customers can apply for the bond.\n\nAllotment date\nThe date on which the bonds are assigned to applicants and the price is fixed.\n\nRedemption date\nThe date on which the bond holder is repaid in cash or in kind."
+  },
+  {
+   "name": "Scenario table",
+   "use": "For every worked example: the assumed final value is given, then each possible outcome is laid out in rows with the condition, the result and the gain or loss.",
+   "example": "| Condition on the final price | What the investor receives | Gain or (loss) |\n|---|---|---|\n| At or above the target of HKD 25 | Principal plus a bonus of HKD 800 | HKD 800 |\n| Below the target, but the barrier was never touched | Principal in cash | HKD 0 |\n| Below the target and the barrier was touched | 400 shares of Company Q worth HKD 18 each | (HKD 2,800) |"
+  },
+  {
+   "name": "Yes / no decision path",
+   "use": "For the rules that decide the payout: one checking question at a time, with a Yes branch and a No branch that lead to an outcome.",
+   "example": "Is the closing price of Bank K on the review date AT or ABOVE the exercise level of HKD 60?\nYes → the investor receives the face amount in cash.\nNo → the investor receives 500 shares of Bank K, valued on the day at HKD 52 each."
+  },
+  {
+   "name": "Worked calculation block",
+   "use": "For each numerical example: the given facts listed first, then a fixed sequence of lines (rule, substitution, result), with money written as HKD and a final sen",
+   "example": "Given: nominal amount HKD 50,000; purchase price HKD 48,500; final price of Stock M HKD 30; exercise price HKD 40.\nStep 1: Is the final price at or above HKD 40? No, so the investor takes the shares.\nStep 2: Number of shares = 50,000 ÷ 40 = 1,250\nStep 3: Value of shares = 1,250 × 30 = 37,500\nStep 4: Paper loss = 48,500 − 37,500 = 11,000, so the investor loses HKD 11,000 on paper."
+  }
+ ],
  "rules": [
-  "Open each topic with a plain definition, then list the key dates or terms in a short glossary-style list, each term followed by one line of meaning.",
-  "Teach through one worked scenario per feature: name a single product, give its key set-up values (starting price, threshold level, purchase amount), then walk through the outcome step by step.",
-  "Present scenarios in a fixed order: the set-up first, then the assumed final outcome, then the payoff, then a short check of whether the trigger conditions were met.",
-  "Show working as a chain of money or share calculations: write the payoff as a subtraction or product (amount received minus amount paid), state the result as a gain or a paper loss, and always label the sign of a loss.",
-  "Use a decision-style pattern for conditions: ask a yes/no question about a closing price against a threshold, then branch to the outcome for each answer.",
-  "Use plain currency and whole-number quantities in HKD-style amounts with a dollar sign for money, round share counts to whole numbers, and express thresholds as a percentage of a starting value with the resulting price in brackets.",
-  "Keep the tone neutral and cautionary: describe possible gains and losses side by side, and end with a reminder of risks such as no capital protection, capped gains, issuer credit risk and reinvestment risk.",
-  "Keep sentences short and plain, define each jargon term once in a box-like note, and avoid abstract or legal wording."
+  "Open each example with a short fact list (initial price, target level, amount invested, final price) so the student can see every given number before any working starts.",
+  "Build scenarios as separate cases of one product (above the target; below the target but no trigger; below the target with the trigger hit) and ask what the investor receives in each, rather than one blended answer.",
+  "Set out the payout rules as a chain of yes/no checks in the order the rules apply, so the student must follow the path to the result.",
+  "Use plain-language settings from personal finance: a retail investor, a structured product bought from a bank, shares of a listed company, an index fund, with a clear sense of risk and no tax or fee detail unless asked.",
+  "Give money in HKD with commas for thousands and no decimals unless prices are per share; show gains as positive and losses in brackets or with the word loss.",
+  "Show working as short numbered lines: the rule, the substitution, the result, then one sentence that says who gains or loses and by how much.",
+  "Use percentages of the initial price to set target and barrier levels, and ask the student to convert a percentage into a dollar level before comparing.",
+  "Keep the tone neutral and cautionary: state that the product is not protected against loss and that the investor carries the risk of a fall in the underlying asset."
  ],
  "pending": true,
- "at": 1797611197424
+ "at": 1797612115660
 }
