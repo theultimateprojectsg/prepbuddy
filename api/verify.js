@@ -61,7 +61,7 @@ async function batch(body, usage) {
   return { results: res.map((r) => r.out || { passed: false, problems: r.problems.length ? r.problems : ['not checked'] }) };
 }
 
-module.exports = handler(async (body, usage) => {
+const run = async (body, usage) => {
   if (Array.isArray(body.questions)) return batch(body, usage);
   const q = body.question;
   if (!q || typeof q !== 'object') throw httpError(400, 'No question sent.');
@@ -93,4 +93,6 @@ module.exports = handler(async (body, usage) => {
     images: fig,
   });
   return verdict(q, check, problems, fig.length);
-});
+};
+module.exports = handler(run);
+module.exports.run = run; // used by the server's own question-writing jobs (api/admin.js, 18 Dec 2026)
