@@ -1,0 +1,144 @@
+Early call
+Early call
+An early call feature allows the issuer to terminate your investment before
+maturity if certain conditions are met.
+A bull ELI with an early call feature will be terminated before its maturity
+date if the closing price of the reference asset on a call date is at or above
+the pre-determined call price.
+In case of an early call, you will receive on the early settlement date the
+nominal amount, plus (in case the daily accrual feature is applicable) any
+potential distribution amount accrued up to the relevant call date. In
+other words, the potential gain of an ELI with early call feature depends
+on whether it is terminated before maturity. If the ELI is not called early,
+the potential gain or loss of the ELI will then depend on whether the final
+price is at or above the strike price.
+The issuer may set multiple call dates, which can be in the form of every
+exchange business day (daily call feature) or certain periodic dates (eg
+monthly, quarterly) within the investment period (periodic call feature).
+Different call prices can also be set for different call dates.
+If an ELI is terminated before its maturity date, you will bear the reinvestment risk. That is, if an early call occurs, you will not receive any
+further potential distribution amount. You may not be able to get the
+same rate of return if you re-invest in another product with similar risk
+parameters.
+Jargon buster
+Call date is a date to evaluate if early call conditions are met.
+Call price of the reference stock is predefined by the issuer and is set at
+a specified percentage of its initial spot price.
+Early settlement date is usually set at a number of business days
+following the call date on which the call feature is triggered.
+
+Example: Bull ELI on Stock B with an early call feature and a fixed
+coupon accrual feature
+Issue date 23 January
+Initial spot price of Stock B $50
+Call price 96% of initial spot price (ie $48)
+Quarterly coupon rate 1.5%
+Coupon accrual price 92% of initial spot price (ie $46)
+Distribution observation date 23 April, 22 July
+Call date 23 April
+Early settlement date 25 April
+Scheduled final valuation date 22 July
+Scheduled maturity date 24 July
+Scheduled investment period 6 months
+Price movement of Stock B under different scenarios:
+Time
+Stock B’s closing price
+Call price
+Call date
+and first distribution
+observation date
+Final valuation date
+and second
+distribution
+observation date
+Initial spot price
+Coupon accrual price
+Scenario 1: early call
+Scenario 2a
+Scenario 2b
+Scenario 1: early call
+Scenario 2a
+Scenario 2b
+Payoffs for different scenarios in graph:
+$600
+$300
+$0
+($20,000)
+($19,700)
+Profit/(loss)
+Stock B’s
+closing price
+on the final
+*Note: Stock B’s closing price on
+the final valuation date is not
+relevant as the ELI is
+terminated early.
+In this example, there is also a fixed coupon accrual feature. If the closing
+price of Stock B on the distribution observation date for the period is at or
+above the applicable coupon accrual price, you will receive a fixed coupon
+amount at the quarterly coupon rate for such period.
+Your total gain/loss will be determined by the closing price of Stock B on:
+• The first distribution observation date
+• The call date
+• The second distribution observation date (if early call condition is not
+met); and
+• The final valuation date (if early call condition is not met)
+In this example, the periodic potential distribution amount, if any, will
+be determined by the closing price of Stock B on the corresponding
+distribution observation date.
+Based on the assumed price movement of Stock B under different
+scenarios as shown in the above diagram, you can expect the following
+results:
+Scenario 1: You will receive the nominal amount and the first potential distribution
+amount. An investment gain of: $20,000 + $300 - $20,000 = $300
+Scenario 2a (best case): You will receive the nominal amount and the first and second
+potential distribution amounts. An investment gain of:
+$20,000 +$300 + $300 - $20,000 = $600
+Scenario 2b (loss case): You will receive 500 shares of Stock B and the first potential
+distribution amount. A paper loss of: $17,500 + $300 - $20,000 = ($2,200)
+Scenario 3 (loss case): You will receive 500 shares of Stock B and no potential
+distribution amount. A paper loss of: $17,500 - $20,000 = ($2,500)
+
+(Scenarios 1, 2a and 2b)
+(Scenario 1)
+(Scenario 2a)
+(Scenario 3)
+(Scenarios 2a, 2b and 3)
+Assume the final price of Stock B is $35 (Scenarios 2b and 3)
+(Scenarios 2b and 3)
+You will receive Stock B:
+Nominal amount $20,000 = 500 sharesStrike price = $40
+Based on the final price of $35, the market value of
+your shares will be worth $35 x 500 shares = $17,500,
+less than your original investment of $20,000.
+First potential distribution amount: Nominal amount x
+quarterly coupon rate = $20,000 x 1.5% = $300
+The ELI is early terminated. You will receive the nominal
+amount of $20,000 in cash plus the first potential
+distribution amount accrued.
+Second potential distribution amount: Nominal amount
+x quarterly coupon rate = $20,000 x 1.5% = $300
+You will receive the
+nominal amount of
+$20,000 in cash plus
+the second potential
+distribution amount
+accrued.
+(Scenario 2a)
+No first potential
+distribution amount
+The ELI is
+not early terminated
+No second potential
+distribution amount
+Yes
+Yes
+Yes
+Yes
+First distribution observation date: Is Stock B’s closing price AT or
+ABOVE the coupon accrual price of $46?
+Second distribution observation date: Is Stock B’s closing price
+AT or ABOVE the coupon accrual price of $46?
+Call date: Is Stock B’s closing price AT or ABOVE the call price of $48?
+Final valuation date: Is Stock B’s closing price
+AT or ABOVE the strike price of $40?

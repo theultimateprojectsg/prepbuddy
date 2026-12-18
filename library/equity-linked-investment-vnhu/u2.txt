@@ -1,0 +1,106 @@
+Daily accrual
+Daily accrual
+Daily accrual feature gives you the opportunity to receive a potential
+distribution amount which is determined by the daily price movements of
+the reference stock.
+For ordinary bull ELIs, the potential distribution amount, if any, is
+determined only on the final valuation date. However, the potential
+distribution amount of a bull ELI with a daily accrual feature will be
+determined by the number of exchange business days on which the
+closing price of the reference stock is at or above the coupon accrual
+price within a calculation period.
+It is possible that you will not receive any potential distribution amount for
+the entire investment period.
+If a bull ELI is linked to a basket of stocks, the potential distribution amount
+on a particular exchange business day during the calculation period will be
+determined by:
+• which linked stock has become the reference stock (ie the worstperforming stock) on that day; and
+• whether its closing price is at or above its coupon accrual price.
+Jargon buster
+Total number of days is the total number of exchange business days
+during the calculation period.
+Calculation period can be set as each exchange business day or certain
+periodic dates (eg monthly, quarterly) during the investment period.
+Coupon rate is predefined by the issuer and is used to determine the
+potential distribution amount for each calculation period (eg 4% of the
+nominal amount).
+Accrued days is the total number of exchange business days on which
+the closing price of the reference stock is at or above its coupon
+accrual price within the relevant calculation period.
+Coupon accrual price of the reference stock is predefined by the issuer
+and is set at a specified percentage of its initial spot price (eg 70%
+of the initial spot price). It is the benchmark for determining whether
+potential coupon amount will be accrued on a particular exchange
+business day.
+
+Assume the final price of Stock B is $35
+You will receive the
+nominal amount of
+$30,000 in cash.
+If accrued days = 0
+Potential distribution amount = $30,000 x 4% x 0 day = 0
+120 days
+If accrued days = 120
+Potential distribution amount = $30,000 x 4% x 120 days = $1,200
+120 days
+If 0 < accrued days <120
+$0 < potential distribution amount < $1,200
+In this example, the potential distribution amount will be paid on the
+maturity date.
+Example: Bull ELI on Stock B with a daily accrual feature
+Initial spot price of
+Stock B $50
+Issue date 2 January
+Final valuation date 29 June
+Maturity date 1 July
+Calculation period
+Each exchange business day from 2 January to 29
+June, assuming total number of days equal to 120
+days
+Coupon accrual price 70% of initial spot price (ie $35)
+Accrued days
+The number of exchange business days on which
+Stock B’s closing price is at or above $35 (ie coupon
+accrual price) within the calculation period
+Coupon rate 4%
+Potential distribution
+amount
+Nominal amount x Coupon rate x Accrued days
+Total number of days
+per calculation period
+Mode of settlement in
+case the final price is
+below the strike price
+Physical delivery
+You will receive Stock B:
+Strike price = $40 = 750 shares
+Based on the final price, the market value
+of your shares will be worth less than your
+original investment, representing a paper
+loss of:
+$30,000 - ($35 x 750 shares) = $3,750
+Final
+Is Stock B’s final price
+AT or ABOVE
+the strike price of $40?
+YesNo
+
+Payoffs for different scenarios in graph
+Example in graph: Bull ELI on Stock B with a daily accrual feature
+Scenario 1 Scenario 3 Scenario 2
+Accrued days
+$1,200
+Scenario 1 : accrued days = 0
+Scenario 3 : 0 < accrued days < 120
+Scenario 2 : accrued days = 120
+Profits/(loss)
+Stock B’s closing
+price on final
+$1,200
+$0
+($28,800)
+($30,000)
+Potential distribution amount
+Scenario 1 : accrued days = 0
+Scenario 3 : 0 < accrued days < 120
+Scenario 2 : accrued days = 120

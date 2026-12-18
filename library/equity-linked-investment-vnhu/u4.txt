@@ -1,0 +1,31 @@
+Key risks before you invest
+As always, before you invest, make sure you fully understand the
+product’s features and risks. Some of the key risks of ELIs you should
+watch out for include:
+• Not principal protected: ELIs are not principal protected. You may
+suffer a loss if the price(s) of the reference asset(s) of an ELI go
+against your view. In extreme cases, you could lose your entire
+investment.
+• Limited potential gain: The potential gain on your ELI may be
+capped at a predetermined level specified by the issuer.
+• Credit risk of the issuer: When you purchase an ELI, you rely on
+the credit-worthiness of the issuer. In case of default or insolvency
+of the issuer, you will have to rely on your distributor to take
+action on your behalf to claim as an unsecured creditor of the
+issuer regardless of the performance of the reference asset(s).
+• No collateral: ELIs are not secured on any assets or collateral.
+• Limited market making: Issuers may provide limited market
+making arrangement for their ELIs. However, if you try to
+terminate an ELI before maturity under the market making
+arrangement provided by the issuer, you may receive an amount
+which is substantially less than your original investment amount.
+• Investing in an ELI is not the same as investing in the reference
+asset(s): During the investment period, you have no rights in the
+reference asset(s). Changes in the market prices of such reference
+asset(s) may not lead to a corresponding change in the market
+value and/or potential payout of the ELI.
+• Conflicts of interest: Issuer of an ELI may also play different roles,
+such as the arranger, the market agent and the calculation agent
+of the ELI. Conflicts of interest may arise from the different roles
+played by the issuer, its subsidiaries and affiliates in connection
+with the ELI.

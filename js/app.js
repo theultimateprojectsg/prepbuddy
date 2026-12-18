@@ -464,9 +464,12 @@ async function refreshLibBooks() {
     Object.entries(bank).forEach(([k, l]) => { if (!k.startsWith('_') && Array.isArray(l)) l.forEach((q) => { if (q.pending) gone.add(String(q.id)); }); });
     // 18 Dec 2026 (Philip): only approved questions: ones Buddy wrote on this phone (not in the book's bank) come off too
     const libIds = new Set(); if (qr && qr.ok) Object.entries(bank).forEach(([k, l]) => { if (!k.startsWith('_') && Array.isArray(l)) l.forEach((q) => { if (!q.pending) libIds.add(String(q.id)); }); });
-    if (gone.size || (!LIVE_AI_Q && libIds.size)) for (const u of e.units) {
+    // 18 Dec 2026: a question the admin moved to another chapter (a book split into chapters) leaves its old chapter
+    const unitOf = new Map(); Object.entries(bank).forEach(([k, l]) => { if (!k.startsWith('_') && Array.isArray(l)) l.forEach((q) => unitOf.set(String(q.id), k)); });
+    if (gone.size || unitOf.size || (!LIVE_AI_Q && libIds.size)) for (const u of e.units.concat((b.units || []).filter((x) => !e.units.some((y) => y.id === x.id)))) {
       const ex = await getQs(b.id, u.id), keep = ex.filter((q) => !String(q.id).startsWith(`${b.id}:${u.id}:`) || (!gone.has(String(q.id).split(':').pop()) && (LIVE_AI_Q || !libIds.size || libIds.has(String(q.id).split(':').pop()))));
-      if (keep.length !== ex.length) await setQs(b.id, u.id, keep);
+      const keep2 = keep.filter((q) => !String(q.id).startsWith(`${b.id}:${u.id}:`) || (unitOf.get(String(q.id).split(':').pop()) || u.id) === u.id);
+      if (keep2.length !== ex.length) await setQs(b.id, u.id, keep2);
     }
     for (const u of e.units) {
       const add = (bank[u.id] || []).filter((q) => !q.pending).map((q) => ({ ...q, id: `${b.id}:${u.id}:${q.id}`, section: u.title, pages: q.pages || (u.startPage ? `${u.startPage}-${u.endPage}` : undefined) }));

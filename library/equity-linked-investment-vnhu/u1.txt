@@ -1,0 +1,79 @@
+Airbag (knock-in)
+(Scenario 3)
+ie airbag lapse event occurs
+You will receive Stock B :
+Strike price = $40 = 515 shares
+Based on the final price, the market value of your
+shares will be worth less than your original investment,
+representing a paper loss of:
+$20,000 - ($36 x 515 shares) = $1,460
+Airbag
+An airbag, also known as knock-in, is a special feature often used by
+issuers. It is a precondition for the put option to become exercisable by
+the issuer.
+Jargon buster
+Airbag level for a reference stock is usually expressed as a
+percentage of its initial spot price. It is set at a level lower than the
+strike price (eg 70% of the initial spot price).
+Airbag observation period can be set as each exchange business
+day or certain periodic dates (eg monthly, quarterly) during the
+investment period or the final valuation date.
+Airbag lapse event occurs when the closing price of the reference
+stock on any exchange business day during the airbag observation
+period is at or below its airbag level.
+Example: Bull ELI linked to Stock B with an airbag feature
+Initial spot price of Stock B $50
+Airbag level 70% of initial spot price (ie $35)
+Issue date 1 January
+Final valuation date 30 June
+Maturity date 2 July
+Airbag observation period Each exchange business day from
+2 January to 30 June
+Mode of settlement in case
+the final price is below the strike
+price
+Physical delivery
+Assume the
+final price of
+Stock B is $36
+Are Stock B’s closing
+prices on all
+exchange business
+days during the
+airbag observation
+period ABOVE its
+airbag level of $35?Final
+Is Stock B’s final price
+AT or ABOVE
+the strike price of $40?
+(Scenario 1 and 2)
+You will receive the nominal amount of $20,600 in cash,
+a gain of: $20,600 - $20,000 = $600
+Yes
+YesNo
+
+Payoffs for different scenarios in graph:
+Stock B’s closing
+price on final
+Profits/(loss)
+$600 $35 $36
+($1,460)
+($20,000)
+Strike price = $40
+Price movement of Stock B under different scenarios:
+Time
+Airbag observation period
+Airbag lapse event occurs Final valuation date
+Stock B’s closing price
+Initial spot price
+Airbag level
+Scenario 1 : final price is AT or ABOVE the strike price.
+Scenario 2 : final price is BELOW the strike price BUT
+airbag lapse event has NOT occurred.
+Scenario 3 : final price is BELOW the strike price AND
+airbag lapse event has occurred.
+Scenario 1 : final price is AT or ABOVE the strike price.
+Scenario 2 : final price is BELOW the strike price BUT
+airbag lapse event has NOT occurred.
+Scenario 3 : final price is BELOW the strike price AND
+airbag lapse event has occurred.

@@ -453,13 +453,41 @@
   "units": [
    {
     "id": "u0",
-    "title": "The Basics of Equity Linked Investments",
+    "title": "The basics: ELIs on one stock or a basket",
     "chapter": null,
     "startPage": 2,
+    "endPage": 4
+   },
+   {
+    "id": "u1",
+    "title": "Airbag (knock-in)",
+    "chapter": null,
+    "startPage": 5,
+    "endPage": 6
+   },
+   {
+    "id": "u2",
+    "title": "Daily accrual",
+    "chapter": null,
+    "startPage": 6,
+    "endPage": 8
+   },
+   {
+    "id": "u3",
+    "title": "Early call",
+    "chapter": null,
+    "startPage": 8,
     "endPage": 10
+   },
+   {
+    "id": "u4",
+    "title": "Key risks before you invest",
+    "chapter": null,
+    "startPage": 10,
+    "endPage": 11
    }
   ],
-  "rev": 19,
+  "rev": 20,
   "isbn": [
    "9789880000212"
   ],
