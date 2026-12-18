@@ -1101,6 +1101,15 @@ function testPlanSheet2(p, chs) {
   const R = (local.tests || []).filter((x) => x.t >= since && x.b === book.id && x.m && (!x.per || Object.keys(x.per).some((k) => keys.has(k))));
   const pc = (x) => Math.round(100 * (x.g || 0) / x.m), ct = R.filter((x) => x.kind === 'test'), mk = R.filter((x) => x.kind === 'paper' || x.kind === 'mini');
   const res = (L) => L.slice(-3).map((x) => `<span class="tp3-sc ${pc(x) >= 80 ? 'ok' : ''}">${pc(x)}%</span>`).join('');
+  // 18 Dec 2026 (Philip): results get their own card — a tile per paper: the score, which chapter (or how many), and the day
+  const unitLab = (k) => { const c = chs.find((y) => `${book.id}:${y.unit.id}` === k); const t = c ? shortTitle(c.unit.title) : ''; const m = t.match(/^(Unit|Chapter|Topic|Lesson)\s*\d+|^第[^課章單元]*[課章]|^單元\s*\d+/i); return m ? m[0] : t.split('·')[0].trim().slice(0, 12); };
+  const tileLab = (x) => { const ks = Object.keys(x.per || {}).filter((k) => keys.has(k)); return x.kind === 'test' ? (ks.length === 1 ? unitLab(ks[0]) : Z('Chapter test', '章節測驗')) : ks.length > 1 ? Z(`${ks.length} chapters`, `${ks.length} 章`) : ks.length ? unitLab(ks[0]) : Z('Mixed', '混合'); };
+  const tone = (v) => (v >= 80 ? 'g' : v >= 60 ? 'a' : 'r');
+  const tiles = (L) => L.slice(-3).map((x, i, A) => `<span class="rs5-t ${tone(pc(x))}"><b>${pc(x)}%</b><small data-raw>${esc(tileLab(x))}</small><em>${i === A.length - 1 ? Z('Latest', '最新') : new Date(x.t).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' })}</em></span>`).join('');
+  const resCard = ct.length || mk.length ? `<section class="tp4-card rs5"><small class="tp4-h">${Z('Results so far', '目前成績')}</small>
+      ${ct.length ? `<div class="rs5-g"><span class="rs5-l">${actionTile('test', 30)}<b>${Z('Chapter tests', '章節測驗')}</b></span><div class="rs5-row">${tiles(ct)}</div></div>` : ''}
+      ${mk.length ? `<div class="rs5-g"><span class="rs5-l">${actionTile('mock', 30)}<b>${Z('Mock exams', '模擬考試')}</b></span><div class="rs5-row">${tiles(mk)}</div></div>` : ''}
+      <p class="rs5-k"><span class="g"></span>80%+ <span class="a"></span>60–79% <span class="r"></span>${Z('under 60%', '60% 以下')}</p></section>` : '';
   const box = document.createElement('div'); box.className = 'cdlg-wrap';
   const ahead = st === 'ok' && cs && cs.ahead ? cs.ahead : null;
   const left = lft0, stLab = crunch ? `⚡ ${Z('Crunch time', '衝刺')}` : ahead ? Z('Ahead ★', '超前 ★') : st2 === 'new' ? Z('Not started', '未開始') : near ? Z('Nearly there', '差不多了') : st === 'catch' ? Z('A little behind', '有點落後') : st === 'rev' ? Z('Revision', '溫習') : st === 'ready' ? Z('Ready', '已準備好') : Z('On track', '進度理想');
@@ -1115,8 +1124,8 @@ function testPlanSheet2(p, chs) {
         : `<div class="tp4-st ${!rev ? 'now' : ''}"><span class="tp4-n">${rev ? '✓' : '1'}</span><span class="tp4-sx"><b>${rev ? Z(`Until ${fmt(rd)}`, `${fmt(rd)} 前`) : `${fmt(Date.now())} – ${fmt(rd)}`}${!rev ? ` <em class="tp5-now">${Z('Now', '現在')}</em>` : ''}</b><small>${Z('Every chapter to 100%', '每章做到 100%')}</small></span></div>
         <div class="tp4-st ${rev ? 'now' : ''}"><span class="tp4-n">2</span><span class="tp4-sx"><b>${fmt(rd)} – ${fmt(test)}${rev ? ` <em class="tp5-now">${Z('Now', '現在')}</em>` : ''}</b><small>${Z('Revision and mock exams', '溫習和模擬考試')}</small></span></div>`}
         
-        ${ct.length ? `<div class="tp4-rs"><span>${Z('Chapter tests', '章節測驗')}</span><span>${res(ct)}</span></div>` : ''}${mk.length ? `<div class="tp4-rs"><span>${Z('Mock exams', '模擬考試')}</span><span>${res(mk)}</span></div>` : ''}
         </section>
+      ${resCard}
     </div></div>`;
   document.body.appendChild(box); fitUpNext(box); /* 15 Dec 2026 (Alicia): shrinks to fit the screen like Up next */
   const close = () => box.remove();
