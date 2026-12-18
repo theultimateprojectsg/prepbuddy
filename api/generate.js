@@ -31,6 +31,11 @@ const run = async (body, usage) => {
   const bl = String(body.bookLevel || '').toUpperCase().replace(/^PRIMARY\s*/, 'P').replace(/^SECONDARY\s*/, 'S').trim();
   const g = GRADES.includes(lg) ? lg : GRADES.includes(bl) ? bl : '';
   const bd = g ? band(g) : '';
+  // 18 Dec 2026 (Philip): "put in order" only for primary (ordering numbers, fractions, story events). For older students and
+  // adults it tests memory of a sequence, not understanding: it becomes one multiple-choice question about the sequence instead.
+  const primary = /^P[1-6]$/.test(g);
+  if (!primary) for (let i = 0; i < items.length; i++) if (items[i].type === 'order') items[i] = { type: 'mcq', level: Math.max(2, Number(items[i].level) || 2),
+    format: 'One multiple-choice question about a sequence the section describes: WHEN something happens, or WHAT happens next and what it means (not a full put-in-order list)' };
   const primaryEn = body.kind === 'language' && (body.lang || 'en') === 'en' ? primaryEnRules(bd) : '';
   const SIZE = { p12: { structured: '2 short parts totalling 2-3 marks', short: '1 mark' }, p34: { structured: '2-3 short parts totalling 3-5 marks', short: '1-2 marks' },
     p56: { structured: '2-4 parts totalling 4-6 marks', short: '1-3 marks' } }[bd] || { structured: '2-4 parts totalling 4-8 marks', short: '2-3 marks' };
