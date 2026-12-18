@@ -3,7 +3,7 @@
 // returns: { questions: [...] } in the same order as items (possibly fewer)
 
 const { GRADES, band } = require('../lib/learner');
-const { levelText, langNote, kindNote, primaryEnRules, KIND_RULES, LEVELS, GEN_SYSTEM, FIGURE_RULES, DIAGRAM_RULES, cleanDiagram, callTool, sectionBlock, handler, httpError } = require('../lib/claude');
+const { levelText, langNote, kindNote, ADULT_RULES, isAdult, primaryEnRules, KIND_RULES, LEVELS, GEN_SYSTEM, FIGURE_RULES, DIAGRAM_RULES, cleanDiagram, callTool, sectionBlock, handler, httpError } = require('../lib/claude');
 
 const DRAW = { shape: 'a labelled shape (kind "shape")', bar: 'a bar graph (kind "bar")', line: 'a line graph (kind "line")', model: 'a bar model (kind "model")', numberline: 'a number line (kind "numberline")', fraction: 'fraction bars (kind "fraction")', clock: 'a clock (kind "clock")', measure: 'a measuring instrument (kind "measure")', dnl: 'a double number line (kind "dnl")', column: 'a sum in vertical form (kind "column")', longdiv: 'a long division (kind "longdiv")', solid: 'a solid (kind "solid")', circle: 'a circle (kind "circle")', pie: 'a pie chart (kind "pie")', band: 'a band graph (kind "band")', placevalue: 'a place value chart (kind "placevalue")', dotgrid: 'a figure on a dot grid (kind "dotgrid")' };
 const TYPES = { select: 'SELECT-ALL', sort: 'SORT-INTO-GROUPS', drawchoice: 'PICK-THE-DRAWING', griddraw: 'DRAW-ON-THE-GRID', sketch: 'FREEHAND-DRAWING', match: 'MATCHING', order: 'PUT-IN-ORDER', mcq: 'MCQ', graph: 'CHOOSE-THE-GRAPH', short: 'SHORT-ANSWER', structured: 'STRUCTURED', essay: 'ESSAY (extended writing)' };
@@ -65,7 +65,7 @@ const run = async (body, usage) => {
       'Do not repeat the original question or simply reword it.'
     : '';
   const instruction =
-    `Write exactly these ${items.length} questions, in this order:\n${wanted}` + (KIND_RULES[body.kind] !== undefined ? kindNote(body.kind) : '') + (primaryEn ? `\n\n${primaryEn}` : '') + focusText + targetText +
+    `Write exactly these ${items.length} questions, in this order:\n${wanted}` + (KIND_RULES[body.kind] !== undefined ? kindNote(body.kind) : '') + (isAdult(body.bookLevel) && !body.learner ? `\n\n${ADULT_RULES}` : '') + (primaryEn ? `\n\n${primaryEn}` : '') + focusText + targetText +
     (figures.length && items.some((it) => it.figure) ? `\n\n${FIGURE_RULES}${regionText}` : '') +
     (body.kind === 'maths' || items.some((it) => DRAW[it.diagram]) ? `\n\n${DIAGRAM_RULES}` : '') + langNote(body.lang, 'write') +
     (avoid.length ? `\n\nQuestions already written for this section (test different ideas):\n- ${avoid.join('\n- ')}` : '');

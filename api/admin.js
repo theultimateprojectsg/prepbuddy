@@ -115,7 +115,7 @@ async function jobChapter(job, book, unit, existingStems) {
     const qs = got.filter((q) => { const ok = !q.figure && okQ(q); if (!ok) W(['badly formed']); return ok; });
     await save({ state: 'checking', n: qs.length });
     let res = null;
-    if (qs.length) { const u = newUse(); try { res = (await V({ title: unit.title, text, questions: qs }, u)).results; } catch (e) { errs.push(String(e.message).slice(0, 200)); } finally { add(u); } }
+    if (qs.length) { const u = newUse(); try { res = (await V({ title: unit.title, text, questions: qs, bookLevel: book.level || '' }, u)).results; } catch (e) { errs.push(String(e.message).slice(0, 200)); } finally { add(u); } }
     const kept = [];
     (res || qs.map(() => ({ passed: false, problems: ['check failed'] }))).forEach((v, k) => { if (v && v.passed) kept.push({ ...qs[k], ...(v.level ? { level: v.level } : {}) }); else W(v && v.problems); });
     return save({ state: 'done', kept, wrote: qs.length, why, errs, use });

@@ -439,9 +439,9 @@
   "id": "match-sg-p6-equity-linked-investme-xhsv",
   "code": "MAT-P6MS8S",
   "title": "Equity Linked Investments · PrepBuddy practice",
-  "subject": "Mathematics",
-  "level": "S4",
-  "kind": "maths",
+  "subject": "Finance",
+  "level": "Adult / professional",
+  "kind": "finance",
   "publisher": "PrepBuddy",
   "licence": "My own material",
   "credit": "Original PrepBuddy practice that follows the chapters of Equity Linked Investments. Independent: not affiliated with or endorsed by its publisher.",
@@ -494,12 +494,12 @@
       "format": "Choose the correct statement about gain, loss or risk of an ELI (choose one of 4)"
      },
      {
-      "type": "structured",
+      "type": "short",
       "level": 3,
       "format": "Word problem on an investment payout with several parts: work out the shares received, the market value and the paper loss, showing working"
      },
      {
-      "type": "structured",
+      "type": "short",
       "level": 3,
       "format": "Word problem on a basket ELI with several parts, showing working, deciding the settlement from the worst-performing stock"
      }
@@ -531,7 +531,7 @@
       "format": "Show-your-working word problem: number of shares received and paper loss at a given final price"
      },
      {
-      "type": "structured",
+      "type": "short",
       "level": 3,
       "format": "Calculate a periodic coupon from accrued days out of total days, with working"
      },
@@ -541,7 +541,7 @@
       "format": "Compare total returns across scenarios with an early call and pick the best or worst outcome"
      },
      {
-      "type": "structured",
+      "type": "short",
       "level": 4,
       "format": "Multi-part scenario analysis: early call versus maturity, with gain or loss in each case and a reason"
      },

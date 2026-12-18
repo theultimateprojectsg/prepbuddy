@@ -1272,11 +1272,12 @@ async function publishMatch() {
 
 /* ---------- details (new book, or editing one already in the library) ---------- */
 const LICENCES = ['CC BY 4.0', 'CC BY-SA 4.0', 'CC BY-NC-SA 4.0', 'Public domain', 'Licensed from the publisher', 'My own material'];
-const KINDS = [['science', 'Science'], ['maths', 'Maths'], ['language', 'Language'], ['humanities', 'Humanities']];
+const KINDS = [['science', 'Science'], ['maths', 'Maths'], ['language', 'Language'], ['humanities', 'Humanities'], ['finance', 'Finance / business']];
 function guessKind(t) {
   t = String(t || '');
   if (/math|數學|algebra|calculus|statistic/i.test(t)) return 'maths';
   if (/english|chinese|中文|中國語文|literature|reading|writing/i.test(t)) return 'language';
+  if (/invest|financ|bank|insurance|equity|bond|fund|derivative|structured product|金融|投資|銀行|保險/i.test(t)) return 'finance';
   if (/history|geograph|econom|citizenship|social|business|歷史|地理|經濟|公民/i.test(t)) return 'humanities';
   return 'science';
 }
@@ -1297,7 +1298,7 @@ async function renderDetails(existing, cat) {
     <div class="grid2">
       <label>Subject<input id="subject" required placeholder="e.g. Biology, 中國語文" value="${esc(b.subject || '')}"></label>
       <label>Level<input id="level" list="levels" placeholder="e.g. S4–S6 (HKDSE)" value="${esc(b.level || 'S4–S6 (HKDSE)')}">
-        <datalist id="levels"><option>S1–S3</option><option>S4–S6 (HKDSE)</option><option>Primary</option><option>IGCSE</option><option>IB</option></datalist></label>
+        <datalist id="levels"><option>S1–S3</option><option>S4–S6 (HKDSE)</option><option>Primary</option><option>IGCSE</option><option>IB</option><option>Adult / professional</option></datalist></label>
     </div>
     <label>School system (sets the question and exam style for this book)<select id="country"><option value="hk" ${b.country !== 'sg' && b.country !== 'other' ? 'selected' : ''}>Hong Kong</option><option value="sg" ${b.country === 'sg' ? 'selected' : ''}>Singapore</option><option value="other" ${b.country === 'other' ? 'selected' : ''}>Other / international</option></select></label>
     <div class="grid2">
