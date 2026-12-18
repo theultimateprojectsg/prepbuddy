@@ -5,7 +5,64 @@
 
 const { VERIFY_SYSTEM, callTool, sectionBlock, questionForChecker, formatProblems, handler, httpError } = require('../lib/claude');
 
+// What the judge's report says is wrong with a question (shared by one-at-a-time and batch checks).
+function verdict(q, check, problems, fig) {
+  if (!check.key_correct) problems.push('answer key disputed');
+  if (!check.unambiguous) problems.push('ambiguous');
+  // a wrong level label is not a reason to throw a good question away: it is relabelled instead (3 Dec 2026)
+  const lv = Math.round(Number(check.actual_level));
+  const level = !check.level_ok && lv >= 1 && lv <= 4 && lv !== q.level ? lv : undefined;
+  if (check.self_contained === false) problems.push('not self-contained');
+  if (check.fully_specified === false) problems.push('missing a condition (could be read another way)');
+  if (check.grade_fit === false) problems.push('not right for the student\'s grade (content or wording too hard)');
+  if (check.phone_friendly === false) problems.push('hard to answer on a phone (symbols to type, two answers in one part, a knock-on part, or marks in the text)');
+  if (fig && check.figure_complete === false) problems.push('figure cut off or unreadable');
+  if (problems.length && check.problems) problems.push('checker notes: ' + check.problems);
+  return { passed: problems.length === 0, problems, ...(level ? { level } : {}) };
+}
+
+// 18 Dec 2026: body.questions (no figures): all answered blind in ONE request, then all judged in ONE request,
+// instead of two requests per question each carrying the whole chapter. Returns { results: [...] } in order.
+async function batch(body, usage) {
+  const qs = body.questions.slice(0, 10), block = sectionBlock(body.title, body.text);
+  const res = qs.map((q, i) => ({ q, n: i + 1, problems: q && typeof q === 'object' && !q.figure ? formatProblems(q, body.text) : ['not checkable here'] }));
+  const live = res.filter((r) => !r.problems.length);
+  const blind = {};
+  const ask = live.filter((r) => r.q.type !== 'essay');
+  if (ask.length) {
+    const out = await callTool({
+      system: VERIFY_SYSTEM, sectionBlock: block, toolName: 'answer_all', maxTokens: Math.min(12000, 1200 * ask.length + 1000), usage, step: 'check',
+      instruction: ask.map((r) => `<question n="${r.n}">\n${questionForChecker(r.q, false, body.learner)}\n</question>`).join('\n\n') +
+        '\n\nAnswer EACH question on its own, as a top student would, using only the section, and give its number n. ' +
+        'For each, list any assumption you had to make because the question did not say it.',
+    });
+    for (const a of (out.answers || [])) if (a && a.n) blind[a.n] = a;
+  }
+  for (const r of ask) {
+    const b = blind[r.n];
+    if (!b) r.problems.push('checker gave no answer');
+    else if ((r.q.type === 'mcq' || r.q.type === 'graph') && b.option !== r.q.correct_option) r.problems.push(`checker chose ${b.option || '?'}, key says ${r.q.correct_option}`);
+  }
+  // judged even when the blind answer disagrees, as before (the report's notes explain why)
+  const judge = live.filter((r) => r.q.type === 'essay' || blind[r.n]);
+  if (judge.length) {
+    const out = await callTool({
+      system: VERIFY_SYSTEM, sectionBlock: block, toolName: 'report_all', maxTokens: Math.min(12000, 700 * judge.length + 1000), usage, step: 'check',
+      instruction: judge.map((r) => { const b = blind[r.n] || (r.q.type === 'essay' ? { answer: '(writing task: no single answer)' } : null);
+        return `<question n="${r.n}">\n${questionForChecker(r.q, true, body.learner)}\n</question>\n<independent_answer n="${r.n}">\n${b.answer}\n</independent_answer>` +
+          (b.assumptions ? `\n<assumptions_the_answerer_had_to_make n="${r.n}">\n${b.assumptions}\n</assumptions_the_answerer_had_to_make>` : ''); }).join('\n\n') +
+        '\n\nJudge EACH question on its own and give its number n. Judge the answer key: where the independent answer and the key disagree, decide which the section supports. ' +
+        'If an assumption the answerer had to make could change the answer, the question is not fully specified. ' +
+        'For a writing task: key_correct = the task is clear, fits what the section teaches, and the rubric suits it; unambiguous = the student knows exactly what to write.',
+    });
+    const rep = {}; for (const x of (out.reports || [])) if (x && x.n) rep[x.n] = x;
+    for (const r of judge) { if (rep[r.n]) r.out = verdict(r.q, rep[r.n], r.problems, false); else r.problems.push('checker gave no report'); }
+  }
+  return { results: res.map((r) => r.out || { passed: false, problems: r.problems.length ? r.problems : ['not checked'] }) };
+}
+
 module.exports = handler(async (body, usage) => {
+  if (Array.isArray(body.questions)) return batch(body, usage);
   const q = body.question;
   if (!q || typeof q !== 'object') throw httpError(400, 'No question sent.');
   const block = sectionBlock(body.title, body.text);
@@ -35,17 +92,5 @@ module.exports = handler(async (body, usage) => {
       (fig.length ? ' The attached image is exactly what the student sees. Mark it ambiguous if the figure is cut off or unreadable, if the question needs something not visible in it, or if the answer is simply printed as a label in the figure.' : ''),
     images: fig,
   });
-  if (!check.key_correct) problems.push('answer key disputed');
-  if (!check.unambiguous) problems.push('ambiguous');
-  // a wrong level label is not a reason to throw a good question away: it is relabelled instead (3 Dec 2026)
-  const lv = Math.round(Number(check.actual_level));
-  const level = !check.level_ok && lv >= 1 && lv <= 4 && lv !== q.level ? lv : undefined;
-  if (check.self_contained === false) problems.push('not self-contained');
-  if (check.fully_specified === false) problems.push('missing a condition (could be read another way)');
-  if (check.grade_fit === false) problems.push('not right for the student\'s grade (content or wording too hard)');
-  if (check.phone_friendly === false) problems.push('hard to answer on a phone (symbols to type, two answers in one part, a knock-on part, or marks in the text)');
-  if (fig.length && check.figure_complete === false) problems.push('figure cut off or unreadable');
-  if (problems.length && check.problems) problems.push('checker notes: ' + check.problems);
-
-  return { passed: problems.length === 0, problems, ...(level ? { level } : {}) };
+  return verdict(q, check, problems, fig.length);
 });

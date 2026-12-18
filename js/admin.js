@@ -128,7 +128,7 @@ async function renderLibrary(note) {
   app.querySelectorAll('[data-review]').forEach((b) => (b.onclick = () => renderBank(cat.find((x) => x.id === b.dataset.review))));
   app.querySelectorAll('[data-starter]').forEach((b) => (b.onclick = async () => {
     const book = cat.find((x) => x.id === b.dataset.starter);
-    try { const n = await starterFor(book); renderBank(book, `Made ${n} starter questions. They’re marked “To review” below: approve the good ones so children get them.`); }
+    try { const n = await starterFor(book); renderBank(book, `Made ${n} starter questions. They’re marked “To review” below: approve the good ones so children get them.${runNote()}`); }
     catch (e) { renderLibrary(); alert(`Starter questions didn’t finish: ${e.message}`); }
   }));
   // Families only see books switched on here (and PrepBuddy's starter books). Only for books you have the right to share.
@@ -1023,7 +1023,7 @@ ${waiting ? '<button class="btn" id="okgo" disabled style="background:#1E7A50">A
     });
     showDel();
   }));
-  $('replaceall').onclick = () => { if (confirm(`Replace all ${total} questions in “${book.title}” with a fresh set made with the latest rules? Families lose the old ones at their next library check, and the new ones wait for your approval here.`)) starterFor(book, true).then((n) => renderBank(book, `Made ${n} fresh questions. They’re marked “To review” below: approve the good ones so children get them.`)).catch((e) => { renderBank(book); alert(`That didn’t finish: ${e.message}`); }); };
+  $('replaceall').onclick = () => { if (confirm(`Replace all ${total} questions in “${book.title}” with a fresh set made with the latest rules? Families lose the old ones at their next library check, and the new ones wait for your approval here.`)) starterFor(book, true).then((n) => renderBank(book, `Made ${n} fresh questions. They’re marked “To review” below: approve the good ones so children get them.${runNote()}`)).catch((e) => { renderBank(book); alert(`That didn’t finish: ${e.message}`); }); };
   $('delgo').onclick = async () => {
     if (!confirm(`Delete ${del.size} question${del.size === 1 ? '' : 's'} from “${book.title}”?`)) return;
     $('delgo').disabled = true; $('delgo').textContent = 'Deleting…';
@@ -1156,35 +1156,34 @@ async function renderMatchMake() {
   const one = async (u, i) => {
     u.recipe = null; u.qs = [];
     let rc = null;
-    for (let t = 1; t <= 2 && !rc; t++) { try { rc = (await aiApi('chapters', { mode: 'recipe', title: u.title, text: u.text, grade: m.grade, subject: m.subject, series: m.series, city: m.city, lang: m.lang, images: picsOf(u) })).recipe; } catch (e) { if (t === 2) { u.err = e.message; return; } } }
+    for (let t = 1; t <= 2 && !rc; t++) { try { rc = runAdd.r(await aiApi('chapters', { mode: 'recipe', title: u.title, text: u.text, grade: m.grade, subject: m.subject, series: m.series, city: m.city, lang: m.lang, images: picsOf(u) })); } catch (e) { if (t === 2) { u.err = e.message; return; } } }
     if (!rc || !rc.skills.length) { u.err = 'No skills found'; return; }
     // notes: drop any sentence that repeats the book
     rc.notes = rc.notes.split(/(?<=[.!?。！？])\s*/).filter((x) => !copies(x, book)).join(' ');
     u.recipe = rc; u.ours = recipeText(u.title, rc, m.grade);
-    // the chapter's own mix (shaped like the book's exercises), else the standard one; 4 per request.
-    // Many drafts fail the independent answer check, so keep going (up to 4 requests) until the chapter has 6.
+    // the chapter's own mix (shaped like the book's exercises), else the standard one.
     const mix = (rc.mix || []).length >= 4 ? rc.mix.slice(0, 8) : [...items, ...items];
-    const batches = [mix.slice(0, 4), mix.slice(4, 8)].filter((b) => b.length);
     u.why = { check: 0, shape: 0, copy: 0, error: 0 }; u.notes = [];
-    for (let r = 0; r < 4 && u.qs.length < 6; r++) {
-      const batch = batches[r % batches.length];
-      let gen = null; try { gen = await aiApi('generate', { title: u.title, text: u.ours, items: batch, kind, bookLevel: m.grade, lang: m.lang, avoid: u.qs.map((q) => q.stem || '').slice(0, 20) }); } catch (e) { u.why.error++; continue; }
-      await Promise.all(((gen && gen.questions) || []).map(async (q, k) => {
-        if (q.figure || !okQ(q)) { u.why.shape++; return; }
+    // 18 Dec 2026: all 8 written in ONE request and checked in ONE batch; a second round only if fewer than 6 passed
+    for (let r = 0; r < 2 && u.qs.length < 6; r++) {
+      let gen = null; try { gen = await aiApi('generate', { title: u.title, text: u.ours, items: mix, kind, bookLevel: m.grade, lang: m.lang, avoid: u.qs.map((q) => q.stem || '').slice(0, 20) }); runAdd(gen); } catch (e) { u.why.error++; continue; }
+      const ok = [];
+      for (const q of ((gen && gen.questions) || [])) {
+        if (q.figure || !okQ(q)) { u.why.shape++; continue; }
         const cp = copies(qText(q), book);
-        if (cp) { dropped++; u.why.copy++; if (u.notes.length < 6) u.notes.push(`${(q.stem || (q.parts[0] || {}).prompt || '').slice(0, 90)} → same words as the book: “${cp}”`); return; }
-        try {
-          const v = await aiApi('verify', { title: u.title, text: u.ours, question: q });
-          if (v.passed) u.qs.push({ ...q, ...(v.level ? { level: v.level } : {}), id: `m${tag}${i}${r}${k}` });
-          else { u.why.check++; if (u.notes.length < 4) u.notes.push(`${(q.stem || (q.parts[0] || {}).prompt || '').slice(0, 90)} → ${(v.problems || []).join('; ').slice(0, 200)}`); }
-        } catch (e) { u.why.error++; }
-      }));
+        if (cp) { dropped++; u.why.copy++; if (u.notes.length < 6) u.notes.push(`${(q.stem || (q.parts[0] || {}).prompt || '').slice(0, 90)} → same words as the book: “${cp}”`); continue; }
+        ok.push(q);
+      }
+      (await checkAll(u.title, u.ours, ok)).forEach((v, k) => { const q = ok[k];
+        if (v.passed) u.qs.push({ ...q, ...(v.level ? { level: v.level } : {}), id: `m${tag}${i}${r}${k}` });
+        else { u.why.check++; if (u.notes.length < 4) u.notes.push(`${(q.stem || (q.parts[0] || {}).prompt || '').slice(0, 90)} → ${(v.problems || []).join('; ').slice(0, 200)}`); } });
     }
     made += u.qs.length;
   };
   const worker = async () => { while (next < units.length) { const i = next++; await one(units[i], i); done++; $('bar').style.width = `${Math.round(100 * done / units.length)}%`; $('pmsg').textContent = `Chapter ${done} of ${units.length} · ${made} questions ready${dropped ? ` · ${dropped} dropped for copying the book` : ''}`; } };
-  await Promise.all(Array.from({ length: Math.min(3, units.length) }, worker));
-  d.dropped = dropped;
+  runStart();
+  await Promise.all(Array.from({ length: Math.min(6, units.length) }, worker));
+  d.dropped = dropped; d.runNote = runNote().trim();
   renderMatchReview();
 }
 // "· 7 failed the answer check · 1 badly formed": why a chapter has fewer questions than asked for
@@ -1202,6 +1201,7 @@ function renderMatchReview(msg) {
   const d = draft, m = d.match, ok = d.units.filter((u) => u.recipe);
   const total = ok.reduce((a, u) => a + u.qs.length, 0);
   app.innerHTML = `<header><h1>Review the matching book</h1><button class="btn ghost small" id="back">Back to chapters</button></header>${MSTEPS(3)}
+  ${d.runNote ? `<div class="card"><p class="hint" style="margin:0">${esc(d.runNote)}</p></div>` : ''}
   <div class="card">
     <h2>${esc(m.series)}</h2>
     <p class="hint" style="margin:0">${m.city === 'SG' ? 'Singapore' : 'Hong Kong'} · ${esc(m.grade)} ${esc(m.subject)} · ${ok.length} of ${d.units.length} chapters · ${total} original questions${d.dropped ? ` · ${d.dropped} dropped because they repeated the book` : ''}${m.schools.length ? ` · schools: ${esc(m.schools.join(', '))}` : ''}</p>
@@ -1332,7 +1332,7 @@ async function renderDetails(existing, cat) {
       const wantStarter = !!($('starter') && $('starter').checked);
       const pub = await publish(details, val('code'));
       if (wantStarter) {
-        try { const n = await makeBank(pub.entry, pub.units); return renderLibrary(`Published “${details.title}” with book code ${pub.code} and ${n} starter questions. It will appear in the library in about 1–2 minutes.`); }
+        try { const n = await makeBank(pub.entry, pub.units); return renderLibrary(`Published “${details.title}” with book code ${pub.code} and ${n} starter questions.${runNote()} It will appear in the library in about 1–2 minutes.`); }
         catch (e2) { return renderLibrary(`Published “${details.title}” (code ${pub.code}), but the starter questions didn’t finish: ${e2.message}. Use “Add starter questions” to try again.`); }
       }
       renderLibrary(`Published “${details.title}” with book code ${pub.code}. It will appear in the library in about 1–2 minutes, while Vercel updates the site.`);
@@ -1399,33 +1399,48 @@ const STARTER_PEN = [{ level: 1, type: 'mcq' }, { level: 2, type: 'mcq' }, { lev
 const starterItems = (e) => (e.kind === 'language' && (e.lang || 'en') === 'en' && /^P[1-6]$/i.test(String(e.level || '').trim()) ? STARTER_PEN : STARTER);
 const okQ = (q) => q && (q.type === 'mcq' ? Array.isArray(q.options) && q.options.length === 4 && 'ABCD'.includes(q.correct_option || '?')
   : Array.isArray(q.parts) && q.parts.length > 0 && q.parts.every((p) => p && p.prompt && Array.isArray(p.mark_scheme) && p.marks > 0));
+// 18 Dec 2026: what a question-writing run cost, shown when it finishes (time, US$, how much of the chapter text was re-used
+// from the cache, and why questions were thrown away).
+let RUN = null;
+const runStart = () => (RUN = { t0: Date.now(), usd: 0, calls: 0, input: 0, cached: 0, wrote: 0, kept: 0, why: {} });
+const runAdd = (d) => { const u = d && d.usage; if (!RUN || !u) return; RUN.usd += u.usd || 0; RUN.calls += u.calls || 0; RUN.input += (u.input || 0) + (u.cache_write || 0) + (u.cache_read || 0); RUN.cached += u.cache_read || 0; };
+const runWhy = (problems) => { if (!RUN) return; const p = String((problems || [])[0] || 'other').replace(/^checker chose.*/, 'checker got a different answer').replace(/^checker notes:.*/, 'other'); RUN.why[p] = (RUN.why[p] || 0) + 1; };
+runAdd.r = (d) => { runAdd(d); return d.recipe; };
+function runNote() {
+  if (!RUN) return '';
+  const m = Math.round((Date.now() - RUN.t0) / 1000), why = Object.entries(RUN.why).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${n} ${k}`).join(', ');
+  return ` Took ${m >= 60 ? `${Math.floor(m / 60)} min ${m % 60} s` : `${m} s`} · about US$${RUN.usd.toFixed(2)} · ${RUN.calls} AI requests · ${RUN.input ? Math.round(100 * RUN.cached / RUN.input) : 0}% of the text re-used from the cache · ${RUN.kept} of ${RUN.wrote} written questions kept` + (why ? ` (thrown away: ${why})` : '') + '.';
+}
+// Check a chapter's questions in one request (all answered blind, then all judged); if that fails, one by one.
+async function checkAll(title, text, qs) {
+  if (!qs.length) return [];
+  try { const d = await aiApi('verify', { title, text, questions: qs }); runAdd(d); if (Array.isArray(d.results) && d.results.length === qs.length) return d.results; } catch (e) {}
+  return Promise.all(qs.map(async (q) => { try { const v = await aiApi('verify', { title, text, question: q }); runAdd(v); return v; } catch (e) { return { passed: false, problems: ['check failed'] }; } }));
+}
 async function makeBank(entry, units, existing = {}, opts = {}) {
   app.innerHTML = `<header><h1>Starter questions</h1></header>
     <div class="card"><h2>${esc(entry.title)}</h2><div class="progress"><i id="bar" style="width:0%"></i></div><p class="hint" id="pmsg">Writing and checking questions…</p>
     <p class="hint" style="margin:0">Keep this page open. The book is already published; this adds questions to it.</p></div>`;
+  runStart();
   const bank = JSON.parse(JSON.stringify(existing || {})); let done = 0, made = 0, next = 0;
   const tag = Date.now().toString(36).slice(-4);
   const lang = entry.lang || 'en';
   const one = async (u) => {
     if (!u.text || u.text.length < 300) return;
-    // matching books: each chapter's own mix (types and formats from its textbook), 4 per request; others: the standard 4
-    const batches = Array.isArray(u.mix) && u.mix.length >= 4 ? [u.mix.slice(0, 4), u.mix.slice(4, 8)].filter((b) => b.length) : [starterItems(entry)];
-    const qs = [];
-    for (const items of batches) {
-      let gen = null;
-      for (let t = 1; t <= 2 && !gen; t++) { try { gen = await aiApi('generate', { title: u.title, text: u.text, items, kind: entry.kind, bookLevel: entry.level || '', lang, avoid: [...(existing[u.id] || []), ...qs].map((q) => q.stem || '').slice(-30) }); } catch (e) { /* try again once */ } }
-      qs.push(...((gen && gen.questions) || []));
-    }
+    // matching books: each chapter's own mix (types and formats from its textbook), up to 8 in ONE request; others: the standard 4
+    const items = Array.isArray(u.mix) && u.mix.length >= 4 ? u.mix.slice(0, 8) : starterItems(entry);
+    let gen = null;
+    for (let t = 1; t <= 2 && !gen; t++) { try { gen = await aiApi('generate', { title: u.title, text: u.text, items, kind: entry.kind, bookLevel: entry.level || '', lang, avoid: (existing[u.id] || []).map((q) => q.stem || '').slice(-30) }); runAdd(gen); } catch (e) { if (t === 2) runWhy(['request failed']); } }
+    const qs = ((gen && gen.questions) || []).filter((q) => { const ok = !q.figure && okQ(q); if (!ok) runWhy(['badly formed']); return ok; });
+    RUN && (RUN.wrote += qs.length);
     const passed = [];
-    await Promise.all(qs.map(async (q, k) => {
-      if (q.figure || !okQ(q)) return;
-      try { const v = await aiApi('verify', { title: u.title, text: u.text, question: q }); if (v.passed) passed.push({ ...q, ...(v.level ? { level: v.level } : {}), ...(opts.pending ? { pending: true } : {}), id: `s${tag}${k}` }); } catch (e) {}
-    }));
+    (await checkAll(u.title, u.text, qs)).forEach((v, k) => { if (v && v.passed) passed.push({ ...qs[k], ...(v.level ? { level: v.level } : {}), ...(opts.pending ? { pending: true } : {}), id: `s${tag}${k}` }); else runWhy(v && v.problems); });
+    RUN && (RUN.kept += passed.length);
     if (passed.length) { bank[u.id] = [...(bank[u.id] || []), ...passed]; made += passed.length; }
   };
   const worker = async () => { while (next < units.length) { const u = units[next++]; await one(u); done++; $('bar').style.width = `${Math.round(95 * done / units.length)}%`; $('pmsg').textContent = `Chapter ${done} of ${units.length} · ${made} questions ready`; } };
-  await Promise.all(Array.from({ length: Math.min(3, units.length) }, worker));
-  if (!made) throw new Error('no questions passed the check');
+  await Promise.all(Array.from({ length: Math.min(6, units.length) }, worker));
+  if (!made) throw new Error('no questions passed the check.' + runNote());
   $('pmsg').textContent = 'Publishing the questions…';
   const { sha } = await adminApi({ action: 'blob', content: b64(JSON.stringify(bank)) });
   const total = Object.entries(bank).filter(([k]) => !k.startsWith('_')).reduce((a, [, l]) => a + l.length, 0);
@@ -1478,7 +1493,7 @@ async function renderSupply(cat) {
   app.querySelectorAll('[data-rev]').forEach((x) => (x.onclick = () => renderBank(cat.find((b) => b.id === x.dataset.rev))));
   app.querySelectorAll('[data-more]').forEach((x) => (x.onclick = async () => {
     const [id, us] = x.dataset.more.split('|'), book = cat.find((b) => b.id === id), ids = new Set(us.split(','));
-    try { const n = await starterFor(book, false, ids, true); renderBank(book, `Made ${n} new questions. They’re marked “To review” below: approve the good ones so children get them.`); }
+    try { const n = await starterFor(book, false, ids, true); renderBank(book, `Made ${n} new questions. They’re marked “To review” below: approve the good ones so children get them.${runNote()}`); }
     catch (e) { renderLibrary(); alert(`That didn’t finish: ${e.message}`); }
   }));
 }

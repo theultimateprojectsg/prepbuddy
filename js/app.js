@@ -40,6 +40,9 @@ function gradePlan(plan, types) {
 }
 // Question types: what the student picked, or for P1-P2 multiple choice until they choose otherwise.
 const curTypes = () => (local.typesSet || typeof gradeBand !== 'function' || gradeBand() !== 'p12' ? local.types || 'mix' : 'mcq');
+// 18 Dec 2026 (Philip): every question a child sees is one the admin approved. Buddy no longer writes questions on a
+// child's phone (practice top-ups, test fills, drills, lesson checks, Quiz me); new ones go to the admin's review pile.
+const LIVE_AI_Q = false;
 const matchType = (q, types) => !types || types === 'mix' || (types === 'mcq' ? choiceType(q) : !choiceType(q));
 // Difficulty the student picks. Auto adapts to how they're doing; the others keep questions to these levels
 // (1 Recall, 2 Understand, 3 Apply, 4 Analyse / evaluate).
@@ -395,7 +398,7 @@ function renderStem0(stem, cls = 'stem') {
 /* ---------- books ---------- */
 // Each book's subject (grouped: two maths books are one subject), kept in memory for the progress tracker.
 const BOOK_SUBJ = {};
-async function getBooks() { const bs = await store.get('books', []); bs.forEach((b) => { BOOK_SUBJ[b.id] = PG.subjectKey(b.subject, b.id); const k = bookSubjKey(b); if (k === 'fre' || k === 'jpn') EXTRA_SUBJ.add(k); }); if (!libSynced && bs.some((b) => b.library)) { libSynced = true; setTimeout(() => refreshLibBooks().catch(() => {}), 2500); } return bs; }
+async function getBooks() { const bs = await store.get('books', []); bs.forEach((b) => { BOOK_SUBJ[b.id] = PG.subjectKey(b.subject, b.id); const k = bookSubjKey(b); if (k === 'fre' || k === 'jpn') EXTRA_SUBJ.add(k); }); if (!libSynced && bs.some((b) => b.library)) { libSynced = true; setTimeout(() => refreshLibBooks().catch(() => {}).then(() => purgeUnapproved()), 2500); } return bs; }
 // 17 Dec 2026 (Alicia: "rewrite everything"): explanations of maths questions made on this device are rewritten once
 // in the maths working style (each step with "(what it does)"), quietly in the background, 20 at a time.
 async function restepMaths() {
@@ -422,6 +425,23 @@ async function restepMaths() {
 }
 // Library books we update (e.g. PrepBuddy starter books) carry "rev" in the catalog: a newer rev re-downloads the chapter
 // texts and chapter list on this device, keeping the student's questions and progress.
+// 18 Dec 2026 (Philip): once per phone, take off every question Buddy wrote on it for a library book (only approved
+// questions are shown now). Stats stay, so a question that comes back later keeps its history.
+async function purgeUnapproved() {
+  if (LIVE_AI_Q || local.aiPurged) return;
+  try {
+    const books = (await store.get('books', [])).filter((b) => b.library);
+    for (const b of books) {
+      const r = await fetch(`library/${b.library}/questions.json`, { cache: 'no-cache' }).catch(() => null); if (!r || !r.ok) return; // try again next time
+      const bank = await r.json().catch(() => null); if (!bank) return;
+      const ok = new Set(); Object.entries(bank).forEach(([k, l]) => { if (!k.startsWith('_') && Array.isArray(l)) l.forEach((q) => { if (!q.pending) ok.add(String(q.id)); }); });
+      if (!ok.size) continue;
+      for (const u of b.units || []) { const ex = await getQs(b.id, u.id), keep = ex.filter((q) => !String(q.id).startsWith(`${b.id}:${u.id}:`) || ok.has(String(q.id).split(':').pop()));
+        if (keep.length !== ex.length) await setQs(b.id, u.id, keep); }
+    }
+    local.aiPurged = 1; saveLocal();
+  } catch (e) {}
+}
 let libSynced = false;
 async function refreshLibBooks() {
   const cat = await getCatalog();
@@ -440,8 +460,10 @@ async function refreshLibBooks() {
     const gone = new Set((Array.isArray(bank._removed) ? bank._removed : []).map((x) => String(x)));
     // questions put back in the admin's to-review pile come off phones until they're approved (stats are kept by id)
     Object.entries(bank).forEach(([k, l]) => { if (!k.startsWith('_') && Array.isArray(l)) l.forEach((q) => { if (q.pending) gone.add(String(q.id)); }); });
-    if (gone.size) for (const u of e.units) {
-      const ex = await getQs(b.id, u.id), keep = ex.filter((q) => !gone.has(String(q.id).split(':').pop()) || !String(q.id).startsWith(`${b.id}:${u.id}:`));
+    // 18 Dec 2026 (Philip): only approved questions: ones Buddy wrote on this phone (not in the book's bank) come off too
+    const libIds = new Set(); if (qr && qr.ok) Object.entries(bank).forEach(([k, l]) => { if (!k.startsWith('_') && Array.isArray(l)) l.forEach((q) => { if (!q.pending) libIds.add(String(q.id)); }); });
+    if (gone.size || (!LIVE_AI_Q && libIds.size)) for (const u of e.units) {
+      const ex = await getQs(b.id, u.id), keep = ex.filter((q) => !String(q.id).startsWith(`${b.id}:${u.id}:`) || (!gone.has(String(q.id).split(':').pop()) && (LIVE_AI_Q || !libIds.size || libIds.has(String(q.id).split(':').pop()))));
       if (keep.length !== ex.length) await setQs(b.id, u.id, keep);
     }
     for (const u of e.units) {
@@ -1313,10 +1335,26 @@ function lessonLeadHTML(st) {
   return `<section class="ln2-card ln2-step lnlead"><div class="ln2-in"><h2>${esc(st.heading)}</h2>${(st.examples || []).length ? `<span class="kqs">${st.examples.map((y) => `<mark class="kq">${esc(y)}</mark>`).join('')}</span>` : ''}
     <div class="ln2-x">${tutorMd(st.explain)}</div>${st.example ? `<div class="ln2-ex"><small>💡 ${PT('Example', '例子')}</small><div data-keep>${tutorMd(st.example)}</div></div>` : ''}</div></section>`;
 }
+// 18 Dec 2026 (Philip: every question a child sees is approved): each lesson step's quick check is swapped for the
+// approved multiple-choice question from the chapter's bank that best matches the step (easiest first); no match, no check
+async function approvedChecks(book, unit, L) {
+  if (LIVE_AI_Q || !L || !Array.isArray(L.steps)) return L;
+  const bank = (await getPractice(book.id, unit.id)).filter((q) => q.type === 'mcq' && Array.isArray(q.options) && q.options.length >= 2 && !q.figure && /^[A-D]$/.test(String(q.correct_option || '')));
+  const W = (t) => new Set(String(t || '').toLowerCase().match(/[a-z]{4,}|[\u4e00-\u9fff]/g) || []), used = new Set();
+  const steps = L.steps.map((st) => {
+    if (!st || !st.check) return st;
+    const w = W(`${st.heading || ''} ${st.explain || ''} ${st.example || ''}`); let best = null, bs = -Infinity;
+    for (const q of bank) { if (used.has(q.id)) continue; const qw = W(q.stem); let k = 0; qw.forEach((t) => { if (w.has(t)) k++; }); const sc = k / Math.sqrt(qw.size || 1) - ((q.level || 2) - 1) * 0.3; if (sc > bs) { bs = sc; best = q; } }
+    if (!best) { const { check, ...rest } = st; return rest; }
+    used.add(best.id);
+    return { ...st, check: { question: best.stem, options: best.options.slice(0, 4), answer: 'ABCD'.indexOf(best.correct_option), why: best.explanation || '', qid: best.id } };
+  });
+  return { ...L, steps };
+}
 function startLessonSession(book, unit, L) {
-  const qs = []; let lead = '';
-  (L.steps || []).forEach((st, k) => { lead += lessonLeadHTML(st); const c = st.check;
-    if (c && Array.isArray(c.options) && c.options.length >= 2) { qs.push({ id: `lesson:${book.id}:${unit.id}:${k}`, type: 'mcq', stem: c.question, options: c.options.slice(0, 4), correct_option: 'ABCD'[c.answer] || 'A', explanation: c.why || '', level: 2, section: unit.title, lead, lessonStep: k, reteach: String(st.again || '').replace(/([.!?:)]),(?=\S)/g, '$1\n'), check2: st.check2 || null, reteach2: String(st.again2 || '') }); lead = ''; } });
+  const qs = []; let lead = ''; const seenQ = new Set(); // 18 Dec 2026 (Philip): the same quick check twice in a lesson is asked once
+  (L.steps || []).forEach((st, k) => { lead += lessonLeadHTML(st); const c = st.check, qk = c && String(c.question || '').toLowerCase().replace(/[^a-z0-9\u4e00-\u9fff]+/g, ' ').trim();
+    if (c && Array.isArray(c.options) && c.options.length >= 2 && !(qk && seenQ.has(qk)) && (qk ? seenQ.add(qk) : true)) { qs.push({ id: `lesson:${book.id}:${unit.id}:${k}`, type: 'mcq', stem: c.question, options: c.options.slice(0, 4), correct_option: 'ABCD'[c.answer] || 'A', explanation: c.why || '', level: 2, section: unit.title, lead, lessonStep: k, reteach: String(st.again || '').replace(/([.!?:)]),(?=\S)/g, '$1\n'), check2: st.check2 || null, reteach2: String(st.again2 || '') }); lead = ''; } });
   if (lead && qs.length) qs[qs.length - 1].lead += lead;
   if (!qs.length) return false; // no quick checks: the lesson page shows it step by step
   S = newSession({ mode: 'lesson', book, unit, title: PT(`Lesson · ${shortTitle(unit.title)}`, `課堂 · ${shortTitle(unit.title)}`), qs, target: qs.length });
@@ -2273,7 +2311,7 @@ function buddyPanelHTML() {
   const tiles = `<div class="bp2-tiles">${hwOn() ? tile('data-hwchip', '📷', '#E4F0FB', Q('Homework help', '功課求助'), Q('Snap a question', '影低題目')) : ''}
     ${tile(`data-coach="${Q('What should I do next?', '我下一步應該做甚麼？')}"`, '🎯', '#FFF1CF', Q('What’s next?', '下一步？'), Q('I’ll pick for you', '我幫你揀'))}
     ${tile(`data-coach="${Q('Explain a chapter to me simply. Ask me which chapter first.', '用簡單的方法解釋一章給我聽。先問我是哪一章。')}"`, '💡', '#E9F6EE', Q('Explain it', '解釋給我聽'), Q('Any chapter, simply', '任何一章，簡單講'))}
-    ${tile(`data-coach="${Q('Quiz me: 5 quick questions on my next test’s chapters, one at a time. Tell me if I’m right after each one.', '考考我：就我下次測驗的章節出 5 條快問快答，一次一題，每題答完告訴我對不對。')}"`, '❓', '#FBE9EF', Q('Quiz me', '考考我'), Q('5 quick questions', '5 條快問快答'))}</div>`;
+    ${tile('data-bpquiz', '❓', '#FBE9EF', Q('Quiz me', '考考我'), Q('5 quick questions', '5 條快問快答'))}</div>`;
   const body = !msgs.length && !coach.busy
     ? `<div class="bp2-hero">${face(62)}<div class="bp2-say">${hi}</div></div>${tiles}${coach.error ? `<p class="hint" style="margin:8px 16px 0;color:var(--miss-dark)">${esc(coach.error)}</p>` : ''}`
     : `<div class="bp2-chat" id="coachMsgs">
@@ -2314,7 +2352,7 @@ function bindCoach() {
     text = String(text || '').trim(); if (!text || coach.busy) return;
     let reply = '';
     const msgs = local.coach || (local.coach = []);
-    const history = msgs.slice(-10).map((m) => ({ role: m.role, text: m.text }));
+    const qz = msgs.map((m) => m.chip).lastIndexOf('quiz'), history = (qz >= 0 && msgs.length - qz <= 16 ? msgs.slice(qz) : msgs.slice(-10)).map((m) => ({ role: m.role, text: m.text })); // 18 Dec 2026: a quiz keeps its question list in view
     msgs.push({ role: 'user', text, chip, show }); coach.busy = true; coach.error = null; redraw();
     try {
       const req = { snapshot: await coachSnapshot(), ask: text, history, lang: voice ? ({ yue: 'zh', fr: 'fr', ja: 'ja' }[voice] || 'en') : LANG, voice, screen: SCREEN_NAME[view && view.name] || (view && view.name) || 'Today' };
@@ -2338,6 +2376,20 @@ function bindCoach() {
   };
   box.querySelectorAll('[data-coach]').forEach((b) => (b.onclick = () => ask(b.dataset.coach || b.textContent, b.dataset.coach, undefined, undefined, b.dataset.show)));
   box.querySelectorAll('[data-hwchip]').forEach((b) => (b.onclick = () => go({ name: 'homework' })));
+  // 18 Dec 2026 (Philip): Quiz me asks 5 APPROVED questions from the next test's chapters (else the latest book), one at a time
+  box.querySelectorAll('[data-bpquiz]').forEach((b) => (b.onclick = async () => {
+    const Q = (en, zh) => (LANG === 'zh' ? zh : en), books = await getBooks(), t = upcomingTests().find((x) => (x.kind || 'test') !== 'dict' && x.b);
+    const book = (t && books.find((x) => x.id === t.b)) || books.filter((x) => !x.demo).sort((a, z) => (z.t || 0) - (a.t || 0))[0];
+    if (!book) return toast(Q('Add a textbook first, then I can quiz you.', '先加入課本，我就可以考考你。'));
+    const units = t && (t.u || []).length ? book.units.filter((u) => t.u.includes(u.id)) : book.units;
+    let pool = []; for (const u of units) pool.push(...(await getPractice(book.id, u.id)).filter((q) => q.type === 'mcq' && Array.isArray(q.options) && q.options.length >= 2 && !q.figure && /^[A-D]$/.test(String(q.correct_option || ''))));
+    if (!pool.length) return toast(Q('No approved questions to quiz you on yet.', '暫時未有已審批的題目可以考你。'));
+    const fresh = shuffle(pool.filter((q) => !local.stats[q.id])), old = shuffle(pool.filter((q) => local.stats[q.id]));
+    const pick = [...fresh, ...old].slice(0, 5);
+    const list = pick.map((q, i) => `${i + 1}. ${q.stem}\n${q.options.slice(0, 4).map((o, k) => `${'ABCD'[k]}) ${o}`).join('\n')}\nCorrect: ${q.correct_option}${q.explanation ? `\nWhy: ${q.explanation}` : ''}`).join('\n\n');
+    const prompt = `Quiz me with exactly these ${pick.length} questions, in this order, one at a time. They are checked questions from my ${shortTitle(book.title)} book. Show a question with its options, wait for my answer, tell me if I'm right and explain briefly using "Why", then ask the next one. Do not make up any other questions, and don't show the answers before I answer. At the end, tell me my score.\n\n${list}`;
+    ask(prompt, 'quiz', undefined, undefined, Q('Quiz me', '考考我'));
+  }));
   box.querySelectorAll('[data-cact]').forEach((b) => (b.onclick = () => {
     const msgs = local.coach || [], last = msgs[msgs.length - 1];
     const step = last && last.btns && last.btns[+b.dataset.cact]; if (!step) return;
@@ -3461,6 +3513,7 @@ async function renderLearn(bookId, unitId, done) {
     return;
   }
   if (view !== myView) return;
+  L = await approvedChecks(book, unit, L); // 18 Dec 2026 (Philip): the lesson's quick checks are approved bank questions
   // 11 Dec 2026 (Philip: "I don't get the value of the lesson start page"): Start on Up next goes straight into step 1
   // the lesson's questions take this screen's place in history, so Back from Lesson done goes to where the lesson was opened from
   if (done == null) { const was = history.state; navSet({ session: 1, v: view, d: navStack.length - 1 }, false); if (startLessonSession(book, unit, L) !== false) return; if (was) navSet(was, false); }
@@ -11947,8 +12000,7 @@ function fitMarks(cands, target, bigN) {
   for (const q of cands) { if (!q || seen.has(q.id)) continue; seen.add(q.id); const m = marksOf(q);
     if (m > 1) { if (big.length < bigN && sum + m <= target / 2) { big.push(q); sum += m; } } else if (m === 1) small.push(q); }
   const need = target - sum;
-  // dev mode (testing only): too few questions in the bank, so reuse the same ones to reach the round total
-  if (small.length < need && DEV && small.length) { const base = small.slice(); for (let i = 0; small.length < need; i++) small.push(base[i % base.length]); }
+  // 18 Dec 2026 (Philip: repeated questions): dev mode no longer repeats questions to reach the round total; it works like a real phone
   if (small.length < need) return null;
   return { big, small: small.slice(0, need) };
 }
@@ -12762,6 +12814,7 @@ const BANK_BIG = 40;
 function topUp(sess) {
   if (sess.mode === 'drill') return pumpDrills(sess);
   if (sess.fill) return pumpPaper(sess);
+  if (!LIVE_AI_Q) { if (sess.qs && sess.target > sess.qs.length) { sess.target = Math.max(sess.qs.length, (sess.i || 0) + 1); try { if (sess === S) sessionGrew(false); } catch (e) {} } return; } // approved questions only: the set is what the bank has
   if (!sess.units || sess.error) return;
   const coming = [...(sess.jobs || [])].filter((j) => !j.done).reduce((n, j) => n + Math.max(0, j.want - j.made), 0);
   let need = sess.target - sess.qs.length - coming;
@@ -13185,6 +13238,7 @@ function ensureFill(book, unit, want, types = 'mix', par = PARALLEL, adapt = fal
 }
 
 async function doFill(book, unit, job) {
+  if (!LIVE_AI_Q) return; // approved questions only: when the bank runs out, seen ones come back instead
   const title = unit.title;
   const text = await store.get(`text:${book.id}:${unit.id}`, '');
   if (!text) throw new Error('This chapter\u2019s text is missing on this device. Try uploading the book again.');
@@ -13570,6 +13624,11 @@ function canDrill(q) { return !!(q.id && q.id.split(':').length >= 3) && q.type 
 
 // Make `n` checked questions on one missed idea. Saved to the chapter's bank.
 async function makeDrill(q, idea, types, n = 2) {
+  if (!LIVE_AI_Q) { // approved questions only: the closest approved questions from the same chapter, missed ones first
+    const [bid, uu] = qUnit(q.id), W = (t) => new Set(String(t || '').toLowerCase().match(/[a-z]{4,}|[\u4e00-\u9fff]/g) || []), qw = W(q.stem);
+    const all = (await getPractice(bid, uu)).filter((x) => x.id !== q.id && matchType(x, types));
+    const sc = (x) => { const w = W(x.stem); let k = 0; w.forEach((t) => { if (qw.has(t)) k++; }); const st = local.stats[x.id]; return k / Math.sqrt(w.size || 1) + (st ? (st.last < 1 ? 0.5 : -0.5) : 0.3); };
+    return all.map((x) => [x, sc(x)]).sort((a, b) => b[1] - a[1]).slice(0, n).map((x) => x[0]); }
   const [bookId, unitId] = qUnit(q.id);
   const text = await store.get(`text:${bookId}:${unitId}`, '');
   if (!text) throw new Error('This chapter’s text is missing on this device.');
@@ -15635,3 +15694,6 @@ if (DEV) {
 if (DEV) window.__pbPick = (t) => testPick(t);
 if (DEV) window.__pbMoment = (o) => moment(o);
 if (DEV) window.__pbAskTime = (...a) => askTime(...a);
+if (DEV) window.__pbStart = (bid, uids, n) => getBooks().then((bs) => { const b = bs.find((x) => x.id === bid); return startUnits(b, b.units.filter((u) => uids.includes(u.id)), n); });
+if (DEV) window.__pbQs = async (b, u) => { const bs = await store.get('books', []); return { lib: (bs.find((x) => x.id === b) || {}).library, n: (await getQs(b, u)).length, ids: (await getQs(b, u)).map((q) => q.id).slice(0, 30), purged: local.aiPurged }; };
+if (DEV) window.__pbS = () => S && { target: S.target, n: S.qs.length, uniq: new Set(S.qs.map((q) => q.id)).size, i: S.i, mode: S.mode, gen: S.generating };
