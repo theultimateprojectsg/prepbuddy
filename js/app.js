@@ -11,6 +11,7 @@ import { logoSVG, buddySVG, buddyFace, buddyFire } from './buddy.js';
 import { PRIVACY, PRIVACY_UPDATED } from './privacy.js';
 import { menuIcon, subjectIcon, subjectArt, subjectTint, headIcon, mi, subjectTile, subjectColour, actionIcon, actionTile, subjectName } from './icons.js';
 const MIE = { '✅': 'check', '📝': 'paper', '🔥': 'fire', '⭐': 'star', '🏆': 'trophy', '🎯': 'target' }; // 16 Dec 2026: emoji → drawn mini icon
+const emi = (ic, size = 20) => (MIE[ic] ? mi(MIE[ic], size) : ic); // 18 Dec 2026 (Philip): one star and one flame everywhere
 const subj = (s) => subjectName(s, LANG);
 
 /* ---------- settings ---------- */
@@ -3665,7 +3666,7 @@ async function renderLearn(bookId, unitId, done) {
       setTimeout(async () => moment({ face: 'done', confetti: true, view: 'learn', x: true,
         ...(nC ? { dots, score: [R.right, nC, 0], subjPill: pillS, what: { kind: PT('Lesson', '課堂'), name: nm } }
           : { hero: { icon: '📖', name: nm }, head: { name: PT('Lesson', '課堂'), pill: pillS } }),
-        chips: [lg ? ['star', `⭐ +${lg + lb.reduce((a, b) => a + b.stars, 0)}`] : null, ...lb.map((b) => ['star', `${b.icon} ${PT(b.en, b.zh)}`])],
+        chips: [lg ? ['star', `${mi('star', 18)} <span class="mo-n">+${lg + lb.reduce((a, b) => a + b.stars, 0)}</span>`] : null, ...lb.map((b) => ['star', `${b.icon} ${PT(b.en, b.zh)}`])],
         title: PT('Lesson done! 🎉', '完成一課！🎉'), path: await chapterPathHTML(book, unitId),
         // 15 Dec 2026 (Alicia): like the results card: a button that starts what's next, and Back to Today
         ...(await (async () => { try { const m = await bookMastery(book), c = m.chapters.find((x) => x.unit.id === unitId), st = c && nextStep(c);
@@ -3890,7 +3891,7 @@ async function todayReadyHTML(books) {
 const infoBtn = (id, label) => `<button type="button" class="info-btn" data-how="${id}" aria-controls="${id}" aria-expanded="false" aria-label="${esc(label)}" title="${esc(label)}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r="1.2" fill="currentColor" stroke="none"/></svg></button>`;
 // "How does Today's mission work?": a short fold-out on the mission card.
 // Info pop-ups on Today, in the same style as Progress: a few rows, each an icon, one plain line and a short detail.
-const easyRows = (rows) => `<ul class="how-easy">${rows.map(([i, en, zh, den, dzh]) => `<li><span>${i}</span><div><p>${LANG === 'zh' ? zh : en}</p>${den ? `<small>${LANG === 'zh' ? dzh : den}</small>` : ''}</div></li>`).join('')}</ul>`;
+const easyRows = (rows) => `<ul class="how-easy">${rows.map(([i, en, zh, den, dzh]) => `<li><span>${emi(i)}</span><div><p>${LANG === 'zh' ? zh : en}</p>${den ? `<small>${LANG === 'zh' ? dzh : den}</small>` : ''}</div></li>`).join('')}</ul>`;
 const howPanel = (id, en, zh, rows) => `<details class="ms-how how-panel" id="${id}"><summary>${LANG === 'zh' ? zh : en}</summary><div>${easyRows(rows)}</div></details>`;
 function goalsHowHTML(id = 'howGoals') {
   return howPanel(id, 'How do goals work?', '目標是怎樣運作的？', [
@@ -4801,7 +4802,7 @@ async function renderHome() {
       skBonus = viaBadge ? SK_LAD[streak] : addStars(SK_LAD[streak], `streak:${streak}`, false); saveLocal(); }
     else if (aw[key] >= t0) skBonus = SK_LAD[streak]; }
   const skNext = Object.keys(SK_LAD).map(Number).find((m) => m > streak), skPrev = [0, ...Object.keys(SK_LAD).map(Number)].filter((m) => m <= streak).pop();
-  const skNextHTML = starsOn() && skNext ? `<span class="sk-gift"><span aria-hidden="true">🎁</span><span><b>${Z(`${skNext - streak} more day${skNext - streak === 1 ? '' : 's'} → ⭐ +${SK_LAD[skNext]}`, `再 ${skNext - streak} 日 → ⭐ +${SK_LAD[skNext]}`)}</b><small>${Z(`at ${skNext} days in a row`, `連續 ${skNext} 日時`)}</small><i class="sk-gbar"><i style="width:${Math.round(100 * (streak - skPrev) / (skNext - skPrev))}%"></i></i></span></span>` : '';
+  const skNextHTML = starsOn() && skNext ? `<span class="sk-gift"><span aria-hidden="true">🎁</span><span><b>${Z(`${skNext - streak} more day${skNext - streak === 1 ? '' : 's'} → ${mi('star', 18)} +${SK_LAD[skNext]}`, `再 ${skNext - streak} 日 → ${mi('star', 18)} +${SK_LAD[skNext]}`)}</b><small>${Z(`at ${skNext} days in a row`, `連續 ${skNext} 日時`)}</small><i class="sk-gbar"><i style="width:${Math.round(100 * (streak - skPrev) / (skNext - skPrev))}%"></i></i></span></span>` : '';
   const label = streak ? Z(`day streak`, '日連續') : Z('Start a streak today', '今天開始連續練習');
   // the streak lives in a small flame chip beside the stars (the old week strip took a whole card)
   const skChip = `<button class="firechip ${lit ? 'lit' : 'off'} ${risk ? 'risk' : ''}" id="streakGo" aria-label="${streak ? Z(`${streak}-day streak${lit ? ', practised today' : ''}`, `連續 ${streak} 日${lit ? '，今天已練習' : ''}`) : Z('No streak yet: practise today to start one', '還沒有連續紀錄：今天練習就開始')}"><span class="sk-flame sk-t${lit ? tier : 0} ${lit ? 'lit' : ''}">${flameSVG(lit)}</span><b>${streak}</b></button>`;
@@ -4814,7 +4815,7 @@ async function renderHome() {
     const msg = n === 1 ? Z('Your streak has started! Practise tomorrow to keep it going.', '你的連續紀錄開始了！明天再練習，繼續保持。')
       : skBonus ? Z(`You reached ${n} days in a row. That earns a reward!`, `你已連續 ${n} 日，得到獎勵！`) : MIL.includes(n) ? Z(`You reached ${n} days in a row. That earns a badge!`, `你已連續 ${n} 日，得到一個徽章！`) : Z(`${n} days in a row. Come back tomorrow for day ${n + 1}!`, `已連續 ${n} 日。明天回來挑戰第 ${n + 1} 日！`);
     const sparks = Array.from({ length: 14 }, (_, i) => `<i class="spark" style="--dx:${Math.round(Math.cos(i * 0.45) * 130)}px;--dy:${Math.round(Math.sin(i * 0.45) * 110 - 30)}px;left:50%;top:110px"></i>`).join('');
-    box.innerHTML = `<div class="skc sk-t${nt}" style="position:relative">${sparks}<span class="big sk-flame lit sk-t${nt}">${flameSVG(true).replace(/skg1/g, 'skbig')}${embs(nt)}</span><span class="num" id="skcN">${Math.max(0, n - 1)}</span><span class="lab">${Z('day streak!', '日連續！')}</span><p>${msg}</p>${skBonus ? `<span class="sk-bonus">⭐ ${Z(`+${skBonus} bonus stars`, `+${skBonus} 粒獎勵星星`)}</span><small class="sk-bsub">${Z(`For ${n} days in a row. Spend them in the Star shop 🎁`, `連續 ${n} 日的獎勵，可以在星星商店換禮物 🎁`)}</small>` : ''}${weekHTML()}${skNextHTML || (n < nextM ? nextHTML : '')}<button class="btn" id="skcOk">${skBonus ? Z('Claim my stars ⭐', '收下星星 ⭐') : Z('Keep it up!', '繼續加油！')}</button></div>`;
+    box.innerHTML = `<div class="skc sk-t${nt}" style="position:relative">${sparks}<span class="big sk-flame lit sk-t${nt}">${flameSVG(true).replace(/skg1/g, 'skbig')}${embs(nt)}</span><span class="num" id="skcN">${Math.max(0, n - 1)}</span><span class="lab">${Z('day streak!', '日連續！')}</span><p>${msg}</p>${skBonus ? `<span class="sk-bonus">${mi('star', 24)} ${Z(`+${skBonus} bonus stars`, `+${skBonus} 粒獎勵星星`)}</span><small class="sk-bsub">${Z(`For ${n} days in a row. Spend them in the Star shop 🎁`, `連續 ${n} 日的獎勵，可以在星星商店換禮物 🎁`)}</small>` : ''}${weekHTML()}${skNextHTML || (n < nextM ? nextHTML : '')}<button class="btn" id="skcOk">${skBonus ? Z('Claim my stars ⭐', '收下星星 ⭐') : Z('Keep it up!', '繼續加油！')}</button></div>`;
     document.body.appendChild(box);
     setTimeout(() => { const el = box.querySelector('#skcN'); if (el) el.textContent = n; el && el.animate && el.animate([{ transform: 'scale(1.35)' }, { transform: 'scale(1)' }], { duration: 400, easing: 'cubic-bezier(.3,1.6,.5,1)' }); }, 650);
     const close = () => box.remove(); box.querySelector('#skcOk').onclick = close; box.onclick = (e) => { if (e.target === box) close(); };
@@ -4827,7 +4828,7 @@ async function renderHome() {
     sfx('win');
     box.innerHTML = `<div class="skc ms-party" style="position:relative">${conf}<span class="ms-pbud">${buddySVG('done', 96)}</span><b class="ms-ph">${Z('Plan done!', '計劃完成！')}</b>
       <span class="ms-ps">${(() => { const nn = planWin ? planSteps.length : steps.length; return Z(`All ${nn} steps done today.`, `今天 ${nn} 項全部完成。`); })()}</span>
-      <div class="ms-pchips">${got ? `<span class="ms-pc star">${mi('star')} ${Z(`+${got} bonus stars`, `+${got} 粒獎勵星星`)}</span>` : ''}${skBonus ? `<span class="ms-pc star">🔥 ${Z(`+${skBonus} stars for ${streak} days in a row`, `連續 ${streak} 日 +${skBonus} 粒星星`)}</span>` : ''}<span class="ms-pc fire">${mi('fire')} ${streak > 1 ? Z(`${streak}-day streak safe`, `連續 ${streak} 日，保住了`) : Z('Streak safe for today', '今天的連續紀錄保住了')}</span></div>
+      <div class="ms-pchips">${got ? `<span class="ms-pc star">${mi('star')} ${Z(`+${got} bonus stars`, `+${got} 粒獎勵星星`)}</span>` : ''}${skBonus ? `<span class="ms-pc star">${mi('fire', 18)} ${Z(`+${skBonus} stars for ${streak} days in a row`, `連續 ${streak} 日 +${skBonus} 粒星星`)}</span>` : ''}<span class="ms-pc fire">${mi('fire')} ${streak > 1 ? Z(`${streak}-day streak safe`, `連續 ${streak} 日，保住了`) : Z('Streak safe for today', '今天的連續紀錄保住了')}</span></div>
       <button class="btn" id="msOk">${Z('Brilliant!', '太好了！')}</button>${extra ? `<button class="linkbtn" id="msMore2">${esc(extra.label)} ›</button>` : ''}</div>`;
     document.body.appendChild(box);
     const close = () => { box.remove(); renderHome(); };
@@ -4957,7 +4958,7 @@ async function renderHome() {
   // 4 Dec 2026 (Philip): the game layer (quest, chest, flames, emoji, stars on tasks) is for primary children only;
   // secondary gets the same layout with calmer words and plain marks, so it still looks like a serious tutor
   const kid = juniorLook();
-  const modBox = (k, title, body, right = '') => `<section class="td-mod tqm" data-mod="${k}"><div class="td-mh"><h2>${headIcon(k) ? `<span class="tqm-ic tqm-ic2" aria-hidden="true">${headIcon(k, 34)}</span>` : `<span class="tqm-ic" aria-hidden="true">${MODIC[k] || '⭐'}</span>`}${title}</h2>${right}</div>${body}</section>`;
+  const modBox = (k, title, body, right = '') => `<section class="td-mod tqm" data-mod="${k}"><div class="td-mh"><h2>${headIcon(k) ? `<span class="tqm-ic tqm-ic2" aria-hidden="true">${headIcon(k, 34)}</span>` : `<span class="tqm-ic" aria-hidden="true">${emi(MODIC[k] || '⭐', 22)}</span>`}${title}</h2>${right}</div>${body}</section>`;
   const MOD = {};
   { const up = (tests.steps || []).filter((q) => q.left >= 0).slice(0, 4);
     const row = (q) => { const dict = (q.x.kind || 'test') === 'dict', d = new Date(testDay(q.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' });
@@ -5214,8 +5215,8 @@ ${nxt}
     const sub = [`${hello}${who ? `, ${who}` : ''}`, n ? Z(`${n} day${n === 1 ? '' : 's'} in a row`, `連續 ${n} 日`) : ''].filter(Boolean).join(' · ');
     topHTML = `<section class="tq-top${tqJust.size ? ' cheer' : ''}${hint ? ' hint' : ''}" id="tdStreak" aria-label="${Z('Buddy and your streak', 'Buddy 和連續紀錄')}"><button class="tq-x" data-popx aria-label="${Z('Close', '關閉')}">✕</button>
       <div class="tq-tm"><span class="tq-bud" aria-hidden="true">${buddySVG(allDone ? 'done' : 'happy', 46)}</span><div><small>${esc(sub)}</small><b data-raw>${esc(budLine)}</b></div></div>
-      <div class="tqm-wk">${wk.map((d, i) => `<span class="${d.on ? 'on' : ''}${d.today ? ' now' : ''}"><i>${!kid ? '' : d.on ? mi('fire', 14) : d.today ? mi('star', 14) : ''}</i><small>${DN[i]}</small></span>`).join('')}</div>
-      ${skBonus ? `<div class="sk-cardbonus"><span class="sk-bonus">⭐ ${Z(`+${skBonus} bonus stars`, `+${skBonus} 粒獎勵星星`)}</span><small class="sk-bsub">${Z(`For ${streak} days in a row. Spend them in the Star shop 🎁`, `連續 ${streak} 日的獎勵，可以在星星商店換禮物 🎁`)}</small></div>` : ''}
+      <div class="tqm-wk">${wk.map((d, i) => `<span class="${d.on ? 'on' : ''}${d.today ? ' now' : ''}"><i>${!kid ? '' : d.on ? mi('fire', 20) : d.today ? mi('star', 20) : ''}</i><small>${DN[i]}</small></span>`).join('')}</div>
+      ${skBonus ? `<div class="sk-cardbonus"><span class="sk-bonus">${mi('star', 24)} ${Z(`+${skBonus} bonus stars`, `+${skBonus} 粒獎勵星星`)}</span><small class="sk-bsub">${Z(`For ${streak} days in a row. Spend them in the Star shop 🎁`, `連續 ${streak} 日的獎勵，可以在星星商店換禮物 🎁`)}</small></div>` : ''}
       ${skNextHTML}
       <button class="btn tq-popgo" data-popx>${Z('Let’s go', '開始吧')}</button></section>`;
     topHTML = `<div class="tq-pop${popShow ? ' show' : ''}" id="tdPop" role="dialog" aria-modal="true" aria-label="${Z('Your streak', '連續紀錄')}">${topHTML}</div>`;
@@ -5340,7 +5341,7 @@ ${nxt}
     if (rows.length) MOD.mastery = modBox('mastery', Z('My subjects', '我的科目'), `<div class="sm6-list">${rows.join('')}</div>`); }
   delete MOD.weak; delete MOD.picks; // 14 Dec 2026 (Philip): no Tonight's plan; the tools live on each test card
   const modsHTML = `${topHTML}<div class="td-mods"><div class="td-plan">${''}${local.extra && local.extra.d === t0 && local.extra.list.some((x) => !x.key) ? `<div class="td-extra"><b>🌟 ${Z('Extra effort today', '今日額外努力')}</b>${local.extra.list.filter((x) => !x.key).map((x) => `<div class="td-exr"><span data-raw>✓ ${esc(String(x.title).replace(/^(Mistake book|錯題簿)\s*·\s*/, ''))}</span>${x.st ? `<em>+${x.st} ${mi('star')}</em>` : ''}</div>`).join('')}</div>` : ''}<div class="td-lcol">${desk() ? tdCfg.order.filter((k) => !tdCfg.hide.includes(k) && MOD[k] && tdCfg.left.includes(k)).map((k) => MOD[k]).join('') : ''}</div></div><div class="td-side">${tdCfg.order.filter((k) => !tdCfg.hide.includes(k) && MOD[k] && !(desk() && tdCfg.left.includes(k))).map((k) => MOD[k]).join('')}${CARD_MOVE ? `<button class="pbtn td-edit" id="tdEdit">⠿ ${Z('Move cards', '移動卡片')}</button>` : ''}</div></div>`;
-  const skChip2 = juniorLook() ? `<span class="td-streak${doneToday ? ' lit' : ''}" role="button" tabindex="0" data-popopen title="${Z(`${streak} days in a row`, `連續 ${streak} 日`)}">${mi('fire')} <b>${streak}</b></span>` : '';
+  const skChip2 = juniorLook() ? `<span class="td-streak${doneToday ? ' lit' : ''}" role="button" tabindex="0" data-popopen title="${Z(`${streak} days in a row`, `連續 ${streak} 日`)}">${mi('fire', 24)} <b>${streak}</b></span>` : '';
   $app.innerHTML = `
   <main class="pad stack today" data-view="home" style="flex:1">
     ${head.replaceAll('<!--BUDC-->', buddySVG('happy', 56)).replaceAll('<!--CHEER-->', cheerHTML(cheer)).replace('<!--BUD46-->', buddySVG('happy', 46)).replace('<!--BUD64-->', buddySVG('happy', 64)).replace('<!--STRIP-->', '').replace('<!--SKCHIP-->', skChip2) /* 4 Dec 2026: streak back for primary; modules below */.replace('class="gr-hero"', `class="gr-hero glow-${lit ? tier : 0}"`)}
@@ -7286,8 +7287,8 @@ function awardSession(qs, pct) {
   return n || ms ? { n, lines, badges: [], capped, ms } : (capped ? { n: 0, lines: [], badges: [], capped } : null);
 }
 
-function starSVG(size = 18) { return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 16.8l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" fill="#FFC531" stroke="#E0A100" stroke-width="1.2" stroke-linejoin="round"/></svg>`; }
-function starChip() { return starsOn() ? `<button class="starchip" data-stargo aria-label="${ST(`${starState().bal} stars. Open the Star shop`, `${starState().bal} 粒星。打開星星商店`)}">${starSVG(18)}<b>${starState().bal}</b><span class="sc-lbl">${ST('Star shop', '星星商店')}</span></button>` : ''; }
+function starSVG(size = 18) { return mi('star', size); } // 18 Dec 2026 (Philip): the same drawn star as everywhere else
+function starChip() { return starsOn() ? `<button class="starchip" data-stargo aria-label="${ST(`${starState().bal} stars. Open the Star shop`, `${starState().bal} 粒星。打開星星商店`)}">${starSVG(24)}<b>${starState().bal}</b><span class="sc-lbl">${ST('Star shop', '星星商店')}</span></button>` : ''; }
 // One click handler for every star counter on any screen (menu, Today, Progress), so none can be left unwired.
 function bindStarChips() {}
 document.addEventListener('click', async (e) => {
@@ -7378,22 +7379,23 @@ async function chapterPathHTML(book, unitId, slim = false, fixing = 0) { try { /
 // 17 Dec 2026 (Philip): on the results pop-up, the stars won burst out of the top and fly into the "⭐ +N" chip,
 // which counts up from +0 and pops; off with reduce-motion
 function starBurst(w) {
-  const chip = [...w.querySelectorAll('.mo-chip.star')].find((c) => /⭐\s*\+\d+/.test(c.textContent)); if (!chip) return;
+  const chip = [...w.querySelectorAll('.mo-chip.star')].find((c) => /^\+\d+$/.test(((c.querySelector('.mo-n') || {}).textContent || '').trim())); if (!chip) return;
+  const num = chip.querySelector('.mo-n');
   try { if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; } catch (e) {}
-  const N = +chip.textContent.match(/\+(\d+)/)[1]; if (!(N > 0)) return;
-  chip.textContent = '⭐ +0';
+  const N = +num.textContent.match(/\+(\d+)/)[1]; if (!(N > 0)) return;
+  num.textContent = '+0';
   setTimeout(() => {
     if (!chip.isConnected) return;
     const dlg = w.querySelector('.cdlg') || w, d = dlg.getBoundingClientRect(), c = chip.getBoundingClientRect();
     const sx0 = d.left + d.width / 2, sy0 = d.top + 70, ex = c.left + 16, ey = c.top + c.height / 2 - 12, k = Math.min(8, N);
     for (let i = 0; i < k; i++) {
-      const st = document.createElement('span'); st.className = 'pmp-fly mo-fly'; st.textContent = '⭐';
+      const st = document.createElement('span'); st.className = 'pmp-fly mo-fly'; st.innerHTML = mi('star', 22);
       const sx = sx0 + (Math.random() - 0.5) * 120, sy = sy0 + (Math.random() - 0.5) * 40;
       st.style.cssText = `left:${sx}px;top:${sy}px;--dx:${ex - sx}px;--dy:${ey - sy}px;animation-delay:${i * 90}ms`;
       document.body.appendChild(st); setTimeout(() => st.remove(), i * 90 + 900);
     }
     const start = performance.now() + 450, dur = Math.min(1000, 250 + k * 110);
-    const tick = (now) => { const f = Math.max(0, Math.min(1, (now - start) / dur)); if (chip.isConnected) chip.textContent = `⭐ +${Math.round(N * f)}`; if (f < 1) requestAnimationFrame(tick); else { chip.classList.add('mo-bump'); setTimeout(() => chip.classList.remove('mo-bump'), 500); } };
+    const tick = (now) => { const f = Math.max(0, Math.min(1, (now - start) / dur)); if (chip.isConnected) num.textContent = `+${Math.round(N * f)}`; if (f < 1) requestAnimationFrame(tick); else { chip.classList.add('mo-bump'); setTimeout(() => chip.classList.remove('mo-bump'), 500); } };
     requestAnimationFrame(tick);
   }, 500);
 }
@@ -7435,7 +7437,7 @@ async function moment(o) {
     ${o.path || ''}
     ${chips.length ? `<div class="mo-chips">${chips.map(([k, t]) => `<span class="mo-chip ${k}">${t}</span>`).join('')}</div>` : ''}
     ${(o.bars || []).slice(0, 3).map(bar).join('')}
-    ${(o.lines || []).length ? `<ul class="mo-lines">${o.lines.map(([i, t]) => `<li><span aria-hidden="true">${i}</span><span>${t}</span></li>`).join('')}</ul>` : ''}
+    ${(o.lines || []).length ? `<ul class="mo-lines">${o.lines.map(([i, t]) => `<li><span aria-hidden="true">${emi(i)}</span><span>${t}</span></li>`).join('')}</ul>` : ''}
     </div></div><div class="mo-btns">${o.main ? `<button class="btn" id="moMain">${o.main.label}</button>` : ''}${o.alt === false && o.main ? '' : `<button class="btn ${o.main ? 'ghost' : ''}" id="moAlt">${o.alt ? o.alt.label : PT('Nice!', '好！')}</button>`}${o.link && !o.dots ? `<button class="mo-link" id="moLink">${o.link.label}</button>` : ''}</div></div>`;
   document.body.classList.add('mo-lock'); document.body.appendChild(w);
   const close = () => { w.remove(); if (!document.querySelector('.mo-pop')) document.body.classList.remove('mo-lock'); };
@@ -7667,7 +7669,7 @@ function renderStars(parent = false) {
       <div class="st-earn">${[
         ['📘', ST(`Finish a practice set with ${STAR_PASS}% or more`, `完成一組練習並得 ${STAR_PASS}% 或以上`), 1], ['🛠️', ST(`Fix your mistakes with ${STAR_PASS}% or more`, `改正錯題並得 ${STAR_PASS}% 或以上`), 1], ['🎓', ST(`Finish a chapter test with ${STAR_PASS}% or more`, `完成章節測驗並得 ${STAR_PASS}% 或以上`), 2], ['🏆', ST(`Finish a mock exam with ${STAR_PASS}% or more`, `完成模擬考試並得 ${STAR_PASS}% 或以上`), 3],
         ['🔁', ST('Do your reviews or a quick check', '完成溫習或快速檢查'), 1], ['⭐', ST('Reach your weekly goal', '達成每週目標'), 5], ['✍️', ST('Get writing marked (80+ words)', '寫作批改（80 字以上）'), '2–3'], ['🎤', ST('Speak for 30 seconds or more', '說話 30 秒或以上'), 2], ['📝', ST('Dictation with 70% or more right', '默書答對 70% 或以上'), 1]]
-        .map(([i, t, n]) => `<div><span>${i}</span><span>${t}</span><b>${n} ★</b></div>`).join('')}</div>
+        .map(([i, t, n]) => `<div><span>${emi(i)}</span><span>${t}</span><b>${n} ${mi('star', 16)}</b></div>`).join('')}</div>
       <p class="hint">${local.starCap > 0 ? ST(`Up to ${local.starCap} stars a day from practice. Badges and goals give extra. Rushing through answers earns no stars.`, `練習每日最多可賺 ${local.starCap} 粒星，徽章和目標另有獎勵。亂答一通不會賺到星星。`) : ST('Badges and goals give extra stars. Rushing through answers earns no stars.', '徽章和目標另有獎勵。亂答一通不會賺到星星。')}</p>
     </section>
     <section class="stack g10"><h2 class="st-h">${ST('Badges', '徽章')}</h2>${badgeShelf()}</section>
@@ -7713,7 +7715,7 @@ function rewardEditor() {
       <span class="hint">${ST('Time shows roughly how long it takes to earn that many. Stars from everyday practice stop at the limit; practice still counts. Missions, tests, goals and badges always give stars.', '時間是賺到該數量星星大約需要的練習時間。練習賺到的星星到上限就停，但練習照樣計算。任務、測驗、目標和徽章不受限制。')}</span>
       <div class="re-capo" role="radiogroup" aria-label="${ST('Daily star limit', '每日星星上限')}">${CAP_OPTS.map((c) => `<button type="button" role="radio" class="${(local.starCap || 0) === c ? 'on' : ''}" aria-checked="${(local.starCap || 0) === c}" data-cap="${c}"><b>${c ? ST(`${c} stars`, `${c} 粒`) : ST('No limit', '不設上限')}</b><small>${c ? ST(`≈ ${fmtMins(c * mps.m)} a day`, `每日約 ${fmtMins(c * mps.m)}`) : ST('Stars keep coming', '一直有星星')}</small></button>`).join('')}</div>
       <span class="hint">${mps.own ? ST(`Times are based on ${esc(local.name || 'your child')}’s own pace: about ${Math.round(mps.m)} min per star.`, `時間按${esc(local.name || '孩子')}自己的速度估算：每粒星約 ${Math.round(mps.m)} 分鐘。`) : ST('Times are a typical estimate (about 4 min per star) and will adjust to your child’s pace.', '時間為一般估算（每粒星約 4 分鐘），之後會按孩子的速度調整。')}</span></div>
-    <div class="re-more"><button class="btn-sm quiet" id="re-pin">${ST('Change PIN', '更改密碼')}</button><span class="hint">${ST(`Balance ${s.bal} ★ · ${s.redeemed.length} rewards given`, `餘額 ${s.bal} 粒 · 已換領 ${s.redeemed.length} 次`)}</span></div>
+    <div class="re-more"><button class="btn-sm quiet" id="re-pin">${ST('Change PIN', '更改密碼')}</button><span class="hint">${ST(`Balance ${s.bal} ${mi('star', 14)} · ${s.redeemed.length} rewards given`, `餘額 ${s.bal} 粒 · 已換領 ${s.redeemed.length} 次`)}</span></div>
     <div class="rd-row"><button class="btn ghost" id="re-no">${ST('Cancel', '取消')}</button><button class="btn" id="re-ok">${ST('Save', '儲存')}</button></div>
   </div>`;
   document.body.appendChild(box);
@@ -10394,7 +10396,7 @@ function animJar(J) {
   nEl.textContent = from;
   const jr = jarEl.getBoundingClientRect(), k = Math.min(8, n), t0 = 350;
   for (let i = 0; i < k; i++) {
-    const st = document.createElement('span'); st.className = 'pmp-fly'; st.textContent = '⭐';
+    const st = document.createElement('span'); st.className = 'pmp-fly'; st.innerHTML = mi('star', 22);
     const sx = innerWidth * (0.35 + Math.random() * 0.5), sy = -30, ex = jr.left + jr.width * (0.3 + Math.random() * 0.4), ey = jr.top + jr.height * 0.62;
     st.style.cssText = `left:${sx}px;top:${sy}px;--dx:${ex - sx}px;--dy:${ey - sy}px;animation-delay:${t0 + i * 110}ms`;
     document.body.appendChild(st); setTimeout(() => st.remove(), t0 + i * 110 + 900);
@@ -10410,7 +10412,7 @@ function showRanks({ RANKS, ri, marbles, unit }) {
   const w = document.createElement('div'); w.className = 'cdlg-wrap';
   const row = ([n, name], i) => { const got = i < ri, now = i === ri, nx = RANKS[i + 1];
     const bar = now && nx ? `<i class="rk-bar"><b style="width:${Math.round(100 * (marbles - n) / (nx[0] - n))}%"></b></i><small>${nx[0] - marbles} ${unit(nx[0] - marbles)} ${PT('to', '升到')} ${esc(nx[1])}</small>` : '';
-    return `<div class="rk-row${got ? ' got' : now ? ' now' : ''}"><span class="rk-ic">${got ? '✓' : now ? '★' : '🔒'}</span><span class="rk-t"><b>${esc(name)}</b>${now ? bar : `<small>${n} ${unit(n)}</small>`}</span>${now ? `<span class="rk-you">${PT('You', '你')}</span>` : ''}</div>`; };
+    return `<div class="rk-row${got ? ' got' : now ? ' now' : ''}"><span class="rk-ic">${got ? '✓' : now ? mi('star', 18) : '🔒'}</span><span class="rk-t"><b>${esc(name)}</b>${now ? bar : `<small>${n} ${unit(n)}</small>`}</span>${now ? `<span class="rk-you">${PT('You', '你')}</span>` : ''}</div>`; };
   w.innerHTML = `<div class="cdlg rkdlg" role="dialog" aria-modal="true" aria-label="${PT('My titles', '我的稱號')}"><button class="mo-x" aria-label="${PT('Close', '關閉')}">✕</button><div class="rk-list">${RANKS.map(row).join('')}</div></div>`;
   document.body.appendChild(w);
   const close = () => w.remove(); w.onclick = (e) => { if (e.target === w) close(); }; w.querySelector('.mo-x').onclick = close;
@@ -11065,7 +11067,7 @@ async function renderProgress(PO = {}) {
     const bestT = bands.length ? `${fmtH(bands[0][0])}–${fmtH(bands[0][0] + 2)}` : '';
     const habitsHTML = `<section class="p2-card"><div class="p2-h"><h2>${PT('My habits', '我的習慣')}</h2>${bestT ? `<span>${PT(`best time ${bestT}`, `最佳時間 ${bestT}`)}</span>` : ''}</div>
       <div class="p2-cal">${Array.isArray(calCols) ? calCols.join('') : calCols}</div>
-      <p class="p2-mut">${sk ? `🔥 ${PT(`${sk} day${sk === 1 ? '' : 's'} in a row · `, `連續 ${sk} 日 · `)}` : ''}🏆 ${PT(`best ever ${Math.max(bestRun, sk)} days`, `最高 ${Math.max(bestRun, sk)} 日`)} · ${PT(`practised ${days28} of the last 28 days`, `過去 28 日練習了 ${days28} 日`)}</p></section>`;
+      <p class="p2-mut">${sk ? `${mi('fire', 18)} ${PT(`${sk} day${sk === 1 ? '' : 's'} in a row · `, `連續 ${sk} 日 · `)}` : ''}🏆 ${PT(`best ever ${Math.max(bestRun, sk)} days`, `最高 ${Math.max(bestRun, sk)} 日`)} · ${PT(`practised ${days28} of the last 28 days`, `過去 28 日練習了 ${days28} 日`)}</p></section>`;
     // 7 Dec (Alicia): added alongside the rest, to compare and then delete what isn't wanted.
     // a. questions right per week, this week against the 3 before
     const rightIn = (k) => local.log.filter((e) => e.q && e.m && e.g >= e.m && e.t >= t0 - (7 * k + 6) * DAY && e.t < t0 - 7 * k * DAY + DAY).length;
@@ -11092,7 +11094,7 @@ async function renderProgress(PO = {}) {
     const forParHTML = PO.parent ? '' : `<button class="p2-card p2-par" data-p2par><span>${mi('family', 24)}</span><div><b>${PT('For parents', '家長專區')}</b><small>${PT('Is it working · habits · weekly report', '成效 · 習慣 · 每週報告')}</small></div><i>›</i></button>`;
     // 8 Dec 2026 (Alicia): the kid's Progress page. Five short answers, wins first, in the Today card style
     // (emoji in a yellow circle). Parent things (is it working, habits, reports) sit behind one row.
-    const kh = (ic, t, right = '', how = '') => `<div class="p3-h"><span class="tqm-ic" aria-hidden="true">${ic}</span><h2 class="h-info">${t}${how ? ib(how, PT(`${t}: what it means`, `「${t}」是甚麼意思？`)) : ''}</h2>${right}</div>${how ? `<div class="how-pop" id="${how}" hidden><div></div></div>` : ''}`;
+    const kh = (ic, t, right = '', how = '') => `<div class="p3-h"><span class="tqm-ic" aria-hidden="true">${emi(ic, 22)}</span><h2 class="h-info">${t}${how ? ib(how, PT(`${t}: what it means`, `「${t}」是甚麼意思？`)) : ''}</h2>${right}</div>${how ? `<div class="how-pop" id="${how}" hidden><div></div></div>` : ''}`;
     const perDay = {}; local.log.forEach((e) => { if (e.q && e.m && e.g >= e.m) { const d = dayStart(e.t); perDay[d] = (perDay[d] || 0) + 1; } });
     const bestDay = Math.max(0, ...Object.values(perDay)), quietWk = !wkR[3] && bestDay > 0;
     const kWeek = `<section class="p3-card p3-week">${kh('⭐', PT('This week', '本週'), sk ? `<span class="p3-chip">${mi('fire')} ${PT(`${sk} day${sk === 1 ? '' : 's'}`, `${sk} 日`)}</span>` : '', 'howWkK')}
@@ -11192,7 +11194,7 @@ async function renderProgress(PO = {}) {
       const pNode = (r, now) => `<span class="pmp-nd${now ? ' now' : ''}"><span class="pmp-c">${now ? pStar : '🔒'}</span><b>${r[1]}</b><em>${now ? PT('now', '現在') : r[0]}</em></span>`;
       const back = RANKS.slice(Math.max(0, ri - (2 - ahead.length)), ri); // near the top: show the titles already earned before it
       const pathH = `<button type="button" class="pmp-path" data-pmrank aria-label="${PT('See all titles', '看所有稱號')}">${back.map((r) => `<span class="pmp-nd got"><span class="pmp-c">✓</span><b>${r[1]}</b><em>${r[0]}</em></span><span class="pmp-ln got"></span>`).join('')}${pNode(rNow, true)}${ahead.map((r, k) => `<span class="pmp-ln${k ? ' d' : ''}">${k ? '' : `<i style="width:${Math.max(6, Math.round(100 * fill))}%"></i>`}</span>${pNode(r, false)}`).join('')}${restN ? `<span class="pmp-ln d sh"></span><span class="pmp-nd more"><span class="pmp-c">+${restN}</span></span>` : ''}</button>`;
-      const jHero = `<section class="pmj-hero pmp"><div class="pmj-top">${jar}<div><small class="pmp-you">${PT(`You're ${art(rNow[1])}`, '你是')}</small><b class="pmp-rank">${rNow[1]}</b><small class="pmp-st">⭐ <span class="pmp-n">${marbles}</span> ${unit(marbles)}${mWk ? ` · <i>${PT(`+${mWk} this week`, `本週 +${mWk}`)}</i>` : ''}</small></div></div>
+      const jHero = `<section class="pmj-hero pmp"><div class="pmj-top">${jar}<div><small class="pmp-you">${PT(`You're ${art(rNow[1])}`, '你是')}</small><b class="pmp-rank">${rNow[1]}</b><small class="pmp-st">${mi('star', 18)} <span class="pmp-n">${marbles}</span> ${unit(marbles)}${mWk ? ` · <i>${PT(`+${mWk} this week`, `本週 +${mWk}`)}</i>` : ''}</small></div></div>
         ${pathH}<p class="pmp-tip">${rNext ? PT(`Just <b>${rNext[0] - marbles} more ${unit(rNext[0] - marbles)}</b> to ${rNext[1]}!`, `再 <b>${rNext[0] - marbles} ${unit(2)}</b>就成為${rNext[1]}！`) : PT('You’re the top title of all!', '你已經是最高稱號！')}</p></section>`;
       const doneT = local.log.some((e) => e.q && e.t >= t0);
       const jGo = `<button class="pmj-go" data-pmgo><b>${(useSt ? PT('Earn more stars', '賺更多星星') : PT('Get more right', '答對更多'))}</b><small>${doneT ? PT(`You practised today. ${sk} day${sk === 1 ? '' : 's'} in a row!`, `今天已練習，連續 ${sk} 日！`) : sk ? PT(`Practise today for ${sk + 1} days in a row`, `今天練習就連續 ${sk + 1} 日`) : PT('Practise today to start a streak', '今天練習，開始連續紀錄')}</small></button>`;
@@ -11284,7 +11286,7 @@ async function renderProgress(PO = {}) {
   $app.querySelectorAll('[data-pvmode]').forEach((b) => (b.onclick = () => { localStorage.setItem('pb.prog', b.dataset.pvmode); renderProgress(); }));
   if (PNEW || PPAR || PSTU) { $app.querySelector('main').classList.add(PNEW ? 'pvnew' : 'pvpar'); ['addTest3', 'addTest4'].forEach((id) => { const a = document.getElementById(id); if (a) a.onclick = () => testDialog(); }); }
   // Info pop-ups in plain words: a few short lines with a picture each, for kids and parents alike
-  { const L = (rows) => `<ul class="how-easy">${rows.map(([i, en, zh, den, dzh]) => `<li><span>${i}</span><div><p>${PT(en, zh)}</p>${den ? `<small>${PT(den, dzh)}</small>` : ''}</div></li>`).join('')}</ul>`;
+  { const L = (rows) => `<ul class="how-easy">${rows.map(([i, en, zh, den, dzh]) => `<li><span>${emi(i)}</span><div><p>${PT(en, zh)}</p>${den ? `<small>${PT(den, dzh)}</small>` : ''}</div></li>`).join('')}</ul>`;
     const HOW = {
       // 8 Dec 2026: the kid's Progress page, one explainer per card
       howWkK: L([['⭐', 'How many questions you got right this week.', '你這星期答對了多少題。', 'Every right answer counts: practice, reviews, fixing mistakes and tests.', '練習、溫習、改錯題和測驗，每答對一題都計算在內。'],
@@ -11431,7 +11433,7 @@ function goalDialog() {
         <div class="gd2-days">${[1, 2, 3, 4, 5, 6, 7].map((n) => `<button class="${n === days ? 'on' : ''} ${n < days ? 'in' : ''}" data-d="${n}" aria-pressed="${n === days}">${n}</button>`).join('')}</div></section>
       <section><div class="gd2-lh"><label>${PT('Minutes each day', '每日分鐘')}</label></div>
         <div class="gd2-mins">${[10, 15, 20, 30, 45, 60].map((n) => `<button class="${n === mins ? 'on' : ''}" data-m="${n}" aria-pressed="${n === mins}"><b>${n}</b><small>${PT('min', '分鐘')}</small></button>`).join('')}</div></section>
-      <div class="gd2-sum"><span>🎯</span><div><b>${PT(`${days} day${days === 1 ? '' : 's'} × ${mins} min = ${tot} min a week`, `${days} 日 × ${mins} 分鐘 = 每星期 ${tot} 分鐘`)}</b><small>${starsOn() ? PT('Reach it and you earn bonus stars ⭐', '達成就可得額外星星 ⭐') : PT('You’ll see your progress on Today and Progress.', '可在今日和進度頁看到進度。')}</small></div></div>
+      <div class="gd2-sum"><span>🎯</span><div><b>${PT(`${days} day${days === 1 ? '' : 's'} × ${mins} min = ${tot} min a week`, `${days} 日 × ${mins} 分鐘 = 每星期 ${tot} 分鐘`)}</b><small>${starsOn() ? PT(`Reach it and you earn bonus stars ${mi('star', 16)}`, `達成就可得額外星星 ${mi('star', 16)}`) : PT('You’ll see your progress on Today and Progress.', '可在今日和進度頁看到進度。')}</small></div></div>
       <details class="gd2-exam" ${local.exam ? 'open' : ''}><summary>${PT('Add an exam date (optional)', '加入考試日期（可選）')}</summary>
         <input id="gd-exam" class="input" type="date" value="${esc(local.exam || '')}" aria-label="${PT('Exam date', '考試日期')}">
         <span class="hint">${inHK() ? PT('For the DSE, use the date of your first paper.', '如果是 DSE，請用第一份試卷的日期。') : PT('Buddy counts down to it and shows a forecast.', 'Buddy 會倒數，並顯示預測。')}</span></details>
@@ -15166,7 +15168,7 @@ async function resultMoment(sess, qs, pct, got, total) {
   const out = { label: outBook ? Z('Back to chapters', '返回章節') : Z('Back to Today', '返回今天'), run: () => go(outBook ? { name: 'book', bookId: sess.book.id } : { name: 'home' }) };
   const mkNow = mistakeCount(), fixedN = sess.preMk != null ? Math.max(0, sess.preMk - mkNow) : 0, stars = sess.won && sess.won.n ? sess.won.n : 0;
   const chBars = bars.map((b) => ({ lab: b.lab, from: b.from, to: b.to })), grew = bars.some((b) => b.to > b.from) || fixedN > 0;
-  const chips = [['ok', Z(`✅ ${right} right`, `✅ 答對 ${right}`)], missed ? ['miss', Z(`❌ ${missed} to fix`, `❌ ${missed} 題要改`)] : null, fixedN ? ['fix', Z(`🔧 ${fixedN} fixed`, `🔧 改正 ${fixedN}`)] : null, stars ? ['star', `⭐ +${stars}`] : null];
+  const chips = [['ok', Z(`✅ ${right} right`, `✅ 答對 ${right}`)], missed ? ['miss', Z(`❌ ${missed} to fix`, `❌ ${missed} 題要改`)] : null, fixedN ? ['fix', Z(`🔧 ${fixedN} fixed`, `🔧 改正 ${fixedN}`)] : null, stars ? ['star', `${mi('star', 18)} <span class="mo-n">+${stars}</span>`] : null];
   const toAnswers = () => { const l = document.querySelector('.rlist'); if (l) l.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
   const hero = { pct }, sml = starMomentLines(sess.won);
   const wUnits = sess.book ? sess.book.units.filter((u) => qs.some((q) => qUnit(q.id)[1] === u.id)) : [];
