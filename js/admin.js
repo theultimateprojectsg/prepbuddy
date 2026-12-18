@@ -1413,7 +1413,7 @@ async function startJob(book, { units = null, pending = true, replace = false } 
 const JOB_ICON = { waiting: '⏳', writing: '✍️', checking: '🔎', done: '✅', failed: '⚠️' };
 function jobLine(c) {
   const why = Object.entries(c.why || {}).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${n} ${k}`).join(', ');
-  const st = c.state === 'writing' ? `writing ${c.n} questions…` : c.state === 'checking' ? `checking ${c.n} questions…` : c.state === 'done' ? `${c.kept} of ${c.wrote} kept` : c.state === 'failed' ? 'didn’t finish' : 'waiting…';
+  const st = c.state === 'writing' ? `writing ${c.n} questions…` : c.state === 'checking' ? `checking ${c.n} questions…` : c.state === 'done' ? (c.wrote ? `${c.kept} of ${c.wrote} kept` : 'no questions came back') : c.state === 'failed' ? 'didn’t finish' : 'waiting…';
   return `<div class="row" style="align-items:flex-start"><div class="meta"><b>${JOB_ICON[c.state] || ''} ${esc(c.title)}</b><span>${esc(st)}${why ? ` · thrown away: ${esc(why)}` : ''}${(c.errs || []).length ? `<br>Error: ${esc(c.errs[0])}` : ''}</span></div></div>`;
 }
 function jobSummary(s) {

@@ -153,7 +153,9 @@ const run = async (body, usage) => {
       figure: items[i].figure && type !== 'graph' && q.figure && Number(q.figure.image) >= 1 && Number(q.figure.image) <= figures.length ? q.figure : undefined,
     };
   });
-  return { questions: questions.filter(Boolean) };
+  const kept = questions.filter(Boolean);
+  // 18 Dec 2026: say why when fewer came back than asked for (the admin's job report shows it)
+  return { questions: kept, ...(kept.length < items.length ? { short: { asked: items.length, wrote: (out.questions || []).length, usable: kept.length, stop: usage && usage.stop } } : {}) };
 };
 module.exports = handler(run);
 module.exports.run = run; // used by the server's own question-writing jobs (api/admin.js, 18 Dec 2026)
