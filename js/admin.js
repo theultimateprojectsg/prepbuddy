@@ -1450,11 +1450,11 @@ async function renderJob(job) {
   setHash('#library');
   shell('library', `<header><h1>Writing questions</h1><button class="btn ghost small" id="jback">Library →</button></header><div class="card" id="jbox"><p class="hint">Starting…</p></div>`);
   $('jback').onclick = () => renderLibrary();
-  let stop = false;
+  let stop = false, timer = 0, busy = false;
   const draw = async () => {
-    if (stop || !$('jbox')) return;
-    let s; try { s = await adminApi({ action: 'job_status', job }); } catch (e) { if ($('jbox') && !$('jbox').querySelector('h2')) $('jbox').innerHTML = '<p class="hint">Reconnecting… The questions keep being written on the server either way.</p>'; return setTimeout(draw, 4000); } // 18 Dec 2026: a missed check (phone in the background) keeps the last progress on screen
-    if (!$('jbox')) return;
+    clearTimeout(timer); if (stop || busy || !$('jbox')) return; busy = true;
+    let s; try { s = await adminApi({ action: 'job_status', job }); } catch (e) { if ($('jbox') && !$('jbox').querySelector('h2')) $('jbox').innerHTML = '<p class="hint">Reconnecting… The questions keep being written on the server either way.</p>'; busy = false; timer = setTimeout(draw, 4000); return; } // 18 Dec 2026: a missed check (phone in the background) keeps the last progress on screen
+    busy = false; if (!$('jbox')) return;
     const done = s.chapters.filter((c) => c.state === 'done' || c.state === 'failed').length;
     $('jbox').innerHTML = `<h2>${esc(s.title)}</h2>
       <div class="progress"><i style="width:${Math.round(100 * done / s.chapters.length)}%"></i></div>
@@ -1463,7 +1463,7 @@ async function renderJob(job) {
       ${s.chapters.map(jobLine).join('')}
       ${s.merged ? '<p style="margin-top:12px"><button class="btn" id="jrev">Review the questions</button></p>' : ''}`;
     if (s.merged) { $('jrev').onclick = async () => { const cat = await catalog(); const b = cat.find((x) => x.id === s.id); b ? renderBank(b) : renderLibrary(); }; saveJobs(myJobs().map((j) => (j.job === job ? { ...j, done: true } : j))); return; }
-    setTimeout(draw, 6000);
+    timer = setTimeout(draw, 6000);
   };
   draw();
   // back from another app: check straight away instead of waiting for the next timer
