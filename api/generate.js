@@ -77,6 +77,10 @@ const run = async (body, usage) => {
     (body.kind === 'maths' || items.some((it) => DRAW[it.diagram]) ? `\n\n${DIAGRAM_RULES}` : '') + langNote(body.lang, 'write') +
     (avoid.length ? `\n\nQuestions already written for this section (test different ideas):\n- ${avoid.join('\n- ')}` : '') +
     (body.ownWords ? `\n\n${require('../lib/copycheck').RULE}` : '') +
+    // 18 Dec 2026 (Philip): question mechanics for every question, and the book's own style (checked by the admin)
+    '\n\nQUESTION MECHANICS: multiple-choice options are about the same length and style, with exactly one right answer and never "all of the above" or "none of the above". The explanation shows the working step by step, then says in a few words what each wrong option gets wrong.' +
+    (Array.isArray(body.style) && body.style.length ? `\n\nTHIS BOOK'S STYLE (checked by its author). Follow its SHAPE: layout, order of information, kinds of scenario and working. All content (wording, names, numbers) must be new:\n- ${body.style.slice(0, 12).map((x) => String(x).slice(0, 300)).join('\n- ')}` : '') +
+    (body.rewrite && body.rewrite.old ? `\n\nREWRITE: the book's author didn't like this question:\n<old_question>\n${String(body.rewrite.old).slice(0, 3000)}\n</old_question>\nWhat to change: ${(Array.isArray(body.rewrite.reasons) ? body.rewrite.reasons : []).map(String).join('; ') || 'improve it'}.${body.rewrite.note ? ` Their note: "${String(body.rewrite.note).slice(0, 500)}"` : ''}\nWrite ONE new question that tests the same idea, fixing exactly that. Don't keep the old wording.` : '') +
     (taken.length ? `\n\nTASKS THIS CHAPTER ALREADY HAS (with how many of each). Each new question must be a clearly DIFFERENT task: a different skill, a different kind of reasoning or a different situation. Changing the company, the names or the numbers does NOT make a new task:\n- ${taken.join('\n- ')}` : '');
 
   const out = await callTool({
