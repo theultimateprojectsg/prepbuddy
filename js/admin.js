@@ -115,13 +115,13 @@ async function renderLibrary(note) {
   ${note ? `<div class="ok">${esc(note)}</div>` : ''}
   <div id="jobs"></div>
   <div class="card">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h2>Books in the library (${cat.length})</h2><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="addMatch">Make a matching book</button><button class="btn ghost" id="add">Add an open-licence book</button><button class="btn ghost" id="supply">Question supply</button>${cat.some((b) => (b.gaps || []).length) ? `<button class="btn ghost" id="gaps">Formats we can’t make yet (${new Set(cat.flatMap((b) => (b.gaps || []).map((g) => g.format.toLowerCase()))).size})</button>` : ''}</span></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h2>Books in the library (${cat.length})</h2><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="add">Add a book</button><button class="btn ghost" id="supply">Question supply</button>${cat.some((b) => (b.gaps || []).length) ? `${'' /* 18 Dec 2026 (Philip): every book is PrepBuddy's own, so matching books (and their missing formats) are switched off */}` : ''}</span></div>
     <div>${cat.map((b) => `<div class="row" data-id="${esc(b.id)}"><div class="meta"><b>${esc(b.title)}</b><span>${b.match ? `Matches ${esc(b.match.series)} · ${esc(b.match.city)} · ` : ''}${esc(b.subject || '')}${b.level ? ' · ' + esc(b.level) : ''} · ${b.units.length} chapters · code ${esc(b.code)}${b.match && b.match.schools && b.match.schools.length ? ` · ${b.match.schools.length} school${b.match.schools.length === 1 ? '' : 's'}` : ''}</span></div>
       <div class="acts">${b.starter ? '<span class="fam on" title="PrepBuddy’s own starter book: always in the families’ library">Families: always</span>' : `<button class="fam ${b.families ? 'on' : ''}" data-fam="${esc(b.id)}" title="Which families can find and add this book in the app’s library">Who can find it: <b>${b.families === true ? 'All families' : Array.isArray(b.families) ? `${b.families.length} famil${b.families.length === 1 ? 'y' : 'ies'}` : 'Hidden'}</b></button>`}<button class="link" data-isbn="${esc(b.id)}" title="ISBNs that add this book in the app">ISBN: <b>${Array.isArray(b.isbn) && b.isbn.length ? esc(b.isbn.join(', ')) : 'none'}</b></button>${b.questionCount ? `<span class="hint" style="align-self:center">${b.questionCount} questions</span>` : ''}${b.questionCount ? `<button class="link" data-review="${esc(b.id)}">Review questions</button>` : ''}<button class="link" data-starter="${esc(b.id)}">${b.questionCount ? 'Add more questions' : 'Add starter questions'}</button><button class="link" data-edit="${esc(b.id)}">Edit details</button><button class="link red" data-remove="${esc(b.id)}">Remove</button></div></div>`).join('') || '<p class="muted">No books yet.</p>'}</div>
   </div>
   <p class="hint">Changes go live in about 1–2 minutes, while Vercel updates the site. Students who already added a book keep their copy. Families only find PrepBuddy’s starter books plus books set to “All families”, or to a list of families that includes theirs.</p>`);
   $('add').onclick = () => renderUpload();
-  $('addMatch').onclick = () => renderMatchStart();
+  if ($('addMatch')) $('addMatch').onclick = () => renderMatchStart();
   if ($('gaps')) $('gaps').onclick = () => renderGaps(cat);
   jobsCard();
   if ($('supply')) { $('supply').onclick = () => renderSupply(cat);
@@ -853,10 +853,10 @@ let draft = null; // { fileName, pageCount, pageTexts, units: [{ title, startPag
 const steps = (k) => `<div class="steps">${['1. Upload', '2. Check chapters', '3. Details', '4. Publish'].map((s, i) => `<span class="${i === k ? 'on' : ''}">${s}</span>`).join('')}</div>`;
 
 function renderUpload(msg) {
-  app.innerHTML = `<header><h1>Add a textbook</h1><button class="btn ghost small" id="back">Library →</button></header>${steps(0)}
+  app.innerHTML = `<header><h1>Add a book</h1><button class="btn ghost small" id="back">Library →</button></header>${steps(0)}
   <div class="card">
     <h2>Upload the PDF</h2>
-    <p class="hint" style="margin:0">Only add books you have the right to share with every student (for example free, openly licensed books like OpenStax, or with the publisher’s permission).</p>
+    <p class="hint" style="margin:0">Add a book PrepBuddy owns the rights to (written by us, or licensed to us). Its text is shared with every family who adds it.</p>
     <input type="file" id="file" accept="application/pdf,.pdf">
     ${msg ? `<div class="err">${esc(msg)}</div>` : ''}
     <div id="prog" hidden><div class="progress"><i id="bar" style="width:0%"></i></div><p class="hint" id="pmsg"></p></div>
@@ -1270,7 +1270,7 @@ async function publishMatch() {
 }
 
 /* ---------- details (new book, or editing one already in the library) ---------- */
-const LICENCES = ['CC BY 4.0', 'CC BY-SA 4.0', 'CC BY-NC-SA 4.0', 'Public domain', 'Licensed from the publisher', 'My own material'];
+const LICENCES = ['My own material', 'Licensed from the publisher', 'CC BY 4.0', 'CC BY-SA 4.0', 'CC BY-NC-SA 4.0', 'Public domain']; // 18 Dec 2026: PrepBuddy's own books first (the default)
 const KINDS = [['science', 'Science'], ['maths', 'Maths'], ['language', 'Language'], ['humanities', 'Humanities'], ['finance', 'Finance / business']];
 function guessKind(t) {
   t = String(t || '');
@@ -1311,7 +1311,7 @@ async function renderDetails(existing, cat) {
     ${existing && existing.match ? `<label>Schools that use it (one per line). Remove a school when it stops using this book; the book stays for the others.<textarea id="schools" rows="4">${esc((existing.match.schools || []).join('\n'))}</textarea></label>` : ''}
     <label>Credit line (shown to students)<input id="credit" placeholder="e.g. OpenStax Biology 2e, CC BY-NC-SA 4.0. Access for free at openstax.org." value="${esc(b.credit || '')}"></label>
     ${existing ? '' : `<label class="check"><input type="checkbox" id="starter" ${d && d.units.length <= 60 ? 'checked' : ''}> Make starter questions now: 4 checked questions per chapter, so students can start straight away (about ${Math.max(1, Math.round((d ? d.units.length : 0) * 25 / 3 / 60))} min for ${d ? d.units.length : 0} chapters).</label>`}
-    ${existing ? '' : `<label class="check"><input type="checkbox" id="rights" required> I have the right to share this book with every PrepBuddy student.</label>`}
+    ${existing ? '' : `<label class="check"><input type="checkbox" id="rights" required> PrepBuddy owns the rights to this book (we wrote it or have a licence), so it can be shared with every PrepBuddy student.</label>`}
     <div id="msg"></div>
     <button class="btn" id="go">${existing ? 'Save changes' : 'Publish to the library'}</button>
   </form>`;
