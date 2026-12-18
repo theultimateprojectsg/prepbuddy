@@ -436,31 +436,6 @@
   "rev": 1
  },
  {
-  "id": "longman-english-leap-2a--a532",
-  "country": "hk",
-  "code": "ENG-SR53",
-  "title": "Longman English Leap 2A - Chapter 5 About me",
-  "subject": "English",
-  "level": "P2",
-  "kind": "language",
-  "publisher": "",
-  "licence": "CC BY 4.0",
-  "credit": "",
-  "lang": "en",
-  "pageCount": 13,
-  "addedAt": "2026-11-12",
-  "questionCount": 0,
-  "units": [
-   {
-    "id": "u0",
-    "title": "Chapter 1",
-    "chapter": null,
-    "startPage": 2,
-    "endPage": 13
-   }
-  ]
- },
- {
   "id": "match-sg-p5-math-px32",
   "country": "sg",
   "code": "MAT-P5MWWM",
