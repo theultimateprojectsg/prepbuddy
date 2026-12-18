@@ -180,7 +180,7 @@ async function ghFile(path) {
 async function ghJson(path, dflt) { try { return JSON.parse(await ghFile(path)); } catch (e) { if (/GitHub 404/.test(e.message)) return dflt; throw e; } }
 const jobPath = (job, f) => `jobs/${pilot.safe(job)}/${f}.json`;
 
-async function jobChapter(job, book, unit, have, rounds = 1, mix = null, skills = null) {
+async function jobChapter(job, book, unit, have, rounds = 1, mix = null, skills = null, style = null) {
   const save = (st) => pilot.writeFile(jobPath(job, unit.id), { id: unit.id, title: unit.title, t: Date.now(), ...st }, `Job ${job}: ${unit.id} ${st.state}`).catch(() => {});
   const use = newUse(), why = {}, errs = [];
   const W = (p) => { const k = String((p || [])[0] || 'other').replace(/^checker chose.*/, 'checker got a different answer').replace(/^checker notes:.*/, 'other'); why[k] = (why[k] || 0) + 1; };
@@ -193,7 +193,7 @@ async function jobChapter(job, book, unit, have, rounds = 1, mix = null, skills 
     const plan = skills ? pickSkillItems(book, unit, have, rounds, mix, skills) : null; // 18 Dec 2026: aimed at the skills with the fewest questions
     const sets = plan ? plan.sets : pickItems(book, unit, have, rounds, mix), taken = takenList(have);
     const CC = require('../lib/copycheck'), own = CC.ownWords(book.id), bk = own ? CC.bookRuns(text) : null; // 18 Dec 2026: no copying from our own books
-    const base = { ownWords: own, title: unit.title, text, kind: book.kind, bookLevel: book.level || '', lang: book.lang || 'en', avoid: have.map(gist).slice(-200), taken };
+    const base = { ownWords: own, style, title: unit.title, text, kind: book.kind, bookLevel: book.level || '', lang: book.lang || 'en', avoid: have.map(gist).slice(-200), taken };
     // a reply with no usable questions counts as a failure (so it is retried), and says why
     const write = async (its) => { const u = newUse(); try { const r = await G({ ...base, items: its }, u); const qs = r.questions || [];
       if (!qs.length) { const sh = r.short || {}; throw new Error(`Buddy wrote no usable questions (${sh.wrote || 0} written, reply ended: ${sh.stop || u.stop || 'unknown'})`); }
@@ -301,12 +301,12 @@ async function jobStatus(job) {
   for (const c of chs) if (!['done', 'failed'].includes(c.state) && Date.now() - (c.t || meta.t0) > 360000) { c.state = 'failed'; c.why = { 'ran out of time': 1 }; }
   const finished = chs.every((c) => c.state === 'done' || c.state === 'failed');
   if (finished && !meta.merged) {
-    meta.added = meta.what === 'lessons' ? await jobMergeLessons(job, meta, chs) : meta.what === 'skills' ? await jobMergeSkills(job, meta, chs) : meta.what === 'tag' ? await jobMergeTags(job, meta, chs) : await jobMerge(job, meta, chs); meta.merged = Date.now();
+    meta.added = meta.what === 'lessons' ? await jobMergeLessons(job, meta, chs) : meta.what === 'skills' ? await jobMergeSkills(job, meta, chs) : meta.what === 'tag' ? await jobMergeTags(job, meta, chs) : meta.what === 'style' ? await jobMergeStyle(job, meta, chs) : await jobMerge(job, meta, chs); meta.merged = Date.now();
     await pilot.writeFile(jobPath(job, 'job'), meta, `Job ${job}: merged`);
   }
   const use = chs.reduce((a, c) => { for (const k of Object.keys(a)) a[k] += (c.use || {})[k] || 0; return a; }, newUse());
   return { job, what: meta.what || 'questions', id: meta.id, title: meta.title, t0: meta.t0, merged: meta.merged || null, added: meta.added || 0, pending: !!meta.pending, replace: !!meta.replace, use,
-    chapters: chs.map((c) => ({ id: c.id, title: c.title, state: c.state, n: c.n || 0, wrote: c.wrote || 0, kept: (c.kept || []).length, steps: c.lesson ? c.lesson.steps.length : 0, skills: (c.skills || []).length, tagged: Object.keys(c.tags || {}).length, focus: c.focus || null, why: c.why || {}, errs: c.errs || [] })) };
+    chapters: chs.map((c) => ({ id: c.id, title: c.title, state: c.state, n: c.n || 0, wrote: c.wrote || 0, kept: (c.kept || []).length, steps: c.lesson ? c.lesson.steps.length : 0, skills: (c.skills || c.rules || []).length, tagged: Object.keys(c.tags || {}).length, focus: c.focus || null, why: c.why || {}, errs: c.errs || [] })) };
 }
 
 async function lessonStart(body) {
@@ -426,6 +426,115 @@ async function tagStart(book, unitIds) {
   return runUnits({ job, what: 'tag', id: book.id, title: `${book.title} · sorting questions into skills`, t0: Date.now(), units: units.map((u) => ({ id: u.id, title: u.title })) }, units,
     (u) => jobTag(job, book, u, approvedSkills(sk, u.id), bank[u.id] || []));
 }
+// ---- 18 Dec 2026 (Philip): reviewing one by one, "Fix it", and each book's own style ----
+const STYLE_FILE = (id) => `library/${id}/style.json`;
+const approvedStyle = (m) => (m && !m.pending && Array.isArray(m.rules) && m.rules.length ? m.rules : null);
+async function saveBank(id, bank, message) {
+  const total = Object.entries(bank).filter(([k]) => !k.startsWith('_')).reduce((a, [, l]) => a + (Array.isArray(l) ? l.length : 0), 0);
+  const b = await gh('/git/blobs', { method: 'POST', body: { content: Buffer.from(JSON.stringify(bank)).toString('base64'), encoding: 'base64' } });
+  await commitWith({ files: [{ path: `library/${id}/questions.json`, sha: b.sha }], message, change: (cat) => cat.map((x) => (x.id === id ? { ...x, questionCount: total, rev: (x.rev || 1) + 1 } : x)) });
+  return total;
+}
+// approve / delete a batch of questions, applied to the bank as it is NOW on GitHub (so jobs merging at the same time aren't lost)
+async function qDecide(body) {
+  if (!safeId(body.id)) throw err(400, 'Bad book id.');
+  const bank = await ghJson(`library/${body.id}/questions.json`, {}), removed = new Set(Array.isArray(bank._removed) ? bank._removed : []);
+  let a = 0, r = 0;
+  for (const x of (Array.isArray(body.approve) ? body.approve : []).slice(0, 500)) { const q = (bank[x.u] || []).find((y) => String(y.id) === String(x.id)); if (q && q.pending) { delete q.pending; a++; } }
+  for (const x of (Array.isArray(body.remove) ? body.remove : []).slice(0, 500)) { const l = bank[x.u] || [], i = l.findIndex((y) => String(y.id) === String(x.id)); if (i >= 0) { l.splice(i, 1); removed.add(String(x.id)); r++; } }
+  bank._removed = [...removed].slice(-2000);
+  const total = a || r ? await saveBank(body.id, bank, `Library: ${a} approved, ${r} deleted in ${body.id}`) : null;
+  return { approved: a, removed: r, total };
+}
+const qFull = (q) => [String(q.stem || ''), ...(q.options || []).map((o, k) => `${'ABCD'[k]}. ${o}`), q.correct_option ? `Answer: ${q.correct_option}` : '',
+  ...(q.parts || []).map((p) => `${p.label || ''} ${p.prompt || ''} [answer: ${(p.mark_scheme || []).join('; ')}]`), q.explanation ? `Why: ${q.explanation}` : ''].filter(Boolean).join('\n');
+// "Fix it" → Buddy writes a new version of one question (same chapter, same skill), checked before it comes back
+async function qRewrite(body) {
+  if (!safeId(body.id)) throw err(400, 'Bad book id.');
+  const book = (await ghJson(CATALOG, [])).find((x) => x.id === body.id); if (!book) throw err(404, 'That book is not in the library.');
+  const unit = (book.units || []).find((u) => u.id === String(body.u)); if (!unit) throw err(404, 'No such chapter.');
+  const bank = await ghJson(`library/${book.id}/questions.json`, {}), list = bank[unit.id] || [], q = list.find((y) => String(y.id) === String(body.qid));
+  if (!q) throw err(404, 'That question is not in the book any more.');
+  const text = (await ghFile(`library/${book.id}/${unit.id}.txt`).catch(() => '')).slice(0, 80000);
+  const sk = approvedSkills(await ghJson(SK_FILE(book.id), {}), unit.id), skill = sk && sk.find((k) => k.id === q.skill);
+  const style = approvedStyle(await ghJson(STYLE_FILE(book.id), {}).catch(() => ({})));
+  const reasons = (Array.isArray(body.reasons) ? body.reasons : []).map(String).slice(0, 8), note = String(body.note || '').slice(0, 500);
+  let level = Number(q.level) || 2; if (reasons.some((x) => /easy/i.test(x))) level = Math.min(4, level + 1); if (reasons.some((x) => /hard/i.test(x))) level = Math.max(1, level - 1);
+  const T = require('./generate'), type = (q.layout && q.layout !== 'order' ? q.layout : '') || (q.rubric ? 'essay' : ['mcq', 'short', 'structured', 'graph'].includes(q.type) ? q.type : 'mcq');
+  const CC = require('../lib/copycheck'), own = CC.ownWords(book.id), bk = own ? CC.bookRuns(text) : null, use = newUse(), add = (u) => { for (const k of USE_KEYS) use[k] += u[k] || 0; };
+  let last = [];
+  for (let t = 0; t < 2; t++) {
+    const u = newUse(), u2 = newUse();
+    try {
+      const r = await T.run({ title: unit.title, text, kind: book.kind, bookLevel: book.level || '', lang: book.lang || 'en', ownWords: own, style,
+        items: [{ type, level, ...(q.format ? { format: q.format } : {}), ...(skill ? { skill: { id: skill.id, name: skill.name, detail: skill.detail } } : {}) }],
+        avoid: list.filter((y) => y !== q).map(gist).slice(-200), rewrite: { old: qFull(q), reasons, note: [note, ...last].filter(Boolean).join(' Also fix: ') } }, u);
+      const nq = (r.questions || [])[0];
+      if (!nq || nq.figure || !okQ(nq)) { last = ['the question came back incomplete']; continue; }
+      if (bk && CC.copied(CC.qText(nq), bk)) { last = ['it repeated the book word for word']; continue; }
+      const v = (await require('./verify').run({ title: unit.title, text, questions: [nq], bookLevel: book.level || '', existing: list.filter((y) => y !== q).map(gist).slice(-200) }, u2)).results[0] || {};
+      if (!v.passed) { last = (v.problems || ['the checker found a problem']).map(String).slice(0, 3); continue; }
+      const fresh = { ...nq, ...(v.level ? { level: v.level } : {}), id: q.id, pending: true, ...(skill ? { skill: skill.id } : q.skill ? { skill: q.skill } : {}), rewritten: (q.rewritten || 0) + 1 };
+      // the bank may have changed while Buddy worked: replace this one question in the latest copy
+      const now = await ghJson(`library/${book.id}/questions.json`, {}), l2 = now[unit.id] || [], i = l2.findIndex((y) => String(y.id) === String(q.id));
+      if (i < 0) throw err(409, 'That question was deleted meanwhile.');
+      l2[i] = fresh; await saveBank(book.id, now, `Library: rewrote a question in ${book.id} (${reasons.join(', ') || 'Fix it'})`);
+      return { q: fresh, use };
+    } catch (e) { if (e.status === 409) throw e; last = [String(e.message).slice(0, 160)]; } finally { add(u); add(u2); }
+  }
+  return { failed: true, problems: last, use };
+}
+// "Fix it" → the admin's own edit of one question
+async function qEdit(body) {
+  if (!safeId(body.id)) throw err(400, 'Bad book id.');
+  const bank = await ghJson(`library/${body.id}/questions.json`, {}), l = bank[String(body.u)] || [], i = l.findIndex((y) => String(y.id) === String(body.qid));
+  if (i < 0) throw err(404, 'That question is not in the book any more.');
+  const e = body.q || {}, S = (x, n) => String(x == null ? '' : x).slice(0, n);
+  const q = { ...l[i], stem: S(e.stem, 4000), explanation: S(e.explanation, 3000) };
+  if (q.type === 'mcq' || q.type === 'graph') { q.options = (Array.isArray(e.options) ? e.options : []).slice(0, 4).map((o) => S(o, 600)); q.correct_option = 'ABCD'.includes(e.correct_option) ? e.correct_option : q.correct_option; }
+  else if (Array.isArray(e.parts) && !q.layout) q.parts = (q.parts || []).map((p, k) => ({ ...p, prompt: S((e.parts[k] || {}).prompt ?? p.prompt, 2000), mark_scheme: String((e.parts[k] || {}).answer ?? (p.mark_scheme || []).join('\n')).split('\n').map((x) => x.trim()).filter(Boolean).slice(0, 12) }));
+  if (!okQ(q) || !q.stem.trim()) throw err(400, 'Something is missing: a multiple-choice question needs 4 options and one right answer; each part needs a question and an answer.');
+  q.edited = Date.now(); l[i] = q;
+  await saveBank(body.id, bank, `Library: edited a question in ${body.id}`);
+  return { q };
+}
+// The book's own style, read once from the whole book (its SHAPE, never its words) and checked by the admin
+async function jobStyle(job, book) {
+  const save = (st) => pilot.writeFile(jobPath(job, 'style'), { id: 'style', title: 'Style of this book', t: Date.now(), ...st }, `Job ${job}: style ${st.state}`).catch(() => {});
+  const use = newUse();
+  try {
+    await save({ state: 'writing', n: 1 });
+    const texts = await Promise.all((book.units || []).slice(0, 30).map((u) => ghFile(`library/${book.id}/${u.id}.txt`).then((t) => `## ${u.title}\n${t}`).catch(() => '')));
+    const all = texts.join('\n\n').slice(0, 90000);
+    if (all.length < 300) return save({ state: 'failed', errs: ['no book text'], use });
+    const C = require('../lib/claude'), CC = require('../lib/copycheck');
+    let out = null, e1 = '';
+    for (let t = 0; t < 2 && !out; t++) {
+      const u = newUse();
+      try {
+        out = await C.callTool({ system: SKILL_SYSTEM, sectionBlock: C.sectionBlock(book.title, all), toolName: 'save_style', maxTokens: 2500, usage: u, step: 'check', force: true,
+          instruction: 'Describe this book\'s STYLE so new practice questions can be written in the same style: 4-8 short rules a question writer can follow. Cover how its examples and scenarios are set out (layout, the order information is given in, tables or lists of terms), the kinds of situations it uses, how it works out answers (the steps and how they are written), its units and number formats, and its tone. ' +
+            'Describe the SHAPE only: never quote its sentences or reuse its exact examples, names or numbers. ' + (CC.ownWords(book.id) ? CC.RULE : '') });
+      } catch (e) { e1 = String(e.message).slice(0, 200); } finally { for (const k of USE_KEYS) use[k] += u[k] || 0; }
+    }
+    const rules = ((out && out.rules) || []).map((x) => String(x).trim().slice(0, 300)).filter(Boolean).slice(0, 10);
+    if (rules.length < 2) return save({ state: 'failed', errs: [e1 || 'no style came back'], use });
+    return save({ state: 'done', rules, use });
+  } catch (e) { return save({ state: 'failed', errs: [String(e.message).slice(0, 200)], use }); }
+}
+async function jobMergeStyle(job, meta, chs) {
+  const c = chs.find((x) => x.rules && x.rules.length); if (!c) return 0;
+  const b = await gh('/git/blobs', { method: 'POST', body: { content: Buffer.from(JSON.stringify({ rules: c.rules, pending: true, at: Date.now() }, null, 1)).toString('base64'), encoding: 'base64' } });
+  await commitWith({ files: [{ path: STYLE_FILE(meta.id), sha: b.sha }], message: `Library: style of ${meta.id} to check (job ${job})`, change: (cat) => cat });
+  return c.rules.length;
+}
+async function styleStart(body) {
+  if (!pilot.pilotOn()) throw err(500, 'PILOT_REPO is not set in Vercel (job progress is kept there).');
+  if (!safeId(body.id)) throw err(400, 'Bad book id.');
+  const book = (await ghJson(CATALOG, [])).find((x) => x.id === body.id); if (!book) throw err(404, 'That book is not in the library.');
+  const job = newJobId();
+  return runUnits({ job, what: 'style', id: book.id, title: `${book.title} · style`, t0: Date.now(), units: [{ id: 'style', title: 'Style of this book' }] }, [{ id: 'style' }], () => jobStyle(job, book), 1);
+}
 async function jobStart(body) {
   if (!pilot.pilotOn()) throw err(500, 'PILOT_REPO is not set in Vercel (job progress is kept there).');
   if (!safeId(body.id)) throw err(400, 'Bad book id.');
@@ -439,8 +548,8 @@ async function jobStart(body) {
   const job = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
   const meta = { job, id: book.id, title: book.title, t0: Date.now(), per: Number(body.per) || 0, mix, pending: body.pending !== false, replace: !!body.replace, units: units.map((u) => ({ id: u.id, title: u.title })) };
   await pilot.writeFile(jobPath(job, 'job'), meta, `Job ${job}: ${book.id}`);
-  const bank = await ghJson(`library/${book.id}/questions.json`, {}), sk = await ghJson(SK_FILE(book.id), {});
-  const work = Promise.all(units.map((u) => jobChapter(job, book, u, body.replace ? [] : (bank[u.id] || []), Math.max(1, Math.min(4, Math.round((Number(body.per) || 0) / roundSize(book, u)) || 1)), mix, approvedSkills(sk, u.id))))
+  const bank = await ghJson(`library/${book.id}/questions.json`, {}), sk = await ghJson(SK_FILE(book.id), {}), style = approvedStyle(await ghJson(STYLE_FILE(book.id), {}).catch(() => ({})));
+  const work = Promise.all(units.map((u) => jobChapter(job, book, u, body.replace ? [] : (bank[u.id] || []), Math.max(1, Math.min(4, Math.round((Number(body.per) || 0) / roundSize(book, u)) || 1)), mix, approvedSkills(sk, u.id), style)))
     .then(() => jobStatus(job)).catch(() => {}); // merge as soon as everything is done
   if (!later(work)) await work; // without waitUntil (local), finish before replying
   return { job };
@@ -466,6 +575,16 @@ module.exports = async (req, res) => {
     else if (body.action === 'job_start') out = await jobStart(body);
     else if (body.action === 'lesson_start') out = await lessonStart(body);
     else if (body.action === 'skills_start') out = await skillsStart(body);
+    else if (body.action === 'q_decide') out = await qDecide(body);
+    else if (body.action === 'q_rewrite') out = await qRewrite(body);
+    else if (body.action === 'q_edit') out = await qEdit(body);
+    else if (body.action === 'style_start') out = await styleStart(body);
+    else if (body.action === 'style') { // the admin edited or approved the book's style
+      if (!safeId(body.id) || !Array.isArray(body.rules)) throw err(400, 'Bad style.');
+      const rules = body.rules.map((x) => String(x).trim().slice(0, 300)).filter(Boolean).slice(0, 12);
+      const b = await gh('/git/blobs', { method: 'POST', body: { content: Buffer.from(JSON.stringify({ rules, at: Date.now(), ...(body.approve ? {} : { pending: true }) }, null, 1)).toString('base64'), encoding: 'base64' } });
+      out = { ok: true, commit: await commitWith({ files: [{ path: STYLE_FILE(body.id), sha: b.sha }], message: `Library: style of ${body.id} ${body.approve ? 'approved' : 'saved'}`, change: (cat) => cat }) };
+    }
     else if (body.action === 'skills') { // the admin approved or edited a book's skills: commit skills.json, then sort existing questions and write missing lessons
       if (!safeId(body.id) || typeof body.sha !== 'string') throw err(400, 'Bad skills file.');
       out = { ok: true, commit: await commitWith({ files: [{ path: SK_FILE(body.id), sha: body.sha }], message: `Library: skills for ${body.id} (${String(body.note || 'updated').slice(0, 60)})`, change: (cat) => cat }), jobs: [] };

@@ -189,6 +189,32 @@ label{display:flex;flex-direction:column;gap:6px;font-size:13.5px;font-weight:60
   .wrap{padding-top:14px!important;padding-bottom:110px!important}
   .adm-body>header{margin-top:0}
 }
+
+/* 18 Dec 2026 (Philip): one-at-a-time question review */
+body.rev-on .adm-tabs,body.rev-on .adm-top{display:none!important}
+body.rev-on .wrap{padding-bottom:170px!important}
+.rv-top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;background:rgba(246,248,252,.96);padding:8px 0}.rv-top b{flex:1;font-size:17px}.rv-top small{color:var(--muted,#6B7494);font-size:14px}
+.rv-bar{height:6px;background:#E3E8F2;border-radius:9px;overflow:hidden}.rv-bar i{display:block;height:100%;background:#2F6BDE;border-radius:9px}
+.rv-tags{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 10px}.rv-tags .tag{font-size:12.5px;padding:4px 10px}
+.rv-card{background:#fff;border:1px solid #E3E8F2;border-radius:16px;padding:16px;font-size:16px;line-height:1.5}
+.rv-stem p{margin:0 0 10px}.rv-ul{margin:0 0 12px;padding-left:20px}.rv-ul li{margin:2px 0}.rv-fig{border:1px solid #E3E8F2;border-radius:10px;padding:6px;margin-bottom:10px}
+.rv-o{display:flex;gap:10px;border:1.5px solid #E3E8F2;border-radius:12px;padding:11px 12px;margin:8px 0;font-size:15px}.rv-o b{color:#6B7494}
+.rv-o.ok{border-color:#1E7A50;background:#EAF7EF}.rv-o.ok b,.rv-o.ok span{color:#145C3B}
+.rv-part{border-top:1px dashed #E3E8F2;padding-top:8px;margin-top:8px}.rv-ans{color:#145C3B;font-weight:600;font-size:14.5px;margin-top:4px}
+.rv-why{background:#FFF8E8;border-radius:12px;padding:12px;margin-top:12px;font-size:14.5px;line-height:1.5}.rv-why>b{display:block;margin-bottom:4px}.rv-why p{margin:0 0 6px}
+.rv-act{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid #E3E8F2;padding:10px 14px calc(14px + env(safe-area-inset-bottom))}
+.rv-act>*{max-width:760px;margin-left:auto;margin-right:auto}
+.rv-row{display:grid;grid-template-columns:1fr 1.4fr;gap:10px}
+.rv-bt{height:56px;border:0;border-radius:14px;font:inherit;font-weight:700;font-size:16px;cursor:pointer}.rv-bt:disabled{opacity:.5}
+.rv-del{background:#FDECEA;color:#B3261E}.rv-ok{background:#1E7A50;color:#fff}
+.rv-sub{display:flex;justify-content:space-between;margin-top:6px}.rv-sub button{border:0;background:none;font:inherit;font-weight:600;font-size:14px;color:#55607E;padding:8px 6px;cursor:pointer}.rv-sub button:disabled{opacity:.35}
+.rv-wait{background:#F1E8FF;color:#4B2A85;border-radius:12px;padding:12px;margin-top:12px;font-weight:600}
+.rv-sheet{padding-bottom:calc(20px + env(safe-area-inset-bottom))!important;padding-left:14px!important;padding-right:14px!important}
+.rv-chips{display:flex;flex-wrap:wrap;gap:8px}.rv-chips button{border:1.5px solid #DCE2EE;background:#fff;border-radius:99px;padding:10px 14px;font:inherit;font-size:14px;font-weight:600;color:#26337A;cursor:pointer}
+.rv-chips button.on{background:#26337A;border-color:#26337A;color:#fff}
+.rv-edit label{display:block;margin-top:10px;font-weight:600;font-size:14px}.rv-edit textarea,.rv-edit input{width:100%;margin-top:4px;font-size:15px}
+.rv-abcd{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.rv-abcd button{height:48px;border:1.5px solid #DCE2EE;background:#fff;border-radius:12px;font:inherit;font-weight:700;font-size:17px;cursor:pointer}.rv-abcd button.on{background:#1E7A50;border-color:#1E7A50;color:#fff}
+.rv-edit .rv-row{margin-top:14px}
 </style>
 </head>
 <body>
