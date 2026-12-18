@@ -1400,7 +1400,8 @@ async function publish(details, codeIn) {
 const STARTER = [{ level: 1, type: 'mcq' }, { level: 2, type: 'mcq' }, { level: 3, type: 'mcq' }, { level: 2, type: 'short' }];
 // Primary English books: 2 MCQs, 1 short written item and 1 cloze passage (the HK test formats); others as before.
 const STARTER_PEN = [{ level: 1, type: 'mcq' }, { level: 2, type: 'mcq' }, { level: 2, type: 'short' }, { level: 3, type: 'structured' }];
-const starterItems = (e) => (e.kind === 'language' && (e.lang || 'en') === 'en' && /^P[1-6]$/i.test(String(e.level || '').trim()) ? STARTER_PEN : STARTER);
+const STARTER_ADULT = [{ level: 1, type: 'mcq' }, { level: 2, type: 'mcq' }, { level: 3, type: 'mcq' }, { level: 3, type: 'short' }, { level: 4, type: 'mcq' }, { level: 4, type: 'short' }]; // 18 Dec 2026: adult books, half apply/analyse
+const starterItems = (e) => /adult|professional|成人|專業/i.test(String(e.level || '')) ? STARTER_ADULT : (e.kind === 'language' && (e.lang || 'en') === 'en' && /^P[1-6]$/i.test(String(e.level || '').trim()) ? STARTER_PEN : STARTER);
 const okQ = (q) => q && (q.type === 'mcq' ? Array.isArray(q.options) && q.options.length === 4 && 'ABCD'.includes(q.correct_option || '?')
   : Array.isArray(q.parts) && q.parts.length > 0 && q.parts.every((p) => p && p.prompt && Array.isArray(p.mark_scheme) && p.marks > 0));
 // 18 Dec 2026: question writing runs on the SERVER. The page only starts it and shows progress, so it can be closed.
