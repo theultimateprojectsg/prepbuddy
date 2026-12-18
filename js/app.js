@@ -1719,7 +1719,11 @@ window.addEventListener('popstate', (e) => {
 let backTo = null;
 // 15 Dec 2026 (Alicia): the screen a set was started from, so leaving a set with nothing answered goes back there
 let lastPlace = null;
+// 18 Dec 2026 (Philip: "this page comes out of nowhere"): adding, editing or finishing a dictation goes back to the screen it was started from
+let dictReturn = null;
+const dictBack = () => go(dictReturn && dictReturn.name !== 'dictation' ? { ...dictReturn, fromTab: 1 } : { name: 'dictation' });
 async function go(v) {
+  if (v && v.name === 'dictation') dictReturn = !v.id ? null : !view || view.name !== 'dictation' ? (view ? { ...view } : null) : !view.id ? { name: 'dictation' } : dictReturn; // 18 Dec 2026 (Philip): dictation goes back to where it was started
   if (v && ['home', 'book', 'books', 'practice', 'progress', 'chapters', 'mistakes', 'pick'].includes(v.name)) lastPlace = v;
   if (!document.querySelector('.mo-pop')) document.body.classList.remove('mo-lock');
   document.body.classList.remove('walking');
@@ -3088,7 +3092,7 @@ function dictTcxHTML(x, L) {
   let n = 0, known = 0, miss = 0, tried = 0, pct = 0, st = 'nolist';
   if (L) { n = L.items.length; const R = L.res || {}; tried = L.items.filter((_, i) => R[i] && R[i].n).length; known = L.items.filter((_, i) => R[i] && R[i].n && !R[i].due).length; miss = L.items.filter((_, i) => R[i] && R[i].due).length;
     pct = n ? Math.round(100 * known / n) : 0; const last = (L.runs || []).slice(-1)[0], idle = last ? Math.floor((Date.now() - last.t) / DAY) : 99;
-    st = !tried ? 'new' : pct >= 100 ? 'ready' : (x && left <= 3 && pct < 70) || idle >= 3 ? 'behind' : 'ok'; }
+    st = !tried ? 'new' : pct >= 100 ? 'ready' : (x && left <= 1 && pct < 70) || idle >= 3 ? 'behind' : 'ok'; }
   const part = miss && tried === n, mins = Math.max(3, Math.round((part ? miss : n) * 0.4)), pc = st === 'nolist' || st === 'new' ? 0 : pct;
   const ST = st === 'nolist' ? ['n', Z('No words yet', '未有詞語')] : st === 'new' ? ['n', Z('Not started', '未開始')] : st === 'ready' ? ['s', `✓ ${Z('Ready', '已準備好')}`] : st === 'behind' ? ['r', Z('A little behind', '有點落後')] : pc >= 70 ? ['s', Z('Nearly there', '差不多了')] : ['s', Z('On track', '進度理想')];
   const edit = `<span class="tqc-ics"><button class="pbtn ic" ${L ? `data-dictedit="${esc(L.id)}"` : `data-tedit3="${esc(x.id)}"`} aria-label="${Z('Edit', '修改')}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M14 6l4 4"/></svg></button></span>`;
@@ -3197,7 +3201,7 @@ function editDictation(L) {
       </section>`;
     $app.innerHTML = `${head}<main class="pad stack g14 dictpage dc-page" data-view="dictation" data-raw style="flex:1">${st.step === 1 ? step1 : step2}</main>`;
     const keep = () => { const t = document.getElementById('dtitle'); if (t && t.value.trim() !== autoTitle()) { st.title = t.value; st.named = true; } };
-    document.getElementById('back').onclick = () => (st.step === 2 && !L && !st.items.length ? (st.step = 1, draw()) : go({ name: 'dictation' }));
+    document.getElementById('back').onclick = () => (st.step === 2 && !L && !st.items.length ? (st.step = 1, draw()) : dictBack());
     $app.querySelectorAll('[data-dlf]').forEach((i) => (i.onchange = (e) => { keep(); if (e.target.files && e.target.files.length) read(e.target.files); }));
     $app.querySelectorAll('[data-dday]').forEach((b) => (b.onclick = () => { keep(); st.date = b.dataset.dday; draw(); }));
     { const dd = document.getElementById('ddate'); if (dd) dd.onchange = () => { if (dd.value && testLeft({ date: dd.value }) >= 0) { st.date = dd.value; draw(); } }; }
@@ -3229,10 +3233,10 @@ function editDictation(L) {
         if (x) { x.L = nid; x.name = title; }
         else if (st.date) (local.sched = local.sched || []).push({ id: uid(), kind: 'dict', name: title, date: st.date, subj: isZh(st.lang) ? 'chi' : 'eng', lang: isZh(st.lang) ? 'zh' : 'en', L: nid });
         delete local.dictLink; }
-      saveLocal(); go({ name: 'dictation' });
+      saveLocal(); dictBack();
     };
     const d = document.getElementById('ddel');
-    if (d) d.onclick = async () => { if (await confirmLeave({ title: DT('Delete this list?', '刪除這個默書？'), body: L.title, leave: DT('Delete', '刪除'), stay: DT('Keep it', '保留') })) { local.dict = local.dict.filter((x) => x !== L); saveLocal(); go({ name: 'dictation' }); } };
+    if (d) d.onclick = async () => { if (await confirmLeave({ title: DT('Delete this list?', '刪除這個默書？'), body: L.title, leave: DT('Delete', '刪除'), stay: DT('Keep it', '保留') })) { local.dict = local.dict.filter((x) => x !== L); saveLocal(); dictBack(); } };
   };
   draw();
 }
@@ -3258,7 +3262,7 @@ function runDictation(L) {
         <button class="dc-go" id="again">${DT(`Practise these ${miss.length} again`, `再練習這 ${miss.length} 個`)} →</button></section>` : ''}
       <button class="btn ghost" id="fin">${DT('Done', '完成')}</button>
     </main>`;
-    document.getElementById('back').onclick = document.getElementById('fin').onclick = () => go({ name: 'dictation' });
+    document.getElementById('back').onclick = document.getElementById('fin').onclick = () => dictBack();
     const a = document.getElementById('again'); if (a) a.onclick = () => { R.order = Object.entries(R.marks).filter(([, ok]) => !ok).map(([i]) => +i); R.k = 0; R.marks = {}; R.ink = {}; R.rev = null; R.shown = false; R.typed = ''; draw(); setTimeout(() => sayItem(L.items[R.order[0]], L.lang, false, true), 500); };
     if (won && starsOn()) setTimeout(() => celebrate(won), 400);
   };
@@ -3318,7 +3322,7 @@ function runDictation(L) {
         <button class="dc-save" id="dlsave">${DT(`Save · ${V.list.filter((x) => x.ok).length} of ${V.list.length} right`, `儲存 · 答對 ${V.list.filter((x) => x.ok).length}／${V.list.length}`)} ✓</button>`;
     $app.innerHTML = `<div class="topbar"><button class="backbtn" id="back">${ICON.back}<span>${DT('Dictation', '默書')}</span></button><span style="font-weight:600;font-size:16px">${DT('Mark it', '批改')}</span></div>
       <main class="pad stack g14 dictpage dc-page" data-view="dictation" data-raw style="flex:1">${body}</main>`;
-    document.getElementById('back').onclick = async () => { if (await confirmLeave({ title: DT('Leave without marking?', '不批改就離開？'), body: DT('This dictation won’t be saved.', '這次默書不會保存。'), leave: DT('Leave', '離開'), stay: DT('Stay', '留下') })) go({ name: 'dictation' }); };
+    document.getElementById('back').onclick = async () => { if (await confirmLeave({ title: DT('Leave without marking?', '不批改就離開？'), body: DT('This dictation won’t be saved.', '這次默書不會保存。'), leave: DT('Leave', '離開'), stay: DT('Stay', '留下') })) dictBack(); };
     const snap = async (files) => { const fs = [...(files || [])].slice(0, 3); if (!fs.length) return; const imgs = []; for (const f of fs) imgs.push({ data: await shrinkPhoto(f, 1800), label: `Photo ${imgs.length + 1}:` }); askBuddy(imgs); };
     ['dlsnap', 'dlsnap2'].forEach((id) => { const el = document.getElementById(id); if (el) el.onchange = (e) => snap(e.target.files); });
     const sm = document.getElementById('dlself'); if (sm) sm.onclick = selfMark;
@@ -3354,7 +3358,7 @@ function runDictation(L) {
     document.getElementById('slow').onclick = () => say(true);
     if (TTS_OFF && !dictVoice(L.lang) && speechSynthesis.getVoices().length) document.getElementById('novoice').hidden = false;
     $app.querySelectorAll('[data-mode]').forEach((b) => (b.onclick = () => { R.mode = local.dictMode = b.dataset.mode; saveLocal(); R.shown = false; draw(); }));
-    document.getElementById('quit').onclick = async () => { stopSaying(); if (!R.k || await confirmLeave({ title: DT('Stop this dictation?', '停止這次默書？'), body: R.mode === 'type' ? DT('Words you’ve checked so far are saved.', '已核對的詞語會保存。') : DT('It hasn’t been marked yet, so it won’t be saved.', '還未批改，所以不會保存。'), leave: DT('Stop', '停止'), stay: DT('Keep going', '繼續') })) go({ name: 'dictation' }); };
+    document.getElementById('quit').onclick = async () => { stopSaying(); if (!R.k || await confirmLeave({ title: DT('Stop this dictation?', '停止這次默書？'), body: R.mode === 'type' ? DT('Words you’ve checked so far are saved.', '已核對的詞語會保存。') : DT('It hasn’t been marked yet, so it won’t be saved.', '還未批改，所以不會保存。'), leave: DT('Stop', '停止'), stay: DT('Keep going', '繼續') })) dictBack(); };
     setupPad();
     { const cl = document.getElementById('dlclr'); if (cl) cl.onclick = () => pad && pad.clear(); }
     const sh = document.getElementById('show'); if (sh) sh.onclick = () => { const t = document.getElementById('dtyped'); if (t) R.typed = t.value; R.shown = true; draw(); };
@@ -5055,7 +5059,7 @@ async function renderHome() {
       const n = L.items.length, tried = L.items.filter((_, i) => L.res && L.res[i] && L.res[i].n).length, known = L.items.filter((_, i) => L.res && L.res[i] && L.res[i].n && !L.res[i].due).length;
       const miss = L.items.filter((_, i) => L.res && L.res[i] && L.res[i].due).length, pct = n ? Math.round(100 * known / n) : 0, last = (L.runs || []).slice(-1)[0], left = testLeft(x);
       const idle = last ? Math.floor((Date.now() - last.t) / DAY) : 99;
-      const st = !tried ? 'new' : pct >= 100 ? 'ready' : (left <= 3 && pct < 70) || idle >= 3 ? 'behind' : 'ok';
+      const st = !tried ? 'new' : pct >= 100 ? 'ready' : (left <= 1 && pct < 70) || idle >= 3 ? 'behind' : 'ok';
       const part = miss && tried === n; return { L, n, known, miss, part, pct, st, mins: Math.max(3, Math.round((part ? miss : n) * 0.4)) }; };
     // 9 Dec 2026 (Alicia): "Do more for this test" adds the test's weakest chapter's next step to tonight's plan
     const moreC = (renderHome.moreC = {}), moreFor = (q) => { const T = CAL && CAL.tests.find((y) => y.q.x.id === q.x.id); if (!T || !T.chs || !T.chs.length) return null;
