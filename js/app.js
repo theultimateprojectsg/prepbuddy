@@ -7825,18 +7825,19 @@ const libBookId = (entry) => 'lib-' + entry.id;
 function isbn13(raw) { let d = String(raw || '').toUpperCase().replace(/[^0-9X]/g, '');
   if (d.length === 10) { let sum = 0; for (let i = 0; i < 9; i++) sum += (10 - i) * +d[i]; const c = d[9] === 'X' ? 10 : +d[9]; if ((sum + c) % 11) return null; d = '978' + d.slice(0, 9); let t = 0; for (let i = 0; i < 12; i++) t += (i % 2 ? 3 : 1) * +d[i]; return d + ((10 - (t % 10)) % 10); }
   if (d.length !== 13 || /X/.test(d)) return null; let t = 0; for (let i = 0; i < 12; i++) t += (i % 2 ? 3 : 1) * +d[i]; return (10 - (t % 10)) % 10 === +d[12] ? d : null; }
-const isbnOf = (b) => (Array.isArray(b.isbn) ? b.isbn : b.isbn ? [b.isbn] : []).map(isbn13).filter(Boolean);
+// 18 Dec 2026 (Philip): codes are matched as typed (letters and digits only, any case), no ISBN check: a library book
+// is found by any code saved on it (its ISBNs or test codes); a real 10-digit ISBN also matches its 13-digit form.
+const isbnOf = (b) => { const l = (Array.isArray(b.isbn) ? b.isbn : b.isbn ? [b.isbn] : []).map(String); return [...new Set([...l.map(normCode), ...l.map(isbn13)].filter(Boolean))]; };
 const reqDate = (t) => new Date(t).toLocaleDateString(LANG === 'zh' ? 'zh-HK' : 'en-GB', { day: 'numeric', month: 'short' });
 function isbnUI(full, mine, root = document, onAdd = null, onReq = null) {
   const Z = (en, zh) => (LANG === 'zh' ? zh : en), out = root.querySelector('#isbnOut'), inp = root.querySelector('#isbnIn');
   const show = async (raw) => {
     // 16 Dec 2026 (Alicia): short test codes (P4S, P4M, P4E) find a book too, from its "alias" list in the catalog
-    // 18 Dec 2026 (Philip): an ISBN typed exactly as it's saved in the library finds the book even if its check digit is off
-    const dig = String(raw || '').replace(/\D/g, ''), byRaw = dig.length >= 10 ? full.find((b) => (Array.isArray(b.isbn) ? b.isbn : b.isbn ? [b.isbn] : []).some((x) => String(x || '').replace(/\D/g, '') === dig)) : null;
-    const al = normCode(raw), byAlias = (al && full.find((b) => (b.alias || []).map(normCode).includes(al))) || byRaw;
-    const n = byRaw && !(al && full.find((b) => (b.alias || []).map(normCode).includes(al))) ? dig : byAlias ? (isbnOf(byAlias)[0] || al) : isbn13(raw);
-    if (!n) { out.innerHTML = `<p class="isbn-err">${Z('That doesn’t look like an ISBN. Check the 13 digits under the barcode.', '這不像 ISBN，請檢查條碼下的 13 個數字。')}</p>`; return; }
-    inp.value = byAlias ? raw.toUpperCase() : n; const hit = byAlias || full.find((b) => isbnOf(b).includes(n));
+    // 18 Dec 2026 (Philip): any code is searched as typed (no ISBN check): letters and digits, any case
+    const code = normCode(raw), i13 = isbn13(raw);
+    if (!code) { out.innerHTML = `<p class="isbn-err">${Z('Type the code first.', '請先輸入號碼。')}</p>`; return; }
+    const hit = full.find((b) => (b.alias || []).map(normCode).includes(code)) || full.find((b) => { const k = isbnOf(b); return k.includes(code) || (i13 && k.includes(i13)); });
+    const n = i13 || code; inp.value = code;
     if (hit) { const added = mine.has(libBookId(hit));
       out.innerHTML = `<div class="isbn-hit"><span class="isbn-bk sart2" aria-hidden="true">${subjectArt(hit.subject, 44)}</span><span class="isbn-ok">${added ? `${mi('books')} ${Z('Already on your shelf', '已在你的書架上')}` : `✓ ${Z('Found it!', '找到了！')}`}</span><b data-raw>${esc(hit.title)}</b><small>${esc([subj(hit.subject), hit.level].filter(Boolean).join(' · '))} · ${hit.units.length} ${Z('chapters', '章')}</small>
         ${added ? `<button class="btn" data-iopen="${esc(hit.id)}">${Z('Open this book', '打開這本書')} ›</button>` : `<button class="btn" data-iadd="${esc(hit.id)}">＋ ${Z('Add to my books', '加入我的課本')}</button>`}</div>`;
@@ -7915,7 +7916,7 @@ async function scanIsbn(done) {
   document.body.appendChild(w); const v = w.querySelector('video'); let stream = null, stop = false, zr = null;
   const end = () => { stop = true; try { zr && zr.reset && zr.reset(); } catch (e) {} try { stream && stream.getTracks().forEach((t) => t.stop()); } catch (e) {} w.remove(); };
   w.querySelector('[data-x]').onclick = end;
-  const got = (txt) => { const n = isbn13(txt); if (!n || stop) return false; end(); done(n); return true; };
+  const got = (txt) => { const n = isbn13(txt) || (normCode(txt).length >= 8 ? normCode(txt) : null); if (!n || stop) return false; end(); done(n); return true; }; // any barcode, not only ISBNs (18 Dec 2026)
   try {
     if ('BarcodeDetector' in window) {
       const bd = new window.BarcodeDetector({ formats: ['ean_13'] });

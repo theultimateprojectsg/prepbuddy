@@ -136,13 +136,10 @@ async function renderLibrary(note) {
   app.querySelectorAll('[data-fam]').forEach((b) => (b.onclick = () => whoDialog(cat.find((x) => x.id === b.dataset.fam))));
   // 16 Dec 2026: the ISBNs that find this book (families add books by ISBN only)
   app.querySelectorAll('[data-isbn]').forEach((b) => (b.onclick = async () => { const book = cat.find((x) => x.id === b.dataset.isbn); if (!book) return;
-    const v = prompt(`ISBNs for “${book.title}” (13 digits, separate with commas; include every volume, edition and workbook):`, (book.isbn || []).join(', ')); if (v == null) return;
-    const list = [...new Set(v.split(/[,\s]+/).map((x) => x.replace(/[^0-9]/g, '')).filter((x) => /^97[89]\d{10}$/.test(x)))];
-    // 18 Dec 2026 (Philip): a real barcode always passes the ISBN check digit; warn before saving one that doesn't
-    const fix = (x) => { let t = 0; for (let i = 0; i < 12; i++) t += (i % 2 ? 3 : 1) * +x[i]; return x.slice(0, 12) + ((10 - (t % 10)) % 10); };
-    const bad = list.filter((x) => fix(x) !== x);
-    if (bad.length && !confirm(`${bad.map((x) => `${x} isn't a valid ISBN: its last digit doesn't match the rest`).join('\n')}.\n\nA real barcode can never match it; typing it exactly still finds the book. Save anyway?`)) return;
-    try { await adminApi({ action: 'update', id: book.id, changes: { isbn: list } }); renderLibrary(`Saved ${list.length} ISBN${list.length === 1 ? '' : 's'} for “${book.title}”. The library updates in about 1–2 minutes.`); } catch (e) { alert(e.message); } }));
+    const v = prompt(`Codes that find “${book.title}” (ISBNs or any code you like, separated with commas):`, (book.isbn || []).join(', ')); if (v == null) return;
+    // 18 Dec 2026 (Philip): any code is saved (no ISBN check); the app matches it ignoring spaces, dashes and case
+    const list = [...new Set(v.split(/[,\n]+/).map((x) => x.trim()).filter(Boolean))].slice(0, 50);
+    try { await adminApi({ action: 'update', id: book.id, changes: { isbn: list } }); renderLibrary(`Saved ${list.length} code${list.length === 1 ? '' : 's'} for “${book.title}”. The library updates in about 1–2 minutes.`); } catch (e) { alert(e.message); } }));
   app.querySelectorAll('[data-remove]').forEach((b) => (b.onclick = async () => {
     const book = cat.find((x) => x.id === b.dataset.remove);
     if (!confirm(`Remove “${book.title}” from the library? Students who already added it keep their copy; nobody new can add it.`)) return;
@@ -496,7 +493,7 @@ async function renderPilot(note, tab = route()) {
   const fb = P.feedback || [];
   const famName = (code) => (fams.find((f) => f.code === code) || {}).name || code;
   // 16 Dec 2026 (Alicia): a request whose ISBN is now on a library book is done, so it leaves the list
-  let linked = new Set(); try { linked = new Set((await catalog()).flatMap((b) => (Array.isArray(b.isbn) ? b.isbn : b.isbn ? [b.isbn] : []).map((x) => String(x).replace(/[^0-9]/g, '')))); } catch (e) {}
+  let linked = new Set(); try { linked = new Set((await catalog()).flatMap((b) => (Array.isArray(b.isbn) ? b.isbn : b.isbn ? [b.isbn] : []).map((x) => String(x).toUpperCase().replace(/[^A-Z0-9]/g, '')))); } catch (e) {}
   const BR = (P.bookReqs || []).filter((x) => !linked.has(x.isbn));
   navBadge = { feedback: (fb.length + BR.length) || 0, families: fams.length || 0, updates: fams.filter((f) => f.phone && !(f.sent > Date.now() - 6 * 864e5)).length || 0 };
   const acts = `<div class="pl-acts"><button class="btn ghost small" id="reload">↻ Refresh</button><button class="btn ghost small" id="csv">Download all stats (CSV)</button><span class="hint">Updated ${new Date(P.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</span></div>`;
