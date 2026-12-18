@@ -1166,7 +1166,7 @@ async function renderMatchMake() {
     u.why = { check: 0, shape: 0, copy: 0, error: 0 }; u.notes = [];
     // 18 Dec 2026: all 8 written in ONE request and checked in ONE batch; a second round only if fewer than 6 passed
     for (let r = 0; r < 2 && u.qs.length < 6; r++) {
-      let gen = null; try { gen = await aiApi('generate', { title: u.title, text: u.ours, items: mix, kind, bookLevel: m.grade, lang: m.lang, avoid: u.qs.map((q) => q.stem || '').slice(0, 20) }); runAdd(gen); } catch (e) { u.why.error++; continue; }
+      let gen = null; try { gen = await aiApi('generate', { title: u.title, text: u.ours, items: mix, kind, bookLevel: m.grade, lang: m.lang, avoid: u.qs.map((q) => q.stem || '').slice(0, 20) }); runAdd(gen); } catch (e) { runErr(e); u.why.error++; continue; }
       const ok = [];
       for (const q of ((gen && gen.questions) || [])) {
         if (q.figure || !okQ(q)) { u.why.shape++; continue; }
@@ -1402,26 +1402,35 @@ const okQ = (q) => q && (q.type === 'mcq' ? Array.isArray(q.options) && q.option
 // 18 Dec 2026: what a question-writing run cost, shown when it finishes (time, US$, how much of the chapter text was re-used
 // from the cache, and why questions were thrown away).
 let RUN = null;
-const runStart = () => (RUN = { t0: Date.now(), usd: 0, calls: 0, input: 0, cached: 0, wrote: 0, kept: 0, why: {} });
+const runStart = () => (RUN = { t0: Date.now(), usd: 0, calls: 0, input: 0, cached: 0, wrote: 0, kept: 0, why: {}, errs: [], step: {} });
+const runErr = (e) => { const m = String((e && e.message) || e || '').slice(0, 220); if (RUN && m && !RUN.errs.includes(m) && RUN.errs.length < 3) RUN.errs.push(m); };
 const runAdd = (d) => { const u = d && d.usage; if (!RUN || !u) return; RUN.usd += u.usd || 0; RUN.calls += u.calls || 0; RUN.input += (u.input || 0) + (u.cache_write || 0) + (u.cache_read || 0); RUN.cached += u.cache_read || 0; };
 const runWhy = (problems) => { if (!RUN) return; const p = String((problems || [])[0] || 'other').replace(/^checker chose.*/, 'checker got a different answer').replace(/^checker notes:.*/, 'other'); RUN.why[p] = (RUN.why[p] || 0) + 1; };
 runAdd.r = (d) => { runAdd(d); return d.recipe; };
+// live steps, one line per chapter, with a running timer (so a long wait never looks frozen)
+function runShow(uid, text) {
+  if (!RUN) return; if (uid) RUN.step[uid] = text;
+  const el = $('psteps'); if (!el) return;
+  const m = Math.round((Date.now() - RUN.t0) / 1000);
+  el.innerHTML = `<b>${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}</b> elapsed<br>` + Object.values(RUN.step).map(esc).join('<br>');
+}
 function runNote() {
   if (!RUN) return '';
   const m = Math.round((Date.now() - RUN.t0) / 1000), why = Object.entries(RUN.why).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${n} ${k}`).join(', ');
-  return ` Took ${m >= 60 ? `${Math.floor(m / 60)} min ${m % 60} s` : `${m} s`} · about US$${RUN.usd.toFixed(2)} · ${RUN.calls} AI requests · ${RUN.input ? Math.round(100 * RUN.cached / RUN.input) : 0}% of the text re-used from the cache · ${RUN.kept} of ${RUN.wrote} written questions kept` + (why ? ` (thrown away: ${why})` : '') + '.';
+  return ` Took ${m >= 60 ? `${Math.floor(m / 60)} min ${m % 60} s` : `${m} s`} · about US$${RUN.usd.toFixed(2)} · ${RUN.calls} AI requests · ${RUN.input ? Math.round(100 * RUN.cached / RUN.input) : 0}% of the text re-used from the cache · ${RUN.kept} of ${RUN.wrote} written questions kept` + (why ? ` (thrown away: ${why})` : '') + '.' + (RUN.errs.length ? ` Errors: ${RUN.errs.join(' | ')}` : '');
 }
 // Check a chapter's questions in one request (all answered blind, then all judged); if that fails, one by one.
 async function checkAll(title, text, qs) {
   if (!qs.length) return [];
-  try { const d = await aiApi('verify', { title, text, questions: qs }); runAdd(d); if (Array.isArray(d.results) && d.results.length === qs.length) return d.results; } catch (e) {}
+  try { const d = await aiApi('verify', { title, text, questions: qs }); runAdd(d); if (Array.isArray(d.results) && d.results.length === qs.length) return d.results; } catch (e) { runErr(e); }
   return Promise.all(qs.map(async (q) => { try { const v = await aiApi('verify', { title, text, question: q }); runAdd(v); return v; } catch (e) { return { passed: false, problems: ['check failed'] }; } }));
 }
 async function makeBank(entry, units, existing = {}, opts = {}) {
   app.innerHTML = `<header><h1>Starter questions</h1></header>
     <div class="card"><h2>${esc(entry.title)}</h2><div class="progress"><i id="bar" style="width:0%"></i></div><p class="hint" id="pmsg">Writing and checking questions…</p>
-    <p class="hint" style="margin:0">Keep this page open. The book is already published; this adds questions to it.</p></div>`;
-  runStart();
+    <p class="hint" id="psteps" style="line-height:1.6"></p>
+    <p class="hint" style="margin:0">Keep this page open until it finishes: this page is what asks Buddy for each step. The book is already published; this adds questions to it.</p></div>`;
+  runStart(); const tick = setInterval(() => (document.getElementById('psteps') ? runShow() : clearInterval(tick)), 1000);
   const bank = JSON.parse(JSON.stringify(existing || {})); let done = 0, made = 0, next = 0;
   const tag = Date.now().toString(36).slice(-4);
   const lang = entry.lang || 'en';
@@ -1429,17 +1438,28 @@ async function makeBank(entry, units, existing = {}, opts = {}) {
     if (!u.text || u.text.length < 300) return;
     // matching books: each chapter's own mix (types and formats from its textbook), up to 8 in ONE request; others: the standard 4
     const items = Array.isArray(u.mix) && u.mix.length >= 4 ? u.mix.slice(0, 8) : starterItems(entry);
-    let gen = null;
-    for (let t = 1; t <= 2 && !gen; t++) { try { gen = await aiApi('generate', { title: u.title, text: u.text, items, kind: entry.kind, bookLevel: entry.level || '', lang, avoid: (existing[u.id] || []).map((q) => q.stem || '').slice(-30) }); runAdd(gen); } catch (e) { if (t === 2) runWhy(['request failed']); } }
-    const qs = ((gen && gen.questions) || []).filter((q) => { const ok = !q.figure && okQ(q); if (!ok) runWhy(['badly formed']); return ok; });
+    const name = `${u.title}`.slice(0, 40);
+    const write = (its) => aiApi('generate', { title: u.title, text: u.text, items: its, kind: entry.kind, bookLevel: entry.level || '', lang, avoid: (existing[u.id] || []).map((q) => q.stem || '').slice(-30) }).then((g) => { runAdd(g); return (g && g.questions) || []; });
+    runShow(u.id, `${name}: writing ${items.length} questions…`);
+    let got = null;
+    try { got = await write(items); } catch (e) { runErr(e); }
+    if (!got && items.length > 4) { // all in one request failed: the old way, two requests of 4 at the same time
+      runShow(u.id, `${name}: trying again in two halves…`);
+      const halves = await Promise.all([items.slice(0, 4), items.slice(4)].map((h) => write(h).catch((e) => { runErr(e); return null; })));
+      if (halves.some(Boolean)) got = halves.flatMap((h) => h || []);
+    } else if (!got) { try { got = await write(items); } catch (e) { runErr(e); } }
+    if (!got) { runWhy(['request failed']); runShow(u.id, `${name}: ✗ Buddy didn’t answer`); return; }
+    const qs = got.filter((q) => { const ok = !q.figure && okQ(q); if (!ok) runWhy(['badly formed']); return ok; });
     RUN && (RUN.wrote += qs.length);
+    runShow(u.id, `${name}: checking ${qs.length} questions…`);
     const passed = [];
     (await checkAll(u.title, u.text, qs)).forEach((v, k) => { if (v && v.passed) passed.push({ ...qs[k], ...(v.level ? { level: v.level } : {}), ...(opts.pending ? { pending: true } : {}), id: `s${tag}${k}` }); else runWhy(v && v.problems); });
+    runShow(u.id, `${name}: ✓ ${passed.length} of ${qs.length} kept`);
     RUN && (RUN.kept += passed.length);
     if (passed.length) { bank[u.id] = [...(bank[u.id] || []), ...passed]; made += passed.length; }
   };
   const worker = async () => { while (next < units.length) { const u = units[next++]; await one(u); done++; $('bar').style.width = `${Math.round(95 * done / units.length)}%`; $('pmsg').textContent = `Chapter ${done} of ${units.length} · ${made} questions ready`; } };
-  await Promise.all(Array.from({ length: Math.min(6, units.length) }, worker));
+  try { await Promise.all(Array.from({ length: Math.min(6, units.length) }, worker)); } finally { clearInterval(tick); }
   if (!made) throw new Error('no questions passed the check.' + runNote());
   $('pmsg').textContent = 'Publishing the questions…';
   const { sha } = await adminApi({ action: 'blob', content: b64(JSON.stringify(bank)) });
