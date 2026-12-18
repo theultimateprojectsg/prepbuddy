@@ -117,7 +117,7 @@ async function renderLibrary(note) {
   <div class="card">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h2>Books in the library (${cat.length})</h2><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="addMatch">Make a matching book</button><button class="btn ghost" id="add">Add an open-licence book</button><button class="btn ghost" id="supply">Question supply</button>${cat.some((b) => (b.gaps || []).length) ? `<button class="btn ghost" id="gaps">Formats we can’t make yet (${new Set(cat.flatMap((b) => (b.gaps || []).map((g) => g.format.toLowerCase()))).size})</button>` : ''}</span></div>
     <div>${cat.map((b) => `<div class="row" data-id="${esc(b.id)}"><div class="meta"><b>${esc(b.title)}</b><span>${b.match ? `Matches ${esc(b.match.series)} · ${esc(b.match.city)} · ` : ''}${esc(b.subject || '')}${b.level ? ' · ' + esc(b.level) : ''} · ${b.units.length} chapters · code ${esc(b.code)}${b.match && b.match.schools && b.match.schools.length ? ` · ${b.match.schools.length} school${b.match.schools.length === 1 ? '' : 's'}` : ''}</span></div>
-      <div class="acts">${b.starter ? '<span class="fam on" title="PrepBuddy’s own starter book: always in the families’ library">Families: always</span>' : `<button class="fam ${b.families ? 'on' : ''}" data-fam="${esc(b.id)}" title="Which families can find and add this book in the app’s library">Who can find it: <b>${b.families === true ? 'All families' : Array.isArray(b.families) ? `${b.families.length} famil${b.families.length === 1 ? 'y' : 'ies'}` : 'Hidden'}</b></button>`}<button class="link" data-isbn="${esc(b.id)}" title="ISBNs that add this book in the app">ISBN: <b>${Array.isArray(b.isbn) && b.isbn.length ? esc(b.isbn.join(', ')) : 'none'}</b></button>${b.questionCount ? `<span class="hint" style="align-self:center">${b.questionCount} questions</span>` : ''}${b.questionCount ? `<button class="link" data-review="${esc(b.id)}">Review questions</button><button class="btn ghost small" data-lessons="${esc(b.id)}">Lessons</button>` : ''}<button class="link" data-starter="${esc(b.id)}">${b.questionCount ? 'Add more questions' : 'Add starter questions'}</button><button class="link" data-edit="${esc(b.id)}">Edit details</button><button class="link red" data-remove="${esc(b.id)}">Remove</button></div></div>`).join('') || '<p class="muted">No books yet.</p>'}</div>
+      <div class="acts">${b.starter ? '<span class="fam on" title="PrepBuddy’s own starter book: always in the families’ library">Families: always</span>' : `<button class="fam ${b.families ? 'on' : ''}" data-fam="${esc(b.id)}" title="Which families can find and add this book in the app’s library">Who can find it: <b>${b.families === true ? 'All families' : Array.isArray(b.families) ? `${b.families.length} famil${b.families.length === 1 ? 'y' : 'ies'}` : 'Hidden'}</b></button>`}<button class="link" data-isbn="${esc(b.id)}" title="ISBNs that add this book in the app">ISBN: <b>${Array.isArray(b.isbn) && b.isbn.length ? esc(b.isbn.join(', ')) : 'none'}</b></button>${b.questionCount ? `<span class="hint" style="align-self:center">${b.questionCount} questions</span>` : ''}${b.questionCount ? `<button class="link" data-review="${esc(b.id)}">Review questions</button>` : ''}<button class="link" data-starter="${esc(b.id)}">${b.questionCount ? 'Add more questions' : 'Add starter questions'}</button><button class="link" data-edit="${esc(b.id)}">Edit details</button><button class="link red" data-remove="${esc(b.id)}">Remove</button></div></div>`).join('') || '<p class="muted">No books yet.</p>'}</div>
   </div>
   <p class="hint">Changes go live in about 1–2 minutes, while Vercel updates the site. Students who already added a book keep their copy. Families only find PrepBuddy’s starter books plus books set to “All families”, or to a list of families that includes theirs.</p>`);
   $('add').onclick = () => renderUpload();
@@ -128,7 +128,6 @@ async function renderLibrary(note) {
     supplyRows(cat).then((rows) => { const low = rows.filter((r) => r.pct >= 0.5 || (r.days !== null && r.days <= 14) || r.review).length; const b = $('supply'); if (b && low) { b.textContent = `Question supply · ${low} need${low === 1 ? 's' : ''} attention`; b.classList.add('warn'); } }).catch(() => {}); }
   app.querySelectorAll('[data-edit]').forEach((b) => (b.onclick = () => renderDetails(cat.find((x) => x.id === b.dataset.edit), cat)));
   app.querySelectorAll('[data-review]').forEach((b) => (b.onclick = () => renderBank(cat.find((x) => x.id === b.dataset.review))));
-  app.querySelectorAll('[data-lessons]').forEach((b) => (b.onclick = () => renderLessons(cat.find((x) => x.id === b.dataset.lessons))));
   app.querySelectorAll('[data-starter]').forEach((b) => (b.onclick = async () => {
     const book = cat.find((x) => x.id === b.dataset.starter);
     try { await startJob(book); } catch (e) { if (!e.cancelled) { renderLibrary(); alert(`Couldn’t start writing questions: ${e.message}`); } }
@@ -955,55 +954,6 @@ const latexPlain = (h) => String(h).replace(/\$([^$<]{1,80})\$/g, (m, x) => x
   .replace(/\\(?:text|mathrm|mathbf)\{([^}]*)\}/g, '$1').replace(/\\[dt]?frac\{([^}]*)\}\{([^}]*)\}/g, '$1/$2')
   .replace(/\^\{?(-?\d+)\}?/g, (n, d) => [...d].map((c) => SUP[c] || c).join(''))
   .replace(/\\times/g, '×').replace(/\\div/g, '÷').replace(/\\cdot/g, '·').replace(/\\pi/g, 'π').replace(/\\(?:,|;|quad| )/g, ' ').replace(/[{}]/g, ''));
-// ---------- 18 Dec 2026 (Philip): a book's lessons, written once on the server and approved here ----------
-// Families only get a library lesson once it's approved; until then each phone writes its own (as before).
-async function renderLessons(book, note) {
-  setHash('#library');
-  const r = await fetch(`library/${book.id}/lessons.json?t=${Date.now()}`, { cache: 'no-store' });
-  const all = r.ok ? await r.json().catch(() => ({})) : {};
-  const units = book.units || [];
-  const lmd = (t) => esc(String(t || '')).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
-  const st = (u) => { const l = all[u.id]; return !l || !Array.isArray(l.steps) || !l.steps.length ? 'none' : l.pending ? 'review' : 'ok'; };
-  const count = (k) => units.filter((u) => st(u) === k).length;
-  const chip = { none: '<span class="tag" style="background:#EEF1F8;color:#55607E">Not written</span>', review: '<span class="tag warn">To review</span>', ok: '<span class="tag" style="background:#E3F4EA;color:#137A4B">Approved</span>' };
-  const chk = (c, label) => (c ? `<div style="margin:6px 0 0;padding:8px 10px;background:#F6F8FC;border-radius:8px"><div class="hint" style="margin:0 0 2px">${label}</div><b>${esc(c.question)}</b><ol type="A" style="margin:4px 0 0 20px;padding:0">${(c.options || []).map((o, k) => `<li ${k === c.answer ? 'style="font-weight:700;color:#1E7A50"' : ''}>${esc(o)}${k === c.answer ? ' ✓' : ''}</li>`).join('')}</ol>${c.why ? `<div class="hint" style="margin:4px 0 0">Why: ${esc(c.why)}</div>` : ''}</div>` : '');
-  const lessonHTML = (l) => `${l.intro ? `<p style="margin:6px 0 10px"><i>${lmd(l.intro)}</i></p>` : ''}${l.steps.map((s, i) => `<div style="border:1px solid #DCE2EE;border-radius:10px;padding:10px 12px;margin:8px 0">
-      <b>${i + 1}. ${esc(s.heading)}</b>${(s.examples || []).length ? ` <span class="hint">(${esc(s.examples.join(', '))})</span>` : ''}
-      <div style="white-space:pre-wrap;margin:4px 0">${lmd(s.explain)}</div>${s.example ? `<div style="white-space:pre-wrap;background:#FFF8E8;border-radius:8px;padding:8px 10px;margin:6px 0">${lmd(s.example)}</div>` : ''}
-      ${chk(s.check, 'Quick check (on phones this is replaced by the closest approved question when there is one)')}
-      ${s.again ? `<details style="margin-top:6px"><summary class="hint">If they get it wrong: taught another way, checked again</summary><div style="white-space:pre-wrap;margin:6px 0">${lmd(s.again)}</div>${chk(s.check2, 'Second check')}${s.again2 ? `<div style="white-space:pre-wrap;margin:6px 0"><span class="hint">Third way:</span> ${lmd(s.again2)}</div>` : ''}</details>` : ''}
-    </div>`).join('')}${(l.summary || []).length ? `<div style="margin:8px 0"><b>Summary</b><ul style="margin:4px 0 0 18px;padding:0">${l.summary.map((x) => `<li>${lmd(x)}</li>`).join('')}</ul></div>` : ''}`;
-  app.innerHTML = `<header><h1>Lessons</h1><button class="btn ghost small" id="back">Library →</button></header>
-  ${note ? `<div class="ok">${esc(note)}</div>` : ''}
-  <div class="card">
-    <h2>${esc(book.title)}</h2>
-    <p class="hint" style="margin:0 0 10px">Each chapter’s lesson is written once. Families only get it after you approve it, and then every family gets the same lesson. ${count('ok')} approved · ${count('review')} to review · ${count('none')} not written.</p>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 6px">
-      ${count('none') ? `<button class="btn" id="lwrite">Write the ${count('none')} missing lesson${count('none') === 1 ? '' : 's'}</button>` : ''}
-      ${count('review') ? `<button class="btn" id="lokall" style="background:#1E7A50">Approve all ${count('review')} to review</button>` : ''}
-    </div>
-    ${units.map((u, i) => { const s = st(u), l = all[u.id]; return `<details ${s === 'review' && i === units.findIndex((x) => st(x) === 'review') ? 'open' : ''} style="border-top:1px solid #E6EAF4;padding:8px 0">
-      <summary style="display:flex;gap:8px;align-items:center;cursor:pointer"><b style="flex:1">${i + 1}. ${esc(u.title)}</b>${chip[s]}</summary>
-      ${s === 'none' ? '<p class="hint">No lesson yet.</p>' : lessonHTML(l)}
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0">
-        ${s === 'review' ? `<button class="btn" data-lok="${esc(u.id)}" style="background:#1E7A50">Approve this lesson</button>` : ''}
-        <button class="btn ghost" data-lre="${esc(u.id)}">${s === 'none' ? 'Write this lesson' : 'Rewrite this lesson'}</button>
-      </div></details>`; }).join('')}
-    <div id="msg"></div>
-  </div>`;
-  $('back').onclick = () => renderLibrary();
-  const saveAll = async (next, btn, done) => {
-    btn.disabled = true; btn.textContent = 'Saving…';
-    try { const { sha } = await adminApi({ action: 'blob', content: b64(JSON.stringify(next, null, 1)) }); await adminApi({ action: 'lessons', id: book.id, sha, note: done }); renderLessons(book, `${done}. Families get ${done.startsWith('Approved 1 ') ? 'it' : 'them'} in about 1–2 minutes.`); }
-    catch (e) { $('msg').innerHTML = `<div class="err">${esc(e.message)}</div>`; btn.disabled = false; btn.textContent = 'Try again'; }
-  };
-  const approve = (ids, btn) => { const next = JSON.parse(JSON.stringify(all)); for (const id of ids) if (next[id]) { delete next[id].pending; next[id].checked = true; } saveAll(next, btn, `Approved ${ids.length} lesson${ids.length === 1 ? '' : 's'}`); };
-  app.querySelectorAll('[data-lok]').forEach((b) => (b.onclick = () => approve([b.dataset.lok], b)));
-  if ($('lokall')) $('lokall').onclick = (e) => { if (confirm(`Approve all ${count('review')} lessons? Families will get them.`)) approve(units.filter((u) => st(u) === 'review').map((u) => u.id), e.target); };
-  const write = async (ids, btn) => { btn.disabled = true; btn.textContent = 'Starting…'; try { const { job } = await adminApi({ action: 'lesson_start', id: book.id, units: ids }); saveJobs([...myJobs(), { job, id: book.id, title: `${book.title} · lessons`, t: Date.now() }]); renderJob(job); } catch (e) { $('msg').innerHTML = `<div class="err">${esc(e.message)}</div>`; btn.disabled = false; btn.textContent = 'Try again'; } };
-  app.querySelectorAll('[data-lre]').forEach((b) => (b.onclick = () => { if (st(units.find((u) => u.id === b.dataset.lre)) === 'none' || confirm('Write this chapter’s lesson again? The new one waits for your approval; families keep the current one until then.')) write([b.dataset.lre], b); }));
-  if ($('lwrite')) $('lwrite').onclick = (e) => write(null, e.target);
-}
 async function renderBank(book, note) {
   app.innerHTML = `<header><h1>Questions</h1><button class="btn ghost small" id="back">Library →</button></header><div class="card"><p class="hint">Loading…</p></div>`;
   $('back').onclick = () => renderLibrary();
@@ -1385,7 +1335,6 @@ async function renderDetails(existing, cat) {
       }
       const wantStarter = !!($('starter') && $('starter').checked);
       const pub = await publish(details, val('code'));
-      adminApi({ action: 'lesson_start', id: pub.entry.id }).then(({ job }) => saveJobs([...myJobs(), { job, id: pub.entry.id, title: `${pub.entry.title} · lessons`, t: Date.now() }])).catch(() => {}); // lessons too (18 Dec 2026)
       if (wantStarter) {
         try { return await startJob(pub.entry, { pending: true }); }
         catch (e2) { if (e2.cancelled) return renderLibrary(`Published “${details.title}” with book code ${pub.code}. Add questions any time from its Questions page.`); return renderLibrary(`Published “${details.title}” (code ${pub.code}), but the starter questions didn’t finish: ${e2.message}. Use “Add starter questions” to try again.`); }
@@ -1495,8 +1444,6 @@ async function runJob(book, { units = null, pending = true, replace = false, per
 const JOB_ICON = { waiting: '⏳', writing: '✍️', checking: '🔎', done: '✅', failed: '⚠️' };
 function jobLine(c) {
   const why = Object.entries(c.why || {}).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${n} ${k}`).join(', ');
-  if (c.what === 'lessons') { const t = c.state === 'writing' ? 'writing the lesson…' : c.state === 'done' ? `lesson written · ${c.steps} steps` : c.state === 'failed' ? 'didn’t finish' : 'waiting…';
-    return `<div class="row" style="align-items:flex-start"><div class="meta"><b>${JOB_ICON[c.state] || ''} ${esc(c.title)}</b><span>${esc(t)}${(c.errs || []).length ? `<br>Error: ${esc(c.errs[0])}` : ''}</span></div></div>`; }
   const st = c.state === 'writing' ? `writing and checking ${c.n} questions…` : c.state === 'checking' ? `checking ${c.n} questions…` : c.state === 'done' ? (c.wrote ? `${c.kept} of ${c.wrote} kept` : 'no questions came back') : c.state === 'failed' ? 'didn’t finish' : 'waiting…';
   return `<div class="row" style="align-items:flex-start"><div class="meta"><b>${JOB_ICON[c.state] || ''} ${esc(c.title)}</b><span>${esc(st)}${why ? ` · thrown away: ${esc(why)}` : ''}${(c.errs || []).length ? `<br>Error: ${esc(c.errs[0])}` : ''}</span></div></div>`;
 }
@@ -1517,11 +1464,11 @@ async function renderJob(job) {
     const done = s.chapters.filter((c) => c.state === 'done' || c.state === 'failed').length;
     $('jbox').innerHTML = `<h2>${esc(s.title)}</h2>
       <div class="progress"><i style="width:${Math.round(100 * done / s.chapters.length)}%"></i></div>
-      <p class="hint">${s.merged && s.what === 'lessons' ? `<b>Finished.</b> ${s.added} lesson${s.added === 1 ? '' : 's'} ready for you to read and approve. Families don’t get ${s.added === 1 ? 'it' : 'them'} until you do.` : s.merged ? `<b>Finished.</b> ${s.added} new question${s.added === 1 ? '' : 's'} added${s.pending ? ' to the “To review” pile: approve the good ones so children get them' : ''}.` : `${done} of ${s.chapters.length} chapters done · <b>you can close this page</b>: the server keeps going, and the questions are added by themselves.`}</p>
-      <p class="hint" style="margin:0 0 8px">${esc(s.what === 'lessons' ? jobSummary(s).split(' · ').slice(0, 3).join(' · ') : jobSummary(s))}</p>
-      ${s.chapters.map((c) => jobLine({ ...c, what: s.what })).join('')}
-      ${s.merged ? `<p style="margin-top:12px"><button class="btn" id="jrev">${s.what === 'lessons' ? 'Read the lessons' : 'Review the questions'}</button></p>` : ''}`;
-    if (s.merged) { $('jrev').onclick = async () => { const cat = await catalog(); const b = cat.find((x) => x.id === s.id); !b ? renderLibrary() : s.what === 'lessons' ? renderLessons(b) : renderBank(b); }; saveJobs(myJobs().map((j) => (j.job === job ? { ...j, done: true } : j))); return; }
+      <p class="hint">${s.merged ? `<b>Finished.</b> ${s.added} new question${s.added === 1 ? '' : 's'} added${s.pending ? ' to the “To review” pile: approve the good ones so children get them' : ''}.` : `${done} of ${s.chapters.length} chapters done · <b>you can close this page</b>: the server keeps going, and the questions are added by themselves.`}</p>
+      <p class="hint" style="margin:0 0 8px">${esc(jobSummary(s))}</p>
+      ${s.chapters.map(jobLine).join('')}
+      ${s.merged ? '<p style="margin-top:12px"><button class="btn" id="jrev">Review the questions</button></p>' : ''}`;
+    if (s.merged) { $('jrev').onclick = async () => { const cat = await catalog(); const b = cat.find((x) => x.id === s.id); b ? renderBank(b) : renderLibrary(); }; saveJobs(myJobs().map((j) => (j.job === job ? { ...j, done: true } : j))); return; }
     timer = setTimeout(draw, 6000);
   };
   draw();
@@ -1537,7 +1484,7 @@ async function jobsCard() {
   const live = l.map((j, i) => [j, rows[i]]).filter(([, s]) => s);
   if (!live.length) return;
   el.innerHTML = `<div class="card"><h2>Question writing</h2>${live.map(([j, s]) => { const done = s.chapters.filter((c) => c.state === 'done' || c.state === 'failed').length;
-    return `<div class="row"><div class="meta"><b>${esc(s.title)}</b><span>${s.merged && s.what === 'lessons' ? `✅ Finished · ${s.added} lesson${s.added === 1 ? '' : 's'} to review` : s.merged ? `✅ Finished · ${s.added} new question${s.added === 1 ? '' : 's'}${s.pending ? ' to review' : ''}` : `✍️ ${done} of ${s.chapters.length} chapters done`}</span></div><div class="acts"><button class="btn small" data-job="${esc(j.job)}">${s.merged ? 'See' : 'Progress'}</button></div></div>`; }).join('')}</div>`;
+    return `<div class="row"><div class="meta"><b>${esc(s.title)}</b><span>${s.merged ? `✅ Finished · ${s.added} new question${s.added === 1 ? '' : 's'}${s.pending ? ' to review' : ''}` : `✍️ ${done} of ${s.chapters.length} chapters done`}</span></div><div class="acts"><button class="btn small" data-job="${esc(j.job)}">${s.merged ? 'See' : 'Progress'}</button></div></div>`; }).join('')}</div>`;
   el.querySelectorAll('[data-job]').forEach((b) => (b.onclick = () => { const j = b.dataset.job, s = (live.find(([x]) => x.job === j) || [])[1]; if (s && s.merged) saveJobs(myJobs().map((x) => (x.job === j ? { ...x, seen: true } : x))); renderJob(j); }));
 }
 // 18 Dec 2026: what a question-writing run cost, shown when it finishes (time, US$, how much of the chapter text was re-used
