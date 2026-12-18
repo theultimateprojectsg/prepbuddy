@@ -1453,7 +1453,7 @@ async function renderJob(job) {
   let stop = false;
   const draw = async () => {
     if (stop || !$('jbox')) return;
-    let s; try { s = await adminApi({ action: 'job_status', job }); } catch (e) { if ($('jbox')) $('jbox').innerHTML = `<p class="hint">Couldn’t read the progress (${esc(e.message)}). It keeps going on the server; trying again…</p>`; return setTimeout(draw, 8000); }
+    let s; try { s = await adminApi({ action: 'job_status', job }); } catch (e) { if ($('jbox') && !$('jbox').querySelector('h2')) $('jbox').innerHTML = '<p class="hint">Reconnecting… The questions keep being written on the server either way.</p>'; return setTimeout(draw, 4000); } // 18 Dec 2026: a missed check (phone in the background) keeps the last progress on screen
     if (!$('jbox')) return;
     const done = s.chapters.filter((c) => c.state === 'done' || c.state === 'failed').length;
     $('jbox').innerHTML = `<h2>${esc(s.title)}</h2>
@@ -1466,6 +1466,9 @@ async function renderJob(job) {
     setTimeout(draw, 6000);
   };
   draw();
+  // back from another app: check straight away instead of waiting for the next timer
+  const vis = () => { if (!$('jbox')) return document.removeEventListener('visibilitychange', vis); if (document.visibilityState === 'visible') draw(); };
+  document.addEventListener('visibilitychange', vis);
 }
 // On the Library page: jobs started from this browser in the last 2 days that haven't been looked at since they finished.
 async function jobsCard() {
