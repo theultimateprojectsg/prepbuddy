@@ -8199,6 +8199,19 @@ body *:not(.dev-pass):not(.dev-pass *):not(#devBtn):not(#devBtn *){letter-spacin
   box-shadow:-14px -16px 0 #FF8F8F,13px -18px 0 #26357A,-18px 2px 0 #2BB673,17px -2px 0 #F2B705,-8px -24px 0 #F2B705,9px -25px 0 #FF8F8F;animation:bbcf 1s ease-out 1.25s 1 both}
 @keyframes bbcf{0%{opacity:1;transform:scale(.2)}70%{opacity:1}100%{opacity:0;transform:scale(1.25) translateY(-4px)}}
 @media (prefers-reduced-motion:reduce){.tc12-bud .bb-sp,.tc12-bud .bb-cf,.tc12-bud.bb-t3 svg,.tc12-bud.bb-t4 svg,.tc12-bud.bb-t5 svg{animation:none}.tc12-bud .bb-sp{opacity:1}}
+
+/* 18 Dec 2026 (Philip): the test card when today's work is done (design A): a green "All done" banner and the keep-fresh plan */
+.tcx-plan .tcx-pl-h{display:block;font:700 13px/1.2 var(--ui);color:#9A7B2F;margin:0 0 8px}
+.tcx-pl-done{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;background:#E8F6EE;border:1.5px solid #BFE6CE;margin-bottom:10px}
+.tcx-pl-done>span:first-child{font-size:24px}.tcx-pl-done b{display:block;font:800 17px/1.2 var(--ui);color:#14633F}.tcx-pl-done small{display:block;font:500 13px/1.35 var(--ui);color:#2F6B4F;margin-top:2px}
+.tcx-pl-rows{display:grid;gap:8px}
+.tcx-pl-r{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:#fff;border:1.5px solid #EFE6D2;text-align:left;font:inherit;color:inherit;width:100%;margin:0}
+.tcx-pl-r.hi{background:#FFF7E3;border-color:#F2D48A}button.tcx-pl-r{cursor:pointer}
+.tcx-pl-ic{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center}.tcx-pl-em{font-size:24px}
+.tcx-pl-t{flex:1;min-width:0}.tcx-pl-t small{display:block;font:700 12px/1.2 var(--ui);color:#A1520A;letter-spacing:.02em}.tcx-pl-t b{font:800 16px/1.25 var(--ui);color:#1B2559}
+.tcx-pl-m{font:600 13px/1 var(--ui);color:#6B7494;white-space:nowrap}
+/* the Expected mark chip: its words wrap inside the box instead of running past it */
+.tcx-chip{min-width:0;overflow:hidden}.tcx-chip b,.tcx-chip b.tc10-soon{white-space:normal;overflow-wrap:break-word;min-width:0}
 </style>
 </head>
 <body>

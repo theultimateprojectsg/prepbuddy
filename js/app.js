@@ -5156,7 +5156,17 @@ async function renderHome() {
           // 15 Dec 2026 (Philip, design 1): Up next is the card's hero — a navy block, kind / time / stars top right, a yellow button
           // 16 Dec 2026 (Alicia: "do the same for the upcoming test"): the next step is the same soft tappable row as My subjects
           return `<button class="sm17-nx tcx-nx" data-tqnext="${id}" aria-label="${Z('Continue preparing me', '繼續幫我準備')}"><span class="sm17-ni" aria-hidden="true">${actionTile(STEPART[kk] || 'practise', 38)}</span><span class="sm17-nt"><small>${nx.st.extra && kk === 'practise' ? Z('Extra practice', '額外練習') : KIND[kk] || KIND.practise} · ${jobMin(x)} min${ms ? ` · ${mi('star')} ${ms}` : ''}</small><b data-raw>${esc(shortTitle(nx.c.unit.title, true))}</b></span><span class="sm17-ar" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>`; })()
-        : `<div class="tc8-sec tc8-nx"><small>${Z('Up next', '下一步')}</small><span>${Z('Everything that can move today has moved. Come back tomorrow!', '今天能進步的都完成了，明天再來！')}</span></div>`;
+        : (() => { // 18 Dec 2026 (Philip, design A): nothing more to do today. Ready: the plan that keeps it fresh until the test day
+          const T0d = startOfToday(), D = testDay(q.x), DAYD = 864e5, dl = (t) => new Date(t).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' }).toUpperCase();
+          const rows = [];
+          if (P.st === 'ready' && D > T0d) {
+            if (D - 2 * DAYD > T0d) rows.push([dl(D - 2 * DAYD), Z('Quick check', '快速檢查'), Z('5 min', '5 分鐘'), actionTile('weak', 34), '']);
+            if (D - DAYD >= T0d) rows.push([D - DAYD === T0d ? Z('TONIGHT', '今晚') : dl(D - DAYD), Z('Last look', '考前一覽'), Z('10 min', '10 分鐘'), actionTile('test', 34), D - DAYD === T0d ? `data-xsheet="${id}"` : '']);
+            rows.push([dl(D), Z('Test day 🍀', '考試日 🍀'), '', '<span class="tcx-pl-em" aria-hidden="true">📝</span>', '']); }
+          const row = ([when, what, mins, ic, attr], k) => `<${attr ? 'button' : 'div'} class="tcx-pl-r${k === 0 ? ' hi' : ''}" ${attr}><span class="tcx-pl-ic">${ic}</span><span class="tcx-pl-t"><small>${when}</small><b>${what}</b></span>${mins ? `<span class="tcx-pl-m">${mins}</span>` : ''}</${attr ? 'button' : 'div'}>`;
+          return `<div class="tc8-sec tcx-plan"><small class="tcx-pl-h">${Z('Up next', '下一步')}</small>
+            <div class="tcx-pl-done"><span aria-hidden="true">🎉</span><span><b>${Z('All done for today', '今天的都完成了')}</b><small>${P.st === 'ready' ? Z(`You’re ready. A little each day before ${wkDay(D)} keeps it that way.`, `你已準備好。考試前每天做一點就能保持。`) : Z('Buddy has the next step ready for you tomorrow.', '明天 Buddy 會準備好下一步。')}</small></span></div>
+            ${rows.length ? `<div class="tcx-pl-rows">${rows.map(row).join('')}</div>` : ''}</div>`; })();
       // 15 Dec 2026: readiness folded into one line under the header (bar, then status · % · goal | chapters)
       const fc0 = locked('forecast') ? null : planForecast(q.ready, T0.chs || [], q.left), fc = fc0 == null ? null : Math.round(fc0 * calibration().f);
       const body = `<div class="tc8-sec tcx-in"><div class="tcx-chips">${chs.length ? `<button class="tcx-chip tc8-lnk" data-tc8ch="${id}">${mi('books', 22)}<span><b>${chs.length}</b><small>${Z(chs.length > 1 ? 'chapters ›' : 'chapter ›', '章 ›')}</small></span></button>` : ''}<button class="tcx-chip tc10-em" data-emwhy="${fc == null ? '' : fc}" data-rd="${q.ready || 0}" data-day="${esc(new Date(testDay(q.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' }))}">${mi('target', 22)}<span>${fc == null ? `<b class="tc10-soon" style="font-size:14.5px!important;line-height:1.25!important;margin-left:0!important">${Z('Expected mark', '預計分數')}</b><small>${Z('after 3 days', '練習 3 天後顯示')}</small>` : `<b>${fc}%</b><small>${Z('expected mark', '預計分數')}</small>`}</span></button></div>
@@ -5166,7 +5176,7 @@ ${nxt}
       // 15 Dec 2026 (Philip): the test date is the highlight (a calendar tile); "in 16 days" sits under the name
       // 15 Dec 2026 (Philip): the date tile on the left; beside it the name, the pace date, and how ready with the bar.
       // "In 16 days" is gone (the tile already says when); the expected mark sits under the header.
-      const paceL = crunch ? (q.left <= 0 ? Z('Test today', '今天測驗') : q.left === 1 ? Z('Test tomorrow', '明天測驗') : Z(`Test in ${q.left} days`, `還有 ${q.left} 天測驗`)) : P.st === 'ready' ? Z('Ready for the test ✓', '已準備好應考 ✓')
+      const paceL = crunch ? (q.left <= 0 ? Z('Test today', '今天測驗') : q.left === 1 ? Z('Test tomorrow', '明天測驗') : Z(`Test in ${q.left} days`, `還有 ${q.left} 天測驗`)) : P.st === 'ready' ? Z('keep it fresh until then', '考試前保持記憶')
         : P.none || P.fresh ? Z(`Ready by ${P.goalD}`, `目標：${P.goalD} 前準備好`)
         : P.late && P.late > q.left ? `<em class="tc8-late">${Z('At this pace: not ready in time', '照這個進度：考試前未準備好')}</em>`
         : Z(`At this pace: ready by ${rdBy}`, `照這個進度：${rdBy} 準備好`);
@@ -15713,3 +15723,5 @@ function barBud(pct) {
   return `<span class="tc12-bud bb-t${t}" style="--p:${p}" aria-hidden="true">${buddySVG(face, 26)}${fx}</span>`;
 }
 if (DEV) window.__pbBarBud = (p) => barBud(p);
+
+const wkDay = (t) => new Date(t).toLocaleDateString(LOCALE(), { weekday: 'long' });
