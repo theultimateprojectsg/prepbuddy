@@ -1370,7 +1370,7 @@ function askTime(title, detail, suggested, up = null) {
         const stats = [up.marks ? [up.marks, PT('marks', '分')] : [up.n, PT('questions', '題')], ...(up.mock ? [] : [['80%', PT('to pass', '合格')]]), ...(inf.setOf ? [[String(inf.setOf).replace(' of ', '/'), String(inf.setLbl || PT('Test', '第')).toLowerCase()]] : [])];
         const say = up.mock ? PT('A timed paper mixing your chapters, just like a school exam.', '限時試卷，混合你的章節，就像校內考試。') : PT('A timed test on this chapter. No hints until the end. You’ve got this!', '這一章的限時測驗，完成前沒有提示。你做得到的！');
         return `<div class="cdlg upnext un3 un3t" role="dialog" aria-modal="true" aria-labelledby="un-t">
-      <div class="un3-strip un3-nl">${pill}${starsOn() ? `<span class="un3-st">${mi('star')} ${up.mock ? 3 : 2}</span>` : ''}<button class="un-x" id="tm-c" aria-label="${PT('Close', '關閉')}">✕</button></div>
+      <div class="un3-strip un3-nl un4-strip"><span class="un4-l">${pill}</span><span class="un4-r">${starsOn() ? `<span class="un3-st">${mi('star')} ${up.mock ? 3 : 2}</span>` : ''}<button class="un-x" id="tm-c" aria-label="${PT('Close', '關閉')}">✕</button></span></div>
       <div class="un3-body">
         <div class="un3-say"><span class="un3-b" aria-hidden="true">${buddySVG('happy', 48)}</span><div class="un3-bub"><small class="un3-kind">${up.mock ? PT('Mock exam', '模擬考試') : PT('Chapter test', '章節測驗')}</small><b id="un-t" data-raw>${esc(up.name || '')}</b><span>${say}</span></div></div>
         ${up.unitId && !up.mock ? `<div class="un3-path">${pathH}</div>` : ''}
@@ -2243,10 +2243,40 @@ async function runCoachAction(a) {
 }
 const COACH_CHIPS = ['How am I doing?', 'What should I work on this week?', 'Which chapter is my weakest?', 'Make me a plan for today'];
 const coach = { busy: false, error: null };
+// 18 Dec 2026 (Philip: "not like a generic chatbox"): Buddy's own space. First open: a big Buddy greeting the child by name
+// with their next test, and 4 tiles. While chatting: cream Buddy bubbles with his face, navy child bubbles, quick replies.
+// Talking first: a big yellow mic; typing is the small box beside it.
+const BP_QUICK = [['Explain more', '再解釋多一點'], ['Give me an example', '給我一個例子'], ['Quiz me on this', '考考我']];
+function buddyPanelHTML() {
+  const msgs = local.coach || [], Q = (en, zh) => (LANG === 'zh' ? zh : en), face = (n, m = 'happy') => `<span class="bp2-face" aria-hidden="true">${buddySVG(m, n)}</span>`;
+  const head = `<div class="bp2-band">${face(30)}<b>${Q('Ask Buddy', '問 Buddy')}</b>${msgs.length && !coach.busy && !voiceOn('coach') ? `<button class="bp2-clr" id="coachClear" aria-label="${Q('Start again', '重新開始')}" title="${Q('Start again', '重新開始')}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.3h4.3"/></svg></button>` : ''}</div>`;
+  if (voiceOn('coach')) return head + voicePanelHTML() + (coach.error ? `<p class="hint" style="margin:0 16px;color:var(--miss-dark)">${esc(coach.error)}</p>` : '');
+  let hi = Q(`Hi${local.name ? ` ${esc(local.name)}` : ''}! 👋`, `${local.name ? esc(local.name) : ''}你好！👋`);
+  try { const t = upcomingTests()[0]; if (t) { const n = testLeft(t); hi += ' ' + Q(`Your <b>${esc(t.name)}</b> is ${n === 0 ? 'today' : n === 1 ? 'tomorrow' : `in ${n} days`}.`, `你的<b>${esc(t.name)}</b>${n === 0 ? '就在今天' : n === 1 ? '在明天' : `還有 ${n} 天`}。`); } } catch (e) {}
+  hi += '<br>' + Q('What shall we do?', '我們做甚麼好？');
+  const tile = (attr, ic, bg, t, sub) => `<button class="bp2-tile" ${attr} data-show="${t}"><i style="background:${bg}">${ic}</i><b>${t}</b><small>${sub}</small></button>`;
+  const tiles = `<div class="bp2-tiles">${hwOn() ? tile('data-hwchip', '📷', '#E4F0FB', Q('Homework help', '功課求助'), Q('Snap a question', '影低題目')) : ''}
+    ${tile(`data-coach="${Q('What should I do next?', '我下一步應該做甚麼？')}"`, '🎯', '#FFF1CF', Q('What’s next?', '下一步？'), Q('I’ll pick for you', '我幫你揀'))}
+    ${tile(`data-coach="${Q('Explain a chapter to me simply. Ask me which chapter first.', '用簡單的方法解釋一章給我聽。先問我是哪一章。')}"`, '💡', '#E9F6EE', Q('Explain it', '解釋給我聽'), Q('Any chapter, simply', '任何一章，簡單講'))}
+    ${tile(`data-coach="${Q('Quiz me: 5 quick questions on my next test’s chapters, one at a time. Tell me if I’m right after each one.', '考考我：就我下次測驗的章節出 5 條快問快答，一次一題，每題答完告訴我對不對。')}"`, '❓', '#FBE9EF', Q('Quiz me', '考考我'), Q('5 quick questions', '5 條快問快答'))}</div>`;
+  const body = !msgs.length && !coach.busy
+    ? `<div class="bp2-hero">${face(62)}<div class="bp2-say">${hi}</div></div>${tiles}${coach.error ? `<p class="hint" style="margin:8px 16px 0;color:var(--miss-dark)">${esc(coach.error)}</p>` : ''}`
+    : `<div class="bp2-chat" id="coachMsgs">
+      <div class="bp2-m ai">${face(32)}<div class="bp2-bb">${hi}</div></div>
+      ${msgs.map((m, k) => m.role === 'user' ? `<div class="bp2-m me"><div class="bp2-bb nomath" data-raw>${esc(m.show || m.text)}</div></div>` : `<div class="bp2-m ai">${face(32)}<div class="bp2-bb tmsg-ai2" data-raw>${tutorMd(m.text)}</div></div>${m.picked ? `<div class="coach-picked" data-raw>✓ ${esc(m.picked)}</div>` : ''}${m.setup ? setupCardHTML(m, k) : ''}${m.btns && k === msgs.length - 1 && !coach.busy ? `<div class="coach-acts bp2-acts">${m.btns.map((b, j) => `<button class="${j ? 'btn-sm' : 'btn-sm primary'}" data-cact="${j}" data-raw>${j ? '' : '▶ '}${esc(b.label)}</button>`).join('')}</div>` : ''}`).join('')}
+      ${coach.busy ? `<div class="bp2-m ai bp2-think">${face(32, 'think')}<div class="bp2-bb"><span class="dots"><i></i><i></i><i></i></span></div></div>` : ''}
+      ${!coach.busy && msgs.length && msgs[msgs.length - 1].role === 'assistant' && !/\?\s*$/.test(String(msgs[msgs.length - 1].text || '').replace(/[*_\s)]+$/, '')) ? `<div class="bp2-quick">${BP_QUICK.map(([en, zh]) => `<button data-coach="${Q(en, zh)}">${Q(en, zh)}</button>`).join('')}</div>` : ''}
+      ${coach.error ? `<p class="hint" style="margin:0;color:var(--miss-dark)">${esc(coach.error)}</p>` : ''}
+      ${voiceNoticeHTML('coach')}</div>`;
+  const mic = `<button type="button" class="bp2-mic" id="coachTalk" aria-label="${Q('Talk to Buddy', '同 Buddy 講')}"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>${locked('voice') ? '<em>🔒</em>' : ''}</button>`;
+  return `${head}<div class="bp2-body">${body}</div>
+    <form class="bp2-bot" id="coachForm"><span class="bp2-in"><input id="coachQ" placeholder="${Q('Type instead…', '或者打字…')}" autocomplete="off" ${coach.busy ? 'disabled' : ''}><button class="bp2-send" aria-label="${Q('Send', '傳送')}" ${coach.busy ? 'disabled' : ''}>${ICON.send}</button></span>${mic}</form>`;
+}
 function coachHTML() {
   if (locked('coach')) return `<div class="coach-head"><span class="coach-ic buddy-ic" aria-hidden="true">${buddySVG('happy', 46)}</span><div><b>${PL('Study coach', '溫習教練')} <span class="lock-tag inl">🔒 Standard</span></b><span>${PL('Plans your day from your scores and mistakes', '按你的分數和錯題計劃每天溫習')}</span></div></div>
     <div class="coach-msgs coach-demo"><div class="tmsg me nomath tmsg-ui">${PL('What should I work on today?', '我今天應該溫習甚麼？')}</div><div class="tmsg ai tmsg-ui">${PL('Your weakest chapter is <b>Forces</b> (52%). Let’s do 10 questions on it, then fix the 3 mistakes from Monday. About 15 minutes.', '你最弱的章節是<b>力</b>（52%）。先做 10 題，再改正星期一的 3 題錯題，大約 15 分鐘。')}</div><div class="coach-acts"><span class="btn-sm primary">▶ ${PL('Start 10 questions', '開始 10 題')}</span></div></div>
     <div class="coach-lock"><span>${PL('Upgrade to Standard for a coach that sees your progress and plans every day.', '升級至標準計劃，教練會按你的進度每天幫你計劃。')}</span><button class="btn" id="coachUp">${PL('See Plus', '查看 Plus')}</button></div>`;
+  if (helper.open) return buddyPanelHTML(); // 18 Dec 2026 (Philip): the floating Ask Buddy panel has its own look
   const msgs = local.coach || [];
   return `<div class="coach-head"><span class="coach-ic buddy-ic" aria-hidden="true">${buddySVG('happy', 46)}</span><div>${helper.open ? '<b>Ask Buddy</b><span>About the app or your studies</span>' : '<b>Ask Buddy</b><span>Your study coach: sees your scores, mistakes and reviews</span>'}</div>
       <span style="margin-left:auto;display:flex;gap:6px">${msgs.length && !coach.busy && !voiceOn('coach') ? '<button class="btn-sm quiet" id="coachClear">Clear</button>' : ''}
@@ -2265,12 +2295,12 @@ function bindCoach() {
   const box = document.getElementById('coach'); if (!box) return;
   { const cu = document.getElementById('coachUp'); if (cu) { cu.onclick = () => go({ name: 'plans', hi: 'plus' }); return; } }
   const redraw = () => { const b = document.getElementById('coach'); if (!b) return; b.innerHTML = coachHTML(); bindCoach(); const m = document.getElementById('coachMsgs'); if (m) m.scrollTop = m.scrollHeight; };
-  const ask = async (text, chip, voice, onChunk) => {
+  const ask = async (text, chip, voice, onChunk, show) => {
     text = String(text || '').trim(); if (!text || coach.busy) return;
     let reply = '';
     const msgs = local.coach || (local.coach = []);
     const history = msgs.slice(-10).map((m) => ({ role: m.role, text: m.text }));
-    msgs.push({ role: 'user', text, chip }); coach.busy = true; coach.error = null; redraw();
+    msgs.push({ role: 'user', text, chip, show }); coach.busy = true; coach.error = null; redraw();
     try {
       const req = { snapshot: await coachSnapshot(), ask: text, history, lang: voice ? ({ yue: 'zh', fr: 'fr', ja: 'ja' }[voice] || 'en') : LANG, voice, screen: SCREEN_NAME[view && view.name] || (view && view.name) || 'Today' };
       const r = onChunk ? await apiStream('coach', req, onChunk) : await api('coach', req);
@@ -2291,7 +2321,7 @@ function bindCoach() {
     local.coach = msgs.slice(-20); saveLocal(); coach.busy = false; redraw();
     return reply;
   };
-  box.querySelectorAll('[data-coach]').forEach((b) => (b.onclick = () => ask(b.textContent, b.dataset.coach)));
+  box.querySelectorAll('[data-coach]').forEach((b) => (b.onclick = () => ask(b.dataset.coach || b.textContent, b.dataset.coach, undefined, undefined, b.dataset.show)));
   box.querySelectorAll('[data-hwchip]').forEach((b) => (b.onclick = () => go({ name: 'homework' })));
   box.querySelectorAll('[data-cact]').forEach((b) => (b.onclick = () => {
     const msgs = local.coach || [], last = msgs[msgs.length - 1];
@@ -3523,6 +3553,8 @@ function helperOpen() {
 // The helper window can be resized: drag its top-left corner (top edge on phones), or tap the bigger/smaller button.
 // The size is remembered on this device.
 const desk = () => matchMedia('(min-width:1024px)').matches;
+// 17 Dec 2026 (Alicia): touch tablets get the phone's bottom bar at every width (CSS: body.tnav); computers keep the left menu
+{ const tq = matchMedia('(hover: none) and (pointer: coarse)'), setT = () => document.body.classList.toggle('tnav', tq.matches); setT(); try { tq.addEventListener('change', setT); } catch (e) {} }
 function helperBigIcon() { const big = local.helperSize && local.helperSize.big; return `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${big ? '<path d="M9 4v5H4M15 20v-5h5M4 9l6-6M20 15l-6 6" transform="rotate(0)"/>' : '<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>'}</svg>`; }
 function applyHelperSize(panel) {
   const z = local.helperSize || {};
@@ -3946,6 +3978,22 @@ async function bookCloser(book) { // the next step for this book: its weakest ch
   if (!best) { const w = m.chapters.filter((c) => !NOT_TEACHING.test(String(c.unit.title)) && testBlocked(c)).sort((a, z) => (a.pct || 0) - (z.pct || 0))[0]; if (w) best = { c: w, step: extraStep(w), extra: true }; }
   return { pct: m.pct || 0, best, n: m.chapters.filter((c) => !NOT_TEACHING.test(String(c.unit.title))).length, chs: m.chapters.filter((c) => !NOT_TEACHING.test(String(c.unit.title))) };
 }
+// 17 Dec 2026: the kids' titles (Progress star jar), shared with the Today greeting
+const RANK_LIST = [[0, 'Explorer', '探險家'], [50, 'Star Explorer', '星級探險家'], [150, 'Adventurer', '冒險家'], [300, 'Super Adventurer', '超級冒險家'], [500, 'Hero', '英雄'], [800, 'Super Hero', '超級英雄'], [1200, 'Legend', '傳奇'], [2000, 'Super Legend', '超級傳奇']];
+// 17 Dec 2026 (Alicia: "use more of what Buddy knows"): what the Today greeting can mention: today's right answers
+// against the best day before, days since the last practice, stars to the next title, stars to the next reward
+function buddyFacts() {
+  const t0 = dayStart(), per = {}, L = local.log || [];
+  L.forEach((e) => { if (e.q && e.m && e.g >= e.m) { const d = dayStart(e.t); per[d] = (per[d] || 0) + 1; } });
+  const todR = per[t0] || 0, bestBefore = Math.max(0, ...Object.entries(per).filter(([d]) => +d < t0).map(([, n]) => n));
+  const last = L.reduce((m, e) => (e.q && e.t < t0 && e.t > m ? e.t : m), 0), gap = last ? Math.round((t0 - dayStart(last)) / DAY) : 0;
+  const K = { todR, bestBefore, gap, rankLeft: 0, rankNext: '', rwLeft: 0, rwName: '' };
+  if (starsOn()) { const st = starState(), zh = LANG === 'zh';
+    if (juniorLook()) { const nx = RANK_LIST.find((r) => r[0] > (st.total || 0)); if (nx) { K.rankLeft = nx[0] - (st.total || 0); K.rankNext = zh ? nx[2] : nx[1]; } }
+    const rw = (st.rewards || []).filter((r) => r && r.cost), goal = rw.find((r) => r.id === st.saving) || rw.filter((r) => r.cost > st.bal).sort((x, y) => x.cost - y.cost)[0];
+    if (goal && goal.cost > st.bal) { K.rwLeft = goal.cost - st.bal; K.rwName = goal.name; } }
+  return K;
+}
 async function renderHome() {
   S = null;
   const books = await getBooks();
@@ -3965,7 +4013,21 @@ async function renderHome() {
     const tLine = (q) => [tIc(q), q.left === 0 ? Z(`${q.x.name} today`, `今天「${q.x.name}」`) : q.left === 1 ? Z(`${q.x.name} tomorrow`, `明天「${q.x.name}」`) : Z(`${q.x.name} in ${q.left} days`, `「${q.x.name}」還有 ${q.left} 日`), q.left <= 2];
     if (nt && nt.left === 0) return [...soon.map(tLine), ['practise', Z('A quick warm-up first? You’ve got this!', '先熱熱身？你一定得！')]];
     if (nt && nt.left === 1) return [...soon.map(tLine), ['practise', Z('A practice run tonight, then a good sleep', '今晚做一次模擬，然後好好睡一覺')]];
-    if (F.doneToday) return Z('Nice work today!', '今天做得好！'); // simplified 26 Nov: no plan, streak or weekly-goal lines
+    // 17 Dec 2026 (Alicia): the most useful thing Buddy knows, in order; the time-of-day lines are the fallback
+    const K = buddyFacts(), an = (w) => (/^[AEIOU]/i.test(w) ? 'an' : 'a'), st = (n) => (n === 1 ? 'star' : 'stars');
+    if (F.doneToday) {
+      if (K.bestBefore >= 5 && K.todR > K.bestBefore) return Z(`New record: ${K.todR} right today! 🎉`, `新紀錄：今天答對 ${K.todR} 題！🎉`);
+      if (K.rankLeft && K.rankLeft <= 10) return Z(`Only ${K.rankLeft} more ${st(K.rankLeft)} to become ${an(K.rankNext)} ${K.rankNext}!`, `再 ${K.rankLeft} 粒星就成為${K.rankNext}！`);
+      if (K.rwLeft && K.rwLeft <= 10) return Z(`${K.rwName} is just ${K.rwLeft} ${st(K.rwLeft)} away!`, `「${K.rwName}」只差 ${K.rwLeft} 粒星！`);
+      if (F.streak >= 2) return Z(`${F.streak} days in a row! See you tomorrow for ${F.streak + 1}.`, `連續 ${F.streak} 日！明天見，挑戰 ${F.streak + 1} 日。`);
+      return Z('Nice work today!', '今天做得好！');
+    }
+    if (K.gap >= 3) return Z('Welcome back! Let’s ease in with a few questions.', '歡迎回來！先做幾題熱熱身。');
+    if (F.streak >= 2) return Z(`Keep your ${F.streak}-day streak going today!`, `今天繼續，保持連續 ${F.streak} 日！`);
+    if (F.fixedY >= 2) return Z(`You fixed ${F.fixedY} mistakes yesterday. Keep it up!`, `你昨天改正了 ${F.fixedY} 題錯題，繼續加油！`);
+    if (K.rankLeft && K.rankLeft <= 15) return Z(`${K.rankLeft} more ${st(K.rankLeft)} to become ${an(K.rankNext)} ${K.rankNext}!`, `再 ${K.rankLeft} 粒星就成為${K.rankNext}！`);
+    if (K.rwLeft && K.rwLeft <= 15) return Z(`${K.rwName}: just ${K.rwLeft} ${st(K.rwLeft)} to go!`, `「${K.rwName}」：還差 ${K.rwLeft} 粒星！`);
+    if (nt && nt.x && nt.left >= 2 && nt.left <= 7) return Z(`${nt.x.name} in ${nt.left} days. A little each day adds up.`, `「${nt.x.name}」還有 ${nt.left} 日，每天做一點就夠。`);
     const L = LANG === 'zh'
       ? (hr < 12 ? ['新的一天，先做一點點吧！', '早上的腦袋最清醒，來幾題吧！', '先做一點點，今天就輕鬆得多。'] : hr < 18 ? ['今天也來練習一下吧！', '放學後做幾題？', '十分鐘就夠，開始吧！'] : ['睡前做十分鐘，明天更有信心。', '今晚做一點，明天記得更牢。', '一個小任務，然後好好休息。'])
       : (hr < 12 ? ['A little practice now, a lot easier later.', 'Fresh brain, fresh start. Let’s go!', 'A few questions before the day gets busy?'] : hr < 18 ? ['Ready for a quick practice?', 'A few questions after school?', 'Ten minutes is all it takes. Let’s go!'] : ['Ten minutes before bed goes a long way.', 'A little tonight helps it stick tomorrow.', 'A few questions, then time to relax.']);
@@ -4912,7 +4974,7 @@ async function renderHome() {
         : `<div class="tc8-sec tc8-nx"><small>${Z('Up next', '下一步')}</small><span>${Z('Everything that can move today has moved. Come back tomorrow!', '今天能進步的都完成了，明天再來！')}</span></div>`;
       // 15 Dec 2026: readiness folded into one line under the header (bar, then status · % · goal | chapters)
       const fc0 = locked('forecast') ? null : planForecast(q.ready, T0.chs || [], q.left), fc = fc0 == null ? null : Math.round(fc0 * calibration().f);
-      const body = `<div class="tc8-sec tcx-in"><div class="tcx-chips">${chs.length ? `<button class="tcx-chip tc8-lnk" data-tc8ch="${id}">${mi('books', 22)}<span><b>${chs.length}</b><small>${Z(chs.length > 1 ? 'chapters ›' : 'chapter ›', '章 ›')}</small></span></button>` : ''}<button class="tcx-chip tc10-em" data-emwhy="${fc == null ? '' : fc}" data-rd="${q.ready || 0}" data-day="${esc(new Date(testDay(q.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' }))}">${mi('target', 22)}<span><b>${fc == null ? '–' : `${fc}%`}</b><small>${fc == null ? Z('mark in 3 days', '3 天後顯示分數') : Z('expected mark', '預計分數')}</small></span></button></div>
+      const body = `<div class="tc8-sec tcx-in"><div class="tcx-chips">${chs.length ? `<button class="tcx-chip tc8-lnk" data-tc8ch="${id}">${mi('books', 22)}<span><b>${chs.length}</b><small>${Z(chs.length > 1 ? 'chapters ›' : 'chapter ›', '章 ›')}</small></span></button>` : ''}<button class="tcx-chip tc10-em" data-emwhy="${fc == null ? '' : fc}" data-rd="${q.ready || 0}" data-day="${esc(new Date(testDay(q.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' }))}">${mi('target', 22)}<span>${fc == null ? `<b class="tc10-soon" style="font-size:14.5px!important;line-height:1.25!important;margin-left:0!important">${Z('Expected mark', '預計分數')}</b><small>${Z('after 3 days', '練習 3 天後顯示')}</small>` : `<b>${fc}%</b><small>${Z('expected mark', '預計分數')}</small>`}</span></button></div>
           ${chs.length ? `<div class="tc8-chs" hidden>${chs.map((c) => `<div class="tc7-ch"><span data-raw>${esc(shortTitle(c.unit.title, true))}</span><i><b style="width:${Math.max(2, Math.round(c.pct || 0))}%;background:${ragColour(c.pct || 0)}"></b></i><b>${Math.round(c.pct || 0)}%</b></div>`).join('')}</div>` : ''}</div>
 ${nxt}
         <div class="tc8-sec tc8-tsec"><div class="tc8-tools">${tool('📖', Z('Notes', '筆記'), `data-ttool="notes|${id}"`)}${tool('🃏', Z('Flashcards', '閃卡'), `data-ttool="cards|${id}"`)}${tool('⏱️', Z('Mock exam', '模擬考試'), `data-mmgo="${esc(q.book.id)}|${esc((q.units || []).map((u) => u.id).join(','))}"`)}${tool('✏️', Z('Practice', '練習'), `data-ttool="prac|${id}"`)}${tool('🎯', Z('Weak spots', '弱點'), `data-ttool="weak|${id}"`)}${tool('📄', Z('Last look', '考前一覽'), `data-xsheet="${id}"`)}</div></div>`;
@@ -5413,7 +5475,7 @@ async function renderBooks() {
   for (const b of books) {
     const { n } = await bookSummary(b); const bm = await bookMastery(b), sc = bm.pct;
     const st = sc < 100 ? (masterySteps(bm) || [])[0] : null; // 4 Dec: the cover says what's next
-    items.push({ b, n, sc, t: lastT[b.id] || 0, next: st ? trStep(st.text).split(' · ')[0].replace(/^(Practise more|Harder questions|Fix \d+ mistakes?) (of|in|on) .+$/i, '$1').replace(/: a first practice set$/i, '').replace(/：第一組練習$/, '') : '' });
+    items.push({ b, n, sc, t: lastT[b.id] || 0, nextFull: st ? trStep(st.text) : '', next: st ? trStep(st.text).split(' · ')[0].replace(/^(Practise more|Harder questions|Fix \d+ mistakes?) (of|in|on) .+$/i, '$1').replace(/: a first practice set$/i, '').replace(/：第一組練習$/, '') : '' });
   }
   items.sort((x, y) => (y.t - x.t) || subjectOf(x.b).localeCompare(subjectOf(y.b)) || x.b.title.localeCompare(y.b.title));
   const recentId = items.length > 1 && items[0].t ? items[0].b.id : '';
@@ -5429,15 +5491,13 @@ async function renderBooks() {
   $app.innerHTML = `
   <main class="pad stack g18" data-view="books" style="flex:1">
     <div class="bks-head">
-      <div class="stack" style="gap:2px"><h1 class="pagetitle" style="margin:0">Books</h1><span class="muted bk-count bk-sub">${W('All your textbooks in one place.', '你所有的課本都在這裏。')}</span></div>
-      <button class="btn small" id="addbook" style="width:auto;padding:10px 16px;display:inline-flex;gap:6px;align-items:center">${ICON.plus} <span>${LANG === 'zh' ? '加入<span class="hide-sm">課本</span>' : 'Add<span class="hide-sm"> a textbook</span>'}</span></button>${gearBtn()}
+      <div class="stack" style="gap:2px"><h1 class="pagetitle" style="margin:0">Books</h1><span class="muted bk-count bk-sub">${books.length ? W(`${books.length} textbook${books.length === 1 ? '' : 's'} · tap one to see its chapters`, `${books.length} 本課本 · 按一下查看章節`) : W('All your textbooks in one place.', '你所有的課本都在這裏。')}</span></div>
+      ${gearBtn()}
     </div>
     ${books.length ? `${many ? `<div class="bk-tools"><form id="find" class="searchbox light" role="search"><span aria-hidden="true" style="color:var(--muted);display:flex">${ICON.search}</span>
       <input id="q" type="search" placeholder="Find in my textbooks" aria-label="Find in my textbooks" autocomplete="off"></form></div>` : ''}
-    <div class="bk-bar"><div id="chips">${subjectChips(groupsAll, booksPick, books.length)}</div>
-      ${books.length > 1 ? `<div class="bk-view" role="group" aria-label="${W('Show as', '顯示方式')}">${viewBtn('grid', GRID, W('Covers', '封面'))}${viewBtn('list', LIST, W('List', '清單'))}</div>` : ''}</div>
     <div id="shelf" aria-live="polite"></div>`
-    : `<div class="card bk-empty"><span class="bk-empty-ic">${subjectArt('', 52)}</span><b>${W('No textbooks yet', '仍未加入課本')}</b><p>${W('Add the textbooks you use at school, then practise any chapter.', '加入你在學校用的課本，就可以練習任何一章。')}</p></div>`}
+    : `<div class="card bk-empty"><span class="bk-empty-ic">${subjectArt('', 52)}</span><b>${W('No textbooks yet', '仍未加入課本')}</b><p>${W('Add the textbooks you use at school, then practise any chapter.', '加入你在學校用的課本，就可以練習任何一章。')}</p></div><div id="shelf"></div>`}
     <div id="bkReqs"></div>
   </main>`;
   drawBookReqs(new Set(books.map((b) => b.id))).catch(() => {});
@@ -5461,14 +5521,25 @@ async function renderBooks() {
       ${sc || t ? `<span class="bkr-ring" style="--p:${sc};--c:${coverColour(b)}"><span>${sc}%</span></span>` : `<span class="c-new on-light">${W('New', '新')}</span>`}
       <span class="bkr-go" aria-hidden="true">›</span>
     </button>`; };
+  // 17 Dec 2026 (Alicia: "Books looks out of place"): one card per book in the app's style. A thin spine keeps the subject
+  // colour; the subject leads, the book's own title sits under it in full, one progress line, and the next step in full.
+  const sbjN = (b) => (b.subject ? String(subj(b.subject)).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths') : W('My upload', '我上載的'));
+  const card2 = (it) => { const { b, sc, t } = it, started = sc || t, nx = (it.nextFull || it.next || '').replace(/ › ?$/, '').replace(/\s*[（(][^)）]*[)）]\s*$/, '').replace(/[,，]\s*(the key ideas|一步一步).*$/i, '');
+    return `<button class="bkc" data-book="${esc(b.id)}" style="--cc:${coverColour(b)}" aria-label="${esc(sbjN(b))}: ${esc(b.title)}">
+      <span class="bkc-sp" aria-hidden="true"></span><span class="bkc-in">
+      <span class="bkc-t"><span class="bkc-ic" style="background:${b.cc ? `color-mix(in srgb, ${b.cc} 18%, #fff)` : subjectTint(b.subject)}" aria-hidden="true">${coverIcon(b, 28, null)}</span><span class="bkc-nm"><b data-raw>${esc(sbjN(b))}${b.level ? ` <i>${esc(b.level)}</i>` : ''}</b><small data-raw>${esc(coverTitle(b))}</small></span>${b.id === recentId ? `<span class="bkc-tag">${W('Last used', '最近使用')}</span>` : ''}</span>
+      <span class="bkc-pr"><i class="bkc-bar"><b style="width:${started ? Math.max(3, sc) : 0}%;background:${ragColour(sc)}"></b></i><span><b>${started ? `${sc}%` : W('New', '新')}</b> · ${chN(b.units.length)}</span></span>
+      ${nx ? `<span class="bkc-nx" role="button" data-next="${esc(b.id)}"><span><small>${W('Next', '下一步')}</small><span data-raw>${esc(nx)}</span></span><em aria-hidden="true">›</em></span>` : ''}
+      </span></button>`; };
+  const addRow = `<button class="bkc-add" id="addcover"><span class="bkc-plus" aria-hidden="true">+</span><span><b>${W('Add a textbook', '加入課本')}</b><small>${W('Scan or type the ISBN', '掃描或輸入 ISBN')}</small></span></button>`;
   const q = document.getElementById('q');
   const draw = () => {
     const shelf = document.getElementById('shelf'); if (!shelf) return;
     const words = (q ? q.value : '').toLowerCase().split(/\s+/).filter(Boolean);
     const hits = items.filter((it) => (booksPick === 'all' || subjectOf(it.b) === booksPick) &&
       textMatch(words, `${it.b.title} ${it.b.subject || ''} ${subjectName(it.b.subject, 'zh')} ${it.b.code || ''} ${it.b.level || ''}`.toLowerCase()));
-    shelf.innerHTML = hits.length
-      ? (view === 'list' ? `<div class="bklist">${hits.map(row).join('')}</div>` : `<div class="covergrid">${hits.map(cover).join('')}${booksPick === 'all' && !words.length ? `<button class="bookcover addcover ac2" id="addcover"><span class="ac2-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2.5z"/><path d="M6 21h13v-3"/></svg><i>+</i></span><b>${W('Add a textbook', '加入課本')}</b><span>${W('Scan or type the ISBN', '掃描或輸入 ISBN')}</span></button>` : ''}</div>`)
+    shelf.innerHTML = !items.length ? addRow : hits.length
+      ? `<div class="bkc-list">${hits.map(card2).join('')}${!words.length ? addRow : ''}</div>`
       : `<div class="card" style="padding:18px 16px"><p style="margin:0;line-height:1.5">None of your textbooks match.</p><p class="muted" style="margin:8px 0 0;font-size:14px;line-height:1.5">Try another word, or tap Add a textbook to search the library.</p></div>`;
     shelf.querySelectorAll('[data-book]').forEach((b) => (b.onclick = (e) => { const nx = e.target.closest('[data-next]'); if (nx) return runScopeNext({ b: nx.dataset.next, ids: null }); go({ name: 'book', bookId: b.dataset.book }); }));
     { const ac = document.getElementById('addcover'); if (ac) ac.onclick = () => addBookPop(); }
@@ -5480,7 +5551,6 @@ async function renderBooks() {
   bindChips();
   $app.querySelectorAll('[data-view-set]').forEach((v) => (v.onclick = () => { local.bookView = v.dataset.viewSet; saveLocal(); renderBooks(); }));
   if (q) { q.oninput = draw; document.getElementById('find').onsubmit = (e) => { e.preventDefault(); q.blur(); }; }
-  document.getElementById('addbook').onclick = () => addBookPop();
   draw();
   window.scrollTo(0, 0);
 }
@@ -7085,6 +7155,28 @@ async function chapterPathHTML(book, unitId, slim = false) { try { // slim: the 
     : Z(`Your practice average is ${a}%. Reach 70% to unlock the chapter test.`, `你的練習平均是 ${a}%。做到 70% 就解鎖章節測驗。`);
   return `<div class="cpath${slim ? ' cpath-slim' : ''}"><div class="cpath-row">${st.map(([i, l, s2, n]) => `<span class="cpath-s ${s2}"><b>${actionIcon(i, slim ? 16 : 22)}${s2 === 'lock' ? `<span class="cpath-lk">${mi('lock', 14)}</span>` : ''}</b><small>${l}</small><em>${n}</em></span>`).join('<i aria-hidden="true"></i>')}</div>${slim ? '' : `<p class="cpath-n">${note}</p>`}</div>`;
 } catch (e) { return ''; } }
+// 17 Dec 2026 (Philip): on the results pop-up, the stars won burst out of the top and fly into the "⭐ +N" chip,
+// which counts up from +0 and pops; off with reduce-motion
+function starBurst(w) {
+  const chip = [...w.querySelectorAll('.mo-chip.star')].find((c) => /⭐\s*\+\d+/.test(c.textContent)); if (!chip) return;
+  try { if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; } catch (e) {}
+  const N = +chip.textContent.match(/\+(\d+)/)[1]; if (!(N > 0)) return;
+  chip.textContent = '⭐ +0';
+  setTimeout(() => {
+    if (!chip.isConnected) return;
+    const dlg = w.querySelector('.cdlg') || w, d = dlg.getBoundingClientRect(), c = chip.getBoundingClientRect();
+    const sx0 = d.left + d.width / 2, sy0 = d.top + 70, ex = c.left + 16, ey = c.top + c.height / 2 - 12, k = Math.min(8, N);
+    for (let i = 0; i < k; i++) {
+      const st = document.createElement('span'); st.className = 'pmp-fly mo-fly'; st.textContent = '⭐';
+      const sx = sx0 + (Math.random() - 0.5) * 120, sy = sy0 + (Math.random() - 0.5) * 40;
+      st.style.cssText = `left:${sx}px;top:${sy}px;--dx:${ex - sx}px;--dy:${ey - sy}px;animation-delay:${i * 90}ms`;
+      document.body.appendChild(st); setTimeout(() => st.remove(), i * 90 + 900);
+    }
+    const start = performance.now() + 450, dur = Math.min(1000, 250 + k * 110);
+    const tick = (now) => { const f = Math.max(0, Math.min(1, (now - start) / dur)); if (chip.isConnected) chip.textContent = `⭐ +${Math.round(N * f)}`; if (f < 1) requestAnimationFrame(tick); else { chip.classList.add('mo-bump'); setTimeout(() => chip.classList.remove('mo-bump'), 500); } };
+    requestAnimationFrame(tick);
+  }, 500);
+}
 async function moment(o) {
   document.querySelectorAll('.cheer-bub').forEach((x) => x.remove()); // 8 Dec: a mid-set cheer ("Halfway there!") mustn't linger behind the results
   const busy = () => document.querySelector('.cdlg-wrap, [aria-modal="true"], dialog[open], .skc-wrap');
@@ -7127,6 +7219,7 @@ async function moment(o) {
     </div></div><div class="mo-btns">${o.main ? `<button class="btn" id="moMain">${o.main.label}</button>` : ''}${o.alt === false && o.main ? '' : `<button class="btn ${o.main ? 'ghost' : ''}" id="moAlt">${o.alt ? o.alt.label : PT('Nice!', '好！')}</button>`}${o.link && !o.dots ? `<button class="mo-link" id="moLink">${o.link.label}</button>` : ''}</div></div>`;
   document.body.classList.add('mo-lock'); document.body.appendChild(w);
   const close = () => { w.remove(); if (!document.querySelector('.mo-pop')) document.body.classList.remove('mo-lock'); };
+  starBurst(w); // 17 Dec 2026 (Philip): stars won fly into the ⭐ chip as soon as the set is done
   const mA = w.querySelector('#moAlt'); if (mA) mA.onclick = () => { close(); if (o.alt && o.alt.run) o.alt.run(); };
   const m = w.querySelector('#moMain'); if (m) m.onclick = () => { close(); o.main.run(); };
   const mL = w.querySelector('#moLink'); if (mL) mL.onclick = () => { close(); o.link.run(); };
@@ -7426,8 +7519,8 @@ let tabNow = null;
 // 16 Dec 2026 (Alicia: "one frame for every pop-up"): every pop-up gets the same cream header band — a drawn icon,
 // the title, ✕ top right — and a cream body. Applied automatically when a pop-up opens, so new pop-ups match too.
 // Pop-ups that already have a band (step pop-ups, Add a textbook) only get the subject icon in place of the MATHS pill.
-const PBF_SKIP = ['isbn-camd', 'bkmenu', 'sc3', 'pp-card', 'mo-card', 'rp-sheet'];
-const PBF_IC = [['pin-dlg', 'lock'], ['re-dlg', 'gift'], ['tdlg', 'calendar'], ['mki', 'target'], ['stw', 'info'], ['updlg', 'star'], ['qp-dlg', 'books'], ['gd2', 'target'], ['ds', 'calendar'], ['rvs', 'brain'], ['mem', 'brain'], ['rs', 'report'], ['mg', 'target'], ['twiz', 'calendar'], ['rdlg', 'report'], ['qq', 'paper'], ['cfm2', 'flag']];
+const PBF_SKIP = ['isbn-camd', 'sc3', 'pp-card', 'mo-card', 'rp-sheet'];
+const PBF_IC = [['rkdlg', 'star'], ['dkmenu', 'star'], ['bkmenu', 'books'], ['pin-dlg', 'lock'], ['re-dlg', 'gift'], ['tdlg', 'calendar'], ['mki', 'target'], ['stw', 'info'], ['updlg', 'star'], ['qp-dlg', 'books'], ['gd2', 'target'], ['ds', 'calendar'], ['rvs', 'brain'], ['mem', 'brain'], ['rs', 'report'], ['mg', 'target'], ['twiz', 'calendar'], ['rdlg', 'report'], ['qq', 'paper'], ['cfm2', 'flag']];
 function pbfSubj(dlg) {
   dlg.querySelectorAll('.un3-strip .rc-subj, .un4-strip .rc-subj, .mo-hstrip .rc-subj, .cs3 .rc-subj').forEach((p) => {
     const nm = p.textContent.trim(), name = nm.charAt(0) + nm.slice(1).toLowerCase();
@@ -7940,7 +8033,7 @@ async function renderBook(bookId) {
   backTo = null;
   const book = (await getBooks()).find((b) => b.id === bookId);
   if (!book) return go({ name: 'home' });
-  if (pick.bookId !== bookId) pick = { bookId, ids: new Set(book.units.length === 1 ? [book.units[0].id] : []), open: new Set() };
+  if (pick.bookId !== bookId) pick = { bookId, ids: new Set(book.units.length === 1 && bookTool && bookTool.bookId === bookId ? [book.units[0].id] : []), open: new Set() };
   if (!book.kind) {
     const books = await store.get('books', []); const b = books.find((x) => x.id === bookId);
     const sample = book.units[0] ? await store.get(`text:${bookId}:${book.units[0].id}`, '') : '';
@@ -7997,7 +8090,7 @@ async function renderBook(bookId) {
     return `<button class="crow c3s ${on ? 'picked' : ''}${u.id === hereId && !sel ? ' here' : ''}" data-unit="${esc(u.id)}" aria-pressed="${on}" data-name="${esc(String(u.title).toLowerCase())}" title="${u.startPage ? `pp. ${u.startPage}–${u.endPage}` : ''}${sh > 0 ? ' · harder questions now' : sh < 0 ? ' · more basics first' : ''}">
       ${sel ? `<span class="box ${on ? 'on' : ''}" aria-hidden="true">${on ? ICON.check : ''}</span>` : `<span class="c-num" style="background:${coverColour(book)}" aria-hidden="true">${(i || 0) + 1}</span>`}
       <span class="ct" data-raw>${esc(cleanTitle(u.title))}${stepBarHTML(c, false)}</span>
-      <span class="cp2">${c.done ? `<b style="color:${stCol(c.pct)}">${c.pct}%</b>` : ''}<small style="color:${c.done ? stCol(c.pct) : ''}">${stLab(c)}</small></span><span class="cgo" aria-hidden="true">›</span>
+      <span class="cp2">${c.done ? `<b style="color:${stCol(c.pct)}">${c.pct}%</b>` : ''}${u.id === hereId && !sel ? `<small class="c-up">${PT('Up next', '下一步')}</small>` : `<small style="color:${c.done ? stCol(c.pct) : ''}">${stLab(c)}</small>`}</span><span class="cgo" aria-hidden="true">›</span>
     </button>`;
   };
   const listHTML = grouped
@@ -8050,20 +8143,23 @@ async function renderBook(bookId) {
     <section class="bkd-box"><h4>${PT('This week in this book', '本週在這本書')}</h4><div class="bkd-days">${DN.map((d, i) => `<i class="${wk.days.has(i) ? 'on' : ''}${i === wk.today ? ' now' : ''}">${d}</i>`).join('')}</div>
       <p class="bkd-sum">${wk.n ? PT(`${wk.days.size} day${wk.days.size === 1 ? '' : 's'} · ${wk.n} question${wk.n === 1 ? '' : 's'} · ${wk.acc}% right`, `${wk.days.size} 天 · ${wk.n} 題 · 答對 ${wk.acc}%`) : PT('Not practised this week yet.', '本週還未練習。')}</p></section>
   </aside>`;
-  const head = `<section class="bk-head bk2 bk3">
-      <div class="un3-strip bk3-strip">${bkPill}<span data-raw title="${esc(book.title)}">${esc(book.title)}</span></div>
-      <div class="bk3-body">
-        <div class="bk3-row">
-          <div class="bk2-ring"><div class="ring ${hp >= 80 ? 'good' : hp >= 40 ? 'mid' : ''}" style="--p:${hp};--c:${hp >= 80 ? '#2BB673' : hp >= 40 ? '#E8A93B' : '#E0662F'}" role="img" aria-label="${hp}% ready"><span>${hp}%</span></div><small>${masteryLabel(hp)}</small></div>
-          <div class="un3-say bk3-say"><span class="un3-b" aria-hidden="true">${buddySVG('happy', 40)}</span><div class="un3-bub"><small class="un3-kind">${hp >= 100 ? PT('All done', '全部完成') : PT('Next step', '下一步')}</small><span data-raw>${hp >= 100 ? PT('You’ve mastered this book! Keep it sharp with a mock exam.', '你已掌握這本書！做模擬考試保持水準。') : hs[0] ? esc(trStep(hs[0].text)) : PT('Start with the first chapter.', '從第一章開始。')}</span><small class="bk3-meta">${[`${book.units.length} ${PT(book.units.length === 1 ? 'chapter' : 'chapters', '章')}`, answered ? `${answered} ${PT('answered', '題已答')}` : '', book.library ? '' : PT('Uploaded by you', '自行上載')].filter(Boolean).join(' · ')}</small></div></div>
-        </div>
-        ${dStats}
-        ${book.units.length > 1 ? classRow(book) : ''}
-        ${hp < 100 ? `<button class="btn boost bk2-boost bk3-go">${ICON.target} ${PT('Get me closer to 100%', '帶我更接近 100%')} →</button>` : ''}
-      </div>
-    </section>`;
+  // 17 Dec 2026 (Alicia): the book page header matches the Books cards: a spine in the cover colour, the subject (or
+  // sticker), the book's full title, one progress line, Decorate, Buddy's next step and one button that names it
+  const sbjB = book.subject ? String(subj(book.subject)).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths') : shortTitle(book.title);
+  const nxT = hp >= 100 ? PT('You’ve mastered this book! Keep it sharp with a mock exam.', '你已掌握這本書！做模擬考試保持水準。') : hs[0] ? trStep(hs[0].text).replace(/\s*[（(][^)）]*[)）]\s*$/, '').replace(/[,，]\s*(the key ideas|一步一步).*$/i, '') : PT('Start with the first chapter.', '從第一章開始。');
+  const goL = /^lesson|^課堂|^上課/i.test(nxT) ? PT('Start the lesson', '開始上課') : /mock|模擬/i.test(nxT) ? PT('Start the mock exam', '開始模擬考試') : /chapter test|章節測驗/i.test(nxT) ? PT('Start the chapter test', '開始章節測驗') : /mistake|錯題/i.test(nxT) ? PT('Fix my mistakes', '改正錯題') : /practi|練習/i.test(nxT) ? PT('Start practising', '開始練習') : PT('Let’s go', '開始');
+  const started = answered > 0 || hp > 0 || (local.log || []).some((e) => String(e.q || '').startsWith(`${book.id}:`)); // same rule as the Books cards
+  const head = `<section class="bkh" style="--cc:${coverColour(book)}"><span class="bkh-sp" aria-hidden="true"></span><div class="bkh-in">
+      <div class="bkh-t"><span class="bkh-ic" style="background:${book.cc ? `color-mix(in srgb, ${book.cc} 18%, #fff)` : subjectTint(book.subject)}" aria-hidden="true">${coverIcon(book, 28, null)}</span><span class="bkh-nm"><b data-raw>${esc(sbjB)}${book.level ? ` <i>${esc(book.level)}</i>` : ''}</b><small data-raw>${esc(coverTitleOf(book))}</small></span>
+        <button class="bkh-deco" id="bkdeco" aria-label="${PT('Decorate the cover', '設計封面')}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.8-1.7H17a4 4 0 0 0 4-4c0-4.6-4-8.2-9-8.2z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="15" cy="7" r="1.2"/></svg><span>${PT('Decorate', '裝飾')}</span></button></div>
+      <div class="bkh-pr"><i class="bkh-bar"><b style="width:${started ? Math.max(3, hp) : 0}%;background:${ragColour(hp)}"></b></i><span><b>${started ? `${hp}%` : PT('New', '新')}</b> · ${PT(`${book.units.length} chapter${book.units.length === 1 ? '' : 's'}`, `${book.units.length} 章`)}</span></div>
+      <div class="bk-dstats">${dStats}</div>
+      <div class="bkh-nx"><span class="bkh-b" aria-hidden="true">${buddySVG('happy', 34)}</span><span><small>${hp >= 100 ? PT('All done', '全部完成') : PT('Buddy’s next step', 'Buddy 的下一步')}</small><span data-raw>${esc(nxT)}</span></span></div>
+      ${book.units.length > 1 ? classRow(book) : ''}
+      ${hp < 100 ? `<button class="bk2-boost bkh-go">${goL}</button>` : ''}
+    </div></section>`;
   $app.innerHTML = `
-    <div class="topbar rtop2 bktop"><button class="backbtn" id="bkback" aria-label="${PT('Back to my books', '返回我的課本')}">${ICON.back}</button><b class="rtop-t bk-where">${book.subject ? `<i class="bk-dot" style="background:${coverColour(book)}" aria-hidden="true"></i>${esc(subj(book.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths'))}` : esc(shortTitle(book.title))}${book.level ? `<span class="bk-lvl2">· ${esc(book.level)}</span>` : ''}</b><button class="backbtn bkmore bkdeco" id="bkdeco" aria-label="${PT('Decorate the cover', '設計封面')}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.8-1.7H17a4 4 0 0 0 4-4c0-4.6-4-8.2-9-8.2z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="15" cy="7" r="1.2"/></svg></button><button class="backbtn bkmore" id="bkmore" aria-label="${PT('About this book', '關於這本書')}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r="1.1" fill="currentColor" stroke="none"/></svg></button></div>
+    <div class="topbar rtop2 bktop"><button class="backbtn" id="bkback" aria-label="${PT('Back to my books', '返回我的課本')}">${ICON.back}</button><b class="rtop-t bk-where">${book.subject ? `<i class="bk-dot" style="background:${coverColour(book)}" aria-hidden="true"></i>${esc(subj(book.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths'))}` : esc(shortTitle(book.title))}${book.level ? `<span class="bk-lvl2">· ${esc(book.level)}</span>` : ''}</b><button class="backbtn bkmore" id="bkmore" aria-label="${PT('About this book', '關於這本書')}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r="1.1" fill="currentColor" stroke="none"/></svg></button></div>
     <div class="bookpage">
   <div class="bk-head-m">${head}</div>
   <main class="bk-main stack g14">
@@ -8071,7 +8167,7 @@ async function renderBook(bookId) {
     
     <div class="chtools">
       <p style="margin:0;font-size:16px;font-weight:600">${PT('Chapters', '章節')} <span class="muted" style="font-weight:500">(${book.units.length})</span></p>
-      ${book.units.length > 1 ? (sel ? `<span class="chsel"><button class="btn-sm" id="all">${n === book.units.length ? PT('Clear all', '全部取消') : PT('Select all', '全選')}</button><button class="btn-sm" id="seldone">${PT('Done', '完成')}</button></span>` : `<button class="btn-sm" id="selon">${PT('Choose chapters', '選擇章節')}</button>`) : ''}
+      ${book.units.length > 1 ? (sel ? `<span class="chsel"><button class="btn-sm" id="all">${n === book.units.length ? PT('Clear all', '全部取消') : PT('Select all', '全選')}</button><button class="btn-sm" id="seldone">${PT('Done', '完成')}</button></span>` : `<button class="linkbtn bk-pick" id="selon">${PT('Pick chapters', '選擇章節')}</button>`) : ''}
     </div>
     
     <div class="chlist" id="chlist">${listHTML}</div>
@@ -8125,8 +8221,8 @@ async function renderBook(bookId) {
   // ⋯: about this book (source and licence) and removing it, out of the way of the chapters
   document.getElementById('bkmore').onclick = () => {
     const w = document.createElement('div'); w.className = 'cdlg-wrap';
-    w.innerHTML = `<div class="cdlg bkmenu" role="dialog" aria-modal="true"><button class="mo-x" id="bmx" aria-label="${PT('Close', '關閉')}">✕</button>
-      <small class="bkm-l">${PT('About this book', '關於這本書')}</small><b class="bkm-t" data-raw>${esc(book.title)}</b><p class="bkm-c">${book.library
+    w.innerHTML = `<div class="cdlg bkmenu" role="dialog" aria-modal="true" aria-label="${PT('About this book', '關於這本書')}"><button class="mo-x" id="bmx" aria-label="${PT('Close', '關閉')}">✕</button>
+      <b class="bkm-t" data-raw>${esc(book.title)}</b><p class="bkm-c">${book.library
       ? `From the PrepBuddy library · book code ${esc(book.code)}${book.credit ? `<br>Source: ${esc(book.credit)}` : ''}`
       : `Uploaded by you · ${book.pageCount} pages · chapters found from ${book.method === 'ai' ? 'the contents page and headings, checked by AI' : book.method === 'bookmarks' ? 'the book’s bookmarks' : book.method === 'headings' ? 'numbered headings' : '8-page blocks (no headings found)'}`}</p>
       <button class="bkm-rm" id="bmrm"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>${PT('Remove from my textbooks', '從我的課本移除')}</button></div>`;
@@ -8138,9 +8234,10 @@ async function renderBook(bookId) {
   // 🎨: the child makes the cover their own — a colour and a sticker, with a live preview
   document.getElementById('bkdeco').onclick = () => {
     const w = document.createElement('div'); w.className = 'cdlg-wrap';
-    const prev = () => `<span class="dk-prev" style="--cc:${coverColour(book)}"><span class="dk-ic">${coverIcon(book, 26, null)}</span></span>`;
-    w.innerHTML = `<div class="cdlg bkmenu dkmenu" role="dialog" aria-modal="true"><button class="mo-x" id="dkx" aria-label="${PT('Close', '關閉')}">✕</button>
-      <div class="dk-top"><span id="dkp">${prev()}</span><span class="dk-h"><small class="bkm-l">${PT('Make the cover yours', '設計你的封面')}</small><b class="bkm-t" data-raw>${esc(coverTitleOf(book))}</b></span></div>
+    // 17 Dec 2026: the preview is the new Books card (spine, tinted tile, sticker), so they see what they'll get
+    const prev = () => `<span class="dk-prev2" style="--cc:${coverColour(book)}"><span class="dk-sp"></span><span class="dk-tile" style="background:${book.cc ? `color-mix(in srgb, ${book.cc} 18%, #fff)` : subjectTint(book.subject)}">${coverIcon(book, 26, null)}</span></span>`;
+    w.innerHTML = `<div class="cdlg bkmenu dkmenu" role="dialog" aria-modal="true" aria-label="${PT('Decorate my book', '裝飾我的課本')}"><button class="mo-x" id="dkx" aria-label="${PT('Close', '關閉')}">✕</button>
+      <div class="dk-top"><span id="dkp">${prev()}</span><span class="dk-h"><b class="bkm-t dk-t" data-raw>${esc(book.subject ? String(subj(book.subject)).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths') : shortTitle(book.title))}</b><small class="dk-bt" data-raw>${esc(coverTitleOf(book))}</small></span></div>
       <small class="bkm-l bkm-l2">${PT('Colour', '顏色')}</small>
       <div class="bkm-cols" role="group" aria-label="${PT('Cover colour', '封面顏色')}"><button class="bkm-col def${book.cc ? '' : ' on'}" data-cc="" style="--cc:${subjectColour(book.subject, book.title)}" aria-label="${PT('Subject colour', '科目顏色')}"></button>${COVER_COLS.map((c) => `<button class="bkm-col${book.cc === c ? ' on' : ''}" data-cc="${c}" style="--cc:${c}" aria-label="${c}"></button>`).join('')}</div>
       <small class="bkm-l bkm-l2">${PT('Sticker', '貼紙')}</small>
@@ -9989,6 +10086,120 @@ function fixedGoodHTML() {
     <div class="glp-fixb" aria-hidden="true"><i style="width:${(100 * F.good) / tot}%"></i><i class="w" style="width:${(100 * F.wait) / tot}%"></i></div>
     <div class="glp-fixl"><span><i></i>${Z(`${F.good} right again days later`, `${F.good} 題幾天後再答對`)}</span><span><i class="w"></i>${Z(`${F.wait} fixed, checking again soon`, `${F.wait} 題已改正，稍後再測`)}</span><span>${Z(`${F.open} still to fix`, `${F.open} 題未改正`)}</span></div></div>` : '';
 }
+// 17 Dec 2026: junior Progress "I can do this now!": Buddy turns each fixed mistake into a short skill line, once
+async function fillCanDo(ids) {
+  if (fillCanDo.busy || !navigator.onLine) return; const CD = (local.canDo = local.canDo || {}), todo = ids.filter((id) => !CD[id]); if (!todo.length) return;
+  fillCanDo.busy = true;
+  try {
+    const items = [];
+    for (const id of todo) { const [bid, uid] = qUnit(id), q = (await getQs(bid, uid)).find((x) => x.id === id); if (!q) continue; const bk = (await getBooks()).find((y) => y.id === bid);
+      items.push({ id, subject: bk ? (bk.subject || bk.title || '') : '', q: [q.stem, ...(q.parts || []).map((x) => x.prompt)].filter(Boolean).join('\n'), answer: choiceType(q) ? (q.options || [])['ABCD'.indexOf(q.correct_option)] || '' : '' }); }
+    if (!items.length) return;
+    const r = await api('cando', { items, lang: LANG }), out = (r && r.out) || {};
+    for (const [id, l] of Object.entries(out)) { CD[id] = l; document.querySelectorAll(`[data-cando="${CSS.escape(id)}"]`).forEach((el) => (el.textContent = l)); }
+    if (Object.keys(out).length) saveLocal();
+  } catch (e) { /* tries again next visit */ } finally { fillCanDo.busy = false; }
+}
+// 17 Dec 2026 (Alicia picked B): badges as stitched patches, each its own shape, colour and drawn picture; locked ones grey
+const PATCH_SHAPE = {
+  circle: ['<circle cx="37" cy="37" r="34"/>', '<circle cx="37" cy="37" r="28.5"/>'],
+  shield: ['<path d="M37 3l30 12v20c0 18-13 30-30 36C20 65 7 53 7 35V15z"/>', '<path d="M37 9l24.5 10v16c0 15-10.5 25-24.5 30C23 60 12.5 50 12.5 35V19z"/>'],
+  star: ['<path d="M37 2l9.6 21.6 23.4 2.3-17.6 15.6 5.2 23L37 52.4 16.4 64.5l5.2-23L4 25.9l23.4-2.3z"/>', '<path d="M37 11.5l7.4 16.6 18 1.8-13.6 12 4 17.7L37 50.4 21.2 59.6l4-17.7-13.6-12 18-1.8z"/>'],
+  hex: ['<path d="M37 3l30 17v34L37 71 7 54V20z"/>', '<path d="M37 9.5l24.5 14v27L37 64.5l-24.5-14v-27z"/>'],
+};
+const PATCH_ICON = {
+  sprout: '<path d="M37 54V38" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M37 40c-2-8-9-12-16-11 1 8 8 12 16 11zM37 36c1-9 8-14 17-13-1 9-8 14-17 13z" fill="#fff"/>',
+  flame: '<path d="M37 18c7 8 12 13 12 21a12 12 0 0 1-24 0c0-6 3-9 6-12 0 6 2 7 4 7 0-7-1-11 2-16z" fill="#FFE08A"/><path d="M37 34c3 4 5 6 5 9a5 5 0 0 1-10 0c0-3 2-5 5-9z" fill="#fff"/>',
+  wrench: '<path d="M46 20a9 9 0 0 0-11 11L22 44a4 4 0 0 0 6 6l13-13a9 9 0 0 0 11-11l-6 5-5-1-1-5z" fill="#fff"/>',
+  check: '<path d="M26 38l8 8 15-17" stroke="#26337A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+  cap: '<path d="M37 24l20 9-20 9-20-9z" fill="#fff"/><path d="M27 38v7c6 5 14 5 20 0v-7l-10 4.5z" fill="#fff"/><path d="M55 34v10" stroke="#FFC531" stroke-width="3" stroke-linecap="round"/>',
+  target: '<circle cx="37" cy="37" r="15" fill="none" stroke="#fff" stroke-width="4"/><circle cx="37" cy="37" r="7" fill="none" stroke="#fff" stroke-width="4"/><circle cx="37" cy="37" r="2.5" fill="#fff"/>',
+  n100: '<text x="37" y="44" text-anchor="middle" font-size="21" font-weight="800" fill="#fff" font-family="Lexend, system-ui, sans-serif">100</text>',
+  n500: '<text x="37" y="44" text-anchor="middle" font-size="21" font-weight="800" fill="#fff" font-family="Lexend, system-ui, sans-serif">500</text>',
+  n7: '<path d="M37 16c6 7 10 11 10 17a10 10 0 0 1-20 0c0-5 2-8 5-10 0 5 2 6 3 6 0-6-1-9 2-13z" fill="#FFE08A"/><text x="37" y="58" text-anchor="middle" font-size="16" font-weight="800" fill="#fff" font-family="Lexend, system-ui, sans-serif">7</text>',
+};
+const PATCH = { first: ['circle', '#2EAD6B', 'sprout'], streak3: ['circle', '#F07A3A', 'flame'], q100: ['shield', '#5B8DEF', 'n100'], streak7: ['shield', '#E5534B', 'n7'],
+  fix10: ['hex', '#8A6BD8', 'wrench'], perfect: ['star', '#FFC531', 'check'], test: ['shield', '#26337A', 'cap'], goal: ['circle', '#E5534B', 'target'], q500: ['hex', '#159A9C', 'n500'] };
+function patchSVG(id, got, size = 64) {
+  const [sh, col, ic] = PATCH[id] || ['circle', '#5B8DEF', 'check'], S = PATCH_SHAPE[sh];
+  return `<svg width="${size}" height="${size}" viewBox="0 0 74 74" aria-hidden="true" focusable="false"><g fill="${got ? col : '#CDD1DC'}">${S[0]}</g><g fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 3" opacity="${got ? 0.9 : 0.8}">${S[1]}</g><g opacity="${got ? 1 : 0.55}">${got ? PATCH_ICON[ic] : PATCH_ICON[ic].replace(/#FFE08A|#FFC531|#26337A/g, '#fff')}</g></svg>`;
+}
+// 17 Dec 2026 (Alicia: "make me want to show my parents"): a certificate of the week, drawn as a picture to send or save
+function certCanvas(C) {
+  const Z = (en, zh) => (LANG === 'zh' ? zh : en), W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
+  const F = (w, s) => `${w} ${s}px Lexend, "Nunito", system-ui, sans-serif`, ctr = (t, y, f, c) => { x.font = f; x.fillStyle = c; x.textAlign = 'center'; x.fillText(t, W / 2, y); };
+  x.fillStyle = '#FFF8E8'; x.fillRect(0, 0, W, H);
+  x.strokeStyle = '#26337A'; x.lineWidth = 18; x.strokeRect(40, 40, W - 80, H - 80); x.strokeStyle = '#E2A400'; x.lineWidth = 6; x.strokeRect(78, 78, W - 156, H - 156);
+  const conf = ['#FFC531', '#FF7A59', '#4CC38A', '#5B8DEF', '#B57AF0']; for (let i = 0; i < 46; i++) { x.fillStyle = conf[i % 5]; x.save(); x.translate(110 + ((i * 197) % 860), i % 2 ? 105 + ((i * 131) % 60) : H - 112 + ((i * 53) % 18)); x.rotate(i); x.fillRect(-9, -4, 18, 8); x.restore(); }
+  ctr(Z('Certificate', '獎狀'), 250, F(800, 96), '#26337A');
+  ctr(Z('This is to say that', '特此證明'), 330, F(500, 38), '#5A6180');
+  ctr((local.name || '').trim() || Z('Our star', '我們的小明星'), 430, F(800, 84), '#C2410C');
+  ctr(Z(`is ${/^[AEIOU]/i.test(C.rank) ? 'an' : 'a'} ${C.rank}!`, `是一位${C.rank}！`), 510, F(700, 52), '#26337A');
+  // the jar and the marbles
+  x.fillStyle = '#26337A'; x.beginPath(); x.roundRect(250, 570, 580, 210, 36); x.fill();
+  ctr(`${C.marbles}`, 690, F(800, 110), '#FFC94A'); ctr(Z(`${C.unit || 'stars'}${C.mWk ? ` · +${C.mWk} this week` : ''}`, `${C.unit || '粒星'}${C.mWk ? ` · 本週 +${C.mWk}` : ''}`), 750, F(600, 34), '#FFFFFF');
+  let y = 860;
+  if (C.sk) { ctr(Z(`🔥 ${C.sk} day${C.sk === 1 ? '' : 's'} in a row`, `🔥 連續 ${C.sk} 日`), y, F(700, 44), '#26337A'); y += 90; }
+  if (C.bdg && C.bdg.length) { ctr(Z('New badges: ', '新徽章：') + C.bdg.join('   '), y, F(700, 36), '#26337A'); y += 80; }
+  if (C.stk.length) { ctr(Z('New things I can do:', '我新學會的：'), y, F(700, 40), '#5A6180'); y += 66; C.stk.forEach((t) => { ctr(`✓ ${String(t).slice(0, 40)}`, y, F(700, 42), '#17804A'); y += 62; }); }
+  ctr(new Date().toLocaleDateString(LOCALE(), { day: 'numeric', month: 'long', year: 'numeric' }) + ' · PrepBuddy', H - 150, F(500, 30), '#8A8FA8');
+  return cv;
+}
+// 17 Dec 2026 (Philip: "fun stuff is good but static"): new stars fly into the jar and the number counts up;
+// a new title unlocks on the path (lock wobbles, pops gold, sparkles) once any celebration pop-up is closed
+function animJar(J) {
+  const total = J.marbles, from = Math.max(0, Math.min(total, J.from || 0)), n0 = total - from;
+  local.jarSeen = total; saveLocal();
+  const still = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
+  const jarEl = $app.querySelector('.pmp .pmj-jar'), nEl = $app.querySelector('.pmp .pmp-n'), node = $app.querySelector('.pmp-nd.now');
+  if (still) return;
+  if (J.up && node) node.classList.add('unl');
+  const unlock = () => {
+    if (!node || !J.up || !node.isConnected) return;
+    if (document.querySelector('.mo-pop, .cdlg-wrap')) { setTimeout(unlock, 400); return; } // after the "You're a …!" pop-up
+    node.classList.add('wob'); setTimeout(() => { node.classList.remove('unl', 'wob'); node.classList.add('pop');
+      for (let i = 0; i < 10; i++) { const sp = document.createElement('i'); sp.className = 'pmp-spk'; sp.style.setProperty('--a', `${i * 36}deg`); node.querySelector('.pmp-c').appendChild(sp); }
+      try { sfx('win'); } catch (e) {} setTimeout(() => node.classList.remove('pop'), 1200); }, 650);
+  };
+  setTimeout(unlock, n0 > 0 ? 2700 : 300); // after the stars land and the "You're a …!" pop-up opens
+  const n = total - from; if (!(n > 0) || !jarEl || !nEl) return;
+  nEl.textContent = from;
+  const jr = jarEl.getBoundingClientRect(), k = Math.min(8, n), t0 = 350;
+  for (let i = 0; i < k; i++) {
+    const st = document.createElement('span'); st.className = 'pmp-fly'; st.textContent = '⭐';
+    const sx = innerWidth * (0.35 + Math.random() * 0.5), sy = -30, ex = jr.left + jr.width * (0.3 + Math.random() * 0.4), ey = jr.top + jr.height * 0.62;
+    st.style.cssText = `left:${sx}px;top:${sy}px;--dx:${ex - sx}px;--dy:${ey - sy}px;animation-delay:${t0 + i * 110}ms`;
+    document.body.appendChild(st); setTimeout(() => st.remove(), t0 + i * 110 + 900);
+  }
+  const dur = Math.min(1400, 300 + k * 140), start = performance.now() + t0 + 500;
+  const tick = (now) => { const f = Math.max(0, Math.min(1, (now - start) / dur)); if (nEl.isConnected) nEl.textContent = Math.round(from + n * f); if (f < 1) requestAnimationFrame(tick); else { jarEl.classList.remove('bump'); void jarEl.offsetWidth; jarEl.classList.add('bump'); } };
+  requestAnimationFrame(tick);
+  setTimeout(() => { jarEl.classList.add('bump'); setTimeout(() => jarEl.classList.remove('bump'), 500); }, t0 + 700);
+}
+// 17 Dec 2026 (Philip): tap the star jar to see every title, which ones are earned and how many stars the next ones need
+function showRanks({ RANKS, ri, marbles, unit }) {
+  document.querySelectorAll('.cdlg-wrap').forEach((x) => x.remove());
+  const w = document.createElement('div'); w.className = 'cdlg-wrap';
+  const row = ([n, name], i) => { const got = i < ri, now = i === ri, nx = RANKS[i + 1];
+    const bar = now && nx ? `<i class="rk-bar"><b style="width:${Math.round(100 * (marbles - n) / (nx[0] - n))}%"></b></i><small>${nx[0] - marbles} ${unit(nx[0] - marbles)} ${PT('to', '升到')} ${esc(nx[1])}</small>` : '';
+    return `<div class="rk-row${got ? ' got' : now ? ' now' : ''}"><span class="rk-ic">${got ? '✓' : now ? '★' : '🔒'}</span><span class="rk-t"><b>${esc(name)}</b>${now ? bar : `<small>${n} ${unit(n)}</small>`}</span>${now ? `<span class="rk-you">${PT('You', '你')}</span>` : ''}</div>`; };
+  w.innerHTML = `<div class="cdlg rkdlg" role="dialog" aria-modal="true" aria-label="${PT('My titles', '我的稱號')}"><button class="mo-x" aria-label="${PT('Close', '關閉')}">✕</button><div class="rk-list">${RANKS.map(row).join('')}</div></div>`;
+  document.body.appendChild(w);
+  const close = () => w.remove(); w.onclick = (e) => { if (e.target === w) close(); }; w.querySelector('.mo-x').onclick = close;
+}
+async function showCert(C) {
+  const Z = (en, zh) => (LANG === 'zh' ? zh : en);
+  try { await document.fonts.ready; } catch (e) { /* draw anyway */ }
+  const CDc = local.canDo || {}, seen = new Set(); C = { ...C, stk: C.stk.map((x) => (x.id ? CDc[x.id] : x.txt)).filter((t) => t && !seen.has(t) && seen.add(t)).slice(0, 3) };
+  const cv = certCanvas(C), url = cv.toDataURL('image/png'), w = document.createElement('div'); w.className = 'cdlg-wrap pmj-cw';
+  w.innerHTML = `<div class="cdlg pmj-cd" role="dialog" aria-modal="true" aria-label="${Z('My certificate', '我的獎狀')}"><img src="${url}" alt="${Z('My certificate', '我的獎狀')}"><button class="pmj-go" id="ctSend"><b>${Z('Send to my family', '傳送給家人')}</b></button><div class="pmj-ca"><button class="linkbtn" id="ctSave">${Z('Save picture', '儲存圖片')}</button><button class="linkbtn" id="ctX">${Z('Close', '關閉')}</button></div></div>`;
+  document.body.appendChild(w); sfx('win');
+  const close = () => w.remove(); w.onclick = (e) => { if (e.target === w) close(); }; w.querySelector('#ctX').onclick = close;
+  const blob = () => new Promise((r) => cv.toBlob(r, 'image/png')), fname = `certificate-${ymd(Date.now())}.png`;
+  const save = async () => { const a = document.createElement('a'); a.href = url; a.download = fname; document.body.appendChild(a); a.click(); a.remove(); };
+  w.querySelector('#ctSave').onclick = save;
+  w.querySelector('#ctSend').onclick = async () => { try { const f = new File([await blob()], fname, { type: 'image/png' }); if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], text: Z('Look what I did this week on PrepBuddy!', '看看我這星期在 PrepBuddy 的成績！') }); return; } } catch (e) { if (e && e.name === 'AbortError') return; } save(); toast(Z('Picture saved. Send it to your family!', '圖片已儲存，傳給家人吧！')); };
+}
 async function renderProgress(PO = {}) {
   // The Progress page answers five questions, in order: am I on track for my tests, what has Buddy noticed,
   // what should I work on, is it working, and am I putting in the effort. Every card has a number,
@@ -10547,7 +10758,7 @@ async function renderProgress(PO = {}) {
   // ---------- 7 Dec 2026: the Progress page, redesigned ----------
   // Five questions, each answered once: how did this week go, am I ready for my tests, what has Buddy noticed,
   // how much of each book do I know, is it working, and am I keeping it up. Growth first; red only for tests behind.
-  let v2Body = '';
+  let jRanks = null; let v2Body = '', jCert = null;
   if (PMODE === 'v2') {
     const nm = (local.name || '').trim(), you = nm || PT('You', '你');
     const BASE = new Map(); for (const b of books) BASE.set(b.id, chapSnap(b, MB.get(b.id).chapters));
@@ -10718,13 +10929,80 @@ async function renderProgress(PO = {}) {
     const kParN = PO.parent ? '' : `<button class="pm-par" data-p2par><span class="pm-ic" aria-hidden="true">${mi('family', 22)}</span><span class="pm-pt"><b>${PT('For parents', '家長專區')}</b><small>${PT('Reports, habits, is it working', '報告、習慣、成效')}</small></span><span aria-hidden="true">›</span></button>`;
     if (juniorLook()) {
       const stJ = starState(), rw = (stJ.rewards || []).filter((r) => r && r.cost), goal = rw.find((r) => r.id === stJ.saving) || rw.filter((r) => r.cost > stJ.bal).sort((x, y) => x.cost - y.cost)[0] || null;
-      // Junior (P1–P3): Buddy cheers first, few big things, simple words
-      const cheer = sk >= 2 ? PT(`You practised ${sk} days in a row! 🎉`, `你連續練習了 ${sk} 日！🎉`) : wkR[3] ? PT(`${wkR[3]} right answers this week. Great work!`, `本週答對 ${wkR[3]} 題，好棒！`) : PT('Let’s practise today and start a streak!', '今天一起練習，開始連續紀錄吧！');
-      const jWeek = `<section class="pm-hi"><span class="pm-bud" aria-hidden="true">${buddySVG(sk >= 2 || wkR[3] ? 'done' : 'happy', 58)}</span><span class="pm-hit"><b>${cheer}</b><span class="pm-chips"><span>${mi('fire')} ${PT(`${sk} day${sk === 1 ? '' : 's'}`, `${sk} 日`)}</span><span>${mi('check')} ${PT(`${wkR[3]} right`, `答對 ${wkR[3]}`)}</span></span></span></section>`;
-      const jReward = !starsOn() || !goal ? '' : pmod('🎁', PT('Next reward', '下一個獎勵'), `<button class="pm-card pm-rw" data-pmstars><span class="pm-rwi">${esc(goal.icon || '🎁')}</span><span class="pm-rwt"><b data-raw>${esc(goal.name)}</b><i class="pm-bar"><b style="width:${Math.min(100, Math.round(100 * stJ.bal / goal.cost))}%;background:#E0A100"></b></i></span><b class="pm-pc">${Math.min(stJ.bal, goal.cost)}/${goal.cost} ${mi('star')}</b></button>`);
-      const jSubj = SBK.length ? pmod('📚', PT('My subjects', '我的科目'), SBK.map((b) => { const pc = Math.round(MB.get(b.id).pct || 0); return `<button class="pm-card pm-sub" data-pmbook="${esc(b.id)}"><span class="pm-sr2">${subjectArt(b.subject, 44)}<b class="pm-sn" data-raw>${esc(sbj(b))}</b><b class="pm-pc">${pc}%</b></span><i class="pm-bar pm-bar-lg pm-bar2"><b style="width:${pc}%;background:${ragColour(pc)}"></b></i></button>`; }).join('')) : '';
-      const jTroph = pmod('🏆', PT('My trophies', '我的獎盃'), `<div class="pm-two"><div class="pm-card pm-tile"><b>${mi('trophy', 20)} ${nMastered}</b><small>${PT('chapters I know', '學會了的章節')}</small></div><div class="pm-card pm-tile"><b>${mi('check', 20)} ${nFixed}</b><small>${PT('mistakes I fixed', '我改正的錯題')}</small></div></div>${starsOn() ? bdgCard : ''}`);
-      v2Body = `<div class="pm">${jWeek}${jReward}${jSubj}${jTroph}${kParN}</div>`;
+      // 17 Dec 2026 (Alicia): junior Progress tells a story instead of totals. My adventure: one trail per subject for the
+      // chapter they're on (Lesson → Practice → Tests → Mocks → Trophy, the same steps as the chapter sheet), Buddy on the
+      // next stop. I can do this now!: mistakes later got right, as skills. Level ups: the question levels Buddy tracks.
+      const LVN = [PT('Remember', '記憶'), PT('Understand', '理解'), PT('Apply', '應用'), PT('Analyse', '分析')];
+      const teach = (b) => (MB.get(b.id).chapters || []).filter((c) => !NOT_TEACHING.test(String(c.unit.title)));
+      const curCh = (b) => { const chs = teach(b), cu = classUnit(b.id), cc = cu && chs.find((c) => c.unit.id === cu && c.pct < 100);
+        return cc || chs.find((c) => chStarted(c) && c.pct < 100) || chs.find((c) => c.pct < 100) || null; };
+      const tick = '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      const trail = (b, c) => { const key = `${b.id}:${c.unit.id}`, lessonOk = !!((local.learned || {})[key] || (local.lessonSkip || {})[key] || !c.lessonDue), sets = Math.min(3, c.setsN || 0), passes = Math.min(3, c.passes || 0), mocks = Math.min(2, (c.gates || {}).mixed || 0);
+        const S = [[PT('Lesson', '課堂'), lessonOk, ''], [PT('Practice', '練習'), learnedBar(c) || passes > 0, `${sets}/3`], [PT('Tests', '測驗'), passes >= 3, `${passes}/3`], [PT('Mocks', '模擬考'), c.pct >= 100 || mocks >= 2, `${mocks}/2`], [PT('Trophy', '獎盃'), c.pct >= 100, '']];
+        const now = S.findIndex((s) => !s[1]);
+        return { now: now < 0 ? 5 : now, html: `<span class="pmj-tr" role="img" aria-label="${esc(PT(`Step ${Math.min(5, now + 1)} of 5`, `第 ${Math.min(5, now + 1)} 步，共 5 步`))}">${S.map((s, i) => `<span class="pmj-st${s[1] ? ' done' : i === now ? ' now' : ''}${i === 4 ? ' cup' : ''}"><i>${i === now ? `<span class="pmj-bud">${buddySVG('happy', 28)}</span>` : ''}${i === 4 ? mi('trophy', 17) : s[1] ? tick : i === now && s[2] ? s[2] : i + 1}</i><small>${s[0]}</small></span>`).join('')}</span>` }; };
+      const jAdv = SBK.length ? pmod('📚', PT('My adventure', '我的冒險'), SBK.map((b) => { const c = curCh(b), won = teach(b).filter((x) => x.pct >= 100).length, T = c ? trail(b, c) : null;
+        return `<button class="pm-card pmj-sub" ${c ? `data-pmch="${esc(b.id)}|${esc(c.unit.id)}"` : `data-pmbook="${esc(b.id)}"`}><span class="pmj-sh">${subjectArt(b.subject, 34)}<span class="pmj-snm"><b data-raw>${esc(sbj(b))}</b><small data-raw>${c ? esc(chName(c.unit)) : PT('Every chapter done!', '每一章都完成了！')}</small></span>${won ? `<span class="pmj-won" title="${esc(PT(`${won} chapter${won === 1 ? '' : 's'} won`, `贏了 ${won} 章`))}">${mi('trophy', 16)} ${won}</span>` : ''}</span>${T ? T.html : ''}</button>`; }).join('')) : '';
+      // 17 Dec 2026 (Alicia: "put your little kid hat on"): the page a 7-year-old wants to show their parents.
+      // A marble jar (one marble per right answer, ever) with a title to grow into, one big button, the reward in days,
+      // the adventure, new skills as a sticker collection, records to beat, and a certificate to show the family.
+      // 17 Dec 2026 (Alicia): the jar holds stars (all stars ever earned, spending doesn't take them out); right answers if stars are off
+      const wk0 = t0 - 6 * DAY, RL = local.log.filter((e) => e.q && e.m && e.g >= e.m), useSt = starsOn(), marbles = useSt ? (stJ.total || 0) : RL.length, mWk = useSt ? (stJ.log || []).filter((x) => x.t >= wk0 && x.n > 0).reduce((a2, x) => a2 + x.n, 0) : RL.filter((e) => e.t >= wk0).length;
+      const unit = (n) => (useSt ? PT(`star${n === 1 ? '' : 's'}`, '粒星') : PT(`right answer${n === 1 ? '' : 's'}`, '題答對'));
+      const RANKS = RANK_LIST.map(([n, en, zh]) => [useSt ? n : n * 2, PT(en, zh)]);
+      const ri = RANKS.reduce((k, r, i) => (marbles >= r[0] ? i : k), 0), rNow = RANKS[ri], rNext = RANKS[ri + 1] || null;
+      jRanks = { RANKS, ri, marbles, unit, up: local.rankSeen != null && ri > local.rankSeen, from: local.jarSeen == null ? 0 : local.jarSeen };
+      const fill = rNext ? (marbles - rNow[0]) / (rNext[0] - rNow[0]) : 1;
+      // the jar: up to 21 marbles in rows from the bottom, more as it fills toward the next title
+      const MC = ['#FF7A59', '#5B8DEF', '#2EAD6B', '#FFC531', '#B57AF0'], spots = [];
+      for (let r = 0; r < 4; r++) for (let c = 0; c < (r % 2 ? 5 : 6) - (r === 3 ? 1 : 0); c++) spots.push([(r % 2 ? 22 : 16) + c * 12 + (r === 3 ? 6 : 0), 89 - r * 10.5]);
+      const nM = marbles ? Math.max(1, Math.round(fill * spots.length)) : 0;
+      const jar = `<svg class="pmj-jar" width="84" height="96" viewBox="0 0 92 104" aria-hidden="true"><rect x="22" y="4" width="48" height="12" rx="4" fill="#C99A1E"/><path d="M18 18h56v6c8 6 12 16 12 28v34a14 14 0 0 1-14 14H20A14 14 0 0 1 6 86V52c0-12 4-22 12-28z" fill="#EAF4FF" stroke="#26337A" stroke-width="2.5"/>${spots.slice(0, nM).map(([x, y], i) => `<path transform="translate(${x} ${y}) rotate(${(i * 23) % 40 - 20})" d="M0-6.6l1.9 4.2 4.4.4-3.3 3 1 4.4L0 3.1l-4 2.3 1-4.4-3.3-3 4.4-.4z" fill="${['#FFC531', '#F0A400', '#FFD966'][i % 3]}" stroke="#C99A1E" stroke-width=".8" stroke-linejoin="round"/>`).join('')}<path d="M14 40c4-6 8-8 12-9" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
+      // 17 Dec 2026 (Philip): the title is the headline; a path of title badges (now, the next two, +N more) is the bar; tap the path for all titles
+      const art = (w) => (/^[AEIOU]/i.test(w) ? 'an' : 'a'), ahead = RANKS.slice(ri + 1, ri + 3), restN = Math.max(0, RANKS.length - ri - 3);
+      const pStar = '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17.1 6.1 20.3l1.3-6.5L2.5 9.3l6.6-.8z" fill="#fff" stroke="#fff" stroke-linejoin="round"/></svg>';
+      const pNode = (r, now) => `<span class="pmp-nd${now ? ' now' : ''}"><span class="pmp-c">${now ? pStar : '🔒'}</span><b>${r[1]}</b><em>${now ? PT('now', '現在') : r[0]}</em></span>`;
+      const back = RANKS.slice(Math.max(0, ri - (2 - ahead.length)), ri); // near the top: show the titles already earned before it
+      const pathH = `<button type="button" class="pmp-path" data-pmrank aria-label="${PT('See all titles', '看所有稱號')}">${back.map((r) => `<span class="pmp-nd got"><span class="pmp-c">✓</span><b>${r[1]}</b><em>${r[0]}</em></span><span class="pmp-ln got"></span>`).join('')}${pNode(rNow, true)}${ahead.map((r, k) => `<span class="pmp-ln${k ? ' d' : ''}">${k ? '' : `<i style="width:${Math.max(6, Math.round(100 * fill))}%"></i>`}</span>${pNode(r, false)}`).join('')}${restN ? `<span class="pmp-ln d sh"></span><span class="pmp-nd more"><span class="pmp-c">+${restN}</span></span>` : ''}</button>`;
+      const jHero = `<section class="pmj-hero pmp"><div class="pmj-top">${jar}<div><small class="pmp-you">${PT(`You're ${art(rNow[1])}`, '你是')}</small><b class="pmp-rank">${rNow[1]}</b><small class="pmp-st">⭐ <span class="pmp-n">${marbles}</span> ${unit(marbles)}${mWk ? ` · <i>${PT(`+${mWk} this week`, `本週 +${mWk}`)}</i>` : ''}</small></div></div>
+        ${pathH}<p class="pmp-tip">${rNext ? PT(`Just <b>${rNext[0] - marbles} more ${unit(rNext[0] - marbles)}</b> to ${rNext[1]}!`, `再 <b>${rNext[0] - marbles} ${unit(2)}</b>就成為${rNext[1]}！`) : PT('You’re the top title of all!', '你已經是最高稱號！')}</p></section>`;
+      const doneT = local.log.some((e) => e.q && e.t >= t0);
+      const jGo = `<button class="pmj-go" data-pmgo><b>${(useSt ? PT('Earn more stars', '賺更多星星') : PT('Get more right', '答對更多'))}</b><small>${doneT ? PT(`You practised today. ${sk} day${sk === 1 ? '' : 's'} in a row!`, `今天已練習，連續 ${sk} 日！`) : sk ? PT(`Practise today for ${sk + 1} days in a row`, `今天練習就連續 ${sk + 1} 日`) : PT('Practise today to start a streak', '今天練習，開始連續紀錄')}</small></button>`;
+      // the reward in days, from the stars earned over the last week
+      const stWk = (stJ.log || []).filter((x) => x.t >= wk0 && x.n > 0).reduce((s2, x) => s2 + x.n, 0), need = goal ? Math.max(0, goal.cost - stJ.bal) : 0, perD = stWk / 7, eta = need && perD > 0 ? Math.max(1, Math.ceil(need / perD)) : 0;
+      const rwName = goal ? String(goal.name).replace(/^./, (x) => x.toLowerCase()) : '';
+      const jReward = !starsOn() || !goal ? '' : pmod('🎁', PT('My next reward', '我的下一個獎勵'), `<button class="pm-card pmj-rw" data-pmstars><span class="pmj-rwi">${esc(goal.icon || '🎁')}</span><span class="pmj-rwt"><b data-raw>${!need ? esc(PT(`You can get ${rwName} now!`, `現在可以換「${goal.name}」了！`)) : eta && eta <= 30 ? esc(PT(`${goal.name} in about ${eta} day${eta === 1 ? '' : 's'}!`, `大約 ${eta} 日後就有「${goal.name}」！`)) : esc(goal.name)}</b><small>${PT(`${Math.min(stJ.bal, goal.cost)} of ${goal.cost} stars`, `${Math.min(stJ.bal, goal.cost)}／${goal.cost} 粒星`)}</small>${need && eta && eta <= 7 ? `<span class="pmj-days">${Array.from({ length: eta }, () => '<i></i>').join('')}</span>` : `<i class="pmj-trk"><b style="width:${Math.min(100, Math.round(100 * stJ.bal / goal.cost))}%"></b></i>`}</span></button>`);
+      // Look what I can do!: mistakes put right (Buddy's skill line) and levels won, as stickers, newest first
+      const fixedL = Object.entries(local.mistakes || {}).filter(([, m]) => m && m.done && !m.manual && m.doneAt).sort((x, z) => z[1].doneAt - x[1].doneAt);
+      const CD = local.canDo || {}, dayW = (t) => { const d = Math.round((dayStart() - dayStart(t)) / DAY); return d <= 0 ? PT('today', '今天') : d === 1 ? PT('yesterday', '昨天') : d < 7 ? PT(`on ${new Date(t).toLocaleDateString(LOCALE(), { weekday: 'long' })}`, new Date(t).toLocaleDateString(LOCALE(), { weekday: 'long' })) : d < 14 ? PT('last week', '上星期') : PT('a while ago', '早前'); };
+      const stk = fixedL.slice(0, 40).map(([id, m]) => { const [bid, uid] = qUnit(id), bk = books.find((y) => y.id === bid), u = bk && bk.units.find((y) => y.id === uid);
+        return { t: m.doneAt, id, txt: CD[id] || (u ? PT(`A ${chName(u).replace(/^[^·]*·\s*/, '')} question`, `「${chName(u).replace(/^[^·]*·\s*/, '')}」的一題`) : PT('A tricky question', '一條難題')), sub: (m.n || 1) > 1 ? PT(`after ${m.n} tries!`, `試了 ${m.n} 次！`) : PT(`got it ${dayW(m.doneAt)}`, `${dayW(m.doneAt)}學會`) }; });
+      const lvFirst = {}; for (const e of local.log) if (e.q && e.m && e.g >= e.m && (e.l || 2) >= 2) { const k = `${qUnit(e.q).join(':')}|${e.l || 2}`; if (!lvFirst[k]) lvFirst[k] = e.t; }
+      const lvTopK = {}; for (const k of Object.keys(lvFirst)) { const [ku, l] = k.split('|'); lvTopK[ku] = Math.max(lvTopK[ku] || 0, +l); }
+      for (const [k, t] of Object.entries(lvFirst)) { const [ku, l] = k.split('|'); if (+l !== lvTopK[ku]) continue; const [bid, uid] = ku.split(':'), bk = books.find((y) => y.id === bid), u = bk && bk.units.find((y) => y.id === uid); if (u && +l >= 2) stk.push({ t, txt: chName(u).replace(/^[^·]*·\s*/, ''), sub: PT(`Level ${l} · ${LVN[l - 1]}`, `第 ${l} 級 · ${LVN[l - 1]}`) }); }
+      // 17 Dec 2026: two questions can make the same skill line: one sticker each, keeping the one with the most tries
+      const stkU = [], skey = (x) => (x.id && !CD[x.id] ? x.id : String(x.txt).toLowerCase().trim()); for (const x of stk.sort((a2, z) => z.t - a2.t)) { const k = skey(x), o = stkU.find((y) => skey(y) === k); if (!o) stkU.push(x); else if (/\d/.test(x.sub) && !/\d/.test(o.sub)) o.sub = x.sub; }
+      const nStk = stkU.length, stkS = stkU.slice(0, 6);
+      const jCan = pmod('🛠️', PT('Look what I can do!', '看看我會做甚麼！'), stkS.length ? `<div class="pmj-stks">${stkS.map((x) => `<div class="pmj-stk">${x.t >= wk0 ? `<em>${PT('NEW', '新')}</em>` : ''}<b ${x.id ? `data-cando="${esc(x.id)}"` : ''} data-raw>${esc(x.txt)}</b><small>${x.sub}</small></div>`).join('')}</div>` : `<div class="pm-card"><p class="pmj-empty">${PT('Got one wrong? Get it right later and you win a sticker here.', '答錯了？之後答對，就會在這裏得到一張貼紙。')}</p></div>`, nStk ? `<span class="pm-chip">${PT(`${nStk} sticker${nStk === 1 ? '' : 's'}`, `${nStk} 張貼紙`)}</span>` : '');
+      // My records: most right in one day, and the longest streak, each with how close today is
+      const jPer = {}; RL.forEach((e) => { const d = dayStart(e.t); jPer[d] = (jPer[d] || 0) + 1; });
+      const bestD = Math.max(0, ...Object.values(jPer)), todR = jPer[t0] || 0, bestS = Math.max(bestRun || 0, sk);
+      const jRec = !RL.length ? '' : pmod('🏆', PT('My records', '我的紀錄'), `<div class="pmj-recs"><div class="pmj-rec"><b>${bestD}</b><small>${PT('most right in one day', '一天最多答對')}</small><em>${todR && todR >= bestD ? PT('New record today! 🎉', '今天破紀錄！🎉') : todR && bestD - todR + 1 <= 15 ? PT(`${bestD - todR + 1} more today to beat it!`, `今天再 ${bestD - todR + 1} 題就破紀錄！`) : todR ? PT(`Today: ${todR} so far`, `今天：已答對 ${todR} 題`) : PT('Can you beat it?', '你能打破嗎？')}</em></div><div class="pmj-rec"><b>${bestS}</b><small>${PT(bestS === 1 ? 'day in a row, best ever' : 'days in a row, best ever', '最長連續日數')}</small><em>${sk && sk >= bestS ? PT('That’s now! Keep going!', '就是現在！繼續！') : PT(`now ${sk}`, `現在 ${sk}`)}</em></div></div>`, `<span class="pm-chip">${PT('can you beat them?', '你能打破嗎？')}</span>`);
+      // 17 Dec 2026 (Alicia: "how about the badges we had before"): the badge shelf is back. Earned ones in colour with the
+      // day won; the rest greyed, each with what to do and, where it counts up, how far along
+      const SBj = stJ.badges || {}, bc = badgeCounts(), BPROG = { first: [bc.sets, 1], q100: [bc.answered, 100], streak3: [bc.streak, 3], streak7: [bc.streak, 7], fix10: [bc.fixed, 10], q500: [bc.answered, 500], test: [bc.testsPassed, 1], goal: [bc.goalWeeks, 1] };
+      const bGot = BADGES.filter((x) => SBj[x.id]).sort((x, z) => SBj[z.id] - SBj[x.id]), bTodo = BADGES.filter((x) => !SBj[x.id]).sort((x, z) => { const p = (b) => (BPROG[b.id] ? BPROG[b.id][0] / BPROG[b.id][1] : 0); return p(z) - p(x); });
+      const bTile = (x, got) => { const P = BPROG[x.id]; return `<div class="pmj-bdg${got ? ' got' : ''}"><span class="pmj-bi" aria-hidden="true">${patchSVG(x.id, got, 66)}${got ? '' : `<i>${mi('lock', 12)}</i>`}</span><b>${esc(PT(x.en, x.zh))}</b><small>${got ? (SBj[x.id] >= wk0 ? `<em>${PT('NEW', '新')}</em>` : esc(new Date(SBj[x.id]).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' }))) : esc(PT(x.den, x.dzh))}</small>${!got && P && P[1] > 1 ? `<i class="pmj-trk"><b style="width:${Math.max(4, Math.min(100, Math.round(100 * P[0] / P[1])))}%"></b></i><small class="pmj-bn">${Math.min(P[0], P[1])} / ${P[1]}</small>` : ''}</div>`; };
+      const jBdg = !starsOn() ? '' : pmod('🎖️', PT('My badges', '我的徽章'), `<div class="pmj-bdgs">${[...bGot.map((x) => bTile(x, true)), ...bTodo.slice(0, bGot.length % 3 ? 3 - (bGot.length % 3) : 3).map((x) => bTile(x, false))].join('')}</div>${bTodo.length > (bGot.length % 3 ? 3 - (bGot.length % 3) : 3) ? `<button class="linkbtn pmj-all" data-pmstars>${PT(`See all ${BADGES.length} badges`, `查看全部 ${BADGES.length} 個徽章`)} ›</button>` : ''}`, `<span class="pm-chip">${bGot.length} / ${BADGES.length}</span>`);
+      const jShow = `<button class="pmj-show" data-pmshow><span class="pmj-cert" aria-hidden="true">${mi('trophy', 26)}</span><span><b>${PT('Show my family', '給家人看')}</b><small>${PT('Make a certificate of my week', '製作我這星期的獎狀')}</small></span><i aria-hidden="true">›</i></button>`;
+      const wonN = SBK.reduce((s2, b) => s2 + teach(b).filter((x) => x.pct >= 100).length, 0);
+      const jAdv2 = jAdv.replace(`<h2>${PT('My adventure', '我的冒險')}</h2>`, `<h2>${PT('My adventure', '我的冒險')}</h2>${wonN ? `<span class="pm-chip">${mi('trophy', 14)} ${PT(`${wonN} won`, `贏了 ${wonN} 章`)}</span>` : ''}`);
+      v2Body = `<div class="pm pmj-lite">${jHero}${jGo}${jReward}${jAdv2}${jCan}${jBdg}${jRec}${jShow}${kParN}</div>`;
+      setTimeout(() => fillCanDo(fixedL.slice(0, 8).map(([id]) => id)), 300);
+      // a new title: confetti once
+      if (ri > (local.rankSeen || 0)) { const was = local.rankSeen; local.rankSeen = ri; saveLocal(); if (was != null) setTimeout(() => moment({ face: 'done', confetti: true, view: 'progress', hero: { icon: '🌟' }, title: PT(`You’re a ${rNow[1]}!`, `你成為${rNow[1]}了！`), sub: PT(`${marbles} ${unit(marbles)} in your jar. Amazing!`, `你的瓶子有 ${marbles} ${unit(marbles)}，好厲害！`), lines: [], main: { label: PT('Yay!', '好耶！'), run: () => {} } }), (local.jarSeen || 0) < marbles ? 2400 : 600); }
+      else if (local.rankSeen == null) { local.rankSeen = ri; saveLocal(); }
+      jCert = { marbles, mWk, unit: unit(marbles), rank: rNow[1], sk, bdg: bGot.filter((x) => SBj[x.id] >= wk0).map((x) => `${x.icon} ${PT(x.en, x.zh)}`).slice(0, 3), stk: stkS.filter((x) => x.t >= wk0).map((x) => (x.id ? { id: x.id } : { txt: x.txt })) };
     } else {
       // study time: answers less than 5 minutes apart count as one sitting
       const mins = (from, to) => { const ts = local.log.filter((e) => e.q && e.t >= from && e.t < to).map((e) => e.t).sort((a, z) => a - z); let ms = 0; for (let i = 1; i < ts.length; i++) { const d = ts[i] - ts[i - 1]; if (d < 5 * 60000) ms += d; } return Math.round(ms / 60000 + ts.length * 0.3); };
@@ -10752,6 +11030,7 @@ async function renderProgress(PO = {}) {
 
   $app.innerHTML = `
   <main class="pad pgpage pv${PO.parent ? ' pdash' : ''}" data-view="progress" data-raw style="flex:1">
+    ${PO.parent ? '' : devPC('child')}
     <div class="pv-top"><div><h1 class="pagetitle" style="margin:0">${PO.parent ? PT('Parent dashboard', '家長主頁') : PT('Progress', '進度')}</h1>${PO.parent ? `<p>${PT('How you’re doing, whether it’s working, and what to do next.', '你的學習情況、練習有沒有成效，以及下一步。')}</p>` : ''}</div>
       <div class="pv-topb">${btn(`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg><span>${PT('Weekly report', '每週報告')}</span>`, () => reportDialog(), 'pv-btn primary pv-topbtn')}${PO.parent ? `<button class="pv-btn pv-topbtn" id="pdLock2">🔒 <span>${PT('Lock', '鎖上')}</span></button>` : btn(`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2a5 5 0 0 1 5.5 5"/></svg><span>${PT('Parent dashboard', '家長主頁')}${locked('parent') ? ' 🔒' : ''}</span>`, () => openParent(), 'pv-btn primary pv-topbtn')}</div></div>
     ${pvDev}${PMODE === 'v2' ? v2Body : PPAR || PSTU ? parBody : PNEW ? newBody : `${goalPHTML}
@@ -10761,7 +11040,10 @@ async function renderProgress(PO = {}) {
   $app.querySelectorAll('[data-pv]').forEach((b) => (b.onclick = (e) => { e.preventDefault(); const f = acts[+b.dataset.pv]; if (f) f(); }));
   { const pp = $app.querySelector('[data-p2par]'); if (pp) pp.onclick = () => openParent(); }
   $app.querySelectorAll('[data-pmbook]').forEach((b) => (b.onclick = () => go({ name: 'book', bookId: b.dataset.pmbook })));
-  { const x = $app.querySelector('[data-pmstars]'); if (x) x.onclick = () => go({ name: 'stars' }); const y = $app.querySelector('[data-pmmist]'); if (y) y.onclick = () => go({ name: 'mistakes' }); }
+  { const g2 = $app.querySelector('[data-pmgo]'); if (g2) g2.onclick = () => go({ name: 'home' }); const rk = $app.querySelector('[data-pmrank]'); if (rk && jRanks) rk.onclick = () => showRanks(jRanks); if (jRanks) animJar(jRanks); const sh = $app.querySelector('[data-pmshow]'); if (sh && jCert) sh.onclick = () => showCert(jCert); }
+  devPCwire();
+  $app.querySelectorAll('[data-pmch]').forEach((el) => (el.onclick = async () => { const [bid, uid] = el.dataset.pmch.split('|'), bk = books.find((y) => y.id === bid), c = bk && MB.get(bid).chapters.find((x) => x.unit.id === uid); if (c) chapterSheet(bk, c); else go({ name: 'book', bookId: bid }); }));
+  { $app.querySelectorAll('[data-pmstars]').forEach((x) => (x.onclick = () => go({ name: 'stars' }))); const y = $app.querySelector('[data-pmmist]'); if (y) y.onclick = () => go({ name: 'mistakes' }); }
   { const mb = $app.querySelector('[data-p2more]'); if (mb) mb.onclick = () => { $app.querySelectorAll('.p2-hid').forEach((x) => x.classList.remove('p2-hid')); mb.remove(); }; }
   $app.querySelectorAll('.p2-ins').forEach((c) => (c.onclick = (e) => { if (e.target.closest('button, a')) return; c.classList.toggle('open'); }));
   // findings topics: one open at a time, shown under the tiles
@@ -11749,6 +12031,9 @@ const agoWords = (t) => {
   const h = Math.round(m / 60); if (h < 24) return PD(`${h} h ago`, `${h} 小時前`);
   const d = Math.round(h / 24); return d === 1 ? PD('yesterday', '昨天') : PD(`${d} days ago`, `${d} 天前`);
 };
+// 17 Dec 2026 (Alicia): DEV only — a Child / Parent switch at the top of both Progress pages, to flip between them quickly
+const devPC = (on) => (DEV ? `<div class="dev-pc" role="group" aria-label="Dev: switch view"><span>DEV</span><button class="${on === 'child' ? 'on' : ''}" data-devpc="progress">Child</button><button class="${on === 'parent' ? 'on' : ''}" data-devpc="parent">Parent</button></div>` : '');
+const devPCwire = () => $app.querySelectorAll('[data-devpc]').forEach((b) => (b.onclick = () => { if (!b.classList.contains('on')) go({ name: b.dataset.devpc }); }));
 async function renderParent() {
   const subj_ = (x) => subjectName(x, LANG);
   if (locked('parent')) return go({ name: 'progress' });
@@ -11857,11 +12142,57 @@ async function renderParent() {
     ${starsOn() ? `<button class="p3-row p3-btn" id="pdStars"><span class="p3-t"><b>${PD('Stars and rewards', '星星與獎勵')}</b><small>${PD('Change rewards · approve them with the PIN', '修改獎勵 · 用密碼批准')}</small></span><i class="pd-chev">›</i></button>` : ''}
     <button class="p3-row p3-btn" id="pdBackup"><span class="p3-t"><b>${PD('Backup', '備份')}</b><small>${local.backupAt ? PD(`Last backup ${agoWords(local.backupAt)}`, `上次備份：${agoWords(local.backupAt)}`) : PD('No backup yet', '仍未備份')}</small></span><i class="pd-chev">›</i></button>
     <button class="p3-row p3-btn" id="pdData"><span class="p3-t"><b>${PD('Privacy and data', '私隱及資料')}</b><small>${PD('What’s kept, delete everything', '保存了甚麼、刪除所有資料')}</small></span><i class="pd-chev">›</i></button></section>`;
+  // 17 Dec 2026 (Alicia): the primary-school parent page. What to do, not just what happened: a one-line week with one
+  // button, Praise this (skills put right this week, levels moved up), One way to help (a dinner-table question from
+  // the weak spot, Buddy writes it once a week), Subjects (a bar per chapter), tests in words, 7 days of habits.
+  // Is it working, the parent link and settings sit under one row at the end. Secondary keeps the page above for now.
+  const PRIP = isPrimaryKid();
+  let priBody = '';
+  if (PRIP) {
+    const PM = (ic, t, body, right = '') => `<section class="pm-mod"><div class="pm-h"><span class="pm-ic pm-ic2" aria-hidden="true">${headIcon(ic, 32)}</span><h2>${t}</h2>${right}</div><div class="pm-b">${body}</div></section>`;
+    const fixedW = Object.entries(local.mistakes || {}).filter(([, m]) => m && m.done && !m.manual && (m.doneAt || 0) >= wk).sort((x, z) => z[1].doneAt - x[1].doneAt);
+    const sum2 = !wkLog.length ? PD(`${name} hasn’t practised this week yet.`, `${name}本週仍未練習。`)
+      : [wkDays >= 4 ? PD('A great week.', '很好的一星期。') : wkDays >= 2 ? PD('A good week.', '不錯的一星期。') : '', PD(`Practised ${wkDays} day${wkDays === 1 ? '' : 's'}${fixedW.length ? ` and fixed ${fixedW.length} mistake${fixedW.length === 1 ? '' : 's'}` : ''}.`, `練習了 ${wkDays} 日${fixedW.length ? `，改正了 ${fixedW.length} 題錯題` : ''}。`),
+        behind.length ? PD(`${behind[0].x.name} is behind.`, `「${behind[0].x.name}」進度落後。`) : tests.length ? PD(`${tests[0].x.name} is on track.`, `「${tests[0].x.name}」進度理想。`) : ''].filter(Boolean).join(' ');
+    const top = `<section class="pm-card pdp-top"><p class="pdp-sum">${esc(sum2)}</p><span class="pdp-chips"><span>${PD(`${wkDays} of 7 days`, `7 日中 ${wkDays} 日`)}</span><span>${PD(`${wkLog.length} questions`, `${wkLog.length} 題`)}</span>${accW != null ? `<span>${PD(`${accW}% right first try`, `第一次答對 ${accW}%`)}</span>` : ''}</span>
+      <button class="pdp-go" id="wkShare">${PD('Send this to WhatsApp', '用 WhatsApp 傳送')}</button><span class="pdp-lks"><button class="linkbtn" id="wkCopy">${PD('Copy summary', '複製摘要')}</button><i aria-hidden="true">·</i><button class="linkbtn" id="pdReport">${PD('Full weekly report', '完整每週報告')}</button></span></section>`;
+    // Praise this: mistakes put right this week (Buddy's skill line), then chapters where a harder level first came out right
+    const CD = local.canDo || {}, dayW = (t) => { const d = Math.round((t0 - dayStart(t)) / DAY); return d <= 0 ? PD('today', '今天') : d === 1 ? PD('yesterday', '昨天') : PD(`on ${new Date(t).toLocaleDateString(LOCALE(), { weekday: 'long' })}`, new Date(t).toLocaleDateString(LOCALE(), { weekday: 'long' })); };
+    const tick = '<svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    const uOf = (id) => { const [bid, uid] = qUnit(id), bk = books.find((y) => y.id === bid); return bk && bk.units.find((y) => y.id === uid); };
+    const praise = fixedW.slice(0, 3).map(([id, m]) => { const u = uOf(id); return [CD[id] || (u ? PD(`A ${shortTitle(u.title)} question`, `「${shortTitle(u.title)}」的一題`) : PD('A tricky question', '一條難題')), (m.n || 1) > 1 ? PD(`Wrong ${m.n} times, now right`, `錯了 ${m.n} 次，現在答對了`) : PD(`Wrong ${dayW(m.t)}, right ${dayW(m.doneAt)}`, `${dayW(m.t)}答錯，${dayW(m.doneAt)}答對`), id]; });
+    const LVN = [PD('Remember', '記憶'), PD('Understand', '理解'), PD('Apply', '應用'), PD('Analyse', '分析')], topB = {}, topW = {};
+    for (const e of log) if (e.q && e.m && e.g >= e.m && (e.l || 2) >= 2) { const k = qUnit(e.q).join(':'), l = e.l || 2; if (e.t < wk) topB[k] = Math.max(topB[k] || 0, l); else topW[k] = Math.max(topW[k] || 0, l); }
+    for (const [k, l] of Object.entries(topW)) if (praise.length < 3 && l >= 3 && l > (topB[k] || 0)) { const [bid, uid] = k.split(':'), u = (books.find((y) => y.id === bid) || { units: [] }).units.find((y) => y.id === uid); if (u) praise.push([PD(`Moved up to ${LVN[l - 1]} in ${shortTitle(u.title).replace(/^[^·]*·\s*/, '')}`, `「${shortTitle(u.title).replace(/^[^·]*·\s*/, '')}」升到${LVN[l - 1]}`), PD('Harder questions now', '現在做較難的題目'), '']); }
+    const praiseC = praise.length ? PM('trophy', PD('Praise this', '值得稱讚'), `<div class="pm-card pdp-list">${praise.map(([t, s, id]) => `<div class="pdp-pr"><i aria-hidden="true">${tick}</i><span><b ${id ? `data-cando="${esc(id)}"` : ''} data-raw>${esc(t)}</b><small>${s}</small></span></div>`).join('')}</div>`, `<span class="pm-chip">${PD('this week', '本週')}</span>`) : '';
+    // One way to help: the weakest chapter they've started (a stuck one first); Buddy writes the question once a week
+    const wkC = subj.flatMap(({ b, m }) => m.chapters.filter((c) => c.done && c.pct < 100 && !NOT_TEACHING.test(String(c.unit.title))).map((c) => ({ b, c }))).sort((x, y) => (y.c.stuck ? 1 : 0) - (x.c.stuck ? 1 : 0) || x.c.pct - y.c.pct)[0];
+    const hkey = wkC ? `${dayStart(wk)}|${wkC.b.id}:${wkC.c.unit.id}` : '', HT = local.helpTip && local.helpTip.k === hkey ? local.helpTip : null;
+    const helpC = !wkC ? '' : PM('hw', PD('One way to help', '可以怎樣幫忙'), `<div class="pm-card pdp-help"><p data-raw id="pdpAsk"><b>${PD('At dinner, ask:', '吃飯時問：')}</b> ${HT ? `“${esc(HT.ask)}”` : esc(PD(`“Can you explain ${shortTitle(wkC.c.unit.title).replace(/^[^·]*·\s*/, '')} to me in your own words?”`, `「可以用你自己的話向我解釋${shortTitle(wkC.c.unit.title).replace(/^[^·]*·\s*/, '')}嗎？」`))}</p><small data-raw id="pdpWhy">${HT && HT.why ? esc(HT.why) : esc(PD(`This is ${name}’s weakest chapter right now. Explaining it out loud helps it stick.`, `這是${name}現在最弱的一章。說出來會記得更牢。`))}</small></div>`);
+    // Subjects: one bar per chapter (grey not started, then red / amber / green) and the weakest one started
+    const subjC = PM('mastery', PD('Subjects', '科目'), `<div class="pm-card pdp-list">${subj.filter(({ b }) => !b.demo).map(({ b, m }) => { const chs = m.chapters.filter((c) => !NOT_TEACHING.test(String(c.unit.title))), w = chs.filter((c) => c.done && c.pct < 100).sort((x, y) => x.pct - y.pct)[0], st = chs.some((c) => c.done || (c.setsN || 0) > 0);
+      const tp = tests.find((p) => p.book && p.book.id === b.id), P = tp && tPace[tp.x.id], tW = tp ? (P && P.total && P.need > P.per ? PD(`behind for ${tp.x.name}`, `「${tp.x.name}」落後`) : PD(`on track for ${new Date(testDay(tp.x)).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' })}`, `${new Date(testDay(tp.x)).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' })} 測驗進度理想`)) : '';
+      return `<button class="pdp-sub" data-pdbook="${esc(b.id)}"><span class="pdp-sh"><b data-raw>${esc(String(subj_(b.subject) || b.title).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths'))}</b><small>${tW || (st ? PD(`${Math.round(m.pct || 0)}% mastered`, `已掌握 ${Math.round(m.pct || 0)}%`) : PD('not started', '未開始'))}</small></span><span class="pdp-bars">${chs.map((c) => `<i style="${c.done || (c.setsN || 0) > 0 ? `background:${ragColour(c.pct)}` : ''}" title="${esc(shortTitle(c.unit.title))}"></i>`).join('')}</span>${w ? `<small data-raw>${PD('Weakest', '最弱')}: ${esc(shortTitle(w.unit.title))} (${w.pct}%)</small>` : ''}</button>`; }).join('')}</div>`, `<span class="pm-chip">${PD('a bar per chapter', '每條代表一章')}</span>`);
+    const testC = tests.length ? PM('coming', PD('Tests coming up', '快將來臨的測驗'), `<div class="pm-card pdp-list">${tests.map((p) => { const P = tPace[p.x.id], bh = P && P.total && P.need > P.per, nw = p.ready == null || p.ready === 0;
+      return `<div class="pdp-tr"><span><b data-raw>${esc(p.x.name)}</b><small>${new Date(testDay(p.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })} · ${leftText(p.left)}</small></span><em class="pdp-pill ${bh ? 'r' : nw ? 'n' : 'g'}">${bh ? PD('Behind', '落後') : nw ? PD('Not started', '未開始') : PD('On track', '進度理想')}</em></div>`; }).join('')}</div>`) : '';
+    const d7 = dMin.slice(-7), dl = (i) => new Date(t0 - (6 - i) * DAY).toLocaleDateString(LOCALE(), { weekday: 'narrow' });
+    const habC = PM('week', PD('Habits', '習慣'), `<div class="pm-card"><span class="pdp-hab">${d7.map((m, i) => `<span><small>${dl(i)}</small><i class="${m >= 20 ? 'a' : m > 0 ? 'b' : ''}" title="${m} min"></i></span>`).join('')}</span><span class="pdp-key"><span><i class="a"></i>${PD('20 min or more', '20 分鐘或以上')}</span><span><i class="b"></i>${PD('a little', '少量')}</span></span></div>`, topH ? `<span class="pm-chip">${PD(`usually ${hLab(topH[0])}–${hLab((+topH[0] + 1) % 24)}`, `通常 ${hLab(topH[0])}–${hLab((+topH[0] + 1) % 24)}`)}</span>` : '');
+    const moreC = `<details class="pdp-more"><summary><b>${PD('Settings, school marks and parent link', '設定、學校成績及家長連結')}</b><span aria-hidden="true">›</span></summary><div class="pdp-mb">${workCard}${linkCard}${setCard}</div></details>`;
+    const attC = att.length ? PM('mistakes', PD('Needs your attention', '需要你留意'), `<div class="pm-card pdp-list">${att.slice(0, 3).map(([t, d]) => `<div class="pdp-at"><b>${esc(String(t).replace(/^❗\s*/, ''))}</b><small>${esc(d)}</small></div>`).join('')}</div>`) : '';
+    priBody = `<div class="pdp">${top}${attC}${praiseC}${helpC}${subjC}${testC}${habC}${moreC}</div>`;
+    setTimeout(() => { fillCanDo(fixedW.slice(0, 3).map(([id]) => id));
+      if (wkC && !HT && navigator.onLine && !renderParent.tipBusy) { renderParent.tipBusy = true; (async () => { try {
+        const ids = Object.entries(local.mistakes || {}).filter(([id]) => qUnit(id).join(':') === `${wkC.b.id}:${wkC.c.unit.id}`).sort((x, z) => z[1].t - x[1].t).slice(0, 4), qs = await getQs(wkC.b.id, wkC.c.unit.id);
+        const r = await api('helptip', { subject: wkC.b.subject || wkC.b.title, chapter: shortTitle(wkC.c.unit.title), child: (local.name || '').trim(), lang: LANG, mistakes: ids.map(([id, m]) => { const q = qs.find((x) => x.id === id); return q ? { q: q.stem || '', said: m.ansText || '', answer: choiceType(q) ? (q.options || [])['ABCD'.indexOf(q.correct_option)] || '' : '' } : null; }).filter(Boolean) });
+        if (r && r.ask) { local.helpTip = { k: hkey, ask: r.ask, why: r.why || '' }; saveLocal(); const a = document.getElementById('pdpAsk'), y = document.getElementById('pdpWhy'); if (a) a.innerHTML = `<b>${PD('At dinner, ask:', '吃飯時問：')}</b> “${esc(r.ask)}”`; if (y && r.why) y.textContent = r.why; }
+      } catch (e) { /* tries again next visit */ } finally { renderParent.tipBusy = false; } })(); } }, 300);
+  }
   $app.innerHTML = `
   ${backTop({ name: 'progress' }, 'Progress')}
   <main class="pad stack g14 parentpage pd2" data-view="parent" data-raw style="flex:1">
+    ${devPC('parent')}
     <div class="pd2-top"><h1 class="pagetitle" style="margin:0">${PD(`${esc(name)}’s week`, `${esc(name)}的一星期`)}</h1><span class="muted">${gradeNow() ? esc(gradeName(gradeNow())) + ' · ' : ''}${new Date(wk + DAY).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' })} – ${new Date(t0).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' })}</span></div>
-    <div class="p3">${weekCard2}<div class="p3-cols"><div>${linkCard}${attCard}${workCard}${testsCard2}</div><div>${habitCard}${setCard}</div></div></div>
+    ${PRIP ? priBody : `<div class="p3">${weekCard2}<div class="p3-cols"><div>${linkCard}${attCard}${workCard}${testsCard2}</div><div>${habitCard}${setCard}</div></div></div>`}
   </main>`;
   document.getElementById('pdReport').onclick = () => reportDialog();
   { const sh = document.getElementById('wkShare'), cp = document.getElementById('wkCopy');
@@ -11873,6 +12204,8 @@ async function renderParent() {
   { const b = document.getElementById('pdBackup'); if (b) b.onclick = () => go({ name: 'settings', sec: 'backup' }); }
   { const b = document.getElementById('pdData'); if (b) b.onclick = () => go({ name: 'settings', sec: 'privacy' }); }
   { const b = document.getElementById('pdMarks'); if (b) b.onclick = async () => { await marksScreen(); go({ name: 'parent' }); }; }
+  $app.querySelectorAll('[data-pdbook]').forEach((b) => (b.onclick = () => go({ name: 'book', bookId: b.dataset.pdbook })));
+  devPCwire();
   { const getL = async (fresh, b) => { if (b) b.disabled = true;
       try { const r = await pilotPost({ step: 'link', code: local.code, device: local.device, fresh: !!fresh }); local.parentUrl = r.url; saveLocal(); pilotSync(true); toast(fresh ? PD('New link made. The old one no longer works.', '已製作新連結，舊連結已失效。') : PD('Your link is ready', '連結已準備好')); renderParent(); }
       catch (e) { if (b) b.disabled = false; toast(e.status === 0 || !navigator.onLine ? PD('You seem to be offline.', '你好像離線了。') : PD('Couldn’t make the link. Try again in a moment.', '暫時未能製作連結，請稍後再試。')); } };
@@ -15162,3 +15495,5 @@ if (DEV) {
   const add = () => document.body.appendChild(fab); if (document.body) add(); else addEventListener('DOMContentLoaded', add);
 }
 if (DEV) window.__pbPick = (t) => testPick(t);
+if (DEV) window.__pbMoment = (o) => moment(o);
+if (DEV) window.__pbAskTime = (...a) => askTime(...a);
