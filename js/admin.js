@@ -130,7 +130,7 @@ async function renderLibrary(note) {
   app.querySelectorAll('[data-review]').forEach((b) => (b.onclick = () => renderBank(cat.find((x) => x.id === b.dataset.review))));
   app.querySelectorAll('[data-starter]').forEach((b) => (b.onclick = async () => {
     const book = cat.find((x) => x.id === b.dataset.starter);
-    try { await startJob(book); } catch (e) { renderLibrary(); alert(`Couldn’t start writing questions: ${e.message}`); }
+    try { await startJob(book); } catch (e) { if (!e.cancelled) { renderLibrary(); alert(`Couldn’t start writing questions: ${e.message}`); } }
   }));
   // Families only see books switched on here (and PrepBuddy's starter books). Only for books you have the right to share.
   app.querySelectorAll('[data-fam]').forEach((b) => (b.onclick = () => whoDialog(cat.find((x) => x.id === b.dataset.fam))));
@@ -1026,7 +1026,7 @@ ${waiting ? '<button class="btn" id="okgo" disabled style="background:#1E7A50">A
     });
     showDel();
   }));
-  $('replaceall').onclick = () => { if (confirm(`Replace all ${total} questions in “${book.title}” with a fresh set made with the latest rules? Families lose the old ones at their next library check, and the new ones wait for your approval here.`)) startJob(book, { replace: true }).catch((e) => alert(`Couldn’t start writing questions: ${e.message}`)); };
+  $('replaceall').onclick = () => { if (confirm(`Replace all ${total} questions in “${book.title}” with a fresh set made with the latest rules? Families lose the old ones at their next library check, and the new ones wait for your approval here.`)) startJob(book, { replace: true }).catch((e) => { if (!e.cancelled) alert(`Couldn’t start writing questions: ${e.message}`); }); };
   $('delgo').onclick = async () => {
     if (!confirm(`Delete ${del.size} question${del.size === 1 ? '' : 's'} from “${book.title}”?`)) return;
     $('delgo').disabled = true; $('delgo').textContent = 'Deleting…';
@@ -1337,7 +1337,7 @@ async function renderDetails(existing, cat) {
       const pub = await publish(details, val('code'));
       if (wantStarter) {
         try { return await startJob(pub.entry, { pending: true }); }
-        catch (e2) { return renderLibrary(`Published “${details.title}” (code ${pub.code}), but the starter questions didn’t finish: ${e2.message}. Use “Add starter questions” to try again.`); }
+        catch (e2) { if (e2.cancelled) return renderLibrary(`Published “${details.title}” with book code ${pub.code}. Add questions any time from its Questions page.`); return renderLibrary(`Published “${details.title}” (code ${pub.code}), but the starter questions didn’t finish: ${e2.message}. Use “Add starter questions” to try again.`); }
       }
       renderLibrary(`Published “${details.title}” with book code ${pub.code}. It will appear in the library in about 1–2 minutes, while Vercel updates the site.`);
     } catch (err) { $('msg').innerHTML = `<div class="err">${esc(err.message)}</div>`; btn.disabled = false; btn.textContent = existing ? 'Save changes' : 'Publish to the library'; }
@@ -1408,15 +1408,37 @@ const okQ = (q) => q && (q.type === 'mcq' ? Array.isArray(q.options) && q.option
 const JOBS_KEY = 'pb.admin.jobs';
 const myJobs = () => { try { return JSON.parse(localStorage.getItem(JOBS_KEY) || '[]').filter((j) => Date.now() - j.t < 2 * 86400e3); } catch (e) { return []; } };
 const saveJobs = (l) => { try { localStorage.setItem(JOBS_KEY, JSON.stringify(l.slice(-10))); } catch (e) {} };
-async function startJob(book, { units = null, pending = true, replace = false } = {}) {
-  const { job } = await adminApi({ action: 'job_start', id: book.id, units: units ? [...units] : null, pending, replace });
+// "How many per chapter?" (18 Dec 2026): 1-4 rounds of the book's usual set, written at the same time on the server.
+function startJob(book, opts = {}) {
+  return new Promise((resolve, reject) => {
+    const us = (book.units || []).filter((u) => !opts.units || [...opts.units].includes(u.id));
+    const u0 = us[0] || {}, base = Math.min(8, Math.max(Array.isArray(u0.mix) && u0.mix.length >= 4 ? u0.mix.length : starterItems(book).length, 4));
+    let per = base;
+    setHash('#library');
+    const draw = () => {
+      const est = Math.max(0.01, 0.004 * per * us.length);
+      shell('library', `<header><h1>${opts.replace ? 'Replace all questions' : 'Write questions'}</h1><button class="btn ghost small" id="jqback">Back</button></header>
+      <div class="card"><h2>${esc(book.title)}</h2>
+        <p class="hint" style="margin:0 0 10px">${us.length} chapter${us.length === 1 ? '' : 's'}${opts.replace ? ' · the current questions are replaced' : ''}. How many questions per chapter?</p>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">${[1, 2, 3, 4].map((k) => `<button class="btn ${per === base * k ? '' : 'ghost'}" data-per="${base * k}" style="padding:14px 0;font-size:18px">${base * k}</button>`).join('')}</div>
+        <p class="hint" style="margin:10px 0">About ${per * us.length} questions in all · about 2–4 minutes · about US$${est.toFixed(2)}. Some don’t pass the check, so a few fewer usually arrive. They go to “To review” for you to approve.</p>
+        <button class="btn" id="jqgo" style="width:100%;padding:14px 0">Start writing</button></div>`);
+      $('jqback').onclick = () => { reject(Object.assign(new Error('cancelled'), { cancelled: true })); renderLibrary(); };
+      app.querySelectorAll('[data-per]').forEach((b) => (b.onclick = () => { per = Number(b.dataset.per); draw(); }));
+      $('jqgo').onclick = async (e) => { e.target.disabled = true; e.target.textContent = 'Starting…'; try { await runJob(book, { ...opts, per }); resolve(); } catch (err) { reject(err); } };
+    };
+    draw();
+  });
+}
+async function runJob(book, { units = null, pending = true, replace = false, per = 0 } = {}) {
+  const { job } = await adminApi({ action: 'job_start', id: book.id, units: units ? [...units] : null, pending, replace, per });
   saveJobs([...myJobs(), { job, id: book.id, title: book.title, t: Date.now() }]);
   renderJob(job);
 }
 const JOB_ICON = { waiting: '⏳', writing: '✍️', checking: '🔎', done: '✅', failed: '⚠️' };
 function jobLine(c) {
   const why = Object.entries(c.why || {}).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${n} ${k}`).join(', ');
-  const st = c.state === 'writing' ? `writing ${c.n} questions…` : c.state === 'checking' ? `checking ${c.n} questions…` : c.state === 'done' ? (c.wrote ? `${c.kept} of ${c.wrote} kept` : 'no questions came back') : c.state === 'failed' ? 'didn’t finish' : 'waiting…';
+  const st = c.state === 'writing' ? `writing and checking ${c.n} questions…` : c.state === 'checking' ? `checking ${c.n} questions…` : c.state === 'done' ? (c.wrote ? `${c.kept} of ${c.wrote} kept` : 'no questions came back') : c.state === 'failed' ? 'didn’t finish' : 'waiting…';
   return `<div class="row" style="align-items:flex-start"><div class="meta"><b>${JOB_ICON[c.state] || ''} ${esc(c.title)}</b><span>${esc(st)}${why ? ` · thrown away: ${esc(why)}` : ''}${(c.errs || []).length ? `<br>Error: ${esc(c.errs[0])}` : ''}</span></div></div>`;
 }
 function jobSummary(s) {
@@ -1570,7 +1592,7 @@ async function renderSupply(cat) {
   app.querySelectorAll('[data-rev]').forEach((x) => (x.onclick = () => renderBank(cat.find((b) => b.id === x.dataset.rev))));
   app.querySelectorAll('[data-more]').forEach((x) => (x.onclick = async () => {
     const [id, us] = x.dataset.more.split('|'), book = cat.find((b) => b.id === id), ids = new Set(us.split(','));
-    try { await startJob(book, { units: ids }); } catch (e) { renderLibrary(); alert(`Couldn’t start writing questions: ${e.message}`); }
+    try { await startJob(book, { units: ids }); } catch (e) { if (!e.cancelled) { renderLibrary(); alert(`Couldn’t start writing questions: ${e.message}`); } }
   }));
 }
 async function starterFor(book, replace = false, only = null, pending = true) {

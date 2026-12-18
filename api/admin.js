@@ -6,7 +6,7 @@
 // actions:
 //   { action: 'ref_list' | 'ref_get' | 'ref_read' | 'ref_profile' | 'ref_save' | 'ref_remove' }  the private reference shelf (lib/refs.js)
 //   { action: 'check' }                                  -> { ok, github }
-//   { action: 'job_start', id, units?, pending?, replace? } -> { job }   writes + checks questions on the server (18 Dec 2026)
+//   { action: 'job_start', id, units?, pending?, replace?, per? } -> { job }  per = questions per chapter (rounds of the book's usual set, up to 4)   writes + checks questions on the server (18 Dec 2026)
 //   { action: 'job_status', job }                        -> progress per chapter; adds the questions to the bank once all are done
 //   { action: 'blob', content (base64) }                 -> { sha }      one file at a time (keeps requests small)
 //   { action: 'publish', entry, files: [{ path, sha }] } -> { ok, commit } adds/replaces the book in library/catalog.json
@@ -89,14 +89,17 @@ const VARIETY = { finance: [
 ] };
 // This run's 8 question types: the chapter's own types and the variety list, least-used first; a type that already
 // has 2 questions in the chapter is used only when nothing else is left.
-function pickItems(book, unit, have) {
+function pickItems(book, unit, have, rounds = 1) {
   const own = Array.isArray(unit.mix) && unit.mix.length >= 4 ? unit.mix : starterItems(book);
   const pool = [...own, ...(VARIETY[book.kind] || [])];
   const used = {}; for (const q of have) { const f = q.format || ''; used[f] = (used[f] || 0) + 1; }
   const n = (it) => (it.format ? used[it.format] || 0 : 0);
   const ranked = pool.map((it, i) => ({ it, i, c: n(it) })).sort((a, b) => (a.c >= 2) - (b.c >= 2) || a.c - b.c || a.i - b.i);
-  return ranked.slice(0, Math.min(8, Math.max(own.length, 4))).map((x) => x.it);
+  const size = Math.min(8, Math.max(own.length, 4));
+  // several rounds (18 Dec 2026: "how many per chapter"): each round takes the next types down the list, so rounds differ
+  return Array.from({ length: Math.max(1, Math.min(4, rounds)) }, (_, r) => Array.from({ length: size }, (_, k) => ranked[(r * size + k) % ranked.length].it));
 }
+const roundSize = (book, unit) => Math.min(8, Math.max(Array.isArray(unit.mix) && unit.mix.length >= 4 ? unit.mix.length : starterItems(book).length, 4));
 // "Tasks already covered" for Buddy and the checker: the question types used so far, with how many of each.
 function takenList(have) {
   const c = {}; for (const q of have) { const f = q.format || String(q.stem || '').slice(0, 100); c[f] = (c[f] || 0) + 1; }
@@ -119,7 +122,7 @@ async function ghFile(path) {
 async function ghJson(path, dflt) { try { return JSON.parse(await ghFile(path)); } catch (e) { if (/GitHub 404/.test(e.message)) return dflt; throw e; } }
 const jobPath = (job, f) => `jobs/${pilot.safe(job)}/${f}.json`;
 
-async function jobChapter(job, book, unit, have) {
+async function jobChapter(job, book, unit, have, rounds = 1) {
   const save = (st) => pilot.writeFile(jobPath(job, unit.id), { id: unit.id, title: unit.title, t: Date.now(), ...st }, `Job ${job}: ${unit.id} ${st.state}`).catch(() => {});
   const use = newUse(), why = {}, errs = [];
   const W = (p) => { const k = String((p || [])[0] || 'other').replace(/^checker chose.*/, 'checker got a different answer').replace(/^checker notes:.*/, 'other'); why[k] = (why[k] || 0) + 1; };
@@ -129,27 +132,35 @@ async function jobChapter(job, book, unit, have) {
     text = text.slice(0, 80000);
     if (text.length < 300) return save({ state: 'done', kept: [], wrote: 0, why: { 'no chapter text': 1 }, use });
     const G = require('./generate').run, V = require('./verify').run;
-    const items = pickItems(book, unit, have), taken = takenList(have);
+    const sets = pickItems(book, unit, have, rounds), taken = takenList(have);
     const base = { title: unit.title, text, kind: book.kind, bookLevel: book.level || '', lang: book.lang || 'en', avoid: have.map((q) => q.stem || '').slice(-30), taken };
     // a reply with no usable questions counts as a failure (so it is retried), and says why
     const write = async (its) => { const u = newUse(); try { const r = await G({ ...base, items: its }, u); const qs = r.questions || [];
       if (!qs.length) { const sh = r.short || {}; throw new Error(`Buddy wrote no usable questions (${sh.wrote || 0} written, reply ended: ${sh.stop || u.stop || 'unknown'})`); }
       if (r.short) errs.push(`asked for ${r.short.asked}, ${r.short.usable} usable (reply ended: ${r.short.stop || 'unknown'})`);
       return qs; } finally { add(u); } };
-    await save({ state: 'writing', n: items.length });
-    let got = null;
-    try { got = await write(items); } catch (e) { errs.push(String(e.message).slice(0, 200)); }
-    if (!got && items.length > 4) {
-      const halves = await Promise.all([items.slice(0, 4), items.slice(4)].map((h) => write(h).catch((e) => { errs.push(String(e.message).slice(0, 200)); return null; })));
-      if (halves.some(Boolean)) got = halves.flatMap((h) => h || []);
-    } else if (!got) { try { got = await write(items); } catch (e) { errs.push(String(e.message).slice(0, 200)); } }
-    if (!got) return save({ state: 'failed', kept: [], wrote: 0, why: { 'request failed': 1 }, errs, use });
-    const qs = got.filter((q) => { const ok = !q.figure && okQ(q); if (!ok) W(['badly formed']); return ok; });
-    await save({ state: 'checking', n: qs.length });
-    let res = null;
-    if (qs.length) { const u = newUse(); try { res = (await V({ title: unit.title, text, questions: qs, bookLevel: book.level || '', existing: have.map((q) => String(q.stem || '').replace(/\s+/g, ' ').slice(0, 220)).slice(-40) }, u)).results; } catch (e) { errs.push(String(e.message).slice(0, 200)); } finally { add(u); } }
+    const existing = have.map((q) => String(q.stem || '').replace(/\s+/g, ' ').slice(0, 220)).slice(-40);
+    // one round: write (if all at once fails, two halves), then check the round in one batch
+    const round = async (items) => {
+      let got = null;
+      try { got = await write(items); } catch (e) { errs.push(String(e.message).slice(0, 200)); }
+      if (!got && items.length > 4) {
+        const halves = await Promise.all([items.slice(0, 4), items.slice(4)].map((h) => write(h).catch((e) => { errs.push(String(e.message).slice(0, 200)); return null; })));
+        if (halves.some(Boolean)) got = halves.flatMap((h) => h || []);
+      } else if (!got) { try { got = await write(items); } catch (e) { errs.push(String(e.message).slice(0, 200)); } }
+      if (!got) { W(['request failed']); return { qs: [], res: [] }; }
+      const qs = got.filter((q) => { const ok = !q.figure && okQ(q); if (!ok) W(['badly formed']); return ok; });
+      let res = null;
+      if (qs.length) { const u = newUse(); try { res = (await V({ title: unit.title, text, questions: qs, bookLevel: book.level || '', existing }, u)).results; } catch (e) { errs.push(String(e.message).slice(0, 200)); } finally { add(u); } }
+      return { qs, res: res || qs.map(() => ({ passed: false, problems: ['check failed'] })) };
+    };
+    const n = sets.reduce((a, x) => a + x.length, 0);
+    await save({ state: 'writing', n });
+    const outs = await Promise.all(sets.map(round)); // all rounds at the same time
+    const qs = outs.flatMap((o) => o.qs);
+    if (!qs.length && outs.every((o) => !o.qs.length) && errs.length) return save({ state: 'failed', kept: [], wrote: 0, why, errs, use });
     const kept = [];
-    (res || qs.map(() => ({ passed: false, problems: ['check failed'] }))).forEach((v, k) => { if (v && v.passed) kept.push({ ...qs[k], ...(v.level ? { level: v.level } : {}) }); else W(v && v.problems); });
+    outs.forEach((o) => o.res.forEach((v, k) => { if (v && v.passed) kept.push({ ...o.qs[k], ...(v.level ? { level: v.level } : {}) }); else W(v && v.problems); }));
     return save({ state: 'done', kept, wrote: qs.length, why, errs, use });
   } catch (e) { return save({ state: 'failed', kept: [], wrote: 0, why: { 'request failed': 1 }, errs: [...errs, String(e.message).slice(0, 200)], use }); }
 }
@@ -207,10 +218,10 @@ async function jobStart(body) {
   const units = (book.units || []).filter((u) => !only || only.has(u.id)).slice(0, 12);
   if (!units.length) throw err(400, 'No chapters chosen.');
   const job = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
-  const meta = { job, id: book.id, title: book.title, t0: Date.now(), pending: body.pending !== false, replace: !!body.replace, units: units.map((u) => ({ id: u.id, title: u.title })) };
+  const meta = { job, id: book.id, title: book.title, t0: Date.now(), per: Number(body.per) || 0, pending: body.pending !== false, replace: !!body.replace, units: units.map((u) => ({ id: u.id, title: u.title })) };
   await pilot.writeFile(jobPath(job, 'job'), meta, `Job ${job}: ${book.id}`);
   const bank = await ghJson(`library/${book.id}/questions.json`, {});
-  const work = Promise.all(units.map((u) => jobChapter(job, book, u, body.replace ? [] : (bank[u.id] || []))))
+  const work = Promise.all(units.map((u) => jobChapter(job, book, u, body.replace ? [] : (bank[u.id] || []), Math.max(1, Math.min(4, Math.round((Number(body.per) || 0) / roundSize(book, u)) || 1)))))
     .then(() => jobStatus(job)).catch(() => {}); // merge as soon as everything is done
   if (!later(work)) await work; // without waitUntil (local), finish before replying
   return { job };
