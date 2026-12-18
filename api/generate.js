@@ -34,7 +34,7 @@ const run = async (body, usage) => {
   // 18 Dec 2026 (Philip): "put in order" only for primary (ordering numbers, fractions, story events). For older students and
   // adults it tests memory of a sequence, not understanding: it becomes one multiple-choice question about the sequence instead.
   const primary = /^P[1-6]$/.test(g);
-  if (!primary) for (let i = 0; i < items.length; i++) if (items[i].type === 'order') items[i] = { type: 'mcq', level: Math.max(2, Number(items[i].level) || 2),
+  if (!primary) for (let i = 0; i < items.length; i++) if (items[i].type === 'order') items[i] = { skill: items[i].skill, type: 'mcq', level: Math.max(2, Number(items[i].level) || 2),
     format: 'One multiple-choice question about a sequence the section describes: WHEN something happens, or WHAT happens next and what it means (not a full put-in-order list)' };
   const primaryEn = body.kind === 'language' && (body.lang || 'en') === 'en' ? primaryEnRules(bd) : '';
   const SIZE = { p12: { structured: '2 short parts totalling 2-3 marks', short: '1 mark' }, p34: { structured: '2-3 short parts totalling 3-5 marks', short: '1-2 marks' },
@@ -42,6 +42,7 @@ const run = async (body, usage) => {
   const wanted = items.map((it, i) =>
     `${i + 1}. A level ${it.level} ${TYPES[it.type]} ${it.figure && figures.length && it.type !== 'graph' ? 'FIGURE ' : ''}question. Level ${it.level} means: ${levelText(it.level, body.learner || (g ? { grade: g } : null)) || LEVELS[it.level]}` +
     (it.format ? ` Follow this format (shape only; all content must be new): ${String(it.format).slice(0, 160)}.` : '') +
+    (it.skill && it.skill.name ? ` It must test this skill: "${String(it.skill.name).slice(0, 60)}": ${String(it.skill.detail || '').slice(0, 240)}` : '') +
     (DRAW[it.diagram] && it.type !== 'graph' ? ` It needs a picture: give ${DRAW[it.diagram]} in "diagram".` : '') +
     (it.type === 'structured' ? ` Give a short scenario or data in the stem, then ${SIZE.structured}.` : '') +
     (it.type === 'short' ? ` One part, ${SIZE.short}.` : '') +
@@ -161,7 +162,7 @@ const run = async (body, usage) => {
       figure: items[i].figure && type !== 'graph' && q.figure && Number(q.figure.image) >= 1 && Number(q.figure.image) <= figures.length ? q.figure : undefined,
     };
   });
-  const kept = questions.filter(Boolean);
+  const kept = questions.map((q, i) => (q && items[i] && items[i].skill && items[i].skill.id ? { ...q, skill: String(items[i].skill.id) } : q)).filter(Boolean); // 18 Dec 2026: the skill it was written for
   // 18 Dec 2026: say why when fewer came back than asked for (the admin's job report shows it)
   return { questions: kept, ...(kept.length < items.length ? { short: { asked: items.length, wrote: (out.questions || []).length, usable: kept.length, stop: usage && usage.stop } } : {}) };
 };
