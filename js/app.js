@@ -4790,6 +4790,18 @@ async function renderHome() {
   const nextM = MIL.find((m) => m > streak) || streak + 100, prevM = [...MIL].reverse().find((m) => m <= streak) || 0;
   const medal = `<svg class="medal" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h4l2 5-3 2zM17 2h-4l-2 5 3 2z" fill="#6E8BE0"/><circle cx="12" cy="15" r="7" fill="#FFC531" stroke="#E09B00" stroke-width="1.5"/><path d="M12 11.5l1.1 2.2 2.4.3-1.8 1.7.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.7 2.4-.3z" fill="#FFF6D6"/></svg>`;
   const nextHTML = `<span class="sk-next">${medal}<span>${Z(`${nextM - streak} more day${nextM - streak === 1 ? '' : 's'} to your ${nextM}-day badge`, `再 ${nextM - streak} 日得到 ${nextM} 日徽章`)}</span><span class="bar"><i style="width:${Math.round(((streak - prevM) / (nextM - prevM)) * 100)}%"></i></span></span>`;
+  // 18 Dec 2026 (Philip): streak milestones earn bonus stars for the Star shop, every time a streak reaches them (like
+  // Duolingo's milestone rewards). The first 3- and 7-day badges already give the same stars, so they aren't added twice.
+  const SK_LAD = { 3: 5, 7: 10, 14: 20, 30: 40, 50: 60, 100: 100, 200: 150, 365: 250 };
+  let skBonus = 0;
+  if (doneToday && SK_LAD[streak] && starsOn()) {
+    const key = `${t0 - (streak - 1) * DAY}:${streak}`, aw = local.skAw || (local.skAw = {});
+    if (!aw[key]) { aw[key] = Date.now(); const keys = Object.keys(aw); if (keys.length > 30) delete aw[keys[0]];
+      const viaBadge = (starState().log || []).some((e) => e.why === `badge:streak${streak}` && e.t >= t0);
+      skBonus = viaBadge ? SK_LAD[streak] : addStars(SK_LAD[streak], `streak:${streak}`, false); saveLocal(); }
+    else if (aw[key] >= t0) skBonus = SK_LAD[streak]; }
+  const skNext = Object.keys(SK_LAD).map(Number).find((m) => m > streak), skPrev = [0, ...Object.keys(SK_LAD).map(Number)].filter((m) => m <= streak).pop();
+  const skNextHTML = starsOn() && skNext ? `<span class="sk-gift"><span aria-hidden="true">🎁</span><span><b>${Z(`${skNext - streak} more day${skNext - streak === 1 ? '' : 's'} → ⭐ +${SK_LAD[skNext]}`, `再 ${skNext - streak} 日 → ⭐ +${SK_LAD[skNext]}`)}</b><small>${Z(`at ${skNext} days in a row`, `連續 ${skNext} 日時`)}</small><i class="sk-gbar"><i style="width:${Math.round(100 * (streak - skPrev) / (skNext - skPrev))}%"></i></i></span></span>` : '';
   const label = streak ? Z(`day streak`, '日連續') : Z('Start a streak today', '今天開始連續練習');
   // the streak lives in a small flame chip beside the stars (the old week strip took a whole card)
   const skChip = `<button class="firechip ${lit ? 'lit' : 'off'} ${risk ? 'risk' : ''}" id="streakGo" aria-label="${streak ? Z(`${streak}-day streak${lit ? ', practised today' : ''}`, `連續 ${streak} 日${lit ? '，今天已練習' : ''}`) : Z('No streak yet: practise today to start one', '還沒有連續紀錄：今天練習就開始')}"><span class="sk-flame sk-t${lit ? tier : 0} ${lit ? 'lit' : ''}">${flameSVG(lit)}</span><b>${streak}</b></button>`;
@@ -4800,9 +4812,9 @@ async function renderHome() {
     const nt = !n ? 1 : n < 3 ? 1 : n < 7 ? 2 : n < 14 ? 3 : n < 30 ? 4 : 5;
     const box = document.createElement('div'); box.className = 'skc-wrap'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
     const msg = n === 1 ? Z('Your streak has started! Practise tomorrow to keep it going.', '你的連續紀錄開始了！明天再練習，繼續保持。')
-      : MIL.includes(n) ? Z(`You reached ${n} days in a row. That earns a badge!`, `你已連續 ${n} 日，得到一個徽章！`) : Z(`${n} days in a row. Come back tomorrow for day ${n + 1}!`, `已連續 ${n} 日。明天回來挑戰第 ${n + 1} 日！`);
+      : skBonus ? Z(`You reached ${n} days in a row. That earns a reward!`, `你已連續 ${n} 日，得到獎勵！`) : MIL.includes(n) ? Z(`You reached ${n} days in a row. That earns a badge!`, `你已連續 ${n} 日，得到一個徽章！`) : Z(`${n} days in a row. Come back tomorrow for day ${n + 1}!`, `已連續 ${n} 日。明天回來挑戰第 ${n + 1} 日！`);
     const sparks = Array.from({ length: 14 }, (_, i) => `<i class="spark" style="--dx:${Math.round(Math.cos(i * 0.45) * 130)}px;--dy:${Math.round(Math.sin(i * 0.45) * 110 - 30)}px;left:50%;top:110px"></i>`).join('');
-    box.innerHTML = `<div class="skc sk-t${nt}" style="position:relative">${sparks}<span class="big sk-flame lit sk-t${nt}">${flameSVG(true).replace(/skg1/g, 'skbig')}${embs(nt)}</span><span class="num" id="skcN">${Math.max(0, n - 1)}</span><span class="lab">${Z('day streak!', '日連續！')}</span><p>${msg}</p>${weekHTML()}${n < nextM ? nextHTML : ''}<button class="btn" id="skcOk">${Z('Keep it up!', '繼續加油！')}</button></div>`;
+    box.innerHTML = `<div class="skc sk-t${nt}" style="position:relative">${sparks}<span class="big sk-flame lit sk-t${nt}">${flameSVG(true).replace(/skg1/g, 'skbig')}${embs(nt)}</span><span class="num" id="skcN">${Math.max(0, n - 1)}</span><span class="lab">${Z('day streak!', '日連續！')}</span><p>${msg}</p>${skBonus ? `<span class="sk-bonus">⭐ ${Z(`+${skBonus} bonus stars`, `+${skBonus} 粒獎勵星星`)}</span><small class="sk-bsub">${Z(`For ${n} days in a row. Spend them in the Star shop 🎁`, `連續 ${n} 日的獎勵，可以在星星商店換禮物 🎁`)}</small>` : ''}${weekHTML()}${skNextHTML || (n < nextM ? nextHTML : '')}<button class="btn" id="skcOk">${skBonus ? Z('Claim my stars ⭐', '收下星星 ⭐') : Z('Keep it up!', '繼續加油！')}</button></div>`;
     document.body.appendChild(box);
     setTimeout(() => { const el = box.querySelector('#skcN'); if (el) el.textContent = n; el && el.animate && el.animate([{ transform: 'scale(1.35)' }, { transform: 'scale(1)' }], { duration: 400, easing: 'cubic-bezier(.3,1.6,.5,1)' }); }, 650);
     const close = () => box.remove(); box.querySelector('#skcOk').onclick = close; box.onclick = (e) => { if (e.target === box) close(); };
@@ -4815,7 +4827,7 @@ async function renderHome() {
     sfx('win');
     box.innerHTML = `<div class="skc ms-party" style="position:relative">${conf}<span class="ms-pbud">${buddySVG('done', 96)}</span><b class="ms-ph">${Z('Plan done!', '計劃完成！')}</b>
       <span class="ms-ps">${(() => { const nn = planWin ? planSteps.length : steps.length; return Z(`All ${nn} steps done today.`, `今天 ${nn} 項全部完成。`); })()}</span>
-      <div class="ms-pchips">${got ? `<span class="ms-pc star">${mi('star')} ${Z(`+${got} bonus stars`, `+${got} 粒獎勵星星`)}</span>` : ''}<span class="ms-pc fire">${mi('fire')} ${streak > 1 ? Z(`${streak}-day streak safe`, `連續 ${streak} 日，保住了`) : Z('Streak safe for today', '今天的連續紀錄保住了')}</span></div>
+      <div class="ms-pchips">${got ? `<span class="ms-pc star">${mi('star')} ${Z(`+${got} bonus stars`, `+${got} 粒獎勵星星`)}</span>` : ''}${skBonus ? `<span class="ms-pc star">🔥 ${Z(`+${skBonus} stars for ${streak} days in a row`, `連續 ${streak} 日 +${skBonus} 粒星星`)}</span>` : ''}<span class="ms-pc fire">${mi('fire')} ${streak > 1 ? Z(`${streak}-day streak safe`, `連續 ${streak} 日，保住了`) : Z('Streak safe for today', '今天的連續紀錄保住了')}</span></div>
       <button class="btn" id="msOk">${Z('Brilliant!', '太好了！')}</button>${extra ? `<button class="linkbtn" id="msMore2">${esc(extra.label)} ›</button>` : ''}</div>`;
     document.body.appendChild(box);
     const close = () => { box.remove(); renderHome(); };
@@ -5203,6 +5215,8 @@ ${nxt}
     topHTML = `<section class="tq-top${tqJust.size ? ' cheer' : ''}${hint ? ' hint' : ''}" id="tdStreak" aria-label="${Z('Buddy and your streak', 'Buddy 和連續紀錄')}"><button class="tq-x" data-popx aria-label="${Z('Close', '關閉')}">✕</button>
       <div class="tq-tm"><span class="tq-bud" aria-hidden="true">${buddySVG(allDone ? 'done' : 'happy', 46)}</span><div><small>${esc(sub)}</small><b data-raw>${esc(budLine)}</b></div></div>
       <div class="tqm-wk">${wk.map((d, i) => `<span class="${d.on ? 'on' : ''}${d.today ? ' now' : ''}"><i>${!kid ? '' : d.on ? mi('fire', 14) : d.today ? mi('star', 14) : ''}</i><small>${DN[i]}</small></span>`).join('')}</div>
+      ${skBonus ? `<div class="sk-cardbonus"><span class="sk-bonus">⭐ ${Z(`+${skBonus} bonus stars`, `+${skBonus} 粒獎勵星星`)}</span><small class="sk-bsub">${Z(`For ${streak} days in a row. Spend them in the Star shop 🎁`, `連續 ${streak} 日的獎勵，可以在星星商店換禮物 🎁`)}</small></div>` : ''}
+      ${skNextHTML}
       <button class="btn tq-popgo" data-popx>${Z('Let’s go', '開始吧')}</button></section>`;
     topHTML = `<div class="tq-pop${popShow ? ' show' : ''}" id="tdPop" role="dialog" aria-modal="true" aria-label="${Z('Your streak', '連續紀錄')}">${topHTML}</div>`;
   }
