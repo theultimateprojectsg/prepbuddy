@@ -209,7 +209,7 @@ async function jobChapter(job, book, unit, have, rounds = 1, mix = null, skills 
         if (halves.some(Boolean)) got = halves.flatMap((h) => h || []);
       } else if (!got) { try { got = await write(items); } catch (e) { errs.push(String(e.message).slice(0, 200)); } }
       if (!got) { W(['request failed']); return { qs: [], res: [] }; }
-      const qs = got.filter((q) => { const ok = !q.figure && okQ(q); if (!ok) W(['badly formed']); else if (bk && CC.copied(CC.qText(q), bk)) { W(["copied the book's wording"]); return false; } else if (ignoresTable(q, layouts)) { W(["didn't use the book's table layout"]); return false; } return ok; });
+      const qs = got.map((q) => (q ? toTable(q, layouts) : q)).filter((q) => { const ok = !q.figure && okQ(q); if (!ok) W(['badly formed']); else if (bk && CC.copied(CC.qText(q), bk)) { W(["copied the book's wording"]); return false; } else if (ignoresTable(q, layouts)) { W(["didn't use the book's table layout"]); return false; } return ok; });
       let res = null;
       if (qs.length) { const u = newUse(); try { res = (await V({ title: unit.title, text, questions: qs, bookLevel: book.level || '', existing }, u)).results; } catch (e) { errs.push(String(e.message).slice(0, 200)); } finally { add(u); } }
       return { qs, res: res || qs.map(() => ({ passed: false, problems: ['check failed'] })) };
@@ -431,6 +431,19 @@ const STYLE_FILE = (id) => `library/${id}/style.json`;
 const approvedStyle = (m) => (m && !m.pending && Array.isArray(m.rules) && m.rules.length ? m.rules : null);
 const approvedLayouts = (m) => (m && !m.pending && Array.isArray(m.layouts) && m.layouts.length ? m.layouts : null);
 const cleanLayouts = (l) => (Array.isArray(l) ? l : []).filter((x) => x && x.name && x.example).slice(0, 8).map((x) => ({ name: String(x.name).slice(0, 60), use: String(x.use || '').slice(0, 160), example: String(x.example).slice(0, 1500) }));
+// 19 Dec 2026: a question that lists 3+ "label: value" lines where the book uses a table is turned INTO the book's table
+// (same header row), instead of being thrown away.
+function toTable(q, layouts) {
+  const L = layouts && layouts.find((x) => /\|/.test(x.example)); if (!L || /\|.*\|/.test(String(q.stem || ''))) return q;
+  const head = String(L.example).split('\n').find((l) => /^\s*\|.*\|\s*$/.test(l)), cols = head ? head.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim()) : [];
+  const hdr = cols.length === 2 ? cols : ['Item', 'Terms'];
+  const lines = String(q.stem || '').split('\n'), out = []; let run = [];
+  const kv = (l) => l.match(/^\s*[-•*]?\s*([A-Za-z][^:\n|]{1,60}?):\s+(\S.*)$/);
+  const flush = () => { if (run.length >= 3) { if (out.length && out[out.length - 1].trim()) out.push(''); out.push(`| ${hdr[0]} | ${hdr[1]} |`, '|---|---|', ...run.map((m) => `| ${m[1].trim()} | ${m[2].trim().replace(/\|/g, '/')} |`), ''); } else out.push(...run.map((m) => m[0])); run = []; };
+  for (const l of lines) { const m = kv(l); if (m) run.push(m); else { flush(); out.push(l); } }
+  flush();
+  return { ...q, stem: out.join('\n').replace(/\n{3,}/g, '\n\n').trim() };
+}
 // A book that sets terms out in a table: a question listing 3+ "label: value" lines instead of a table ignored the layout
 const ignoresTable = (q, layouts) => !!(layouts && layouts.some((x) => /\|/.test(x.example)) && !/\|.*\|/.test(String(q.stem || '')) && (String(q.stem || '').match(/^\s*[-•*]?\s*[A-Za-z][^:\n|]{2,40}:\s*\S/gm) || []).length >= 3);
 async function saveBank(id, bank, message) {
@@ -473,7 +486,7 @@ async function qRewrite(body) {
       const r = await T.run({ title: unit.title, text, kind: book.kind, bookLevel: book.level || '', lang: book.lang || 'en', ownWords: own, style, layouts,
         items: [{ type, level, ...(q.format ? { format: q.format } : {}), ...(skill ? { skill: { id: skill.id, name: skill.name, detail: skill.detail } } : {}) }],
         avoid: list.filter((y) => y !== q).map(gist).slice(-200), rewrite: { old: qFull(q), reasons, note: [note, ...last].filter(Boolean).join(' Also fix: ') } }, u);
-      const nq = (r.questions || [])[0];
+      const nq0 = (r.questions || [])[0], nq = nq0 ? toTable(nq0, layouts) : nq0;
       if (!nq || nq.figure || !okQ(nq)) { last = ['the question came back incomplete']; continue; }
       if (bk && CC.copied(CC.qText(nq), bk)) { last = ['it repeated the book word for word']; continue; }
       if (ignoresTable(nq, layouts)) { last = ['it listed the terms instead of using the book\'s table']; continue; }

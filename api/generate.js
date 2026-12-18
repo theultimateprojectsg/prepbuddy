@@ -89,7 +89,7 @@ const run = async (body, usage) => {
     sectionBlock: sectionBlock(body.title, body.text),
     instruction,
     toolName: 'save_questions',
-    maxTokens: Math.min(16000, 2000 * items.length + 2000),
+    maxTokens: Math.min(30000, 3500 * items.length + 2000), // 19 Dec 2026: tables + fuller explanations need more room (replies were cut off)
     usage,
     images: items.some((it) => it.figure) ? figures : [],
   });
