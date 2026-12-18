@@ -530,6 +530,7 @@
     "startPage": 50,
     "endPage": 54
    }
-  ]
+  ],
+  "families": true
  }
 ]
