@@ -22,7 +22,7 @@ const run = async (body, usage) => {
   const regionText = regions.some((rs) => rs.length)
     ? '\n\nDetected picture regions ([left, top, right, bottom] fractions):\n' + regions.map((rs, i) => rs.length ? `Image ${i + 1}: ${rs.map((r, k) => `R${k + 1} [${r.join(', ')}]`).join('; ')}` : '').filter(Boolean).join('\n')
     : '';
-  const avoid = (Array.isArray(body.avoid) ? body.avoid : []).slice(-40).map((s) => String(s).slice(0, 200));
+  const avoid = (Array.isArray(body.avoid) ? body.avoid : []).slice(-200).map((s) => String(s).slice(0, 260)); // the chapter's whole history (18 Dec 2026)
   const taken = (Array.isArray(body.taken) ? body.taken : []).slice(0, 30).map((s) => String(s).slice(0, 220));
 
   // How big written questions are depends on the student's grade (when a parent has set it).

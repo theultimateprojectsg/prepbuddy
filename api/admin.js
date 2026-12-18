@@ -100,6 +100,10 @@ function pickItems(book, unit, have, rounds = 1) {
   return Array.from({ length: Math.max(1, Math.min(4, rounds)) }, (_, r) => Array.from({ length: size }, (_, k) => ranked[(r * size + k) % ranked.length].it));
 }
 const roundSize = (book, unit) => Math.min(8, Math.max(Array.isArray(unit.mix) && unit.mix.length >= 4 ? unit.mix.length : starterItems(book).length, 4));
+// 18 Dec 2026: the WHOLE chapter's history, one short line per question: the end of the stem (where the actual question
+// usually is, after the set-up) and the parts asked, so Buddy and the checker can see every task already used.
+const gist = (q) => { const st = String(q.stem || '').replace(/\s+/g, ' ').trim(), ps = (q.parts || []).map((p) => String(p.prompt || '').replace(/\s+/g, ' ').slice(0, 70)).filter(Boolean).slice(0, 3).join(' / ');
+  return ((st.length > 120 ? '…' + st.slice(-120) : st) + (ps ? ` [${ps}]` : '')).slice(0, 260); };
 // "Tasks already covered" for Buddy and the checker: the question types used so far, with how many of each.
 function takenList(have) {
   const c = {}; for (const q of have) { const f = q.format || String(q.stem || '').slice(0, 100); c[f] = (c[f] || 0) + 1; }
@@ -133,13 +137,13 @@ async function jobChapter(job, book, unit, have, rounds = 1) {
     if (text.length < 300) return save({ state: 'done', kept: [], wrote: 0, why: { 'no chapter text': 1 }, use });
     const G = require('./generate').run, V = require('./verify').run;
     const sets = pickItems(book, unit, have, rounds), taken = takenList(have);
-    const base = { title: unit.title, text, kind: book.kind, bookLevel: book.level || '', lang: book.lang || 'en', avoid: have.map((q) => q.stem || '').slice(-30), taken };
+    const base = { title: unit.title, text, kind: book.kind, bookLevel: book.level || '', lang: book.lang || 'en', avoid: have.map(gist).slice(-200), taken };
     // a reply with no usable questions counts as a failure (so it is retried), and says why
     const write = async (its) => { const u = newUse(); try { const r = await G({ ...base, items: its }, u); const qs = r.questions || [];
       if (!qs.length) { const sh = r.short || {}; throw new Error(`Buddy wrote no usable questions (${sh.wrote || 0} written, reply ended: ${sh.stop || u.stop || 'unknown'})`); }
       if (r.short) errs.push(`asked for ${r.short.asked}, ${r.short.usable} usable (reply ended: ${r.short.stop || 'unknown'})`);
       return qs; } finally { add(u); } };
-    const existing = have.map((q) => String(q.stem || '').replace(/\s+/g, ' ').slice(0, 220)).slice(-40);
+    const existing = have.map(gist).slice(-200);
     // one round: write (if all at once fails, two halves), then check the round in one batch
     const round = async (items) => {
       let got = null;
