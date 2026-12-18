@@ -1313,7 +1313,7 @@ async function stepPreview(book, c, step, testId = null) {
         ${step.kind === 'learn' && !(local.learned || {})[`${book.id}:${c.unit.id}`] && !(local.lessonSkip || {})[`${book.id}:${c.unit.id}`] /* 15 Dec 2026 (Alicia): skipped once and then a weak set: no second skip */ ? `<button class="btn ghost un3-skip" id="unSkip">${PT('Skip: I understood it in class', '略過：上課時已明白')}</button>` : ''}
       </div></div>`;
     // 16 Dec 2026 (Alicia): where this step sits on the chapter's path (the finish card's path)
-    chapterPathHTML(book, c.unit.id, true).then((h) => { const el = box.querySelector('.un3-path'); if (el) el.innerHTML = h; }).catch(() => {});
+    chapterPathHTML(book, c.unit.id, true, step.kind === 'mistakes' ? (step.n || n || 1) : 0).then((h) => { const el = box.querySelector('.un3-path'); if (el) el.innerHTML = h; }).catch(() => {});
     document.body.appendChild(box); fitUpNext(box);
     // a lesson not written yet: Buddy starts on it now, and its steps fill "What we'll cover" when ready (Start opens it sooner too)
     if (step.kind === 'learn' && !lessonHeads.length) getLesson(book, c.unit).then((l) => { const ol = box.querySelector('#unCover'); if (ol && l && l.steps) ol.innerHTML = coverSteps(l.steps, known.readFirst).map((x) => `<li data-raw><div>${coverHTML(x)}</div></li>`).join(''); const tm = box.querySelector('#unTime'); if (tm) tm.innerHTML = `${mi('clock')} ${lessonMins(l.steps.length)} min`; })
@@ -7325,7 +7325,7 @@ function homeMoments(due) {
 // Waits for any other pop-up (stars, streak, wins) to close first, so they never stack.
 // 15 Dec 2026 (Alicia: "after a set I can't tell what's coming, so another practice set feels like a repeat"): where the
 // chapter is on its path (lesson → 3 practice sets → 3 chapter tests → mock exams) and what unlocks the next stage
-async function chapterPathHTML(book, unitId, slim = false) { try { // slim: the pop-up version (16 Dec 2026, Alicia: keep pop-ups from growing)
+async function chapterPathHTML(book, unitId, slim = false, fixing = 0) { try { // fixing (18 Dec 2026, Philip): the pop-up is for fixing N mistakes, so that's where the path says you are // slim: the pop-up version (16 Dec 2026, Alicia: keep pop-ups from growing)
   const Z = (en, zh) => (LANG === 'zh' ? zh : en), m = await bookMastery(book), c = m.chapters.find((x) => x.unit.id === unitId); if (!c) return '';
   const key = `${book.id}:${unitId}`, lessonOk = !!((local.learned || {})[key] || (local.lessonSkip || {})[key] || !c.lessonDue), sets = Math.min(3, c.setsN || 0), passes = Math.min(3, c.passes || 0), mocks = Math.min(2, (c.gates || {}).mixed || 0);
   const learned = learnedBar(c) || passes > 0, a = Math.round(100 * (c.pracAcc || 0)), blocked = testBlocked(c);
@@ -7334,6 +7334,9 @@ async function chapterPathHTML(book, unitId, slim = false) { try { // slim: the 
     ['practise', Z('Practice', '練習'), learned ? 'done' : lessonOk ? 'now' : 'lock', learned ? '✓' : `${sets}/3`],
     ['test', Z('Chapter tests', '章節測驗'), passes >= 3 ? 'done' : learned ? 'now' : 'lock', passes >= 3 ? '✓' : `${passes}/3`],
     ['mock', Z('Mock exams', '模擬考試'), c.pct >= 100 ? 'done' : passes >= 3 ? 'now' : 'lock', c.pct >= 100 ? '✓' : `${mocks}/2`]];
+  // fixing mistakes isn't a stage of its own: it goes just before the stage you're on, which waits (not highlighted) until it's done
+  if (fixing) { const k = st.findIndex((x) => x[2] === 'now'); const at = k < 0 ? st.length : k; if (k >= 0) st[k] = [st[k][0], st[k][1], 'next', st[k][3]];
+    st.splice(at, 0, ['mistakes', Z('Fix mistakes', '改正錯題'), 'now', String(fixing)]); }
   const note = c.pct >= 100 ? Z('Chapter mastered! 🏆', '這一章已掌握！🏆')
     : passes >= 3 ? Z('All 3 chapter tests passed! Mock exams take it to 100%.', '3 次章節測驗都合格了！模擬考試會帶你到 100%。')
     : learned ? (passes ? Z(`Chapter test ${passes} of 3 passed. The next one is ${blocked ? 'tomorrow' : 'ready now'}: 80% to pass.`, `已通過 ${passes}／3 次章節測驗。下一次${blocked ? '明天' : '現在'}可以做：80% 合格。`)
@@ -15697,3 +15700,4 @@ if (DEV) window.__pbAskTime = (...a) => askTime(...a);
 if (DEV) window.__pbStart = (bid, uids, n) => getBooks().then((bs) => { const b = bs.find((x) => x.id === bid); return startUnits(b, b.units.filter((u) => uids.includes(u.id)), n); });
 if (DEV) window.__pbQs = async (b, u) => { const bs = await store.get('books', []); return { lib: (bs.find((x) => x.id === b) || {}).library, n: (await getQs(b, u)).length, ids: (await getQs(b, u)).map((q) => q.id).slice(0, 30), purged: local.aiPurged }; };
 if (DEV) window.__pbS = () => S && { target: S.target, n: S.qs.length, uniq: new Set(S.qs.map((q) => q.id)).size, i: S.i, mode: S.mode, gen: S.generating };
+if (DEV) window.__pbPreview = async (bid, uid, kind) => { const b = (await getBooks()).find((x) => x.id === bid); const c = (await bookMastery(b)).chapters.find((x) => x.unit.id === uid); return stepPreview(b, c, { kind, unit: c.unit, text: '' }); };
