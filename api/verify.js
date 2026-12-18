@@ -26,6 +26,7 @@ function verdict(q, check, problems, fig, adult) {
 async function batch(body, usage) {
   const qs = body.questions.slice(0, 10), block = sectionBlock(body.title, body.text);
   const adult = isAdult(body.bookLevel) && !body.learner;
+  const existing = (Array.isArray(body.existing) ? body.existing : []).slice(-40).map((x) => String(x).slice(0, 240));
   const reader = adult ? '\n\nREADER: these questions are for an ADULT learner (professional / own study), not a school student: judge them as a professional exam would. Ignore phone and school-grade concerns.' : '';
   const res = qs.map((q, i) => ({ q, n: i + 1, problems: q && typeof q === 'object' && !q.figure ? formatProblems(q, body.text) : ['not checkable here'] }));
   const live = res.filter((r) => !r.problems.length);
@@ -53,12 +54,13 @@ async function batch(body, usage) {
       instruction: judge.map((r) => { const b = blind[r.n] || (r.q.type === 'essay' ? { answer: '(writing task: no single answer)' } : null);
         return `<question n="${r.n}">\n${questionForChecker(r.q, true, body.learner)}\n</question>\n<independent_answer n="${r.n}">\n${b.answer}\n</independent_answer>` +
           (b.assumptions ? `\n<assumptions_the_answerer_had_to_make n="${r.n}">\n${b.assumptions}\n</assumptions_the_answerer_had_to_make>` : ''); }).join('\n\n') +
+        (existing.length ? `\n\n<existing_questions>\n- ${existing.join('\n- ')}\n</existing_questions>\nFor same_task: true when a question repeats the task of an existing question or of an earlier question in this batch with only names, products or numbers changed.` : '') +
         '\n\nJudge EACH question on its own and give its number n. Judge the answer key: where the independent answer and the key disagree, decide which the section supports. ' +
         'If an assumption the answerer had to make could change the answer, the question is not fully specified. ' +
         'For a writing task: key_correct = the task is clear, fits what the section teaches, and the rubric suits it; unambiguous = the student knows exactly what to write.' + reader,
     });
     const rep = {}; for (const x of (out.reports || [])) if (x && x.n) rep[x.n] = x;
-    for (const r of judge) { if (rep[r.n]) r.out = verdict(r.q, rep[r.n], r.problems, false, adult); else r.problems.push('checker gave no report'); }
+    for (const r of judge) { if (rep[r.n] && rep[r.n].same_task === true) r.problems.unshift('same task as an existing question'); if (rep[r.n]) r.out = verdict(r.q, rep[r.n], r.problems, false, adult); else r.problems.push('checker gave no report'); }
   }
   return { results: res.map((r) => r.out || { passed: false, problems: r.problems.length ? r.problems : ['not checked'] }) };
 }
