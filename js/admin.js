@@ -137,6 +137,10 @@ async function renderLibrary(note) {
   app.querySelectorAll('[data-isbn]').forEach((b) => (b.onclick = async () => { const book = cat.find((x) => x.id === b.dataset.isbn); if (!book) return;
     const v = prompt(`ISBNs for “${book.title}” (13 digits, separate with commas; include every volume, edition and workbook):`, (book.isbn || []).join(', ')); if (v == null) return;
     const list = [...new Set(v.split(/[,\s]+/).map((x) => x.replace(/[^0-9]/g, '')).filter((x) => /^97[89]\d{10}$/.test(x)))];
+    // 18 Dec 2026 (Philip): a real barcode always passes the ISBN check digit; warn before saving one that doesn't
+    const fix = (x) => { let t = 0; for (let i = 0; i < 12; i++) t += (i % 2 ? 3 : 1) * +x[i]; return x.slice(0, 12) + ((10 - (t % 10)) % 10); };
+    const bad = list.filter((x) => fix(x) !== x);
+    if (bad.length && !confirm(`${bad.map((x) => `${x} isn't a valid ISBN: its last digit doesn't match the rest`).join('\n')}.\n\nA real barcode can never match it; typing it exactly still finds the book. Save anyway?`)) return;
     try { await adminApi({ action: 'update', id: book.id, changes: { isbn: list } }); renderLibrary(`Saved ${list.length} ISBN${list.length === 1 ? '' : 's'} for “${book.title}”. The library updates in about 1–2 minutes.`); } catch (e) { alert(e.message); } }));
   app.querySelectorAll('[data-remove]').forEach((b) => (b.onclick = async () => {
     const book = cat.find((x) => x.id === b.dataset.remove);

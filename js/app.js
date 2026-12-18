@@ -7775,8 +7775,10 @@ function isbnUI(full, mine, root = document, onAdd = null, onReq = null) {
   const Z = (en, zh) => (LANG === 'zh' ? zh : en), out = root.querySelector('#isbnOut'), inp = root.querySelector('#isbnIn');
   const show = async (raw) => {
     // 16 Dec 2026 (Alicia): short test codes (P4S, P4M, P4E) find a book too, from its "alias" list in the catalog
-    const al = normCode(raw), byAlias = al && full.find((b) => (b.alias || []).map(normCode).includes(al));
-    const n = byAlias ? (isbnOf(byAlias)[0] || al) : isbn13(raw);
+    // 18 Dec 2026 (Philip): an ISBN typed exactly as it's saved in the library finds the book even if its check digit is off
+    const dig = String(raw || '').replace(/\D/g, ''), byRaw = dig.length >= 10 ? full.find((b) => (Array.isArray(b.isbn) ? b.isbn : b.isbn ? [b.isbn] : []).some((x) => String(x || '').replace(/\D/g, '') === dig)) : null;
+    const al = normCode(raw), byAlias = (al && full.find((b) => (b.alias || []).map(normCode).includes(al))) || byRaw;
+    const n = byRaw && !(al && full.find((b) => (b.alias || []).map(normCode).includes(al))) ? dig : byAlias ? (isbnOf(byAlias)[0] || al) : isbn13(raw);
     if (!n) { out.innerHTML = `<p class="isbn-err">${Z('That doesn’t look like an ISBN. Check the 13 digits under the barcode.', '這不像 ISBN，請檢查條碼下的 13 個數字。')}</p>`; return; }
     inp.value = byAlias ? raw.toUpperCase() : n; const hit = byAlias || full.find((b) => isbnOf(b).includes(n));
     if (hit) { const added = mine.has(libBookId(hit));
