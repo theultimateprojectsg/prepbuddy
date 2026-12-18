@@ -173,7 +173,7 @@ async function bookStatus(b, fresh) {
     skReview: us.filter((u) => has(sk, u) && sk[u.id].pending).length, skOk: okSk.length, skN: okSk.reduce((a, u) => a + sk[u.id].skills.length, 0),
     skEmpty: okSk.reduce((a, u) => a + sk[u.id].skills.filter((k) => !qs.some((x) => !x.pending && x.skill === k.id)).length, 0),
     lsReview: us.filter((u) => has(ls, u) && ls[u.id].pending).length, lsOk: us.filter((u) => has(ls, u) && !ls[u.id].pending).length };
-  st.style = !(sy && (sy.rules || []).length) ? 'none' : sy.pending ? 'review' : 'ok'; st.styleN = ((sy && sy.rules) || []).length;
+  st.style = !(sy && ((sy.rules || []).length || (sy.layouts || []).length)) ? 'none' : sy.pending ? 'review' : 'ok'; st.styleN = ((sy && sy.rules) || []).length + ((sy && sy.layouts) || []).length;
   st.waiting = st.pending + st.skReview + st.lsReview + (st.style === 'review' ? 1 : 0);
   return (BSTAT[b.id] = st);
 }
@@ -1236,30 +1236,51 @@ async function renderStyle(book, note) {
   app.innerHTML = `<header class="adm-hd"><button class="adm-back" id="back" aria-label="Back">‹</button><h1>Style of this book</h1></header><div class="card"><p class="hint">Loading…</p></div>`;
   $('back').onclick = () => renderBook(book);
   const saved = await fetch(`library/${book.id}/style.json?t=${Date.now()}`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-  let rules = saved && Array.isArray(saved.rules) ? saved.rules.slice() : [], editing = -2, dirty = false;
+  let rules = saved && Array.isArray(saved.rules) ? saved.rules.slice() : [], layouts = saved && Array.isArray(saved.layouts) ? saved.layouts.map((x) => ({ ...x })) : [];
+  let editing = -2, lyEdit = -2, dirty = false;
+  // a layout's example, shown the way a child's phone shows it (tables drawn, Yes/No lines coloured)
+  const showEx = (ex) => `<div class="st-ex">${mdText(String(ex || '')).replace(/(^|\n)(Yes\s*(?:→|->))/g, '$1<b style="color:#145C3B">$2</b>').replace(/(^|\n)(No\s*(?:→|->))/g, '$1<b style="color:#B3261E">$2</b>')}</div>`;
+  const ib = 'class="btn ghost" style="width:42px;height:42px;padding:0;flex:none"';
+  const lyForm = (x) => `<div class="adm-srow" style="display:block"><label class="hint">Name<input id="lyn" value="${esc(x.name || '')}" placeholder="e.g. Term sheet table" style="width:100%"></label>
+      <label class="hint">When the book uses it<input id="lyu" value="${esc(x.use || '')}" placeholder="e.g. for every example’s terms" style="width:100%"></label>
+      <label class="hint">Example (tables as rows like | Item | Terms |)<textarea id="lye" rows="7" style="width:100%;font-family:ui-monospace,monospace;font-size:13px">${esc(x.example || '| Item | Terms |\n|---|---|\n| Strike price | HKD 40 |')}</textarea></label>
+      <div class="rv-row" style="margin-top:8px"><button class="rv-bt" id="lycan" style="background:#EEF1F6;color:#26337A;height:46px">Cancel</button><button class="rv-bt rv-ok" id="lyok" style="height:46px">Done</button></div></div>`;
   const draw = () => {
-    const st = !rules.length ? 'none' : saved && saved.pending ? 'review' : dirty ? 'changed' : 'ok';
+    const has = rules.length || layouts.length, st = !has ? 'none' : saved && saved.pending ? 'review' : dirty ? 'changed' : 'ok';
     app.innerHTML = `<header class="adm-hd"><button class="adm-back" id="back" aria-label="Back">‹</button><h1>Style of this book</h1></header>
     ${note ? `<div class="ok">${esc(note)}</div>` : ''}
-    <div class="card"><h2>${esc(book.title)}</h2><p class="hint" style="margin:4px 0 0">How this book sets out its examples. Every new question copies this <b>shape</b> (layout, order, kind of working) with new wording, names and numbers. ${st === 'review' ? '<span class="tag warn">To check</span>' : st === 'ok' ? '<span class="tag" style="background:#E3F4EA;color:#137A4B">Approved</span>' : st === 'changed' ? '<span class="tag warn">Not saved</span>' : ''}</p></div>
-    ${!rules.length ? `<button class="adm-big" id="stread"><span aria-hidden="true">📖</span><span><b>Read the style from the book</b><small>Buddy reads it once (about a minute)</small></span></button>` : `
+    <div class="card"><h2>${esc(book.title)}</h2><p class="hint" style="margin:4px 0 0">How this book shows information and how it’s written. Every new question copies this <b>shape</b> with new wording, names and numbers. ${st === 'review' ? '<span class="tag warn">To check</span>' : st === 'ok' ? '<span class="tag" style="background:#E3F4EA;color:#137A4B">Approved</span>' : st === 'changed' ? '<span class="tag warn">Not saved</span>' : ''}</p></div>
+    ${!has ? `<button class="adm-big" id="stread"><span aria-hidden="true">📖</span><span><b>Read the style from the book</b><small>Buddy reads it once (about a minute)</small></span></button>` : `
+    <div class="adm-lab">How it shows information</div>
+    ${layouts.map((x, k) => lyEdit === k ? `<div class="adm-list">${lyForm(x)}</div>` : `<div class="card st-ly"><div style="display:flex;gap:8px;align-items:flex-start"><div style="flex:1"><b>${esc(x.name)}</b>${x.use ? `<div class="hint" style="margin:2px 0 0">${esc(x.use)}</div>` : ''}</div><button ${ib} data-lyed="${k}" aria-label="Edit">✏️</button><button ${ib} data-lydel="${k}" aria-label="Remove">🗑️</button></div>${showEx(x.example)}</div>`).join('')}
+    ${lyEdit === -1 ? `<div class="adm-list">${lyForm({})}</div>` : ''}
+    <button class="btn ghost" id="lyadd" style="align-self:flex-start">＋ Add a layout</button>
+    <div class="adm-lab">How it’s written</div>
     <div class="adm-list">${rules.map((r, k) => editing === k ? `<div class="adm-srow" style="display:block"><textarea id="stx" rows="3" style="width:100%">${esc(r)}</textarea><div class="rv-row" style="margin-top:8px"><button class="rv-bt" id="stcan" style="background:#EEF1F6;color:#26337A;height:46px">Cancel</button><button class="rv-bt rv-ok" id="stok" style="height:46px">Done</button></div></div>`
-      : `<div class="adm-srow" style="align-items:flex-start"><span aria-hidden="true">${k + 1}.</span><span style="flex:1;width:auto;text-align:left;font-size:14.5px">${esc(r)}</span><button class="btn ghost" data-sted="${k}" style="width:42px;height:42px;padding:0;flex:none" aria-label="Edit">✏️</button><button class="btn ghost" data-stdel="${k}" style="width:42px;height:42px;padding:0;flex:none" aria-label="Remove">🗑️</button></div>`).join('')}
-      ${editing === -1 ? `<div class="adm-srow" style="display:block"><textarea id="stx" rows="3" style="width:100%" placeholder="e.g. Give the terms as a list: purchase price, strike price, final price, settlement."></textarea><div class="rv-row" style="margin-top:8px"><button class="rv-bt" id="stcan" style="background:#EEF1F6;color:#26337A;height:46px">Cancel</button><button class="rv-bt rv-ok" id="stok" style="height:46px">Add</button></div></div>` : ''}</div>
+      : `<div class="adm-srow" style="align-items:flex-start"><span aria-hidden="true">${k + 1}.</span><span style="flex:1;width:auto;text-align:left;font-size:14.5px">${esc(r)}</span><button ${ib} data-sted="${k}" aria-label="Edit">✏️</button><button ${ib} data-stdel="${k}" aria-label="Remove">🗑️</button></div>`).join('')}
+      ${editing === -1 ? `<div class="adm-srow" style="display:block"><textarea id="stx" rows="3" style="width:100%" placeholder="e.g. Work out gains and losses step by step."></textarea><div class="rv-row" style="margin-top:8px"><button class="rv-bt" id="stcan" style="background:#EEF1F6;color:#26337A;height:46px">Cancel</button><button class="rv-bt rv-ok" id="stok" style="height:46px">Add</button></div></div>` : ''}</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" id="stadd">＋ Add a rule</button>${st === 'review' || st === 'changed' ? '<button class="btn" id="stsave" style="background:#1E7A50;flex:1">Approve this style</button>' : ''}<button class="btn ghost" id="stagain">Read it again</button></div>`}
     <div id="msg"></div>`;
     $('back').onclick = () => renderBook(book);
     const read = async (btn) => { btn.disabled = true; try { const { job } = await adminApi({ action: 'style_start', id: book.id }); saveJobs([...myJobs(), { job, id: book.id, title: `${book.title} · style`, t: Date.now() }]); renderJob(job); } catch (e) { btn.disabled = false; $('msg').innerHTML = `<div class="err">${esc(e.message)}</div>`; } };
     if ($('stread')) $('stread').onclick = (e) => read(e.currentTarget);
     if ($('stagain')) $('stagain').onclick = (e) => { if (confirm('Read the style from the book again? The new version waits for you to approve it.')) read(e.currentTarget); };
-    if ($('stadd')) $('stadd').onclick = () => { editing = -1; draw(); };
-    app.querySelectorAll('[data-sted]').forEach((b) => (b.onclick = () => { editing = Number(b.dataset.sted); draw(); }));
+    if ($('stadd')) $('stadd').onclick = () => { editing = -1; lyEdit = -2; draw(); };
+    if ($('lyadd')) $('lyadd').onclick = () => { lyEdit = -1; editing = -2; draw(); };
+    app.querySelectorAll('[data-sted]').forEach((b) => (b.onclick = () => { editing = Number(b.dataset.sted); lyEdit = -2; draw(); }));
     app.querySelectorAll('[data-stdel]').forEach((b) => (b.onclick = () => { if (!confirm('Remove this rule?')) return; rules.splice(Number(b.dataset.stdel), 1); dirty = true; draw(); }));
+    app.querySelectorAll('[data-lyed]').forEach((b) => (b.onclick = () => { lyEdit = Number(b.dataset.lyed); editing = -2; draw(); }));
+    app.querySelectorAll('[data-lydel]').forEach((b) => (b.onclick = () => { if (!confirm('Remove this layout?')) return; layouts.splice(Number(b.dataset.lydel), 1); dirty = true; draw(); }));
     if ($('stcan')) $('stcan').onclick = () => { editing = -2; draw(); };
     if ($('stok')) $('stok').onclick = () => { const v = $('stx').value.trim(); if (v) { if (editing === -1) rules.push(v); else rules[editing] = v; dirty = true; } editing = -2; draw(); };
+    if ($('lycan')) $('lycan').onclick = () => { lyEdit = -2; draw(); };
+    if ($('lyok')) $('lyok').onclick = () => { const x = { name: $('lyn').value.trim(), use: $('lyu').value.trim(), example: $('lye').value.trim() };
+      if (!x.name || !x.example) return alert('Give the layout a name and an example.');
+      if (lyEdit === -1) layouts.push(x); else layouts[lyEdit] = x; dirty = true; lyEdit = -2; draw(); };
+    const f = app.querySelector('#lyn, #stx'); if (f) setTimeout(() => f.scrollIntoView({ block: 'center' }), 50);
     if ($('stsave')) $('stsave').onclick = async (e) => {
       e.target.disabled = true; e.target.textContent = 'Saving…';
-      try { await adminApi({ action: 'style', id: book.id, rules, approve: true }); if (saved) delete saved.pending; dirty = false; note = 'Approved. New questions for this book follow this style.'; draw(); }
+      try { await adminApi({ action: 'style', id: book.id, rules, layouts, approve: true }); if (saved) delete saved.pending; dirty = false; note = 'Approved. New questions for this book follow this style and these layouts.'; draw(); }
       catch (er) { e.target.disabled = false; e.target.textContent = 'Try again'; $('msg').innerHTML = `<div class="err">${esc(er.message)}</div>`; }
     };
   };
@@ -1315,9 +1336,10 @@ async function renderReview(book) {
   const leave = async () => { await flush(true); document.body.classList.remove('rev-on'); renderBank(book, savedN.ok + savedN.del ? `Saved: ${savedN.ok} approved, ${savedN.del} deleted. Families get approved ones in about 1–2 minutes.` : null); };
   const decide = (d) => { const x = queue[idx]; if (!x) return; const key = `${x.u}|${x.q.id}`;
     unsaved = unsaved.filter((y) => `${y.u}|${y.id}` !== key).concat([{ u: x.u, id: String(x.q.id), d }]); dec.set(key, d); keep(); idx++; draw(); flush(idx >= queue.length); };
-  const fmt = (t) => { const lines = String(t || '').split('\n'); let html = '', list = false;
-    for (const ln of lines) { const m = ln.match(/^\s*[-•*]\s+(.*)/); if (m) { if (!list) { html += '<ul class="rv-ul">'; list = true; } html += `<li>${mdText(m[1])}</li>`; } else { if (list) { html += '</ul>'; list = false; } if (ln.trim()) html += `<p>${mdText(ln)}</p>`; } }
-    return html + (list ? '</ul>' : ''); };
+  const fmt = (t) => { const lines = String(t || '').split('\n'); let html = '', list = false, tb = [];
+    const ft = () => { if (tb.length) { html += `<div class="rv-tbl">${mdText(tb.join('\n'))}</div>`; tb = []; } };
+    for (const ln of lines) { if (/^\s*\|.*\|\s*$/.test(ln)) { if (list) { html += '</ul>'; list = false; } tb.push(ln); continue; } ft(); const m = ln.match(/^\s*[-•*]\s+(.*)/); if (m) { if (!list) { html += '<ul class="rv-ul">'; list = true; } html += `<li>${mdText(m[1])}</li>`; } else { if (list) { html += '</ul>'; list = false; } if (ln.trim()) html += `<p>${mdText(ln)}</p>`; } }
+    ft(); return html + (list ? '</ul>' : ''); };
   const card = (q) => latexPlain(`${q.diagram ? `<div class="rv-fig">${diagramSVG(q.diagram)}</div>` : ''}<div class="rv-stem">${fmt(q.stem)}</div>
     ${(q.option_diagrams || []).length === 4 ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">${q.option_diagrams.map((d, k) => `<div class="rv-o ${'ABCD'[k] === q.correct_option ? 'ok' : ''}" style="display:block"><b>${'ABCD'[k]}</b>${diagramSVG(d)}</div>`).join('')}</div>` : ''}
     ${Array.isArray(q.options) && q.options.length ? q.options.map((o, k) => `<div class="rv-o ${'ABCD'[k] === q.correct_option ? 'ok' : ''}"><b>${'ABCD'[k]}</b><span>${mdText(o)}${'ABCD'[k] === q.correct_option ? ' ✓' : ''}</span></div>`).join('') : ''}
