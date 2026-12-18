@@ -735,7 +735,7 @@ function chapterMastery(book, u, qs, text, ntextPre) {
       const T0 = startOfToday(), inT = (x) => x.b === book.id && (!(x.u && x.u.length) || x.u.includes(u.id)), L = local.sched || [];
       return L.some((x) => inT(x) && testDay(x) < T0) && !L.some((x) => inT(x) && testDay(x) >= T0); })(), cracked: fading >= 8, checkWeak: (() => { const k = (local.checks || {})[key]; return !!(k && k.sc < 0.8 && now - k.t < 2 * DAY); })(), gates, prac: pracPart, pracVol, pracAcc, pracLast, lastSetT,
     // 15 Dec 2026 (Alicia): last time anything was done on this chapter (a chapter test never lands on that same day), and its first set
-    lastTouchT: Math.max(lastSetT || 0, ...tests.map((x) => x.t || 0), ...(local.sess || []).filter((x) => x.b === book.id && !x.e && x.u && x.u.includes(u.id)).map((x) => x.t || 0)),
+    lastTouchT: Math.max(lastSetT || 0, ...tests.map((x) => x.t || 0), ...(local.sess || []).filter((x) => x.b === book.id && !x.e && x.u && x.u.includes(u.id) && x.u.length === 1).map((x) => x.t || 0)), // 18 Dec 2026 (Philip): a mock exam or mixed set (several chapters) doesn't count as working on this chapter, so it can't hold up its chapter test
     firstSetT: (local.sess || []).filter((x) => x.b === book.id && x.u && x.u.includes(u.id) && !SET_SKIP.has(x.k) && !x.e && !x.r && (x.n || 0) >= 5).reduce((a, x) => Math.min(a, x.t || a), Infinity), pracSince, setsN, lastPct: tests.length ? Math.round(100 * tests[tests.length - 1].r[0] / tests[tests.length - 1].r[1]) : null, capScore, capFrom, capped, pracSince, lastTestT: tests.length ? tests[tests.length - 1].t : 0, score, target: T, done: done.length, lvNow, lvTop, l3n, l4n, written, b4, b5, passes: passes.length, memTarget, hit: hit.size, firstPass: passes.length ? passes[0].t : 0, lastTest: tests.length ? tests[tests.length - 1].t : 0, nextDue: done.reduce((m, q) => Math.min(m, st(q).due || Infinity), Infinity), parts, uncovered: parts - hit.size,
     more: Math.max(0, T - done.length), needL3: l3n < 3, needL4: l4n < 2, needWritten: Math.max(0, 2 - written),
     due: done.filter((q) => st(q).due <= now).length, open, tests: tests.length, passDays, lastPass,
@@ -971,7 +971,9 @@ function testPick(t) {
   if (fresh.length && aim <= fresh.length) return fresh[0];
   // 2. the same order as every other screen (focusRank): the next chapter test due, the chapter being learned, a new
   // chapter (at most 2 open at once), a stuck one, then mocks lowest % first. Tests never on a day the chapter was worked on.
-  const crunch = crunchOf(t.p.x), op = { ...focusCtx(L.map((x) => x.c), book.id), crunch }, R = L.map((x) => ({ ...x, i: ix(x.c), op, held: x.st.cap ? 1 : 0 })).filter((x) => focusRank(x.c, op) < 5);
+  // 18 Dec 2026 (Philip): no mock exam (it mixes the test's chapters) until every chapter in the test has passed one chapter test
+  const allTested = L.every((x) => (x.c.passes || 0) > 0);
+  const crunch = crunchOf(t.p.x), op = { ...focusCtx(L.map((x) => x.c), book.id), crunch }, R = L.map((x) => ({ ...x, i: ix(x.c), op, held: x.st.cap ? 1 : 0 })).filter((x) => focusRank(x.c, op) < 5 && (allTested || x.st.kind !== 'mixed'));
   if (R.length) return focusSort(R)[0];
   // 16 Dec 2026 (Alicia): every chapter is waiting for tomorrow's test: extra work instead of "come back tomorrow"
   const W = L.filter((x) => testBlocked(x.c)).sort((a, z) => (a.c.pct || 0) - (z.c.pct || 0))[0];
