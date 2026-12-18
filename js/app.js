@@ -1314,9 +1314,9 @@ function lessonLeadHTML(st) {
     <div class="ln2-x">${tutorMd(st.explain)}</div>${st.example ? `<div class="ln2-ex"><small>💡 ${PT('Example', '例子')}</small><div data-keep>${tutorMd(st.example)}</div></div>` : ''}</div></section>`;
 }
 function startLessonSession(book, unit, L) {
-  const qs = []; let lead = '';
-  (L.steps || []).forEach((st, k) => { lead += lessonLeadHTML(st); const c = st.check;
-    if (c && Array.isArray(c.options) && c.options.length >= 2) { qs.push({ id: `lesson:${book.id}:${unit.id}:${k}`, type: 'mcq', stem: c.question, options: c.options.slice(0, 4), correct_option: 'ABCD'[c.answer] || 'A', explanation: c.why || '', level: 2, section: unit.title, lead, lessonStep: k, reteach: String(st.again || '').replace(/([.!?:)]),(?=\S)/g, '$1\n'), check2: st.check2 || null, reteach2: String(st.again2 || '') }); lead = ''; } });
+  const qs = []; let lead = ''; const seenQ = new Set(); // 18 Dec 2026 (Philip): the same quick check twice in a lesson is asked once
+  (L.steps || []).forEach((st, k) => { lead += lessonLeadHTML(st); const c = st.check, qk = c && String(c.question || '').toLowerCase().replace(/[^a-z0-9\u4e00-\u9fff]+/g, ' ').trim();
+    if (c && Array.isArray(c.options) && c.options.length >= 2 && !(qk && seenQ.has(qk)) && (qk ? seenQ.add(qk) : true)) { qs.push({ id: `lesson:${book.id}:${unit.id}:${k}`, type: 'mcq', stem: c.question, options: c.options.slice(0, 4), correct_option: 'ABCD'[c.answer] || 'A', explanation: c.why || '', level: 2, section: unit.title, lead, lessonStep: k, reteach: String(st.again || '').replace(/([.!?:)]),(?=\S)/g, '$1\n'), check2: st.check2 || null, reteach2: String(st.again2 || '') }); lead = ''; } });
   if (lead && qs.length) qs[qs.length - 1].lead += lead;
   if (!qs.length) return false; // no quick checks: the lesson page shows it step by step
   S = newSession({ mode: 'lesson', book, unit, title: PT(`Lesson · ${shortTitle(unit.title)}`, `課堂 · ${shortTitle(unit.title)}`), qs, target: qs.length });
