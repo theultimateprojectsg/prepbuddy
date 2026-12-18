@@ -1,0 +1,1010 @@
+{
+ "u0": {
+  "intro": "Equity-linked investments (ELIs) are products whose returns depend on how a share, fund or index performs. In this lesson you will learn the key dates of an ELI and how a bull ELI pays out, so you can judge the gains and losses before you buy.",
+  "steps": [
+   {
+    "heading": "What an ELI is",
+    "examples": [
+     "ELI",
+     "reference asset",
+     "derivative"
+    ],
+    "explain": "An **equity-linked investment (ELI)** is a structured product that contains a **derivative**. Its return is tied to a **reference asset**, which can be a single share, a unit of an exchange-traded fund, or an equity index. The ELI's payout moves with that reference asset.",
+    "example": "An ELI is linked to Stock B (the reference asset).\nStock B goes up, so the ELI's return is linked to that move.\nThe ELI's return depends on Stock B, not on a fixed interest rate.",
+    "check": {
+     "question": "What is the reference asset of an ELI?",
+     "options": [
+      "The bank that issues the product",
+      "The share, fund or index whose performance the return follows",
+      "The fee charged by the distributor",
+      "The date the product is bought"
+     ],
+     "answer": 1,
+     "why": "The reference asset is the share, ETF unit or index that the ELI's return is linked to."
+    },
+    "again": "Think of an ELI like a bet on a named stock.\n**Step 1:** Name the stock or index the product follows.\n**Step 2:** Its return rises or falls with that named asset.\n**Step 3:** That named asset is the **reference asset**.",
+    "check2": {
+     "question": "An ELI's return is linked to an exchange-traded fund unit. What is that unit?",
+     "options": [
+      "The fee",
+      "The reference asset",
+      "The issue date",
+      "The nominal amount"
+     ],
+     "answer": 1,
+     "why": "Any share, ETF unit or index that the return follows is the reference asset."
+    },
+    "again2": "Picture a tag on the product that names what it follows. That tag is the **reference asset**. Whatever moves that tag moves your return."
+   },
+   {
+    "heading": "Key dates",
+    "examples": [
+     "Trade date",
+     "Final valuation date",
+     "Maturity date"
+    ],
+    "explain": "Every ELI has key dates. On the **trade date**, the terms are fixed and the **initial spot price** of the reference asset is recorded. On the **final valuation date**, the closing price is taken to decide the settlement. The **maturity date** is when you get cash or the reference asset itself.",
+    "example": "Trade date: initial spot price of Stock B recorded at HKD 50\nFinal valuation date: closing price of Stock B is taken\nMaturity date: settlement is paid or shares are delivered",
+    "check": {
+     "question": "On which date is the closing price used to decide how the ELI settles?",
+     "options": [
+      "Offer period",
+      "Trade date",
+      "Final valuation date",
+      "Issue date"
+     ],
+     "answer": 2,
+     "why": "The closing price on the final valuation date decides the settlement at maturity."
+    },
+    "again": "Think of a school exam timeline.\n**Trade date:** the exam starts and the rules are set.\n**Final valuation date:** the final marking is done.\n**Maturity date:** results are issued.",
+    "check2": {
+     "question": "Which date is when the ELI purchase order is carried out by the issuer?",
+     "options": [
+      "Maturity date",
+      "Trade date",
+      "Final valuation date",
+      "Offer period"
+     ],
+     "answer": 1,
+     "why": "The trade date is when the issuer executes the order and sets the initial price."
+    },
+    "again2": "Remember the order: **Trade** (start, price set), **Final valuation** (closing price taken), **Maturity** (money or shares arrive)."
+   },
+   {
+    "heading": "Bull ELI basics",
+    "examples": [
+     "strike price",
+     "gain",
+     "put option"
+    ],
+    "explain": "A **bull ELI** pays a fixed gain if the **final price** is at or above the **strike price**. In effect, you have sold a **put option** to the issuer, so if the final price falls below the strike, you must buy the reference asset at the strike price. The strike is often set as a percentage of the initial spot price.",
+    "example": "Initial spot price of Stock B: HKD 50\nStrike price: HKD 40\nFinal price HKD 42, which is at or above HKD 40, so you get the gain.",
+    "check": {
+     "question": "When does a bull ELI pay its predetermined gain?",
+     "options": [
+      "When the final price is below the strike price",
+      "When the final price is at or above the strike price",
+      "When the trade date arrives",
+      "When the stock doubles in price"
+     ],
+     "answer": 1,
+     "why": "A bull ELI pays the predetermined gain when the final price is at or above the strike."
+    },
+    "again": "Think of it as a floor.\n**Above the floor:** the final price is at or above the strike, so you get the gain.\n**Below the floor:** the final price is under the strike, so the bad outcome applies.",
+    "check2": {
+     "question": "A bull ELI has a strike price of HKD 60. Which final price means you do NOT get the predetermined gain?",
+     "options": [
+      "HKD 60",
+      "HKD 65",
+      "HKD 58",
+      "HKD 70"
+     ],
+     "answer": 2,
+     "why": "HKD 58 is below the strike of HKD 60, so the gain is not paid; HKD 60 counts as at the strike, so it is paid."
+    },
+    "again2": "Use the rule **at or above = gain**. Compare each final price with the strike: equal or higher pays, lower does not."
+   },
+   {
+    "heading": "Settlement if the price falls",
+    "examples": [
+     "physical delivery",
+     "paper loss",
+     "nominal amount"
+    ],
+    "explain": "If the final price is below the strike, the settlement is usually **physical delivery**: you receive a set number of shares, worth the strike price times the number of shares. The shares may be worth less than you paid, which creates a **paper loss**. Your loss is the difference between what you paid and the market value of those shares.",
+    "example": "Purchase price: HKD 97,799\nStrike price: HKD 40, so 2,500 shares are delivered\nFinal price: HKD 38\nMarket value of shares: 2,500 × 38 = 95,000\nPaper loss: 97,799 − 95,000 = 2,799",
+    "check": {
+     "question": "With physical delivery, what is the paper loss when the shares are worth less than you paid?",
+     "options": [
+      "The nominal amount",
+      "The purchase price minus the market value of the shares",
+      "The strike price plus the coupon",
+      "The initial spot price"
+     ],
+     "answer": 1,
+     "why": "The paper loss is what you paid minus what the delivered shares are worth at the final price."
+    },
+    "again": "Think of buying a bag of goods for HKD 100 that you can only sell for HKD 80 today.\n**Paid:** HKD 100\n**Worth now:** HKD 80\n**Paper loss:** 100 − 80 = 20",
+    "check2": {
+     "question": "You paid HKD 50,000 for an ELI. You receive shares worth HKD 46,500 at the final price. What is the paper loss?",
+     "options": [
+      "HKD 3,500",
+      "HKD 46,500",
+      "HKD 96,500",
+      "HKD 4,000"
+     ],
+     "answer": 0,
+     "why": "50,000 − 46,500 = 3,500, so the paper loss is HKD 3,500."
+    },
+    "again2": "Subtract in this order: **what you paid** minus **what the shares are worth now**. The answer is the paper loss."
+   },
+   {
+    "heading": "Maximum gain and the cap",
+    "examples": [
+     "cash settlement",
+     "nominal amount",
+     "capped"
+    ],
+    "explain": "If the final price is at or above the strike, you get the **nominal amount** back in cash, plus any coupon. Your gain is capped: the most you can make is the nominal amount minus the purchase price. This is why you should check the purchase price against the nominal amount before buying.",
+    "example": "Nominal amount: HKD 100,000\nPurchase price: HKD 97,799\nMaximum gain: 100,000 − 97,799 = 2,201",
+    "check": {
+     "question": "What is the most an ELI can pay as a gain in this case?",
+     "options": [
+      "Nominal amount plus purchase price",
+      "Nominal amount minus purchase price",
+      "Purchase price minus strike price",
+      "Strike price times shares"
+     ],
+     "answer": 1,
+     "why": "The maximum gain is the nominal amount minus the purchase price."
+    },
+    "again": "Think of the gain as the room between what you paid and what you get back.\n**Get back:** the nominal amount, in cash\n**Paid:** the purchase price\n**Room for gain:** get back minus paid",
+    "check2": {
+     "question": "An ELI has a nominal amount of HKD 20,000 and a purchase price of HKD 19,250. What is the most you can gain?",
+     "options": [
+      "HKD 750",
+      "HKD 19,250",
+      "HKD 39,250",
+      "HKD 1,250"
+     ],
+     "answer": 0,
+     "why": "20,000 − 19,250 = 750, which is the maximum gain."
+    },
+    "again2": "Subtract **the price you paid** from **the amount you get back**. That difference is the most you can gain."
+   },
+   {
+    "heading": "Basket ELIs",
+    "examples": [
+     "worst-performing stock",
+     "performance",
+     "basket"
+    ],
+    "explain": "A basket ELI is linked to several stocks. The **performance** of each stock is its closing price on the final valuation date divided by its initial spot price, shown as a percentage. The **worst-performing stock** sets the outcome: if that stock finishes below its strike, you must take that stock at its strike price.",
+    "example": "Stock B: initial HKD 50, final HKD 30, performance 30 ÷ 50 = 60%\nStock C: initial HKD 50, final HKD 45, performance 45 ÷ 50 = 90%\nWorst-performing stock: Stock B (60% is lower than 90%)",
+    "check": {
+     "question": "In a basket ELI, which stock determines the settlement?",
+     "options": [
+      "The stock with the highest performance",
+      "The stock with the lowest performance",
+      "The stock with the highest price",
+      "The first stock in the list"
+     ],
+     "answer": 1,
+     "why": "The worst-performing stock, with the lowest performance, is the one used for settlement."
+    },
+    "again": "Think of a chain: it is only as strong as its weakest link.\n**Weakest link:** the stock with the lowest performance.\n**Settlement:** follows that stock alone.",
+    "check2": {
+     "question": "Stock X rose to 120% of its initial price and Stock Y fell to 75%. Which stock sets the settlement?",
+     "options": [
+      "Stock X",
+      "Stock Y",
+      "Both equally",
+      "Neither"
+     ],
+     "answer": 1,
+     "why": "75% is lower than 120%, so Stock Y is the worst-performing stock and sets the settlement."
+    },
+    "again2": "Work out each stock's percentage of its starting price. **Pick the smallest percentage.** That stock decides the outcome."
+   }
+  ],
+  "summary": [
+   "An ELI's return is linked to a reference asset, such as a share, an ETF unit or an index.",
+   "The trade date sets the initial spot price, the final valuation date records the closing price used for settlement, and the maturity date is when you are paid.",
+   "A bull ELI pays its predetermined gain if the final price is at or above the strike price; below the strike, you must take the reference asset at the strike.",
+   "Your paper loss with physical delivery is the purchase price minus the market value of the shares delivered at the final price.",
+   "In a basket ELI, the worst-performing stock (lowest final price as a percentage of its initial spot price) determines the settlement."
+  ],
+  "v": 6,
+  "lang": "en",
+  "at": 1797612646168,
+  "from": "library",
+  "checked": false,
+  "pending": true
+ },
+ "u1": {
+  "intro": "In this lesson you will learn how an airbag (knock-in) feature works in a Bull ELI and what you actually receive at maturity. Knowing this helps you judge the real risk before you invest.",
+  "steps": [
+   {
+    "heading": "What an airbag feature is",
+    "examples": [
+     "Airbag level",
+     "Lapse event",
+     "Knock-in"
+    ],
+    "explain": "An **airbag** (also called **knock-in**) is a feature attached to a structured product such as a Bull ELI. It is a condition that must be met before the issuer can use a put option. The **airbag level** is a price for the reference stock, set below the strike price and usually given as a percentage of the initial spot price.",
+    "example": "Initial spot price of a stock = $50\nAirbag level at 70% = 70% × $50 = $35\nSo the airbag level is $35, which is below a strike price of $40.",
+    "check": {
+     "question": "A reference stock starts at $80 and the airbag level is 60% of the initial spot price. What is the airbag level?",
+     "options": [
+      "$48",
+      "$60",
+      "$140",
+      "$30"
+     ],
+     "answer": 0,
+     "why": "60% × $80 = $48 (take 60% of the starting price)."
+    },
+    "again": "Think of the airbag level as a safety line drawn below the starting price.\n**Step 1:** Find the starting price, e.g. $80.\n**Step 2:** Take the percentage of it, e.g. 60% of $80.\n**Step 3:** The result, $48, is the line.",
+    "check2": {
+     "question": "A stock starts at $200 and its airbag level is 75% of the initial spot price. What is the airbag level?",
+     "options": [
+      "$125",
+      "$150",
+      "$75",
+      "$275"
+     ],
+     "answer": 1,
+     "why": "75% × $200 = $150 (three-quarters of $200)."
+    },
+    "again2": "Picture a cake of $200 cut into four equal slices of $50 each.\n**Three slices** make 75%, which is $150.\n**Remember:** the airbag level is a percentage of the starting price, not an added amount."
+   },
+   {
+    "heading": "When an airbag lapse event happens",
+    "examples": [
+     "Closing price",
+     "Observation period",
+     "At or below"
+    ],
+    "explain": "A **lapse event** happens when the reference stock's closing price, on any exchange business day in the **airbag observation period**, is at or below the airbag level. Only one day of closing at or below the level is enough. The observation period may be every business day or only certain dates, such as month-end.",
+    "example": "Airbag level = $35\nDay 1 closing price = $38 (above, no lapse)\nDay 2 closing price = $35 (at the level, lapse event occurs)",
+    "check": {
+     "question": "Over the observation period, the closing price is above the airbag level every day except one day, when it closes at exactly the airbag level. What happens?",
+     "options": [
+      "No lapse event, because most days were above the level",
+      "A lapse event occurs, because the closing price was at the level",
+      "The product ends early",
+      "The strike price changes"
+     ],
+     "answer": 1,
+     "why": "A lapse event happens when the closing price is at or below the airbag level on any observation day, even once."
+    },
+    "again": "Think of the airbag level as a trapdoor that opens on a single bad day.\n**Count only the closing prices** on observation days.\n**If any one is at or below the level**, the trapdoor has opened: a lapse event has occurred.",
+    "check2": {
+     "question": "The airbag level is $60. The closing prices on the observation days are $62, $64, $59 and $66. Has a lapse event occurred?",
+     "options": [
+      "No, because the closing prices were mostly above $60",
+      "Yes, because $59 is below $60",
+      "No, because the final price was $66",
+      "Yes, because $62 is above $60"
+     ],
+     "answer": 1,
+     "why": "One closing price of $59 is below $60, so a lapse event has occurred, even though other days were above the level."
+    },
+    "again2": "Imagine a fence with a gate at height $60. One ball dropping under the gate is enough to trigger the alarm.\n**Look for any single day** at or below $60.\n**Ignore the other days** once you find one."
+   },
+   {
+    "heading": "Three possible scenarios",
+    "examples": [
+     "Scenario 1",
+     "Scenario 2",
+     "Scenario 3"
+    ],
+    "explain": "Whether you receive cash or shares depends on the **final price** compared with the **strike price**, and on whether a lapse event occurred. If the final price is at or above the strike, you get the nominal amount in cash. If it is below the strike and no lapse event occurred, you still get the nominal amount in cash. If it is below the strike and a lapse event did occur, you receive shares in physical delivery.",
+    "example": "Strike = $40, airbag level = $35, nominal = $20,000\nFinal price $42 (at or above strike) → $20,000 cash\nFinal price $38, no lapse → $20,000 cash\nFinal price $36, lapse occurred → shares worth $36 each",
+    "check": {
+     "question": "The final price is $37, which is below the strike of $40. No lapse event occurred. What do you receive?",
+     "options": [
+      "Shares worth $37 each",
+      "The nominal amount in cash",
+      "Nothing at all",
+      "Double the nominal amount"
+     ],
+     "answer": 1,
+     "why": "Below the strike but with no lapse event, the nominal amount is paid in cash."
+    },
+    "again": "Use a two-question test, asked in order.\n**Question 1:** Is the final price at or above the strike? If yes, you get cash.\n**Question 2:** If below the strike, did a lapse event happen? If no, you still get cash.",
+    "check2": {
+     "question": "The final price is $30, which is below the strike of $40. A lapse event did occur. What do you receive?",
+     "options": [
+      "The nominal amount in cash",
+      "Shares, by physical delivery",
+      "Nothing",
+      "The strike price in cash"
+     ],
+     "answer": 1,
+     "why": "Below the strike and with a lapse event, you receive shares by physical delivery."
+    },
+    "again2": "Think of a shop with a discount rule.\n**Only one case** gives you shares: final price below the strike AND a lapse event.\n**All other cases** give you the nominal amount in cash."
+   },
+   {
+    "heading": "Working out your paper loss",
+    "examples": [
+     "Paper loss",
+     "Market value",
+     "Original investment"
+    ],
+    "explain": "A **paper loss** is the loss you would show on paper if you were given shares now. You compare the **market value** of the shares you receive with your **original investment**. The shares are worth their final price multiplied by the number of shares received.",
+    "example": "Original investment = $20,000\nStrike price = $40, so shares received = 515 (20,000 ÷ 40 = 500 is not used here, shares fixed at 515)\nMarket value = $36 × 515 = $18,540\nPaper loss = $20,000 − $18,540 = $1,460",
+    "check": {
+     "question": "You receive 500 shares worth $30 each, and your original investment was $20,000. What is your paper loss?",
+     "options": [
+      "$5,000",
+      "$15,000",
+      "$35,000",
+      "$20,000"
+     ],
+     "answer": 0,
+     "why": "Market value = 500 × $30 = $15,000, and $20,000 − $15,000 = $5,000."
+    },
+    "again": "Break the loss into two small steps.\n**Step 1:** Market value = number of shares × price per share.\n**Step 2:** Paper loss = original investment − market value.",
+    "check2": {
+     "question": "You receive 400 shares worth $45 each, and your original investment was $20,000. What is your paper loss?",
+     "options": [
+      "$2,000",
+      "$18,000",
+      "$38,000",
+      "$20,000"
+     ],
+     "answer": 0,
+     "why": "Market value = 400 × $45 = $18,000, and $20,000 − $18,000 = $2,000."
+    },
+    "again2": "Think of selling a bag of apples.\n**Worth now** = apples × price each.\n**Loss** = what you paid − what they are worth now."
+   },
+   {
+    "heading": "Reading the payoff",
+    "examples": [
+     "Profit",
+     "Loss",
+     "Breakeven"
+    ],
+    "explain": "A payoff graph shows your **profit or loss** at each final price. A profit of $600 in cash means you got back more than you paid. Where the line rises or falls depends on whether the final price is above or below the strike. Reading the graph means matching the final price to the outcome shown.",
+    "example": "Nominal = $20,000, cash received = $20,600\nProfit = $20,600 − $20,000 = $600\nA loss is shown as a negative value, e.g. ($1,460).",
+    "check": {
+     "question": "You receive $20,000 cash back on a $20,000 investment. What is your profit or loss?",
+     "options": [
+      "Profit of $20,000",
+      "Profit of $0",
+      "Loss of $20,000",
+      "Loss of $1,000"
+     ],
+     "answer": 1,
+     "why": "Cash received minus investment is $20,000 − $20,000 = $0, so there is no profit or loss."
+    },
+    "again": "Think of lending a friend $100 and getting $100 back.\n**Money back − money lent = result.**\n**Zero result** means you are neither ahead nor behind.",
+    "check2": {
+     "question": "You invest $10,000 and receive $9,400 in cash. What is your profit or loss?",
+     "options": [
+      "Profit of $600",
+      "Loss of $600",
+      "Loss of $9,400",
+      "Profit of $9,400"
+     ],
+     "answer": 1,
+     "why": "$9,400 − $10,000 = −$600, so you have a loss of $600."
+    },
+    "again2": "Picture a bank balance.\n**Money in − money out** shows the change.\n**If the answer is negative**, you are behind: that is a loss."
+   }
+  ],
+  "summary": [
+   "An airbag level is set below the strike price, and a lapse event occurs when the closing price is at or below that level on any observation day.",
+   "If the final price is at or above the strike, or no lapse event occurred, you receive the nominal amount in cash.",
+   "If the final price is below the strike AND a lapse event occurred, you receive shares by physical delivery.",
+   "Paper loss = original investment − (number of shares × final price), and a negative result is shown as a loss.",
+   "A single closing price at or below the airbag level is enough to trigger a lapse event."
+  ],
+  "v": 6,
+  "lang": "en",
+  "at": 1797612643797,
+  "from": "library",
+  "checked": false,
+  "pending": true
+ },
+ "u2": {
+  "intro": "You will learn how a bull ELI with a daily accrual feature pays out, based on how many days the reference stock closes at or above its coupon accrual price. This matters because the coupon you receive can range from nothing to the full amount, and you need to know what drives it before you invest.",
+  "steps": [
+   {
+    "heading": "Daily accrual feature",
+    "examples": [
+     "Daily accrual",
+     "Accrued days",
+     "Coupon rate"
+    ],
+    "explain": "With a **daily accrual** feature, a bull ELI can pay a **potential distribution amount** based on how often the stock trades well enough, not just on the final day. The price is checked on each **exchange business day** in the **calculation period**. Each day the stock closes at or above the **coupon accrual price** counts as one **accrued day**.",
+    "example": "Total days in the calculation period = 100\nAccrued days = 60 (the stock closed at or above the accrual price on 60 of them)\nSo 60 out of 100 days earned coupon.",
+    "check": {
+     "question": "Under a daily accrual feature, when is a day counted as an accrued day?",
+     "options": [
+      "When the stock closes at or above the coupon accrual price that day",
+      "When the stock closes at or above the strike price on the final valuation date",
+      "When the stock closes below the initial spot price",
+      "Every exchange business day, whatever the price"
+     ],
+     "answer": 0,
+     "why": "Only days when the closing price reaches the coupon accrual price count as accrued days."
+    },
+    "again": "Think of it like a daily attendance sheet:\n- **Each day** the stock is checked.\n- If its closing price is **high enough** (at or above the accrual price), that day gets a tick.\n- The ticks are the **accrued days**.",
+    "check2": {
+     "question": "A calculation period has 50 exchange business days. The stock closes at or above the coupon accrual price on 20 of them. How many accrued days are there?",
+     "options": [
+      "20",
+      "30",
+      "50",
+      "70"
+     ],
+     "answer": 0,
+     "why": "Accrued days are the days the stock closes at or above the accrual price, which is 20 here."
+    },
+    "again2": "**Count only the good days.** Like counting how many days you were on time for work out of 50 working days, you count only the days that passed the test. Here, 20 passed, so 20 accrued days."
+   },
+   {
+    "heading": "Coupon accrual price",
+    "examples": [
+     "70% of spot",
+     "$35 if spot $50",
+     "Set by issuer"
+    ],
+    "explain": "The **coupon accrual price** is a fixed level set by the issuer, written as a percentage of the **initial spot price** of the stock. It is the benchmark that decides whether a day earns coupon. The percentage is fixed when the product is issued and does not change afterwards.",
+    "example": "Initial spot price = $50\nCoupon accrual price = 70% of $50\n70% × $50 = $35 (multiply the spot price by 70%)",
+    "check": {
+     "question": "A bull ELI has an initial spot price of HKD 80 and a coupon accrual price of 60% of that. What is the coupon accrual price?",
+     "options": [
+      "HKD 48",
+      "HKD 60",
+      "HKD 20",
+      "HKD 140"
+     ],
+     "answer": 0,
+     "why": "60% × HKD 80 = HKD 48, so the stock must close at or above HKD 48 for a day to count."
+    },
+    "again": "Think of it like a pass mark:\n- **Start** with the price on the first day (the initial spot price).\n- **Take the set percentage** of that price.\n- **That number** is the line the stock must reach on a day.",
+    "check2": {
+     "question": "The initial spot price is HKD 200 and the coupon accrual price is 75% of it. What is the coupon accrual price?",
+     "options": [
+      "HKD 150",
+      "HKD 75",
+      "HKD 125",
+      "HKD 175"
+     ],
+     "answer": 0,
+     "why": "75% × HKD 200 = HKD 150, the level the closing price must reach for the day to count."
+    },
+    "again2": "**Find the percentage of the start price.** Like working out 75 per cent off a bill: 25% of HKD 200 is HKD 50, so 75% is HKD 200 − HKD 50 = HKD 150."
+   },
+   {
+    "heading": "Working out the coupon",
+    "examples": [
+     "Accrued ÷ total",
+     "× coupon rate",
+     "× nominal"
+    ],
+    "explain": "The **potential distribution amount** for the period is the **nominal amount** × **coupon rate** × (accrued days ÷ total number of days). The coupon rate is set by the issuer, for example 4% of the nominal amount per period. Fewer accrued days means a smaller coupon, and zero accrued days means no coupon at all.",
+    "example": "Nominal amount = HKD 30,000, coupon rate = 4%, accrued days = 120, total days = 120\nHKD 30,000 × 4% = HKD 1,200 (the full coupon)\nHKD 1,200 × 120 ÷ 120 = HKD 1,200 (all days accrued)",
+    "check": {
+     "question": "A bull ELI has a nominal amount of HKD 20,000 and a coupon rate of 5%. Over a period of 80 total days, the stock accrued on 40 days. What is the potential distribution amount?",
+     "options": [
+      "HKD 500",
+      "HKD 1,000",
+      "HKD 400",
+      "HKD 2,000"
+     ],
+     "answer": 1,
+     "why": "HKD 20,000 × 5% = HKD 1,000 is the full coupon, and 40 of 80 days is half, giving HKD 500. Check: HKD 1,000 × 40 ÷ 80 = HKD 500, so the answer is HKD 500 (option A)."
+    },
+    "again": "Break it into three small steps:\n- **Full coupon** = nominal × coupon rate.\n- **Share of days** = accrued days ÷ total days.\n- **Multiply** the full coupon by the share.",
+    "check2": {
+     "question": "A bull ELI has a nominal amount of HKD 10,000 and a coupon rate of 4%. In a period of 50 total days, 25 are accrued days. What is the potential distribution amount?",
+     "options": [
+      "HKD 200",
+      "HKD 400",
+      "HKD 100",
+      "HKD 800"
+     ],
+     "answer": 2,
+     "why": "Full coupon is HKD 400, and 25 of 50 days is half, so HKD 400 × 25 ÷ 50 = HKD 200."
+    },
+    "again2": "**Halve the full coupon when half the days count.** Think of a HKD 400 full coupon: if only half the days earn it, you get half of HKD 400, which is HKD 200."
+   },
+   {
+    "heading": "Range of the payout",
+    "examples": [
+     "Zero accrued days",
+     "All days accrued",
+     "In between"
+    ],
+    "explain": "The payout always lies between zero and the full coupon. If no day is accrued, the potential distribution amount is zero. If every day is accrued, you receive the full coupon. Any other number of accrued days gives an amount in between.",
+    "example": "Full coupon = HKD 1,200 over 120 days\n0 accrued days → HKD 0\n120 accrued days → HKD 1,200\n60 accrued days → HKD 600 (half the days, half the coupon)",
+    "check": {
+     "question": "A bull ELI has a full coupon of HKD 2,000 for the period. Which outcome is possible for the potential distribution amount?",
+     "options": [
+      "HKD 2,500",
+      "HKD 1,500",
+      "HKD 0 to HKD 2,000, depending on accrued days",
+      "Always exactly HKD 2,000"
+     ],
+     "answer": 2,
+     "why": "The payout moves between zero (no accrued days) and the full coupon (all days accrued), so it depends on the accrued days."
+    },
+    "again": "Think of it like a percentage of a full marks test:\n- **Zero days** = you score 0.\n- **All days** = you score full marks.\n- **Some days** = you score something in between.",
+    "check2": {
+     "question": "A full coupon of HKD 900 is set for 30 total days. The stock accrued on 0 days. What is the potential distribution amount?",
+     "options": [
+      "HKD 900",
+      "HKD 450",
+      "HKD 30",
+      "HKD 0"
+     ],
+     "answer": 3,
+     "why": "With zero accrued days the potential distribution amount is zero, whatever the full coupon is."
+    },
+    "again2": "**Zero days means zero coupon.** Like a sales bonus that only pays for each day you hit target: if you hit target on no days, the bonus is nothing, even if the full bonus is large."
+   },
+   {
+    "heading": "Why the price still matters",
+    "examples": [
+     "Final price",
+     "Strike price",
+     "Paper loss"
+    ],
+    "explain": "The coupon is separate from the final settlement. At maturity you still receive the nominal amount in cash if the final price is at or above the **strike price**. If the final price is below the strike, you may instead receive physical shares, which can be worth less than your original investment. So a stock can pay coupons and still leave you with a loss.",
+    "example": "Nominal = HKD 30,000, strike = HKD 40, final price = HKD 35\nShares delivered = HKD 30,000 ÷ HKD 40 = 750 shares\nValue at HKD 35 = 750 × HKD 35 = HKD 26,250 (below the HKD 30,000 invested)",
+    "check": {
+     "question": "The final price of the reference stock is below the strike price. What do you receive at maturity?",
+     "options": [
+      "The full nominal amount in cash",
+      "Physical shares, which may be worth less than the nominal amount",
+      "Nothing at all",
+      "Only the coupon in cash"
+     ],
+     "answer": 1,
+     "why": "Below the strike, the settlement is usually physical delivery of shares, whose market value can be less than what you invested."
+    },
+    "again": "Think of it like a loan with two parts:\n- **The coupon** is extra income from the accrued days.\n- **The final settlement** depends on the final price against the strike.\n- **Both** can be good or bad at the same time.",
+    "check2": {
+     "question": "A bull ELI has a strike of HKD 60 and 500 shares would be delivered. If the final price is HKD 50, what is the market value of the shares?",
+     "options": [
+      "HKD 25,000",
+      "HKD 30,000",
+      "HKD 50,000",
+      "HKD 60,000"
+     ],
+     "answer": 0,
+     "why": "500 shares × HKD 50 = HKD 25,000 (multiply the number of shares by the final price)."
+    },
+    "again2": "**Multiply shares by price.** Like valuing a bag of 500 apples at HKD 50 each: 500 × HKD 50 = HKD 25,000."
+   }
+  ],
+  "summary": [
+   "**Accrued days** are the exchange business days on which the reference stock closes at or above its coupon accrual price.",
+   "**Coupon accrual price** equals a set percentage (for example 70%) of the initial spot price, and it is fixed at issue.",
+   "**Potential distribution amount** = nominal amount × coupon rate × accrued days ÷ total number of days.",
+   "The coupon ranges from zero (no accrued days) to the full coupon (every day accrued), and is separate from the final settlement.",
+   "If the final price is below the strike, you may receive shares worth less than your original investment, so coupons do not guarantee a profit."
+  ],
+  "v": 6,
+  "lang": "en",
+  "at": 1797612646461,
+  "from": "library",
+  "checked": false,
+  "pending": true
+ },
+ "u3": {
+  "intro": "You will learn how a bull ELI (equity-linked investment) can be terminated early through an early call feature, and how that changes your gain or loss. Knowing this matters because an early call ends your investment on a set date and you may then have to reinvest the money at a different return.",
+  "steps": [
+   {
+    "heading": "What an early call is",
+    "examples": [
+     "early call",
+     "call date",
+     "maturity"
+    ],
+    "explain": "An **early call feature** lets the issuer end your bull ELI before its **maturity date** if a condition is met. The condition is checked on a **call date**: if the closing price of the reference asset is at or above the **call price** on that day, the product is terminated early. Otherwise it runs on to maturity.",
+    "example": "Bull ELI on Stock X, initial spot price HKD 60, call price 95% of spot = HKD 57.\nCall date: closing price HKD 58\n58 is at or above 57 (call condition met)\nResult: the ELI is terminated early on the settlement date.",
+    "check": {
+     "question": "A bull ELI has a call price of HKD 40. On the call date the reference asset closes at HKD 39. What happens?",
+     "options": [
+      "The ELI is terminated early",
+      "The ELI continues to maturity",
+      "The issuer pays the strike price immediately",
+      "The investor receives shares at once"
+     ],
+     "answer": 1,
+     "why": "Early termination needs the closing price to be at or above the call price; 39 is below 40, so the product keeps running."
+    },
+    "again": "Think of the call price as a **trigger line**.\n**Step 1:** Find the closing price on the call date.\n**Step 2:** Is it on or above the line? Yes → the product ends early.\n**Step 3:** Below the line? It carries on to maturity.",
+    "check2": {
+     "question": "A bull ELI has a call price of HKD 75. On the call date the reference asset closes at exactly HKD 75. What happens?",
+     "options": [
+      "It continues to maturity",
+      "It is terminated early",
+      "It is cancelled with no payment",
+      "It waits for the final valuation date"
+     ],
+     "answer": 1,
+     "why": "The word is 'at or above', so a close exactly equal to the call price triggers the early call."
+    },
+    "again2": "Picture a **pass mark**. A score of exactly the pass mark still counts as passing, just as a closing price **exactly equal** to the call price triggers the early call. Only a price **below** the line fails to trigger it."
+   },
+   {
+    "heading": "Call price and call date",
+    "examples": [
+     "call price",
+     "96% of spot",
+     "call date"
+    ],
+    "explain": "The **call price** is set by the issuer as a percentage of the **initial spot price**, the price when the product started. The **call date** is the day the closing price is compared with the call price. The **early settlement date** usually comes a few business days after the call date.",
+    "example": "Initial spot price of Stock Y: HKD 50\nCall price = 96% of 50\n96% × 50 = 48 (take 96% of the spot price)\nCall price = HKD 48",
+    "check": {
+     "question": "A product has an initial spot price of HKD 80 and a call price set at 90% of that. What is the call price?",
+     "options": [
+      "HKD 60",
+      "HKD 72",
+      "HKD 70",
+      "HKD 90"
+     ],
+     "answer": 1,
+     "why": "90% of 80 is 0.9 × 80 = 72, so the call price is HKD 72."
+    },
+    "again": "Think of it as a **discount on the starting price**.\n**Step 1:** Write the starting price.\n**Step 2:** Find the percentage of it (10% = divide by 10).\n**Step 3:** Multiply to get the call price.",
+    "check2": {
+     "question": "A product has an initial spot price of HKD 120 and a call price of 95%. What is the call price?",
+     "options": [
+      "HKD 108",
+      "HKD 114",
+      "HKD 95",
+      "HKD 125"
+     ],
+     "answer": 1,
+     "why": "95% of 120 = 120 − 6 = 114, because 5% of 120 is 6."
+    },
+    "again2": "Use a **quick shortcut**: 95% is 100% minus 5%. Find 5% of the spot price (5% of 120 is 6), then subtract it from 120. The call price is 120 − 6 = 114."
+   },
+   {
+    "heading": "Payout if called early",
+    "examples": [
+     "nominal amount",
+     "early settlement",
+     "distribution"
+    ],
+    "explain": "If the product is called early, you get the **nominal amount** back in cash on the **early settlement date**. If the product has a daily accrual feature, you also receive any **distribution amount** accrued up to the call date. Because the product ends, you receive nothing after the call date.",
+    "example": "Nominal amount: HKD 10,000\nCoupon accrued up to call date: HKD 200\nCash received on early settlement: 10,000 + 200 = 10,200\nNo further coupons are paid after the call.",
+    "check": {
+     "question": "A bull ELI with nominal amount HKD 10,000 is called early. Which cash amount do you receive if no distribution is accrued?",
+     "options": [
+      "HKD 10,000",
+      "HKD 0",
+      "HKD 5,000",
+      "HKD 10,500"
+     ],
+     "answer": 0,
+     "why": "On an early call you get back the nominal amount, and with no accrued distribution there is nothing extra to add."
+    },
+    "again": "Think of it as **getting your principal back first**.\n**Step 1:** Start with the nominal amount you put in.\n**Step 2:** Add any distribution already accrued (if the feature applies).\n**Step 3:** Stop there: no later payments happen.",
+    "check2": {
+     "question": "A bull ELI with nominal amount HKD 20,000 is called early and HKD 350 of distribution has accrued. How much cash do you receive?",
+     "options": [
+      "HKD 20,000",
+      "HKD 19,650",
+      "HKD 20,350",
+      "HKD 350"
+     ],
+     "answer": 2,
+     "why": "You receive the nominal amount plus the accrued distribution: 20,000 + 350 = 20,350."
+    },
+    "again2": "Picture a **returned deposit with interest so far**. You get your deposit back, plus interest earned up to the day you withdraw. Adding the accrued amount to the nominal amount gives the total."
+   },
+   {
+    "heading": "Reinvestment risk",
+    "examples": [
+     "reinvestment risk",
+     "no further distribution",
+     "same return"
+    ],
+    "explain": "Early termination creates **reinvestment risk**. You stop earning any further distributions once the product is called, and you may not find a new product with a similar return and similar risk to put the money into. This is a real cost, even though you got your nominal amount back.",
+    "example": "Suppose a call happens after 3 months of a product paying HKD 300 per quarter.\nYou lose the coupons you would have received for the remaining quarters.\nA new product may pay less, so your overall return can fall.",
+    "check": {
+     "question": "Why is early termination of an ELI described as carrying reinvestment risk?",
+     "options": [
+      "The issuer may default on the nominal amount",
+      "You stop receiving further distributions and may not find a similar return elsewhere",
+      "The strike price always rises after a call",
+      "The investor must buy the reference asset"
+     ],
+     "answer": 1,
+     "why": "Reinvestment risk means the money comes back early, so future income stops and the replacement investment may return less."
+    },
+    "again": "Think of a **fixed-term savings account that closes early**.\n**Step 1:** The bank returns your money early.\n**Step 2:** You stop earning the interest it would have paid.\n**Step 3:** New savings rates may be lower, so the money earns less.",
+    "check2": {
+     "question": "After an early call, which of these is the best description of the investor's main concern?",
+     "options": [
+      "Losing the chance to earn the remaining distributions and finding a comparable investment",
+      "Having to pay the issuer the call price",
+      "Receiving shares that are worth less than the nominal amount",
+      "The product being extended to maturity"
+     ],
+     "answer": 0,
+     "why": "The investor loses future distributions and must find a comparable return, which is the reinvestment risk."
+    },
+    "again2": "Think of a **prize that ends early**. If a prize contest stops before the last round, you miss the rounds still to come and must look for another way to earn the same reward. Early termination works the same way: you lose the later distributions."
+   },
+   {
+    "heading": "Gain or loss when not called",
+    "examples": [
+     "strike price",
+     "at or above",
+     "final price"
+    ],
+    "explain": "If the ELI is not called early, your result depends on the **final price** compared with the **strike price**, checked on the final valuation date. A final price at or above the strike means you receive the nominal amount in cash. A final price below the strike means you receive shares of the reference asset worth less than your original investment.",
+    "example": "Nominal amount: HKD 20,000\nStrike price: HKD 40\nFinal price: HKD 35\n35 is below 40, so you receive shares\nShares worth 35 × 500 = 17,500 (value of shares at final price)\n17,500 is below 20,000, so there is a paper loss",
+    "check": {
+     "question": "A bull ELI is not called early. The final price is HKD 42 and the strike price is HKD 40. What do you receive?",
+     "options": [
+      "Shares worth HKD 42 each",
+      "The nominal amount in cash",
+      "Nothing at all",
+      "Shares worth HKD 40 each"
+     ],
+     "answer": 1,
+     "why": "The final price is at or above the strike, so you get the nominal amount back in cash."
+    },
+    "again": "Think of a **line at the strike**.\n**Step 1:** Compare the final price with the strike.\n**Step 2:** At or above the line → cash back.\n**Step 3:** Below the line → you get shares worth less than you put in.",
+    "check2": {
+     "question": "A bull ELI is not called early. The final price is HKD 38 and the strike price is HKD 40. What do you receive?",
+     "options": [
+      "The nominal amount in cash",
+      "Shares of the reference asset",
+      "HKD 40 in cash",
+      "The call price in cash"
+     ],
+     "answer": 1,
+     "why": "38 is below the strike of 40, so you receive shares of the reference asset rather than cash."
+    },
+    "again2": "Use a **simple rule of thumb**: strike is the pass mark. Reach it or beat it (at or above) and you get your money back in cash. Miss it and you are paid in shares that may be worth less than you invested."
+   }
+  ],
+  "summary": [
+   "**Early call:** if the closing price on a call date is at or above the call price, the ELI ends early on the settlement date.",
+   "**Call price:** set by the issuer as a percentage of the initial spot price, for example 96% × HKD 50 = HKD 48.",
+   "**Early payout:** you receive the nominal amount plus any distribution accrued up to the call date, and nothing after that.",
+   "**Reinvestment risk:** an early call stops future distributions, and a similar replacement product may not be available.",
+   "**Not called:** a final price at or above the strike gives cash back; a final price below the strike gives shares worth less than the investment."
+  ],
+  "v": 6,
+  "lang": "en",
+  "at": 1797612648206,
+  "from": "library",
+  "checked": false,
+  "pending": true
+ },
+ "u4": {
+  "intro": "Equity-linked investments (ELIs) can pay more than a normal deposit, but they are not the same as owning the asset behind them, and you can lose money. In this lesson you will learn the main risks to understand before you buy one.",
+  "steps": [
+   {
+    "heading": "Not principal protected",
+    "examples": [
+     "Capital at risk",
+     "Loss possible",
+     "Full loss"
+    ],
+    "explain": "An ELI is **not principal protected**, which means the money you put in is not guaranteed to come back. If the price of the **reference asset** (the share, index or other asset the ELI is linked to) moves against your view, you may get back less than you invested. In extreme cases you could lose the whole amount.",
+    "example": "You invest HKD 100,000 in an ELI linked to one stock.\nThe stock falls sharply before the end date.\nYou may receive much less than HKD 100,000, or even nothing.",
+    "check": {
+     "question": "Which statement best describes a 'not principal protected' ELI?",
+     "options": [
+      "Your original investment is guaranteed back at the end",
+      "Your investment is always safe because the issuer holds the stock",
+      "You may receive less than you invested, even nothing",
+      "The gain is unlimited if the stock rises"
+     ],
+     "answer": 2,
+     "why": "Not principal protected means the amount invested is not guaranteed, so you can lose part or all of it."
+    },
+    "again": "Think of it like a bet on the weather.\n**If you guess right, you may win.**\n**If you guess wrong, you may lose your stake.**\nAn ELI works the same way: your stake is not promised back.",
+    "check2": {
+     "question": "An ELI is linked to the price of gold. Gold falls well below your view before the end date. What is the most likely result?",
+     "options": [
+      "Your full capital is returned with interest",
+      "Part or all of your capital may be lost",
+      "The issuer pays the difference from its own savings",
+      "Nothing changes because gold is a safe asset"
+     ],
+     "answer": 1,
+     "why": "Because the ELI is not principal protected, a fall against your view can reduce what you get back, even to zero."
+    },
+    "again2": "Remember the phrase **'capital at risk'**: whatever you put in can shrink.\nAsk yourself: is the amount I get back promised, or does it depend on the reference asset?\nIf it depends on the reference asset, your money is at risk."
+   },
+   {
+    "heading": "Capped gains",
+    "examples": [
+     "Gain cap",
+     "Max payout",
+     "Limited upside"
+    ],
+    "explain": "The **potential gain** on an ELI can be **capped**, which means the issuer sets a maximum return in advance. Even if the reference asset rises a lot, your return will not go above that limit. The loss side is not capped in the same way, so the deal can be unfair to you.",
+    "example": "An ELI has a gain cap of 15% on HKD 50,000.\nThe linked share rises 40%.\nYour maximum gain is 15% × 50,000 = HKD 7,500 (the cap, not the full rise).",
+    "check": {
+     "question": "An ELI has a gain cap of 12%. The reference asset rises 30%. What is the most you can earn on HKD 20,000?",
+     "options": [
+      "HKD 6,000",
+      "HKD 2,400",
+      "HKD 3,000",
+      "HKD 6,000 plus the 30% rise"
+     ],
+     "answer": 1,
+     "why": "The cap is 12% of HKD 20,000 = HKD 2,400, however far the asset rises above the cap."
+    },
+    "again": "Think of it like a prize with a ceiling.\n**The rise is what could happen, the cap is the most you can get.**\nIf the cap is 12%, a 30% rise still pays only 12%.",
+    "check2": {
+     "question": "An ELI pays at most 8% on HKD 40,000. The linked index rises 5%. What do you receive?",
+     "options": [
+      "HKD 2,000",
+      "HKD 3,200",
+      "HKD 1,600",
+      "HKD 2,000 plus 5%"
+     ],
+     "answer": 0,
+     "why": "The rise of 5% is below the 8% cap, so the gain is 5% × 40,000 = HKD 2,000."
+    },
+    "again2": "Remember: **your gain is the lower of the actual rise and the cap**.\nRise below the cap: you get the actual rise.\nRise above the cap: you get only the cap."
+   },
+   {
+    "heading": "Issuer credit risk",
+    "examples": [
+     "Issuer default",
+     "Unsecured creditor",
+     "Insolvency"
+    ],
+    "explain": "When you buy an ELI, your payout depends on the **issuer**, the firm that promises to pay you. If the issuer **defaults** (fails to pay) or becomes **insolvent** (cannot pay its debts), you have to make a claim as an **unsecured creditor**, which means you share the recovery with other creditors and have no specific asset backing you. This can happen even when the reference asset has done well.",
+    "example": "A bank issues an ELI and then becomes insolvent before the end date.\nYou become an unsecured creditor and claim through your distributor.\nYour payout depends on what is recovered, not on the stock's performance.",
+    "check": {
+     "question": "Why does the issuer's ability to pay matter for an ELI?",
+     "options": [
+      "It sets the cap on the gain",
+      "It decides whether you can be paid if the issuer fails",
+      "It determines the price of the reference asset",
+      "It protects your principal from loss"
+     ],
+     "answer": 1,
+     "why": "The payout is a promise from the issuer, so if the issuer fails you may not be paid in full."
+    },
+    "again": "Think of it like lending money to a friend.\n**You are relying on them to pay you back.**\nIf they go bankrupt, you join the line of people owed money and may get little back.",
+    "check2": {
+     "question": "Your ELI's stock rises strongly, but the issuer goes bankrupt before the end date. What is the main concern?",
+     "options": [
+      "The stock gain is cancelled automatically",
+      "You may not receive the payout because you are an unsecured creditor",
+      "The distributor must pay you from its own funds",
+      "The cap disappears"
+     ],
+     "answer": 1,
+     "why": "Even a strong stock performance does not protect you if the issuer cannot pay, since you only have an unsecured claim."
+    },
+    "again2": "Remember the three words **issuer, default, unsecured**.\nThe issuer owes you the money.\nIf it defaults, no specific asset is set aside to pay you."
+   },
+   {
+    "heading": "No collateral and no asset rights",
+    "examples": [
+     "No collateral",
+     "No rights",
+     "Not the asset"
+    ],
+    "explain": "ELIs are **not secured on any assets or collateral**, so no specific asset is set aside to pay you. Owning an ELI is also **not the same as owning the reference asset**: you get no shareholder rights, no dividends and no voting rights. The ELI's market value may not move in step with the reference asset.",
+    "example": "You buy an ELI linked to 1,000 shares of a company.\nThe company pays a dividend.\nYou do not receive it, because you do not own the shares.",
+    "check": {
+     "question": "Which is a true difference between holding an ELI and holding the reference asset directly?",
+     "options": [
+      "The ELI gives you voting rights in the company",
+      "The ELI is backed by collateral that you can claim",
+      "The ELI gives you no shareholder rights, such as dividends",
+      "The ELI always moves exactly with the reference asset"
+     ],
+     "answer": 2,
+     "why": "An ELI is a contract with the issuer, not ownership of the asset, so you do not receive dividends or votes."
+    },
+    "again": "Think of it like a voucher for a shop rather than the goods themselves.\n**The voucher is a promise from the shop.**\n**You do not own the items on the shelf.**\nAn ELI is a promise from the issuer, not the stock.",
+    "check2": {
+     "question": "An ELI is linked to a commodity. The commodity price rises 10%, but the ELI's market value rises only 4%. Why could this happen?",
+     "options": [
+      "The ELI's market value does not always move in line with the reference asset",
+      "The issuer must pay the rest from collateral",
+      "Commodities never affect ELI prices",
+      "The cap was reached, so the ELI must fall"
+     ],
+     "answer": 0,
+     "why": "Changes in the reference asset price do not necessarily lead to matching changes in the ELI's market value or payout."
+    },
+    "again2": "Remember: **an ELI is a contract, not the asset.**\nYou have no say in the company and no right to its income.\nSo its value can differ from the asset's price."
+   },
+   {
+    "heading": "Limited market making and early exit",
+    "examples": [
+     "Market making",
+     "Early exit",
+     "Sell below cost"
+    ],
+    "explain": "Some issuers offer **market making**, which means they agree to buy the ELI back before the end date. However, the price you get may be **substantially less** than what you paid. So if you need to leave early, you may lose a large part of your money even if the reference asset has not fallen.",
+    "example": "You invest HKD 50,000 in an ELI.\nAfter one year you sell back under the market making arrangement.\nYou receive only HKD 30,000, a loss of HKD 20,000 before the end date.",
+    "check": {
+     "question": "What does 'limited market making' mean for an investor who wants to sell an ELI early?",
+     "options": [
+      "The issuer always pays back the full amount",
+      "The buy-back price may be far below what you paid",
+      "The distributor must buy it at the original price",
+      "The ELI can be sold at any time for a profit"
+     ],
+     "answer": 1,
+     "why": "Market making is limited, so an early sale can return much less than the original investment."
+    },
+    "again": "Think of it like selling a used car in a hurry.\n**You can sell it, but the buyer sets a low price.**\nIf you leave early, you may take a big loss.",
+    "check2": {
+     "question": "You invested HKD 80,000 and must exit early. The buy-back offer is HKD 55,000. How much do you lose compared with your original amount?",
+     "options": [
+      "HKD 25,000",
+      "HKD 55,000",
+      "HKD 135,000",
+      "HKD 80,000"
+     ],
+     "answer": 0,
+     "why": "The loss is what you paid minus what you get back: 80,000 − 55,000 = 25,000."
+    },
+    "again2": "Remember the sum: **loss = amount paid − amount got back**.\nUse it for any early exit.\nThe lower the buy-back price, the bigger the loss."
+   },
+   {
+    "heading": "Conflicts of interest",
+    "examples": [
+     "Several roles",
+     "Calculation agent",
+     "Conflict"
+    ],
+    "explain": "One firm can play several parts in an ELI, such as designing it, pricing it, and working out the final payout. When the same firm holds these roles, its own interests may clash with yours, which is called a **conflict of interest**. Check who is doing each job, especially the firm that works out your return.",
+    "example": "One bank designs an ELI, sells it, and calculates the final payout.\nIts own interests may differ from yours when the calculation is close.\nThis is why you should check who plays each role.",
+    "check": {
+     "question": "Why is it a risk when one firm acts as both issuer and calculation agent?",
+     "options": [
+      "It means the ELI has no cap",
+      "It can create a conflict of interest affecting how your payout is worked out",
+      "It guarantees the principal",
+      "It removes all credit risk"
+     ],
+     "answer": 1,
+     "why": "When one firm plays several roles, its own interests may clash with yours when calculations are made."
+    },
+    "again": "Think of it like a referee who also owns one of the teams.\n**One party wears several hats.**\nThat makes it hard to be neutral, so check who holds each role.",
+    "check2": {
+     "question": "Which situation best shows a conflict of interest in an ELI?",
+     "options": [
+      "The reference asset rises as expected",
+      "The issuer also sets the price and calculates your payout",
+      "The ELI is listed on an exchange",
+      "The cap is stated in the product document"
+     ],
+     "answer": 1,
+     "why": "When the same firm sets prices and calculates payouts, its own interests may affect your result."
+    },
+    "again2": "Remember: **who plays which role?**\nThe issuer, the pricing firm and the calculation firm may all be one company.\nIf so, ask whether its interests could clash with yours."
+   }
+  ],
+  "summary": [
+   "An ELI is not principal protected, so you may lose part or all of the money you invest if the reference asset moves against your view.",
+   "The gain on an ELI can be capped in advance, so your gain is the lower of the actual rise and the cap.",
+   "You are an unsecured creditor of the issuer, so if the issuer fails your payout may not be paid, even if the reference asset did well.",
+   "Holding an ELI is not the same as owning the reference asset: you get no dividends or voting rights, and the ELI's value may not move in step with it.",
+   "Limited market making may let you sell early, but the buy-back price can be far below what you paid, and one firm playing several roles can create a conflict of interest."
+  ],
+  "v": 6,
+  "lang": "en",
+  "at": 1797612663679,
+  "from": "library",
+  "checked": false,
+  "pending": true
+ }
+}
