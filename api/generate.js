@@ -23,6 +23,7 @@ const run = async (body, usage) => {
     ? '\n\nDetected picture regions ([left, top, right, bottom] fractions):\n' + regions.map((rs, i) => rs.length ? `Image ${i + 1}: ${rs.map((r, k) => `R${k + 1} [${r.join(', ')}]`).join('; ')}` : '').filter(Boolean).join('\n')
     : '';
   const avoid = (Array.isArray(body.avoid) ? body.avoid : []).slice(-40).map((s) => String(s).slice(0, 200));
+  const taken = (Array.isArray(body.taken) ? body.taken : []).slice(0, 30).map((s) => String(s).slice(0, 220));
 
   // How big written questions are depends on the student's grade (when a parent has set it).
   // The student's grade decides; with no profile (e.g. admin starter questions) the book's level does.
@@ -68,7 +69,8 @@ const run = async (body, usage) => {
     `Write exactly these ${items.length} questions, in this order:\n${wanted}` + (KIND_RULES[body.kind] !== undefined ? kindNote(body.kind) : '') + (isAdult(body.bookLevel) && !body.learner ? `\n\n${ADULT_RULES}` : '') + (primaryEn ? `\n\n${primaryEn}` : '') + focusText + targetText +
     (figures.length && items.some((it) => it.figure) ? `\n\n${FIGURE_RULES}${regionText}` : '') +
     (body.kind === 'maths' || items.some((it) => DRAW[it.diagram]) ? `\n\n${DIAGRAM_RULES}` : '') + langNote(body.lang, 'write') +
-    (avoid.length ? `\n\nQuestions already written for this section (test different ideas):\n- ${avoid.join('\n- ')}` : '');
+    (avoid.length ? `\n\nQuestions already written for this section (test different ideas):\n- ${avoid.join('\n- ')}` : '') +
+    (taken.length ? `\n\nTASKS THIS CHAPTER ALREADY HAS (with how many of each). Each new question must be a clearly DIFFERENT task: a different skill, a different kind of reasoning or a different situation. Changing the company, the names or the numbers does NOT make a new task:\n- ${taken.join('\n- ')}` : '');
 
   const out = await callTool({
     system: GEN_SYSTEM,

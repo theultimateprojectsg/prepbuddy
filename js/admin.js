@@ -963,8 +963,9 @@ async function renderBank(book, note) {
   const qHTML = (q, uid) => {
     const key = `${uid}|${q.id}`;
     return latexPlain(`<div class="qrev" style="border:1px solid #DCE2EE;border-radius:10px;padding:10px 12px;margin:8px 0">
-      <label class="check" style="float:right;margin:0;font-weight:600;color:#B3261E"><input type="checkbox" data-del="${esc(key)}" data-unit="${esc(uid)}" data-written="${q.type === 'mcq' || q.type === 'graph' || q.layout ? 0 : 1}"> Delete</label>
+      <label class="check" style="float:right;margin:0;font-weight:600;color:#B3261E"><input type="checkbox" data-del="${esc(key)}" data-unit="${esc(uid)}" data-repeat="${q.repeat ? 1 : 0}" data-written="${q.type === 'mcq' || q.type === 'graph' || q.layout ? 0 : 1}"> Delete</label>
       ${q.pending ? `<label class="check" style="float:right;margin:0 14px 0 0;font-weight:600;color:#137A4B"><input type="checkbox" data-ok="${esc(key)}"> Approve</label><span class="tag warn" style="float:left;margin:0 8px 4px 0">To review</span>` : ''}
+      ${q.repeat ? `<span class="tag warn" style="float:left;margin:0 8px 4px 0;background:#FDE8E8;color:#B3261E">Repeat: ${esc(q.repeat)}</span>` : ''}
       <div class="hint" style="margin:0 0 4px">${esc(TYPE_NAME[q.layout || q.type] || q.type)} · level ${esc(q.level || '?')}${q.format ? ` · <i>${esc(q.format)}</i>` : ''}</div>
       ${q.diagram ? `<div style="background:#fff;border:1px solid #DCE2EE;border-radius:10px;padding:6px;margin:4px 0">${diagramSVG(q.diagram)}</div>` : ''}
       ${q.stem ? `<div style="white-space:pre-wrap"><b>${mdText(q.stem)}</b></div>` : ''}
@@ -985,6 +986,7 @@ async function renderBank(book, note) {
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
       <button class="btn ghost small" data-pick="all">Select all</button>
       <button class="btn ghost small" data-pick="written">Select all written answers</button>
+      ${Object.entries(bank).some(([k, l]) => !k.startsWith('_') && Array.isArray(l) && l.some((q) => q.repeat)) ? `<button class="btn ghost small" data-pick="repeat" style="color:#B3261E">Select all ${Object.entries(bank).filter(([k]) => !k.startsWith('_')).reduce((a, [, l]) => a + l.filter((q) => q.repeat).length, 0)} repeats</button>` : ''}
       <button class="btn ghost small" data-pick="none">Clear selection</button>
     </div>
     ${book.units.map((u, i) => { const l = bank[u.id] || []; return `<details ${i === 0 ? 'open' : ''}><summary><b>${i + 1}. ${esc(u.title)}</b> <span class="hint" style="margin:0">${l.length} question${l.length === 1 ? '' : 's'}</span></summary>${l.length ? `<button class="btn ghost small" data-pick="unit:${esc(u.id)}" style="margin:6px 0">Select all ${l.length} in this chapter</button>` : ''}${(u.mix || []).length ? `<p class="hint" style="margin:6px 0">Formats for this chapter (from the textbook): ${esc(u.mix.map((x) => `${TYPE_NAME[x.type] || x.type} – ${x.format}`).join(' · '))}</p>` : (book.match ? '<p class="hint" style="margin:6px 0">No formats saved for this chapter (made before formats were captured).</p>' : '')}${l.map((q) => qHTML(q, u.id)).join('') || '<p class="hint">None yet.</p>'}</details>`; }).join('')}
@@ -1018,7 +1020,7 @@ ${waiting ? '<button class="btn" id="okgo" disabled style="background:#1E7A50">A
   app.querySelectorAll('[data-pick]').forEach((b) => (b.onclick = () => {
     const how = b.dataset.pick;
     app.querySelectorAll('[data-del]').forEach((c) => {
-      const on = how === 'all' || (how === 'written' && c.dataset.written === '1') || (how.startsWith('unit:') && c.dataset.unit === how.slice(5));
+      const on = how === 'all' || (how === 'repeat' && c.dataset.repeat === '1') || (how === 'written' && c.dataset.written === '1') || (how.startsWith('unit:') && c.dataset.unit === how.slice(5));
       if (how === 'none') c.checked = false; else if (on) c.checked = true;
       c.checked ? del.add(c.dataset.del) : del.delete(c.dataset.del);
     });

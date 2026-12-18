@@ -75,6 +75,32 @@ const STARTER_PEN = [{ level: 1, type: 'mcq' }, { level: 2, type: 'mcq' }, { lev
 const starterItems = (e) => (e.kind === 'language' && (e.lang || 'en') === 'en' && /^P[1-6]$/i.test(String(e.level || '').trim()) ? STARTER_PEN : STARTER);
 const okQ = (q) => q && (q.type === 'mcq' ? Array.isArray(q.options) && q.options.length === 4 && 'ABCD'.includes(q.correct_option || '?')
   : Array.isArray(q.parts) && q.parts.length > 0 && q.parts.every((p) => p && p.prompt && Array.isArray(p.mark_scheme) && p.marks > 0));
+// 18 Dec 2026: more kinds of question for finance books, used when the chapter's own types are already well covered
+const VARIETY = { finance: [
+  { type: 'mcq', level: 2, format: 'Spot the risk: from a short situation, choose which risk applies (market, issuer credit, liquidity, early call, currency)' },
+  { type: 'mcq', level: 2, format: 'Suitability: choose which investor the product suits or does not suit, from short investor profiles' },
+  { type: 'mcq', level: 3, format: 'Compare two term sheets and choose the better one for a stated goal' },
+  { type: 'mcq', level: 1, format: 'Common misconception: choose the one correct statement among plausible wrong beliefs about the product' },
+  { type: 'short', level: 2, format: 'Read a short term-sheet extract and state one figure or condition from it' },
+  { type: 'short', level: 3, format: 'What-if: the share moves by a given percentage; state what the investor receives and why' },
+  { type: 'mcq', level: 3, format: 'Follow a price path over the observation period and choose which outcome happens' },
+  { type: 'short', level: 2, format: 'Explain in one or two sentences what a given feature is for and who it benefits' },
+] };
+// This run's 8 question types: the chapter's own types and the variety list, least-used first; a type that already
+// has 2 questions in the chapter is used only when nothing else is left.
+function pickItems(book, unit, have) {
+  const own = Array.isArray(unit.mix) && unit.mix.length >= 4 ? unit.mix : starterItems(book);
+  const pool = [...own, ...(VARIETY[book.kind] || [])];
+  const used = {}; for (const q of have) { const f = q.format || ''; used[f] = (used[f] || 0) + 1; }
+  const n = (it) => (it.format ? used[it.format] || 0 : 0);
+  const ranked = pool.map((it, i) => ({ it, i, c: n(it) })).sort((a, b) => (a.c >= 2) - (b.c >= 2) || a.c - b.c || a.i - b.i);
+  return ranked.slice(0, Math.min(8, Math.max(own.length, 4))).map((x) => x.it);
+}
+// "Tasks already covered" for Buddy and the checker: the question types used so far, with how many of each.
+function takenList(have) {
+  const c = {}; for (const q of have) { const f = q.format || String(q.stem || '').slice(0, 100); c[f] = (c[f] || 0) + 1; }
+  return Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 25).map(([f, k]) => `${f} (${k} already)`);
+}
 const newUse = () => ({ calls: 0, input: 0, output: 0, cache_write: 0, cache_read: 0, usd: 0 });
 const USE_KEYS = ['calls', 'input', 'output', 'cache_write', 'cache_read', 'usd'];
 // Vercel keeps the function running after the reply for work handed to waitUntil (up to maxDuration).
@@ -92,7 +118,7 @@ async function ghFile(path) {
 async function ghJson(path, dflt) { try { return JSON.parse(await ghFile(path)); } catch (e) { if (/GitHub 404/.test(e.message)) return dflt; throw e; } }
 const jobPath = (job, f) => `jobs/${pilot.safe(job)}/${f}.json`;
 
-async function jobChapter(job, book, unit, existingStems) {
+async function jobChapter(job, book, unit, have) {
   const save = (st) => pilot.writeFile(jobPath(job, unit.id), { id: unit.id, title: unit.title, t: Date.now(), ...st }, `Job ${job}: ${unit.id} ${st.state}`).catch(() => {});
   const use = newUse(), why = {}, errs = [];
   const W = (p) => { const k = String((p || [])[0] || 'other').replace(/^checker chose.*/, 'checker got a different answer').replace(/^checker notes:.*/, 'other'); why[k] = (why[k] || 0) + 1; };
@@ -102,8 +128,8 @@ async function jobChapter(job, book, unit, existingStems) {
     text = text.slice(0, 80000);
     if (text.length < 300) return save({ state: 'done', kept: [], wrote: 0, why: { 'no chapter text': 1 }, use });
     const G = require('./generate').run, V = require('./verify').run;
-    const items = Array.isArray(unit.mix) && unit.mix.length >= 4 ? unit.mix.slice(0, 8) : starterItems(book);
-    const base = { title: unit.title, text, kind: book.kind, bookLevel: book.level || '', lang: book.lang || 'en', avoid: existingStems.slice(-30) };
+    const items = pickItems(book, unit, have), taken = takenList(have);
+    const base = { title: unit.title, text, kind: book.kind, bookLevel: book.level || '', lang: book.lang || 'en', avoid: have.map((q) => q.stem || '').slice(-30), taken };
     // a reply with no usable questions counts as a failure (so it is retried), and says why
     const write = async (its) => { const u = newUse(); try { const r = await G({ ...base, items: its }, u); const qs = r.questions || [];
       if (!qs.length) { const sh = r.short || {}; throw new Error(`Buddy wrote no usable questions (${sh.wrote || 0} written, reply ended: ${sh.stop || u.stop || 'unknown'})`); }
@@ -120,7 +146,7 @@ async function jobChapter(job, book, unit, existingStems) {
     const qs = got.filter((q) => { const ok = !q.figure && okQ(q); if (!ok) W(['badly formed']); return ok; });
     await save({ state: 'checking', n: qs.length });
     let res = null;
-    if (qs.length) { const u = newUse(); try { res = (await V({ title: unit.title, text, questions: qs, bookLevel: book.level || '' }, u)).results; } catch (e) { errs.push(String(e.message).slice(0, 200)); } finally { add(u); } }
+    if (qs.length) { const u = newUse(); try { res = (await V({ title: unit.title, text, questions: qs, bookLevel: book.level || '', existing: have.map((q) => String(q.stem || '').replace(/\s+/g, ' ').slice(0, 220)).slice(-40) }, u)).results; } catch (e) { errs.push(String(e.message).slice(0, 200)); } finally { add(u); } }
     const kept = [];
     (res || qs.map(() => ({ passed: false, problems: ['check failed'] }))).forEach((v, k) => { if (v && v.passed) kept.push({ ...qs[k], ...(v.level ? { level: v.level } : {}) }); else W(v && v.problems); });
     return save({ state: 'done', kept, wrote: qs.length, why, errs, use });
@@ -183,7 +209,7 @@ async function jobStart(body) {
   const meta = { job, id: book.id, title: book.title, t0: Date.now(), pending: body.pending !== false, replace: !!body.replace, units: units.map((u) => ({ id: u.id, title: u.title })) };
   await pilot.writeFile(jobPath(job, 'job'), meta, `Job ${job}: ${book.id}`);
   const bank = await ghJson(`library/${book.id}/questions.json`, {});
-  const work = Promise.all(units.map((u) => jobChapter(job, book, u, body.replace ? [] : (bank[u.id] || []).map((q) => q.stem || ''))))
+  const work = Promise.all(units.map((u) => jobChapter(job, book, u, body.replace ? [] : (bank[u.id] || []))))
     .then(() => jobStatus(job)).catch(() => {}); // merge as soon as everything is done
   if (!later(work)) await work; // without waitUntil (local), finish before replying
   return { job };

@@ -1,5 +1,5 @@
 The Basics
-Level: P6 · Topic: Equity-linked investments (ELIs): reading how a bull ELI pays out, linked to one
+Topic: Equity-linked investments (ELIs): reading how a bull ELI pays out, linked to one
 What this chapter teaches:
 - Key dates of an investment product: Put the offer period, trade date, issue date, final valuation date and maturity date in order and say what happens on each.
 - Strike price as a percentage of initial price: Work out a strike price as a percentage of a starting price, e.g. 80% of a share price, and compare it with the final price.

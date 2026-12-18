@@ -1,5 +1,5 @@
 Special Features
-Level: P6 · Topic: Equity linked investments (reading payoffs of structured products)
+Topic: Equity linked investments (reading payoffs of structured products)
 What this chapter teaches:
 - Reading a product's payoff rules: Work out what the investor receives at maturity by checking whether the final price is at or above a strike price, and if not, whether a barrier was ever touched during an observation period.
 - Percentage levels of a share price: Find a barrier or trigger level as a percentage of a starting price, for example 70% of a given price.
