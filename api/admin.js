@@ -163,8 +163,20 @@ async function jobChapter(job, book, unit, have, rounds = 1) {
     const outs = await Promise.all(sets.map(round)); // all rounds at the same time
     const qs = outs.flatMap((o) => o.qs);
     if (!qs.length && outs.every((o) => !o.qs.length) && errs.length) return save({ state: 'failed', kept: [], wrote: 0, why, errs, use });
-    const kept = [];
+    let kept = [];
     outs.forEach((o) => o.res.forEach((v, k) => { if (v && v.passed) kept.push({ ...o.qs[k], ...(v.level ? { level: v.level } : {}) }); else W(v && v.problems); }));
+    // same-run check: rounds written side by side can't see each other, so compare this run's kept questions once
+    if (sets.length > 1 && kept.length > 1) {
+      const C = require('../lib/claude'), u = newUse();
+      try {
+        const full = (q) => [String(q.stem || '').replace(/\s+/g, ' ').slice(0, 500), ...(q.options || []).map((o, k) => `${'ABCD'[k]}. ${String(o).slice(0, 80)}`), ...(q.parts || []).map((p) => String(p.prompt || '').slice(0, 160))].join(' | ');
+        const out = await C.callTool({ system: C.VERIFY_SYSTEM, sectionBlock: C.sectionBlock(unit.title, text), toolName: 'mark_repeats', maxTokens: 1500, usage: u, step: 'check',
+          instruction: kept.map((q, i) => `<question n="${i + 1}">${full(q)}</question>`).join('\n') +
+            '\n\nThese questions were written for the same chapter at the same time. List every question that tests the SAME task as an EARLIER question in this list (same idea or skill, only the names, products, numbers or wording changed), with the earlier one it repeats. Questions on different ideas, or that need clearly different reasoning, are not repeats. If there are none, give an empty list.' });
+        const drop = new Set((out.repeats || []).filter((r) => r && r.n > r.same_as && r.n <= kept.length).map((r) => r.n - 1));
+        if (drop.size) { drop.forEach(() => W(['same task as another new question'])); kept = kept.filter((_, i) => !drop.has(i)); }
+      } catch (e) { errs.push('same-run check: ' + String(e.message).slice(0, 160)); } finally { add(u); }
+    }
     return save({ state: 'done', kept, wrote: qs.length, why, errs, use });
   } catch (e) { return save({ state: 'failed', kept: [], wrote: 0, why: { 'request failed': 1 }, errs: [...errs, String(e.message).slice(0, 200)], use }); }
 }
