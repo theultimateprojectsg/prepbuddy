@@ -1,5 +1,5 @@
 // POST /api/generate
-// body: { title, text, items: [{level, type}], avoid: [string] }
+// body: { title, text, items: [{level, type}] (up to 8), avoid: [string] }
 // returns: { questions: [...] } in the same order as items (possibly fewer)
 
 const { GRADES, band } = require('../lib/learner');
@@ -9,7 +9,7 @@ const DRAW = { shape: 'a labelled shape (kind "shape")', bar: 'a bar graph (kind
 const TYPES = { select: 'SELECT-ALL', sort: 'SORT-INTO-GROUPS', drawchoice: 'PICK-THE-DRAWING', griddraw: 'DRAW-ON-THE-GRID', sketch: 'FREEHAND-DRAWING', match: 'MATCHING', order: 'PUT-IN-ORDER', mcq: 'MCQ', graph: 'CHOOSE-THE-GRAPH', short: 'SHORT-ANSWER', structured: 'STRUCTURED', essay: 'ESSAY (extended writing)' };
 
 module.exports = handler(async (body, usage) => {
-  const items = Array.isArray(body.items) ? body.items.slice(0, 4) : [];
+  const items = Array.isArray(body.items) ? body.items.slice(0, 8) : [];
   if (!items.length) throw httpError(400, 'No questions requested.');
   for (const it of items) {
     if (!LEVELS[it.level] || !TYPES[it.type]) throw httpError(400, 'Bad question request.');
@@ -75,6 +75,7 @@ module.exports = handler(async (body, usage) => {
     sectionBlock: sectionBlock(body.title, body.text),
     instruction,
     toolName: 'save_questions',
+    maxTokens: Math.min(16000, 2000 * items.length + 2000),
     usage,
     images: items.some((it) => it.figure) ? figures : [],
   });
