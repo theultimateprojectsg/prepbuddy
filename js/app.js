@@ -7766,7 +7766,12 @@ function navToggle(nav) {
   let t = document.getElementById('navTog');
   if (!t) {
     t = document.createElement('button'); t.id = 'navTog'; t.type = 'button'; document.body.appendChild(t);
-    t.onclick = () => { local.navHid = !local.navHid; saveLocal(); navSync(); };
+    t.onclick = () => {
+      // 18 Dec 2026 (Philip): bringing the menu back while at the bottom of a page keeps the end of the page in view
+      const se = document.scrollingElement || document.documentElement, fromEnd = se.scrollHeight - (se.scrollTop + innerHeight);
+      local.navHid = !local.navHid; saveLocal(); navSync();
+      if (!local.navHid && fromEnd < 120) requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo({ top: se.scrollHeight, behavior: 'smooth' })));
+    };
     new MutationObserver(navSync).observe(nav, { attributes: true, attributeFilter: ['style'] });
     window.addEventListener('resize', navSync);
   }
