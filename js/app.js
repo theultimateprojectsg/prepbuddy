@@ -3445,7 +3445,7 @@ function getLesson(book, unit, fresh) {
     // A lesson saved in another language than the chapter's (e.g. English for a Japanese book) is written again.
     const have = await store.get(key, null);
     if (book.library) { const lib = (await libLessons(book.library))[unit.id];
-      if (lib && Array.isArray(lib.steps) && lib.steps.length && (lib.v || 0) >= 6) { // the book's own lesson (newer than this device's copy wins)
+      if (lib && !lib.pending && Array.isArray(lib.steps) && lib.steps.length && (lib.v || 0) >= 6) { // the book's own lesson, once the admin has approved it (18 Dec 2026); newer than this device's copy wins
         if (!have || have.from !== 'library' || (have.at || 0) < (lib.at || 0)) await store.set(key, lib);
         return lib; } }
     const lv = kindOfBook(book) === 'maths' ? 7 : 6; // v7 (17 Dec 2026): maths working says what each step does
