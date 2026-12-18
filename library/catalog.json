@@ -434,5 +434,30 @@
    }
   ],
   "rev": 1
+ },
+ {
+  "id": "equity-linked-investment-vnhu",
+  "code": "FIN-DSYH",
+  "title": "Equity-linked Investments: The Basics",
+  "subject": "Finance",
+  "level": "General public (adult investors)",
+  "country": "sg",
+  "kind": "finance",
+  "publisher": "Investor and Financial Education Council (IFEC)",
+  "licence": "Licensed from the publisher",
+  "credit": "Equity-linked Investments: The Basics, Investor and Financial Education Council (IFEC), Hong Kong.",
+  "lang": "en",
+  "pageCount": 11,
+  "addedAt": "2026-12-18",
+  "questionCount": 0,
+  "units": [
+   {
+    "id": "u0",
+    "title": "The Basics of Equity Linked Investments",
+    "chapter": null,
+    "startPage": 2,
+    "endPage": 10
+   }
+  ]
  }
 ]
