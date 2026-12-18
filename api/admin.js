@@ -151,7 +151,8 @@ async function jobChapter(job, book, unit, have, rounds = 1, mix = null) {
     if (text.length < 300) return save({ state: 'done', kept: [], wrote: 0, why: { 'no chapter text': 1 }, use });
     const G = require('./generate').run, V = require('./verify').run;
     const sets = pickItems(book, unit, have, rounds, mix), taken = takenList(have);
-    const base = { title: unit.title, text, kind: book.kind, bookLevel: book.level || '', lang: book.lang || 'en', avoid: have.map(gist).slice(-200), taken };
+    const CC = require('../lib/copycheck'), own = CC.ownWords(book.id), bk = own ? CC.bookRuns(text) : null; // 18 Dec 2026: no copying from our own books
+    const base = { ownWords: own, title: unit.title, text, kind: book.kind, bookLevel: book.level || '', lang: book.lang || 'en', avoid: have.map(gist).slice(-200), taken };
     // a reply with no usable questions counts as a failure (so it is retried), and says why
     const write = async (its) => { const u = newUse(); try { const r = await G({ ...base, items: its }, u); const qs = r.questions || [];
       if (!qs.length) { const sh = r.short || {}; throw new Error(`Buddy wrote no usable questions (${sh.wrote || 0} written, reply ended: ${sh.stop || u.stop || 'unknown'})`); }
@@ -167,7 +168,7 @@ async function jobChapter(job, book, unit, have, rounds = 1, mix = null) {
         if (halves.some(Boolean)) got = halves.flatMap((h) => h || []);
       } else if (!got) { try { got = await write(items); } catch (e) { errs.push(String(e.message).slice(0, 200)); } }
       if (!got) { W(['request failed']); return { qs: [], res: [] }; }
-      const qs = got.filter((q) => { const ok = !q.figure && okQ(q); if (!ok) W(['badly formed']); return ok; });
+      const qs = got.filter((q) => { const ok = !q.figure && okQ(q); if (!ok) W(['badly formed']); else if (bk && CC.copied(CC.qText(q), bk)) { W(["copied the book's wording"]); return false; } return ok; });
       let res = null;
       if (qs.length) { const u = newUse(); try { res = (await V({ title: unit.title, text, questions: qs, bookLevel: book.level || '', existing }, u)).results; } catch (e) { errs.push(String(e.message).slice(0, 200)); } finally { add(u); } }
       return { qs, res: res || qs.map(() => ({ passed: false, problems: ['check failed'] })) };

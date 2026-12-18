@@ -75,6 +75,7 @@ const run = async (body, usage) => {
     (figures.length && items.some((it) => it.figure) ? `\n\n${FIGURE_RULES}${regionText}` : '') +
     (body.kind === 'maths' || items.some((it) => DRAW[it.diagram]) ? `\n\n${DIAGRAM_RULES}` : '') + langNote(body.lang, 'write') +
     (avoid.length ? `\n\nQuestions already written for this section (test different ideas):\n- ${avoid.join('\n- ')}` : '') +
+    (body.ownWords ? `\n\n${require('../lib/copycheck').RULE}` : '') +
     (taken.length ? `\n\nTASKS THIS CHAPTER ALREADY HAS (with how many of each). Each new question must be a clearly DIFFERENT task: a different skill, a different kind of reasoning or a different situation. Changing the company, the names or the numbers does NOT make a new task:\n- ${taken.join('\n- ')}` : '');
 
   const out = await callTool({

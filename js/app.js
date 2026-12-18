@@ -3452,7 +3452,7 @@ function getLesson(book, unit, fresh) {
     const lv = kindOfBook(book) === 'maths' ? 7 : 6; // v7 (17 Dec 2026): maths working says what each step does
     if (!fresh) { if (have && Array.isArray(have.steps) && have.steps.length && have.v >= lv && (have.lang === lg || (!have.lang && lg !== 'fr' && lg !== 'ja'))) return have; }
     if (!text) throw new Error('This chapter’s text is missing on this device.');
-    const l = await api('learn', { title: unit.title, text, kind: kindOfBook(book), lang: lg });
+    const l = await api('learn', { title: unit.title, text, kind: kindOfBook(book), lang: lg, book: book.library || '' });
     if (!l || !Array.isArray(l.steps) || !l.steps.length) throw new Error('Buddy couldn’t put this lesson together. Please try again.');
     delete l.usage; l.at = Date.now(); l.v = lv; l.lang = lg; // v5 (16 Nov): teach content not the page; native-teacher review for French/Japanese
     await store.set(key, l);
