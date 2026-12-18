@@ -560,6 +560,9 @@
    }
   ],
   "families": true,
-  "rev": 3
+  "rev": 3,
+  "isbn": [
+   "ABC1"
+  ]
  }
 ]
