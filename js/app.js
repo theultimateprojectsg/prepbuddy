@@ -399,7 +399,8 @@ function renderStem0(stem, cls = 'stem') {
 /* ---------- books ---------- */
 // Each book's subject (grouped: two maths books are one subject), kept in memory for the progress tracker.
 const BOOK_SUBJ = {};
-async function getBooks() { const bs = await store.get('books', []); bs.forEach((b) => { BOOK_SUBJ[b.id] = PG.subjectKey(b.subject, b.id); const k = bookSubjKey(b); if (k === 'fre' || k === 'jpn') EXTRA_SUBJ.add(k); }); if (!libSynced && bs.some((b) => b.library)) { libSynced = true; setTimeout(() => refreshLibBooks().catch(() => {}).then(() => purgeUnapproved()), 2500); } return bs; }
+async function getBooks() { const bs = await store.get('books', []); bs.forEach((b) => { BOOK_SUBJ[b.id] = PG.subjectKey(b.subject, b.id); const k = bookSubjKey(b); if (k === 'fre' || k === 'jpn') EXTRA_SUBJ.add(k); }); bs.forEach((b) => { if (reviewedOnly(b) && !LIBLS[b.library]) libLessons(b.library).catch(() => {}); });
+  if (!libSynced && bs.some((b) => b.library)) { libSynced = true; setTimeout(() => refreshLibBooks().catch(() => {}).then(() => purgeUnapproved()), 2500); } return bs; }
 // 17 Dec 2026 (Alicia: "rewrite everything"): explanations of maths questions made on this device are rewritten once
 // in the maths working style (each step with "(what it does)"), quietly in the background, 20 at a time.
 async function restepMaths() {
@@ -691,7 +692,8 @@ function chapterMastery(book, u, qs, text, ntextPre) {
     // 11 Dec 2026 (Philip): the chapter's lesson comes first for a new chapter (unless skipped: "I understood it in class"),
     // and comes back if it was skipped and a practice set after that went under 70%
     { const learned = !!(local.learned || {})[key], skip = (local.lessonSkip || {})[key] || 0, ls = setRows[setRows.length - 1];
-      lessonDue = !learned && !passes.length && (!skip ? !setRows.length && !tests.length : !!(ls && ls.t > skip && ls.r < PRAC_GATE)); }
+      if (reviewedOnly(book)) libLessons(book.library).catch(() => {});
+      lessonDue = (!reviewedOnly(book) || libLessonOk(book, u.id)) && !learned && !passes.length && (!skip ? !setRows.length && !tests.length : !!(ls && ls.t > skip && ls.r < PRAC_GATE)); }
     const lastT = tests.length ? tests[tests.length - 1].t : 0;
     pracSince = P.filter((e) => e.t > lastT && e.k !== 'lock').length;
     const ft = new Set(), apply = L.filter((e) => { if (ft.has(e.q)) return false; ft.add(e.q); return (e.l || 2) >= 3 && e.g >= e.m; }).length;
@@ -3436,7 +3438,15 @@ const lessonJobs = new Map();
 // saved with the book in library/<book>/lessons.json. Every child gets that same lesson straight away, at no cost;
 // only a chapter without one is written on the device as before. Fetched once per book per session.
 const libLessonJobs = new Map();
-const libLessons = (id) => { if (!libLessonJobs.has(id)) libLessonJobs.set(id, fetch(`library/${id}/lessons.json`, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : {})).catch(() => ({}))); return libLessonJobs.get(id); };
+const LIBLS = {}; // book id -> its lessons.json, once loaded (read by chapterMastery)
+const libLessons = (id) => { if (!libLessonJobs.has(id)) libLessonJobs.set(id, fetch(`library/${id}/lessons.json`, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : {})).catch(() => ({})).then((m) => { const first = !LIBLS[id]; LIBLS[id] = m || {};
+  // approved lessons arrived after the page was drawn: draw it again so the lesson step shows (only on calm pages)
+  if (first && Object.values(LIBLS[id]).some((l) => l && !l.pending) && view && ['home', 'book', 'chapters'].includes(view.name) && !document.querySelector('.mo-pop, dialog[open]')) setTimeout(() => go(view), 0);
+  return LIBLS[id]; })); return libLessonJobs.get(id); };
+// 18 Dec 2026 (Philip): our own library books (not the pb- starter books) only ever show a lesson the admin approved:
+// no lesson written on the phone, so no waiting and nothing unreviewed. Until one is approved the chapter starts at practice.
+const reviewedOnly = (book) => !!(book && book.library && !/^pb-/.test(book.library));
+const libLessonOk = (book, uid) => { const l = (LIBLS[book.library] || {})[uid]; return !!(l && !l.pending && Array.isArray(l.steps) && l.steps.length); };
 function getLesson(book, unit, fresh) {
   const key = `lesson:${book.id}:${unit.id}`;
   if (!fresh && lessonJobs.has(key)) return lessonJobs.get(key);
@@ -3446,9 +3456,10 @@ function getLesson(book, unit, fresh) {
     // A lesson saved in another language than the chapter's (e.g. English for a Japanese book) is written again.
     const have = await store.get(key, null);
     if (book.library) { const lib = (await libLessons(book.library))[unit.id];
-      if (lib && Array.isArray(lib.steps) && lib.steps.length && (lib.v || 0) >= 6) { // the book's own lesson (newer than this device's copy wins)
+      if (lib && !lib.pending && Array.isArray(lib.steps) && lib.steps.length && (lib.v || 0) >= 6) { // the book's own lesson, once the admin has approved it (18 Dec 2026); newer than this device's copy wins
         if (!have || have.from !== 'library' || (have.at || 0) < (lib.at || 0)) await store.set(key, lib);
         return lib; } }
+    if (reviewedOnly(book)) throw new Error('This chapter’s lesson is still being prepared. You can start with practice.');
     const lv = kindOfBook(book) === 'maths' ? 7 : 6; // v7 (17 Dec 2026): maths working says what each step does
     if (!fresh) { if (have && Array.isArray(have.steps) && have.steps.length && have.v >= lv && (have.lang === lg || (!have.lang && lg !== 'fr' && lg !== 'ja'))) return have; }
     if (!text) throw new Error('This chapter’s text is missing on this device.');
