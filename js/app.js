@@ -735,7 +735,7 @@ function chapterMastery(book, u, qs, text, ntextPre) {
       const T0 = startOfToday(), inT = (x) => x.b === book.id && (!(x.u && x.u.length) || x.u.includes(u.id)), L = local.sched || [];
       return L.some((x) => inT(x) && testDay(x) < T0) && !L.some((x) => inT(x) && testDay(x) >= T0); })(), cracked: fading >= 8, checkWeak: (() => { const k = (local.checks || {})[key]; return !!(k && k.sc < 0.8 && now - k.t < 2 * DAY); })(), gates, prac: pracPart, pracVol, pracAcc, pracLast, lastSetT,
     // 15 Dec 2026 (Alicia): last time anything was done on this chapter (a chapter test never lands on that same day), and its first set
-    lastTouchT: Math.max(lastSetT || 0, ...tests.map((x) => x.t || 0), ...(local.sess || []).filter((x) => x.b === book.id && !x.e && x.u && x.u.includes(u.id)).map((x) => x.t || 0)),
+    lastTouchT: Math.max(lastSetT || 0, ...tests.map((x) => x.t || 0), ...(local.sess || []).filter((x) => x.b === book.id && !x.e && x.u && x.u.includes(u.id) && x.u.length === 1).map((x) => x.t || 0)), // 18 Dec 2026 (Philip): a mock exam or mixed set (several chapters) doesn't count as working on this chapter, so it can't hold up its chapter test
     firstSetT: (local.sess || []).filter((x) => x.b === book.id && x.u && x.u.includes(u.id) && !SET_SKIP.has(x.k) && !x.e && !x.r && (x.n || 0) >= 5).reduce((a, x) => Math.min(a, x.t || a), Infinity), pracSince, setsN, lastPct: tests.length ? Math.round(100 * tests[tests.length - 1].r[0] / tests[tests.length - 1].r[1]) : null, capScore, capFrom, capped, pracSince, lastTestT: tests.length ? tests[tests.length - 1].t : 0, score, target: T, done: done.length, lvNow, lvTop, l3n, l4n, written, b4, b5, passes: passes.length, memTarget, hit: hit.size, firstPass: passes.length ? passes[0].t : 0, lastTest: tests.length ? tests[tests.length - 1].t : 0, nextDue: done.reduce((m, q) => Math.min(m, st(q).due || Infinity), Infinity), parts, uncovered: parts - hit.size,
     more: Math.max(0, T - done.length), needL3: l3n < 3, needL4: l4n < 2, needWritten: Math.max(0, 2 - written),
     due: done.filter((q) => st(q).due <= now).length, open, tests: tests.length, passDays, lastPass,
@@ -971,7 +971,9 @@ function testPick(t) {
   if (fresh.length && aim <= fresh.length) return fresh[0];
   // 2. the same order as every other screen (focusRank): the next chapter test due, the chapter being learned, a new
   // chapter (at most 2 open at once), a stuck one, then mocks lowest % first. Tests never on a day the chapter was worked on.
-  const crunch = crunchOf(t.p.x), op = { ...focusCtx(L.map((x) => x.c), book.id), crunch }, R = L.map((x) => ({ ...x, i: ix(x.c), op, held: x.st.cap ? 1 : 0 })).filter((x) => focusRank(x.c, op) < 5);
+  // 18 Dec 2026 (Philip): no mock exam (it mixes the test's chapters) until every chapter in the test has passed one chapter test
+  const allTested = L.every((x) => (x.c.passes || 0) > 0);
+  const crunch = crunchOf(t.p.x), op = { ...focusCtx(L.map((x) => x.c), book.id), crunch }, R = L.map((x) => ({ ...x, i: ix(x.c), op, held: x.st.cap ? 1 : 0 })).filter((x) => focusRank(x.c, op) < 5 && (allTested || x.st.kind !== 'mixed'));
   if (R.length) return focusSort(R)[0];
   // 16 Dec 2026 (Alicia): every chapter is waiting for tomorrow's test: extra work instead of "come back tomorrow"
   const W = L.filter((x) => testBlocked(x.c)).sort((a, z) => (a.c.pct || 0) - (z.c.pct || 0))[0];
@@ -3064,35 +3066,82 @@ function ttsPrefetch(text, lang) { if (text && !TTS_OFF) ttsClip(text, lang, 'te
 try { speechSynthesis.getVoices(); } catch (e) {}
 const normDict = (s) => String(s || '').normalize('NFKC').toLowerCase().replace(/[\s，,。.、！!？?；;：:「」『』“”"'‘’()（）]/g, '');
 
+// 18 Dec 2026 (Philip: "compared to the tests"): a dictation card built exactly like the test card — subject date tile, name,
+// status pill + day line, the Buddy bar, two info chips, the Up next row. Used on Today and the Dictation page.
+// x = the dictation's date entry (or null for a list with no date), L = its word list (or null: no words yet)
+function dictTcxHTML(x, L) {
+  const Z = (en, zh) => (LANG === 'zh' ? zh : en);
+  const zh = x ? x.lang === 'zh' || x.subj === 'chi' : L && (L.lang === 'yue' || L.lang === 'cmn'), sub = zh ? 'Chinese' : 'English';
+  const left = x ? testLeft(x) : null, tdD = x ? new Date(testDay(x)) : null, wkD = tdD ? tdD.toLocaleDateString(LOCALE(), { weekday: 'short' }) : '';
+  const dtile = tdD ? `<span class="scal" style="background:${subjectTint(sub)}" aria-hidden="true"><i>${tdD.toLocaleDateString(LOCALE(), { month: 'short', day: 'numeric' })}</i>${subjectArt(sub, 40, true)}</span>`
+    : `<span class="scal" style="background:${subjectTint(sub)}" aria-hidden="true"><i>${Z('Any day', '未定')}</i>${subjectArt(sub, 40, true)}</span>`;
+  const dayL = !x ? Z('No date set', '未定日子') : left < 0 ? Z(`Dictation was ${wkD}`, `默書已在${wkD}`) : left === 0 ? Z('Dictation today', '今天默書') : left === 1 ? Z('Dictation tomorrow', '明天默書') : Z(`Dictation on ${wkD} · in ${left} days`, `${wkD}默書 · 還有 ${left} 天`);
+  let n = 0, known = 0, miss = 0, tried = 0, pct = 0, st = 'nolist';
+  if (L) { n = L.items.length; const R = L.res || {}; tried = L.items.filter((_, i) => R[i] && R[i].n).length; known = L.items.filter((_, i) => R[i] && R[i].n && !R[i].due).length; miss = L.items.filter((_, i) => R[i] && R[i].due).length;
+    pct = n ? Math.round(100 * known / n) : 0; const last = (L.runs || []).slice(-1)[0], idle = last ? Math.floor((Date.now() - last.t) / DAY) : 99;
+    st = !tried ? 'new' : pct >= 100 ? 'ready' : (x && left <= 3 && pct < 70) || idle >= 3 ? 'behind' : 'ok'; }
+  const part = miss && tried === n, mins = Math.max(3, Math.round((part ? miss : n) * 0.4)), pc = st === 'nolist' || st === 'new' ? 0 : pct;
+  const ST = st === 'nolist' ? ['n', Z('No words yet', '未有詞語')] : st === 'new' ? ['n', Z('Not started', '未開始')] : st === 'ready' ? ['s', `✓ ${Z('Ready', '已準備好')}`] : st === 'behind' ? ['r', Z('A little behind', '有點落後')] : pc >= 70 ? ['s', Z('Nearly there', '差不多了')] : ['s', Z('On track', '進度理想')];
+  const edit = `<span class="tqc-ics"><button class="pbtn ic" ${L ? `data-dictedit="${esc(L.id)}"` : `data-tedit3="${esc(x.id)}"`} aria-label="${Z('Edit', '修改')}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M14 6l4 4"/></svg></button></span>`;
+  const head = `<div class="sm17-h tcx-h">${dtile}<span class="sm17-m"><b class="sm17-n" data-raw>${esc(x ? x.name : L.title)}</b><span class="tcx-sub"><span class="tc8-pill ${ST[0]}">${ST[1]}</span><small>${dayL}</small></span></span>${edit}</div>
+    <span class="tcx-bar"><span class="sm13-track sm17-track"><i class="tc8-bar sm11-bar"><b style="width:${pc}%;background:${ragColour(pc)}"></b></i><span class="tc12-bud" style="--p:${pc}" aria-hidden="true">${buddySVG(st === 'ready' ? 'done' : 'happy', 26)}</span></span><b class="tcx-pc">${pc}%<small>${Z('ready', '準備好')}</small></b></span>`;
+  const arrow = `<span class="sm17-ar" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>`;
+  const id = esc(x ? x.id : L.id);
+  if (!L) return `<div class="tqc tc8 tcx open" data-tqc="${id}">${head}<div class="tqc-b">
+    <button class="sm17-nx tcx-nx" data-dictrow="${id}"><span class="sm17-ni" aria-hidden="true">${actionTile('dictation', 38)}</span><span class="sm17-nt"><small>${Z('First step · 1 min', '第一步 · 1 分鐘')}</small><b>${mi('camera')} ${Z('Snap or type the words', '拍下或輸入詞語')}</b></span>${arrow}</button></div></div>`;
+  const missW = L.items.filter((_, i) => L.res && L.res[i] && L.res[i].due), last = (L.runs || []).slice(-1)[0], show = part ? missW : L.items;
+  const body = `<div class="tc8-sec tcx-in"><div class="tcx-chips"><button class="tcx-chip" data-dictedit="${esc(L.id)}">${mi('books', 22)}<span><b>${n}</b><small>${Z(n === 1 ? 'word ›' : 'words ›', '個詞語 ›')}</small></span></button>
+      <span class="tcx-chip">${mi('target', 22)}<span>${last ? `<b>${last.g}/${last.n}</b><small>${Z('right last time', '上次答對')}</small>` : `<b class="tc10-soon" style="font-size:14.5px!important;line-height:1.25!important;margin-left:0!important">${Z('Not tried', '未試過')}</b><small>${Z('yet', '')}</small>`}</span></span></div></div>
+    <button class="sm17-nx tcx-nx" data-dictrun="${esc(L.id)}"><span class="sm17-ni" aria-hidden="true">${actionTile('dictation', 38)}</span><span class="sm17-nt"><small>${st === 'ready' ? Z('Quick run', '快速溫習') : part ? Z(`${miss} missed`, `寫錯 ${miss} 個`) : Z('Whole list', '整個範圍')} · ${mins} min${starsOn() ? ` · ${mi('star')} 1` : ''}</small><b data-raw>${esc(show.slice(0, 3).join(', '))}${show.length > 3 ? ' …' : ''}</b></span>${arrow}</button>`;
+  return `<div class="tqc tc8 tcx open" data-tqc="${id}">${head}<div class="tqc-b">${body}</div></div>`;
+}
+// 18 Dec 2026 (Philip): one dictation card for Today and the Dictation page, in the test card's style
+function dictCardHTML(o) {
+  return `<article class="dc-card"><div class="dc-in"><div class="dc-hd">${o.day ? calTile(o.day, 'lg') : `<span class="dc-ic" aria-hidden="true">${actionIcon('dictation', 24)}</span>`}
+      <div class="dc-t"><b data-keep>${esc(o.title)}</b><small>${o.sub}</small><span class="dc-pill ${o.pill[0]}">${o.pill[1]}</span></div>
+      ${o.edit ? `<button class="dc-ed" ${o.edit} aria-label="${DT('Edit', '修改')}">✎</button>` : ''}</div>
+    ${o.score ? `<div class="dc-sc"><span>${o.score[0]}</span><span>${o.score[1]}%</span></div><i class="dc-bar"><b style="width:${o.score[1]}%"></b></i>` : ''}</div>
+    <div class="dc-ft">${o.miss && o.miss.length ? `<div class="dc-miss">${DT('Practise first:', '先練習：')} ${o.miss.slice(0, 4).map((t) => `<span data-keep>${esc(t)}</span>`).join('')}${o.miss.length > 4 ? ` <em>+${o.miss.length - 4}</em>` : ''}</div>` : ''}
+      <button class="dc-go" ${o.go}>${o.goLabel} →</button></div></article>`;
+}
 async function renderDictation(id, sub) {
   const lists = local.dict || (local.dict = []);
   const L = id && lists.find((x) => x.id === id);
   if (L && sub === 'run') return runDictation(L);
   if (L && sub === 'edit') return editDictation(L);
   if (id === 'new') return editDictation(null);
-  const missed = (x) => x.items.filter((_, i) => (x.res || {})[i] && x.res[i].due).length;
+  // 18 Dec 2026 (Philip): one card per dictation in the test card's style (date tile, status, last score, bar), the words
+  // missed last time and a yellow Practise button; the + at the top right adds one. No lists: one Buddy card.
+  const missedW = (x) => x.items.filter((_, i) => (x.res || {})[i] && x.res[i].due);
+  const schOf = (x) => (local.sched || []).find((y) => y.kind === 'dict' && y.L === x.id);
+  const upc = (x) => { const y = schOf(x); return y && testLeft(y) >= 0 ? y : null; };
+  const ord = lists.slice().sort((p, q) => { const a = upc(p), b = upc(q); return a && b ? testDay(a) - testDay(b) : a ? -1 : b ? 1 : (q.t || 0) - (p.t || 0); });
+  const card = (x) => dictTcxHTML(upc(x) || schOf(x) || null, x); // 18 Dec 2026: the same card as Today's
   $app.innerHTML = `
   ${backTop({name:'home'}, 'Today')}
-  <main class="pad stack g18 dictpage" data-view="dictation" data-raw style="flex:1">
-    <h1 class="pagetitle">${DT('Dictation', '默書')}</h1>
-    <section class="dl3-hero"><span class="dl3-bud" aria-hidden="true">${buddySVG('happy', 56)}</span><div class="dl3-bub"><b>${DT('I read the words, you write them.', '我讀，你寫。')}</b>
-      <span>${DT('Snap this week’s list. I’ll read each word aloud, you write it, then we check. Words you miss come back next time.', '拍下今個星期的默書範圍。我逐個讀出來，你寫低再對答案。寫錯的會在下次再出現。')}</span></div></section>
-    <button class="btn" id="dnew">+ ${DT('Add a dictation list', '加入默書')}</button>
-    ${lists.length ? `<div class="hw-list">${lists.slice().reverse().map((x) => { const m = missed(x), last = (x.runs || []).slice(-1)[0];
-      const sd = (local.sched || []).find((y) => y.kind === 'dict' && y.L === x.id && testLeft(y) >= 0), sdt = sd ? new Date(testDay(sd)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' }) : '';
-      return `<div class="dl-item">${sdt ? `<span class="dl3-day">📅 ${DT(`Dictation ${sdt}`, `默書：${sdt}`)}</span>` : ''}<button class="dl-main" data-run="${x.id}"><span class="hw-ic">${actionIcon('dictation', 22)}</span><span class="hw-it"><b data-keep>${esc(x.title)}</b><small>${DL[x.lang][LANG === 'zh' ? 0 : 1]} · ${x.items.length} ${DT('items', '項')}${last ? ` · ${DT('last', '上次')} ${last.g}/${last.n}` : ''}${m ? ` · <span class="dl-miss">${DT(`${m} to practise`, `${m} 個要再練`)}</span>` : ''}</small></span><span class="dl-go">▶</span></button>
-        <button class="btn-sm quiet" data-edit="${x.id}">${DT('Edit', '修改')}</button></div>`; }).join('')}</div>`
-      : `<div class="card mk-empty">${buddySVG('think', 64)}<div class="stack g6"><b>${DT('No dictation lists yet', '還沒有默書')}</b><span class="muted">${DT('Snap or type this week’s spelling list. I’ll read each word aloud, you write it, then we check together.', '拍下或輸入這星期的默書範圍。我會逐個讀出，你寫下來，然後一起核對。')}</span></div></div>`}
+  <main class="pad stack g14 dictpage dc-page" data-view="dictation" data-raw style="flex:1">
+    <div class="dc-h"><h1 class="pagetitle">${DT('Dictation', '默書')}</h1><button class="tqm-plus" id="dnew" aria-label="${DT('Add a dictation', '加入默書')}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+    ${lists.length ? ord.map(card).join('')
+      : `<button class="dc-empty" id="dnew2"><span class="dc-ebud" aria-hidden="true">${buddySVG('happy', 60)}</span><span><b>${DT('Add your first dictation', '加入第一個默書')}</b><small>${DT('Snap the list. I’ll read each word aloud, you write it, then we check.', '拍下默書範圍。我逐個讀出來，你寫低再對答案。')}</small></span><span class="dc-plus">+</span></button>`}
   </main>`;
-  document.getElementById('dnew').onclick = () => go({ name: 'dictation', id: 'new' });
+  document.getElementById('dnew').onclick = () => { delete local.dictLink; go({ name: 'dictation', id: 'new' }); };
+  { const e2 = document.getElementById('dnew2'); if (e2) e2.onclick = () => { delete local.dictLink; go({ name: 'dictation', id: 'new' }); }; }
   $app.querySelectorAll('[data-run]').forEach((b) => (b.onclick = () => go({ name: 'dictation', id: b.dataset.run, sub: 'run' })));
   $app.querySelectorAll('[data-edit]').forEach((b) => (b.onclick = () => go({ name: 'dictation', id: b.dataset.edit, sub: 'edit' })));
+  $app.querySelectorAll('[data-dictedit]').forEach((b) => (b.onclick = () => go({ name: 'dictation', id: b.dataset.dictedit, sub: 'edit' })));
+  $app.querySelectorAll('[data-dictrun]').forEach((b) => (b.onclick = () => go({ name: 'dictation', id: b.dataset.dictrun, sub: 'run' })));
 }
 
 function editDictation(L) {
-  // 7 Dec 2026: teachers hand out the list, so a new list starts with a photo of it; the words come back as tiles to check
-  const st = { step: L ? 2 : 1, title: L ? L.title : '', lang: L ? L.lang : (LANG === 'zh' ? zhVoice() : 'en'), items: L ? L.items.slice() : [], busy: false, err: '', adding: false };
+  // 18 Dec 2026 (Philip): one way to add a dictation (Today's + comes here too). Step 1: when (day chips), language (two
+  // tiles), how to add the words (photo / upload / type). Step 2: the words as chips (tap to fix, ✕ to remove), + to add,
+  // 📷 for another photo, a yellow Save that lights up once there are words. The name fills itself in.
   const sch = (local.sched || []).find((y) => y.kind === 'dict' && ((L && y.L === L.id) || (!L && local.dictLink && y.id === local.dictLink)));
+  const zhV = zhVoice(), isZh = (k) => k === 'yue' || k === 'cmn';
+  const st = { step: L ? 2 : 1, title: L ? L.title : '', named: !!L, lang: L ? L.lang : sch ? (sch.lang === 'en' ? 'en' : zhV) : (LANG === 'zh' ? zhV : 'en'), items: L ? L.items.slice() : [], check: new Set(), busy: false, err: '', fix: -1, date: sch ? sch.date : '' };
+  const ymd = (t) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  const dayLbl = (iso) => new Date(testDay({ date: iso })).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' });
+  const autoTitle = () => (isZh(st.lang) ? DT('Chinese dictation', '中文默書') : DT('English spelling', '英文默書')); // the date shows on the card's tile
   const read = async (files) => {
     const fs = [...files].slice(0, 3); if (!fs.length) return;
     st.busy = true; st.err = ''; draw();
@@ -3100,61 +3149,77 @@ function editDictation(L) {
       const imgs = []; for (const f of fs) imgs.push(await shrinkPhoto(f, 1800));
       const r = await api('homework', { step: 'list', images: imgs, lang: LANG });
       st.items = [...st.items, ...r.items.filter((x) => !st.items.includes(x))].slice(0, 60);
-      if (!st.title) st.title = r.title; st.lang = r.lang; st.picked = true; st.step = 2;
+      (r.check || []).forEach((x) => st.check.add(x)); // words Buddy isn't sure he read right (or misspelt on the list)
+      if (!st.named && r.title && !st.date) st.title = r.title;
+      if (!st.langPicked && r.lang) st.lang = r.lang; st.step = 2;
     } catch (err) { st.err = err.status === 0 ? DT('You seem to be offline.', '你好像離線了。') : (err.message || DT('Couldn’t read the photo. Try a brighter, sharper photo.', '讀取相片失敗，請拍光一點、清楚一點。')); }
     st.busy = false; draw();
   };
   const draw = () => {
-    const head = `<div class="topbar"><button class="backbtn" id="back">${ICON.back}<span>${DT('Dictation', '默書')}</span></button><span style="font-weight:600;font-size:16px">${L ? DT('Edit list', '修改默書') : DT('New list', '新默書')}</span></div>`;
-    const step1 = `<section class="dl2">
-        <small class="dl2-st">${DT('Step 1 of 2', '第 1 步，共 2 步')}</small>
-        <h2 class="dl2-h">${DT('Add a dictation', '加入默書')}</h2>
-        <div class="dl2-bud">${buddySVG(st.busy ? 'think' : 'happy', 44)}<p>${st.busy ? DT('Reading your list…', '正在讀取你的默書…') : DT('Snap the list your teacher gave you. I’ll read the words for you.', '拍下老師給你的默書範圍，我會幫你讀出詞語。')}</p></div>
-        ${st.busy ? `<div class="spinner" aria-hidden="true" style="align-self:center"></div>` : `
-        <label class="btn dl2-big">${mi('camera', 20)} ${DT('Take a photo of the list', '拍下默書範圍')}<input type="file" accept="image/*" capture="environment" data-dlf hidden></label>
-        <label class="btn ghost dl2-sec">🖼️ ${DT('Upload photos', '上載相片')}<input type="file" accept="image/*" multiple data-dlf hidden></label>
-        <button class="linkbtn dl2-type" id="dltype">${DT('or type the words instead', '或者自己輸入詞語')}</button>`}
+    const title = st.named ? st.title : autoTitle();
+    const head = `<div class="topbar"><button class="backbtn" id="back">${ICON.back}<span>${DT('Dictation', '默書')}</span></button><span style="font-weight:600;font-size:16px">${L ? DT('Edit list', '修改默書') : st.step === 1 ? DT('Add a dictation', '加入默書') : DT('Check the words', '檢查詞語')}</span></div>`;
+    const T0 = dayStart(), days = [1, 2, 3, 4].map((k) => ymd(T0 + k * DAY + 3600e3)), other = st.date && !days.includes(st.date);
+    const dayChips = `<div class="dc-days">${days.map((d, k) => `<button class="dc-day${st.date === d ? ' on' : ''}" data-dday="${d}"><b>${k ? new Date(testDay({ date: d })).toLocaleDateString(LOCALE(), { weekday: 'short' }) : DT('Tomorrow', '明天')}</b><small>${new Date(testDay({ date: d })).toLocaleDateString(LOCALE(), k ? { day: 'numeric', month: 'short' } : { weekday: 'short', day: 'numeric' })}</small></button>`).join('')}
+      <label class="dc-day${other ? ' on' : ''}"><b>📅</b><small>${other ? dayLbl(st.date) : DT('Other', '其他')}</small><input type="date" id="ddate" min="${ymd(T0)}" value="${st.date || ''}"></label></div>`;
+    const langTiles = (sm) => `<div class="dc-langs${sm ? ' sm' : ''}"><button class="dc-tile${st.lang === 'en' ? ' on' : ''}" data-dlang="en"><i>🔤</i>English</button><button class="dc-tile${isZh(st.lang) ? ' on' : ''}" data-dlang="zh"><i>🀄</i>中文</button></div>`;
+    const busyH = `<div class="dc-busy">${buddySVG('think', 48)}<span>${DT('Reading your list…', '正在讀取你的默書…')}</span></div>`;
+    const step1 = `<section class="dc-form">
+        <div class="dc-bud">${buddySVG('happy', 40)}<span>${DT('When is it, and how shall we get the words?', '幾時默書？怎樣加入詞語？')}</span></div>
+        ${sch ? `<div class="dc-known">📅 ${dayLbl(st.date)} · ${isZh(st.lang) ? '中文' : 'English'}</div>` : `<h3 class="dc-q">${DT('When is it?', '幾時默書？')}</h3>${dayChips}
+        <h3 class="dc-q">${DT('Language', '語言')}</h3>${langTiles()}`}
+        <h3 class="dc-q">${DT('Add the words', '加入詞語')}</h3>
+        ${st.busy ? busyH : `<div class="dc-how${st.date ? '' : ' off'}">
+          <label class="dc-tile"><i>📷</i>${DT('Take a photo', '拍照')}<input type="file" accept="image/*" capture="environment" data-dlf hidden ${st.date ? '' : 'disabled'}></label>
+          <label class="dc-tile"><i>🖼️</i>${DT('Upload', '上載')}<input type="file" accept="image/*" multiple data-dlf hidden ${st.date ? '' : 'disabled'}></label>
+          <button class="dc-tile" id="dltype" ${st.date ? '' : 'disabled'}><i>⌨️</i>${DT('Type them', '自己輸入')}</button></div>
+          ${st.date ? '' : `<p class="dc-hint">${DT('Pick the day first.', '先揀日子。')}</p>`}`}
         ${st.err ? `<p class="hw-err" role="alert">${esc(st.err)}</p>` : ''}
       </section>`;
-    const step2 = `<section class="dl2">
-        ${L ? '' : `<small class="dl2-st">${DT('Step 2 of 2 · Check the words', '第 2 步，共 2 步 · 檢查詞語')}</small>`}
-        <input id="dtitle" class="dl2-name" maxlength="60" aria-label="${DT('Name', '名稱')}" placeholder="${DT('Name, e.g. Spelling Unit 3', '名稱，例如：中文默書 第五課')}" value="${esc(st.title)}">
-        <div class="dl2-chips">${st.items.map((t, i) => `<span class="dl2-ch" data-raw>${esc(t)}<button data-dlx="${i}" aria-label="${DT(`Remove ${esc(t)}`, `刪除 ${esc(t)}`)}">✕</button></span>`).join('')}
-          ${st.adding ? `<form class="dl2-addf" id="dladdf"><input id="dladd" class="dl2-addin" placeholder="${DT('New word or sentence', '新詞語或句子')}" autocomplete="off"><button class="btn-sm">${DT('Add', '加入')}</button></form>` : `<button class="dl2-ch dl2-plus" id="dladdb">+ ${DT('add', '加入')}</button>`}</div>
-        <label class="dl2-more">📷 ${DT('Add words from another photo', '從另一張相片加入詞語')}<input type="file" accept="image/*" multiple data-dlf hidden></label>
-        ${st.busy ? `<p class="muted" style="margin:0">${DT('Reading the list…', '正在讀取…')}</p>` : ''}
-        <div class="dl2-f"><span>${DT('Read aloud in', '朗讀語言')}</span><select id="dlang" class="dl2-sel">${Object.entries(DL).map(([k, v]) => `<option value="${k}" ${st.lang === k ? 'selected' : ''}>${LANG === 'zh' ? v[0] : v[1]}</option>`).join('')}</select></div>
-        ${sch ? `<div class="dl2-f"><span>${DT('Dictation day', '默書日期')}</span><b>${new Date(testDay(sch)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })}</b></div>` : ''}
+    const step2 = `<section class="dc-form">
+        <label class="dc-name">✏️<input id="dtitle" maxlength="60" aria-label="${DT('Name', '名稱')}" value="${esc(title)}"></label>
+        ${L ? `${langTiles(true)}${sch ? dayChips : ''}` : ''}
+        <div class="dc-words">${st.items.map((t, i) => st.fix === i ? `<form class="dc-fixf" data-fixf="${i}"><input id="dfix" value="${esc(t)}" autocomplete="off"><button aria-label="${DT('Done', '完成')}">✓</button></form>`
+          : `<span class="dc-w${st.check.has(t) ? ' chk' : ''}" data-raw><button class="dc-wt" data-dfix="${i}">${esc(t)}</button><button class="dc-wx" data-dlx="${i}" aria-label="${DT(`Remove ${esc(t)}`, `刪除 ${esc(t)}`)}">✕</button></span>`).join('')}</div>
+        ${st.items.length ? `<p class="dc-hint">${st.items.some((t) => st.check.has(t)) ? DT('I’m not sure about the orange ones. Tap a word to fix it.', '橙色的我不太肯定，按詞語可以修改。') : DT('Tap a word to fix it.', '按詞語可以修改。')}</p>` : ''}
+        ${st.busy ? busyH : `<form class="dc-add" id="dladdf"><input id="dladd" placeholder="${DT('Add a word or sentence', '加入詞語或句子')}" autocomplete="off"><button class="dc-ib p" aria-label="${DT('Add', '加入')}">+</button><label class="dc-ib" aria-label="${DT('Add words from another photo', '從另一張相片加入詞語')}">📷<input type="file" accept="image/*" multiple data-dlf hidden></label></form>`}
         ${st.err ? `<p class="hw-err" role="alert">${esc(st.err)}</p>` : ''}
-        <button class="btn dl2-big" id="dsave">${DT(`Save · ${st.items.length} word${st.items.length === 1 ? '' : 's'}`, `儲存 · ${st.items.length} 個詞語`)}</button>
-        ${L ? `<button class="linkbtn dl2-del" id="ddel">${DT('Delete this list', '刪除這個默書')}</button>` : ''}
+        <button class="dc-save" id="dsave" ${st.items.length ? '' : 'disabled'}>${st.items.length ? DT(`Save ${st.items.length} word${st.items.length === 1 ? '' : 's'} ✓`, `儲存 ${st.items.length} 個詞語 ✓`) : DT('Add some words first', '先加入詞語')}</button>
+        ${L ? `<button class="dc-del" id="ddel" aria-label="${DT('Delete this list', '刪除這個默書')}">🗑️ ${DT('Delete list', '刪除')}</button>` : ''}
       </section>`;
-    $app.innerHTML = `${head}<main class="pad stack g14 dictpage" data-view="dictation" data-raw style="flex:1">${st.step === 1 ? step1 : step2}</main>`;
-    const keep = () => { const t = document.getElementById('dtitle'); if (t) st.title = t.value; const l = document.getElementById('dlang'); if (l) st.lang = l.value; };
-    document.getElementById('back').onclick = () => go({ name: 'dictation' });
+    $app.innerHTML = `${head}<main class="pad stack g14 dictpage dc-page" data-view="dictation" data-raw style="flex:1">${st.step === 1 ? step1 : step2}</main>`;
+    const keep = () => { const t = document.getElementById('dtitle'); if (t && t.value.trim() !== autoTitle()) { st.title = t.value; st.named = true; } };
+    document.getElementById('back').onclick = () => (st.step === 2 && !L && !st.items.length ? (st.step = 1, draw()) : go({ name: 'dictation' }));
     $app.querySelectorAll('[data-dlf]').forEach((i) => (i.onchange = (e) => { keep(); if (e.target.files && e.target.files.length) read(e.target.files); }));
-    const ty = document.getElementById('dltype'); if (ty) ty.onclick = () => { st.step = 2; st.adding = true; draw(); };
-    $app.querySelectorAll('[data-dlx]').forEach((b) => (b.onclick = () => { keep(); st.items.splice(+b.dataset.dlx, 1); draw(); }));
-    const ab = document.getElementById('dladdb'); if (ab) ab.onclick = () => { keep(); st.adding = true; draw(); };
+    $app.querySelectorAll('[data-dday]').forEach((b) => (b.onclick = () => { keep(); st.date = b.dataset.dday; draw(); }));
+    { const dd = document.getElementById('ddate'); if (dd) dd.onchange = () => { if (dd.value && testLeft({ date: dd.value }) >= 0) { st.date = dd.value; draw(); } }; }
+    $app.querySelectorAll('[data-dlang]').forEach((b) => (b.onclick = () => { keep(); st.lang = b.dataset.dlang === 'en' ? 'en' : zhV; st.langPicked = true; draw(); }));
+    const ty = document.getElementById('dltype'); if (ty) ty.onclick = () => { st.step = 2; draw(); const i = document.getElementById('dladd'); if (i) i.focus(); };
+    $app.querySelectorAll('[data-dlx]').forEach((b) => (b.onclick = () => { keep(); st.items.splice(+b.dataset.dlx, 1); st.fix = -1; draw(); }));
+    $app.querySelectorAll('[data-dfix]').forEach((b) => (b.onclick = () => { keep(); st.fix = +b.dataset.dfix; draw(); const f = document.getElementById('dfix'); if (f) { f.focus(); f.select(); } }));
+    $app.querySelectorAll('[data-fixf]').forEach((f) => (f.onsubmit = (e) => { e.preventDefault(); const v = document.getElementById('dfix').value.trim(); const i = +f.dataset.fixf; st.check.delete(st.items[i]); if (v) st.items[i] = v; else st.items.splice(i, 1); st.fix = -1; draw(); }));
+    { const f = document.getElementById('dfix'); if (f) f.onblur = () => setTimeout(() => { const ff = document.querySelector('[data-fixf]'); if (ff && st.fix >= 0) ff.requestSubmit(); }, 150); }
     const af = document.getElementById('dladdf');
-    if (af) { const inp = document.getElementById('dladd'); inp.focus();
-      af.onsubmit = (e) => { e.preventDefault(); keep(); const v = inp.value.split(/\n/).map((x) => x.trim()).filter(Boolean); v.forEach((x) => { if (!st.items.includes(x)) st.items.push(x); });
-        if (v.length && !st.picked && !L && st.lang === 'en') { const g = langOf(st.items.join('\n')); if (g !== 'en') st.lang = voiceOf(g); } // Chinese words: read them in Cantonese
-        draw(); }; }
-    const dl = document.getElementById('dlang'); if (dl) dl.onchange = () => { st.lang = dl.value; st.picked = true; };
+    if (af) af.onsubmit = (e) => { e.preventDefault(); keep(); const inp = document.getElementById('dladd');
+      const v = inp.value.split(/\n/).map((x) => x.trim()).filter(Boolean); v.forEach((x) => { if (!st.items.includes(x)) st.items.push(x); });
+      if (v.length && !st.langPicked && !L && st.lang === 'en') { const g = langOf(st.items.join('\n')); if (g !== 'en') st.lang = voiceOf(g); } // Chinese words: read them in Chinese
+      draw(); const i2 = document.getElementById('dladd'); if (i2) i2.focus(); };
     const sv = document.getElementById('dsave');
     if (sv) sv.onclick = () => {
       keep();
       const items = st.items.map((x) => x.trim()).filter(Boolean).slice(0, 60);
-      if (!items.length) { st.err = DT('Add at least one word.', '請最少加入一個詞語。'); return draw(); }
-      const title = st.title.trim() || DT('Dictation', '默書');
+      if (!items.length) return;
+      const title = (st.named ? st.title.trim() : '') || autoTitle();
       if (L) {
         // results stay with items that didn't change
         const old = new Map(L.items.map((t, i) => [t, (L.res || {})[i]]));
         L.res = Object.fromEntries(items.map((t, i) => [i, old.get(t)]).filter((x) => x[1]));
         Object.assign(L, { title, lang: st.lang, items });
+        if (sch) { sch.name = title; sch.lang = isZh(st.lang) ? 'zh' : 'en'; sch.subj = isZh(st.lang) ? 'chi' : 'eng'; if (st.date) sch.date = st.date; }
       } else { const nid = uid(); (local.dict = local.dict || []).push({ id: nid, t: Date.now(), title, lang: st.lang, items, res: {}, runs: [] });
-        const x = local.dictLink && (local.sched || []).find((y) => y.id === local.dictLink && y.kind === 'dict' && !y.L); if (x) x.L = nid; delete local.dictLink; }
+        const x = local.dictLink && (local.sched || []).find((y) => y.id === local.dictLink && y.kind === 'dict' && !y.L);
+        if (x) { x.L = nid; x.name = title; }
+        else if (st.date) (local.sched = local.sched || []).push({ id: uid(), kind: 'dict', name: title, date: st.date, subj: isZh(st.lang) ? 'chi' : 'eng', lang: isZh(st.lang) ? 'zh' : 'en', L: nid });
+        delete local.dictLink; }
       saveLocal(); go({ name: 'dictation' });
     };
     const d = document.getElementById('ddel');
@@ -3162,57 +3227,116 @@ function editDictation(L) {
   };
   draw();
 }
-
 function runDictation(L) {
   L.res = L.res || {};
   // missed items first (they're "due"), then the rest in the list's order, like a real 默書
   const order = L.items.map((_, i) => i);
   const due = order.filter((i) => L.res[i] && L.res[i].due);
-  const R = { mode: local.dictMode || 'paper', order: [...due, ...order.filter((i) => !due.includes(i))], k: 0, shown: false, typed: '', marks: {}, onlyMissed: false };
+  // 18 Dec 2026 (Philip): three ways to answer. Paper: Buddy reads every word, then the child snaps the paper for Buddy to mark
+  // (or marks it themselves). On screen: they write each word with a finger and Buddy marks them all at the end. Type: checked as they go.
+  const M0 = local.dictMode === 'type' || local.dictMode === 'screen' ? local.dictMode : 'paper';
+  const R = { mode: M0, order: [...due, ...order.filter((i) => !due.includes(i))], k: 0, shown: false, typed: '', marks: {}, ink: {}, rev: null };
   const finish = () => {
     const n = Object.keys(R.marks).length, g = Object.values(R.marks).filter(Boolean).length;
     L.runs = [...(L.runs || []), { t: Date.now(), n, g }].slice(-20); saveLocal();
-    const won = n && g / n >= STAR_PASS / 100 ? (() => { const a = addStars(1, 'dictation'); const b = g === n && n >= 3 && R.mode !== 'paper' ? addStars(1, 'dictation-perfect') : 0; return a + b ? { n: a + b, lines: [[DT('Finished a dictation', '完成默書'), a], ...(b ? [[DT('Every word right!', '全部正確！'), b]] : [])].filter((x) => x[1]), badges: checkBadges({}), capped: false } : null; })() : null;
+    const won = n && g / n >= STAR_PASS / 100 ? (() => { const a = addStars(1, 'dictation'); const b = g === n && n >= 3 && R.checked ? addStars(1, 'dictation-perfect') : 0; return a + b ? { n: a + b, lines: [[DT('Finished a dictation', '完成默書'), a], ...(b ? [[DT('Every word right!', '全部正確！'), b]] : [])].filter((x) => x[1]), badges: checkBadges({}), capped: false } : null; })() : null;
     const miss = Object.entries(R.marks).filter(([, ok]) => !ok).map(([i]) => L.items[i]);
     $app.innerHTML = `
     <div class="topbar"><button class="backbtn" id="back">${ICON.back}<span>${DT('Dictation', '默書')}</span></button></div>
     <main class="pad stack g18 dictpage" data-view="dictation" data-raw style="flex:1;align-items:stretch">
       <section class="dl-done">${buddySVG(g === n ? 'happy' : 'think', 72)}<b class="dl-score">${g} / ${n}</b><span>${g === n ? DT('Every word right. Brilliant!', '全部正確，好叻！') : DT('Good effort! Practise the ones you missed.', '做得好！再練習寫錯的詞語。')}</span></section>
       ${miss.length ? `<section class="card stack g10" style="padding:16px"><b>${DT('To practise again', '要再練習')}</b><div class="dl-miss-list">${miss.map((t) => `<span>${esc(t)}</span>`).join('')}</div>
-        <button class="btn" id="again">${DT(`Practise these ${miss.length} again`, `再練習這 ${miss.length} 個`)}</button></section>` : ''}
+        <button class="dc-go" id="again">${DT(`Practise these ${miss.length} again`, `再練習這 ${miss.length} 個`)} →</button></section>` : ''}
       <button class="btn ghost" id="fin">${DT('Done', '完成')}</button>
     </main>`;
     document.getElementById('back').onclick = document.getElementById('fin').onclick = () => go({ name: 'dictation' });
-    const a = document.getElementById('again'); if (a) a.onclick = () => { R.order = Object.entries(R.marks).filter(([, ok]) => !ok).map(([i]) => +i); R.k = 0; R.marks = {}; R.shown = false; R.typed = ''; draw(); };
+    const a = document.getElementById('again'); if (a) a.onclick = () => { R.order = Object.entries(R.marks).filter(([, ok]) => !ok).map(([i]) => +i); R.k = 0; R.marks = {}; R.ink = {}; R.rev = null; R.shown = false; R.typed = ''; draw(); setTimeout(() => sayItem(L.items[R.order[0]], L.lang, false, true), 500); };
     if (won && starsOn()) setTimeout(() => celebrate(won), 400);
   };
-  const mark = (ok) => {
-    const i = R.order[R.k], r = L.res[i] || (L.res[i] = { n: 0, wrong: 0 });
-    r.n++; if (!ok) r.wrong++; r.due = !ok; r.last = Date.now();
-    R.marks[i] = ok; saveLocal();
+  const record = (i, ok) => { const r = L.res[i] || (L.res[i] = { n: 0, wrong: 0 }); r.n++; if (!ok) r.wrong++; r.due = !ok; r.last = Date.now(); R.marks[i] = ok; };
+  const mark = (ok) => { // type mode: one word at a time
+    record(R.order[R.k], ok); saveLocal();
     R.k++; R.shown = false; R.typed = '';
-    if (R.k >= R.order.length) return finish();
+    if (R.k >= R.order.length) { R.checked = true; return finish(); }
     draw(); setTimeout(() => sayItem(L.items[R.order[R.k]], L.lang, false, true), 350);
   };
+  const nextWord = () => { // paper / screen: on to the next word, marking comes at the end
+    if (R.mode === 'screen') R.ink[R.order[R.k]] = padImage();
+    R.k++;
+    if (R.k >= R.order.length) return markStage();
+    draw(); setTimeout(() => sayItem(L.items[R.order[R.k]], L.lang, false, true), 350);
+  };
+  // ---- the writing pad (on screen)
+  let pad = null;
+  const padImage = () => { if (!pad || !pad.strokes) return ''; const c = pad.c, k = Math.min(1, 700 / c.width), o = document.createElement('canvas'); o.width = Math.round(c.width * k); o.height = Math.round(c.height * k);
+    const g = o.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, o.width, o.height); g.drawImage(c, 0, 0, o.width, o.height); return o.toDataURL('image/jpeg', 0.8); };
+  const setupPad = () => {
+    const c = document.getElementById('dlpad'); if (!c) { pad = null; return; }
+    const dpr = Math.min(2, window.devicePixelRatio || 1), w = c.clientWidth, h = c.clientHeight; c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+    const g = c.getContext('2d'); g.scale(dpr, dpr);
+    const bg = () => { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.strokeStyle = '#E8DDC0'; g.lineWidth = 1; g.setLineDash([6, 6]); g.beginPath(); g.moveTo(0, h / 2); g.lineTo(w, h / 2); g.stroke(); g.setLineDash([]); };
+    bg(); pad = { c, strokes: 0, clear: () => { bg(); pad.strokes = 0; } };
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    let down = false, lx = 0, ly = 0;
+    const pt = (e) => { const r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+    c.onpointerdown = (e) => { e.preventDefault(); c.setPointerCapture(e.pointerId); down = true; [lx, ly] = pt(e); g.strokeStyle = '#1B2559'; g.lineWidth = 5; g.beginPath(); g.arc(lx, ly, 2.2, 0, 7); g.fillStyle = '#1B2559'; g.fill(); pad.strokes++; };
+    c.onpointermove = (e) => { if (!down) return; e.preventDefault(); const [x, y] = pt(e); g.strokeStyle = '#1B2559'; g.lineWidth = 5; g.beginPath(); g.moveTo(lx, ly); g.lineTo(x, y); g.stroke(); lx = x; ly = y; };
+    c.onpointerup = c.onpointercancel = () => { down = false; };
+  };
+  // ---- marking at the end (paper and screen)
+  const askBuddy = async (images) => {
+    R.rev = { busy: true }; drawRev();
+    try {
+      const r = await api('homework', { step: 'dictmark', items: R.order.map((i) => L.items[i]), images, lang: LANG });
+      R.rev = { list: R.order.map((i, k) => ({ i, ok: !!(r.marks[k] && r.marks[k].ok), wrote: (r.marks[k] || {}).wrote || '', note: (r.marks[k] || {}).note || '', img: R.ink[i] || '' })), by: 'buddy' };
+    } catch (err) { R.rev = { err: err.status === 0 ? DT('You seem to be offline.', '你好像離線了。') : (err.message || DT('Buddy couldn’t mark it this time.', 'Buddy 這次未能批改。')) }; }
+    drawRev();
+  };
+  const markStage = () => {
+    stopSaying();
+    if (R.mode === 'screen') { const imgs = R.order.map((i, k) => R.ink[i] ? { data: R.ink[i], label: `Item ${k + 1}:` } : null).filter(Boolean); return imgs.length ? askBuddy(imgs) : selfMark(); }
+    R.rev = { pick: true }; drawRev();
+  };
+  const selfMark = () => { R.rev = { list: R.order.map((i) => ({ i, ok: true, img: R.ink[i] || '' })), by: 'me' }; drawRev(); };
+  const drawRev = () => {
+    const V = R.rev || {};
+    const body = V.busy ? `<section class="dl-done">${buddySVG('think', 72)}<b>${DT('Buddy is marking…', 'Buddy 正在批改…')}</b><span>${DT('Checking every word carefully.', '逐個詞語仔細檢查。')}</span></section>`
+      : V.pick ? `<section class="dl-done">${buddySVG('happy', 64)}<b>${DT('All done! Now let’s mark it.', '默完了！現在來批改。')}</b><span>${DT('Snap your paper and I’ll mark every word.', '拍下你的默書，我幫你逐個批改。')}</span></section>
+          <div class="dc-how dl-markhow"><label class="dc-tile"><i>📷</i>${DT('Snap my paper', '拍下默書')}<input type="file" accept="image/*" capture="environment" id="dlsnap" hidden></label><label class="dc-tile"><i>🖼️</i>${DT('Upload a photo', '上載相片')}<input type="file" accept="image/*" multiple id="dlsnap2" hidden></label><button class="dc-tile" id="dlself"><i>✓</i>${DT('Mark it myself', '自己批改')}</button></div>`
+      : V.err ? `<section class="dl-done">${buddySVG('think', 64)}<b>${esc(V.err)}</b></section><div class="dc-how dl-markhow" style="grid-template-columns:1fr 1fr"><button class="dc-tile" id="dlretry"><i>↻</i>${DT('Try again', '再試一次')}</button><button class="dc-tile" id="dlself"><i>✓</i>${DT('Mark it myself', '自己批改')}</button></div>`
+      : `<p class="dc-hint" style="margin:0">${V.by === 'buddy' ? DT('Buddy marked it. Tap a word if he got it wrong.', 'Buddy 批改好了。如果改錯了，可以按一下更正。') : DT('Tap the words you didn’t get exactly right.', '按一下寫錯了的詞語。')}</p>
+        <div class="dl-rev">${V.list.map((x, k) => `<button class="dl-rw ${x.ok ? 'ok' : 'no'}" data-rv="${k}"><span class="dl-rk">${x.ok ? '✓' : '✗'}</span><span class="dl-rt"><b data-keep>${esc(L.items[x.i])}</b>${!x.ok && (x.wrote || x.note) ? `<small>${x.wrote ? `${DT('You wrote', '你寫了')}: <em data-keep>${esc(x.wrote)}</em>` : ''}${x.note ? `${x.wrote ? ' · ' : ''}${esc(x.note)}` : ''}</small>` : ''}</span>${x.img ? `<img src="${x.img}" alt="">` : ''}</button>`).join('')}</div>
+        <button class="dc-save" id="dlsave">${DT(`Save · ${V.list.filter((x) => x.ok).length} of ${V.list.length} right`, `儲存 · 答對 ${V.list.filter((x) => x.ok).length}／${V.list.length}`)} ✓</button>`;
+    $app.innerHTML = `<div class="topbar"><button class="backbtn" id="back">${ICON.back}<span>${DT('Dictation', '默書')}</span></button><span style="font-weight:600;font-size:16px">${DT('Mark it', '批改')}</span></div>
+      <main class="pad stack g14 dictpage dc-page" data-view="dictation" data-raw style="flex:1">${body}</main>`;
+    document.getElementById('back').onclick = async () => { if (await confirmLeave({ title: DT('Leave without marking?', '不批改就離開？'), body: DT('This dictation won’t be saved.', '這次默書不會保存。'), leave: DT('Leave', '離開'), stay: DT('Stay', '留下') })) go({ name: 'dictation' }); };
+    const snap = async (files) => { const fs = [...(files || [])].slice(0, 3); if (!fs.length) return; const imgs = []; for (const f of fs) imgs.push({ data: await shrinkPhoto(f, 1800), label: `Photo ${imgs.length + 1}:` }); askBuddy(imgs); };
+    ['dlsnap', 'dlsnap2'].forEach((id) => { const el = document.getElementById(id); if (el) el.onchange = (e) => snap(e.target.files); });
+    const sm = document.getElementById('dlself'); if (sm) sm.onclick = selfMark;
+    const rt = document.getElementById('dlretry'); if (rt) rt.onclick = markStage;
+    $app.querySelectorAll('[data-rv]').forEach((b) => (b.onclick = () => { const x = R.rev.list[+b.dataset.rv]; x.ok = !x.ok; drawRev(); }));
+    const sv = document.getElementById('dlsave'); if (sv) sv.onclick = () => { R.rev.list.forEach((x) => record(x.i, x.ok)); R.checked = R.rev.by === 'buddy'; saveLocal(); finish(); };
+  };
   const draw = () => {
-    const i = R.order[R.k], text = L.items[i], n = R.order.length;
+    const i = R.order[R.k], text = L.items[i], n = R.order.length, lastW = R.k === n - 1;
     const okTyped = R.mode === 'type' && R.shown ? normDict(R.typed) === normDict(text) : null;
+    const modes = [['paper', '📝', DT('On paper', '寫在紙上')], ['screen', '✍️', DT('On screen', '在螢幕寫')], ['type', '⌨️', DT('Type it', '打字')]];
     $app.innerHTML = `
     <div class="topbar"><button class="backbtn" id="quit" data-kind="dict">${ICON.back}<span>${DT('Stop', '停止')}</span></button><div class="progress"><i style="width:${Math.round(100 * R.k / n)}%"></i></div><span class="count">${R.k + 1} / ${n}</span></div>
-    <main class="pad stack g18 dictrun" data-view="dictation" data-raw style="flex:1">
-      <div class="seg dl-mode" role="radiogroup" aria-label="${DT('How to answer', '作答方式')}"><button role="radio" class="${R.mode === 'paper' ? 'on' : ''}" data-mode="paper">${DT('Write on paper', '寫在紙上')}</button><button role="radio" class="${R.mode === 'type' ? 'on' : ''}" data-mode="type">${DT('Type it', '打字')}</button></div>
+    <main class="pad stack g14 dictrun" data-view="dictation" data-raw style="flex:1">
+      ${R.k === 0 && !R.shown ? `<div class="dl-modes" role="radiogroup" aria-label="${DT('How to answer', '作答方式')}">${modes.map(([k, ic, t]) => `<button role="radio" aria-checked="${R.mode === k}" class="dl-md${R.mode === k ? ' on' : ''}" data-mode="${k}"><i>${ic}</i>${t}</button>`).join('')}</div>` : ''}
       <section class="dl-play">
-        <p class="dl3-say">${buddySVG('listen', 34)}<span>${R.shown ? DT('Let’s check it.', '我們來對答案。') : R.mode === 'type' ? DT('Listen, then type what you hear.', '聽清楚，然後打出你聽到的。') : DT('Listen, then write it on paper.', '聽清楚，然後寫在紙上。')}</span></p>
+        <p class="dl3-say">${buddySVG('listen', 34)}<span>${R.shown ? DT('Let’s check it.', '我們來對答案。') : R.mode === 'type' ? DT('Listen, then type what you hear.', '聽清楚，然後打出你聽到的。') : R.mode === 'screen' ? DT('Listen, then write it below.', '聽清楚，然後寫在下面。') : DT('Listen, then write it on paper.', '聽清楚，然後寫在紙上。')}</span></p>
         <button class="dl-big" id="play" aria-label="${DT('Read it aloud', '朗讀')}">🔊</button>
         <div class="dl-ctrls"><button class="btn-sm" id="again1">${DT('Again', '再聽一次')}</button><button class="btn-sm" id="slow">${DT('Slowly', '慢一點')}</button></div>
         ${L.res[i] && L.res[i].due ? `<span class="dl-tag">${DT('You missed this last time', '上次寫錯了')}</span>` : ''}
         <p class="hint" id="novoice" hidden>${DT('No voice for this language on this device. A parent can read it out instead:', '這部機沒有這種語言的聲音，請家長讀出來：')} <b>${esc(text)}</b></p>
       </section>
+      ${R.mode === 'screen' ? `<div class="dl-padw"><canvas id="dlpad" class="dl-pad" aria-label="${DT('Write here', '在這裏寫')}"></canvas><button class="dl-clr" id="dlclr" aria-label="${DT('Clear', '清除')}">↺</button></div>` : ''}
       ${R.mode === 'type' ? `<input id="dtyped" class="input dl-type" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${DT('Type what you hear', '輸入你聽到的')}" value="${esc(R.typed)}" ${R.shown ? 'disabled' : ''}>` : ''}
-      ${R.shown ? `<section class="dl-ans ${okTyped === null ? '' : okTyped ? 'ok' : 'no'}"><small>${DT('Answer', '答案')}</small><b>${esc(text)}</b>${okTyped === false ? `<small>${DT('You wrote', '你寫了')}: ${esc(R.typed || '—')}</small>` : ''}</section>
-        ${R.mode === 'paper' ? `<p class="dl-q">${DT('Did you write it exactly right?', '你寫對了嗎？')}</p><div class="rd-row"><button class="btn ghost" id="no">✗ ${DT('Not quite', '寫錯了')}</button><button class="btn" id="yes">✓ ${DT('Right', '寫對了')}</button></div>`
-          : `<button class="btn" id="next">${DT('Next', '下一個')}</button>`}`
-        : `<button class="btn" id="show">${R.mode === 'type' ? DT('Check', '檢查') : DT('I’ve written it: show the answer', '寫好了，看答案')}</button>`}
+      ${R.mode === 'type' ? (R.shown ? `<section class="dl-ans ${okTyped ? 'ok' : 'no'}"><small>${DT('Answer', '答案')}</small><b>${esc(text)}</b>${okTyped === false ? `<small>${DT('You wrote', '你寫了')}: ${esc(R.typed || '—')}</small>` : ''}</section><button class="dc-go" id="next">${DT('Next', '下一個')} →</button>`
+          : `<button class="dc-go" id="show">${DT('Check', '檢查')}</button>`)
+        : `<button class="dc-go" id="nextw">${lastW ? DT('Finish and mark it', '完成，去批改') : DT('Next word', '下一個詞語')} →</button>`}
     </main>`;
     const say = (slow) => { if (sayItem(text, L.lang, slow) === false) document.getElementById('novoice').hidden = false; };
     ttsPrefetch(L.items[R.order[R.k + 1]], L.lang);
@@ -3221,12 +3345,13 @@ function runDictation(L) {
     document.getElementById('slow').onclick = () => say(true);
     if (TTS_OFF && !dictVoice(L.lang) && speechSynthesis.getVoices().length) document.getElementById('novoice').hidden = false;
     $app.querySelectorAll('[data-mode]').forEach((b) => (b.onclick = () => { R.mode = local.dictMode = b.dataset.mode; saveLocal(); R.shown = false; draw(); }));
-    document.getElementById('quit').onclick = async () => { stopSaying(); if (!R.k || await confirmLeave({ title: DT('Stop this dictation?', '停止這次默書？'), body: DT('Words you’ve marked so far are saved.', '已核對的詞語會保存。'), leave: DT('Stop', '停止'), stay: DT('Keep going', '繼續') })) go({ name: 'dictation' }); };
+    document.getElementById('quit').onclick = async () => { stopSaying(); if (!R.k || await confirmLeave({ title: DT('Stop this dictation?', '停止這次默書？'), body: R.mode === 'type' ? DT('Words you’ve checked so far are saved.', '已核對的詞語會保存。') : DT('It hasn’t been marked yet, so it won’t be saved.', '還未批改，所以不會保存。'), leave: DT('Stop', '停止'), stay: DT('Keep going', '繼續') })) go({ name: 'dictation' }); };
+    setupPad();
+    { const cl = document.getElementById('dlclr'); if (cl) cl.onclick = () => pad && pad.clear(); }
     const sh = document.getElementById('show'); if (sh) sh.onclick = () => { const t = document.getElementById('dtyped'); if (t) R.typed = t.value; R.shown = true; draw(); };
     const ty = document.getElementById('dtyped'); if (ty && !R.shown) { ty.focus(); ty.onkeydown = (e) => { if (e.key === 'Enter') sh.click(); }; }
-    const y = document.getElementById('yes'); if (y) y.onclick = () => mark(true);
-    const no = document.getElementById('no'); if (no) no.onclick = () => mark(false);
     const nx = document.getElementById('next'); if (nx) { nx.onclick = () => mark(okTyped); nx.focus(); }
+    const nw = document.getElementById('nextw'); if (nw) nw.onclick = nextWord;
   };
   draw();
   setTimeout(() => sayItem(L.items[R.order[0]], L.lang, false, true), 500);
@@ -4936,13 +5061,7 @@ async function renderHome() {
       const head = `<button class="tqc-h" data-tqopen="${esc(q.x.id)}"><span class="tqc-cd ${q.left <= 1 ? 'last' : q.left <= 7 ? 'wk' : ''}">${q.left ? `<b>${q.left}</b><small>${q.left === 1 ? Z('day', '天') : Z('days', '天')}</small>` : `<b class="sm">${Z('Today', '今天')}</b>`}</span>
         <span class="tqc-t"><b data-raw>${esc(q.x.name)}</b><small>${esc(d)}${dict ? (r != null ? ` · ${Z(`${r}% ready`, `準備 ${r}%`)}` : ` · ${Z('Dictation', '默書')}`) : ''}</small></span>${pl ? `<span class="tqc-pill ${pl[0]}">${pl[1]}</span>` : P && P.fresh ? '' : '<span class="tqc-go">›</span>'}</button>`;
       const editB = `<button class="pbtn ic" data-tedit3="${esc(q.x.id)}" aria-label="${Z('Edit or delete this test', '修改或刪除這個測驗')}" title="${Z('Edit or delete', '修改或刪除')}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button>`;
-      if (dict) { const body = DP.st === 'nolist' ? `<p class="tqc-note">${Z('Snap the list your teacher gave you and Buddy reads each word aloud for practice.', '拍下老師給你的默書範圍，Buddy 會逐個讀出來讓你練習。')}</p>
-          <button class="tqc-next" data-dictrow="${esc(q.x.id)}"><span class="tqc-nx">${Z('Next', '下一步')}</span><b>${mi('camera')} ${Z('Snap the list', '拍下範圍')}</b><em>1 min</em><span class="tqc-start">${Z('Start', '開始')}</span></button><div class="tqc-btns">${editB}</div>`
-        : `<div class="tqc-tlw tqc-dtl"><div class="tqc-wk2"><small>${Z(`Words right: <b>${DP.known}</b> of ${DP.n}`, `寫對：<b>${DP.known}</b>／${DP.n}`)}</small><i><b style="width:${DP.pct}%"></b></i></div><span class="tqc-ics">${editB}<button class="pbtn ic" data-dictedit="${esc(DP.L.id)}" aria-label="${Z('Edit the words', '修改詞語')}" title="${Z('Edit the words', '修改詞語')}">${ICON_LIST}</button></span></div>
-          <button class="tqc-wordsb" data-dictedit="${esc(DP.L.id)}"><span data-raw>${esc(DP.L.items.slice(0, 6).join(' · '))}${DP.n > 6 ? ' …' : ''}</span><em>${Z('Edit words', '修改詞語')} ›</em></button>
-          <button class="tqc-next" data-dictrun="${esc(DP.L.id)}"><span class="tqc-nx">${Z('Next', '下一步')}</span><b data-raw>${DP.st === 'ready' ? Z('Quick run-through', '快速溫習') : DP.part ? Z(`${DP.miss} missed word${DP.miss === 1 ? '' : 's'}`, `寫錯的 ${DP.miss} 個`) : Z('Whole list', '整個範圍')}</b><em>${DP.mins} min</em><span class="tqc-start">${Z('Start', '開始')}</span></button>
-          ${DP.st === 'behind' ? `<p class="tqc-note cheer">💪 ${Z('A quick practice today and these words will stick!', '今天練習一次，就會記得這些詞語！')}</p>` : ''}`;
-        return `<div class="tqc open" data-tqc="${esc(q.x.id)}">${head}<div class="tqc-b">${body}</div></div>`; }
+      if (dict) return dictTcxHTML(q.x, DP.L || null);
       if (!P) return `<div class="tqc open" data-tqc="${esc(q.x.id)}">${head.replace('<span class="tqc-go">›</span>', '<span class="tqc-go">›</span>')}<div class="tqc-b"><div class="tqc-btns">${editB}</div></div></div>`;
       // 9 Dec 2026 (Alicia): one bar from how ready they are now to 100%, with the ready-by date at the end of it;
       // a line under it only when ahead or catching up. Tonight's tasks are in tonight's plan, not repeated here.
@@ -5161,10 +5280,10 @@ ${nxt}
       w.innerHTML = `<div class="cdlg un3 add9" role="dialog" aria-modal="true" aria-labelledby="add9t"><div class="add9-h"><b id="add9t">${Z('What’s coming up?', '有甚麼測驗？')}</b><button class="un-x" aria-label="${Z('Close', '關閉')}">✕</button></div>
         <div class="add9-tiles"><button class="add9-tile" data-add9="t"><span aria-hidden="true">${actionTile('test', 56)}</span><b>${Z('Test or exam', '測驗或考試')}</b><small>${Z('Quiz, unit test, term exam', '小測、單元測驗、考試')}</small></button><button class="add9-tile" data-add9="d"><span aria-hidden="true">${actionTile('dictation', 56)}</span><b>${Z('Dictation', '默書')}</b><small>${Z('Spelling or 默書 list', '英文串字或默書')}</small></button></div></div>`;
       document.body.appendChild(w); const close = () => w.remove(); w.onclick = (ev) => { if (ev.target === w) close(); }; w.querySelector('.un-x').onclick = close;
-      w.querySelector('[data-add9="t"]').onclick = () => { close(); testDialog(); }; w.querySelector('[data-add9="d"]').onclick = () => { close(); if (allow('sched')) testWizard('dict'); }; }; }
+      w.querySelector('[data-add9="t"]').onclick = () => { close(); testDialog(); }; w.querySelector('[data-add9="d"]').onclick = () => { close(); if (allow('sched')) (delete local.dictLink, go({ name: 'dictation', id: 'new' })); }; }; }
   { const a = document.getElementById('glAddTest'); if (a) a.onclick = () => testDialog(); }
   { const t = (id, f) => { const e = document.getElementById(id); if (e) e.onclick = () => f(e); };
-    t('tdAdd', () => testDialog()); t('tdDict', () => allow('sched') && testWizard('dict')); t('tdDict2', () => allow('sched') && testWizard('dict')); t('tdBook', (e) => go({ name: 'book', bookId: e.dataset.bk })); t('tdMist', () => go({ name: 'mistakes' })); t('tdMock', () => go({ name: 'pick', mode: 'mock' })); }
+    t('tdAdd', () => testDialog()); t('tdDict', () => allow('sched') && (delete local.dictLink, go({ name: 'dictation', id: 'new' }))); t('tdDict2', () => allow('sched') && (delete local.dictLink, go({ name: 'dictation', id: 'new' }))); t('tdBook', (e) => go({ name: 'book', bookId: e.dataset.bk })); t('tdMist', () => go({ name: 'mistakes' })); t('tdMock', () => go({ name: 'pick', mode: 'mock' })); }
   ['addTest3', 'addTest4'].forEach((id) => { const a = document.getElementById(id); if (a) a.onclick = () => testDialog(); });
   { const t = (id, f) => { const e = document.getElementById(id); if (e) e.onclick = () => f(e); };
     t('tdAddT', () => testDialog()); t('tdAdd2', () => testDialog()); t('qpAdd', () => testDialog()); $app.querySelectorAll('[data-hwopen]').forEach((b) => (b.onclick = () => go({ name: 'homework', id: b.dataset.hwopen }))); $app.querySelectorAll('[data-hwf]').forEach((i) => (i.onchange = (e) => { if (e.target.files && e.target.files.length) hwFromToday(e.target.files); })); t('tdEdit', () => tdWidgets(TD_MODS, tdCfg));
