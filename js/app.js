@@ -2243,10 +2243,40 @@ async function runCoachAction(a) {
 }
 const COACH_CHIPS = ['How am I doing?', 'What should I work on this week?', 'Which chapter is my weakest?', 'Make me a plan for today'];
 const coach = { busy: false, error: null };
+// 18 Dec 2026 (Philip: "not like a generic chatbox"): Buddy's own space. First open: a big Buddy greeting the child by name
+// with their next test, and 4 tiles. While chatting: cream Buddy bubbles with his face, navy child bubbles, quick replies.
+// Talking first: a big yellow mic; typing is the small box beside it.
+const BP_QUICK = [['Explain more', '再解釋多一點'], ['Give me an example', '給我一個例子'], ['Quiz me on this', '考考我']];
+function buddyPanelHTML() {
+  const msgs = local.coach || [], Q = (en, zh) => (LANG === 'zh' ? zh : en), face = (n, m = 'happy') => `<span class="bp2-face" aria-hidden="true">${buddySVG(m, n)}</span>`;
+  const head = `<div class="bp2-band">${face(30)}<b>${Q('Ask Buddy', '問 Buddy')}</b>${msgs.length && !coach.busy && !voiceOn('coach') ? `<button class="bp2-clr" id="coachClear" aria-label="${Q('Start again', '重新開始')}" title="${Q('Start again', '重新開始')}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.3h4.3"/></svg></button>` : ''}</div>`;
+  if (voiceOn('coach')) return head + voicePanelHTML() + (coach.error ? `<p class="hint" style="margin:0 16px;color:var(--miss-dark)">${esc(coach.error)}</p>` : '');
+  let hi = Q(`Hi${local.name ? ` ${esc(local.name)}` : ''}! 👋`, `${local.name ? esc(local.name) : ''}你好！👋`);
+  try { const t = upcomingTests()[0]; if (t) { const n = testLeft(t); hi += ' ' + Q(`Your <b>${esc(t.name)}</b> is ${n === 0 ? 'today' : n === 1 ? 'tomorrow' : `in ${n} days`}.`, `你的<b>${esc(t.name)}</b>${n === 0 ? '就在今天' : n === 1 ? '在明天' : `還有 ${n} 天`}。`); } } catch (e) {}
+  hi += '<br>' + Q('What shall we do?', '我們做甚麼好？');
+  const tile = (attr, ic, bg, t, sub) => `<button class="bp2-tile" ${attr} data-show="${t}"><i style="background:${bg}">${ic}</i><b>${t}</b><small>${sub}</small></button>`;
+  const tiles = `<div class="bp2-tiles">${hwOn() ? tile('data-hwchip', '📷', '#E4F0FB', Q('Homework help', '功課求助'), Q('Snap a question', '影低題目')) : ''}
+    ${tile(`data-coach="${Q('What should I do next?', '我下一步應該做甚麼？')}"`, '🎯', '#FFF1CF', Q('What’s next?', '下一步？'), Q('I’ll pick for you', '我幫你揀'))}
+    ${tile(`data-coach="${Q('Explain a chapter to me simply. Ask me which chapter first.', '用簡單的方法解釋一章給我聽。先問我是哪一章。')}"`, '💡', '#E9F6EE', Q('Explain it', '解釋給我聽'), Q('Any chapter, simply', '任何一章，簡單講'))}
+    ${tile(`data-coach="${Q('Quiz me: 5 quick questions on my next test’s chapters, one at a time. Tell me if I’m right after each one.', '考考我：就我下次測驗的章節出 5 條快問快答，一次一題，每題答完告訴我對不對。')}"`, '❓', '#FBE9EF', Q('Quiz me', '考考我'), Q('5 quick questions', '5 條快問快答'))}</div>`;
+  const body = !msgs.length && !coach.busy
+    ? `<div class="bp2-hero">${face(74)}<div class="bp2-say">${hi}</div></div>${tiles}${coach.error ? `<p class="hint" style="margin:8px 16px 0;color:var(--miss-dark)">${esc(coach.error)}</p>` : ''}`
+    : `<div class="bp2-chat" id="coachMsgs">
+      <div class="bp2-m ai">${face(32)}<div class="bp2-bb">${hi}</div></div>
+      ${msgs.map((m, k) => m.role === 'user' ? `<div class="bp2-m me"><div class="bp2-bb nomath" data-raw>${esc(m.show || m.text)}</div></div>` : `<div class="bp2-m ai">${face(32)}<div class="bp2-bb tmsg-ai2" data-raw>${tutorMd(m.text)}</div></div>${m.picked ? `<div class="coach-picked" data-raw>✓ ${esc(m.picked)}</div>` : ''}${m.setup ? setupCardHTML(m, k) : ''}${m.btns && k === msgs.length - 1 && !coach.busy ? `<div class="coach-acts bp2-acts">${m.btns.map((b, j) => `<button class="${j ? 'btn-sm' : 'btn-sm primary'}" data-cact="${j}" data-raw>${j ? '' : '▶ '}${esc(b.label)}</button>`).join('')}</div>` : ''}`).join('')}
+      ${coach.busy ? `<div class="bp2-m ai bp2-think">${face(32, 'think')}<div class="bp2-bb"><span class="dots"><i></i><i></i><i></i></span></div></div>` : ''}
+      ${!coach.busy && msgs.length && msgs[msgs.length - 1].role === 'assistant' && !/\?\s*$/.test(String(msgs[msgs.length - 1].text || '').replace(/[*_\s)]+$/, '')) ? `<div class="bp2-quick">${BP_QUICK.map(([en, zh]) => `<button data-coach="${Q(en, zh)}">${Q(en, zh)}</button>`).join('')}</div>` : ''}
+      ${coach.error ? `<p class="hint" style="margin:0;color:var(--miss-dark)">${esc(coach.error)}</p>` : ''}
+      ${voiceNoticeHTML('coach')}</div>`;
+  const mic = `<button type="button" class="bp2-mic" id="coachTalk" aria-label="${Q('Talk to Buddy', '同 Buddy 講')}"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>${locked('voice') ? '<em>🔒</em>' : ''}</button>`;
+  return `${head}<div class="bp2-body">${body}</div>
+    <form class="bp2-bot" id="coachForm"><span class="bp2-in"><input id="coachQ" placeholder="${Q('Type instead…', '或者打字…')}" autocomplete="off" ${coach.busy ? 'disabled' : ''}><button class="bp2-send" aria-label="${Q('Send', '傳送')}" ${coach.busy ? 'disabled' : ''}>${ICON.send}</button></span>${mic}</form>`;
+}
 function coachHTML() {
   if (locked('coach')) return `<div class="coach-head"><span class="coach-ic buddy-ic" aria-hidden="true">${buddySVG('happy', 46)}</span><div><b>${PL('Study coach', '溫習教練')} <span class="lock-tag inl">🔒 Standard</span></b><span>${PL('Plans your day from your scores and mistakes', '按你的分數和錯題計劃每天溫習')}</span></div></div>
     <div class="coach-msgs coach-demo"><div class="tmsg me nomath tmsg-ui">${PL('What should I work on today?', '我今天應該溫習甚麼？')}</div><div class="tmsg ai tmsg-ui">${PL('Your weakest chapter is <b>Forces</b> (52%). Let’s do 10 questions on it, then fix the 3 mistakes from Monday. About 15 minutes.', '你最弱的章節是<b>力</b>（52%）。先做 10 題，再改正星期一的 3 題錯題，大約 15 分鐘。')}</div><div class="coach-acts"><span class="btn-sm primary">▶ ${PL('Start 10 questions', '開始 10 題')}</span></div></div>
     <div class="coach-lock"><span>${PL('Upgrade to Standard for a coach that sees your progress and plans every day.', '升級至標準計劃，教練會按你的進度每天幫你計劃。')}</span><button class="btn" id="coachUp">${PL('See Plus', '查看 Plus')}</button></div>`;
+  if (helper.open) return buddyPanelHTML(); // 18 Dec 2026 (Philip): the floating Ask Buddy panel has its own look
   const msgs = local.coach || [];
   return `<div class="coach-head"><span class="coach-ic buddy-ic" aria-hidden="true">${buddySVG('happy', 46)}</span><div>${helper.open ? '<b>Ask Buddy</b><span>About the app or your studies</span>' : '<b>Ask Buddy</b><span>Your study coach: sees your scores, mistakes and reviews</span>'}</div>
       <span style="margin-left:auto;display:flex;gap:6px">${msgs.length && !coach.busy && !voiceOn('coach') ? '<button class="btn-sm quiet" id="coachClear">Clear</button>' : ''}
@@ -2265,12 +2295,12 @@ function bindCoach() {
   const box = document.getElementById('coach'); if (!box) return;
   { const cu = document.getElementById('coachUp'); if (cu) { cu.onclick = () => go({ name: 'plans', hi: 'plus' }); return; } }
   const redraw = () => { const b = document.getElementById('coach'); if (!b) return; b.innerHTML = coachHTML(); bindCoach(); const m = document.getElementById('coachMsgs'); if (m) m.scrollTop = m.scrollHeight; };
-  const ask = async (text, chip, voice, onChunk) => {
+  const ask = async (text, chip, voice, onChunk, show) => {
     text = String(text || '').trim(); if (!text || coach.busy) return;
     let reply = '';
     const msgs = local.coach || (local.coach = []);
     const history = msgs.slice(-10).map((m) => ({ role: m.role, text: m.text }));
-    msgs.push({ role: 'user', text, chip }); coach.busy = true; coach.error = null; redraw();
+    msgs.push({ role: 'user', text, chip, show }); coach.busy = true; coach.error = null; redraw();
     try {
       const req = { snapshot: await coachSnapshot(), ask: text, history, lang: voice ? ({ yue: 'zh', fr: 'fr', ja: 'ja' }[voice] || 'en') : LANG, voice, screen: SCREEN_NAME[view && view.name] || (view && view.name) || 'Today' };
       const r = onChunk ? await apiStream('coach', req, onChunk) : await api('coach', req);
@@ -2291,7 +2321,7 @@ function bindCoach() {
     local.coach = msgs.slice(-20); saveLocal(); coach.busy = false; redraw();
     return reply;
   };
-  box.querySelectorAll('[data-coach]').forEach((b) => (b.onclick = () => ask(b.textContent, b.dataset.coach)));
+  box.querySelectorAll('[data-coach]').forEach((b) => (b.onclick = () => ask(b.dataset.coach || b.textContent, b.dataset.coach, undefined, undefined, b.dataset.show)));
   box.querySelectorAll('[data-hwchip]').forEach((b) => (b.onclick = () => go({ name: 'homework' })));
   box.querySelectorAll('[data-cact]').forEach((b) => (b.onclick = () => {
     const msgs = local.coach || [], last = msgs[msgs.length - 1];
