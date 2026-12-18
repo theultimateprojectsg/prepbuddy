@@ -3064,6 +3064,35 @@ function ttsPrefetch(text, lang) { if (text && !TTS_OFF) ttsClip(text, lang, 'te
 try { speechSynthesis.getVoices(); } catch (e) {}
 const normDict = (s) => String(s || '').normalize('NFKC').toLowerCase().replace(/[\s，,。.、！!？?；;：:「」『』“”"'‘’()（）]/g, '');
 
+// 18 Dec 2026 (Philip: "compared to the tests"): a dictation card built exactly like the test card — subject date tile, name,
+// status pill + day line, the Buddy bar, two info chips, the Up next row. Used on Today and the Dictation page.
+// x = the dictation's date entry (or null for a list with no date), L = its word list (or null: no words yet)
+function dictTcxHTML(x, L) {
+  const Z = (en, zh) => (LANG === 'zh' ? zh : en);
+  const zh = x ? x.lang === 'zh' || x.subj === 'chi' : L && (L.lang === 'yue' || L.lang === 'cmn'), sub = zh ? 'Chinese' : 'English';
+  const left = x ? testLeft(x) : null, tdD = x ? new Date(testDay(x)) : null, wkD = tdD ? tdD.toLocaleDateString(LOCALE(), { weekday: 'short' }) : '';
+  const dtile = tdD ? `<span class="scal" style="background:${subjectTint(sub)}" aria-hidden="true"><i>${tdD.toLocaleDateString(LOCALE(), { month: 'short', day: 'numeric' })}</i>${subjectArt(sub, 40, true)}</span>`
+    : `<span class="scal" style="background:${subjectTint(sub)}" aria-hidden="true"><i>${Z('Any day', '未定')}</i>${subjectArt(sub, 40, true)}</span>`;
+  const dayL = !x ? Z('No date set', '未定日子') : left < 0 ? Z(`Dictation was ${wkD}`, `默書已在${wkD}`) : left === 0 ? Z('Dictation today', '今天默書') : left === 1 ? Z('Dictation tomorrow', '明天默書') : Z(`Dictation on ${wkD} · in ${left} days`, `${wkD}默書 · 還有 ${left} 天`);
+  let n = 0, known = 0, miss = 0, tried = 0, pct = 0, st = 'nolist';
+  if (L) { n = L.items.length; const R = L.res || {}; tried = L.items.filter((_, i) => R[i] && R[i].n).length; known = L.items.filter((_, i) => R[i] && R[i].n && !R[i].due).length; miss = L.items.filter((_, i) => R[i] && R[i].due).length;
+    pct = n ? Math.round(100 * known / n) : 0; const last = (L.runs || []).slice(-1)[0], idle = last ? Math.floor((Date.now() - last.t) / DAY) : 99;
+    st = !tried ? 'new' : pct >= 100 ? 'ready' : (x && left <= 3 && pct < 70) || idle >= 3 ? 'behind' : 'ok'; }
+  const part = miss && tried === n, mins = Math.max(3, Math.round((part ? miss : n) * 0.4)), pc = st === 'nolist' || st === 'new' ? 0 : pct;
+  const ST = st === 'nolist' ? ['n', Z('No words yet', '未有詞語')] : st === 'new' ? ['n', Z('Not started', '未開始')] : st === 'ready' ? ['s', `✓ ${Z('Ready', '已準備好')}`] : st === 'behind' ? ['r', Z('A little behind', '有點落後')] : pc >= 70 ? ['s', Z('Nearly there', '差不多了')] : ['s', Z('On track', '進度理想')];
+  const edit = `<span class="tqc-ics"><button class="pbtn ic" ${L ? `data-dictedit="${esc(L.id)}"` : `data-tedit3="${esc(x.id)}"`} aria-label="${Z('Edit', '修改')}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M14 6l4 4"/></svg></button></span>`;
+  const head = `<div class="sm17-h tcx-h">${dtile}<span class="sm17-m"><b class="sm17-n" data-raw>${esc(x ? x.name : L.title)}</b><span class="tcx-sub"><span class="tc8-pill ${ST[0]}">${ST[1]}</span><small>${dayL}</small></span></span>${edit}</div>
+    <span class="tcx-bar"><span class="sm13-track sm17-track"><i class="tc8-bar sm11-bar"><b style="width:${pc}%;background:${ragColour(pc)}"></b></i><span class="tc12-bud" style="--p:${pc}" aria-hidden="true">${buddySVG(st === 'ready' ? 'done' : 'happy', 26)}</span></span><b class="tcx-pc">${pc}%<small>${Z('ready', '準備好')}</small></b></span>`;
+  const arrow = `<span class="sm17-ar" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>`;
+  const id = esc(x ? x.id : L.id);
+  if (!L) return `<div class="tqc tc8 tcx open" data-tqc="${id}">${head}<div class="tqc-b">
+    <button class="sm17-nx tcx-nx" data-dictrow="${id}"><span class="sm17-ni" aria-hidden="true">${actionTile('dictation', 38)}</span><span class="sm17-nt"><small>${Z('First step · 1 min', '第一步 · 1 分鐘')}</small><b>${mi('camera')} ${Z('Snap or type the words', '拍下或輸入詞語')}</b></span>${arrow}</button></div></div>`;
+  const missW = L.items.filter((_, i) => L.res && L.res[i] && L.res[i].due), last = (L.runs || []).slice(-1)[0], show = part ? missW : L.items;
+  const body = `<div class="tc8-sec tcx-in"><div class="tcx-chips"><button class="tcx-chip" data-dictedit="${esc(L.id)}">${mi('books', 22)}<span><b>${n}</b><small>${Z(n === 1 ? 'word ›' : 'words ›', '個詞語 ›')}</small></span></button>
+      <span class="tcx-chip">${mi('target', 22)}<span>${last ? `<b>${last.g}/${last.n}</b><small>${Z('right last time', '上次答對')}</small>` : `<b class="tc10-soon" style="font-size:14.5px!important;line-height:1.25!important;margin-left:0!important">${Z('Not tried', '未試過')}</b><small>${Z('yet', '')}</small>`}</span></span></div></div>
+    <button class="sm17-nx tcx-nx" data-dictrun="${esc(L.id)}"><span class="sm17-ni" aria-hidden="true">${actionTile('dictation', 38)}</span><span class="sm17-nt"><small>${st === 'ready' ? Z('Quick run', '快速溫習') : part ? Z(`${miss} missed`, `寫錯 ${miss} 個`) : Z('Whole list', '整個範圍')} · ${mins} min${starsOn() ? ` · ${mi('star')} 1` : ''}</small><b data-raw>${esc(show.slice(0, 3).join(', '))}${show.length > 3 ? ' …' : ''}</b></span>${arrow}</button>`;
+  return `<div class="tqc tc8 tcx open" data-tqc="${id}">${head}<div class="tqc-b">${body}</div></div>`;
+}
 // 18 Dec 2026 (Philip): one dictation card for Today and the Dictation page, in the test card's style
 function dictCardHTML(o) {
   return `<article class="dc-card"><div class="dc-in"><div class="dc-hd">${o.day ? calTile(o.day, 'lg') : `<span class="dc-ic" aria-hidden="true">${actionIcon('dictation', 24)}</span>`}
@@ -3085,12 +3114,7 @@ async function renderDictation(id, sub) {
   const schOf = (x) => (local.sched || []).find((y) => y.kind === 'dict' && y.L === x.id);
   const upc = (x) => { const y = schOf(x); return y && testLeft(y) >= 0 ? y : null; };
   const ord = lists.slice().sort((p, q) => { const a = upc(p), b = upc(q); return a && b ? testDay(a) - testDay(b) : a ? -1 : b ? 1 : (q.t || 0) - (p.t || 0); });
-  const card = (x) => {
-    const y = upc(x), last = (x.runs || []).slice(-1)[0], pc = last && last.n ? Math.round(100 * last.g / last.n) : null;
-    const pill = pc == null ? ['new', DT('Not started', '未開始')] : pc >= 100 ? ['ok', DT('Ready ✓', '準備好 ✓')] : pc >= 70 ? ['near', DT('Nearly there', '差不多了')] : ['catch', DT('Keep practising', '繼續練習')];
-    return dictCardHTML({ day: y ? testDay(y) : 0, title: x.title, sub: `${DT(`${x.items.length} word${x.items.length === 1 ? '' : 's'}`, `${x.items.length} 個詞語`)}${y ? ` · ${leftText(testLeft(y))}` : ''}`, pill,
-      score: last ? [`<b>${last.g}</b> ${DT(`of ${last.n} right last time`, `/ ${last.n} 上次答對`)}`, pc] : null, miss: missedW(x), go: `data-run="${x.id}"`, goLabel: DT('Practise the words', '練習詞語'), edit: `data-edit="${x.id}"` });
-  };
+  const card = (x) => dictTcxHTML(upc(x) || schOf(x) || null, x); // 18 Dec 2026: the same card as Today's
   $app.innerHTML = `
   ${backTop({name:'home'}, 'Today')}
   <main class="pad stack g14 dictpage dc-page" data-view="dictation" data-raw style="flex:1">
@@ -3102,6 +3126,8 @@ async function renderDictation(id, sub) {
   { const e2 = document.getElementById('dnew2'); if (e2) e2.onclick = () => { delete local.dictLink; go({ name: 'dictation', id: 'new' }); }; }
   $app.querySelectorAll('[data-run]').forEach((b) => (b.onclick = () => go({ name: 'dictation', id: b.dataset.run, sub: 'run' })));
   $app.querySelectorAll('[data-edit]').forEach((b) => (b.onclick = () => go({ name: 'dictation', id: b.dataset.edit, sub: 'edit' })));
+  $app.querySelectorAll('[data-dictedit]').forEach((b) => (b.onclick = () => go({ name: 'dictation', id: b.dataset.dictedit, sub: 'edit' })));
+  $app.querySelectorAll('[data-dictrun]').forEach((b) => (b.onclick = () => go({ name: 'dictation', id: b.dataset.dictrun, sub: 'run' })));
 }
 
 function editDictation(L) {
@@ -4972,14 +4998,7 @@ async function renderHome() {
       const head = `<button class="tqc-h" data-tqopen="${esc(q.x.id)}"><span class="tqc-cd ${q.left <= 1 ? 'last' : q.left <= 7 ? 'wk' : ''}">${q.left ? `<b>${q.left}</b><small>${q.left === 1 ? Z('day', '天') : Z('days', '天')}</small>` : `<b class="sm">${Z('Today', '今天')}</b>`}</span>
         <span class="tqc-t"><b data-raw>${esc(q.x.name)}</b><small>${esc(d)}${dict ? (r != null ? ` · ${Z(`${r}% ready`, `準備 ${r}%`)}` : ` · ${Z('Dictation', '默書')}`) : ''}</small></span>${pl ? `<span class="tqc-pill ${pl[0]}">${pl[1]}</span>` : P && P.fresh ? '' : '<span class="tqc-go">›</span>'}</button>`;
       const editB = `<button class="pbtn ic" data-tedit3="${esc(q.x.id)}" aria-label="${Z('Edit or delete this test', '修改或刪除這個測驗')}" title="${Z('Edit or delete', '修改或刪除')}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button>`;
-      if (dict) { // 18 Dec 2026 (Philip): the same card as the Dictation page
-        const lt = q.left === 0 ? Z('today', '今天') : leftText(q.left);
-        if (DP.st === 'nolist') return `<div class="tqc-dc" data-tqc="${esc(q.x.id)}">${dictCardHTML({ day: testDay(q.x), title: q.x.name, sub: `${Z('Dictation', '默書')} · ${lt}`, pill: ['new', Z('No words yet', '未有詞語')], go: `data-dictrow="${esc(q.x.id)}"`, goLabel: `${mi('camera')} ${Z('Add the words', '加入詞語')}`, edit: `data-tedit3="${esc(q.x.id)}"` })}</div>`;
-        const pill = DP.st === 'new' ? ['new', Z('Not started', '未開始')] : DP.st === 'ready' ? ['ok', Z('Ready ✓', '準備好 ✓')] : DP.st === 'behind' ? ['catch', Z('Keep practising', '繼續練習')] : DP.pct >= 70 ? ['near', Z('Nearly there', '差不多了')] : ['near', Z('On track', '進度理想')];
-        const miss = DP.L.items.filter((_, i) => DP.L.res && DP.L.res[i] && DP.L.res[i].due);
-        return `<div class="tqc-dc" data-tqc="${esc(q.x.id)}">${dictCardHTML({ day: testDay(q.x), title: q.x.name, sub: `${Z(`${DP.n} word${DP.n === 1 ? '' : 's'}`, `${DP.n} 個詞語`)} · ${lt}`, pill,
-          score: DP.st === 'new' ? null : [Z(`<b>${DP.known}</b> of ${DP.n} words right`, `寫對 <b>${DP.known}</b>／${DP.n}`), DP.pct], miss, go: `data-dictrun="${esc(DP.L.id)}"`,
-          goLabel: DP.st === 'ready' ? Z('Quick run-through', '快速溫習') : DP.part ? Z(`Practise the ${DP.miss} missed`, `練習寫錯的 ${DP.miss} 個`) : Z('Practise the words', '練習詞語'), edit: `data-dictedit="${esc(DP.L.id)}"` })}</div>`; }
+      if (dict) return dictTcxHTML(q.x, DP.L || null);
       if (!P) return `<div class="tqc open" data-tqc="${esc(q.x.id)}">${head.replace('<span class="tqc-go">›</span>', '<span class="tqc-go">›</span>')}<div class="tqc-b"><div class="tqc-btns">${editB}</div></div></div>`;
       // 9 Dec 2026 (Alicia): one bar from how ready they are now to 100%, with the ready-by date at the end of it;
       // a line under it only when ahead or catching up. Tonight's tasks are in tonight's plan, not repeated here.
