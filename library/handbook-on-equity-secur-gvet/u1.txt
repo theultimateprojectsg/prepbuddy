@@ -1,0 +1,226 @@
+Section 2 Main features of equity
+securities
+absolute terms and as a percentage of
+total outstanding stocks;
+(c) an approved prospectus (something that
+usually takes account of the views of
+independent assessors).
+2.6 Corporations may be listed in more than
+one marketplace through secondary listing or
+the more complex dual-listing procedure.
+2.7 It is common for one such listing to be a
+primary listing and the others secondary
+listings. Having multiple listings (i.e. being
+entered in multiple share registers) gives an
+issuer access to a wider pool of investors.
+Although there are mechanisms that allow
+multiple primary listings, these are more
+complex and expensive. Moreover, a
+corporation entered on one single share
+register can still access multiple trading
+platforms in order to widen the marketplace
+for its equity security. Secondary listings may
+be direct listings of the equity securities
+concerned, or they may be listings of
+depository receipts (see paras. 3.23 to 3.28).
+2.8 A dual listing is a way for a corporation
+to have two equal listings in different
+marketplaces. This is usually done by creating
+an ownership structure comprising two
+holding companies, each of which is listed in
+a different marketplace. Each of these then
+owns a percentage of the corporation. Dual
+listing may be the result of a merger of two
+corporations listed in different countries, or it
+may stem from a new listing aimed at gaining
+access to capital in a larger market. Trading
+restrictions (e.g. capital or currency controls)
+can also create a need for dual listing.
+2.1 The main features of equity securities are:
+(i) they are claims by shareholders on the net
+worth of the relevant corporation; (ii) they are
+either listed on a stock exchange or unlisted;
+(iii) they are issued on a specific issue date
+with a specific issue price; (iv) they do not
+usually have a stated maturity; and (v) they are
+usually issued in the national currency.
+2.2 Equity securities generate income in the
+form of dividends.
+Residual claim
+2.3 The main feature of equity securities is
+that holders have a residual claim on the assets
+of the institutional unit that issued them.
+Marketplace, listing and delisting
+2.4 Listed equity securities are listed (or
+“quoted”) on a stock exchange. A corporation
+is said to be “listed” or “quoted” or “have a
+listing” if its shares can be traded in a
+marketplace or a stock exchange. Normally,
+the issuing corporation applies to be listed,
+but in some countries a stock exchange can
+itself decide to list a corporation (e.g. because
+its stocks are already actively being traded via
+informal channels).
+2.5 Inclusion in the official share register is a
+prerequisite for trading on a stock exchange.
+Initial listing requirements usually include:
+(a) a few years of financial statements;
+( b) a sufficient amount of stocks being
+placed among the general public, both in
+
+2.9 Dual-listed corporations have specific
+corporate governance requirements. There
+needs to be a guarantee of equal rights for
+the shareholders of the two listed
+corporations in terms of voting rights and
+dividends, and this needs to be supported by
+an appropriate management structure.
+2.10 “Dark pools” are platforms for market
+participants who want to carry out major
+transactions not visible to other market
+participants. Such transactions are conducted
+outside of the stock exchange.
+2.11 “Delisting” refers to the practice of
+removing a corporation’s shares from a stock
+exchange. This occurs when a corporation
+goes out of business, declares bankruptcy,
+no longer satisfies the listing requirements
+of a stock exchange or becomes a quasicorporation or unincorporated business, often
+as a result of a merger or acquisition.
+Delisting may also involve a corporation being
+taken into private hands (e.g. by a private
+equity fund). It then remains incorporated.
+Issue date
+2.12 The issue date is the date on which a
+corporation issues equity securities to the
+public. The issuance of equity securities is
+usually recorded at the point when payment
+is made.
+2.13 If this is the first such offering, it is
+called an “initial public offering” (IPO), also
+referred to simply as an “offering” or
+“flotation”; otherwise, it is called a “followon offering”.
+2.14 Where unlisted shares are issued, the
+issue date corresponds to the date when the
+corresponding capital is paid up.
+2.15 In an IPO, the issuer may obtain the
+assistance of an underwriting entity, which
+helps to decide what type of equity security
+to issue, what the best offering price is, and
+when to bring it to market, as well as helping
+to place the offering with individual and
+institutional investors.
+2.16 An IPO is often facilitated by the
+issuance of allotment certificates
+representing the corporation’s shares, which
+are traded on the stock exchange.11 These
+certificates expire and are converted into
+shares on a one-to-one basis without any
+additional payment when the underlying
+share issue is registered.
+2.17 The widely used “greenshoe option” (or
+“over-allotment option”) allows an issuer to
+sell additional shares if demand for newly
+issued equity securities exceeds the original
+offering. This practice is often important in
+order to provide liquidity and stabilise the
+share price after the IPO.
+Issue price
+2.18 An equity security’s issue price is the
+price at which it is taken to market at the
+time of issue. It may also be called the
+“public offering price”.
+2.19 When an equity security goes public in
+an IPO, the underwriter sets a price per
+share, known as the “offering price”.
+Subsequent share offerings are also
+introduced at a specific price.
+2.20 The issue price is based on the amount
+of capital to be raised and the number of
+shares to be issued. The issue price is set close
+to the expected market price. When the equity
+security begins to trade, its market price may
+be higher or lower than the issue price.
+No stated maturity
+2.21 Equity securities do not usually have
+specific maturity dates.12 Corporations (and
+therefore equity securities) have no set
+11Allotment certificates may be issued in the event
+of secondary listings.
+12A “Genußschein”, a type of participation certificate issued mainly in European countries such as
+Germany, Austria and Switzerland, sometimes has
+a stated maturity.
+
+SECTION 2  Main features of equity securities
+lifespan, but can be dissolved by means of a
+statutory operation, an order of court or a
+voluntary action on the part of shareholders.
+Insolvency may result in a form of a
+“corporate death”, where creditors force the
+liquidation and dissolution of the corporation
+under a court order.
+Currency of denomination
+2.22 As equity securities are traded on
+national stock exchanges, their prices are
+usually expressed in the domestic currency,
+the currency of issue.13
+2.23 There may be cases in which
+corporations choose to be listed in a
+country other than their own for strategic
+or tax reasons, but continue to be listed on
+their own national stock exchange, with
+prices expressed in their domestic currency.
+Alternatively, a corporation may choose, as
+a resident entity, to be listed on the
+national stock exchange of another
+country, but with shares in that corporation
+traded via depository receipts on the stock
+exchange of its country of origin.
+Box 2.1
+Classification of financial instruments on the basis of negotiability
+Financial instruments can be differentiated on the basis of negotiability. A financial instrument
+is negotiable if its legal ownership can easily be transferred from one unit to another by means
+of delivery or endorsement (or be offset in the case of financial derivatives). While any financial instrument can potentially be traded, negotiable instruments are designed to be traded on an
+organised exchange or “over the counter” (albeit actual trading is not a necessary condition for
+negotiability).
+Necessary conditions for negotiability are:
+a) the ability to be transferred (or offset in the case of financial derivatives);
+b) standardisation (often evidenced by fungibility) and an eligible International Security Identification Number (ISIN);
+c) no right of recourse against previous holders of the relevant asset.
+Securities, financial derivatives, monetary gold and special drawing rights (SDRs) are all negotiable
+financial instruments. Securities include debt securities, equity securities and closed-ended investment fund shares or units. Financial derivatives are not classified as securities, despite being negotiable financial instruments.14
+Currency and deposits, loans, money market fund shares or units, open-ended investment fund
+shares or units, other equity and other accounts receivable or payable are not typically negotiable,
+and neither are insurance, pension or standardised guarantee schemes.
+13Corporations do issue equity securities on foreign stock exchanges (e.g. American depository
+shares), but these are fully indexed to the domestic currency of the country of residence of the
+issuing corporation, so it is not “foreign currency”
+(BPM6, para. 11.50). There are also a few cases
+where shares are issued in a currency other than
+the domestic currency (e.g. in Croatia).
+14Listed financial derivatives (such as warrants)
+are sometimes regarded as securities (BPM6,
+para. 5.15).
+
+2.24 Financial investors may hold share
+portfolios denominated in both their
+domestic currency and foreign currencies.
+Property income
+2.25 Equity securities generate property
+income in the form of dividends and
+reinvested earnings (2008 SNA, para. 7.136).
+Owners of shares are entitled to dividends as
+a result of having placed funds at the disposal
+of corporations (2008 SNA, para. 7.128).
+Negotiability
+2.26 The characteristic feature of equity
+securities—like debt securities—is their
+negotiability (see Box 2.1). Negotiability
+relates to the legal form of the financial
+instrument. Negotiability can be contrasted
+with marketability (assets being “marketable”
+where there are willing sellers and buyers).
+For instance, some securities may be legally
+negotiable, but there is not, in fact, a liquid
+market where they can readily be bought or
+sold (BPM6, para. 5.15).

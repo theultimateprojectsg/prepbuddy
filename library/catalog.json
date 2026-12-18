@@ -464,5 +464,72 @@
    "9789880000212"
   ],
   "families": true
+ },
+ {
+  "id": "handbook-on-equity-secur-gvet",
+  "code": "ECO-3QFC",
+  "title": "Handbook on Equity Securities",
+  "subject": "Economics",
+  "level": "Adult / professional",
+  "country": "sg",
+  "kind": "finance",
+  "publisher": "International Monetary Fund (with Bank for International Settlements and Europea",
+  "licence": "Licensed from the publisher",
+  "credit": "Handbook on Securities Statistics Part 3, © 2012 International Monetary Fund. Licensed from the publisher.",
+  "lang": "en",
+  "pageCount": 94,
+  "addedAt": "2026-12-18",
+  "questionCount": 0,
+  "units": [
+   {
+    "id": "u0",
+    "title": "Section 1 Introduction",
+    "chapter": null,
+    "startPage": 14,
+    "endPage": 19
+   },
+   {
+    "id": "u1",
+    "title": "Section 2 Main features of equity securities",
+    "chapter": null,
+    "startPage": 20,
+    "endPage": 23
+   },
+   {
+    "id": "u2",
+    "title": "Section 3 Different types of equity security",
+    "chapter": null,
+    "startPage": 24,
+    "endPage": 30
+   },
+   {
+    "id": "u3",
+    "title": "Section 4 Equity and other financial instruments not classified as equity securities",
+    "chapter": null,
+    "startPage": 31,
+    "endPage": 34
+   },
+   {
+    "id": "u4",
+    "title": "Section 5 Institutional units and sectors as issuers and holders of equity securities",
+    "chapter": null,
+    "startPage": 35,
+    "endPage": 39
+   },
+   {
+    "id": "u5",
+    "title": "Section 6 Positions, flows and accounting rules",
+    "chapter": null,
+    "startPage": 40,
+    "endPage": 49
+   },
+   {
+    "id": "u6",
+    "title": "Section 7 Specific operations relating to equity securities",
+    "chapter": null,
+    "startPage": 50,
+    "endPage": 54
+   }
+  ]
  }
 ]

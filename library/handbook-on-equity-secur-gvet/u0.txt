@@ -1,0 +1,419 @@
+Section 1 Introduction
+3Participation in quasi-corporations is “other
+equity” (F519) and is not included in equity
+securities (2008 SNA, para. 11.88).
+4Annex 1 of the 2008 SNA describes its classification hierarchies and lists the associated codes.
+F codes refer to financial transactions, while AF
+codes relate to stocks of financial assets and liabilities. F codes are used throughout the
+Handbook.
+following a request by the holder) and are
+not, therefore, classified as equity securities.5, 6
+Closed-ended investment fund shares or units
+are typically negotiable, although there may
+not always be a liquid market where they can
+readily be bought or sold. Because of their
+unique features, investment fund shares or
+units are not covered in Part 3 of the
+Handbook.7
+1.5 Statistics on equity securities are dealt
+with both from the issuer’s side (i.e. issuance
+statistics) and from the holder’s side (i.e.
+statistics on holdings). A “from-whom-towhom” approach is also presented,
+reflecting the links between issuance and
+holdings.
+1.6 From an asset point of view, equity
+securities are forms of financial investment.
+The following types of financial investment
+can be distinguished on the basis of the types
+of investor involved: (a) portfolio investment,
+involving widely held equity securities (most
+of which are listed); ( b) inter-company equity
+securities, which relate to ownership links and
+are associated with (domestic and foreign)
+direct investment, involving a mixture of
+listed and unlisted shares; and (c) equity
+securities relating to privately owned
+corporations. Privately owned corporations
+are owned by a single shareholder or a small
+group of shareholders—typically from the
+Scope of Part 3 of the Handbook
+1.1 Part 3 of the Handbook deals with
+positions, flows and income for equity
+securities.
+1.2 Equity securities are negotiable financial
+instruments. They entitle holders to a share
+of both distributed profits and the residual
+value of the corporation’s assets in the event
+of its liquidation. Holders of these financial
+assets are the collective owners of a
+corporation.3
+1.3 Equity securities are part of the
+financial asset and liability (financial
+instrument) category “equity and investment
+fund shares or units” (F5) in the 2008 SNA
+and belong to the sub-category “equity”
+(F51).4 Equity securities comprise listed
+shares (F511) and unlisted shares (F512; see
+Table 1.1). They are the focus of Part 3 of
+the Handbook.
+1.4 Investment fund shares or units (F52) are
+a kind of collective investment undertaking
+through which investors pool funds in order
+to acquire financial or non-financial assets.
+Open-ended investment fund shares or units
+are not usually negotiable (being either
+redeemed or repurchased by the issuer
+5See 2008 SNA, para. 11.33.
+6Open-ended investment fund shares or units are
+sometimes traded on organised markets.
+7See Section 4, paragraphs 1 and 2, of this part of
+the Handbook.
+
+household sector—and are generally not
+listed.8
+1.7 From a liability point of view, equity
+securities are a form of “external” corporate
+finance. Raising equity capital through the
+issuance of shares is an alternative to
+borrowing. By contrast with debt securities
+(see Parts 1 and 2 of the Handbook), equity
+securities do not generally give their owner
+the right to a predetermined amount or an
+amount determined in accordance with a
+fixed formula (2008 SNA, para. 11.81).
+Moreover, equity securities are a measure of
+the value of a corporation—the market value
+of outstanding shares being related to
+perceptions of future earnings—and a
+measure of net worth.
+1.8 Issuance and holdings of equity
+securities are presented in an unconsolidated
+manner, which is recommended for monetary
+policy analysis (and is the approach adopted
+by the 2008 SNA). This means that all gross
+positions, transactions, revaluations and other
+changes in the volume of assets and liabilities
+in equity securities of institutional units are
+summed up. The transactions and positions
+of institutional units belonging to a particular
+sector or sub-sector are shown vis-à-vis all
+institutional units in all sectors of an
+economy and in other economies, including
+those in the same sector or sub-sector.9
+Use of equity securities for policy
+analysis
+1.9 Data on issuance and holdings of equity
+securities are required for the analysis of
+monetary policy and financial stability.
+1.10 For monetary policy purposes,
+information on equity securities held by
+resident sectors (such as corporations,
+households and general government) and
+non-residents helps to enhance analysis of
+investment in financial assets, while
+information on equity securities issued by
+residents and held by non-residents, or
+holdings by residents of securities issued by
+non-residents, improves analysis of crossborder corporate finance.
+1.11 There is also considerable interest in
+monitoring changes in wealth conditions and
+asset prices related to equity securities.
+1.12 For financial stability purposes, a more
+detailed breakdown is required, with issuance
+and holdings of equity securities being
+broken down by individual issuer (or
+consolidated for each corporate group) and
+by type of equity security (e.g. listed and
+unlisted shares). In addition, a breakdown by
+type of investor may be useful, particularly
+for equity securities held by sub-sectors of
+the financial corporation sector (i.e. moneyissuing corporations, insurance corporations,
+pension funds and non-money market
+investment funds), but also for non-financial
+Equity and equity securities
+Equity (F51)
+Listed shares (F511) Unlisted shares (F512) Other equity (F519)
+Equity securities
+8These three different types of financial investment in equity securities are not reflected in the
+presentation tables in Section 6 of Part 3 of the
+Handbook.
+9The “corporate group approach” is briefly
+described in Part 3 of the Handbook (see Annex 3).
+It is applied in the context of financial stability
+analysis and consolidates institutional units in a
+corporate group on the basis of ownership or
+control, rather than on the basis of the principal
+functions, behaviour or objectives of those units.
+
+SECTION 1  Introduction
+sectors such as households and non-financial
+corporations.
+The conceptual framework
+1.13 This conceptual framework for the
+presentation of statistics on equity securities
+is based on the 2008 SNA and BPM6, but
+goes beyond these standards by addressing
+additional issues such as borderline cases,
+specific cases and operations related to these
+financial instruments. Specifically, Part 3 of
+the Handbook gives guidance on various
+types of breakdown for statistics on issuance
+and holdings of equity securities—e.g.
+breakdowns by issuer and holder, by type of
+equity security, by counterparty sector and
+country, and by currency of denomination
+for holdings.
+1.14 As equity securities markets differ
+considerably across countries, existing
+statistical presentations vary. While it is not
+always easy to compare the various
+presentations, it is possible to develop a
+standard conceptual framework.
+The structure of Part 3 of the
+Handbook
+1.15 Part 3 of the Handbook is structured as
+follows. Following this introductory section
+(Section 1), Section 2 considers the main
+features of equity securities as financial
+instruments. Section 3 describes the various
+instruments classified as equity securities, and
+Section 4 lists equity and other financial
+instruments not classified as equity securities.
+Section 5 looks at institutional units and
+sectors as issuers and holders of equity
+securities, while Section 6 deals with
+positions, flows and accounting rules for
+these financial instruments. Section 7 looks at
+specific operations relating to equity
+securities. Section 8 describes issuance and
+holdings of equity securities in a “fromwhom-to-whom” framework, while Section 9
+contains a set of detailed presentation tables
+based on the concepts and guidelines
+outlined in Sections 2 to 8.
+1.16 Part 3 has four annexes: Annex 1
+describes the IMF’s CPIS and CDIS surveys.
+Both surveys make major contributions to
+the presentation of equity securities in a
+“from-whom-to-whom” framework for
+sectors and sub-sectors. Annex 2 explains
+how to link security-by-security databases
+with statistics on holdings of equity
+securities. Annex 3 is concerned with the
+2008 SNA and the concept of groups of
+corporations as holders of equity securities,
+as well as looking at ownership structures.
+Annex 4 describes valuation concepts for
+unlisted shares.
+Presentation tables
+1.17 Three tables are presented in Part 3 of
+the Handbook: stylised presentation tables A,
+B and C.
+Table A: “Residency of issuer”
+approach
+1.18 Stylised presentation table A (see
+Table 1.2) shows equity securities issuance.
+As a summary table, it aggregates the
+resident institutional units issuing equity
+securities, providing data for the main
+institutional sectors. Depending on the
+purpose of such a table, resident
+institutional sectors may be broken down
+further into sub-sectors.
+1.19 Table 1.2 may be designed in such a way
+that it shows, for a given period, the initial
+positions at the beginning of the period,
+transactions and other flows (i.e. revaluations
+and other changes in the volume of assets
+and liabilities) during the period, and the
+closing positions at the end of the period for
+equity securities issued by resident and nonresident institutional units.
+1.20 Resident institutional units issuing
+equity securities are grouped into resident
+
+sectors (non-financial corporations, financial
+corporations and general government).10
+1.21 Table 1.2 includes a breakdown of
+holders by place of residence, as equity
+securities held by residents and non-residents
+need to be identified separately. This is
+indicated by the fact that the cells in row 3
+from column 1 to column 4 are shaded grey.
+Equity securities issued by non-residents
+and held by residents are shown in row 1,
+column 5, which is shaded grey.
+1.22 Equity securities issued by non-residents
+and held by non-residents are not covered, as
+these are not relevant from a national
+economy’s perspective.
+Table B: “Residency of holder”
+approach
+1.23 Stylised presentation table B (see
+Table 1.3) shows equity securities holdings.
+As a summary table, it aggregates the resident
+institutional units holding these financial
+instruments, providing data for the main
+institutional sectors. Depending on the
+purpose of such a table, resident institutional
+sectors may be broken down further into
+sub-sectors.
+1.24 Table 1.3 may be designed in such a way
+that it shows, for a given period, the initial
+positions at the beginning of the period,
+transactions and other flows (i.e. revaluations
+and other changes in the volume of assets
+and liabilities) during the period, and the
+closing positions at the end of the period for
+equity securities held by resident and nonresident institutional units.
+1.25 Resident institutional units holding
+equity securities are grouped into five sectors:
+non-financial corporations (S11); financial
+corporations (S12); general government
+(S13); households (S14); and non-profit
+institutions serving households (S15).
+1.26 Table 1.3 includes a breakdown of
+issuers by residency, as equity securities issued
+by residents and non-residents need to be
+identified separately. This is indicated by the
+fact that the cells in row 3 from column 1 to
+column 5 are shaded grey. Equity securities
+held by non-residents and issued by residents
+are shown in row 1, column 6, which is
+shaded grey.
+1.27 Equity securities held by non-residents
+and issued by non-residents are not covered,
+Presentation table A (“residency of issuer” approach; unconsolidated)
+Residents Non-
+All issuers
+Non-financial
+corporations
+Financial
+corporations
+General
+government
+All residents
+1 2 3 4 5 6
+Residents 1
+Residency
+of holder
+Non-
+All holders 3
+Residency of issuer
+10General government is not expected to issue
+equity securities. However, there are exceptional
+cases in which public corporations are classified as
+part of general government.
+
+SECTION 1  Introduction
+as these holdings are not relevant from a
+national economy’s perspective.
+Table C: “From-whom-to-whom”
+approach
+1.28 Stylised presentation table C (see
+Table 1.4) shows issuance and holdings of
+equity securities on the basis of the “fromwhom-to-whom” approach. As a summary
+table, it aggregates the resident institutional
+units issuing and holding equity securities,
+providing data for the main institutional
+sectors. Table 1.4 presents the relationships
+between residents and non-residents as
+holders and issuers of these financial
+instruments.
+1.29 Resident institutional units are grouped
+into five sectors (non-financial corporations,
+financial corporations, general government,
+households and non-profit institutions
+serving households). Depending on the
+purpose of such a table, resident institutional
+sectors issuing and holding securities may be
+broken down further into sub-sectors.
+1.30 Table 1.4 may be designed in such a way
+that it shows, for a given period, the initial
+positions at the beginning of the period,
+transactions and other flows (i.e. revaluations
+and other changes in the volume of assets
+and liabilities) during the period, and the
+closing positions at the end of the period for
+equity securities issued and held by resident
+and non-resident institutional units.
+1.31 For residents, the presentation of
+unconsolidated data on equity securities
+holdings is recommended. This means that
+intra-sectoral positions, transactions,
+revaluations and other changes in the
+volume of assets and liabilities (i.e. cells
+shaded grey with diagonal lines) should be
+reported.
+1.32 Equity securities held by non-residents
+(vis-à-vis resident sectors as issuers) are
+shown as positions in the rest of the world
+balance sheet (i.e. the international
+investment position), as financial
+transactions in the rest of the world
+financial account (part of the balance of
+payments) and as revaluations or other
+changes in the volume of assets in the rest
+of the world accumulation account (i.e. the
+cross-hatched cells in the non-resident
+column in Table 1.4). Equity securities
+issued by non-residents (vis-à-vis resident
+sectors as holders) are reflected in the row
+with cross-hatched cells.
+Presentation table B (“residency of holder” approach; unconsolidated)
+Residents Non-
+All
+holdersNon-financial
+corporations
+Financial
+corporations
+General
+government
+Households
+and non-profit
+institutions
+serving
+households
+All
+1 2 3 4 5 6 7
+Residents 1
+Residency
+of issuer
+Non-
+All issuers 3
+Residency of holder
+
+Presentation table C (“from-whom-to-whom” approach; unconsolidated)
+Residents Non-
+All
+holdersNon-financial
+corporations
+Financial
+corporations
+General
+government
+Households
+and nonprofit
+institutions
+serving
+households
+Residents Nonfinancial
+corporations
+Residency of issuer
+Financial
+corporations
+General
+government
+Non-residents
+All issuers
+Residency of holder
+1.33 As also indicated in presentation table
+C, equity securities held by non-residents
+and issued by non-residents are not
+covered (see black cell). These are not
+relevant from a national economy’s
+perspective. In general, households and
+non-profit institutions serving households
+do not issue such financial instruments.
+However, general government may
+exceptionally issue equity securities, as
+some public corporations may belong to
+this sector.

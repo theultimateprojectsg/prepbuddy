@@ -1,0 +1,255 @@
+Section 4 Equity and other
+financial instruments
+not classified as equity
+securities
+Investment fund shares or units
+4.1 Investment fund shares or units (F52) are
+collective investment undertakings through
+which investors pool funds in order to
+acquire financial or non-financial assets.
+These may be categorised, depending on the
+variability of their capital base, as open-ended
+investment fund shares or units or closedended investment fund shares or units.
+(a) Open-ended investment funds can issue
+and redeem shares on a continuous basis or
+at certain predefined (short-term) intervals.
+The most popular types of open-ended
+investment fund are exchange-traded funds
+(ETFs)17 and money market funds (MMFs).
+An open-ended investment fund is divided
+equally into shares or units, which vary in
+price in direct proportion to variation in
+the fund’s net asset value (NAV).18
+( b) Closed-ended investment funds issue a
+limited number of shares or units. These
+sometimes have a specified maturity—e.g.
+five to seven years. New shares or units
+are rarely issued once the fund has been
+launched, and shares or units are not
+normally redeemable until the fund is
+liquidated.
+4.2 Open-ended investment fund shares or
+units are not usually negotiable and are not,
+therefore, equity securities. However, closedended investment fund shares or units are
+typically negotiable, and thus constitute equity
+securities. Investment fund shares or units are
+not covered in Part 3 of the Handbook.
+Other equity
+4.3 Other equity (F519) is equity that is not
+in the form of securities (see Table 1.1).19
+This includes equity in quasi-corporations
+(such as branches, trusts and partnerships), as
+well as notional units representing ownership
+of real estate.
+4.4 Participation in international organisations
+usually takes the form of shares. However,
+the ownership of some international
+organisations does not take the form of
+shares and is classified as other equity.
+17ETFs are open-ended funds, but with the tradability of a closed-ended fund.
+18The Classification of Financial Instruments
+(CFI) standard defines open-ended funds as those
+that “permanently sell new units to the public and
+redeem outstanding units on demand, resulting in
+an increase or decrease of outstanding capital”.
+19With security-by-security databases, it may be
+that financial instruments are reported using the
+ISIN code for other equity (F519). These should
+be classified as unlisted shares (F512).
+
+SECTION 4  Equity and other financial instruments not classified as equity securities
+4.5 The financial instruments below are also
+typically regarded as other equity:
+(a) all equity in corporations which is not in
+the form of shares;
+(i) equity in incorporated partnerships
+which is subscribed by unlimited
+partners;
+(ii) equity in limited liability companies
+whose owners are partners and not
+shareholders;
+(iii) capital invested in ordinary or limited
+partnerships recognised as
+independent legal entities;
+(iv) capital invested in cooperative
+societies recognised as independent
+legal entities;
+(b) investment by general government in the
+capital of public corporations whose
+capital is not divided into shares and
+which are recognised as independent legal
+entities by virtue of special legislation;
+(c) investment by general government and
+non-government units in the capital of
+the central bank;20
+(d) investment by general government and
+central banks in the capital of international
+and supranational organisations (with the
+exception of the IMF), even if these are
+legally constituted financial resources of a
+currency union central bank (e.g. the
+European Central Bank) contributed by
+national central banks;
+(e) capital invested in financial and nonfinancial quasi-corporations (with such
+investment corresponding to new
+investment (whether in cash or in kind)
+minus any capital withdrawals);
+(f ) any financial claims that non-resident
+units have against notional resident units,
+and vice versa.
+Convertible bonds
+4.6 Convertible bonds issued by corporations
+are debt securities convertible into equity
+securities (although some are included in
+capital under the Basel III definition). From
+the time they are converted, they are
+classified as equity securities.
+4.7 When the option to convert the bonds
+into shares is exercised, two entries are
+shown, namely the redemption of the
+bonds and the issuance/acquisition of the
+shares.
+Shares offered for sale
+4.8 Equity securities offered for sale but not
+taken up on issue are not recorded.
+Loan stocks
+4.9 Loan stocks are classified as loans.
+These are loans secured using ordinary or
+preferred shares as collateral. The loan will
+earn a fixed interest rate, much like a
+standard loan.
+4.10 Secured loan stocks are called
+“convertible loan stocks” if the loan stocks
+can be converted directly into shares, subject
+to specific conditions being met, with a
+predetermined conversion rate, as with
+irredeemable convertible unsecured loan
+stocks.
+Equity of partners with unlimited
+liability
+4.11 Equity of partners with unlimited
+liability in incorporated partnerships is
+classified as other equity.
+Equity-linked notes
+4.12 Equity-linked notes (ELNs)—a type of
+equity-linked instrument (ELI)—are debt
+securities that differ from fixed interest rate
+debt securities in that their coupons or
+20Central banks may, from a legal perspective,
+resemble corporations issuing shares, but their
+equity is treated as other equity (F519) by
+convention.
+
+redemption values are based on the return for
+a single share, a basket of shares (whether
+listed or unlisted) or an equity index (the
+“underlying equity”). This means that they are
+generally designed to return the principal of
+the original investment at maturity, but differ
+from fixed interest rate debt securities in that
+their coupons are determined by changes in
+the value of the underlying equity. They also
+differ from structured warrants in that with
+ELNs, the principal is usually protected.
+4.13 An ELN can be constructed by
+packaging together a call option and a zero
+coupon bond. The call option provides the
+note buyer with exposure to the underlying
+equity. The zero coupon bond provides the
+note buyer with principal protection. A zero
+coupon bond allows for principal protection,
+since it moves from its discount value to its
+par value over a specified period of time
+without the periodic payment of interest.
+The discount from the par value of the zero
+coupon bond can be used to purchase the
+call option on the underlying equity.
+Warrants
+4.14 Warrants are options and should be
+classified as financial derivatives.21 They are
+tradable financial instruments giving the holder
+the right to buy or sell, subject to specific
+conditions and for a specified period of time,
+a certain number of shares or debt securities
+from or to the issuer of the warrant (usually a
+corporation; 2008 SNA, para. 11.119). These
+include the following instruments:
+(a) Call or put warrants are issued on the
+basis of an underlying financial
+instrument (a share or ETF) or an index.
+( b) Basket warrants are issued as call or put
+warrants based on a basket of two or
+more underlying shares.
+(c) Bull equity-linked instruments give
+investors the right to buy the underlying
+shares at a discounted rate vis-à-vis the
+underlying share price at the time of
+issuance. If the underlying share price
+exceeds the exercise price, investors are
+entitled to a cash settlement on expiry of
+the warrant (i.e. the par value of the
+instrument plus interest). If the
+underlying share price falls below the
+exercise price, investors may receive the
+number of underlying shares or an
+equivalent cash amount.
+(d) Bear equity-linked instruments essentially
+function in the opposite way to bull
+instruments. If the prevailing price of
+the underlying share (the closing price) is
+below the exercise price, investors receive
+the par value plus interest as a cash
+settlement. If the prevailing underlying
+share price is equal to or above the
+exercise price, the investor receives the
+par value of the warrant reduced by the
+difference between this closing price and
+the exercise price multiplied by the
+number of underlying shares.
+(e) Range equity-linked securities see the
+investor receive the par value plus interest
+where the prevailing price of the
+underlying share is within a range
+demarcated by two exercise prices. If the
+price is below this range, the investor will
+receive the number of underlying shares
+or an equivalent cash amount. If the
+price is within or above this range, the
+investor will receive the par value of the
+instrument reduced by the difference
+between the closing price and the higher
+of the two exercise prices multiplied by
+the number of underlying shares.
+(f ) Callable bull or bear certificates (CBBCs)
+track the performance of an underlying
+stock without requiring investors to pay
+the full price required in order to actually
+own the stock. They are issued as either
+bull or bear certificates, with a fixed expiry
+date, allowing investors to take bullish or
+bearish positions on the underlying stock,
+21Listed financial derivatives, such as warrants, are
+sometimes considered to be securities (BPM6,
+para. 5.15).
+
+with the possibility of early termination
+prior to the expiry date where the
+underlying stock does not move in the
+direction that the investor expects.
+Stock options
+4.15 Stock options (or “share options”) are
+financial derivatives and are not, therefore,
+classified as securities. A stock option
+represents a contract sold by one party to
+another that entitles (but does not oblige) the
+buyer to buy (i.e. call) or sell (i.e. put) a stock
+at an agreed price within a certain period or
+on a specific date.
+4.16 Employee stock options are agreements
+under which an employee has the right to
+purchase a given number of shares in his/her
+employer at a stated price either on a
+specified date (the “vesting date”) or within a
+specific period of time immediately following
+the vesting date.
+SECTION 4  Equity and other financial instruments not classified as equity securities

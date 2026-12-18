@@ -1,0 +1,604 @@
+Section 3 Different types of
+equity security
+3.4 In addition to paying regular listing fees,
+a corporation has to fulfil certain
+requirements, such as having a minimum
+asset base and publishing specific financial
+information, both at the time of listing and
+periodically thereafter.
+Unlisted shares
+3.5 Unlisted shares are not listed (or
+registered) on a stock exchange. They are also
+referred to as “unquoted shares”. Unlisted
+shares may be called “private equity”. Venture
+capital also usually takes this form. Because
+prices may not be observable for unlisted
+shares, other valuation methods may have to
+be applied (see Annex 4).
+3.6 Holders of unlisted shares may not enjoy
+the protection that a holder of a listed share
+enjoys from the stock exchange. Trading
+these shares can also be difficult.
+3.7 Unlisted shares are issued by limited
+liability companies as follows:
+(a) Capital shares give holders the status of
+joint owners and entitle them to a share
+in the total distributed profits and a share
+in the net assets of the corporation in the
+event of liquidation.
+( b) Redeemed shares are shares whose capital
+has been repaid, but are retained by
+holders, who continue to be joint owners
+Shares
+3.1 Shares (or “stocks”; the meaning is
+identical) are claims on the residual value of a
+corporation after the claims of all creditors
+have been satisfied. Shares may be listed
+shares (F511) or unlisted shares (F512) and
+may be ordinary shares or preferred shares.
+Listed and unlisted shares
+Listed shares
+3.2 Listed shares are listed (or registered) on
+a stock exchange, which can be a recognised
+stock exchange or any other form of
+organised secondary market. Listed shares are
+also referred to as “quoted shares”. The
+existence of quoted prices for shares listed
+on an exchange usually means that current
+market prices are readily available.
+3.3 A share may be listed, but traded only
+very infrequently, or not at all (e.g. in the case
+of closely held corporations). Stock exchanges
+are often divided into market segments (e.g.
+an official market, a second regulated market
+and a third market), with shares in some of
+these segments (usually third markets) traded
+less frequently. Consequently, prices may not
+be available on a daily basis, being provided
+only at specific points in time, when
+transactions take place or positions are valued
+(which may occur at specific intervals—e.g. at
+the end of each month).15
+15There are other types of trading platform,
+such as over-the-counter (OTC) exchanges. Large
+numbers of (potentially significant) shares are
+traded on these exchanges, but they may not be
+liquid enough to be officially listed.
+
+and remain entitled to a share in the
+profits left after dividends have been paid
+on the remaining registered capital, as
+well as a share in any surplus which may
+be left following liquidation (i.e. net assets
+minus the remaining registered capital).
+(c) Dividend shares (sometimes also called
+“founders’ shares” or “profit shares”)
+are not part of the registered capital and
+do not give holders the status of joint
+owners. Consequently, holders do not
+have the right to a share in the
+repayment of registered capital, do not
+have the right to a return on this capital,
+do not have the right to vote at
+shareholders’ meetings, and so on.
+Nevertheless, holders are entitled to a
+share of any profits remaining after
+dividends have been paid on the
+registered capital and a share of any
+surplus remaining in the event of
+liquidation.
+(d) Participating preference shares or
+stocks entitle holders to participate in
+the distribution of the residual value of
+a corporation on dissolution. Holders
+also have the right to participate in, or
+receive, additional dividends over and
+above the fixed percentage dividend
+(see para. 3.19 ( b) below). Additional
+dividends are usually paid in proportion
+to any ordinary dividends declared. In
+the event of liquidation, participating
+preference shareholders have the right
+to a share of any remaining proceeds
+that ordinary shareholders receive, as
+well as receiving back whatever they
+paid for their shares.
+Ordinary and preferred shares
+Ordinary shares
+3.8 The difference between ordinary shares
+and preferred shares can be seen in the rights
+of holders and the terms and conditions
+under which they are issued. Holders of
+preferred shares have priority over holders of
+ordinary shares when it comes to laying claim
+to a corporation’s assets. However, while
+preferred shares may have priority over
+ordinary shares in the payment of dividends
+and in the event of liquidation, they are
+subordinated to debt securities.
+3.9 Ordinary shares (or “common shares”)
+usually give holders the right to the following.
+(a) Holders are generally entitled to
+participate in the corporation’s general
+policy-making. They generally have the
+right to attend, speak and vote (in the
+case of voting shares) at general
+meetings. Holders of ordinary shares are
+able to vote on corporate objectives and
+matters of policy, on stock splits, and in
+order to elect the corporation’s board of
+directors.
+( b) Holders are usually entitled to a
+preferential subscription in the event of a
+stock increase. Some holders of ordinary
+shares also receive pre-emptive rights
+(a rights issue), which enables them to
+retain their proportional share in the
+ownership of a corporation should it
+issue more stock.
+(c) Holders generally have the right to a
+share in the corporation’s profits. There is
+no fixed dividend paid out to ordinary
+shareholders, so their returns are
+uncertain, dependent on earnings,
+corporate reinvestment and the market’s
+ability to value and sell stock efficiently.
+3.10 Ordinary shares (and their certificates)16
+may be “bearer shares”. Holders of bearer
+shares remain anonymous. This means that
+the issuer does not usually know the
+shareholders. Holders of other registered
+shares are recorded in the corporation’s share
+register.
+3.11 Priority shares are registered shares that
+give the holder specific powers, such as the
+power to nominate candidates for the board
+of directors. They often also give the holder
+16Ordinary share certificates often entail limited
+voting rights.
+
+SECTION 3  Different types of equity security
+special rights as regards amending the
+corporation’s statute.
+3.12 Occasionally, non-voting shares are
+issued. These have a marginally higher
+dividend, but may be less liquid.
+3.13 Deferred shares have fewer or no
+voting rights and, in the event of bankruptcy,
+holders are not entitled to a share in the
+corporation’s assets until all ordinary and
+preferred shareholders have been paid in full
+as per the nominal (par) value of their shares.
+Deferred shareholders then receive a share of
+any surplus remaining.
+3.14 In the event of bankruptcy, holders of
+ordinary shares receive their funds after
+preferred shareholders, bondholders,
+creditors, etc.
+Preferred shares
+3.15 Preferred shares (or “preference
+shares”, “preferred stocks” or “participating
+preferred shares”) typically rank higher than
+ordinary shares. They may carry superior
+voting rights relative to ordinary shares
+(sometimes up to two votes per share) or no
+voting rights at all.
+3.16 Where they do not carry voting rights,
+shareholders do not have the right to vote at
+shareholders’ meetings. Non-voting shares
+are usually offset by higher dividends or a
+larger share in the distribution of the residual
+value of a corporation on dissolution.
+3.17 Preferred shares may entitle their
+holders to a preferential dividend, which
+may, at times, be higher than the dividends
+paid to ordinary shareholders. They may also
+be convertible into ordinary shares, or they
+may entail preferential rights in the event of
+liquidation. Preferred shares may entail a
+specific dividend, which is paid before any
+dividends are paid to holders of ordinary
+shares and which takes precedence over
+ordinary shares in the event of liquidation.
+3.18 Like ordinary shares, preferred
+shares represent partial ownership of a
+corporation and often pay a fixed dividend
+(although the corporation does not have to
+pay this dividend if it lacks the financial
+ability to do so).
+3.19 Table 3.1 provides an overview of
+various types of preferred share. In
+general, preferred shares comprise the
+following:
+(a) cumulative or non-cumulative preferred
+shares, depending on whether payable
+dividends are accumulated or not;
+( b) participating or non-participating
+preferred shares, depending on whether
+they entail a share in the residual value of
+the corporation on dissolution (with
+participating preferred shares regarded as
+equity securities, regardless of whether
+income is fixed or determined according
+to a formula, while non-participating
+preferred shares are classified as debt
+securities);
+(c) convertible or exchangeable preferred
+shares, depending on whether they can be
+converted into a specified amount of
+ordinary shares or bonds;
+(d) redeemable or retractable preferred shares,
+which are redeemed or retracted at a fixed
+price on a specified date or during a
+specified period of time at the request of
+either the corporation or the holder;
+(e) straight perpetual preferred shares, rate
+reset preferred shares, fixed floating rate
+preferred shares, and floating rate
+preferred shares, all of which have
+different dividend payment patterns;
+(f ) split and structured preferred shares,
+which are based on an underlying
+portfolio of ordinary shares or other
+financial instruments.
+Other financial instruments included
+in equity securities
+Equity certificates
+3.20 Equity certificates (or “primary capital
+certificates”) are shares issued by savings
+
+Types of preferred shares
+Type Description Classification
+Cumulative
+preferred shares
+Holders are entitled to receive a fixed dividend
+ahead of ordinary shares and retain the right to
+any accumulated preferred dividends that may
+have been built up.
+Equity securities
+Non-cumulative
+preferred shares
+Holders are not entitled to accumulated preferred
+dividends.
+Equity securities
+Participating
+preferred shares
+Holders are entitled to participate in the profits of
+a corporation over and above fixed dividends, by
+means of an additional fluctuating dividend, if the
+corporation is successful. They also participate in
+the distribution of the residual value of a
+corporation on dissolution.
+Equity securities (regardless of
+whether income is fixed or
+determined according to a
+formula)
+Participating
+convertible
+preferred shares
+Holders are entitled to receive dividends that
+holders of preferred shares are eligible to
+receive. Holders are also allowed to convert
+preferred shares into common shares in order to
+claim excess earnings.
+Equity securities
+Non-participating
+preferred shares
+Holders are entitled to receive a fixed dividend,
+but do not participate in the distribution of the
+residual value of a corporation on dissolution.
+Debt securities (with income
+from non-participating preferred
+shares treated as interest
+income, rather than dividends)
+Redeemable
+preferred shares
+These can be redeemed at the request of either
+the corporation or the shareholder (at a fixed
+price on a specified date or during a specified
+period of time). Strict conditions apply to the
+issuance of redeemable shares and their
+redemption. Instead of cancelling shares on
+redemption, a corporation may hold such shares
+as treasury shares, but no voting rights may be
+exercised and no dividends are payable.
+Equity securities
+Retractable
+preferred shares
+These include features that allow holders to
+force the corporation to redeem the share on a
+specific date.
+Equity securities
+Straight perpetual
+preferred shares
+These have no maturity date and pay fixed
+dividends for as long as they remain outstanding.
+Equity securities
+Rate reset or fixed
+floating rate preferred shares
+These pay fixed dividends until the reset date,
+which is typically also the call date.
+Equity securities
+Floating rate
+preferred shares
+These pay dividends on a quarterly (or in some
+cases monthly) basis. Dividends fluctuate in
+relation to a reference rate, usually a prime rate,
+although some may have a “floor” or minimum
+dividend.
+Equity securities
+Structured
+preferred shares
+These are synthetic preferred shares based on
+an underlying portfolio of ordinary shares or a
+portfolio created from diverse or complex financial
+instruments, including financial derivatives.
+Equity securities or
+financial derivatives
+
+banks and other financial institutions that are
+not limited liability companies or public
+limited companies. These can be either listed
+(mainly equity certificates issued by savings
+banks) or unlisted.
+Depository receipts
+3.21 Depository receipts are securities that
+facilitate the ownership of securities listed in
+other markets. These are listed on one
+exchange, but represent ownership of securities
+listed on another exchange. Depository receipts
+are widely used in order to allow the trading of
+shares in jurisdictions other than the one where
+the original shares were issued.
+3.22 Depository receipts represent ownership
+of securities issued in other economies, with
+ownership of those depository receipts
+treated as direct ownership of the underlying
+financial instrument backing them (i.e. the
+relevant debt security or equity security). The
+depository issues receipts listed on one
+exchange represent ownership of securities
+listed on another exchange. Depository
+receipts facilitate transactions in securities in
+economies other than the one in which the
+securities are listed. Where possible,
+depository receipts should be recorded in
+such a way that the depository issuing the
+receipts should be “looked through”—i.e. the
+holder of the receipts should be considered
+to have a claim on the issuer of the
+underlying securities.
+3.23 These receipts should be allocated to
+the country of residence of the issuer of the
+original (or underlying) security, not the
+country of residence of the financial
+institution that issues the receipts. For
+instance, American depository receipts
+(ADRs) are liabilities of the non-US
+institutional unit whose securities underlie the
+ADRs, not the US financial institution that
+issues the ADRs.
+3.24 Depository receipts have spread to
+other countries in the form of global
+depository receipts (GDRs), European
+depository receipts (EDRs) and international
+depository receipts (IDRs).
+3.25 GDRs are securities available in one or
+more markets outside the corporation’s home
+country. The primary advantage of GDRs,
+compared with ADRs, is that they allow the
+issuer to raise capital on two or more markets
+simultaneously, which increases its shareholder
+base. These have also gained in popularity
+owing to the flexibility of their structure. A
+GDR represents one or more shares (or a
+fraction of a share) in a corporation. The
+depository bank in the home country holds
+the shares. A GDR investor has the same
+rights as holders of ordinary shares, but does
+not typically have voting rights. Sometimes the
+depository bank can vote on behalf of GDR
+holders. GDRs are commonly listed on
+European stock exchanges (e.g. the London
+Stock Exchange). Both ADRs and GDRs are
+usually denominated in US dollars, but they
+can also be denominated in other currencies,
+such as the euro.
+3.26 To avoid double-counting of
+securities and associated depository
+receipts, financial intermediaries should not
+report holdings of securities issued by nonresidents against which depository receipts
+have been issued and sold. If a depository
+receipt has been issued before the financial
+corporation arranging the issue has
+acquired the original (or underlying)
+securities, that financial corporation should
+report negative holdings of the original (or
+underlying) securities.
+3.27 Corporations have a choice of four
+types of depository receipt: unsponsored
+depository receipts and three levels of
+sponsored depository receipts.
+(a) Some depositories issue unsponsored
+depository receipts in response to market
+demand, but without a formal agreement
+with the corporation in question.
+Unsponsored depository receipts are
+considered obsolete and do not now tend
+to be issued owing to the corporation’s
+lack of control and hidden costs.
+SECTION 3  Different types of equity security
+
+( b) Alternatively, a depository (appointed by
+the relevant corporation under a deposit
+agreement or service contract) may issue
+sponsored depository receipts. Sponsored
+depository receipts offer the corporation
+control over the facility, the flexibility to
+list on other exchanges and the ability to
+raise capital.
+(i) A sponsored level I depository receipt
+programme is the simplest way for
+corporations to access capital markets.
+Level I depository receipts are traded
+in the US OTC market and on some
+exchanges outside the United States.
+The company does not have to
+comply with US generally accepted
+accounting principles (GAAPs) or full
+US Securities and Exchange
+Commission (SEC) disclosure.
+Essentially, a sponsored level I
+depository receipt programme allows
+a corporation to enjoy the benefits of
+a publicly traded security without
+changing its reporting process.
+(ii) Corporations that wish to either list
+their securities on an exchange in the
+United States or raise capital use
+sponsored level II or III depository
+receipts respectively. These types of
+depository receipt can also be listed on
+some exchanges outside the United
+States. There are different SEC
+registration and reporting requirements
+for each level, in addition to adherence
+to US GAAPs. The corporations must
+also meet the listing requirements of
+the US exchanges that they choose.
+Generally, the higher the level of the
+depository receipt programme, the
+greater the visibility and attractiveness
+of the depository receipt.
+3.28 In addition to the three levels of
+publicly traded sponsored depository receipt
+programmes, a corporation can also access
+US and other markets through the private
+placement of sponsored depository receipts.
+This allows a corporation to raise capital by
+placing depository receipts with large
+institutional investors in the United States,
+avoiding SEC registration.
+Dividend reinvestment plans/
+programmes
+3.29 Dividend reinvestment plans/
+programmes (DRIPs) and direct investment
+plans (DIPs) are ways for shareholders to
+reinvest variable amounts in a corporation.
+These are plans offered by corporations that
+allow investors to reinvest their dividends by
+purchasing additional shares or fractions of
+shares from the corporation on the dividend
+payment date.
+Borderline cases
+Participation certificates
+3.30 Participation certificates give their
+holders participation rights. Participation
+rights may take various forms, both for
+equity securities and for debt securities. In
+many countries, almost no legal restrictions
+are placed on this type of financial
+instrument.
+3.31 Depending on their specific features,
+participation certificates are regarded as
+either equity securities or debt securities.
+They are considered to be equity securities if
+the following criteria are met:
+(a) the claims of holders of participation
+certificates are subordinated;
+( b) the remuneration of holders of
+participation certificates is performancerelated;
+(c) capital is provided for an unlimited
+period, or at least on a long-term basis.
+Given these criteria, most of these
+instruments are considered to be equity
+securities.
+3.32 “Genußscheine” (or “Genußrechte”)
+are a type of participation certificate. These
+are issued mainly in European countries such
+
+as Germany, Austria and Switzerland.
+“Genußscheine” sometimes have a stated
+maturity.
+Private equity
+3.33 Private equity is corporate equity that is
+not traded publicly on a stock exchange (such
+as venture capital). It is classified as either
+unlisted shares (F512) or other equity (F519).
+Development capital certificates
+3.34 Development capital certificates
+(“Certificados de Capital de Desarrollo” or
+“CCDs”) are securities issued by trusts in
+order to channel investment resources to
+equity securities relating to sectors and
+activities with the potential for long-term
+growth. The yield for these instruments
+depends on the results of each project.
+Neither interest nor the repayment of
+principal is guaranteed.
+3.35 CCDs have a defined settlement period.
+Once the deadline has been reached, the
+issuing trust administrator must liquidate all
+assets and distribute the proceeds among
+investors.
+3.36 A CCD gives its holder the right to
+collect dividends and participate in capital
+reductions and the redemption of shares, as
+well as the right to sell or dispose of shares.
+3.37 CCDs are similar to financial
+instruments issued by special-purpose
+acquisition companies (SPACs) in the United
+States, income trusts in Canada, and
+infrastructure funds in Australia.
+Shares in cooperative entities
+and credit unions
+3.38 Members’ shares in cooperative entities
+have some characteristics that resemble
+equity securities. They also entitle the holder
+to request that the shares be redeemed for
+cash, although that right may be subject to
+certain limitations.
+3.39 Shares in cooperative entities where
+members have the right to request
+redemption without restrictions should
+usually be classified as debt securities. In the
+case of credit unions, these shares may also
+be classified as deposits.
+3.40 However, they should be classified as
+“other equity” if:
+(a) the entity has an unconditional right to
+refuse redemption; or
+( b) local legislation or regulations or the
+entity’s governing charter limitations
+redemption.
+3.41 Shares in cooperative entities, including
+shares in cooperative banks and credit
+unions, are usually non-negotiable financial
+instruments and should be classified as
+“other equity”. However, there may also be
+situations where credit unions issue equity
+certificates, which are classified as listed or
+unlisted shares.
+3.42 Credit unions are cooperative financial
+institutions owned and operated by their
+customer-owners (with shareholders
+constituting both customers and owners).
+Each customer-owner has one vote at the
+annual general meeting. A voluntary board of
+directors is nominated and elected by
+shareholders.
+3.43 Ownership is usually open to any
+resident organisation or corporation and is
+based on a common share account. Shares
+are refundable on cancellation of ownership.
+They are also subject to dividends, which
+may be based on the credit union’s earnings
+and are determined by the board of
+directors.
+3.44 Members of a credit union can hold
+their savings in a variety of accounts. These
+must be either deposit accounts or share
+accounts. Accordingly, shares in credit
+unions may be treated as deposits or “other
+equity”.
+SECTION 3  Different types of equity security

@@ -1,0 +1,381 @@
+Section 5 Institutional units and
+sectors as issuers
+and holders of equity
+securities
+Classification schemes
+Institutional units and sectors
+and their residency
+5.1 Institutional units are economic entities
+capable of owning goods and assets, incurring
+liabilities and engaging in economic activities
+and transactions with other units in their own
+right. There are two main types of unit that
+may qualify as institutional units, namely
+persons or groups of persons in the forms of
+households, and legal or social entities.
+5.2 Institutional units are grouped together
+in five mutually exclusive institutional sectors
+on the basis of their principal functions,
+behaviour and objectives (see Table 5.1):
+(a) non-financial corporations;
+( b) financial corporations;
+(c) general government;
+(d) households;
+(e) non-profit institutions serving
+households.
+5.3 Together, the five sectors make up the
+total (national) economy.
+5.4 The rest of the world sector covers
+transactions, other flows and positions
+between resident sectors and non-resident
+institutional units.
+5.5 The residency of each institutional unit is
+the economic territory with which it has the
+strongest connection. This is expressed as the
+“centre of predominant economic interest”. As
+a general principle, an enterprise is resident in an
+economic territory when that enterprise engages
+in the production of a significant amount of
+goods and/or services from a location in that
+territory. In the absence of any significant
+physical dimension to an enterprise, its residency
+is determined by the economic territory under
+whose laws the enterprise is incorporated or
+registered (2008 SNA, paras. 4.10 to 4.15).
+Countries and groups of countries
+5.6 The role played by the rest of the world
+sector in the accounting structure is similar to
+that of an institutional sector comprising all
+non-resident institutional units. Flows and
+positions between institutional units in the
+rest of the world are not presented.
+5.7 To show positions and flows between
+non-residents and residents, the rest of the
+world sector may be broken down by country
+or into groups of countries (although the
+countries chosen for analysis and the
+composition of such groups of countries may
+change over time, depending on their relative
+importance for the national economy).
+5.8 Non-residents may also be broken down
+by institutional sector or (in the case of
+
+SECTION 5  Institutional units and sectors as issuers and holders of equity securities
+Institutional sectors and sub-sectors according to the 2008 SNA
+Sectors and sub-sectors
+2008 SNA codes
+Public National
+private
+Foreigncontrolled
+Non-financial corporations S11 S11001 S11002 S11003
+Financial corporations S12
+Money-issuing
+corporations
+Central bank S121
+Other
+money-issuing
+corporations
+Deposit-taking
+corporations
+except the
+central bank
+S122 S12201 S12202 S12203
+Money market
+funds (MMFs)1
+S123 S12301 S12302 S12303
+Financial
+corporations other
+than money-issuing
+corporations,
+insurance
+corporations and
+pension funds
+Non-MMF investment funds S124 S12401 S12402 S12403
+Other financial intermediaries,
+except insurance corporations and
+pension funds
+S125 S12501 S12502 S12503
+Financial auxiliaries S126 S12601 S12602 S12603
+Captive financial institutions and
+money lenders
+S127 S12701 S12702 S12703
+Insurance
+corporations and
+pension funds
+Insurance corporations S128 S12801 S12802 S12803
+Pension funds S129 S12901 S12902 S12903
+General government S13
+Central government (excluding social security funds) S1311
+State government (excluding social security funds) S1312
+Local government (excluding social security funds) S1313
+Social security funds S1314
+Households S14
+Non-profit institutions serving households S15
+Rest of the world S2
+1 MMFs may or may not be classified as money-issuing corporations, depending on the definition of broad money in a given
+country or economic area.
+financial corporations) sub-sector. If
+analytically useful, specific countries or
+groups of countries can be broken down
+further by sector or sub-sector.
+Issuance and holdings of equity
+securities by sector and sub-sector
+5.9 It is important from the perspective of
+monetary and economic policy to analyse
+issuance and holdings of equity securities by
+sector and sub-sector, as well as holdings by
+non-residents. This may also be of interest
+for the purposes of financial stability analysis.
+5.10 Equity securities are issued by resident
+and non-resident corporations and can
+usually be held by any resident institutional
+sector or sub-sector or by non-residents as
+part of their portfolio of financial assets.
+Non-financial corporations, financial
+corporations (in their capacity as institutional
+investors), households and general
+
+government all hold equity securities. Specific
+attention is paid to non-residents who hold
+equity securities issued by residents.
+Issuers of equity securities
+5.11 Issuers of equity securities are:
+(a) resident financial and non-financial
+corporations;
+( b) non-resident financial and non-financial
+corporations;
+(c) general government (in exceptional cases
+where public corporations are classified
+as part of general government).
+5.12 Public corporations are corporations
+that operate under the control of general
+government. An assessment of their activities
+and resources is necessary in order to decide
+on the appropriate classification—i.e.
+whether they belong to the corporation
+sectors or the general government sector.22
+5.13 The following types of financial
+corporation issue shares:
+• the central bank;23
+• deposit-taking corporations, except the
+central bank;
+• insurance corporations;
+• pension funds;24
+• other financial corporations.25
+Holders of equity securities
+5.14 It is important, from an economic and
+monetary policy perspective, to analyse
+holdings of equity securities and—in the case
+of equity securities issued by residents—to
+know the relative sizes of the holdings of
+residents and non-residents (with breakdowns
+by sector and sub-sector).
+5.15 Equity securities can usually be held by
+any resident institutional sector or sub-sector,
+or by non-residents, as part of their portfolio
+of financial assets. Of specific interest are
+the equity securities holdings of financial
+corporations (in their capacity as institutional
+investors), non-financial corporations,
+households and, to a lesser extent, general
+government. Specific attention is paid to
+non-residents who hold equity securities
+issued by residents.
+5.16 Having too few holders of equity
+securities in certain categories or countries
+may raise confidentiality issues.
+Corporations as holders of
+equity securities
+5.17 Both financial and non-financial
+corporations may hold equity securities.
+22In order to decide whether these are market
+entities charging economically significant prices,
+various criteria are to be considered, such as
+whether they are dedicated providers of ancillary
+services or simply suppliers of goods and services
+to government. It is also important to look at
+whether the corporation has an incentive to adjust
+supply in order to undertake a viable profit-making activity, operate in market conditions and meet
+its financial obligations. The ability to undertake
+market activities will be checked, in particular, by
+means of the standard quantitative criterion: the
+ratio of sales to production costs. To be a market
+producer, it is expected that a public entity cover
+at least 50% of its costs by means of its sales
+over a sustained multi-year period (2008 SNA,
+para. 22.29). Otherwise, it should be classified as
+part of general government.
+23Some central banks issue equity securities.
+24Only a few countries allow pension funds to
+issue shares.
+25These comprise financial auxiliaries, captive
+financial corporations, money lenders, financial
+intermediaries such as securitisation corporations,
+securities and derivatives dealers, financial
+corporations engaged in lending activities, central
+clearing counterparties and specialized financial
+corporations, as outlined in the 2008 SNA, para.
+4.110. Financial auxiliaries include head offices
+(of financial corporations) and captive financial
+institutions, and money lenders include holding
+corporations. It may be necessary to show these
+separately.
+
+5.18 Control or influence may be achieved
+either directly, by holding equity that entails
+voting rights in the relevant company, or
+indirectly, by having voting rights in another
+corporation that has voting rights in the first
+one.
+5.19 The equity securities holdings of the
+financial corporation sector can be broken
+down into the holdings of:
+• the central bank;
+• other money-issuing corporations
+(comprising (i) deposit-taking corporations
+except the central bank and (ii) MMFs);
+• non-MMF investment funds;
+• insurance corporations;
+• pension funds;
+• other financial corporations.26
+5.20 From the perspective of monetary
+policy and financial stability analysis, it may
+also be useful to provide data on
+institutional investors, who are important
+holders of equity securities. Institutional
+investors are generally understood to
+comprise a specific sub-set of financial
+corporations, namely:
+• non-MMF investment funds;
+• insurance corporations;
+• pension funds.27
+Households as holders of
+equity securities
+5.21 Households are important holders of
+the various types of equity security (as well as
+investment fund shares or units).
+Non-profit institutions serving
+households as holders of equity
+securities
+5.22 Non-profit institutions serving
+households hold fairly small amounts of
+equity securities.
+5.23 In some countries, trusts or foundations
+classified as non-profit institutions serving
+households are organised in a way that allows
+households to transfer, for tax reasons, a
+large percentage of their equity securities to
+those institutions. Households often receive
+the proceeds of these trusts or foundations
+(depending on their statutes), but do not own
+them and cease to have a claim on the
+“donated” assets once they have been
+transferred.
+General government as a holder of
+equity securities
+5.24 Equity securities held by general
+government may include equity
+injections in public corporations or
+portfolio investment, as well as the
+proceeds of privatisation or superdividends (see Box 6.2).
+5.25 Portfolio investment, mainly in the
+form of listed shares purchased on the
+market, is conducted by government units
+such as social security funds. Many countries
+have created sovereign wealth funds for the
+purpose of saving and investing excess
+revenues, often from primary product
+exports. These employ a range of investment
+strategies, including investment in foreign
+financial assets (e.g. portfolio investment in
+equity securities).
+5.26 Public corporations’ distribution to
+their owners of surpluses in excess of
+operational profits (excluding holding gains
+or losses) is recorded as financial
+transactions. This represents the withdrawal
+of equity akin to a partial liquidation of the
+enterprise, rather than government
+revenues.
+26See also the proposed breakdown for debt securities issued by financial corporations (Part 1 of
+the Handbook, para. 6.7).
+27See the OECD’s Institutional Investors’ Assets
+database.
+SECTION 5  Institutional units and sectors as issuers and holders of equity securities
+
+Non-residents as holders of
+equity securities
+5.27 Non-residents, as holders of equity
+securities, may be broken down by
+institutional sector or (in the case of financial
+corporations) sub-sector. They can also be
+broken down by country or into groups of
+countries.
+5.28 One major issue in this respect stems
+from the challenge of identifying nonresident holdings at the level of institutional
+sectors (see Annex 1a on the Coordinated
+Portfolio Investment Survey).
+5.29 Data on holdings of equity securities
+could also be broken down by country and/
+or employ an area breakdown used for
+financial statistics by a number of
+international organisations.
+Aggregation and consolidation
+Aggregation
+5.30 Aggregation is the summation of all
+gross positions, transactions, revaluations and
+other changes in the volume of assets and
+liabilities for institutional units belonging to a
+specific sector or sub-sector of an economy.
+Consolidation
+5.31 Consolidation involves the elimination
+of positions, transactions, revaluations and
+other changes in the volume of assets and
+liabilities between institutional units
+belonging to the same group.28 Consolidation
+can be applied at various levels.
+5.32 Institutional units can be grouped
+together or consolidated in two ways. They
+can be consolidated at sub-sector, sector or
+national level, or at the level of corporate
+groups. Consolidation at sub-sector, sector or
+national level eliminates issuance and
+holdings of equity securities within those
+various levels. Corporate groups may span
+sectors or sub-sectors and thus represent a
+different taxonomy of units, with entities
+generally clustered together on the basis of
+control relationships, rather than functional
+characteristics. Consolidation at group level
+eliminates equity securities held/issued by
+institutional units within the same group of
+financial or non-financial corporations as the
+issuer/holder.29
+5.33 Consolidated presentations entail a
+reduction in statistical information. However,
+in some cases, it may be analytically useful to
+present data that have been consolidated at
+sub-sector, sector or national level—e.g. in
+the case of equity securities issued and held
+by money-issuing corporations.
+5.34 Consolidation at the level of corporate
+groups is an example of consolidation on the
+basis of control relationships. If related
+institutional units are grouped together to
+form a single corporate group (for example,
+domestic and foreign subsidiaries of
+domestic banks are grouped together with
+their parent bank), all intra-group positions
+and flows are eliminated from the
+information reported—that is to say, all
+positions and flows among the various
+subsidiaries and between those subsidiaries
+and the parent corporation are eliminated.
+This approach is useful for financial stability
+analysis.
+28Consolidation should be distinguished from netting (see Part 1 of the Handbook, paras. 5.13 to
+5.16).
+29See also Irving Fisher Committee, “Residency/
+Local and Nationality/Global Views of Financial
+Positions”, IFC Working Papers, No 8, April 2012
+(www.bis.org/list/ifcwpapers/index.htm).

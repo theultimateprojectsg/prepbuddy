@@ -1,0 +1,705 @@
+Section 6 Positions, flows and
+accounting rules
+Quadruple-entry accounting and time
+of recording
+6.1 Following the principle of quadruple-entry
+accounting as applied in the System of
+National Accounts (Part 1 of the Handbook,
+paras. 5.6 to 5.9), the acquisition or disposal of
+an equity security should result in the
+recording of four entries—i.e. two for each
+institutional unit involved in the transaction.
+These are either: (i) the holder and the issuer
+of the financial instrument; or (ii) the two
+holders (i.e. the new holder receiving the equity
+securities and the old holder delivering them).
+6.2 For example, an equity security is issued
+by a non-financial corporation (the issuer)
+and acquired by a household (the holder) in
+exchange for currency or transferable
+deposits. In the financial account of the nonfinancial corporation, an increase in liabilities
+(equity securities) and an increase in assets
+(currency or transferable deposits) are
+recorded. In the financial account of the
+household, an increase in one financial asset
+(equity securities) is offset by a decrease in
+another financial asset (currency or
+transferable deposits), with no change in
+liabilities recorded.
+6.3 If an equity security held by a household
+is sold to a financial corporation, an increase
+in assets (currency or transferable deposits)
+and a decrease in assets (equity securities) are
+recorded in the financial account of the
+household. In the financial account of the
+financial corporation, an increase in one
+financial asset (equity securities) is offset by
+a decrease in another (currency or
+transferable deposits) or by an increase in
+liabilities (bank’s account vis-à-vis the
+household).
+6.4 The general principle is that these
+transactions between institutional units
+should be recorded when claims and
+obligations arise, are transformed or are
+cancelled—i.e. on an accrual basis (2008
+SNA, para. 2.55).
+Valuation principle
+Positions
+6.5 Issuance and holdings of equity
+securities should be recorded at market value,
+at the mid-point between the buying and
+selling price where they are quoted on
+markets with buy-sell spreads (BPM6, para.
+3.90).30 Positions are valued at the prices at
+which the financial instruments could be
+bought in the market at the time the balance
+sheet is drawn up. Values observed in
+markets or estimated on the basis of
+observed market values should be used.
+Positions, transactions and other flows of
+equity securities should be recorded using the
+same valuation principles for the accounts of
+all institutional units involved. Ensuring
+consistent valuation on both sides of the
+balance sheet and the financial account is a
+30The provision of this spread is a service provided by dealers and paid for by buyers and sellers.
+
+challenging issue. For listed shares in
+particular, the use of micro-data available in
+security-by-security databases helps to
+address these measurement issues.
+6.6 The presentation of issuance and
+holdings of equity securities at market value
+may be based on balance sheet data, but
+usually requires the availability of reporting
+Box 6.1
+Share prices and share price indices
+Share prices, bids, asks and spreads
+Once a stock has been listed, its shares are bought and sold on organised stock markets. Such
+exchanges are organised trading systems, in which the prices of stocks are set by means of supply
+and demand in an auction context. Share prices fluctuate owing to supply and demand. Like all
+assets, the price of a share is sensitive to demand. However, there are many factors that influence
+demand for a particular share. Analysis of fundamentals and technical analysis seek to understand
+the market conditions that lead to price changes, or even to predict future price levels. Share prices
+are fundamentally driven by profit expectations, but market sentiment (e.g. bullish, bearish or herding behaviour) can also affect share prices.
+The “current price” is the price of the most recent trade completed for the share. It is not necessarily the price to be paid or received for a share if an order has just been placed at that moment. During the market day, share quotes are typically delayed by 15 to 20 minutes, unless a real-time quote
+has specifically been requested. Share prices change frequently (and they change quickly, too), so the
+last price may no longer be very up to date. The day’s high and low prices are usually displayed, too.
+These are the highest and lowest prices at which shares have been bought or sold on that day.
+The price quoted may also include information on the bid and ask prices for the share. The bid
+price is the highest price that a brokerage firm (i.e. a market-maker) is willing to pay for a share at a
+particular time, as with an auction. The ask price is the lowest price that a brokerage firm is willing
+to sell a share at. The spread is the difference between the bid and ask prices for a traded share.
+Share price indices
+Share price indices may be classified in various ways. A “world” or “global” share price index (or
+stock market index) includes (typically large) corporations and corporate groups, regardless of
+where they are located or traded. Two examples are the MSCI World and S&P Global 100 indices.
+A “national” index indicates the performance of the stock market of a given country—and, by
+extension, reflects investor sentiment regarding the state of the national economy. The most
+regularly quoted share price indices are national indices composed of the stocks of large corporations listed on a country’s largest stock exchange (e.g. the US S&P 500, the Japanese Nikkei 225,
+the German DAX, the Russian RTSI and the British FTSE 100). The concept can be extended far
+beyond an individual exchange by representing the stocks of nearly all publicly traded corporations
+in an economy. More specialised indices track the performance of specific sectors of the economy,
+corporations of a certain size or companies with a certain type of management.
+Another point to note is the distinction between price return and total return indices (called simply
+“price” and “return” indices). Some are price indices (e.g. the FTSE), while others are return
+indices (e.g. the German DAX), and a third group have both features (e.g. the EURO STOXX 50).
+Some indices, such as the S&P 500, have a number of different versions. These can differ in terms
+
+SECTION 6  Positions, flows and accounting rules
+schemes based on an SBS database relating to
+holdings.31
+Listed shares
+6.7 Listed shares are valued at market values.
+The same value is adopted for both the asset
+side and the liability side, although shares
+(and other equity) are not, legally, a liability
+on the part of the issuer, but rather the right
+to a share in the value of a corporation on
+liquidation, where the liquidation value is not
+known in advance.
+6.8 Listed shares are valued at a representative
+mid-market price observed on a stock
+exchange or other organised financial market
+(see Box 6.1). Large corporations may be listed
+on various stock exchanges, so what price
+would apply for the valuation of positions in
+the event of multiple listings? Two approaches
+could be envisaged: (i) the price on the stock
+exchange deemed to be most representative;
+or (ii) the average of the market prices
+available on the various stock exchanges.
+Unlisted shares
+6.9 Values for unlisted shares, which are not
+traded on organised markets, should be
+estimated with reference to market
+equivalents, using:
+(a) values for quoted shares where
+appropriate;
+( b) the value of own funds at book value
+(OFBV);32
+(c) discounted forecast profits, applying an
+appropriate market price-to-earnings
+(P/E) ratio to smoothed recent earnings
+for the relevant institutional unit; or
+(d) last known transaction prices (i.e.
+observed market prices).
+6.10 These estimates may take into account the
+differences between listed and unlisted shares
+(notably as regards their liquidity) and consider
+the net worth accumulated over the life of a
+corporation, as well as its line of business.
+However, differences in estimates may also be
+of the manner in which index components are weighted and the way that dividends are accounted
+for. For example, there are three versions of the S&P index: (i) a price return version, which considers only the price of the components; (ii) a total return version, which accounts for the reinvestment of dividends; and (iii) a net total return version, which accounts for the reinvestment of
+dividends after the deduction of a withholding tax.
+An index may also be classified on the basis of the method used to determine its value. In an
+equally weighted index, the price of each individual stock is the only consideration when determining the value of the index. Thus, a change in the price of a single security can heavily influence the
+value of the index, ignoring the relative size of the corporation in question. By contrast, a market
+value-weighted or capitalisation-weighted index takes into account the size of the corporation.
+Thus, a relatively small shift in the share price of a large corporation can strongly influence the
+value of the index. In a market share-weighted index, a share price is weighted on the basis of the
+number of shares, rather than their total value. A modified capitalisation-weighted index is a cross
+between capitalisation weighting and equal weighting. It is similar to capitalisation weighting, with
+one main difference: the largest stocks are capped at a percentage of the weight of the total share
+index and excess weight is redistributed equally among the stocks under that cap.
+31Data that are based on the balance sheets of
+equity securities holders are affected by the
+accounting standards of the country where those
+holders reside and the implementation of those
+standards by those holders. This means that those
+positions do not usually reflect the securities’ market values.
+32Own funds are described in the 2008 SNA
+(paras. 13.88 et seq.).
+
+the result of different valuation methods, with
+no conceptual interpretation possible.
+6.11 The estimation method applied depends
+on the basic statistics available. It may, for
+example, take into account data on merger
+activities involving unlisted shares. If the value
+of an unlisted corporation’s own funds
+moves—on average and relative to its nominal
+capital—in line with that of similar
+corporations with listed shares, the value of its
+balance sheet can be calculated using a ratio.
+This ratio compares unlisted corporations’
+own funds with those of listed corporations:
+value of unlisted shares = market price of
+similar listed shares
+× own funds of
+unlisted corporations
+/ own funds of similar listed corporations.
+6.12 The ratio of the share price to own
+funds may vary depending on the issuer’s
+business activities. It is preferable to calculate
+the current price of unlisted shares at the
+level of industrial sectors. There may be
+other differences between listed and unlisted
+corporations, which can have an effect on the
+estimation method.
+6.13 Annex 4 contains a more detailed
+description of valuation methods for unlisted
+shares.
+Transactions
+6.14 Transactions in equity securities are
+valued using the actual price agreed between
+the institutional units involved in the
+transaction. Under normal circumstances, the
+market value is the price at which these
+financial instruments are issued, redeemed,
+acquired or disposed of in transactions
+between independent, willing parties,
+excluding commissions, fees and taxes.
+6.15 New shares are recorded using their
+issue value, which is the nominal value plus/
+minus the issue premium/discount.
+6.16 Transactions in shares in circulation are
+recorded using their transaction value. When
+the transaction value is not known, it is
+approximated using the stock exchange’s
+quotation or market price for listed shares
+and using the equivalent market value for
+unlisted shares.
+6.17 Scrip dividend shares are shares valued
+at the price implied by the issuer’s dividend
+proposal and distributed in lieu of cash
+dividends.
+6.18 Issuance of bonus shares is not
+recorded. However, where the issuance of
+bonus shares involves changes in the total
+market value of a corporation’s shares, those
+changes in market value are recorded in the
+revaluation account.
+6.19 Data on transactions may also be
+derived from the relevant position data. In
+this case, transaction prices will usually have
+to be estimated (e.g. by taking unweighted
+average prices at the beginning and end of
+the reporting period).
+Relationship between positions
+and flows
+6.20 “Positions” for issuance and holdings
+of equity securities are outstanding amounts
+at a specific point in time. “Flows” are the
+difference between the positions recorded at
+two specific points in time and consist of
+transactions between institutional units,
+revaluations and other changes in volume
+during the period in question (Part 1 of the
+Handbook, para. 5.2).
+6.21 The relationship between positions and
+flows for issuance and holdings of equity
+securities is:
+positiont − positiont−1 = flowst (6.1)
+Positiont is the issuer’s or holder’s position in
+terms of equity securities at the end of
+accounting period t and positiont−1 is its
+
+position in terms of equity securities at the
+end of accounting period t − 1.
+6.22 Flowst indicates changes in outstanding
+positions between two specific points in time.
+It is the sum of all flows for equity securities,
+viewed as financial assets, during accounting
+period t. It comprises transactions,
+revaluations and other changes in volume:
+flowst = transactionst + revaluationst
++ other changes in volumet (6.2)
+6.23 Transactionst refers to net issuance
+(i.e. issuance minus redemptions) or net
+acquisitions (i.e. gross acquisitions minus
+disposals) of equity securities during
+accounting period t.
+transactionst = net issuancet = issuancet
+ redemptionst or
+net acquisitionst = gross acquisitionst
+ disposalst33 (6.3)
+6.24 Revaluationst refers to changes in
+outstanding positions owing to changes in
+the price of equity securities during
+accounting period t. The revaluation of assets
+or liabilities stems from changes in their
+prices and/or changes in exchange rates.34 In
+BPM6, revaluations are broken down into
+those that are due to changes in exchange
+rates and those that are due to “other price
+changes” (BPM6, para. 3.20 b).
+6.25 Other changes in volumet refers to all
+changes in positions between the end of
+accounting period t 1 and the end of
+accounting period t that are due neither to
+transactions nor to revaluations.
+Gross and net transactions
+Issuance, redemptions and net
+issuance of equity securities
+6.26 Gross recording of financial
+transactions in equity securities means that
+the incurrence and repayment of liabilities
+relating to equity securities are shown
+separately as gross issuance and gross
+redemptions (i.e. the buying-back of
+securities). Net recording means that issuance
+of equity securities is shown net of
+redemptions.
+6.27 Issuance relates to a situation where an
+issuer sells newly created equity securities to
+holders. An equity security is considered to
+have been issued when the issuer transfers it
+to holders, usually in exchange for currency
+or transferable deposits.
+6.28 Net issuance of equity securities is
+calculated as issuance minus redemptions.
+Transactionst indicates net issuance during
+accounting period t.
+Gross acquisitions, disposals
+and net acquisitions of equity
+securities
+6.29 Gross acquisitions and disposals of
+equity securities are financial transactions.
+These are used to analyse securities market
+activity and income generation.
+6.30 Acquisitions are either: (i) purchases of
+newly issued equity securities from an issuer;
+or (ii) purchases of existing equity securities
+from another holder on the secondary
+market. A security is considered to have been
+acquired when claims and obligations arise,
+usually in exchange for currency or
+transferable deposits.
+6.31 Disposals of equity securities are either: (i)
+the sale of securities to issuers; or (ii) the sale
+of securities to new holders on the secondary
+market. A security is considered to have been
+disposed of when an obligation ceases to exist
+33Disposals do not cover write-offs. Write-offs
+have to be treated as other changes in the volume
+of assets and liabilities, not as transactions.
+34Changes in exchange rates apply only to holdings
+of equity securities denominated in foreign currencies. These are valued in the currency of the
+country in which the issuing corporation is resident.
+SECTION 6  Positions, flows and accounting rules
+
+owing to a redemption, or a claim is transferred
+by means of a sale on the secondary market,
+usually in exchange for currency or transferable
+deposits. Disposals of equity securities are
+financial transactions. Selling securities to the
+issuer decreases both the holder’s assets in
+equity securities and the issuer’s liabilities in
+equity securities, while selling equity securities
+to a new holder on the secondary market
+increases the new holder’s assets in equity
+securities and decreases the old holder’s assets
+in equity securities (with counterpart entries in
+currency or transferable deposits).35
+6.32 Net acquisitions of equity securities are
+gross acquisitions minus disposals. Transactionst
+refers to net acquisitions during accounting
+period t.
+Revaluations
+6.33 Revaluations and holding gains or losses
+reflect changes in the price of equity
+securities. For the holder, price increases
+mean positive revaluations or holding gains,
+while price decreases mean negative
+revaluations or holding losses. Revaluations
+also include changes in the value of equity
+securities holdings denominated in foreign
+currency owing to exchange rate fluctuation.
+6.34 A distinction is made, in this respect,
+between four different situations (2008 SNA,
+para. 12.81).
+(a) Where an equity security is held
+throughout the accounting period, the
+revaluation accruing during the
+accounting period is equal to the closing
+balance sheet value minus the opening
+balance sheet value, minus other changes
+in volume during the accounting period.
+These are the estimated values for the
+securities as if they were to be acquired at
+the time the balance sheets were drawn
+up. The revaluation (holding gain or loss)
+is unrealised.
+( b) Where an equity security held at the
+beginning of the period is sold during the
+period, the revaluation accruing is equal
+to the value at disposal minus the opening
+balance sheet value, minus other changes
+in volume during the accounting period
+(i.e. prior to the sale). The revaluation
+(holding gain or loss) is realised.
+(c) Where an equity security acquired during
+the period is still held at the end of the
+period, the revaluation accruing is equal to
+the closing balance sheet value minus the
+value at acquisition, minus other changes in
+volume during the accounting period (i.e.
+following the acquisition). The revaluation
+(holding gain or loss) is unrealised.
+(d) Where an equity security is acquired and
+disposed of during the accounting
+period, the revaluation accruing is equal
+to the value at disposal minus the value at
+acquisition, minus other changes in
+volume during the accounting period (i.e.
+between its acquisition and disposal). The
+revaluation (holding gain or loss) is
+realised.
+6.35 The calculation of revaluations in case
+(d) requires the collection of actual transaction
+data. In addition, derived transaction data
+allow only the approximate calculation of
+revaluations in cases (b) and (c).
+Other changes in the volume of
+assets and liabilities
+6.36 Other changes in the volume of equity
+securities comprise changes in their quantity
+or physical characteristics, as well as changes
+in classification.
+Changes in the quantity or physical
+characteristics of equity securities
+6.37 Changes in the quantity or physical
+characteristics of equity securities may arise
+as a result of:
+35It should be noted that there are two ways of
+dealing with a holder’s own shareholdings, as
+described below in para. 7.18.
+
+(a) accidental destruction owing to natural
+catastrophes or political events, or the
+destruction of evidence of ownership;
+( b) losses caused by events (such as fire,
+damage or theft) that are not considered
+catastrophic;36
+(c) uncompensated seizures, where
+governments or other institutional units
+take possession of the assets of other
+institutional units (including non-resident
+units) without full compensation, for
+reasons other than the payment of taxes,
+fines or similar levies.
+Changes in sectoral
+classification and structure
+6.38 Changes in terms of classification
+comprise changes to the sector in which an
+institutional unit is allocated, changes to the
+structure of institutional units and changes in
+the classification of assets.
+(a) The legal status of an institutional unit
+may change (e.g. from a partnership to a
+corporation, and vice versa).
+( b) Reclassifications involving the moving of
+institutional units from one sector to
+another or changes in the structure of
+institutional units give rise to the
+reallocation of assets. This may cause the
+appearance and disappearance of certain
+financial assets, which should be recorded
+as other changes in volume (Part 1 of the
+Handbook, para. 5.11).
+(c) When a corporation ceases to be an
+independent legal entity because one or
+more other corporations absorb it, all of
+the corporation’s positions vis-à-vis the
+corporations that absorbed it in terms of
+equity securities disappear. That
+corporation’s positions vis-à-vis third
+parties remain unchanged and pass to the
+companies that absorbed it. Changes in
+prices due to the absorption are recorded
+as revaluations.
+(d) Similarly, when a corporation is legally
+split up into two or more institutional
+units, any new financial assets that may
+arise in the form of equity securities
+are recorded as other changes in
+volume.
+6.39 The conversion of equity securities into
+other financial instruments is recorded as
+other changes in the volume of assets and
+liabilities (as with the reclassification of other
+financial instruments), not as a transaction.
+Income attributed to holders
+of equity securities
+6.40 Income attributed to holders of equity
+securities is part of property income. Property
+income accrues when the owners of financial
+assets and natural resources place them at the
+disposal of other institutional units. Income
+achieved in return for the use of financial
+assets is called investment income.
+6.41 Owners of equity securities receive a
+share of distributed earnings, the timing and
+level of which are decided by corporations.
+Equity securities income includes dividends
+(D421) as part of the distribution of
+corporations’ income (D42).
+6.42 The distribution of corporations’
+income in the form of withdrawals from
+the income of quasi-corporations (D422) is
+not part of the income attributed to holders
+of equity securities, as it is not based on
+shares.
+Dividends as property income
+6.43 Dividends are a form of property
+income to which owners of shares become
+entitled as a result of placing funds at the
+disposal of corporations. Dividends cover all
+distribution of profits by corporations to
+36It is very rare for equity securities to be lost or
+accidentally destroyed, given that almost all securities are registered electronically.
+SECTION 6  Positions, flows and accounting rules
+
+their shareholders or owners. These are
+recorded gross of any withholding taxes.
+These taxes are deemed to be payable by
+recipients of such income.
+6.44 Dividends also include:
+(a) shares issued to shareholders as a
+dividend payment for the financial year
+(while bonus shares—which represent the
+capitalisation of own funds in the form
+of reserves and undistributed profits and
+give rise to new shares for shareholders in
+proportion to their existing holdings—are
+not included);
+( b) income paid to general government by
+public enterprises that are recognised as
+independent legal entities and do not
+constitute corporate enterprises;
+(c) income generated by activities and
+transferred to the owners of corporations
+participating in these activities for their
+own private use.
+6.45 There are usually three different types
+of dividend payment:
+(a) dividends paid in cash;
+( b) interim dividends;
+(c) scrip (or stock) dividends.
+Dividends paid in cash
+6.46 Dividends paid in cash are the most
+common form of dividend payment.
+6.47 Pursuant to legislation on public limited
+companies and limited liability companies, a
+corporation may only distribute as dividends
+its annual profits (based on its adopted
+income statement for the last year and other
+equity), following certain deductions. These
+provisions prevent, among other things, the
+distribution of interim dividends based on
+income statements that have not yet been
+approved.
+6.48 Pursuant to the same legislation, the
+distribution of dividends may include any
+transfer of value, which directly or indirectly
+benefits shareholders. This notwithstanding,
+it is assumed that most dividends are paid in
+cash.
+Interim dividends
+6.49 Interim dividends are usually paid to
+shareholders if the preliminary income
+statement indicates a profit.37
+6.50 Interim dividends are recorded as
+property income to the extent that they are
+related to the accrued income of the
+corporation. In practice, two conditions must
+be fulfilled:
+(a) the corporation making the payment
+must make short-period accounts
+available to the public and the payment
+must be based on at least two quarters;
+( b) the interim payment should be: (i) the
+same proportion of profits as the
+dividends paid in previous years; (ii)
+consistent with the usual rate of return
+for shareholders; and (iii) in line with
+trend growth for the corporation.
+6.51 If these conditions are not met, the
+interim payment is recorded as an advance
+payment until annual figures are available,
+given the need to compare interim dividends
+with entrepreneurial income for the year (see
+Box 6.2).
+Scrip (or stock) dividends
+6.52 A scrip (or stock) dividend is a pro rata
+dividend payment made to shareholders in the
+form of additional shares. It essentially
+represents the capitalisation of earnings and is
+an alternative to distributing cash dividends. It
+is therefore treated as income (in the primary
+37Dividends are sometimes paid even if a loss is
+recorded, where it is expected to be temporary.
+
+income account), which is then immediately
+reinvested (in the financial account).
+6.53 Additional shares distributed to
+shareholders may be:
+(a) newly issued shares financed using the
+corporation’s own funds;
+( b) treasury shares (i.e. reacquired stock
+bought back by the issuing corporation).
+6.54 Shareholders who wish to reinvest will
+prefer a scrip dividend to a DRIP, as it avoids
+dealing costs and the number of shares
+received is known at the time of the decision
+to receive shares rather than cash. A DRIP is
+a means of allowing shareholders to reinvest
+their dividends cheaply in the purchase of
+more shares in a corporation.
+6.55 From the point of view of a shareholder,
+a DRIP is similar to receiving a scrip dividend,
+but there are important differences:
+(a) a DRIP does not keep cash within the
+corporation;
+( b) there are (small) dealing costs;
+(c) the number of shares that a shareholder
+receives depends on the price on the day
+that the DRIP operator purchases the
+shares.
+6.56 As with any scrip issue, the shares
+issued in order to pay a scrip dividend need
+to come from the capitalisation of reserves.
+6.57 Bonus shares do not count as dividends
+and need to be clearly distinguished from
+scrip/stock dividends.
+Time of recording of dividends
+6.58 Dividends are recorded at the point
+when the share price begins to be quoted on
+an ex-dividend basis, rather than at a price
+that includes the dividend (2008 SNA, para.
+7.130). Although dividends represent part of
+the income generated over a given period,
+they are recorded after they have been
+declared, but before they are actually payable.
+This means that the dividend has still to be
+paid to the owner on the date that it is
+declared. Consequently, a share sold
+Box 6.2
+Super dividends
+Dividends do not include super dividends. Super dividends are dividends that are large relative
+to recent dividends and earnings. In order to assess whether dividends are large, the concept of
+distributable income is used. The distributable income of a corporation is equal to entrepreneurial income plus all current transfers receivable, minus all current transfers payable and minus the
+adjustment for the change in pension entitlements. The ratio of dividends to distributable income
+over the recent past is used to assess the plausibility of the current level of dividends. If the
+level of dividends declared is greatly in excess of that seen in the recent past, those dividends are
+treated as financial transactions and termed “super dividends”. These super dividends are treated
+as the withdrawal of owners’ equity. This applies to all corporations, whether incorporated or
+quasi-incorporated and whether under foreign or domestic private control.
+In the case of public corporations, super dividends are large and irregular payments, or payments
+that exceed the entrepreneurial income for the relevant accounting period, which are funded using
+accumulated reserves or by means of the sale of assets. The super dividends of public corporations are to be recorded as the withdrawal of equity to the extent that they exceed entrepreneurial
+income for the relevant accounting period.
+SECTION 6  Positions, flows and accounting rules
+
+“ex-dividend” is worth less than one sold
+without this constraint.
+Transactions not defined as
+dividends
+6.59 Dividends do not include the following.
+(a) Dividends do not include funds
+withdrawn by means of the sale or
+disposal of a quasi-corporation’s assets
+(e.g. the sale of inventories, fixed assets,
+or land or other natural resources). Funds
+resulting from such disposal of assets are
+recorded as the withdrawal of equity
+from the quasi-corporation in the
+financial account.
+( b) Neither do they include exceptional
+payments by corporations (including
+quasi-corporations, such as branches) that
+are made using accumulated reserves or
+stem from the sale of assets. Such
+exceptional payments are treated as the
+withdrawal of equity and are, therefore,
+recorded in the financial account. They
+are sometimes called “super dividends”.
+Payments are normally considered to be
+exceptional in nature if they are not in
+line with recent trends.
+(c) Bonus shares—i.e. new shares issued to
+all stockholders in proportion to their
+existing holdings—are not considered to
+be dividends. These arrangements are not
+treated as transactions either, because
+there has been no effective change in
+terms of the underlying instrument.
+Shareholders’ claims on the relevant
+entity do not change as a result of the
+issuance of bonus shares (see Section 5).38
+(d) Liquidating dividends, whether partial or
+total, arise mainly at the time of the
+termination of a company. These are
+treated as the withdrawal of investment
+and are, by convention, shown in the
+financial account, based on the
+assumption that liquidation dividends
+are more likely to involve previous
+equity finance than current income.
+38Bonus shares stemming from the transformation
+of reserves into nominal (issued) capital may
+cause changes in the price of the corresponding
+shares.

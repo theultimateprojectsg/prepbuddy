@@ -1,0 +1,396 @@
+Section 7 Specific operations
+relating to equity
+securities
+Shareholders’ rights and
+subscription rights
+Shareholders’ rights
+7.1 Shareholders are granted rights
+depending on the class of shares. They have
+the right to:
+(a) vote on matters such as elections to the
+board of directors;
+( b) share in the distribution of the
+corporation’s income;
+(c) purchase new shares issued by the
+corporation (subscription rights);
+(d) lay claim to the corporation’s assets in the
+event of its liquidation.
+7.2 However, shareholders’ rights to a
+corporation’s assets are subordinated to the
+rights of the corporation’s creditors.
+7.3 Some form of weighting may be applied
+to the voting rights of the various
+shareholders, but it is more common for
+voting rights to be proportionate to the
+number of ordinary shares held or their
+nominal value. Unless the company’s statute
+provides otherwise, every member has one
+vote per ordinary share held.
+7.4 Specific rights may be conferred on a
+particular shareholder (or class of shares) by
+the company’s statute, by the terms of a
+share issue or by a shareholders’ agreement.
+A company’s capital may also be divided into
+separate classes, with specific rights attached
+to each class.
+7.5 It is also possible to have non-voting
+shares. Provided that a corporation issues
+some voting shares, there is no limit to the
+percentage of capital, which may be
+represented by non-voting shares.
+Subscription rights
+7.6 Issuers of shares use subscription rights
+to provide existing shareholders with the
+opportunity to participate in new issues, so
+as not to have their interests diluted. To
+make the new shares even more attractive,
+these subscription rights may also allow
+existing shareholders to buy the shares at
+less than the market price. Subscription
+rights are a special kind of warrant (BPM6,
+para. 5.87) and are treated as financial
+derivatives.
+7.7 When new shares in a corporation are
+issued, they may be offered to holders of
+(ordinary or preference) shares that have
+obtained a certain amount of subscription
+rights by a certain date. These rights may be
+traded separately on the exchange during a
+specific period of time. Only holders of
+subscription rights are allowed to purchase
+new shares. Such tradable rights in the form
+of temporary listed securities are also called
+“nil-paid letters”. Shareholders that do not
+have subscription rights may be prevented
+from buying new shares.
+
+7.8 Subscription rights that are traded
+separately are often given their own separate
+ISIN code.
+Bonus shares
+7.9 Bonus shares are new shares issued
+to all shareholders by converting a
+corporation’s reserves into share capital
+(equity securities) in proportion to
+shareholders’ existing holdings. This is
+simply the capitalisation of the corporation’s
+reserves. Holders receive new shares and the
+number of shares increases, but the relative
+claims of the various shareholders do not
+change.
+7.10 The issuance of bonus shares does not
+constitute a financial transaction between the
+shareholders and the corporation, as there
+is no change in the total amount of the
+underlying financial asset. The shareholders’
+claims on the corporation remain
+unchanged.
+7.11 Bonus shares are designed to improve
+the liquidity of the shares on the market, so
+the total market value of shares issued may
+rise. Any such change is recorded as a
+holding gain. They are also a way for
+corporations to reward shareholders without
+triggering a tax event, which is generally the
+case when cash dividends are paid.
+Stock splits and reverse splits
+7.12 Stock splits are operations that split
+existing shares. These reduce the share price
+and increase the number of shares available
+in the market, with the aim of increasing the
+liquidity and affordability of the share. For
+example, in a two-for-one split, every
+shareholder with one stock is given an
+additional share, so if a corporation has
+10 million outstanding shares with a value
+of 1 currency unit each before the split, it
+will have 20 million outstanding shares with
+a value of 0.5 currency unit each after
+the split.
+7.13 So, a stock split reduces the price of a
+share, since the number of outstanding shares
+increases. As we have seen, in the case of a
+two-for-one split, the share price will be
+halved. Thus, although the number of
+outstanding shares and the stock price change,
+the market capitalisation remains constant.
+7.14 A stock split is usually carried out by
+corporations that have seen their share prices
+increase to levels that are too high or exceed
+those of similar corporations. The primary
+motive is to make shares more affordable to
+small investors, and the underlying value of
+the company does not change.
+7.15 Another type of stock split is the
+reverse split. This procedure is typically used
+by corporations with low share prices that
+would like to increase them in order to
+achieve greater respectability in the market or
+prevent the corporation from being delisted.
+(Many stock exchanges will delist stocks if
+they fall below a certain price per share.) For
+example, in a reverse five-for-one split,
+10 million outstanding shares with a value of
+0.5 currency unit each become two million
+outstanding shares with a value of 2.5
+currency units each. In both cases, the
+company is worth 5 million currency units.
+7.16 Stock splits and reverse splits do not
+constitute transactions.
+Share buy-backs
+7.17 Corporations may buy back their own
+equity in a share repurchase, also known as a
+“stock repurchase” or a “share buy-back”.
+7.18 There are two different ways of
+recording such operations.
+(a) In national accounts, a share buy-back is
+recorded as the redemption of equity
+securities. These are recorded as financial
+transactions, with cash provided to
+existing shareholders in exchange for a
+share in the corporation’s outstanding
+equity—i.e. cash is exchanged for a
+reduction in the number of outstanding
+
+SECTION 7  Specific operations relating to equity securities
+shares. Because a corporation cannot
+have a claim on itself, the liability is deemed
+to have been extinguished, even if the
+shares are not cancelled. The corporation
+either retires the shares or keeps them as
+“treasury stocks”, available for reissuance.
+( b) In securities statistics, share buy-backs are
+not netted out, as listed corporations may
+purchase and sell their own shares
+continuously. Many listed corporations
+hold varying amounts of their own
+shares for various purposes (e.g. in order
+to achieve liquid markets). These are
+often subject to strict regulations and
+requirements regarding the reporting of
+holdings to financial market supervisors
+and/or stock exchanges. A reduction in
+outstanding amounts can only be
+recorded once the shares that have been
+bought back are formally extinguished or
+cancelled (e.g. by means of the reduction
+of the nominal or issued capital in the
+official balance sheet of the corporation
+and/or the official reduction of the
+firm’s market capitalisation on the stock
+exchange). Moreover, differences
+between a corporation’s outstanding
+shares and its (paid-up) registered capital
+might be difficult to distinguish.
+7.19 It should be noted that the two
+different ways of recording these operations
+lead to discrepancies between securities
+statistics and national accounts.
+Mergers and acquisitions
+7.20 Mergers arise when two or more
+corporations agree to combine to form a
+single entity.
+7.21 Acquisitions involve the purchase of
+one corporation or group of corporations by
+another (albeit the latter may not acquire all
+of the shares in the former).
+7.22 Corporate restructuring in the form of
+mergers and acquisitions causes the
+appearance and disappearance of financial
+assets and liabilities. When a company ceases
+to be an independent legal entity because it is
+absorbed by one or more other corporations,
+all of its financial assets and liabilities
+(including shares and other equity) vis-à-vis
+the corporation(s) that absorbed it disappear
+from the national accounts. This is recorded
+as changes in sectoral classification and
+structure in “other changes in the volume of
+assets and liabilities”.
+7.23 However, the purchase of a
+corporation’s shares and other equity as part
+of a merger is recorded as a financial
+transaction between the purchasing
+corporation and the previous owner.
+7.24 The replacement of existing shares with
+shares in the new corporation is recorded as
+the redemption of shares accompanied by
+the issuance of new shares. The absorbed
+corporation’s financial assets and liabilities
+vis-à-vis third parties remain unchanged and
+pass to the absorbing corporation(s). Where
+necessary (e.g. where the absorber and the
+absorbed corporation belong to different
+sectors), this passing on of assets and
+liabilities is also recorded as other changes in
+the volume of assets and liabilities.
+7.25 In the context of mergers and
+acquisitions, “squeeze-outs” and other
+restructuring operations, temporary or
+intermediary shares are often created for
+technical reasons. These intermediary shares
+usually exist only for a few months (or less)
+and are used to manage the often complex
+exchanging and conversion of shares.
+7.26 When a corporation is legally split up
+into two or more institutional units, new
+financial assets and liabilities are recorded as
+changes in sectoral classification and
+structure.
+Privatisation and nationalisation
+Privatisation
+7.27 Privatisation generally constitutes the
+transfer to non-government owners, by a
+
+government unit, of the controlling equity of
+a public corporation or quasi-corporation.
+The proceeds of privatisation are not
+government revenues, but a financial
+transaction, with no impact on the
+government’s deficit or surplus, as this event
+has no impact on net worth and simply
+represents a change in the composition of
+assets (F5 as opposed to F2) in the
+government’s balance sheet. Thus, the
+proceeds of privatisation are to be recorded
+gross in the financial accounts.
+Indirect privatisation
+7.28 Privatisation may also occur by means
+of more complicated institutional
+arrangements. For instance, the assets of a
+public corporation may be sold by a public
+holding company or another governmentcontrolled public corporation, with all or part
+of the proceeds passed on to the
+government.
+7.29 In all cases, the payment to the
+government of the proceeds from such asset
+sales is to be recorded as a financial
+transaction, irrespective of the way it is
+presented in the accounts of the government
+or one of its subsidiaries, with a simultaneous
+decrease in shares and other equity
+corresponding to the partial liquidation of
+the assets of the holding company. Any
+proceeds of privatisation that are retained by
+the holding company represent government
+revenues ploughed back in by means of a
+capital injection.
+7.30 It may also be that the public holding
+company (or another public corporation) acts
+as a “restructuring agency”. In such a
+situation, it may be that the proceeds of the
+sale are not paid to the government and are
+instead kept by the restructuring agency in
+order to inject capital into other enterprises.
+7.31 When the restructuring unit, whatever
+its legal status, acts as a direct agent of the
+government, its main function is to
+restructure and change the ownership status
+of public corporations and to channel funds
+from one unit to another. The unit will
+normally be classified as belonging to the
+general government sector.
+7.32 However, when the restructuring unit is
+a holding company controlling a group of
+subsidiaries, but not performing a
+management function, and only a small
+percentage of its activities are dedicated to
+the above-mentioned channelling of funds
+for public policy purposes on behalf of the
+government, the public holding company is
+allocated to the financial corporation sector
+and treated as a captive financial institution,
+even if all of the subsidiary corporations are
+non-financial corporations.
+Nationalisation
+7.33 Nationalisation is generally the
+acquisition from non-government owners, by
+a government unit, of the controlling equity
+of a corporation or quasi-corporation.
+Nationalisation usually takes the form of the
+purchase of shares in exchange for currency
+or deposits or is financed by means of a debt
+instrument. The government buys all or part
+of the shares in the corporation at the market
+price—or at a price that is sufficiently close
+to that level, taking into account standard
+market practices with regard to the valuation
+of corporations in that area of activity.
+7.34 The transaction is by mutual consent,
+although the initial owner may have limited
+scope for refusing the offer or negotiating
+the price. The purchase of shares is to be
+recorded in the financial account as a
+financial transaction.
+7.35 Exceptionally, the government may
+acquire ownership of a corporation by means
+of its appropriation or confiscation. Here,
+the change in the ownership of assets is not
+the result of a transaction conducted by
+mutual consent. No payment is made to
+owners, or the payment does not fairly reflect
+the value of the assets. The difference
+between the market value of the assets
+
+acquired and any compensation provided is
+recorded as an uncompensated seizure in
+“other changes in the volume of assets”.
+Debt-for-equity swaps
+7.36 Debt-for-equity swaps are exceptional
+financing transactions involving the exchange
+(usually at a discount) of debt instruments
+relating to an economy for (typically nonresident) investors’ equity investment in the
+economy. Generally, such arrangements result
+in the extinguishing (debit item) of a fixed
+payment liability, debt security or loan
+(usually denominated in foreign currency), to
+be recorded under the appropriate
+instrument, and the creation (credit item) of
+an equity liability (denominated in domestic
+currency) vis-à-vis the investor in question, to
+be recorded under direct or portfolio
+investment as appropriate.
+7.37 These swaps may see bank loans or
+corporate liabilities being exchanged for
+equity, or the central bank redeeming the
+outstanding debt at a discount in local
+currency (credit item), with the recipient
+(typically a non-resident) reinvesting the
+proceeds as equity in the enterprise in
+question.
+7.38 Where debt is exchanged directly for
+equity investment in the debtor economy,
+credit entries should be made under direct
+investment/equity capital if the direct
+investor (equity holder) directly holds equity
+that entitles it to 10% or more of the voting
+rights in the enterprise. Otherwise, the equity
+claim should be recorded under portfolio
+investment/equity securities. These
+transactions should be recorded using the
+value of the equity acquired, with offsetting
+debit entries made under the appropriate debt
+instrument for the reduction in liabilities.
+7.39 For indirect debt-for-equity swaps,
+whereby debt is exchanged for a local
+currency claim (deposit), which is, in turn,
+exchanged for equity liabilities on the part of
+the debtor, transactions are recorded for both
+the initial exchange (i.e. the swapping of debt
+for deposits, with the transaction recorded
+using the value of the deposits) and the
+exchanging of deposits for equity. Equity
+liabilities (either direct or portfolio) increase
+and debt liabilities decrease by the value of
+the instrument extinguished.
+7.40 All transactions should be valued using
+the market price of the new claim received.
+If there is a difference in value between the
+old and new claims, this is recorded as a
+valuation adjustment in the revaluation
+account, rather than as a transaction—except
+where non-marketable debt owed to official
+creditors is involved, in which case any
+reduction in the value of the old debt is
+recorded as debt forgiveness (capital transfer).
+SECTION 7  Specific operations relating to equity securities
