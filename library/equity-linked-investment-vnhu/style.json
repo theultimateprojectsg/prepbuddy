@@ -1,0 +1,14 @@
+{
+ "rules": [
+  "Open each topic with a plain definition, then list the key dates or terms in a short glossary-style list, each term followed by one line of meaning.",
+  "Teach through one worked scenario per feature: name a single product, give its key set-up values (starting price, threshold level, purchase amount), then walk through the outcome step by step.",
+  "Present scenarios in a fixed order: the set-up first, then the assumed final outcome, then the payoff, then a short check of whether the trigger conditions were met.",
+  "Show working as a chain of money or share calculations: write the payoff as a subtraction or product (amount received minus amount paid), state the result as a gain or a paper loss, and always label the sign of a loss.",
+  "Use a decision-style pattern for conditions: ask a yes/no question about a closing price against a threshold, then branch to the outcome for each answer.",
+  "Use plain currency and whole-number quantities in HKD-style amounts with a dollar sign for money, round share counts to whole numbers, and express thresholds as a percentage of a starting value with the resulting price in brackets.",
+  "Keep the tone neutral and cautionary: describe possible gains and losses side by side, and end with a reminder of risks such as no capital protection, capped gains, issuer credit risk and reinvestment risk.",
+  "Keep sentences short and plain, define each jargon term once in a box-like note, and avoid abstract or legal wording."
+ ],
+ "pending": true,
+ "at": 1797611197424
+}
