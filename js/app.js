@@ -3070,29 +3070,45 @@ async function renderDictation(id, sub) {
   if (L && sub === 'run') return runDictation(L);
   if (L && sub === 'edit') return editDictation(L);
   if (id === 'new') return editDictation(null);
-  const missed = (x) => x.items.filter((_, i) => (x.res || {})[i] && x.res[i].due).length;
+  // 18 Dec 2026 (Philip): one card per dictation in the test card's style (date tile, status, last score, bar), the words
+  // missed last time and a yellow Practise button; the + at the top right adds one. No lists: one Buddy card.
+  const missedW = (x) => x.items.filter((_, i) => (x.res || {})[i] && x.res[i].due);
+  const schOf = (x) => (local.sched || []).find((y) => y.kind === 'dict' && y.L === x.id);
+  const upc = (x) => { const y = schOf(x); return y && testLeft(y) >= 0 ? y : null; };
+  const ord = lists.slice().sort((p, q) => { const a = upc(p), b = upc(q); return a && b ? testDay(a) - testDay(b) : a ? -1 : b ? 1 : (q.t || 0) - (p.t || 0); });
+  const card = (x) => {
+    const y = upc(x), last = (x.runs || []).slice(-1)[0], pc = last && last.n ? Math.round(100 * last.g / last.n) : null, mw = missedW(x), left = y ? testLeft(y) : null;
+    const st = pc == null ? ['new', DT('Not started', '未開始')] : pc >= 100 ? ['ok', DT('Ready ✓', '準備好 ✓')] : pc >= 70 ? ['near', DT('Nearly there', '差不多了')] : ['catch', DT('Keep practising', '繼續練習')];
+    return `<article class="dc-card"><div class="dc-in"><div class="dc-hd">${y ? calTile(testDay(y), 'lg') : `<span class="dc-ic" aria-hidden="true">${actionIcon('dictation', 24)}</span>`}
+        <div class="dc-t"><b data-keep>${esc(x.title)}</b><small>${DT(`${x.items.length} word${x.items.length === 1 ? '' : 's'}`, `${x.items.length} 個詞語`)}${y ? ` · ${leftText(left)}` : ''}</small><span class="dc-pill ${st[0]}">${st[1]}</span></div>
+        <button class="dc-ed" data-edit="${x.id}" aria-label="${DT('Edit', '修改')}">✎</button></div>
+      ${last ? `<div class="dc-sc"><span><b>${last.g}</b> ${DT(`of ${last.n} right last time`, `/ ${last.n} 上次答對`)}</span><span>${pc}%</span></div><i class="dc-bar"><b style="width:${pc}%"></b></i>` : ''}</div>
+      <div class="dc-ft">${mw.length ? `<div class="dc-miss">${DT('Practise first:', '先練習：')} ${mw.slice(0, 4).map((t) => `<span data-keep>${esc(t)}</span>`).join('')}${mw.length > 4 ? ` <em>+${mw.length - 4}</em>` : ''}</div>` : ''}
+        <button class="dc-go" data-run="${x.id}">${DT('Practise the words', '練習詞語')} →</button></div></article>`;
+  };
   $app.innerHTML = `
   ${backTop({name:'home'}, 'Today')}
-  <main class="pad stack g18 dictpage" data-view="dictation" data-raw style="flex:1">
-    <h1 class="pagetitle">${DT('Dictation', '默書')}</h1>
-    <section class="dl3-hero"><span class="dl3-bud" aria-hidden="true">${buddySVG('happy', 56)}</span><div class="dl3-bub"><b>${DT('I read the words, you write them.', '我讀，你寫。')}</b>
-      <span>${DT('Snap this week’s list. I’ll read each word aloud, you write it, then we check. Words you miss come back next time.', '拍下今個星期的默書範圍。我逐個讀出來，你寫低再對答案。寫錯的會在下次再出現。')}</span></div></section>
-    <button class="btn" id="dnew">+ ${DT('Add a dictation list', '加入默書')}</button>
-    ${lists.length ? `<div class="hw-list">${lists.slice().reverse().map((x) => { const m = missed(x), last = (x.runs || []).slice(-1)[0];
-      const sd = (local.sched || []).find((y) => y.kind === 'dict' && y.L === x.id && testLeft(y) >= 0), sdt = sd ? new Date(testDay(sd)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' }) : '';
-      return `<div class="dl-item">${sdt ? `<span class="dl3-day">📅 ${DT(`Dictation ${sdt}`, `默書：${sdt}`)}</span>` : ''}<button class="dl-main" data-run="${x.id}"><span class="hw-ic">${actionIcon('dictation', 22)}</span><span class="hw-it"><b data-keep>${esc(x.title)}</b><small>${DL[x.lang][LANG === 'zh' ? 0 : 1]} · ${x.items.length} ${DT('items', '項')}${last ? ` · ${DT('last', '上次')} ${last.g}/${last.n}` : ''}${m ? ` · <span class="dl-miss">${DT(`${m} to practise`, `${m} 個要再練`)}</span>` : ''}</small></span><span class="dl-go">▶</span></button>
-        <button class="btn-sm quiet" data-edit="${x.id}">${DT('Edit', '修改')}</button></div>`; }).join('')}</div>`
-      : `<div class="card mk-empty">${buddySVG('think', 64)}<div class="stack g6"><b>${DT('No dictation lists yet', '還沒有默書')}</b><span class="muted">${DT('Snap or type this week’s spelling list. I’ll read each word aloud, you write it, then we check together.', '拍下或輸入這星期的默書範圍。我會逐個讀出，你寫下來，然後一起核對。')}</span></div></div>`}
+  <main class="pad stack g14 dictpage dc-page" data-view="dictation" data-raw style="flex:1">
+    <div class="dc-h"><h1 class="pagetitle">${DT('Dictation', '默書')}</h1><button class="tqm-plus" id="dnew" aria-label="${DT('Add a dictation', '加入默書')}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+    ${lists.length ? ord.map(card).join('')
+      : `<button class="dc-empty" id="dnew2"><span class="dc-ebud" aria-hidden="true">${buddySVG('happy', 60)}</span><span><b>${DT('Add your first dictation', '加入第一個默書')}</b><small>${DT('Snap the list. I’ll read each word aloud, you write it, then we check.', '拍下默書範圍。我逐個讀出來，你寫低再對答案。')}</small></span><span class="dc-plus">+</span></button>`}
   </main>`;
-  document.getElementById('dnew').onclick = () => go({ name: 'dictation', id: 'new' });
+  document.getElementById('dnew').onclick = () => { delete local.dictLink; go({ name: 'dictation', id: 'new' }); };
+  { const e2 = document.getElementById('dnew2'); if (e2) e2.onclick = () => { delete local.dictLink; go({ name: 'dictation', id: 'new' }); }; }
   $app.querySelectorAll('[data-run]').forEach((b) => (b.onclick = () => go({ name: 'dictation', id: b.dataset.run, sub: 'run' })));
   $app.querySelectorAll('[data-edit]').forEach((b) => (b.onclick = () => go({ name: 'dictation', id: b.dataset.edit, sub: 'edit' })));
 }
 
 function editDictation(L) {
-  // 7 Dec 2026: teachers hand out the list, so a new list starts with a photo of it; the words come back as tiles to check
-  const st = { step: L ? 2 : 1, title: L ? L.title : '', lang: L ? L.lang : (LANG === 'zh' ? zhVoice() : 'en'), items: L ? L.items.slice() : [], busy: false, err: '', adding: false };
+  // 18 Dec 2026 (Philip): one way to add a dictation (Today's + comes here too). Step 1: when (day chips), language (two
+  // tiles), how to add the words (photo / upload / type). Step 2: the words as chips (tap to fix, ✕ to remove), + to add,
+  // 📷 for another photo, a yellow Save that lights up once there are words. The name fills itself in.
   const sch = (local.sched || []).find((y) => y.kind === 'dict' && ((L && y.L === L.id) || (!L && local.dictLink && y.id === local.dictLink)));
+  const zhV = zhVoice(), isZh = (k) => k === 'yue' || k === 'cmn';
+  const st = { step: L ? 2 : 1, title: L ? L.title : '', named: !!L, lang: L ? L.lang : sch ? (sch.lang === 'en' ? 'en' : zhV) : (LANG === 'zh' ? zhV : 'en'), items: L ? L.items.slice() : [], busy: false, err: '', fix: -1, date: sch ? sch.date : '' };
+  const ymd = (t) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  const dayLbl = (iso) => new Date(testDay({ date: iso })).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' });
+  const autoTitle = () => (isZh(st.lang) ? DT('Chinese dictation', '中文默書') : DT('English spelling', '英文默書')); // the date shows on the card's tile
   const read = async (files) => {
     const fs = [...files].slice(0, 3); if (!fs.length) return;
     st.busy = true; st.err = ''; draw();
@@ -3100,61 +3116,76 @@ function editDictation(L) {
       const imgs = []; for (const f of fs) imgs.push(await shrinkPhoto(f, 1800));
       const r = await api('homework', { step: 'list', images: imgs, lang: LANG });
       st.items = [...st.items, ...r.items.filter((x) => !st.items.includes(x))].slice(0, 60);
-      if (!st.title) st.title = r.title; st.lang = r.lang; st.picked = true; st.step = 2;
+      if (!st.named && r.title && !st.date) st.title = r.title;
+      if (!st.langPicked && r.lang) st.lang = r.lang; st.step = 2;
     } catch (err) { st.err = err.status === 0 ? DT('You seem to be offline.', '你好像離線了。') : (err.message || DT('Couldn’t read the photo. Try a brighter, sharper photo.', '讀取相片失敗，請拍光一點、清楚一點。')); }
     st.busy = false; draw();
   };
   const draw = () => {
-    const head = `<div class="topbar"><button class="backbtn" id="back">${ICON.back}<span>${DT('Dictation', '默書')}</span></button><span style="font-weight:600;font-size:16px">${L ? DT('Edit list', '修改默書') : DT('New list', '新默書')}</span></div>`;
-    const step1 = `<section class="dl2">
-        <small class="dl2-st">${DT('Step 1 of 2', '第 1 步，共 2 步')}</small>
-        <h2 class="dl2-h">${DT('Add a dictation', '加入默書')}</h2>
-        <div class="dl2-bud">${buddySVG(st.busy ? 'think' : 'happy', 44)}<p>${st.busy ? DT('Reading your list…', '正在讀取你的默書…') : DT('Snap the list your teacher gave you. I’ll read the words for you.', '拍下老師給你的默書範圍，我會幫你讀出詞語。')}</p></div>
-        ${st.busy ? `<div class="spinner" aria-hidden="true" style="align-self:center"></div>` : `
-        <label class="btn dl2-big">${mi('camera', 20)} ${DT('Take a photo of the list', '拍下默書範圍')}<input type="file" accept="image/*" capture="environment" data-dlf hidden></label>
-        <label class="btn ghost dl2-sec">🖼️ ${DT('Upload photos', '上載相片')}<input type="file" accept="image/*" multiple data-dlf hidden></label>
-        <button class="linkbtn dl2-type" id="dltype">${DT('or type the words instead', '或者自己輸入詞語')}</button>`}
+    const title = st.named ? st.title : autoTitle();
+    const head = `<div class="topbar"><button class="backbtn" id="back">${ICON.back}<span>${DT('Dictation', '默書')}</span></button><span style="font-weight:600;font-size:16px">${L ? DT('Edit list', '修改默書') : st.step === 1 ? DT('Add a dictation', '加入默書') : DT('Check the words', '檢查詞語')}</span></div>`;
+    const T0 = dayStart(), days = [1, 2, 3, 4].map((k) => ymd(T0 + k * DAY + 3600e3)), other = st.date && !days.includes(st.date);
+    const dayChips = `<div class="dc-days">${days.map((d, k) => `<button class="dc-day${st.date === d ? ' on' : ''}" data-dday="${d}"><b>${k ? new Date(testDay({ date: d })).toLocaleDateString(LOCALE(), { weekday: 'short' }) : DT('Tomorrow', '明天')}</b><small>${new Date(testDay({ date: d })).toLocaleDateString(LOCALE(), k ? { day: 'numeric', month: 'short' } : { weekday: 'short', day: 'numeric' })}</small></button>`).join('')}
+      <label class="dc-day${other ? ' on' : ''}"><b>📅</b><small>${other ? dayLbl(st.date) : DT('Other', '其他')}</small><input type="date" id="ddate" min="${ymd(T0)}" value="${st.date || ''}"></label></div>`;
+    const langTiles = (sm) => `<div class="dc-langs${sm ? ' sm' : ''}"><button class="dc-tile${st.lang === 'en' ? ' on' : ''}" data-dlang="en"><i>🔤</i>English</button><button class="dc-tile${isZh(st.lang) ? ' on' : ''}" data-dlang="zh"><i>🀄</i>中文</button></div>`;
+    const busyH = `<div class="dc-busy">${buddySVG('think', 48)}<span>${DT('Reading your list…', '正在讀取你的默書…')}</span></div>`;
+    const step1 = `<section class="dc-form">
+        <div class="dc-bud">${buddySVG('happy', 40)}<span>${DT('When is it, and how shall we get the words?', '幾時默書？怎樣加入詞語？')}</span></div>
+        ${sch ? `<div class="dc-known">📅 ${dayLbl(st.date)} · ${isZh(st.lang) ? '中文' : 'English'}</div>` : `<h3 class="dc-q">${DT('When is it?', '幾時默書？')}</h3>${dayChips}
+        <h3 class="dc-q">${DT('Language', '語言')}</h3>${langTiles()}`}
+        <h3 class="dc-q">${DT('Add the words', '加入詞語')}</h3>
+        ${st.busy ? busyH : `<div class="dc-how${st.date ? '' : ' off'}">
+          <label class="dc-tile"><i>📷</i>${DT('Take a photo', '拍照')}<input type="file" accept="image/*" capture="environment" data-dlf hidden ${st.date ? '' : 'disabled'}></label>
+          <label class="dc-tile"><i>🖼️</i>${DT('Upload', '上載')}<input type="file" accept="image/*" multiple data-dlf hidden ${st.date ? '' : 'disabled'}></label>
+          <button class="dc-tile" id="dltype" ${st.date ? '' : 'disabled'}><i>⌨️</i>${DT('Type them', '自己輸入')}</button></div>
+          ${st.date ? '' : `<p class="dc-hint">${DT('Pick the day first.', '先揀日子。')}</p>`}`}
         ${st.err ? `<p class="hw-err" role="alert">${esc(st.err)}</p>` : ''}
       </section>`;
-    const step2 = `<section class="dl2">
-        ${L ? '' : `<small class="dl2-st">${DT('Step 2 of 2 · Check the words', '第 2 步，共 2 步 · 檢查詞語')}</small>`}
-        <input id="dtitle" class="dl2-name" maxlength="60" aria-label="${DT('Name', '名稱')}" placeholder="${DT('Name, e.g. Spelling Unit 3', '名稱，例如：中文默書 第五課')}" value="${esc(st.title)}">
-        <div class="dl2-chips">${st.items.map((t, i) => `<span class="dl2-ch" data-raw>${esc(t)}<button data-dlx="${i}" aria-label="${DT(`Remove ${esc(t)}`, `刪除 ${esc(t)}`)}">✕</button></span>`).join('')}
-          ${st.adding ? `<form class="dl2-addf" id="dladdf"><input id="dladd" class="dl2-addin" placeholder="${DT('New word or sentence', '新詞語或句子')}" autocomplete="off"><button class="btn-sm">${DT('Add', '加入')}</button></form>` : `<button class="dl2-ch dl2-plus" id="dladdb">+ ${DT('add', '加入')}</button>`}</div>
-        <label class="dl2-more">📷 ${DT('Add words from another photo', '從另一張相片加入詞語')}<input type="file" accept="image/*" multiple data-dlf hidden></label>
-        ${st.busy ? `<p class="muted" style="margin:0">${DT('Reading the list…', '正在讀取…')}</p>` : ''}
-        <div class="dl2-f"><span>${DT('Read aloud in', '朗讀語言')}</span><select id="dlang" class="dl2-sel">${Object.entries(DL).map(([k, v]) => `<option value="${k}" ${st.lang === k ? 'selected' : ''}>${LANG === 'zh' ? v[0] : v[1]}</option>`).join('')}</select></div>
-        ${sch ? `<div class="dl2-f"><span>${DT('Dictation day', '默書日期')}</span><b>${new Date(testDay(sch)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })}</b></div>` : ''}
+    const step2 = `<section class="dc-form">
+        <label class="dc-name">✏️<input id="dtitle" maxlength="60" aria-label="${DT('Name', '名稱')}" value="${esc(title)}"></label>
+        ${L ? `${langTiles(true)}${sch ? `<div class="dc-known">📅 ${dayLbl(sch.date)}</div>` : ''}` : ''}
+        <div class="dc-words">${st.items.map((t, i) => st.fix === i ? `<form class="dc-fixf" data-fixf="${i}"><input id="dfix" value="${esc(t)}" autocomplete="off"><button aria-label="${DT('Done', '完成')}">✓</button></form>`
+          : `<span class="dc-w" data-raw><button class="dc-wt" data-dfix="${i}">${esc(t)}</button><button class="dc-wx" data-dlx="${i}" aria-label="${DT(`Remove ${esc(t)}`, `刪除 ${esc(t)}`)}">✕</button></span>`).join('')}</div>
+        ${st.items.length ? `<p class="dc-hint">${DT('Tap a word to fix it.', '按詞語可以修改。')}</p>` : ''}
+        ${st.busy ? busyH : `<form class="dc-add" id="dladdf"><input id="dladd" placeholder="${DT('Add a word or sentence', '加入詞語或句子')}" autocomplete="off"><button class="dc-ib p" aria-label="${DT('Add', '加入')}">+</button><label class="dc-ib" aria-label="${DT('Add words from another photo', '從另一張相片加入詞語')}">📷<input type="file" accept="image/*" multiple data-dlf hidden></label></form>`}
         ${st.err ? `<p class="hw-err" role="alert">${esc(st.err)}</p>` : ''}
-        <button class="btn dl2-big" id="dsave">${DT(`Save · ${st.items.length} word${st.items.length === 1 ? '' : 's'}`, `儲存 · ${st.items.length} 個詞語`)}</button>
-        ${L ? `<button class="linkbtn dl2-del" id="ddel">${DT('Delete this list', '刪除這個默書')}</button>` : ''}
+        <button class="dc-save" id="dsave" ${st.items.length ? '' : 'disabled'}>${st.items.length ? DT(`Save ${st.items.length} word${st.items.length === 1 ? '' : 's'} ✓`, `儲存 ${st.items.length} 個詞語 ✓`) : DT('Add some words first', '先加入詞語')}</button>
+        ${L ? `<button class="dc-del" id="ddel" aria-label="${DT('Delete this list', '刪除這個默書')}">🗑️ ${DT('Delete list', '刪除')}</button>` : ''}
       </section>`;
-    $app.innerHTML = `${head}<main class="pad stack g14 dictpage" data-view="dictation" data-raw style="flex:1">${st.step === 1 ? step1 : step2}</main>`;
-    const keep = () => { const t = document.getElementById('dtitle'); if (t) st.title = t.value; const l = document.getElementById('dlang'); if (l) st.lang = l.value; };
-    document.getElementById('back').onclick = () => go({ name: 'dictation' });
+    $app.innerHTML = `${head}<main class="pad stack g14 dictpage dc-page" data-view="dictation" data-raw style="flex:1">${st.step === 1 ? step1 : step2}</main>`;
+    const keep = () => { const t = document.getElementById('dtitle'); if (t && t.value.trim() !== autoTitle()) { st.title = t.value; st.named = true; } };
+    document.getElementById('back').onclick = () => (st.step === 2 && !L && !st.items.length ? (st.step = 1, draw()) : go({ name: 'dictation' }));
     $app.querySelectorAll('[data-dlf]').forEach((i) => (i.onchange = (e) => { keep(); if (e.target.files && e.target.files.length) read(e.target.files); }));
-    const ty = document.getElementById('dltype'); if (ty) ty.onclick = () => { st.step = 2; st.adding = true; draw(); };
-    $app.querySelectorAll('[data-dlx]').forEach((b) => (b.onclick = () => { keep(); st.items.splice(+b.dataset.dlx, 1); draw(); }));
-    const ab = document.getElementById('dladdb'); if (ab) ab.onclick = () => { keep(); st.adding = true; draw(); };
+    $app.querySelectorAll('[data-dday]').forEach((b) => (b.onclick = () => { st.date = b.dataset.dday; draw(); }));
+    { const dd = document.getElementById('ddate'); if (dd) dd.onchange = () => { if (dd.value && testLeft({ date: dd.value }) >= 0) { st.date = dd.value; draw(); } }; }
+    $app.querySelectorAll('[data-dlang]').forEach((b) => (b.onclick = () => { keep(); st.lang = b.dataset.dlang === 'en' ? 'en' : zhV; st.langPicked = true; draw(); }));
+    const ty = document.getElementById('dltype'); if (ty) ty.onclick = () => { st.step = 2; draw(); const i = document.getElementById('dladd'); if (i) i.focus(); };
+    $app.querySelectorAll('[data-dlx]').forEach((b) => (b.onclick = () => { keep(); st.items.splice(+b.dataset.dlx, 1); st.fix = -1; draw(); }));
+    $app.querySelectorAll('[data-dfix]').forEach((b) => (b.onclick = () => { keep(); st.fix = +b.dataset.dfix; draw(); const f = document.getElementById('dfix'); if (f) { f.focus(); f.select(); } }));
+    $app.querySelectorAll('[data-fixf]').forEach((f) => (f.onsubmit = (e) => { e.preventDefault(); const v = document.getElementById('dfix').value.trim(); const i = +f.dataset.fixf; if (v) st.items[i] = v; else st.items.splice(i, 1); st.fix = -1; draw(); }));
+    { const f = document.getElementById('dfix'); if (f) f.onblur = () => setTimeout(() => { const ff = document.querySelector('[data-fixf]'); if (ff && st.fix >= 0) ff.requestSubmit(); }, 150); }
     const af = document.getElementById('dladdf');
-    if (af) { const inp = document.getElementById('dladd'); inp.focus();
-      af.onsubmit = (e) => { e.preventDefault(); keep(); const v = inp.value.split(/\n/).map((x) => x.trim()).filter(Boolean); v.forEach((x) => { if (!st.items.includes(x)) st.items.push(x); });
-        if (v.length && !st.picked && !L && st.lang === 'en') { const g = langOf(st.items.join('\n')); if (g !== 'en') st.lang = voiceOf(g); } // Chinese words: read them in Cantonese
-        draw(); }; }
-    const dl = document.getElementById('dlang'); if (dl) dl.onchange = () => { st.lang = dl.value; st.picked = true; };
+    if (af) af.onsubmit = (e) => { e.preventDefault(); keep(); const inp = document.getElementById('dladd');
+      const v = inp.value.split(/\n/).map((x) => x.trim()).filter(Boolean); v.forEach((x) => { if (!st.items.includes(x)) st.items.push(x); });
+      if (v.length && !st.langPicked && !L && st.lang === 'en') { const g = langOf(st.items.join('\n')); if (g !== 'en') st.lang = voiceOf(g); } // Chinese words: read them in Chinese
+      draw(); const i2 = document.getElementById('dladd'); if (i2) i2.focus(); };
     const sv = document.getElementById('dsave');
     if (sv) sv.onclick = () => {
       keep();
       const items = st.items.map((x) => x.trim()).filter(Boolean).slice(0, 60);
-      if (!items.length) { st.err = DT('Add at least one word.', '請最少加入一個詞語。'); return draw(); }
-      const title = st.title.trim() || DT('Dictation', '默書');
+      if (!items.length) return;
+      const title = (st.named ? st.title.trim() : '') || autoTitle();
       if (L) {
         // results stay with items that didn't change
         const old = new Map(L.items.map((t, i) => [t, (L.res || {})[i]]));
         L.res = Object.fromEntries(items.map((t, i) => [i, old.get(t)]).filter((x) => x[1]));
         Object.assign(L, { title, lang: st.lang, items });
+        if (sch) { sch.name = title; sch.lang = isZh(st.lang) ? 'zh' : 'en'; sch.subj = isZh(st.lang) ? 'chi' : 'eng'; }
       } else { const nid = uid(); (local.dict = local.dict || []).push({ id: nid, t: Date.now(), title, lang: st.lang, items, res: {}, runs: [] });
-        const x = local.dictLink && (local.sched || []).find((y) => y.id === local.dictLink && y.kind === 'dict' && !y.L); if (x) x.L = nid; delete local.dictLink; }
+        const x = local.dictLink && (local.sched || []).find((y) => y.id === local.dictLink && y.kind === 'dict' && !y.L);
+        if (x) { x.L = nid; x.name = title; }
+        else if (st.date) (local.sched = local.sched || []).push({ id: uid(), kind: 'dict', name: title, date: st.date, subj: isZh(st.lang) ? 'chi' : 'eng', lang: isZh(st.lang) ? 'zh' : 'en', L: nid });
+        delete local.dictLink; }
       saveLocal(); go({ name: 'dictation' });
     };
     const d = document.getElementById('ddel');
@@ -3162,7 +3193,6 @@ function editDictation(L) {
   };
   draw();
 }
-
 function runDictation(L) {
   L.res = L.res || {};
   // missed items first (they're "due"), then the rest in the list's order, like a real 默書
@@ -5161,10 +5191,10 @@ ${nxt}
       w.innerHTML = `<div class="cdlg un3 add9" role="dialog" aria-modal="true" aria-labelledby="add9t"><div class="add9-h"><b id="add9t">${Z('What’s coming up?', '有甚麼測驗？')}</b><button class="un-x" aria-label="${Z('Close', '關閉')}">✕</button></div>
         <div class="add9-tiles"><button class="add9-tile" data-add9="t"><span aria-hidden="true">${actionTile('test', 56)}</span><b>${Z('Test or exam', '測驗或考試')}</b><small>${Z('Quiz, unit test, term exam', '小測、單元測驗、考試')}</small></button><button class="add9-tile" data-add9="d"><span aria-hidden="true">${actionTile('dictation', 56)}</span><b>${Z('Dictation', '默書')}</b><small>${Z('Spelling or 默書 list', '英文串字或默書')}</small></button></div></div>`;
       document.body.appendChild(w); const close = () => w.remove(); w.onclick = (ev) => { if (ev.target === w) close(); }; w.querySelector('.un-x').onclick = close;
-      w.querySelector('[data-add9="t"]').onclick = () => { close(); testDialog(); }; w.querySelector('[data-add9="d"]').onclick = () => { close(); if (allow('sched')) testWizard('dict'); }; }; }
+      w.querySelector('[data-add9="t"]').onclick = () => { close(); testDialog(); }; w.querySelector('[data-add9="d"]').onclick = () => { close(); if (allow('sched')) (delete local.dictLink, go({ name: 'dictation', id: 'new' })); }; }; }
   { const a = document.getElementById('glAddTest'); if (a) a.onclick = () => testDialog(); }
   { const t = (id, f) => { const e = document.getElementById(id); if (e) e.onclick = () => f(e); };
-    t('tdAdd', () => testDialog()); t('tdDict', () => allow('sched') && testWizard('dict')); t('tdDict2', () => allow('sched') && testWizard('dict')); t('tdBook', (e) => go({ name: 'book', bookId: e.dataset.bk })); t('tdMist', () => go({ name: 'mistakes' })); t('tdMock', () => go({ name: 'pick', mode: 'mock' })); }
+    t('tdAdd', () => testDialog()); t('tdDict', () => allow('sched') && (delete local.dictLink, go({ name: 'dictation', id: 'new' }))); t('tdDict2', () => allow('sched') && (delete local.dictLink, go({ name: 'dictation', id: 'new' }))); t('tdBook', (e) => go({ name: 'book', bookId: e.dataset.bk })); t('tdMist', () => go({ name: 'mistakes' })); t('tdMock', () => go({ name: 'pick', mode: 'mock' })); }
   ['addTest3', 'addTest4'].forEach((id) => { const a = document.getElementById(id); if (a) a.onclick = () => testDialog(); });
   { const t = (id, f) => { const e = document.getElementById(id); if (e) e.onclick = () => f(e); };
     t('tdAddT', () => testDialog()); t('tdAdd2', () => testDialog()); t('qpAdd', () => testDialog()); $app.querySelectorAll('[data-hwopen]').forEach((b) => (b.onclick = () => go({ name: 'homework', id: b.dataset.hwopen }))); $app.querySelectorAll('[data-hwf]').forEach((i) => (i.onchange = (e) => { if (e.target.files && e.target.files.length) hwFromToday(e.target.files); })); t('tdEdit', () => tdWidgets(TD_MODS, tdCfg));
