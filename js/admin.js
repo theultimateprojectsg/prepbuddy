@@ -31,6 +31,7 @@ const rand = (n, set = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789') => Array.from({ lengt
 
 /* ---------- sign in ---------- */
 function renderLogin(msg) {
+  const tb = document.getElementById('admTabs'); if (tb) tb.remove(); closeSheet();
   app.innerHTML = `<header><h1 style="display:flex;align-items:center;gap:10px"><img src="/icons/logo.svg" width="32" height="32" alt="">PrepBuddy admin</h1></header>
   <form class="card" id="login">
     <h2>Sign in</h2>
@@ -59,13 +60,39 @@ function home() { const r = route(); if (r === 'refs') return renderRefs(); if (
 const setHash = (h) => { if (location.hash !== h) { try { history.pushState(null, '', h); } catch (e) {} } };
 window.addEventListener('popstate', () => { if (pw) home(); });
 let navBadge = {};
+// 18 Dec 2026 (Philip): on a phone the admin has a bottom tab bar (Home, Families, Library, Reports, More) instead of the
+// sideways-scrolling top menu; More opens a sheet with the other sections and Sign out.
+function navTo(k) { closeSheet(); setHash('#' + k); if (k === 'refs') renderRefs(); else if (k === 'library') renderLibrary(); else if (k === 'reports') renderReports(); else renderPilot(null, k); }
+const TABS = [['overview', '🏠', 'Home'], ['families', '👪', 'Families'], ['library', '📚', 'Library'], ['reports', '🚩', 'Reports'], ['more', '☰', 'More']];
+const MORE = [['updates', '📰', 'Weekly updates'], ['numbers', '📈', 'Numbers'], ['feedback', '💬', 'Feedback'], ['refs', '📄', 'References']];
+let tabOn = 'overview';
+function tabsBar(active) {
+  if (active) tabOn = MORE.some(([k]) => k === active) ? 'more' : active;
+  let bar = document.getElementById('admTabs');
+  if (!bar) { bar = document.createElement('nav'); bar.id = 'admTabs'; bar.className = 'adm-tabs'; bar.setAttribute('aria-label', 'Admin sections'); document.body.appendChild(bar); }
+  const moreDot = MORE.some(([k]) => navBadge[k]);
+  bar.innerHTML = TABS.map(([k, ic, l]) => `<button class="${k === tabOn ? 'on' : ''}" data-tab="${k}"><span aria-hidden="true">${ic}</span>${l}${k === 'more' ? (moreDot ? '<i class="dot"></i>' : '') : k !== 'families' && navBadge[k] ? `<i>${navBadge[k]}</i>` : ''}</button>`).join('');
+  bar.querySelectorAll('[data-tab]').forEach((b) => (b.onclick = () => (b.dataset.tab === 'more' ? openSheet() : navTo(b.dataset.tab))));
+}
+function closeSheet() { const x = document.getElementById('admSheet'); if (x) x.remove(); }
+function openSheet() {
+  closeSheet();
+  const w = document.createElement('div'); w.id = 'admSheet';
+  w.innerHTML = `<div class="adm-dim"></div><div class="adm-sheet" role="dialog" aria-label="More"><div class="adm-grab"></div>
+    ${MORE.map(([k, ic, l]) => `<button class="adm-srow" data-go="${k}"><span aria-hidden="true">${ic}</span>${l}${navBadge[k] ? `<i>${navBadge[k]}</i>` : ''}<b>›</b></button>`).join('')}
+    <button class="adm-srow red" data-go="out"><span aria-hidden="true">↩️</span>Sign out</button></div>`;
+  document.body.appendChild(w);
+  w.querySelector('.adm-dim').onclick = closeSheet;
+  w.querySelectorAll('[data-go]').forEach((b) => (b.onclick = () => { if (b.dataset.go === 'out') { closeSheet(); sessionStorage.removeItem(PW_KEY); pw = ''; PILOT = null; renderLogin(); } else navTo(b.dataset.go); }));
+}
 // The top bar every section shares: brand, the sections, sign out.
 function shell(active, body) {
   app.innerHTML = `<div class="adm-top"><a class="adm-brand" href="#overview" data-nav="overview"><img src="/icons/logo.svg" width="28" height="28" alt="">PrepBuddy <span>admin</span></a>
     <nav class="adm-nav" aria-label="Admin sections">${NAV.map(([k, l]) => `<a href="#${k}" data-nav="${k}" class="${k === active ? 'on' : ''}" ${k === active ? 'aria-current="page"' : ''}>${l}${navBadge[k] ? `<i>${navBadge[k]}</i>` : ''}</a>`).join('')}</nav>
     <button class="link adm-out" id="out">Sign out</button></div>
   <div class="adm-body">${body}</div>`;
-  app.querySelectorAll('[data-nav]').forEach((a) => (a.onclick = (e) => { e.preventDefault(); const k = a.dataset.nav; setHash('#' + k); if (k === 'refs') renderRefs(); else if (k === 'library') renderLibrary(); else if (k === 'reports') renderReports(); else renderPilot(null, k); }));
+  app.querySelectorAll('[data-nav]').forEach((a) => (a.onclick = (e) => { e.preventDefault(); navTo(a.dataset.nav); }));
+  tabsBar(active);
   $('out').onclick = () => { sessionStorage.removeItem(PW_KEY); pw = ''; PILOT = null; renderLogin(); };
   const cur = app.querySelector('.adm-nav .on'); if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   window.scrollTo(0, 0);
@@ -101,7 +128,7 @@ async function whoDialog(book) {
       e.target.disabled = true; e.target.textContent = 'Saving…';
       try {
         await adminApi({ action: 'update', id: book.id, changes: { families: val } }); box.remove();
-        renderLibrary(mode === 'all' ? `Every family can now find “${book.title}” (in about 1–2 minutes).` : mode === 'some' ? `${picked.size} famil${picked.size === 1 ? 'y' : 'ies'} can now find “${book.title}” (in about 1–2 minutes).` : `“${book.title}” is hidden from families (anyone who already added it keeps their copy).`);
+        renderBook(book, mode === 'all' ? `Every family can now find “${book.title}” (in about 1–2 minutes).` : mode === 'some' ? `${picked.size} famil${picked.size === 1 ? 'y' : 'ies'} can now find “${book.title}” (in about 1–2 minutes).` : `“${book.title}” is hidden from families (anyone who already added it keeps their copy).`);
       } catch (err) { alert(err.message); e.target.disabled = false; e.target.textContent = 'Save'; }
     };
   };
@@ -111,38 +138,95 @@ async function whoDialog(book) {
 async function renderLibrary(note) {
   setHash('#library');
   const cat = await catalog();
-  shell('library', `<header><h1>Library</h1></header>
+  // 18 Dec 2026 (Philip): one tidy card per book (tap to open its page); orange chips only when something waits for you
+  const AB = (b) => (String(b.subject || b.title).match(/[A-Za-z]/g) || ['B']).slice(0, 3).join('').toUpperCase();
+  const COL = ['#2F6BDE', '#1E7A50', '#8A4FD1', '#C2701A', '#55607E', '#B3261E', '#0E7C86'];
+  const col = (b) => COL[[...String(b.subject || b.id)].reduce((a, c) => a + c.charCodeAt(0), 0) % COL.length];
+  const fam = (b) => (b.starter ? '<span class="c g">All families</span>' : b.families === true ? '<span class="c g">All families</span>' : Array.isArray(b.families) ? `<span class="c">${b.families.length} famil${b.families.length === 1 ? 'y' : 'ies'}</span>` : '<span class="c">Hidden</span>');
+  shell('library', `<header class="adm-hd"><h1>Library</h1><button class="btn" id="add">＋ Add a book</button></header>
   ${note ? `<div class="ok">${esc(note)}</div>` : ''}
   <div id="jobs"></div>
-  <div class="card">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h2>Books in the library (${cat.length})</h2><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="add">Add a book</button><button class="btn ghost" id="supply">Question supply</button>${cat.some((b) => (b.gaps || []).length) ? `${'' /* 18 Dec 2026 (Philip): every book is PrepBuddy's own, so matching books (and their missing formats) are switched off */}` : ''}</span></div>
-    <div>${cat.map((b) => `<div class="row" data-id="${esc(b.id)}"><div class="meta"><b>${esc(b.title)}</b><span>${b.match ? `Matches ${esc(b.match.series)} · ${esc(b.match.city)} · ` : ''}${esc(b.subject || '')}${b.level ? ' · ' + esc(b.level) : ''} · ${b.units.length} chapters · code ${esc(b.code)}${b.match && b.match.schools && b.match.schools.length ? ` · ${b.match.schools.length} school${b.match.schools.length === 1 ? '' : 's'}` : ''}</span></div>
-      <div class="acts">${b.starter ? '<span class="fam on" title="PrepBuddy’s own starter book: always in the families’ library">Families: always</span>' : `<button class="fam ${b.families ? 'on' : ''}" data-fam="${esc(b.id)}" title="Which families can find and add this book in the app’s library">Who can find it: <b>${b.families === true ? 'All families' : Array.isArray(b.families) ? `${b.families.length} famil${b.families.length === 1 ? 'y' : 'ies'}` : 'Hidden'}</b></button>`}<button class="link" data-isbn="${esc(b.id)}" title="ISBNs that add this book in the app">ISBN: <b>${Array.isArray(b.isbn) && b.isbn.length ? esc(b.isbn.join(', ')) : 'none'}</b></button>${b.questionCount ? `<span class="hint" style="align-self:center">${b.questionCount} questions</span>` : ''}${b.questionCount ? `<button class="link" data-review="${esc(b.id)}">Review questions</button><button class="btn ghost small" data-skills="${esc(b.id)}">Skills</button><button class="btn ghost small" data-lessons="${esc(b.id)}">Lessons</button>` : ''}<button class="link" data-starter="${esc(b.id)}">${b.questionCount ? 'Add more questions' : 'Add starter questions'}</button><button class="link" data-edit="${esc(b.id)}">Edit details</button><button class="link red" data-remove="${esc(b.id)}">Remove</button></div></div>`).join('') || '<p class="muted">No books yet.</p>'}</div>
-  </div>
-  <p class="hint">Changes go live in about 1–2 minutes, while Vercel updates the site. Students who already added a book keep their copy. Families only find PrepBuddy’s starter books plus books set to “All families”, or to a list of families that includes theirs.</p>`);
+  <div class="adm-books">${cat.map((b) => `<button class="adm-bk" data-open="${esc(b.id)}"><span class="cov" style="background:${col(b)}">${esc(AB(b))}</span>
+    <span class="tx"><b>${esc(b.title)}</b><span class="m">${esc([b.level, `${(b.units || []).length} chapter${(b.units || []).length === 1 ? '' : 's'}`, b.starter ? 'starter' : ''].filter(Boolean).join(' · '))}</span>
+    <span class="chips"><span class="c">${b.questionCount || 0} questions</span>${fam(b)}<span class="wait" data-wait="${esc(b.id)}"></span></span></span><span class="chev">›</span></button>`).join('') || '<p class="muted">No books yet.</p>'}</div>
+  <button class="adm-bk adm-row1" id="supply"><span class="cov" style="background:#EEF1F6;color:#3A4566">📦</span><span class="tx"><b>Question supply</b><span class="m" id="supm">Which books are running low</span></span><span class="chev">›</span></button>
+  <p class="hint">Changes go live in about 1–2 minutes. Families only find PrepBuddy’s starter books plus books set to “All families”, or to a list that includes theirs.</p>`);
   $('add').onclick = () => renderUpload();
-  if ($('addMatch')) $('addMatch').onclick = () => renderMatchStart();
-  if ($('gaps')) $('gaps').onclick = () => renderGaps(cat);
   jobsCard();
-  if ($('supply')) { $('supply').onclick = () => renderSupply(cat);
-    supplyRows(cat).then((rows) => { const low = rows.filter((r) => r.pct >= 0.5 || (r.days !== null && r.days <= 14) || r.review).length; const b = $('supply'); if (b && low) { b.textContent = `Question supply · ${low} need${low === 1 ? 's' : ''} attention`; b.classList.add('warn'); } }).catch(() => {}); }
-  app.querySelectorAll('[data-edit]').forEach((b) => (b.onclick = () => renderDetails(cat.find((x) => x.id === b.dataset.edit), cat)));
-  app.querySelectorAll('[data-review]').forEach((b) => (b.onclick = () => renderBank(cat.find((x) => x.id === b.dataset.review))));
-  app.querySelectorAll('[data-lessons]').forEach((b) => (b.onclick = () => renderLessons(cat.find((x) => x.id === b.dataset.lessons))));
-  app.querySelectorAll('[data-skills]').forEach((b) => (b.onclick = () => renderSkills(cat.find((x) => x.id === b.dataset.skills))));
-  app.querySelectorAll('[data-starter]').forEach((b) => (b.onclick = async () => {
+  $('supply').onclick = () => renderSupply(cat);
+  supplyRows(cat).then((rows) => { const low = rows.filter((r) => r.pct >= 0.5 || (r.days !== null && r.days <= 14) || r.review).length; if ($('supm') && low) { $('supm').textContent = `${low} need${low === 1 ? 's' : ''} attention`; $('supm').style.color = '#A1520A'; } }).catch(() => {});
+  app.querySelectorAll('[data-open]').forEach((b) => (b.onclick = () => renderBook(cat.find((x) => x.id === b.dataset.open))));
+  let total = 0;
+  await Promise.all(cat.map(async (b) => { const st = await bookStatus(b, true); total += st.waiting; const el = app.querySelector(`[data-wait="${CSS.escape(b.id)}"]`); if (el) el.outerHTML = waitChips(st); }));
+  navBadge.library = total; tabsBar();
+}
+// What waits for the admin on a book: questions to review, skills to check, lessons to read.
+const BSTAT = {};
+async function bookStatus(b, fresh) {
+  if (BSTAT[b.id] && !fresh) return BSTAT[b.id];
+  const get = (f) => fetch(`library/${b.id}/${f}?t=${Date.now()}`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+  const [q, sk, ls] = await Promise.all([get('questions.json'), get('skills.json'), get('lessons.json')]);
+  const qs = Object.entries(q || {}).filter(([k]) => !k.startsWith('_')).flatMap(([, l]) => (Array.isArray(l) ? l : []));
+  const us = b.units || [], has = (m, u) => m[u.id] && ((m[u.id].skills || m[u.id].steps || []).length);
+  const okSk = us.filter((u) => has(sk, u) && !sk[u.id].pending);
+  const st = { pending: qs.filter((x) => x.pending).length, approved: qs.filter((x) => !x.pending).length, units: us.length,
+    skReview: us.filter((u) => has(sk, u) && sk[u.id].pending).length, skOk: okSk.length, skN: okSk.reduce((a, u) => a + sk[u.id].skills.length, 0),
+    skEmpty: okSk.reduce((a, u) => a + sk[u.id].skills.filter((k) => !qs.some((x) => !x.pending && x.skill === k.id)).length, 0),
+    lsReview: us.filter((u) => has(ls, u) && ls[u.id].pending).length, lsOk: us.filter((u) => has(ls, u) && !ls[u.id].pending).length };
+  st.waiting = st.pending + st.skReview + st.lsReview;
+  return (BSTAT[b.id] = st);
+}
+const waitChips = (st) => `${st.pending ? `<span class="c w">${st.pending} to review</span>` : ''}${st.skReview ? '<span class="c w">Skills to check</span>' : ''}${st.lsReview ? `<span class="c w">${st.lsReview} lesson${st.lsReview === 1 ? '' : 's'} to read</span>` : ''}`;
+// A book's own page: the main action, four tiles, then its settings.
+async function renderBook(book, note) {
+  if (!book) return renderLibrary();
+  setHash('#library');
+  const cat = await catalog(), b = cat.find((x) => x.id === book.id) || book;
+  const tile = (attr, ic, label, sub, badge) => `<button class="adm-tile" ${attr}>${badge ? `<i>${esc(badge)}</i>` : ''}<span aria-hidden="true">${ic}</span><b>${label}</b><small data-sub="${label}">${sub}</small></button>`;
+  const who = b.starter ? 'All families (starter)' : b.families === true ? 'All families' : Array.isArray(b.families) ? `${b.families.length} famil${b.families.length === 1 ? 'y' : 'ies'}` : 'Hidden';
+  const draw = (st) => {
+    shell('library', `<header class="adm-hd"><button class="adm-back" id="back" aria-label="Back">‹</button><h1>Book</h1></header>
+    ${note ? `<div class="ok">${esc(note)}</div>` : ''}
+    <div class="card adm-hero"><h2>${esc(b.title)}</h2><p class="hint" style="margin:4px 0 0">${esc([b.subject, b.level, `${(b.units || []).length} chapter${(b.units || []).length === 1 ? '' : 's'}`, `code ${b.code}`].filter(Boolean).join(' · '))}</p></div>
+    <button class="adm-big" data-starter="${esc(b.id)}"><span aria-hidden="true">✍️</span><span><b>${b.questionCount ? 'Write more questions' : 'Write the first questions'}</b><small>${st && st.skOk ? 'Aimed at the skills with the fewest' : 'Checked by Buddy, then waiting for you'}</small></span></button>
+    <div class="adm-tiles">
+      ${tile(`data-review="${esc(b.id)}"`, '❓', 'Questions', st ? `${st.approved} approved` : '…', st && st.pending ? `${st.pending} to review` : '')}
+      ${tile(`data-skills="${esc(b.id)}"`, '🎯', 'Skills', !st ? '…' : st.skOk ? `${st.skN} skills${st.skEmpty ? ` · ${st.skEmpty} with none` : ''}` : st.skReview ? 'Written, not checked' : 'Not written yet', st && st.skReview ? 'To check' : '')}
+      ${tile(`data-lessons="${esc(b.id)}"`, '📖', 'Lessons', !st ? '…' : `${st.lsOk} of ${st.units} approved`, st && st.lsReview ? 'To read' : '')}
+    </div>
+    <div class="adm-lab">Settings</div>
+    <div class="adm-list">
+      ${b.starter ? `<div class="adm-srow"><span aria-hidden="true">👀</span>Who can find it<em>${who}</em></div>` : `<button class="adm-srow" data-fam="${esc(b.id)}"><span aria-hidden="true">👀</span>Who can find it<em>${esc(who)}</em><b>›</b></button>`}
+      <button class="adm-srow" data-isbn="${esc(b.id)}"><span aria-hidden="true">🏷️</span>Book codes<em>${esc(Array.isArray(b.isbn) && b.isbn.length ? b.isbn.join(', ') : 'none')}</em><b>›</b></button>
+      <button class="adm-srow" data-edit="${esc(b.id)}"><span aria-hidden="true">✏️</span>Title, level, subject<b>›</b></button>
+    </div>
+    <div class="adm-list"><button class="adm-srow red" data-remove="${esc(b.id)}"><span aria-hidden="true">🗑️</span>Remove from the library</button></div>`);
+    $('back').onclick = () => renderLibrary();
+    wireBookActs(cat, (n) => renderBook(b, n));
+  };
+  draw(BSTAT[b.id] || null);
+  const st = await bookStatus(b, true); if (app.querySelector('.adm-hero')) { const y = window.scrollY; draw(st); window.scrollTo(0, y); }
+}
+// The book page's buttons (the same actions the old Library list had).
+function wireBookActs(cat, again) {
+  const app2 = app;
+  app2.querySelectorAll('[data-edit]').forEach((b) => (b.onclick = () => renderDetails(cat.find((x) => x.id === b.dataset.edit), cat)));
+  app2.querySelectorAll('[data-review]').forEach((b) => (b.onclick = () => renderBank(cat.find((x) => x.id === b.dataset.review))));
+  app2.querySelectorAll('[data-lessons]').forEach((b) => (b.onclick = () => renderLessons(cat.find((x) => x.id === b.dataset.lessons))));
+  app2.querySelectorAll('[data-skills]').forEach((b) => (b.onclick = () => renderSkills(cat.find((x) => x.id === b.dataset.skills))));
+  app2.querySelectorAll('[data-starter]').forEach((b) => (b.onclick = async () => {
     const book = cat.find((x) => x.id === b.dataset.starter);
-    try { await startJob(book); } catch (e) { if (!e.cancelled) { renderLibrary(); alert(`Couldn’t start writing questions: ${e.message}`); } }
+    try { await startJob(book); } catch (e) { if (!e.cancelled) { again(); alert(`Couldn’t start writing questions: ${e.message}`); } }
   }));
   // Families only see books switched on here (and PrepBuddy's starter books). Only for books you have the right to share.
-  app.querySelectorAll('[data-fam]').forEach((b) => (b.onclick = () => whoDialog(cat.find((x) => x.id === b.dataset.fam))));
+  app2.querySelectorAll('[data-fam]').forEach((b) => (b.onclick = () => whoDialog(cat.find((x) => x.id === b.dataset.fam))));
   // 16 Dec 2026: the ISBNs that find this book (families add books by ISBN only)
-  app.querySelectorAll('[data-isbn]').forEach((b) => (b.onclick = async () => { const book = cat.find((x) => x.id === b.dataset.isbn); if (!book) return;
+  app2.querySelectorAll('[data-isbn]').forEach((b) => (b.onclick = async () => { const book = cat.find((x) => x.id === b.dataset.isbn); if (!book) return;
     const v = prompt(`Codes that find “${book.title}” (ISBNs or any code you like, separated with commas):`, (book.isbn || []).join(', ')); if (v == null) return;
     // 18 Dec 2026 (Philip): any code is saved (no ISBN check); the app matches it ignoring spaces, dashes and case
     const list = [...new Set(v.split(/[,\n]+/).map((x) => x.trim()).filter(Boolean))].slice(0, 50);
-    try { await adminApi({ action: 'update', id: book.id, changes: { isbn: list } }); renderLibrary(`Saved ${list.length} code${list.length === 1 ? '' : 's'} for “${book.title}”. The library updates in about 1–2 minutes.`); } catch (e) { alert(e.message); } }));
-  app.querySelectorAll('[data-remove]').forEach((b) => (b.onclick = async () => {
+    try { await adminApi({ action: 'update', id: book.id, changes: { isbn: list } }); book.isbn = list; again(`Saved ${list.length} code${list.length === 1 ? '' : 's'} for “${book.title}”. The library updates in about 1–2 minutes.`); } catch (e) { alert(e.message); } }));
+  app2.querySelectorAll('[data-remove]').forEach((b) => (b.onclick = async () => {
     const book = cat.find((x) => x.id === b.dataset.remove);
     if (!confirm(`Remove “${book.title}” from the library? Students who already added it keep their copy; nobody new can add it.`)) return;
     b.disabled = true; b.textContent = 'Removing…';
@@ -467,6 +551,23 @@ function pilotCSV(rows) {
   return [cols, ...lines].map((r) => r.map(q).join(',')).join('\n');
 }
 let PILOT = null; // the pilot data, loaded once and reused across sections until Refresh
+// 18 Dec 2026 (Philip): Home starts with everything waiting for the admin, each row going straight there.
+async function needsYou() {
+  const el = $('needs'); if (!el) return;
+  const cat = await catalog().catch(() => []);
+  const sts = await Promise.all(cat.map((b) => bookStatus(b).catch(() => null)));
+  const rows = [];
+  cat.forEach((b, i) => { const st = sts[i]; if (!st) return; const t = b.title.length > 28 ? b.title.slice(0, 27) + '…' : b.title;
+    if (st.pending) rows.push(['❓', `${st.pending} question${st.pending === 1 ? '' : 's'} to review`, t, () => renderBank(b)]);
+    if (st.skReview) rows.push(['🎯', 'Skills to check', t, () => renderSkills(b)]);
+    if (st.lsReview) rows.push(['📖', `${st.lsReview} lesson${st.lsReview === 1 ? '' : 's'} to read`, t, () => renderLessons(b)]); });
+  if (navBadge.feedback) rows.push(['💬', `${navBadge.feedback} feedback and book requests`, '', () => navTo('feedback')]);
+  if (navBadge.updates) rows.push(['📰', `${navBadge.updates} weekly update${navBadge.updates === 1 ? '' : 's'} due`, '', () => navTo('updates')]);
+  navBadge.library = sts.reduce((a, st) => a + ((st && st.waiting) || 0), 0); tabsBar();
+  if (!$('needs')) return;
+  $('needs').innerHTML = `<div class="adm-lab" style="margin:0 4px 8px">Needs you</div>${rows.length ? `<div class="adm-list">${rows.map(([ic, l, sub], k) => `<button class="adm-srow" data-need="${k}"><span aria-hidden="true">${ic}</span>${esc(l)}${sub ? `<em>${esc(sub)}</em>` : ''}<b>›</b></button>`).join('')}</div>` : '<div class="adm-list"><div class="adm-srow"><span aria-hidden="true">✅</span>Nothing waiting for you</div></div>'}`;
+  $('needs').querySelectorAll('[data-need]').forEach((b) => (b.onclick = () => rows[Number(b.dataset.need)][3]()));
+}
 async function renderPilot(note, tab = route()) {
   if (!['overview', 'families', 'updates', 'numbers', 'feedback'].includes(tab)) tab = 'overview';
   setHash('#' + tab);
@@ -503,7 +604,7 @@ async function renderPilot(note, tab = route()) {
   let body = '';
   if (tab === 'overview') {
     const ov = pilotOverview(rows, fams).split('\u0001');
-    body = `${ov[0]}${pilotInsights(rows, fams)}`;
+    body = `<div id="needs"></div>${ov[0]}${pilotInsights(rows, fams)}`;
   } else if (tab === 'families') {
     body = `<div class="pl-famtop"><button class="btn" id="addopen">＋ Add a family</button></div>
   <div class="card pl-add" id="addcard" ${fams.length ? 'hidden' : ''}><h2>Add a family</h2>
@@ -529,6 +630,7 @@ async function renderPilot(note, tab = route()) {
     ${fb.length ? fb.map((x) => `<div class="pl-fb"><div><b>${esc(famName(x.code))}</b>${x.name ? ` · ${esc(x.name)}` : ''} <small>${ago(x.at)}</small></div><p>${esc(x.text)}</p></div>`).join('') : '<p class="muted" style="margin:0">No feedback yet. Families send it from Settings in the app.</p>'}</div>`;
   }
   shell(tab, head + body);
+  if (tab === 'overview') needsYou();
   if (tab === 'updates') bindUpdates(rows);
   { const ao = $('addopen'); if (ao) ao.onclick = () => { const c = $('addcard'); c.hidden = !c.hidden; if (!c.hidden) $('fname').focus(); }; }
   $('reload').onclick = () => renderPilot('reload', tab);
@@ -855,7 +957,7 @@ let draft = null; // { fileName, pageCount, pageTexts, units: [{ title, startPag
 const steps = (k) => `<div class="steps">${['1. Upload', '2. Check chapters', '3. Details', '4. Publish'].map((s, i) => `<span class="${i === k ? 'on' : ''}">${s}</span>`).join('')}</div>`;
 
 function renderUpload(msg) {
-  app.innerHTML = `<header><h1>Add a book</h1><button class="btn ghost small" id="back">Library →</button></header>${steps(0)}
+  app.innerHTML = `<header class="adm-hd"><button class="adm-back" id="back" aria-label="Back">‹</button><h1>Add a book</h1></header>${steps(0)}
   <div class="card">
     <h2>Upload the PDF</h2>
     <p class="hint" style="margin:0">Add a book PrepBuddy owns the rights to (written by us, or licensed to us). Its text is shared with every family who adds it.</p>
@@ -971,7 +1073,7 @@ async function renderLessons(book, note) {
       ${chk(s.check, 'Quick check (on phones this is replaced by the closest approved question when there is one)')}
       ${s.again ? `<details style="margin-top:6px"><summary class="hint">If they get it wrong: taught another way, checked again</summary><div style="white-space:pre-wrap;margin:6px 0">${lmd(s.again)}</div>${chk(s.check2, 'Second check')}${s.again2 ? `<div style="white-space:pre-wrap;margin:6px 0"><span class="hint">Third way:</span> ${lmd(s.again2)}</div>` : ''}</details>` : ''}
     </div>`).join('')}${(l.summary || []).length ? `<div style="margin:8px 0"><b>Summary</b><ul style="margin:4px 0 0 18px;padding:0">${l.summary.map((x) => `<li>${lmd(x)}</li>`).join('')}</ul></div>` : ''}`;
-  app.innerHTML = `<header><h1>Lessons</h1><button class="btn ghost small" id="back">Library →</button></header>
+  app.innerHTML = `<header class="adm-hd"><button class="adm-back" id="back" aria-label="Back">‹</button><h1>Lessons</h1></header>
   ${note ? `<div class="ok">${esc(note)}</div>` : ''}
   <div class="card">
     <h2>${esc(book.title)}</h2>
@@ -989,7 +1091,7 @@ async function renderLessons(book, note) {
       </div></details>`; }).join('')}
     <div id="msg"></div>
   </div>`;
-  $('back').onclick = () => renderLibrary();
+  $('back').onclick = () => renderBook(book);
   const saveAll = async (next, btn, done) => {
     btn.disabled = true; btn.textContent = 'Saving…';
     try { const { sha } = await adminApi({ action: 'blob', content: b64(JSON.stringify(next, null, 1)) }); await adminApi({ action: 'lessons', id: book.id, sha, note: done }); renderLessons(book, `${done}. Families get ${done.startsWith('Approved 1 ') ? 'it' : 'them'} in about 1–2 minutes.`); }
@@ -1008,8 +1110,8 @@ const SK_LV = { 1: 'Remember', 2: 'Understand', 3: 'Apply', 4: 'Analyse' };
 const SK_SH = ['#9DBBF3', '#2F6BDE', '#173A85']; // easy, medium, hard
 async function renderSkills(book, note, openId) {
   setHash('#library');
-  app.innerHTML = `<header><h1>Skills</h1><button class="btn ghost small" id="back">Library →</button></header><div class="card"><p class="hint">Loading…</p></div>`;
-  $('back').onclick = () => renderLibrary();
+  app.innerHTML = `<header class="adm-hd"><button class="adm-back" id="back" aria-label="Back">‹</button><h1>Skills</h1></header><div class="card"><p class="hint">Loading…</p></div>`;
+  $('back').onclick = () => renderBook(book);
   const get = (f, d) => fetch(`library/${book.id}/${f}?t=${Date.now()}`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : d)).catch(() => d);
   const [saved, bank] = await Promise.all([get('skills.json', {}), get('questions.json', {})]);
   const all = JSON.parse(JSON.stringify(saved)), units = book.units || [], dirty = new Set();
@@ -1043,7 +1145,7 @@ async function renderSkills(book, note, openId) {
   const draw = (msg) => {
     const first = openId || (units.find((u) => st(u) === 'review') || {}).id;
     const bad = sorting ? 0 : units.filter((u) => st(u) === 'ok' && unsorted(u)).reduce((a, u) => a + unsorted(u), 0);
-    app.innerHTML = `<header><h1>Skills</h1><button class="btn ghost small" id="back">Library →</button></header>
+    app.innerHTML = `<header class="adm-hd"><button class="adm-back" id="back" aria-label="Back">‹</button><h1>Skills</h1></header>
     ${note ? `<div class="ok">${esc(note)}</div>` : ''}${msg ? `<div class="err">${esc(msg)}</div>` : ''}
     <div class="card"><h2>${esc(book.title)}</h2>
       <p class="hint" style="margin:0 0 8px">What a learner must be able to do after each chapter. Buddy writes them once; you check them once. Then new questions go to the skills with the fewest, and lessons teach them in order.<br>${count('ok')} approved · ${count('review')} to review · ${count('none')} not written</p>
@@ -1065,7 +1167,7 @@ async function renderSkills(book, note, openId) {
           <button class="btn ghost" data-skre="${esc(u.id)}">${s2 === 'none' ? 'Write skills' : 'Write again'}</button>
         </div></details></div>`; }).join('')}
     <div id="msg"></div>`;
-    $('back').onclick = () => renderLibrary();
+    $('back').onclick = () => renderBook(book);
     const find = (key) => { const [uid, id] = key.split('|'); return { uid, k: ((all[uid] || {}).skills || []).find((x) => x.id === id) }; };
     const touch = (uid) => { if (!(all[uid] || {}).pending) dirty.add(uid); openId = uid; };
     app.querySelectorAll('[data-sked]').forEach((b) => (b.onclick = () => { editing = b.dataset.sked; openId = b.dataset.sked.split('|')[0]; draw(); }));
@@ -1124,8 +1226,8 @@ async function renderSkills(book, note, openId) {
   draw();
 }
 async function renderBank(book, note) {
-  app.innerHTML = `<header><h1>Questions</h1><button class="btn ghost small" id="back">Library →</button></header><div class="card"><p class="hint">Loading…</p></div>`;
-  $('back').onclick = () => renderLibrary();
+  app.innerHTML = `<header class="adm-hd"><button class="adm-back" id="back" aria-label="Back">‹</button><h1>Questions</h1></header><div class="card"><p class="hint">Loading…</p></div>`;
+  $('back').onclick = () => renderBook(book);
   const r = await fetch(`library/${book.id}/questions.json?t=${Date.now()}`, { cache: 'no-store' });
   const bank = r.ok ? await r.json().catch(() => ({})) : {};
   const SKN = {}; await fetch(`library/${book.id}/skills.json?t=${Date.now()}`, { cache: 'no-store' }).then((x) => (x.ok ? x.json() : {})).then((m) => Object.values(m || {}).forEach((e) => (e.skills || []).forEach((k) => (SKN[k.id] = k.name)))).catch(() => {}); // 18 Dec 2026
@@ -1148,7 +1250,7 @@ async function renderBank(book, note) {
   };
   const total = Object.entries(bank).filter(([k]) => !k.startsWith('_')).reduce((a, [, l]) => a + l.length, 0);
   const waiting = Object.entries(bank).filter(([k]) => !k.startsWith('_')).reduce((a, [, l]) => a + l.filter((q) => q.pending).length, 0);
-  app.innerHTML = `<header><h1>Questions</h1><button class="btn ghost small" id="back">Library →</button></header>
+  app.innerHTML = `<header class="adm-hd"><button class="adm-back" id="back" aria-label="Back">‹</button><h1>Questions</h1></header>
   ${note ? `<div class="ok">${esc(note)}</div>` : ''}
   <div class="card">
     <h2>${esc(book.title)}</h2>
@@ -1168,7 +1270,7 @@ ${waiting ? '<button class="btn" id="okgo" disabled style="background:#1E7A50">A
       <button class="btn ghost" id="replaceall">Replace all with a fresh set</button>
     </div>
   </div>`;
-  $('back').onclick = () => renderLibrary();
+  $('back').onclick = () => renderBook(book);
   const showDel = () => { $('delgo').disabled = !del.size; $('delgo').textContent = `Delete ${del.size} question${del.size === 1 ? '' : 's'}`; };
   app.querySelectorAll('[data-del]').forEach((c) => (c.onchange = () => { c.checked ? del.add(c.dataset.del) : del.delete(c.dataset.del); showDel(); }));
   // the to-review pile (3 Dec 2026): "Make more" questions wait here; approving makes them live for families
@@ -1228,7 +1330,7 @@ const SUBJECTS = {
 let lastMatch = {};
 function renderMatchStart(msg) {
   const m = lastMatch;
-  app.innerHTML = `<header><h1>Make a matching book</h1><button class="btn ghost small" id="back">Library →</button></header>${MSTEPS(0)}
+  app.innerHTML = `<header class="adm-hd"><button class="adm-back" id="back" aria-label="Back">‹</button><h1>Make a matching book</h1></header>${MSTEPS(0)}
   <form class="card" id="mf">
     <p class="hint" style="margin:0">Upload a textbook PrepBuddy owns. The PDF stays in this browser and is never published. For each chapter Buddy works out what it teaches, then writes <b>original</b> questions in the same chapter order. Only those are published.</p>
     <div class="grid2">
@@ -1409,7 +1511,7 @@ function renderGaps(cat) {
   }
   const list = [...m.values()].sort((a, b) => b.count - a.count);
   const text = `PrepBuddy formats we can't make yet (from ${cat.filter((b) => (b.gaps || []).length).length} books):\n` + list.map((g, i) => `${i + 1}. ${g.format}: about ${g.count} exercises. Needs: ${g.needs}. In: ${g.books.join('; ')}`).join('\n');
-  app.innerHTML = `<header><h1>Formats we can’t make yet</h1><button class="btn ghost small" id="back">Library →</button></header>
+  app.innerHTML = `<header class="adm-hd"><button class="adm-back" id="back" aria-label="Back">‹</button><h1>Formats we can’t make yet</h1></header>
   <div class="card"><p class="hint" style="margin:0 0 8px">Found by the AI while reading each matching book. Those exercises are left out until PrepBuddy can make them. Copy the list and send it to Claude to have them built; then use “Add more questions” on the books.</p>
   ${list.map((g) => `<div class="row"><div class="meta"><b>${esc(g.format)}</b><span>About ${g.count} exercises · needs ${esc(g.needs)}</span><span>${esc(g.books.join(' · '))}</span></div></div>`).join('')}
   <div style="display:flex;gap:10px;margin-top:12px"><button class="btn" id="copy">Copy the list for Claude</button></div><div id="msg"></div></div>`;
@@ -1489,7 +1591,7 @@ async function renderDetails(existing, cat) {
     <div id="msg"></div>
     <button class="btn" id="go">${existing ? 'Save changes' : 'Publish to the library'}</button>
   </form>`;
-  $('back').onclick = () => (existing ? renderLibrary() : renderChapters());
+  $('back').onclick = () => (existing ? renderBook(existing) : renderChapters());
   if (!existing) $('subject').oninput = () => { if (!$('code').dataset.touched) $('code').placeholder = codeFor($('subject').value); };
   $('code') && ($('code').oninput = () => { $('code').dataset.touched = '1'; });
   $('f').onsubmit = async (e) => {
@@ -1502,7 +1604,7 @@ async function renderDetails(existing, cat) {
         btn.textContent = 'Saving…';
         if (existing.match && $('schools')) details.match = { ...existing.match, schools: $('schools').value.split('\n').map((x) => x.trim()).filter(Boolean).slice(0, 200) };
         await adminApi({ action: 'update', id: existing.id, changes: details });
-        return renderLibrary(`Saved “${details.title}”. The library updates in about 1–2 minutes.`);
+        return renderBook({ ...existing, ...details }, `Saved “${details.title}”. The library updates in about 1–2 minutes.`);
       }
       const wantStarter = !!($('starter') && $('starter').checked);
       const pub = await publish(details, val('code'));
@@ -1602,7 +1704,7 @@ async function startJob(book, opts = {}) {
         ${opts.skilled ? `<p class="hint" style="margin:10px 0 0;color:#1F4FB0">🎯 ${opts.skilled === us.length ? 'Aimed' : `${opts.skilled} of ${us.length} chapters aimed`} at the skills and difficulties with the fewest questions.</p>` : ''}
         <p class="hint" style="margin:10px 0">About ${per * us.length} questions in all · about 2–4 minutes · about US$${est.toFixed(2)}. Some don’t pass the check, so a few fewer usually arrive. They go to “To review” for you to approve.</p>
         <button class="btn" id="jqgo" style="width:100%;padding:14px 0">Start writing</button></div>`);
-      $('jqback').onclick = () => { reject(Object.assign(new Error('cancelled'), { cancelled: true })); renderLibrary(); };
+      $('jqback').onclick = () => { reject(Object.assign(new Error('cancelled'), { cancelled: true })); renderBook(book); };
       app.querySelectorAll('[data-per]').forEach((b) => (b.onclick = () => { per = Number(b.dataset.per); draw(); }));
       app.querySelectorAll('[data-lv]').forEach((b) => (b.onclick = () => { lv = b.dataset.lv; draw(); }));
       app.querySelectorAll('[data-ty]').forEach((b) => (b.onclick = () => { ty = b.dataset.ty; draw(); }));
@@ -1765,7 +1867,7 @@ async function supplyRows(cat) {
   return rows;
 }
 async function renderSupply(cat) {
-  shell('library', `<header><h1>Question supply</h1><button class="btn ghost small" id="back">Library →</button></header><div class="card"><p class="hint">Loading what the families have used…</p></div>`);
+  shell('library', `<header class="adm-hd"><button class="adm-back" id="back" aria-label="Back">‹</button><h1>Question supply</h1></header><div class="card"><p class="hint">Loading what the families have used…</p></div>`);
   $('back').onclick = () => renderLibrary();
   let rows; try { rows = await supplyRows(cat); } catch (e) { app.querySelector('.card').innerHTML = `<div class="err">${esc(e.message)}</div>`; return; }
   const low = (r) => r.pct >= 0.5 || (r.days !== null && r.days <= 14);
