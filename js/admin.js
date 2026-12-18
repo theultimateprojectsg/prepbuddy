@@ -1413,25 +1413,31 @@ function startJob(book, opts = {}) {
   return new Promise((resolve, reject) => {
     const us = (book.units || []).filter((u) => !opts.units || [...opts.units].includes(u.id));
     const u0 = us[0] || {}, base = Math.min(8, Math.max(Array.isArray(u0.mix) && u0.mix.length >= 4 ? u0.mix.length : starterItems(book).length, 4));
-    let per = base;
+    let per = base, lv = 'balanced', ty = 'all';
     setHash('#library');
+    const tl = (attr, v, cur, label, sub) => `<button class="btn ${cur === v ? '' : 'ghost'}" ${attr}="${v}" style="padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1.2"><b>${label}</b>${sub ? `<span style="font-size:12px;font-weight:500;opacity:.8">${sub}</span>` : ''}</button>`;
     const draw = () => {
       const est = Math.max(0.01, 0.004 * per * us.length);
       shell('library', `<header><h1>${opts.replace ? 'Replace all questions' : 'Write questions'}</h1><button class="btn ghost small" id="jqback">Back</button></header>
       <div class="card"><h2>${esc(book.title)}</h2>
         <p class="hint" style="margin:0 0 10px">${us.length} chapter${us.length === 1 ? '' : 's'}${opts.replace ? ' · the current questions are replaced' : ''}. How many questions per chapter?</p>
         <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">${[1, 2, 3, 4].map((k) => `<button class="btn ${per === base * k ? '' : 'ghost'}" data-per="${base * k}" style="padding:14px 0;font-size:18px">${base * k}</button>`).join('')}</div>
+        <p class="hint" style="margin:14px 0 8px">What kind of questions?</p>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">${tl('data-lv', 'easier', lv, 'Easier', 'mostly recall')}${tl('data-lv', 'balanced', lv, 'Balanced', 'the usual mix')}${tl('data-lv', 'harder', lv, 'Harder', 'apply &amp; analyse')}</div>
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px">${tl('data-ty', 'all', ty, 'All types')}${tl('data-ty', 'mcq', ty, 'Multiple choice only')}</div>
         <p class="hint" style="margin:10px 0">About ${per * us.length} questions in all · about 2–4 minutes · about US$${est.toFixed(2)}. Some don’t pass the check, so a few fewer usually arrive. They go to “To review” for you to approve.</p>
         <button class="btn" id="jqgo" style="width:100%;padding:14px 0">Start writing</button></div>`);
       $('jqback').onclick = () => { reject(Object.assign(new Error('cancelled'), { cancelled: true })); renderLibrary(); };
       app.querySelectorAll('[data-per]').forEach((b) => (b.onclick = () => { per = Number(b.dataset.per); draw(); }));
-      $('jqgo').onclick = async (e) => { e.target.disabled = true; e.target.textContent = 'Starting…'; try { await runJob(book, { ...opts, per }); resolve(); } catch (err) { reject(err); } };
+      app.querySelectorAll('[data-lv]').forEach((b) => (b.onclick = () => { lv = b.dataset.lv; draw(); }));
+      app.querySelectorAll('[data-ty]').forEach((b) => (b.onclick = () => { ty = b.dataset.ty; draw(); }));
+      $('jqgo').onclick = async (e) => { e.target.disabled = true; e.target.textContent = 'Starting…'; try { await runJob(book, { ...opts, per, mix: { level: lv, type: ty } }); resolve(); } catch (err) { reject(err); } };
     };
     draw();
   });
 }
-async function runJob(book, { units = null, pending = true, replace = false, per = 0 } = {}) {
-  const { job } = await adminApi({ action: 'job_start', id: book.id, units: units ? [...units] : null, pending, replace, per });
+async function runJob(book, { units = null, pending = true, replace = false, per = 0, mix = null } = {}) {
+  const { job } = await adminApi({ action: 'job_start', id: book.id, units: units ? [...units] : null, pending, replace, per, mix });
   saveJobs([...myJobs(), { job, id: book.id, title: book.title, t: Date.now() }]);
   renderJob(job);
 }
