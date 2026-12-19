@@ -1889,16 +1889,24 @@ const saveJobs = (l) => { try { localStorage.setItem(JOBS_KEY, JSON.stringify(l.
 async function startJob(book, opts = {}) {
   if (opts.skilled === undefined) { const m = await fetch(`library/${book.id}/skills.json?t=${Date.now()}`, { cache: 'no-store' }).then((x) => (x.ok ? x.json() : {})).catch(() => ({}));
     opts = { ...opts, skilled: (book.units || []).filter((u) => (!opts.units || [...opts.units].includes(u.id)) && m[u.id] && !m[u.id].pending && (m[u.id].skills || []).length).length }; }
+  // 19 Dec 2026 (Philip): pick the chapters (each shows how many questions it has; "Thinnest" picks the ones below average)
+  const qb = await fetch(`library/${book.id}/questions.json?t=${Date.now()}`, { cache: 'no-store' }).then((x) => (x.ok ? x.json() : {})).catch(() => ({}));
+  const all = book.units || [], cnt = Object.fromEntries(all.map((u) => [u.id, Array.isArray(qb[u.id]) ? qb[u.id].length : 0]));
+  const avg = all.length ? all.reduce((a, u) => a + cnt[u.id], 0) / all.length : 0;
+  const sel = new Set(opts.units ? [...opts.units] : all.map((u) => u.id));
   return new Promise((resolve, reject) => {
-    const us = (book.units || []).filter((u) => !opts.units || [...opts.units].includes(u.id));
+    let us = all.filter((u) => sel.has(u.id));
     const u0 = us[0] || {}, base = Math.min(8, Math.max(Array.isArray(u0.mix) && u0.mix.length >= 4 ? u0.mix.length : starterItems(book).length, 4));
     let per = base, lv = 'balanced', ty = 'all';
     setHash('#library');
     const tl = (attr, v, cur, label, sub) => `<button class="btn ${cur === v ? '' : 'ghost'}" ${attr}="${v}" style="padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1.2"><b>${label}</b>${sub ? `<span style="font-size:12px;font-weight:500;opacity:.8">${sub}</span>` : ''}</button>`;
     const draw = () => {
       const est = Math.max(0.01, 0.004 * per * us.length);
-      shell('library', `<header><h1>${opts.replace ? 'Replace all questions' : 'Write questions'}</h1><button class="btn ghost small" id="jqback">Back</button></header>
+      shell('library', `<header class="adm-hd"><button class="adm-back" id="jqback" aria-label="Back">‹</button><h1>${opts.replace ? 'Replace all questions' : 'Write questions'}</h1></header>
       <div class="card"><h2>${esc(book.title)}</h2>
+        ${opts.replace || all.length < 2 ? '' : `<p class="hint" style="margin:0 0 8px">Which chapters? <span style="opacity:.8">(questions each has now)</span></p>
+        <div class="jq-chs">${all.map((u, i) => `<button class="${sel.has(u.id) ? 'on' : ''} ${cnt[u.id] < avg * 0.6 ? 'thin' : ''}" data-chq="${esc(u.id)}"><span>${sel.has(u.id) ? '✓ ' : ''}${i + 1}. ${esc(u.title)}</span><em>${cnt[u.id]}</em></button>`).join('')}</div>
+        <div style="display:flex;gap:8px;margin:8px 0 14px"><button class="btn ghost small" id="jqall">All</button><button class="btn ghost small" id="jqthin">Thinnest only</button></div>`}
         <p class="hint" style="margin:0 0 10px">${us.length} chapter${us.length === 1 ? '' : 's'}${opts.replace ? ' · the current questions are replaced' : ''}. How many questions per chapter?</p>
         <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">${[1, 2, 3, 4].map((k) => `<button class="btn ${per === base * k ? '' : 'ghost'}" data-per="${base * k}" style="padding:14px 0;font-size:18px">${base * k}</button>`).join('')}</div>
         <p class="hint" style="margin:14px 0 8px">What kind of questions?</p>
@@ -1909,9 +1917,13 @@ async function startJob(book, opts = {}) {
         <button class="btn" id="jqgo" style="width:100%;padding:14px 0">Start writing</button></div>`);
       $('jqback').onclick = () => { reject(Object.assign(new Error('cancelled'), { cancelled: true })); renderBook(book); };
       app.querySelectorAll('[data-per]').forEach((b) => (b.onclick = () => { per = Number(b.dataset.per); draw(); }));
+      const pickCh = () => { us = all.filter((u) => sel.has(u.id)); draw(); };
+      app.querySelectorAll('[data-chq]').forEach((b) => (b.onclick = () => { const id = b.dataset.chq; if (sel.has(id)) { if (sel.size > 1) sel.delete(id); } else sel.add(id); pickCh(); }));
+      if ($('jqall')) $('jqall').onclick = () => { all.forEach((u) => sel.add(u.id)); pickCh(); };
+      if ($('jqthin')) $('jqthin').onclick = () => { const t = all.filter((u) => cnt[u.id] < avg); sel.clear(); (t.length ? t : all).forEach((u) => sel.add(u.id)); pickCh(); };
       app.querySelectorAll('[data-lv]').forEach((b) => (b.onclick = () => { lv = b.dataset.lv; draw(); }));
       app.querySelectorAll('[data-ty]').forEach((b) => (b.onclick = () => { ty = b.dataset.ty; draw(); }));
-      $('jqgo').onclick = async (e) => { e.target.disabled = true; e.target.textContent = 'Starting…'; try { const { skilled, ...o2 } = opts; await runJob(book, { ...o2, per, mix: { level: lv, type: ty } }); resolve(); } catch (err) { reject(err); } };
+      $('jqgo').onclick = async (e) => { e.target.disabled = true; e.target.textContent = 'Starting…'; try { const { skilled, ...o2 } = opts; await runJob(book, { ...o2, ...(us.length < all.length ? { units: us.map((u) => u.id) } : {}), per, mix: { level: lv, type: ty } }); resolve(); } catch (err) { reject(err); } };
     };
     draw();
   });
@@ -1939,7 +1951,7 @@ function jobSummary(s) {
 }
 async function renderJob(job) {
   setHash('#library');
-  shell('library', `<header><h1>Working on it</h1><button class="btn ghost small" id="jback">Library →</button></header><div class="card" id="jbox"><p class="hint">Starting…</p></div>`);
+  shell('library', `<header class="adm-hd"><button class="adm-back" id="jback" aria-label="Back">‹</button><h1>Working on it</h1></header><div class="card" id="jbox"><p class="hint">Starting…</p></div>`);
   $('jback').onclick = () => renderLibrary();
   let stop = false, timer = 0, busy = false;
   const draw = async () => {
