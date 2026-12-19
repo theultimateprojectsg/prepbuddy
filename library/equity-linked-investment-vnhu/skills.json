@@ -130,5 +130,47 @@
   ],
   "pending": true,
   "at": 1797644164995
+ },
+ "u0": {
+  "skills": [
+   {
+    "id": "uf401",
+    "name": "Key dates of an ELI",
+    "detail": "Put the key dates of an equity-linked investment (offer period, trade date, issue date, final valuation date, maturity date) in order and say what happens on each.",
+    "level": 1
+   },
+   {
+    "id": "uf402",
+    "name": "Reference assets and features",
+    "detail": "Explain what an equity-linked investment is and name the kinds of reference assets it can be linked to, such as single shares, ETF units and equity indices.",
+    "level": 2
+   },
+   {
+    "id": "uf403",
+    "name": "Bull ELI payoff on one stock",
+    "detail": "Work out what you receive at maturity on a bull ELI linked to one stock, comparing the final price with the strike price to find a cash gain or physical delivery.",
+    "level": 3
+   },
+   {
+    "id": "uf404",
+    "name": "Paper gain and loss on delivered shares",
+    "detail": "Calculate the paper loss or gain when the shares delivered are worth a different amount from the original investment, using the final price and the number of shares.",
+    "level": 3
+   },
+   {
+    "id": "uf405",
+    "name": "Performance and worst-performing stock",
+    "detail": "Calculate each stock's performance as closing price divided by initial spot price, and identify the worst-performing stock in a basket.",
+    "level": 3
+   },
+   {
+    "id": "uf406",
+    "name": "Bull basket ELI payoff",
+    "detail": "Work out the outcome of a bull basket ELI from the worst-performing stock's final price and strike price, including the shares delivered and the paper loss, and explain the risks and the capped maximum gain.",
+    "level": 4
+   }
+  ],
+  "pending": true,
+  "at": 1797644211246
  }
 }
