@@ -1309,12 +1309,16 @@ async function renderBank(book, note) {
     ${waiting ? `<div style="font-size:44px;font-weight:700;line-height:1.1;margin-top:6px">${waiting}</div><div>new question${waiting === 1 ? '' : 's'} to review</div>
     <button class="adm-big" id="rev1" style="margin-top:12px;justify-content:center"><b>Review one by one →</b></button>` : `<div style="font-size:17px;margin-top:6px">✅ Nothing to review. ${total} approved question${total === 1 ? '' : 's'}.</div>`}</div>
   <div class="adm-list">${us.map((u, i) => { const n = L(u).length, w = L(u).filter((q) => q.pending).length;
-    return `<button class="adm-srow" data-ch="${esc(u.id)}"><span aria-hidden="true">${i + 1}.</span>${esc(u.title)}<em>${w ? `<b style="color:#A1520A;font-weight:600">${w} to review</b> · ` : ''}${n}</em><b>›</b></button>`; }).join('')}</div>
+    return `<button class="adm-srow" data-ch="${esc(u.id)}"><span aria-hidden="true">${i + 1}.</span><span style="flex:1;width:auto;text-align:left;font-size:inherit">${esc(u.title)}</span><em style="flex:none;max-width:none;margin-left:6px">${w ? `<b style="color:#A1520A;font-weight:600">${w} to review</b> · ` : ''}${n}</em><b>›</b></button>`; }).join('')}</div>
   <p class="hint" style="margin:0 4px">Tap a chapter to see all its questions and delete any.</p>
-  <div class="adm-list"><button class="adm-srow" id="replaceall2"><span aria-hidden="true">♻️</span>Replace all with a fresh set<b>›</b></button></div>`;
+  <div class="adm-list"><button class="adm-srow" id="mkvar"><span aria-hidden="true">🔁</span><span style="flex:1;width:auto;text-align:left;font-size:inherit">New-number versions</span><em style="flex:none;max-width:none;margin-left:6px">${us.reduce((a, u) => a + L(u).filter((q) => !q.pending && (q.variants || []).length).length, 0)} of ${us.reduce((a, u) => a + L(u).filter((q) => !q.pending && q.vary !== false && !q.layout && /\d/.test(String(q.stem || ''))).length, 0)} done</em><b>›</b></button>
+  <button class="adm-srow" id="replaceall2"><span aria-hidden="true">♻️</span>Replace all with a fresh set<b>›</b></button></div>`;
   $('back').onclick = () => renderBook(book);
   if ($('rev1')) $('rev1').onclick = () => renderReview(book);
   app.querySelectorAll('[data-ch]').forEach((b) => (b.onclick = () => renderBankList(book, null, b.dataset.ch)));
+  $('mkvar').onclick = async (e) => { const b = e.currentTarget; b.disabled = true;
+    try { const r = await adminApi({ action: 'variants_start', id: book.id }); saveJobs([...myJobs(), { job: r.job, id: book.id, title: `${book.title} · new-number versions`, t: Date.now() }]); renderJob(r.job); }
+    catch (er) { b.disabled = false; alert(er.message); } };
   $('replaceall2').onclick = () => { if (confirm(`Replace all ${total} questions in “${book.title}” with a fresh set made with the latest rules? Families lose the old ones at their next library check, and the new ones wait for your approval here.`)) startJob(book, { replace: true }).catch((e) => { if (!e.cancelled) alert(`Couldn’t start: ${e.message}`); }); };
 }
 // One question at a time, filling the screen: Approve / Delete save as you go (in small batches), Fix it rewrites or edits.
@@ -1330,13 +1334,17 @@ async function renderReview(book) {
   let unsaved = []; try { unsaved = JSON.parse(localStorage.getItem(LS) || '[]'); } catch (e) {}
   unsaved.forEach((d) => dec.set(`${d.u}|${d.id}`, d.d));
   let idx = Math.max(0, queue.findIndex((x) => !dec.has(`${x.u}|${x.q.id}`))), saving = false, savedN = { ok: 0, del: 0 }, err = '';
+  // 19 Dec 2026: "New numbers each time" (on unless switched off here); previews are fetched on request
+  const canVaryC = (q) => !!q && !q.layout && !q.diagram && ['mcq', 'short', 'structured'].includes(q.type) && /\d/.test(String(q.stem || '')) && q.vary !== false;
+  const noVary = new Set(), preview = {};
   if (queue.length && queue.every((x) => dec.has(`${x.u}|${x.q.id}`))) idx = queue.length;
   const keep = () => { try { localStorage.setItem(LS, JSON.stringify(unsaved)); } catch (e) {} };
   const flush = async (all) => {
     if (saving || !unsaved.length || (!all && unsaved.length < 5)) return;
     saving = true; const batch = unsaved.slice();
     try {
-      await adminApi({ action: 'q_decide', id: book.id, approve: batch.filter((d) => d.d === 'ok').map((d) => ({ u: d.u, id: d.id })), remove: batch.filter((d) => d.d === 'del').map((d) => ({ u: d.u, id: d.id })) });
+      const r0 = await adminApi({ action: 'q_decide', id: book.id, approve: batch.filter((d) => d.d === 'ok').map((d) => ({ u: d.u, id: d.id })), remove: batch.filter((d) => d.d === 'del').map((d) => ({ u: d.u, id: d.id })), novary: batch.filter((d) => d.d === 'ok' && d.nv).map((d) => ({ u: d.u, id: d.id })) });
+      if (r0 && r0.job) saveJobs([...myJobs(), { job: r0.job, id: book.id, title: `${book.title} · new-number versions`, t: Date.now() }]);
       batch.forEach((d) => savedN[d.d]++); unsaved = unsaved.filter((d) => !batch.includes(d)); keep(); err = '';
     } catch (e) { err = e.message; }
     saving = false; draw();
@@ -1344,7 +1352,7 @@ async function renderReview(book) {
   };
   const leave = async () => { await flush(true); document.body.classList.remove('rev-on'); renderBank(book, savedN.ok + savedN.del ? `Saved: ${savedN.ok} approved, ${savedN.del} deleted. Families get approved ones in about 1–2 minutes.` : null); };
   const decide = (d) => { const x = queue[idx]; if (!x) return; const key = `${x.u}|${x.q.id}`;
-    unsaved = unsaved.filter((y) => `${y.u}|${y.id}` !== key).concat([{ u: x.u, id: String(x.q.id), d }]); dec.set(key, d); keep(); idx++; draw(); flush(idx >= queue.length); };
+    unsaved = unsaved.filter((y) => `${y.u}|${y.id}` !== key).concat([{ u: x.u, id: String(x.q.id), d, ...(d === 'ok' && noVary.has(key) ? { nv: true } : {}) }]); dec.set(key, d); keep(); idx++; draw(); flush(idx >= queue.length); };
   const fmt = (t) => { const lines = String(t || '').split('\n'); let html = '', list = false, tb = [];
     const ft = () => { if (tb.length) { html += `<div class="rv-tbl">${mdText(tb.join('\n'))}</div>`; tb = []; } };
     for (const ln of lines) { if (/^\s*\|.*\|\s*$/.test(ln)) { if (list) { html += '</ul>'; list = false; } tb.push(ln); continue; } ft(); const m = ln.match(/^\s*[-•*]\s+(.*)/); if (m) { if (!list) { html += '<ul class="rv-ul">'; list = true; } html += `<li>${mdText(m[1])}</li>`; } else { if (list) { html += '</ul>'; list = false; } if (ln.trim()) html += `<p>${mdText(ln)}</p>`; } }
@@ -1364,7 +1372,10 @@ async function renderReview(book) {
           <p class="hint">${[...dec.values()].filter((d) => d === 'ok').length} approved · ${[...dec.values()].filter((d) => d === 'del').length} deleted${pend ? ` · saving ${pend}…` : ' · all saved'}</p>
           <button class="adm-big" id="fin" style="justify-content:center;margin-top:8px"><b>Back to the questions</b></button>${n ? '<p style="margin:10px 0 0"><button class="btn ghost small" id="prev2">‹ Look at the last one again</button></p>' : ''}</div>`
       : `<div class="rv-tags"><span class="tag">${esc(CH[x.u] || '')}</span>${SKN[x.q.skill] ? `<span class="tag" style="background:#EAF1FF;color:#1F4FB0">🎯 ${esc(SKN[x.q.skill])}</span>` : ''}<span class="tag">${esc(TYPE_NAME[x.q.layout || x.q.type] || x.q.type)} · level ${esc(x.q.level || '?')}</span>${x.q.rewritten ? '<span class="tag" style="background:#F1E8FF;color:#6B3FB0">✨ rewritten</span>' : ''}${dec.has(`${x.u}|${x.q.id}`) ? `<span class="tag warn">You chose: ${dec.get(`${x.u}|${x.q.id}`) === 'ok' ? 'approve' : 'delete'}</span>` : ''}</div>
-        <div class="rv-card">${card(x.q)}</div>${fixHTML || ''}
+        <div class="rv-card">${card(x.q)}${canVaryC(x.q) ? (() => { const key = `${x.u}|${x.q.id}`, on = !noVary.has(key), pv = preview[key];
+          return `<div class="rv-var"><b>🔁 New numbers each time</b><div class="rv-vhint">When a child meets this again, the prices, amounts and names change, and the checker works out the new answer first.</div>
+          <button class="rv-sw ${on ? 'on' : ''}" id="vsw" aria-pressed="${on}"><i></i><span>${on ? 'On' : 'Off: always the same numbers'}</span></button>
+          ${on ? (pv === 'wait' ? '<div class="rv-vhint" style="margin-top:8px">✨ Making a version with new numbers and checking it… (about 30–60 s)</div>' : pv && pv.q ? `<div class="rv-vprev"><div class="rv-vhint" style="margin:0 0 6px"><b>A version with new numbers</b> (checked)</div>${card(pv.q)}</div>` : pv && pv.msg ? `<div class="rv-vhint" style="margin-top:8px">${esc(pv.msg)}</div>` : '<button class="rv-vbtn" id="vprev">👀 Show me a version with new numbers</button>') : ''}</div>`; })() : ''}</div>${fixHTML || ''}
         <div class="rv-act"><div class="rv-row"><button class="rv-bt rv-del" id="del">🗑️ Delete</button><button class="rv-bt rv-ok" id="ok">✓ Approve</button></div>
           <div class="rv-sub"><button id="prev" ${idx ? '' : 'disabled'}>‹ Previous</button><button id="fix">✏️ Fix it</button><button id="skip">Skip ›</button></div></div>`}`;
     $('back').onclick = leave;
@@ -1374,6 +1385,12 @@ async function renderReview(book) {
     $('prev').onclick = () => { if (idx) { idx--; draw(); } };
     $('skip').onclick = () => { idx++; draw(); };
     $('fix').onclick = () => fixSheet(x);
+    if ($('vsw')) $('vsw').onclick = () => { const key = `${x.u}|${x.q.id}`; noVary.has(key) ? noVary.delete(key) : noVary.add(key); const y = window.scrollY; draw(); window.scrollTo(0, y); };
+    if ($('vprev')) $('vprev').onclick = async () => { const key = `${x.u}|${x.q.id}`; preview[key] = 'wait'; let y = window.scrollY; draw(); window.scrollTo(0, y);
+      try { const r = await adminApi({ action: 'q_variant_preview', id: book.id, u: x.u, qid: x.q.id });
+        preview[key] = r.variant ? { q: { ...x.q, ...r.variant } } : { msg: r.vary === false ? 'Buddy thinks this question doesn’t depend on its numbers, so it will stay the same. You can switch it off.' : `Couldn’t make a version that passed the check (${(r.problems || []).join('; ')}). It will try again after you approve.` }; }
+      catch (e) { preview[key] = { msg: e.message }; }
+      if (queue[idx] === x) { y = window.scrollY; draw(); window.scrollTo(0, y); } };
     window.scrollTo(0, 0);
   };
   // Fix it: why (tap any), an optional note, then Buddy rewrites it, or you edit it yourself
@@ -1936,7 +1953,7 @@ async function runJob(book, { units = null, pending = true, replace = false, per
 const JOB_ICON = { waiting: '⏳', writing: '✍️', checking: '🔎', done: '✅', failed: '⚠️' };
 function jobLine(c) {
   const why = Object.entries(c.why || {}).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${n} ${k}`).join(', ');
-  if (c.what === 'skills' || c.what === 'tag' || c.what === 'style') { const t = c.state === 'writing' ? (c.what === 'tag' ? `sorting ${c.n} questions…` : c.what === 'style' ? 'reading the book’s style…' : 'writing the skills…') : c.state === 'done' ? (c.what === 'tag' ? `${c.tagged} of ${c.n} questions sorted` : c.what === 'style' ? `${c.skills} style rules` : `${c.skills} skills written`) : c.state === 'failed' ? 'didn’t finish' : 'waiting…';
+  if (c.what === 'skills' || c.what === 'tag' || c.what === 'style' || c.what === 'variants') { const t = c.state === 'writing' ? (c.what === 'tag' ? `sorting ${c.n} questions…` : c.what === 'variants' ? `making new-number versions of ${c.n} questions…` : c.what === 'style' ? 'reading the book’s style…' : 'writing the skills…') : c.state === 'done' ? (c.what === 'tag' ? `${c.tagged} of ${c.n} questions sorted` : c.what === 'variants' ? `${c.varied} of ${c.n} questions got versions` : c.what === 'style' ? `${c.skills} style rules` : `${c.skills} skills written`) : c.state === 'failed' ? 'didn’t finish' : 'waiting…';
     return `<div class="row" style="align-items:flex-start"><div class="meta"><b>${JOB_ICON[c.state] || ''} ${esc(c.title)}</b><span>${esc(t)}${(c.errs || []).length ? `<br>Error: ${esc(c.errs[0])}` : ''}</span></div></div>`; }
   if (c.what === 'lessons') { const t = c.state === 'writing' ? 'writing the lesson…' : c.state === 'done' ? `lesson written · ${c.steps} steps` : c.state === 'failed' ? 'didn’t finish' : 'waiting…';
     return `<div class="row" style="align-items:flex-start"><div class="meta"><b>${JOB_ICON[c.state] || ''} ${esc(c.title)}</b><span>${esc(t)}${(c.errs || []).length ? `<br>Error: ${esc(c.errs[0])}` : ''}</span></div></div>`; }
@@ -1961,8 +1978,8 @@ async function renderJob(job) {
     const done = s.chapters.filter((c) => c.state === 'done' || c.state === 'failed').length;
     $('jbox').innerHTML = `<h2>${esc(s.title)}</h2>
       <div class="progress"><i style="width:${Math.round(100 * done / s.chapters.length)}%"></i></div>
-      <p class="hint">${s.merged && s.what === 'style' ? '<b>Finished.</b> Check the style and approve it; new questions then follow it.' : s.merged && s.what === 'skills' ? `<b>Finished.</b> Skills written for ${s.added} chapter${s.added === 1 ? '' : 's'}. Check them and approve, then questions and lessons follow them.` : s.merged && s.what === 'tag' ? `<b>Finished.</b> ${s.added} question${s.added === 1 ? '' : 's'} sorted into skills.` : s.merged && s.what === 'lessons' ? `<b>Finished.</b> ${s.added} lesson${s.added === 1 ? '' : 's'} ready for you to read and approve. Families don’t get ${s.added === 1 ? 'it' : 'them'} until you do.` : s.merged ? `<b>Finished.</b> ${s.added} new question${s.added === 1 ? '' : 's'} added${s.pending ? ' to the “To review” pile: approve the good ones so children get them' : ''}.` : `${done} of ${s.chapters.length} chapters done · <b>you can close this page</b>: the server keeps going, and the questions are added by themselves.`}</p>
-      <p class="hint" style="margin:0 0 8px">${esc(['lessons', 'skills', 'tag', 'style'].includes(s.what) ? jobSummary(s).split(' · ').slice(0, 3).join(' · ') : jobSummary(s))}</p>
+      <p class="hint">${s.merged && s.what === 'variants' ? `<b>Finished.</b> ${s.added} question${s.added === 1 ? '' : 's'} now come back with new numbers.` : s.merged && s.what === 'style' ? '<b>Finished.</b> Check the style and approve it; new questions then follow it.' : s.merged && s.what === 'skills' ? `<b>Finished.</b> Skills written for ${s.added} chapter${s.added === 1 ? '' : 's'}. Check them and approve, then questions and lessons follow them.` : s.merged && s.what === 'tag' ? `<b>Finished.</b> ${s.added} question${s.added === 1 ? '' : 's'} sorted into skills.` : s.merged && s.what === 'lessons' ? `<b>Finished.</b> ${s.added} lesson${s.added === 1 ? '' : 's'} ready for you to read and approve. Families don’t get ${s.added === 1 ? 'it' : 'them'} until you do.` : s.merged ? `<b>Finished.</b> ${s.added} new question${s.added === 1 ? '' : 's'} added${s.pending ? ' to the “To review” pile: approve the good ones so children get them' : ''}.` : `${done} of ${s.chapters.length} chapters done · <b>you can close this page</b>: the server keeps going, and the questions are added by themselves.`}</p>
+      <p class="hint" style="margin:0 0 8px">${esc(['lessons', 'skills', 'tag', 'style', 'variants'].includes(s.what) ? jobSummary(s).split(' · ').slice(0, 3).join(' · ') : jobSummary(s))}</p>
       ${s.chapters.map((c) => jobLine({ ...c, what: s.what })).join('')}
       ${s.merged ? `<p style="margin-top:12px"><button class="btn" id="jrev">${s.what === 'lessons' ? 'Read the lessons' : s.what === 'style' ? 'Check the style' : s.what === 'skills' || s.what === 'tag' ? 'Check the skills' : 'Review the questions'}</button></p>` : ''}`;
     if (s.merged) { $('jrev').onclick = async () => { const cat = await catalog(); const b = cat.find((x) => x.id === s.id); !b ? renderLibrary() : s.what === 'lessons' ? renderLessons(b) : s.what === 'style' ? renderStyle(b) : s.what === 'skills' || s.what === 'tag' ? renderSkills(b) : renderBank(b); }; saveJobs(myJobs().map((j) => (j.job === job ? { ...j, done: true } : j))); return; }
@@ -1981,7 +1998,7 @@ async function jobsCard() {
   const live = l.map((j, i) => [j, rows[i]]).filter(([, s]) => s);
   if (!live.length) return;
   el.innerHTML = `<div class="card"><h2>Question writing</h2>${live.map(([j, s]) => { const done = s.chapters.filter((c) => c.state === 'done' || c.state === 'failed').length;
-    return `<div class="row"><div class="meta"><b>${esc(s.title)}</b><span>${s.merged && s.what === 'style' ? '✅ Finished · style to check' : s.merged && s.what === 'skills' ? `✅ Finished · skills for ${s.added} chapter${s.added === 1 ? '' : 's'} to check` : s.merged && s.what === 'tag' ? `✅ Finished · ${s.added} questions sorted into skills` : s.merged && s.what === 'lessons' ? `✅ Finished · ${s.added} lesson${s.added === 1 ? '' : 's'} to review` : s.merged ? `✅ Finished · ${s.added} new question${s.added === 1 ? '' : 's'}${s.pending ? ' to review' : ''}` : `✍️ ${done} of ${s.chapters.length} chapters done`}</span></div><div class="acts"><button class="btn small" data-job="${esc(j.job)}">${s.merged ? 'See' : 'Progress'}</button></div></div>`; }).join('')}</div>`;
+    return `<div class="row"><div class="meta"><b>${esc(s.title)}</b><span>${s.merged && s.what === 'variants' ? `✅ Finished · ${s.added} questions got new-number versions` : s.merged && s.what === 'style' ? '✅ Finished · style to check' : s.merged && s.what === 'skills' ? `✅ Finished · skills for ${s.added} chapter${s.added === 1 ? '' : 's'} to check` : s.merged && s.what === 'tag' ? `✅ Finished · ${s.added} questions sorted into skills` : s.merged && s.what === 'lessons' ? `✅ Finished · ${s.added} lesson${s.added === 1 ? '' : 's'} to review` : s.merged ? `✅ Finished · ${s.added} new question${s.added === 1 ? '' : 's'}${s.pending ? ' to review' : ''}` : `✍️ ${done} of ${s.chapters.length} chapters done`}</span></div><div class="acts"><button class="btn small" data-job="${esc(j.job)}">${s.merged ? 'See' : 'Progress'}</button></div></div>`; }).join('')}</div>`;
   el.querySelectorAll('[data-job]').forEach((b) => (b.onclick = () => { const j = b.dataset.job, s = (live.find(([x]) => x.job === j) || [])[1]; if (s && s.merged) saveJobs(myJobs().map((x) => (x.job === j ? { ...x, seen: true } : x))); renderJob(j); }));
 }
 // 18 Dec 2026: what a question-writing run cost, shown when it finishes (time, US$, how much of the chapter text was re-used
