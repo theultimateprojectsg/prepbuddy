@@ -1,0 +1,44 @@
+{
+ "u4": {
+  "skills": [
+   {
+    "id": "qbre1",
+    "name": "Reading the ELI risk list",
+    "detail": "Identify which risks apply to an equity-linked investment, such as loss of principal, capped gains, issuer credit risk and lack of collateral.",
+    "level": 1
+   },
+   {
+    "id": "qbre2",
+    "name": "Limits on potential gain",
+    "detail": "Explain why an equity-linked investment's gain may be capped at a set level, and what that means for the investor compared with owning the underlying shares.",
+    "level": 2
+   },
+   {
+    "id": "qbre3",
+    "name": "Issuer credit risk",
+    "detail": "Explain why buying an equity-linked investment depends on the issuer's creditworthiness, and what an investor can claim if the issuer defaults.",
+    "level": 2
+   },
+   {
+    "id": "qbre4",
+    "name": "Early exit and market making",
+    "detail": "Judge how much cash an investor might get back by selling an equity-linked investment before maturity, given limited market making.",
+    "level": 3
+   },
+   {
+    "id": "qbre5",
+    "name": "Product versus underlying asset",
+    "detail": "Compare owning an equity-linked investment with owning the reference asset directly, recognising that price changes may not match and that the holder has no shareholder rights.",
+    "level": 4
+   },
+   {
+    "id": "qbre6",
+    "name": "Conflicts of interest",
+    "detail": "Identify the different roles an issuer can play in a product (arranger, market agent, calculation agent) and explain how these roles can create conflicts of interest.",
+    "level": 2
+   }
+  ],
+  "pending": true,
+  "at": 1797643121504
+ }
+}
