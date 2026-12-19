@@ -1274,6 +1274,8 @@ function fitUpNext(box) {
 async function stepPreview(book, c, step, testId = null) {
   const known = step.kind === 'review' ? { topic: '', skills: [] } : await chapterSkills(book, c.unit);
   const lessonSteps = step.kind === 'learn' ? (((l0) => (l0 && l0.v >= 6 ? l0.steps || [] : []))(await store.get(`lesson:${book.id}:${c.unit.id}`, null).catch(() => null))).filter((x) => x && x.heading) : [];
+  // 19 Dec 2026 (Philip): a library book's approved lesson is used straight away (not "Buddy is writing the lesson…" while it downloads)
+  if (step.kind === 'learn' && !lessonSteps.length && book.library) { try { const L0 = (await libLessons(book.library))[c.unit.id]; if (L0 && !L0.pending && Array.isArray(L0.steps)) lessonSteps.push(...L0.steps.filter((x) => x && x.heading)); } catch (e) {} }
   const lessonHeads = coverSteps(lessonSteps, known.readFirst);
   const dueN = step.kind === 'review' ? (await dueItems()).filter((x) => x.book.id === book.id && x.unit.id === c.unit.id).length : 0;
   return new Promise((resolve) => {
