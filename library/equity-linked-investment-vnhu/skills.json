@@ -129,5 +129,47 @@
   ],
   "pending": true,
   "at": 1797644164995
+ },
+ "u3": {
+  "skills": [
+   {
+    "id": "a54r1",
+    "name": "Early call condition",
+    "detail": "Decide whether an early-call ELI is terminated on a given call date by comparing the closing price with the call price.",
+    "level": 2
+   },
+   {
+    "id": "a54r2",
+    "name": "Call price from spot price",
+    "detail": "Work out the call price or coupon accrual price as a percentage of the initial spot price.",
+    "level": 3
+   },
+   {
+    "id": "a54r3",
+    "name": "Payout when called early",
+    "detail": "Work out what the investor receives when the product is called early: the nominal amount plus any distribution accrued up to the call date.",
+    "level": 3
+   },
+   {
+    "id": "a54r4",
+    "name": "Coupon and distribution checks",
+    "detail": "Work out each periodic coupon from the nominal amount and quarterly rate, and decide whether it is paid by checking the closing price against the coupon accrual price on each observation date.",
+    "level": 3
+   },
+   {
+    "id": "a54r5",
+    "name": "Gain or loss at maturity",
+    "detail": "Work out the final gain or loss by comparing the final price with the strike price, including the case where the investor receives shares worth less than the original amount.",
+    "level": 4
+   },
+   {
+    "id": "a54r6",
+    "name": "Reinvestment risk",
+    "detail": "Explain why early termination hurts the investor, namely that no further distributions are received and a similar return may not be available elsewhere.",
+    "level": 2
+   }
+  ],
+  "pending": true,
+  "at": 1797644252425
  }
 }
