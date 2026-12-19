@@ -14,6 +14,8 @@ async function adminApi(body) {
   const r = await fetch('/api/admin', { method: 'POST', headers: { 'content-type': 'application/json', 'x-admin-password': pw }, body: JSON.stringify(body) });
   let d = {}; try { d = await r.json(); } catch (e) {}
   if (!r.ok) { const e = new Error(d.error || `Server error ${r.status}`); e.status = r.status; throw e; }
+  if (body.action === 'update' && body.id && body.changes) LOCAL.upd[body.id] = { t: Date.now(), c: { ...((LOCAL.upd[body.id] || {}).c || {}), ...body.changes } };
+  if (body.action === 'remove' && body.id) LOCAL.gone[body.id] = Date.now();
   return d;
 }
 async function aiApi(path, body) {
@@ -22,9 +24,16 @@ async function aiApi(path, body) {
   if (!r.ok) throw new Error(d.error || `Server error ${r.status}`);
   return d;
 }
+// 19 Dec 2026 (Philip): a saved change shows straight away. The site's catalog only updates after the 1–2 minute
+// redeploy, so changes saved from this page are laid over it until the live copy catches up (or 15 minutes pass).
+const LOCAL = { upd: {}, gone: {} };
 async function catalog() {
   const r = await fetch(`library/catalog.json?t=${Date.now()}`, { cache: 'no-store' });
-  return r.ok ? r.json() : [];
+  const cat = r.ok ? await r.json() : [], now = Date.now();
+  for (const [id, x] of Object.entries(LOCAL.upd)) { const b = cat.find((y) => y.id === id);
+    if (!b || now - x.t > 15 * 60e3 || Object.entries(x.c).every(([k, v]) => JSON.stringify(b[k]) === JSON.stringify(v))) delete LOCAL.upd[id]; else Object.assign(b, x.c); }
+  for (const [id, t] of Object.entries(LOCAL.gone)) if (now - t > 15 * 60e3 || !cat.some((y) => y.id === id)) delete LOCAL.gone[id];
+  return cat.filter((b) => !LOCAL.gone[b.id]);
 }
 const b64 = (str) => { const bytes = new TextEncoder().encode(str); let bin = ''; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(bin); };
 const rand = (n, set = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789') => Array.from({ length: n }, () => set[Math.floor(Math.random() * set.length)]).join('');
