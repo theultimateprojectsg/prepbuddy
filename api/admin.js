@@ -308,12 +308,12 @@ async function jobStatus(job) {
   for (const c of chs) if (!['done', 'failed'].includes(c.state) && Date.now() - (c.t || meta.t0) > 360000) { c.state = 'failed'; c.why = { 'ran out of time': 1 }; }
   const finished = chs.every((c) => c.state === 'done' || c.state === 'failed');
   if (finished && !meta.merged) {
-    meta.added = meta.what === 'lessons' ? await jobMergeLessons(job, meta, chs) : meta.what === 'skills' ? await jobMergeSkills(job, meta, chs) : meta.what === 'tag' ? await jobMergeTags(job, meta, chs) : meta.what === 'style' ? await jobMergeStyle(job, meta, chs) : await jobMerge(job, meta, chs); meta.merged = Date.now();
+    meta.added = meta.what === 'lessons' ? await jobMergeLessons(job, meta, chs) : meta.what === 'skills' ? await jobMergeSkills(job, meta, chs) : meta.what === 'tag' ? await jobMergeTags(job, meta, chs) : meta.what === 'style' ? await jobMergeStyle(job, meta, chs) : meta.what === 'variants' ? await jobMergeVariants(job, meta, chs) : await jobMerge(job, meta, chs); meta.merged = Date.now();
     await pilot.writeFile(jobPath(job, 'job'), meta, `Job ${job}: merged`);
   }
   const use = chs.reduce((a, c) => { for (const k of Object.keys(a)) a[k] += (c.use || {})[k] || 0; return a; }, newUse());
   return { job, what: meta.what || 'questions', id: meta.id, title: meta.title, t0: meta.t0, merged: meta.merged || null, added: meta.added || 0, pending: !!meta.pending, replace: !!meta.replace, use,
-    chapters: chs.map((c) => ({ id: c.id, title: c.title, state: c.state, n: c.n || 0, wrote: c.wrote || 0, kept: (c.kept || []).length, steps: c.lesson ? c.lesson.steps.length : 0, skills: (c.skills || c.rules || []).length, tagged: Object.keys(c.tags || {}).length, focus: c.focus || null, why: c.why || {}, errs: c.errs || [] })) };
+    chapters: chs.map((c) => ({ id: c.id, title: c.title, state: c.state, n: c.n || 0, wrote: c.wrote || 0, kept: (c.kept || []).length, steps: c.lesson ? c.lesson.steps.length : 0, skills: (c.skills || c.rules || []).length, tagged: Object.keys(c.tags || {}).length, varied: Object.values(c.made || {}).filter((r) => r && r.variants && r.variants.length).length, focus: c.focus || null, why: c.why || {}, errs: c.errs || [] })) };
 }
 
 async function lessonStart(body) {
@@ -466,9 +466,13 @@ async function qDecide(body) {
   let a = 0, r = 0;
   for (const x of (Array.isArray(body.approve) ? body.approve : []).slice(0, 500)) { const q = (bank[x.u] || []).find((y) => String(y.id) === String(x.id)); if (q && q.pending) { delete q.pending; a++; } }
   for (const x of (Array.isArray(body.remove) ? body.remove : []).slice(0, 500)) { const l = bank[x.u] || [], i = l.findIndex((y) => String(y.id) === String(x.id)); if (i >= 0) { l.splice(i, 1); removed.add(String(x.id)); r++; } }
+  for (const x of (Array.isArray(body.novary) ? body.novary : []).slice(0, 500)) { const q = (bank[x.u] || []).find((y) => String(y.id) === String(x.id)); if (q) { q.vary = false; delete q.variants; } }
   bank._removed = [...removed].slice(-2000);
   const total = a || r ? await saveBank(body.id, bank, `Library: ${a} approved, ${r} deleted in ${body.id}`) : null;
-  return { approved: a, removed: r, total };
+  // the approved ones get their new-number versions in the background
+  let job = null;
+  if (a) { const book = (await ghJson(CATALOG, [])).find((x) => x.id === body.id); if (book) job = await variantsStart(book, needVariants(bank, book.units || [], new Set((body.approve || []).map((x) => String(x.id))))).catch(() => null); }
+  return { approved: a, removed: r, total, job: job && job.job };
 }
 const qFull = (q) => [String(q.stem || ''), ...(q.options || []).map((o, k) => `${'ABCD'[k]}. ${o}`), q.correct_option ? `Answer: ${q.correct_option}` : '',
   ...(q.parts || []).map((p) => `${p.label || ''} ${p.prompt || ''} [answer: ${(p.mark_scheme || []).join('; ')}]`), q.explanation ? `Why: ${q.explanation}` : ''].filter(Boolean).join('\n');
@@ -560,6 +564,79 @@ async function styleStart(body) {
   const job = newJobId();
   return runUnits({ job, what: 'style', id: book.id, title: `${book.title} · style`, t0: Date.now(), units: [{ id: 'style', title: 'Style of this book' }] }, [{ id: 'style' }], () => jobStyle(job, book), 1);
 }
+// ---- 19 Dec 2026 (Philip): "New numbers each time". An approved question that is worked out from numbers gets 3-4
+// versions with new numbers (same situation, same layout), each checked by the checker; a child who meets the question
+// again gets one of them, so they can't just remember the answer. Versions are made ahead of time, never while a child waits.
+const VAR_N = 4;
+const canVary = (q) => !!q && !q.layout && !q.figure && !q.diagram && ['mcq', 'short', 'structured'].includes(q.type) && /\d/.test(String(q.stem || ''));
+async function makeVariants(book, unit, text, q, use, sy) {
+  const C = require('../lib/claude'), CC = require('../lib/copycheck'), add = (u) => { for (const k of USE_KEYS) use[k] += u[k] || 0; };
+  const layouts = approvedLayouts(sy), bk = CC.ownWords(book.id) ? CC.bookRuns(text) : null;
+  const u = newUse(); let out;
+  try {
+    out = await C.callTool({ system: 'You write practice questions for a textbook chapter and make new versions of approved questions.', sectionBlock: C.sectionBlock(unit.title, text), toolName: 'save_variants', maxTokens: Math.min(24000, 3500 * VAR_N + 2000), usage: u, step: 'write', force: true,
+      instruction: `This question was approved by the book's author:\n<question>\n${qFull(q)}\n</question>\n` +
+        `If its answer is worked out from the numbers, amounts, dates or names in it, write ${VAR_N} versions with NEW values. Each version must:\n` +
+        '- keep exactly the same situation and the same KIND of outcome (if the original ends with shares delivered, every version does; if a barrier is hit in the original, it is hit in every version);\n' +
+        '- use realistic values that fit how the product works (e.g. a strike below the initial price, an airbag level below the strike), and different names;\n' +
+        '- keep the same type, layout (same table columns and rows) and length, with the answer and explanation worked out again for the new values;\n' +
+        '- for multiple choice, keep the same kinds of wrong options (the same mistakes), with the right answer in any position.\n' +
+        `If the answer does not depend on such values (a question about an idea or a definition), set can_vary to false and give no versions.` +
+        (layouts ? `\nThe book's layouts:\n${layouts.map((x) => `### ${x.name}\n${x.example}`).join('\n\n')}` : ''),
+    });
+  } catch (e) { add(u); return { error: String(e.message).slice(0, 160) }; }
+  add(u);
+  if (!out || out.can_vary === false) return { vary: false, variants: [] };
+  let vs = (Array.isArray(out.variants) ? out.variants : []).slice(0, VAR_N).map((v) => toTable({ ...v, type: q.type, level: q.level }, layouts))
+    .filter((v) => okQ(v) && !(bk && CC.copied(CC.qText(v), bk)));
+  if (!vs.length) return { vary: true, variants: [] };
+  const u2 = newUse();
+  try { const r = await require('./verify').run({ title: unit.title, text, questions: vs, bookLevel: book.level || '' }, u2); vs = vs.filter((v, i) => r.results[i] && r.results[i].passed); }
+  catch (e) { vs = []; } finally { add(u2); }
+  const keep = ['stem', 'options', 'correct_option', 'explanation', 'parts', 'answer'];
+  return { vary: true, variants: vs.map((v) => Object.fromEntries(keep.filter((k) => v[k] !== undefined).map((k) => [k, v[k]]))) };
+}
+async function jobVariants(job, book, unit, ids) {
+  const save = (st) => pilot.writeFile(jobPath(job, unit.id), { id: unit.id, title: unit.title, t: Date.now(), ...st }, `Job ${job}: ${unit.id} ${st.state}`).catch(() => {});
+  const use = newUse(), made = {}, errs = [], t0 = Date.now();
+  try {
+    const text = (await ghFile(`library/${book.id}/${unit.id}.txt`).catch(() => '')).slice(0, 80000), sy = await ghJson(STYLE_FILE(book.id), {}).catch(() => ({}));
+    const bank = await ghJson(`library/${book.id}/questions.json`, {}), qs = (bank[unit.id] || []).filter((q) => ids.includes(String(q.id)));
+    await save({ state: 'writing', n: qs.length });
+    const queue = qs.slice();
+    await Promise.all(Array.from({ length: Math.min(4, queue.length) }, async () => {
+      while (queue.length && Date.now() - t0 < 200e3) { // leave time to save before the server's 5-minute limit
+        const q = queue.shift(), r = await makeVariants(book, unit, text, q, use, sy);
+        if (r.error) errs.push(r.error); else made[q.id] = r;
+      }
+    }));
+    return save({ state: 'done', made, n: qs.length, errs, use });
+  } catch (e) { return save({ state: 'failed', made, errs: [...errs, String(e.message).slice(0, 200)], use }); }
+}
+async function jobMergeVariants(job, meta, chs) {
+  const bank = await ghJson(`library/${meta.id}/questions.json`, {});
+  let added = 0;
+  for (const c of chs) for (const q of bank[c.id] || []) { const r = (c.made || {})[q.id]; if (!r) continue;
+    if (r.vary === false) { q.vary = false; delete q.variants; } else if (r.variants.length) { q.vary = true; q.variants = r.variants; added++; } }
+  if (added || chs.some((c) => Object.keys(c.made || {}).length)) {
+    const b = await gh('/git/blobs', { method: 'POST', body: { content: Buffer.from(JSON.stringify(bank)).toString('base64'), encoding: 'base64' } });
+    await commitWith({ files: [{ path: `library/${meta.id}/questions.json`, sha: b.sha }], message: `Library: new-number versions for ${added} questions in ${meta.id} (job ${job})`, change: (cat) => cat.map((x) => (x.id === meta.id ? { ...x, rev: (x.rev || 1) + 1 } : x)) });
+  }
+  return added;
+}
+// which approved questions still need versions (at most `max` per run, so a run fits in the server's time limit)
+function needVariants(bank, units, only, max = 24) {
+  const out = [];
+  for (const u of units) for (const q of bank[u.id] || []) { if (out.length >= max) return out;
+    if (!q.pending && q.vary !== false && !(q.variants || []).length && canVary(q) && (!only || only.has(String(q.id)))) out.push({ u: u.id, id: String(q.id) }); }
+  return out;
+}
+async function variantsStart(book, list) {
+  if (!list.length || !pilot.pilotOn()) return null;
+  const by = {}; list.forEach((x) => (by[x.u] = by[x.u] || []).push(x.id));
+  const units = (book.units || []).filter((u) => by[u.id]), job = newJobId();
+  return runUnits({ job, what: 'variants', id: book.id, title: `${book.title} · new-number versions`, t0: Date.now(), units: units.map((u) => ({ id: u.id, title: u.title })) }, units, (u) => jobVariants(job, book, u, by[u.id]));
+}
 async function jobStart(body) {
   if (!pilot.pilotOn()) throw err(500, 'PILOT_REPO is not set in Vercel (job progress is kept there).');
   if (!safeId(body.id)) throw err(400, 'Bad book id.');
@@ -601,6 +678,21 @@ module.exports = async (req, res) => {
     else if (body.action === 'lesson_start') out = await lessonStart(body);
     else if (body.action === 'skills_start') out = await skillsStart(body);
     else if (body.action === 'q_decide') out = await qDecide(body);
+    else if (body.action === 'variants_start') { // versions for approved questions that don't have them yet
+      if (!safeId(body.id)) throw err(400, 'Bad book id.');
+      const book = (await ghJson(CATALOG, [])).find((x) => x.id === body.id); if (!book) throw err(404, 'That book is not in the library.');
+      const list = needVariants(await ghJson(`library/${book.id}/questions.json`, {}), book.units || [], null);
+      if (!list.length) throw err(400, 'Every approved question that can change its numbers already has new-number versions.');
+      out = { ...(await variantsStart(book, list)), n: list.length };
+    }
+    else if (body.action === 'q_variant_preview') { // one checked version, to look at before approving (not saved)
+      if (!safeId(body.id)) throw err(400, 'Bad book id.');
+      const book = (await ghJson(CATALOG, [])).find((x) => x.id === body.id); if (!book) throw err(404, 'That book is not in the library.');
+      const unit = (book.units || []).find((u) => u.id === String(body.u)); if (!unit) throw err(404, 'No such chapter.');
+      const q = ((await ghJson(`library/${book.id}/questions.json`, {}))[unit.id] || []).find((y) => String(y.id) === String(body.qid)); if (!q) throw err(404, 'That question is not in the book any more.');
+      const use = newUse(), r = await makeVariants(book, unit, (await ghFile(`library/${book.id}/${unit.id}.txt`).catch(() => '')).slice(0, 80000), q, use, await ghJson(STYLE_FILE(book.id), {}).catch(() => ({})));
+      out = r.error ? { failed: true, problems: [r.error] } : r.vary === false ? { vary: false } : r.variants.length ? { variant: r.variants[0], n: r.variants.length } : { failed: true, problems: ['none of the new versions passed the check'] };
+    }
     else if (body.action === 'q_rewrite') out = await qRewrite(body);
     else if (body.action === 'q_edit') out = await qEdit(body);
     else if (body.action === 'style_start') out = await styleStart(body);

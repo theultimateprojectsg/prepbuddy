@@ -478,10 +478,10 @@ async function refreshLibBooks() {
       const fresh = add.filter((q) => !have.has(q.id));
       // starter questions we've corrected since (wording, mark scheme, explanation) replace the old copy; stats and mistakes are kept by id
       const fix = new Map(add.map((q) => [q.id, q])); let fixed = false;
-      const merged = existing.map((q) => { const n = fix.get(q.id); if (!n || JSON.stringify([n.stem, n.parts, n.options, n.answer, n.explanation]) === JSON.stringify([q.stem, q.parts, q.options, q.answer, q.explanation])) return q; fixed = true; return { ...q, ...n }; });
+      const merged = existing.map((q) => { const n = fix.get(q.id); if (!n || JSON.stringify([n.stem, n.parts, n.options, n.answer, n.explanation, n.variants || null]) === JSON.stringify([q.stem, q.parts, q.options, q.answer, q.explanation, q.variants || null])) return q; fixed = true; return { ...q, ...n }; });
       if (fresh.length || fixed) await setQs(b.id, u.id, merged.concat(fresh));
       // a corrected question re-marks the child's last answer: if it's now fully right, that mistake is cleared
-      if (fixed) for (const q of merged) { const mk = (local.mistakes || {})[q.id]; if (!mk || mk.done || !fix.has(q.id) || !Array.isArray(mk.ans)) continue;
+      if (fixed) for (const q of merged) { const mk = (local.mistakes || {})[q.id]; if (!mk || mk.done || mk.vq || !fix.has(q.id) || !Array.isArray(mk.ans)) continue;
         const r = localMark(q, mk.ans); if (r && r.parts.every((x) => x.awarded.length)) { mk.done = true; mk.doneAt = Date.now(); mk.cleared = 'corrected'; saveLocal(); } }
     }
     b.units = e.units.map((u) => ({ ...u })); b.pageCount = e.pageCount; b.rev = e.rev; changed = true;
@@ -12032,8 +12032,24 @@ function streakInfo(has, t0 = startOfToday()) {
   }
   return { n, rests };
 }
+// 19 Dec 2026 (Philip): "New numbers each time". A library question approved with checked new-number versions is shown
+// as one of its versions once the child has met it before, so they work it out again instead of remembering the answer.
+// Stats and mistakes stay with the question; a mistake remembers the version that was got wrong (vq).
+const VAR_FIELDS = ['stem', 'options', 'correct_option', 'explanation', 'parts', 'answer'];
+function withVariant(q) {
+  if (!q || !Array.isArray(q.variants) || !q.variants.length || q.varOf !== undefined) return q;
+  const st = (local.stats || {})[q.id]; if (!st || !st.total) return q;
+  let k = (st.total - 1) % q.variants.length; if (q.variants.length > 1 && q.mkVi === k) k = (k + 1) % q.variants.length; // not the version they got wrong
+  const v = q.variants[k]; if (!v || !v.stem) return q;
+  const out = { ...q, varOf: k }; for (const f of VAR_FIELDS) if (v[f] !== undefined) out[f] = v[f];
+  const mk = (local.mistakes || {})[q.id]; if (mk && !mk.done) out.varNote = 'missed';
+  return out;
+}
+const mkQ = (q, m) => (q && m && m.vq ? { ...q, ...m.vq, mkVi: m.vi } : q); // the version they got wrong (shown in the mistakes list)
+const varNoteHTML = (q) => (q.varOf === undefined ? '' : `<div class="var-note">↻ ${q.varNote ? (LANG === 'zh' ? '上次答錯了這題，換了新數字再試一次' : 'You missed this one before. Try it again: the numbers are new') : (LANG === 'zh' ? '見過這題？這次數字不同' : 'Seen this before? The numbers are new this time')}</div>`);
 function newSession(props) {
   const sess = Object.assign({ from: view && view.name, sharpen: Date.now() - sharpenAt < 60000, sharpenKey: Date.now() - sharpenAt < 60000 ? sharpenKey : '', boost: Date.now() - boostAt < 60000, boostTest: boostTest && Date.now() - boostTest.at < 60000 ? boostTest.id : null, boostScope: boostScope && Date.now() - boostScope.at < 60000 ? { b: boostScope.b, ids: boostScope.ids || null, ...(boostScope.home ? { home: 1 } : {}) } : null, at: Date.now(), i: 0, answers: [], got: [], ticks: {}, marks: {}, phase: 'answer', review: false, deadline: null, waiting: false, generating: false, error: null }, props);
+  if (Array.isArray(sess.qs)) sess.qs = sess.qs.map(withVariant);
   snapPre(sess);
   try { sess.preMk = mistakeCount(); } catch (e) {}
   return sess;
@@ -12937,7 +12953,7 @@ async function mistakeItems(done) {
     const book = books.find((x) => x.id === b); if (!book) continue;
     const unit = book.units.find((x) => x.id === u);
     const qs = await getQs(b, u);
-    const items = list.map(([id, m]) => ({ q: qs.find((x) => x.id === id), m })).filter((x) => x.q).sort((x, y) => y.m.t - x.m.t);
+    const items = list.map(([id, m]) => ({ q: mkQ(qs.find((x) => x.id === id), m), m })).filter((x) => x.q).sort((x, y) => y.m.t - x.m.t);
     if (items.length) groups.push({ book, unit, items });
   }
   return groups.sort((a, b) => Math.max(...b.items.map((x) => x.m.t)) - Math.max(...a.items.map((x) => x.m.t)));
@@ -14001,7 +14017,7 @@ function renderQuestion() {
   document.body.classList.toggle('mode-lesson', S.mode === 'lesson');
   $app.innerHTML = header() + `
   <main class="stack g18 qpaper" style="flex:1;padding:14px 20px 20px">
-    ${viewBarHTML()}${examNavHTML()}${qKindBar()}${qWhere(q)}<div class="chips">${S.mode === 'dse' ? `<span class="chip sec">${S.i < S.sectionA ? 'Section A' : 'Section B'}</span>` : ''}<span class="chip" title="${esc(LEVEL[q.level] || '')}">${LANG === 'zh' ? '程度' : 'Level'} ${q.level}<span class="hide-sm"> · ${LEVEL[q.level]}</span></span><span class="chip grey">${q.passage ? PT('Reading', '閱讀') : q.layout ? ({ match: PT('Matching', '配對'), order: PT('Put in order', '排序'), select: PT('Tap all that fit', '選出所有'), sort: PT('Sort into groups', '分類') }[q.layout] || '') : isPrimaryKid() && LANG !== 'zh' ? { mcq: 'Pick one', graph: 'Pick one', short: 'Short answer', structured: 'Long answer', essay: 'Writing' }[q.type] || TYPE[q.type] : TYPE[q.type]} · ${marksOf(q)} mark${marksOf(q) > 1 ? 's' : ''}</span>${readAloudOn() ? `<button class="chip say" id="sayq" aria-label="${LANG === 'zh' ? '讀出題目' : 'Read the question to me'}" title="${LANG === 'zh' ? '讀出題目' : 'Read the question to me'}">🔊</button>` : ''}${S.review ? '<span class="chip grey">Review</span>' : ''}${q.recap ? '<span class="chip recap" title="Done before. A quick recap while the next new question is checked">Quick recap</span>' : ''}</div>
+    ${viewBarHTML()}${examNavHTML()}${qKindBar()}${qWhere(q)}${varNoteHTML(q)}<div class="chips">${S.mode === 'dse' ? `<span class="chip sec">${S.i < S.sectionA ? 'Section A' : 'Section B'}</span>` : ''}<span class="chip" title="${esc(LEVEL[q.level] || '')}">${LANG === 'zh' ? '程度' : 'Level'} ${q.level}<span class="hide-sm"> · ${LEVEL[q.level]}</span></span><span class="chip grey">${q.passage ? PT('Reading', '閱讀') : q.layout ? ({ match: PT('Matching', '配對'), order: PT('Put in order', '排序'), select: PT('Tap all that fit', '選出所有'), sort: PT('Sort into groups', '分類') }[q.layout] || '') : isPrimaryKid() && LANG !== 'zh' ? { mcq: 'Pick one', graph: 'Pick one', short: 'Short answer', structured: 'Long answer', essay: 'Writing' }[q.type] || TYPE[q.type] : TYPE[q.type]} · ${marksOf(q)} mark${marksOf(q) > 1 ? 's' : ''}</span>${readAloudOn() ? `<button class="chip say" id="sayq" aria-label="${LANG === 'zh' ? '讀出題目' : 'Read the question to me'}" title="${LANG === 'zh' ? '讀出題目' : 'Read the question to me'}">🔊</button>` : ''}${S.review ? '<span class="chip grey">Review</span>' : ''}${q.recap ? '<span class="chip recap" title="Done before. A quick recap while the next new question is checked">Quick recap</span>' : ''}</div>
     ${showPass() && !S.walk ? `<div class="dev-pass"><span>${S.mode === 'lesson' ? 'DEV · checks right' : 'DEV · finish at'}</span>${[60, 80, 100].map((r) => `<button type="button" data-devpass="${r}">${r}%</button>`).join('')}</div>` : ''}${q.lead || ''}${devAnsHTML(q, S.phase === 'revealed')}${body.main}
     ${preTutorOK(q) && !preTutorInSide(q) ? (tutorFolded(q) ? tutorCTA(LANG === 'zh' ? '不明白？問 Buddy' : 'Stuck? Ask Buddy') : preTutorHTML(q)) : ''}
   </main>
@@ -15048,7 +15064,7 @@ function record(q, got) {
     const accL = prior.length >= 5 ? prior.reduce((a, e) => a + Math.min(1, e.g / e.m), 0) / prior.length : 0;
     const ts = prior.filter((e) => e.ty === ty && e.s > 0).map((e) => e.s).sort((a, b) => a - b), typ = ts.length >= 3 ? ts[Math.floor(ts.length / 2)] : 0;
     const careless = !mk && (accL >= 0.8 || (secs > 0 && typ > 0 && secs < 0.4 * typ));
-    local.mistakes[q.id] = { t: Date.now(), n: ((mk && mk.n) || 0) + 1, got, ans: Array.isArray(ans) ? ans.map((a) => String(a || '').slice(0, 1500)) : null, ansText, chat: (mk && mk.chat) || null, done: false, ...(careless ? { careless: true } : {}) };
+    local.mistakes[q.id] = { vi: q.varOf !== undefined ? q.varOf : null, vq: q.varOf !== undefined ? Object.fromEntries(VAR_FIELDS.filter((f) => q[f] !== undefined).map((f) => [f, q[f]])) : null, t: Date.now(), n: ((mk && mk.n) || 0) + 1, got, ans: Array.isArray(ans) ? ans.map((a) => String(a || '').slice(0, 1500)) : null, ansText, chat: (mk && mk.chat) || null, done: false, ...(careless ? { careless: true } : {}) };
   } else if (mk && !mk.done) { if (mk.n === 1 && S && S.mode === 'mistakes' && Date.now() - mk.t < 3 * DAY) mk.careless = true; /* fixed at the first go: knew it, slipped */ mk.done = true; mk.doneAt = Date.now(); if (mk.t < dayStart()) { mk.earned = 1; if (S) S.fixedNow = (S.fixedNow || 0) + 1; } }
   const ids = Object.keys(local.mistakes);
   if (ids.length > 600) ids.sort((a, b) => local.mistakes[a].t - local.mistakes[b].t).slice(0, ids.length - 600).forEach((id) => delete local.mistakes[id]);
