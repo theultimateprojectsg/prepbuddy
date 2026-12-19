@@ -1339,6 +1339,16 @@ async function renderBank(book, note) {
   $('replaceall2').onclick = () => { if (confirm(`Replace all ${total} questions in “${book.title}” with a fresh set made with the latest rules? Families lose the old ones at their next library check, and the new ones wait for your approval here.`)) startJob(book, { replace: true }).catch((e) => { if (!e.cancelled) alert(`Couldn’t start: ${e.message}`); }); };
 }
 // One question at a time, filling the screen: Approve / Delete save as you go (in small batches), Fix it rewrites or edits.
+// 19 Dec 2026: one question card, used by review mode and by a chapter's question list
+const rvFmt = (t) => { const lines = String(t || '').split('\n'); let html = '', list = false, tb = [];
+  const ft = () => { if (tb.length) { html += `<div class="rv-tbl">${mdText(tb.join('\n'))}</div>`; tb = []; } };
+  for (const ln of lines) { if (/^\s*\|.*\|\s*$/.test(ln)) { if (list) { html += '</ul>'; list = false; } tb.push(ln); continue; } ft(); const m = ln.match(/^\s*[-•*]\s+(.*)/); if (m) { if (!list) { html += '<ul class="rv-ul">'; list = true; } html += `<li>${mdText(m[1])}</li>`; } else { if (list) { html += '</ul>'; list = false; } if (ln.trim()) html += `<p>${mdText(ln)}</p>`; } }
+  ft(); return html + (list ? '</ul>' : ''); };
+const rvCard = (q) => latexPlain(`${q.diagram ? `<div class="rv-fig">${diagramSVG(q.diagram)}</div>` : ''}<div class="rv-stem">${rvFmt(q.stem)}</div>
+    ${(q.option_diagrams || []).length === 4 ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">${q.option_diagrams.map((d, k) => `<div class="rv-o ${'ABCD'[k] === q.correct_option ? 'ok' : ''}" style="display:block"><b>${'ABCD'[k]}</b>${diagramSVG(d)}</div>`).join('')}</div>` : ''}
+    ${Array.isArray(q.options) && q.options.length ? q.options.map((o, k) => `<div class="rv-o ${'ABCD'[k] === q.correct_option ? 'ok' : ''}"><b>${'ABCD'[k]}</b><span>${mdText(o)}${'ABCD'[k] === q.correct_option ? ' ✓' : ''}</span></div>`).join('') : ''}
+    ${(q.parts || []).map((p) => `<div class="rv-part"><div>${p.label ? `<b>${esc(p.label)}</b> ` : ''}${mdText(p.prompt)} <span class="hint">(${esc(p.marks)} mark${p.marks === 1 ? '' : 's'})</span></div>${Array.isArray(p.options) && Number.isInteger(p.answer) ? `<div class="rv-ans">Answer: ${esc(p.options[p.answer])}</div>` : (p.mark_scheme || []).length ? `<div class="rv-ans">Answer: ${esc(p.mark_scheme.join(' · '))}</div>` : ''}</div>`).join('')}
+    ${q.explanation ? `<div class="rv-why"><b>Why</b>${rvFmt(q.explanation)}</div>` : ''}`);
 async function renderReview(book) {
   document.body.classList.add('rev-on'); closeSheet();
   app.innerHTML = `<div class="card"><p class="hint">Loading…</p></div>`;
@@ -1370,15 +1380,8 @@ async function renderReview(book) {
   const leave = async () => { await flush(true); document.body.classList.remove('rev-on'); renderBank(book, savedN.ok + savedN.del ? `Saved: ${savedN.ok} approved, ${savedN.del} deleted. Families get approved ones in about 1–2 minutes.` : null); };
   const decide = (d) => { const x = queue[idx]; if (!x) return; const key = `${x.u}|${x.q.id}`;
     unsaved = unsaved.filter((y) => `${y.u}|${y.id}` !== key).concat([{ u: x.u, id: String(x.q.id), d, ...(d === 'ok' && noVary.has(key) ? { nv: true } : {}) }]); dec.set(key, d); keep(); idx++; draw(); flush(idx >= queue.length); };
-  const fmt = (t) => { const lines = String(t || '').split('\n'); let html = '', list = false, tb = [];
-    const ft = () => { if (tb.length) { html += `<div class="rv-tbl">${mdText(tb.join('\n'))}</div>`; tb = []; } };
-    for (const ln of lines) { if (/^\s*\|.*\|\s*$/.test(ln)) { if (list) { html += '</ul>'; list = false; } tb.push(ln); continue; } ft(); const m = ln.match(/^\s*[-•*]\s+(.*)/); if (m) { if (!list) { html += '<ul class="rv-ul">'; list = true; } html += `<li>${mdText(m[1])}</li>`; } else { if (list) { html += '</ul>'; list = false; } if (ln.trim()) html += `<p>${mdText(ln)}</p>`; } }
-    ft(); return html + (list ? '</ul>' : ''); };
-  const card = (q) => latexPlain(`${q.diagram ? `<div class="rv-fig">${diagramSVG(q.diagram)}</div>` : ''}<div class="rv-stem">${fmt(q.stem)}</div>
-    ${(q.option_diagrams || []).length === 4 ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">${q.option_diagrams.map((d, k) => `<div class="rv-o ${'ABCD'[k] === q.correct_option ? 'ok' : ''}" style="display:block"><b>${'ABCD'[k]}</b>${diagramSVG(d)}</div>`).join('')}</div>` : ''}
-    ${Array.isArray(q.options) && q.options.length ? q.options.map((o, k) => `<div class="rv-o ${'ABCD'[k] === q.correct_option ? 'ok' : ''}"><b>${'ABCD'[k]}</b><span>${mdText(o)}${'ABCD'[k] === q.correct_option ? ' ✓' : ''}</span></div>`).join('') : ''}
-    ${(q.parts || []).map((p) => `<div class="rv-part"><div>${p.label ? `<b>${esc(p.label)}</b> ` : ''}${mdText(p.prompt)} <span class="hint">(${esc(p.marks)} mark${p.marks === 1 ? '' : 's'})</span></div>${Array.isArray(p.options) && Number.isInteger(p.answer) ? `<div class="rv-ans">Answer: ${esc(p.options[p.answer])}</div>` : (p.mark_scheme || []).length ? `<div class="rv-ans">Answer: ${esc(p.mark_scheme.join(' · '))}</div>` : ''}</div>`).join('')}
-    ${q.explanation ? `<div class="rv-why"><b>Why</b>${fmt(q.explanation)}</div>` : ''}`);
+  const fmt = rvFmt, card = rvCard;
+
   const draw = (fixHTML) => {
     const x = queue[idx], n = queue.length, done = idx >= n;
     const pend = unsaved.length;
@@ -1471,19 +1474,10 @@ async function renderBankList(book, note, only) {
   const del = new Set(), ok = new Set();
   const qHTML = (q, uid) => {
     const key = `${uid}|${q.id}`;
-    return latexPlain(`<div class="qrev" style="border:1px solid #DCE2EE;border-radius:10px;padding:10px 12px;margin:8px 0">
-      <label class="check" style="float:right;margin:0;font-weight:600;color:#B3261E"><input type="checkbox" data-del="${esc(key)}" data-unit="${esc(uid)}" data-repeat="${q.repeat ? 1 : 0}" data-written="${q.type === 'mcq' || q.type === 'graph' || q.layout ? 0 : 1}"> Delete</label>
-      ${q.pending ? `<label class="check" style="float:right;margin:0 14px 0 0;font-weight:600;color:#137A4B"><input type="checkbox" data-ok="${esc(key)}"> Approve</label><span class="tag warn" style="float:left;margin:0 8px 4px 0">To review</span>` : ''}
-      ${q.repeat ? `<span class="tag warn" style="float:left;margin:0 8px 4px 0;background:#FDE8E8;color:#B3261E">Repeat: ${esc(q.repeat)}</span>` : ''}
-      ${SKN[q.skill] ? `<span class="tag" style="float:left;margin:0 8px 4px 0;background:#EAF1FF;color:#1F4FB0">${esc(SKN[q.skill])}</span>` : ''}
-      <div class="hint" style="margin:0 0 4px">${esc(TYPE_NAME[q.layout || q.type] || q.type)} · level ${esc(q.level || '?')}${q.format ? ` · <i>${esc(q.format)}</i>` : ''}</div>
-      ${q.diagram ? `<div style="background:#fff;border:1px solid #DCE2EE;border-radius:10px;padding:6px;margin:4px 0">${diagramSVG(q.diagram)}</div>` : ''}
-      ${q.stem ? `<div style="white-space:pre-wrap"><b>${mdText(q.stem)}</b></div>` : ''}
-      ${(q.option_diagrams || []).length === 4 ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0">${q.option_diagrams.map((d, k) => `<div style="border:1px solid ${'ABCD'[k] === q.correct_option ? '#1E7A50' : '#DCE2EE'};border-radius:8px;padding:4px"><b>${'ABCD'[k]}${'ABCD'[k] === q.correct_option ? ' ✓' : ''}</b>${diagramSVG(d)}</div>`).join('')}</div>` : ''}
-      ${Array.isArray(q.options) && q.options.length ? `<ol type="A" style="margin:6px 0 0 20px;padding:0">${q.options.map((o, k) => `<li ${'ABCD'[k] === q.correct_option ? 'style="font-weight:700;color:#1E7A50"' : ''}>${esc(o)}${'ABCD'[k] === q.correct_option ? ' ✓' : ''}</li>`).join('')}</ol>` : ''}
-      ${(q.parts || []).map((p) => `<div style="margin-top:6px"><div style="white-space:pre-wrap">${p.label ? `<b>${esc(p.label)}</b> ` : ''}${mdText(p.prompt)} <span class="hint">(${esc(p.marks)} mark${p.marks === 1 ? '' : 's'})</span></div>${(p.mark_scheme || []).length ? `<div class="hint" style="margin:2px 0 0">Answer: ${esc(p.mark_scheme.join(' · '))}</div>` : ''}</div>`).join('')}
-      ${q.explanation ? `<div class="hint" style="margin:6px 0 0">Why: ${esc(q.explanation)}</div>` : ''}
-    </div>`);
+    return `<div class="qrev bl-q">
+      <div class="bl-top"><div class="bl-tags">${q.pending ? '<span class="tag warn">To review</span>' : ''}${q.repeat ? `<span class="tag warn" style="background:#FDE8E8;color:#B3261E">Repeat: ${esc(q.repeat)}</span>` : ''}${SKN[q.skill] ? `<span class="tag" style="background:#EAF1FF;color:#1F4FB0">🎯 ${esc(SKN[q.skill])}</span>` : ''}<span class="tag">${esc(TYPE_NAME[q.layout || q.type] || q.type)} · level ${esc(q.level || '?')}</span>${(q.variants || []).length ? `<span class="tag" style="background:#F1E8FF;color:#4B2A85">🔁 ${q.variants.length} versions</span>` : ''}</div>
+        <div class="bl-acts">${q.pending ? `<label class="check" style="color:#137A4B"><input type="checkbox" data-ok="${esc(key)}"> Approve</label>` : ''}<label class="check" style="color:#B3261E"><input type="checkbox" data-del="${esc(key)}" data-unit="${esc(uid)}" data-repeat="${q.repeat ? 1 : 0}" data-written="${q.type === 'mcq' || q.type === 'graph' || q.layout ? 0 : 1}"> Delete</label></div></div>
+      <div class="rv-card">${rvCard(q)}</div></div>`;
   };
   const total = Object.entries(bank).filter(([k]) => !k.startsWith('_')).reduce((a, [, l]) => a + l.length, 0);
   const waiting = Object.entries(bank).filter(([k]) => !k.startsWith('_')).reduce((a, [, l]) => a + l.filter((q) => q.pending).length, 0);
