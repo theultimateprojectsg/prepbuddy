@@ -1810,7 +1810,7 @@ async function go(v) {
   if (v.name === 'speaking') return renderSpeaking(v.id, v.sub, v.qi);
   if (v.name === 'listening') return renderListening();
   if (v.name === 'plans') return renderPlans(v.hi);
-  if (v.name === 'parent') return renderParent();
+  if (v.name === 'parent') return renderParent(v);
   if (v.name === 'paper') return renderPaper(v.bookId, v.from);
   if (v.name === 'pick') return renderPick(v.mode);
   if (v.name === 'worksheets') return renderWorksheets();
@@ -12295,9 +12295,10 @@ const agoWords = (t) => {
 // 17 Dec 2026 (Alicia): DEV only — a Child / Parent switch at the top of both Progress pages, to flip between them quickly
 const devPC = (on) => (DEV ? `<div class="dev-pc" role="group" aria-label="Dev: switch view"><span>DEV</span><button class="${on === 'child' ? 'on' : ''}" data-devpc="progress">Child</button><button class="${on === 'parent' ? 'on' : ''}" data-devpc="parent">Parent</button></div>` : '');
 const devPCwire = () => $app.querySelectorAll('[data-devpc]').forEach((b) => (b.onclick = () => { if (!b.classList.contains('on')) go({ name: b.dataset.devpc }); }));
-async function renderParent() {
+async function renderParent(v) {
   const subj_ = (x) => subjectName(x, LANG);
   if (locked('parent')) return go({ name: 'progress' });
+  if (v && v.mk) return renderParentMk(v.mk);
   const books = await getBooks();
   const r = await currentReport();
   const t0 = dayStart(), log = local.log || [];
@@ -12365,16 +12366,21 @@ async function renderParent() {
   // needs attention: only real issues, each with what to do
   const quiet = last ? Math.floor((t0 - dayStart(last)) / DAY) : null, rushed = (local.stars && local.stars.rushedQ) || 0;
   const att = [];
-  for (const p of behind.slice(0, 2)) { const P = tPace[p.x.id]; att.push([PD(`${p.x.name} is behind`, `「${p.x.name}」進度落後`), (P.need <= 90 ? PD(`${new Date(testDay(p.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })} · ${p.ready}% ready. About ${minWords(P.need)} a day catches up.`, `${new Date(testDay(p.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })} · 準備 ${p.ready}%。每天約 ${minWords(P.need)} 可追上。`) : PD(`${new Date(testDay(p.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })} · ${p.ready}% ready. Every session counts now; Today’s plan puts it first.`, `${new Date(testDay(p.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })} · 準備 ${p.ready}%。每次練習都重要，今日計劃以它為先。`))]); }
+  for (const p of behind.slice(0, 2)) { const P = tPace[p.x.id]; att.push([PD(`${p.x.name} is behind`, `「${p.x.name}」進度落後`), (P.need <= 90 ? PD(`${new Date(testDay(p.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })} · ${p.ready ? `${p.ready}% ready` : 'not started yet'}. About ${minWords(P.need)} a day catches up.`, `${new Date(testDay(p.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })} · 準備 ${p.ready}%。每天約 ${minWords(P.need)} 可追上。`) : PD(`${new Date(testDay(p.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })} · ${p.ready ? `${p.ready}% ready` : 'not started yet'}. Every session counts now; Today’s plan puts it first.`, `${new Date(testDay(p.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })} · 準備 ${p.ready}%。每次練習都重要，今日計劃以它為先。`))]); }
   for (const b of books.filter((x) => !x.demo)) { const m = await bookMastery(b).catch(() => null);
     // 15 Dec 2026 (Philip): after 3 practice sets under the bar, a heads-up; after 6, urgent (first in the list)
     for (const c of (m ? m.chapters : []).filter((c) => c.stuck).slice(0, 2)) att.unshift([PD(`❗ ${shortTitle(c.unit.title)}: still finding it hard`, `❗「${shortTitle(c.unit.title)}」：仍然覺得困難`),
-      PD(`After 6 practice sets, scores are around ${Math.round(100 * c.pracAcc)}%. Buddy keeps working on it with them, but please sit with them on this chapter soon, or have a word with the teacher.`, `做了 6 組練習，分數仍約 ${Math.round(100 * c.pracAcc)}%。Buddy 會繼續幫孩子，但請盡快陪孩子看一看這一章，或問問老師。`)]);
+      PD(`After 6 practice sets, scores are around ${Math.round(100 * c.pracAcc)}%. Buddy keeps working on it with them, but please sit with them on this chapter soon, or have a word with the teacher.`, `做了 6 組練習，分數仍約 ${Math.round(100 * c.pracAcc)}%。Buddy 會繼續幫孩子，但請盡快陪孩子看一看這一章，或問問老師。`), `${b.id}:${c.unit.id}`]);
     for (const c of (m ? m.chapters : []).filter((c) => c.weak && !c.stuck).slice(0, 2)) att.push([PD(`${shortTitle(c.unit.title)} is a weak spot`, `「${shortTitle(c.unit.title)}」是弱項`),
-      PD(`We noticed practice scores are around ${Math.round(100 * c.pracAcc)}%. Buddy is giving extra help on exactly what's going wrong.`, `我們留意到練習分數約 ${Math.round(100 * c.pracAcc)}%。Buddy 會針對出錯的地方額外幫忙。`)]); }
+      PD(`We noticed practice scores are around ${Math.round(100 * c.pracAcc)}%. Buddy is giving extra help on exactly what's going wrong.`, `我們留意到練習分數約 ${Math.round(100 * c.pracAcc)}%。Buddy 會針對出錯的地方額外幫忙。`), `${b.id}:${c.unit.id}`]); }
   if (quiet != null && quiet >= 3) att.push([PD(`No practice for ${quiet} days`, `${quiet} 日沒有練習`), PD('A short session today keeps the habit going.', '今天練習一會兒，保持習慣。')]);
   if (careless >= 3) att.push([PD(`${careless} careless slips this week`, `本週 ${careless} 題粗心錯`), PD('Questions they usually get right. Encourage re-reading before answering.', '平時會做對的題目。鼓勵孩子作答前再讀一次題目。')]);
-  if (mk >= 10) att.push([PD(`${mk} mistakes waiting to be fixed`, `${mk} 題錯題待改正`), PD('Fixing them within a few days is what makes them stick.', '幾天內改正，才會記得牢。')]);
+  if (mk >= (isPrimaryKid() ? 5 : 10)) { // 19 Dec 2026 (Philip): on the primary page the row opens the mistakes themselves
+    const cnt = {}; Object.entries(local.mistakes || {}).forEach(([id, m]) => { if (m && !m.done) { const k = qUnit(id).join(':'); cnt[k] = (cnt[k] || 0) + 1; } });
+    const topK = Object.entries(cnt).sort((a, z) => z[1] - a[1])[0], [tb, tu] = topK ? topK[0].split(':') : [], tU = tu && (books.find((x) => x.id === tb) || { units: [] }).units.find((x) => x.id === tu);
+    const most = tU && topK[1] >= mk / 2 ? shortTitle(tU.title).replace(/^[^·]*·\s*/, '') : '';
+    att.push(isPrimaryKid() ? [PD(`${mk} mistakes to fix`, `${mk} 題錯題要改正`), PD(`${most ? `Mostly ${most}. ` : ''}Buddy goes over them in the next sessions. Tap to see them.`, `${most ? `大多是「${most}」。` : ''}Buddy 會在之後的練習帶孩子改正。按這裏查看。`), 'all']
+      : [PD(`${mk} mistakes waiting to be fixed`, `${mk} 題錯題待改正`), PD('Fixing them within a few days is what makes them stick.', '幾天內改正，才會記得牢。')]); }
   const attCard = att.length ? `<section class="p3-card">${PH('⚠️', PD('Needs your attention', '需要你留意'))}${att.slice(0, 3).map(([t, d]) => `<div class="p3-row"><span class="p3-t"><b>${esc(t)}</b><small>${esc(d)}</small></span></div>`).join('')}</section>` : '';
   // is it working: school marks, the first entry against the latest, subject by subject
   const MK = marksList(), mk0 = MK[0], mkN = MK.length > 1 ? MK[MK.length - 1] : null;
@@ -12412,36 +12418,61 @@ async function renderParent() {
   if (PRIP) {
     const PM = (ic, t, body, right = '') => `<section class="pm-mod"><div class="pm-h"><span class="pm-ic pm-ic2" aria-hidden="true">${headIcon(ic, 32)}</span><h2>${t}</h2>${right}</div><div class="pm-b">${body}</div></section>`;
     const fixedW = Object.entries(local.mistakes || {}).filter(([, m]) => m && m.done && !m.manual && (m.doneAt || 0) >= wk).sort((x, z) => z[1].doneAt - x[1].doneAt);
-    const sum2 = !wkLog.length ? PD(`${name} hasn’t practised this week yet.`, `${name}本週仍未練習。`)
-      : [wkDays >= 4 ? PD('A great week.', '很好的一星期。') : wkDays >= 2 ? PD('A good week.', '不錯的一星期。') : '', PD(`Practised ${wkDays} day${wkDays === 1 ? '' : 's'}${fixedW.length ? ` and fixed ${fixedW.length} mistake${fixedW.length === 1 ? '' : 's'}` : ''}.`, `練習了 ${wkDays} 日${fixedW.length ? `，改正了 ${fixedW.length} 題錯題` : ''}。`),
-        behind.length ? PD(`${behind[0].x.name} is behind.`, `「${behind[0].x.name}」進度落後。`) : tests.length ? PD(`${tests[0].x.name} is on track.`, `「${tests[0].x.name}」進度理想。`) : ''].filter(Boolean).join(' ');
-    const top = `<section class="pm-card pdp-top"><p class="pdp-sum">${esc(sum2)}</p><span class="pdp-chips"><span>${PD(`${wkDays} of 7 days`, `7 日中 ${wkDays} 日`)}</span><span>${PD(`${wkLog.length} questions`, `${wkLog.length} 題`)}</span>${accW != null ? `<span>${PD(`${accW}% right first try`, `第一次答對 ${accW}%`)}</span>` : ''}</span>
-      <button class="pdp-go" id="wkShare">${PD('Send this to WhatsApp', '用 WhatsApp 傳送')}</button><span class="pdp-lks"><button class="linkbtn" id="wkCopy">${PD('Copy summary', '複製摘要')}</button><i aria-hidden="true">·</i><button class="linkbtn" id="pdReport">${PD('Full weekly report', '完整每週報告')}</button></span></section>`;
-    // Praise this: mistakes put right this week (Buddy's skill line), then chapters where a harder level first came out right
     const CD = local.canDo || {}, dayW = (t) => { const d = Math.round((t0 - dayStart(t)) / DAY); return d <= 0 ? PD('today', '今天') : d === 1 ? PD('yesterday', '昨天') : PD(`on ${new Date(t).toLocaleDateString(LOCALE(), { weekday: 'long' })}`, new Date(t).toLocaleDateString(LOCALE(), { weekday: 'long' })); };
     const tick = '<svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     const uOf = (id) => { const [bid, uid] = qUnit(id), bk = books.find((y) => y.id === bid); return bk && bk.units.find((y) => y.id === uid); };
-    const praise = fixedW.slice(0, 3).map(([id, m]) => { const u = uOf(id); return [CD[id] || (u ? PD(`A ${shortTitle(u.title)} question`, `「${shortTitle(u.title)}」的一題`) : PD('A tricky question', '一條難題')), (m.n || 1) > 1 ? PD(`Wrong ${m.n} times, now right`, `錯了 ${m.n} 次，現在答對了`) : PD(`Wrong ${dayW(m.t)}, right ${dayW(m.doneAt)}`, `${dayW(m.t)}答錯，${dayW(m.doneAt)}答對`), id]; });
     const LVN = [PD('Remember', '記憶'), PD('Understand', '理解'), PD('Apply', '應用'), PD('Analyse', '分析')], topB = {}, topW = {};
     for (const e of log) if (e.q && e.m && e.g >= e.m && (e.l || 2) >= 2) { const k = qUnit(e.q).join(':'), l = e.l || 2; if (e.t < wk) topB[k] = Math.max(topB[k] || 0, l); else topW[k] = Math.max(topW[k] || 0, l); }
-    for (const [k, l] of Object.entries(topW)) if (praise.length < 3 && l >= 3 && l > (topB[k] || 0)) { const [bid, uid] = k.split(':'), u = (books.find((y) => y.id === bid) || { units: [] }).units.find((y) => y.id === uid); if (u) praise.push([PD(`Moved up to ${LVN[l - 1]} in ${shortTitle(u.title).replace(/^[^·]*·\s*/, '')}`, `「${shortTitle(u.title).replace(/^[^·]*·\s*/, '')}」升到${LVN[l - 1]}`), PD('Harder questions now', '現在做較難的題目'), '']); }
-    const praiseC = praise.length ? PM('trophy', PD('Praise this', '值得稱讚'), `<div class="pm-card pdp-list">${praise.map(([t, s, id]) => `<div class="pdp-pr"><i aria-hidden="true">${tick}</i><span><b ${id ? `data-cando="${esc(id)}"` : ''} data-raw>${esc(t)}</b><small>${s}</small></span></div>`).join('')}</div>`, `<span class="pm-chip">${PD('this week', '本週')}</span>`) : '';
     // One way to help: the weakest chapter they've started (a stuck one first); Buddy writes the question once a week
     const wkC = subj.flatMap(({ b, m }) => m.chapters.filter((c) => c.done && c.pct < 100 && !NOT_TEACHING.test(String(c.unit.title))).map((c) => ({ b, c }))).sort((x, y) => (y.c.stuck ? 1 : 0) - (x.c.stuck ? 1 : 0) || x.c.pct - y.c.pct)[0];
     const hkey = wkC ? `${dayStart(wk)}|${wkC.b.id}:${wkC.c.unit.id}` : '', HT = local.helpTip && local.helpTip.k === hkey ? local.helpTip : null;
     const helpC = !wkC ? '' : PM('hw', PD('One way to help', '可以怎樣幫忙'), `<div class="pm-card pdp-help"><p data-raw id="pdpAsk"><b>${PD('At dinner, ask:', '吃飯時問：')}</b> ${HT ? `“${esc(HT.ask)}”` : esc(PD(`“Can you explain ${shortTitle(wkC.c.unit.title).replace(/^[^·]*·\s*/, '')} to me in your own words?”`, `「可以用你自己的話向我解釋${shortTitle(wkC.c.unit.title).replace(/^[^·]*·\s*/, '')}嗎？」`))}</p><small data-raw id="pdpWhy">${HT && HT.why ? esc(HT.why) : esc(PD(`This is ${name}’s weakest chapter right now. Explaining it out loud helps it stick.`, `這是${name}現在最弱的一章。說出來會記得更牢。`))}</small></div>`);
-    // Subjects: one bar per chapter (grey not started, then red / amber / green) and the weakest one started
-    const subjC = PM('mastery', PD('Subjects', '科目'), `<div class="pm-card pdp-list">${subj.filter(({ b }) => !b.demo).map(({ b, m }) => { const chs = m.chapters.filter((c) => !NOT_TEACHING.test(String(c.unit.title))), w = chs.filter((c) => c.done && c.pct < 100).sort((x, y) => x.pct - y.pct)[0], st = chs.some((c) => c.done || (c.setsN || 0) > 0);
-      const tp = tests.find((p) => p.book && p.book.id === b.id), P = tp && tPace[tp.x.id], tW = tp ? (P && P.total && P.need > P.per ? PD(`behind for ${tp.x.name}`, `「${tp.x.name}」落後`) : PD(`on track for ${new Date(testDay(tp.x)).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' })}`, `${new Date(testDay(tp.x)).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' })} 測驗進度理想`)) : '';
-      return `<button class="pdp-sub" data-pdbook="${esc(b.id)}"><span class="pdp-sh"><b data-raw>${esc(String(subj_(b.subject) || b.title).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths'))}</b><small>${tW || (st ? PD(`${Math.round(m.pct || 0)}% mastered`, `已掌握 ${Math.round(m.pct || 0)}%`) : PD('not started', '未開始'))}</small></span><span class="pdp-bars">${chs.map((c) => `<i style="${c.done || (c.setsN || 0) > 0 ? `background:${ragColour(c.pct)}` : ''}" title="${esc(shortTitle(c.unit.title))}"></i>`).join('')}</span>${w ? `<small data-raw>${PD('Weakest', '最弱')}: ${esc(shortTitle(w.unit.title))} (${w.pct}%)</small>` : ''}</button>`; }).join('')}</div>`, `<span class="pm-chip">${PD('a bar per chapter', '每條代表一章')}</span>`);
-    const testC = tests.length ? PM('coming', PD('Tests coming up', '快將來臨的測驗'), `<div class="pm-card pdp-list">${tests.map((p) => { const P = tPace[p.x.id], bh = P && P.total && P.need > P.per, nw = p.ready == null || p.ready === 0;
-      return `<div class="pdp-tr"><span><b data-raw>${esc(p.x.name)}</b><small>${new Date(testDay(p.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })} · ${leftText(p.left)}</small></span><em class="pdp-pill ${bh ? 'r' : nw ? 'n' : 'g'}">${bh ? PD('Behind', '落後') : nw ? PD('Not started', '未開始') : PD('On track', '進度理想')}</em></div>`; }).join('')}</div>`) : '';
-    const d7 = dMin.slice(-7), dl = (i) => new Date(t0 - (6 - i) * DAY).toLocaleDateString(LOCALE(), { weekday: 'narrow' });
-    const habC = PM('week', PD('Habits', '習慣'), `<div class="pm-card"><span class="pdp-hab">${d7.map((m, i) => `<span><small>${dl(i)}</small><i class="${m >= 20 ? 'a' : m > 0 ? 'b' : ''}" title="${m} min"></i></span>`).join('')}</span><span class="pdp-key"><span><i class="a"></i>${PD('20 min or more', '20 分鐘或以上')}</span><span><i class="b"></i>${PD('a little', '少量')}</span></span></div>`, topH ? `<span class="pm-chip">${PD(`usually ${hLab(topH[0])}–${hLab((+topH[0] + 1) % 24)}`, `通常 ${hLab(topH[0])}–${hLab((+topH[0] + 1) % 24)}`)}</span>` : '');
-    const moreC = `<details class="pdp-more"><summary><b>${PD('Settings, school marks and parent link', '設定、學校成績及家長連結')}</b><span aria-hidden="true">›</span></summary><div class="pdp-mb">${workCard}${linkCard}${setCard}</div></details>`;
-    const attC = att.length ? PM('mistakes', PD('Needs your attention', '需要你留意'), `<div class="pm-card pdp-list">${att.slice(0, 3).map(([t, d]) => `<div class="pdp-at"><b>${esc(String(t).replace(/^❗\s*/, ''))}</b><small>${esc(d)}</small></div>`).join('')}</div>`) : '';
-    priBody = `<div class="pdp">${top}${attC}${praiseC}${helpC}${subjC}${testC}${habC}${moreC}</div>`;
-    setTimeout(() => { fillCanDo(fixedW.slice(0, 3).map(([id]) => id));
+    // 19 Dec 2026 (Philip): the primary parent page, redone so the numbers agree. Chapters show a stage (practising,
+    // needs work, strong, mastered) instead of a red 0%; each subject says whether it's getting stronger (first-try right,
+    // this week against last); school marks come second; minutes per day; mistakes open to the real questions.
+    const chN = (t) => shortTitle(t).replace(/^[^·]*·\s*/, ''), bkOf = (e) => String(e.q).split(':')[0];
+    const sName = (b) => String(subj_(b.subject) || b.title).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths');
+    const stageOf = (c) => (!(c.done || (c.setsN || 0) > 0) ? '' : c.pct >= 100 ? 's4' : c.stuck || c.weak ? 's2' : c.pct >= 70 ? 's3' : 's1');
+    const trendOf = (b) => { const W = wkLog.filter((e) => bkOf(e) === b.id), Pv = prevLog.filter((e) => bkOf(e) === b.id), older = log.filter((e) => e.q && e.t < wk && bkOf(e) === b.id).length;
+      if (!W.length) return older ? ['n', PD('Not practised this week', '本週未有練習')] : ['n', PD('Not started', '未開始')];
+      if (older < 5) return ['n', PD('Just started', '剛開始')];
+      const a = firstTry(W), pv = firstTry(Pv); if (a == null || pv == null || Pv.length < 5 || W.length < 5) return ['s', PD('Holding steady', '保持穩定')];
+      return a - pv >= 5 ? ['u', PD('Getting stronger ▲', '進步中 ▲')] : a - pv <= -8 ? ['d', PD('Finding it harder', '覺得較難')] : ['s', PD('Holding steady', '保持穩定')]; };
+    const SB = subj.filter(({ b }) => !b.demo).map(({ b, m }) => ({ b, m, tr: trendOf(b), chs: m.chapters.filter((c) => !NOT_TEACHING.test(String(c.unit.title))) }));
+    const upS = SB.find((x) => x.tr[0] === 'u'), lead = wkDays >= 4 ? PD('A strong week.', '很好的一星期。') : wkDays >= 2 ? PD('A good week.', '不錯的一星期。') : wkDays === 1 ? PD('A short week.', '練習較少的一星期。') : '';
+    const sum2 = !wkLog.length ? PD(`${name} hasn’t practised this week yet.`, `${name}本週仍未練習。`)
+      : [lead, upS ? PD(`Getting stronger in ${sName(upS.b)} ▲`, `${sName(upS.b)}進步中 ▲`) : PD(`Practised ${wkDays} day${wkDays === 1 ? '' : 's'}${fixedW.length ? ` and fixed ${fixedW.length} mistake${fixedW.length === 1 ? '' : 's'}` : ''}.`, `練習了 ${wkDays} 日${fixedW.length ? `，改正了 ${fixedW.length} 題錯題` : ''}。`)].filter(Boolean).join(' ');
+    const top = `<section class="pm-card pdp-top"><p class="pdp-sum">${esc(sum2)}</p><span class="pdp-chips"><span>${PD(`${wkDays} of 7 days`, `7 日中 ${wkDays} 日`)}</span>${minW ? `<span>${hm(minW)}</span>` : ''}<span>${PD(`${wkLog.length} questions`, `${wkLog.length} 題`)}</span>${accW != null ? `<span>${PD(`${accW}% right first try`, `第一次答對 ${accW}%`)}</span>` : ''}</span></section>`;
+    // Is it working: school marks, before → now, second on the page (the proof a paying parent looks for)
+    const mkSince = mk0 && /^\d{4}-\d{2}$/.test(mk0.when || '') ? new Date(mk0.when + '-01T00:00:00').toLocaleDateString(LOCALE(), { month: 'long', year: 'numeric' }) : '';
+    const mkTiles = mk0 ? MARK_SUBJ().filter(([k]) => mk0.s && mk0.s[k] != null).map(([k, z, e]) => { const a0 = mk0.s[k], a1 = mkN && mkN.s && mkN.s[k] != null ? mkN.s[k] : null, d = a1 == null ? null : a1 - a0;
+      return `<span class="pdp-mk ${d > 0 ? 'u' : d < 0 ? 'd' : ''}"><b>${LANG === 'zh' ? z : e}</b><span>${a1 != null ? `${a0} → ${a1}` : a0}</span><small>${d == null ? PD('add next', '待輸入') : d > 0 ? `▲ ${d}` : d < 0 ? `▼ ${-d}` : PD('same', '相同')}</small></span>`; }).join('') : '';
+    const workC = mk0 ? PM('results', PD('Is it working?', '有沒有成效？'), `<div class="pm-card"><small class="pdp-mks">${mkSince ? PD(`School marks since starting PrepBuddy in ${mkSince}`, `開始使用 PrepBuddy（${mkSince}）以來的學校成績`) : PD('School marks before and now', '之前和現在的學校成績')}</small><span class="pdp-mkg">${mkTiles}</span><button class="p3-add" id="pdMarks">＋ ${mkN ? PD('Add new results', '加入新成績') : PD('Add the next results', '加入下一次成績')}</button></div>`) : '';
+    const attC = att.length ? PM('mistakes', PD('Needs you this week', '本週需要你'), `<div class="pm-card pdp-list">${att.slice(0, 3).map(([t, d, k]) => k ? `<button class="pdp-at pdp-atb" data-pdmk="${esc(k)}"><span><b>${esc(String(t).replace(/^❗\s*/, ''))}</b><small>${esc(d)}</small></span><i aria-hidden="true">›</i></button>` : `<div class="pdp-at"><span><b>${esc(String(t).replace(/^❗\s*/, ''))}</b><small>${esc(d)}</small></span></div>`).join('')}</div>`) : '';
+    const subjC = PM('mastery', PD('Subjects', '科目'), `<div class="pm-card pdp-list">${SB.map(({ b, tr, chs }) => { const st = chs.map(stageOf), strong = st.filter((x) => x === 's3' || x === 's4').length, nw = chs.find((c) => stageOf(c) === 's2'), pr = st.filter((x) => x === 's1').length;
+      const line = [strong ? PD(`${strong} chapter${strong === 1 ? '' : 's'} strong`, `${strong} 章已穩固`) : '', nw ? PD(`${chN(nw.unit.title)} needs work`, `「${chN(nw.unit.title)}」要加強`) : pr ? PD(`practising ${pr} chapter${pr === 1 ? '' : 's'}`, `正在練習 ${pr} 章`) : ''].filter(Boolean).join(' · ');
+      return `<button class="pdp-sub" data-pdbook="${esc(b.id)}"><span class="pdp-sh"><b data-raw>${esc(sName(b))}</b><em class="pdp-tr-${tr[0]}">${tr[1]}</em></span><span class="pdp-bars">${chs.map((c) => `<i class="${stageOf(c)}" title="${esc(shortTitle(c.unit.title))}"></i>`).join('')}</span><small data-raw>${esc(line ? line.charAt(0).toUpperCase() + line.slice(1) : PD('Not started yet', '仍未開始'))}</small></button>`; }).join('')}
+      <span class="pdp-key pdp-key2"><span><i class="s1"></i>${PD('practising', '練習中')}</span><span><i class="s2"></i>${PD('needs work', '要加強')}</span><span><i class="s3"></i>${PD('strong', '穩固')}</span><span><i class="s4"></i>${PD('mastered', '已掌握')}</span><span><i></i>${PD('not yet', '未開始')}</span></span></div>`);
+    // Time this week: minutes a day against the daily study time the parent set
+    const d7 = dMin.slice(-7), aim = dayMins(), mx = Math.max(aim * 1.4, ...d7), dl = (i) => new Date(t0 - (6 - i) * DAY).toLocaleDateString(LOCALE(), { weekday: 'narrow' });
+    const timeC = PM('week', PD('Time this week', '本週時間'), `<div class="pm-card"><small class="pdp-mks">${topH ? PD(`Usually ${hLab(topH[0])}–${hLab((+topH[0] + 1) % 24)} · `, `通常 ${hLab(topH[0])}–${hLab((+topH[0] + 1) % 24)} · `) : ''}${PD(`aim ${aim} min a day`, `目標每日 ${aim} 分鐘`)}</small><span class="pdp-wk">${d7.map((m, i) => `<span><i class="${m >= aim ? 'a' : m > 0 ? 'b' : ''}" style="height:${m ? Math.max(8, Math.round(64 * m / mx)) : 4}px"></i><b>${m || '–'}</b><small>${dl(i)}</small></span>`).join('')}</span></div>`, minW ? `<span class="pm-chip">${hm(minW)}</span>` : '');
+    // Praise this: mistakes put right this week, one line per chapter (Buddy's skill line when it has one)
+    const byU = new Map(); for (const [id, m] of fixedW) { const k = qUnit(id).join(':'); if (!byU.has(k)) byU.set(k, []); byU.get(k).push([id, m]); }
+    const praise = [...byU.values()].slice(0, 3).map((L) => { const [id, m] = L[0], u = uOf(id), cn = u ? chN(u.title) : '';
+      return [CD[id] || (cn ? (L.length > 1 ? PD(`Put right ${L.length} ${cn} mistakes`, `改正了 ${L.length} 題「${cn}」錯題`) : PD(`Put right a ${cn} question`, `改正了一題「${cn}」`)) : PD('Put right a tricky question', '改正了一條難題')),
+        L.length > 1 ? PD(`Wrong at first, right ${dayW(Math.max(...L.map((x) => x[1].doneAt || 0)))}`, `起初答錯，${dayW(Math.max(...L.map((x) => x[1].doneAt || 0)))}答對`) : (m.n || 1) > 1 ? PD(`Wrong ${m.n} times, now right`, `錯了 ${m.n} 次，現在答對了`) : PD(`Wrong ${dayW(m.t)}, right ${dayW(m.doneAt)}`, `${dayW(m.t)}答錯，${dayW(m.doneAt)}答對`), id]; });
+    for (const [k, l] of Object.entries(topW)) if (praise.length < 3 && l >= 3 && l > (topB[k] || 0)) { const [bid, uid] = k.split(':'), u = (books.find((y) => y.id === bid) || { units: [] }).units.find((y) => y.id === uid); if (u) praise.push([PD(`Moved up to ${LVN[l - 1]} in ${chN(u.title)}`, `「${chN(u.title)}」升到${LVN[l - 1]}`), PD('Harder questions now', '現在做較難的題目'), '']); }
+    if (praise.length < 3 && wkDays >= 5) { const prevD = [1, 2, 3].map((w) => new Set(log.filter((e) => e.q && e.t >= wk - w * 7 * DAY && e.t < wk - (w - 1) * 7 * DAY).map((e) => new Date(e.t).toDateString())).size), had = prevD.some((x) => x > 0);
+      praise.push([PD(`Practised ${wkDays} of 7 days`, `7 日中練習了 ${wkDays} 日`), had && wkDays > Math.max(...prevD) ? PD('The best week so far', '到目前最好的一星期') : PD('Keeping a great habit', '保持很好的習慣'), '']); }
+    const praiseC = praise.length ? PM('trophy', PD('Praise this', '值得稱讚'), `<div class="pm-card pdp-list">${praise.map(([t, s, id]) => `<div class="pdp-pr"><i aria-hidden="true">${tick}</i><span><b ${id ? `data-cando="${esc(id)}"` : ''} data-raw>${esc(t)}</b><small>${s}</small></span></div>`).join('')}</div>`, `<span class="pm-chip">${PD('this week', '本週')}</span>`) : '';
+    // Tests: a date, how ready in words with a bar, and how to catch up when behind
+    const rdW = (r) => (r == null || r <= 0 ? PD('Not started', '未開始') : r < 25 ? PD('Just started', '剛開始') : r < 50 ? PD('Getting there', '漸入佳境') : r < 75 ? PD('Over half-way ready', '準備了一半以上') : r < 90 ? PD('Nearly ready', '差不多準備好') : PD('Ready', '準備好了'));
+    const testC = tests.length ? PM('coming', PD('Tests coming up', '快將來臨的測驗'), `<div class="pm-card pdp-list">${tests.map((p) => { const P = tPace[p.x.id], bh = P && P.total && P.need > P.per, D = new Date(testDay(p.x));
+      return `<div class="pdp-tst"><span class="pdp-cal"><b>${D.toLocaleDateString(LOCALE(), { weekday: 'short' })}</b><span>${D.getDate()}</span></span><span class="pdp-tb"><b data-raw>${esc(p.x.name)}</b><span class="pdp-prog"><i class="${bh ? 'r' : ''}" style="width:${Math.max(0, Math.min(100, p.ready || 0))}%"></i></span><small>${rdW(p.ready)} · ${leftText(p.left)}${bh ? ` · ${PD('behind', '落後')}` : ''}</small>${bh && P.need <= 90 ? `<small>${PD(`About ${minWords(P.need)} a day catches up. Buddy’s plan puts it first.`, `每天約 ${minWords(P.need)} 可追上，Buddy 的計劃會以它為先。`)}</small>` : ''}</span></div>`; }).join('')}</div>`) : '';
+    const btns = `<div class="pdp-btns"><button class="pdp-go" id="wkShare">${PD('Send this week to WhatsApp', '用 WhatsApp 傳送本週')}</button><button class="pdp-go ghost" id="pdOwn">📱 ${PD('Get this page on your own phone', '在你自己的手機看這頁')}</button><span class="pdp-minis"><button id="wkCopy">${PD('Copy summary', '複製摘要')}</button><button id="pdReport">${PD('Full weekly report', '完整每週報告')}</button></span></div>`;
+    const moreC = `<details class="pdp-more"><summary><b>${mk0 ? PD('Settings and parent link', '設定及家長連結') : PD('Settings, school marks and parent link', '設定、學校成績及家長連結')}</b><span aria-hidden="true">›</span></summary><div class="pdp-mb">${mk0 ? '' : workCard}${linkCard}${setCard}</div></details>`;
+    priBody = `<div class="pdp">${top}${workC}${attC}${subjC}${timeC}${praiseC}${helpC}${testC}${btns}${moreC}</div>`;
+    setTimeout(() => { fillCanDo(praise.map((x) => x[2]).filter(Boolean));
       if (wkC && !HT && navigator.onLine && !renderParent.tipBusy) { renderParent.tipBusy = true; (async () => { try {
         const ids = Object.entries(local.mistakes || {}).filter(([id]) => qUnit(id).join(':') === `${wkC.b.id}:${wkC.c.unit.id}`).sort((x, z) => z[1].t - x[1].t).slice(0, 4), qs = await getQs(wkC.b.id, wkC.c.unit.id);
         const r = await api('helptip', { subject: wkC.b.subject || wkC.b.title, chapter: shortTitle(wkC.c.unit.title), child: (local.name || '').trim(), lang: LANG, mistakes: ids.map(([id, m]) => { const q = qs.find((x) => x.id === id); return q ? { q: q.stem || '', said: m.ansText || '', answer: choiceType(q) ? (q.options || [])['ABCD'.indexOf(q.correct_option)] || '' : '' } : null; }).filter(Boolean) });
@@ -12466,6 +12497,8 @@ async function renderParent() {
   { const b = document.getElementById('pdData'); if (b) b.onclick = () => go({ name: 'settings', sec: 'privacy' }); }
   { const b = document.getElementById('pdMarks'); if (b) b.onclick = async () => { await marksScreen(); go({ name: 'parent' }); }; }
   $app.querySelectorAll('[data-pdbook]').forEach((b) => (b.onclick = () => go({ name: 'book', bookId: b.dataset.pdbook })));
+  $app.querySelectorAll('[data-pdmk]').forEach((b) => (b.onclick = () => go({ name: 'parent', mk: b.dataset.pdmk })));
+  { const b = document.getElementById('pdOwn'); if (b) b.onclick = () => { const d = $app.querySelector('.pdp-more'), l = $app.querySelector('.pd-link'); if (d) d.open = true; if (l) l.scrollIntoView({ behavior: 'smooth', block: 'start' }); const g = document.getElementById('plGet'); if (g && !g.disabled) g.click(); }; }
   devPCwire();
   { const getL = async (fresh, b) => { if (b) b.disabled = true;
       try { const r = await pilotPost({ step: 'link', code: local.code, device: local.device, fresh: !!fresh }); local.parentUrl = r.url; saveLocal(); pilotSync(true); toast(fresh ? PD('New link made. The old one no longer works.', '已製作新連結，舊連結已失效。') : PD('Your link is ready', '連結已準備好')); renderParent(); }
@@ -12476,6 +12509,37 @@ async function renderParent() {
     if (g('plCopy')) g('plCopy').onclick = async () => { try { await navigator.clipboard.writeText(url()); toast(PD('Link copied', '已複製連結')); } catch (e) { toast(PD('Couldn’t copy', '無法複製')); } };
     if (g('plWa')) g('plWa').onclick = () => window.open('https://wa.me/?text=' + encodeURIComponent(PD(`${name}’s PrepBuddy report: `, `${name}的 PrepBuddy 報告：`) + url()), '_blank');
     if (g('plNew')) g('plNew').onclick = async () => { if (!(await pdPin())) return; if (!(await confirmLeave({ title: PD('Make a new link?', '製作新連結？'), body: PD('Anyone with the old link won’t be able to open it any more.', '持有舊連結的人將無法再打開。'), stay: PD('Cancel', '取消'), leave: PD('Make new link', '製作新連結'), yes: true }))) return; getL(true, g('plNew')); }; }
+  window.scrollTo(0, 0);
+}
+
+// 19 Dec 2026 (Philip): a parent taps "mistakes to fix" (or a weak chapter) and sees the real questions: what their
+// child answered, the right answer, and whether it's been put right since. Read only; nothing here changes progress.
+async function renderParentMk(key) {
+  const PD = (en, zh) => (LANG === 'zh' ? zh : en), books = await getBooks(), wk = Date.now() - 7 * DAY, t0 = dayStart();
+  const dayW = (t) => { const d = Math.round((t0 - dayStart(t)) / DAY); return d <= 0 ? PD('today', '今天') : d === 1 ? PD('yesterday', '昨天') : new Date(t).toLocaleDateString(LOCALE(), { weekday: 'long' }); };
+  const L = Object.entries(local.mistakes || {}).filter(([id, m]) => m && !m.manual && (key === 'all' || qUnit(id).join(':') === key) && (!m.done || (m.doneAt || 0) >= Date.now() - 14 * DAY))
+    .sort((a, z) => (a[1].done ? 1 : 0) - (z[1].done ? 1 : 0) || z[1].t - a[1].t).slice(0, 40);
+  const qsOf = {}, items = [];
+  for (const [id, m] of L) { const [b, u] = qUnit(id), k = `${b}:${u}`; if (!qsOf[k]) qsOf[k] = await getQs(b, u).catch(() => []); const q = mkQ(qsOf[k].find((x) => x.id === id), m); if (q) items.push({ id, m, q, b, u }); }
+  const unitOf = (b, u) => ((books.find((x) => x.id === b) || { units: [] }).units.find((x) => x.id === u));
+  const [kb, ku] = key === 'all' ? [] : key.split(':'), kU = ku && unitOf(kb, ku), kB = kb && books.find((x) => x.id === kb);
+  const title = kU ? `${kB && kB.subject ? subjectName(kB.subject, LANG).replace(/^Mathematics$/i, 'Maths') + ' · ' : ''}${shortTitle(kU.title).replace(/^[^·]*·\s*/, '')}` : PD('Mistakes', '錯題');
+  const open = items.filter((x) => !x.m.done).length, fixed = items.filter((x) => x.m.done && (x.m.doneAt || 0) >= wk).length;
+  const rightOf = (q) => (choiceType(q) ? (q.options || [])['ABCD'.indexOf(q.correct_option)] || '' : q.answer ? String(q.answer) : (q.parts || []).map((p) => String((p.mark_scheme || [])[0] || '').replace(/^answer:\s*/i, '')).filter(Boolean).join(' · '));
+  const saidOf = (m) => m.ansText || (Array.isArray(m.ans) ? m.ans.filter(Boolean).join(' · ') : '');
+  const cut = (t, n) => { t = String(t || '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; };
+  const card = ({ m, q, b, u }) => { const said = cut(saidOf(m), 160), right = cut(rightOf(q), 160), ex = cut(q.explanation, 220), U = key === 'all' ? unitOf(b, u) : null;
+    return `<section class="pm-card pdk-c"><span class="pdk-h"><small>${new Date(m.t).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })}${U ? ' · ' + esc(shortTitle(U.title).replace(/^[^·]*·\s*/, '')) : ''}</small>${m.done ? `<em class="ok">✓ ${PD(`Fixed ${dayW(m.doneAt)}`, `${dayW(m.doneAt)}已改正`)}</em>` : `<em>${PD('Not fixed yet', '仍未改正')}</em>`}</span>
+      <p class="pdk-q" data-raw>${esc(cut(q.stem || (q.parts && q.parts[0] && q.parts[0].q) || '', 420))}</p>
+      ${m.done ? (said ? `<span class="pdk-was">${PD(`First answered: ${esc(said)} · then right ✓`, `第一次答：${esc(said)} · 之後答對 ✓`)}</span>` : '')
+        : `${said ? `<span class="pdk-said"><b>${PD(`${esc((local.name || '').trim() || 'They')} answered:`, `${esc((local.name || '').trim() || '孩子')}答：`)}</b> ${esc(said)}</span>` : ''}${right ? `<span class="pdk-right"><b>${PD('Right answer:', '正確答案：')}</b> ${esc(right)}${ex ? `<small>${esc(ex)}</small>` : ''}</span>` : ''}`}${m.careless && !m.done ? `<small class="pdk-car">${PD('Probably a slip: questions like this are usually right.', '可能是粗心：這類題目通常會做對。')}</small>` : ''}</section>`; };
+  const carel = items.filter((x) => !x.m.done && x.m.careless).length;
+  $app.innerHTML = `${backTop({ name: 'parent' }, 'Parent')}
+  <main class="pad stack g14 parentpage pd2" data-view="parent-mk" data-raw style="flex:1"><div class="pdp">
+    <div class="pd2-top"><h1 class="pagetitle" style="margin:0" data-raw>${esc(title)}</h1><span class="muted">${PD(`${open} to fix · ${fixed} fixed this week`, `${open} 題待改正 · 本週改正了 ${fixed} 題`)}</span></div>
+    ${items.length ? items.map(card).join('') : `<section class="pm-card"><p class="pdp-sum">${PD('No mistakes here right now.', '這裏暫時沒有錯題。')}</p></section>`}
+    ${carel >= 2 ? `<section class="pm-card pdp-help"><p><b>💡 ${PD('What this tells you', '這說明了甚麼')}</b></p><small>${PD(`${carel} of these look like slips: questions ${esc((local.name || '').trim() || 'your child')} usually gets right. Reading the question twice before answering helps.`, `其中 ${carel} 題像是粗心：平時通常會做對。作答前把題目讀兩次會有幫助。`)}</small></section>` : ''}
+  </div></main>`;
   window.scrollTo(0, 0);
 }
 
@@ -15780,6 +15844,7 @@ function barBud(pct) {
   return `<span class="tc12-bud bb-t${t}" style="--p:${p}" aria-hidden="true">${buddySVG(face, 26)}${fx}</span>`;
 }
 if (DEV) window.__pbBarBud = (p) => barBud(p);
+if (DEV) window.__pbBooks = async () => (await store.get('books', [])).map((b) => ({ id: b.id, library: b.library, subject: b.subject, units: (b.units || []).map((u) => ({ id: u.id, title: u.title })) }));
 
 const wkDay = (t) => new Date(t).toLocaleDateString(LOCALE(), { weekday: 'long' });
 
