@@ -49,84 +49,86 @@
  "u1": {
   "skills": [
    {
-    "id": "gdih1",
-    "name": "Airbag level and lapse event",
-    "detail": "Explain what an airbag (knock-in) feature is and decide whether a lapse event has occurred by checking whether the closing price on any observation day is at or below the airbag level.",
+    "id": "6x051",
+    "name": "Read the airbag payoff",
+    "detail": "Work out the payoff of a Bull ELI at maturity by comparing the final price with the strike price, and state the cash received or the paper loss.",
+    "level": 3
+   },
+   {
+    "id": "6x052",
+    "name": "Define the airbag feature",
+    "detail": "Explain what an airbag (knock-in) feature is and why it is a precondition for the issuer's put option to become exercisable.",
+    "level": 1
+   },
+   {
+    "id": "6x053",
+    "name": "Calculate airbag level",
+    "detail": "Work out the airbag level as a percentage of the initial spot price and convert it to a dollar figure.",
+    "level": 3
+   },
+   {
+    "id": "6x054",
+    "name": "Identify airbag lapse",
+    "detail": "Decide whether an airbag lapse event has occurred by checking whether any closing price in the observation period is at or below the airbag level.",
     "level": 2
    },
    {
-    "id": "gdih2",
-    "name": "Airbag level as a percentage",
-    "detail": "Work out the airbag level in dollars as a percentage of the initial spot price.",
-    "level": 3
-   },
-   {
-    "id": "gdih3",
-    "name": "Three payoff scenarios",
-    "detail": "Classify a final price as at or above the strike, or below the strike with or without an airbag lapse, and name the matching scenario.",
-    "level": 2
-   },
-   {
-    "id": "gdih4",
-    "name": "Payoff when final price is high",
-    "detail": "Work out the cash received when the final price is at or above the strike, using the nominal amount and the number of shares, and find the gain or loss against the original investment.",
-    "level": 3
-   },
-   {
-    "id": "gdih5",
-    "name": "Payoff when airbag lapses",
-    "detail": "Work out the market value of the shares received under physical delivery when the airbag has lapsed and the final price is below the strike, and find the paper loss against the original investment.",
-    "level": 3
-   },
-   {
-    "id": "gdih6",
-    "name": "Read a payoff graph",
-    "detail": "Read a payoff graph against the final price and identify the maximum gain, the airbag level and the loss region for the product.",
+    "id": "6x055",
+    "name": "Sort the three scenarios",
+    "detail": "Classify a given final price and lapse outcome into Scenario 1, 2 or 3, and predict whether the investor receives the nominal amount or physical shares.",
     "level": 4
+   },
+   {
+    "id": "6x056",
+    "name": "Work out paper loss",
+    "detail": "Calculate the paper loss on delivered shares by subtracting the market value of the shares from the original investment.",
+    "level": 3
    }
   ],
-  "at": 1797644234976
+  "pending": true,
+  "at": 1797644466608
  },
  "u2": {
   "skills": [
    {
-    "id": "1w9f1",
-    "name": "Daily accrual meaning",
-    "detail": "Explain what a daily accrual feature means: a potential distribution is decided by how many exchange business days the reference stock closes at or above its coupon accrual price.",
+    "id": "6gps1",
+    "name": "Daily accrual idea",
+    "detail": "Explain what a daily accrual feature means: the distribution depends on how many exchange business days the reference stock closes at or above its coupon accrual price.",
     "level": 2
    },
    {
-    "id": "1w9f2",
+    "id": "6gps2",
     "name": "Coupon accrual price",
     "detail": "Work out the coupon accrual price as a set percentage of the initial spot price, and decide whether a given closing price counts as accruing.",
     "level": 3
    },
    {
-    "id": "1w9f3",
-    "name": "Worst-performing stock in a basket",
-    "detail": "Identify which linked stock is the reference stock (the worst performer) on a given day, and test its closing price against its own coupon accrual price.",
+    "id": "6gps3",
+    "name": "Reference stock in a basket",
+    "detail": "Identify which linked stock is the reference stock (the worst-performing one) on a given day and check its closing price against its own accrual price.",
     "level": 3
    },
    {
-    "id": "1w9f4",
-    "name": "Accrued days and potential distribution",
-    "detail": "Calculate the potential distribution as nominal amount × coupon rate × accrued days ÷ total number of days, and state the range when accrued days are between 0 and the total.",
+    "id": "6gps4",
+    "name": "Potential distribution amount",
+    "detail": "Calculate the potential distribution as nominal amount × coupon rate × accrued days ÷ total number of days, and state the range when accrued days are partly met.",
     "level": 3
    },
    {
-    "id": "1w9f5",
-    "name": "Final payout at maturity",
-    "detail": "Work out the cash or share outcome at the final valuation date, comparing the final price with the strike price and deciding between cash settlement and physical delivery of shares.",
+    "id": "6gps5",
+    "name": "Settlement when price is below strike",
+    "detail": "Decide how a bull ELI settles at final valuation: nominal cash if the final price is at or above the strike, otherwise physical delivery of shares, and work out the paper loss.",
     "level": 3
    },
    {
-    "id": "1w9f6",
+    "id": "6gps6",
     "name": "Payoff graph reading",
-    "detail": "Read or interpret a payoff diagram for a bull ELI with daily accrual, matching each accrued-days scenario to its potential distribution and profit or loss.",
+    "detail": "Read or sketch the payoff of a daily accrual bull ELI against the final stock price, showing the coupon-only and the loss zones and how the coupon varies with accrued days.",
     "level": 4
    }
   ],
-  "at": 1797644301907
+  "pending": true,
+  "at": 1797644466608
  },
  "u3": {
   "skills": [
@@ -172,42 +174,43 @@
  "u0": {
   "skills": [
    {
-    "id": "6cpb1",
+    "id": "zgqr1",
     "name": "Key dates of an ELI",
-    "detail": "Put the key dates of an equity-linked investment in order (offer period, trade date, issue date, final valuation date, maturity date) and say what happens on each.",
+    "detail": "Put the key dates of an equity-linked investment (offer period, trade date, issue date, final valuation date, maturity date) in order and say what happens on each.",
     "level": 1
    },
    {
-    "id": "6cpb2",
-    "name": "Reading ELI terms",
-    "detail": "Explain what the reference asset, strike price and initial spot price mean for an equity-linked investment.",
+    "id": "zgqr2",
+    "name": "Reference assets and structure",
+    "detail": "Explain what an equity-linked investment is, and identify its reference assets (single shares, ETF units or equity indices) and any special features that change its gain or loss.",
     "level": 2
    },
    {
-    "id": "6cpb3",
+    "id": "zgqr3",
     "name": "Bull ELI payoff on one stock",
-    "detail": "Work out the cash or share outcome of a bull ELI on a single stock by comparing the final price with the strike price, and find the gain or paper loss.",
+    "detail": "Work out what you receive at maturity on a bull ELI linked to one stock, by comparing the final price with the strike price and calculating the cash gain or the physical-delivery value and paper loss.",
     "level": 3
    },
    {
-    "id": "6cpb4",
-    "name": "Maximum gain and nominal settlement",
-    "detail": "Work out what you receive at maturity when the final price is at or above the strike, including the coupon, and find the maximum gain as nominal minus purchase price.",
+    "id": "zgqr4",
+    "name": "Strike price and shares received",
+    "detail": "Work out the strike price from the initial spot price and the number of shares you would receive on physical delivery, then find the paper loss at a given final price.",
     "level": 3
    },
    {
-    "id": "6cpb5",
-    "name": "Basket ELI worst performer",
-    "detail": "Calculate each stock's performance as a percentage of its initial spot price, identify the worst-performing stock, and work out the shares delivered and the paper loss.",
+    "id": "zgqr5",
+    "name": "Bull basket ELI worst performer",
+    "detail": "Calculate each stock's performance as a percentage of its initial spot price, identify the worst-performing stock in a basket, and work out the shares delivered and the paper loss from it.",
     "level": 3
    },
    {
-    "id": "6cpb6",
-    "name": "Risks of holding ELIs",
-    "detail": "Explain why an ELI can lose money, including the risk of physical delivery and the market risk between the final valuation date and receiving the shares.",
+    "id": "zgqr6",
+    "name": "Risks and capped gains of ELIs",
+    "detail": "Analyse the risks of an ELI, including the capped maximum gain, the possibility of loss below the original investment, and market exposure between final valuation and physical delivery.",
     "level": 4
    }
   ],
-  "at": 1797644301907
+  "pending": true,
+  "at": 1797644466608
  }
 }
