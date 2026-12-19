@@ -201,14 +201,21 @@ async function jobChapter(job, book, unit, have, rounds = 1, mix = null, skills 
       return qs; } finally { add(u); } };
     const existing = have.map(gist).slice(-200);
     // one round: write (if all at once fails, two halves), then check the round in one batch
+    // 19 Dec 2026: a round is written in small parallel pieces (3 questions each), and a failed piece is tried once more
+    // only if there's time left: one big reply for 6-8 long questions (tables, price paths) could outlast the server's
+    // 5-minute limit, which left the chapter stuck on "writing" with nothing kept.
+    const t0 = Date.now(), PIECE = 3;
+    const piece = async (its) => {
+      try { return await write(its); } catch (e) { errs.push(String(e.message).slice(0, 200)); }
+      if (Date.now() - t0 > 120e3) return null; // not enough time for another try
+      try { return await write(its); } catch (e) { errs.push(String(e.message).slice(0, 200)); return null; }
+    };
     const round = async (items) => {
-      let got = null;
-      try { got = await write(items); } catch (e) { errs.push(String(e.message).slice(0, 200)); }
-      if (!got && items.length > 4) {
-        const halves = await Promise.all([items.slice(0, 4), items.slice(4)].map((h) => write(h).catch((e) => { errs.push(String(e.message).slice(0, 200)); return null; })));
-        if (halves.some(Boolean)) got = halves.flatMap((h) => h || []);
-      } else if (!got) { try { got = await write(items); } catch (e) { errs.push(String(e.message).slice(0, 200)); } }
-      if (!got) { W(['request failed']); return { qs: [], res: [] }; }
+      const parts = []; for (let i = 0; i < items.length; i += PIECE) parts.push(items.slice(i, i + PIECE));
+      const outs2 = await Promise.all(parts.map(piece));
+      outs2.forEach((o) => { if (!o) W(['request failed']); });
+      const got = outs2.some(Boolean) ? outs2.flatMap((o) => o || []) : null;
+      if (!got) return { qs: [], res: [] };
       const qs = got.map((q) => (q ? toTable(q, layouts) : q)).filter((q) => { const ok = !q.figure && okQ(q); if (!ok) W(['badly formed']); else if (bk && CC.copied(CC.qText(q), bk)) { W(["copied the book's wording"]); return false; } else if (ignoresTable(q, layouts)) { W(["didn't use the book's table layout"]); return false; } return ok; });
       let res = null;
       if (qs.length) { const u = newUse(); try { res = (await V({ title: unit.title, text, questions: qs, bookLevel: book.level || '', existing }, u)).results; } catch (e) { errs.push(String(e.message).slice(0, 200)); } finally { add(u); } }

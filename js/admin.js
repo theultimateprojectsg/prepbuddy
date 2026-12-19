@@ -1939,7 +1939,7 @@ function jobSummary(s) {
 }
 async function renderJob(job) {
   setHash('#library');
-  shell('library', `<header><h1>Working on it</h1><button class="btn ghost small" id="jback">Library →</button></header><div class="card" id="jbox"><p class="hint">Starting…</p></div>`);
+  shell('library', `<header class="adm-hd"><button class="adm-back" id="jback" aria-label="Back">‹</button><h1>Working on it</h1></header><div class="card" id="jbox"><p class="hint">Starting…</p></div>`);
   $('jback').onclick = () => renderLibrary();
   let stop = false, timer = 0, busy = false;
   const draw = async () => {
