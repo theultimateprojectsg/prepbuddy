@@ -34,7 +34,7 @@ async function batch(body, usage) {
   const ask = live.filter((r) => r.q.type !== 'essay');
   if (ask.length) {
     const out = await callTool({
-      system: VERIFY_SYSTEM, sectionBlock: block, toolName: 'answer_all', maxTokens: Math.min(12000, 1200 * ask.length + 1000), usage, step: 'check',
+      system: VERIFY_SYSTEM, sectionBlock: block, toolName: 'answer_all', maxTokens: Math.min(24000, 2000 * ask.length + 1500), // 19 Dec 2026: more room (long questions with tables were cut off) usage, step: 'check',
       instruction: ask.map((r) => `<question n="${r.n}">\n${questionForChecker(r.q, false, body.learner)}\n</question>`).join('\n\n') +
         '\n\nAnswer EACH question on its own, as a top student would, using only the section, and give its number n. ' +
         'For each, list any assumption you had to make because the question did not say it.' + reader,
@@ -48,18 +48,26 @@ async function batch(body, usage) {
   }
   // judged even when the blind answer disagrees, as before (the report's notes explain why)
   const judge = live.filter((r) => r.q.type === 'essay' || blind[r.n]);
-  if (judge.length) {
+  // 19 Dec 2026: the reports are asked for with more room, and any report that didn't come back is asked for once more
+  // (in pieces of 2), instead of the question being thrown away as "checker gave no report"
+  const reportOn = async (list) => {
     const out = await callTool({
-      system: VERIFY_SYSTEM, sectionBlock: block, toolName: 'report_all', maxTokens: Math.min(12000, 700 * judge.length + 1000), usage, step: 'check',
-      instruction: judge.map((r) => { const b = blind[r.n] || (r.q.type === 'essay' ? { answer: '(writing task: no single answer)' } : null);
+      system: VERIFY_SYSTEM, sectionBlock: block, toolName: 'report_all', maxTokens: Math.min(24000, 1500 * list.length + 1500), usage, step: 'check',
+      instruction: list.map((r) => { const b = blind[r.n] || (r.q.type === 'essay' ? { answer: '(writing task: no single answer)' } : null);
         return `<question n="${r.n}">\n${questionForChecker(r.q, true, body.learner)}\n</question>\n<independent_answer n="${r.n}">\n${b.answer}\n</independent_answer>` +
           (b.assumptions ? `\n<assumptions_the_answerer_had_to_make n="${r.n}">\n${b.assumptions}\n</assumptions_the_answerer_had_to_make>` : ''); }).join('\n\n') +
         (existing.length ? `\n\n<existing_questions>\n- ${existing.join('\n- ')}\n</existing_questions>\nFor same_task: true when a question repeats the task of an existing question or of an earlier question in this batch with only names, products or numbers changed.` : '') +
         '\n\nJudge EACH question on its own and give its number n. Judge the answer key: where the independent answer and the key disagree, decide which the section supports. ' +
         'If an assumption the answerer had to make could change the answer, the question is not fully specified. ' +
         'For a writing task: key_correct = the task is clear, fits what the section teaches, and the rubric suits it; unambiguous = the student knows exactly what to write.' + reader,
-    });
+    }).catch(() => ({}));
     const rep = {}; for (const x of (out.reports || [])) if (x && x.n) rep[x.n] = x;
+    return rep;
+  };
+  if (judge.length) {
+    const rep = await reportOn(judge);
+    const miss = judge.filter((r) => !rep[r.n]), pieces = []; for (let i = 0; i < miss.length; i += 2) pieces.push(miss.slice(i, i + 2));
+    (await Promise.all(pieces.map(reportOn))).forEach((m) => Object.assign(rep, m));
     for (const r of judge) { if (rep[r.n] && rep[r.n].same_task === true) r.problems.unshift('same task as an existing question'); if (rep[r.n]) r.out = verdict(r.q, rep[r.n], r.problems, false, adult); else r.problems.push('checker gave no report'); }
   }
   return { results: res.map((r) => r.out || { passed: false, problems: r.problems.length ? r.problems : ['not checked'] }) };
