@@ -229,6 +229,21 @@ body.rev-on .wrap{padding-bottom:170px!important}
 .rv-sw.on i{background:#6B3FB0}.rv-sw.on i::after{left:23px}
 .rv-vbtn{margin-top:10px;background:#fff;border:1.5px solid #CDB8F0;color:#4B2A85;border-radius:12px;padding:11px 12px;font:inherit;font-weight:600;font-size:14px;cursor:pointer;width:100%}
 .rv-vprev{background:#fff;border-radius:12px;padding:12px;margin-top:10px;font-size:15px}
+
+/* 19 Dec 2026 (Philip): phone polish */
+.pl-upd{color:var(--muted,#6B7494);font-size:12.5px;white-space:nowrap}
+.chipsel{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.chipsel button{border:1.5px solid #DCE2EE;background:#fff;border-radius:99px;padding:9px 14px;font:inherit;font-size:14px;font-weight:600;color:#26337A;cursor:pointer;min-height:42px}
+.chipsel button.on{background:#26337A;border-color:#26337A;color:#fff}.chipsel button:disabled{opacity:.4}
+.qrev label.check{display:inline-flex;align-items:center;gap:6px;border:1.5px solid currentColor;border-radius:10px;padding:8px 12px;margin:0 0 6px 8px!important;cursor:pointer;min-height:40px}
+.qrev label.check input{width:20px;height:20px;margin:0}
+.qrev label.check:has(input:checked){background:currentColor}.qrev label.check:has(input:checked){color:#fff!important}
+.qrev label.check[style*="B3261E"]:has(input:checked){background:#B3261E}.qrev label.check[style*="137A4B"]:has(input:checked){background:#137A4B}
+@media (max-width:720px){
+  .bank-bar{bottom:calc(66px + env(safe-area-inset-bottom))!important;z-index:20}
+  .adm-hd h1{font-size:24px}
+  .card{padding:16px!important}
+  .pl-acts{margin:0 0 4px}
+}
 </style>
 </head>
 <body>

@@ -71,6 +71,21 @@ window.addEventListener('popstate', () => { if (pw) home(); });
 let navBadge = {};
 // 18 Dec 2026 (Philip): on a phone the admin has a bottom tab bar (Home, Families, Library, Reports, More) instead of the
 // sideways-scrolling top menu; More opens a sheet with the other sections and Sign out.
+// 19 Dec 2026 (Philip): on a phone, a short drop-down (up to 14 choices) is shown as tappable chips instead; the
+// real <select> stays (hidden) underneath, so every page's own code keeps working unchanged.
+function chipSelects(root) {
+  if (!window.matchMedia || !matchMedia('(max-width:720px)').matches) return;
+  root.querySelectorAll('select:not([data-chipped]):not([multiple])').forEach((sel) => {
+    const opts = [...sel.options].filter((o) => !o.hidden); if (!opts.length || opts.length > 14) return;
+    sel.dataset.chipped = '1';
+    const box = document.createElement('div'); box.className = 'chipsel';
+    const draw = () => { box.innerHTML = opts.map((o) => `<button type="button" class="${o.value === sel.value ? 'on' : ''}" ${o.disabled ? 'disabled' : ''} data-v="${esc(o.value)}">${esc(o.textContent)}</button>`).join(''); };
+    draw(); sel.style.display = 'none'; sel.after(box);
+    box.onclick = (e) => { const b = e.target.closest('button[data-v]'); if (!b || b.disabled) return; sel.value = b.dataset.v; sel.dispatchEvent(new Event('change', { bubbles: true })); sel.dispatchEvent(new Event('input', { bubbles: true })); draw(); };
+    sel.addEventListener('change', draw);
+  });
+}
+new MutationObserver(() => chipSelects(document.body)).observe(document.body, { childList: true, subtree: true });
 function navTo(k) { closeSheet(); setHash('#' + k); if (k === 'refs') renderRefs(); else if (k === 'library') renderLibrary(); else if (k === 'reports') renderReports(); else renderPilot(null, k); }
 const TABS = [['overview', '🏠', 'Home'], ['families', '👪', 'Families'], ['library', '📚', 'Library'], ['reports', '🚩', 'Reports'], ['more', '☰', 'More']];
 const MORE = [['updates', '📰', 'Weekly updates'], ['numbers', '📈', 'Numbers'], ['feedback', '💬', 'Feedback'], ['refs', '📄', 'References']];
@@ -584,7 +599,7 @@ async function needsYou() {
 async function renderPilot(note, tab = route()) {
   if (!['overview', 'families', 'updates', 'numbers', 'feedback'].includes(tab)) tab = 'overview';
   setHash('#' + tab);
-  const TITLE = { overview: 'Pilot overview', families: 'Families', updates: 'Weekly updates to parents', numbers: 'All the numbers', feedback: 'Feedback' }[tab];
+  const TITLE = { overview: 'Home', families: 'Families', updates: 'Weekly updates to parents', numbers: 'All the numbers', feedback: 'Feedback' }[tab];
   if (!PILOT || note === 'reload') {
     shell(tab, `<header><h1>${TITLE}</h1></header><div class="card" id="pl-load"><p class="muted" style="margin:0">Loading the pilot…</p></div>`);
     try { PILOT = await adminApi({ action: 'pilot' }); PILOT.at = Date.now(); } catch (e) { $('pl-load').innerHTML = `<div class="err">${esc(e.message)}</div>`; return; }
@@ -612,8 +627,10 @@ async function renderPilot(note, tab = route()) {
   let linked = new Set(); try { linked = new Set((await catalog()).flatMap((b) => (Array.isArray(b.isbn) ? b.isbn : b.isbn ? [b.isbn] : []).map((x) => String(x).toUpperCase().replace(/[^A-Z0-9]/g, '')))); } catch (e) {}
   const BR = (P.bookReqs || []).filter((x) => !linked.has(x.isbn));
   navBadge = { feedback: (fb.length + BR.length) || 0, families: fams.length || 0, updates: fams.filter((f) => f.phone && !(f.sent > Date.now() - 6 * 864e5)).length || 0 };
-  const acts = `<div class="pl-acts"><button class="btn ghost small" id="reload">↻ Refresh</button><button class="btn ghost small" id="csv">Download all stats (CSV)</button><span class="hint">Updated ${new Date(P.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</span></div>`;
-  const head = `<header><h1>${TITLE}</h1></header>${note ? `<div class="ok">${note}</div>` : ''}${acts}`;
+  // 19 Dec 2026 (Philip): one compact header on a phone: the title, when it was updated, and a round ↻ button; the CSV lives on All the numbers
+  const upd = new Date(P.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  const acts = tab === 'numbers' ? `<div class="pl-acts"><button class="btn ghost small" id="csv">⬇️ Download all stats (CSV)</button></div>` : '';
+  const head = `<header class="adm-hd"><h1>${TITLE}</h1><small class="pl-upd">Updated ${upd}</small><button class="adm-back" id="reload" aria-label="Refresh" style="font-size:20px">↻</button></header>${note ? `<div class="ok">${note}</div>` : ''}${acts}`;
   let body = '';
   if (tab === 'overview') {
     const ov = pilotOverview(rows, fams).split('\u0001');
@@ -648,7 +665,7 @@ async function renderPilot(note, tab = route()) {
   { const ao = $('addopen'); if (ao) ao.onclick = () => { const c = $('addcard'); c.hidden = !c.hidden; if (!c.hidden) $('fname').focus(); }; }
   $('reload').onclick = () => renderPilot('reload', tab);
   { const c = $('ccmfcopy'); if (c) c.onclick = () => { navigator.clipboard.writeText($('ccmftext').textContent); c.textContent = 'Copied'; }; }
-  $('csv').onclick = () => { const blob = new Blob([pilotCSV(rows)], { type: 'text/csv' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `prepbuddy-pilot-${dayKey(Date.now())}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
+  if ($('csv')) $('csv').onclick = () => { const blob = new Blob([pilotCSV(rows)], { type: 'text/csv' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `prepbuddy-pilot-${dayKey(Date.now())}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
   app.querySelectorAll('.pl-plan').forEach((sel) => { sel.onclick = (e) => e.stopPropagation(); sel.onchange = async () => {
     sel.disabled = true;
     try { await adminApi({ action: 'pilot_note', code: sel.dataset.code, plan: sel.value || null }); const f = fams.find((x) => x.code === sel.dataset.code); if (f) f.plan = sel.value || null; sel.insertAdjacentHTML('afterend', '<small class="pl-saved">Saved. Applies next time they open the app.</small>'); }
@@ -1010,7 +1027,7 @@ function renderUpload(msg) {
 
 function renderChapters(openSplit = -1) {
   const d = draft;
-  app.innerHTML = `<header><h1>Check the chapters</h1><button class="btn ghost small" id="back">Start again</button></header>${steps(1)}
+  app.innerHTML = `<header class="adm-hd"><button class="adm-back" id="back" aria-label="Start again">‹</button><h1>Check the chapters</h1></header>${steps(1)}
   <div class="card">
     <p class="hint" style="margin:0">${d.units.length} chapters found in ${d.pageCount} pages${d.method === 'ai' ? ', checked by AI' : ''}. Rename, merge, split or hide parts students shouldn’t revise (contents, index, answers). Open “Preview” to check a chapter starts in the right place.</p>
     <div>${d.units.map((u, i) => `<div class="chap">
@@ -1484,7 +1501,7 @@ async function renderBankList(book, note, only) {
     </div>
     ${book.units.filter((u) => !only || u.id === only).map((u, i) => { const l = bank[u.id] || []; return `<details ${i === 0 ? 'open' : ''}><summary><b>${i + 1}. ${esc(u.title)}</b> <span class="hint" style="margin:0">${l.length} question${l.length === 1 ? '' : 's'}</span></summary>${l.length ? `<button class="btn ghost small" data-pick="unit:${esc(u.id)}" style="margin:6px 0">Select all ${l.length} in this chapter</button>` : ''}${(u.mix || []).length ? `<p class="hint" style="margin:6px 0">Formats for this chapter (from the textbook): ${esc(u.mix.map((x) => `${TYPE_NAME[x.type] || x.type} – ${x.format}`).join(' · '))}</p>` : (book.match ? '<p class="hint" style="margin:6px 0">No formats saved for this chapter (made before formats were captured).</p>' : '')}${l.map((q) => qHTML(q, u.id)).join('') || '<p class="hint">None yet.</p>'}</details>`; }).join('')}
     <div id="msg"></div>
-    <div style="position:sticky;bottom:0;background:#fff;padding:10px 0;border-top:1px solid #DCE2EE;display:flex;gap:8px;flex-wrap:wrap">
+    <div class="bank-bar" style="position:sticky;bottom:0;background:#fff;padding:10px 0;border-top:1px solid #DCE2EE;display:flex;gap:8px;flex-wrap:wrap">
 ${waiting ? '<button class="btn" id="okgo" disabled style="background:#1E7A50">Approve 0 questions</button>' : ''}
             <button class="btn" id="delgo" disabled style="background:#B3261E">Delete 0 questions</button>
       <button class="btn ghost" id="replaceall">Replace all with a fresh set</button>
@@ -1786,7 +1803,7 @@ async function renderDetails(existing, cat) {
     if (ai) b = { title: ai.title, subject: ai.subject, level: ai.level, kind: ai.kind, publisher: ai.publisher, licence: ai.licence, credit: ai.credit, country: ai.country };
   }
   const defTitle = b.title || (d && (d.title && d.title.length > 3 && !/^untitled|microsoft word/i.test(d.title) ? d.title : d.fileName.replace(/\.pdf$/i, '').replace(/[_]+/g, ' ')));
-  app.innerHTML = `<header><h1>${existing ? 'Edit book details' : 'Book details'}</h1><button class="btn ghost small" id="back">${existing ? 'Back to library' : 'Back to chapters'}</button></header>${existing ? '' : steps(2)}
+  app.innerHTML = `<header class="adm-hd"><button class="adm-back" id="back" aria-label="Back">‹</button><h1>${existing ? 'Edit book details' : 'Book details'}</h1></header>${existing ? '' : steps(2)}
   <form class="card" id="f">
     ${ai ? `<div class="aifill">✨ Filled in from the book’s first pages${ai.confidence === 'low' ? ' (not sure: check carefully)' : ''}. Please check before publishing, especially the licence.</div>` : ''}
     <label>Title<input id="title" required value="${esc(defTitle)}"></label>
