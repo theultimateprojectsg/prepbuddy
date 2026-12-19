@@ -171,5 +171,47 @@
   ],
   "pending": true,
   "at": 1797644256143
+ },
+ "u0": {
+  "skills": [
+   {
+    "id": "6cpb1",
+    "name": "Key dates of an ELI",
+    "detail": "Put the key dates of an equity-linked investment in order (offer period, trade date, issue date, final valuation date, maturity date) and say what happens on each.",
+    "level": 1
+   },
+   {
+    "id": "6cpb2",
+    "name": "Reading ELI terms",
+    "detail": "Explain what the reference asset, strike price and initial spot price mean for an equity-linked investment.",
+    "level": 2
+   },
+   {
+    "id": "6cpb3",
+    "name": "Bull ELI payoff on one stock",
+    "detail": "Work out the cash or share outcome of a bull ELI on a single stock by comparing the final price with the strike price, and find the gain or paper loss.",
+    "level": 3
+   },
+   {
+    "id": "6cpb4",
+    "name": "Maximum gain and nominal settlement",
+    "detail": "Work out what you receive at maturity when the final price is at or above the strike, including the coupon, and find the maximum gain as nominal minus purchase price.",
+    "level": 3
+   },
+   {
+    "id": "6cpb5",
+    "name": "Basket ELI worst performer",
+    "detail": "Calculate each stock's performance as a percentage of its initial spot price, identify the worst-performing stock, and work out the shares delivered and the paper loss.",
+    "level": 3
+   },
+   {
+    "id": "6cpb6",
+    "name": "Risks of holding ELIs",
+    "detail": "Explain why an ELI can lose money, including the risk of physical delivery and the market risk between the final valuation date and receiving the shares.",
+    "level": 4
+   }
+  ],
+  "pending": true,
+  "at": 1797644281137
  }
 }
