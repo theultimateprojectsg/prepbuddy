@@ -2,42 +2,133 @@
  "u4": {
   "skills": [
    {
-    "id": "qbre1",
-    "name": "Reading the ELI risk list",
-    "detail": "Identify which risks apply to an equity-linked investment, such as loss of principal, capped gains, issuer credit risk and lack of collateral.",
-    "level": 1
-   },
-   {
-    "id": "qbre2",
-    "name": "Limits on potential gain",
-    "detail": "Explain why an equity-linked investment's gain may be capped at a set level, and what that means for the investor compared with owning the underlying shares.",
+    "id": "wgzg1",
+    "name": "Reference asset and payout",
+    "detail": "Explain what the reference asset of an equity-linked investment (ELI) is and how the investor's payout depends on how that asset's price moves against the investor's view.",
     "level": 2
    },
    {
-    "id": "qbre3",
-    "name": "Issuer credit risk",
-    "detail": "Explain why buying an equity-linked investment depends on the issuer's creditworthiness, and what an investor can claim if the issuer defaults.",
-    "level": 2
-   },
-   {
-    "id": "qbre4",
-    "name": "Early exit and market making",
-    "detail": "Judge how much cash an investor might get back by selling an equity-linked investment before maturity, given limited market making.",
+    "id": "wgzg2",
+    "name": "Capped gain scenarios",
+    "detail": "Work out the investor's return on an ELI when the reference asset rises, stays flat or falls, taking into account the predetermined cap on the potential gain.",
     "level": 3
    },
    {
-    "id": "qbre5",
-    "name": "Product versus underlying asset",
-    "detail": "Compare owning an equity-linked investment with owning the reference asset directly, recognising that price changes may not match and that the holder has no shareholder rights.",
+    "id": "wgzg3",
+    "name": "Loss on falling prices",
+    "detail": "Calculate how much of the original investment is lost when the reference asset's price falls, and recognise that the loss can be the whole amount in extreme cases.",
+    "level": 3
+   },
+   {
+    "id": "wgzg4",
+    "name": "Principal protection check",
+    "detail": "Decide whether a given ELI protects the invested amount, and justify the answer by pointing out that the investor can lose money if the reference asset moves against them.",
+    "level": 2
+   },
+   {
+    "id": "wgzg5",
+    "name": "Issuer credit risk",
+    "detail": "Explain why the investor relies on the issuer's creditworthiness, what happens if the issuer defaults, and why the investor then acts as an unsecured creditor through the distributor.",
+    "level": 2
+   },
+   {
+    "id": "wgzg6",
+    "name": "Early exit and market making",
+    "detail": "Judge the effect of selling an ELI before maturity under the issuer's limited market making, recognising that the amount received may be far below the original investment.",
     "level": 4
    },
    {
-    "id": "qbre6",
-    "name": "Conflicts of interest",
-    "detail": "Identify the different roles an issuer can play in a product (arranger, market agent, calculation agent) and explain how these roles can create conflicts of interest.",
-    "level": 2
+    "id": "wgzg7",
+    "name": "Conflicts of interest and risk review",
+    "detail": "Identify the different roles an issuer can play in an ELI (arranger, market agent, calculation agent) and explain how these roles can create conflicts of interest, then list the key risks to check before investing.",
+    "level": 4
    }
   ],
-  "at": 1797643161518
+  "pending": true,
+  "at": 1797644164995
+ },
+ "u1": {
+  "skills": [
+   {
+    "id": "gdih1",
+    "name": "Airbag level and lapse event",
+    "detail": "Explain what an airbag (knock-in) feature is and decide whether a lapse event has occurred by checking whether the closing price on any observation day is at or below the airbag level.",
+    "level": 2
+   },
+   {
+    "id": "gdih2",
+    "name": "Airbag level as a percentage",
+    "detail": "Work out the airbag level in dollars as a percentage of the initial spot price.",
+    "level": 3
+   },
+   {
+    "id": "gdih3",
+    "name": "Three payoff scenarios",
+    "detail": "Classify a final price as at or above the strike, or below the strike with or without an airbag lapse, and name the matching scenario.",
+    "level": 2
+   },
+   {
+    "id": "gdih4",
+    "name": "Payoff when final price is high",
+    "detail": "Work out the cash received when the final price is at or above the strike, using the nominal amount and the number of shares, and find the gain or loss against the original investment.",
+    "level": 3
+   },
+   {
+    "id": "gdih5",
+    "name": "Payoff when airbag lapses",
+    "detail": "Work out the market value of the shares received under physical delivery when the airbag has lapsed and the final price is below the strike, and find the paper loss against the original investment.",
+    "level": 3
+   },
+   {
+    "id": "gdih6",
+    "name": "Read a payoff graph",
+    "detail": "Read a payoff graph against the final price and identify the maximum gain, the airbag level and the loss region for the product.",
+    "level": 4
+   }
+  ],
+  "pending": true,
+  "at": 1797644164995
+ },
+ "u2": {
+  "skills": [
+   {
+    "id": "1w9f1",
+    "name": "Daily accrual meaning",
+    "detail": "Explain what a daily accrual feature means: a potential distribution is decided by how many exchange business days the reference stock closes at or above its coupon accrual price.",
+    "level": 2
+   },
+   {
+    "id": "1w9f2",
+    "name": "Coupon accrual price",
+    "detail": "Work out the coupon accrual price as a set percentage of the initial spot price, and decide whether a given closing price counts as accruing.",
+    "level": 3
+   },
+   {
+    "id": "1w9f3",
+    "name": "Worst-performing stock in a basket",
+    "detail": "Identify which linked stock is the reference stock (the worst performer) on a given day, and test its closing price against its own coupon accrual price.",
+    "level": 3
+   },
+   {
+    "id": "1w9f4",
+    "name": "Accrued days and potential distribution",
+    "detail": "Calculate the potential distribution as nominal amount × coupon rate × accrued days ÷ total number of days, and state the range when accrued days are between 0 and the total.",
+    "level": 3
+   },
+   {
+    "id": "1w9f5",
+    "name": "Final payout at maturity",
+    "detail": "Work out the cash or share outcome at the final valuation date, comparing the final price with the strike price and deciding between cash settlement and physical delivery of shares.",
+    "level": 3
+   },
+   {
+    "id": "1w9f6",
+    "name": "Payoff graph reading",
+    "detail": "Read or interpret a payoff diagram for a bull ELI with daily accrual, matching each accrued-days scenario to its potential distribution and profit or loss.",
+    "level": 4
+   }
+  ],
+  "pending": true,
+  "at": 1797644164995
  }
 }
