@@ -15938,3 +15938,4 @@ function fabDraggable(fab) {
   addEventListener('resize', () => fabPlace(fab));
   fabPlace(fab);
 }
+if (DEV) window.__pbSnap = () => pilotSnap(); // test hook: what this device would send to the admin page

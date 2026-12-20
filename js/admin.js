@@ -65,7 +65,7 @@ function renderLogin(msg) {
 // Admin sections, each with its own address (admin.html#families etc.), so Back and bookmarks work.
 const NAV = [['overview', 'Overview'], ['families', 'Families'], ['updates', 'Weekly updates'], ['numbers', 'Numbers'], ['feedback', 'Feedback'], ['library', 'Library'], ['refs', 'References'], ['reports', 'Reports']];
 const route = () => { const h = (location.hash || '').slice(1); return h === 'pilot' ? 'overview' : NAV.some(([k]) => k === h) ? h : 'overview'; };
-function home() { const r = route(); if (r === 'refs') return renderRefs(); if (r === 'library') return renderLibrary(); if (r === 'reports') return renderReports(); return renderPilot(null, r); }
+function home() { const h = (location.hash || '').slice(1); if (h.startsWith('fam/')) return renderFamily(decodeURIComponent(h.slice(4))); const r = route(); if (r === 'refs') return renderRefs(); if (r === 'library') return renderLibrary(); if (r === 'reports') return renderReports(); return renderPilot(null, r); }
 const setHash = (h) => { if (location.hash !== h) { try { history.pushState(null, '', h); } catch (e) {} } };
 window.addEventListener('popstate', () => { if (pw) home(); });
 let navBadge = {};
@@ -97,6 +97,13 @@ function tabsBar(active) {
   const moreDot = MORE.some(([k]) => navBadge[k]);
   bar.innerHTML = TABS.map(([k, ic, l]) => `<button class="${k === tabOn ? 'on' : ''}" data-tab="${k}"><span aria-hidden="true">${ic}</span>${l}${k === 'more' ? (moreDot ? '<i class="dot"></i>' : '') : k !== 'families' && navBadge[k] ? `<i>${navBadge[k]}</i>` : ''}</button>`).join('');
   bar.querySelectorAll('[data-tab]').forEach((b) => (b.onclick = () => (b.dataset.tab === 'more' ? openSheet() : navTo(b.dataset.tab))));
+}
+// 20 Dec 2026 (Philip): All the numbers, one section at a time: each card folds to its title; tap to open
+function foldCards() {
+  app.querySelectorAll('.adm-body > .card, .adm-body > .pl-grid > .card').forEach((c, i) => { const h = c.querySelector(':scope > h2'); if (!h || c.dataset.fold) return; c.dataset.fold = '1';
+    const body = document.createElement('div'); body.className = 'fold-b'; [...c.childNodes].filter((n) => n !== h).forEach((n) => body.appendChild(n)); c.appendChild(body);
+    const b = document.createElement('button'); b.className = 'fold-h'; b.innerHTML = `<span>${h.innerHTML}</span><i aria-hidden="true">›</i>`; h.replaceWith(b);
+    const set = (on) => { body.hidden = !on; c.classList.toggle('fold-on', on); b.setAttribute('aria-expanded', on); }; set(i === 0); b.onclick = () => set(body.hidden); });
 }
 function closeSheet() { const x = document.getElementById('admSheet'); if (x) x.remove(); }
 function openSheet() {
@@ -281,7 +288,7 @@ function mergeFamily(snaps) {
   const hours = Array(24).fill(0), wdays = Array(7).fill(0), modes = {}, usage = { usd: 0, calls: 0, by: {} }, why = {}, langs = new Set();
   let sess = [], streak = 0, best = 0, stars = null, pin = false, goal = null, consent = null, toured = null, learner = null, learnerAt = 0; const grades = new Set();
   for (const s of snaps) {
-    devices.push({ device: s.device, ua: s.ua, synced: s.synced, last: s.last, inst: s.inst, keep: s.keep, ios: s.ios });
+    devices.push({ device: s.device, name: s.name, ua: s.ua, synced: s.synced, last: s.last, inst: s.inst, keep: s.keep, ios: s.ios });
     if (s.name) names.add(s.name); if (s.plan) plans.add(s.plan); if (s.lang) langs.add(s.lang);
     last = Math.max(last, s.last || 0); if (s.first) first = first ? Math.min(first, s.first) : s.first;
     for (const d of s.days || []) { if (!/^\d{4}-\d{2}-\d{2}$/.test(String(d.d))) continue; const x = days[d.d] || (days[d.d] = { q: 0, g: 0, m: 0, min: 0 }); x.q += +d.q || 0; x.g += +d.g || 0; x.m += +d.m || 0; x.min += +d.min || 0; }
@@ -381,24 +388,27 @@ function pilotOverview(rows, fams) {
   const atRisk = rows.flatMap((r) => r.a.devices.filter((d) => d.ios && !d.inst).map(() => r.f.name));
   const lang = {}; rows.forEach((r) => r.a.langs.forEach((l) => (lang[l === 'zh' ? 'Chinese' : 'English'] = (lang[l === 'zh' ? 'Chinese' : 'English'] || 0) + 1)));
   const wkNow = weeks[weeks.length - 1], wkPrev = weeks[weeks.length - 2];
-  const delta = (a, b) => (b ? `<small class="${a >= b ? 'up' : 'down'}">${a >= b ? '▲' : '▼'} ${Math.abs(pctOf(a - b, b))}% vs last week</small>` : '');
+  const delta = (a, b) => (!b ? '' : a === b ? '<small class="same">same as last week</small>' : `<small class="${a > b ? 'up' : 'down'}">${a > b ? '▲' : '▼'} ${Math.abs(pctOf(a - b, b))}% vs last week</small>`);
   const card = (h, body, sub) => `<div class="card"><h2>${h}</h2>${sub ? `<p class="hint" style="margin:-4px 0 4px">${sub}</p>` : ''}${body}</div>`;
   const kv = (list) => `<div class="pl-kv">${list.map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join('')}</div>`;
+  // 20 Dec 2026 (Philip): Home shows the 4 numbers that matter week to week; the rest fold away under "More numbers"
   return `
   <div class="pl-tiles">
-    <div><b>${fams.length}</b><span>families invited</span></div>
-    <div><b>${started.length}</b><span>opened the app</span></div>
-    <div><b>${wkNow.act}</b><span>active this week</span>${delta(wkNow.act, wkPrev.act)}</div>
-    <div><b>${elig.length ? pctOf(wk2n, elig.length) + '%' : '–'}</b><span>came back in week 2${elig.length ? ` (${wk2n}/${elig.length})` : ''}</span></div>
+    <div><b>${wkNow.act}<small class="of"> of ${started.length}</small></b><span>families active this week</span>${delta(wkNow.act, wkPrev.act)}</div>
     <div><b>${wkNow.q}</b><span>questions this week</span>${delta(wkNow.q, wkPrev.q)}</div>
     <div><b>${wkNow.min}</b><span>minutes this week</span>${delta(wkNow.min, wkPrev.min)}</div>
+    <div><b>${rows.filter((r) => r.a.last && Date.now() - r.a.last > 4 * D).length}</b><span>gone quiet (4+ days)</span></div>
+  </div>
+  <details class="pl-moretiles"><summary>More numbers</summary><div class="pl-tiles">
+    <div><b>${fams.length}</b><span>families invited</span></div>
+    <div><b>${started.length}</b><span>opened the app</span></div>
+    <div><b>${elig.length ? pctOf(wk2n, elig.length) + '%' : '–'}</b><span>came back in week 2${elig.length ? ` (${wk2n}/${elig.length})` : ''}</span></div>
     <div><b>${actDays ? Math.round(totMin / actDays) : '–'}</b><span>minutes per active day</span></div>
     ${(() => { const PK = progKids(rows), R = PK.filter((k) => k.p.s.some((x) => x.status !== 'building')), U = R.filter((k) => k.p.s.some((x) => x.status === 'rising')); return `<div><b>${R.length ? `${U.length}/${R.length}` : '–'}</b><span>getting stronger</span><small>${R.length ? 'children, in 1+ subject' : `accuracy ${totM ? pctOf(totG, totM) + '%' : '–'}`}</small></div>`; })()}
     <div><b>${money(usd)}</b><span>AI cost so far</span></div>
     <div><b>${costWeek.length ? money(avg(costWeek, (x) => x)) : '–'}</b><span>AI cost per family per week</span></div>
     <div><b>${rows.reduce((x, r) => x + r.a.errs.length, 0)}</b><span>errors seen</span></div>
-    <div><b>${rows.filter((r) => r.a.last && Date.now() - r.a.last > 4 * D).length}</b><span>gone quiet (4+ days)</span></div>
-  </div>
+  </div></details>
   <h2 class="pl-sec">Is it working?</h2>
   ${progCard(rows, card, kv)}
   <div class="pl-grid">${marksCard(rows, card, kv)}${card('Weekly updates to parents', (() => { const due = rows.filter((r) => r.f.phone && !(r.f.sent > Date.now() - 6 * D)), sent = rows.filter((r) => r.f.sent > Date.now() - 6 * D), noPh = rows.filter((r) => r.f.name !== '(not on the list)' && !r.f.phone);
@@ -562,7 +572,10 @@ function pilotInsights(rows, fams) {
   const icon = { green: '●', amber: '●', red: '●', blue: '●', grey: '○' };
   return `<div class="card pl-ins"><h2>What it means</h2>
     <div class="ins-segs">${seg.map(([k, l]) => { const xs = by(k); return `<div class="ins-seg ${xs.length ? '' : 'zero'}"><b>${xs.length}</b><span>${l}</span><small>${xs.map((x) => esc(x.r.f.name.replace(/\s*\(.*\)$/, ''))).join(', ') || '–'}</small></div>`; }).join('')}</div>
-    <div class="ins-list">${F.map(([t, h, why, act]) => `<div class="ins ${t}"><i>${icon[t]}</i><div><b>${h}</b><p>${why}</p><p class="ins-act">→ ${act}</p></div></div>`).join('')}</div>
+    <div class="ins-chips">${seg.filter(([k]) => by(k).length).map(([k, l]) => `<span class="ins-chip ${k}"><b>${by(k).length}</b> ${l}</span>`).join('')}</div>
+    ${(() => { // 20 Dec 2026 (Philip): on a phone, the 3 most urgent points in short (red, then amber); the rest fold away
+      const ord = { red: 0, amber: 1, blue: 2, green: 3, grey: 4 }, FS = F.slice().sort((x, y) => ord[x[0]] - ord[y[0]]), one = ([t, h, why, act]) => `<div class="ins ${t}"><i>${icon[t]}</i><div><b>${h}</b><p class="ins-why">${why}</p><p class="ins-act">→ ${act}</p></div></div>`;
+      return `<div class="ins-list">${FS.slice(0, 3).map(one).join('')}</div>${FS.length > 3 ? `<details class="ins-more"><summary>${FS.length - 3} more point${FS.length - 3 === 1 ? '' : 's'}</summary><div class="ins-list">${FS.slice(3).map(one).join('')}</div></details>` : ''}`; })()}
     ${ccmf ? `<details class="ins-ccmf"><summary>Evidence paragraph for your CCMF application</summary><p id="ccmftext">${esc(ccmf)}</p><button class="btn ghost small" id="ccmfcopy">Copy</button><p class="hint" style="margin:6px 0 0">Updates as the pilot runs. Numbers from a small pilot are early signals, so present them as such.</p></details>` : ''}
     <details class="ins-rules"><summary>How families are grouped</summary><p class="hint">Power user: 4+ days or 90+ minutes in the last 7 days. Regular: 2–3 days in the last 7. Just started: first used under 7 days ago. Occasional: 1 day in the last 7. Drifting away: nothing for 7+ days after 3+ active days. Tried it, stopped: 1–2 active days, then nothing for 7+ days. Green / amber / red use rules of thumb for a small pilot (e.g. week-2 return above 60% is good).</p></details>
   </div>`;
@@ -641,10 +654,10 @@ async function renderPilot(note, tab = route()) {
     <form id="addf" class="grid2"><label>Family name<input id="fname" required placeholder="e.g. Chan family (Ka Yan, S5)"></label><label>Family code <small class="muted">what they type to sign in · edit it if you like</small><input id="fcode" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="20" pattern="[A-Za-z0-9]{4,20}" title="4 to 20 letters or numbers" placeholder="fills in from the name · blank = random"></label><label>Parent’s WhatsApp (optional)<input id="fphone" inputmode="tel" placeholder="e.g. 9123 4567"></label><label>Notes (only you see these)<input id="fnote" placeholder="e.g. DSE Biology, joined via school"></label>
     <button class="btn" style="grid-column:1/-1" id="addgo">Make a family code</button></form><div id="newcode"></div></div>
   <div class="card"><h2>Families</h2>
-    ${rows.length ? `<div class="pl-tablewrap"><table class="pl-table"><thead><tr><th>Family</th><th>Last active</th><th>Days active<br><small>last 14</small></th><th>Questions<br><small>7 days</small></th><th>Minutes<br><small>7 days</small></th><th>Score<br><small>7 days</small></th><th>Stronger<br><small>subjects</small></th><th>Streak</th><th>AI cost</th><th>Books</th><th>Problems</th><th>Plan</th></tr></thead>
-    <tbody>${rows.map((r, i) => `<tr class="pl-row ${r.a.last ? (Date.now() - r.a.last > 4 * 864e5 ? 'cold' : '') : 'never'}" data-fam="${i}"><td class="c-name"><b>${esc(r.f.name)}</b> ${(() => { const x = famStatus(r.a, r.f); return `<span class="stag ${x.tone}" title="${esc(x.why)}">${x.label}</span>`; })()}<small>${esc(r.f.code)}${r.a.names.length ? ' · ' + esc(r.a.names.join(', ')) : ''}${r.a.devices.length ? ` · ${r.a.devices.length} device${r.a.devices.length > 1 ? 's' : ''}` : ''}</small></td>
-      <td class="c-last" data-l="Last active">${r.a.last ? ago(r.a.last) : '<span class="tag">not started</span>'}</td><td data-l="Days active (14)">${r.a.w2.act}</td><td data-l="Questions (7d)">${r.a.w.q}</td><td data-l="Minutes (7d)">${r.a.w.min}</td><td data-l="Score (7d)">${r.a.w.acc === null ? '–' : r.a.w.acc + '%'}</td><td data-l="Stronger">${(() => { const ss = (PILOT.activity[r.f.code] || []).flatMap((sn) => (sn.prog && sn.prog.s) || []); const n = (st) => ss.filter((x) => x.status === st).length; return ss.length ? `<span class="gs-mini">${n('rising') ? `<span class="up">▲${n('rising')}</span>` : ''}${n('steady') ? `<span>=${n('steady')}</span>` : ''}${n('dipping') ? `<span class="down">▼${n('dipping')}</span>` : ''}${n('building') ? `<span class="muted">·${n('building')}</span>` : ''}</span>` : '–'; })()}</td><td data-l="Streak">${r.a.streak ? r.a.streak + ' d' : '–'}</td><td data-l="AI cost">${r.a.usage.usd ? money(r.a.usage.usd) : '–'}</td><td data-l="Books">${r.a.books.length}</td><td data-l="Problems">${r.a.errs.length ? `<span class="tag red">${r.a.errs.length}</span>` : '–'}</td><td class="c-plan" data-l="Plan"><select class="pl-plan" data-code="${esc(r.f.code)}" aria-label="Plan for ${esc(r.f.name)}">${['', 'free', 'plus', 'pro'].map((p) => `<option value="${p}" ${(r.f.plan || '') === p ? 'selected' : ''}>${p ? p[0].toUpperCase() + p.slice(1) : 'Pro (default)'}</option>`).join('')}</select></td></tr>
-      <tr class="pl-detail" id="fd${i}" hidden><td colspan="12"><button class="link pl-close" data-close="${i}">Close ✕</button><div class="fd-tools"><button class="btn ghost small danger" data-remove="${esc(r.f.code)}" data-name="${esc(r.f.name)}">Remove this family</button></div>${famDetail(r, fb.filter((x) => x.code === r.f.code))}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted" style="margin:0">No families yet. Add one below.</p>'}
+    ${rows.length ? `<div class="pl-tablewrap"><table class="pl-table pl-fams"><thead><tr><th>Family</th><th>Last active</th><th>Days active<br><small>last 14</small></th><th>Questions<br><small>7 days</small></th><th>Minutes<br><small>7 days</small></th><th>Score<br><small>7 days</small></th><th>Stronger<br><small>subjects</small></th><th>Streak</th><th>AI cost</th><th>Books</th><th>Problems</th><th>Plan</th></tr></thead>
+    <tbody>${rows.map((r, i) => `<tr class="pl-row ${r.a.last ? (Date.now() - r.a.last > 4 * 864e5 ? 'cold' : '') : 'never'}" data-fam="${i}"><td class="c-name"><b>${esc(r.f.name)}</b> ${(() => { const x = famStatus(r.a, r.f); return `<span class="stag ${x.tone}" title="${esc(x.why)}">${x.label}</span>`; })()}<small>${esc(r.f.code)}${r.a.names.length ? ' · ' + esc(r.a.names.join(', ')) : ''}${r.a.devices.length ? ` · ${r.a.devices.length} device${r.a.devices.length > 1 ? 's' : ''}` : ''}</small><small class="pl-wk7">${r.a.tot.q ? `${r.a.w.act} day${r.a.w.act === 1 ? '' : 's'} · ${r.a.w.q} questions · ${r.a.w.min} min this week` : ''}</small></td>
+      <td class="c-last" data-l="Last active">${r.a.last ? ago(r.a.last) : '<span class="tag">not started</span>'}</td><td data-l="Days active (14)">${r.a.w2.act}</td><td data-l="Questions (7d)">${r.a.w.q}</td><td data-l="Minutes (7d)">${r.a.w.min}</td><td data-l="Score (7d)">${r.a.w.acc === null ? '–' : r.a.w.acc + '%'}</td><td data-l="Stronger">${(() => { const ss = (PILOT.activity[r.f.code] || []).flatMap((sn) => (sn.prog && sn.prog.s) || []); const n = (st) => ss.filter((x) => x.status === st).length; return ss.length ? `<span class="gs-mini">${n('rising') ? `<span class="up">▲${n('rising')}</span>` : ''}${n('steady') ? `<span>=${n('steady')}</span>` : ''}${n('dipping') ? `<span class="down">▼${n('dipping')}</span>` : ''}${n('building') ? `<span class="muted">·${n('building')}</span>` : ''}</span>` : '–'; })()}</td><td data-l="Streak">${r.a.streak ? r.a.streak + ' d' : '–'}</td><td data-l="AI cost">${r.a.usage.usd ? money(r.a.usage.usd) : '–'}</td><td data-l="Books">${r.a.books.length}</td><td data-l="Problems">${r.a.errs.length ? `<span class="tag red">${r.a.errs.length}</span>` : '–'}</td><td class="c-plan" data-l="Plan"><select class="pl-plan" data-code="${esc(r.f.code)}" aria-label="Plan for ${esc(r.f.name)}">${planOpts(r.f.plan)}</select></td></tr>
+`).join('')}</tbody></table></div>` : '<p class="muted" style="margin:0">No families yet. Add one below.</p>'}
     <p class="hint" style="margin:0">Devices send a summary when the app opens, after each practice set and every 10 minutes while it’s open. Families idle for 4+ days are greyed.</p></div>
 `;
   } else if (tab === 'updates') {
@@ -654,14 +667,15 @@ async function renderPilot(note, tab = route()) {
   } else {
     // 16 Dec 2026: ISBNs families asked for that aren't in the library yet (most families first)
     const brHTML = `<div class="card"><h2>Book requests (${BR.length})</h2><p class="hint" style="margin:0 0 10px">Books families asked for. Link the ISBN to a library book (Library tab → ISBN button) and they're told it's ready. It then leaves this list.</p>
-    ${BR.length ? BR.map((x) => `<div class="br-card"><div class="br-top"><b>${esc(x.isbn)}</b><small>${ago(x.last)}</small></div><a href="https://isbnsearch.org/isbn/${esc(x.isbn)}" target="_blank" rel="noopener">look up</a>
+    ${BR.length ? BR.map((x) => `<div class="br-card"><div class="br-top"><b>${esc(x.isbn)}</b><small>${ago(x.last)}</small></div><a class="btn ghost small br-look" href="https://isbnsearch.org/isbn/${esc(x.isbn)}" target="_blank" rel="noopener">🔎 Look it up</a>
       <div class="br-who">${(x.who || x.codes.map((c) => ({ code: c, grade: '' }))).map((w) => `<span>${esc(famName(w.code))}${w.grade ? ` · ${esc(w.grade)}` : ''}</span>`).join('')}</div></div>`).join('') : '<p class="muted" style="margin:0">No requests waiting.</p>'}</div>`;
     body = brHTML + `<div class="card"><h2>Feedback (${fb.length})</h2>
     ${fb.length ? fb.map((x) => `<div class="pl-fb"><div><b>${esc(famName(x.code))}</b>${x.name ? ` · ${esc(x.name)}` : ''} <small>${ago(x.at)}</small></div><p>${esc(x.text)}</p></div>`).join('') : '<p class="muted" style="margin:0">No feedback yet. Families send it from Settings in the app.</p>'}</div>`;
   }
   shell(tab, head + body);
   if (tab === 'overview') needsYou();
-  if (tab === 'updates') bindUpdates(rows);
+  if (tab === 'numbers') foldCards();
+  if (tab === 'updates') { bindUpdates(rows); UPD_OPEN = null; }
   { const ao = $('addopen'); if (ao) ao.onclick = () => { const c = $('addcard'); c.hidden = !c.hidden; if (!c.hidden) $('fname').focus(); }; }
   $('reload').onclick = () => renderPilot('reload', tab);
   { const c = $('ccmfcopy'); if (c) c.onclick = () => { navigator.clipboard.writeText($('ccmftext').textContent); c.textContent = 'Copied'; }; }
@@ -680,7 +694,7 @@ async function renderPilot(note, tab = route()) {
     catch (err) { b.disabled = false; b.textContent = 'Remove this family'; alert('Couldn’t remove: ' + err.message); }
   }));
   app.querySelectorAll('[data-close]').forEach((x) => (x.onclick = () => { const tr = app.querySelector(`[data-fam="${x.dataset.close}"]`); if (tr) { tr.click(); tr.scrollIntoView({ block: 'nearest' }); } }));
-  app.querySelectorAll('[data-fam]').forEach((tr) => (tr.onclick = () => { const d = $('fd' + tr.dataset.fam); d.hidden = !d.hidden; tr.classList.toggle('open', !d.hidden); }));
+  app.querySelectorAll('[data-fam]').forEach((tr) => (tr.onclick = () => renderFamily(rows[Number(tr.dataset.fam)].f.code)));
   // the family code fills in from the name (e.g. "Chan family (Ka Yan, S5)" → CHANFAMILY) until it's edited by hand
   { const fn = $('fname'), fc = $('fcode'); if (fn && fc) {
     fc.oninput = () => { fc.dataset.own = fc.value.trim() ? '1' : ''; fc.value = fc.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); };
@@ -743,14 +757,17 @@ function weeklyMsg(f, lang) {
   return T(`Hi ${fam}! Your PrepBuddy weekly update:\n\n${blocks.join('\n\n')}\n\nAny questions or feedback, just reply here. Thank you!`, `${fam}你好！以下是 PrepBuddy 每週更新：\n\n${blocks.join('\n\n')}\n\n有任何問題或意見，直接回覆便可。謝謝！`);
 }
 function updatesHTML(rows) {
-  const list = rows.filter((r) => r.f.name !== '(not on the list)');
-  return `<div class="card"><p class="hint" style="margin:0">Each family’s update is written for you from their latest sync. Check it, edit if you like, then <b>Open in WhatsApp</b> (it opens addressed to the parent; press send there). Report links are permanent per child and always show their latest report. Families not updated in 6+ days are marked.</p></div>
+  // 20 Dec 2026 (Philip): a short list, families due first; tap one to see its message
+  const dueOf = (f) => !(f.sent > Date.now() - 6 * 864e5);
+  const list = rows.filter((r) => r.f.name !== '(not on the list)').sort((x, y) => (dueOf(y.f) ? 1 : 0) - (dueOf(x.f) ? 1 : 0) || String(x.f.name).localeCompare(String(y.f.name)));
+  const nDue = list.filter((r) => dueOf(r.f)).length;
+  return `<p class="hint wu-intro">${nDue ? `<b>${nDue} due.</b> ` : ''}Tap a family, check the message, then Open in WhatsApp and press send there.</p>
   ${list.map((r) => { const f = r.f, lang = f.lang || ([...(r.a.langs || [])][0] === 'zh' ? 'zh' : 'en'), due = !(f.sent > Date.now() - 6 * 864e5);
-    return `<div class="card wu ${due ? 'due' : ''}" data-code="${esc(f.code)}"><div class="wu-head"><b>${esc(f.name)}</b><span class="wu-sent">${f.sent ? `Sent ${ago(f.sent)}` : 'Not sent yet'}</span></div>
+    return `<div class="card wu ${due ? 'due' : ''}" data-code="${esc(f.code)}"><button class="wu-head" aria-expanded="false"><b>${esc(f.name)}</b><span class="wu-sent">${f.sent ? `Sent ${ago(f.sent)}` : 'Not sent yet'}</span>${due ? '<span class="wu-due">Due</span>' : ''}<i aria-hidden="true">›</i></button><div class="wu-body" hidden>
       <div class="wu-row"><label>WhatsApp <input class="wu-phone" inputmode="tel" value="${esc(f.phone || '')}" placeholder="e.g. 9123 4567"></label>
         <span class="wu-lang"><button class="btn ghost small ${lang === 'en' ? 'on' : ''}" data-lang="en">English</button><button class="btn ghost small ${lang === 'zh' ? 'on' : ''}" data-lang="zh">中文</button></span></div>
       <textarea class="wu-msg" rows="10">${esc(weeklyMsg(f, lang))}</textarea>
-      <div class="wu-acts"><a class="btn small wu-wa" target="_blank" rel="noopener">Open in WhatsApp</a><button class="btn ghost small wu-copy">Copy</button><button class="btn ghost small wu-mark">Mark as sent</button><span class="hint wu-note"></span></div></div>`; }).join('') || '<div class="card"><p class="muted" style="margin:0">No families yet.</p></div>'}`;
+      <div class="wu-acts"><a class="btn small wu-wa" target="_blank" rel="noopener">Open in WhatsApp</a><button class="btn ghost small wu-copy">Copy</button><button class="btn ghost small wu-mark">Mark as sent</button><span class="hint wu-note"></span></div></div></div>`; }).join('') || '<div class="card"><p class="muted" style="margin:0">No families yet.</p></div>'}`;
 }
 function bindUpdates(rows) {
   const fams = rows.map((r) => r.f);
@@ -759,12 +776,15 @@ function bindUpdates(rows) {
   const save = async (code, patch, card, msg) => { try { await adminApi({ action: 'pilot_note', code, ...patch }); const f = fams.find((x) => x.code === code); if (f) Object.assign(f, patch.phone !== undefined ? { phone: patch.phone } : {}, patch.lang ? { lang: patch.lang } : {}, patch.sent ? { sent: Date.now() } : {}); if (msg) card.querySelector('.wu-note').textContent = msg; } catch (e) { card.querySelector('.wu-note').textContent = 'Couldn’t save: ' + e.message; } };
   app.querySelectorAll('.wu').forEach((card) => {
     const code = card.dataset.code, f = fams.find((x) => x.code === code);
+    const hd = card.querySelector('.wu-head'), body = card.querySelector('.wu-body'), open = (on) => { body.hidden = !on; hd.setAttribute('aria-expanded', on); card.classList.toggle('open', on); };
+    hd.onclick = () => open(body.hidden);
+    if (UPD_OPEN === code) { open(true); setTimeout(() => card.scrollIntoView({ block: 'start', behavior: 'smooth' }), 80); }
     waLink(card);
     card.querySelector('.wu-msg').oninput = () => waLink(card);
     card.querySelector('.wu-phone').oninput = () => waLink(card);
     card.querySelector('.wu-phone').onchange = (e) => save(code, { phone: e.target.value }, card, 'Number saved.');
     card.querySelectorAll('[data-lang]').forEach((b) => (b.onclick = () => { card.querySelectorAll('[data-lang]').forEach((x) => x.classList.toggle('on', x === b)); card.querySelector('.wu-msg').value = weeklyMsg(f, b.dataset.lang); waLink(card); save(code, { lang: b.dataset.lang }, card); }));
-    const sent = () => { save(code, { sent: 1 }, card, 'Marked as sent.'); card.classList.remove('due'); card.querySelector('.wu-sent').textContent = 'Sent just now'; };
+    const sent = () => { save(code, { sent: 1 }, card, 'Marked as sent.'); card.classList.remove('due'); card.querySelector('.wu-sent').textContent = 'Sent just now'; const d = card.querySelector('.wu-due'); if (d) d.remove(); };
     card.querySelector('.wu-wa').addEventListener('click', (e) => { if (e.currentTarget.classList.contains('disabled')) { e.preventDefault(); card.querySelector('.wu-phone').focus(); return; } sent(); });
     card.querySelector('.wu-mark').onclick = sent;
     card.querySelector('.wu-copy').onclick = async () => { try { await navigator.clipboard.writeText(card.querySelector('.wu-msg').value); card.querySelector('.wu-note').textContent = 'Copied.'; } catch (e) {} };
@@ -898,7 +918,7 @@ function spendCard(rows, card, kv) {
     + `<h3 class="pl-h3">Last 7 days by family</h3>` + barList(Object.entries(week).sort((a, b) => b[1] - a[1]).map(([c, v]) => [name(c), v, `today ${money(t[c] || 0)}`]), money),
     'Counted on the server for every AI request, so it can’t be skipped like the app’s own limits. A family that reaches the cap can still practise saved questions until midnight (HK time). Change the caps in Vercel: FAMILY_DAILY_USD and DAILY_USD_CAP.');
 }
-function famDetail(r, fb) {
+function famDetail(r, fb, lite) {
   const a = r.a, t0 = new Date(); t0.setHours(0, 0, 0, 0);
   const days = Array.from({ length: 21 }, (_, i) => { const t = t0.getTime() - (20 - i) * 864e5; return { t, x: a.days[dayKey(t)] }; });
   const max = Math.max(10, ...days.map((d) => (d.x ? d.x.min : 0)));
@@ -917,9 +937,9 @@ function famDetail(r, fb) {
       <div class="fd-row"><span>School marks</span><b class="fd-chips">${marksLine(sn)}</b></div>
       ${LINKS && LINKS[`${r.f.code}/${sn.device}`] ? `<div class="fd-row"><span>Report link</span><b><a href="/r/${esc(LINKS[`${r.f.code}/${sn.device}`])}" target="_blank" rel="noopener">/r/${esc(LINKS[`${r.f.code}/${sn.device}`])}</a></b></div>` : ''}</div>`).join('') : '<p class="muted">Nothing synced yet.</p>'}
     <div class="fd-row"><span>Weekly update</span><b>${r.f.sent ? `sent ${ago(r.f.sent)}` : 'not sent yet'}${r.f.phone ? ` · +${esc(r.f.phone)}` : ' · <span class="muted">no WhatsApp number</span>'} · <a href="#updates" data-nav="updates">open</a></b></div></div>`;
-  return `<div class="fd">${progress}
+  return `<div class="fd">${lite ? '' : progress}
     <div><h3>Minutes each day (last 3 weeks)</h3><div class="fd-bars">${days.map((d) => `<span title="${dayKey(d.t)}: ${d.x ? `${d.x.min} min, ${d.x.q} questions` : 'none'}"><i style="height:${d.x ? Math.max(4, Math.round(70 * d.x.min / max)) : 2}px" class="${d.x ? '' : 'none'}"></i></span>`).join('')}</div>
-      <div style="margin-top:8px">${a.first ? `<div class="fd-row"><span>Started</span><b>${new Date(a.first).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</b></div>` : ''}${a.learner ? `<div class="fd-row"><span>${(a.grades || []).length > 1 ? 'Children (grades)' : 'Grade (set by parent)'}</span><b>${esc((a.grades || []).length > 1 ? a.grades.join(', ') : String(a.learner.grade || ''))}${a.learner.pace ? ` <small>${esc({ support: 'needs extra help', ontrack: 'about right', ahead: 'ahead' }[a.learner.pace] || '')}</small>` : ''}</b></div>` : ''}<div class="fd-row"><span>Plan on device</span><b>${esc(a.plans.join(', ') || '–')}</b></div>${a.devices.map((d) => `<div class="fd-row"><span>${esc(d.ua ? d.ua[0].toUpperCase() + d.ua.slice(1) : 'Device')}${d.ios ? ' (iOS)' : ''}${d.inst ? ' · on Home Screen' : d.ios ? ' · <b style="color:#B22A1E">not on Home Screen</b>' : ''}</span><b>synced ${ago(d.synced)}</b></div>`).join('')}</div>
+      <div style="margin-top:8px">${a.first ? `<div class="fd-row"><span>Started</span><b>${new Date(a.first).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</b></div>` : ''}${a.learner ? `<div class="fd-row"><span>${(a.grades || []).length > 1 ? 'Children (grades)' : 'Grade (set by parent)'}</span><b>${esc((a.grades || []).length > 1 ? a.grades.join(', ') : String(a.learner.grade || ''))}${a.learner.pace ? ` <small>${esc({ support: 'needs extra help', ontrack: 'about right', ahead: 'ahead' }[a.learner.pace] || '')}</small>` : ''}</b></div>` : ''}<div class="fd-row"><span>Plan on device</span><b>${esc(a.plans.join(', ') || '–')}</b></div>${a.devices.map((d) => `<div class="fd-row"><span>${d.name ? `${esc(d.name)}’s ` : ''}${esc(d.ua ? (d.name ? d.ua : d.ua[0].toUpperCase() + d.ua.slice(1)) : 'device')}${d.ios ? ' (iOS)' : ''}${d.inst ? ' · on Home Screen' : d.ios ? ' · <b style="color:#B22A1E">not on Home Screen</b>' : ''}</span><b>synced ${ago(d.synced)}</b></div>`).join('')}</div>
       ${r.f.note ? `<p class="hint" style="margin:6px 0 0"><b>Notes:</b> ${esc(r.f.note)}</p>` : ''}</div>
     <div><h3>Books</h3>${a.books.length ? a.books.map((b) => `<div class="fd-row"><span>${esc(b.title)} <small>${esc(b.subject)} ${esc(b.level)}</small></span><b>${b.pct === null ? '–' : b.pct + '%'}</b></div>`).join('') : '<p class="muted">None added yet.</p>'}
       <h3 style="margin-top:12px">Totals</h3>${[['Mistakes open', a.counts.mistakes], ['Mistakes fixed', a.counts.fixed], ['Lessons finished', a.counts.learned], ['Tests taken', a.counts.tests], ['School tests planned', a.counts.schoolTests], ['Homework sessions', a.counts.homework], ['Essays marked', a.counts.writing], ['Speaking answers', a.counts.speaking], ['Dictations', a.counts.dictation]].map(([k, v]) => `<div class="fd-row"><span>${k}</span><b>${v || 0}</b></div>`).join('')}</div>
@@ -927,7 +947,7 @@ function famDetail(r, fb) {
     <div><h3>Screens visited</h3>${scr.map(([k, v]) => `<div class="fd-row"><span>${esc(k.slice(7))}</span><b>${v.n}</b></div>`).join('') || '<p class="muted">–</p>'}
       ${a.errs.length ? `<h3 style="margin-top:12px">Problems seen</h3>${a.errs.map((e) => `<div class="fd-err">${esc(e.m)} <small>${esc(e.v || '')} · ${ago(e.t)}</small></div>`).join('')}` : ''}
       ${fb.length ? `<h3 style="margin-top:12px">Their feedback</h3>${fb.map((x) => `<p class="fd-fb">“${esc(x.text)}” <small>${ago(x.at)}</small></p>`).join('')}` : ''}</div>
-    <div><h3>Summary</h3>${(() => { const x = famStatus(a, r.f); return `<div class="ins ${x.tone} fd-status"><i>●</i><div><b>${x.label}</b><p>${esc(x.why)}</p><p class="ins-act">→ ${esc(x.act)}</p></div></div>`; })()}
+    <div><h3>Summary</h3>${lite ? '' : (() => { const x = famStatus(a, r.f); return `<div class="ins ${x.tone} fd-status"><i>●</i><div><b>${x.label}</b><p>${esc(x.why)}</p><p class="ins-act">→ ${esc(x.act)}</p></div></div>`; })()}
       <div class="fd-tiles">${[
         [a.actDays, `active day${a.actDays === 1 ? '' : 's'}`, a.wk2 === null ? '' : a.wk2 ? 'came back in week 2' : 'didn’t come back in week 2', a.wk2 === false ? 'down' : a.wk2 ? 'up' : ''],
         [a.tot.q, 'questions', `${a.w.q} this week · ${a.pw.q} last week`],
@@ -935,7 +955,7 @@ function famDetail(r, fb) {
         [a.tot.acc === null ? '–' : a.tot.acc + '%', 'right overall', a.w.acc === null ? '' : `${a.w.acc}% this week`],
         [a.streak, `day streak`, `best ${a.best}`],
         [a.goal ? `${Number(a.goal.days) || 0}×${Number(a.goal.mins) || 0}` : '–', 'weekly goal', a.goal ? 'days × minutes' : 'not set'],
-        [a.consent ? '✓' : '✗', 'parent consent', a.consent ? new Date(a.consent.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : 'not yet', a.consent ? 'up' : 'down'],
+        [a.consent ? '✓' : '✗', 'parent consent', a.consent ? (a.consent.at ? new Date(a.consent.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : 'given') : 'not yet', a.consent ? 'up' : 'down'],
         [a.pin ? '✓' : '✗', 'parent PIN', `${a.parentUse} parent view${a.parentUse === 1 ? '' : 's'}`, a.pin ? 'up' : 'down'],
         ...(a.stars ? [[a.stars.total, 'stars earned', `${a.stars.bal} unspent · ${a.stars.redeemed} redeemed`], [a.stars.rushedQ, 'rushed questions', `hit daily cap ${a.stars.capDays}×`, a.stars.rushedQ ? 'down' : '']] : []),
         [money(a.usage.usd), 'AI cost', `${a.usage.calls} requests`],
@@ -944,6 +964,56 @@ function famDetail(r, fb) {
     <div><h3>When they study</h3>${colBars(a.hours, a.hours.map((_, i) => (i % 3 === 0 ? String(i) : '')), (i, v) => `${i}:00: ${v} questions`)}
       <h3 style="margin-top:12px">Recent sets</h3>${a.sess.length ? a.sess.slice(-8).reverse().map((x) => `<div class="fd-row"><span>${esc(MODE_NAMES[x.k] || x.k || 'Practice')} <small>${new Date(x.t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} · ${x.n} q · ${x.min} min${x.r ? ' · <span class="tag red">rushed</span>' : ''}${x.e ? ' · left early' : ''}</small></span><b>${x.p}%</b></div>`).join('') : '<p class="muted">None yet.</p>'}</div>
   </div>`;
+}
+
+// 20 Dec 2026 (Philip): a family opens on its own page (it used to unfold inside the list, 4 screens long on a phone).
+// In order: how they're doing, this week in 4 numbers, each child, the weekly update; everything else folds away;
+// plan, note and Remove sit at the bottom so Remove can't be tapped by accident.
+const planOpts = (cur) => [['', 'Default (Pro)'], ['free', 'Free'], ['plus', 'Plus'], ...(cur === 'pro' ? [['pro', 'Pro']] : [])].map(([p, l]) => `<option value="${p}" ${(cur || '') === p ? 'selected' : ''}>${l}</option>`).join('');
+let UPD_OPEN = null; // the family whose weekly update opens straight away
+async function renderFamily(code) {
+  setHash('#fam/' + encodeURIComponent(code));
+  if (!PILOT) { shell('families', '<header><h1>Family</h1></header><div class="card"><p class="muted" style="margin:0">Loading…</p></div>'); try { PILOT = await adminApi({ action: 'pilot' }); PILOT.at = Date.now(); } catch (e) { app.querySelector('.adm-body .card').innerHTML = `<div class="err">${esc(e.message)}</div>`; return; } }
+  const f = (PILOT.families || []).find((x) => x.code === code) || { code, name: '(not on the list)', created: 0 };
+  const r = { f, a: mergeFamily(PILOT.activity[code] || []) }, a = r.a, fb = (PILOT.feedback || []).filter((x) => x.code === code), st = famStatus(a, f);
+  const kids = (PILOT.activity[code] || []).filter((sn) => sn && (sn.prog || sn.marks || sn.total));
+  const sgn = (x) => (x == null ? '' : (x > 0 ? '+' : '') + x.toFixed(1));
+  const chipOf = (x) => `<span class="gsa ${x.status}">${esc(subjLabel(x.key))} ${x.level == null ? '–' : x.level.toFixed(1)}${x.status === 'rising' ? ` ▲${sgn(x.change)}` : x.status === 'dipping' ? ` ▼${sgn(x.change)}` : x.status === 'steady' ? ' =' : ''}</span>`;
+  const marks = (sn) => { const ms = (sn.marks || []).slice().sort((p, q) => String(p.when).localeCompare(String(q.when))); const b0 = ms.find((m) => m.kind === 'before'), l = ms.filter((m) => m.kind !== 'before').pop();
+    if (!b0) return '<small class="muted">none yet</small>';
+    return Object.keys({ ...b0.s, ...(l ? l.s : {}) }).map((k) => { const x0 = b0.s[k], x1 = l ? l.s[k] : undefined, d = typeof x0 === 'number' && typeof x1 === 'number' ? x1 - x0 : null;
+      return `<span class="gsa ${d > 0 ? 'rising' : d < 0 ? 'dipping' : ''}">${esc(subjLabel(k))} ${x0 ?? '–'}${l ? ` → ${x1 ?? '–'}` : ''}</span>`; }).join(' '); };
+  const kidCard = (sn) => { const lk = LINKS && LINKS[`${code}/${sn.device}`];
+    return `<div class="fp-kid"><div class="fp-kh"><b>${esc(sn.name || 'Child')}</b>${sn.learner && sn.learner.grade ? `<span class="tag">${esc(sn.learner.grade)}</span>` : ''}<small>${sn.last ? `active ${ago(sn.last)}` : ''}</small></div>
+      <div class="fp-kr"><span>Levels</span><div>${sn.prog && sn.prog.s && sn.prog.s.length ? sn.prog.s.slice(0, 6).map(chipOf).join(' ') : '<small class="muted">building a picture</small>'}</div></div>
+      <div class="fp-kr"><span>School marks</span><div>${marks(sn)}</div></div>
+      ${lk ? `<a class="btn ghost small" href="/r/${esc(lk)}" target="_blank" rel="noopener">📄 Open ${esc(sn.name || 'their')}’s report</a>` : ''}</div>`; };
+  const tile = (v, l) => `<div><b>${v}</b><span>${l}</span></div>`;
+  shell('families', `<header class="adm-hd"><button class="adm-back" id="back" aria-label="Back">‹</button><h1>${esc(f.name)}</h1><small class="pl-upd">${esc(code)}</small></header>
+    <div class="ins ${st.tone} fp-st"><i>●</i><div><b>${st.label}</b><p>${esc(st.why)}</p><p class="ins-act">→ ${esc(st.act)}</p></div></div>
+    <div class="pl-tiles fp-tiles">${tile(a.w.act, `day${a.w.act === 1 ? '' : 's'} active this week`)}${tile(a.w.q, 'questions this week')}${tile(a.w.min, 'minutes this week')}${tile(a.w.acc === null ? '–' : a.w.acc + '%', 'right this week')}</div>
+    <div class="card"><h2>${kids.length > 1 ? 'Children' : 'Child'}</h2>${kids.length ? kids.map(kidCard).join('') : '<p class="muted" style="margin:0">Nothing synced yet.</p>'}</div>
+    <div class="card"><h2>Weekly update</h2><p class="hint" style="margin:0 0 10px">${f.sent ? `Sent ${ago(f.sent)}` : 'Not sent yet'}${f.phone ? ` · +${esc(f.phone)}` : ' · no WhatsApp number yet'}</p><button class="btn" id="fpupd">📰 Open the weekly update</button></div>
+    ${fb.length ? `<div class="card"><h2>Their feedback</h2>${fb.map((x) => `<p class="fd-fb">“${esc(x.text)}” <small>${ago(x.at)}</small></p>`).join('')}</div>` : ''}
+    <details class="card fp-all"><summary><b>All details</b><span>minutes per day, books, features, devices</span></summary>${famDetail(r, fb, true)}</details>
+    <div class="card"><h2>Settings</h2>
+      <div class="fp-kr"><span>Plan</span><div><select class="pl-plan" data-code="${esc(code)}" aria-label="Plan">${planOpts(f.plan)}</select><small class="hint" id="fpsaved"></small></div></div>
+      ${f.note ? `<div class="fp-kr"><span>Note</span><div>${esc(f.note)}</div></div>` : ''}
+      <div class="fp-kr"><span>Joined</span><div>${f.created ? new Date(f.created).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '–'}</div></div>
+      <button class="btn ghost danger fp-rm" id="fprm">Remove this family</button></div>`);
+  $('back').onclick = () => navTo('families');
+  $('fpupd').onclick = () => { UPD_OPEN = code; navTo('updates'); };
+  app.querySelectorAll('[data-nav="updates"]').forEach((x) => (x.onclick = (e) => { e.preventDefault(); UPD_OPEN = code; navTo('updates'); }));
+  const sel = app.querySelector('.pl-plan'); sel.onchange = async () => { sel.disabled = true;
+    try { await adminApi({ action: 'pilot_note', code, plan: sel.value || null }); f.plan = sel.value || null; $('fpsaved').textContent = 'Saved. Applies next time they open the app.'; } catch (e) { alert('Couldn’t change the plan: ' + e.message); }
+    sel.disabled = false; };
+  $('fprm').onclick = async () => {
+    if (!confirm(`Remove ${f.name}?\n\nTheir code (${code}) stops working, and their activity and feedback are deleted from the pilot. Progress on their own device isn't touched. This can't be undone.`)) return;
+    $('fprm').disabled = true; $('fprm').textContent = 'Removing…';
+    try { await adminApi({ action: 'pilot_remove', code }); PILOT = null; renderPilot(`Removed ${esc(f.name)}. Their code no longer works.`, 'families'); }
+    catch (e) { $('fprm').disabled = false; $('fprm').textContent = 'Remove this family'; alert('Couldn’t remove: ' + e.message); }
+  };
+  window.scrollTo(0, 0);
 }
 
 /* ---------- questions students reported ---------- */
@@ -965,7 +1035,7 @@ async function loadReports() {
     const parts = Array.isArray(q.parts) ? q.parts.map((p) => `<p class="rq-part"><b>${esc(p.label || '')}</b> ${esc(p.prompt || '')} <span class="muted">(${p.marks || 1} mark${p.marks > 1 ? 's' : ''})</span></p>${(p.mark_scheme || []).length ? `<ul class="rq-ms">${p.mark_scheme.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>` : ''}`).join('') : '';
     return `${q.stem ? `<p class="rq-stem">${esc(q.stem)}</p>` : ''}${opts}${parts}${q.explanation ? `<p class="rq-exp"><b>Explanation:</b> ${esc(q.explanation)}</p>` : ''}${q.source_quote ? `<p class="hint" style="margin:0">Source${q.pages ? `, pp. ${esc(q.pages)}` : ''}: “${esc(q.source_quote)}”</p>` : ''}`;
   };
-  box.innerHTML = `<h2>Reported questions (${list.length})</h2>
+  box.innerHTML = `${list.length ? '' : '<h2>Reported questions</h2>'}
     ${list.length ? '<p class="hint" style="margin:0">Questions students flagged. Each question was written on that student’s device, so it only ever reached them, and they no longer see it. Decide who was right: it keeps a record of how often the AI gets questions wrong.</p>' : '<p class="muted" style="margin:0">Nothing to check. When a student taps “Report a problem” on a question, it shows up here.</p>'}
     ${stats.right + stats.fine ? `<p class="rstats">Checked so far: <b>${stats.right}</b> real problem${stats.right === 1 ? '' : 's'} · <b>${stats.fine}</b> question${stats.fine === 1 ? ' was' : 's were'} fine${stats.right ? ` · most common: ${esc(REASON[Object.entries(stats.reasons).sort((a, b) => b[1] - a[1])[0][0]] || '')}` : ''}</p>` : ''}
     ${list.map((r, i) => `<div class="rep" data-i="${i}">
@@ -1349,16 +1419,17 @@ const rvCard = (q) => latexPlain(`${q.diagram ? `<div class="rv-fig">${diagramSV
     ${Array.isArray(q.options) && q.options.length ? q.options.map((o, k) => `<div class="rv-o ${'ABCD'[k] === q.correct_option ? 'ok' : ''}"><b>${'ABCD'[k]}</b><span>${mdText(o)}${'ABCD'[k] === q.correct_option ? ' ✓' : ''}</span></div>`).join('') : ''}
     ${(q.parts || []).map((p) => `<div class="rv-part"><div>${p.label ? `<b>${esc(p.label)}</b> ` : ''}${mdText(p.prompt)} <span class="hint">(${esc(p.marks)} mark${p.marks === 1 ? '' : 's'})</span></div>${Array.isArray(p.options) && Number.isInteger(p.answer) ? `<div class="rv-ans">Answer: ${esc(p.options[p.answer])}</div>` : (p.mark_scheme || []).length ? `<div class="rv-ans">Answer: ${esc(p.mark_scheme.join(' · '))}</div>` : ''}</div>`).join('')}
     ${q.explanation ? `<div class="rv-why"><b>Why</b>${rvFmt(q.explanation)}</div>` : ''}`);
-async function renderReview(book) {
+async function renderReview(book, o = {}) { // o.one {u, id}: just that question (Fix it from the questions list); o.back: where to go after
   document.body.classList.add('rev-on'); closeSheet();
   app.innerHTML = `<div class="card"><p class="hint">Loading…</p></div>`;
   const get = (f) => fetch(`library/${book.id}/${f}?t=${Date.now()}`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
   const [bank, sk] = await Promise.all([get('questions.json'), get('skills.json')]);
   const SKN = {}; Object.values(sk || {}).forEach((e) => (e.skills || []).forEach((k) => (SKN[k.id] = k.name)));
   const us = book.units || [], CH = Object.fromEntries(us.map((u) => [u.id, u.title]));
-  const queue = us.flatMap((u) => (Array.isArray(bank[u.id]) ? bank[u.id] : []).filter((q) => q.pending).map((q) => ({ u: u.id, q })));
-  const LS = `pbRev:${book.id}`, dec = new Map(); // key -> 'ok' | 'del'
+  const queue = us.flatMap((u) => (Array.isArray(bank[u.id]) ? bank[u.id] : []).filter((q) => (o.one ? u.id === o.one.u && String(q.id) === String(o.one.id) : q.pending)).map((q) => ({ u: u.id, q })));
+  const LS = o.one ? `pbRev1:${book.id}` : `pbRev:${book.id}`, dec = new Map(); // key -> 'ok' | 'del'
   let unsaved = []; try { unsaved = JSON.parse(localStorage.getItem(LS) || '[]'); } catch (e) {}
+  if (o.one) unsaved = [];
   unsaved.forEach((d) => dec.set(`${d.u}|${d.id}`, d.d));
   let idx = Math.max(0, queue.findIndex((x) => !dec.has(`${x.u}|${x.q.id}`))), saving = false, savedN = { ok: 0, del: 0 }, err = '';
   // 19 Dec 2026: "New numbers each time" (on unless switched off here); previews are fetched on request
@@ -1377,7 +1448,7 @@ async function renderReview(book) {
     saving = false; draw();
     if (all && unsaved.length && !err) return flush(true);
   };
-  const leave = async () => { await flush(true); document.body.classList.remove('rev-on'); renderBank(book, savedN.ok + savedN.del ? `Saved: ${savedN.ok} approved, ${savedN.del} deleted. Families get approved ones in about 1–2 minutes.` : null); };
+  const leave = async () => { await flush(true); document.body.classList.remove('rev-on'); (o.back || ((n) => renderBank(book, n)))(savedN.ok + savedN.del ? `Saved: ${savedN.ok} approved, ${savedN.del} deleted. Families get approved ones in about 1–2 minutes.` : null); };
   const decide = (d) => { const x = queue[idx]; if (!x) return; const key = `${x.u}|${x.q.id}`;
     unsaved = unsaved.filter((y) => `${y.u}|${y.id}` !== key).concat([{ u: x.u, id: String(x.q.id), d, ...(d === 'ok' && noVary.has(key) ? { nv: true } : {}) }]); dec.set(key, d); keep(); idx++; draw(); flush(idx >= queue.length); };
   const fmt = rvFmt, card = rvCard;
@@ -1385,7 +1456,7 @@ async function renderReview(book) {
   const draw = (fixHTML) => {
     const x = queue[idx], n = queue.length, done = idx >= n;
     const pend = unsaved.length;
-    app.innerHTML = `<div class="rv-top"><button class="adm-back" id="back" aria-label="Back">‹</button><b>${done ? 'All done' : 'To review'}</b><small>${done ? '' : `${idx + 1} of ${n}`}</small></div>
+    app.innerHTML = `<div class="rv-top"><button class="adm-back" id="back" aria-label="Back">‹</button><b>${done ? 'All done' : o.one ? 'This question' : 'To review'}</b><small>${done ? '' : `${idx + 1} of ${n}`}</small></div>
       <div class="rv-bar"><i style="width:${n ? Math.round(100 * Math.min(idx, n) / n) : 100}%"></i></div>
       ${err ? `<div class="err">Couldn’t save (${esc(err)}). Your choices are kept on this phone; it tries again with the next one. <button class="btn small" id="retry">Try now</button></div>` : ''}
       ${done ? `<div class="card" style="margin-top:12px;text-align:center"><div style="font-size:44px">🎉</div><h2>All ${n} reviewed</h2>
@@ -1474,10 +1545,11 @@ async function renderBankList(book, note, only) {
   const del = new Set(), ok = new Set();
   const qHTML = (q, uid) => {
     const key = `${uid}|${q.id}`;
-    return `<div class="qrev bl-q">
+    const pv = String(q.stem || (q.parts && q.parts[0] && q.parts[0].prompt) || '').replace(/[*_#|>]/g, ' ').replace(/\s+/g, ' ').trim();
+    return `<details class="qrev bl-q bl-d"><summary class="bl-sum"><span class="bl-pv">${esc(pv.length > 140 ? pv.slice(0, 139) + '…' : pv)}</span><span class="bl-mt">${q.pending ? '<b class="w">To review</b> · ' : ''}${q.repeat ? '<b class="r">Repeat</b> · ' : ''}${SKN[q.skill] ? `🎯 ${esc(SKN[q.skill])} · ` : ''}level ${esc(q.level || '?')}${(q.variants || []).length ? ' · 🔁' : ''}</span></summary>
       <div class="bl-top"><div class="bl-tags">${q.pending ? '<span class="tag warn">To review</span>' : ''}${q.repeat ? `<span class="tag warn" style="background:#FDE8E8;color:#B3261E">Repeat: ${esc(q.repeat)}</span>` : ''}${SKN[q.skill] ? `<span class="tag" style="background:#EAF1FF;color:#1F4FB0">🎯 ${esc(SKN[q.skill])}</span>` : ''}<span class="tag">${esc(TYPE_NAME[q.layout || q.type] || q.type)} · level ${esc(q.level || '?')}</span>${(q.variants || []).length ? `<span class="tag" style="background:#F1E8FF;color:#4B2A85">🔁 ${q.variants.length} versions</span>` : ''}</div>
         <div class="bl-acts">${q.pending ? `<label class="check" style="color:#137A4B"><input type="checkbox" data-ok="${esc(key)}"> Approve</label>` : ''}<label class="check" style="color:#B3261E"><input type="checkbox" data-del="${esc(key)}" data-unit="${esc(uid)}" data-repeat="${q.repeat ? 1 : 0}" data-written="${q.type === 'mcq' || q.type === 'graph' || q.layout ? 0 : 1}"> Delete</label></div></div>
-      <div class="rv-card">${rvCard(q)}</div></div>`;
+      <div class="rv-card">${rvCard(q)}</div><div class="bl-fix"><button class="btn ghost small" data-fix="${esc(key)}">✏️ Fix it</button></div></details>`;
   };
   const total = Object.entries(bank).filter(([k]) => !k.startsWith('_')).reduce((a, [, l]) => a + l.length, 0);
   const waiting = Object.entries(bank).filter(([k]) => !k.startsWith('_')).reduce((a, [, l]) => a + l.filter((q) => q.pending).length, 0);
@@ -1502,6 +1574,7 @@ ${waiting ? '<button class="btn" id="okgo" disabled style="background:#1E7A50">A
     </div>
   </div>`;
   $('back').onclick = () => renderBank(book);
+  app.querySelectorAll('[data-fix]').forEach((b) => (b.onclick = () => { const [u, id] = b.dataset.fix.split('|'); renderReview(book, { one: { u, id }, back: (n) => renderBankList(book, n, only) }); }));
   const showDel = () => { $('delgo').disabled = !del.size; $('delgo').textContent = `Delete ${del.size} question${del.size === 1 ? '' : 's'}`; };
   app.querySelectorAll('[data-del]').forEach((c) => (c.onchange = () => { c.checked ? del.add(c.dataset.del) : del.delete(c.dataset.del); showDel(); }));
   // the to-review pile (3 Dec 2026): "Make more" questions wait here; approving makes them live for families
