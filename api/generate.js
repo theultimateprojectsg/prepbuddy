@@ -43,6 +43,8 @@ const run = async (body, usage) => {
     `${i + 1}. A level ${it.level} ${TYPES[it.type]} ${it.figure && figures.length && it.type !== 'graph' ? 'FIGURE ' : ''}question. Level ${it.level} means: ${levelText(it.level, body.learner || (g ? { grade: g } : null)) || LEVELS[it.level]}` +
     (it.format ? ` Follow this format (shape only; all content must be new): ${String(it.format).slice(0, 160)}.` : '') +
     (it.skill && it.skill.name ? ` It must test this skill: "${String(it.skill.name).slice(0, 60)}": ${String(it.skill.detail || '').slice(0, 240)}` : '') +
+    // 20 Dec 2026 (Philip): a well-covered skill gets a different KIND of task, or an honest "nothing new left"
+    (it.skill && Array.isArray(it.skill.have) && it.skill.have.length >= 3 ? ` This skill already has ${it.skill.n || it.skill.have.length} questions, e.g.: ${it.skill.have.slice(0, 8).map((g) => `«${String(g).slice(0, 200)}»`).join(' ')}. Do NOT write another of these with new names or numbers. Use a different KIND of task for the same skill: spot the wrong statement, compare two investors or cases, decide what to check first, find the mistake in someone's working, or apply it to a situation not used yet. If there is truly no new task left, set no_new_task to true for this question.` : '') +
     (DRAW[it.diagram] && it.type !== 'graph' ? ` It needs a picture: give ${DRAW[it.diagram]} in "diagram".` : '') +
     (it.type === 'structured' ? ` Give a short scenario or data in the stem, then ${SIZE.structured}.` : '') +
     (it.type === 'short' ? ` One part, ${SIZE.short}.` : '') +
@@ -123,7 +125,9 @@ const run = async (body, usage) => {
     let opts = shuffle(seq); if (opts.every((x, k) => x === seq[k])) opts = [...opts.slice(1), opts[0]]; // never already in order
     return { ...q, type: 'structured', layout: 'order', sequence: undefined, parts: seq.map((x, k) => ({ label: '', prompt: ORD[k], marks: 1, options: opts, answer: opts.indexOf(x), mark_scheme: [x] })) };
   };
+  const noNew = [];
   const questions = (out.questions || []).slice(0, items.length).map((q, i) => {
+    if (q && q.no_new_task === true) { noNew.push(items[i] && items[i].skill ? String(items[i].skill.id) : '*'); return null; }
     if (items[i].type === 'griddraw' || items[i].type === 'sketch' || (Array.isArray(q.parts) && q.parts.some((p) => p && (p.grid || p.sketch)))) {
       const G = require('../lib/gridcheck'), diagram = cleanDiagram(q.diagram) || undefined;
       const parts = (Array.isArray(q.parts) ? q.parts : []).map((p) => {
@@ -169,7 +173,7 @@ const run = async (body, usage) => {
   });
   const kept = questions.map((q, i) => (q && items[i] && items[i].skill && items[i].skill.id ? { ...q, skill: String(items[i].skill.id) } : q)).filter(Boolean); // 18 Dec 2026: the skill it was written for
   // 18 Dec 2026: say why when fewer came back than asked for (the admin's job report shows it)
-  return { questions: kept, ...(kept.length < items.length ? { short: { asked: items.length, wrote: (out.questions || []).length, usable: kept.length, stop: usage && usage.stop } } : {}) };
+  return { questions: kept, ...(noNew.length ? { noNew } : {}), ...(kept.length + noNew.length < items.length ? { short: { asked: items.length, wrote: (out.questions || []).length, usable: kept.length, stop: usage && usage.stop } } : {}) };
 };
 module.exports = handler(run);
 module.exports.run = run; // used by the server's own question-writing jobs (api/admin.js, 18 Dec 2026)

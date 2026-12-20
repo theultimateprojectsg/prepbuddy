@@ -125,6 +125,14 @@ const diffOf = (q) => { const l = Number(q && q.level) || 2; return l <= 2 ? 0 :
 const DIFF_LV = [2, 3, 4];
 const SHARE = { balanced: [0.4, 0.4, 0.2], easier: [0.6, 0.3, 0.1], harder: [0.2, 0.4, 0.4] };
 const approvedSkills = (all, uid) => { const e = all && all[uid]; return e && !e.pending && Array.isArray(e.skills) && e.skills.length ? e.skills : null; };
+// 20 Dec 2026 (Philip): a skill (or a chapter without skills, key '*') is FULL when a run mostly brought back repeats
+// or "no new task left". questions.json _full[unit][skill] = how many questions it had then; it stays full while it
+// still has at least that many (deleting some frees it again). Full skills are skipped when writing more.
+function fullSet(bank, uid) {
+  const F = ((bank && bank._full) || {})[uid] || {}, L = Array.isArray(bank && bank[uid]) ? bank[uid] : [], c = {};
+  for (const q of L) { const k = q && q.skill ? String(q.skill) : ''; if (k) c[k] = (c[k] || 0) + 1; }
+  return new Set(Object.keys(F).filter((k) => (k === '*' ? L.length : c[k] || 0) >= F[k]));
+}
 function planSkills(skills, have, n, mix) {
   const share = SHARE[(mix && mix.level) || 'balanced'] || SHARE.balanced;
   const c = {}; for (const sk of skills) c[sk.id] = [0, 0, 0];
@@ -149,7 +157,8 @@ function pickSkillItems(book, unit, have, rounds, mix, skills) {
     if (j < 0) j = ranked.findIndex((it, i) => !used.has(i));
     if (j < 0) j = k % ranked.length; else used.add(j);
     const base = ranked[j];
-    return { ...base, level: diffOf(base) === p.d ? base.level : DIFF_LV[p.d], skill: { id: p.sk.id, name: p.sk.name, detail: p.sk.detail } };
+    const mine = have.filter((q) => q && String(q.skill) === String(p.sk.id));
+    return { ...base, level: diffOf(base) === p.d ? base.level : DIFF_LV[p.d], skill: { id: p.sk.id, name: p.sk.name, detail: p.sk.detail, n: mine.length, have: mine.slice(-8).map(gist) } };
   });
   const f = {}; for (const p of plan) f[p.sk.name] = (f[p.sk.name] || 0) + 1;
   return { sets: Array.from({ length: r }, (_, i) => items.slice(i * size, (i + 1) * size)), focus: Object.entries(f).map(([name, n]) => ({ name, n })) };
@@ -180,7 +189,7 @@ async function ghFile(path) {
 async function ghJson(path, dflt) { try { return JSON.parse(await ghFile(path)); } catch (e) { if (/GitHub 404/.test(e.message)) return dflt; throw e; } }
 const jobPath = (job, f) => `jobs/${pilot.safe(job)}/${f}.json`;
 
-async function jobChapter(job, book, unit, have, rounds = 1, mix = null, skills = null, style = null, layouts = null) {
+async function jobChapter(job, book, unit, have, rounds = 1, mix = null, skills = null, style = null, layouts = null, full = null) {
   const save = (st) => pilot.writeFile(jobPath(job, unit.id), { id: unit.id, title: unit.title, t: Date.now(), ...st }, `Job ${job}: ${unit.id} ${st.state}`).catch(() => {});
   const use = newUse(), why = {}, errs = [];
   const W = (p) => { const k = String((p || [])[0] || 'other').replace(/^checker chose.*/, 'checker got a different answer').replace(/^checker notes:.*/, 'other'); why[k] = (why[k] || 0) + 1; };
@@ -190,12 +199,19 @@ async function jobChapter(job, book, unit, have, rounds = 1, mix = null, skills 
     text = text.slice(0, 80000);
     if (text.length < 300) return save({ state: 'done', kept: [], wrote: 0, why: { 'no chapter text': 1 }, use });
     const G = require('./generate').run, V = require('./verify').run;
-    const plan = skills ? pickSkillItems(book, unit, have, rounds, mix, skills) : null; // 18 Dec 2026: aimed at the skills with the fewest questions
+    // 20 Dec 2026: full skills are left out; a chapter with nothing left to write ends here
+    const open = skills ? skills.filter((k) => !(full && full.has(String(k.id)))) : null;
+    if ((skills && skills.length && !open.length) || (!skills && full && full.has('*'))) return save({ state: 'done', kept: [], wrote: 0, full: true, why: {}, use });
+    const plan = open && open.length ? pickSkillItems(book, unit, have, rounds, mix, open) : null; // 18 Dec 2026: aimed at the skills with the fewest questions
     const sets = plan ? plan.sets : pickItems(book, unit, have, rounds, mix), taken = takenList(have);
     const CC = require('../lib/copycheck'), own = CC.ownWords(book.id), bk = own ? CC.bookRuns(text) : null; // 18 Dec 2026: no copying from our own books
     const base = { ownWords: own, style, layouts, title: unit.title, text, kind: book.kind, bookLevel: book.level || '', lang: book.lang || 'en', avoid: have.map(gist).slice(-200), taken };
     // a reply with no usable questions counts as a failure (so it is retried), and says why
+    const T = {}, tal = (k) => (T[k] || (T[k] = { asked: 0, kept: 0, rep: 0, skip: 0 })), skOf = (x) => (x && x.skill ? String(x.skill.id || x.skill) : '*');
+    sets.forEach((its) => its.forEach((it) => tal(skOf(it)).asked++));
     const write = async (its) => { const u = newUse(); try { const r = await G({ ...base, items: its }, u); const qs = r.questions || [];
+      (r.noNew || []).forEach((k) => { tal(k).skip++; W(['no new task left']); });
+      if (!qs.length && (r.noNew || []).length) return [];
       if (!qs.length) { const sh = r.short || {}; throw new Error(`Buddy wrote no usable questions (${sh.wrote || 0} written, reply ended: ${sh.stop || u.stop || 'unknown'})`); }
       if (r.short) errs.push(`asked for ${r.short.asked}, ${r.short.usable} usable (reply ended: ${r.short.stop || 'unknown'})`);
       return qs; } finally { add(u); } };
@@ -227,7 +243,7 @@ async function jobChapter(job, book, unit, have, rounds = 1, mix = null, skills 
     const qs = outs.flatMap((o) => o.qs);
     if (!qs.length && outs.every((o) => !o.qs.length) && errs.length) return save({ state: 'failed', kept: [], wrote: 0, why, errs, use });
     let kept = [];
-    outs.forEach((o) => o.res.forEach((v, k) => { if (v && v.passed) kept.push({ ...o.qs[k], ...(v.level ? { level: v.level } : {}) }); else W(v && v.problems); }));
+    outs.forEach((o) => o.res.forEach((v, k) => { if (v && v.passed) kept.push({ ...o.qs[k], ...(v.level ? { level: v.level } : {}) }); else { W(v && v.problems); if (v && (v.problems || []).some((x) => /same task/.test(x))) tal(skOf(o.qs[k])).rep++; } }));
     // same-run check: rounds written side by side can't see each other, so compare this run's kept questions once
     if (sets.length > 1 && kept.length > 1) {
       const C = require('../lib/claude'), u = newUse();
@@ -237,10 +253,11 @@ async function jobChapter(job, book, unit, have, rounds = 1, mix = null, skills 
           instruction: kept.map((q, i) => `<question n="${i + 1}">${full(q)}</question>`).join('\n') +
             '\n\nThese questions were written for the same chapter at the same time. List every question that tests the SAME task as an EARLIER question in this list (same idea or skill, only the names, products, numbers or wording changed), with the earlier one it repeats. Questions on different ideas, or that need clearly different reasoning, are not repeats. If there are none, give an empty list.' });
         const drop = new Set((out.repeats || []).filter((r) => r && r.n > r.same_as && r.n <= kept.length).map((r) => r.n - 1));
-        if (drop.size) { drop.forEach(() => W(['same task as another new question'])); kept = kept.filter((_, i) => !drop.has(i)); }
+        if (drop.size) { drop.forEach((i) => { W(['same task as another new question']); tal(skOf(kept[i])).rep++; }); kept = kept.filter((_, i) => !drop.has(i)); }
       } catch (e) { errs.push('same-run check: ' + String(e.message).slice(0, 160)); } finally { add(u); }
     }
-    return save({ state: 'done', kept, wrote: qs.length, why, errs, use, focus: plan ? plan.focus : null });
+    kept.forEach((q) => tal(skOf(q)).kept++);
+    return save({ state: 'done', kept, wrote: qs.length, why, errs, use, focus: plan ? plan.focus : null, sk: T });
   } catch (e) { return save({ state: 'failed', kept: [], wrote: 0, why: { 'request failed': 1 }, errs: [...errs, String(e.message).slice(0, 200)], use }); }
 }
 
@@ -289,7 +306,15 @@ async function jobMerge(job, meta, chs) {
     if (have.has(id)) return;
     (bank[c.id] = bank[c.id] || []).push({ ...q, ...(meta.pending ? { pending: true } : {}), id }); added++;
   }));
-  if (added || meta.replace) {
+  // 20 Dec 2026: mostly repeats or "no new task left" and at most 1 kept → that skill is full for now; 2+ kept → not full
+  let fullCh = false;
+  if (meta.replace && bank._full && !bank._replaced?.includes('full:' + job)) { delete bank._full; fullCh = true; }
+  for (const c of chs) for (const [k, t] of Object.entries(c.sk || {})) {
+    const L = Array.isArray(bank[c.id]) ? bank[c.id] : [], n = k === '*' ? L.length : L.filter((q) => String(q.skill) === k).length, F = bank._full || (bank._full = {});
+    if (t.asked >= 2 && t.kept <= 1 && t.rep + t.skip >= Math.ceil(t.asked / 2)) { (F[c.id] = F[c.id] || {})[k] = n; fullCh = true; }
+    else if (t.kept >= 2 && F[c.id] && F[c.id][k] != null) { delete F[c.id][k]; fullCh = true; }
+  }
+  if (added || meta.replace || fullCh) {
     const total = Object.entries(bank).filter(([k]) => !k.startsWith('_')).reduce((a, [, l]) => a + l.length, 0);
     const b = await gh('/git/blobs', { method: 'POST', body: { content: Buffer.from(JSON.stringify(bank)).toString('base64'), encoding: 'base64' } });
     await commitWith({ files: [{ path: `library/${meta.id}/questions.json`, sha: b.sha }], message: `Library: ${added} new questions for ${meta.id} (job ${job})`,
@@ -313,7 +338,7 @@ async function jobStatus(job) {
   }
   const use = chs.reduce((a, c) => { for (const k of Object.keys(a)) a[k] += (c.use || {})[k] || 0; return a; }, newUse());
   return { job, what: meta.what || 'questions', id: meta.id, title: meta.title, t0: meta.t0, merged: meta.merged || null, added: meta.added || 0, pending: !!meta.pending, replace: !!meta.replace, use,
-    chapters: chs.map((c) => ({ id: c.id, title: c.title, state: c.state, n: c.n || 0, wrote: c.wrote || 0, kept: (c.kept || []).length, steps: c.lesson ? c.lesson.steps.length : 0, skills: (c.skills || c.rules || []).length, tagged: Object.keys(c.tags || {}).length, varied: Object.values(c.made || {}).filter((r) => r && r.variants && r.variants.length).length, focus: c.focus || null, why: c.why || {}, errs: c.errs || [] })) };
+    chapters: chs.map((c) => ({ id: c.id, title: c.title, state: c.state, n: c.n || 0, full: !!c.full, fullNow: Object.values(c.sk || {}).some((t) => t.asked >= 2 && t.kept <= 1 && t.rep + t.skip >= Math.ceil(t.asked / 2)), wrote: c.wrote || 0, kept: (c.kept || []).length, steps: c.lesson ? c.lesson.steps.length : 0, skills: (c.skills || c.rules || []).length, tagged: Object.keys(c.tags || {}).length, varied: Object.values(c.made || {}).filter((r) => r && r.variants && r.variants.length).length, focus: c.focus || null, why: c.why || {}, errs: c.errs || [] })) };
 }
 
 async function lessonStart(body) {
@@ -651,7 +676,7 @@ async function jobStart(body) {
   const meta = { job, id: book.id, title: book.title, t0: Date.now(), per: Number(body.per) || 0, mix, pending: body.pending !== false, replace: !!body.replace, units: units.map((u) => ({ id: u.id, title: u.title })) };
   await pilot.writeFile(jobPath(job, 'job'), meta, `Job ${job}: ${book.id}`);
   const bank = await ghJson(`library/${book.id}/questions.json`, {}), sk = await ghJson(SK_FILE(book.id), {}), sy = await ghJson(STYLE_FILE(book.id), {}).catch(() => ({})), style = approvedStyle(sy), layouts = approvedLayouts(sy);
-  const work = Promise.all(units.map((u) => jobChapter(job, book, u, body.replace ? [] : (bank[u.id] || []), Math.max(1, Math.min(4, Math.round((Number(body.per) || 0) / roundSize(book, u)) || 1)), mix, approvedSkills(sk, u.id), style, layouts)))
+  const work = Promise.all(units.map((u) => jobChapter(job, book, u, body.replace ? [] : (bank[u.id] || []), Math.max(1, Math.min(4, Math.round((Number(body.per) || 0) / roundSize(book, u)) || 1)), mix, approvedSkills(sk, u.id), style, layouts, body.replace ? null : fullSet(bank, u.id))))
     .then(() => jobStatus(job)).catch(() => {}); // merge as soon as everything is done
   if (!later(work)) await work; // without waitUntil (local), finish before replying
   return { job };

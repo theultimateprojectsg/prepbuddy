@@ -1993,8 +1993,15 @@ async function startJob(book, opts = {}) {
   // 19 Dec 2026 (Philip): pick the chapters (each shows how many questions it has; "Thinnest" picks the ones below average)
   const qb = await fetch(`library/${book.id}/questions.json?t=${Date.now()}`, { cache: 'no-store' }).then((x) => (x.ok ? x.json() : {})).catch(() => ({}));
   const all = book.units || [], cnt = Object.fromEntries(all.map((u) => [u.id, Array.isArray(qb[u.id]) ? qb[u.id].length : 0]));
+  // 20 Dec 2026 (Philip): a chapter is full when every approved skill in it is full (see fullSet in api/admin.js)
+  const skm = await fetch(`library/${book.id}/skills.json?t=${Date.now()}`, { cache: 'no-store' }).then((x) => (x.ok ? x.json() : {})).catch(() => ({}));
+  const isFull = (u) => { const F = (qb._full || {})[u.id] || {}, L = Array.isArray(qb[u.id]) ? qb[u.id] : [], e = skm[u.id], sks = e && !e.pending ? (e.skills || []).map((k) => String(k.id)) : [];
+    const ok = (k) => F[k] != null && (k === '*' ? L.length : L.filter((q) => String(q.skill) === k).length) >= F[k];
+    return sks.length ? sks.every(ok) : ok('*'); };
+  const FULL = new Set(all.filter(isFull).map((u) => u.id));
   const avg = all.length ? all.reduce((a, u) => a + cnt[u.id], 0) / all.length : 0;
-  const sel = new Set(opts.units ? [...opts.units] : all.map((u) => u.id));
+  const sel = new Set(opts.units ? [...opts.units] : all.filter((u) => !FULL.has(u.id)).map((u) => u.id));
+  if (!sel.size) all.forEach((u) => sel.add(u.id));
   return new Promise((resolve, reject) => {
     let us = all.filter((u) => sel.has(u.id));
     const u0 = us[0] || {}, base = Math.min(8, Math.max(Array.isArray(u0.mix) && u0.mix.length >= 4 ? u0.mix.length : starterItems(book).length, 4));
@@ -2006,7 +2013,8 @@ async function startJob(book, opts = {}) {
       shell('library', `<header class="adm-hd"><button class="adm-back" id="jqback" aria-label="Back">‹</button><h1>${opts.replace ? 'Replace all questions' : 'Write questions'}</h1></header>
       <div class="card"><h2>${esc(book.title)}</h2>
         ${opts.replace || all.length < 2 ? '' : `<p class="hint" style="margin:0 0 8px">Which chapters? <span style="opacity:.8">(questions each has now)</span></p>
-        <div class="jq-chs">${all.map((u, i) => `<button class="${sel.has(u.id) ? 'on' : ''} ${cnt[u.id] < avg * 0.6 ? 'thin' : ''}" data-chq="${esc(u.id)}"><span>${sel.has(u.id) ? '✓ ' : ''}${i + 1}. ${esc(u.title)}</span><em>${cnt[u.id]}</em></button>`).join('')}</div>
+        <div class="jq-chs">${all.map((u, i) => `<button class="${sel.has(u.id) ? 'on' : ''} ${FULL.has(u.id) ? 'full' : cnt[u.id] < avg * 0.6 ? 'thin' : ''}" data-chq="${esc(u.id)}"><span>${sel.has(u.id) ? '✓ ' : ''}${i + 1}. ${esc(u.title)}</span><em>${cnt[u.id]}${FULL.has(u.id) ? ' · full' : ''}</em></button>`).join('')}</div>
+        ${FULL.size ? `<p class="hint" style="margin:0 0 8px">“Full” chapters already have a different question for every way of testing their skills; Buddy skips them. Delete some of their questions to free them up.</p>` : ''}
         <div style="display:flex;gap:8px;margin:8px 0 14px"><button class="btn ghost small" id="jqall">All</button><button class="btn ghost small" id="jqthin">Thinnest only</button></div>`}
         <p class="hint" style="margin:0 0 10px">${us.length} chapter${us.length === 1 ? '' : 's'}${opts.replace ? ' · the current questions are replaced' : ''}. How many questions per chapter?</p>
         <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">${[1, 2, 3, 4].map((k) => `<button class="btn ${per === base * k ? '' : 'ghost'}" data-per="${base * k}" style="padding:14px 0;font-size:18px">${base * k}</button>`).join('')}</div>
@@ -2020,8 +2028,8 @@ async function startJob(book, opts = {}) {
       app.querySelectorAll('[data-per]').forEach((b) => (b.onclick = () => { per = Number(b.dataset.per); draw(); }));
       const pickCh = () => { us = all.filter((u) => sel.has(u.id)); draw(); };
       app.querySelectorAll('[data-chq]').forEach((b) => (b.onclick = () => { const id = b.dataset.chq; if (sel.has(id)) { if (sel.size > 1) sel.delete(id); } else sel.add(id); pickCh(); }));
-      if ($('jqall')) $('jqall').onclick = () => { all.forEach((u) => sel.add(u.id)); pickCh(); };
-      if ($('jqthin')) $('jqthin').onclick = () => { const t = all.filter((u) => cnt[u.id] < avg); sel.clear(); (t.length ? t : all).forEach((u) => sel.add(u.id)); pickCh(); };
+      if ($('jqall')) $('jqall').onclick = () => { sel.clear(); const o = all.filter((u) => !FULL.has(u.id)); (o.length ? o : all).forEach((u) => sel.add(u.id)); pickCh(); };
+      if ($('jqthin')) $('jqthin').onclick = () => { const t = all.filter((u) => cnt[u.id] < avg && !FULL.has(u.id)); sel.clear(); (t.length ? t : all).forEach((u) => sel.add(u.id)); pickCh(); };
       app.querySelectorAll('[data-lv]').forEach((b) => (b.onclick = () => { lv = b.dataset.lv; draw(); }));
       app.querySelectorAll('[data-ty]').forEach((b) => (b.onclick = () => { ty = b.dataset.ty; draw(); }));
       $('jqgo').onclick = async (e) => { e.target.disabled = true; e.target.textContent = 'Starting…'; try { const { skilled, ...o2 } = opts; await runJob(book, { ...o2, ...(us.length < all.length ? { units: us.map((u) => u.id) } : {}), per, mix: { level: lv, type: ty } }); resolve(); } catch (err) { reject(err); } };
@@ -2042,8 +2050,9 @@ function jobLine(c) {
   if (c.what === 'lessons') { const t = c.state === 'writing' ? 'writing the lesson…' : c.state === 'done' ? `lesson written · ${c.steps} steps` : c.state === 'failed' ? 'didn’t finish' : 'waiting…';
     return `<div class="row" style="align-items:flex-start"><div class="meta"><b>${JOB_ICON[c.state] || ''} ${esc(c.title)}</b><span>${esc(t)}${(c.errs || []).length ? `<br>Error: ${esc(c.errs[0])}` : ''}</span></div></div>`; }
   const fo = (c.focus || []).length ? ` · 🎯 ${c.focus.map((f) => `${f.name} ×${f.n}`).join(', ')}` : '';
+  if (c.full) return `<div class="row" style="align-items:flex-start"><div class="meta"><b>🟰 ${esc(c.title)}</b><span>Full: every skill here already has enough different questions, so nothing new was written.</span></div></div>`;
   const st = c.state === 'writing' ? `writing and checking ${c.n} questions…` : c.state === 'checking' ? `checking ${c.n} questions…` : c.state === 'done' ? (c.wrote ? `${c.kept} of ${c.wrote} kept` : 'no questions came back') : c.state === 'failed' ? 'didn’t finish' : 'waiting…';
-  return `<div class="row" style="align-items:flex-start"><div class="meta"><b>${JOB_ICON[c.state] || ''} ${esc(c.title)}</b><span>${esc(st)}${esc(fo)}${why ? ` · thrown away: ${esc(why)}` : ''}${(c.errs || []).length ? `<br>Error: ${esc(c.errs[0])}` : ''}</span></div></div>`;
+  return `<div class="row" style="align-items:flex-start"><div class="meta"><b>${JOB_ICON[c.state] || ''} ${esc(c.title)}</b><span>${esc(st)}${esc(fo)}${why ? ` · thrown away: ${esc(why)}` : ''}${c.fullNow ? '<br><b>Now marked full</b> for the skills that only brought back repeats: they’re skipped next time.' : ''}${(c.errs || []).length ? `<br>Error: ${esc(c.errs[0])}` : ''}</span></div></div>`;
 }
 function jobSummary(s) {
   const end = s.merged || Date.now(), m = Math.round((end - s.t0) / 1000), u = s.use || {}, inp = (u.input || 0) + (u.cache_write || 0) + (u.cache_read || 0);
