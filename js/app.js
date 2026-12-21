@@ -11795,13 +11795,23 @@ const PAPER_PRESETS = [['short', 'Short', 10, 2], ['half', 'Half paper', 18, 4],
 // written questions and the time. Offered for the levels that sit or prepare for that exam (SG P5–P6, HK S4–S6);
 // other levels keep the usual Short / Half / Full papers. Uploaded references can fine-tune these later.
 const EXAM_FORMATS = [
-  { c: 'sg', g: /^P[56]$/, s: /math/i, k: 'psle-m1', t: ['PSLE Maths Paper 1', 'PSLE 數學試卷一'], a: 18, b: 12, m: 70, n: ['Booklet A: 18 MCQ · Booklet B: 12 short answers · no calculator', '甲部 18 題選擇題 · 乙部 12 題短答題 · 不可用計算機'] },
-  { c: 'sg', g: /^P[56]$/, s: /math/i, k: 'psle-m2', t: ['PSLE Maths Paper 2', 'PSLE 數學試卷二'], a: 0, b: 15, m: 80, n: ['5 short answers, then about 10 longer questions · calculator allowed', '5 題短答題，然後約 10 題長題目 · 可用計算機'] },
-  { c: 'sg', g: /^P[56]$/, s: /science/i, k: 'psle-sci', t: ['PSLE Science', 'PSLE 科學'], a: 30, b: 10, m: 105, n: ['Booklet A: 30 MCQ · Booklet B: 10–11 structured questions', '甲部 30 題選擇題 · 乙部 10–11 題結構題'] },
-  { c: 'sg', g: /^P[56]$/, s: /english/i, k: 'psle-el2', t: ['PSLE English Paper 2', 'PSLE 英文試卷二'], a: 25, b: 20, m: 110, n: ['Language Use and Comprehension: Booklet A MCQ, then Booklet B open-ended', '語文運用及理解：甲部選擇題，乙部開放式題目'] },
-  { c: 'hk', g: /^S[456]$/, s: /math/i, k: 'dse-m1', t: ['DSE Maths Paper 1', 'DSE 數學卷一'], a: 0, b: 19, m: 135, n: ['Section A(1), A(2) and B: about 19 written questions', '甲部(1)、甲部(2)及乙部：約 19 題文字題'] },
-  { c: 'hk', g: /^S[456]$/, s: /math/i, k: 'dse-m2', t: ['DSE Maths Paper 2', 'DSE 數學卷二'], a: 45, b: 0, m: 75, n: ['45 multiple-choice questions', '45 題多項選擇題'] },
+  { c: 'sg', g: /^P[56]$/, s: /math/i, sc: { w: (i) => (i < 10 ? 1 : 2), wt: 24 }, k: 'psle-m1', t: ['PSLE Maths Paper 1', 'PSLE 數學試卷一'], a: 18, b: 12, m: 70, n: ['Booklet A: 18 MCQ · Booklet B: 12 short answers · no calculator', '甲部 18 題選擇題 · 乙部 12 題短答題 · 不可用計算機'] },
+  { c: 'sg', g: /^P[56]$/, s: /math/i, sc: { w: () => 1, wt: 50 }, k: 'psle-m2', t: ['PSLE Maths Paper 2', 'PSLE 數學試卷二'], a: 0, b: 15, m: 80, n: ['5 short answers, then about 10 longer questions · calculator allowed', '5 題短答題，然後約 10 題長題目 · 可用計算機'] },
+  { c: 'sg', g: /^P[56]$/, s: /science/i, sc: { w: () => 2, wt: 40 }, k: 'psle-sci', t: ['PSLE Science', 'PSLE 科學'], a: 30, b: 10, m: 105, n: ['Booklet A: 30 MCQ · Booklet B: 10–11 structured questions', '甲部 30 題選擇題 · 乙部 10–11 題結構題'] },
+  { c: 'sg', g: /^P[56]$/, s: /english/i, sc: { w: () => 1, wt: 65 }, k: 'psle-el2', t: ['PSLE English Paper 2', 'PSLE 英文試卷二'], a: 25, b: 20, m: 110, n: ['Language Use and Comprehension: Booklet A MCQ, then Booklet B open-ended', '語文運用及理解：甲部選擇題，乙部開放式題目'] },
+  { c: 'hk', g: /^S[456]$/, s: /math/i, sc: { w: () => 1, wt: 105 }, k: 'dse-m1', t: ['DSE Maths Paper 1', 'DSE 數學卷一'], a: 0, b: 19, m: 135, n: ['Section A(1), A(2) and B: about 19 written questions', '甲部(1)、甲部(2)及乙部：約 19 題文字題'] },
+  { c: 'hk', g: /^S[456]$/, s: /math/i, sc: { w: () => 1, wt: 0 }, k: 'dse-m2', t: ['DSE Maths Paper 2', 'DSE 數學卷二'], a: 45, b: 0, m: 75, n: ['45 multiple-choice questions', '45 題多項選擇題'] },
 ];
+// Scored like the real paper (21 Dec 2026, Philip): multiple choice earns the real marks per question (sc.w, by its
+// position in Section A, e.g. PSLE Maths Booklet A: 10 at 1 mark then 8 at 2 marks; PSLE Science 2 marks each), and
+// the written section is scaled to its real share of the paper (sc.wt marks). Only the paper's score changes; each
+// question's own marks still count for chapter progress.
+const examScore = (sess, qs) => { const f = sess && sess.fmt && EXAM_FORMATS.find((x) => x.k === sess.fmt); if (!f || !f.sc) return null;
+  let mg = 0, mm = 0, wg = 0, wm = 0, i = 0;
+  qs.forEach((q, k) => { const g = Math.max(0, Math.min(marksOf(q), sess.got[k] || 0)); if (choiceType(q)) { const w = f.sc.w(i++); mm += w; mg += marksOf(q) ? w * g / marksOf(q) : 0; } else { wm += marksOf(q); wg += g; } });
+  const wt = wm ? f.sc.wt || wm : 0, total = mm + wt, got = mg + (wm ? wt * wg / wm : 0);
+  return total ? { got: Math.round(got), total, name: PT(f.t[0], f.t[1]) } : null; };
+const paperTitle = () => { const f = paperSet.fmt && EXAM_FORMATS.find((x) => x.k === paperSet.fmt); return f ? PT(f.t[0], f.t[1]) : 'DSE-style mock exam'; };
 const examFormats = (book) => { const g = gradeNow() || '', c = country(), // the exam the child sits follows where they live, not where the book came from
     sj = String((book && (book.subject || book.title)) || ''); return EXAM_FORMATS.filter((f) => f.c === c && f.g.test(g) && f.s.test(sj)); };
 const paperMinutes = (a, b) => Math.max(5, Math.round((a * 1.5 + b * 7) / 5) * 5);
@@ -12034,11 +12044,11 @@ function startDse(book, paper, mins) {
   const dl = mins ? Date.now() + mins * 60 * 1000 : null; // 0 = no time limit
   if (!paper.live) {
     const qs = [...paper.A, ...paper.B];
-    S = newSession({ mode: 'dse', title: 'DSE-style mock exam', book, qs, target: qs.length, sectionA: paper.A.length, deadline: dl });
+    S = newSession({ mode: 'dse', title: paperTitle(), fmt: paperSet.fmt || null, book, qs, target: qs.length, sectionA: paper.A.length, deadline: dl });
   } else {
     // Section A fills up first; written questions wait in bQueue until Section A is complete.
     const full = paper.A.length >= paper.nA;
-    S = newSession({ mode: 'dse', title: 'DSE-style mock exam', book, qs: full ? [...paper.A, ...paper.B] : [...paper.A], bQueue: full ? [] : [...paper.B],
+    S = newSession({ mode: 'dse', title: paperTitle(), fmt: paperSet.fmt || null, book, qs: full ? [...paper.A, ...paper.B] : [...paper.A], bQueue: full ? [] : [...paper.B],
       target: paper.nA + paper.nB, sectionA: paper.nA, deadline: dl,
       fill: { units: paper.units, nA: paper.nA, nB: paper.nB, rounds: 0 } });
     pumpPaper(S);
@@ -15639,7 +15649,8 @@ function renderSummary() {
   setTimeout(() => pilotSync(), 3000);
   stopTimer();
   const qs = S.qs.slice(0, Math.max(S.i + 1, 0));
-  const total = qs.reduce((s, q) => s + marksOf(q), 0), got = qs.reduce((s, q, k) => s + (S.got[k] || 0), 0);
+  let total = qs.reduce((s, q) => s + marksOf(q), 0), got = qs.reduce((s, q, k) => s + (S.got[k] || 0), 0);
+  { const ex = examScore(S, qs); if (ex) { got = ex.got; total = ex.total; S.examScored = ex.name; } }
   const pct = total ? Math.round(100 * got / total) : 0;
   const list = qs.map((q, k) => {
     const g = S.got[k] || 0, m = marksOf(q), full = g === m;
@@ -15771,7 +15782,7 @@ function renderSummary() {
       const byMk = total !== qs.length, cells = byMk ? secCells : (nPart || secCells.length) ? [[`${got}/${total}`, PT('marks', '分')], ...secCells] : [];
       return `<section class="rcard"><div class="rc-strip">${pill}<span data-raw>${esc(us)}</span>${String(us).includes(sessKind(S)) ? '' : `<small class="rc-kind2">${esc(sessKind(S))}</small>`}</div>
         <div class="rc-body">
-          <p class="rc-score">${byMk ? `<b>${got}</b><span>${PT(`of ${total} marks`, `／${total} 分`)}</span>` : `<b>${nRight}</b><span>${PT(`of ${qs.length} right`, `／${qs.length} 答對`)}</span>`}</p>${dots}
+          <p class="rc-score">${byMk ? `<b>${got}</b><span>${PT(`of ${total} marks`, `／${total} 分`)}</span>` : `<b>${nRight}</b><span>${PT(`of ${qs.length} right`, `／${qs.length} 答對`)}</span>`}</p>${S.examScored ? `<small class="rc-exam">${PT(`Scored like the real ${esc(S.examScored)} paper`, `按真實${esc(S.examScored)}的分數計算`)}</small>` : ''}${dots}
           ${S.endedEarly ? `<small class="rc-early">${PT(`Stopped after ${qs.length} question${qs.length === 1 ? '' : 's'}`, `做了 ${qs.length} 題後停止`)}</small>` : ''}
           ${willMoment ? '' : `<div class="un3-say rc-say"><span class="un3-b" aria-hidden="true">${buddySVG(pct >= 70 ? 'happy' : 'think', 42)}</span><div class="un3-bub"><b>${esc(head)}</b><span>${esc(sub)}</span></div></div>`}
           ${cells.length > 1 ? `<div class="un3-stats rc-stats">${cells.map(([v, l]) => `<div><b>${v}</b><small>${l}</small></div>`).join('')}</div>` : cells.length ? `<small class="rc-marks">${PT(`${got} of ${total} mark${total === 1 ? '' : 's'}${nPart ? ` · ${nPart} partly right` : ''}`, `${total} 分中得 ${got} 分`)}</small>` : ''}${starsOn() && S.starNote ? `<p class="starnote">${starSVG(16)} ${esc(S.starNote)}</p>` : ''}</div></section>`;
