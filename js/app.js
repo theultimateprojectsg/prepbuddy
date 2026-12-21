@@ -4967,11 +4967,11 @@ async function renderHome() {
   // ---- 4 Dec 2026 (Philip): Today is made of modules. Today's plan is always first; families can hide and reorder
   // the rest (Edit Today), saved per child. A module with nothing to show hides itself.
   if (local.todayCfgV !== 2) { local.todayCfgV = 2; if (local.todayCfg) local.todayCfg.order = []; saveLocal(); } // 7 Dec 2026: new default order
-  const TD_MODS = [['coming', Z('My upcoming tests', '我即將來臨的測驗')], ['mastery', Z('My subjects', '我的科目')], ['weak', Z('Sharpen your skills', '鞏固技能')], ['picks', Z('Get test-ready', '準備測驗')], ['hw', Z('Homework helper', '功課小幫手')], ['howdid', Z('How did it go?', '考得怎樣？')], ['week', Z('Streak', '連續紀錄')]];
-  const tdCfg = (() => { const c = CARD_MOVE ? local.todayCfg || {} : {}, /* moving cards switched off: the standard layout for everyone */ known = TD_MODS.map((m) => m[0]); const order = (c.order || []).filter((k) => known.includes(k)); known.forEach((k, i) => { if (!order.includes(k)) order.splice(Math.min(i, order.length), 0, k); }); return { order, hide: (c.hide || []).filter((k) => known.includes(k)), left: (CARD_MOVE ? c.left || [] : ['coming', 'hw']).filter((k) => known.includes(k)) }; })(); // 17 Dec 2026: on a computer, tests and homework help on the left, the rest on the right
+  const TD_MODS = [['coming', Z('My upcoming tests', '我即將來臨的測驗')], ['shortcuts', Z('My shortcuts', '我的捷徑')], ['mastery', Z('My subjects', '我的科目')], ['weak', Z('Sharpen your skills', '鞏固技能')], ['picks', Z('Get test-ready', '準備測驗')], ['hw', Z('Homework helper', '功課小幫手')], ['howdid', Z('How did it go?', '考得怎樣？')], ['week', Z('Streak', '連續紀錄')]];
+  const tdCfg = (() => { const c = CARD_MOVE ? local.todayCfg || {} : {}, /* moving cards switched off: the standard layout for everyone */ known = TD_MODS.map((m) => m[0]); const order = (c.order || []).filter((k) => known.includes(k)); known.forEach((k, i) => { if (!order.includes(k)) order.splice(Math.min(i, order.length), 0, k); }); return { order, hide: (c.hide || []).filter((k) => known.includes(k)), left: (CARD_MOVE ? c.left || [] : ['coming', 'shortcuts', 'hw']).filter((k) => known.includes(k)) }; })(); // 17 Dec 2026: on a computer, tests and homework help on the left, the rest on the right
   // 4 Dec 2026 (Philip): every Today card in the quest's look: cream dotted panel, gold edge, a badge and a bold title
   const STEPART = { learn: 'learn', practise: 'practise', test: 'test', mistakes: 'mistakes', mixed: 'mock', check: 'sprint', review: 'review' }; // 16 Dec 2026: drawn step icons, not emoji
-  const MODIC = { mastery: '📈', hw: '📚', weak: '🎯', picks: '⚡', coming: '⏳', howdid: '📝', keep: '📖', week: '🔥', more: '🎯' };
+  const MODIC = { shortcuts: '⚡', mastery: '📈', hw: '📚', weak: '🎯', picks: '⚡', coming: '⏳', howdid: '📝', keep: '📖', week: '🔥', more: '🎯' };
   // 4 Dec 2026 (Philip): the game layer (quest, chest, flames, emoji, stars on tasks) is for primary children only;
   // secondary gets the same layout with calmer words and plain marks, so it still looks like a serious tutor
   const kid = juniorLook();
@@ -5356,6 +5356,11 @@ ${nxt}
       // 16 Dec 2026 (Alicia): the next step is one soft row you can tap anywhere
       return `<div class="sm6-bk sm17">${head}<button class="sm17-nx" data-smclose="${esc(b.id)}" aria-label="${Z('Continue learning', '繼續學習')}"><span class="sm17-ni" aria-hidden="true">${actionTile(STEPART[B.best.step.kind] || 'practise', 38)}</span><span class="sm17-nt"><small>${KN[1]} · ${mins} min${ms ? ` · ${mi('star')} ${ms}` : ''}</small><b data-raw>${esc(shortTitle(B.best.c.unit.title, true))}</b></span><span class="sm17-ar" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button></div>`; }));
     if (rows.length) MOD.mastery = modBox('mastery', Z('My subjects', '我的科目'), `<div class="sm6-list">${rows.join('')}</div>`); }
+  // 21 Dec 2026 (Philip): My shortcuts — up to 6 tiles the child picks from everything on Practice (✏️ Edit), each
+  // opening that tool straight away. Saved per child (local.shortcuts).
+  { const mc2 = mistakeCount(), L2 = (local.shortcuts && local.shortcuts.length ? local.shortcuts : SC_DEFAULT()).filter((k) => SC_CAT[k]).slice(0, 6);
+    MOD.shortcuts = modBox('shortcuts', Z('My shortcuts', '我的捷徑'), `<div class="sc-grid">${L2.map((k) => { const x = SC_CAT[k], badge = k === 'mistakes' && mc2 ? `<em class="sc-bd">${mc2 > 99 ? '99+' : mc2}</em>` : '';
+      return `<button class="sc-t" data-sc="${k}">${actionTile(x[0], 44)}<b>${Z(x[1], x[2])}</b>${badge}</button>`; }).join('')}</div>`, `<button class="sc-edit" id="scEdit">✏️ ${Z('Edit', '編輯')}</button>`); }
   delete MOD.weak; delete MOD.picks; // 14 Dec 2026 (Philip): no Tonight's plan; the tools live on each test card
   const modsHTML = `${topHTML}<div class="td-mods"><div class="td-plan">${marksDue() ? `<div class="td-slip td-mkask"><span class="pg-ic">📝</span><span class="td-slt"><b>${Z('Got your exam results?', '收到考試成績了嗎？')}</b><small>${Z('Add them to see how far you’ve come.', '加入成績，看看你進步了多少。')}</small><span class="td-mkb"><button class="btn-sm primary" id="mkAskGo">${Z('Add results', '加入成績')}</button><button class="btn-sm" id="mkAskNo">${Z('Not yet', '還未')}</button></span></span></div>` : ''}${local.extra && local.extra.d === t0 && local.extra.list.some((x) => !x.key) ? `<div class="td-extra"><b>🌟 ${Z('Extra effort today', '今日額外努力')}</b>${local.extra.list.filter((x) => !x.key).map((x) => `<div class="td-exr"><span data-raw>✓ ${esc(String(x.title).replace(/^(Mistake book|錯題簿)\s*·\s*/, ''))}</span>${x.st ? `<em>+${x.st} ${mi('star')}</em>` : ''}</div>`).join('')}</div>` : ''}<div class="td-lcol">${desk() ? tdCfg.order.filter((k) => !tdCfg.hide.includes(k) && MOD[k] && tdCfg.left.includes(k)).map((k) => MOD[k]).join('') : ''}</div></div><div class="td-side">${tdCfg.order.filter((k) => !tdCfg.hide.includes(k) && MOD[k] && !(desk() && tdCfg.left.includes(k))).map((k) => MOD[k]).join('')}${CARD_MOVE ? `<button class="pbtn td-edit" id="tdEdit">⠿ ${Z('Move cards', '移動卡片')}</button>` : ''}</div></div>`;
   const skChip2 = juniorLook() ? `<span class="td-streak${doneToday ? ' lit' : ''}" role="button" tabindex="0" data-popopen title="${Z(`${streak} days in a row`, `連續 ${streak} 日`)}">${mi('fire', 24)} <b>${streak}</b></span>` : '';
@@ -5486,6 +5491,8 @@ ${nxt}
     it.closest('.ms-card').querySelectorAll('.ms-item.is-open').forEach((o) => o.classList.remove('is-open'));
     it.classList.toggle('is-open', open);
   }));
+  $app.querySelectorAll('[data-sc]').forEach((b) => (b.onclick = () => scGo(b.dataset.sc)));
+  { const e2 = document.getElementById('scEdit'); if (e2) e2.onclick = () => scEditSheet(); }
   { const b = document.getElementById('twX'); if (b) b.onclick = () => { const c = b.closest('.td-wins'); local.winsHid = { d: dayStart(), k: c.dataset.k }; saveLocal(); c.remove(); }; }
   $app.querySelectorAll('[data-mtime]').forEach((b) => (b.onclick = () => { local.mtime = +b.dataset.mtime; local.mission = null; saveLocal(); renderHome(); }));
   // which plan step the child started (the results pop-up then offers the next one), and "Next step" from a results pop-up
@@ -5516,6 +5523,35 @@ ${nxt}
   fadeNotice().catch(() => {});
 }
 // Every practice tool, as tiles (used on the Practice page; Today shows a few with a link to the rest).
+// 21 Dec 2026 (Philip): the tools a child can put in My shortcuts on Today: key → [icon, English, Chinese, group]
+const SC_CAT = {
+  notes: ['notes', 'Revision notes', '溫習筆記', 0], cards: ['flashcards', 'Flashcards', '閃卡', 0], ask: ['ask', 'Ask Buddy', '問 Buddy', 0],
+  questions: ['practise', 'Practice questions', '練習題', 1], review: ['review', 'Quick review', '快速溫習', 1], weak: ['weak', 'Weak topics', '弱項', 1], quiz: ['review', 'Quick quiz', '快速測驗', 1], mistakes: ['mistakes', 'Fix mistakes', '改正錯題', 1],
+  mock: ['mock', 'Mock exam', '模擬考試', 2], worksheets: ['test', 'Paper worksheet', '紙本工作紙', 2],
+  dictation: ['dictation', 'Dictation', '默書', 3], writing: ['writing', 'Writing', '寫作', 3], listening: ['listening', 'Listening', '聆聽', 3], speaking: ['speaking', 'Speaking', '說話', 3],
+  homework: ['homework', 'Homework help', '功課輔導', 4],
+};
+const SC_DEFAULT = () => ['mistakes', isPrimaryKid() ? 'questions' : 'mock', 'cards', 'review', 'dictation', 'homework'];
+async function scGo(k) {
+  const toBook = async (mode) => { const bs = await getBooks(); if (bs.length === 1) go({ name: 'book', bookId: bs[0].id, focus: mode }); else go({ name: 'chapters', mode }); };
+  ({ notes: () => toBook('notes'), cards: () => toBook('cards'), ask: () => helperOpen(), questions: () => toBook('practise'), review: () => startReview('spaced', null, 10),
+    weak: () => go({ name: 'pick', mode: 'weak' }), quiz: () => startQuickQuiz(), mistakes: () => go({ name: 'mistakes' }), mock: () => go({ name: 'pick', mode: 'mock' }),
+    worksheets: () => go({ name: 'worksheets' }), dictation: () => go({ name: 'dictation' }), writing: () => go({ name: 'writing' }), listening: () => go({ name: 'listening' }),
+    speaking: () => go({ name: 'speaking' }), homework: () => go({ name: 'homework' }) }[k] || (() => go({ name: 'practice' })))();
+}
+function scEditSheet() {
+  const Z = (en, zh) => (LANG === 'zh' ? zh : en), G = [Z('Learn', '學習'), Z('Practise', '練習'), Z('Test yourself', '自我測驗'), Z('Language skills', '語文技能'), Z('Homework', '功課')];
+  let pick = (local.shortcuts && local.shortcuts.length ? local.shortcuts : SC_DEFAULT()).filter((k) => SC_CAT[k]).slice(0, 6);
+  const box = document.createElement('div'); box.className = 'sc-sheet'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
+  const draw = () => { box.innerHTML = `<div class="sc-box"><div class="sc-hd"><h3>${Z('Pick your shortcuts', '選擇你的捷徑')}</h3><button class="mo-x" data-scx aria-label="${Z('Close', '關閉')}">✕</button></div><p>${Z(`Choose up to 6 (${pick.length} picked). Tap again to remove. They show in the order you pick.`, `最多選 6 個（已選 ${pick.length} 個）。再按一下可移除，會按你選的次序顯示。`)}</p>
+    ${G.map((g, gi) => `<h4>${g}</h4><div class="sc-l">${Object.entries(SC_CAT).filter(([, x]) => x[3] === gi).map(([k, x]) => { const n = pick.indexOf(k) + 1; return `<button class="sc-o${n ? ' on' : ''}" data-sco="${k}" aria-pressed="${n ? 'true' : 'false'}">${n ? `<em>${n}</em>` : ''}${actionTile(x[0], 40)}<span>${Z(x[1], x[2])}</span></button>`; }).join('')}</div>`).join('')}
+    <button class="sc-done" data-scd ${pick.length ? '' : 'disabled'}>${Z('Done', '完成')}</button></div>`;
+    box.querySelectorAll('[data-sco]').forEach((b) => (b.onclick = () => { const k = b.dataset.sco, i = pick.indexOf(k); if (i >= 0) pick.splice(i, 1); else if (pick.length < 6) pick.push(k); else { toast(Z('Up to 6. Remove one first.', '最多 6 個，請先移除一個。')); return; } draw(); }));
+    box.querySelector('[data-scx]').onclick = () => box.remove();
+    box.querySelector('[data-scd]').onclick = () => { local.shortcuts = pick.slice(); saveLocal(); box.remove(); go({ name: 'home' }); }; };
+  box.onclick = (e) => { if (e.target === box) box.remove(); };
+  draw(); document.body.appendChild(box);
+}
 function practiceTiles() {
   const t = {};
   const html = `
