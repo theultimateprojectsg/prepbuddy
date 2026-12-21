@@ -2444,7 +2444,7 @@ function hwSnapHTML(camAttr, pickAttr, extra = '') {
     <div class="hw5-btns"><label class="hw5-go">${mi('camera', 20)} ${HW('Take a photo', '拍照')}<input type="file" accept="image/*" capture="environment" ${camAttr} hidden></label><label class="hw5-up">${mi('image', 20)} ${HW('Upload', '上載')}<input type="file" accept="image/*" multiple ${pickAttr} hidden></label></div></div>`;
 }
 async function renderHomework(id) {
-  if (!hwOn()) { $app.innerHTML = `${backTop({ name: 'home' }, 'Today')}<main class="pad stack g18 hwpage" data-view="homework" style="flex:1"><h1 class="pagetitle">${HW('Homework help', '功課輔導')}</h1>
+  if (!hwOn()) { $app.innerHTML = `${backTop({ name: 'home' }, 'Today')}<main class="pad stack g18 hwpage" data-view="homework" style="flex:1">${pageBanner({ ic: 'a:homework', eb: HW('Snap · solve · check', '拍照 · 解題 · 檢查'), t: HW('Homework help', '功課輔導'), sub: HW('Buddy helps you work it out step by step.', 'Buddy 一步一步幫你想通。') })}
     <section class="card stack g10" style="padding:16px"><b>${HW('Homework helper is turned off', '功課小幫手已關閉')}</b><span class="muted">${HW('A parent has turned this off. Ask them if you’d like to use it.', '家長已關閉這個功能。如想使用，請問問家長。')}</span></section></main>`; return; }
   const list = local.hw || [];
   const hw = id && list.find((x) => x.id === id);
@@ -2453,7 +2453,7 @@ async function renderHomework(id) {
   $app.innerHTML = `
   ${backTop({name:'home'}, 'Today')}
   <main class="pad stack g18 hwpage" data-view="homework" data-raw style="flex:1">
-    <h1 class="pagetitle">${HW('Homework help', '功課輔導')}</h1>
+    ${pageBanner({ ic: 'a:homework', eb: HW('Snap · solve · check', '拍照 · 解題 · 檢查'), t: HW('Homework help', '功課輔導'), sub: HW('Buddy helps you work it out step by step.', 'Buddy 一步一步幫你想通。') })}
     ${ph.length ? `<section class="hw5-snap"><div class="hw-thumbs">${ph.map((p, i) => `<div class="hw-th"><img src="${p}" alt="${HW(`Photo ${i + 1}`, `相片 ${i + 1}`)}"><button class="hw-del" data-del="${i}" aria-label="${HW('Remove photo', '刪除相片')}">✕</button></div>`).join('')}</div>
       <button class="hw5-go hw5-read" id="hwRead" ${hwState.busy ? 'disabled' : ''}>${hwState.busy ? HW('Reading your homework…', '正在讀取你的功課…') : HW(`Read my homework (${ph.length} page${ph.length > 1 ? 's' : ''}) →`, `讀取我的功課（${ph.length} 頁）→`)}</button>
       ${hwState.busy ? `<div class="spinner" aria-hidden="true" style="align-self:center"></div>` : `<div class="hw5-btns">${ph.length < 6 ? `<label class="hw5-up">${mi('camera', 20)} ${HW('Add a page', '再加一頁')}<input type="file" accept="image/*" capture="environment" id="hwCam" hidden></label><label class="hw5-up">${mi('image', 20)} ${HW('Upload', '上載')}<input type="file" accept="image/*" multiple id="hwPick" hidden></label>` : ''}</div>`}
@@ -2650,7 +2650,7 @@ async function renderWriting(id, sub) {
   $app.innerHTML = `
   ${backTop({name:'home'}, 'Today')}
   <main class="pad stack g18 wrpage" data-view="writing" data-raw style="flex:1">
-    <h1 class="pagetitle">${WT('Writing practice', '寫作練習')}</h1>
+    ${pageBanner({ ic: 'a:writing', eb: WT('Language skills', '語文技能'), t: WT('Writing practice', '寫作練習'), sub: WT('Write, get feedback, make it better.', '寫作、聽意見、再改進。') })}
     <section class="hw-hero">${buddySVG('happy', 56)}<div>${isPrimaryKid() ? `<b>${WT('Write, get kind feedback from Buddy, then make it even better.', '寫作、聽聽 Buddy 的意見，再改得更好。')}</b>
       <span>${WT(`Buddy marks it like a primary teacher, for a ${gradeLabel()} pupil: what you did well, up to 3 things to fix, and your spelling.`, `Buddy 會像小學老師一樣，按${gradeLabel()}程度批改：做得好的地方、最多三個要改的地方，還有錯別字。`)}</span>` : `<b>${WT('Write, get DSE-style feedback, then make it better.', '寫作、取得 DSE 式評語，再改得更好。')}</b>
       <span>${WT('Buddy marks by the DSE criteria, shows what to fix first, and checks your redraft. Bands are estimates, not official marks.', 'Buddy 按 DSE 評分準則批改，指出最先要改的地方，再檢查你的修改稿。等級只是估計，並非正式分數。')}</span>`}</div></section>
@@ -2831,7 +2831,7 @@ async function renderSpeaking(id, sub, qi) {
   $app.innerHTML = `
   ${backTop({name:'home'}, 'Today')}
   <main class="pad stack g18 wrpage" data-view="speaking" data-raw style="flex:1">
-    <h1 class="pagetitle">${SPK('Speaking practice', '說話練習')}</h1>
+    ${pageBanner({ ic: 'a:speaking', eb: SPK('Language skills', '語文技能'), t: SPK('Speaking practice', '說話練習'), sub: SPK('Read aloud and answer, like the school speaking test.', '像學校說話測驗一樣朗讀和回答。') })}
     <section class="hw-hero">${buddySVG('listen', 56)}<div>${isPrimaryKid() ? `<b>${SPK('Read aloud, then answer a question about you.', '朗讀短文，再回答關於你的問題。')}</b>
       <span>${SPK('Like the school speaking test: read a short passage, then answer simple questions out loud. Buddy listens and tells you what you did well and what to try next.', '就像學校的說話測驗：先朗讀一篇短文，再大聲回答簡單的問題。Buddy 會告訴你做得好的地方和下次可以試的。')}</span>` : `<b>${SPK('DSE English Paper 4: the one-minute individual response.', 'DSE 英文卷四：一分鐘個人回應。')}</b>
       <span>${SPK('Read a topic, prepare like the exam, then answer the examiner’s question out loud. Buddy marks it by the four speaking domains and shows you how to do better.', '閱讀題目、像考試一樣準備，然後大聲回答考官的問題。Buddy 會按四個說話範疇評分，並教你怎樣做得更好。')}</span>`}</div></section>
@@ -3193,7 +3193,7 @@ async function renderDictation(id, sub) {
   $app.innerHTML = `
   ${backTop({name:'home'}, 'Today')}
   <main class="pad stack g14 dictpage dc-page" data-view="dictation" data-raw style="flex:1">
-    <div class="dc-h"><h1 class="pagetitle">${DT('Dictation', '默書')}</h1><button class="tqm-plus" id="dnew" aria-label="${DT('Add a dictation', '加入默書')}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+    ${pageBanner({ ic: 'a:dictation', eb: DT('Language skills', '語文技能'), t: DT('Dictation', '默書'), sub: DT('I read each word aloud, you write it.', '我逐個詞語讀出，你寫下來。'), right: `<button class="pbn-btn" id="dnew" aria-label="${DT('Add a dictation', '加入默書')}">＋ ${DT('Add a dictation', '加入默書')}</button>` })}
     ${lists.length ? ord.map(card).join('')
       : `<button class="dc-empty" id="dnew2"><span class="dc-ebud" aria-hidden="true">${buddySVG('happy', 60)}</span><span><b>${DT('Add your first dictation', '加入第一個默書')}</b><small>${DT('Snap the list. I’ll read each word aloud, you write it, then we check.', '拍下默書範圍。我逐個讀出來，你寫低再對答案。')}</small></span><span class="dc-plus">+</span></button>`}
   </main>`;
@@ -5596,7 +5596,7 @@ async function renderChapters(mode) {
   if (books.length === 1) return go({ name: 'book', bookId: books[0].id, focus });
   if (!view || view.name !== 'chapters') return;
   $app.innerHTML = `${backTop({ name: 'practice' }, 'Practice')}<main class="pad stack g14" data-view="chapters" style="flex:1">
-    <div class="pick-head">${actionTile(head[1], 52)}<div class="stack g6"><h1 class="pagetitle" style="margin:0">${head[0]}</h1><p class="muted" style="margin:0;line-height:1.5">${Z('Which book?', '選哪一本課本？')}</p></div></div>
+    ${pageBanner({ ic: 'a:' + head[1], t: head[0], sub: Z('Which book?', '選哪一本課本？') })}
     ${books.length ? `<div class="pc-list">${(await Promise.all(books.map(async (b) => { let pct = 0; try { pct = (await bookMastery(b)).pct; } catch (e) {} return `<button class="pc-row big" data-bk="${esc(b.id)}">
       ${subjectTile(b.subject, 44, b.title)}<span class="pc-t"><b data-raw>${esc(b.subject ? subj(b.subject) : shortTitle(b.title))}</b><small data-raw>${esc(b.title)}${pct ? ` · ${pct}% ${Z('mastered', '已掌握')}` : ''}</small></span>
       <span class="pc-chev" aria-hidden="true">›</span></button>`; }))).join('')}</div>`
@@ -6026,7 +6026,7 @@ function renderSettings(sec) {
     const [title, icon, body] = SECS[sec];
     $app.innerHTML = `${backTop({ name: 'settings' }, PLT('Settings', '設定'))}
     <main class="pad stack g14 settings" data-view="settings" style="flex:1">
-      <div class="pick-head">${actionTile(icon, 52)}<h1 class="pagetitle" style="margin:0">${title}</h1></div>
+      ${pageBanner({ ic: 'a:' + icon, eb: PLT('Settings', '設定'), t: title })}
       ${body}
     </main>`;
   } else {
@@ -10125,8 +10125,7 @@ async function renderGoals() {
   const tRows = tests.map((x) => row('t:' + x.id, GIC.test, 'blue', esc(x.name), `${Z('Goal', '目標')} ${TEST_AIM}% · ${new Date(testDay(x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })} · ${leftText(testLeft(x))}`)).join('');
   const lRows = longs.map((x) => { const lv = lvOf(x.subj); return row('l:' + (x.subj || ''), GIC.long, 'green', esc(x.subj || Z('Main subject', '主要科目')), `${Z('Target', '目標')} ${(x.target || 6.7).toFixed(1)} · ${TG[x.target || 6.7] || ''}${lv != null ? ` · ${Z('now', '現在')} ${lv.toFixed(1)}` : ''}`); }).join('');
   $app.innerHTML = `<main class="pad stack g14 mgp-page" style="flex:1">
-    ${backTop({ name: 'home' }, 'Today')}<h1 class="pagetitle">${Z('My goals', '我的目標')}</h1>
-    <p class="pagesub">${Z('Every test you add is a goal. Add subjects to get stronger in over the year.', '每個加入的測驗都是一個目標。也可加入全年想加強的科目。')}</p>
+    ${backTop({ name: 'home' }, 'Today')}${pageBanner({ ic: 'h:coming', eb: Z('What you’re working towards', '你的努力方向'), t: Z('My goals', '我的目標'), sub: Z('Every test you add is a goal. Add subjects to get stronger in over the year.', '每個加入的測驗都是一個目標。也可加入全年想加強的科目。') })}
     <section class="card mgp-card"><div class="mgp-h"><b>${Z('Tests', '測驗')}</b><button class="btn-sm" id="mgAddT">+ ${Z('Add test', '加入測驗')}</button></div>
       ${tRows || `<p class="mgp-none">${Z('No tests coming up. Add one and Buddy will plan each day for it.', '暫時沒有測驗。加入後，Buddy 會為它安排每天的溫習。')}</p>`}</section>
     <section class="card mgp-card"><div class="mgp-h"><b>${Z('Getting stronger', '持續進步')}</b><button class="btn-sm" id="mgAddL">+ ${Z('Add subject', '加入科目')}</button></div>
@@ -11781,7 +11780,7 @@ async function renderPaper(bookId, from) {
   $app.innerHTML = `
   <div class="topbar"><button class="backbtn" id="back">${ICON.back}<span>${from === 'pick' ? 'Mock exam' : from === 'home' ? 'Home' : 'Chapters'}</span></button></div>
   <main class="stack g18" style="flex:1;padding:4px 20px 24px">
-    <div class="pick-head">${actionTile('mock', 52)}<div class="stack g6"><h1 class="pagetitle" style="margin:0">${LANG === 'zh' ? '模擬考試' : 'Mock exam'}</h1><p class="muted" style="margin:0;line-height:1.5;font-size:16px">${LANG === 'zh' ? `${isPrimaryKid() ? '學校測驗形式的試卷' : 'DSE 模式試卷'}：<b>甲部</b>多項選擇題，然後<b>乙部</b>文字題。可以在這裏限時作答，或列印成工作紙，之後再輸入答案。` : `${isPrimaryKid() ? 'A school-style test paper' : 'A DSE-style paper'}: <b>Section A</b> multiple choice, then <b>Section B</b> written questions. Sit it timed here, or print it as a worksheet and enter your answers afterwards.`}</p></div></div>
+    ${pageBanner({ ic: 'a:mock', eb: LANG === 'zh' ? '考試模式' : 'Exam mode', t: LANG === 'zh' ? '模擬考試' : 'Mock exam', sub: `${LANG === 'zh' ? `${isPrimaryKid() ? '學校測驗形式的試卷' : 'DSE 模式試卷'}：<b>甲部</b>多項選擇題，然後<b>乙部</b>文字題。可以在這裏限時作答，或列印成工作紙，之後再輸入答案。` : `${isPrimaryKid() ? 'A school-style test paper' : 'A DSE-style paper'}: <b>Section A</b> multiple choice, then <b>Section B</b> written questions. Sit it timed here, or print it as a worksheet and enter your answers afterwards.`}` })}
     <div class="card stack g6" style="padding:14px 16px">
       <span class="muted" style="font-size:14px">Chapters</span>
       <b style="font-weight:600;line-height:1.4">${units.length === book.units.length ? `All ${book.units.length} chapters` : esc(units.map((u) => u.title).join(' · '))}</b>
@@ -12687,7 +12686,7 @@ async function renderParent(v) {
   ${backTop({ name: 'progress' }, 'Progress')}
   <main class="pad stack g14 parentpage pd2" data-view="parent" data-raw style="flex:1">
     ${devPC('parent')}
-    <div class="pd2-top"><h1 class="pagetitle" style="margin:0">${PD(`${esc(name)}’s week`, `${esc(name)}的一星期`)}</h1><span class="muted">${gradeNow() ? esc(gradeName(gradeNow())) + ' · ' : ''}${new Date(wk + DAY).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' })} – ${new Date(t0).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' })}</span></div>
+    ${pageBanner({ ic: 'h:week', eb: PD('For parents', '家長專用'), t: PD(`${esc(name)}’s week`, `${esc(name)}的一星期`), sub: `${gradeNow() ? esc(gradeName(gradeNow())) + ' · ' : ''}${new Date(wk + DAY).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' })} – ${new Date(t0).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' })}` })}
     ${priBody}
   </main>`;
   document.getElementById('pdReport').onclick = () => reportDialog({ parent: true });
@@ -12734,7 +12733,7 @@ async function renderParentSubj(bookId) {
   const order = (c) => ({ s2: 0, s1: 1, s3: 2, s4: 3, '': 4 })[pdStage(c)];
   $app.innerHTML = `${backTop({ name: 'parent' }, 'Parent')}
   <main class="pad stack g14 parentpage pd2" data-view="parent-subj" style="flex:1"><div class="pdp">
-    <div class="pd2-top"><h1 class="pagetitle" style="margin:0" data-raw>${esc(name)}</h1><span class="muted">${esc(line)}</span></div>
+    ${pageBanner({ ic: 'h:mastery', eb: PD('For parents', '家長專用'), t: `<span data-raw>${esc(name)}</span>`, sub: esc(line) })}
     ${isPrimaryKid() && nMk ? `<button class="pdp-go" data-pdmk="book:${esc(b.id)}">${PD(`See ${nMk} ${name} mistake${nMk === 1 ? '' : 's'}`, `查看 ${nMk} 題${name}錯題`)}</button>` : ''}
     <section class="pm-card pdp-list">${chs.slice().sort((x, y) => order(x) - order(y)).map(row).join('')}</section>
   </div></main>`;
@@ -12766,7 +12765,7 @@ async function renderParentMk(key) {
   const carel = items.filter((x) => !x.m.done && x.m.careless).length;
   $app.innerHTML = `${backTop({ name: 'parent' }, 'Parent')}
   <main class="pad stack g14 parentpage pd2" data-view="parent-mk" data-raw style="flex:1"><div class="pdp">
-    <div class="pd2-top"><h1 class="pagetitle" style="margin:0" data-raw>${esc(title)}</h1><span class="muted">${PD(`${open} to fix · ${fixed} fixed this week`, `${open} 題待改正 · 本週改正了 ${fixed} 題`)}</span></div>
+    ${pageBanner({ ic: 'a:mistakes', eb: PD('For parents', '家長專用'), t: `<span data-raw>${esc(title)}</span>`, sub: PD(`${open} to fix · ${fixed} fixed this week`, `${open} 題待改正 · 本週改正了 ${fixed} 題`) })}
     ${items.length ? items.map(card).join('') : `<section class="pm-card"><p class="pdp-sum">${PD('No mistakes here right now.', '這裏暫時沒有錯題。')}</p></section>`}
     ${carel >= 2 ? `<section class="pm-card pdp-help"><p><b>💡 ${PD('What this tells you', '這說明了甚麼')}</b></p><small>${PD(`${carel} of these look like slips: questions ${esc((local.name || '').trim() || 'your child')} usually gets right. Reading the question twice before answering helps.`, `其中 ${carel} 題像是粗心：平時通常會做對。作答前把題目讀兩次會有幫助。`)}</small></section>` : ''}
   </div></main>`;
@@ -13428,12 +13427,12 @@ async function startSprint() {
 const lnx = { lang: null, busy: '', error: null, item: null, picks: {}, plays: 0, done: false };
 async function renderListening() {
   const x = lnx, it = x.item, L = (en, zh) => (it ? (it.lang === 'zh' ? zh : en) : SPK(en, zh));
-  if (!window.speechSynthesis && TTS_OFF) { $app.innerHTML = `${backTop({ name: 'home' }, 'Today')}<main class="pad stack g18 wrpage" style="flex:1"><h1 class="pagetitle">${SPK('Listening practice', '聆聽練習')}</h1><p class="hw-err">${SPK('This browser can’t read aloud. Please use Chrome, Edge or Safari.', '這個瀏覽器不能朗讀，請使用 Chrome、Edge 或 Safari。')}</p></main>`; return; }
+  if (!window.speechSynthesis && TTS_OFF) { $app.innerHTML = `${backTop({ name: 'home' }, 'Today')}<main class="pad stack g18 wrpage" style="flex:1">${pageBanner({ ic: 'a:listening', eb: SPK('Language skills', '語文技能'), t: SPK('Listening practice', '聆聽練習'), sub: SPK('Listen carefully, then answer.', '留心聆聽，然後作答。') })}<p class="hw-err">${SPK('This browser can’t read aloud. Please use Chrome, Edge or Safari.', '這個瀏覽器不能朗讀，請使用 Chrome、Edge 或 Safari。')}</p></main>`; return; }
   const score = it && x.done ? it.questions.filter((q, i) => x.picks[i] === q.answer).length : 0;
   $app.innerHTML = `
   ${backTop({ name: 'home' }, 'Today')}
   <main class="pad stack g18 wrpage lnpage" data-view="listening" data-raw style="flex:1">
-    <h1 class="pagetitle">${SPK('Listening practice', '聆聽練習')}</h1>
+    ${pageBanner({ ic: 'a:listening', eb: SPK('Language skills', '語文技能'), t: SPK('Listening practice', '聆聽練習'), sub: SPK('Listen carefully, then answer.', '留心聆聽，然後作答。') })}
     ${!it ? `<section class="hw-hero">${buddySVG('listen', 56)}<div><b>${SPK('Listen carefully, then answer.', '留心聆聽，然後作答。')}</b>
       <span>${SPK('Like the school listening test: Buddy reads a short passage aloud (you can hear it twice), then you answer the questions.', '就像學校的聆聽測驗：Buddy 會朗讀一段短文（可以聽兩次），然後你回答問題。')}</span></div></section>
     <section class="card wr-step"><h2 class="st-h">${SPK('Which language?', '哪一種語言？')}</h2>
@@ -13505,7 +13504,7 @@ async function renderPick(mode) {
   $app.innerHTML = `
   <div class="topbar"><button class="backbtn" id="back">${ICON.back}<span>${LANG === 'zh' ? '返回' : 'Back'}</span></button></div>
   <main class="pad stack g18 pickpage" style="flex:1">
-    <div class="pick-head">${actionTile(weakMode ? 'weak' : 'mock', 52)}<div class="stack g6"><h1 class="pagetitle" style="margin:0">${title}</h1><p class="muted" style="margin:0;line-height:1.5;font-size:16px">${intro}</p></div></div>
+    ${pageBanner({ ic: 'a:' + (weakMode ? 'weak' : 'mock'), t: title, sub: intro })}
     ${anyReady ? `<div class="card stack">${rows.join('')}</div>` : `<div class="card pick-empty">
       ${buddySVG('think', 84)}
       <div class="stack g6"><b style="font-size:18px">No weak topics yet</b><span class="muted" style="line-height:1.5">As you practise, the questions you find hard collect here so you can come back and fix them.</span></div>
