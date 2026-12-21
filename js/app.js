@@ -11790,6 +11790,20 @@ async function confirmRemove(book) {
    A paper = Section A (multiple choice) + Section B (written). It is fully prepared before it starts or prints:
    unused questions first, new ones made for what's missing, and only then questions used before. */
 const PAPER_PRESETS = [['short', 'Short', 10, 2], ['half', 'Half paper', 18, 4], ['full', 'Full paper', 36, 8]];
+// 21 Dec 2026 (Philip): official exam formats, from the public syllabus documents (SEAB PSLE 2026: Maths 0008,
+// Science 0009, English 0001; HKEAA HKDSE Mathematics Compulsory Part). Only the layout: number of multiple-choice and
+// written questions and the time. Offered for the levels that sit or prepare for that exam (SG P5–P6, HK S4–S6);
+// other levels keep the usual Short / Half / Full papers. Uploaded references can fine-tune these later.
+const EXAM_FORMATS = [
+  { c: 'sg', g: /^P[56]$/, s: /math/i, k: 'psle-m1', t: ['PSLE Maths Paper 1', 'PSLE 數學試卷一'], a: 18, b: 12, m: 70, n: ['Booklet A: 18 MCQ · Booklet B: 12 short answers · no calculator', '甲部 18 題選擇題 · 乙部 12 題短答題 · 不可用計算機'] },
+  { c: 'sg', g: /^P[56]$/, s: /math/i, k: 'psle-m2', t: ['PSLE Maths Paper 2', 'PSLE 數學試卷二'], a: 0, b: 15, m: 80, n: ['5 short answers, then about 10 longer questions · calculator allowed', '5 題短答題，然後約 10 題長題目 · 可用計算機'] },
+  { c: 'sg', g: /^P[56]$/, s: /science/i, k: 'psle-sci', t: ['PSLE Science', 'PSLE 科學'], a: 30, b: 10, m: 105, n: ['Booklet A: 30 MCQ · Booklet B: 10–11 structured questions', '甲部 30 題選擇題 · 乙部 10–11 題結構題'] },
+  { c: 'sg', g: /^P[56]$/, s: /english/i, k: 'psle-el2', t: ['PSLE English Paper 2', 'PSLE 英文試卷二'], a: 25, b: 20, m: 110, n: ['Language Use and Comprehension: Booklet A MCQ, then Booklet B open-ended', '語文運用及理解：甲部選擇題，乙部開放式題目'] },
+  { c: 'hk', g: /^S[456]$/, s: /math/i, k: 'dse-m1', t: ['DSE Maths Paper 1', 'DSE 數學卷一'], a: 0, b: 19, m: 135, n: ['Section A(1), A(2) and B: about 19 written questions', '甲部(1)、甲部(2)及乙部：約 19 題文字題'] },
+  { c: 'hk', g: /^S[456]$/, s: /math/i, k: 'dse-m2', t: ['DSE Maths Paper 2', 'DSE 數學卷二'], a: 45, b: 0, m: 75, n: ['45 multiple-choice questions', '45 題多項選擇題'] },
+];
+const examFormats = (book) => { const g = gradeNow() || '', c = country(), // the exam the child sits follows where they live, not where the book came from
+    sj = String((book && (book.subject || book.title)) || ''); return EXAM_FORMATS.filter((f) => f.c === c && f.g.test(g) && f.s.test(sj)); };
 const paperMinutes = (a, b) => Math.max(5, Math.round((a * 1.5 + b * 7) / 5) * 5);
 const isMcqLike = choiceType;
 let paperSet = { a: 10, b: 2 };
@@ -11811,7 +11825,7 @@ async function renderPaper(bookId, from) {
   if (!book) return go({ name: 'home' });
   const units = paperUnits(book);
   const { a, b } = paperSet;
-  const suggested = paperMinutes(a, b);
+  const fmtNow = paperSet.fmt && EXAM_FORMATS.find((x) => x.k === paperSet.fmt), suggested = fmtNow ? fmtNow.m : paperMinutes(a, b);
   const mins = paperSet.t === 0 ? 0 : (paperSet.t || suggested);
   $app.innerHTML = `
   <div class="topbar"><button class="backbtn" id="back">${ICON.back}<span>${from === 'pick' ? 'Mock exam' : from === 'home' ? 'Home' : 'Chapters'}</span></button></div>
@@ -11822,13 +11836,15 @@ async function renderPaper(bookId, from) {
       <b style="font-weight:600;line-height:1.4">${units.length === book.units.length ? `All ${book.units.length} chapters` : esc(units.map((u) => u.title).join(' · '))}</b>
       <button class="btn-sm" id="change" style="align-self:flex-start">Change chapters</button>
     </div>
+    ${(() => { const F = examFormats(book); return F.length ? `<div class="stack g10"><span style="font-size:16px;font-weight:600">${PT('Real exam format', '真實考試格式')}</span>
+      <div class="chips-row">${F.map((f) => `<button class="choice ${paperSet.fmt === f.k ? 'on' : ''}" data-fmt="${f.k}"><b>${PT(f.t[0], f.t[1])}</b><span>${PT(f.n[0], f.n[1])} · ${f.m} min</span></button>`).join('')}</div></div>` : ''; })()}
     <div class="stack g10">
-      <span style="font-size:16px;font-weight:600">Length</span>
-      <div class="chips-row">${PAPER_PRESETS.map(([k, l, pa, pb]) => `<button class="choice ${pa === a && pb === b ? 'on' : ''}" data-preset="${k}"><b>${l}</b><span>${pa} MCQ · ${pb} written · ${paperMinutes(pa, pb)} min</span></button>`).join('')}</div>
+      <span style="font-size:16px;font-weight:600">${examFormats(book).length ? PT('Or a shorter paper', '或較短的試卷') : 'Length'}</span>
+      <div class="chips-row">${PAPER_PRESETS.map(([k, l, pa, pb]) => `<button class="choice ${!paperSet.fmt && pa === a && pb === b ? 'on' : ''}" data-preset="${k}"><b>${l}</b><span>${pa} MCQ · ${pb} written · ${paperMinutes(pa, pb)} min</span></button>`).join('')}</div>
     </div>
     <div class="card stack g14" style="padding:14px 16px">
-      <div class="setup-row"><span>Section A · MCQ</span><div class="stepper"><button data-step="a:-2" aria-label="Fewer MCQs" ${a <= 0 ? 'disabled' : ''}>−</button><output>${a}</output><button data-step="a:2" aria-label="More MCQs" ${a >= 40 ? 'disabled' : ''}>+</button></div></div>
-      <div class="setup-row"><span>Section B · Written</span><div class="stepper"><button data-step="b:-1" aria-label="Fewer written questions" ${b <= 0 ? 'disabled' : ''}>−</button><output>${b}</output><button data-step="b:1" aria-label="More written questions" ${b >= 10 ? 'disabled' : ''}>+</button></div></div>
+      <div class="setup-row"><span>Section A · MCQ</span><div class="stepper"><button data-step="a:-2" aria-label="Fewer MCQs" ${a <= 0 ? 'disabled' : ''}>−</button><output>${a}</output><button data-step="a:2" aria-label="More MCQs" ${a >= 50 ? 'disabled' : ''}>+</button></div></div>
+      <div class="setup-row"><span>Section B · Written</span><div class="stepper"><button data-step="b:-1" aria-label="Fewer written questions" ${b <= 0 ? 'disabled' : ''}>−</button><output>${b}</output><button data-step="b:1" aria-label="More written questions" ${b >= 30 ? 'disabled' : ''}>+</button></div></div>
       <div class="setup-row"><span>Time allowed</span><div class="stepper"><button data-time="-5" aria-label="Less time" ${!mins || mins <= 5 ? 'disabled' : ''}>−</button><output>${mins ? mins + ' min' : 'No limit'}</output><button data-time="5" aria-label="More time" ${!mins || mins >= 180 ? 'disabled' : ''}>+</button></div></div>
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><label class="tm-none"><input type="checkbox" id="notime" ${mins ? '' : 'checked'}> No time limit</label>
       <span class="muted" style="font-size:14px">${mins && mins !== suggested ? `Suggested: ${suggested} min · <button class="linkbtn" id="tsug">use it</button>` : mins ? 'Suggested time, at about exam pace' : ''}</span></div>
@@ -11840,13 +11856,14 @@ async function renderPaper(bookId, from) {
   </div>`;
   document.getElementById('back').onclick = () => go(from === 'pick' ? { name: 'pick', mode: 'mock' } : from === 'home' ? { name: 'home' } : { name: 'book', bookId });
   document.getElementById('change').onclick = () => go({ name: 'book', bookId });
+  $app.querySelectorAll('[data-fmt]').forEach((el) => (el.onclick = () => { const f = EXAM_FORMATS.find((x) => x.k === el.dataset.fmt); paperSet = { a: f.a, b: f.b, t: paperSet.t === 0 ? 0 : f.m, fmt: f.k }; renderPaper(bookId, from); }));
   $app.querySelectorAll('[data-preset]').forEach((el) => (el.onclick = () => { const p = PAPER_PRESETS.find((x) => x[0] === el.dataset.preset); paperSet = { a: p[2], b: p[3], t: paperSet.t === 0 ? 0 : undefined }; renderPaper(bookId, from); }));
   $app.querySelectorAll('[data-time]').forEach((el) => (el.onclick = () => { paperSet = { ...paperSet, t: Math.min(180, Math.max(5, (mins || suggested) + Number(el.dataset.time))) }; renderPaper(bookId, from); }));
   document.getElementById('notime').onchange = (e) => { paperSet = { ...paperSet, t: e.target.checked ? 0 : undefined }; renderPaper(bookId, from); };
   const ts = document.getElementById('tsug'); if (ts) ts.onclick = () => { paperSet = { ...paperSet, t: undefined }; renderPaper(bookId, from); };
   $app.querySelectorAll('[data-step]').forEach((el) => (el.onclick = () => {
-    const [k, d] = el.dataset.step.split(':'); const max = k === 'a' ? 40 : 10;
-    paperSet = { ...paperSet, [k]: Math.min(max, Math.max(0, paperSet[k] + Number(d))) }; renderPaper(bookId);
+    const [k, d] = el.dataset.step.split(':'); const max = k === 'a' ? 50 : 30;
+    paperSet = { ...paperSet, fmt: undefined, [k]: Math.min(max, Math.max(0, paperSet[k] + Number(d))) }; renderPaper(bookId, from);
   }));
   const go2 = async (purpose) => {
     try {
