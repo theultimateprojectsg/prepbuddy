@@ -6635,11 +6635,15 @@ const MARK_SUBJ = () => (country() === 'sg'
   : [['chi', '中文', 'Chinese'], ['eng', '英文', 'English'], ['math', '數學', 'Maths']]);
 const marksList = () => (local.marks || []).slice().sort((a, b) => (a.when || '').localeCompare(b.when || '') || a.t - b.t);
 const marksBase = () => marksList().find((m) => m.kind === 'before') || null;
-// 21 Dec 2026 (Philip): Today asks for new school marks when results are likely in (HK: Jan–Feb, Jun–Jul; SG: Oct–Nov), or when the last mark is over 4 months old. Not if a mark was added this month or last; "Not yet" hides it 14 days.
+// 21 Dec 2026 (Philip): no calendar guessing. Today asks for new school marks only after a big exam the parent added
+// (end-of-year exam, prelim or PSLE) has passed: from a week after it, for up to two months, until marks from that month
+// or later are added. "Not yet" hides it for 14 days. Each test's own score is still asked by "How did it go?".
 const marksDue = () => { if (!profileOn() || !gradeNow() || (local.marksSkip && Date.now() - local.marksSkip < 14 * DAY)) return false;
-  const n = new Date(), mo = n.getFullYear() * 12 + n.getMonth(), L = marksList(), last = L.reduce((m, x) => { const w = /^(\d{4})-(\d{2})/.exec(x.when || ''); return w ? Math.max(m, +w[1] * 12 + (+w[2] - 1)) : m; }, -1);
-  if (last >= mo - 1) return false; if (last >= 0 && mo - last > 4) return true;
-  return (country() === 'sg' ? [9, 10] : [0, 1, 5, 6]).includes(n.getMonth()); }; // 21 Dec 2026: Singapore has no mid-year exams (since 2023): end-of-year, prelim and PSLE results come in Oct–Nov
+  const big = (local.sched || []).filter((x) => ['eye', 'prelim', 'psle'].includes(x.ty) && x.date).map((x) => new Date(x.date + 'T00:00:00').getTime()).filter((t) => Date.now() - t >= 7 * DAY && Date.now() - t <= 60 * DAY);
+  if (!big.length) return false;
+  const t = Math.max(...big), d = new Date(t), tm = d.getFullYear() * 12 + d.getMonth();
+  const last = marksList().reduce((m, x) => { const w = /^(\d{4})-(\d{2})/.exec(x.when || ''); return w ? Math.max(m, +w[1] * 12 + (+w[2] - 1)) : m; }, -1);
+  return last < tm; };
 const marksAsk = () => local.pilot && profileOn() && gradeNow() && !marksBase() && !(local.marksSkip && Date.now() - local.marksSkip < 14 * DAY);
 function marksScreen(edit, opts = {}) {
   return new Promise((resolve) => {
