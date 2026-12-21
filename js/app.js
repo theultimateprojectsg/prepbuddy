@@ -11347,7 +11347,7 @@ async function renderProgress(PO = {}) {
       const imp = [];
       for (const k of new Set(gW.map(chKey))) { const a2 = gW.filter((e) => chKey(e) === k), b2 = gE.filter((e) => chKey(e) === k); if (a2.length < 4 || b2.length < 4) continue; const x = ft(a2), y = ft(b2); if (x != null && y != null && x - y >= 15) imp.push({ k, a: y, b: x, d: x - y }); }
       imp.sort((x, y) => y.d - x.d);
-      const tPass = (local.tests || []).filter((t) => t.kind === 'test' && t.t >= wk0 && t.per).flatMap((t) => Object.entries(t.per).filter(([, r]) => r && r[1] >= TEST_MIN_Q && r[0] / r[1] >= PASS).map(([k, r]) => ({ k, p: Math.round(100 * r[0] / r[1]) })));
+      const tPass = (local.tests || []).filter((t) => t.kind === 'test' && t.t >= wk0 && t.per).sort((x, y) => y.t - x.t).flatMap((t) => Object.entries(t.per).filter(([, r]) => r && r[1] >= TEST_MIN_Q && r[0] / r[1] >= PASS).map(([k, r]) => ({ k, p: Math.round(100 * r[0] / r[1]) })));
       const unitOfK = (k) => { const [bid, uid] = k.split(':'), bk2 = SBK.find((y) => y.id === bid), u = bk2 && (bk2.units || []).find((y) => y.id === uid); return u ? [bk2, u] : null; };
       const impRows = [...tPass.map((x) => ({ ...x, test: true })), ...imp].filter((x, i, A) => unitOfK(x.k) && A.findIndex((z) => z.k === x.k) === i).slice(0, 3);
       const gImp = impRows.length ? pmod('📈', PT('Getting better at', '進步了'), `<div class="pmx-imp">${impRows.map((x) => { const [bk2, u] = unitOfK(x.k);

@@ -8336,7 +8336,7 @@ button.tcx-pl-done{width:100%;text-align:left;font:inherit;cursor:pointer;margin
 .pmx-sl{display:flex;flex-wrap:wrap;gap:4px 14px;font:400 13px var(--ui);color:#5A6380}.pmx-sl b{color:#26337A}
 .pmx-pr{all:unset;cursor:pointer;align-self:flex-start;border:1.5px solid #D6DCF3;border-radius:12px;padding:8px 12px;font:700 13px var(--ui);color:#26337A;background:#fff}
 .pmx-key{display:flex;flex-wrap:wrap;gap:6px 12px;font:400 12px var(--ui);color:#5A6180;padding-top:10px}.pmx-key span{display:flex;align-items:center;gap:4px}.pmx-key i{width:13px;height:9px;border-radius:5px;display:inline-block}
-.pmx-tm>div{display:flex;align-items:center;gap:10px;padding:6px 0}.pmx-tm span{width:72px;font:600 14px var(--ui);color:#1E2A5A;text-align:left;overflow-wrap:anywhere}
+.pmx-tm>div{display:flex;align-items:center;gap:10px;padding:6px 0}.pmx-tm span{flex:none;width:auto;min-width:64px;max-width:42%;font:600 14px var(--ui);color:#1E2A5A;text-align:left;overflow-wrap:normal;word-break:normal}
 .pmx-tm i{flex:1;height:12px;background:#EFE3C4;border-radius:99px;overflow:hidden}.pmx-tm i b{display:block;height:100%;background:#5B8DEF;border-radius:99px;min-width:4px}
 .pmx-tm em{font:400 13px var(--ui);font-style:normal;width:58px;text-align:right;color:#5A6380}
 .pmx-note{margin:8px 0 0;font:400 13px var(--ui);color:#8A5A00;background:#FFF5D6;border-radius:12px;padding:8px 10px;text-align:left}
@@ -8347,6 +8347,7 @@ button.tcx-pl-done{width:100%;text-align:left;font:inherit;cursor:pointer;margin
 /* 21 Dec 2026 (Philip): on a phone the page could be pinched out to a wider-than-screen view when anything stuck out past the edge. Clip sideways overflow (clip, unlike hidden, keeps sticky headers working). */
 html,body{overflow-x:clip;max-width:100%}
 .pm .pm-par,.pm .pm-par *{white-space:normal!important}.pm .pm-par .pm-pt{min-width:0}
+.pmx-tm{display:grid;grid-template-columns:minmax(64px,max-content) 1fr auto;align-items:center;gap:12px 10px}.pmx-tm>div{display:contents}.pmx-tm span{max-width:150px}.pmx-tm .pmx-note{grid-column:1/-1;margin:0}
 </style>
 </head>
 <body>
