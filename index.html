@@ -8369,7 +8369,7 @@ html,body{overflow-x:clip;max-width:100%}
    edges line up page to page. Today: the chips sit inside the greeting card, two equal columns, matching header bars.
    Progress: the top card full width, then two columns of cards. */
 @media (min-width:1024px){
-  html body[data-tab] .app:has(> main:is([data-view="home"],[data-view="progress"],[data-view="books"],[data-view="practice"],[data-view="settings"],[data-view="mistakes"],[data-view="stars"])){max-width:1280px!important;width:auto!important;margin-left:calc(230px + max(32px,(calc(100vw / var(--z,1)) - 230px - 1280px) / 2))!important;margin-right:max(32px,calc((calc(100vw / var(--z,1)) - 230px - 1280px) / 2))!important;padding-right:0!important}
+  html body[data-tab] .app:has(> main:is([data-view="home"],[data-view="progress"],[data-view="books"],[data-view="practice"],[data-view="settings"],[data-view="mistakes"],[data-view="stars"])){max-width:var(--cw)!important;width:auto!important;margin-left:calc(230px + max(32px,(calc(100vw / var(--z,1)) - 230px - var(--cw)) / 2))!important;margin-right:max(32px,calc((calc(100vw / var(--z,1)) - 230px - var(--cw)) / 2))!important;padding-right:0!important}
   .today .greet-r{position:relative!important;display:flex!important;justify-content:flex-end!important;align-items:center!important;gap:8px!important;min-height:98px;padding-right:96px!important;box-sizing:border-box}
   .today .greet-r>.gr-card{position:absolute!important;inset:0!important;margin:0!important;width:auto!important;max-width:none!important;z-index:0}
   .today .greet-r>.gr-card{display:flex!important;align-items:center}.today .greet-r>.gr-card .gr-gt{flex:1;min-width:0;max-width:none!important;padding-right:var(--grchips,200px)}.today .greet-r>.gr-card .gr-cb{margin-left:auto!important;flex:none}
@@ -8385,6 +8385,11 @@ html,body{overflow-x:clip;max-width:100%}
   .pm.pmx>*,.pm.pmj-lite>*{break-inside:avoid;margin:0 0 24px!important;width:100%;box-sizing:border-box}
   .pm.pmx>.pmx-hero,.pm.pmj-lite>:first-child{column-span:all}
 }
+/* 21 Dec 2026 (Philip): extra-large screens had too much empty space at the sides: the content width grows with the
+   screen (1280px up to 1680px), and Progress uses three columns once there's room. */
+:root{--cw:1280px}
+@media (min-width:1700px){:root{--cw:min(1680px,calc(100vw / var(--z,1) - 230px - 96px))}}
+@media (min-width:1900px){.pm.pmx,.pm.pmj-lite{column-count:3!important}}
 </style>
 </head>
 <body>
