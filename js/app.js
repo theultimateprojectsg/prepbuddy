@@ -11366,7 +11366,45 @@ async function renderProgress(PO = {}) {
       // Mistakes to fix
       const mkBy = {}; Object.entries(local.mistakes || {}).forEach(([id, m]) => { if (m && !m.done && !m.manual) { const k = qUnit(id).join(':'); mkBy[k] = (mkBy[k] || 0) + 1; } });
       const mkTop = Object.entries(mkBy).sort((x, y) => y[1] - x[1])[0], mkU = mkTop && nOpen && mkTop[1] >= nOpen * 0.4 ? unitOfK(mkTop[0]) : null;
-      const gMist = pmod('🛠️', PT('Mistakes to fix', '要改正的錯題'), `<div class="pmx-mk"><span><b>${nOpen ? PT(`${nOpen} waiting`, `${nOpen} 題待改正`) : PT('All fixed! 🎉', '全部改正了！🎉')}</b><i>${nOpen ? `${mkU ? PT(`Mostly ${esc(shortCh(mkU[1]))}. `, `大多是「${esc(shortCh(mkU[1]))}」。`) : ''}${PT('Each one you fix makes it stick.', '每改正一題，就記得更牢。')}` : PT(`${nFixed} fixed so far.`, `已改正 ${nFixed} 題。`)}</i></span>${nOpen ? `<button class="pm-go" data-pmmist>${PT('Fix now', '去改正')} ›</button>` : ''}</div>`);
+      // 21 Dec 2026 (Philip): Your mistakes, as patterns, not just a count. What's waiting (and what's past the 3-day grace
+      // and holding a chapter back), new vs fixed this week, the tricky spots (Buddy's mix-ups, else chapters) marked
+      // still tricky (wrong again after fixing) / getting there, the spots fixed for good (every answer right since the
+      // last fix), and slips on easy questions. Only what the answers show; nothing guessed.
+      let gMist = '', MMFIX = [];
+      try {
+        const MKE = Object.entries(local.mistakes || {}).filter(([, m]) => m && !m.manual), now2 = Date.now();
+        const AQ = await allQuestions(), QBm = new Map(AQ.map((x) => [x.q.id, x])), wd = (t) => new Date(t).toLocaleDateString(LOCALE(), { weekday: 'long' });
+        const nOld = MKE.filter(([, m]) => !m.done && now2 - (m.t || 0) > MK_GRACE * DAY).length;
+        const newW = MKE.filter(([, m]) => (m.t || 0) >= wk0), fixW = MKE.filter(([, m]) => m.done && (m.doneAt || 0) >= wk0).length;
+        // groups: Buddy's mix-ups first, then chapters (mistakes from the last 90 days)
+        const recent = MKE.filter(([id, m]) => (m.t || 0) >= now2 - 90 * DAY && QBm.has(id)), G = new Map(), placed = new Set();
+        const ins = local.insights && local.insights.lang === LANG ? local.insights.list || [] : [];
+        for (const m of ins) { const ids = (m.ids || []).filter((id) => recent.some(([x]) => x === id)); if (ids.length < 2) continue; G.set('i:' + m.title, { name: m.title, ids }); ids.forEach((id) => placed.add(id)); }
+        for (const [id] of recent) { if (placed.has(id)) continue; const x = QBm.get(id), k = `c:${x.book.id}:${x.unit.id}`; (G.get(k) || G.set(k, { name: shortCh(x.unit), sub: sjName(x.book), ids: [] }).get(k)).ids.push(id); }
+        const spots = [];
+        for (const g of G.values()) { const ms = g.ids.map((id) => [id, local.mistakes[id]]), n = ms.length; if (n < 2) continue;
+          const open = ms.filter(([, m]) => !m.done), fixed = ms.filter(([, m]) => m.done), firstFix = fixed.reduce((a, [, m]) => Math.min(a, m.doneAt || Infinity), Infinity), lastFix = fixed.reduce((a, [, m]) => Math.max(a, m.doneAt || 0), 0);
+          const chs = new Set(g.ids.map((id) => id.split(':').slice(0, 2).join(':')));
+          const again = ms.filter(([, m]) => (m.t || 0) > firstFix).sort((a, b) => b[1].t - a[1].t)[0], twice = open.some(([, m]) => (m.n || 1) >= 2 && !m.done && (m.wrongs || m.n) > 2);
+          const after = lastFix ? local.log.filter((e) => e.q && e.m && e.k !== 'mistakes' && e.t > lastFix && chs.has(chKey(e))) : [], afterR = after.filter((e) => e.g >= e.m).length;
+          const qs = g.ids.map((id) => QBm.get(id).q), wr = qs.filter((q) => !choiceType(q)).length, hard = qs.filter((q) => (q.level || 2) >= 3).length, easy = qs.filter((q) => (q.level || 2) <= 1).length;
+          const pat = n >= 3 && hard / n >= 0.7 ? PT('mostly harder questions', '大多是較難的題目') : n >= 3 && easy / n >= 0.6 ? PT('mostly easy ones', '大多是容易的題目') : n >= 3 && wr / n >= 0.7 ? PT('mostly written answers', '大多是文字作答題') : n >= 3 && wr === 0 ? PT('mostly multiple choice', '大多是選擇題') : '';
+          if (open.length) { const red = !!again && now2 - again[1].t < 14 * DAY;
+            spots.push({ c: red ? 'r' : 'y', name: g.name, sub: g.sub, open: open.length, n, ids: open.map(([id]) => id),
+              d: [PT(`${n} mistakes`, `${n} 個錯`), pat, red ? PT(`wrong again on ${wd(again[1].t)}`, `${wd(again[1].t)}又錯了`) : fixed.length ? PT(`fixed ${fixed.length} · getting there`, `已改正 ${fixed.length} · 漸入佳境`) : ''].filter(Boolean).join(' · ') }); }
+          else if (fixed.length >= 2 && after.length >= 3 && afterR / after.length >= 0.85 && !ms.some(([, m]) => (m.t || 0) > lastFix)) spots.push({ c: 'g', name: g.name, sub: g.sub, afterR }); }
+        const tricky = spots.filter((x) => x.c !== 'g').sort((a, b) => (a.c === b.c ? b.open - a.open : a.c === 'r' ? -1 : 1)).slice(0, 3), good = spots.filter((x) => x.c === 'g').sort((a, b) => b.afterR - a.afterR).slice(0, 2);
+        MMFIX = tricky.map((x) => x.ids.map((id) => QBm.get(id).q));
+        const slips = newW.filter(([id]) => QBm.has(id) && (QBm.get(id).q.level || 2) <= 1).length, trend = fixW > newW.length ? ['up', PT('▲ catching up', '▲ 追上進度')] : newW.length > fixW + 2 ? ['dn', PT('▼ piling up', '▼ 越積越多')] : ['', ''];
+        const body = !MKE.length ? `<div class="pmx-mk"><span><b>${PT('No mistakes yet', '還沒有錯題')}</b><i>${PT('When you get one wrong, it shows up here so you can fix it.', '答錯的題目會在這裏出現，讓你改正。')}</i></span></div>`
+          : `<div class="pmx-mm"><div class="pmx-mk"><span><b>${nOpen ? PT(`${nOpen} waiting`, `${nOpen} 題待改正`) : PT('All fixed! 🎉', '全部改正了！🎉')}</b><i>${nOpen ? (nOld ? PT(`${nOld} waiting over ${MK_GRACE} days. They hold your chapter % back.`, `${nOld} 題已等了超過 ${MK_GRACE} 日，會拉低你的章節進度。`) : PT('Fix them within 3 days to keep your chapters up.', '3 日內改正，章節進度就不會下跌。')) : PT(`${nFixed} fixed so far.`, `已改正 ${nFixed} 題。`)}</i></span>${nOpen ? `<button class="pm-go" data-pmmist>${PT('Fix now', '去改正')} ›</button>` : ''}</div>
+            ${newW.length || fixW ? `<div class="pmx-mw"><span><b>${newW.length}</b> ${PT('new this week', '本週新錯題')}</span><span><b>${fixW}</b> ${PT('fixed', '已改正')}</span>${trend[0] ? `<em class="${trend[0]}">${trend[1]}</em>` : ''}</div>` : ''}
+            ${tricky.length ? `<h3>${PT('Your tricky spots', '你的難點')}</h3>${tricky.map((x, i) => `<div class="pmx-sp ${x.c}"><i class="pmx-dot"></i><span class="pmx-st"><b data-raw>${esc(x.name)}</b><i>${x.sub ? `${esc(x.sub)} · ` : ''}${x.d}</i></span><button data-mmfix="${i}">${PT(`Fix ${x.open}`, `改正 ${x.open} 題`)}</button></div>`).join('')}` : ''}
+            ${good.length ? `<h3>${PT('Fixed for good', '已徹底掌握')}</h3>${good.map((x) => `<div class="pmx-sp g"><i class="pmx-ok">✓</i><span class="pmx-st"><b data-raw>${esc(x.name)}</b><i>${PT(`Right ${x.afterR} times since you fixed it`, `改正後答對了 ${x.afterR} 次`)}</i></span></div>`).join('')}` : ''}
+            ${slips >= 3 && slips / Math.max(1, newW.length) >= 0.25 ? `<p class="pmx-slip">⚠️ <span>${PT(`<b>${slips} of your ${newW.length} new mistakes were on easy questions.</b> Slow down and check before you tap.`, `<b>本週 ${newW.length} 個新錯題中，有 ${slips} 個是容易的題目。</b>作答前慢一點、檢查一下。`)}</span></p>` : ''}</div>`;
+        gMist = pmod('🧩', PT('Your mistakes', '你的錯題'), body);
+      } catch (e) { gMist = pmod('🛠️', PT('Mistakes to fix', '要改正的錯題'), `<div class="pmx-mk"><span><b>${nOpen ? PT(`${nOpen} waiting`, `${nOpen} 題待改正`) : PT('All fixed! 🎉', '全部改正了！🎉')}</b></span>${nOpen ? `<button class="pm-go" data-pmmist>${PT('Fix now', '去改正')} ›</button>` : ''}</div>`); }
+      window.__pbMMFIX = MMFIX;
       // Since you started: the long view, school marks, chapter tests
       const first = gL.length ? Math.min(...gL.map((e) => e.t)) : 0, allD = new Set(gL.map((e) => dayStart(e.t))).size, nStrong = SJ.reduce((n2, x) => n2 + x.st.filter((y) => y === 's3' || y === 's4').length, 0), nStarted = new Set(gL.map(chKey)).size, nPassed = new Set((local.tests || []).filter((t) => t.kind === 'test' && t.per).flatMap((t) => Object.entries(t.per).filter(([, r]) => r && r[1] >= TEST_MIN_Q && r[0] / r[1] >= PASS).map(([k]) => k))).size;
       const mks = (local.marks || []).slice().sort((x, y) => String(x.when).localeCompare(String(y.when))), mk0 = mks.find((m) => m.kind === 'before'), mkN = mks.filter((m) => m.kind !== 'before').pop();
@@ -11399,6 +11437,7 @@ async function renderProgress(PO = {}) {
   devPCwire();
   $app.querySelectorAll('[data-pmch]').forEach((el) => (el.onclick = async () => { const [bid, uid] = el.dataset.pmch.split('|'), bk = books.find((y) => y.id === bid), c = bk && MB.get(bid).chapters.find((x) => x.unit.id === uid); if (c) chapterSheet(bk, c); else go({ name: 'book', bookId: bid }); }));
   { $app.querySelectorAll('[data-pmstars]').forEach((x) => (x.onclick = () => go({ name: 'stars' }))); const y = $app.querySelector('[data-pmmist]'); if (y) y.onclick = () => go({ name: 'mistakes' }); }
+  $app.querySelectorAll('[data-mmfix]').forEach((b) => (b.onclick = () => { const qs = (window.__pbMMFIX || [])[+b.dataset.mmfix] || []; if (!qs.length) return go({ name: 'mistakes' }); S = newSession({ mode: 'mistakes', title: PT('Mistake book', '錯題簿'), qs: shuffle(qs).slice(0, 30).map(shuffleOptions), target: Math.min(qs.length, 30) }); renderQuestion(); }));
   { const mb = $app.querySelector('[data-p2more]'); if (mb) mb.onclick = () => { $app.querySelectorAll('.p2-hid').forEach((x) => x.classList.remove('p2-hid')); mb.remove(); }; }
   $app.querySelectorAll('.p2-ins').forEach((c) => (c.onclick = (e) => { if (e.target.closest('button, a')) return; c.classList.toggle('open'); }));
   // findings topics: one open at a time, shown under the tiles
