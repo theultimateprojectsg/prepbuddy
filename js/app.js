@@ -11811,6 +11811,17 @@ const EXAM_FORMATS = [
   { c: 'sg', g: /^P6$/, s: /math/i, sc: { w: () => 1, wt: 50 }, k: 'psle-m2', t: ['PSLE Maths Paper 2', 'PSLE 數學試卷二'], a: 0, b: 15, m: 80, n: ['5 short answers, then about 10 longer questions · calculator allowed', '5 題短答題，然後約 10 題長題目 · 可用計算機'] },
   { c: 'sg', g: /^P6$/, s: /science/i, sc: { w: () => 2, wt: 40 }, k: 'psle-sci', t: ['PSLE Science', 'PSLE 科學'], a: 30, b: 10, m: 105, n: ['Booklet A: 30 MCQ · Booklet B: 10–11 structured questions', '甲部 30 題選擇題 · 乙部 10–11 題結構題'] },
   { c: 'sg', g: /^P6$/, s: /english/i, sc: { w: () => 1, wt: 65 }, k: 'psle-el2', t: ['PSLE English Paper 2', 'PSLE 英文試卷二'], a: 25, b: 20, m: 110, n: ['Language Use and Comprehension: Booklet A MCQ, then Booklet B open-ended', '語文運用及理解：甲部選擇題，乙部開放式題目'] },
+  // Typical Singapore P3–P5 end-of-year exams (21 Dec 2026): no official format, so these follow what most schools publish
+  // (Evergreen, Elias Park, Gongshang, Henry Park, Shuqun, CHIJ Katong, Lakeside, ACS Junior assessment plans, 2023–2026).
+  { c: 'sg', g: /^P3$/, s: /math/i, typ: 1, sc: { w: (i) => (i < 5 ? 1 : 2), wt: 35 }, k: 'sg-p3-m', t: ['Typical P3 end-of-year', '一般 P3 年終考試'], a: 10, b: 18, m: 75, n: ['10 MCQ, then short and long answers · 50 marks · no calculator', '10 題選擇題，然後短答及長題目 · 50 分 · 不可用計算機'] },
+  { c: 'sg', g: /^P4$/, s: /math/i, typ: 1, sc: { w: () => 2, wt: 70 }, k: 'sg-p4-m', t: ['Typical P4 end-of-year', '一般 P4 年終考試'], a: 15, b: 28, m: 105, n: ['15 MCQ (2 marks each), then short and long answers · 100 marks · no calculator', '15 題選擇題（每題 2 分），然後短答及長題目 · 100 分 · 不可用計算機'] },
+  { c: 'sg', g: /^P5$/, s: /math/i, typ: 1, sc: { w: (i) => (i < 10 ? 1 : 2), wt: 74 }, k: 'sg-p5-m', t: ['Typical P5 end-of-year', '一般 P5 年終考試'], a: 18, b: 27, m: 150, n: ['Paper 1 (no calculator) and Paper 2 (calculator) · 100 marks', '試卷一（不可用計算機）及試卷二（可用計算機）· 100 分'] },
+  { c: 'sg', g: /^P3$/, s: /science/i, typ: 1, sc: { w: () => 2, wt: 32 }, k: 'sg-p3-s', t: ['Typical P3 end-of-year', '一般 P3 年終考試'], a: 24, b: 10, m: 90, n: ['Booklet A: 24 MCQ (2 marks each) · Booklet B: about 10 open-ended · 80 marks', '甲部 24 題選擇題（每題 2 分）· 乙部約 10 題開放式題目 · 80 分'] },
+  { c: 'sg', g: /^P4$/, s: /science/i, typ: 1, sc: { w: () => 2, wt: 40 }, k: 'sg-p4-s', t: ['Typical P4 end-of-year', '一般 P4 年終考試'], a: 30, b: 12, m: 105, n: ['Booklet A: 30 MCQ (2 marks each) · Booklet B: about 12 open-ended · 100 marks', '甲部 30 題選擇題（每題 2 分）· 乙部約 12 題開放式題目 · 100 分'] },
+  { c: 'sg', g: /^P5$/, s: /science/i, typ: 1, sc: { w: () => 2, wt: 40 }, k: 'sg-p5-s', t: ['Typical P5 end-of-year', '一般 P5 年終考試'], a: 30, b: 11, m: 105, n: ['Booklet A: 30 MCQ (2 marks each) · Booklet B: 10–11 structured · 100 marks', '甲部 30 題選擇題（每題 2 分）· 乙部 10–11 題結構題 · 100 分'] },
+  { c: 'sg', g: /^P3$/, s: /english/i, typ: 1, sc: { w: () => 1, wt: 31 }, k: 'sg-p3-e', t: ['Typical P3 English Paper 2', '一般 P3 英文試卷二'], a: 14, b: 12, m: 60, n: ['Grammar and vocabulary MCQ, then cloze, editing and comprehension · about 45 marks', '文法及詞彙選擇題，然後填充、改錯及理解 · 約 45 分'] },
+  { c: 'sg', g: /^P4$/, s: /english/i, typ: 1, sc: { w: () => 1, wt: 30 }, k: 'sg-p4-e', t: ['Typical P4 English Paper 2', '一般 P4 英文試卷二'], a: 20, b: 15, m: 75, n: ['Booklet A: 20 MCQ · Booklet B: cloze, editing, synthesis, comprehension · 50 marks', '甲部 20 題選擇題 · 乙部填充、改錯、句子合併、理解 · 50 分'] },
+  { c: 'sg', g: /^P5$/, s: /english/i, typ: 1, sc: { w: () => 1, wt: 65 }, k: 'sg-p5-e', t: ['Typical P5 English Paper 2', '一般 P5 英文試卷二'], a: 25, b: 20, m: 110, n: ['Booklet A: 25 MCQ · Booklet B: open-ended · 90 marks', '甲部 25 題選擇題 · 乙部開放式題目 · 90 分'] },
   { c: 'hk', g: /^S[456]$/, s: /math/i, sc: { w: () => 1, wt: 105 }, k: 'dse-m1', t: ['DSE Maths Paper 1', 'DSE 數學卷一'], a: 0, b: 19, m: 135, n: ['Section A(1), A(2) and B: about 19 written questions', '甲部(1)、甲部(2)及乙部：約 19 題文字題'] },
   { c: 'hk', g: /^S[456]$/, s: /math/i, sc: { w: () => 1, wt: 0 }, k: 'dse-m2', t: ['DSE Maths Paper 2', 'DSE 數學卷二'], a: 45, b: 0, m: 75, n: ['45 multiple-choice questions', '45 題多項選擇題'] },
 ];
@@ -11822,7 +11833,7 @@ const examScore = (sess, qs) => { const f = sess && sess.fmt && EXAM_FORMATS.fin
   let mg = 0, mm = 0, wg = 0, wm = 0, i = 0;
   qs.forEach((q, k) => { const g = Math.max(0, Math.min(marksOf(q), sess.got[k] || 0)); if (choiceType(q)) { const w = f.sc.w(i++); mm += w; mg += marksOf(q) ? w * g / marksOf(q) : 0; } else { wm += marksOf(q); wg += g; } });
   const wt = wm ? f.sc.wt || wm : 0, total = mm + wt, got = mg + (wm ? wt * wg / wm : 0);
-  return total ? { got: Math.round(got), total, name: PT(f.t[0], f.t[1]) } : null; };
+  return total ? { got: Math.round(got), total, name: ((en) => (f.typ ? PT(`Scored like a ${en}`, `按${f.t[1]}的分數計算`) : PT(`Scored like the real ${en}`, `按真實${f.t[1]}的分數計算`)))(f.t[0].replace(/^Typical /, 'typical ') + (/Paper \d$/.test(f.t[0]) ? '' : ' paper')) } : null; };
 const paperTitle = () => { const f = paperSet.fmt && EXAM_FORMATS.find((x) => x.k === paperSet.fmt); return f ? PT(f.t[0], f.t[1]) : 'DSE-style mock exam'; };
 const examFormats = (book) => { const g = gradeNow() || '', c = country(), // the exam the child sits follows where they live, not where the book came from
     sj = String((book && (book.subject || book.title)) || ''); return EXAM_FORMATS.filter((f) => f.c === c && f.g.test(g) && f.s.test(sj)); };
@@ -11858,7 +11869,7 @@ async function renderPaper(bookId, from) {
       <b style="font-weight:600;line-height:1.4">${units.length === book.units.length ? `All ${book.units.length} chapters` : esc(units.map((u) => u.title).join(' · '))}</b>
       <button class="btn-sm" id="change" style="align-self:flex-start">Change chapters</button>
     </div>
-    ${(() => { const F = examFormats(book); return F.length ? `<div class="stack g10"><span style="font-size:16px;font-weight:600">${PT('Real exam format', '真實考試格式')}</span>
+    ${(() => { const F = examFormats(book); return F.length ? `<div class="stack g10"><span style="font-size:16px;font-weight:600">${F.some((f) => f.typ) ? PT('Typical school exam format', '一般學校考試格式') : PT('Real exam format', '真實考試格式')}</span>
       <div class="chips-row">${F.map((f) => `<button class="choice ${paperSet.fmt === f.k ? 'on' : ''}" data-fmt="${f.k}"><b>${PT(f.t[0], f.t[1])}</b><span>${PT(f.n[0], f.n[1])} · ${f.m} min</span></button>`).join('')}</div></div>` : ''; })()}
     <div class="stack g10">
       <span style="font-size:16px;font-weight:600">${examFormats(book).length ? PT('Or a shorter paper', '或較短的試卷') : 'Length'}</span>
@@ -15798,7 +15809,7 @@ function renderSummary() {
       const byMk = total !== qs.length, cells = byMk ? secCells : (nPart || secCells.length) ? [[`${got}/${total}`, PT('marks', '分')], ...secCells] : [];
       return `<section class="rcard"><div class="rc-strip">${pill}<span data-raw>${esc(us)}</span>${String(us).includes(sessKind(S)) ? '' : `<small class="rc-kind2">${esc(sessKind(S))}</small>`}</div>
         <div class="rc-body">
-          <p class="rc-score">${byMk ? `<b>${got}</b><span>${PT(`of ${total} marks`, `／${total} 分`)}</span>` : `<b>${nRight}</b><span>${PT(`of ${qs.length} right`, `／${qs.length} 答對`)}</span>`}</p>${S.examScored ? `<small class="rc-exam">${PT(`Scored like the real ${esc(S.examScored)} paper`, `按真實${esc(S.examScored)}的分數計算`)}</small>` : ''}${dots}
+          <p class="rc-score">${byMk ? `<b>${got}</b><span>${PT(`of ${total} marks`, `／${total} 分`)}</span>` : `<b>${nRight}</b><span>${PT(`of ${qs.length} right`, `／${qs.length} 答對`)}</span>`}</p>${S.examScored ? `<small class="rc-exam">${esc(S.examScored)}</small>` : ''}${dots}
           ${S.endedEarly ? `<small class="rc-early">${PT(`Stopped after ${qs.length} question${qs.length === 1 ? '' : 's'}`, `做了 ${qs.length} 題後停止`)}</small>` : ''}
           ${willMoment ? '' : `<div class="un3-say rc-say"><span class="un3-b" aria-hidden="true">${buddySVG(pct >= 70 ? 'happy' : 'think', 42)}</span><div class="un3-bub"><b>${esc(head)}</b><span>${esc(sub)}</span></div></div>`}
           ${cells.length > 1 ? `<div class="un3-stats rc-stats">${cells.map(([v, l]) => `<div><b>${v}</b><small>${l}</small></div>`).join('')}</div>` : cells.length ? `<small class="rc-marks">${PT(`${got} of ${total} mark${total === 1 ? '' : 's'}${nPart ? ` · ${nPart} partly right` : ''}`, `${total} 分中得 ${got} 分`)}</small>` : ''}${starsOn() && S.starNote ? `<p class="starnote">${starSVG(16)} ${esc(S.starNote)}</p>` : ''}</div></section>`;
