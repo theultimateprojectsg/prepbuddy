@@ -11361,8 +11361,29 @@ async function renderProgress(PO = {}) {
       // Where your time went: minutes per subject, last 7 days
       const minsB = (b) => { const ts = gW.filter((e) => bkOf(e) === b.id).map((e) => e.t).sort((x, y) => x - y); let ms = 0; for (let i = 1; i < ts.length; i++) { const d2 = ts[i] - ts[i - 1]; if (d2 < 5 * 60000) ms += d2; } return Math.round(ms / 60000 + ts.length * 0.3); };
       const TM = SBK.map((b) => [b, minsB(b)]).sort((x, y) => y[1] - x[1]), tMax = Math.max(1, ...TM.map((x) => x[1])), low = TM.length >= 2 && TM[0][1] >= 15 ? TM[TM.length - 1] : null;
-      const gTime = gW.length && SBK.length ? pmod('⏱️', PT('Where your time went', '時間花在哪裏'), `<div class="pmx-tm">${TM.map(([b, m]) => `<div><span data-raw>${esc(sjName(b))}</span><i><b style="width:${Math.round(100 * m / tMax)}%"></b></i><em>${m ? PT(`${m} min`, `${m} 分鐘`) : '–'}</em></div>`).join('')}
-        ${low && low[1] < TM[0][1] / 4 ? `<p class="pmx-note">${low[1] ? PT(`${esc(sjName(low[0]))} is getting the least time. 10 minutes today would help.`, `${esc(sjName(low[0]))}用的時間最少，今天練習 10 分鐘會有幫助。`) : PT(`No ${esc(sjName(low[0]))} in the last 7 days. 10 minutes today would help.`, `過去 7 日沒有練習${esc(sjName(low[0]))}，今天練習 10 分鐘會有幫助。`)}</p>` : ''}</div>`) : '';
+      // 21 Dec 2026 (Philip): answers in the last 30 days (not fixing or reviews), for How you think and When you do best
+      const F30 = local.log.filter((e) => e.q && e.m && e.t >= t0 - 29 * DAY && !['mistakes', 'spaced', 'place', 'lock'].includes(e.k));
+      const pctR = (L2) => Math.round(100 * L2.filter((e) => e.g >= e.m).length / L2.length);
+      // When you do best: first-try % by time of day (shown once 2+ parts of the day have 15+ answers)
+      const TB = [[0, 18, PT('Before 6 pm', '6 pm 前')], [18, 20, PT('6 – 8 pm', '6 – 8 pm')], [20, 21.5, PT('8 – 9:30 pm', '8 – 9:30 pm')], [21.5, 24.1, PT('After 9:30 pm', '9:30 pm 後')]]
+        .map(([a, z, l]) => { const L2 = F30.filter((e) => { const d = new Date(e.t), h = d.getHours() + d.getMinutes() / 60; return h >= a && h < z; }); return { l, n: L2.length, p: L2.length >= 15 ? pctR(L2) : null }; });
+      const TBk = TB.filter((x) => x.p != null), tbHi = TBk.length ? Math.max(...TBk.map((x) => x.p)) : 0, tbLo = TBk.length ? Math.min(...TBk.map((x) => x.p)) : 0;
+      const tbBest = TBk.find((x) => x.p === tbHi), tbWorst = TBk.find((x) => x.p === tbLo), tbLate = tbWorst && tbWorst === TB[3];
+      const gWhen = TBk.length >= 2 ? `<h3 class="pmx-h3">${PT('When you do best', '你哪個時段表現最好')}</h3><div class="pmx-tb">${TB.map((x) => `<div class="${x.p == null ? 'na' : tbHi - tbLo >= 8 && x.p === tbHi ? 'hi' : tbHi - tbLo >= 8 && x.p === tbLo ? 'lo' : ''}"><b>${x.p == null ? '–' : x.p + '%'}</b><i>${x.l}</i></div>`).join('')}</div>
+        ${tbHi - tbLo >= 12 ? `<p class="pmx-note">${tbLate ? PT(`🌙 You score <b>${tbLo}% after 9:30 pm</b> vs ${tbHi}% ${tbBest.l.toLowerCase()}. Try to finish before then.`, `🌙 你在晚上 9:30 後只答對 <b>${tbLo}%</b>，${tbBest.l}卻有 ${tbHi}%。盡量在 9:30 前完成。`) : PT(`⏰ You do best <b>${tbBest.l.toLowerCase()}</b> (${tbHi}%). Try to practise then when you can.`, `⏰ 你在<b>${tbBest.l}</b>表現最好（${tbHi}%），盡量在這個時段練習。`)}</p>` : ''}` : '';
+      // How you think: first-try % by kind of question (levels 1–4), shown once 2+ kinds have 10+ answers
+      const TK = [[1, PT('Remember', '記憶'), PT('facts, words, rules', '事實、詞語、規則')], [2, PT('Understand', '理解'), PT('explain, pick the meaning', '解釋、選出意思')], [3, PT('Apply', '應用'), PT('use it in a new problem', '用在新問題上')], [4, PT('Analyse', '分析'), PT('multi-step, why questions', '多步驟、為甚麼的題目')]]
+        .map(([lv, n, d]) => { const L2 = F30.filter((e) => Math.min(4, Math.max(1, e.l || 2)) === lv); return { lv, n, d, c: L2.length, p: L2.length >= 10 ? pctR(L2) : null }; });
+      const TKk = TK.filter((x) => x.p != null), tkLo = TKk.slice().sort((a, b) => a.p - b.p)[0], tkHi = TKk.slice().sort((a, b) => b.p - a.p)[0];
+      const tkTip = tkLo && tkHi && tkHi.p - tkLo.p >= 15 ? (tkLo.lv >= 3 && tkHi.lv <= 2 ? PT(`<b>You know the facts. Using them is where marks go.</b> ${tkLo.n} questions: read the question twice and underline what it's asking for.`, `<b>你記得知識，但運用時較易失分。</b>${tkLo.n}題：把題目讀兩次，圈出題目真正要問的。`)
+        : tkLo.lv <= 2 ? PT(`<b>${tkLo.n} questions are where marks go.</b> A quick lesson recap before practice helps the facts stick.`, `<b>${tkLo.n}題最易失分。</b>練習前快速溫習一下課堂筆記，會記得更牢。`) : PT(`<b>${tkLo.n} questions are your hardest.</b> Break them into steps and check each one.`, `<b>${tkLo.n}題最難。</b>把題目分成幾步，每步都檢查一下。`)) : '';
+      const gThink = TKk.length >= 2 ? pmod('🧠', PT('How you think', '你的思考方式'), `<p class="pmx-sub2">${PT('Right first try, last 30 days, by kind of question', '過去 30 日，各類題目第一次答對的比率')}</p><div class="pmx-th">${TK.filter((x) => x.c).map((x) => `<span class="pmx-thn"><b>${x.n}</b><i>${x.d}</i></span><span class="pmx-thb">${x.p == null ? '' : `<b style="width:${x.p}%;background:${x.p >= 75 ? '#2EAD6B' : x.p >= 50 ? '#F3B23B' : '#E0603A'}"></b>`}</span><em>${x.p == null ? '–' : x.p + '%'}</em>`).join('')}</div>${tkTip ? `<p class="pmx-tip">💡 <span>${tkTip}</span></p>` : ''}`) : '';
+      // Needs a refresh: learned chapters that have faded (5+ points) because they haven't been practised
+      const RF = SJ.flatMap(({ b, chs }) => chs.filter((c) => (c.earned || 0) >= 50 && (c.fading || 0) >= 5).map((c) => ({ b, c }))).sort((x, y) => y.c.fading - x.c.fading).slice(0, 3);
+      const agoW = (d) => (d >= 14 ? PT(`${Math.round(d / 7)} weeks ago`, `${Math.round(d / 7)} 星期前`) : PT(`${Math.max(1, Math.round(d))} days ago`, `${Math.max(1, Math.round(d))} 日前`));
+      const gRef = RF.length ? pmod('🔄', PT('Needs a refresh', '需要溫故知新'), `<p class="pmx-sub2">${PT('You learned these, but it’s been a while. A quick check brings them back.', '這些你學過，但已有一段時間沒練習。做個快速檢查就能追回。')}</p>${RF.map(({ b, c }) => `<div class="pmx-rf"><span class="pmx-st"><b data-raw>${esc(shortCh(c.unit))}</b><i>${esc(sjName(b))} · ${PT('last practised', '上次練習')} ${agoW(c.idle || 0)}</i><span class="pmx-rb"><s style="width:${c.earned}%"></s><b style="width:${c.pct}%"></b></span><em>${c.earned}% → ${c.pct}%</em></span><button data-pmref="${esc(b.id)}|${esc(c.unit.id)}">${PT('Refresh', '溫習')}</button></div>`).join('')}`) : '';
+      const gTime = (gW.length || gWhen) && SBK.length ? pmod('⏱️', PT('Your time', '你的時間'), `<div class="pmx-tm">${TM.map(([b, m]) => `<div><span data-raw>${esc(sjName(b))}</span><i><b style="width:${Math.round(100 * m / tMax)}%"></b></i><em>${m ? PT(`${m} min`, `${m} 分鐘`) : '–'}</em></div>`).join('')}
+        ${low && low[1] < TM[0][1] / 4 ? `<p class="pmx-note">${low[1] ? PT(`${esc(sjName(low[0]))} is getting the least time. 10 minutes today would help.`, `${esc(sjName(low[0]))}用的時間最少，今天練習 10 分鐘會有幫助。`) : PT(`No ${esc(sjName(low[0]))} in the last 7 days. 10 minutes today would help.`, `過去 7 日沒有練習${esc(sjName(low[0]))}，今天練習 10 分鐘會有幫助。`)}</p>` : ''}</div>${gWhen}`) : '';
       // Mistakes to fix
       const mkBy = {}; Object.entries(local.mistakes || {}).forEach(([id, m]) => { if (m && !m.done && !m.manual) { const k = qUnit(id).join(':'); mkBy[k] = (mkBy[k] || 0) + 1; } });
       const mkTop = Object.entries(mkBy).sort((x, y) => y[1] - x[1])[0], mkU = mkTop && nOpen && mkTop[1] >= nOpen * 0.4 ? unitOfK(mkTop[0]) : null;
@@ -11417,7 +11438,7 @@ async function renderProgress(PO = {}) {
       // Bests and badges
       const nB = BADGES.filter((x) => (SBS || {})[x.id]).length;
       const gBB = pmod('🏆', PT('Bests and badges', '紀錄與徽章'), `<span class="pmx-tiles pmx-bb${starsOn() ? '' : ' n2'}"><span><b>${bestDay || '–'}</b><i>${PT('most right in a day', '一天最多答對')}</i></span><span><b>${Math.max(bestRun || 0, sk) || '–'}</b><i>${PT('days in a row, best', '最長連續日數')}</i></span>${starsOn() ? `<button data-pmstars><b>${nB}/${BADGES.length}</b><i>${PT('badges', '徽章')}</i></button>` : ''}</span>`);
-      v2Body = `<div class="pm pmx">${gHero}${gImp}${gSubj}${gTime}${gMist}${gSince}${gBB}${kParN}</div>`;
+      v2Body = `<div class="pm pmx">${gHero}${gImp}${gSubj}${gRef}${gThink}${gTime}${gMist}${gSince}${gBB}${kParN}</div>`;
     }
   }
 
@@ -11437,6 +11458,7 @@ async function renderProgress(PO = {}) {
   devPCwire();
   $app.querySelectorAll('[data-pmch]').forEach((el) => (el.onclick = async () => { const [bid, uid] = el.dataset.pmch.split('|'), bk = books.find((y) => y.id === bid), c = bk && MB.get(bid).chapters.find((x) => x.unit.id === uid); if (c) chapterSheet(bk, c); else go({ name: 'book', bookId: bid }); }));
   { $app.querySelectorAll('[data-pmstars]').forEach((x) => (x.onclick = () => go({ name: 'stars' }))); const y = $app.querySelector('[data-pmmist]'); if (y) y.onclick = () => go({ name: 'mistakes' }); }
+  $app.querySelectorAll('[data-pmref]').forEach((el) => (el.onclick = async () => { const [bid, uid] = el.dataset.pmref.split('|'), bk = books.find((y) => y.id === bid), u = bk && bk.units.find((x) => x.id === uid); if (u) startCheck(bk, [u]); }));
   $app.querySelectorAll('[data-mmfix]').forEach((b) => (b.onclick = () => { const qs = (window.__pbMMFIX || [])[+b.dataset.mmfix] || []; if (!qs.length) return go({ name: 'mistakes' }); S = newSession({ mode: 'mistakes', title: PT('Mistake book', '錯題簿'), qs: shuffle(qs).slice(0, 30).map(shuffleOptions), target: Math.min(qs.length, 30) }); renderQuestion(); }));
   { const mb = $app.querySelector('[data-p2more]'); if (mb) mb.onclick = () => { $app.querySelectorAll('.p2-hid').forEach((x) => x.classList.remove('p2-hid')); mb.remove(); }; }
   $app.querySelectorAll('.p2-ins').forEach((c) => (c.onclick = (e) => { if (e.target.closest('button, a')) return; c.classList.toggle('open'); }));
