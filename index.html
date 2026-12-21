@@ -8299,6 +8299,13 @@ button.tcx-pl-done{width:100%;text-align:left;font:inherit;cursor:pointer;margin
 .pm .pmj-sb,.pm .pmj-sb b,.pm .pmj-sb em,.pm .pmj-sbn{white-space:normal!important}.pmj-sb b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:break-word;word-break:normal;hyphens:manual}
 .pmj-sbn{white-space:normal}
 .pm .pmj-sb b{width:100%;text-align:center;-webkit-line-clamp:3;font-size:10.5px;overflow-wrap:normal!important;word-break:normal}
+/* 21 Dec 2026 (Philip): P1–P3 badges, all on the page */
+.pmj-b4s{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 4px}
+.pm .pmj-b4{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;min-width:0;white-space:normal!important;position:relative}
+.pmj-b4>span{display:block;line-height:0;filter:grayscale(1);opacity:.4}.pmj-b4.got>span,.pmj-b4.near>span{filter:none;opacity:1}.pmj-b4.near>span{opacity:.75}
+.pmj-b4.got>span{filter:drop-shadow(0 3px 4px rgba(0,0,0,.15))}
+.pm .pmj-b4 b{display:block;text-align:center;font-weight:600;font-size:10.5px;line-height:1.2;color:#9AA0B4;white-space:normal!important;width:100%}.pmj-b4.got b,.pmj-b4.near b{color:#26337A}
+.pmj-b4 em{font-style:normal;font-weight:700;font-size:10.5px;color:#C77700;white-space:nowrap}.pmj-b4 em.nw{position:absolute;top:-4px;right:2px;background:#E5484D;color:#fff;border-radius:99px;padding:1px 6px;font-size:9.5px}
 </style>
 </head>
 <body>

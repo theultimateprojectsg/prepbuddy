@@ -7149,6 +7149,14 @@ const BADGES = [
   { id: 'test', icon: '🎓', en: 'Test passed', zh: '測驗合格', den: 'Pass a chapter test', dzh: '通過章節測驗', stars: 10, test: (c) => c.testsPassed >= 1 },
   { id: 'goal', icon: '🎯', en: 'Goal getter', zh: '目標達成', den: 'Reach your weekly goal', dzh: '達成每週目標', stars: 5, test: (c) => c.goalWeeks >= 1 },
   { id: 'q500', icon: '🚀', en: '500 questions', zh: '500 題', den: 'Answer 500 questions', dzh: '答 500 題', stars: 15, test: (c) => c.answered >= 500 },
+  // 21 Dec 2026 (Philip): harder badges, so older or keen children always have a next one to aim for
+  { id: 'streak14', icon: '🌈', en: '2-week streak', zh: '連續 14 日', den: 'Practise 14 days in a row', dzh: '連續練習 14 日', stars: 15, test: (c) => c.streak >= 14 },
+  { id: 'fix50', icon: '🧰', en: 'Super fixer', zh: '改錯大師', den: 'Fix 50 mistakes', dzh: '改正 50 題錯題', stars: 15, test: (c) => c.fixed >= 50 },
+  { id: 'test5', icon: '📜', en: '5 tests passed', zh: '5 次測驗合格', den: 'Pass 5 chapter tests', dzh: '通過 5 次章節測驗', stars: 15, test: (c) => c.testsPassed >= 5 },
+  { id: 'chapter', icon: '🏆', en: 'Chapter champ', zh: '章節冠軍', den: 'Finish a whole chapter', dzh: '完成一整章', stars: 15, test: (c) => c.chapters >= 1 },
+  { id: 'streak30', icon: '🦸', en: 'Month streak', zh: '連續 30 日', den: 'Practise 30 days in a row', dzh: '連續練習 30 日', stars: 20, test: (c) => c.streak >= 30 },
+  { id: 'q1000', icon: '👑', en: '1,000 questions', zh: '1,000 題', den: 'Answer 1,000 questions', dzh: '答 1,000 題', stars: 20, test: (c) => c.answered >= 1000 },
+  { id: 'book', icon: '📚', en: 'Bookworm', zh: '書蟲', den: 'Finish a whole book', dzh: '完成整本書', stars: 20, test: (c) => c.books >= 1 },
 ];
 function badgeCounts(extra = {}) {
   const s = starState();
@@ -7159,6 +7167,7 @@ function badgeCounts(extra = {}) {
     fixed: Object.values(local.mistakes || {}).filter((m) => m.done && !m.manual && m.earned !== 0 && (m.earned || !m.doneAt || m.doneAt < STAR_RULES_AT)).length,
     perfect: !!extra.perfect, testsPassed: (local.tests || []).filter((t) => t.kind === 'test' && t.m && t.g / t.m >= 0.8).length,
     goalWeeks: Object.keys(s.goalWeeks || {}).length,
+    chapters: extra.chapters || 0, books: extra.books || 0, // only known where mastery is worked out (Progress)
   };
 }
 // New badges earned now (each also gives its stars, outside the daily cap).
@@ -10364,9 +10373,16 @@ const PATCH_ICON = {
   n100: '<text x="37" y="44" text-anchor="middle" font-size="21" font-weight="800" fill="#fff" font-family="Lexend, system-ui, sans-serif">100</text>',
   n500: '<text x="37" y="44" text-anchor="middle" font-size="21" font-weight="800" fill="#fff" font-family="Lexend, system-ui, sans-serif">500</text>',
   n7: '<path d="M37 16c6 7 10 11 10 17a10 10 0 0 1-20 0c0-5 2-8 5-10 0 5 2 6 3 6 0-6-1-9 2-13z" fill="#FFE08A"/><text x="37" y="58" text-anchor="middle" font-size="16" font-weight="800" fill="#fff" font-family="Lexend, system-ui, sans-serif">7</text>',
+  n14: '<path d="M37 16c6 7 10 11 10 17a10 10 0 0 1-20 0c0-5 2-8 5-10 0 5 2 6 3 6 0-6-1-9 2-13z" fill="#FFE08A"/><text x="37" y="58" text-anchor="middle" font-size="15" font-weight="800" fill="#fff" font-family="Lexend, system-ui, sans-serif">14</text>',
+  n30: '<path d="M37 16c6 7 10 11 10 17a10 10 0 0 1-20 0c0-5 2-8 5-10 0 5 2 6 3 6 0-6-1-9 2-13z" fill="#FFE08A"/><text x="37" y="58" text-anchor="middle" font-size="15" font-weight="800" fill="#fff" font-family="Lexend, system-ui, sans-serif">30</text>',
+  n1000: '<text x="37" y="43" text-anchor="middle" font-size="16" font-weight="800" fill="#fff" font-family="Lexend, system-ui, sans-serif">1000</text>',
+  n5: '<path d="M37 22l16 7-16 7-16-7z" fill="#fff"/><text x="37" y="56" text-anchor="middle" font-size="16" font-weight="800" fill="#fff" font-family="Lexend, system-ui, sans-serif">×5</text>',
+  cup: '<path d="M27 20h20v8a10 10 0 0 1-20 0z" fill="#fff"/><path d="M27 23h-5a5 5 0 0 0 6 6M47 23h5a5 5 0 0 1-6 6" stroke="#fff" stroke-width="2.5" fill="none"/><path d="M34 38h6v7h-6zM29 46h16v4H29z" fill="#fff"/>',
+  book: '<path d="M22 24c6-2 11-1 15 2v26c-4-3-9-4-15-2zM52 24c-6-2-11-1-15 2v26c4-3 9-4 15-2z" fill="#fff"/>',
 };
 const PATCH = { first: ['circle', '#2EAD6B', 'sprout'], streak3: ['circle', '#F07A3A', 'flame'], q100: ['shield', '#5B8DEF', 'n100'], streak7: ['shield', '#E5534B', 'n7'],
-  fix10: ['hex', '#8A6BD8', 'wrench'], perfect: ['star', '#FFC531', 'check'], test: ['shield', '#26337A', 'cap'], goal: ['circle', '#E5534B', 'target'], q500: ['hex', '#159A9C', 'n500'] };
+  fix10: ['hex', '#8A6BD8', 'wrench'], perfect: ['star', '#FFC531', 'check'], test: ['shield', '#26337A', 'cap'], goal: ['circle', '#E5534B', 'target'], q500: ['hex', '#159A9C', 'n500'],
+  streak14: ['shield', '#D9466F', 'n14'], fix50: ['hex', '#6A4FC0', 'wrench'], test5: ['shield', '#3B4CA8', 'n5'], chapter: ['star', '#F0A400', 'cup'], streak30: ['shield', '#B8336A', 'n30'], q1000: ['hex', '#0F7F81', 'n1000'], book: ['circle', '#2E8B57', 'book'] };
 function patchSVG(id, got, size = 64) {
   const [sh, col, ic] = PATCH[id] || ['circle', '#5B8DEF', 'check'], S = PATCH_SHAPE[sh];
   return `<svg width="${size}" height="${size}" viewBox="0 0 74 74" aria-hidden="true" focusable="false"><g fill="${got ? col : '#CDD1DC'}">${S[0]}</g><g fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 3" opacity="${got ? 0.9 : 0.8}">${S[1]}</g><g opacity="${got ? 1 : 0.55}">${got ? PATCH_ICON[ic] : PATCH_ICON[ic].replace(/#FFE08A|#FFC531|#26337A/g, '#fff')}</g></svg>`;
@@ -11238,9 +11254,16 @@ async function renderProgress(PO = {}) {
       const jRec = !RL.length ? '' : pmod('🏆', PT('My records', '我的紀錄'), `<div class="pmj-recs"><div class="pmj-rec"><b>${bestD}</b><small>${PT('most right in one day', '一天最多答對')}</small><em>${todR && todR >= bestD ? PT('New record today! 🎉', '今天破紀錄！🎉') : todR && bestD - todR + 1 <= 15 ? PT(`${bestD - todR + 1} more today to beat it!`, `今天再 ${bestD - todR + 1} 題就破紀錄！`) : todR ? PT(`Today: ${todR} so far`, `今天：已答對 ${todR} 題`) : PT('Can you beat it?', '你能打破嗎？')}</em></div><div class="pmj-rec"><b>${bestS}</b><small>${PT(bestS === 1 ? 'day in a row, best ever' : 'days in a row, best ever', '最長連續日數')}</small><em>${sk && sk >= bestS ? PT('That’s now! Keep going!', '就是現在！繼續！') : PT(`now ${sk}`, `現在 ${sk}`)}</em></div></div>`, `<span class="pm-chip">${PT('can you beat them?', '你能打破嗎？')}</span>`);
       // 17 Dec 2026 (Alicia: "how about the badges we had before"): the badge shelf is back. Earned ones in colour with the
       // day won; the rest greyed, each with what to do and, where it counts up, how far along
-      const SBj = stJ.badges || {}, bc = badgeCounts(), BPROG = { first: [bc.sets, 1], q100: [bc.answered, 100], streak3: [bc.streak, 3], streak7: [bc.streak, 7], fix10: [bc.fixed, 10], q500: [bc.answered, 500], test: [bc.testsPassed, 1], goal: [bc.goalWeeks, 1] };
+      const chDoneN = SBK.reduce((s2, b) => s2 + teach(b).filter((x) => x.pct >= 100).length, 0), bkDoneN = SBK.filter((b) => teach(b).length && teach(b).every((x) => x.pct >= 100)).length;
+      const newB = checkBadges({ chapters: chDoneN, books: bkDoneN }); if (newB.length) stJ.badges = starState().badges;
+      const SBj = stJ.badges || {}, bc = badgeCounts({ chapters: chDoneN, books: bkDoneN }), BPROG = { first: [bc.sets, 1], q100: [bc.answered, 100], streak3: [bc.streak, 3], streak7: [bc.streak, 7], fix10: [bc.fixed, 10], q500: [bc.answered, 500], test: [bc.testsPassed, 1], goal: [bc.goalWeeks, 1],
+        streak14: [bc.streak, 14], fix50: [bc.fixed, 50], test5: [bc.testsPassed, 5], chapter: [bc.chapters, 1], streak30: [bc.streak, 30], q1000: [bc.answered, 1000], book: [bc.books, 1] };
       const bGot = BADGES.filter((x) => SBj[x.id]).sort((x, z) => SBj[z.id] - SBj[x.id]), bTodo = BADGES.filter((x) => !SBj[x.id]).sort((x, z) => { const p = (b) => (BPROG[b.id] ? BPROG[b.id][0] / BPROG[b.id][1] : 0); return p(z) - p(x); });
       const bTile = (x, got) => { const P = BPROG[x.id]; return `<div class="pmj-bdg${got ? ' got' : ''}"><span class="pmj-bi" aria-hidden="true">${patchSVG(x.id, got, 66)}${got ? '' : `<i>${mi('lock', 12)}</i>`}</span><b>${esc(PT(x.en, x.zh))}</b><small>${got ? (SBj[x.id] >= wk0 ? `<em>${PT('NEW', '新')}</em>` : esc(new Date(SBj[x.id]).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' }))) : esc(PT(x.den, x.dzh))}</small>${!got && P && P[1] > 1 ? `<i class="pmj-trk"><b style="width:${Math.max(4, Math.min(100, Math.round(100 * P[0] / P[1])))}%"></b></i><small class="pmj-bn">${Math.min(P[0], P[1])} / ${P[1]}</small>` : ''}</div>`; };
+      // 21 Dec 2026 (Philip): every badge on the page (won in colour, the rest grey); the closest few say how many more
+      const bNear = new Set(bTodo.filter((x) => BPROG[x.id] && BPROG[x.id][1] > 1 && BPROG[x.id][0] / BPROG[x.id][1] >= 0.5).slice(0, 3).map((x) => x.id));
+      const bSm = (x, got) => { const P = BPROG[x.id], near = !got && bNear.has(x.id); return `<button class="pmj-b4${got ? ' got' : near ? ' near' : ''}" data-pmstars aria-label="${esc(`${PT(x.en, x.zh)}: ${got ? PT('won', '已獲得') : PT(x.den, x.dzh)}`)}"><span aria-hidden="true">${patchSVG(x.id, got, 52)}</span><b>${esc(PT(x.en, x.zh))}</b>${got && SBj[x.id] >= wk0 ? `<em class="nw">${PT('NEW', '新')}</em>` : near ? `<em>${PT(`${P[1] - P[0]} more!`, `再 ${P[1] - P[0]}！`)}</em>` : ''}</button>`; };
+      const jBdg4 = !starsOn() ? '' : pmod('🎖️', PT('My badges', '我的徽章'), `<div class="pmj-b4s">${[...bGot.map((x) => bSm(x, true)), ...BADGES.filter((x) => !SBj[x.id]).map((x) => bSm(x, false))].join('')}</div>`, `<span class="pm-chip">${bGot.length} / ${BADGES.length}</span>`);
       const jBdg = !starsOn() ? '' : pmod('🎖️', PT('My badges', '我的徽章'), `<div class="pmj-bdgs">${[...bGot.map((x) => bTile(x, true)), ...bTodo.slice(0, bGot.length % 3 ? 3 - (bGot.length % 3) : 3).map((x) => bTile(x, false))].join('')}</div>${bTodo.length > (bGot.length % 3 ? 3 - (bGot.length % 3) : 3) ? `<button class="linkbtn pmj-all" data-pmstars>${PT(`See all ${BADGES.length} badges`, `查看全部 ${BADGES.length} 個徽章`)} ›</button>` : ''}`, `<span class="pm-chip">${bGot.length} / ${BADGES.length}</span>`);
       const jShow = `<button class="pmj-show" data-pmshow><span class="pmj-cert" aria-hidden="true">${mi('trophy', 26)}</span><span><b>${PT('Show my family', '給家人看')}</b><small>${PT('Make a certificate of my week', '製作我這星期的獎狀')}</small></span><i aria-hidden="true">›</i></button>`;
       const wonN = SBK.reduce((s2, b) => s2 + teach(b).filter((x) => x.pct >= 100).length, 0);
@@ -11251,22 +11274,7 @@ async function renderProgress(PO = {}) {
       const wkFix = fixedL.filter(([, m]) => m.doneAt >= wk0), lwSeen = new Set(), lwCh = new Set(), lw = [];
       for (const pass of [0, 1]) for (const [id] of wkFix) { const l = CD[id], ch = qUnit(id).join(':'); if (!l || lwSeen.has(l.toLowerCase()) || (!pass && lwCh.has(ch)) || lw.length >= 3) continue; lwSeen.add(l.toLowerCase()); lwCh.add(ch); lw.push(l); }
       const jLearn = lw.length ? pmod('💡', PT('This week I learned', '這星期我學會了'), `<div class="pmj-lw">${lw.map((l) => `<div><i aria-hidden="true">✅</i><span data-raw>${esc(ican(l))}</span></div>`).join('')}</div>`) : '';
-      const SEMO = { math: '🔢', eng: '🔤', chi: '📖', fre: '🗼', jpn: '🗾' }, semo = (b) => (bookSubjKey(b) === 'gs' ? (/science|科學/i.test(`${b.subject} ${b.title}`) ? '🔬' : '🌏') : SEMO[bookSubjKey(b)] || '📘');
-      const stShort = (t) => { let x = String(t).replace(/^(unit|chapter|section|topic|lesson|part|module|第)\s*\d+[a-z]?\s*(課|章|單元)?\s*[:.·：-]?\s*/i, '').replace(/\s*[(（].*$/, '').trim(); return x; }; // the whole chapter name (no unit number or brackets); the label wraps up to 3 lines
-      // 21 Dec 2026 (Philip: "general, for all levels"): one set of animal stickers for every book, no per-book writing.
-      // Chapter n gets the next animal; each book starts at a different animal so subjects don't look alike.
-      const ANIM = ['🦁', '🐼', '🦊', '🐸', '🐙', '🦄', '🐯', '🐨', '🐵', '🐧', '🦉', '🐢', '🐬', '🦋', '🐞', '🐝', '🦖', '🐳', '🐰', '🐶', '🐱', '🦒', '🐘', '🦜'];
-      const bOff = (b) => [...String(b.id)].reduce((a2, ch) => (a2 * 31 + ch.charCodeAt(0)) % 997, 7) % ANIM.length;
-      const stOf = (b, c) => ({ name: stShort(c.unit.title), emoji: ANIM[(bOff(b) + teach(b).indexOf(c)) % ANIM.length] });
-      const stWon = (c) => (c.passes || 0) > 0 || c.pct >= 100;
-      const stNow = (b, c) => { const T = trail(b, c); return T.now === 0 ? PT('Lesson first!', '先上課！') : T.now === 1 ? (() => { const n = Math.max(1, 3 - Math.min(3, c.setsN || 0)); return PT(`${n} more practice${n === 1 ? '' : 's'}!`, `再練習 ${n} 次！`); })() : PT('Test time!', '測驗時間！'); };
-      const sbSel = SBK.find((b) => b.id === local.sbBook) || SBK.find((b) => curCh(b)) || SBK[0];
-      const jBook = !SBK.length ? '' : pmod('📒', PT('My sticker book', '我的貼紙簿'), `${SBK.length > 1 ? `<div class="pmj-sbt" role="tablist">${SBK.map((b) => `<button role="tab" class="${b === sbSel ? 'on' : ''}" data-sbbook="${esc(b.id)}" aria-selected="${b === sbSel}">${semo(b)} <span data-raw>${esc(sbj(b))}</span></button>`).join('')}</div>` : ''}
-        ${SBK.map((b) => { const chs = teach(b), c0 = curCh(b), cur = c0 && !stWon(c0) ? c0 : chs.find((c) => !stWon(c) && chStarted(c)) || chs.find((c) => !stWon(c)), won = chs.filter(stWon).length;
-          return `<div class="pmj-sbp" data-sbp="${esc(b.id)}" ${b === sbSel ? '' : 'hidden'}><div class="pmj-sbg">${chs.map((c, i) => { const x = stOf(b, c), w = stWon(c), now = !w && c === cur;
-            return `<button class="pmj-sb${w ? ' on' : now ? ' now' : ''}" style="--r:${[-4, 3, -2, 4, -3, 2][i % 6]}deg" data-pmch="${esc(b.id)}|${esc(c.unit.id)}" aria-label="${esc(`${x.name}: ${w ? PT('won', '已贏得') : PT('not yet', '未贏得')}`)}"><i aria-hidden="true">${esc(x.emoji)}</i><b data-raw>${esc(x.name)}</b>${now ? `<em>${stNow(b, c)}</em>` : ''}</button>`; }).join('')}</div>
-            <p class="pmj-sbn"><b>${PT(`${won} of ${chs.length}`, `${chs.length} 張中的 ${won} 張`)}</b> · ${PT('pass a chapter test to win its sticker!', '通過章節測驗就贏得貼紙！')}</p></div>`; }).join('')}`);
-      v2Body = `<div class="pm pmj-lite">${jHero}${jGo}${jReward}${jAdv2}${jLearn}${jBook}${jRec}${jShow}${kParN}</div>`;
+      v2Body = `<div class="pm pmj-lite">${jHero}${jGo}${jReward}${jAdv2}${jLearn}${jBdg4}${jRec}${jShow}${kParN}</div>`;
       setTimeout(() => { const ids = wkFix.slice(0, 8).map(([id]) => id).filter((id) => !CD[id]); if (ids.length) fillCanDo(ids).then(() => { if (ids.some((id) => (local.canDo || {})[id]) && view && view.name === 'progress') go(view); }); }, 300);
       // a new title: confetti once
       if (ri > (local.rankSeen || 0)) { const was = local.rankSeen; local.rankSeen = ri; saveLocal(); if (was != null) setTimeout(() => moment({ face: 'done', confetti: true, view: 'progress', hero: { icon: '🌟' }, title: PT(`You’re a ${rNow[1]}!`, `你成為${rNow[1]}了！`), sub: PT(`${marbles} ${unit(marbles)} in your jar. Amazing!`, `你的瓶子有 ${marbles} ${unit(marbles)}，好厲害！`), lines: [], main: { label: PT('Yay!', '好耶！'), run: () => {} } }), (local.jarSeen || 0) < marbles ? 2400 : 600); }
@@ -11311,7 +11319,6 @@ async function renderProgress(PO = {}) {
   $app.querySelectorAll('[data-pmbook]').forEach((b) => (b.onclick = () => go({ name: 'book', bookId: b.dataset.pmbook })));
   { const g2 = $app.querySelector('[data-pmgo]'); if (g2) g2.onclick = () => go({ name: 'home' }); const rk = $app.querySelector('[data-pmrank]'); if (rk && jRanks) rk.onclick = () => showRanks(jRanks); if (jRanks) animJar(jRanks); const sh = $app.querySelector('[data-pmshow]'); if (sh && jCert) sh.onclick = () => showCert(jCert); }
   devPCwire();
-  $app.querySelectorAll('[data-sbbook]').forEach((el) => (el.onclick = () => { local.sbBook = el.dataset.sbbook; saveLocal(); $app.querySelectorAll('[data-sbbook]').forEach((x) => { const on = x === el; x.classList.toggle('on', on); x.setAttribute('aria-selected', on); }); $app.querySelectorAll('[data-sbp]').forEach((p) => (p.hidden = p.dataset.sbp !== el.dataset.sbbook)); }));
   $app.querySelectorAll('[data-pmch]').forEach((el) => (el.onclick = async () => { const [bid, uid] = el.dataset.pmch.split('|'), bk = books.find((y) => y.id === bid), c = bk && MB.get(bid).chapters.find((x) => x.unit.id === uid); if (c) chapterSheet(bk, c); else go({ name: 'book', bookId: bid }); }));
   { $app.querySelectorAll('[data-pmstars]').forEach((x) => (x.onclick = () => go({ name: 'stars' }))); const y = $app.querySelector('[data-pmmist]'); if (y) y.onclick = () => go({ name: 'mistakes' }); }
   { const mb = $app.querySelector('[data-p2more]'); if (mb) mb.onclick = () => { $app.querySelectorAll('.p2-hid').forEach((x) => x.classList.remove('p2-hid')); mb.remove(); }; }
