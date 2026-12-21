@@ -3444,10 +3444,7 @@ const lessonJobs = new Map();
 // only a chapter without one is written on the device as before. Fetched once per book per session.
 const libLessonJobs = new Map();
 const LIBLS = {}; // book id -> its lessons.json, once loaded (read by chapterMastery)
-// 21 Dec 2026 (Philip): the P1–P3 sticker book's names and pictures, per library book (library/<id>/stickers.json)
-const LIBST = {}, libStickerJobs = new Map();
-const libStickers = (id) => { if (!libStickerJobs.has(id)) libStickerJobs.set(id, fetch(`library/${id}/stickers.json`, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : {})).catch(() => ({})).then((m) => { const first = !LIBST[id]; LIBST[id] = m || {};
-  if (first && Object.keys(LIBST[id]).length && view && view.name === 'progress' && !document.querySelector('.mo-pop, dialog[open]')) setTimeout(() => go(view), 0); return LIBST[id]; })); return libStickerJobs.get(id); };
+
 const libLessons = (id) => { if (!libLessonJobs.has(id)) libLessonJobs.set(id, fetch(`library/${id}/lessons.json`, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : {})).catch(() => ({})).then((m) => { const first = !LIBLS[id]; LIBLS[id] = m || {};
   // approved lessons arrived after the page was drawn: draw it again so the lesson step shows (only on calm pages)
   if (first && Object.values(LIBLS[id]).some((l) => l && !l.pending) && view && ['home', 'book', 'chapters'].includes(view.name) && !document.querySelector('.mo-pop, dialog[open]')) setTimeout(() => go(view), 0);
@@ -11255,9 +11252,12 @@ async function renderProgress(PO = {}) {
       for (const pass of [0, 1]) for (const [id] of wkFix) { const l = CD[id], ch = qUnit(id).join(':'); if (!l || lwSeen.has(l.toLowerCase()) || (!pass && lwCh.has(ch)) || lw.length >= 3) continue; lwSeen.add(l.toLowerCase()); lwCh.add(ch); lw.push(l); }
       const jLearn = lw.length ? pmod('💡', PT('This week I learned', '這星期我學會了'), `<div class="pmj-lw">${lw.map((l) => `<div><i aria-hidden="true">✅</i><span data-raw>${esc(ican(l))}</span></div>`).join('')}</div>`) : '';
       const SEMO = { math: '🔢', eng: '🔤', chi: '📖', fre: '🗼', jpn: '🗾' }, semo = (b) => (bookSubjKey(b) === 'gs' ? (/science|科學/i.test(`${b.subject} ${b.title}`) ? '🔬' : '🌏') : SEMO[bookSubjKey(b)] || '📘');
-      const stShort = (t) => { let x = String(t).replace(/^(unit|chapter|section|topic|lesson|part|module|第)\s*\d+[a-z]?\s*(課|章|單元)?\s*[:.·：-]?\s*/i, '').replace(/\s*[(（].*$/, '').trim(); if (x.length > 16) x = x.split(/[,:;]|\s+and\s+/)[0].trim(); if (x.length > 16) { const w = x.split(/\s+/).slice(0, 3); while (w.length > 1 && /^(the|and|a|an|of|like|its|in|to|by)$/i.test(w[w.length - 1])) w.pop(); x = w.join(' '); } return x; };
-      SBK.forEach((b) => { if (b.library && !LIBST[b.library]) libStickers(b.library); });
-      const stOf = (b, c) => { const m = (b.library && LIBST[b.library]) || {}, x = m[c.unit.id]; return x && x.name ? x : { name: stShort(c.unit.title), emoji: semo(b) }; };
+      const stShort = (t) => { let x = String(t).replace(/^(unit|chapter|section|topic|lesson|part|module|第)\s*\d+[a-z]?\s*(課|章|單元)?\s*[:.·：-]?\s*/i, '').replace(/\s*[(（].*$/, '').trim(); return x; }; // the whole chapter name (no unit number or brackets); the label wraps up to 3 lines
+      // 21 Dec 2026 (Philip: "general, for all levels"): one set of animal stickers for every book, no per-book writing.
+      // Chapter n gets the next animal; each book starts at a different animal so subjects don't look alike.
+      const ANIM = ['🦁', '🐼', '🦊', '🐸', '🐙', '🦄', '🐯', '🐨', '🐵', '🐧', '🦉', '🐢', '🐬', '🦋', '🐞', '🐝', '🦖', '🐳', '🐰', '🐶', '🐱', '🦒', '🐘', '🦜'];
+      const bOff = (b) => [...String(b.id)].reduce((a2, ch) => (a2 * 31 + ch.charCodeAt(0)) % 997, 7) % ANIM.length;
+      const stOf = (b, c) => ({ name: stShort(c.unit.title), emoji: ANIM[(bOff(b) + teach(b).indexOf(c)) % ANIM.length] });
       const stWon = (c) => (c.passes || 0) > 0 || c.pct >= 100;
       const stNow = (b, c) => { const T = trail(b, c); return T.now === 0 ? PT('Lesson first!', '先上課！') : T.now === 1 ? (() => { const n = Math.max(1, 3 - Math.min(3, c.setsN || 0)); return PT(`${n} more practice${n === 1 ? '' : 's'}!`, `再練習 ${n} 次！`); })() : PT('Test time!', '測驗時間！'); };
       const sbSel = SBK.find((b) => b.id === local.sbBook) || SBK.find((b) => curCh(b)) || SBK[0];
