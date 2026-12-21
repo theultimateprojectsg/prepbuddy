@@ -1468,11 +1468,20 @@ async function startCheck(book, units) {
   if (!qs.length) return toast(PT('Nothing to check yet: practise these chapters first.', '暫時未有可檢查的題目：先練習這些章節。'));
   await startUnits(book, units, qs.length, { title: PT('Still there? Quick check', '還記得嗎？快速檢查'), check: true, only: shuffle(qs).map(shuffleOptions) });
 }
-async function startMiniMock(book, units, focus = null, up = null) { // focus: a plan step's paper (questions shared evenly across its chapters)
+// 21 Dec 2026 (Philip): Singapore P3–P6 parents can say which kind of school test it is. Only the mock paper's size
+// changes: a weighted assessment (WA) gets a short paper on its chapters; an end-of-year exam, prelim or PSLE opens the
+// full paper setup (the real PSLE format first where there is one). Nothing else is guessed or scheduled.
+const testTypes = () => { const g = gradeNow() || ''; if (country() !== 'sg' || !/^P[3-6]$/.test(g)) return [];
+  return [['wa', 'Weighted assessment (WA)', '加權評估 (WA)'], ...(g === 'P6' ? [['prelim', 'Prelim exam', '預考'], ['psle', 'PSLE', 'PSLE']] : [['eye', 'End-of-year exam', '年終考試']])]; };
+async function startMiniMock(book, units, focus = null, up = null, ty = '') {
+  if (ty === 'eye' || ty === 'prelim' || ty === 'psle') { // the big exams: the full paper setup, on the test's chapters (all of them if none were ticked)
+    pick = { bookId: book.id, ids: new Set((units.length ? units : book.units).map((u) => u.id)), open: new Set() };
+    const f = examFormats(book)[0]; paperSet = f ? { a: f.a, b: f.b, t: f.m, fmt: f.k } : { a: 36, b: 8 };
+    return go({ name: 'paper', bookId: book.id, from: 'home' }); } // focus: a plan step's paper (questions shared evenly across its chapters)
   if (!units.length) return go({ name: 'paper', bookId: book.id, from: 'home' });
   if (!allow('mock')) return;
   track('mini_mock');
-  const [nA, nB] = gradeBand() === 'p12' ? [10, 2] : [14, 3], mins = await askTime(LANG === 'zh' ? '模擬考試' : 'Mock exam', LANG === 'zh' ? `滿分 ${MARKS().mock} 分，來自 ${units.length} 章。` : `Out of ${MARKS().mock} marks, from ${units.length} chapters.`, paperMinutes(nA, nB), up && { ...up, n: nA + nB, marks: MARKS().mock, mock: true, book });
+  const [nA, nB] = ty === 'wa' ? [8, 3] : gradeBand() === 'p12' ? [10, 2] : [14, 3], mins = await askTime(ty === 'wa' ? PT('WA practice paper', 'WA 練習卷') : LANG === 'zh' ? '模擬考試' : 'Mock exam', ty === 'wa' ? PT(`A short paper like a weighted assessment: ${nA} multiple choice and ${nB} written, from ${units.length} chapter${units.length === 1 ? '' : 's'}.`, `像加權評估的短試卷：${nA} 題選擇題及 ${nB} 題文字題，來自 ${units.length} 章。`) : LANG === 'zh' ? `滿分 ${MARKS().mock} 分，來自 ${units.length} 章。` : `Out of ${MARKS().mock} marks, from ${units.length} chapters.`, paperMinutes(nA, nB), up && { ...up, n: nA + nB, marks: MARKS().mock, mock: true, book });
   if (mins === null) return;
   try {
     const paper = await preparePaper(book, focus ? [focus, ...units.filter((u) => u.id !== focus.id).slice(0, 5)] : shuffle(units.slice()).slice(0, 6), nA, nB, 'sit', focus, 'mock');
@@ -4307,7 +4316,7 @@ async function renderHome() {
   // 10 Dec 2026: a mock exam reads like the other tasks: the test's name, then "Mock exam · 1 of 3"
   const mockN = (q) => (local.tests || []).filter((x) => x.b === q.book.id && (x.kind === 'paper' || x.kind === 'mini') && x.t >= (q.x.at || 0)).length + 1;
   const mockCand = (q) => ({ key: `mm:${q.x.id}`, icon: 'test', kk: 'mixed', tid: q.x.id, mins: ctMins(1), /* the same time the plan's estimate gives a mock */ t: q.x.name, s: Z(`${bookSubj(q.book, books)} · Mock exam · ${mockN(q)} of ${Math.max(3, mockN(q))}`, `${bookSubj(q.book, books)} · 模擬考試 · ${mockN(q)} / ${Math.max(3, mockN(q))}`),
-    attr: `data-mmgo="${esc(q.book.id)}|${esc(q.units.map((u) => u.id).join(','))}"`, chk: { y: 'mm', b: q.book.id }, tag: ['test', Z(`${q.x.name} · ${leftText(q.left)}`, `「${q.x.name}」· ${leftText(q.left)}`)], why: Z('A full practice paper, timed like the real one.', '一份完整的模擬試卷，像真的考試一樣限時。') });
+    attr: `data-mmgo="${esc(q.book.id)}|${esc(q.units.map((u) => u.id).join(','))}|${esc(q.x.ty || '')}"`, chk: { y: 'mm', b: q.book.id }, tag: ['test', Z(`${q.x.name} · ${leftText(q.left)}`, `「${q.x.name}」· ${leftText(q.left)}`)], why: Z('A full practice paper, timed like the real one.', '一份完整的模擬試卷，像真的考試一樣限時。') });
   if (CAL) for (const T of CAL.tests) { const q = T.q, chs = T.chs.slice().sort((a, z) => a.pct - z.pct);
     // 10 Dec 2026 (Philip: "make it behave like a tutor"): tonight is each chapter's own next step, weakest chapter first,
     // round after round until tonight's time for this test is used. A mock exam of the whole test only once every chapter
@@ -5204,7 +5213,7 @@ async function renderHome() {
       const body = `<div class="tc8-sec tcx-in"><div class="tcx-chips">${chs.length ? `<button class="tcx-chip tc8-lnk" data-tc8ch="${id}">${mi('books', 22)}<span><b>${chs.length}</b><small>${Z(chs.length > 1 ? 'chapters ›' : 'chapter ›', '章 ›')}</small></span></button>` : ''}<button class="tcx-chip tc10-em" data-emwhy="${fc == null ? '' : fc}" data-rd="${q.ready || 0}" data-day="${esc(new Date(testDay(q.x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' }))}">${mi('target', 22)}<span>${fc == null ? `<b>${Z('Soon', '稍後')}</b><small>${Z('expected mark', '預計分數')}</small>` : `<b>${fc}%</b><small>${Z('expected mark', '預計分數')}</small>`}</span></button></div>
           ${chs.length ? `<div class="tc8-chs" hidden>${chs.map((c) => `<div class="tc7-ch"><span data-raw>${esc(shortTitle(c.unit.title, true))}</span><i><b style="width:${Math.max(2, Math.round(c.pct || 0))}%;background:${ragColour(c.pct || 0)}"></b></i><b>${Math.round(c.pct || 0)}%</b></div>`).join('')}</div>` : ''}</div>
 ${nxt}
-        <div class="tc8-sec tc8-tsec"><div class="tc8-tools">${tool('📖', Z('Notes', '筆記'), `data-ttool="notes|${id}"`)}${tool('🃏', Z('Flashcards', '閃卡'), `data-ttool="cards|${id}"`)}${tool('⏱️', Z('Mock exam', '模擬考試'), `data-mmgo="${esc(q.book.id)}|${esc((q.units || []).map((u) => u.id).join(','))}"`)}${tool('✏️', Z('Practice', '練習'), `data-ttool="prac|${id}"`)}${tool('🎯', Z('Weak spots', '弱點'), `data-ttool="weak|${id}"`)}${tool('📄', Z('Last look', '考前一覽'), `data-xsheet="${id}"`)}</div></div>`;
+        <div class="tc8-sec tc8-tsec"><div class="tc8-tools">${tool('📖', Z('Notes', '筆記'), `data-ttool="notes|${id}"`)}${tool('🃏', Z('Flashcards', '閃卡'), `data-ttool="cards|${id}"`)}${tool('⏱️', Z('Mock exam', '模擬考試'), `data-mmgo="${esc(q.book.id)}|${esc((q.units || []).map((u) => u.id).join(','))}|${esc(q.x.ty || '')}"`)}${tool('✏️', Z('Practice', '練習'), `data-ttool="prac|${id}"`)}${tool('🎯', Z('Weak spots', '弱點'), `data-ttool="weak|${id}"`)}${tool('📄', Z('Last look', '考前一覽'), `data-xsheet="${id}"`)}</div></div>`;
       // 15 Dec 2026 (Philip): the test date is the highlight (a calendar tile); "in 16 days" sits under the name
       // 15 Dec 2026 (Philip): the date tile on the left; beside it the name, the pace date, and how ready with the bar.
       // "In 16 days" is gone (the tile already says when); the expected mark sits under the header.
@@ -5443,7 +5452,7 @@ ${nxt}
   $app.querySelectorAll('[data-raise]').forEach((b) => (b.onclick = () => { const n = +b.dataset.raise; if (!confirm(Z(`Change daily study time from ${dayMins()} to ${n} minutes? You can change it back in Settings.`, `把每天溫習時間由 ${dayMins()} 分鐘改為 ${n} 分鐘？之後可在設定更改。`))) return;
     local.dayMin = n; const md = (local.mdone || {})[dayStart()]; if (local.mission && local.mission.d === dayStart() && !(md && md[0])) local.mission.v = 0; saveLocal(); toast(Z(`Daily study time: ${n} min`, `每天溫習時間：${n} 分鐘`)); renderHome(); }));
   $app.querySelectorAll('[data-unadd]').forEach((b) => (b.onclick = (e) => { e.stopPropagation(); local.mission.steps = local.mission.steps.filter((y) => y.key !== b.dataset.unadd); delete local.mission.pick; saveLocal(); renderHome(); }));
-  $app.querySelectorAll('[data-mmgo]').forEach((b) => (b.onclick = async () => { const [bid, us] = b.dataset.mmgo.split('|'); const bk = (await getBooks()).find((x) => x.id === bid); if (!bk) return; const ids = us.split(','); startMiniMock(bk, bk.units.filter((u) => ids.includes(u.id))); }));
+  $app.querySelectorAll('[data-mmgo]').forEach((b) => (b.onclick = async () => { const [bid, us, ty] = b.dataset.mmgo.split('|'); const bk = (await getBooks()).find((x) => x.id === bid); if (!bk) return; const ids = us.split(','); startMiniMock(bk, bk.units.filter((u) => ids.includes(u.id)), null, null, ty || ''); }));
   // tap a task card to open it up like Buddy's pick (only one open at a time)
   $app.querySelectorAll('.tq-list .tq-n[data-skey]').forEach((li) => { const open = () => { if (li.classList.contains('now')) return;
       $app.querySelectorAll('.tq-list .tq-n.now').forEach((o) => { o.classList.remove('now'); o.classList.add('todo'); });
@@ -6626,12 +6635,11 @@ const MARK_SUBJ = () => (country() === 'sg'
   : [['chi', '中文', 'Chinese'], ['eng', '英文', 'English'], ['math', '數學', 'Maths']]);
 const marksList = () => (local.marks || []).slice().sort((a, b) => (a.when || '').localeCompare(b.when || '') || a.t - b.t);
 const marksBase = () => marksList().find((m) => m.kind === 'before') || null;
-// 21 Dec 2026 (Philip): Today asks for new school marks when results are likely in (HK: Jan–Feb, Jun–Jul; SG: May–Jun,
-// Oct–Nov), or when the last mark is over 4 months old. Not if a mark was added this month or last; "Not yet" hides it 14 days.
+// 21 Dec 2026 (Philip): Today asks for new school marks when results are likely in (HK: Jan–Feb, Jun–Jul; SG: Oct–Nov), or when the last mark is over 4 months old. Not if a mark was added this month or last; "Not yet" hides it 14 days.
 const marksDue = () => { if (!profileOn() || !gradeNow() || (local.marksSkip && Date.now() - local.marksSkip < 14 * DAY)) return false;
   const n = new Date(), mo = n.getFullYear() * 12 + n.getMonth(), L = marksList(), last = L.reduce((m, x) => { const w = /^(\d{4})-(\d{2})/.exec(x.when || ''); return w ? Math.max(m, +w[1] * 12 + (+w[2] - 1)) : m; }, -1);
   if (last >= mo - 1) return false; if (last >= 0 && mo - last > 4) return true;
-  return (country() === 'sg' ? [4, 5, 9, 10] : [0, 1, 5, 6]).includes(n.getMonth()); };
+  return (country() === 'sg' ? [9, 10] : [0, 1, 5, 6]).includes(n.getMonth()); }; // 21 Dec 2026: Singapore has no mid-year exams (since 2023): end-of-year, prelim and PSLE results come in Oct–Nov
 const marksAsk = () => local.pilot && profileOn() && gradeNow() && !marksBase() && !(local.marksSkip && Date.now() - local.marksSkip < 14 * DAY);
 function marksScreen(edit, opts = {}) {
   return new Promise((resolve) => {
@@ -12967,7 +12975,7 @@ function testDialog(edit) {
     kind: edit ? (edit.grp ? 'exam' : edit.kind || 'test') : 'test',
     id: edit ? edit.id : uid(), name: edit ? (edit.grp ? edit.gname || '' : edit.name) : '', named: !!edit,
     date: edit ? edit.date : wk, subj: edit ? edit.subj || '' : '', b: edit ? edit.b || null : null, u: new Set(edit && edit.u ? edit.u : []),
-    lang: edit && edit.lang ? edit.lang : 'zh', L: edit ? edit.L || '' : '', aim: TEST_AIM,
+    lang: edit && edit.lang ? edit.lang : 'zh', L: edit ? edit.L || '' : '', aim: TEST_AIM, ty: edit ? edit.ty || '' : '',
     parts: group ? group.map((x) => ({ id: x.id, subj: x.subj || '', date: x.date, b: x.b || '', score: x.score })) : [{ id: uid(), subj: '', date: wk, b: '' }],
   };
   const autoName = () => {
@@ -13022,6 +13030,7 @@ function testDialog(edit) {
     if (st.kind === 'test') {
       body = `<div class="td-two"><div><label for="td-d">${SCH('Date', '日期')}</label><input id="td-d" class="input" type="date" min="${ymd(Date.now())}" value="${esc(st.date)}"></div>
       <div><label for="td-s">${SCH('Subject', '科目')}</label><select id="td-s" class="input">${subjOpts(books, st.b, st.subj)}</select></div></div>
+      ${(() => { const T = testTypes(); return T.length ? `<label>${SCH('Which test?', '哪一種測驗？')} <span class="td-opt">${SCH('optional', '可不填')}</span></label><div class="td-kinds td-ty">${T.map(([k, en, zh]) => `<button type="button" data-ty="${k}" class="${st.ty === k ? 'on' : ''}" aria-pressed="${st.ty === k}"><b>${SCH(en, zh)}</b></button>`).join('')}</div>` : ''; })()}
       ${book ? `<label>${SCH('Chapters in the test', '測驗範圍')} <span class="td-opt">${SCH('optional', '可不填')}</span></label>
         <div class="td-chs">${book.units.map((u) => `<label class="td-ch"><input type="checkbox" data-u="${esc(u.id)}" ${st.u.has(u.id) ? 'checked' : ''}><span>${esc(cleanUnitTitle(u.title))}</span></label>`).join('')}</div>
         <span class="td-hint">${SCH('Not sure? Leave them all unticked: Buddy will use everything you’ve practised so far.', '不清楚範圍？全部不剔：Buddy 會用你至今練習過的內容。')}</span>`
@@ -13057,6 +13066,7 @@ function testDialog(edit) {
       }, 350);
     };
     box.querySelectorAll('[data-kind]').forEach((b) => (b.onclick = () => { st.kind = b.dataset.kind; draw(); }));
+    box.querySelectorAll('[data-ty]').forEach((b) => (b.onclick = () => { st.ty = st.ty === b.dataset.ty ? '' : b.dataset.ty; draw(); }));
     box.querySelectorAll('[data-aim]').forEach((b) => (b.onclick = () => { st.aim = +b.dataset.aim; draw(); }));
     { const x = box.querySelector('#td-x'); if (x) x.onclick = () => box.remove(); }
     if ($('#td-d')) $('#td-d').oninput = (e) => (st.date = e.target.value);
@@ -13087,7 +13097,7 @@ function testDialog(edit) {
         const grp = group ? edit.grp : uid();
         recs = st.parts.map((pt) => ({ id: pt.id, kind: 'test', grp, gname: name, name: `${name} · ${pt.b ? (dlgBooks.find((b) => b.id === pt.b) || {}).subject || tSubjName(pt.subj) : tSubjName(pt.subj)}`.slice(0, 60), date: pt.date, subj: pt.subj, b: pt.b || null, u: [], ...(typeof pt.score === 'number' ? { score: pt.score } : {}) }));
       } else if (st.kind === 'dict') recs = [{ id: st.id, kind: 'dict', name, date: st.date, subj: (DICT_LANGS.find((x) => x[0] === st.lang) || DICT_LANGS[0])[3], lang: st.lang, L: st.L || null }];
-      else recs = [{ id: st.id, kind: 'test', name, date: st.date, subj: st.subj, b: st.b || null, u: [...st.u], ...(st.sname ? { sname: st.sname } : {}) }];
+      else recs = [{ id: st.id, kind: 'test', name, date: st.date, subj: st.subj, b: st.b || null, u: [...st.u], ...(st.sname ? { sname: st.sname } : {}), ...(st.ty ? { ty: st.ty } : {}) }];
       if (edit && typeof edit.score === 'number' && !group) recs[0].score = edit.score;
       local.sched = [...others, ...recs].slice(-40);
       if (recs.some((r) => testLeft(r) <= 14)) local.mission = null; // rebuild today's mission so it includes the new test
@@ -13131,7 +13141,8 @@ async function testWizard(mode = 'test') {
 </div>`}
         ${st.kind === 'dict' ? `<div class="tw-pills tw-lang">${DICT_LANGS.slice(0, 2).map((x) => `<button class="tw-pill${st.lang === x[0] ? ' on' : ''}" data-twl="${x[0]}">${LANG === 'zh' ? x[1] : x[2]}</button>`).join('')}</div>` : ''}
         <h3 class="tw-h3">${PT('When is it?', '甚麼時候？')}</h3>
-        <input type="date" id="twDate" class="input tw-date" min="${ymd(Date.now())}" value="${esc(st.date)}" aria-label="${PT('Test date', '測驗日期')}">`;
+        <input type="date" id="twDate" class="input tw-date" min="${ymd(Date.now())}" value="${esc(st.date)}" aria-label="${PT('Test date', '測驗日期')}">
+        ${st.kind !== 'dict' && testTypes().length ? `<h3 class="tw-h3">${PT('Which test?', '哪一種測驗？')} <span class="td-opt">${PT('optional', '可不填')}</span></h3><div class="tw-pills tw-ty">${testTypes().map(([k2, en, zh]) => `<button class="tw-pill${st.ty === k2 ? ' on' : ''}" data-twty="${k2}" aria-pressed="${st.ty === k2}">${PT(en, zh)}</button>`).join('')}</div>` : ''}`;
     } else if (st.step === 'chs') {
       const b = chosen();
       if (!Object.keys(pcts).length) { try { (await bookMastery(b)).chapters.forEach((c) => { pcts[c.unit.id] = c.done ? c.pct : null; }); } catch (e) { /* no % */ } }
@@ -13169,6 +13180,7 @@ async function testWizard(mode = 'test') {
     box.querySelectorAll('[data-tws]').forEach((e) => (e.onclick = () => { Object.assign(st, { kind: 'test', b: null, subj: e.dataset.tws, sname: '' }); draw(); }));
     box.querySelectorAll('[data-twd]').forEach((e) => (e.onclick = () => { Object.assign(st, { kind: 'dict', b: null, subj: '' }); draw(); }));
     box.querySelectorAll('[data-twl]').forEach((e) => (e.onclick = () => { st.lang = e.dataset.twl; draw(); }));
+    box.querySelectorAll('[data-twty]').forEach((e) => (e.onclick = () => { st.ty = st.ty === e.dataset.twty ? '' : e.dataset.twty; draw(); }));
     box.querySelectorAll('[data-twdate]').forEach((e) => (e.onclick = () => { st.date = e.dataset.twdate; draw(); }));
     if ($('#twDate')) $('#twDate').onchange = (e) => { st.date = e.target.value && testLeft({ date: e.target.value }) >= 0 ? e.target.value : ''; const n = $('#twNext'); if (n) n.disabled = !((st.b || st.subj || st.kind === 'dict') && st.date); };
     box.querySelectorAll('[data-twu]').forEach((e) => (e.onclick = () => { const id = e.dataset.twu; st.u.has(id) ? st.u.delete(id) : st.u.add(id); draw(); }));
@@ -13181,7 +13193,7 @@ async function testWizard(mode = 'test') {
       if (!name) { err.textContent = PT('Give it a name.', '請輸入名稱。'); err.hidden = false; return; }
       if (limitOf('sched') !== UNL && new Set(upcomingTests().map((x) => x.grp || x.id)).size >= limitOf('sched')) { box.remove(); return upsell('sched', 'limit'); }
       const rec = st.kind === 'dict' ? { id: st.id, kind: 'dict', name, date: st.date, subj: (DICT_LANGS.find((x) => x[0] === st.lang) || DICT_LANGS[0])[3], lang: st.lang, L: null }
-        : { id: st.id, kind: 'test', name, date: st.date, subj: st.subj, b: st.b || null, u: [...st.u], ...(st.sname ? { sname: st.sname } : {}) };
+        : { id: st.id, kind: 'test', name, date: st.date, subj: st.subj, b: st.b || null, u: [...st.u], ...(st.sname ? { sname: st.sname } : {}), ...(st.ty ? { ty: st.ty } : {}) };
       local.sched = [...(local.sched || []), rec].slice(-40);
       if (testLeft(rec) <= 14) local.mission = null;
       track('test_added');
