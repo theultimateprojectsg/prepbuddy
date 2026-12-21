@@ -8364,6 +8364,27 @@ html,body{overflow-x:clip;max-width:100%}
 .pmx-tip{display:flex;gap:8px;margin:12px 0 0;background:#EEF1FB;border-radius:12px;padding:9px 11px;font:400 13px var(--ui);color:#26337A;text-align:left!important}
 .pmx-tb{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.pmx-tb div{background:#fff;border-radius:12px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:2px}.pmx-tb div *{text-align:center!important}.pmx-tb b{font:800 16px var(--ui);color:#26337A}.pmx-tb i{font:400 11px/1.2 var(--ui);font-style:normal;color:#5A6380}
 .pmx-tb .hi{background:#E3F5EB}.pmx-tb .hi b{color:#17804A}.pmx-tb .lo{background:#FDE5DC}.pmx-tb .lo b{color:#B4421A}.pmx-tb .na b{color:#A3A9BD}
+
+/* 21 Dec 2026 (Philip): desktop tidy-up. Main pages keep one content width (1280px), centred beside the sidebar, so
+   edges line up page to page. Today: the chips sit inside the greeting card, two equal columns, matching header bars.
+   Progress: the top card full width, then two columns of cards. */
+@media (min-width:1024px){
+  html body[data-tab] .app:has(> main:is([data-view="home"],[data-view="progress"],[data-view="books"],[data-view="practice"],[data-view="settings"],[data-view="mistakes"],[data-view="stars"])){max-width:1280px!important;width:auto!important;margin-left:calc(230px + max(32px,(calc(100vw / var(--z,1)) - 230px - 1280px) / 2))!important;margin-right:max(32px,calc((calc(100vw / var(--z,1)) - 230px - 1280px) / 2))!important;padding-right:0!important}
+  .today .greet-r{position:relative!important;display:flex!important;justify-content:flex-end!important;align-items:center!important;gap:8px!important;min-height:98px;padding-right:96px!important;box-sizing:border-box}
+  .today .greet-r>.gr-card{position:absolute!important;inset:0!important;margin:0!important;width:auto!important;max-width:none!important;z-index:0}
+  .today .greet-r>.gr-card{display:flex!important;align-items:center}.today .greet-r>.gr-card .gr-gt{flex:1;min-width:0;max-width:none!important;padding-right:var(--grchips,200px)}.today .greet-r>.gr-card .gr-cb{margin-left:auto!important;flex:none}
+  main[data-view="books"] .bkc-list{max-width:none!important;margin-left:0!important;margin-right:0!important}
+  .today .greet-r>*:not(.gr-card){position:relative;z-index:1;order:0!important;margin:0!important}
+  .today .td-mods .td-mh,.today .td-mods .tqm>div:first-child{min-height:58px!important;box-sizing:border-box;align-items:center}
+}
+@media (min-width:1100px){
+  .today .td-mods{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:24px!important;align-items:start!important}
+  .today .td-plan,.today .td-side{width:auto!important;max-width:none!important;min-width:0!important;margin:0!important;flex:none!important}
+  .today .td-lcol,.today .td-side{display:flex;flex-direction:column;gap:24px}
+  .pm.pmx,.pm.pmj-lite{display:block!important;column-count:2;column-gap:24px}
+  .pm.pmx>*,.pm.pmj-lite>*{break-inside:avoid;margin:0 0 24px!important;width:100%;box-sizing:border-box}
+  .pm.pmx>.pmx-hero,.pm.pmj-lite>:first-child{column-span:all}
+}
 </style>
 </head>
 <body>
