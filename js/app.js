@@ -11301,7 +11301,77 @@ async function renderProgress(PO = {}) {
       const sBests = pmod('🏆', PT('Personal bests', '個人紀錄'), `<div class="pm-two">${tile('✅', bestDay || '–', PT('most right in a day', '一天最多答對'))}${tile('🔥', Math.max(bestRun || 0, sk) || '–', PT('longest streak (days)', '最長連續日數'))}${tile('📝', bestTest ? bestTest + '%' : '–', PT('best test or mock', '最佳測驗／模擬考'))}${tile('🏆', nMastered || '–', PT('chapters mastered', '章節已掌握'))}</div>`);
       const SBS = starState().badges || {}, sBdg = !starsOn() ? '' : pmod('🎖️', PT('Badges', '徽章'), `<div class="pm-card pm-bdg">${BADGES.map((x) => `<span class="${SBS[x.id] ? 'on' : ''}" title="${esc(PT(x.en, x.zh))}">${x.icon}</span>`).join('')}</div>`, `<span class="pm-chip">${BADGES.filter((x) => SBS[x.id]).length}/${BADGES.length}</span>`);
       const sBB = pmod('🏆', PT('Bests and badges', '紀錄與徽章'), `<div class="pm-two">${tile('✅', bestDay || '–', PT('most right in a day', '一天最多答對'))}${tile('📝', bestTest ? bestTest + '%' : '–', PT('best test or mock', '最佳測驗／模擬考'))}</div>${starsOn() ? bdgCard : ''}`);
-      v2Body = `<div class="pm">${sWeek}${sSubj}${sRes}${sMist}${sBB}${kParN}</div>`; // 16 Dec 2026: 5 sections; test readiness lives on Today
+      // 21 Dec 2026 (Philip): Progress for P4 and up, written to the student. What's going well first, with the same
+      // numbers the parent sees: the last 7 days, the chapters that got better (before → now), each subject's stage with
+      // its strongest chapter and the one to work on, where the time went, mistakes, the long view, bests and badges.
+      // Actions stay light (Today is the page for "what next"): one Practise button per subject, and Fix now.
+      const SEC = !isPrimaryKid(), nm = (local.name || '').trim(), bkOf = (e) => String(e.q).split(':')[0], chKey = (e) => String(e.q).split(':').slice(0, 2).join(':');
+      const ft = (L) => { const seen = new Set(), f = L.filter((e) => e.m && !seen.has(e.q) && seen.add(e.q)); return f.length ? Math.round(100 * f.filter((e) => e.g >= e.m).length / f.length) : null; };
+      const gL = local.log.filter((e) => e.q), gW = gL.filter((e) => e.t >= wk0), gP = gL.filter((e) => e.t >= wk0 - 7 * DAY && e.t < wk0), gE = gL.filter((e) => e.t >= wk0 - 28 * DAY && e.t < wk0);
+      const gDays = new Set(gW.map((e) => dayStart(e.t))), gA = ft(gW), gAP = gP.length >= 5 ? ft(gP) : null;
+      const shortCh = (u) => chName(u).replace(/^[^·]*·\s*/, ''), sjName = (b) => String(sbj(b)).replace(/^Mathematics$/i, 'Maths');
+      const trendOf = (b) => { const W2 = gW.filter((e) => bkOf(e) === b.id), P2 = gP.filter((e) => bkOf(e) === b.id), older = gL.filter((e) => e.t < wk0 && bkOf(e) === b.id).length;
+        if (!W2.length) return older ? ['n', PT('Not this week', '本週未練習')] : ['n', PT('Not started', '未開始')];
+        if (older < 5) return ['n', PT('Just started', '剛開始')];
+        const x = ft(W2), y = ft(P2); if (x == null || y == null || W2.length < 5 || P2.length < 5) return ['s', PT('Holding steady', '保持穩定')];
+        return x - y >= 5 ? ['u', PT('Getting stronger ▲', '進步中 ▲')] : x - y <= -8 ? ['d', PT('Finding it harder', '覺得較難')] : ['s', PT('Holding steady', '保持穩定')]; };
+      const lastOn = (b) => gL.reduce((m2, e) => (bkOf(e) === b.id && e.t > m2 ? e.t : m2), 0);
+      const SJ = SBK.map((b) => { const chs = MB.get(b.id).chapters.filter((c) => !NOT_TEACHING.test(String(c.unit.title))), st = chs.map(pdStage), tr = trendOf(b);
+        const strong = chs.filter((c) => ['s4', 's3'].includes(pdStage(c))).sort((x, y) => y.pct - x.pct)[0] || null;
+        const work = chs.find((c) => pdStage(c) === 's2') || chs.filter((c) => pdStage(c) === 's1').sort((x, y) => x.pct - y.pct)[0] || null;
+        const l = lastOn(b), sec = !l ? ['n', PT('Not started', '未開始')] : Date.now() - l >= 10 * DAY || chs.some((c) => c.stuck) ? ['d2', PT('Behind', '落後')] : chs.some((c) => pdStage(c) === 's2') || tr[0] === 'd' ? ['d', PT('Needs work', '要加強')] : ['u', PT('On track', '進度理想')];
+        return { b, chs, st, tr, strong, work, sec }; });
+      const upS = SJ.find((x) => x.tr[0] === 'u' && (!SEC || x.sec[0] === 'u'));
+      // the big exam (HK S6: HKDSE written papers; SG Sec 4: national exams, about October)
+      const BX = (() => { const g = gradeNow(), c = country(), n = new Date(), Y = n.getFullYear();
+        if (c === 'hk' && g === 'S6') { const y = n.getMonth() >= 5 ? Y + 1 : Y; return { t: new Date(`${y}-04-06T00:00:00`).getTime(), name: PT('HKDSE', '文憑試') }; }
+        if (c === 'sg' && g === 'S4') { const y = n.getMonth() >= 10 ? Y + 1 : Y; return { t: new Date(`${y}-10-01T00:00:00`).getTime(), name: PT('your national exams', '全國考試'), about: true }; }
+        return null; })();
+      const bxW = BX && BX.t > t0 ? Math.max(1, Math.round((BX.t - t0) / (7 * DAY))) : 0;
+      const head = !gW.length ? PT(`Ready when you are${nm ? `, ${nm}` : ''}!`, `${nm ? `${nm}，` : ''}隨時開始！`) : gDays.size >= 5 ? PT(`Great week${nm ? `, ${nm}` : ''}! 🔥`, `${nm ? `${nm}，` : ''}很棒的一星期！🔥`) : gDays.size >= 3 ? PT(`Good week${nm ? `, ${nm}` : ''}!`, `${nm ? `${nm}，` : ''}不錯的一星期！`) : PT(`Nice start${nm ? `, ${nm}` : ''}!`, `${nm ? `${nm}，` : ''}好的開始！`);
+      const sub1 = [sk >= 2 ? PT(`${sk} days in a row`, `連續 ${sk} 日`) : gW.length ? PT(`${gDays.size} of 7 days`, `7 日中 ${gDays.size} 日`) : PT('Practise today and your week shows here', '今天練習，你的一星期就會在這裏顯示'), upS ? PT(`getting stronger in <u>${esc(sjName(upS.b))} ▲</u>`, `<u>${esc(sjName(upS.b))}進步中 ▲</u>`) : ''].filter(Boolean).join(' · ');
+      const dLet = (i) => new Date(t0 - (6 - i) * DAY).toLocaleDateString(LOCALE(), { weekday: 'narrow' });
+      const gHero = `<section class="pmx-hero"><span class="pmx-lb">${PT('Last 7 days', '過去 7 日')}</span><b class="pmx-h">${head}</b><span class="pmx-s">${sub1}</span>
+        ${bxW ? `<span class="pmx-bx">⏳ ${PT(`${BX.about ? 'About ' : ''}${bxW} week${bxW === 1 ? '' : 's'} to ${BX.name}`, `距離${BX.name}${BX.about ? '約' : ''} ${bxW} 星期`)}</span>` : ''}
+        ${gW.length ? `<span class="pmx-tiles"><span><b>${gW.length}</b><i>${PT('questions', '題')}</i></span><span><b>${mNow < 5 ? PT('< 5 m', '< 5 分鐘') : hm(Math.round(mNow / 5) * 5)}</b><i>${PT('practice', '練習')}</i></span><span><b>${gA == null ? '–' : gA + '%'}</b><i>${PT('right first try', '第一次答對')}${gA != null && gAP != null && gA !== gAP ? `<em class="${gA > gAP ? 'up' : 'dn'}">${gA > gAP ? '▲' : '▼'} ${Math.abs(gA - gAP)}% ${PT('vs the 7 days before', '對比之前 7 日')}</em>` : ''}</i></span></span>
+        <span class="pmx-wk">${[0, 1, 2, 3, 4, 5, 6].map((i) => `<span class="${gDays.has(t0 - (6 - i) * DAY) ? 'on' : ''}"><i></i>${dLet(i)}</span>`).join('')}</span>` : ''}</section>`;
+      // Getting better at: chapters whose first-try score rose clearly (this 7 days vs the 4 weeks before), and chapter tests passed this week
+      const imp = [];
+      for (const k of new Set(gW.map(chKey))) { const a2 = gW.filter((e) => chKey(e) === k), b2 = gE.filter((e) => chKey(e) === k); if (a2.length < 4 || b2.length < 4) continue; const x = ft(a2), y = ft(b2); if (x != null && y != null && x - y >= 15) imp.push({ k, a: y, b: x, d: x - y }); }
+      imp.sort((x, y) => y.d - x.d);
+      const tPass = (local.tests || []).filter((t) => t.kind === 'test' && t.t >= wk0 && t.per).flatMap((t) => Object.entries(t.per).filter(([, r]) => r && r[1] >= TEST_MIN_Q && r[0] / r[1] >= PASS).map(([k, r]) => ({ k, p: Math.round(100 * r[0] / r[1]) })));
+      const unitOfK = (k) => { const [bid, uid] = k.split(':'), bk2 = SBK.find((y) => y.id === bid), u = bk2 && (bk2.units || []).find((y) => y.id === uid); return u ? [bk2, u] : null; };
+      const impRows = [...tPass.map((x) => ({ ...x, test: true })), ...imp].filter((x, i, A) => unitOfK(x.k) && A.findIndex((z) => z.k === x.k) === i).slice(0, 3);
+      const gImp = impRows.length ? pmod('📈', PT('Getting better at', '進步了'), `<div class="pmx-imp">${impRows.map((x) => { const [bk2, u] = unitOfK(x.k);
+        return `<div><span><b data-raw>${esc(shortCh(u))}</b><i>${esc(sjName(bk2))} · ${x.test ? PT('chapter test', '章節測驗') : PT('right first try', '第一次答對')}</i></span><em>${x.test ? PT(`passed · ${x.p}%`, `合格 · ${x.p}%`) : `<s>${x.a}%</s> → <b>${x.b}%</b>`}</em></div>`; }).join('')}</div>`) : '';
+      // Your subjects
+      const gSubj = SJ.length ? pmod('📊', PT('Your subjects', '你的科目'), `${SJ.map(({ b, chs, st, tr, strong, work, sec }) => { const lab = SEC ? sec : tr;
+        return `<div class="pmx-sub"><span class="pmx-sh"><b data-raw>${esc(sjName(b))}</b><em class="pmx-t-${lab[0]}">${lab[1]}</em></span><span class="pmx-dots">${st.map((x2, i) => `<i class="${x2}" title="${esc(shortCh(chs[i].unit))}"></i>`).join('')}</span>
+          ${strong || work ? `<span class="pmx-sl">${strong ? `<span>💪 ${PT('Strong', '強項')}: <b data-raw>${esc(shortCh(strong.unit))}</b></span>` : ''}${work ? `<span>🎯 ${PT('Work on', '要加強')}: <b data-raw>${esc(shortCh(work.unit))}</b></span>` : ''}</span>` : `<span class="pmx-sl"><span>${chs.some((c) => pdStage(c)) ? PT('Keep going!', '繼續努力！') : PT('Not started yet', '仍未開始')}</span></span>`}
+          ${work ? `<button class="pmx-pr" data-pmch="${esc(b.id)}|${esc(work.unit.id)}">${PT(`Practise ${esc(shortCh(work.unit))}`, `練習「${esc(shortCh(work.unit))}」`)}</button>` : ''}</div>`; }).join('')}
+        <span class="pmx-key"><span><i class="s1"></i>${PT('practising', '練習中')}</span><span><i class="s2"></i>${PT('needs work', '要加強')}</span><span><i class="s3"></i>${PT('strong', '穩固')}</span><span><i class="s4"></i>${PT('mastered', '已掌握')}</span></span>`) : '';
+      // Where your time went: minutes per subject, last 7 days
+      const minsB = (b) => { const ts = gW.filter((e) => bkOf(e) === b.id).map((e) => e.t).sort((x, y) => x - y); let ms = 0; for (let i = 1; i < ts.length; i++) { const d2 = ts[i] - ts[i - 1]; if (d2 < 5 * 60000) ms += d2; } return Math.round(ms / 60000 + ts.length * 0.3); };
+      const TM = SBK.map((b) => [b, minsB(b)]).sort((x, y) => y[1] - x[1]), tMax = Math.max(1, ...TM.map((x) => x[1])), low = TM.length >= 2 && TM[0][1] >= 15 ? TM[TM.length - 1] : null;
+      const gTime = gW.length && SBK.length ? pmod('⏱️', PT('Where your time went', '時間花在哪裏'), `<div class="pmx-tm">${TM.map(([b, m]) => `<div><span data-raw>${esc(sjName(b))}</span><i><b style="width:${Math.round(100 * m / tMax)}%"></b></i><em>${m ? PT(`${m} min`, `${m} 分鐘`) : '–'}</em></div>`).join('')}
+        ${low && low[1] < TM[0][1] / 4 ? `<p class="pmx-note">${low[1] ? PT(`${esc(sjName(low[0]))} is getting the least time. 10 minutes today would help.`, `${esc(sjName(low[0]))}用的時間最少，今天練習 10 分鐘會有幫助。`) : PT(`No ${esc(sjName(low[0]))} in the last 7 days. 10 minutes today would help.`, `過去 7 日沒有練習${esc(sjName(low[0]))}，今天練習 10 分鐘會有幫助。`)}</p>` : ''}</div>`) : '';
+      // Mistakes to fix
+      const mkBy = {}; Object.entries(local.mistakes || {}).forEach(([id, m]) => { if (m && !m.done && !m.manual) { const k = qUnit(id).join(':'); mkBy[k] = (mkBy[k] || 0) + 1; } });
+      const mkTop = Object.entries(mkBy).sort((x, y) => y[1] - x[1])[0], mkU = mkTop && nOpen && mkTop[1] >= nOpen * 0.4 ? unitOfK(mkTop[0]) : null;
+      const gMist = pmod('🛠️', PT('Mistakes to fix', '要改正的錯題'), `<div class="pmx-mk"><span><b>${nOpen ? PT(`${nOpen} waiting`, `${nOpen} 題待改正`) : PT('All fixed! 🎉', '全部改正了！🎉')}</b><i>${nOpen ? `${mkU ? PT(`Mostly ${esc(shortCh(mkU[1]))}. `, `大多是「${esc(shortCh(mkU[1]))}」。`) : ''}${PT('Each one you fix makes it stick.', '每改正一題，就記得更牢。')}` : PT(`${nFixed} fixed so far.`, `已改正 ${nFixed} 題。`)}</i></span>${nOpen ? `<button class="pm-go" data-pmmist>${PT('Fix now', '去改正')} ›</button>` : ''}</div>`);
+      // Since you started: the long view, school marks, chapter tests
+      const first = gL.length ? Math.min(...gL.map((e) => e.t)) : 0, allD = new Set(gL.map((e) => dayStart(e.t))).size, nStrong = SJ.reduce((n2, x) => n2 + x.st.filter((y) => y === 's3' || y === 's4').length, 0), nStarted = new Set(gL.map(chKey)).size;
+      const mks = (local.marks || []).slice().sort((x, y) => String(x.when).localeCompare(String(y.when))), mk0 = mks.find((m) => m.kind === 'before'), mkN = mks.filter((m) => m.kind !== 'before').pop();
+      const mkRows = mk0 ? MARK_SUBJ().filter(([k]) => mk0.s && mk0.s[k] != null).map(([k, z, e]) => { const a0 = mk0.s[k], a1 = mkN && mkN.s && mkN.s[k] != null ? mkN.s[k] : null, d2 = a1 == null ? null : a1 - a0;
+        return `<div><span>${PT('School', '學校')} · ${LANG === 'zh' ? z : e}</span><b>${a1 == null ? a0 : `${a0} → ${a1}`}</b>${d2 ? `<em class="${d2 > 0 ? 'up' : 'dn'}">${d2 > 0 ? '▲' : '▼'} ${Math.abs(d2)}</em>` : ''}</div>`; }) : [];
+      const tRows = (local.tests || []).filter((t) => t.kind === 'test' && t.per).sort((x, y) => y.t - x.t).flatMap((t) => Object.entries(t.per).filter(([, r]) => r && r[1] >= TEST_MIN_Q).map(([k, r]) => ({ k, p: Math.round(100 * r[0] / r[1]) }))).filter((x, i, A) => unitOfK(x.k) && A.findIndex((z) => z.k === x.k) === i).slice(0, 3)
+        .map((x) => `<div><span>${PT('Test', '測驗')} · <span data-raw>${esc(shortCh(unitOfK(x.k)[1]))}</span></span><b>${x.p}%</b><em class="${x.p >= Math.round(PASS * 100) ? 'up' : 'nt'}">${x.p >= Math.round(PASS * 100) ? PT('passed', '合格') : PT('try again', '再試')}</em></div>`);
+      const gSince = gL.length ? pmod('🚀', first ? PT(`Since ${new Date(first).toLocaleDateString(LOCALE(), { month: 'long' })}`, `${new Date(first).toLocaleDateString(LOCALE(), { month: 'long' })}至今`) : PT('Since you started', '開始至今'), `<span class="pmx-tiles pmx-since"><span><b>${gL.length.toLocaleString()}</b><i>${PT('questions', '題')}</i></span>${nStrong ? `<span><b>${nStrong}</b><i>${PT(`chapter${nStrong === 1 ? '' : 's'} strong`, '章穩固')}</i></span>` : `<span><b>${nStarted}</b><i>${PT(`chapter${nStarted === 1 ? '' : 's'} started`, '章已開始')}</i></span>`}<span><b>${allD}</b><i>${PT('days practised', '練習日數')}</i></span></span>
+        ${mkRows.length || tRows.length ? `<div class="pmx-res">${mkRows.join('')}${tRows.join('')}</div>` : ''}${addMk}`) : '';
+      // Bests and badges
+      const nB = BADGES.filter((x) => (SBS || {})[x.id]).length;
+      const gBB = pmod('🏆', PT('Bests and badges', '紀錄與徽章'), `<span class="pmx-tiles pmx-bb${starsOn() ? '' : ' n2'}"><span><b>${bestDay || '–'}</b><i>${PT('most right in a day', '一天最多答對')}</i></span><span><b>${Math.max(bestRun || 0, sk) || '–'}</b><i>${PT('days in a row, best', '最長連續日數')}</i></span>${starsOn() ? `<button data-pmstars><b>${nB}/${BADGES.length}</b><i>${PT('badges', '徽章')}</i></button>` : ''}</span>`);
+      v2Body = `<div class="pm pmx">${gHero}${gImp}${gSubj}${gTime}${gMist}${gSince}${gBB}${kParN}</div>`;
     }
   }
 
