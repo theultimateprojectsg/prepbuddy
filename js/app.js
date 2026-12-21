@@ -5539,6 +5539,10 @@ function bindPracticeTiles() {
   { const ap = document.getElementById('allpractice'); if (ap) ap.onclick = () => go({ name: 'practice' }); }
   $app.querySelectorAll('.qtile[data-mode], .plan-item[data-mode], .ms-row[data-mode], .ms-go[data-mode]').forEach((b) => (b.onclick = () => (b.dataset.mode === 'spaced' ? startReview('spaced', null, +b.dataset.cap || 15) : go({ name: 'pick', mode: b.dataset.mode }))));
 }
+// 21 Dec 2026 (Philip): one navy banner at the top of each main page (style B): an icon tile, a small label, the page
+// name, one useful line, and on the right a number or two or the page's main button. Today's greeting matches it.
+const pageBanner = ({ ic, eb = '', t, sub = '', right = '', cls = '' }) => `<header class="pbn ${cls}"><span class="pbn-ic">${(([k, n]) => (k === 'h' ? headIcon(n, 44) : k === 'm' ? menuIcon(n, true, 32) : actionTile(n, 52)))(ic.split(':'))}</span><span class="pbn-t">${eb ? `<small>${eb}</small>` : ''}<h1 class="pagetitle">${t}</h1>${sub ? `<span class="pbn-s">${sub}</span>` : ''}</span>${right ? `<span class="pbn-r">${right}</span>` : ''}</header>`;
+const pbnChip = (v, l) => `<span class="pbn-chip"><b>${v}</b><span>${l}</span></span>`;
 const gearBtn = () => ''; const gearBtnOld = () => `<button class="mob-gear" data-gear aria-label="${LANG === 'zh' ? '設定' : 'Settings'}">${menuIcon('settings', false, 22)}</button>`;
 const titleRow = (h1) => `<div class="ttl-row">${h1}${gearBtn()}</div>`; // main tabs: page title + Settings gear on phones
 function renderPractice() {
@@ -5550,7 +5554,7 @@ function renderPractice() {
   const tile = (id, ic, t, d, extra = '') => `<button class="qtile" id="${id}" title="${d}">${actionTile(ic, 44)}<b>${t}</b><span>${d}</span>${extra}</button>`;
   $app.innerHTML = `
   <main class="pad stack g14" data-view="practice" style="flex:1">
-    <div class="greet" style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div><h1 class="pagetitle" style="margin:0">${Z('Practice', '練習')}</h1><p>${Z('Everything Buddy can do. Try anything.', 'Buddy 能做的一切，隨你試。')}</p></div>${gearBtn()}</div>
+    ${pageBanner({ ic: 'a:practise', eb: Z('Pick anything', '隨你揀'), t: Z('Practice', '練習'), sub: Z('Everything Buddy can do, from notes to mock exams.', 'Buddy 能做的一切，由筆記到模擬考試。'), right: mc ? `<button class="pbn-chip pbn-go" id="bnMk"><b>${mc}</b><span>${Z('mistakes to fix', '題錯題待改正')}</span></button>` : '' })}
     ${sec(Z('Learn', '學習'), Z('Understand a chapter', '弄懂一個章節'),
       tile('notesgo', 'notes', Z('Revision notes', '溫習筆記'), Z('Key points for each chapter', '每一章的重點'))
       + tile('cardsgo', 'flashcards', Z('Flashcards', '閃卡'), Z('Quick-fire recall', '快速記憶'))
@@ -5580,6 +5584,7 @@ function renderPractice() {
   document.getElementById('questionsgo').onclick = () => toBook('practise');
   document.getElementById('mkgo').onclick = () => go({ name: 'mistakes' });
   document.getElementById('notesgo').onclick = () => toBook('notes');
+  { const bm = document.getElementById('bnMk'); if (bm) bm.onclick = () => go({ name: 'mistakes' }); }
   document.getElementById('cardsgo').onclick = () => toBook('cards');
   window.scrollTo(0, 0);
 }
@@ -5722,10 +5727,7 @@ async function renderBooks() {
   const LIST = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor"/></svg>';
   $app.innerHTML = `
   <main class="pad stack g18" data-view="books" style="flex:1">
-    <div class="bks-head">
-      <div class="stack" style="gap:2px"><h1 class="pagetitle" style="margin:0">Books</h1><span class="muted bk-count bk-sub">${books.length ? W(`${books.length} textbook${books.length === 1 ? '' : 's'} · tap one to see its chapters`, `${books.length} 本課本 · 按一下查看章節`) : W('All your textbooks in one place.', '你所有的課本都在這裏。')}</span></div>
-      ${gearBtn()}
-    </div>
+    ${pageBanner({ ic: 'h:mastery', eb: W('Your library', '你的書架'), t: W('Books', '課本'), sub: books.length ? W(`${books.length} textbook${books.length === 1 ? '' : 's'} · ${books.reduce((a, b) => a + (b.units || []).length, 0)} chapters · tap one to see its chapters`, `${books.length} 本課本 · ${books.reduce((a, b) => a + (b.units || []).length, 0)} 章 · 按一下查看章節`) : W('All your textbooks in one place.', '你所有的課本都在這裏。'), right: `<button class="pbn-btn" id="bnAdd">＋ ${W('Add a textbook', '加入課本')}</button>` })}
     ${books.length ? `${many ? `<div class="bk-tools"><form id="find" class="searchbox light" role="search"><span aria-hidden="true" style="color:var(--muted);display:flex">${ICON.search}</span>
       <input id="q" type="search" placeholder="Find in my textbooks" aria-label="Find in my textbooks" autocomplete="off"></form></div>` : ''}
     <div id="shelf" aria-live="polite"></div>`
@@ -5774,7 +5776,7 @@ async function renderBooks() {
       ? `<div class="bkc-list">${hits.map(card2).join('')}${!words.length ? addRow : ''}</div>`
       : `<div class="card" style="padding:18px 16px"><p style="margin:0;line-height:1.5">None of your textbooks match.</p><p class="muted" style="margin:8px 0 0;font-size:14px;line-height:1.5">Try another word, or tap Add a textbook to search the library.</p></div>`;
     shelf.querySelectorAll('[data-book]').forEach((b) => (b.onclick = (e) => { const nx = e.target.closest('[data-next]'); if (nx) return runScopeNext({ b: nx.dataset.next, ids: null }); go({ name: 'book', bookId: b.dataset.book }); }));
-    { const ac = document.getElementById('addcover'); if (ac) ac.onclick = () => addBookPop(); }
+    { const ac = document.getElementById('addcover'); if (ac) ac.onclick = () => addBookPop(); const ba = document.getElementById('bnAdd'); if (ba) ba.onclick = () => addBookPop(); }
   };
   const bindChips = () => document.querySelectorAll('#chips [data-subj]').forEach((c) => (c.onclick = () => {
     booksPick = c.dataset.subj;
@@ -6041,7 +6043,7 @@ function renderSettings(sec) {
     const hasHelp = true; // 8 Dec: always shown, since Developer mode lives on this page (after a storage wipe the pilot flag can be missing)
     $app.innerHTML = `
     <main class="pad stack g18 settings" data-view="settings" style="flex:1">
-      <div class="greet"><h1 class="pagetitle" style="margin:0">${PLT('Settings', '設定')}</h1><p>${PLT('Set up PrepBuddy for your child and family.', '為孩子和家庭設定 PrepBuddy。')}</p></div>
+      ${pageBanner({ ic: 'm:settings', eb: PLT('For parents', '家長專用'), t: PLT('Settings', '設定'), sub: PLT('Set up PrepBuddy for your child and family.', '為孩子和家庭設定 PrepBuddy。') })}
       <div class="quick pr-q">
         ${tile('child', 'child', PLT('Your child', '你的孩子'), esc(sub.child))}
         ${tile('parents', 'parent', PLT('For parents', '家長專區'), sub.parents)}
@@ -7688,7 +7690,7 @@ function renderStars(parent = false) {
   $app.innerHTML = `
   ${backTop({name:'progress'}, 'Back')}
   <main class="pad stack g18 starpage" data-view="stars" data-raw style="flex:1">
-    <h1 class="pagetitle">${ST('Star shop', '星星商店')}</h1>
+    ${pageBanner({ ic: 'h:gift', eb: ST('Your rewards', '你的獎勵'), t: ST('Star shop', '星星商店'), sub: ST('Swap your stars for rewards your parent set.', '用星星換取家長設定的獎勵。') })}
     ${!starsOn() ? `<div class="card" style="padding:16px;line-height:1.5">${ST('Stars are switched off. Turn them on in Settings.', '星星功能已關閉，可在設定中開啟。')}</div>` : ''}
     <section class="st-hero">
       <div class="st-bal">${starSVG(46)}<div><b>${s.bal}</b><span>${ST('stars to spend', '粒星星可以用')}</span></div></div>
@@ -11445,7 +11447,7 @@ async function renderProgress(PO = {}) {
   $app.innerHTML = `
   <main class="pad pgpage pv${PO.parent ? ' pdash' : ''}" data-view="progress" data-raw style="flex:1">
     ${PO.parent ? '' : devPC('child')}
-    <div class="pv-top"><div><h1 class="pagetitle" style="margin:0">${PO.parent ? PT('Parent dashboard', '家長主頁') : PT('Progress', '進度')}</h1>${PO.parent ? `<p>${PT('How you’re doing, whether it’s working, and what to do next.', '你的學習情況、練習有沒有成效，以及下一步。')}</p>` : ''}</div>
+    <div class="pv-top"><div class="pv-bn">${pageBanner({ ic: PO.parent ? 'h:week' : 'h:results', cls: 'slim', eb: PO.parent ? PT('For parents', '家長專用') : PT('How you’re doing', '你的表現'), t: PO.parent ? PT('Parent dashboard', '家長主頁') : PT('Progress', '進度'), sub: PO.parent ? PT('How you’re doing, whether it’s working, and what to do next.', '你的學習情況、練習有沒有成效，以及下一步。') : PT('What’s going well, and what to work on next.', '做得好的地方，以及下一步要加強的。') })}</div>
       <div class="pv-topb">${btn(`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg><span>${PT('Weekly report', '每週報告')}</span>`, () => reportDialog(), 'pv-btn primary pv-topbtn')}${PO.parent ? `<button class="pv-btn pv-topbtn" id="pdLock2">🔒 <span>${PT('Lock', '鎖上')}</span></button>` : btn(`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2a5 5 0 0 1 5.5 5"/></svg><span>${PT('Parent dashboard', '家長主頁')}${locked('parent') ? ' 🔒' : ''}</span>`, () => openParent(), 'pv-btn primary pv-topbtn')}</div></div>
     ${pvDev}${PMODE === 'v2' ? v2Body : PPAR || PSTU ? parBody : PNEW ? newBody : `${goalPHTML}
     ${sumSec}
@@ -13336,7 +13338,7 @@ async function renderMistakes(tab, openBook) {
   const SHOW = 4;
   $app.innerHTML = `
   <main class="pad stack g18 mkpage" data-view="mistakes" style="flex:1">
-    ${tab === 'done' ? backTop({ name: 'mistakes', tab: 'todo', book: openBook }, 'Back') : backTop({ name: 'practice' }, 'Practice')}<h1 class="pagetitle">${tab === 'done' ? (zh ? '已掌握' : 'Mastered') : zh ? '錯題簿' : 'Mistake book'}</h1>
+    ${tab === 'done' ? backTop({ name: 'mistakes', tab: 'todo', book: openBook }, 'Back') : backTop({ name: 'practice' }, 'Practice')}${pageBanner({ ic: tab === 'done' ? 'h:trophy' : 'a:mistakes', eb: tab === 'done' ? (zh ? '改正了的題目' : 'Fixed for good') : zh ? '改正它們' : 'Fix them, keep them', t: tab === 'done' ? (zh ? '已掌握' : 'Mastered') : zh ? '錯題簿' : 'Mistake book', sub: zh ? `${todo} 題待改正 · 本週改正了 ${fixedWeek} 題` : `${todo} to fix · ${fixedWeek} fixed this week` })}
     ${tab === 'done' && done ? `<p class="muted mk-donesub">${zh ? `你已改正 ${done} 題。` : `${done} ${done === 1 ? 'question' : 'questions'} you got wrong, then got right.`}</p>` : ''}
     ${tab === 'todo' && todo ? `<section class="mk-hero">
       <div class="mk-hero-l"><div class="stack g6"><b class="mk-big">${todo} ${todo === 1 ? 'question' : 'questions'} to get right</b>

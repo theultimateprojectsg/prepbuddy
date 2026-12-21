@@ -8390,6 +8390,22 @@ html,body{overflow-x:clip;max-width:100%}
 :root{--cw:1280px}
 @media (min-width:1700px){:root{--cw:min(1680px,calc(100vw / var(--z,1) - 230px - 96px))}}
 @media (min-width:1900px){.pm.pmx,.pm.pmj-lite{column-count:3!important}}
+/* 21 Dec 2026 (Philip): page banners (style B, navy) and Today's greeting to match */
+.pbn{display:flex;align-items:center;gap:16px;background:#26337A;border-radius:22px;padding:18px 20px;box-sizing:border-box;box-shadow:0 4px 0 #18225A;color:#fff;white-space:normal;text-align:left}
+.pbn-ic{flex:none;width:60px;height:60px;border-radius:18px;background:#fff;display:flex;align-items:center;justify-content:center}
+.pbn-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.pbn-t small{font:700 11.5px var(--ui);letter-spacing:.07em;text-transform:uppercase;color:#FFC83D}
+.pbn .pagetitle{margin:0!important;font:800 26px/1.15 var(--ui)!important;color:#fff!important;letter-spacing:0}.pbn-s{font:400 14px/1.4 var(--ui);color:#D8DEFA}
+.pbn-r{flex:none;display:flex;gap:8px;align-items:center}
+.pbn-chip{all:unset;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;background:rgba(255,255,255,.12);border-radius:14px;padding:8px 14px;min-width:70px;text-align:center}.pbn-chip b{font:800 18px var(--ui);color:#fff}.pbn-chip span{font:400 11px var(--ui);color:#C9D1F5}
+.pbn-go{cursor:pointer}.pbn-go:hover{background:rgba(255,255,255,.2)}
+.pbn-btn{all:unset;box-sizing:border-box;cursor:pointer;background:#FFC83D;color:#1E2A5A;font:800 14px var(--ui);border-radius:999px;padding:11px 18px;box-shadow:0 3px 0 #D9A21F;white-space:nowrap;text-align:center}
+.pbn.slim{padding:14px 18px}.pbn.slim .pbn-ic{width:48px;height:48px;border-radius:14px}.pbn.slim .pbn-ic .atile{transform:scale(.82)}.pbn.slim .pagetitle{font-size:22px!important}
+.pv-top:has(.pv-bn){display:block!important}.pv-bn{width:100%}
+main[data-view="books"] .bkc-add{display:none!important}
+@media (max-width:600px){.pbn{padding:14px;gap:12px;flex-wrap:wrap;border-radius:20px}.pbn-ic{width:50px;height:50px;border-radius:14px}.pbn-ic .atile{transform:scale(.85)}.pbn .pagetitle{font-size:22px!important}.pbn-s{font-size:13px}.pbn-r{width:100%}.pbn-r>*{flex:1}}
+/* Today's greeting in the same navy */
+html body .today .greet-r .gr-hi.gr-card{background:#26337A!important;border-color:#26337A!important;box-shadow:0 4px 0 #18225A!important}
+html body .today .greet-r .gr-card .gr-gt small{color:#FFC83D!important}html body .today .greet-r .gr-card .gr-gt b{color:#fff!important}html body .today .greet-r .gr-card .gr-cheer,html body .today .greet-r .gr-card .gr-cheer *{color:#D8DEFA!important}
 </style>
 </head>
 <body>
