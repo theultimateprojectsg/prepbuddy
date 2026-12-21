@@ -721,6 +721,23 @@ module.exports = async (req, res) => {
     else if (body.action === 'q_rewrite') out = await qRewrite(body);
     else if (body.action === 'q_edit') out = await qEdit(body);
     else if (body.action === 'style_start') out = await styleStart(body);
+    // 21 Dec 2026 (Philip): the P1–P3 sticker book: each chapter's short sticker name and picture, written once per book
+    else if (body.action === 'stickers_suggest') {
+      const book = (await ghJson(CATALOG, [])).find((x) => x.id === body.id); if (!book) throw err(404, 'That book is not in the library.');
+      const C = require('../lib/claude'), use = newUse(), units = (book.units || []).map((u) => ({ id: u.id, title: String(u.title).slice(0, 140) }));
+      const text = await C.callText({ messages: { system: `A children's learning app gives a sticker for each chapter of a ${book.subject || ''} book (${book.title}). For EVERY chapter write the sticker: a name a 7-year-old understands (1 or 2 short words, at most 14 letters, no "Unit", no numbers unless needed, e.g. "Division by a 2-digit number" -> "Sharing", "Soil" -> "Soil", "Talking about the past" -> "Yesterday") and ONE emoji that shows it. Every name different. ${/[\u3400-\u9fff]/.test(book.title) ? 'Write the names in Traditional Chinese as used in Hong Kong.' : 'Write the names in English.'}
+Reply with ONLY JSON: {"stickers":[{"id":"<chapter id>","name":"…","emoji":"…"}]}`, list: [{ role: 'user', content: JSON.stringify(units) }] }, maxTokens: 2500, usage: use, step: 'write' });
+      let o = null; try { o = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)); } catch (e) { o = null; }
+      const known = new Set(units.map((u) => u.id)), st = {};
+      for (const x of (o && o.stickers) || []) if (x && known.has(String(x.id)) && x.name) st[x.id] = { name: String(x.name).trim().slice(0, 18), emoji: String(x.emoji || '⭐').trim().slice(0, 8) };
+      out = { stickers: st, use };
+    }
+    else if (body.action === 'stickers') {
+      if (!safeId(body.id) || !body.stickers || typeof body.stickers !== 'object') throw err(400, 'Bad stickers.');
+      const st = {}; for (const [k, x] of Object.entries(body.stickers).slice(0, 80)) if (/^[\w-]{1,40}$/.test(k) && x && String(x.name || '').trim()) st[k] = { name: String(x.name).trim().slice(0, 18), emoji: String(x.emoji || '⭐').trim().slice(0, 8) };
+      const b = await gh('/git/blobs', { method: 'POST', body: { content: Buffer.from(JSON.stringify(st, null, 1)).toString('base64'), encoding: 'base64' } });
+      out = { ok: true, commit: await commitWith({ files: [{ path: `library/${body.id}/stickers.json`, sha: b.sha }], message: `Library: sticker names for ${body.id}`, change: (cat) => cat }) };
+    }
     else if (body.action === 'style') { // the admin edited or approved the book's style
       if (!safeId(body.id) || !Array.isArray(body.rules)) throw err(400, 'Bad style.');
       const rules = body.rules.map((x) => String(x).trim().slice(0, 300)).filter(Boolean).slice(0, 12);

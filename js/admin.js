@@ -229,6 +229,7 @@ async function renderBook(book, note) {
     <div class="adm-lab">Settings</div>
     <div class="adm-list">
       ${b.starter ? `<div class="adm-srow"><span aria-hidden="true">👀</span>Who can find it<em>${who}</em></div>` : `<button class="adm-srow" data-fam="${esc(b.id)}"><span aria-hidden="true">👀</span>Who can find it<em>${esc(who)}</em><b>›</b></button>`}
+      <button class="adm-srow" id="bstk"><span aria-hidden="true">📒</span>Stickers (P1–P3)<em>names and pictures</em><b>›</b></button>
       <button class="adm-srow" id="bstyle"><span aria-hidden="true">🎨</span>Style of this book<em>${!st ? '…' : st.style === 'ok' ? `${st.styleN} rules` : st.style === 'review' ? '<b style="color:#A1520A;font-weight:600">To check</b>' : 'Not read yet'}</em><b>›</b></button>
       <button class="adm-srow" data-isbn="${esc(b.id)}"><span aria-hidden="true">🏷️</span>Book codes<em>${esc(Array.isArray(b.isbn) && b.isbn.length ? b.isbn.join(', ') : 'none')}</em><b>›</b></button>
       <button class="adm-srow" data-edit="${esc(b.id)}"><span aria-hidden="true">✏️</span>Title, level, subject<b>›</b></button>
@@ -237,6 +238,7 @@ async function renderBook(book, note) {
     $('back').onclick = () => renderLibrary();
     wireBookActs(cat, (n) => renderBook(b, n));
     $('bstyle').onclick = () => renderStyle(b);
+    $('bstk').onclick = () => renderStickers(b);
   };
   draw(BSTAT[b.id] || null);
   const st = await bookStatus(b, true); if (app.querySelector('.adm-hero')) { const y = window.scrollY; draw(st); window.scrollTo(0, y); }
@@ -1014,6 +1016,32 @@ async function renderFamily(code) {
     catch (e) { $('fprm').disabled = false; $('fprm').textContent = 'Remove this family'; alert('Couldn’t remove: ' + e.message); }
   };
   window.scrollTo(0, 0);
+}
+
+// 21 Dec 2026 (Philip): the P1–P3 sticker book shows one sticker per chapter. Each needs a short name a 7-year-old
+// understands and a picture (emoji). Buddy suggests them once; you edit and save. Chapters without one use a
+// shortened chapter title in the app.
+async function renderStickers(book, note = '') {
+  shell('library', `<header class="adm-hd"><button class="adm-back" id="back" aria-label="Back">‹</button><h1>Stickers</h1><small class="pl-upd">${esc(book.title)}</small></header><div class="card"><p class="muted" style="margin:0">Loading…</p></div>`);
+  $('back').onclick = () => renderBook(book);
+  const cur = await fetch(`library/${book.id}/stickers.json?t=${Date.now()}`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+  const units = book.units || [], draw = (st, fresh) => {
+    app.querySelector('.adm-body').innerHTML = `<header class="adm-hd"><button class="adm-back" id="back" aria-label="Back">‹</button><h1>Stickers</h1><small class="pl-upd">${esc(book.title)}</small></header>
+      ${note ? `<div class="ok">${note}</div>` : ''}
+      <div class="card"><p class="hint" style="margin:0 0 12px">P1–P3 children collect one sticker per chapter by passing its test. Give each a short name a 7-year-old understands and one emoji.${fresh ? ' <b>Buddy’s suggestions: check them, then Save.</b>' : ''}</p>
+        <button class="btn ghost" id="stsug">✨ ${Object.keys(st).length ? 'Ask Buddy again' : 'Ask Buddy to suggest them'}</button></div>
+      <div class="card st-list">${units.map((u, i) => { const x = st[u.id] || {}; return `<div class="st-row"><input class="st-e" data-u="${esc(u.id)}" value="${esc(x.emoji || '')}" placeholder="⭐" aria-label="Picture"><span><small>${i + 1}. ${esc(String(u.title).replace(/^(unit|chapter)\s*\d+\s*[:.·-]\s*/i, ''))}</small><input class="st-n" data-u="${esc(u.id)}" value="${esc(x.name || '')}" maxlength="18" placeholder="Sticker name" aria-label="Sticker name"></span></div>`; }).join('')}</div>
+      <div class="bank-bar"><button class="btn" id="stsave">Save stickers</button></div>`;
+    $('back').onclick = () => renderBook(book);
+    $('stsug').onclick = async () => { $('stsug').disabled = true; $('stsug').textContent = '✨ Buddy is thinking…';
+      try { const r = await adminApi({ action: 'stickers_suggest', id: book.id }); draw({ ...st, ...r.stickers }, true); } catch (e) { $('stsug').disabled = false; $('stsug').textContent = '✨ Ask Buddy to suggest them'; alert('Couldn’t get suggestions: ' + e.message); } };
+    $('stsave').onclick = async () => { const out = {};
+      app.querySelectorAll('.st-n').forEach((n) => { const e = app.querySelector(`.st-e[data-u="${CSS.escape(n.dataset.u)}"]`); if (n.value.trim()) out[n.dataset.u] = { name: n.value.trim(), emoji: (e && e.value.trim()) || '⭐' }; });
+      $('stsave').disabled = true; $('stsave').textContent = 'Saving…';
+      try { await adminApi({ action: 'stickers', id: book.id, stickers: out }); renderStickers(book, `Saved ${Object.keys(out).length} stickers. Children see them in a minute or two.`); }
+      catch (e) { $('stsave').disabled = false; $('stsave').textContent = 'Save stickers'; alert('Couldn’t save: ' + e.message); } };
+  };
+  draw(cur, false);
 }
 
 /* ---------- questions students reported ---------- */

@@ -3444,6 +3444,10 @@ const lessonJobs = new Map();
 // only a chapter without one is written on the device as before. Fetched once per book per session.
 const libLessonJobs = new Map();
 const LIBLS = {}; // book id -> its lessons.json, once loaded (read by chapterMastery)
+// 21 Dec 2026 (Philip): the P1–P3 sticker book's names and pictures, per library book (library/<id>/stickers.json)
+const LIBST = {}, libStickerJobs = new Map();
+const libStickers = (id) => { if (!libStickerJobs.has(id)) libStickerJobs.set(id, fetch(`library/${id}/stickers.json`, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : {})).catch(() => ({})).then((m) => { const first = !LIBST[id]; LIBST[id] = m || {};
+  if (first && Object.keys(LIBST[id]).length && view && view.name === 'progress' && !document.querySelector('.mo-pop, dialog[open]')) setTimeout(() => go(view), 0); return LIBST[id]; })); return libStickerJobs.get(id); };
 const libLessons = (id) => { if (!libLessonJobs.has(id)) libLessonJobs.set(id, fetch(`library/${id}/lessons.json`, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : {})).catch(() => ({})).then((m) => { const first = !LIBLS[id]; LIBLS[id] = m || {};
   // approved lessons arrived after the page was drawn: draw it again so the lesson step shows (only on calm pages)
   if (first && Object.values(LIBLS[id]).some((l) => l && !l.pending) && view && ['home', 'book', 'chapters'].includes(view.name) && !document.querySelector('.mo-pop, dialog[open]')) setTimeout(() => go(view), 0);
@@ -11244,8 +11248,26 @@ async function renderProgress(PO = {}) {
       const jShow = `<button class="pmj-show" data-pmshow><span class="pmj-cert" aria-hidden="true">${mi('trophy', 26)}</span><span><b>${PT('Show my family', '給家人看')}</b><small>${PT('Make a certificate of my week', '製作我這星期的獎狀')}</small></span><i aria-hidden="true">›</i></button>`;
       const wonN = SBK.reduce((s2, b) => s2 + teach(b).filter((x) => x.pct >= 100).length, 0);
       const jAdv2 = jAdv.replace(`<h2>${PT('My adventure', '我的冒險')}</h2>`, `<h2>${PT('My adventure', '我的冒險')}</h2>${wonN ? `<span class="pm-chip">${mi('trophy', 14)} ${PT(`${wonN} won`, `贏了 ${wonN} 章`)}</span>` : ''}`);
-      v2Body = `<div class="pm pmj-lite">${jHero}${jGo}${jReward}${jAdv2}${jCan}${jBdg}${jRec}${jShow}${kParN}</div>`;
-      setTimeout(() => fillCanDo(fixedL.slice(0, 8).map(([id]) => id)), 300);
+      // 21 Dec 2026 (Philip): "This week I learned" (up to 3 skill lines, a child's words) and the sticker book
+      // (one sticker per chapter, won by passing its test) replace the event stickers and the badges on this page
+      const ican = (l) => (LANG === 'zh' ? `我會${l}` : `I can ${String(l).charAt(0).toLowerCase()}${String(l).slice(1)}`);
+      const wkFix = fixedL.filter(([, m]) => m.doneAt >= wk0), lwSeen = new Set(), lwCh = new Set(), lw = [];
+      for (const pass of [0, 1]) for (const [id] of wkFix) { const l = CD[id], ch = qUnit(id).join(':'); if (!l || lwSeen.has(l.toLowerCase()) || (!pass && lwCh.has(ch)) || lw.length >= 3) continue; lwSeen.add(l.toLowerCase()); lwCh.add(ch); lw.push(l); }
+      const jLearn = lw.length ? pmod('💡', PT('This week I learned', '這星期我學會了'), `<div class="pmj-lw">${lw.map((l) => `<div><i aria-hidden="true">✅</i><span data-raw>${esc(ican(l))}</span></div>`).join('')}</div>`) : '';
+      const SEMO = { math: '🔢', eng: '🔤', chi: '📖', fre: '🗼', jpn: '🗾' }, semo = (b) => (bookSubjKey(b) === 'gs' ? (/science|科學/i.test(`${b.subject} ${b.title}`) ? '🔬' : '🌏') : SEMO[bookSubjKey(b)] || '📘');
+      const stShort = (t) => { let x = String(t).replace(/^(unit|chapter)\s*\d+\s*[:.·-]\s*/i, '').replace(/\s*[(（].*$/, '').trim(); if (x.length > 16) x = x.split(/[,:;]|\s+and\s+/)[0].trim(); if (x.length > 16) { const w = x.split(/\s+/).slice(0, 3); while (w.length > 1 && /^(the|and|a|an|of|like|its|in|to|by)$/i.test(w[w.length - 1])) w.pop(); x = w.join(' '); } return x; };
+      SBK.forEach((b) => { if (b.library && !LIBST[b.library]) libStickers(b.library); });
+      const stOf = (b, c) => { const m = (b.library && LIBST[b.library]) || {}, x = m[c.unit.id]; return x && x.name ? x : { name: stShort(c.unit.title), emoji: semo(b) }; };
+      const stWon = (c) => (c.passes || 0) > 0 || c.pct >= 100;
+      const stNow = (b, c) => { const T = trail(b, c); return T.now === 0 ? PT('Lesson first!', '先上課！') : T.now === 1 ? (() => { const n = Math.max(1, 3 - Math.min(3, c.setsN || 0)); return PT(`${n} more practice${n === 1 ? '' : 's'}!`, `再練習 ${n} 次！`); })() : PT('Test time!', '測驗時間！'); };
+      const sbSel = SBK.find((b) => b.id === local.sbBook) || SBK.find((b) => curCh(b)) || SBK[0];
+      const jBook = !SBK.length ? '' : pmod('📒', PT('My sticker book', '我的貼紙簿'), `${SBK.length > 1 ? `<div class="pmj-sbt" role="tablist">${SBK.map((b) => `<button role="tab" class="${b === sbSel ? 'on' : ''}" data-sbbook="${esc(b.id)}" aria-selected="${b === sbSel}">${semo(b)} <span data-raw>${esc(sbj(b))}</span></button>`).join('')}</div>` : ''}
+        ${SBK.map((b) => { const chs = teach(b), c0 = curCh(b), cur = c0 && !stWon(c0) ? c0 : chs.find((c) => !stWon(c) && chStarted(c)) || chs.find((c) => !stWon(c)), won = chs.filter(stWon).length;
+          return `<div class="pmj-sbp" data-sbp="${esc(b.id)}" ${b === sbSel ? '' : 'hidden'}><div class="pmj-sbg">${chs.map((c, i) => { const x = stOf(b, c), w = stWon(c), now = !w && c === cur;
+            return `<button class="pmj-sb${w ? ' on' : now ? ' now' : ''}" style="--r:${[-4, 3, -2, 4, -3, 2][i % 6]}deg" data-pmch="${esc(b.id)}|${esc(c.unit.id)}" aria-label="${esc(`${x.name}: ${w ? PT('won', '已贏得') : PT('not yet', '未贏得')}`)}"><i aria-hidden="true">${esc(x.emoji)}</i><b data-raw>${esc(x.name)}</b>${now ? `<em>${stNow(b, c)}</em>` : ''}</button>`; }).join('')}</div>
+            <p class="pmj-sbn"><b>${PT(`${won} of ${chs.length}`, `${chs.length} 張中的 ${won} 張`)}</b> · ${PT('pass a chapter test to win its sticker!', '通過章節測驗就贏得貼紙！')}</p></div>`; }).join('')}`);
+      v2Body = `<div class="pm pmj-lite">${jHero}${jGo}${jReward}${jAdv2}${jLearn}${jBook}${jRec}${jShow}${kParN}</div>`;
+      setTimeout(() => { const ids = wkFix.slice(0, 8).map(([id]) => id).filter((id) => !CD[id]); if (ids.length) fillCanDo(ids).then(() => { if (ids.some((id) => (local.canDo || {})[id]) && view && view.name === 'progress') go(view); }); }, 300);
       // a new title: confetti once
       if (ri > (local.rankSeen || 0)) { const was = local.rankSeen; local.rankSeen = ri; saveLocal(); if (was != null) setTimeout(() => moment({ face: 'done', confetti: true, view: 'progress', hero: { icon: '🌟' }, title: PT(`You’re a ${rNow[1]}!`, `你成為${rNow[1]}了！`), sub: PT(`${marbles} ${unit(marbles)} in your jar. Amazing!`, `你的瓶子有 ${marbles} ${unit(marbles)}，好厲害！`), lines: [], main: { label: PT('Yay!', '好耶！'), run: () => {} } }), (local.jarSeen || 0) < marbles ? 2400 : 600); }
       else if (local.rankSeen == null) { local.rankSeen = ri; saveLocal(); }
@@ -11289,6 +11311,7 @@ async function renderProgress(PO = {}) {
   $app.querySelectorAll('[data-pmbook]').forEach((b) => (b.onclick = () => go({ name: 'book', bookId: b.dataset.pmbook })));
   { const g2 = $app.querySelector('[data-pmgo]'); if (g2) g2.onclick = () => go({ name: 'home' }); const rk = $app.querySelector('[data-pmrank]'); if (rk && jRanks) rk.onclick = () => showRanks(jRanks); if (jRanks) animJar(jRanks); const sh = $app.querySelector('[data-pmshow]'); if (sh && jCert) sh.onclick = () => showCert(jCert); }
   devPCwire();
+  $app.querySelectorAll('[data-sbbook]').forEach((el) => (el.onclick = () => { local.sbBook = el.dataset.sbbook; saveLocal(); $app.querySelectorAll('[data-sbbook]').forEach((x) => { const on = x === el; x.classList.toggle('on', on); x.setAttribute('aria-selected', on); }); $app.querySelectorAll('[data-sbp]').forEach((p) => (p.hidden = p.dataset.sbp !== el.dataset.sbbook)); }));
   $app.querySelectorAll('[data-pmch]').forEach((el) => (el.onclick = async () => { const [bid, uid] = el.dataset.pmch.split('|'), bk = books.find((y) => y.id === bid), c = bk && MB.get(bid).chapters.find((x) => x.unit.id === uid); if (c) chapterSheet(bk, c); else go({ name: 'book', bookId: bid }); }));
   { $app.querySelectorAll('[data-pmstars]').forEach((x) => (x.onclick = () => go({ name: 'stars' }))); const y = $app.querySelector('[data-pmmist]'); if (y) y.onclick = () => go({ name: 'mistakes' }); }
   { const mb = $app.querySelector('[data-p2more]'); if (mb) mb.onclick = () => { $app.querySelectorAll('.p2-hid').forEach((x) => x.classList.remove('p2-hid')); mb.remove(); }; }
