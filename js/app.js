@@ -11804,13 +11804,13 @@ async function confirmRemove(book) {
 const PAPER_PRESETS = [['short', 'Short', 10, 2], ['half', 'Half paper', 18, 4], ['full', 'Full paper', 36, 8]];
 // 21 Dec 2026 (Philip): official exam formats, from the public syllabus documents (SEAB PSLE 2026: Maths 0008,
 // Science 0009, English 0001; HKEAA HKDSE Mathematics Compulsory Part). Only the layout: number of multiple-choice and
-// written questions and the time. Offered for the levels that sit or prepare for that exam (SG P5–P6, HK S4–S6);
+// written questions and the time. Offered for the years that sit the exam (SG P6 only, per Philip 21 Dec; HK S4–S6);
 // other levels keep the usual Short / Half / Full papers. Uploaded references can fine-tune these later.
 const EXAM_FORMATS = [
-  { c: 'sg', g: /^P[56]$/, s: /math/i, sc: { w: (i) => (i < 10 ? 1 : 2), wt: 24 }, k: 'psle-m1', t: ['PSLE Maths Paper 1', 'PSLE 數學試卷一'], a: 18, b: 12, m: 70, n: ['Booklet A: 18 MCQ · Booklet B: 12 short answers · no calculator', '甲部 18 題選擇題 · 乙部 12 題短答題 · 不可用計算機'] },
-  { c: 'sg', g: /^P[56]$/, s: /math/i, sc: { w: () => 1, wt: 50 }, k: 'psle-m2', t: ['PSLE Maths Paper 2', 'PSLE 數學試卷二'], a: 0, b: 15, m: 80, n: ['5 short answers, then about 10 longer questions · calculator allowed', '5 題短答題，然後約 10 題長題目 · 可用計算機'] },
-  { c: 'sg', g: /^P[56]$/, s: /science/i, sc: { w: () => 2, wt: 40 }, k: 'psle-sci', t: ['PSLE Science', 'PSLE 科學'], a: 30, b: 10, m: 105, n: ['Booklet A: 30 MCQ · Booklet B: 10–11 structured questions', '甲部 30 題選擇題 · 乙部 10–11 題結構題'] },
-  { c: 'sg', g: /^P[56]$/, s: /english/i, sc: { w: () => 1, wt: 65 }, k: 'psle-el2', t: ['PSLE English Paper 2', 'PSLE 英文試卷二'], a: 25, b: 20, m: 110, n: ['Language Use and Comprehension: Booklet A MCQ, then Booklet B open-ended', '語文運用及理解：甲部選擇題，乙部開放式題目'] },
+  { c: 'sg', g: /^P6$/, s: /math/i, sc: { w: (i) => (i < 10 ? 1 : 2), wt: 24 }, k: 'psle-m1', t: ['PSLE Maths Paper 1', 'PSLE 數學試卷一'], a: 18, b: 12, m: 70, n: ['Booklet A: 18 MCQ · Booklet B: 12 short answers · no calculator', '甲部 18 題選擇題 · 乙部 12 題短答題 · 不可用計算機'] },
+  { c: 'sg', g: /^P6$/, s: /math/i, sc: { w: () => 1, wt: 50 }, k: 'psle-m2', t: ['PSLE Maths Paper 2', 'PSLE 數學試卷二'], a: 0, b: 15, m: 80, n: ['5 short answers, then about 10 longer questions · calculator allowed', '5 題短答題，然後約 10 題長題目 · 可用計算機'] },
+  { c: 'sg', g: /^P6$/, s: /science/i, sc: { w: () => 2, wt: 40 }, k: 'psle-sci', t: ['PSLE Science', 'PSLE 科學'], a: 30, b: 10, m: 105, n: ['Booklet A: 30 MCQ · Booklet B: 10–11 structured questions', '甲部 30 題選擇題 · 乙部 10–11 題結構題'] },
+  { c: 'sg', g: /^P6$/, s: /english/i, sc: { w: () => 1, wt: 65 }, k: 'psle-el2', t: ['PSLE English Paper 2', 'PSLE 英文試卷二'], a: 25, b: 20, m: 110, n: ['Language Use and Comprehension: Booklet A MCQ, then Booklet B open-ended', '語文運用及理解：甲部選擇題，乙部開放式題目'] },
   { c: 'hk', g: /^S[456]$/, s: /math/i, sc: { w: () => 1, wt: 105 }, k: 'dse-m1', t: ['DSE Maths Paper 1', 'DSE 數學卷一'], a: 0, b: 19, m: 135, n: ['Section A(1), A(2) and B: about 19 written questions', '甲部(1)、甲部(2)及乙部：約 19 題文字題'] },
   { c: 'hk', g: /^S[456]$/, s: /math/i, sc: { w: () => 1, wt: 0 }, k: 'dse-m2', t: ['DSE Maths Paper 2', 'DSE 數學卷二'], a: 45, b: 0, m: 75, n: ['45 multiple-choice questions', '45 題多項選擇題'] },
 ];
