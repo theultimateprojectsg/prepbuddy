@@ -6089,17 +6089,20 @@ function renderSettings(sec) {
     $app.innerHTML = `
     <main class="pad stack g18 settings" data-view="settings" style="flex:1">
       ${pageBanner({ ic: 'm:settings', eb: PLT('For parents', '家長專用'), t: PLT('Settings', '設定'), sub: PLT('Set up PrepBuddy for your child and family.', '為孩子和家庭設定 PrepBuddy。') })}
-      <div class="quick pr-q">
-        ${tile('child', 'child', PLT('Your child', '你的孩子'), esc(sub.child))}
-        ${tile('parents', 'parent', PLT('For parents', '家長專區'), sub.parents)}
-        ${starsOn() ? `<button class="qtile" data-sec="stars"><span class="atile" style="width:44px;height:44px;background:#FFE48A" aria-hidden="true">${starSVG(26)}</span><b>${PLT('Star shop', '星星商店')}</b><span>${PLT(`${starState().bal} stars`, `${starState().bal} 粒星 · 獎勵及徽章`)}</span></button>` : ''}
-        ${tile('language', 'language', PLT('Language', '語言'), sub.language)}
-        ${tile('backup', 'backup', BK('Backup', '備份'), sub.backup)}
-        ${hasHelp ? tile('help', 'help', PLT('Help and feedback', '說明及意見'), sub.help) : ''}
-        ${tile('privacy', 'privacy', PLT('Privacy and data', '私隱及資料'), sub.privacy)}
-        ${tile('about', 'help', PLT('Why PrepBuddy?', '為甚麼選擇 PrepBuddy？'), PLT('Vs a tutor', '與補習老師或補習社比較'))}
-        ${DEV ? tile('usage', 'usage', 'AI usage', 'Cost on this device') : ''}
-      </div>
+      ${(() => { // 22 Dec 2026 (Philip): Settings as a grouped list. The child up top, then Family, App, Help.
+        const SI = { parent: ['#E8ECFB', '<circle cx="9" cy="8" r="3" fill="none" stroke="#3B55D9" stroke-width="2"/><path d="M3.5 19c.5-3.2 2.7-5 5.5-5s5 1.8 5.5 5" fill="none" stroke="#3B55D9" stroke-width="2" stroke-linecap="round"/><circle cx="16.5" cy="9" r="2.4" fill="none" stroke="#3B55D9" stroke-width="2"/><path d="M15.5 14.2c2.6-.3 4.6 1.3 5 4.3" fill="none" stroke="#3B55D9" stroke-width="2" stroke-linecap="round"/>'],
+          lang: ['#E3F5EB', '<circle cx="12" cy="12" r="8.5" fill="none" stroke="#2EAD6B" stroke-width="2"/><path d="M3.5 12h17M12 3.5c2.5 2.6 3.6 5.4 3.6 8.5s-1.1 5.9-3.6 8.5c-2.5-2.6-3.6-5.4-3.6-8.5S9.5 6.1 12 3.5z" fill="none" stroke="#2EAD6B" stroke-width="2"/>'],
+          backup: ['#E6F4FB', '<path d="M7 18a4.5 4.5 0 0 1-.6-9 6 6 0 0 1 11.4 1.6A3.8 3.8 0 0 1 17 18z" fill="none" stroke="#2A8CC2" stroke-width="2" stroke-linejoin="round"/><path d="M12 15.5V10.5M9.8 12.6 12 10.4l2.2 2.2" fill="none" stroke="#2A8CC2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'],
+          help: ['#F3EDFC', '<path d="M5 6.5A2.5 2.5 0 0 1 7.5 4h9A2.5 2.5 0 0 1 19 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4 3.5V16h0.5A2.5 2.5 0 0 1 5 13.5z" fill="none" stroke="#7B4FC9" stroke-width="2" stroke-linejoin="round"/><path d="M9 9.5h6M9 12.5h4" stroke="#7B4FC9" stroke-width="2" stroke-linecap="round"/>'],
+          about: ['#FFF1D2', '<path d="M12 3.5l1.9 4.6 4.6 1.9-4.6 1.9L12 16.5l-1.9-4.6L5.5 10l4.6-1.9z" fill="#E0A100"/><path d="M18 15.5l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8z" fill="#E0A100"/>'],
+          privacy: ['#E3F5EB', '<path d="M12 3.5l7 2.6v5.4c0 4.3-2.9 7.6-7 9-4.1-1.4-7-4.7-7-9V6.1z" fill="none" stroke="#2EAD6B" stroke-width="2" stroke-linejoin="round"/><path d="M9 12l2.2 2.2L15.2 10" fill="none" stroke="#2EAD6B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'],
+          usage: ['#F1F2F7', '<path d="M5 19V11M10 19V6M15 19v-5M20 19V9" stroke="#5A6380" stroke-width="2.2" stroke-linecap="round"/>'] };
+        const ico = (k) => k === 'star' ? `<span class="sgi" style="background:#FFF1D2">${starSVG(22)}</span>` : `<span class="sgi" style="background:${SI[k][0]}"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">${SI[k][1]}</svg></span>`;
+        const row = (k, ic, t, sb, warn) => `<button class="sgr" data-sec="${k}">${ico(ic)}<span class="sgt"><b>${t}</b><span class="${warn ? 'w' : ''}">${sb}</span></span><span class="sgc" aria-hidden="true">›</span></button>`;
+        const nm0 = (local.name || '').trim(), ini = nm0 ? esc(nm0[0].toUpperCase()) : '?';
+        return `<button class="sg-kid" data-sec="child"><span class="sgav">${ini}</span><span class="sgt"><small>${PLT('Your child', '你的孩子')}</small><b data-raw>${esc(nm0 || PLT('Add a name', '加入名字'))}</b><span>${gradeNow() ? esc(gradeName(gradeNow())) : PLT('Set the grade', '設定年級')}</span></span><span class="sgc" aria-hidden="true">›</span></button>
+        <div class="sgq">${row('parents', 'parent', PLT('For parents', '家長專區'), sub.parents)}${starsOn() ? row('stars', 'star', PLT('Star shop', '星星商店'), PLT(`${starState().bal} stars`, `${starState().bal} 粒星`)) : ''}${row('language', 'lang', PLT('Language', '語言'), sub.language)}</div>
+        <h2 class="sgh">${PLT('More', '更多')}</h2><div class="sgg">${row('backup', 'backup', BK('Backup', '備份'), sub.backup, !local.backupAt)}${hasHelp ? row('help', 'help', PLT('Help and feedback', '說明及意見'), sub.help) : ''}${row('about', 'about', PLT('Why PrepBuddy?', '為甚麼選擇 PrepBuddy？'), PLT('Compared with a tutor or learning centre', '與補習老師或補習社比較'))}${row('privacy', 'privacy', PLT('Privacy and data', '私隱及資料'), sub.privacy)}${DEV ? row('usage', 'usage', 'AI usage', 'Cost on this device') : ''}</div>`; })()}
     </main>`;
     $app.querySelectorAll('[data-sec]').forEach((b) => (b.onclick = () => {
       const k = b.dataset.sec;
