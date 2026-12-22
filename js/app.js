@@ -16268,7 +16268,7 @@ if (DEV) window.__pbSnap = () => pilotSnap(); // test hook: what this device wou
    the word means here, in 1-2 sentences from Buddy (api/explain, define). Each meaning is saved on the device, so the
    second tap is instant and free. */
 let KW_CTX = null, kwHover = 0;
-const KW_SEL = '.ln2-card .ln2-x b, .ln2-card .ln2-x strong, .ln2-card mark.kq, .lnlead .ln2-x b, .lnlead .ln2-x strong, .lnlead mark.kq';
+const KW_SEL = '.ln2-card .ln2-x b, .ln2-card .ln2-x strong, .lnlead .ln2-x b, .lnlead .ln2-x strong'; // only the bold words in the text, not the yellow chips (22 Dec 2026)
 const kwOk = (el) => { const s = (el.textContent || '').trim(); return !!s && s.length <= 60 && !/[×÷=]|\d\s*[+−-]\s*\d/.test(s); }; // words, not sums like 24 × 8 = 192
 function kwClose() { const p = document.getElementById('kwpop'); if (p) p.remove(); }
 async function kwOpen(el) {
