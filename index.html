@@ -8579,6 +8579,20 @@ html body .today .gr-card .gr-cb svg{width:64px!important;height:64px!important;
 @keyframes kwdot{50%{opacity:.3}}
 /* 22 Dec 2026 (Philip): after answering, the chat keeps room for the conversation even under a long explanation (the panel scrolls) */
 @media (min-width:900px){.sheet:has(> #tutor)>#tutor{min-height:430px!important}.sheet:has(> #tutor) .tchat>.tlog{min-height:180px!important}}
+/* Pause (22 Dec 2026) */
+.qpause{color:#26337A}
+.pz-sheet{position:fixed;inset:0;z-index:900;background:rgba(20,28,70,.55);backdrop-filter:blur(6px);display:grid;place-items:center;padding:20px}
+.pz-box{width:min(380px,100%);background:#fff;border-radius:24px;padding:26px 22px 20px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;box-shadow:0 20px 50px rgba(20,28,70,.3)}
+.pz-big{width:72px;height:72px;border-radius:50%;background:#26337A;display:grid;place-items:center;margin-bottom:4px}
+.pz-box h2{margin:0;font:800 26px var(--ui);color:#1E2A5A}.pz-box p{margin:0;color:#6A7393;font:400 14.5px var(--ui)}
+.pz-facts{display:flex;gap:8px;margin:6px 0 8px}.pz-facts span{display:flex;flex-direction:column;background:#F3F5FD;border-radius:14px;padding:8px 14px;font:400 12.5px var(--ui);color:#6A7393}.pz-facts b{font:800 18px var(--ui);color:#1E2A5A}
+.pz-box .pz-go{width:100%;border:0;border-radius:14px;padding:15px;background:#26337A;color:#fff;font:700 16.5px var(--ui);box-shadow:0 3px 0 #18205A;cursor:pointer}
+.pz-later{width:100%;border:1.5px solid #C9CFEA;border-radius:14px;padding:13px;background:#fff;color:#26337A;font:700 15.5px var(--ui);cursor:pointer}
+.pz-box small{color:#8A90A8;font-size:12.5px;line-height:1.4;margin-top:2px}
+.td-pz{display:flex;align-items:center;gap:12px;background:#fff;border:2px solid #26337A;border-radius:18px;padding:12px 12px 12px 14px;margin-bottom:12px}
+.td-pz .pz-ic{flex:none;width:42px;height:42px;border-radius:12px;background:#E8ECFB;display:grid;place-items:center}
+.td-pz .pz-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;text-align:left}.td-pz small{font:700 11.5px var(--ui);letter-spacing:.5px;text-transform:uppercase;color:#3B55D9}.td-pz b{font:700 15px var(--ui);color:#1E2A5A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.td-pz .pz-t>span{font:400 12.5px var(--ui);color:#6A7393}
+.td-pz .pz-b{flex:none;display:flex;align-items:center;gap:6px}.td-pz .pz-go{border:0;border-radius:12px;padding:10px 14px;background:#26337A;color:#fff;font:700 14px var(--ui);cursor:pointer}.td-pz .pz-x{border:0;background:#F1F2F7;border-radius:50%;width:30px;height:30px;color:#5A6380;cursor:pointer}
 </style>
 </head>
 <body>

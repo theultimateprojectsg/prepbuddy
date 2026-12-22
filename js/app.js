@@ -5379,7 +5379,7 @@ ${nxt}
     MOD.shortcuts = modBox('shortcuts', Z('My shortcuts', '我的捷徑'), `<div class="sc-grid">${L2.map((k) => { const x = SC_CAT[k], badge = k === 'mistakes' && mc2 ? `<em class="sc-bd">${mc2 > 99 ? '99+' : mc2}</em>` : '';
       return `<button class="sc-t" data-sc="${k}">${actionTile(x[0], 44)}<b>${Z(x[1], x[2])}</b>${badge}</button>`; }).join('')}</div>`, `<button class="sc-edit" id="scEdit">✏️ ${Z('Edit', '編輯')}</button>`); }
   delete MOD.weak; delete MOD.picks; // 14 Dec 2026 (Philip): no Tonight's plan; the tools live on each test card
-  const modsHTML = `${topHTML}<div class="td-mods"><div class="td-plan">${marksDue() ? `<div class="td-slip td-mkask"><span class="pg-ic">📝</span><span class="td-slt"><b>${Z('Got your exam results?', '收到考試成績了嗎？')}</b><small>${Z('Add them to see how far you’ve come.', '加入成績，看看你進步了多少。')}</small><span class="td-mkb"><button class="btn-sm primary" id="mkAskGo">${Z('Add results', '加入成績')}</button><button class="btn-sm" id="mkAskNo">${Z('Not yet', '還未')}</button></span></span></div>` : ''}${local.extra && local.extra.d === t0 && local.extra.list.some((x) => !x.key) ? `<div class="td-extra"><b>🌟 ${Z('Extra effort today', '今日額外努力')}</b>${local.extra.list.filter((x) => !x.key).map((x) => `<div class="td-exr"><span data-raw>✓ ${esc(String(x.title).replace(/^(Mistake book|錯題簿)\s*·\s*/, ''))}</span>${x.st ? `<em>+${x.st} ${mi('star')}</em>` : ''}</div>`).join('')}</div>` : ''}<div class="td-lcol">${desk() ? tdCfg.order.filter((k) => !tdCfg.hide.includes(k) && MOD[k] && tdCfg.left.includes(k)).map((k) => MOD[k]).join('') : ''}</div></div><div class="td-side">${tdCfg.order.filter((k) => !tdCfg.hide.includes(k) && MOD[k] && !(desk() && tdCfg.left.includes(k))).map((k) => MOD[k]).join('')}${CARD_MOVE ? `<button class="pbtn td-edit" id="tdEdit">⠿ ${Z('Move cards', '移動卡片')}</button>` : ''}</div></div>`;
+  const modsHTML = `${topHTML}<div class="td-mods"><div class="td-plan">${pausedCard()}${marksDue() ? `<div class="td-slip td-mkask"><span class="pg-ic">📝</span><span class="td-slt"><b>${Z('Got your exam results?', '收到考試成績了嗎？')}</b><small>${Z('Add them to see how far you’ve come.', '加入成績，看看你進步了多少。')}</small><span class="td-mkb"><button class="btn-sm primary" id="mkAskGo">${Z('Add results', '加入成績')}</button><button class="btn-sm" id="mkAskNo">${Z('Not yet', '還未')}</button></span></span></div>` : ''}${local.extra && local.extra.d === t0 && local.extra.list.some((x) => !x.key) ? `<div class="td-extra"><b>🌟 ${Z('Extra effort today', '今日額外努力')}</b>${local.extra.list.filter((x) => !x.key).map((x) => `<div class="td-exr"><span data-raw>✓ ${esc(String(x.title).replace(/^(Mistake book|錯題簿)\s*·\s*/, ''))}</span>${x.st ? `<em>+${x.st} ${mi('star')}</em>` : ''}</div>`).join('')}</div>` : ''}<div class="td-lcol">${desk() ? tdCfg.order.filter((k) => !tdCfg.hide.includes(k) && MOD[k] && tdCfg.left.includes(k)).map((k) => MOD[k]).join('') : ''}</div></div><div class="td-side">${tdCfg.order.filter((k) => !tdCfg.hide.includes(k) && MOD[k] && !(desk() && tdCfg.left.includes(k))).map((k) => MOD[k]).join('')}${CARD_MOVE ? `<button class="pbtn td-edit" id="tdEdit">⠿ ${Z('Move cards', '移動卡片')}</button>` : ''}</div></div>`;
   const skChip2 = juniorLook() ? `<span class="td-streak${doneToday ? ' lit' : ''}" role="button" tabindex="0" data-popopen title="${Z(`${streak} days in a row`, `連續 ${streak} 日`)}">${mi('fire', 24)} <b>${streak}</b></span>` : '';
   $app.innerHTML = `
   <main class="pad stack today" data-view="home" style="flex:1">
@@ -5516,6 +5516,7 @@ ${nxt}
   $app.querySelectorAll('[data-skey] .ms-go').forEach((b) => b.addEventListener('click', () => { const k = b.closest('[data-skey]').dataset.skey; if (local.mission) { local.mission.cur = k; local.mission.curAt = Date.now(); saveLocal(); } }, true));
   if (local.autoNext && Date.now() - local.autoNext < 30000) { delete local.autoNext; saveLocal(); const g = $app.querySelector('.ms-item.is-next .ms-go') || $app.querySelector('[data-skey] .ms-go'); if (g) setTimeout(() => g.click(), 50); }
   { const cg = document.getElementById('closerGo'); if (cg) cg.onclick = () => { cg.disabled = true; runCloser().finally(() => { cg.disabled = false; }); }; }
+  { const a = document.getElementById('pzGo'), b = document.getElementById('pzDrop'); if (a) a.onclick = () => resumePaused(); if (b) b.onclick = async () => { if (await confirmLeave({ title: Z('Drop this set?', '放棄這一組？'), body: Z('Answers so far are kept. The rest of the set is dropped.', '已答的題目會保留，其餘題目會放棄。'), stay: Z('Keep it', '保留'), leave: Z('Drop it', '放棄') })) { try { localStorage.removeItem(pauseKey()); } catch (e) {} go({ name: 'home' }); } }; }
   { const a = document.getElementById('mkAskGo'), b = document.getElementById('mkAskNo'); if (a) a.onclick = async () => { await marksScreen(); go({ name: 'home' }); }; if (b) b.onclick = () => { local.marksSkip = Date.now(); saveLocal(); b.closest('.td-mkask').remove(); }; }
   { const sg2 = document.getElementById('slipGo'); if (sg2 && slip) sg2.onclick = () => { pick = { bookId: slip.b.id, ids: new Set([slip.u.id]) }; startUnits(slip.b, [slip.u], 10); }; }
   $app.querySelectorAll('[data-qgo]').forEach((b) => (b.onclick = () => go({ name: b.dataset.qgo })));
@@ -6894,6 +6895,7 @@ async function offerResume() {
   resumeOffering = false; try { localStorage.removeItem(resumeKey()); } catch (e) {}
   if (!ok) return;
   S = r.S; S.times = S.times || [];
+  if (S.pausedAt) { if (S.deadline) S.deadline += Date.now() - S.pausedAt; delete S.pausedAt; } // closed while paused: the time paused doesn't count
   if (S.target && S.qs.length < S.target) topUp(S);
   renderQuestion();
 }
@@ -14384,6 +14386,7 @@ function header() {
     ${canLookBack() ? `<button class="backbtn qprev" id="qprev" type="button" aria-label="${PT('Look at the last question', '看上一題')}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>` : S && !isExam() && !S.review ? `<button class="backbtn qprev" id="qprev" type="button" disabled aria-label="${PT('Look at the last question', '看上一題')}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>` : ''}
     ${bar}
     <span class="count">${S.deadline && !S.review ? '<span class="timer" id="timer"></span><button class="btn-sm quiet addtime" id="addtime" title="Add 5 minutes">+5 min</button>' : `<span id="count">${(LP ? LP.cur : S.i) + 1} / ${n}</span>`}</span>
+    ${S.walk || S.review || S.mode === 'lesson' ? '' : `<button class="backbtn qpause" id="qpause" type="button" aria-label="${PT('Pause', '暫停')}"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="6.5" y="5" width="3.6" height="14" rx="1.3" fill="currentColor"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.3" fill="currentColor"/></svg></button>`}
     <button class="backbtn qexit" id="quit" data-kind="${exam ? 'exam' : 'practice'}" aria-label="${PT('Stop and leave', '停止並離開')}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>${PT('Exit', '離開')}</span></button>
   </div>`;
 }
@@ -15539,6 +15542,7 @@ function walkTidy() { if (!S || !S.walk) return; const sh = document.querySelect
   if (sh) sh.scrollTop = 0; window.scrollTo(0, 0); }
 function bindCommon(q) {
   document.body.classList.toggle('walking', !!S.walk);
+  { const pz = document.getElementById('qpause'); if (pz) pz.onclick = () => pauseSet(); }
   document.getElementById('quit').onclick = async () => {
     if (S.view) { S.i = S.view.from; S.phase = S.view.phase; S.view = null; }
     if (await confirmLeave(leaveText(isExam() && !S.review ? 'exam' : 'practice'))) endEarly();
@@ -15870,7 +15874,7 @@ function renderSummary() {
       const byMk = total !== qs.length, cells = byMk ? secCells : (nPart || secCells.length) ? [[`${got}/${total}`, PT('marks', '分')], ...secCells] : [];
       return `<section class="rcard"><div class="rc-strip">${pill}<span data-raw>${esc(us)}</span>${String(us).includes(sessKind(S)) ? '' : `<small class="rc-kind2">${esc(sessKind(S))}</small>`}</div>
         <div class="rc-body">
-          <p class="rc-score">${byMk ? `<b>${got}</b><span>${PT(`of ${total} marks`, `／${total} 分`)}</span>` : `<b>${nRight}</b><span>${PT(`of ${qs.length} right`, `／${qs.length} 答對`)}</span>`}</p>${S.examScored ? `<small class="rc-exam">${esc(S.examScored)}</small>` : ''}${dots}
+          <p class="rc-score">${byMk ? `<b>${got}</b><span>${PT(`of ${total} marks`, `／${total} 分`)}</span>` : `<b>${nRight}</b><span>${PT(`of ${qs.length} right`, `／${qs.length} 答對`)}</span>`}</p>${S.examScored ? `<small class="rc-exam">${esc(S.examScored)}</small>` : ''}${S.pauses && (S.deadline || S.mode === 'dse' || S.mode === 'mock') ? `<small class="rc-exam rc-pz">${PT(`Paused ${S.pauses} time${S.pauses === 1 ? '' : 's'} (the timer stopped)`, `暫停了 ${S.pauses} 次（期間停止計時）`)}</small>` : ''}${dots}
           ${S.endedEarly ? `<small class="rc-early">${PT(`Stopped after ${qs.length} question${qs.length === 1 ? '' : 's'}`, `做了 ${qs.length} 題後停止`)}</small>` : ''}
           ${willMoment ? '' : `<div class="un3-say rc-say"><span class="un3-b" aria-hidden="true">${buddySVG(pct >= 70 ? 'happy' : 'think', 42)}</span><div class="un3-bub"><b>${esc(head)}</b><span>${esc(sub)}</span></div></div>`}
           ${cells.length > 1 ? `<div class="un3-stats rc-stats">${cells.map(([v, l]) => `<div><b>${v}</b><small>${l}</small></div>`).join('')}</div>` : cells.length ? `<small class="rc-marks">${PT(`${got} of ${total} mark${total === 1 ? '' : 's'}${nPart ? ` · ${nPart} partly right` : ''}`, `${total} 分中得 ${got} 分`)}</small>` : ''}${starsOn() && S.starNote ? `<p class="starnote">${starSVG(16)} ${esc(S.starNote)}</p>` : ''}</div></section>`;
@@ -15976,6 +15980,7 @@ function startTimer() {
   stopTimer();
   if (!S || !S.deadline || S.review) return;
   const tick = () => {
+    if (!S || S.pausedAt) return; // paused: the clock stands still (22 Dec 2026)
     const el = document.getElementById('timer');
     const left = Math.max(0, S.deadline - Date.now());
     if (el) { const m = Math.floor(left / 60000), s = Math.floor(left / 1000) % 60; el.textContent = `${m}:${String(s).padStart(2, '0')}`; el.classList.toggle('low', left < 120000); }
@@ -16302,3 +16307,44 @@ if (window.matchMedia && window.matchMedia('(hover: hover)').matches) {
   document.addEventListener('mouseout', (e) => { const t = e.target.closest && e.target.closest(KW_SEL); if (t) clearTimeout(kwHover); });
 }
 window.addEventListener('scroll', () => kwClose(), { passive: true });
+
+/* ---------- Pause (22 Dec 2026, Philip) ----------
+   A pause button beside ✕ in practice sets, chapter tests and mock exams. Paused: Carry on, or Finish later (saved for
+   7 days, with a Carry on card on Today). A mock exam's timer stops while paused, and keeps the time that was left. */
+const pauseKey = () => `prepbuddy.paused:${(typeof KID !== 'undefined' && KID && KID.id) || 'x'}`;
+const PZ_DAYS = 7;
+function pausedSaved() { try { const r = JSON.parse(localStorage.getItem(pauseKey()) || 'null', (k, v) => (v && v.__set ? new Set(v.__set) : v && v.__map ? new Map(v.__map) : v)); if (!r || !r.S || Date.now() - r.at > PZ_DAYS * DAY) return null; return r; } catch (e) { return null; } }
+function pausedCard() {
+  const r = pausedSaved(); if (!r || inSession()) return '';
+  const C = (en, zh) => (LANG === 'zh' ? zh : en), n = r.S.target || r.S.qs.length, at = Math.min(n, (r.S.i || 0) + 1);
+  const left = r.left ? Math.ceil(r.left / 60000) : 0;
+  return `<div class="td-pz"><span class="pz-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><rect x="6.5" y="5" width="3.6" height="14" rx="1.3" fill="#26337A"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.3" fill="#26337A"/></svg></span>
+    <span class="pz-t"><small>${C('Paused', '已暫停')}</small><b data-raw>${esc(r.S.title || C('Your set', '你的練習'))}</b><span>${C(`Question ${at} of ${n}`, `第 ${at} 題（共 ${n} 題）`)}${left ? C(` · ${left} min left on the timer`, ` · 計時尚餘 ${left} 分鐘`) : ''}</span></span>
+    <span class="pz-b"><button class="pz-go" id="pzGo">${C('Carry on', '繼續')}</button><button class="pz-x" id="pzDrop" aria-label="${C('Drop this set', '放棄這一組')}">✕</button></span></div>`;
+}
+function pauseSet() {
+  if (!S || !inSession()) return;
+  const C = (en, zh) => (LANG === 'zh' ? zh : en), at = Date.now(), n = S.target || S.qs.length;
+  const timed = !!(S.deadline && !S.review), left0 = timed ? Math.max(0, S.deadline - at) : 0;
+  S.pauses = (S.pauses || 0) + 1; S.pausedAt = at; // shown on a timed paper's result, so a parent can see it
+  const box = document.createElement('div'); box.className = 'pz-sheet'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
+  box.innerHTML = `<div class="pz-box"><span class="pz-big" aria-hidden="true"><svg viewBox="0 0 24 24" width="38" height="38"><rect x="6.5" y="5" width="3.6" height="14" rx="1.3" fill="#fff"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.3" fill="#fff"/></svg></span>
+    <h2>${C('Paused', '已暫停')}</h2><p data-raw>${esc(S.title || '')}</p>
+    <div class="pz-facts"><span><b>${C(`Question ${Math.min(n, S.i + 1)}`, `第 ${Math.min(n, S.i + 1)} 題`)}</b>${C(`of ${n}`, `共 ${n} 題`)}</span>${timed ? `<span><b>${Math.ceil(left0 / 60000)} min</b>${C('left · timer stopped', '尚餘 · 計時已停')}</span>` : ''}</div>
+    <button class="pz-go" data-go>${C('Carry on', '繼續')}</button><button class="pz-later" data-later>${C('Finish later', '稍後再做')}</button>
+    <small>${C(`Finish later keeps your place for ${PZ_DAYS} days. It waits on Today.`, `「稍後再做」會保留進度 ${PZ_DAYS} 日，在「今日」可以繼續。`)}</small></div>`;
+  document.body.appendChild(box);
+  box.querySelector('[data-go]').onclick = () => { if (timed) S.deadline = Date.now() + left0; delete S.pausedAt; box.remove(); };
+  box.querySelector('[data-later]').onclick = () => {
+    try { localStorage.setItem(pauseKey(), JSON.stringify({ at: Date.now(), left: left0, S: { ...S, waiting: false, generating: false, error: null, pending: 0 } }, (k, v) => (v instanceof Set ? { __set: [...v] } : v instanceof Map ? { __map: [...v] } : v))); } catch (e) {}
+    try { localStorage.removeItem(resumeKey()); } catch (e) {}
+    box.remove(); S = null; go({ name: 'home' }); toast(C('Saved. Carry on from Today.', '已儲存，可在「今日」繼續。'));
+  };
+}
+function resumePaused() {
+  const r = pausedSaved(); try { localStorage.removeItem(pauseKey()); } catch (e) {}
+  if (!r) return go({ name: 'home' });
+  S = r.S; S.times = S.times || []; delete S.pausedAt; if (r.left) S.deadline = Date.now() + r.left;
+  if (S.target && S.qs.length < S.target) topUp(S);
+  renderQuestion();
+}
