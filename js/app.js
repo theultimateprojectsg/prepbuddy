@@ -7769,11 +7769,21 @@ function renderStars(parent = false) {
     </section>
 ${s.redeemed.length ? `<section class="stack g10"><h2 class="st-h">${ST('Rewards you got', '已換領的獎勵')}</h2><div class="st-hist">${s.redeemed.slice().reverse().slice(0, 8).map((x) => `<div><span>${stickerArt(x.icon || '🎁', 26)}</span><span>${esc(x.name)}</span><small>${fmt(x.t)} · ${x.cost} ${mi('star', 12)}</small></div>`).join('')}</div></section>` : ''}`}
     <template id="st-earn-t">    <section class="stack g10"><h2 class="st-h">${ST('How to earn stars', '怎樣賺星星')}</h2>
-      <div class="st-earn">${[
-        ['📘', ST(`Finish a practice set with ${STAR_PASS}% or more`, `完成一組練習並得 ${STAR_PASS}% 或以上`), 1], ['🛠️', ST(`Fix your mistakes with ${STAR_PASS}% or more`, `改正錯題並得 ${STAR_PASS}% 或以上`), 1], ['🎓', ST(`Finish a chapter test with ${STAR_PASS}% or more`, `完成章節測驗並得 ${STAR_PASS}% 或以上`), 2], ['🏆', ST(`Finish a mock exam with ${STAR_PASS}% or more`, `完成模擬考試並得 ${STAR_PASS}% 或以上`), 3],
-        ['🔁', ST('Do your reviews or a quick check', '完成溫習或快速檢查'), 1], ['⭐', ST('Reach your weekly goal', '達成每週目標'), 5], ['✍️', ST('Get writing marked (80+ words)', '寫作批改（80 字以上）'), '2–3'], ['🎤', ST('Speak for 30 seconds or more', '說話 30 秒或以上'), 2], ['📝', ST('Dictation with 70% or more right', '默書答對 70% 或以上'), 1]]
-        .map(([i, t, n]) => `<div><span>${emi(i)}</span><span>${t}</span><b>${n} ${mi('star', 16)}</b></div>`).join('')}</div>
-      <p class="hint">${ST('Badges and goals give extra stars. Rushing through answers earns no stars.', '徽章和目標另有獎勵。亂答一通不會賺到星星。')}</p>
+      <div class="st-earn">${(() => { // 22 Dec 2026: every way to earn, grouped, with drawn icons (the old list showed 9 of 18)
+        const tile = (k) => (k === 'fire' ? `<span class="atile" style="width:44px;height:44px;border-radius:13px;background:#FDE3DC;display:grid;place-items:center">${stickerArt('🔥', 30)}</span>` : actionTile(k, 44));
+        const row = ([k, t, n]) => `<div class="re3-r"><span>${tile(k)}</span><span class="re3-t"><b>${t}</b></span><b class="se-n">${n} ${mi('star', 15)}</b></div>`;
+        const grp = (h, sub, rows) => `<div class="re3-g"><h2 class="ysh"><b>${h}</b>${sub ? `<small>${sub}</small>` : ''}</h2>${rows.map(row).join('')}</div>`;
+        return grp(ST('Practice', '練習'), ST(`${STAR_PASS}% or more, no rushing`, `${STAR_PASS}% 或以上，不要亂答`), [
+          ['practise', ST('Finish a practice set', '完成一組練習'), 1], ['mistakes', ST('Fix your mistakes', '改正錯題'), 1], ['review', ST('Do your reviews or a quick check', '完成溫習或快速檢查'), 1],
+          ['test', ST('Finish a chapter test', '完成章節測驗'), 2], ['mock', ST('Finish a mock exam', '完成模擬考試'), 3], ['learn', ST('Finish a lesson (first time)', '第一次完成課堂'), 1]])
+        + grp(ST('Language', '語文'), '', [
+          ['dictation', ST('Dictation, 70% or more right (+1 if perfect)', '默書答對 70% 或以上（全對再加 1）'), '1–2'], ['writing', ST('Get writing marked (80+ words, more for a redraft)', '寫作批改（80 字以上，改寫有更多）'), '2–3'],
+          ['listening', ST('Listening, half or more right (all right: 2)', '聆聽答對一半或以上（全對 2）'), '1–2'], ['speaking', ST('Speak for 30 seconds or more (once a day)', '說話 30 秒或以上（每日一次）'), 2]])
+        + grp(ST('Bonus stars', '額外星星'), '', [
+          ['target', ST('Finish everything on Today', '完成今天所有任務'), 5], ['up', ST('Extra practice after that (up to 3 a day)', '之後再練習（每日最多 3 次）'), 2],
+          ['tick', ST('Reach your weekly goal', '達成每週目標'), 5], ['fire', ST('Streaks: 3, 7, 14, 30 days and more', '連續練習：3、7、14、30 日或更多'), '5–250'], ['stars', ST('Badges (once each)', '徽章（每個一次）'), '5–20']]);
+      })()}</div>
+      <p class="hint">${ST('Rushing through answers earns no stars.', '亂答一通不會賺到星星。')}</p>
     </section>
 </template>
   </main>`;
