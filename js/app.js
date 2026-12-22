@@ -2327,14 +2327,14 @@ function buddyPanelHTML() {
   const msgs = local.coach || [], Q = (en, zh) => (LANG === 'zh' ? zh : en), face = (n, m = 'happy') => `<span class="bp2-face" aria-hidden="true">${buddySVG(m, n)}</span>`;
   const head = `<div class="bp2-band">${face(30)}<b>${Q('Ask Buddy', '問 Buddy')}</b>${msgs.length && !coach.busy && !voiceOn('coach') ? `<button class="bp2-clr" id="coachClear" aria-label="${Q('Start again', '重新開始')}" title="${Q('Start again', '重新開始')}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.3h4.3"/></svg></button>` : ''}</div>`;
   if (voiceOn('coach')) return head + voicePanelHTML() + (coach.error ? `<p class="hint" style="margin:0 16px;color:var(--miss-dark)">${esc(coach.error)}</p>` : '');
-  let hi = Q(`Hi${local.name ? ` ${esc(local.name)}` : ''}! 👋`, `${local.name ? esc(local.name) : ''}你好！👋`);
+  let hi = Q(`Hi${local.name ? ` ${esc(local.name)}` : ''}!`, `${local.name ? esc(local.name) : ''}你好！`);
   try { const t = upcomingTests()[0]; if (t) { const n = testLeft(t); hi += ' ' + Q(`Your <b>${esc(t.name)}</b> is ${n === 0 ? 'today' : n === 1 ? 'tomorrow' : `in ${n} days`}.`, `你的<b>${esc(t.name)}</b>${n === 0 ? '就在今天' : n === 1 ? '在明天' : `還有 ${n} 天`}。`); } } catch (e) {}
   hi += '<br>' + Q('What shall we do?', '我們做甚麼好？');
   const tile = (attr, ic, bg, t, sub) => `<button class="bp2-tile" ${attr} data-show="${t}"><i style="background:${bg}">${ic}</i><b>${t}</b><small>${sub}</small></button>`;
-  const tiles = `<div class="bp2-tiles">${hwOn() ? tile('data-hwchip', '📷', '#E4F0FB', Q('Homework help', '功課求助'), Q('Snap a question', '影低題目')) : ''}
-    ${tile(`data-coach="${Q('What should I do next?', '我下一步應該做甚麼？')}"`, '🎯', '#FFF1CF', Q('What’s next?', '下一步？'), Q('I’ll pick for you', '我幫你揀'))}
-    ${tile(`data-coach="${Q('Explain a chapter to me simply. Ask me which chapter first.', '用簡單的方法解釋一章給我聽。先問我是哪一章。')}"`, '💡', '#E9F6EE', Q('Explain it', '解釋給我聽'), Q('Any chapter, simply', '任何一章，簡單講'))}
-    ${tile('data-bpquiz', '❓', '#FBE9EF', Q('Quiz me', '考考我'), Q('5 quick questions', '5 條快問快答'))}</div>`;
+  const tiles = `<div class="bp2-tiles">${hwOn() ? tile('data-hwchip', mi('camera', 22), '#E4F0FB', Q('Homework help', '功課求助'), Q('Snap a question', '影低題目')) : ''}
+    ${tile(`data-coach="${Q('What should I do next?', '我下一步應該做甚麼？')}"`, mi('target', 22), '#FFF1CF', Q('What’s next?', '下一步？'), Q('I’ll pick for you', '我幫你揀'))}
+    ${tile(`data-coach="${Q('Explain a chapter to me simply. Ask me which chapter first.', '用簡單的方法解釋一章給我聽。先問我是哪一章。')}"`, mi('brain', 22), '#E9F6EE', Q('Explain it', '解釋給我聽'), Q('Any chapter, simply', '任何一章，簡單講'))}
+    ${tile('data-bpquiz', mi('paper', 22), '#FBE9EF', Q('Quiz me', '考考我'), Q('5 quick questions', '5 條快問快答'))}</div>`;
   const body = !msgs.length && !coach.busy
     ? `<div class="bp2-hero">${face(62)}<div class="bp2-say">${hi}</div></div>${tiles}${coach.error ? `<p class="hint" style="margin:8px 16px 0;color:var(--miss-dark)">${esc(coach.error)}</p>` : ''}`
     : `<div class="bp2-chat" id="coachMsgs">
@@ -12212,9 +12212,9 @@ async function renderWorksheets() {
   for (const c of local.worksheets || []) { const ws = await store.get('ws:' + c, null); if (ws && books.some((b) => b.id === ws.bookId)) list.push(ws); }
   const when = (t) => new Date(t).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' });
   $app.innerHTML = `
-  <div class="topbar"><button class="backbtn" id="back">${ICON.back}<span>${LANG === 'zh' ? '返回' : 'Back'}</span></button><span style="font-weight:600;font-size:16px">Printed worksheets</span></div>
-  <main class="stack g14" style="flex:1;padding:4px 20px 24px">
-    <p class="muted" style="margin:0;font-size:14px;line-height:1.5">Pick the worksheet you did. Check the code at the bottom of the page. Enter what you wrote on paper, and PrepBuddy marks it.</p>
+  <div class="topbar"><button class="backbtn" id="back">${ICON.back}<span>${LANG === 'zh' ? '返回' : 'Back'}</span></button></div>
+  <main class="pad stack g14" style="flex:1">
+    ${pageBanner({ ic: 'a:test', eb: LANG === 'zh' ? '列印 · 批改' : 'Print · mark', t: LANG === 'zh' ? '紙本工作紙' : 'Paper worksheets', sub: LANG === 'zh' ? '揀你做過的工作紙，輸入紙上的答案，PrepBuddy 幫你批改。' : 'Pick the worksheet you did, enter what you wrote on paper, and PrepBuddy marks it.' })}
     ${list.length ? `<div class="card stack">${list.map((ws) => { const b = books.find((x) => x.id === ws.bookId); return `<div class="row wsrow"><div class="top"><span><b style="font-weight:600">${ws.code}</b> <span class="muted" style="font-size:14px">· ${when(ws.at)}</span><br><span class="muted" style="font-size:14px"><span data-raw>${esc((b.subject ? subj(b.subject) : b.title))}</span> · ${ws.A.length + ws.B.length} questions${ws.score ? ` · Marked: ${ws.score}` : ''}</span></span></div>
       <div style="display:flex;gap:14px;margin-top:8px"><button class="btn-sm" data-ws="${ws.code}">${ws.score ? 'Mark again' : 'Enter answers'}</button><button class="btn-sm quiet" data-reprint="${ws.code}">Print again</button></div></div>`; }).join('')}</div>`
       : '<div class="card" style="padding:18px 16px"><p style="margin:0;line-height:1.5;color:var(--text-2)">No printed worksheets yet. Open a textbook, choose Mock exam, then Print as a worksheet.</p></div>'}
@@ -14461,10 +14461,10 @@ const sessKind = (s) => (s.reading ? PT('Reading', '閱讀') : s.test ? PT('Chap
 // a set that isn't plain practice gets a small icon beside "Question N"; tapping it says what kind of set this is (3 Dec 2026)
 const setKindInfo = () => {
   if (!S || isExam() || S.test || S.reading) return null;
-  if (S.mode === 'mistakes' || S.mode === 'drill' || S.mode === 'retry') return ['🔧', PT('Fixing mistakes', '改正錯題'), PT('These are questions you got wrong before. Get them right now and they stop pulling your chapter down.', '這些是你之前答錯的題目。現在答對，就不會再拖低這一章。')];
-  if (S.mode === 'spaced') return ['🗓️', PT('Review', '溫習'), PT('Questions from earlier, brought back just before you’d forget them.', '之前做過的題目，在快忘記前再溫一次。')];
-  if (S.check) return ['🔁', PT('“Still there?” check', '「還記得嗎？」檢查'), PT('A quick check that you still remember this chapter.', '快速檢查你是否還記得這一章。')];
-  if (S.diff === 'hard' || S.diff === 'apply' || S.diff === 'analyse') return ['💪', PT('Harder questions', '較深題目'), PT('Tougher questions. They grow your % faster.', '較難的題目，百分比升得更快。')];
+  if (S.mode === 'mistakes' || S.mode === 'drill' || S.mode === 'retry') return [mi('wrench', 18), PT('Fixing mistakes', '改正錯題'), PT('These are questions you got wrong before. Get them right now and they stop pulling your chapter down.', '這些是你之前答錯的題目。現在答對，就不會再拖低這一章。')];
+  if (S.mode === 'spaced') return [mi('calendar', 18), PT('Review', '溫習'), PT('Questions from earlier, brought back just before you’d forget them.', '之前做過的題目，在快忘記前再溫一次。')];
+  if (S.check) return [mi('check', 18), PT('“Still there?” check', '「還記得嗎？」檢查'), PT('A quick check that you still remember this chapter.', '快速檢查你是否還記得這一章。')];
+  if (S.diff === 'hard' || S.diff === 'apply' || S.diff === 'analyse') return [mi('fire', 18), PT('Harder questions', '較深題目'), PT('Tougher questions. They grow your % faster.', '較難的題目，百分比升得更快。')];
   return null;
 };
 const sessWhere = (s) => { const us = s.units || (s.book && s.qs ? s.book.units.filter((u) => s.qs.some((q) => qUnit(q.id)[1] === u.id)) : []);
@@ -14497,7 +14497,7 @@ function renderQuestion() {
   </main>
   ${body.footer}${/class="sheet/.test(body.footer) ? '' : qSide(q)}`;
   qCardHead(q);
-  { const ki = document.getElementById('qkindic'), kk = setKindInfo(); if (ki && kk) ki.onclick = () => { document.querySelectorAll('.cheer-bub').forEach((x) => x.remove()); cheerBubble([`${kk[0]} ${kk[1]}`, kk[2]], false, 5000); }; }
+  { const ki = document.getElementById('qkindic'), kk = setKindInfo(); if (ki && kk) ki.onclick = () => { document.querySelectorAll('.cheer-bub').forEach((x) => x.remove()); cheerBubble([kk[1], kk[2]], false, 5000); }; }
   // Phones: the subject and chapter become a strip across the top of the question card
   { const c = $app.querySelector('main.qpaper .qcard'), k = $app.querySelector('main.qpaper > .qkind'); if (c && k) { k.classList.add('qstrip'); c.prepend(k); } }
   fitKind();
