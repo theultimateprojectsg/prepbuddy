@@ -6460,7 +6460,7 @@ function profileScreen({ first } = {}) {
     // 8 Dec 2026: first run guesses the country from the phone's time zone (or the .sg address) instead of always Hong Kong,
     // and keeps what's been filled in (setupDraft) so a refresh doesn't wipe it.
     if (!L.country && first) { let tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
-      L.country = /Singapore/.test(tz) || /\.sg$/.test(location.hostname) ? 'sg' : /Hong_Kong|Macau/.test(tz) ? 'hk' : /Paris/.test(tz) ? 'fr' : /Tokyo/.test(tz) ? 'jp' : 'intl'; }
+      L.country = /Singapore/.test(tz) || /\.sg$/.test(location.hostname) ? 'sg' : 'hk'; } // 22 Dec 2026: Hong Kong and Singapore only for now
     const draft = first && local.setupDraft && Date.now() - local.setupDraft.at < 7 * DAY ? local.setupDraft : null;
     if (draft) Object.assign(L, draft.L || {});
     // First run sets everything up front: the child's name, the details below, and stars on or off.
@@ -6494,7 +6494,7 @@ function profileScreen({ first } = {}) {
           <input id="pname" class="input" autocomplete="given-name" maxlength="30" placeholder="${C(`e.g. ${EXN[countryOf(L)][0]}`, `例如：${EXN[countryOf(L)][1]}`)}" value="${esc(nameV)}">
           <span class="hint" style="margin:0;text-align:left">${C('Buddy uses it to greet them. A first name or nickname is enough.', 'Buddy 會用來打招呼。名字或小名都可以。')}</span></section>` : ''}
         <section class="stack g10" data-st="1"><b>${C('Where do they go to school?', '孩子在哪裏上學？')}</b>
-          <div class="prof-country">${Object.entries(COUNTRIES).map(([k, x]) => `<button class="fchip ${countryOf(L) === k ? 'on' : ''}" data-country="${k}" aria-pressed="${countryOf(L) === k}"><span class="cc-b cc-${k}" aria-hidden="true">${{ hk: 'HK', sg: 'SG', fr: 'FR', jp: 'JP' }[k] || ''}</span>${C(x.en, x.zh)}</button>`).join('')}</div>
+          <div class="prof-country">${Object.entries(COUNTRIES).filter(([k]) => k === 'hk' || k === 'sg' || countryOf(L) === k).map(([k, x]) => `<button class="fchip ${countryOf(L) === k ? 'on' : ''}" data-country="${k}" aria-pressed="${countryOf(L) === k}"><span class="cc-b cc-${k}" aria-hidden="true">${{ hk: 'HK', sg: 'SG', fr: 'FR', jp: 'JP' }[k] || ''}</span>${C(x.en, x.zh)}</button>`).join('')}</div>
           <span class="hint" style="margin:0;text-align:left">${C('Buddy then uses that country’s grade names, test style and marking.', 'Buddy 會用該地的年級名稱、考試模式和評分方法。')}</span></section>
         <section class="stack g10" data-st="1"><b>${C('Which grade are they in?', '孩子讀幾年級？')}</b>
           ${COUNTRIES[countryOf(L)].rows.map(([en, zh, gs]) => `<div class="prof-grades${countryOf(L) === 'hk' ? '' : ' wide'}"><span class="muted">${C(en, zh)}</span>${gs.split(' ').map((g) => `<button class="fchip ${L.grade === g ? 'on' : ''}" data-g="${g}" aria-pressed="${L.grade === g}">${COUNTRIES[countryOf(L)].chip(g)}</button>`).join('')}</div>`).join('')}</section>
