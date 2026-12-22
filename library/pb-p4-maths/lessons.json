@@ -286,7 +286,7 @@
       "3 R 5",
       "3 R 15"
      ],
-     "answer": 1,
+     "answer": 0,
      "why": "15 × 2 = 30, and 40 − 30 = 10 ... check: 15 × 2 = 30 leaves 10, so the answer is 2 R 10, which is option A."
     },
     "again2": "Think of it like **sharing 50 biscuits into bags of 12**.\n- Fill **4 bags**: 4 × 12 = 48 biscuits.\n- **Leftover** = 50 − 48 = 2 biscuits, the **remainder**.\n- Remember: the remainder must be **smaller than 12**, or you could fill another bag."

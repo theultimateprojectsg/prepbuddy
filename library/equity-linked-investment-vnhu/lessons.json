@@ -495,7 +495,7 @@
       "HKD 400",
       "HKD 2,000"
      ],
-     "answer": 1,
+     "answer": 0,
      "why": "HKD 20,000 × 5% = HKD 1,000 is the full coupon, and 40 of 80 days is half, giving HKD 500. Check: HKD 1,000 × 40 ÷ 80 = HKD 500, so the answer is HKD 500 (option A)."
     },
     "again": "Break it into three small steps:\n- **Full coupon** = nominal × coupon rate.\n- **Share of days** = accrued days ÷ total days.\n- **Multiply** the full coupon by the share.",

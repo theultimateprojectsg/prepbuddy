@@ -14289,7 +14289,8 @@ function skipLater() {
 }
 function viewBarHTML() {
   if (!S || !S.view) return '';
-  return `<div class="viewbar"><span>👀 ${PT(`Looking back at question ${S.i + 1}`, `正在看第 ${S.i + 1} 題`)}</span><button type="button" class="vb-go" data-viewend>${PT(`Back to question ${S.view.from + 1}`, `回到第 ${S.view.from + 1} 題`)} ›</button></div>`;
+  // 22 Dec 2026 (Philip): one way back (the big button at the bottom), so the top bar only says where you are
+  return `<div class="viewbar"><span>${PT(`Looking back at question <b>${S.i + 1}</b> of ${S.target || S.qs.length}`, `正在看第 <b>${S.i + 1}</b> 題（共 ${S.target || S.qs.length} 題）`)}</span></div>`;
 }
 const answeredAt = (k) => { const q = S.qs[k]; if (!q) return false; const a = S.answers[k];
   if (choiceType(q)) return !!a;
@@ -14985,8 +14986,7 @@ function tutorHTML(q) {
     ${c.error ? `<p class="hint" style="margin:0;color:var(--miss-dark)">${esc(c.error)}</p>` : ''}
     ${voiceNoticeHTML('tutor')}
     ${c.busy ? '' : `<div class="tchips">${chips.filter(([k]) => !c.msgs.some((m) => m.chip === k)).map(([k, l]) => `<button class="tchip" data-chip="${k}">${l}</button>`).join('')}</div>`}
-    ${c.busy || c.typeOpen ? '' : `<button class="bt-other" id="tOther">✏️ ${PT('Ask Buddy something else', '問 Buddy 其他問題')}</button>`}
-    <form class="tform ${c.typeOpen ? '' : 'bt-hide'}" id="tform"><input id="tq" class="tinput" placeholder="${!before && wrongAnswer(q) ? 'Which part is confusing you?' : 'Type your question…'}" autocomplete="off" ${c.busy ? 'disabled' : ''}><button class="tsend" aria-label="Send" ${c.busy ? 'disabled' : ''}>${ICON.send}</button></form>`}
+    <form class="tform" id="tform"><input id="tq" class="tinput" placeholder="${!before && wrongAnswer(q) ? 'Which part is confusing you?' : 'Type your question…'}" autocomplete="off" ${c.busy ? 'disabled' : ''}><button class="tsend" aria-label="Send" ${c.busy ? 'disabled' : ''}>${ICON.send}</button></form>`}
   </div>`;
 }
 function studentAnswerText(q) {
