@@ -5401,6 +5401,7 @@ ${nxt}
       if (!B.best) return `<div class="sm6-bk">${head}<small class="sm6-next">${Z('Everything that can move today has moved. 🎉', '今天能進步的都完成了 🎉')}</small></div>`;
       const KN = { learn: ['📖', Z('Lesson', '課堂')], practise: ['✏️', Z('Practice', '練習')], test: ['📝', Z('Chapter test', '章節測驗')], mistakes: ['🔧', Z('Fix mistakes', '改正錯題')], mixed: ['🏆', Z('Mock exam', '模擬考試')], check: ['⚡', Z('Quick check', '快速檢查')], review: ['🔁', Z('Review', '溫習')] }[B.best.step.kind] || ['✏️', Z('Practice', '練習')]; if (B.best.step.extra && B.best.step.kind === 'practise') KN[1] = Z('Extra practice', '額外練習');
       let mins = 12, ms = 1; try { const x = task({ b, c: B.best.c, st: B.best.step }); mins = jobMin(x); ms = maxStars(x); } catch (e) {}
+      NX_CACHE[`${b.id}|${B.best.c.unit.id}|${B.best.step.kind}`] = { mins, ms }; // Books shows the same minutes and stars
       // 15 Dec 2026 (Alicia): one white card; Up next with the chapter and its chips, a small Go on the right
       // 16 Dec 2026 (Alicia): the next step is one soft row you can tap anywhere
       return `<div class="sm6-bk sm17">${head}<button class="sm17-nx" data-smclose="${esc(b.id)}" aria-label="${Z('Continue learning', '繼續學習')}"><span class="sm17-ni" aria-hidden="true">${actionTile(STEPART[B.best.step.kind] || 'practise', 44)}</span><span class="sm17-nt"><small>${KN[1]} · ${mins} min${ms ? ` · ${mi('star')} ${ms}` : ''}</small><b data-raw>${esc(shortTitle(B.best.c.unit.title, true))}</b></span><span class="sm17-ar" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button></div>`; }));
@@ -5786,7 +5787,8 @@ async function renderBooks() {
   for (const b of books) {
     const { n } = await bookSummary(b); const bm = await bookMastery(b), sc = bm.pct;
     const st = sc < 100 ? (masterySteps(bm) || [])[0] : null; // 4 Dec: the cover says what's next
-    items.push({ b, n, sc, t: lastT[b.id] || 0, nextFull: st ? trStep(st.text) : '', next: st ? trStep(st.text).split(' · ')[0].replace(/^(Practise more|Harder questions|Fix \d+ mistakes?) (of|in|on) .+$/i, '$1').replace(/: a first practice set$/i, '').replace(/：第一組練習$/, '') : '' });
+    const B = await bookCloser(b).catch(() => null);
+    items.push({ B, b, n, sc, t: lastT[b.id] || 0, nextFull: st ? trStep(st.text) : '', next: st ? trStep(st.text).split(' · ')[0].replace(/^(Practise more|Harder questions|Fix \d+ mistakes?) (of|in|on) .+$/i, '$1').replace(/: a first practice set$/i, '').replace(/：第一組練習$/, '') : '' });
   }
   items.sort((x, y) => (y.t - x.t) || subjectOf(x.b).localeCompare(subjectOf(y.b)) || x.b.title.localeCompare(y.b.title));
   const recentId = items.length > 1 && items[0].t ? items[0].b.id : '';
@@ -5837,7 +5839,7 @@ async function renderBooks() {
       <span class="bkc-h"><span class="bkc-ic" aria-hidden="true">${coverIcon(b, 28, null)}</span><span class="bkc-nm"><b data-raw>${esc(sbjN(b))}${b.level ? ` <i>${esc(b.level)}</i>` : ''}</b></span>${b.id === recentId ? `<span class="bkc-tag">${W('Last used', '最近使用')}</span>` : ''}</span><span class="bkc-in">
       <small class="bkc-bt" data-raw>${esc(coverTitle(b))}</small>
       <span class="bkc-pr"><i class="bkc-bar"><b style="width:${started ? Math.max(3, sc) : 0}%;background:${ragColour(sc)}"></b></i><span><b>${started ? `${sc}%` : W('New', '新')}</b> · ${chN(b.units.length)}</span></span>
-      ${nx ? `<span class="bkc-nx" role="button" data-next="${esc(b.id)}"><span><small>${W('Next', '下一步')}</small><span data-raw>${esc(nx)}</span></span><em aria-hidden="true">›</em></span>` : ''}
+      ${it.B && it.B.best ? nextStepBtn(b, it.B) : nx ? `<span class="bkc-nx" role="button" data-next="${esc(b.id)}"><span><small>${W('Next', '下一步')}</small><span data-raw>${esc(nx)}</span></span><em aria-hidden="true">›</em></span>` : ''}
       </span></button>`; };
   const addRow = `<button class="bkc-add" id="addcover"><span class="bkc-plus" aria-hidden="true">${addBookIc(30)}</span><span><b>${W('Add a textbook', '加入課本')}</b><small>${W('Scan or type the ISBN', '掃描或輸入 ISBN')}</small></span></button>`;
   const q = document.getElementById('q');
@@ -5849,7 +5851,7 @@ async function renderBooks() {
     shelf.innerHTML = !items.length ? addRow : hits.length
       ? `<div class="bkc-list">${hits.map(card2).join('')}${!words.length ? addRow : ''}</div>`
       : `<div class="card" style="padding:18px 16px"><p style="margin:0;line-height:1.5">None of your textbooks match.</p><p class="muted" style="margin:8px 0 0;font-size:14px;line-height:1.5">Try another word, or tap Add a textbook to search the library.</p></div>`;
-    shelf.querySelectorAll('[data-book]').forEach((b) => (b.onclick = (e) => { const nx = e.target.closest('[data-next]'); if (nx) return runScopeNext({ b: nx.dataset.next, ids: null }); go({ name: 'book', bookId: b.dataset.book }); }));
+    shelf.querySelectorAll('[data-book]').forEach((b) => (b.onclick = async (e) => { const sm = e.target.closest('[data-smclose]'); if (sm) { const bk = (await getBooks()).find((x) => x.id === sm.dataset.smclose); const B = bk && await bookCloser(bk); if (B && B.best) { track('closer'); boostSession(bk, B.best.c, B.best.step, false, null, { b: bk.id, ids: null }); } return; } const nx = e.target.closest('[data-next]'); if (nx) return runScopeNext({ b: nx.dataset.next, ids: null }); go({ name: 'book', bookId: b.dataset.book }); }));
     { const ac = document.getElementById('addcover'); if (ac) ac.onclick = () => addBookPop(); const ba = document.getElementById('bnAdd'); if (ba) ba.onclick = () => addBookPop(); }
   };
   const bindChips = () => document.querySelectorAll('#chips [data-subj]').forEach((c) => (c.onclick = () => {
@@ -16322,6 +16324,20 @@ if (DEV) window.__pbPreview = async (bid, uid, kind) => { const b = (await getBo
 
 // 18 Dec 2026 (Philip): Buddy on a progress bar cheers more as it fills — thinking, then smiling, happy, delighted,
 // twinkling from 90%, and a little party at 100%, where he stands right at the end of the bar.
+// 23 Dec 2026 (Philip: "I like how the button looks on Today"): the next-step button from Today's My subjects, for the
+// Books cards too: the step's icon, its kind · minutes · stars, the chapter, and the yellow arrow.
+const NX_CACHE = {};
+function nextStepBtn(b, B) {
+  const ZZ = (en, zh) => (LANG === 'zh' ? zh : en);
+  if (!B || !B.best) return '';
+  const KN = { learn: ZZ('Lesson', '課堂'), practise: ZZ('Practice', '練習'), test: ZZ('Chapter test', '章節測驗'), mistakes: ZZ('Fix mistakes', '改正錯題'), mixed: ZZ('Mock exam', '模擬考試'), check: ZZ('Quick check', '快速檢查'), review: ZZ('Review', '溫習') };
+  const ART = { learn: 'learn', practise: 'practise', test: 'test', mistakes: 'mistakes', mixed: 'mock', check: 'sprint', review: 'review' };
+  // minutes and stars as Today worked them out; before Today has been opened, a typical figure for the kind of step
+  const FB = { learn: [12, 1], practise: [13, 1], test: [40, 2], mistakes: [5, 1], mixed: [60, 3], check: [5, 1], review: [5, 1] };
+  const c0 = NX_CACHE[`${b.id}|${B.best.c.unit.id}|${B.best.step.kind}`], f0 = FB[B.best.step.kind] || FB.practise;
+  const mins = c0 ? c0.mins : f0[0], ms = c0 ? c0.ms : starsOn() ? f0[1] : 0;
+  return `<span class="sm17-nx bk-nx2" role="button" tabindex="0" data-smclose="${esc(b.id)}" aria-label="${ZZ('Continue learning', '繼續學習')}"><span class="sm17-ni" aria-hidden="true">${actionTile(ART[B.best.step.kind] || 'practise', 44)}</span><span class="sm17-nt"><small>${KN[B.best.step.kind] || KN.practise} · ${mins} min${ms ? ` · ${mi('star')} ${ms}` : ''}</small><b data-raw>${esc(shortTitle(B.best.c.unit.title, true))}</b></span><span class="sm17-ar" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>`;
+}
 function barBud(pct) {
   const p = Math.max(0, Math.min(100, Math.round(Number(pct) || 0)));
   const t = p >= 100 ? 5 : p >= 90 ? 4 : p >= 75 ? 3 : p >= 50 ? 2 : p >= 25 ? 1 : 0;
