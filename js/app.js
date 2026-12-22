@@ -5560,10 +5560,10 @@ async function scGo(k) {
 function scEditSheet() {
   const Z = (en, zh) => (LANG === 'zh' ? zh : en), G = [Z('Learn', '學習'), Z('Practise', '練習'), Z('Test yourself', '自我測驗'), Z('Language skills', '語文技能'), Z('Homework', '功課')];
   let pick = (local.shortcuts && local.shortcuts.length ? local.shortcuts : SC_DEFAULT()).filter((k) => SC_CAT[k]).slice(0, 6);
-  const box = document.createElement('div'); box.className = 'sc-sheet'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
-  const draw = () => { box.innerHTML = `<div class="sc-box"><div class="sc-hd"><h3>${Z('Pick your shortcuts', '選擇你的捷徑')}</h3><button class="mo-x" data-scx aria-label="${Z('Close', '關閉')}">✕</button></div><p>${Z(`Choose up to 6 (${pick.length} picked). Tap again to remove. They show in the order you pick.`, `最多選 6 個（已選 ${pick.length} 個）。再按一下可移除，會按你選的次序顯示。`)}</p>
+  const box = document.createElement('div'); box.className = 'cdlg-wrap stw-wrap'; // 22 Dec 2026 (Philip): the app's usual pop-up
+  const draw = () => { box.innerHTML = `<div class="cdlg un3 clsp2 sc2box" role="dialog" aria-modal="true" aria-labelledby="scT"><div class="un3-strip"><b id="scT">${Z('Pick your shortcuts', '選擇你的捷徑')}</b><button class="un-x cs2-x clsp-x" data-scx aria-label="${Z('Close', '關閉')}">✕</button></div><div class="un3-body clsp-b sc-box"><p>${Z(`Choose up to 6 (${pick.length} picked). Tap again to remove. They show in the order you pick.`, `最多選 6 個（已選 ${pick.length} 個）。再按一下可移除，會按你選的次序顯示。`)}</p>
     ${G.map((g, gi) => `<h4>${g}</h4><div class="sc-l">${Object.entries(SC_CAT).filter(([, x]) => x[3] === gi).map(([k, x]) => { const n = pick.indexOf(k) + 1; return `<button class="sc-o${n ? ' on' : ''}" data-sco="${k}" aria-pressed="${n ? 'true' : 'false'}">${n ? `<em>${n}</em>` : ''}${actionTile(x[0], 40)}<span>${Z(x[1], x[2])}</span></button>`; }).join('')}</div>`).join('')}
-    <button class="sc-done" data-scd ${pick.length ? '' : 'disabled'}>${Z('Done', '完成')}</button></div>`;
+    <button class="btn sc-done2" data-scd ${pick.length ? '' : 'disabled'}>${Z('Done', '完成')}</button></div></div>`;
     box.querySelectorAll('[data-sco]').forEach((b) => (b.onclick = () => { const k = b.dataset.sco, i = pick.indexOf(k); if (i >= 0) pick.splice(i, 1); else if (pick.length < 6) pick.push(k); else { toast(Z('Up to 6. Remove one first.', '最多 6 個，請先移除一個。')); return; } draw(); }));
     box.querySelector('[data-scx]').onclick = () => box.remove();
     box.querySelector('[data-scd]').onclick = () => { local.shortcuts = pick.slice(); saveLocal(); box.remove(); go({ name: 'home' }); }; };
@@ -16344,12 +16344,12 @@ function pauseSet() {
   const C = (en, zh) => (LANG === 'zh' ? zh : en), at = Date.now(), n = S.target || S.qs.length;
   const timed = !!(S.deadline && !S.review), left0 = timed ? Math.max(0, S.deadline - at) : 0;
   S.pauses = (S.pauses || 0) + 1; S.pausedAt = at; // shown on a timed paper's result, so a parent can see it
-  const box = document.createElement('div'); box.className = 'pz-sheet'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
-  box.innerHTML = `<div class="pz-box"><span class="pz-big" aria-hidden="true"><svg viewBox="0 0 24 24" width="38" height="38"><rect x="6.5" y="5" width="3.6" height="14" rx="1.3" fill="#fff"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.3" fill="#fff"/></svg></span>
-    <h2>${C('Paused', '已暫停')}</h2><p data-raw>${esc(S.title || '')}</p>
+  const box = document.createElement('div'); box.className = 'cdlg-wrap stw-wrap'; // the app's usual pop-up (22 Dec 2026)
+  box.innerHTML = `<div class="cdlg un3 clsp2 pz2" role="dialog" aria-modal="true" aria-labelledby="pzT"><div class="un3-strip"><span class="pz2-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><rect x="6.5" y="5" width="3.6" height="14" rx="1.3" fill="#fff"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.3" fill="#fff"/></svg></span><b id="pzT">${C('Paused', '已暫停')}</b></div>
+    <div class="un3-body clsp-b pz2-b"><div class="un3-say"><span class="un3-b" aria-hidden="true">${buddySVG('happy', 44)}</span><div class="un3-bub"><b>${C('Take a break!', '休息一下！')}</b><span data-raw>${esc(S.title || '')}</span></div></div>
     <div class="pz-facts"><span><b>${C(`Question ${Math.min(n, S.i + 1)}`, `第 ${Math.min(n, S.i + 1)} 題`)}</b>${C(`of ${n}`, `共 ${n} 題`)}</span>${timed ? `<span><b>${Math.ceil(left0 / 60000)} min</b>${C('left · timer stopped', '尚餘 · 計時已停')}</span>` : ''}</div>
-    <button class="pz-go" data-go>${C('Carry on', '繼續')}</button><button class="pz-later" data-later>${C('Finish later', '稍後再做')}</button>
-    <small>${C(`Finish later keeps your place for ${PZ_DAYS} days. It waits on Today.`, `「稍後再做」會保留進度 ${PZ_DAYS} 日，在「今日」可以繼續。`)}</small></div>`;
+    <button class="btn" data-go>${C('Carry on', '繼續')}</button><button class="btn ghost" data-later>${C('Finish later', '稍後再做')}</button>
+    <small class="pz2-n">${C(`Finish later keeps your place for ${PZ_DAYS} days. It waits on Today.`, `「稍後再做」會保留進度 ${PZ_DAYS} 日，在「今日」可以繼續。`)}</small></div></div>`;
   document.body.appendChild(box);
   box.querySelector('[data-go]').onclick = () => { if (timed) S.deadline = Date.now() + left0; delete S.pausedAt; box.remove(); };
   box.querySelector('[data-later]').onclick = () => {
