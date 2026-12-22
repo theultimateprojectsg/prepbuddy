@@ -1324,7 +1324,7 @@ async function stepPreview(book, c, step, testId = null) {
         <p class="un3-mnote" ${local.quickMcq ? '' : 'hidden'}>${PT('Great for a quick review. Written questions are needed to reach Strong.', '適合快速溫習。要達到「掌握」需要做文字題。')}</p>` : ''}
       </div><div class="un3-foot">
         <button class="btn" id="unGo">${step.kind === 'learn' ? PT('Start the lesson', '開始上課') : PT('Start', '開始')} →</button>
-        ${step.kind === 'learn' && !(local.learned || {})[`${book.id}:${c.unit.id}`] && !(local.lessonSkip || {})[`${book.id}:${c.unit.id}`] /* 15 Dec 2026 (Alicia): skipped once and then a weak set: no second skip */ ? `<button class="btn ghost un3-skip" id="unSkip">${PT('Skip: I understood it in class', '略過：上課時已明白')}</button>` : ''}
+        ${step.kind === 'learn' && !(local.learned || {})[`${book.id}:${c.unit.id}`] && !(local.lessonSkip || {})[`${book.id}:${c.unit.id}`] /* 15 Dec 2026 (Alicia): skipped once and then a weak set: no second skip */ ? `<button class="btn ghost un3-skip" id="unSkip">${PT('Skip to practice', '略過課堂，直接練習')}</button>` : ''}
       </div></div>`;
     // 16 Dec 2026 (Alicia): where this step sits on the chapter's path (the finish card's path)
     chapterPathHTML(book, c.unit.id, true, step.kind === 'mistakes' ? (step.n || n || 1) : 0).then((h) => { const el = box.querySelector('.un3-path'); if (el) el.innerHTML = h; }).catch(() => {});
@@ -1335,7 +1335,7 @@ async function stepPreview(book, c, step, testId = null) {
     const done = (v) => { box.remove(); resolve(v); };
     box.querySelector('#unGo').onclick = () => done(true); box.querySelector('#unNo').onclick = () => done(false);
     // 11 Dec 2026 (Philip): no separate lesson start page: Skip lives here. Practice comes next; the lesson comes back if a set goes under 70%
-    { const sk = box.querySelector('#unSkip'); if (sk) sk.onclick = () => { local.lessonSkip = local.lessonSkip || {}; local.lessonSkip[`${book.id}:${c.unit.id}`] = Date.now(); saveLocal(); done(false); go({ ...view }); }; }
+    { const sk = box.querySelector('#unSkip'); if (sk) sk.onclick = () => { local.lessonSkip = local.lessonSkip || {}; local.lessonSkip[`${book.id}:${c.unit.id}`] = Date.now(); saveLocal(); done('skip'); }; } // 22 Dec 2026 (Philip): 'Skip to practice' starts the practice set straight away
     box.querySelectorAll('[data-umode]').forEach((b) => (b.onclick = () => { local.quickMcq = b.dataset.umode === 'q'; saveLocal(); box.querySelectorAll('[data-umode]').forEach((x) => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-checked', String(on)); }); const nt = box.querySelector('.un3-mnote'); if (nt) nt.hidden = !local.quickMcq; }));
     box.onclick = (e) => { if (e.target === box) done(false); };
     setTimeout(() => { const g = box.querySelector('#unGo'); if (g) g.focus(); }, 50);
@@ -1379,8 +1379,8 @@ async function boostSession(book, c0 = null, step0 = null, plan = false, testId 
   const c = c0 ? m.chapters.find((x) => x.unit.id === c0.unit.id) || c0 : weakestChapter(m);
   if (!plan) boostAt = Date.now();
   if (!c) return toast(PT('Every chapter is at 100%. Keep up your reviews!', '每一章都到 100% 了，記得繼續溫習！'));
-  const step = step0 || masterySteps({ ...m, chapters: [c] })[0] || { kind: 'practise' };
-  if (!noPreview && step.kind !== 'test' && step.kind !== 'mixed' && !(await stepPreview(book, c, step, testId))) return;
+  let step = step0 || masterySteps({ ...m, chapters: [c] })[0] || { kind: 'practise' };
+  if (!noPreview && step.kind !== 'test' && step.kind !== 'mixed') { const pv = await stepPreview(book, c, step, testId); if (!pv) return; if (pv === 'skip') step = { kind: 'practise' }; }
   lessonScope = step.kind === 'learn' && scope ? { ...scope } : null; // 16 Dec 2026: Lesson done's Next keeps where the lesson was started from
   if (step.kind === 'learn') return go({ name: 'learn', bookId: book.id, unitId: c.unit.id }); // 11 Dec 2026: the lesson the step names, not a practice set
   if (!plan) boostAt = Date.now(); boostTest = testId ? { id: testId, at: Date.now() } : null; boostScope = scope ? { ...scope, at: Date.now() } : null; // timed from Start, not from the tap that opened 'Up next'
@@ -3631,7 +3631,7 @@ async function renderLearn(bookId, unitId, done) {
         <div class="un3-say ln2-say"><span class="un3-b" aria-hidden="true">${buddySVG('happy', 44)}</span><div class="un3-bub">${L.intro ? `<div class="ln2-x">${tutorMd(L.intro)}</div>` : `<span>${T('Let’s go over the key ideas together.', '一起看看重點。')}</span>`}</div></div>
         <div class="un3-stats ln2-stats"><div><b>${n}</b><small>${T('short steps', '小步驟')}</small></div><div><b>${nChk}</b><small>${T('quick checks', '小測')}</small></div><div><b>~${Math.max(5, n * 2)}</b><small>${T('minutes', '分鐘')}</small></div></div>
         <button class="btn primary ln2-go" id="go1">${T('Start the lesson', '開始上課')} →</button>
-        ${(local.learned || {})[lsKey] || (local.lessonSkip || {})[lsKey] ? '' : `<button class="btn ghost ln2-skip" id="lskip">${T('Skip: I understood it in class', '略過：上課時已明白')}</button>`}</div></section>`;
+        ${(local.learned || {})[lsKey] || (local.lessonSkip || {})[lsKey] ? '' : `<button class="btn ghost ln2-skip" id="lskip">${T('Skip to practice', '略過課堂，直接練習')}</button>`}</div></section>`;
     } else if (R.k >= n) {
       body = `<section class="ln2-card ln2-end"><div class="ln2-strip">${pill}<b>${T('Lesson done', '完成課堂')}</b></div>
         <div class="ln2-in"><div class="un3-say ln2-say"><span class="un3-b" aria-hidden="true">${buddySVG('done', 48)}</span><div class="un3-bub"><b>${T('Nice work!', '做得好！')}</b><span>${L.summary.length ? T(`Here are the ${L.summary.length} things to remember.`, `以下 ${L.summary.length} 點要記住。`) : T('You finished the lesson.', '你完成了這一課。')}</span></div></div>
@@ -3675,7 +3675,7 @@ async function renderLearn(bookId, unitId, done) {
     on('askb', () => { const c = document.getElementById('lnchat'); if (c && !desk()) c.scrollIntoView({ block: 'start', behavior: 'smooth' }); askBuddy(T('Help me with the quick check', '小測給我一點提示')); });
     on('devLn', () => { L.steps.forEach((st, i) => { if (st.check && R.picked[i] === undefined) { R.picked[i] = st.check.answer; R.right++; } }); R.k = n; finish(); draw(); });
     on('go1', () => startLessonSession(book, unit, L)); // 11 Dec 2026: the lesson runs on the practice question screen
-    on('lskip', () => { local.lessonSkip = local.lessonSkip || {}; local.lessonSkip[lsKey] = Date.now(); saveLocal(); go({ name: 'home' }); }); // 11 Dec 2026: practice comes next; the lesson comes back if a set goes under 70%
+    on('lskip', () => { local.lessonSkip = local.lessonSkip || {}; local.lessonSkip[lsKey] = Date.now(); saveLocal(); boostSession(book, { unit }, { kind: 'practise' }, false, null, null, true); }); // 11 Dec 2026: practice comes next; the lesson comes back if a set goes under 70%
     on('prev', () => { R.k--; draw(); });
     on('next', () => { R.k++; if (R.k >= n) finish(); draw(); });
     on('again', () => { navSet({ session: 1, v: view, d: navStack.length - 1 }, false); if (startLessonSession(book, unit, L) !== false) return; R.k = 0; R.picked = {}; R.right = 0; draw(); });
