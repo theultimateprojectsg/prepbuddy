@@ -9,7 +9,7 @@ import { initLang, setLang, watch, LANG, LOCALE, setTranslator } from './i18n.js
 import { startVoice, voiceSupported } from './voice.js';
 import { logoSVG, buddySVG, buddyFace, buddyFire } from './buddy.js';
 import { PRIVACY, PRIVACY_UPDATED } from './privacy.js';
-import { menuIcon, subjectIcon, subjectArt, subjectTint, headIcon, mi, subjectTile, subjectColour, actionIcon, actionTile, subjectName } from './icons.js';
+import { stickerArt, menuIcon, subjectIcon, subjectArt, subjectTint, headIcon, mi, subjectTile, subjectColour, actionIcon, actionTile, subjectName } from './icons.js';
 const MIE = { '✅': 'check', '📝': 'paper', '🔥': 'fire', '⭐': 'star', '🏆': 'trophy', '🎯': 'target' }; // 16 Dec 2026: emoji → drawn mini icon
 const emi = (ic, size = 20) => (MIE[ic] ? mi(MIE[ic], size) : ic); // 18 Dec 2026 (Philip): one star and one flame everywhere
 const subj = (s) => subjectName(s, LANG);
@@ -1071,7 +1071,7 @@ function statusInfo(cur, aim = '', keep = false) {
 // 15 Dec 2026 (Alicia): "Class is on: Unit 7 · Change" on My subjects and the book page; Buddy's one button follows it
 function classRow(book) { const cu = classUnit(book.id), u = cu && book.units.find((x) => x.id === cu);
   const lab = u ? shortTitle(u.title).replace(/\s*·.*$/, '') : '';
-  return `<button class="cls-row" data-clspick="${esc(book.id)}"><span aria-hidden="true">📍</span><span class="cls-t">${u ? PT(`Class is on: <b>${esc(lab)}</b>`, `班上進度：<b>${esc(lab)}</b>`) : PT('Which chapter is your class on?', '班上現在教哪一章？')}</span><span class="cls-c">${u ? PT('Change', '更改') : PT('Set', '設定')}</span></button>`; }
+  return `<button class="cls-row" data-clspick="${esc(book.id)}"><span aria-hidden="true">${stickerArt('pin', 20)}</span><span class="cls-t">${u ? PT(`Class is on: <b>${esc(lab)}</b>`, `班上進度：<b>${esc(lab)}</b>`) : PT('Which chapter is your class on?', '班上現在教哪一章？')}</span><span class="cls-c">${u ? PT('Change', '更改') : PT('Set', '設定')}</span></button>`; }
 async function classPick(bookId, after) {
   const book = (await getBooks()).find((b) => b.id === bookId); if (!book) return; const cu = classUnit(bookId);
   let pcts = {}; try { const m = await bookMastery(book); for (const c of m.chapters) pcts[c.unit.id] = c.pct || 0; } catch (e) {}
@@ -1877,7 +1877,7 @@ function coverColour(b) { return b.cc || subjectColour(b.subject, b.title); }
 const coverTitleOf = (b) => { const t = String(b.title || ''), m = t.match(/^\s*(maths?|mathematics|english(?: language)?|science|chinese|中文|數學|英文|常識)\s*[·:|-]\s*(.+)$/i); return m ? m[2] : t; };
 const COVER_COLS = ['#C0392B', '#D4582A', '#B7791F', '#2E8B57', '#1F8A8A', '#2F6FB5', '#5B4FC4', '#B83D7A', '#3B4252'];
 const COVER_STK = ['⭐', '🚀', '🦄', '🐱', '🐶', '🦖', '⚽', '🌈', '🎨', '🍩', '🔥', '🌸'];
-const coverIcon = (b, size, col) => (b.stk ? `<span class="c-stk" style="font-size:${Math.round(size * 0.95)}px" aria-hidden="true">${b.stk}</span>` : `<span class="sart">${subjectArt(b.subject, Math.round(size * 1.35))}</span>`); // 16 Dec 2026: the illustrated subject icon
+const coverIcon = (b, size, col) => (b.stk ? `<span class="c-stk" aria-hidden="true">${stickerArt(b.stk, Math.round(size * 1.35))}</span>` : `<span class="sart">${subjectArt(b.subject, Math.round(size * 1.35))}</span>`); // 16 Dec 2026: the illustrated subject icon
 async function bookSummary(b) {
   const qs = (await store.getMany(b.units.map((u) => `qs:${b.id}:${u.id}`), [])).flat().filter((q) => q && !blocked(q));
   return { n: qs.length, sc: scoreOf(qs) };
@@ -8490,9 +8490,10 @@ async function renderBook(bookId) {
   const nxT = hp >= 100 ? PT('You’ve mastered this book! Keep it sharp with a mock exam.', '你已掌握這本書！做模擬考試保持水準。') : hs[0] ? trStep(hs[0].text).replace(/\s*[（(][^)）]*[)）]\s*$/, '').replace(/[,，]\s*(the key ideas|一步一步).*$/i, '') : PT('Start with the first chapter.', '從第一章開始。');
   const goL = /^lesson|^課堂|^上課/i.test(nxT) ? PT('Start the lesson', '開始上課') : /mock|模擬/i.test(nxT) ? PT('Start the mock exam', '開始模擬考試') : /chapter test|章節測驗/i.test(nxT) ? PT('Start the chapter test', '開始章節測驗') : /mistake|錯題/i.test(nxT) ? PT('Fix my mistakes', '改正錯題') : /practi|練習/i.test(nxT) ? PT('Start practising', '開始練習') : PT('Let’s go', '開始');
   const started = answered > 0 || hp > 0 || (local.log || []).some((e) => String(e.q || '').startsWith(`${book.id}:`)); // same rule as the Books cards
-  const head = `<section class="bkh" style="--cc:${coverColour(book)}"><span class="bkh-sp" aria-hidden="true"></span><div class="bkh-in">
-      <div class="bkh-t"><span class="bkh-ic" style="background:${book.cc ? `color-mix(in srgb, ${book.cc} 18%, #fff)` : subjectTint(book.subject)}" aria-hidden="true">${coverIcon(book, 28, null)}</span><span class="bkh-nm"><b data-raw>${esc(sbjB)}${book.level ? ` <i>${esc(book.level)}</i>` : ''}</b><small data-raw>${esc(coverTitleOf(book))}</small></span>
-        <button class="bkh-deco" id="bkdeco" aria-label="${PT('Decorate the cover', '設計封面')}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.8-1.7H17a4 4 0 0 0 4-4c0-4.6-4-8.2-9-8.2z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="15" cy="7" r="1.2"/></svg><span>${PT('Decorate', '裝飾')}</span></button></div>
+  const head = `<section class="bkh bkh2" style="--cc:${coverColour(book)}">
+      <div class="bkh-t"><span class="bkh-ic" aria-hidden="true">${coverIcon(book, 28, null)}</span><span class="bkh-nm"><b data-raw>${esc(sbjB)}${book.level ? ` <i>${esc(book.level)}</i>` : ''}</b></span>
+        <button class="bkh-deco" id="bkdeco" aria-label="${PT('Decorate the cover', '設計封面')}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.8-1.7H17a4 4 0 0 0 4-4c0-4.6-4-8.2-9-8.2z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="15" cy="7" r="1.2"/></svg><span>${PT('Decorate', '裝飾')}</span></button></div><div class="bkh-in">
+      <small class="bkh-bt" data-raw>${esc(coverTitleOf(book))}</small>
       <div class="bkh-pr"><i class="bkh-bar"><b style="width:${started ? Math.max(3, hp) : 0}%;background:${ragColour(hp)}"></b></i><span><b>${started ? `${hp}%` : PT('New', '新')}</b> · ${PT(`${book.units.length} chapter${book.units.length === 1 ? '' : 's'}`, `${book.units.length} 章`)}</span></div>
       <div class="bk-dstats">${dStats}</div>
       <div class="bkh-nx"><span class="bkh-b" aria-hidden="true">${buddySVG('happy', 34)}</span><span><small>${hp >= 100 ? PT('All done', '全部完成') : PT('Buddy’s next step', 'Buddy 的下一步')}</small><span data-raw>${esc(nxT)}</span></span></div>
@@ -8583,13 +8584,16 @@ async function renderBook(bookId) {
       <small class="bkm-l bkm-l2">${PT('Colour', '顏色')}</small>
       <div class="bkm-cols" role="group" aria-label="${PT('Cover colour', '封面顏色')}"><button class="bkm-col def${book.cc ? '' : ' on'}" data-cc="" style="--cc:${subjectColour(book.subject, book.title)}" aria-label="${PT('Subject colour', '科目顏色')}"></button>${COVER_COLS.map((c) => `<button class="bkm-col${book.cc === c ? ' on' : ''}" data-cc="${c}" style="--cc:${c}" aria-label="${c}"></button>`).join('')}</div>
       <small class="bkm-l bkm-l2">${PT('Sticker', '貼紙')}</small>
-      <div class="bkm-stks" role="group" aria-label="${PT('Sticker', '貼紙')}"><button class="bkm-stk${book.stk ? '' : ' on'}" data-stk="" aria-label="${PT('Subject icon', '科目圖示')}">${subjectArt(book.subject, 26)}</button>${COVER_STK.map((k) => `<button class="bkm-stk${book.stk === k ? ' on' : ''}" data-stk="${k}">${k}</button>`).join('')}</div>
+      <div class="bkm-stks" role="group" aria-label="${PT('Sticker', '貼紙')}"><button class="bkm-stk${book.stk ? '' : ' on'}" data-stk="" aria-label="${PT('Subject icon', '科目圖示')}">${subjectArt(book.subject, 26)}</button>${COVER_STK.map((k) => `<button class="bkm-stk${book.stk === k ? ' on' : ''}" data-stk="${k}">${stickerArt(k, 34)}</button>`).join('')}</div>
       <button class="btn" id="dkok">${PT('Done', '完成')}</button></div>`;
     document.body.appendChild(w);
     const close = () => w.remove();
     w.onclick = (e) => { if (e.target === w) close(); }; w.querySelector('#dkx').onclick = close; w.querySelector('#dkok').onclick = close;
     const deco = async (k, v, sel, btn) => { if (v) book[k] = v; else delete book[k]; await saveBook(book);
-      w.querySelectorAll(sel).forEach((x) => x.classList.toggle('on', x === btn)); w.querySelector('#dkp').innerHTML = prev(); };
+      w.querySelectorAll(sel).forEach((x) => x.classList.toggle('on', x === btn)); w.querySelector('#dkp').innerHTML = prev();
+      // 22 Dec 2026: the page behind updates too (title strip, its sticker, the dot by the name)
+      document.querySelectorAll('.bkh2').forEach((h) => { h.style.setProperty('--cc', coverColour(book)); const ic = h.querySelector('.bkh-ic'); if (ic) ic.innerHTML = coverIcon(book, 28, null); });
+      document.querySelectorAll('.bk-dot').forEach((d) => (d.style.background = coverColour(book))); };
     w.querySelectorAll('.bkm-col').forEach((x) => (x.onclick = () => deco('cc', x.dataset.cc, '.bkm-col', x)));
     w.querySelectorAll('.bkm-stk').forEach((x) => (x.onclick = () => deco('stk', x.dataset.stk, '.bkm-stk', x)));
   };
