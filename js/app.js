@@ -14767,7 +14767,7 @@ function explHTML(q) {
   const ls = lines(t);
   // a first line that is just the sum being worked out ("36 × 27") is its title, not step 1
   const sum = ls.length > 2 && !/[=＝]/.test(ls[0]) && /\d\s*[×÷+−\-]\s*\d/.test(ls[0]) && ls[0].length < 40 ? ls.shift() : '';
-  return ls.length > 1 ? `${sum ? `<b class="expl-sum">${fracs(esc(sum))}</b>` : ''}<ol class="expl-steps">${ls.map((l) => `<li><span>${fracs(stepWhy(esc(l)))}</span></li>`).join('')}</ol>` : `<p class="expl">${esc(t)}</p>`;
+  return ls.length > 1 ? `${sum ? `<b class="expl-sum">${fracs(esc(sum))}</b>` : ''}<ol class="expl-steps">${ls.map((l) => `<li><span>${fracs(stepWhy(esc(l.replace(/^\s*\d{1,2}[.)]\s+/, ''))))}</span></li>`).join('')}</ol>` : `<p class="expl">${esc(t)}</p>`;
 }
 // 11 Dec 2026 (Philip): a wrong quick check in a lesson: Buddy teaches the step another way, then asks one more check
 const lessonWrong = (q) => S && S.mode === 'lesson' && !q.retry && S.answers[S.i] !== undefined && S.answers[S.i] !== q.correct_option;
