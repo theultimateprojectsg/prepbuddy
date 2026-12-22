@@ -13314,7 +13314,8 @@ async function schoolTestsHTML() {
       ${calTile(testDay(p.x), 'sm')}
       <span class="stx-t"><b data-raw>${esc(p.x.name)}</b><small>${leftText(p.left)} · <span data-raw>${esc(testScope(p))}</span></small></span>
       <span class="stx-r"><b>${p.ready == null ? '–' : p.ready + '%'}</b><small>${SCH('ready', '準備度')}</small></span></button></div>`).join('');
-  const pastHTML = past.map((x) => `<div class="card stx-past stx-done" data-raw><div class="stx-dh"><span class="stx-dic" aria-hidden="true">✅</span><span><b>${esc(x.name)}</b><small>${new Date(testDay(x)).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })} · ${SCH('done', '已完成')}</small></span></div><span>${SCH('How did it go? Add your score so Buddy can see how the practice matched up.', '考得怎樣？輸入分數，Buddy 就知道練習的效果。')}</span><button class="btn-sm primary stx-snap" data-snapscore="${esc(x.id)}">${SCH('Snap the marked paper', '拍下已批改的試卷')}</button><span class="stx-sc"><span class="muted" style="font-size:14px">${SCH('or type it:', '或輸入：')}</span><input class="input" type="number" min="0" max="100" inputmode="numeric" placeholder="%" data-score="${esc(x.id)}" aria-label="${SCH('Score in percent', '分數（百分比）')}"><button class="btn-sm" data-savescore="${esc(x.id)}">${SCH('Save', '儲存')}</button><button class="btn-sm quiet" data-skipscore="${esc(x.id)}">${SCH('Skip', '略過')}</button></span></div>`).join('');
+  // 22 Dec 2026 (Philip): tests just done are one tidy list, like upcoming tests; Add score opens the usual pop-up
+  const pastHTML = past.length ? `<div class="card stx-list hd2-l">${past.map((x) => `<div class="stx hd2"><span class="hd2-m">${calTile(testDay(x), 'sm')}<span class="stx-t"><b data-raw>${esc(x.name)}</b><small>${SCH('Test done', '考完了')}</small></span></span><button class="hd2-go" data-howgo="${esc(x.id)}">${SCH('Add score', '輸入分數')}</button></div>`).join('')}</div>` : '';
   return { steps, pastHTML, html: `<section class="stack g10" aria-label="${SCH('School tests', '學校測驗')}">
       <div class="sect-head"><h2>${SCH('School tests', '學校測驗')}</h2><button class="btn-sm" id="addTest">+ ${SCH('Add a test', '加入測驗')}${locked('sched') ? ' 🔒' : ''}</button></div>
       ${past.map((x) => `<div class="card stx-past" data-raw><span>${SCH(`How did <b>${esc(x.name)}</b> go?`, `「<b>${esc(x.name)}</b>」考得怎樣？`)}</span><button class="btn-sm primary stx-snap" data-snapscore="${esc(x.id)}">${SCH('Snap the marked paper', '拍下已批改的試卷')}</button><span class="stx-sc"><span class="muted" style="font-size:14px">${SCH('or type it:', '或輸入：')}</span><input class="input" type="number" min="0" max="100" inputmode="numeric" placeholder="%" data-score="${esc(x.id)}" aria-label="${SCH('Score in percent', '分數（百分比）')}"><button class="btn-sm" data-savescore="${esc(x.id)}">${SCH('Save', '儲存')}</button><button class="btn-sm quiet" data-skipscore="${esc(x.id)}">${SCH('Skip', '略過')}</button></span></div>`).join('')}
@@ -13328,9 +13329,26 @@ function bindSchoolTests() {
   const setScore = (id, v) => { local.sched = (local.sched || []).map((x) => (x.id === id ? { ...x, score: v } : x)); saveLocal(); renderHome(); };
   $app.querySelectorAll('[data-savescore]').forEach((b) => (b.onclick = () => { const i = $app.querySelector(`[data-score="${b.dataset.savescore}"]`); const v = Math.max(0, Math.min(100, Math.round(Number(i.value)))); if (i.value === '' || !Number.isFinite(v)) return i.focus(); setScore(b.dataset.savescore, v); toast(SCH('Saved. Well done for getting it done!', '已儲存。辛苦了！')); }));
   $app.querySelectorAll('[data-skipscore]').forEach((b) => (b.onclick = () => setScore(b.dataset.skipscore, null)));
+  // How did it go? pop-up (22 Dec 2026): snap the marked paper, or type the score, or skip this test
+  $app.querySelectorAll('[data-howgo]').forEach((b) => (b.onclick = () => {
+    const x = (local.sched || []).find((t) => t.id === b.dataset.howgo); if (!x) return;
+    const w = document.createElement('div'); w.className = 'cdlg-wrap stw-wrap';
+    w.innerHTML = `<div class="cdlg un3 clsp2 hd2p" role="dialog" aria-modal="true" aria-labelledby="hdT"><div class="un3-strip"><b id="hdT" data-raw>${SCH(`How did ${esc(x.name)} go?`, `「${esc(x.name)}」考得怎樣？`)}</b><button class="un-x cs2-x clsp-x" aria-label="${SCH('Close', '關閉')}">✕</button></div>
+      <div class="un3-body clsp-b hd2-b"><div class="un3-say"><span class="un3-b" aria-hidden="true">${buddySVG('happy', 44)}</span><div class="un3-bub"><b>${SCH('Well done for getting it done!', '辛苦了！')}</b><span>${SCH('Add the score so I can see how your practice matched up.', '輸入分數，我就知道練習的效果。')}</span></div></div>
+      <button class="btn hd2-snap" data-snapscore="${esc(x.id)}"><span aria-hidden="true">${mi('camera', 20)}</span>${SCH('Snap the marked paper', '拍下已批改的試卷')}</button>
+      <small class="clsp-h">${SCH('Or type the score', '或輸入分數')}</small>
+      <div class="hd2-row"><span class="hd2-in"><input class="input" type="number" min="0" max="100" inputmode="numeric" placeholder="85" data-score="${esc(x.id)}" aria-label="${SCH('Score in percent', '分數（百分比）')}"><em>%</em></span><button class="btn ghost" data-savescore="${esc(x.id)}">${SCH('Save', '儲存')}</button></div>
+      <button class="hd2-skip" data-skipscore="${esc(x.id)}">${SCH('No score for this one', '這次沒有分數')}</button></div></div>`;
+    document.body.appendChild(w); const close = () => w.remove(); w.onclick = (e) => { if (e.target === w) close(); }; w.querySelector('.clsp-x').onclick = close;
+    const sv = w.querySelector('[data-savescore]'), inp = w.querySelector('[data-score]');
+    sv.onclick = () => { const v = Math.max(0, Math.min(100, Math.round(Number(inp.value)))); if (inp.value === '' || !Number.isFinite(v)) return inp.focus(); close(); setScore(x.id, v); toast(SCH('Saved. Well done for getting it done!', '已儲存。辛苦了！')); };
+    inp.onkeydown = (e) => { if (e.key === 'Enter') sv.onclick(); };
+    w.querySelector('[data-skipscore]').onclick = () => { close(); setScore(x.id, null); };
+    w.querySelector('[data-snapscore]').onclick = () => { close(); snapFor(x.id); };
+  }));
   // Snap the marked paper: the marks form reads it (and any other papers), saves it to School results, and the score fills in here.
-  $app.querySelectorAll('[data-snapscore]').forEach((b) => (b.onclick = async () => {
-    const x = (local.sched || []).find((t) => t.id === b.dataset.snapscore); if (!x) return;
+  const snapFor = async (id) => {
+    const x = (local.sched || []).find((t) => t.id === id); if (!x) return;
     const M = await marksScreen(null, { snap: true });
     if (M) {
       const book = (await getBooks()).find((bk) => bk.id === x.b), sub = String((book && (book.subject + ' ' + book.title)) || '');
@@ -13339,7 +13357,8 @@ function bindSchoolTests() {
       local.sched = (local.sched || []).map((t) => (t.id === x.id ? { ...t, score: v } : t)); saveLocal();
     }
     go({ name: 'home' });
-  }));
+  };
+  $app.querySelectorAll('[data-snapscore]').forEach((b) => (b.onclick = () => snapFor(b.dataset.snapscore)));
 }
 
 
