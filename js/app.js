@@ -6108,7 +6108,7 @@ function renderSettings(sec) {
         const nm0 = (local.name || '').trim(), ini = nm0 ? esc(nm0[0].toUpperCase()) : '?';
         return `<button class="sg-kid" data-sec="child"><span class="sgav">${ini}</span><span class="sgt"><small>${PLT('Your child', '你的孩子')}</small><b data-raw>${esc(nm0 || PLT('Add a name', '加入名字'))}</b><span>${gradeNow() ? esc(gradeName(gradeNow())) : PLT('Set the grade', '設定年級')}</span></span><span class="sgc" aria-hidden="true">›</span></button>
         <div class="sgq">${row('parents', 'parent', PLT('For parents', '家長專區'), sub.parents)}${starsOn() ? row('stars', 'star', PLT('Star shop', '星星商店'), PLT(`${starState().bal} stars`, `${starState().bal} 粒星`)) : ''}${row('language', 'lang', PLT('Language', '語言'), sub.language)}</div>
-        <div class="sgg"><h2 class="ysh"><b>${PLT('More', '更多')}</b></h2>${starsOn() ? `<button class="sgr" id="sgRewards">${ico('star')}<span class="sgt"><b>${PLT('Rewards and stars', '獎勵及星星')}</b><span>${PLT('For parents: rewards, daily star limit, PIN', '家長專用：獎勵、每日星星上限、密碼')}</span></span><span class="sgc" aria-hidden="true">›</span></button>` : ''}${row('backup', 'backup', BK('Backup', '備份'), sub.backup, !local.backupAt)}${hasHelp ? row('help', 'help', PLT('Help and feedback', '說明及意見'), sub.help) : ''}${row('about', 'about', PLT('Why PrepBuddy?', '為甚麼選擇 PrepBuddy？'), PLT('Compared with a tutor or learning centre', '與補習老師或補習社比較'))}${row('privacy', 'privacy', PLT('Privacy and data', '私隱及資料'), sub.privacy)}${DEV ? row('usage', 'usage', 'AI usage', 'Cost on this device') : ''}</div>`; })()}
+        <div class="sgg"><h2 class="ysh"><b>${PLT('More', '更多')}</b></h2>${starsOn() ? `<button class="sgr" id="sgRewards">${ico('star')}<span class="sgt"><b>${PLT('Rewards and stars', '獎勵及星星')}</b><span>${PLT('For parents: rewards and PIN', '家長專用：獎勵及密碼')}</span></span><span class="sgc" aria-hidden="true">›</span></button>` : ''}${row('backup', 'backup', BK('Backup', '備份'), sub.backup, !local.backupAt)}${hasHelp ? row('help', 'help', PLT('Help and feedback', '說明及意見'), sub.help) : ''}${row('about', 'about', PLT('Why PrepBuddy?', '為甚麼選擇 PrepBuddy？'), PLT('Compared with a tutor or learning centre', '與補習老師或補習社比較'))}${row('privacy', 'privacy', PLT('Privacy and data', '私隱及資料'), sub.privacy)}${DEV ? row('usage', 'usage', 'AI usage', 'Cost on this device') : ''}</div>`; })()}
     </main>`;
     { const rw = document.getElementById('sgRewards'); if (rw) rw.onclick = async () => { if (!local.pin) { toast(PLT('Set a parent PIN first, in For parents.', '請先在家長專區設定密碼。')); return; } if (await askPin(PLT('Enter the parent PIN to change rewards.', '輸入家長密碼以修改獎勵。'))) rewardEditor(); }; } // 22 Dec 2026 (Philip): reward settings live in Settings, not the Star shop
     $app.querySelectorAll('[data-sec]').forEach((b) => (b.onclick = () => {
@@ -7156,8 +7156,7 @@ async function restoreFile(file) {
    one on the spot with a 4-digit PIN. Everything is kept on this device. */
 const ST = (en, zh) => (LANG === 'zh' ? zh : en);
 // Daily limit on everyday practice stars. Parents choose it (Star shop → For parents); the default is no limit.
-const CAP_OPTS = [0, 10, 20, 30, 45];
-const dayCap = () => { const c = local.starCap; return c > 0 ? c : Infinity; };
+const dayCap = () => Infinity; // 22 Dec 2026 (Philip): no daily star limit; set stars already need 70%+ and no rushing
 // About how many minutes of real practice earn one everyday star: this child's own rate once there is enough
 // history (last 30 days), otherwise a typical rate.
 const CAPPED_WHY = new Set(['set', 'score', 'fix', 'reviews', 'dictation', 'dictation-perfect', 'writing', 'speaking', 'listening', 'level check']);
@@ -7774,7 +7773,7 @@ ${s.redeemed.length ? `<section class="stack g10"><h2 class="st-h">${ST('Rewards
         ['📘', ST(`Finish a practice set with ${STAR_PASS}% or more`, `完成一組練習並得 ${STAR_PASS}% 或以上`), 1], ['🛠️', ST(`Fix your mistakes with ${STAR_PASS}% or more`, `改正錯題並得 ${STAR_PASS}% 或以上`), 1], ['🎓', ST(`Finish a chapter test with ${STAR_PASS}% or more`, `完成章節測驗並得 ${STAR_PASS}% 或以上`), 2], ['🏆', ST(`Finish a mock exam with ${STAR_PASS}% or more`, `完成模擬考試並得 ${STAR_PASS}% 或以上`), 3],
         ['🔁', ST('Do your reviews or a quick check', '完成溫習或快速檢查'), 1], ['⭐', ST('Reach your weekly goal', '達成每週目標'), 5], ['✍️', ST('Get writing marked (80+ words)', '寫作批改（80 字以上）'), '2–3'], ['🎤', ST('Speak for 30 seconds or more', '說話 30 秒或以上'), 2], ['📝', ST('Dictation with 70% or more right', '默書答對 70% 或以上'), 1]]
         .map(([i, t, n]) => `<div><span>${emi(i)}</span><span>${t}</span><b>${n} ${mi('star', 16)}</b></div>`).join('')}</div>
-      <p class="hint">${local.starCap > 0 ? ST(`Up to ${local.starCap} stars a day from practice. Badges and goals give extra. Rushing through answers earns no stars.`, `練習每日最多可賺 ${local.starCap} 粒星，徽章和目標另有獎勵。亂答一通不會賺到星星。`) : ST('Badges and goals give extra stars. Rushing through answers earns no stars.', '徽章和目標另有獎勵。亂答一通不會賺到星星。')}</p>
+      <p class="hint">${ST('Badges and goals give extra stars. Rushing through answers earns no stars.', '徽章和目標另有獎勵。亂答一通不會賺到星星。')}</p>
     </section>
 </template>
   </main>`;
@@ -7808,13 +7807,12 @@ function badgeShelf() {
 }
 // 22 Dec 2026 (Philip: the old editor was rows of cut-off boxes): Rewards and stars, laid out like Settings. Each reward
 // is a row (picture, name, price, about how long it takes); tapping opens one small pop-up to change it. Changes save
-// straight away. Daily star limit and PIN are their own rows.
+// straight away. The PIN is its own row.
 function rewardEditor() {
   const s = starState();
   const ICONS = ['📱', '🎮', '🍦', '🍕', '🎬', '🧸', '📚', '🏊', '🎨', '🛝', '🍰', '🎁'];
-  const perDay = () => (local.starCap ? Math.min(local.starCap, 10) : 9);
+  const perDay = () => 9;
   const howLong = (c) => { const d = c / perDay(); return d < 1.5 ? ST('about a day', '大約一日') : d < 11 ? ST(`about ${Math.round(d)} days`, `大約 ${Math.round(d)} 日`) : ST(`about ${Math.round(d / 7)} weeks`, `大約 ${Math.round(d / 7)} 星期`); };
-  const capName = (c) => (c ? ST(`${c} stars a day`, `每日 ${c} 粒`) : ST('No limit', '不設上限'));
   const refresh = () => { saveLocal(); if (document.querySelector('.st2-hero')) renderStars(); };
   const pop = (cls, title, ic, body) => { const w = document.createElement('div'); w.className = 'cdlg-wrap stw-wrap';
     w.innerHTML = `<div class="cdlg un3 clsp2 ${cls}" role="dialog" aria-modal="true"><div class="un3-strip">${ic}<b>${title}</b><button class="un-x cs2-x clsp-x" aria-label="${ST('Close', '關閉')}">✕</button></div><div class="un3-body clsp-b">${body}</div></div>`;
@@ -7828,13 +7826,10 @@ function rewardEditor() {
       ${s.rewards.map(rowR).join('')}
       <button class="re3-r" id="re3-add"><span class="re3-p re3-plus" aria-hidden="true">+</span><span class="re3-t"><b>${ST('Add a reward', '加入獎勵')}</b></span>${chev}</button>
       <button class="re3-r" id="re-ai"><span class="re3-p" aria-hidden="true">${buddySVG('happy', 30)}</span><span class="re3-t"><b>${ST('Ideas from Buddy', 'Buddy 的建議')}</b><span>${ST('Rewards to suit your child, at a fair price', '適合孩子的獎勵和合適的星星數目')}</span></span>${chev}</button></div>
-      <div class="re3-g"><h2 class="ysh"><b>${ST('Daily star limit', '每日星星上限')}</b></h2>
-      <button class="re3-r" id="re3-cap"><span class="re3-p" aria-hidden="true">${mi('star', 24)}</span><span class="re3-t"><b>${capName(local.starCap || 0)}</b><span>${ST('Stars from everyday practice stop here', '日常練習的星星到此為止')}</span></span>${chev}</button></div>
       <div class="re3-g"><h2 class="ysh"><b>${ST('Parent PIN', '家長密碼')}</b></h2>
       <button class="re3-r" id="re-pin"><span class="re3-p" aria-hidden="true">${mi('lock', 24)}</span><span class="re3-t"><b>${ST('Change PIN', '更改密碼')}</b></span>${chev}</button></div>`;
     box.querySelectorAll('[data-ed]').forEach((b) => (b.onclick = () => edit(s.rewards.find((r) => r.id === b.dataset.ed))));
     box.querySelector('#re3-add').onclick = () => edit(null);
-    box.querySelector('#re3-cap').onclick = capPop;
     box.querySelector('#re-pin').onclick = async () => { const old = local.pin; local.pin = ''; const ok = await askPin(ST('Choose a new 4-digit PIN.', '設定新的 4 位數密碼。')); if (!ok) local.pin = old; saveLocal(); };
     box.querySelector('#re-ai').onclick = ideas;
   };
@@ -7857,12 +7852,6 @@ function rewardEditor() {
       if (r) Object.assign(r, { icon: pic, name, cost }); else s.rewards.push({ id: uid(), icon: pic, name, cost });
       refresh(); render(); done(); };
     if (!r) setTimeout(() => e.querySelector('.re3-n').focus(), 50);
-  };
-  const capPop = () => { const mps = minsPerStar();
-    const [c, done] = pop('re3e', ST('Daily star limit', '每日星星上限'), mi('star', 22), `
-      <p class="hint" style="margin:0">${ST('Stars from everyday practice stop at the limit; practice still counts. Missions, tests, goals and badges always give stars.', '日常練習的星星到上限就停，但練習照樣計算。任務、測驗、目標和徽章一定有星星。')}</p>
-      <div class="re3-g">${CAP_OPTS.map((v) => `<button class="re3-r" data-cap="${v}"><span class="re3-t"><b>${capName(v)}</b><span>${v ? ST(`about ${fmtMins(v * mps.m)} of practice`, `大約 ${fmtMins(v * mps.m)} 練習`) : ST('Stars keep coming', '一直有星星')}</span></span>${(local.starCap || 0) === v ? `<span class="re3-tk">${mi('check', 18)}</span>` : ''}</button>`).join('')}</div>`);
-    c.querySelectorAll('[data-cap]').forEach((b) => (b.onclick = () => { local.starCap = +b.dataset.cap; refresh(); render(); done(); }));
   };
   // Ideas from Buddy: the parent says what their child likes (or nothing); tapping Add puts it straight in the list.
   const ideas = () => {
