@@ -7717,29 +7717,25 @@ function renderStars(parent = false) {
   const weekAgo = Date.now() - 7 * DAY;
   const thisWeek = s.log.filter((x) => x.t > weekAgo).reduce((a, x) => a + x.n, 0);
   const fmt = (t) => new Date(t).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' });
+  // 22 Dec 2026 (Philip): rewards as one list. Each row shows how close it is; Get it when there are enough, else Save for it.
   const rewardCard = (r) => {
-    const can = s.bal >= r.cost, pct = Math.min(100, Math.round(100 * s.bal / r.cost));
-    return `<div class="rw ${can ? 'can' : ''} ${s.saving === r.id ? 'saving' : ''}">
-      <span class="rw-ic" aria-hidden="true">${esc(r.icon)}</span>
-      <b class="rw-n">${esc(r.name)}</b>
-      <span class="rw-c">${starSVG(16)} ${r.cost}</span>
-      ${can ? `<button class="btn rw-go" data-get="${r.id}">${ST('Get it!', '換領！')}</button>`
-        : `<div class="pg-bar mid"><i style="width:${pct}%"></i></div><span class="rw-left">${ST(`${r.cost - s.bal} more`, `還差 ${r.cost - s.bal} 粒`)}</span>
-           <button class="btn-sm ${s.saving === r.id ? '' : 'quiet'}" data-save="${r.id}">${s.saving === r.id ? ST('Saving for this ✓', '正在儲 ✓') : ST('Save for this', '儲星換這個')}</button>`}
-    </div>`;
+    const can = s.bal >= r.cost, pct = Math.min(100, Math.round(100 * s.bal / r.cost)), sv = s.saving === r.id;
+    return `<div class="rw2 ${can ? 'can' : ''} ${sv ? 'saving' : ''}"><span class="rw2-ic" aria-hidden="true">${esc(r.icon)}</span>
+      <span class="rw2-t"><b>${esc(r.name)}</b><span class="rw2-c">${starSVG(14)} ${r.cost}${can ? `<em class="ok">${ST('You have enough!', '星星夠了！')}</em>` : `<em>${ST(`${r.cost - s.bal} to go`, `還差 ${r.cost - s.bal} 粒`)}</em>`}</span>${can ? '' : `<span class="rw2-bar"><i style="width:${pct}%"></i></span>`}</span>
+      ${can ? `<button class="rw2-get" data-get="${r.id}">${ST('Get it', '換領')}</button>` : `<button class="rw2-sv ${sv ? 'on' : ''}" data-save="${r.id}" aria-pressed="${sv}">${sv ? ST('Saving ✓', '正在儲 ✓') : ST('Save', '儲星')}</button>`}</div>`;
   };
   $app.innerHTML = `
   ${backTop({name:'progress'}, 'Back')}
   <main class="pad stack g18 starpage" data-view="stars" data-raw style="flex:1">
     ${pageBanner({ ic: 'h:gift', eb: ST('Your rewards', '你的獎勵'), t: ST('Star shop', '星星商店'), sub: ST('Swap your stars for rewards your parent set.', '用星星換取家長設定的獎勵。') })}
     ${!starsOn() ? `<div class="card" style="padding:16px;line-height:1.5">${ST('Stars are switched off. Turn them on in Settings.', '星星功能已關閉，可在設定中開啟。')}</div>` : ''}
-    <section class="st-hero">
-      <div class="st-bal">${starSVG(46)}<div><b>${s.bal}</b><span>${ST('stars to spend', '粒星星可以用')}</span></div></div>
-      <div class="st-meta"><span>${ST(`${thisWeek} earned this week`, `本週賺了 ${thisWeek} 粒`)}</span><span>${ST(`${s.total} earned in total`, `累計 ${s.total} 粒`)}</span></div>
-      ${saving ? `<div class="st-save"><span>${ST('Saving for', '正在儲')}: <b>${esc(saving.icon)} ${esc(saving.name)}</b></span><div class="pg-bar good"><i style="width:${Math.min(100, Math.round(100 * s.bal / saving.cost))}%"></i></div><small>${s.bal >= saving.cost ? ST('You have enough! Ask Mum or Dad.', '星星夠了！去問爸爸媽媽吧。') : ST(`${saving.cost - s.bal} more stars to go!`, `還差 ${saving.cost - s.bal} 粒星！`)}</small></div>` : ''}
+    <section class="st2-hero"><div class="st2-top">${starSVG(56)}<div class="st2-n"><b>${s.bal}</b><span>${ST('stars to spend', '粒星星可以用')}</span></div>
+        <div class="st2-chips"><span><b>+${thisWeek}</b>${ST('this week', '本週')}</span><span><b>${s.total}</b>${ST('in total', '累計')}</span></div></div>
+      ${saving ? `<div class="st2-goal"><span class="g-ic" aria-hidden="true">${esc(saving.icon)}</span><span class="g-t"><small>${ST('Saving for', '正在儲')}</small><b>${esc(saving.name)}</b><span class="rw2-bar g"><i style="width:${Math.min(100, Math.round(100 * s.bal / saving.cost))}%"></i></span></span><span class="g-n">${s.bal >= saving.cost ? ST('Ready!', '夠了！') : `<b>${saving.cost - s.bal}</b>${ST('to go', '粒')}`}</span></div>`
+        : `<div class="st2-goal none">${ST('Pick a reward below and tap <b>Save</b> to set a goal.', '在下面選一個獎勵，按<b>儲星</b>設定目標。')}</div>`}
     </section>
     <section class="stack g10"><h2 class="st-h">${ST('Rewards', '獎勵')}</h2>
-      <div class="rw-grid">${s.rewards.slice().sort((a, b) => a.cost - b.cost).map(rewardCard).join('') || `<p class="muted">${ST('No rewards yet. Ask a parent to add some.', '還沒有獎勵，請家長加入。')}</p>`}</div>
+      <div class="rw2-list">${s.rewards.slice().sort((a, b) => a.cost - b.cost).map(rewardCard).join('') || `<p class="muted">${ST('No rewards yet. Ask a parent to add some.', '還沒有獎勵，請家長加入。')}</p>`}</div>
     </section>
     <section class="stack g10"><h2 class="st-h">${ST('How to earn stars', '怎樣賺星星')}</h2>
       <div class="st-earn">${[
@@ -7750,7 +7746,7 @@ function renderStars(parent = false) {
     </section>
     <section class="stack g10"><h2 class="st-h">${ST('Badges', '徽章')}</h2>${badgeShelf()}</section>
     ${s.redeemed.length ? `<section class="stack g10"><h2 class="st-h">${ST('Rewards you got', '已換領的獎勵')}</h2><div class="st-hist">${s.redeemed.slice().reverse().slice(0, 8).map((x) => `<div><span>${esc(x.icon || '🎁')}</span><span>${esc(x.name)}</span><small>${fmt(x.t)} · ${x.cost} ★</small></div>`).join('')}</div></section>` : ''}
-    <button class="btn-sm quiet" id="st-parent" style="align-self:center">🔒 ${ST('For parents: change rewards', '家長專區：修改獎勵')}</button>
+    <button class="st2-par" id="st-parent"><span class="sgi" style="background:#E8ECFB"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="none" stroke="#3B55D9" stroke-width="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="#3B55D9" stroke-width="2"/></svg></span><span><b>${ST('For parents', '家長專區')}</b><small>${ST('Change rewards, star limit and PIN', '修改獎勵、星星上限及密碼')}</small></span><span class="sgc" aria-hidden="true">›</span></button>
   </main>`;
   $app.querySelectorAll('[data-save]').forEach((b) => (b.onclick = () => { s.saving = s.saving === b.dataset.save ? null : b.dataset.save; saveLocal(); renderStars(); }));
   $app.querySelectorAll('[data-get]').forEach((b) => (b.onclick = async () => {
