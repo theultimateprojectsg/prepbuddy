@@ -4269,7 +4269,7 @@ async function renderHome() {
     <section class="empty-start" aria-label="Add a textbook">
       <h2>${LANG === 'zh' ? '先加入你的課本' : 'Start with your textbook'}</h2>
       <p style="margin:0;line-height:1.55;color:var(--text-2)">${LANG === 'zh' ? '掃描課本封底的條碼，Buddy 會把每一章變成練習、筆記和測驗。' : 'Scan the barcode on the back cover. Buddy turns each chapter into practice, notes and tests.'}</p>
-      <button class="abp-scan es-add" id="esAdd"><span aria-hidden="true">${mi('camera', 22)}</span>${LANG === 'zh' ? '加入課本' : 'Add a textbook'}</button>
+      <button class="abp-scan es-add" id="esAdd"><span aria-hidden="true">${addBookIc(28)}</span>${LANG === 'zh' ? '加入課本' : 'Add a textbook'}</button>
     </section></main>${footerHTML()}`;
     bindHomeCommon();
     $app.querySelectorAll('[data-starter]').forEach((b) => (b.onclick = async () => { b.disabled = true; const cat = await getCatalog(); addFromLibrary(cat.find((x) => x.id === b.dataset.starter), b.querySelector('.st-go')); }));
@@ -5645,7 +5645,7 @@ async function renderChapters(mode) {
     ${books.length ? `<div class="pc-list">${(await Promise.all(books.map(async (b) => { let pct = 0; try { pct = (await bookMastery(b)).pct; } catch (e) {} return `<button class="pc-row big" data-bk="${esc(b.id)}">
       ${subjectTile(b.subject, 44, b.title)}<span class="pc-t"><b data-raw>${esc(b.subject ? subj(b.subject) : shortTitle(b.title))}</b><small data-raw>${esc(b.title)}${pct ? ` · ${pct}% ${Z('mastered', '已掌握')}` : ''}</small></span>
       <span class="pc-chev" aria-hidden="true">›</span></button>`; }))).join('')}</div>`
-    : `<button class="weekstrip" id="pcadd"><span class="wt"><b>${Z('Add a textbook', '加入課本')}</b><span>${Z('Then pick it here', '之後便可在這裏選擇')}</span></span><span aria-hidden="true" style="color:var(--accent);font-weight:700">›</span></button>`}
+    : `<section class="empty-start"><h2>${Z('No textbooks yet', '還沒有課本')}</h2><p style="margin:0;line-height:1.55;color:var(--text-2)">${Z('Add one and pick it here to practise.', '加入課本後，便可在這裏選擇練習。')}</p><button class="abp-scan es-add" id="pcadd"><span aria-hidden="true">${addBookIc(28)}</span>${Z('Add a textbook', '加入課本')}</button></section>`}
   </main>`;
   $app.querySelectorAll('[data-bk]').forEach((b) => (b.onclick = () => { local.pracBook = b.dataset.bk; saveLocal(); go({ name: 'book', bookId: b.dataset.bk, focus }); }));
   { const a = document.getElementById('pcadd'); if (a) a.onclick = () => addBookPop(); }
@@ -5772,7 +5772,7 @@ async function renderBooks() {
   const LIST = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor"/></svg>';
   $app.innerHTML = `
   <main class="pad stack g18" data-view="books" style="flex:1">
-    ${pageBanner({ ic: 'h:mastery', eb: W('Your library', '你的書架'), t: W('Books', '課本'), sub: books.length ? W(`${books.length} textbook${books.length === 1 ? '' : 's'} · ${books.reduce((a, b) => a + (b.units || []).length, 0)} chapters · tap one to see its chapters`, `${books.length} 本課本 · ${books.reduce((a, b) => a + (b.units || []).length, 0)} 章 · 按一下查看章節`) : W('All your textbooks in one place.', '你所有的課本都在這裏。'), right: `<button class="pbn-btn" id="bnAdd">＋ ${W('Add a textbook', '加入課本')}</button>` })}
+    ${pageBanner({ ic: 'h:mastery', eb: W('Your library', '你的書架'), t: W('Books', '課本'), sub: books.length ? W(`${books.length} textbook${books.length === 1 ? '' : 's'} · ${books.reduce((a, b) => a + (b.units || []).length, 0)} chapters · tap one to see its chapters`, `${books.length} 本課本 · ${books.reduce((a, b) => a + (b.units || []).length, 0)} 章 · 按一下查看章節`) : W('All your textbooks in one place.', '你所有的課本都在這裏。'), right: `<button class="pbn-btn" id="bnAdd"><span class="pbn-abi">${addBookIc(18)}</span>${W('Add a textbook', '加入課本')}</button>` })}
     ${books.length ? `${many ? `<div class="bk-tools"><form id="find" class="searchbox light" role="search"><span aria-hidden="true" style="color:var(--muted);display:flex">${ICON.search}</span>
       <input id="q" type="search" placeholder="Find in my textbooks" aria-label="Find in my textbooks" autocomplete="off"></form></div>` : ''}
     <div id="shelf" aria-live="polite"></div>`
@@ -5810,7 +5810,7 @@ async function renderBooks() {
       <span class="bkc-pr"><i class="bkc-bar"><b style="width:${started ? Math.max(3, sc) : 0}%;background:${ragColour(sc)}"></b></i><span><b>${started ? `${sc}%` : W('New', '新')}</b> · ${chN(b.units.length)}</span></span>
       ${nx ? `<span class="bkc-nx" role="button" data-next="${esc(b.id)}"><span><small>${W('Next', '下一步')}</small><span data-raw>${esc(nx)}</span></span><em aria-hidden="true">›</em></span>` : ''}
       </span></button>`; };
-  const addRow = `<button class="bkc-add" id="addcover"><span class="bkc-plus" aria-hidden="true">+</span><span><b>${W('Add a textbook', '加入課本')}</b><small>${W('Scan or type the ISBN', '掃描或輸入 ISBN')}</small></span></button>`;
+  const addRow = `<button class="bkc-add" id="addcover"><span class="bkc-plus" aria-hidden="true">${addBookIc(30)}</span><span><b>${W('Add a textbook', '加入課本')}</b><small>${W('Scan or type the ISBN', '掃描或輸入 ISBN')}</small></span></button>`;
   const q = document.getElementById('q');
   const draw = () => {
     const shelf = document.getElementById('shelf'); if (!shelf) return;
@@ -11446,7 +11446,7 @@ async function renderProgress(PO = {}) {
       const gsStep = (done, t, sub) => `<div class="gs-st${done ? ' on' : ''}"><i>${done ? '<svg width="14" height="14" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2l2.3 2.3 4.7-4.9" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>' : ''}</i><span><b>${t}</b>${sub ? `<em>${sub}</em>` : ''}</span></div>`;
       const gStart = !gL.length ? `<section class="pmx-hero gs"><span class="pmx-lb">${PT('Getting started', '開始使用')}</span><b class="pmx-h">${PT(`Welcome${nm ? `, ${nm}` : ''}!`, `${nm ? `${nm}，` : ''}歡迎！`)}</b><span class="pmx-s">${PT('Your progress shows up here after your first practice.', '完成第一次練習後，你的進度會在這裏顯示。')}</span>
         <div class="gs-list">${gsStep(!!fsB, PT('Add a textbook', '加入課本'), fsB ? '' : PT('Scan the barcode on the back cover', '掃描課本封底的條碼'))}${gsStep(false, PT('Do your first practice', '完成第一次練習'), PT('About 10 minutes', '大約 10 分鐘'))}${gsStep(fixedAny, PT('Fix your first mistake', '改正第一個錯題'), PT('Getting one wrong is how you learn', '答錯正是學習的開始'))}</div>
-        ${fsGo ? `<button class="abp-scan es-add gs-go2" data-pmch="${fsGo}"><span aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#26337A"/><path d="M10 8.2v7.6l6-3.8z" fill="#fff"/></svg></span>${PT('Start practising', '開始練習')}</button>` : `<button class="abp-scan es-add gs-go2" data-gsadd><span aria-hidden="true">${mi('camera', 22)}</span>${PT('Add a textbook', '加入課本')}</button>`}</section>` : '';
+        ${fsGo ? `<button class="abp-scan es-add gs-go2" data-pmch="${fsGo}"><span aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#26337A"/><path d="M10 8.2v7.6l6-3.8z" fill="#fff"/></svg></span>${PT('Start practising', '開始練習')}</button>` : `<button class="abp-scan es-add gs-go2" data-gsadd><span aria-hidden="true">${addBookIc(28)}</span>${PT('Add a textbook', '加入課本')}</button>`}</section>` : '';
       const gHero = `<section class="pmx-hero"><span class="pmx-lb">${PT('Last 7 days', '過去 7 日')}</span><b class="pmx-h">${head}</b><span class="pmx-s">${[sub1, bestSince].filter(Boolean).join(' · ')}</span>
         ${bxW ? `<span class="pmx-bx">${PT(`${BX.about ? 'About ' : ''}${bxW} week${bxW === 1 ? '' : 's'} to ${BX.name}`, `距離${BX.name}${BX.about ? '約' : ''} ${bxW} 星期`)}</span>` : ''}
         ${gW.length ? `<span class="pmx-ws">${DAYS.map((d) => `<span class="${d.m ? 'on' : ''}${d.i === 6 ? ' tod' : ''}"><i>${d.m ? '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2l2.3 2.3 4.7-4.9" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>' : ''}</i>${dLet(d.i)}</span>`).join('')}</span>
@@ -12872,6 +12872,8 @@ async function renderParent(v) {
 
 // 19 Dec 2026 (UAT): a parent taps a subject and gets the chapters in plain stages, not the child's book page
 // (which shows 0% bars and "Start the lesson"). Primary parents can open that subject's mistakes from here.
+// 22 Dec 2026 (Philip): one "Add a textbook" icon everywhere: a book with a green plus (adding works by scan, ISBN or search, so not a camera)
+const addBookIc = (z = 22) => `<svg width="${z}" height="${z}" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 4.6A1.6 1.6 0 0 1 6.1 3H16v14.6H6.1a1.6 1.6 0 0 0-1.6 1.6z" fill="#5B8DEF" stroke="#1E2A5A" stroke-width="1.5" stroke-linejoin="round"/><path d="M4.5 19.2a1.6 1.6 0 0 0 1.6 1.6H13" fill="none" stroke="#1E2A5A" stroke-width="1.5" stroke-linecap="round"/><path d="M8 7h5" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><circle cx="17.6" cy="17.4" r="5" fill="#2EAD6B" stroke="#1E2A5A" stroke-width="1.5"/><path d="M17.6 15v4.8M15.2 17.4H20" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/></svg>`;
 const pdStage = (c) => (!(c.done || (c.setsN || 0) > 0) ? '' : c.pct >= 100 ? 's4' : c.stuck || c.weak ? 's2' : c.pct >= 70 ? 's3' : 's1');
 async function renderParentSubj(bookId) {
   const PD = (en, zh) => (LANG === 'zh' ? zh : en), books = await getBooks(), b = books.find((x) => x.id === bookId);
