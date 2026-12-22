@@ -7711,8 +7711,17 @@ function askPin(purpose) {
   });
 }
 
+let starTab = 'rewards';
 function renderStars(parent = false) {
   const s = starState(), zh = LANG === 'zh';
+  // 22 Dec 2026 (Philip): a fridge-style star chart for this week (Mon to Sun), stars stamped on each day
+  const wk0 = (() => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.getTime(); })();
+  const dayN = [0, 1, 2, 3, 4, 5, 6].map((i) => s.log.filter((x) => x.t >= wk0 + i * DAY && x.t < wk0 + (i + 1) * DAY).reduce((a, x) => a + (x.n > 0 ? x.n : 0), 0));
+  const todayI = Math.floor((Date.now() - wk0) / DAY), wkSum = dayN.reduce((a, b) => a + b, 0);
+  const DN = zh ? ['一', '二', '三', '四', '五', '六', '日'] : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const chart = `<section class="sc2"><div class="sc2-h"><b>${ST('My star chart', '我的星星表')}</b><span>${ST(`${wkSum} this week`, `本週 ${wkSum} 粒`)}</span></div>
+    <div class="sc2-g">${dayN.map((n, i) => `<div class="sc2-d ${i === todayI ? 'today' : ''} ${i > todayI ? 'later' : ''} ${n >= 5 ? 'great' : ''}"><small>${DN[i]}</small><span class="sc2-s">${n ? Array.from({ length: Math.min(n, 4) }, () => starSVG(18)).join('') : `<i></i>`}</span><b>${n ? (n > 4 ? `+${n}` : n) : i > todayI ? '' : '0'}</b></div>`).join('')}</div>
+    ${dayN[todayI] ? '' : `<p class="sc2-tip">${ST('No stars today yet. One practice set gets your first one!', '今天還未有星星。做一組練習就有第一粒！')}</p>`}</section>`;
   const saving = s.rewards.find((r) => r.id === s.saving) || null;
   const weekAgo = Date.now() - 7 * DAY;
   const thisWeek = s.log.filter((x) => x.t > weekAgo).reduce((a, x) => a + x.n, 0);
@@ -7727,26 +7736,27 @@ function renderStars(parent = false) {
   $app.innerHTML = `
   ${backTop({name:'progress'}, 'Back')}
   <main class="pad stack g18 starpage" data-view="stars" data-raw style="flex:1">
-    ${pageBanner({ ic: 'h:gift', eb: ST('Your rewards', '你的獎勵'), t: ST('Star shop', '星星商店'), sub: ST('Swap your stars for rewards your parent set.', '用星星換取家長設定的獎勵。') })}
+    ${pageBanner({ ic: 'h:gift', eb: ST('Your rewards', '你的獎勵'), t: ST('Star shop', '星星商店'), sub: ST('Swap your stars for rewards your parent set.', '用星星換取家長設定的獎勵。'), right: `<button class="pbn-lock" id="st-parent" aria-label="${ST('For parents: change rewards', '家長專區：修改獎勵')}"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="none" stroke="#fff" stroke-width="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="#fff" stroke-width="2"/></svg></button>` })}
+    ${starsOn() ? chart : ''}
     ${!starsOn() ? `<div class="card" style="padding:16px;line-height:1.5">${ST('Stars are switched off. Turn them on in Settings.', '星星功能已關閉，可在設定中開啟。')}</div>` : ''}
     <section class="st2-hero"><div class="st2-top">${starSVG(56)}<div class="st2-n"><b>${s.bal}</b><span>${ST('stars to spend', '粒星星可以用')}</span></div>
-        <div class="st2-chips"><span><b>+${thisWeek}</b>${ST('this week', '本週')}</span><span><b>${s.total}</b>${ST('in total', '累計')}</span></div></div>
+        <button class="st2-info" id="st-info"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 11v6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="7.6" r="1.4" fill="currentColor"/></svg>${ST('How to earn', '怎樣賺星星')}</button></div>
       ${saving ? `<div class="st2-goal"><span class="g-ic" aria-hidden="true">${esc(saving.icon)}</span><span class="g-t"><small>${ST('Saving for', '正在儲')}</small><b>${esc(saving.name)}</b><span class="rw2-bar g"><i style="width:${Math.min(100, Math.round(100 * s.bal / saving.cost))}%"></i></span></span><span class="g-n">${s.bal >= saving.cost ? ST('Ready!', '夠了！') : `<b>${saving.cost - s.bal}</b>${ST('to go', '粒')}`}</span></div>`
         : `<div class="st2-goal none">${ST('Pick a reward below and tap <b>Save</b> to set a goal.', '在下面選一個獎勵，按<b>儲星</b>設定目標。')}</div>`}
     </section>
-    <section class="stack g10"><h2 class="st-h">${ST('Rewards', '獎勵')}</h2>
+    <div class="st2-tabs" role="tablist"><button role="tab" data-sttab="rewards" class="${starTab === 'rewards' ? 'on' : ''}" aria-selected="${starTab === 'rewards'}">${ST('Rewards', '獎勵')}</button><button role="tab" data-sttab="badges" class="${starTab === 'badges' ? 'on' : ''}" aria-selected="${starTab === 'badges'}">${ST('Badges', '徽章')} <em>${Object.keys(s.badges || {}).length}/${BADGES.length}</em></button></div>
+    ${starTab === 'badges' ? `<section class="stack g10">${badgeShelf()}</section>` : `    <section class="stack g10">
       <div class="rw2-list">${s.rewards.slice().sort((a, b) => a.cost - b.cost).map(rewardCard).join('') || `<p class="muted">${ST('No rewards yet. Ask a parent to add some.', '還沒有獎勵，請家長加入。')}</p>`}</div>
     </section>
-    <section class="stack g10"><h2 class="st-h">${ST('How to earn stars', '怎樣賺星星')}</h2>
+${s.redeemed.length ? `<section class="stack g10"><h2 class="st-h">${ST('Rewards you got', '已換領的獎勵')}</h2><div class="st-hist">${s.redeemed.slice().reverse().slice(0, 8).map((x) => `<div><span>${esc(x.icon || '🎁')}</span><span>${esc(x.name)}</span><small>${fmt(x.t)} · ${x.cost} ★</small></div>`).join('')}</div></section>` : ''}`}
+    <template id="st-earn-t">    <section class="stack g10"><h2 class="st-h">${ST('How to earn stars', '怎樣賺星星')}</h2>
       <div class="st-earn">${[
         ['📘', ST(`Finish a practice set with ${STAR_PASS}% or more`, `完成一組練習並得 ${STAR_PASS}% 或以上`), 1], ['🛠️', ST(`Fix your mistakes with ${STAR_PASS}% or more`, `改正錯題並得 ${STAR_PASS}% 或以上`), 1], ['🎓', ST(`Finish a chapter test with ${STAR_PASS}% or more`, `完成章節測驗並得 ${STAR_PASS}% 或以上`), 2], ['🏆', ST(`Finish a mock exam with ${STAR_PASS}% or more`, `完成模擬考試並得 ${STAR_PASS}% 或以上`), 3],
         ['🔁', ST('Do your reviews or a quick check', '完成溫習或快速檢查'), 1], ['⭐', ST('Reach your weekly goal', '達成每週目標'), 5], ['✍️', ST('Get writing marked (80+ words)', '寫作批改（80 字以上）'), '2–3'], ['🎤', ST('Speak for 30 seconds or more', '說話 30 秒或以上'), 2], ['📝', ST('Dictation with 70% or more right', '默書答對 70% 或以上'), 1]]
         .map(([i, t, n]) => `<div><span>${emi(i)}</span><span>${t}</span><b>${n} ${mi('star', 16)}</b></div>`).join('')}</div>
       <p class="hint">${local.starCap > 0 ? ST(`Up to ${local.starCap} stars a day from practice. Badges and goals give extra. Rushing through answers earns no stars.`, `練習每日最多可賺 ${local.starCap} 粒星，徽章和目標另有獎勵。亂答一通不會賺到星星。`) : ST('Badges and goals give extra stars. Rushing through answers earns no stars.', '徽章和目標另有獎勵。亂答一通不會賺到星星。')}</p>
     </section>
-    <section class="stack g10"><h2 class="st-h">${ST('Badges', '徽章')}</h2>${badgeShelf()}</section>
-    ${s.redeemed.length ? `<section class="stack g10"><h2 class="st-h">${ST('Rewards you got', '已換領的獎勵')}</h2><div class="st-hist">${s.redeemed.slice().reverse().slice(0, 8).map((x) => `<div><span>${esc(x.icon || '🎁')}</span><span>${esc(x.name)}</span><small>${fmt(x.t)} · ${x.cost} ★</small></div>`).join('')}</div></section>` : ''}
-    <button class="st2-par" id="st-parent"><span class="sgi" style="background:#E8ECFB"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="none" stroke="#3B55D9" stroke-width="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="#3B55D9" stroke-width="2"/></svg></span><span><b>${ST('For parents', '家長專區')}</b><small>${ST('Change rewards, star limit and PIN', '修改獎勵、星星上限及密碼')}</small></span><span class="sgc" aria-hidden="true">›</span></button>
+</template>
   </main>`;
   $app.querySelectorAll('[data-save]').forEach((b) => (b.onclick = () => { s.saving = s.saving === b.dataset.save ? null : b.dataset.save; saveLocal(); renderStars(); }));
   $app.querySelectorAll('[data-get]').forEach((b) => (b.onclick = async () => {
@@ -7759,6 +7769,10 @@ function renderStars(parent = false) {
     celebrate({ n: 0, lines: [], badges: [], capped: false });
     const t = document.querySelector('.star-cel #sc-t'); if (t) t.textContent = ST(`Enjoy: ${r.icon} ${r.name}!`, `好好享受：${r.icon} ${r.name}！`);
   }));
+  $app.querySelectorAll('[data-sttab]').forEach((b) => (b.onclick = () => { starTab = b.dataset.sttab; renderStars(); }));
+  { const inf = document.getElementById('st-info'); if (inf) inf.onclick = () => { const t = document.getElementById('st-earn-t'); const box = document.createElement('div'); box.className = 'sc-sheet'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
+    box.innerHTML = `<div class="sc-box st-earnbox"><div class="sc-hd"><h3>${ST('How to earn stars', '怎樣賺星星')}</h3><button class="mo-x" data-x aria-label="${ST('Close', '關閉')}">✕</button></div><div class="starpage">${t.innerHTML.replace(/<h2[^>]*>.*?<\/h2>/, '')}</div></div>`;
+    const close = () => box.remove(); box.onclick = (e) => { if (e.target === box) close(); }; box.querySelector('[data-x]').onclick = close; document.body.appendChild(box); }; }
   document.getElementById('st-parent').onclick = async () => { if (await askPin(ST('Enter the parent PIN to change rewards.', '輸入家長密碼以修改獎勵。'))) rewardEditor(); };
   bindStarChips();
   window.scrollTo(0, 0);

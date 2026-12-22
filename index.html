@@ -8616,6 +8616,23 @@ html body .today .gr-card .gr-cb svg{width:64px!important;height:64px!important;
 .starpage .st-earn>div{border:0!important;border-radius:0!important;box-shadow:none!important;background:none!important;margin:0!important;padding:11px 14px!important;align-items:center}.starpage .st-earn>div+div{border-top:1px solid #F1F2F7!important}
 .starpage .st-earn>div>b{flex:none;display:inline-flex;align-items:center;gap:3px;background:#FFF6D6;border-radius:99px;padding:4px 10px;font:700 13px var(--ui);color:#8A6A1A;white-space:nowrap}
 .starpage .st-earn>div>b:before{content:'+'}
+/* Star shop round 2: star chart, How to earn pop-up, tabs, lock (22 Dec 2026) */
+.pbn-lock{flex:none;width:40px;height:40px;border-radius:12px;border:1.5px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);display:grid;place-items:center;cursor:pointer;align-self:flex-start}
+.sc2{background:#fff;border:1.5px solid #EEE3C4;border-radius:22px;padding:14px 12px 12px}
+.sc2-h{display:flex;align-items:baseline;justify-content:space-between;padding:0 4px 10px}.sc2-h b{font:800 17px var(--ui);color:#1E2A5A}.sc2-h span{font:600 13px var(--ui);color:#8A6A1A}
+.sc2-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.sc2-d{display:flex;flex-direction:column;align-items:center;gap:4px;background:#FFFBEF;border:1.5px dashed #EEDFB0;border-radius:14px;padding:8px 2px;min-height:118px}
+.sc2-d small{font:700 11.5px var(--ui);color:#8A6A1A}.sc2-d.today{background:#FFF1C2;border:2px solid #F5B82E}.sc2-d.today small{color:#1E2A5A}
+.sc2-d.later{background:#FAFAF7;border-color:#EEEEE8}.sc2-d.later small{color:#B9BFD6}
+.sc2-d.great{background:linear-gradient(180deg,#FFE58A,#FFF1C2);border-style:solid;border-color:#F5B82E}
+.sc2-s{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0}.sc2-s svg{display:block;margin:-2px 0}.sc2-s i{width:18px;height:18px;border-radius:50%;border:2px dashed #E6D7A6}
+.sc2-d b{font:800 13px var(--ui);color:#1E2A5A;min-height:16px}
+.sc2-tip{margin:10px 4px 0;font:400 13px/1.4 var(--ui);color:#6A7393}
+.st2-info{flex:none;display:inline-flex;align-items:center;gap:6px;border:0;background:rgba(255,255,255,.85);border-radius:99px;padding:8px 12px;font:700 13px var(--ui);color:#26337A;cursor:pointer;align-self:flex-start}
+.st2-tabs{display:grid;grid-template-columns:1fr 1fr;background:#EFE6CC;border-radius:16px;padding:4px;gap:4px}
+.st2-tabs button{border:0;border-radius:12px;padding:11px;background:none;font:700 15px var(--ui);color:#6A5A2A;cursor:pointer}.st2-tabs button.on{background:#fff;color:#1E2A5A;box-shadow:0 2px 0 rgba(0,0,0,.06)}.st2-tabs em{font-style:normal;font-weight:600;font-size:12.5px;color:#8A90A8}
+.st-earnbox{max-height:80vh;overflow-y:auto}
+.pbn:has(.pbn-lock){position:relative;padding-right:64px!important}.pbn .pbn-lock{position:absolute;top:14px;right:14px}
 </style>
 </head>
 <body>
