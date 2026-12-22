@@ -8547,6 +8547,26 @@ html body .today .gr-card .gr-cb svg{width:64px!important;height:64px!important;
 .prof-set .prof-box>section>b,.prof-set .prof-box>section>label>b{font:700 15.5px var(--ui);color:#1E2A5A}
 .prof-set .prof-box>section .hint{color:#6A7393;font-size:13px}
 .prof-set .pf-save{width:100%!important;background:#26337A;color:#fff;border-radius:14px;padding:14px!important;font:700 16px var(--ui);box-shadow:0 3px 0 #18205A}
+/* Grade and details, round 2 (22 Dec 2026) */
+.prof-set .prof-box>section{padding:16px 16px 18px!important;gap:12px!important}
+.prof-set .prof-box>section>b{display:flex;align-items:center;gap:10px}
+.prof-set .prof-box>section .hint,.prof-set .prof-box>section>.muted{display:none!important}
+.prof-set .prof-country{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}
+.prof-set .prof-country .fchip{justify-content:flex-start;min-height:52px;border-radius:14px;padding:0 14px;font:600 15px var(--ui);width:100%}
+.prof-set .prof-country .fchip:nth-child(-n+2){min-height:60px;font-size:16px}
+.prof-set .prof-country .fchip:last-child{grid-column:1/-1}
+.prof-set .cc-b{min-width:30px;height:24px;border-radius:7px;font-size:11.5px}
+.prof-set .fchip.on .cc-b{background:#FFD66B;color:#1E2A5A}
+.prof-set .prof-grades{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.prof-set .prof-grades>.muted{grid-column:1/-1;width:auto!important;font:600 12px var(--ui)!important;letter-spacing:.5px;text-transform:uppercase;color:#8A90A8!important;margin-top:4px}
+.prof-set .prof-grades .fchip{min-height:44px;border-radius:12px;justify-content:center;padding:0!important;font:700 15px var(--ui)}
+.prof-set .prof-opts,.prof-set .prof-opts.two{display:flex!important;flex-direction:column;gap:0;border:1.5px solid #EEF0F6;border-radius:14px;overflow:hidden}
+.prof-set .prof-opts .langopt{flex-direction:row!important;align-items:center;gap:12px;border:0!important;border-radius:0!important;background:#fff!important;padding:13px 14px!important;min-height:0!important;position:relative}
+.prof-set .prof-opts .langopt+.langopt{border-top:1.5px solid #EEF0F6!important}
+.prof-set .prof-opts .langopt:before{content:'';flex:none;width:20px;height:20px;border-radius:50%;border:2px solid #C9CFEA;box-sizing:border-box}
+.prof-set .prof-opts .langopt.on{background:#F3F5FD!important}.prof-set .prof-opts .langopt.on:before{border:6px solid #26337A}
+.prof-set .prof-opts .langopt b{font:600 15px var(--ui);color:#1E2A5A;min-width:0}.prof-set .prof-opts .langopt span{display:block!important;margin-left:auto;font:400 12.5px var(--ui);color:#6A7393;text-align:right}
+.prof-set .pf-save{position:sticky;bottom:calc(var(--tabh,64px) + 12px);z-index:3}
 </style>
 </head>
 <body>
