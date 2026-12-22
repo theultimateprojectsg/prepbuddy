@@ -3547,6 +3547,7 @@ async function renderLearn(bookId, unitId, done) {
   }
   if (view !== myView) return;
   L = await approvedChecks(book, unit, L); // 18 Dec 2026 (Philip): the lesson's quick checks are approved bank questions
+  KW_CTX = { book: bookId, title: unit.title };
   { const now = Date.now(), m = local.lessonSeen || {}; for (const k of Object.keys(m)) if (now - m[k] > 2 * DAY) delete m[k]; (L.steps || []).forEach((st) => { if (st && st.check && st.check.qid) m[st.check.qid] = now; }); local.lessonSeen = m; saveLocal(); }
   // 11 Dec 2026 (Philip: "I don't get the value of the lesson start page"): Start on Up next goes straight into step 1
   // the lesson's questions take this screen's place in history, so Back from Lesson done goes to where the lesson was opened from
@@ -16261,3 +16262,43 @@ function fabDraggable(fab) {
   fabPlace(fab);
 }
 if (DEV) window.__pbSnap = () => pilotSnap(); // test hook: what this device would send to the admin page
+
+/* ---------- Tap a key word in a lesson to see what it means (22 Dec 2026, Philip) ----------
+   Bold words and the highlighted key words in a lesson step are tappable (hover on a computer). A small bubble shows what
+   the word means here, in 1-2 sentences from Buddy (api/explain, define). Each meaning is saved on the device, so the
+   second tap is instant and free. */
+let KW_CTX = null, kwHover = 0;
+const KW_SEL = '.ln2-card .ln2-x b, .ln2-card .ln2-x strong, .ln2-card mark.kq, .lnlead .ln2-x b, .lnlead .ln2-x strong, .lnlead mark.kq';
+const kwOk = (el) => { const s = (el.textContent || '').trim(); return !!s && s.length <= 60 && !/[×÷=]|\d\s*[+−-]\s*\d/.test(s); }; // words, not sums like 24 × 8 = 192
+function kwClose() { const p = document.getElementById('kwpop'); if (p) p.remove(); }
+async function kwOpen(el) {
+  const term = (el.textContent || '').trim(); if (!term || term.length > 60) return;
+  kwClose();
+  const box = document.createElement('div'); box.id = 'kwpop'; box.className = 'kwpop'; box.setAttribute('role', 'dialog');
+  const ctxEl = el.closest('.ln2-in') || el.closest('.ln2-card'), context = ctxEl ? ctxEl.innerText.slice(0, 1500) : '';
+  const k = `${(KW_CTX && KW_CTX.book) || ''}|${term.toLowerCase()}`, defs = local.kwDefs || (local.kwDefs = {});
+  const paint = (body) => { box.innerHTML = `<div class="kwp-h"><b data-raw>${esc(term)}</b><button type="button" class="kwp-x" aria-label="${PT('Close', '關閉')}">✕</button></div><div class="kwp-b">${body}</div>`; box.querySelector('.kwp-x').onclick = kwClose; };
+  paint(defs[k] ? tutorMd(defs[k]) : `<span class="dots"><i></i><i></i><i></i></span> ${PT('Buddy is looking it up…', 'Buddy 正在查…')}`);
+  document.body.appendChild(box);
+  const place = () => { const r = el.getBoundingClientRect(), w = Math.min(320, window.innerWidth - 24); box.style.width = w + 'px';
+    let x = r.left + r.width / 2 - w / 2; x = Math.max(12, Math.min(window.innerWidth - w - 12, x));
+    const below = r.bottom + 10 + box.offsetHeight < window.innerHeight; box.style.left = x + window.scrollX + 'px';
+    box.style.top = (below ? r.bottom + 8 : r.top - box.offsetHeight - 8) + window.scrollY + 'px'; box.classList.toggle('up', !below); };
+  place();
+  if (defs[k]) return;
+  try { const r = await api('explain', { define: term, context, title: (KW_CTX && KW_CTX.title) || '', lang: LANG === 'zh' ? 'zh' : 'en' });
+    const txt = String((r && r.reply) || '').trim(); if (!txt) throw new Error('empty');
+    defs[k] = txt.slice(0, 600); const keys = Object.keys(defs); if (keys.length > 400) delete defs[keys[0]]; saveLocal();
+    if (document.getElementById('kwpop') === box) { paint(tutorMd(txt)); place(); }
+  } catch (e) { if (document.getElementById('kwpop') === box) { paint(`<span class="muted">${PT('Couldn’t look it up right now. Try again in a moment.', '暫時查不到，請稍後再試。')}</span>`); place(); } }
+}
+document.addEventListener('click', (e) => {
+  const t0 = e.target.closest && e.target.closest(KW_SEL), t = t0 && kwOk(t0) ? t0 : null;
+  if (t) { e.preventDefault(); e.stopPropagation(); const p = document.getElementById('kwpop'); if (p && p.dataset.for === t.textContent) return kwClose(); kwOpen(t).then(() => { const q = document.getElementById('kwpop'); if (q) q.dataset.for = t.textContent; }); return; }
+  if (!(e.target.closest && e.target.closest('#kwpop'))) kwClose();
+}, true);
+if (window.matchMedia && window.matchMedia('(hover: hover)').matches) {
+  document.addEventListener('mouseover', (e) => { const t = e.target.closest && e.target.closest(KW_SEL); if (!t || !kwOk(t)) return; clearTimeout(kwHover); kwHover = setTimeout(() => { const p = document.getElementById('kwpop'); if (!p || p.dataset.for !== t.textContent) kwOpen(t).then(() => { const q = document.getElementById('kwpop'); if (q) q.dataset.for = t.textContent; }); }, 450); });
+  document.addEventListener('mouseout', (e) => { const t = e.target.closest && e.target.closest(KW_SEL); if (t) clearTimeout(kwHover); });
+}
+window.addEventListener('scroll', () => kwClose(), { passive: true });

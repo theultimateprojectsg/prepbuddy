@@ -8569,6 +8569,14 @@ html body .today .gr-card .gr-cb svg{width:64px!important;height:64px!important;
 .prof-set .pf-save{width:100%!important;background:#26337A;color:#fff;border-radius:14px;padding:14px!important;font:700 16px var(--ui);box-shadow:0 3px 0 #18205A;margin-top:6px}
 @media (min-width:900px){#qwhich{display:none!important}} /* 22 Dec 2026: on big screens the top bar already says which question */
 .tform.bt-hide{display:flex!important}
+/* Tap a key word in a lesson (22 Dec 2026) */
+.ln2-card .ln2-x b,.ln2-card .ln2-x strong,.lnlead .ln2-x b,.lnlead .ln2-x strong{cursor:pointer;text-decoration:underline dotted 2px;text-decoration-color:rgba(38,51,122,.45);text-underline-offset:3px}
+.kwpop{position:absolute;z-index:1000;background:#fff;border:1.5px solid #E3E6F2;border-radius:16px;box-shadow:0 10px 30px rgba(30,42,90,.18);padding:12px 14px;font:400 14.5px/1.5 var(--ui);color:#2C3660;animation:kwin .15s ease-out}
+@keyframes kwin{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.kwp-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}.kwp-h b{font:700 15.5px var(--ui);color:#26337A}
+.kwp-x{border:0;background:#F1F2F7;border-radius:50%;width:26px;height:26px;font-size:13px;color:#5A6380;cursor:pointer;flex:none}
+.kwp-b p{margin:0}.kwp-b .dots{display:inline-flex;gap:3px;vertical-align:middle}.kwp-b .dots i{width:6px;height:6px;border-radius:50%;background:#B9BFD6;animation:kwdot 1s infinite}.kwp-b .dots i:nth-child(2){animation-delay:.15s}.kwp-b .dots i:nth-child(3){animation-delay:.3s}
+@keyframes kwdot{50%{opacity:.3}}
 </style>
 </head>
 <body>

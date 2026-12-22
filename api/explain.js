@@ -55,6 +55,15 @@ ${MATH_STEPS}`;
 const ZH = `Reply in Traditional Chinese as used in Hong Kong (standard written Chinese, with Hong Kong subject terms). The student may write in English, Chinese or Cantonese.`;
 
 module.exports = handler(async (body, usage, emit) => {
+  // 22 Dec 2026 (Philip): tap a key word in a lesson to see what it means. One or two short sentences, in this lesson's sense.
+  if (body.define) {
+    const term = String(body.define).trim().slice(0, 80);
+    if (!term) throw httpError(400, 'No word sent.');
+    const ask = `A student reading this lesson tapped the words "${term}". Say what "${term}" means here, in 1-2 short sentences a student of their grade understands (see ABOUT THIS STUDENT). Plain words, no headings, no greeting, no bullet points. You may **bold** the word itself once. If it is a calculation step or example rather than a term, say in one sentence what it shows.${replyLang(body.lang) ? '\n' + replyLang(body.lang) : ''}\n\n<lesson_step>\n${String(body.context || '').slice(0, 1500)}\n</lesson_step>`;
+    const system = systemBlocks(sectionBlock(body.title, ''));
+    const reply = await callText({ messages: { system, list: [{ role: 'user', content: ask }] }, usage, step: 'define', maxTokens: 200 });
+    return { reply: String(reply || '').trim() };
+  }
   const q = body.question;
   if (!q || typeof q !== 'object') throw httpError(400, 'No question sent.');
   const ask = String(body.ask || '').trim().slice(0, 1500);
