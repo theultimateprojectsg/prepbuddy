@@ -8689,6 +8689,14 @@ html body .today .gr-card .gr-cb svg{width:64px!important;height:64px!important;
 button:not(:disabled),[role="button"],a[href],summary,label[for],select,input[type="checkbox"],input[type="radio"],input[type="time"],input[type="date"]{cursor:pointer}
 .swb{position:fixed;left:0;top:50%;z-index:9999;width:44px;height:44px;border-radius:50%;background:#fff;color:#26337A;display:grid;place-items:center;box-shadow:0 4px 14px rgba(30,42,90,.25);opacity:0;transform:translate(-56px,-50%);transition:opacity .15s,background .15s,color .15s;pointer-events:none}
 .swb.go{background:#26337A;color:#fff}
+/* 22 Dec 2026 (Philip): the same space everywhere: 16px between cards, and the navy banner's 4px shadow counted so the
+   gap under it looks the same as the gaps between cards */
+.pbn{margin-bottom:4px}
+.pdp{gap:16px}
+.pm.pmx,.pm:not(.pmx){gap:16px}
+@media (max-width:1023px){.today .td-mods,.today .td-side,.today .td-main{gap:16px!important}}
+.settings .sg-kid{margin-bottom:2px}
+main.pv{row-gap:16px!important}
 </style>
 </head>
 <body>
