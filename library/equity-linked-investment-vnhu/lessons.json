@@ -10,7 +10,7 @@
      "derivative"
     ],
     "explain": "An **equity-linked investment (ELI)** is a structured product that contains a **derivative**. Its return is tied to a **reference asset**, which can be a single share, a unit of an exchange-traded fund, or an equity index. The ELI's payout moves with that reference asset.",
-    "example": "An ELI is linked to Stock B (the reference asset).\nStock B goes up, so the ELI's return is linked to that move.\nThe ELI's return depends on Stock B, not on a fixed interest rate.",
+    "example": "An ELI is linked to Bayview Properties (the reference asset).\nBayview Properties goes up, so the ELI's return is linked to that move.\nThe ELI's return depends on Bayview Properties, not on a fixed interest rate.",
     "check": {
      "question": "What is the reference asset of an ELI?",
      "options": [
@@ -44,7 +44,7 @@
      "Maturity date"
     ],
     "explain": "Every ELI has key dates. On the **trade date**, the terms are fixed and the **initial spot price** of the reference asset is recorded. On the **final valuation date**, the closing price is taken to decide the settlement. The **maturity date** is when you get cash or the reference asset itself.",
-    "example": "Trade date: initial spot price of Stock B recorded at HKD 50\nFinal valuation date: closing price of Stock B is taken\nMaturity date: settlement is paid or shares are delivered",
+    "example": "Trade date: initial spot price of Bayview Properties recorded at HKD 50\nFinal valuation date: closing price of Bayview Properties is taken\nMaturity date: settlement is paid or shares are delivered",
     "check": {
      "question": "On which date is the closing price used to decide how the ELI settles?",
      "options": [
@@ -78,7 +78,7 @@
      "put option"
     ],
     "explain": "A **bull ELI** pays a fixed gain if the **final price** is at or above the **strike price**. In effect, you have sold a **put option** to the issuer, so if the final price falls below the strike, you must buy the reference asset at the strike price. The strike is often set as a percentage of the initial spot price.",
-    "example": "Initial spot price of Stock B: HKD 50\nStrike price: HKD 40\nFinal price HKD 42, which is at or above HKD 40, so you get the gain.",
+    "example": "Initial spot price of Bayview Properties: HKD 50\nStrike price: HKD 40\nFinal price HKD 42, which is at or above HKD 40, so you get the gain.",
     "check": {
      "question": "When does a bull ELI pay its predetermined gain?",
      "options": [
@@ -180,7 +180,7 @@
      "basket"
     ],
     "explain": "A basket ELI is linked to several stocks. The **performance** of each stock is its closing price on the final valuation date divided by its initial spot price, shown as a percentage. The **worst-performing stock** sets the outcome: if that stock finishes below its strike, you must take that stock at its strike price.",
-    "example": "Stock B: initial HKD 50, final HKD 30, performance 30 ÷ 50 = 60%\nStock C: initial HKD 50, final HKD 45, performance 45 ÷ 50 = 90%\nWorst-performing stock: Stock B (60% is lower than 90%)",
+    "example": "Bayview Properties: initial HKD 50, final HKD 30, performance 30 ÷ 50 = 60%\nCheung Hing Foods: initial HKD 50, final HKD 45, performance 45 ÷ 50 = 90%\nWorst-performing stock: Bayview Properties (60% is lower than 90%)",
     "check": {
      "question": "In a basket ELI, which stock determines the settlement?",
      "options": [
@@ -194,15 +194,15 @@
     },
     "again": "Think of a chain: it is only as strong as its weakest link.\n**Weakest link:** the stock with the lowest performance.\n**Settlement:** follows that stock alone.",
     "check2": {
-     "question": "Stock X rose to 120% of its initial price and Stock Y fell to 75%. Which stock sets the settlement?",
+     "question": "Crestline Group rose to 120% of its initial price and Yau Fung Group fell to 75%. Which stock sets the settlement?",
      "options": [
-      "Stock X",
-      "Stock Y",
+      "Crestline Group",
+      "Yau Fung Group",
       "Both equally",
       "Neither"
      ],
      "answer": 1,
-     "why": "75% is lower than 120%, so Stock Y is the worst-performing stock and sets the settlement."
+     "why": "75% is lower than 120%, so Yau Fung Group is the worst-performing stock and sets the settlement."
     },
     "again2": "Work out each stock's percentage of its starting price. **Pick the smallest percentage.** That stock decides the outcome."
    }
@@ -605,7 +605,7 @@
      "maturity"
     ],
     "explain": "An **early call feature** lets the issuer end your bull ELI before its **maturity date** if a condition is met. The condition is checked on a **call date**: if the closing price of the reference asset is at or above the **call price** on that day, the product is terminated early. Otherwise it runs on to maturity.",
-    "example": "Bull ELI on Stock X, initial spot price HKD 60, call price 95% of spot = HKD 57.\nCall date: closing price HKD 58\n58 is at or above 57 (call condition met)\nResult: the ELI is terminated early on the settlement date.",
+    "example": "Bull ELI on Crestline Group, initial spot price HKD 60, call price 95% of spot = HKD 57.\nCall date: closing price HKD 58\n58 is at or above 57 (call condition met)\nResult: the ELI is terminated early on the settlement date.",
     "check": {
      "question": "A bull ELI has a call price of HKD 40. On the call date the reference asset closes at HKD 39. What happens?",
      "options": [
@@ -639,7 +639,7 @@
      "call date"
     ],
     "explain": "The **call price** is set by the issuer as a percentage of the **initial spot price**, the price when the product started. The **call date** is the day the closing price is compared with the call price. The **early settlement date** usually comes a few business days after the call date.",
-    "example": "Initial spot price of Stock Y: HKD 50\nCall price = 96% of 50\n96% × 50 = 48 (take 96% of the spot price)\nCall price = HKD 48",
+    "example": "Initial spot price of Yau Fung Group: HKD 50\nCall price = 96% of 50\n96% × 50 = 48 (take 96% of the spot price)\nCall price = HKD 48",
     "check": {
      "question": "A product has an initial spot price of HKD 80 and a call price set at 90% of that. What is the call price?",
      "options": [
