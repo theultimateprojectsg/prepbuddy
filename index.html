@@ -8667,6 +8667,13 @@ html body .today .gr-card .gr-cb svg{width:64px!important;height:64px!important;
 .today .td-mod[data-mod="howdid"]>:not(.td-mh){margin-left:12px!important;margin-right:12px!important}
 .today .td-mod[data-mod="howdid"] .hd2-l{margin:0 12px!important}
 .hd2-go{padding:10px 12px!important;font-size:13.5px!important}.hd2 .stx-t b{font-size:15.5px}
+/* Practice, redesigned (22 Dec 2026): three big tiles, then grouped lists */
+.pr2-h{margin:8px 0 -4px 6px;font:600 12px var(--ui)!important;letter-spacing:.7px;text-transform:uppercase;color:#8A90A8!important}
+.pr2-g{background:#fff;border:1.5px solid #EEE3C4;border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
+.pr2-r{display:flex;align-items:center;gap:14px;width:100%;border:0;background:none;padding:11px 16px;text-align:left;cursor:pointer}.pr2-r+.pr2-r{border-top:1px solid #F1F2F7}
+.pr2-r>.atile,.pr2-r>span:first-child{flex:none}.pr2-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.pr2-t b{font:600 15.5px var(--ui);color:#1E2A5A}.pr2-t>span{font:400 13px var(--ui);color:#6A7393}
+.pr2-c{flex:none;font-size:24px;color:#B9BFD6}
+@media (min-width:900px){[data-view="practice"] .pr2-g{display:grid;grid-template-columns:1fr 1fr}[data-view="practice"] .pr2-r+.pr2-r{border-top:0}[data-view="practice"] .pr2-r:nth-child(n+3){border-top:1px solid #F1F2F7}}
 </style>
 </head>
 <body>

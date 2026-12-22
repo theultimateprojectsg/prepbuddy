@@ -5591,7 +5591,7 @@ function bindPracticeTiles() {
   { const sp = document.getElementById('ssago'); if (sp) sp.onclick = () => startReview('ssa'); }
   { const ws = document.getElementById('worksheets'); if (ws) ws.onclick = () => go({ name: 'worksheets' }); }
   { const ap = document.getElementById('allpractice'); if (ap) ap.onclick = () => go({ name: 'practice' }); }
-  $app.querySelectorAll('.qtile[data-mode], .plan-item[data-mode], .ms-row[data-mode], .ms-go[data-mode]').forEach((b) => (b.onclick = () => (b.dataset.mode === 'spaced' ? startReview('spaced', null, +b.dataset.cap || 15) : go({ name: 'pick', mode: b.dataset.mode }))));
+  $app.querySelectorAll('.qtile[data-mode], .pr2-r[data-mode], .plan-item[data-mode], .ms-row[data-mode], .ms-go[data-mode]').forEach((b) => (b.onclick = () => (b.dataset.mode === 'spaced' ? startReview('spaced', null, +b.dataset.cap || 15) : go({ name: 'pick', mode: b.dataset.mode }))));
 }
 // 21 Dec 2026 (Philip): one navy banner at the top of each main page (style B): an icon tile, a small label, the page
 // name, one useful line, and on the right a number or two or the page's main button. Today's greeting matches it.
@@ -5609,20 +5609,14 @@ function renderPractice() {
   $app.innerHTML = `
   <main class="pad stack g14" data-view="practice" style="flex:1">
     ${pageBanner({ ic: 'a:practise', eb: Z('Pick anything', '隨你揀'), t: Z('Practice', '練習'), sub: Z('Everything Buddy can do, from notes to mock exams.', 'Buddy 能做的一切，由筆記到模擬考試。'), right: mc ? `<button class="pbn-chip pbn-go" id="bnMk"><b>${mc}</b><span>${Z('mistakes to fix', '題錯題待改正')}</span></button>` : '' })}
-    ${sec(Z('Learn', '學習'), Z('Understand a chapter', '弄懂一個章節'),
-      tile('notesgo', 'notes', Z('Revision notes', '溫習筆記'), Z('Key points for each chapter', '每一章的重點'))
-      + tile('cardsgo', 'flashcards', Z('Flashcards', '閃卡'), Z('Quick-fire recall', '快速記憶'))
-      + tile('askgo', 'ask', Z('Ask Buddy', '問 Buddy'), Z('Explain anything', '解釋任何問題')))}
-    ${sec(Z('Practise', '練習'), Z('Get better, a bit at a time', '一點一點進步'),
-      tile('questionsgo', 'practise', Z('Practice questions', '練習題'), Z('Pick a book, then chapters', '選課本，再選章節'))
-      + `<button class="qtile" data-mode="spaced" data-cap="10" title="${Z('Questions due back today', '今天到期的題目')}">${actionTile('review', 44)}<b>${Z('Quick review', '快速溫習')}</b><span>${Z('Questions due today', '今天到期的題目')}</span></button>`
-      + pick(['weak'])
-      + tile('quizgo', 'review', Z('Quick quiz', '快速測驗'), Z('Multiple choice · pick chapters', '選擇題 · 揀選章節'))
-      + tile('mkgo', 'mistakes', Z('Mistake book', '錯題簿'), mc ? Z(`${mc} to get right`, `${mc} 題要改正`) : Z('Nothing to fix right now', '暫時沒有錯題'), mc ? `<span class="qt-badge">${mc > 99 ? '99+' : mc}</span>` : ''))}
-    ${sec(Z('Test yourself', '自我測驗'), Z('See if you’re exam-ready', '看看是否準備好考試'),
-      pick(['mock', 'ssago']) + tile('worksheets', 'test', Z('Paper worksheet', '紙本工作紙'), Z('Print it, then mark it here', '列印後在這裏批改')))}
-    ${sec(Z('Language skills', '語文技能'), Z('Read, write, listen, speak', '讀、寫、聽、說'), pick(['dictgo', 'wrgo', 'lngo', 'spgo']))}
-    ${hwOn() ? sec(Z('Homework', '功課'), Z('Stuck on school work?', '功課遇到難題？'), pick(['hwgo'])) : ''}
+    ${(() => { // 22 Dec 2026 (Philip): all lists like Settings; the three most used first under "Start here" (option B)
+      const row = (attrs, ic, t, d, lock = '') => `<button class="pr2-r" ${attrs}>${actionTile(ic, 40)}<span class="pr2-t"><b>${t}${lock ? ` ${lock}` : ''}</b><span>${d}</span></span><span class="pr2-c" aria-hidden="true">›</span></button>`;
+      const grp = (h, rows) => (rows.trim() ? `<h2 class="pr2-h">${h}</h2><div class="pr2-g">${rows}</div>` : '');
+      return `${grp(Z('Start here', '由這裏開始'), row('id="questionsgo"', 'practise', Z('Practice questions', '練習題'), Z('Pick a book, then chapters', '選課本，再選章節')) + row('id="mkgo"', 'mistakes', Z('Fix mistakes', '改正錯題'), mc ? Z(`${mc} to fix`, `${mc} 題要改`) : Z('Nothing to fix', '沒有錯題')) + row('data-mode="spaced" data-cap="10"', 'review', Z('Quick review', '快速溫習'), Z('Questions due today', '今天到期的題目')))}
+      ${grp(Z('Learn', '學習'), row('id="notesgo"', 'notes', Z('Revision notes', '溫習筆記'), Z('Key points for each chapter', '每一章的重點')) + row('id="cardsgo"', 'flashcards', Z('Flashcards', '閃卡'), Z('Quick-fire recall', '快速記憶')) + row('id="askgo"', 'ask', Z('Ask Buddy', '問 Buddy'), Z('Explain anything', '解釋任何問題')))}
+      ${grp(Z('Test yourself', '自我測驗'), row('data-mode="mock"', 'mock', Z('Mock exam', '模擬考試'), Z('Timed, exam style', '限時，考試模式'), lockTag('mock')) + (T.ssago ? row('id="ssago"', 'weak', Z('Weak spots test', '弱項測驗'), Z('Your weak spots, timed', '你的弱項，限時')) : '') + row('id="worksheets"', 'test', Z('Paper worksheet', '紙本工作紙'), Z('Print it, then mark it here', '列印後在這裏批改')))}
+      ${grp(Z('Language skills', '語文技能'), (T.dictgo ? row('id="dictgo"', 'dictation', Z('Dictation', '默書'), Z('I read, you write', '我讀，你寫')) : '') + (T.wrgo ? row('id="wrgo"', 'writing', Z('Writing', '寫作'), Z('Feedback, then redraft', '評語，再改寫'), lockTag('writing')) : '') + (T.lngo ? row('id="lngo"', 'listening', Z('Listening', '聆聽'), Z('Listen, then answer', '先聽，再答')) : '') + (T.spgo ? row('id="spgo"', 'speaking', Z('Speaking', '說話'), Z('Read aloud and answer', '朗讀及回答')) : ''))}
+      ${hwOn() ? grp(Z('Homework', '功課'), row('id="hwgo"', 'homework', Z('Homework help', '功課幫手'), Z('Snap a photo, get hints', '拍照，得提示'), lockTag('homework'))) : ''}`; })()}
   </main>${footerHTML()}`;
   { const a = document.getElementById('askgo'); if (a) a.onclick = () => helperOpen(); }
   { const q = document.getElementById('quizgo'); if (q) q.onclick = () => startQuickQuiz(); }
