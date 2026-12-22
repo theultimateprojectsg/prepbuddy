@@ -8547,26 +8547,26 @@ html body .today .gr-card .gr-cb svg{width:64px!important;height:64px!important;
 .prof-set .prof-box>section>b,.prof-set .prof-box>section>label>b{font:700 15.5px var(--ui);color:#1E2A5A}
 .prof-set .prof-box>section .hint{color:#6A7393;font-size:13px}
 .prof-set .pf-save{width:100%!important;background:#26337A;color:#fff;border-radius:14px;padding:14px!important;font:700 16px var(--ui);box-shadow:0 3px 0 #18205A}
-/* Grade and details, round 2 (22 Dec 2026) */
-.prof-set .prof-box>section{padding:16px 16px 18px!important;gap:12px!important}
-.prof-set .prof-box>section>b{display:flex;align-items:center;gap:10px}
+/* Grade and details, round 3 (22 Dec 2026): built like the Settings list. Small grey heading, then one white card of rows with a tick */
+.prof-set .prof-box>section{background:none!important;border:0!important;padding:0!important;gap:8px!important}
+.prof-set .prof-box>section>b{margin:6px 0 0 6px;font:600 12px var(--ui)!important;letter-spacing:.7px;text-transform:uppercase;color:#8A90A8!important}
 .prof-set .prof-box>section .hint,.prof-set .prof-box>section>.muted{display:none!important}
-.prof-set .prof-country{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}
-.prof-set .prof-country .fchip{justify-content:flex-start;min-height:52px;border-radius:14px;padding:0 14px;font:600 15px var(--ui);width:100%}
-.prof-set .prof-country .fchip:nth-child(-n+2){min-height:60px;font-size:16px}
-.prof-set .prof-country .fchip:last-child{grid-column:1/-1}
-.prof-set .cc-b{min-width:30px;height:24px;border-radius:7px;font-size:11.5px}
-.prof-set .fchip.on .cc-b{background:#FFD66B;color:#1E2A5A}
-.prof-set .prof-grades{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
-.prof-set .prof-grades>.muted{grid-column:1/-1;width:auto!important;font:600 12px var(--ui)!important;letter-spacing:.5px;text-transform:uppercase;color:#8A90A8!important;margin-top:4px}
+.prof-set .prof-country,.prof-set .prof-opts,.prof-set .prof-opts.two{display:flex!important;flex-direction:column;gap:0!important;background:#fff;border:1.5px solid #EEE3C4;border-radius:20px;overflow:hidden}
+.prof-set .prof-country .fchip,.prof-set .prof-opts .langopt{display:flex!important;flex-direction:row!important;align-items:center;gap:14px;width:100%;min-height:0!important;border:0!important;border-radius:0!important;background:#fff!important;padding:12px 16px!important;margin:0!important;color:#1E2A5A!important;font:600 15.5px var(--ui)!important;text-align:left;box-shadow:none!important}
+.prof-set .prof-country .fchip+.fchip,.prof-set .prof-opts .langopt+.langopt{border-top:1px solid #F1F2F7!important}
+.prof-set .prof-country .fchip:after,.prof-set .prof-opts .langopt:after{content:'';margin-left:auto;flex:none;width:22px;height:22px}
+.prof-set .prof-country .fchip.on:after,.prof-set .prof-opts .langopt.on:after{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='11' fill='%2326337A'/%3E%3Cpath d='M7 12.5l3.2 3.2L17 9' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+.prof-set .cc-b{display:inline-grid!important;min-width:40px;height:40px;border-radius:12px;margin:0;font:800 13px var(--ui);background:#E8ECFB;color:#3B55D9}
+.prof-set .cc-hk{background:#FDECEC;color:#C02A2A}.prof-set .cc-sg{background:#E3F5EB;color:#17804A}.prof-set .cc-fr{background:#E8ECFB;color:#3B55D9}.prof-set .cc-jp{background:#FFF1D2;color:#B26A00}
+.prof-set .cc-b:empty{display:inline-grid!important;background:#F3EDFC}.prof-set .cc-b:empty:before{content:'';width:20px;height:20px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='8.5' fill='none' stroke='%237B4FC9' stroke-width='2'/%3E%3Cpath d='M3.5 12h17M12 3.5c2.5 2.6 3.6 5.4 3.6 8.5s-1.1 5.9-3.6 8.5c-2.5-2.6-3.6-5.4-3.6-8.5S9.5 6.1 12 3.5z' fill='none' stroke='%237B4FC9' stroke-width='2'/%3E%3C/svg%3E") center/contain no-repeat}
+.prof-set .prof-opts .langopt{flex-wrap:wrap}.prof-set .prof-opts .langopt:before{display:none!important}
+.prof-set .prof-opts .langopt b{font:600 15.5px var(--ui)!important;color:#1E2A5A}.prof-set .prof-opts .langopt span{display:block!important;flex-basis:100%;order:3;margin:-10px 0 0!important;font:400 13px var(--ui)!important;color:#6A7393!important;text-align:left!important}
+.prof-set .prof-opts .langopt:after{order:2}
+.prof-set .prof-grades{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;background:#fff;border:1.5px solid #EEE3C4;padding:12px 14px;margin:0!important}
+.prof-set .prof-grades:first-of-type{border-radius:20px 20px 0 0}.prof-set .prof-grades+.prof-grades{border-top:0;margin-top:-8px!important;padding-top:4px}.prof-set .prof-grades:last-of-type{border-radius:0 0 20px 20px}.prof-set .prof-grades:only-of-type{border-radius:20px}
+.prof-set .prof-grades>.muted{grid-column:1/-1;width:auto!important;font:600 12px var(--ui)!important;color:#8A90A8!important;margin-top:2px}
 .prof-set .prof-grades .fchip{min-height:44px;border-radius:12px;justify-content:center;padding:0!important;font:700 15px var(--ui)}
-.prof-set .prof-opts,.prof-set .prof-opts.two{display:flex!important;flex-direction:column;gap:0;border:1.5px solid #EEF0F6;border-radius:14px;overflow:hidden}
-.prof-set .prof-opts .langopt{flex-direction:row!important;align-items:center;gap:12px;border:0!important;border-radius:0!important;background:#fff!important;padding:13px 14px!important;min-height:0!important;position:relative}
-.prof-set .prof-opts .langopt+.langopt{border-top:1.5px solid #EEF0F6!important}
-.prof-set .prof-opts .langopt:before{content:'';flex:none;width:20px;height:20px;border-radius:50%;border:2px solid #C9CFEA;box-sizing:border-box}
-.prof-set .prof-opts .langopt.on{background:#F3F5FD!important}.prof-set .prof-opts .langopt.on:before{border:6px solid #26337A}
-.prof-set .prof-opts .langopt b{font:600 15px var(--ui);color:#1E2A5A;min-width:0}.prof-set .prof-opts .langopt span{display:block!important;margin-left:auto;font:400 12.5px var(--ui);color:#6A7393;text-align:right}
-.prof-set .pf-save{position:sticky;bottom:calc(var(--tabh,64px) + 12px);z-index:3}
+.prof-set .pf-save{width:100%!important;background:#26337A;color:#fff;border-radius:14px;padding:14px!important;font:700 16px var(--ui);box-shadow:0 3px 0 #18205A;margin-top:6px}
 </style>
 </head>
 <body>
