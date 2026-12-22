@@ -8704,6 +8704,13 @@ main.pv{row-gap:16px!important}
 main.pv .pm-mod:not(.pmj-lite .pm-mod){border-color:#BFE5CF!important}
 main.pv .pm-mod:not(.pmj-lite .pm-mod)>.pm-h{background:linear-gradient(160deg,#E3F6EA,#CFEFDB)!important;border-bottom:1.5px solid #BFE5CF}
 main.pv .pm-mod:not(.pmj-lite .pm-mod)>.pm-h h2,main.pv .pm-mod:not(.pmj-lite .pm-mod)>.pm-h b{color:#1E2A5A!important}
+/* 22 Dec 2026 (Philip, option B): book cards get a title strip in the subject's own light colour (was a coloured line down the side) */
+.bkc{flex-direction:column;border-color:color-mix(in srgb, var(--cc) 30%, #fff)!important}
+.bkc-h{display:flex;align-items:center;gap:12px;padding:10px 16px;background:color-mix(in srgb, var(--cc) 15%, #fff);border-bottom:1.5px solid color-mix(in srgb, var(--cc) 28%, #fff)}
+.bkc-h .bkc-ic{width:44px;height:44px;border-radius:13px;background:#fff}
+.bkc-h .bkc-tag{align-self:center}
+.bkc-in{padding:12px 16px 16px}
+.bkc-bt{font-size:14px;color:#4A5275;line-height:1.4}
 </style>
 </head>
 <body>

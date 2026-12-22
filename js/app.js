@@ -5834,8 +5834,8 @@ async function renderBooks() {
   const sbjN = (b) => (b.subject ? String(subj(b.subject)).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths') : W('My upload', '我上載的'));
   const card2 = (it) => { const { b, sc, t } = it, started = sc || t, nx = (it.nextFull || it.next || '').replace(/ › ?$/, '').replace(/\s*[（(][^)）]*[)）]\s*$/, '').replace(/[,，]\s*(the key ideas|一步一步).*$/i, '');
     return `<button class="bkc" data-book="${esc(b.id)}" style="--cc:${coverColour(b)}" aria-label="${esc(sbjN(b))}: ${esc(b.title)}">
-      <span class="bkc-sp" aria-hidden="true"></span><span class="bkc-in">
-      <span class="bkc-t"><span class="bkc-ic" style="background:${b.cc ? `color-mix(in srgb, ${b.cc} 18%, #fff)` : subjectTint(b.subject)}" aria-hidden="true">${coverIcon(b, 28, null)}</span><span class="bkc-nm"><b data-raw>${esc(sbjN(b))}${b.level ? ` <i>${esc(b.level)}</i>` : ''}</b><small data-raw>${esc(coverTitle(b))}</small></span>${b.id === recentId ? `<span class="bkc-tag">${W('Last used', '最近使用')}</span>` : ''}</span>
+      <span class="bkc-h"><span class="bkc-ic" aria-hidden="true">${coverIcon(b, 28, null)}</span><span class="bkc-nm"><b data-raw>${esc(sbjN(b))}${b.level ? ` <i>${esc(b.level)}</i>` : ''}</b></span>${b.id === recentId ? `<span class="bkc-tag">${W('Last used', '最近使用')}</span>` : ''}</span><span class="bkc-in">
+      <small class="bkc-bt" data-raw>${esc(coverTitle(b))}</small>
       <span class="bkc-pr"><i class="bkc-bar"><b style="width:${started ? Math.max(3, sc) : 0}%;background:${ragColour(sc)}"></b></i><span><b>${started ? `${sc}%` : W('New', '新')}</b> · ${chN(b.units.length)}</span></span>
       ${nx ? `<span class="bkc-nx" role="button" data-next="${esc(b.id)}"><span><small>${W('Next', '下一步')}</small><span data-raw>${esc(nx)}</span></span><em aria-hidden="true">›</em></span>` : ''}
       </span></button>`; };
