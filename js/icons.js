@@ -138,6 +138,30 @@ const ACT2 = {
   sprint: ['#FFF3C9', `<path d="M31 8L14 31h12l-3 17 19-25H30z" fill="${YEL}" ${O}/>`],
   ask: ['#ECE6F8', `<path d="M12 12h32a4 4 0 0 1 4 4v18a4 4 0 0 1-4 4H26l-9 7v-7h-5a4 4 0 0 1-4-4V16a4 4 0 0 1 4-4z" fill="${YEL}" ${O}/><path d="M23.5 21.5a4.5 4.5 0 1 1 6.5 4c-1.4.7-2 1.6-2 3" fill="none" ${O} stroke-width="2.6"/><circle cx="28" cy="33.5" r="1.7" fill="${N}"/>`],
   level: ['#ECE6F8', `<path d="M28 9l4.5 11.5L45 22l-9.5 7.5L39 42l-11-7-11 7 3.5-12.5L11 22l12.5-1.5z" fill="${YEL}" ${O}/>`],
+  // 22 Dec 2026 (Philip): Settings and Your child redrawn in the same sticker style (were thin line icons)
+  parent: ['#E3E7F7', `<circle cx="21" cy="19" r="7" fill="${YEL}" ${O}/><path d="M9 44c0-8 5-13 12-13s12 5 12 13z" fill="${BLUE}" ${O}/><circle cx="37" cy="25" r="5.5" fill="${YEL}" ${O}/><path d="M29 44c0-6 3.5-10 8-10s9 4 9 10z" fill="${RED}" ${O}/>`],
+  globe: ['#DDF3E8', `<circle cx="28" cy="28" r="17" fill="${BLUE}" ${O}/><path d="M19 18c4 0 7 2 6 6s-6 3-6 7 4 4 3 8c-3-1-8-5-9-11 1-4 3-8 6-10z" fill="${GRN}" ${O}/><path d="M33 14c4 1 9 5 11 11-3 1-5-1-7 1s1 6-2 9-5-2-5-5 3-5 1-8-3-6 2-8z" fill="${GRN}" ${O}/>`],
+  backup: ['#DDEEFB', `<path d="M16 40a9 9 0 0 1-1-18 12 12 0 0 1 23-3 10 10 0 0 1 3 21z" fill="#fff" ${O}/><path d="M28 36V24M22 29l6-6 6 6" fill="none" stroke="${BLUE}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`],
+  help: ['#ECE6F8', `<path d="M10 14h28a4 4 0 0 1 4 4v15a4 4 0 0 1-4 4H23l-8 6v-6h-5a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4z" fill="#fff" ${O}/><circle cx="16" cy="25.5" r="2.2" fill="${PUR}"/><circle cx="24" cy="25.5" r="2.2" fill="${PUR}"/><circle cx="32" cy="25.5" r="2.2" fill="${PUR}"/><circle cx="44" cy="14" r="6" fill="${YEL}" ${O}/><path d="M44 11v3.5" stroke="${N}" stroke-width="2.2" stroke-linecap="round"/><circle cx="44" cy="17.3" r="1.1" fill="${N}"/>`],
+  why: ['#FFF3C9', `<path d="M24 10l3.8 10.2L38 24l-10.2 3.8L24 38l-3.8-10.2L10 24l10.2-3.8z" fill="${YEL}" ${O}/><path d="M39 32l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="${ORA}" ${O}/><circle cx="40" cy="14" r="3" fill="${PINK}" ${O}/>`],
+  privacy: ['#DDF3E8', `<path d="M28 8l16 6v12c0 10-7 18-16 22-9-4-16-12-16-22V14z" fill="${GRN}" ${O}/><path d="M28 13l11 4v9c0 7-5 13-11 16z" fill="#fff" opacity=".35"/><path d="M21 28l5 5 9-10" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>`],
+  usage: ['#FFF3C9', `<ellipse cx="24" cy="38" rx="12" ry="5" fill="${YEL}" ${O}/><path d="M12 32v6M36 32v6" ${O}/><ellipse cx="24" cy="32" rx="12" ry="5" fill="${YEL}" ${O}/><ellipse cx="32" cy="24" rx="12" ry="5" fill="${ORA}" ${O}/><path d="M20 18v6M44 18v6" ${O}/><ellipse cx="32" cy="18" rx="12" ry="5" fill="${YEL}" ${O}/>`],
+  stars: ['#FFF3C9', `<path d="M28 9l5.6 11.4 12.6 1.8-9.1 8.9 2.2 12.5L28 37.7l-11.3 5.9 2.2-12.5-9.1-8.9 12.6-1.8z" fill="${YEL}" ${O}/><path d="M22 22l3-1" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>`],
+  gift: ['#FDE3DC', `<rect x="11" y="22" width="34" height="24" rx="3" fill="${RED}" ${O}/><rect x="9" y="16" width="38" height="8" rx="2" fill="${PINK}" ${O}/><path d="M28 16v30" stroke="${YEL}" stroke-width="5"/><path d="M28 16v30" fill="none" ${O}/><path d="M28 16c-4-7-12-7-12-2s8 2 12 2c4 0 12 3 12-2s-8-5-12 2z" fill="${YEL}" ${O}/>`],
+  cap: ['#FFF3C9', `<path d="M9 23l19-9 19 9-19 9z" fill="${N}" ${O}/><path d="M17 27v9c0 3 5 6 11 6s11-3 11-6v-9l-11 5z" fill="${BLUE}" ${O}/><path d="M43 25v11" ${O}/><circle cx="43" cy="38" r="3" fill="${YEL}" ${O}/>`],
+  kids: ['#FDE3DC', `<circle cx="20" cy="20" r="7" fill="${YEL}" ${O}/><path d="M9 44c0-7 5-12 11-12s11 5 11 12z" fill="${GRN}" ${O}/><circle cx="37" cy="24" r="6" fill="${YEL}" ${O}/><path d="M28 44c0-6 4-10 9-10s9 4 9 10z" fill="${PUR}" ${O}/>`],
+  sound: ['#DDF3E8', `<path d="M10 23h7l10-8v26l-10-8h-7z" fill="${GRN}" ${O}/><path d="M33 22c3 3 3 9 0 12M38 17c6 6 6 16 0 22" fill="none" stroke="${BLUE}" stroke-width="3" stroke-linecap="round"/>`],
+  bell: ['#DDEEFB', `<path d="M28 10c-8 0-12 6-12 13v8l-4 6h32l-4-6v-8c0-7-4-13-12-13z" fill="${YEL}" ${O}/><path d="M23 41a5 5 0 0 0 10 0z" fill="${ORA}" ${O}/><circle cx="28" cy="9" r="2.5" fill="${YEL}" ${O}/>`],
+  // 22 Dec 2026: Progress icons in the sticker style (were thin line icons)
+  up: ['#E3E7F7', `<circle cx="28" cy="28" r="17" fill="${BLUE}" ${O}/><path d="M28 38V19M20 26l8-8 8 8" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>`],
+  tick: ['#DDF3E8', `<circle cx="28" cy="28" r="17" fill="${GRN}" ${O}/><path d="M20 28.5l5.5 5.5L37 22.5" fill="none" stroke="#fff" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>`],
+  arrow: ['#E3E7F7', `<circle cx="28" cy="28" r="17" fill="${YEL}" ${O}/><path d="M19 28h17M29 21l7 7-7 7" fill="none" stroke="${N}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`],
+  target: ['#FFF3C9', `<circle cx="27" cy="29" r="17" fill="#fff" ${O}/><circle cx="27" cy="29" r="11" fill="${RED}" ${O}/><circle cx="27" cy="29" r="5" fill="#fff" ${O}/><path d="M27 29L44 12" ${O} stroke-width="2.6"/><path d="M40 10l4 2 2 4-5 1z" fill="${YEL}" ${O}/>`],
+  warn: ['#FDE3DC', `<path d="M28 10l19 33H9z" fill="${RED}" ${O}/><path d="M28 22v10" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/><circle cx="28" cy="37.5" r="2.3" fill="#fff"/>`],
+  wobble: ['#FFF3C9', `<circle cx="28" cy="28" r="17" fill="${YEL}" ${O}/><path d="M19 30c3-4 6-4 9 0s6 4 9 0" fill="none" stroke="${N}" stroke-width="3" stroke-linecap="round"/>`],
+  clock: ['#FFF3C9', `<circle cx="28" cy="29" r="17" fill="#fff" ${O}/><circle cx="28" cy="29" r="13" fill="${YEL}" opacity=".35"/><path d="M28 20v9l6 4" fill="none" stroke="${RED}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 13l-4 4M42 13l4 4" ${O} stroke-width="2.6"/>`],
+  moon: ['#E3E7F7', `<path d="M38 36A15 15 0 0 1 22 12a16 16 0 1 0 16 24z" fill="${YEL}" ${O}/><path d="M38 14l1.2 3 3 1.2-3 1.2-1.2 3-1.2-3-3-1.2 3-1.2z" fill="${YEL}" ${O} stroke-width="1.4"/>`],
+  bulb: ['#FFF3C9', `<path d="M28 9a13 13 0 0 0-8 23c2 2 3 4 3 6h10c0-2 1-4 3-6a13 13 0 0 0-8-23z" fill="${YEL}" ${O}/><path d="M23 42h10M24.5 46h7" ${O} stroke-width="2.6"/><path d="M24 20a7 7 0 0 1 5-3" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>`],
 };
 // Section headers on Today: tests (paper + clock), subjects (books + apple), homework (idea bulb)
 const HEAD = {
@@ -150,6 +174,8 @@ const HEAD = {
   badge: `<path d="M20 9l5 12M36 9l-5 12" stroke="${BLUE}" stroke-width="4" stroke-linecap="round"/><circle cx="28" cy="32" r="12" fill="${YEL}" ${O}/><path d="M28 25l2.2 4.6 5 .6-3.7 3.4 1 5-4.5-2.5-4.5 2.5 1-5-3.7-3.4 5-.6z" fill="#fff" stroke="${N}" stroke-width="1.4" stroke-linejoin="round"/>`,
   gift: `<rect x="12" y="23" width="32" height="21" rx="3" fill="${RED}" ${O}/><rect x="10" y="17" width="36" height="8" rx="2" fill="${PINK}" ${O}/><path d="M28 17v27" stroke="${YEL}" stroke-width="4"/><path d="M28 17c-3-6-10-7-10-3s6 3 10 3zM28 17c3-6 10-7 10-3s-6 3-10 3z" fill="${YEL}" ${O}/>`,
   hw: `<path d="M28 9a12 12 0 0 1 7 21.7V36H21v-5.3A12 12 0 0 1 28 9z" fill="${YEL}" ${O}/><rect x="21" y="36" width="14" height="7" rx="2" fill="#fff" ${O}/><path d="M24 46h8" ${O} stroke-width="2.4"/><path d="M8 18l4 2M48 18l-4 2M28 3v3" stroke="${RED}" stroke-width="2.4" stroke-linecap="round"/>`,
+  // 22 Dec 2026: Today headers that still showed an emoji now use the matching sticker drawing
+  shortcuts: ACT2.sprint[1], picks: ACT2.sprint[1], weak: ACT2.weak[1], more: ACT2.target[1], keep: ACT2.learn[1], howdid: ACT2.test[1],
 };
 export const headIcon = (k, size = 30) => (HEAD[k] ? `<svg width="${size}" height="${size}" viewBox="0 0 56 56" aria-hidden="true" focusable="false"><circle cx="28" cy="28" r="28" fill="#FFE9A8"/>${HEAD[k]}</svg>` : '');
 export const hasArt = (k) => !!ACT2[k];

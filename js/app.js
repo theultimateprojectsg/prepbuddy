@@ -2045,7 +2045,7 @@ function setupCardHTML(m, k) {
       : `${x.days.map((d) => DN[d]).join(LANG === 'zh' ? '、' : ', ')} · ${x.time}`;
     const ic = x.kind === 'test' ? 'test' : x.kind === 'dict' ? 'dictation' : 'review';
     const t = x.kind === 'remind' ? PT('Study-time reminder (in your calendar)', '溫習時間提醒（加入日曆）') : esc(x.name);
-    return `<label class="su-row${x.done ? ' done' : ''}">${x.done ? '<span class="su-ok">✓</span>' : `<input type="checkbox" data-su="${k}:${j}" ${x.on ? 'checked' : ''}>`}${actionTile(ic, 34)}<span class="su-t"><b data-raw>${t}</b><small data-raw>${what}</small></span></label>`; };
+    return `<label class="su-row${x.done ? ' done' : ''}">${x.done ? '<span class="su-ok">✓</span>' : `<input type="checkbox" data-su="${k}:${j}" ${x.on ? 'checked' : ''}>`}${actionTile(ic, 44)}<span class="su-t"><b data-raw>${t}</b><small data-raw>${what}</small></span></label>`; };
   const left = m.setup.filter((x) => !x.done).length;
   return `<div class="su-card"><div class="su-h">${PT('Buddy can add these', 'Buddy 可以加入以下項目')}</div>${m.setup.map(row).join('')}
     ${left ? `<button class="btn-sm primary su-add" data-suadd="${k}">${PT(left > 1 ? 'Add the ticked ones' : 'Add', left > 1 ? '加入已選項目' : '加入')}</button>` : `<p class="su-done">${PT('Added. You can change them on Today.', '已加入，可以在「今日」修改。')}</p>`}</div>`;
@@ -2473,7 +2473,7 @@ async function renderHomework(id) {
       <button class="hw5-go hw5-read" id="hwRead" ${hwState.busy ? 'disabled' : ''}>${hwState.busy ? HW('Reading your homework…', '正在讀取你的功課…') : HW(`Read my homework (${ph.length} page${ph.length > 1 ? 's' : ''}) →`, `讀取我的功課（${ph.length} 頁）→`)}</button>
       ${hwState.busy ? `<div class="spinner" aria-hidden="true" style="align-self:center"></div>` : `<div class="hw5-btns">${ph.length < 6 ? `<label class="hw5-up">${mi('camera', 20)} ${HW('Add a page', '再加一頁')}<input type="file" accept="image/*" capture="environment" id="hwCam" hidden></label><label class="hw5-up">${mi('image', 20)} ${HW('Upload', '上載')}<input type="file" accept="image/*" multiple id="hwPick" hidden></label>` : ''}</div>`}
       ${hwState.error ? `<p class="hw-err" role="alert">${esc(hwState.error)}</p>` : ''}</section>`
-    : `<section>${hwSnapHTML('id="hwCam"', 'id="hwPick"', `<span class="hw5-chips hw5-tips"><span class="tc9-chip">☀️ ${HW('Good light', '光線充足')}</span><span class="tc9-chip">📄 ${HW('Up to 6 pages', '最多 6 頁')}</span></span>`)}${hwState.error ? `<p class="hw-err" role="alert">${esc(hwState.error)}</p>` : ''}</section>`}
+    : `<section>${hwSnapHTML('id="hwCam"', 'id="hwPick"', `<span class="hw5-chips hw5-tips"><span class="tc9-chip">${HW('Good light', '光線充足')}</span><span class="tc9-chip">${HW('Up to 6 pages', '最多 6 頁')}</span></span>`)}${hwState.error ? `<p class="hw-err" role="alert">${esc(hwState.error)}</p>` : ''}</section>`}
     ${list.length ? `<section class="stack g10"><h2 class="st-h">${HW('Recent homework', '最近的功課')}</h2>
       <div class="hw5-list">${list.slice().reverse().map((x) => hwRowHTML(x)).join('')}</div></section>` : ''}
   </main>`;
@@ -3176,11 +3176,11 @@ function dictTcxHTML(x, L) {
   const arrow = `<span class="sm17-ar" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>`;
   const id = esc(x ? x.id : L.id);
   if (!L) return `<div class="tqc tc8 tcx open" data-tqc="${id}">${head}<div class="tqc-b">
-    <button class="sm17-nx tcx-nx" data-dictrow="${id}"><span class="sm17-ni" aria-hidden="true">${actionTile('dictation', 38)}</span><span class="sm17-nt"><small>${Z('First step · 1 min', '第一步 · 1 分鐘')}</small><b>${mi('camera')} ${Z('Snap or type the words', '拍下或輸入詞語')}</b></span>${arrow}</button></div></div>`;
+    <button class="sm17-nx tcx-nx" data-dictrow="${id}"><span class="sm17-ni" aria-hidden="true">${actionTile('dictation', 44)}</span><span class="sm17-nt"><small>${Z('First step · 1 min', '第一步 · 1 分鐘')}</small><b>${mi('camera')} ${Z('Snap or type the words', '拍下或輸入詞語')}</b></span>${arrow}</button></div></div>`;
   const missW = L.items.filter((_, i) => L.res && L.res[i] && L.res[i].due), last = (L.runs || []).slice(-1)[0], show = part ? missW : L.items;
   const body = `<div class="tc8-sec tcx-in"><div class="tcx-chips"><button class="tcx-chip" data-dictedit="${esc(L.id)}">${mi('books', 22)}<span><b>${n}</b><small>${Z(n === 1 ? 'word ›' : 'words ›', '個詞語 ›')}</small></span></button>
       <span class="tcx-chip">${mi('target', 22)}<span>${last ? `<b>${last.g}/${last.n}</b><small>${Z('right last time', '上次答對')}</small>` : `<b class="tc10-soon" style="font-size:14.5px!important;line-height:1.25!important;margin-left:0!important">${Z('Not tried', '未試過')}</b><small>${Z('yet', '')}</small>`}</span></span></div></div>
-    <button class="sm17-nx tcx-nx" data-dictrun="${esc(L.id)}"><span class="sm17-ni" aria-hidden="true">${actionTile('dictation', 38)}</span><span class="sm17-nt"><small>${st === 'ready' ? Z('Quick run', '快速溫習') : part ? Z(`${miss} missed`, `寫錯 ${miss} 個`) : Z('Whole list', '整個範圍')} · ${mins} min${starsOn() ? ` · ${mi('star')} 1` : ''}</small><b data-raw>${esc(show.slice(0, 3).join(', '))}${show.length > 3 ? ' …' : ''}</b></span>${arrow}</button>`;
+    <button class="sm17-nx tcx-nx" data-dictrun="${esc(L.id)}"><span class="sm17-ni" aria-hidden="true">${actionTile('dictation', 44)}</span><span class="sm17-nt"><small>${st === 'ready' ? Z('Quick run', '快速溫習') : part ? Z(`${miss} missed`, `寫錯 ${miss} 個`) : Z('Whole list', '整個範圍')} · ${mins} min${starsOn() ? ` · ${mi('star')} 1` : ''}</small><b data-raw>${esc(show.slice(0, 3).join(', '))}${show.length > 3 ? ' …' : ''}</b></span>${arrow}</button>`;
   return `<div class="tqc tc8 tcx open" data-tqc="${id}">${head}<div class="tqc-b">${body}</div></div>`;
 }
 // 18 Dec 2026 (Philip): one dictation card for Today and the Dictation page, in the test card's style
@@ -4836,7 +4836,7 @@ async function renderHome() {
       skBonus = viaBadge ? SK_LAD[streak] : addStars(SK_LAD[streak], `streak:${streak}`, false); saveLocal(); }
     else if (aw[key] >= t0) skBonus = SK_LAD[streak]; }
   const skNext = Object.keys(SK_LAD).map(Number).find((m) => m > streak), skPrev = [0, ...Object.keys(SK_LAD).map(Number)].filter((m) => m <= streak).pop();
-  const skNextHTML = starsOn() && skNext ? `<span class="sk-gift"><span aria-hidden="true">🎁</span><span><b>${Z(`${skNext - streak} more day${skNext - streak === 1 ? '' : 's'} → ${mi('star', 18)} +${SK_LAD[skNext]}`, `再 ${skNext - streak} 日 → ${mi('star', 18)} +${SK_LAD[skNext]}`)}</b><small>${Z(`at ${skNext} days in a row`, `連續 ${skNext} 日時`)}</small><i class="sk-gbar"><i style="width:${Math.round(100 * (streak - skPrev) / (skNext - skPrev))}%"></i></i></span></span>` : '';
+  const skNextHTML = starsOn() && skNext ? `<span class="sk-gift"><span aria-hidden="true">${mi('gift', 22)}</span><span><b>${Z(`${skNext - streak} more day${skNext - streak === 1 ? '' : 's'} → ${mi('star', 18)} +${SK_LAD[skNext]}`, `再 ${skNext - streak} 日 → ${mi('star', 18)} +${SK_LAD[skNext]}`)}</b><small>${Z(`at ${skNext} days in a row`, `連續 ${skNext} 日時`)}</small><i class="sk-gbar"><i style="width:${Math.round(100 * (streak - skPrev) / (skNext - skPrev))}%"></i></i></span></span>` : '';
   const label = streak ? Z(`day streak`, '日連續') : Z('Start a streak today', '今天開始連續練習');
   // the streak lives in a small flame chip beside the stars (the old week strip took a whole card)
   const skChip = `<button class="firechip ${lit ? 'lit' : 'off'} ${risk ? 'risk' : ''}" id="streakGo" aria-label="${streak ? Z(`${streak}-day streak${lit ? ', practised today' : ''}`, `連續 ${streak} 日${lit ? '，今天已練習' : ''}`) : Z('No streak yet: practise today to start one', '還沒有連續紀錄：今天練習就開始')}"><span class="sk-flame sk-t${lit ? tier : 0} ${lit ? 'lit' : ''}">${flameSVG(lit)}</span><b>${streak}</b></button>`;
@@ -5193,7 +5193,7 @@ async function renderHome() {
       const chs = (T0.chs || []).slice().sort((a, z) => q.book.units.findIndex((u) => u.id === a.unit.id) - q.book.units.findIndex((u) => u.id === z.unit.id));
       // 15 Dec 2026 (Alicia): the same icons as the Practice tab
       const TIC = { '📖': 'notes', '🃏': 'flashcards', '⏱️': 'mock', '✏️': 'practise', '🎯': 'weak', '📄': 'test' };
-      const tool = (ic, l, attr) => `<button class="tc8-tool" ${attr}><span aria-hidden="true">${TIC[ic] ? actionTile(TIC[ic], 34) : ic}</span>${l}</button>`, id = esc(q.x.id);
+      const tool = (ic, l, attr) => `<button class="tc8-tool" ${attr}><span aria-hidden="true">${TIC[ic] ? actionTile(TIC[ic], 44) : ic}</span>${l}</button>`, id = esc(q.x.id);
       // 14 Dec 2026 (Philip): Option A — calm sections in Today's style: readiness, up next with the one button, the tools
       const crunch = P.st !== 'ready' && crunchOf(q.x); // 16 Dec 2026 (Alicia): one orange Crunch time pill, not On track + a crunch line
       const ST = crunch ? ['c', `⚡ ${Z('Crunch time', '衝刺')}`, 'crunch'] : P.st === 'ready' ? ['s', `✓ ${Z('Ready', '已準備好')}`, 'ready'] : P.st === 'near' ? ['s', Z('Nearly there', '差不多了'), 'near'] : P.none ? ['n', Z('Not started', '未開始'), 'new']
@@ -5204,13 +5204,13 @@ async function renderHome() {
       const nxt = nx ? (() => { const x = task({ b: q.book, c: nx.c, st: nx.st, tt: q }), ms = maxStars(x), kk = nx.st.kind;
           // 15 Dec 2026 (Philip, design 1): Up next is the card's hero — a navy block, kind / time / stars top right, a yellow button
           // 16 Dec 2026 (Alicia: "do the same for the upcoming test"): the next step is the same soft tappable row as My subjects
-          return `<button class="sm17-nx tcx-nx" data-tqnext="${id}" aria-label="${Z('Continue preparing me', '繼續幫我準備')}"><span class="sm17-ni" aria-hidden="true">${actionTile(STEPART[kk] || 'practise', 38)}</span><span class="sm17-nt"><small>${nx.st.extra && kk === 'practise' ? Z('Extra practice', '額外練習') : KIND[kk] || KIND.practise} · ${jobMin(x)} min${ms ? ` · ${mi('star')} ${ms}` : ''}</small><b data-raw>${esc(shortTitle(nx.c.unit.title, true))}</b></span><span class="sm17-ar" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>`; })()
+          return `<button class="sm17-nx tcx-nx" data-tqnext="${id}" aria-label="${Z('Continue preparing me', '繼續幫我準備')}"><span class="sm17-ni" aria-hidden="true">${actionTile(STEPART[kk] || 'practise', 44)}</span><span class="sm17-nt"><small>${nx.st.extra && kk === 'practise' ? Z('Extra practice', '額外練習') : KIND[kk] || KIND.practise} · ${jobMin(x)} min${ms ? ` · ${mi('star')} ${ms}` : ''}</small><b data-raw>${esc(shortTitle(nx.c.unit.title, true))}</b></span><span class="sm17-ar" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>`; })()
         : (() => { // 18 Dec 2026 (Philip, design A): nothing more to do today. Ready: the plan that keeps it fresh until the test day
           const T0d = startOfToday(), D = testDay(q.x), DAYD = 864e5, dl = (t) => new Date(t).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' }).toUpperCase();
           const rows = [];
           if (P.st === 'ready' && D > T0d) {
-            if (D - 2 * DAYD > T0d) rows.push([dl(D - 2 * DAYD), Z('Quick check', '快速檢查'), Z('5 min', '5 分鐘'), actionTile('weak', 34), '']);
-            if (D - DAYD >= T0d) rows.push([D - DAYD === T0d ? Z('TONIGHT', '今晚') : dl(D - DAYD), Z('Last look', '考前一覽'), Z('10 min', '10 分鐘'), actionTile('test', 34), D - DAYD === T0d ? `data-xsheet="${id}"` : '']);
+            if (D - 2 * DAYD > T0d) rows.push([dl(D - 2 * DAYD), Z('Quick check', '快速檢查'), Z('5 min', '5 分鐘'), actionTile('weak', 44), '']);
+            if (D - DAYD >= T0d) rows.push([D - DAYD === T0d ? Z('TONIGHT', '今晚') : dl(D - DAYD), Z('Last look', '考前一覽'), Z('10 min', '10 分鐘'), actionTile('test', 44), D - DAYD === T0d ? `data-xsheet="${id}"` : '']);
             rows.push([dl(D), Z('Test day 🍀', '考試日 🍀'), '', '<span class="tcx-pl-em" aria-hidden="true">📝</span>', '']); }
           const row = ([when, what, mins, ic, attr], k) => `<${attr ? 'button' : 'div'} class="tcx-pl-r${k === 0 ? ' hi' : ''}" ${attr}><span class="tcx-pl-ic">${ic}</span><span class="tcx-pl-t"><small>${when}</small><b>${what}</b></span>${mins ? `<span class="tcx-pl-m">${mins}</span>` : ''}</${attr ? 'button' : 'div'}>`;
           return `<div class="tc8-sec tcx-plan"><small class="tcx-pl-h">${Z('Up next', '下一步')}</small>
@@ -5341,7 +5341,7 @@ ${nxt}
       dict: () => go({ name: 'dictation' }),
       prac: async () => { const t = await target(Z('Practice questions for…', '練習題：')); if (!t) return; const us = t.units || (await practised(t.book)); pick = { bookId: t.book.id, ids: new Set(us.map((u) => u.id)) }; startUnits(t.book, us, local.count || sessionSize()); },
       hw: () => go({ name: 'homework' }) };
-    const tile = (k, ic, t, sub) => `<button class="qp-tile" data-qp="${k}">${actionTile(ic, 34)}<b>${t}</b><small data-raw>${esc(sub)}</small></button>`;
+    const tile = (k, ic, t, sub) => `<button class="qp-tile" data-qp="${k}">${actionTile(ic, 44)}<b>${t}</b><small data-raw>${esc(sub)}</small></button>`;
     // with a test coming: the tools, set up for it; with none: an invitation to add one (the tools only make sense for a test), and Snap homework
     if (books.length) MOD.picks = tTests.length ? modBox('picks', Z('Get test-ready', '準備測驗'), `<div class="qp-grid">
       ${tile('mock', 'mock', Z('Mock exam', '模擬考試'), subOf('mock'))}
@@ -5371,13 +5371,13 @@ ${nxt}
       let mins = 12, ms = 1; try { const x = task({ b, c: B.best.c, st: B.best.step }); mins = jobMin(x); ms = maxStars(x); } catch (e) {}
       // 15 Dec 2026 (Alicia): one white card; Up next with the chapter and its chips, a small Go on the right
       // 16 Dec 2026 (Alicia): the next step is one soft row you can tap anywhere
-      return `<div class="sm6-bk sm17">${head}<button class="sm17-nx" data-smclose="${esc(b.id)}" aria-label="${Z('Continue learning', '繼續學習')}"><span class="sm17-ni" aria-hidden="true">${actionTile(STEPART[B.best.step.kind] || 'practise', 38)}</span><span class="sm17-nt"><small>${KN[1]} · ${mins} min${ms ? ` · ${mi('star')} ${ms}` : ''}</small><b data-raw>${esc(shortTitle(B.best.c.unit.title, true))}</b></span><span class="sm17-ar" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button></div>`; }));
+      return `<div class="sm6-bk sm17">${head}<button class="sm17-nx" data-smclose="${esc(b.id)}" aria-label="${Z('Continue learning', '繼續學習')}"><span class="sm17-ni" aria-hidden="true">${actionTile(STEPART[B.best.step.kind] || 'practise', 44)}</span><span class="sm17-nt"><small>${KN[1]} · ${mins} min${ms ? ` · ${mi('star')} ${ms}` : ''}</small><b data-raw>${esc(shortTitle(B.best.c.unit.title, true))}</b></span><span class="sm17-ar" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button></div>`; }));
     if (rows.length) MOD.mastery = modBox('mastery', Z('My subjects', '我的科目'), `<div class="sm6-list">${rows.join('')}</div>`); }
   // 21 Dec 2026 (Philip): My shortcuts — up to 6 tiles the child picks from everything on Practice (✏️ Edit), each
   // opening that tool straight away. Saved per child (local.shortcuts).
   { const mc2 = mistakeCount(), L2 = (local.shortcuts && local.shortcuts.length ? local.shortcuts : SC_DEFAULT()).filter((k) => SC_CAT[k]).slice(0, 6);
     MOD.shortcuts = modBox('shortcuts', Z('My shortcuts', '我的捷徑'), `<div class="sc-grid">${L2.map((k) => { const x = SC_CAT[k], badge = k === 'mistakes' && mc2 ? `<em class="sc-bd">${mc2 > 99 ? '99+' : mc2}</em>` : '';
-      return `<button class="sc-t" data-sc="${k}">${actionTile(x[0], 44)}<b>${Z(x[1], x[2])}</b>${badge}</button>`; }).join('')}</div>`, `<button class="sc-edit" id="scEdit">✏️ ${Z('Edit', '編輯')}</button>`); }
+      return `<button class="sc-t" data-sc="${k}">${actionTile(x[0], 44)}<b>${Z(x[1], x[2])}</b>${badge}</button>`; }).join('')}</div>`, `<button class="sc-edit" id="scEdit">${actionIcon('mistakes', 16)} ${Z('Edit', '編輯')}</button>`); }
   delete MOD.weak; delete MOD.picks; // 14 Dec 2026 (Philip): no Tonight's plan; the tools live on each test card
   const modsHTML = `${topHTML}<div class="td-mods"><div class="td-plan">${pausedCard()}${marksDue() ? `<div class="td-slip td-mkask"><span class="pg-ic">📝</span><span class="td-slt"><b>${Z('Got your exam results?', '收到考試成績了嗎？')}</b><small>${Z('Add them to see how far you’ve come.', '加入成績，看看你進步了多少。')}</small><span class="td-mkb"><button class="btn-sm primary" id="mkAskGo">${Z('Add results', '加入成績')}</button><button class="btn-sm" id="mkAskNo">${Z('Not yet', '還未')}</button></span></span></div>` : ''}${local.extra && local.extra.d === t0 && local.extra.list.some((x) => !x.key) ? `<div class="td-extra"><b>🌟 ${Z('Extra effort today', '今日額外努力')}</b>${local.extra.list.filter((x) => !x.key).map((x) => `<div class="td-exr"><span data-raw>✓ ${esc(String(x.title).replace(/^(Mistake book|錯題簿)\s*·\s*/, ''))}</span>${x.st ? `<em>+${x.st} ${mi('star')}</em>` : ''}</div>`).join('')}</div>` : ''}<div class="td-lcol">${desk() ? tdCfg.order.filter((k) => !tdCfg.hide.includes(k) && MOD[k] && tdCfg.left.includes(k)).map((k) => MOD[k]).join('') : ''}</div></div><div class="td-side">${tdCfg.order.filter((k) => !tdCfg.hide.includes(k) && MOD[k] && !(desk() && tdCfg.left.includes(k))).map((k) => MOD[k]).join('')}${CARD_MOVE ? `<button class="pbtn td-edit" id="tdEdit">⠿ ${Z('Move cards', '移動卡片')}</button>` : ''}</div></div>`;
   const skChip2 = juniorLook() ? `<span class="td-streak${doneToday ? ' lit' : ''}" role="button" tabindex="0" data-popopen title="${Z(`${streak} days in a row`, `連續 ${streak} 日`)}">${mi('fire', 24)} <b>${streak}</b></span>` : '';
@@ -5544,7 +5544,7 @@ ${nxt}
 // 21 Dec 2026 (Philip): the tools a child can put in My shortcuts on Today: key → [icon, English, Chinese, group]
 const SC_CAT = {
   notes: ['notes', 'Revision notes', '溫習筆記', 0], cards: ['flashcards', 'Flashcards', '閃卡', 0], ask: ['ask', 'Ask Buddy', '問 Buddy', 0],
-  questions: ['practise', 'Practice questions', '練習題', 1], review: ['review', 'Quick review', '快速溫習', 1], weak: ['weak', 'Weak topics', '弱項', 1], quiz: ['review', 'Quick quiz', '快速測驗', 1], mistakes: ['mistakes', 'Fix mistakes', '改正錯題', 1],
+  questions: ['practise', 'Practice questions', '練習題', 1], review: ['review', 'Quick review', '快速溫習', 1], mistakes: ['mistakes', 'Mistake book', '錯題簿', 1],
   mock: ['mock', 'Mock exam', '模擬考試', 2], worksheets: ['test', 'Paper worksheet', '紙本工作紙', 2],
   dictation: ['dictation', 'Dictation', '默書', 3], writing: ['writing', 'Writing', '寫作', 3], listening: ['listening', 'Listening', '聆聽', 3], speaking: ['speaking', 'Speaking', '說話', 3],
   homework: ['homework', 'Homework help', '功課輔導', 4],
@@ -5562,7 +5562,7 @@ function scEditSheet() {
   let pick = (local.shortcuts && local.shortcuts.length ? local.shortcuts : SC_DEFAULT()).filter((k) => SC_CAT[k]).slice(0, 6);
   const box = document.createElement('div'); box.className = 'cdlg-wrap stw-wrap'; // 22 Dec 2026 (Philip): the app's usual pop-up
   const draw = () => { box.innerHTML = `<div class="cdlg un3 clsp2 sc2box" role="dialog" aria-modal="true" aria-labelledby="scT"><div class="un3-strip"><b id="scT">${Z('Pick your shortcuts', '選擇你的捷徑')}</b><button class="un-x cs2-x clsp-x" data-scx aria-label="${Z('Close', '關閉')}">✕</button></div><div class="un3-body clsp-b sc-box"><p>${Z(`Choose up to 6 (${pick.length} picked). Tap again to remove. They show in the order you pick.`, `最多選 6 個（已選 ${pick.length} 個）。再按一下可移除，會按你選的次序顯示。`)}</p>
-    ${G.map((g, gi) => `<h4>${g}</h4><div class="sc-l">${Object.entries(SC_CAT).filter(([, x]) => x[3] === gi).map(([k, x]) => { const n = pick.indexOf(k) + 1; return `<button class="sc-o${n ? ' on' : ''}" data-sco="${k}" aria-pressed="${n ? 'true' : 'false'}">${n ? `<em>${n}</em>` : ''}${actionTile(x[0], 40)}<span>${Z(x[1], x[2])}</span></button>`; }).join('')}</div>`).join('')}
+    ${G.map((g, gi) => `<h4>${g}</h4><div class="sc-l">${Object.entries(SC_CAT).filter(([, x]) => x[3] === gi).map(([k, x]) => { const n = pick.indexOf(k) + 1; return `<button class="sc-o${n ? ' on' : ''}" data-sco="${k}" aria-pressed="${n ? 'true' : 'false'}">${n ? `<em>${n}</em>` : ''}${actionTile(x[0], 44)}<span>${Z(x[1], x[2])}</span></button>`; }).join('')}</div>`).join('')}
     <button class="btn sc-done2" data-scd ${pick.length ? '' : 'disabled'}>${Z('Done', '完成')}</button></div></div>`;
     box.querySelectorAll('[data-sco]').forEach((b) => (b.onclick = () => { const k = b.dataset.sco, i = pick.indexOf(k); if (i >= 0) pick.splice(i, 1); else if (pick.length < 6) pick.push(k); else { toast(Z('Up to 6. Remove one first.', '最多 6 個，請先移除一個。')); return; } draw(); }));
     box.querySelector('[data-scx]').onclick = () => box.remove();
@@ -5610,7 +5610,7 @@ function renderPractice() {
   <main class="pad stack g14" data-view="practice" style="flex:1">
     ${pageBanner({ ic: 'a:practise', eb: Z('Pick anything', '隨你揀'), t: Z('Practice', '練習'), sub: Z('Everything Buddy can do, from notes to mock exams.', 'Buddy 能做的一切，由筆記到模擬考試。'), right: mc ? `<button class="pbn-chip pbn-go" id="bnMk"><b>${mc}</b><span>${Z('mistakes to fix', '題錯題待改正')}</span></button>` : '' })}
     ${(() => { // 22 Dec 2026 (Philip): all lists like Settings; the three most used first under "Start here" (option B)
-      const row = (attrs, ic, t, d, lock = '') => `<button class="pr2-r" ${attrs}>${actionTile(ic, 40)}<span class="pr2-t"><b>${t}${lock ? ` ${lock}` : ''}</b><span>${d}</span></span><span class="pr2-c" aria-hidden="true">›</span></button>`;
+      const row = (attrs, ic, t, d, lock = '') => `<button class="pr2-r" ${attrs}>${actionTile(ic, 44)}<span class="pr2-t"><b>${t}${lock ? ` ${lock}` : ''}</b><span>${d}</span></span><span class="pr2-c" aria-hidden="true">›</span></button>`;
       const grp = (h, sub, k, rows) => (rows.trim() ? `<section class="pr2-g pr2-${k}"><h2 class="ysh"><b>${h}</b><small>${sub}</small></h2>${rows}</section>` : ''); // 22 Dec (Philip): heading inside the card, on a soft tint
       return `${grp(Z('Start here', '由這裏開始'), Z('Most used', '最常用'), 'a', row('id="questionsgo"', 'practise', Z('Practice questions', '練習題'), Z('Pick a book, then chapters', '選課本，再選章節')) + row('id="mkgo"', 'mistakes', Z('Mistake book', '錯題簿'), mc ? Z(`${mc} to fix`, `${mc} 題要改`) : Z('Nothing to fix', '沒有錯題')) + row('data-mode="spaced" data-cap="10"', 'review', Z('Quick review', '快速溫習'), Z('Questions due today', '今天到期的題目')))}
       ${grp(Z('Learn', '學習'), Z('Understand a chapter', '弄懂一個章節'), 'b', row('id="notesgo"', 'notes', Z('Revision notes', '溫習筆記'), Z('Key points for each chapter', '每一章的重點')) + row('id="cardsgo"', 'flashcards', Z('Flashcards', '閃卡'), Z('Quick-fire recall', '快速記憶')) + row('id="askgo"', 'ask', Z('Ask Buddy', '問 Buddy'), Z('Explain anything', '解釋任何問題')))}
@@ -5967,7 +5967,7 @@ function renderSettings(sec) {
         sound: ['#E3F5EB', '<path d="M5 9.5h3l4.5-4v13L8 14.5H5z" fill="none" stroke="#2EAD6B" stroke-width="2" stroke-linejoin="round"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="#2EAD6B" stroke-width="2" stroke-linecap="round"/>'],
         look: ['#F3EDFC', '<rect x="4" y="5" width="16" height="14" rx="3" fill="none" stroke="#7B4FC9" stroke-width="2"/><path d="M4 9.5h16" stroke="#7B4FC9" stroke-width="2"/><circle cx="7" cy="7.3" r=".9" fill="#7B4FC9"/>'],
         bell: ['#E6F4FB', '<path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5H5z" fill="none" stroke="#2A8CC2" stroke-width="2" stroke-linejoin="round"/><path d="M10 20.5h4" stroke="#2A8CC2" stroke-width="2" stroke-linecap="round"/>'] };
-      const ic = (k) => k === 'star' ? `<span class="sgi" style="background:#FFF1D2">${starSVG(22)}</span>` : `<span class="sgi" style="background:${CI[k][0]}"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">${CI[k][1]}</svg></span>`;
+      const ic = (k) => actionTile({ star: 'stars' }[k] || k, 44); // 22 Dec 2026: sticker icons, one size
       const nm0 = (local.name || '').trim(), rm = local.remind || { days: [0, 1, 2, 3, 4] };
       const sw = (id, on, lab) => `<button class="switch ${on ? 'on' : ''}" id="${id}" role="switch" aria-checked="${on}" aria-label="${lab}"><i></i></button>`;
       return `<div class="sgg"><h2 class="ysh"><b>${PLT('About your child', '關於孩子')}</b></h2><button class="sgr ch-nm" id="chName"><span class="sgav" id="chAv">${nm0 ? esc(nm0[0].toUpperCase()) : '?'}</span><span class="sgt"><b data-raw>${esc(nm0 || PLT('Add a name', '加入名字'))}</b><span>${PLT('Used in greetings and the weekly report', '用於問候及每週報告')}</span></span><span class="sgc" aria-hidden="true">›</span></button>
@@ -6071,7 +6071,7 @@ function renderSettings(sec) {
           about: ['#FFF1D2', '<path d="M12 3.5l1.9 4.6 4.6 1.9-4.6 1.9L12 16.5l-1.9-4.6L5.5 10l4.6-1.9z" fill="#E0A100"/><path d="M18 15.5l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8z" fill="#E0A100"/>'],
           privacy: ['#E3F5EB', '<path d="M12 3.5l7 2.6v5.4c0 4.3-2.9 7.6-7 9-4.1-1.4-7-4.7-7-9V6.1z" fill="none" stroke="#2EAD6B" stroke-width="2" stroke-linejoin="round"/><path d="M9 12l2.2 2.2L15.2 10" fill="none" stroke="#2EAD6B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'],
           usage: ['#F1F2F7', '<path d="M5 19V11M10 19V6M15 19v-5M20 19V9" stroke="#5A6380" stroke-width="2.2" stroke-linecap="round"/>'] };
-        const ico = (k) => k === 'star' ? `<span class="sgi" style="background:#FFF1D2">${starSVG(22)}</span>` : `<span class="sgi" style="background:${SI[k][0]}"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">${SI[k][1]}</svg></span>`;
+        const ico = (k) => actionTile({ lang: 'globe', about: 'why', star: 'stars' }[k] || k, 44); // 22 Dec 2026: sticker icons, one size
         const row = (k, ic, t, sb, warn) => `<button class="sgr" data-sec="${k}">${ico(ic)}<span class="sgt"><b>${t}</b><span class="${warn ? 'w' : ''}">${sb}</span></span><span class="sgc" aria-hidden="true">›</span></button>`;
         const nm0 = (local.name || '').trim(), ini = nm0 ? esc(nm0[0].toUpperCase()) : '?';
         return `<button class="sg-kid" data-sec="child"><span class="sgav">${ini}</span><span class="sgt"><small>${PLT('Your child', '你的孩子')}</small><b data-raw>${esc(nm0 || PLT('Add a name', '加入名字'))}</b><span>${gradeNow() ? esc(gradeName(gradeNow())) : PLT('Set the grade', '設定年級')}</span></span><span class="sgc" aria-hidden="true">›</span></button>
@@ -8443,7 +8443,7 @@ async function renderBook(bookId) {
     const acc = L.length ? Math.round(100 * L.reduce((a, e) => a + (e.m ? Math.max(0, Math.min(1, e.g / e.m)) : 0), 0) / L.length) : 0;
     return { days, n: L.length, acc, today: Math.floor((d0.getTime() - mon.getTime()) / DAY) }; })();
   const DN = LANG === 'zh' ? ['一', '二', '三', '四', '五', '六', '日'] : ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
-  const tool = (k, ic, t, d) => `<button class="bkd-tile" data-bkd="${k}">${actionTile(ic, 30)}<b>${t}</b><small>${d}</small></button>`;
+  const tool = (k, ic, t, d) => `<button class="bkd-tile" data-bkd="${k}">${actionTile(ic, 44)}<b>${t}</b><small>${d}</small></button>`;
   const dash = `<aside class="bk-dash">
     <section class="bkd-box"><h4>${PT('More ways to practise', '更多練習方式')}</h4><div class="bkd-tiles">
       ${tool('test', 'test', PT('Chapter test', '章節測驗'), PT('Pass with 80%', '80% 合格'))}${tool('mock', 'mock', PT('Mock exam', '模擬考試'), PT('School-exam style', '學校考試形式'))}
@@ -9561,7 +9561,7 @@ async function chapterSheet(book, c) {
         <p class="cs3-lvs">${c.done >= 5 ? PT('Get 80% right and Buddy moves the questions up a level; under 50% and he eases off.', '答對 80%，Buddy 會升一級；低於 50% 會調低。') : PT('After 5 questions Buddy moves the level up or down to match your child.', '做了 5 題之後，Buddy 會按表現調高或調低程度。')}</p>
         ${chapterHowHTML()}
       </div>
-      <div class="cs3-opts" style="--n:${rest.length <= 4 || rest.length >= 7 ? Math.min(4, rest.length) : 3}">${rest.map((o, i) => `<button class="cs3-opt" data-o="${i + 1}" title="${esc(o[3])}">${actionTile(o[1], 30)}<b>${o[2]}</b></button>`).join('')}</div>
+      <div class="cs3-opts" style="--n:${rest.length <= 4 || rest.length >= 7 ? Math.min(4, rest.length) : 3}">${rest.map((o, i) => `<button class="cs3-opt" data-o="${i + 1}" title="${esc(o[3])}">${actionTile(o[1], 44)}<b>${o[2]}</b></button>`).join('')}</div>
       <button class="btn cs2-go" data-o="0">${goLabel}</button>
     </div></div>`;
   { const lv = box.querySelector('.cs4-lv'), mo = box.querySelector('.cs4-more'); if (lv && mo) lv.onclick = () => { mo.hidden = !mo.hidden; lv.setAttribute('aria-expanded', String(!mo.hidden)); lv.classList.toggle('on', !mo.hidden); }; }
@@ -9800,7 +9800,7 @@ async function memorySheet() {
       <div class="ok2"><b>${twk}</b><span>${PT('of those, still right after 2+ weeks', '其中兩星期後仍答對')}</span></div>
     </div>
     <p class="cs2-sub">${PT('Questions come back after 1, 3, 7, 14 and 30 days. Each time you get one right it waits longer; get it wrong and it starts again. Once a question has been right on its first try and in the next two reviews, it counts as in long-term memory.', '題目會在 1、3、7、14、30 日後再出現。答對了，下次會隔更久；答錯了就重新開始。這樣才能把知識存進長期記憶。')}</p></section>
-    <section class="cs2-pick" style="margin-top:14px;margin-bottom:20px">${due ? `<button class="cs2-go" data-o="0">${actionTile('review', 36)}<span><b>${PT(`Review ${due} due now`, `溫習 ${due} 題到期題目`)}</b><em>${PT('A few minutes · just before you’d forget them', '幾分鐘 · 在快忘記之前')}</em></span><i>›</i></button>`
+    <section class="cs2-pick" style="margin-top:14px;margin-bottom:20px">${due ? `<button class="cs2-go" data-o="0">${actionTile('review', 44)}<span><b>${PT(`Review ${due} due now`, `溫習 ${due} 題到期題目`)}</b><em>${PT('A few minutes · just before you’d forget them', '幾分鐘 · 在快忘記之前')}</em></span><i>›</i></button>`
       : `<p class="mem-none">${next < Infinity ? PT(`Nothing due right now. Next review: ${fmt(next)}.`, `暫時沒有到期的題目。下次溫習：${fmt(next)}。`) : PT('Practise a chapter and its questions start coming back for review.', '練習一個章節後，題目就會開始回來讓你溫習。')}</p>`}</section>
   </div>`;
   document.body.appendChild(box);
@@ -9835,7 +9835,7 @@ async function reviewSheet() {
       <ul class="rvs-list">${rows.map((g) => `<li><span class="rvs-s">${esc(g.x.book.subject ? subj(g.x.book.subject) : shortTitle(g.x.book.title))}</span><b data-raw>${esc(shortTitle(g.x.unit.title))}</b><small>${PT(`${g.n} question${g.n === 1 ? '' : 's'}`, `${g.n} 題`)} · ${wtxt(g.w)}${g.wrong ? ` · ${PT(`${g.wrong} you got wrong last time`, `${g.wrong} 題上次答錯`)}` : ''}</small></li>`).join('')}</ul>
       ${due.length > pick.length ? `<p class="cs2-sub">${PT(`The other ${due.length - pick.length} will be in your next review.`, `其餘 ${due.length - pick.length} 題會在下次溫習。`)}</p>` : ''}
     </section>
-    <section class="cs2-pick" style="margin:6px 0 18px"><button class="cs2-go" data-o="0">${actionTile('review', 36)}<span><b>${PT('Start review', '開始溫習')}</b><em>${PT(`${pick.length} questions · about ${mins} min`, `${pick.length} 題 · 大約 ${mins} 分鐘`)}</em></span><i>›</i></button></section>
+    <section class="cs2-pick" style="margin:6px 0 18px"><button class="cs2-go" data-o="0">${actionTile('review', 44)}<span><b>${PT('Start review', '開始溫習')}</b><em>${PT(`${pick.length} questions · about ${mins} min`, `${pick.length} 題 · 大約 ${mins} 分鐘`)}</em></span><i>›</i></button></section>
   </div>`;
   document.body.appendChild(box);
   const close = () => box.remove();
@@ -9886,7 +9886,7 @@ function daysSheet() {
         ${bands.length >= 2 ? `<p class="ds-best">${PT(`Best time to practise: <b>${fmtH(bands[0][0])}–${fmtH((bands[0][0] + 2) % 24)}</b>. Scores are highest then.`, `最好的練習時段：<b>${fmtH(bands[0][0])}–${fmtH((bands[0][0] + 2) % 24)}</b>，這段時間分數最高。`)}</p>` : ''}
       </section>
     </div>
-    ${!today.q ? `<section class="cs2-pick ds-go"><button class="cs2-go" data-o="go">${actionTile('practise', 36)}<span><b>${PT('Practise now', '現在練習')}</b><em>${PT('Today’s plan keeps the streak going', '完成今日計劃，保持連續')}</em></span><i>›</i></button></section>` : ''}
+    ${!today.q ? `<section class="cs2-pick ds-go"><button class="cs2-go" data-o="go">${actionTile('practise', 44)}<span><b>${PT('Practise now', '現在練習')}</b><em>${PT('Today’s plan keeps the streak going', '完成今日計劃，保持連續')}</em></span><i>›</i></button></section>` : ''}
   </div>`;
   document.body.appendChild(box);
   const close = () => box.remove();
@@ -9915,7 +9915,7 @@ function readySheet(subs, overall) {
     <header class="cs2-h"><div class="rsg-meter ${tone(overall)}"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.5" class="tr"/><circle cx="18" cy="18" r="15.5" class="fg" stroke-dasharray="${(overall * 0.974).toFixed(1)} 100"/></svg><b>${overall}%</b></div>
       <div class="cs2-ht"><b id="rs-t">${PT('Overall readiness', '整體準備度')}</b><small>${PT('How much of your textbooks you really know. Subjects with a test coming up count more.', '你真正掌握多少課本內容。快要考試的科目佔比較大。')}</small></div><button class="chs-x cs2-x" aria-label="${PT('Close', '關閉')}">✕</button></header>
     <section class="cs2-sec" style="padding-top:0"><h3>${PT('Readiness in each subject', '各科準備度')}</h3><div class="rs-subs">${subs.map((x) => `<span data-raw>${esc(sname2(x.b))}</span><i><em class="${tone(x.pct)}" style="width:${x.pct}%"></em></i><b>${PT(`${x.pct}% ready`, `準備度 ${x.pct}%`)}</b>`).join('')}</div></section>
-    ${acts.length ? `<section class="cs2-sec"><h3>${PT('Best next steps', '最好的下一步')}</h3><div class="cs2-more">${acts.map(([x, ic, t, sub], i) => `<button data-o="${i}">${actionTile(ic === 'up' ? 'test' : ic === 'book' ? 'learn' : 'practise', 32)}<span><b data-raw>${esc(t)}</b><em data-raw>${esc(sub)}</em></span><i>›</i></button>`).join('')}</div></section>` : ''}
+    ${acts.length ? `<section class="cs2-sec"><h3>${PT('Best next steps', '最好的下一步')}</h3><div class="cs2-more">${acts.map(([x, ic, t, sub], i) => `<button data-o="${i}">${actionTile(ic === 'up' ? 'test' : ic === 'book' ? 'learn' : 'practise', 44)}<span><b data-raw>${esc(t)}</b><em data-raw>${esc(sub)}</em></span><i>›</i></button>`).join('')}</div></section>` : ''}
   </div>`;
   document.body.appendChild(box);
   const close2 = () => box.remove();
@@ -9931,7 +9931,7 @@ function masteredSheet(subs, done, all) {
     <header class="cs2-h"><div class="cs2-ht"><b id="ms-t">${PT(`${done} of ${all} chapters mastered`, `${all} 章中掌握了 ${done} 章`)}</b><small>${PT('Mastered means passed the test, handled the harder questions, and still remembered it later. It takes a few weeks per chapter, on purpose.', '掌握代表通過測驗、應付到較深題目，而且之後仍記得。每章需要幾個星期，這是刻意的。')}</small></div><button class="chs-x cs2-x" aria-label="${PT('Close', '關閉')}">✕</button></header>
     <section class="cs2-sec" style="padding-top:0"><h3>${PT('Chapters mastered in each subject', '各科已掌握的章節')}</h3><div class="rs-subs">${subs.map((x) => { const n = x.m.chapters.length, d = x.m.chapters.filter((c) => c.pct >= 100).length;
       return `<span data-raw>${esc(sname2(x.b))}</span><i><em class="hi" style="width:${n ? Math.round(100 * d / n) : 0}%"></em></i><b>${PT(`${d} of ${n}`, `${d}／${n}`)}</b>`; }).join('')}</div></section>
-    ${near.length ? `<section class="cs2-sec"><h3>${PT('Closest to mastered', '最接近掌握')}</h3><div class="cs2-more">${near.map((x, i) => `<button data-o="${i}">${actionTile('test', 32)}<span><b data-raw>${esc(nm(x.c.unit))}</b><em data-raw>${esc(sname2(x.b))}</em></span><strong class="rs-pct">${x.c.pct}%</strong><i>›</i></button>`).join('')}</div></section>`
+    ${near.length ? `<section class="cs2-sec"><h3>${PT('Closest to mastered', '最接近掌握')}</h3><div class="cs2-more">${near.map((x, i) => `<button data-o="${i}">${actionTile('test', 44)}<span><b data-raw>${esc(nm(x.c.unit))}</b><em data-raw>${esc(sname2(x.b))}</em></span><strong class="rs-pct">${x.c.pct}%</strong><i>›</i></button>`).join('')}</div></section>`
       : `<section class="cs2-sec"><p class="cs2-sub">${PT('Start practising a chapter and it will show up here.', '開始練習一章，就會在這裡出現。')}</p></section>`}
   </div>`;
   document.body.appendChild(box);
@@ -10257,7 +10257,7 @@ function dictRowsHTML() {
       : !tried ? PT(`${n} words · not practised yet`, `${n} 個詞語 · 未練習`)
       : pct >= 100 ? PT('All words right last time. One more go the day before keeps them fresh.', '上次全部寫對！考前一天再練一次。')
       : PT(`${right} of ${n} words right · missed ones come first next time`, `${n} 個詞語寫對 ${right} 個 · 下次先考寫錯的`);
-    return `<div class="td-dict"><div class="tdd-h">${actionTile('dictation', 40)}<span class="tdd-t"><b data-raw>${esc(x.name)}</b><small>${when}</small></span>${L ? `<em class="tdd-pct ${pct >= 100 ? 'ok' : ''}">${pct}%</em>` : ''}</div>
+    return `<div class="td-dict"><div class="tdd-h">${actionTile('dictation', 44)}<span class="tdd-t"><b data-raw>${esc(x.name)}</b><small>${when}</small></span>${L ? `<em class="tdd-pct ${pct >= 100 ? 'ok' : ''}">${pct}%</em>` : ''}</div>
       ${L ? `<div class="tdd-bar" aria-hidden="true"><i style="width:${pct}%"></i></div>` : ''}<p class="tdd-n">${note}</p>
       <button class="btn ${L && pct >= 100 ? 'ghost' : ''}" data-tddict="${L ? esc(L.id) : ''}" data-tdsched="${esc(x.id)}">${!L ? PT('Add the words →', '加入詞語 →') : pct >= 100 ? PT('Practise again', '再練一次') : PT('Practise the words →', '練習詞語 →')}</button></div>`; }).join('')}</div>`;
 }
@@ -10847,7 +10847,7 @@ async function renderProgress(PO = {}) {
     [(local.hw || []).filter((h) => h.t > wAgo).length, PT('homework sheets helped with', '份功課得到協助'), 'homework']].filter(([n]) => n > 0).slice(0, 6);
   const nt0 = tests.steps.find((p) => p.left >= 1 && p.left <= 21);
   const didHTML = didL.length ? `<section class="pv-sec pv-did"><div class="pv-h"><h2>${PT('What PrepBuddy did for you this week', 'PrepBuddy 本週為你做了甚麼')}</h2><span>${PT('The work of a tutor, every day you practised', '好導師會做的事，你每次練習都有')}</span></div>
-    <div class="pv-didg2">${didL.map(([n, l, ic]) => `<div class="dd-${ic}">${actionTile(ic, 40)}<b>${n}</b><span>${l}</span></div>`).join('')}${nt0 ? `<div class="dd-test">${actionTile('test', 40)}<b>${PT(`${nt0.left} days`, `${nt0.left} 日`)}</b><span data-raw>${esc(PT(`planned towards the ${nt0.x.name}`, `為「${nt0.x.name}」安排`))}</span></div>` : ''}</div></section>` : '';
+    <div class="pv-didg2">${didL.map(([n, l, ic]) => `<div class="dd-${ic}">${actionTile(ic, 44)}<b>${n}</b><span>${l}</span></div>`).join('')}${nt0 ? `<div class="dd-test">${actionTile('test', 44)}<b>${PT(`${nt0.left} days`, `${nt0.left} 日`)}</b><span data-raw>${esc(PT(`planned towards the ${nt0.x.name}`, `為「${nt0.x.name}」安排`))}</span></div>` : ''}</div></section>` : '';
   const kpiHTML = `<section class="pv-kpis\" aria-label="${PT('Headline numbers', '主要數字')}">
     ${kpi('ring', `${overall}%`, `<span class="kl-l">${PT('Overall readiness', '整體準備度')}</span><span class="kl-s">${PT('Readiness', '準備度')}</span>`, delta(overall, ago(rdLine), '%'), `<div class="pv-kvis">${kring(overall)}<div class="pv-ktrack pv-kmob" aria-hidden="true"><i style="width:${Math.max(0, Math.min(100, overall))}%"></i></div></div>`, 'howK1', PT('What is overall readiness?', '甚麼是整體準備度？'))}
     ${kpi('book', `${chDone}<small>/${chAll}</small>`, `<span class="kl-l">${PT('Chapters mastered', '已掌握的章節')}</span><span class="kl-s">${PT('Mastered', '已掌握')}</span>`, delta(chDone, ago(cLine)) || `<small>${chAll - chDone ? PT(`${chAll - chDone} to go`, `還有 ${chAll - chDone} 章`) : PT('all mastered', '全部掌握')}</small>`, `<div class="pv-kvis">${kbar(chDone, chAll)}</div>`, 'howK2', PT('What counts as mastered?', '怎樣才算掌握？'))}
@@ -11237,7 +11237,8 @@ async function renderProgress(PO = {}) {
       test: ['#E3F5EB', '<path d="M7 4h10v16H7z" fill="none" stroke="#2EAD6B" stroke-width="2.2" stroke-linejoin="round"/><path d="M9.5 12l2 2 3.5-4" fill="none" stroke="#2EAD6B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'],
       slow: ['#FFF1D2', '<circle cx="12" cy="12" r="8" fill="none" stroke="#C98A00" stroke-width="2.4"/><path d="M12 8v4.5l3 2" fill="none" stroke="#C98A00" stroke-width="2.4" stroke-linecap="round"/>'],
       moon: ['#E8ECFB', '<path d="M16.5 15.5A7 7 0 0 1 9 5a7 7 0 1 0 7.5 10.5z" fill="#3B55D9"/>'], bulb: ['#FFF1D2', '<path d="M9 17h6M10 20h4M12 4a5 5 0 0 0-3 9c.6.5 1 1.2 1 2h4c0-.8.4-1.5 1-2a5 5 0 0 0-3-9z" fill="none" stroke="#C98A00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'] };
-    const pxSq = (k, z = 38) => `<span class="pxsq" style="background:${PXI[k][0]};width:${z}px;height:${z}px"><svg width="${Math.round(z * 0.53)}" height="${Math.round(z * 0.53)}" viewBox="0 0 24 24" aria-hidden="true">${PXI[k][1]}</svg></span>`;
+    const PXA = { star: 'stars', up: 'up', check: 'tick', ok: 'tick', next: 'arrow', target: 'target', red: 'warn', amber: 'wobble', test: 'test', slow: 'clock', moon: 'moon', bulb: 'bulb' };
+    const pxSq = (k, z = 44) => actionTile(PXA[k] || k, z); // 22 Dec 2026: sticker icons, one size (44) in lists
     const pxRow = (k, title, sub = '', right = '', extra = '') => `<div class="pxli">${pxSq(k)}<span class="pxlt"><b>${title}</b>${sub ? `<span>${sub}</span>` : ''}${extra}</span>${right}</div>`;
     const pmod = (ic, t, body, right = '') => `<section class="pm-mod"><div class="pm-h"><span class="pm-ic${PMHEAD[ic] ? ' pm-ic2' : ''}" aria-hidden="true">${PMHEAD[ic] ? headIcon(PMHEAD[ic], 32) : ic}</span><h2>${t}</h2>${right}</div><div class="pm-b">${body}</div></section>`;
     const sbj = (b) => sname(b).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths');
@@ -11480,14 +11481,14 @@ async function renderProgress(PO = {}) {
       const TBk = TB.filter((x) => x.p != null), tbHi = TBk.length ? Math.max(...TBk.map((x) => x.p)) : 0, tbLo = TBk.length ? Math.min(...TBk.map((x) => x.p)) : 0;
       const tbBest = TBk.find((x) => x.p === tbHi), tbWorst = TBk.find((x) => x.p === tbLo), tbLate = tbWorst && tbWorst === TB[3];
       const gWhen = TBk.length >= 2 ? `<h3 class="pmx-h3">${PT('When you do best', '你哪個時段表現最好')}</h3><div class="pmx-tb">${TB.map((x) => `<div class="${x.p == null ? 'na' : tbHi - tbLo >= 8 && x.p === tbHi ? 'hi' : tbHi - tbLo >= 8 && x.p === tbLo ? 'lo' : ''}"><b>${x.p == null ? '–' : x.p + '%'}</b><i>${x.l}</i></div>`).join('')}</div>
-        ${tbHi - tbLo >= 12 ? `<div class="pxtip">${pxSq(tbLate ? 'moon' : 'slow', 30)}<span>${tbLate ? PT(`You score <b>${tbLo}% after 9:30 pm</b> vs ${tbHi}% ${tbBest.l.toLowerCase()}. Try to finish before then.`, `你在晚上 9:30 後只答對 <b>${tbLo}%</b>，${tbBest.l}卻有 ${tbHi}%。盡量在 9:30 前完成。`) : PT(`You do best <b>${tbBest.l.toLowerCase()}</b> (${tbHi}%). Try to practise then when you can.`, `你在<b>${tbBest.l}</b>表現最好（${tbHi}%），盡量在這個時段練習。`)}</span></div>` : ''}` : '';
+        ${tbHi - tbLo >= 12 ? `<div class="pxtip">${pxSq(tbLate ? 'moon' : 'slow')}<span>${tbLate ? PT(`You score <b>${tbLo}% after 9:30 pm</b> vs ${tbHi}% ${tbBest.l.toLowerCase()}. Try to finish before then.`, `你在晚上 9:30 後只答對 <b>${tbLo}%</b>，${tbBest.l}卻有 ${tbHi}%。盡量在 9:30 前完成。`) : PT(`You do best <b>${tbBest.l.toLowerCase()}</b> (${tbHi}%). Try to practise then when you can.`, `你在<b>${tbBest.l}</b>表現最好（${tbHi}%），盡量在這個時段練習。`)}</span></div>` : ''}` : '';
       // How you think: first-try % by kind of question (levels 1–4), shown once 2+ kinds have 10+ answers
       const TK = [[1, PT('Remember', '記憶'), PT('facts, words, rules', '事實、詞語、規則')], [2, PT('Understand', '理解'), PT('explain, pick the meaning', '解釋、選出意思')], [3, PT('Apply', '應用'), PT('use it in a new problem', '用在新問題上')], [4, PT('Analyse', '分析'), PT('multi-step, why questions', '多步驟、為甚麼的題目')]]
         .map(([lv, n, d]) => { const L2 = F30.filter((e) => Math.min(4, Math.max(1, e.l || 2)) === lv); return { lv, n, d, c: L2.length, p: L2.length >= 10 ? pctR(L2) : null }; });
       const TKk = TK.filter((x) => x.p != null), tkLo = TKk.slice().sort((a, b) => a.p - b.p)[0], tkHi = TKk.slice().sort((a, b) => b.p - a.p)[0];
       const tkTip = tkLo && tkHi && tkHi.p - tkLo.p >= 15 ? (tkLo.lv >= 3 && tkHi.lv <= 2 ? PT(`<b>You know the facts. Using them is where marks go.</b> ${tkLo.n} questions: read the question twice and underline what it's asking for.`, `<b>你記得知識，但運用時較易失分。</b>${tkLo.n}題：把題目讀兩次，圈出題目真正要問的。`)
         : tkLo.lv <= 2 ? PT(`<b>${tkLo.n} questions are where marks go.</b> A quick lesson recap before practice helps the facts stick.`, `<b>${tkLo.n}題最易失分。</b>練習前快速溫習一下課堂筆記，會記得更牢。`) : PT(`<b>${tkLo.n} questions are your hardest.</b> Break them into steps and check each one.`, `<b>${tkLo.n}題最難。</b>把題目分成幾步，每步都檢查一下。`)) : '';
-      const gThink = '', gThinkB = TKk.length >= 2 ? (`<h3 class="pmx-h3">${PT('How you think', '你的思考方式')}</h3><p class="pmx-sub2">${PT('Right first try, last 30 days, by kind of question', '過去 30 日，各類題目第一次答對的比率')}</p><div class="pmx-th">${TK.filter((x) => x.c).map((x) => `<span class="pmx-thn"><b>${x.n}</b><i>${x.d}</i></span><span class="pmx-thb">${x.p == null ? '' : `<b style="width:${x.p}%;background:${x.p >= 75 ? '#2EAD6B' : x.p >= 50 ? '#F3B23B' : '#E0603A'}"></b>`}</span><em>${x.p == null ? '–' : x.p + '%'}</em>`).join('')}</div>${tkTip ? `<div class="pxtip">${pxSq('bulb', 30)}<span>${tkTip}</span></div>` : ''}`) : '';
+      const gThink = '', gThinkB = TKk.length >= 2 ? (`<h3 class="pmx-h3">${PT('How you think', '你的思考方式')}</h3><p class="pmx-sub2">${PT('Right first try, last 30 days, by kind of question', '過去 30 日，各類題目第一次答對的比率')}</p><div class="pmx-th">${TK.filter((x) => x.c).map((x) => `<span class="pmx-thn"><b>${x.n}</b><i>${x.d}</i></span><span class="pmx-thb">${x.p == null ? '' : `<b style="width:${x.p}%;background:${x.p >= 75 ? '#2EAD6B' : x.p >= 50 ? '#F3B23B' : '#E0603A'}"></b>`}</span><em>${x.p == null ? '–' : x.p + '%'}</em>`).join('')}</div>${tkTip ? `<div class="pxtip">${pxSq('bulb')}<span>${tkTip}</span></div>` : ''}`) : '';
       // Needs a refresh: learned chapters that have faded (5+ points) because they haven't been practised
       const RF = SJ.flatMap(({ b, chs }) => chs.filter((c) => (c.earned || 0) >= 50 && (c.fading || 0) >= 5).map((c) => ({ b, c }))).sort((x, y) => y.c.fading - x.c.fading).slice(0, 3);
       const agoW = (d) => (d >= 14 ? PT(`${Math.round(d / 7)} weeks ago`, `${Math.round(d / 7)} 星期前`) : PT(`${Math.max(1, Math.round(d))} days ago`, `${Math.max(1, Math.round(d))} 日前`));
