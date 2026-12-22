@@ -6126,9 +6126,10 @@ function renderSettings(sec) {
   { const sp = document.getElementById('sparent'); if (sp) sp.onclick = () => openParent(); }
   { const sk = document.getElementById('skids'); if (sk) sk.onclick = async () => { await kidPicker(); go({ name: 'settings', sec }); }; }
   { const cn = document.getElementById('chName'); if (cn) cn.onclick = () => { // 22 Dec 2026 (Philip): the name is changed in a small pop-up with a Save button
-    const box = document.createElement('div'); box.className = 'sc-sheet'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
-    box.innerHTML = `<div class="sc-box nm-box"><div class="sc-hd"><h3>${PLT('Your child’s name', '孩子的名字')}</h3><button class="mo-x" data-x aria-label="${PLT('Close', '關閉')}">✕</button></div><input id="nmIn" class="input" maxlength="30" autocomplete="given-name" placeholder="${PLT('e.g. Ka Yan', '例如：嘉欣')}" value="${esc(local.name || '')}"><p>${PLT('A first name or nickname is enough.', '名字或小名都可以。')}</p><button class="sc-done" data-save>${PLT('Save', '儲存')}</button></div>`;
-    const close = () => box.remove(); box.onclick = (e) => { if (e.target === box) close(); }; box.querySelector('[data-x]').onclick = close;
+    const box = document.createElement('div'); box.className = 'cdlg-wrap stw-wrap';
+    box.innerHTML = `<div class="cdlg un3 clsp2 nm2" role="dialog" aria-modal="true" aria-labelledby="nmT"><div class="un3-strip"><b id="nmT">${PLT('Your child’s name', '孩子的名字')}</b><button class="un-x cs2-x clsp-x" aria-label="${PLT('Close', '關閉')}">✕</button></div>
+      <div class="un3-body clsp-b nm2-b"><input id="nmIn" class="input" maxlength="30" autocomplete="given-name" placeholder="${PLT('e.g. Ka Yan', '例如：嘉欣')}" value="${esc(local.name || '')}"><small class="clsp-h">${PLT('A first name or nickname is enough. Used in greetings and the weekly report.', '名字或小名都可以，用於問候及每週報告。')}</small><button class="btn" data-save>${PLT('Save', '儲存')}</button></div></div>`;
+    const close = () => box.remove(); box.onclick = (e) => { if (e.target === box) close(); }; box.querySelector('.clsp-x').onclick = close;
     const inp = box.querySelector('#nmIn'), save = () => { local.name = inp.value.replace(/[<>]/g, '').trim().slice(0, 30); saveLocal(); close(); toast(PLT('Saved', '已儲存')); go({ name: 'settings', sec }); };
     box.querySelector('[data-save]').onclick = save; inp.onkeydown = (e) => { if (e.key === 'Enter') save(); };
     document.body.appendChild(box); setTimeout(() => inp.focus(), 50); }; }
@@ -7738,7 +7739,7 @@ function renderStars(parent = false) {
   ${backTop({name:'progress'}, 'Back')}
   <main class="pad stack g18 starpage" data-view="stars" data-raw style="flex:1">
     ${pageBanner({ ic: 'h:gift', eb: ST('Your rewards', '你的獎勵'), t: ST('Star shop', '星星商店'), sub: ST('Swap your stars for rewards your parent set.', '用星星換取家長設定的獎勵。') })}
-    ${starsOn() ? chart : ''}
+
     ${!starsOn() ? `<div class="card" style="padding:16px;line-height:1.5">${ST('Stars are switched off. Turn them on in Settings.', '星星功能已關閉，可在設定中開啟。')}</div>` : ''}
     <section class="st2-hero"><div class="st2-top">${starSVG(56)}<div class="st2-n"><b>${s.bal}</b><span>${ST('stars to spend', '粒星星可以用')}</span></div>
         <button class="st2-info" id="st-info"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 11v6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="7.6" r="1.4" fill="currentColor"/></svg>${ST('How to earn', '怎樣賺星星')}</button></div>
@@ -7771,9 +7772,14 @@ ${s.redeemed.length ? `<section class="stack g10"><h2 class="st-h">${ST('Rewards
     const t = document.querySelector('.star-cel #sc-t'); if (t) t.textContent = ST(`Enjoy: ${r.icon} ${r.name}!`, `好好享受：${r.icon} ${r.name}！`);
   }));
   { const bg = document.getElementById('st-bdg'); if (bg) bg.onclick = () => { go({ name: 'progress' }); setTimeout(() => { const el = [...document.querySelectorAll('.pm-mod, section')].find((x) => /My badges|Bests and badges|我的徽章|最佳紀錄/.test(x.textContent.slice(0, 80))); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 400); }; }
-  { const inf = document.getElementById('st-info'); if (inf) inf.onclick = () => { const t = document.getElementById('st-earn-t'); const box = document.createElement('div'); box.className = 'sc-sheet'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
-    box.innerHTML = `<div class="sc-box st-earnbox"><div class="sc-hd"><h3>${ST('How to earn stars', '怎樣賺星星')}</h3><button class="mo-x" data-x aria-label="${ST('Close', '關閉')}">✕</button></div><div class="starpage">${t.innerHTML.replace(/<h2[^>]*>.*?<\/h2>/, '')}</div></div>`;
-    const close = () => box.remove(); box.onclick = (e) => { if (e.target === box) close(); }; box.querySelector('[data-x]').onclick = close; document.body.appendChild(box); }; }
+  { const inf = document.getElementById('st-info'); if (inf) inf.onclick = () => { // the app's pop-up style: yellow strip, Buddy says, then the list (22 Dec 2026)
+    const t = document.getElementById('st-earn-t'), w = document.createElement('div'); w.className = 'cdlg-wrap stw-wrap';
+    const list = t.content ? t.content.querySelector('.st-earn') : null, hint = t.content ? t.content.querySelector('.hint') : null;
+    w.innerHTML = `<div class="cdlg un3 clsp2 earn2" role="dialog" aria-modal="true" aria-labelledby="earnT">
+      <div class="un3-strip">${starSVG(22)}<b id="earnT">${ST('How to earn stars', '怎樣賺星星')}</b><button class="un-x cs2-x clsp-x" aria-label="${ST('Close', '關閉')}">✕</button></div>
+      <div class="un3-body clsp-b"><div class="un3-say"><span class="un3-b" aria-hidden="true">${buddySVG('happy', 44)}</span><div class="un3-bub"><b>${ST('Do these to earn stars', '做這些就可以賺星星')}</b><span>${hint ? hint.innerHTML : ''}</span></div></div>
+      <div class="earn2-l">${list ? list.innerHTML : ''}</div></div></div>`;
+    document.body.appendChild(w); const close = () => w.remove(); w.onclick = (e) => { if (e.target === w) close(); }; w.querySelector('.clsp-x').onclick = close; }; }
   const stp = document.getElementById('st-parent'); if (stp) stp.onclick = async () => { if (await askPin(ST('Enter the parent PIN to change rewards.', '輸入家長密碼以修改獎勵。'))) rewardEditor(); };
   bindStarChips();
   window.scrollTo(0, 0);
