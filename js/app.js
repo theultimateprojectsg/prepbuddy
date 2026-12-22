@@ -7806,75 +7806,84 @@ function badgeShelf() {
   const s = starState();
   return `<div class="badges">${BADGES.map((b) => { const got = s.badges[b.id]; return `<div class="bdg ${got ? 'got' : ''}" title="${esc(ST(b.den, b.dzh))}"><span>${b.icon}</span><b>${esc(ST(b.en, b.zh))}</b><small>${got ? new Date(got).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' }) : esc(ST(b.den, b.dzh))}</small></div>`; }).join('')}</div>`;
 }
+// 22 Dec 2026 (Philip: the old editor was rows of cut-off boxes): Rewards and stars, laid out like Settings. Each reward
+// is a row (picture, name, price, about how long it takes); tapping opens one small pop-up to change it. Changes save
+// straight away. Daily star limit and PIN are their own rows.
 function rewardEditor() {
-  const s = starState(), mps = minsPerStar();
-  let capPick = local.starCap || 0;
+  const s = starState();
   const ICONS = ['📱', '🎮', '🍦', '🍕', '🎬', '🧸', '📚', '🏊', '🎨', '🛝', '🍰', '🎁'];
-  const row = (r) => `<div class="re-row" data-id="${r.id}">
-    <button type="button" class="re-ic" data-ic="${esc(r.icon || '🎁')}" aria-label="${ST('Picture', '圖片')}">${stickerArt(r.icon || '🎁', 30)}</button>
-    <input class="input re-n" value="${esc(r.name)}" maxlength="40" aria-label="${ST('Reward', '獎勵')}">
-    <input class="input re-c" type="number" min="1" max="999" value="${r.cost}" aria-label="${ST('Stars', '星星')}">
-    <button class="btn-sm quiet re-del" aria-label="${ST('Remove', '刪除')}">✕</button></div>`;
-  const box = document.createElement('div');
-  box.className = 'cdlg-wrap';
-  box.innerHTML = `<div class="cdlg rdlg re-dlg" role="dialog" aria-modal="true" aria-labelledby="re-t" data-raw>
-    <b id="re-t">${ST('Rewards (for parents)', '獎勵（家長專用）')}</b>
-    <span>${ST('Choose rewards your child can save stars for, and how many stars each costs. About 8–10 stars is a good day of practice.', '選擇孩子可以儲星換領的獎勵和所需星星數目。一日認真練習大約可賺 8 至 10 粒星。')}</span>
-    <div class="re-list">${s.rewards.map(row).join('')}</div>
-    <div class="re-adds"><button class="btn-sm" id="re-add">+ ${ST('Add a reward', '加入獎勵')}</button><button class="btn-sm re-ai" id="re-ai">${buddySVG('happy', 22)} ${ST('Ideas from Buddy', 'Buddy 的建議')}</button></div>
-    <div class="re-cap"><b>${ST('Daily star limit', '每日星星上限')}</b>
-      <span class="hint">${ST('Time shows roughly how long it takes to earn that many. Stars from everyday practice stop at the limit; practice still counts. Missions, tests, goals and badges always give stars.', '時間是賺到該數量星星大約需要的練習時間。練習賺到的星星到上限就停，但練習照樣計算。任務、測驗、目標和徽章不受限制。')}</span>
-      <div class="re-capo" role="radiogroup" aria-label="${ST('Daily star limit', '每日星星上限')}">${CAP_OPTS.map((c) => `<button type="button" role="radio" class="${(local.starCap || 0) === c ? 'on' : ''}" aria-checked="${(local.starCap || 0) === c}" data-cap="${c}"><b>${c ? ST(`${c} stars`, `${c} 粒`) : ST('No limit', '不設上限')}</b><small>${c ? ST(`≈ ${fmtMins(c * mps.m)} a day`, `每日約 ${fmtMins(c * mps.m)}`) : ST('Stars keep coming', '一直有星星')}</small></button>`).join('')}</div>
-      <span class="hint">${mps.own ? ST(`Times are based on ${esc(local.name || 'your child')}’s own pace: about ${Math.round(mps.m)} min per star.`, `時間按${esc(local.name || '孩子')}自己的速度估算：每粒星約 ${Math.round(mps.m)} 分鐘。`) : ST('Times are a typical estimate (about 4 min per star) and will adjust to your child’s pace.', '時間為一般估算（每粒星約 4 分鐘），之後會按孩子的速度調整。')}</span></div>
-    <div class="re-more"><button class="btn-sm quiet" id="re-pin">${ST('Change PIN', '更改密碼')}</button><span class="hint">${ST(`Balance ${s.bal} ${mi('star', 14)} · ${s.redeemed.length} rewards given`, `餘額 ${s.bal} 粒 · 已換領 ${s.redeemed.length} 次`)}</span></div>
-    <div class="rd-row"><button class="btn ghost" id="re-no">${ST('Cancel', '取消')}</button><button class="btn" id="re-ok">${ST('Save', '儲存')}</button></div>
-  </div>`;
-  document.body.appendChild(box);
-  const list = box.querySelector('.re-list');
-  // 22 Dec 2026: the picture is a button; tapping it opens the 12 pictures under the row (no dropdown)
-  const bindDel = () => { list.querySelectorAll('.re-del').forEach((b) => (b.onclick = () => b.closest('.re-row').remove()));
-    list.querySelectorAll('.re-ic').forEach((b) => (b.onclick = () => { const row = b.closest('.re-row'), open = row.nextElementSibling && row.nextElementSibling.classList.contains('re-pick');
-      list.querySelectorAll('.re-pick').forEach((x) => x.remove()); if (open) return;
-      row.insertAdjacentHTML('afterend', `<div class="re-pick" role="group" aria-label="${ST('Pick a picture', '選一張圖片')}">${ICONS.map((i) => `<button type="button" class="${i === b.dataset.ic ? 'on' : ''}" data-pic="${i}">${stickerArt(i, 30)}</button>`).join('')}</div>`);
-      row.nextElementSibling.querySelectorAll('[data-pic]').forEach((x) => (x.onclick = () => { b.dataset.ic = x.dataset.pic; b.innerHTML = stickerArt(x.dataset.pic, 30); row.nextElementSibling.remove(); }));
-    })); };
-  bindDel();
-  box.querySelector('#re-add').onclick = () => { list.insertAdjacentHTML('beforeend', row({ id: uid(), icon: '🎁', name: '', cost: 20 })); bindDel(); list.lastElementChild.querySelector('.re-n').focus(); };
-  // 22 Dec 2026: Ideas from Buddy. The parent says what their child likes (or nothing); Buddy suggests rewards with a
-  // picture and a fair price in stars; the parent taps Add. Nothing is added on its own.
-  box.querySelector('#re-ai').onclick = () => {
-    const w = document.createElement('div'); w.className = 'cdlg-wrap stw-wrap';
+  const perDay = () => (local.starCap ? Math.min(local.starCap, 10) : 9);
+  const howLong = (c) => { const d = c / perDay(); return d < 1.5 ? ST('about a day', '大約一日') : d < 11 ? ST(`about ${Math.round(d)} days`, `大約 ${Math.round(d)} 日`) : ST(`about ${Math.round(d / 7)} weeks`, `大約 ${Math.round(d / 7)} 星期`); };
+  const capName = (c) => (c ? ST(`${c} stars a day`, `每日 ${c} 粒`) : ST('No limit', '不設上限'));
+  const refresh = () => { saveLocal(); if (document.querySelector('.st2-hero')) renderStars(); };
+  const pop = (cls, title, ic, body) => { const w = document.createElement('div'); w.className = 'cdlg-wrap stw-wrap';
+    w.innerHTML = `<div class="cdlg un3 clsp2 ${cls}" role="dialog" aria-modal="true"><div class="un3-strip">${ic}<b>${title}</b><button class="un-x cs2-x clsp-x" aria-label="${ST('Close', '關閉')}">✕</button></div><div class="un3-body clsp-b">${body}</div></div>`;
+    document.body.appendChild(w); const close = () => w.remove(); w.onclick = (e) => { if (e.target === w) close(); }; w.querySelector('.clsp-x').onclick = close; return [w, close]; };
+  const chev = '<span class="re3-c" aria-hidden="true">›</span>';
+  const rowR = (r) => `<button class="re3-r" data-ed="${esc(r.id)}"><span class="re3-p">${stickerArt(r.icon || '🎁', 30)}</span><span class="re3-t"><b data-raw>${esc(r.name)}</b><span>${starSVG(13)} ${r.cost} · ${howLong(r.cost)}</span></span>${chev}</button>`;
+  const [w, close] = pop('re3', ST('Rewards and stars', '獎勵和星星'), stickerArt('🎁', 24), '<div class="re3-in"></div>');
+  const box = w.querySelector('.re3-in');
+  const render = () => {
+    box.innerHTML = `<div class="re3-g"><h2 class="ysh"><b>${ST('Rewards', '獎勵')}</b><small>${ST(`${esc(local.name || 'Your child')} has ${s.bal} stars`, `${esc(local.name || '孩子')}有 ${s.bal} 粒星`)}</small></h2>
+      ${s.rewards.map(rowR).join('')}
+      <button class="re3-r" id="re3-add"><span class="re3-p re3-plus" aria-hidden="true">+</span><span class="re3-t"><b>${ST('Add a reward', '加入獎勵')}</b></span>${chev}</button>
+      <button class="re3-r" id="re-ai"><span class="re3-p" aria-hidden="true">${buddySVG('happy', 30)}</span><span class="re3-t"><b>${ST('Ideas from Buddy', 'Buddy 的建議')}</b><span>${ST('Rewards to suit your child, at a fair price', '適合孩子的獎勵和合適的星星數目')}</span></span>${chev}</button></div>
+      <div class="re3-g"><h2 class="ysh"><b>${ST('Daily star limit', '每日星星上限')}</b></h2>
+      <button class="re3-r" id="re3-cap"><span class="re3-p" aria-hidden="true">${mi('star', 24)}</span><span class="re3-t"><b>${capName(local.starCap || 0)}</b><span>${ST('Stars from everyday practice stop here', '日常練習的星星到此為止')}</span></span>${chev}</button></div>
+      <div class="re3-g"><h2 class="ysh"><b>${ST('Parent PIN', '家長密碼')}</b></h2>
+      <button class="re3-r" id="re-pin"><span class="re3-p" aria-hidden="true">${mi('lock', 24)}</span><span class="re3-t"><b>${ST('Change PIN', '更改密碼')}</b></span>${chev}</button></div>`;
+    box.querySelectorAll('[data-ed]').forEach((b) => (b.onclick = () => edit(s.rewards.find((r) => r.id === b.dataset.ed))));
+    box.querySelector('#re3-add').onclick = () => edit(null);
+    box.querySelector('#re3-cap').onclick = capPop;
+    box.querySelector('#re-pin').onclick = async () => { const old = local.pin; local.pin = ''; const ok = await askPin(ST('Choose a new 4-digit PIN.', '設定新的 4 位數密碼。')); if (!ok) local.pin = old; saveLocal(); };
+    box.querySelector('#re-ai').onclick = ideas;
+  };
+  // one reward: picture, name, stars (− / +), then Save; Delete for one that exists
+  const edit = (r) => {
+    let pic = (r && r.icon) || '🎁', cost = (r && r.cost) || 20;
+    const [e, done] = pop('re3e', r ? ST('Change reward', '修改獎勵') : ST('New reward', '新獎勵'), stickerArt('🎁', 24), `
+      <span class="re3-lb">${ST('Picture', '圖片')}</span>
+      <div class="re3-pics">${ICONS.map((i) => `<button type="button" class="${i === pic ? 'on' : ''}" data-pic="${i}" aria-label="${ST('Picture', '圖片')}">${stickerArt(i, 32)}</button>`).join('')}</div>
+      <span class="re3-lb">${ST('Reward', '獎勵')}</span>
+      <input class="input re3-n" maxlength="40" value="${r ? esc(r.name) : ''}" placeholder="${ST('e.g. Sunday bike ride', '例如：星期日踩單車')}">
+      <span class="re3-lb">${ST('Stars', '星星')}</span>
+      <div class="re3-st"><button type="button" data-d="-5" aria-label="${ST('Fewer', '減少')}">−</button><span><b class="re3-cv">${cost}</b><small class="re3-hl">${howLong(cost)}</small></span><button type="button" data-d="5" aria-label="${ST('More', '增加')}">+</button></div>
+      <div class="rd-row">${r ? `<button class="btn ghost re3-del">${ST('Delete', '刪除')}</button>` : ''}<button class="btn re3-ok">${ST('Save', '儲存')}</button></div>`);
+    e.querySelectorAll('[data-pic]').forEach((b) => (b.onclick = () => { pic = b.dataset.pic; e.querySelectorAll('[data-pic]').forEach((x) => x.classList.toggle('on', x === b)); }));
+    e.querySelectorAll('[data-d]').forEach((b) => (b.onclick = () => { cost = Math.max(1, Math.min(999, (cost < 5 && +b.dataset.d < 0) ? cost - 1 : cost + +b.dataset.d)); e.querySelector('.re3-cv').textContent = cost; e.querySelector('.re3-hl').textContent = howLong(cost); }));
+    const del = e.querySelector('.re3-del'); if (del) del.onclick = () => { s.rewards = s.rewards.filter((x) => x.id !== r.id); if (s.saving === r.id) s.saving = null; refresh(); render(); done(); };
+    e.querySelector('.re3-ok').onclick = () => { const name = e.querySelector('.re3-n').value.trim().slice(0, 40);
+      if (!name) { e.querySelector('.re3-n').focus(); return; }
+      if (r) Object.assign(r, { icon: pic, name, cost }); else s.rewards.push({ id: uid(), icon: pic, name, cost });
+      refresh(); render(); done(); };
+    if (!r) setTimeout(() => e.querySelector('.re3-n').focus(), 50);
+  };
+  const capPop = () => { const mps = minsPerStar();
+    const [c, done] = pop('re3e', ST('Daily star limit', '每日星星上限'), mi('star', 22), `
+      <p class="hint" style="margin:0">${ST('Stars from everyday practice stop at the limit; practice still counts. Missions, tests, goals and badges always give stars.', '日常練習的星星到上限就停，但練習照樣計算。任務、測驗、目標和徽章一定有星星。')}</p>
+      <div class="re3-g">${CAP_OPTS.map((v) => `<button class="re3-r" data-cap="${v}"><span class="re3-t"><b>${capName(v)}</b><span>${v ? ST(`about ${fmtMins(v * mps.m)} of practice`, `大約 ${fmtMins(v * mps.m)} 練習`) : ST('Stars keep coming', '一直有星星')}</span></span>${(local.starCap || 0) === v ? `<span class="re3-tk">${mi('check', 18)}</span>` : ''}</button>`).join('')}</div>`);
+    c.querySelectorAll('[data-cap]').forEach((b) => (b.onclick = () => { local.starCap = +b.dataset.cap; refresh(); render(); done(); }));
+  };
+  // Ideas from Buddy: the parent says what their child likes (or nothing); tapping Add puts it straight in the list.
+  const ideas = () => {
     const nm = esc(local.name || ST('your child', '孩子'));
-    w.innerHTML = `<div class="cdlg un3 clsp2 rai" role="dialog" aria-modal="true" aria-labelledby="raiT">
-      <div class="un3-strip">${stickerArt('🎁', 24)}<b id="raiT">${ST('Ideas from Buddy', 'Buddy 的建議')}</b><button class="un-x cs2-x clsp-x" aria-label="${ST('Close', '關閉')}">✕</button></div>
-      <div class="un3-body clsp-b"><div class="un3-say"><span class="un3-b" aria-hidden="true">${buddySVG('happy', 44)}</span><div class="un3-bub"><b>${ST(`What does ${nm} love?`, `${nm}喜歡甚麼？`)}</b><span>${ST('Tell me a little, or leave it blank, and I’ll suggest rewards with a fair price in stars.', '說一點點，或者留空，我會建議一些獎勵和合適的星星數目。')}</span></div></div>
+    const [x] = pop('rai', ST('Ideas from Buddy', 'Buddy 的建議'), stickerArt('🎁', 24), `<div class="un3-say"><span class="un3-b" aria-hidden="true">${buddySVG('happy', 44)}</span><div class="un3-bub"><b>${ST(`What does ${nm} love?`, `${nm}喜歡甚麼？`)}</b><span>${ST('Tell me a little, or leave it blank, and I’ll suggest rewards with a fair price in stars.', '說一點點，或者留空，我會建議一些獎勵和合適的星星數目。')}</span></div></div>
       <textarea class="input rai-in" rows="2" maxlength="300" placeholder="${ST('e.g. loves Lego and swimming, no sweets', '例如：喜歡 Lego 和游泳，不要糖果')}"></textarea>
-      <button class="btn rai-go">${ST('Get ideas', '給我建議')}</button>
-      <div class="rai-l" aria-live="polite"></div></div></div>`;
-    document.body.appendChild(w); const close = () => w.remove(); w.onclick = (e) => { if (e.target === w) close(); }; w.querySelector('.clsp-x').onclick = close;
-    const L = w.querySelector('.rai-l'), go = w.querySelector('.rai-go');
+      <button class="btn rai-go">${ST('Get ideas', '給我建議')}</button><div class="rai-l" aria-live="polite"></div>`);
+    const L = x.querySelector('.rai-l'), go = x.querySelector('.rai-go');
     go.onclick = async () => {
       go.disabled = true; L.innerHTML = `<p class="hint">${ST('Buddy is thinking…', 'Buddy 正在想…')}</p>`;
-      const have = [...list.querySelectorAll('.re-n')].map((x) => x.value.trim()).filter(Boolean);
       try {
-        const r = await api('explain', { rewardIdeas: { text: w.querySelector('.rai-in').value, grade: gradeLabel(), perDay: local.starCap ? Math.min(local.starCap, 10) : 9, have, lang: LANG } });
-        L.innerHTML = (r.ideas || []).map((x, i) => `<div class="rai-r"><span class="rai-p">${stickerArt(x.pic, 30)}</span><span class="rai-t"><b data-raw>${esc(x.name)}</b><small>${starSVG(12)} ${x.stars}</small></span><button class="btn-sm rai-add" data-i="${i}">${ST('Add', '加入')}</button></div>`).join('');
-        L.querySelectorAll('.rai-add').forEach((bt) => (bt.onclick = () => { const x = r.ideas[+bt.dataset.i];
-          list.insertAdjacentHTML('beforeend', row({ id: uid(), icon: x.pic, name: x.name, cost: x.stars })); bindDel();
+        const r = await api('explain', { rewardIdeas: { text: x.querySelector('.rai-in').value, grade: gradeLabel(), perDay: perDay(), have: s.rewards.map((y) => y.name), lang: LANG } });
+        L.innerHTML = (r.ideas || []).map((y, i) => `<div class="rai-r"><span class="rai-p">${stickerArt(y.pic, 30)}</span><span class="rai-t"><b data-raw>${esc(y.name)}</b><small>${starSVG(12)} ${y.stars} · ${howLong(y.stars)}</small></span><button class="btn-sm rai-add" data-i="${i}">${ST('Add', '加入')}</button></div>`).join('');
+        L.querySelectorAll('.rai-add').forEach((bt) => (bt.onclick = () => { const y = r.ideas[+bt.dataset.i];
+          s.rewards.push({ id: uid(), icon: y.pic, name: y.name, cost: y.stars }); refresh(); render();
           bt.disabled = true; bt.innerHTML = `${mi('check', 14)} ${ST('Added', '已加入')}`; }));
       } catch (e) { L.innerHTML = `<p class="hint">${esc(e.message || ST('Something went wrong. Please try again.', '出了問題，請再試一次。'))}</p>`; }
       go.disabled = false; go.textContent = ST('More ideas', '更多建議');
     };
   };
-  box.querySelector('#re-no').onclick = () => box.remove();
-  box.querySelectorAll('[data-cap]').forEach((b) => (b.onclick = () => { capPick = +b.dataset.cap; box.querySelectorAll('[data-cap]').forEach((x) => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-checked', on); }); }));
-  box.querySelector('#re-pin').onclick = async () => { const old = local.pin; local.pin = ''; const ok = await askPin(ST('Choose a new 4-digit PIN.', '設定新的 4 位數密碼。')); if (!ok) { local.pin = old; } saveLocal(); };
-  box.querySelector('#re-ok').onclick = () => {
-    s.rewards = [...list.querySelectorAll('.re-row')].map((x) => ({ id: x.dataset.id, icon: x.querySelector('.re-ic').dataset.ic, name: x.querySelector('.re-n').value.trim().slice(0, 40), cost: Math.max(1, Math.min(999, parseInt(x.querySelector('.re-c').value, 10) || 0)) })).filter((r) => r.name);
-    if (s.saving && !s.rewards.some((r) => r.id === s.saving)) s.saving = null;
-    local.starCap = capPick;
-    saveLocal(); box.remove(); renderStars();
-  };
+  render();
 }
 
 /* ---------- tab bar ---------- */
