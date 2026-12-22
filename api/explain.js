@@ -56,6 +56,24 @@ const ZH = `Reply in Traditional Chinese as used in Hong Kong (standard written 
 
 module.exports = handler(async (body, usage, emit) => {
   // 22 Dec 2026 (Philip): tap a key word in a lesson to see what it means. One or two short sentences, in this lesson's sense.
+  // 22 Dec 2026: "Ideas from Buddy" in the parents' Rewards editor (behind the PIN). Only what the parent typed, the
+  // grade and the stars a child earns a day are sent; the learner profile is left out on purpose.
+  if (body.rewardIdeas) {
+    const R = body.rewardIdeas || {}, PICS = ['📱', '🎮', '🍦', '🍕', '🎬', '🧸', '📚', '🏊', '🎨', '🛝', '🍰', '🎁'];
+    const said = String(R.text || '').trim().slice(0, 300), grade = String(R.grade || '').slice(0, 40), perDay = Math.max(3, Math.min(30, +R.perDay || 9));
+    const have = (Array.isArray(R.have) ? R.have : []).map((x) => String(x).slice(0, 40)).slice(0, 12);
+    const zh = R.lang === 'zh';
+    const sys = [{ type: 'text', text: `You suggest rewards a parent can give their child for practising schoolwork in a study app. The child earns stars: about ${perDay} on a good day of practice. Price each reward in stars: small everyday treats about 1-3 days of stars, bigger treats 1-2 weeks, a special outing or toy up to about 4 weeks. Suggest realistic, healthy, low-cost rewards a family in Hong Kong or Singapore would actually give: time, outings, choices, small treats, things to do together. Respect anything the parent says (likes, dislikes, rules such as no sweets or no screen time). If the parent asks for one specific reward ("Sunday bike ride for 50 stars"), return just that one, keeping their price. Never suggest money amounts over a few dollars, anything unsafe, or anything for an adult. Don't repeat rewards they already have. For each reward pick the closest picture from this list, using the gift when nothing fits: ${PICS.join(' ')}. Reply with JSON only, no other text: {"ideas":[{"name":"...","pic":"...","stars":number}]} with 4-5 ideas (or 1 for a specific request). Names under 32 characters${zh ? ', written in Traditional Chinese (Hong Kong)' : ', in plain British English'}.` }];
+    const ask = `Child: ${grade || 'primary school'}.${have.length ? ` Rewards they already have: ${have.join('; ')}.` : ''}\nParent says: ${said || '(nothing: just suggest good everyday ideas)'}`;
+    const keep = usage && usage.learner; if (usage) usage.learner = null;
+    let reply = '';
+    try { reply = await callText({ messages: { system: sys, list: [{ role: 'user', content: ask }] }, usage, step: 'define', maxTokens: 500 }); } finally { if (usage) usage.learner = keep; }
+    let ideas = [];
+    try { const m = String(reply).match(/\{[\s\S]*\}/); ideas = (JSON.parse(m ? m[0] : '{}').ideas || []); } catch (e) { ideas = []; }
+    ideas = ideas.filter((x) => x && x.name).slice(0, 6).map((x) => ({ name: String(x.name).trim().slice(0, 40), pic: PICS.includes(x.pic) ? x.pic : '🎁', stars: Math.max(1, Math.min(999, Math.round(+x.stars || perDay * 3))) }));
+    if (!ideas.length) throw httpError(502, 'Buddy could not think of ideas just now. Please try again.');
+    return { ideas };
+  }
   if (body.define) {
     const term = String(body.define).trim().slice(0, 80);
     if (!term) throw httpError(400, 'No word sent.');

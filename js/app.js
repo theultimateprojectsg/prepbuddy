@@ -7821,7 +7821,7 @@ function rewardEditor() {
     <b id="re-t">${ST('Rewards (for parents)', '獎勵（家長專用）')}</b>
     <span>${ST('Choose rewards your child can save stars for, and how many stars each costs. About 8–10 stars is a good day of practice.', '選擇孩子可以儲星換領的獎勵和所需星星數目。一日認真練習大約可賺 8 至 10 粒星。')}</span>
     <div class="re-list">${s.rewards.map(row).join('')}</div>
-    <button class="btn-sm" id="re-add" style="align-self:flex-start">+ ${ST('Add a reward', '加入獎勵')}</button>
+    <div class="re-adds"><button class="btn-sm" id="re-add">+ ${ST('Add a reward', '加入獎勵')}</button><button class="btn-sm re-ai" id="re-ai">${buddySVG('happy', 22)} ${ST('Ideas from Buddy', 'Buddy 的建議')}</button></div>
     <div class="re-cap"><b>${ST('Daily star limit', '每日星星上限')}</b>
       <span class="hint">${ST('Time shows roughly how long it takes to earn that many. Stars from everyday practice stop at the limit; practice still counts. Missions, tests, goals and badges always give stars.', '時間是賺到該數量星星大約需要的練習時間。練習賺到的星星到上限就停，但練習照樣計算。任務、測驗、目標和徽章不受限制。')}</span>
       <div class="re-capo" role="radiogroup" aria-label="${ST('Daily star limit', '每日星星上限')}">${CAP_OPTS.map((c) => `<button type="button" role="radio" class="${(local.starCap || 0) === c ? 'on' : ''}" aria-checked="${(local.starCap || 0) === c}" data-cap="${c}"><b>${c ? ST(`${c} stars`, `${c} 粒`) : ST('No limit', '不設上限')}</b><small>${c ? ST(`≈ ${fmtMins(c * mps.m)} a day`, `每日約 ${fmtMins(c * mps.m)}`) : ST('Stars keep coming', '一直有星星')}</small></button>`).join('')}</div>
@@ -7840,6 +7840,32 @@ function rewardEditor() {
     })); };
   bindDel();
   box.querySelector('#re-add').onclick = () => { list.insertAdjacentHTML('beforeend', row({ id: uid(), icon: '🎁', name: '', cost: 20 })); bindDel(); list.lastElementChild.querySelector('.re-n').focus(); };
+  // 22 Dec 2026: Ideas from Buddy. The parent says what their child likes (or nothing); Buddy suggests rewards with a
+  // picture and a fair price in stars; the parent taps Add. Nothing is added on its own.
+  box.querySelector('#re-ai').onclick = () => {
+    const w = document.createElement('div'); w.className = 'cdlg-wrap stw-wrap';
+    const nm = esc(local.name || ST('your child', '孩子'));
+    w.innerHTML = `<div class="cdlg un3 clsp2 rai" role="dialog" aria-modal="true" aria-labelledby="raiT">
+      <div class="un3-strip">${stickerArt('🎁', 24)}<b id="raiT">${ST('Ideas from Buddy', 'Buddy 的建議')}</b><button class="un-x cs2-x clsp-x" aria-label="${ST('Close', '關閉')}">✕</button></div>
+      <div class="un3-body clsp-b"><div class="un3-say"><span class="un3-b" aria-hidden="true">${buddySVG('happy', 44)}</span><div class="un3-bub"><b>${ST(`What does ${nm} love?`, `${nm}喜歡甚麼？`)}</b><span>${ST('Tell me a little, or leave it blank, and I’ll suggest rewards with a fair price in stars.', '說一點點，或者留空，我會建議一些獎勵和合適的星星數目。')}</span></div></div>
+      <textarea class="input rai-in" rows="2" maxlength="300" placeholder="${ST('e.g. loves Lego and swimming, no sweets', '例如：喜歡 Lego 和游泳，不要糖果')}"></textarea>
+      <button class="btn rai-go">${ST('Get ideas', '給我建議')}</button>
+      <div class="rai-l" aria-live="polite"></div></div></div>`;
+    document.body.appendChild(w); const close = () => w.remove(); w.onclick = (e) => { if (e.target === w) close(); }; w.querySelector('.clsp-x').onclick = close;
+    const L = w.querySelector('.rai-l'), go = w.querySelector('.rai-go');
+    go.onclick = async () => {
+      go.disabled = true; L.innerHTML = `<p class="hint">${ST('Buddy is thinking…', 'Buddy 正在想…')}</p>`;
+      const have = [...list.querySelectorAll('.re-n')].map((x) => x.value.trim()).filter(Boolean);
+      try {
+        const r = await api('explain', { rewardIdeas: { text: w.querySelector('.rai-in').value, grade: gradeLabel(), perDay: local.starCap ? Math.min(local.starCap, 10) : 9, have, lang: LANG } });
+        L.innerHTML = (r.ideas || []).map((x, i) => `<div class="rai-r"><span class="rai-p">${stickerArt(x.pic, 30)}</span><span class="rai-t"><b data-raw>${esc(x.name)}</b><small>${starSVG(12)} ${x.stars}</small></span><button class="btn-sm rai-add" data-i="${i}">${ST('Add', '加入')}</button></div>`).join('');
+        L.querySelectorAll('.rai-add').forEach((bt) => (bt.onclick = () => { const x = r.ideas[+bt.dataset.i];
+          list.insertAdjacentHTML('beforeend', row({ id: uid(), icon: x.pic, name: x.name, cost: x.stars })); bindDel();
+          bt.disabled = true; bt.innerHTML = `${mi('check', 14)} ${ST('Added', '已加入')}`; }));
+      } catch (e) { L.innerHTML = `<p class="hint">${esc(e.message || ST('Something went wrong. Please try again.', '出了問題，請再試一次。'))}</p>`; }
+      go.disabled = false; go.textContent = ST('More ideas', '更多建議');
+    };
+  };
   box.querySelector('#re-no').onclick = () => box.remove();
   box.querySelectorAll('[data-cap]').forEach((b) => (b.onclick = () => { capPick = +b.dataset.cap; box.querySelectorAll('[data-cap]').forEach((x) => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-checked', on); }); }));
   box.querySelector('#re-pin').onclick = async () => { const old = local.pin; local.pin = ''; const ok = await askPin(ST('Choose a new 4-digit PIN.', '設定新的 4 位數密碼。')); if (!ok) { local.pin = old; } saveLocal(); };
