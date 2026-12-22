@@ -5973,9 +5973,9 @@ function renderSettings(sec) {
       const ic = (k) => k === 'star' ? `<span class="sgi" style="background:#FFF1D2">${starSVG(22)}</span>` : `<span class="sgi" style="background:${CI[k][0]}"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">${CI[k][1]}</svg></span>`;
       const nm0 = (local.name || '').trim(), rm = local.remind || { days: [0, 1, 2, 3, 4] };
       const sw = (id, on, lab) => `<button class="switch ${on ? 'on' : ''}" id="${id}" role="switch" aria-checked="${on}" aria-label="${lab}"><i></i></button>`;
-      return `<section class="sg-kid ch-name"><span class="sgav" id="chAv">${nm0 ? esc(nm0[0].toUpperCase()) : '?'}</span><span class="sgt"><label for="sname"><small>${PLT('Your child’s name', '孩子的名字')}</small></label><input id="sname" class="input ch-in" autocomplete="given-name" placeholder="${PLT('e.g. Ka Yan', '例如：嘉欣')}" value="${esc(local.name || '')}"><span>${PLT('Used in greetings and the weekly report', '用於問候及每週報告')}</span></span></section>
-      ${profileOn() ? `<div class="sgg"><button class="sgr" id="sprof">${ic('cap')}<span class="sgt"><b>${PLT('Grade and details', '年級及資料')}</b><span>${gradeNow() ? `${esc(gradeName(gradeNow()))} · ` : ''}${PLT('Sets the level of questions and explanations', '決定題目和講解的程度')}</span></span><span class="sgc" aria-hidden="true">›</span></button>
-        ${KIDS.list.length > 1 ? `<button class="sgr" id="skids">${ic('kids')}<span class="sgt"><b>${PLT('Switch child', '轉換孩子')}</b><span>${PLT(`${KIDS.list.length} children on this device`, `此裝置上有 ${KIDS.list.length} 個孩子`)}</span></span><span class="sgc" aria-hidden="true">›</span></button>` : ''}</div>` : ''}
+      return `<div class="sgg"><button class="sgr ch-nm" id="chName"><span class="sgav" id="chAv">${nm0 ? esc(nm0[0].toUpperCase()) : '?'}</span><span class="sgt"><small>${PLT('Your child’s name', '孩子的名字')}</small><b data-raw>${esc(nm0 || PLT('Add a name', '加入名字'))}</b><span>${PLT('Used in greetings and the weekly report', '用於問候及每週報告')}</span></span><span class="sgc" aria-hidden="true">›</span></button>
+      ${profileOn() ? `<button class="sgr" id="sprof">${ic('cap')}<span class="sgt"><b>${PLT('Grade and details', '年級及資料')}</b><span>${gradeNow() ? `${esc(gradeName(gradeNow()))} · ` : ''}${PLT('Sets the level of questions and explanations', '決定題目和講解的程度')}</span></span><span class="sgc" aria-hidden="true">›</span></button>
+        ${KIDS.list.length > 1 ? `<button class="sgr" id="skids">${ic('kids')}<span class="sgt"><b>${PLT('Switch child', '轉換孩子')}</b><span>${PLT(`${KIDS.list.length} children on this device`, `此裝置上有 ${KIDS.list.length} 個孩子`)}</span></span><span class="sgc" aria-hidden="true">›</span></button>` : ''}` : ''}</div>
       <h2 class="sgh">${PLT('Study reminder', '溫習提醒')}</h2>
       <div class="sgg ch-rm"><div class="ch-rh">${ic('bell')}<span class="sgt"><b>${PLT('Add study time to your calendar', '把溫習時間加入日曆')}</b><span>${PLT('Your phone reminds you, with a link straight to Today', '手機會提醒你，並附上直達「今日」的連結')}</span></span></div>
         <div class="rm-days" role="group" aria-label="${PLT('Days', '日子')}">${['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map((d, i) => `<button type="button" class="rm-day ${rm.days.includes(i) ? 'on' : ''}" data-rmday="${i}" aria-pressed="${rm.days.includes(i)}">${LANG === 'zh' ? '一二三四五六日'[i] : d}</button>`).join('')}</div>
@@ -6115,6 +6115,13 @@ function renderSettings(sec) {
   { const t = document.getElementById('stour'); if (t) t.onclick = () => startTour(true); const f = document.getElementById('stourfull'); if (f) f.onclick = () => startTour('full'); }
   { const sp = document.getElementById('sparent'); if (sp) sp.onclick = () => openParent(); }
   { const sk = document.getElementById('skids'); if (sk) sk.onclick = async () => { await kidPicker(); go({ name: 'settings', sec }); }; }
+  { const cn = document.getElementById('chName'); if (cn) cn.onclick = () => { // 22 Dec 2026 (Philip): the name is changed in a small pop-up with a Save button
+    const box = document.createElement('div'); box.className = 'sc-sheet'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
+    box.innerHTML = `<div class="sc-box nm-box"><div class="sc-hd"><h3>${PLT('Your child’s name', '孩子的名字')}</h3><button class="mo-x" data-x aria-label="${PLT('Close', '關閉')}">✕</button></div><input id="nmIn" class="input" maxlength="30" autocomplete="given-name" placeholder="${PLT('e.g. Ka Yan', '例如：嘉欣')}" value="${esc(local.name || '')}"><p>${PLT('A first name or nickname is enough.', '名字或小名都可以。')}</p><button class="sc-done" data-save>${PLT('Save', '儲存')}</button></div>`;
+    const close = () => box.remove(); box.onclick = (e) => { if (e.target === box) close(); }; box.querySelector('[data-x]').onclick = close;
+    const inp = box.querySelector('#nmIn'), save = () => { local.name = inp.value.replace(/[<>]/g, '').trim().slice(0, 30); saveLocal(); close(); toast(PLT('Saved', '已儲存')); go({ name: 'settings', sec }); };
+    box.querySelector('[data-save]').onclick = save; inp.onkeydown = (e) => { if (e.key === 'Enter') save(); };
+    document.body.appendChild(box); setTimeout(() => inp.focus(), 50); }; }
   { const pf = document.getElementById('sprof'); if (pf) pf.onclick = async () => { await profileScreen(); go({ name: 'settings', sec }); }; }
   { const fb = document.getElementById('sfbgo'); if (fb) fb.onclick = async () => { const t = document.getElementById('sfb'); if (!t.value.trim()) return t.focus(); fb.disabled = true; try { await pilotPost({ step: 'feedback', code: local.code, device: local.device, text: t.value, screen: 'settings', name: local.name || '' }); t.value = ''; toast(PLT('Thank you! We read every message.', '謝謝！每則訊息我們都會細看。')); } catch (e) { toast(PLT('Couldn’t send. Try again in a moment.', '未能傳送，請稍後再試。')); } fb.disabled = false; }; }
   if (document.getElementById('swipe')) document.getElementById('swipe').onclick = async () => {
@@ -6485,28 +6492,18 @@ function profileScreen({ first } = {}) {
           <input id="pname" class="input" autocomplete="given-name" maxlength="30" placeholder="${C(`e.g. ${EXN[countryOf(L)][0]}`, `例如：${EXN[countryOf(L)][1]}`)}" value="${esc(nameV)}">
           <span class="hint" style="margin:0;text-align:left">${C('Buddy uses it to greet them. A first name or nickname is enough.', 'Buddy 會用來打招呼。名字或小名都可以。')}</span></section>` : ''}
         <section class="stack g10" data-st="1"><b>${C('Where do they go to school?', '孩子在哪裏上學？')}</b>
-          <div class="prof-country">${Object.entries(COUNTRIES).map(([k, x]) => `<button class="fchip ${countryOf(L) === k ? 'on' : ''}" data-country="${k}" aria-pressed="${countryOf(L) === k}"><span aria-hidden="true">${x.flag}</span> ${C(x.en, x.zh)}</button>`).join('')}</div>
+          <div class="prof-country">${Object.entries(COUNTRIES).map(([k, x]) => `<button class="fchip ${countryOf(L) === k ? 'on' : ''}" data-country="${k}" aria-pressed="${countryOf(L) === k}"><span class="cc-b cc-${k}" aria-hidden="true">${{ hk: 'HK', sg: 'SG', fr: 'FR', jp: 'JP' }[k] || ''}</span>${C(x.en, x.zh)}</button>`).join('')}</div>
           <span class="hint" style="margin:0;text-align:left">${C('Buddy then uses that country’s grade names, test style and marking.', 'Buddy 會用該地的年級名稱、考試模式和評分方法。')}</span></section>
         <section class="stack g10" data-st="1"><b>${C('Which grade are they in?', '孩子讀幾年級？')}</b>
           ${COUNTRIES[countryOf(L)].rows.map(([en, zh, gs]) => `<div class="prof-grades${countryOf(L) === 'hk' ? '' : ' wide'}"><span class="muted">${C(en, zh)}</span>${gs.split(' ').map((g) => `<button class="fchip ${L.grade === g ? 'on' : ''}" data-g="${g}" aria-pressed="${L.grade === g}">${COUNTRIES[countryOf(L)].chip(g)}</button>`).join('')}</div>`).join('')}</section>
         ${`
-        <section class="stack g10" data-st="2"><b>${C('How are they doing at school?', '孩子在學校的情況？')}</b>
-          <div class="prof-opts">${opt('pace', 'support', C('Needs extra help', '需要多些幫助'), C('Smaller steps, easier start', '由淺入深，循序漸進'))}${opt('pace', 'ontrack', C('About right', '跟得上'), C('Keeping up with the class', '跟上班中進度'))}${opt('pace', 'ahead', C('Ahead', '超前'), C('Ready for harder work', '可以挑戰較深的題目'))}</div></section>
         ${countryOf(L) === 'hk' ? `
         <section class="stack g10" data-st="1"><b>${C('Chinese lessons are taught in…', '中文科用甚麼語言教？')}</b>
           <div class="prof-opts two">${opt('zhLang', 'yue', C('Cantonese', '廣東話'), C('粵教中', '粵教中'))}${opt('zhLang', 'cmn', C('Putonghua', '普通話'), C('Chinese taught in Putonghua: Buddy reads Chinese in Putonghua', '普教中：Buddy 用普通話朗讀'))}</div></section>` : ''}
-        ${['hk', 'sg'].includes(countryOf(L)) ? `<section class="stack g10" data-st="1"><b>${C('Buddy should explain in…', 'Buddy 用甚麼語言講解？')}</b>
+        ${countryOf(L) === 'hk' ? `<section class="stack g10" data-st="1"><b>${C('Buddy should explain in…', 'Buddy 用甚麼語言講解？')}</b>
           <div class="prof-opts">${opt('explain', 'en', C('English', '英文'), C('Even if they type in Chinese', '即使孩子用中文提問'))}${opt('explain', 'zh', C('Chinese', '中文'), C('English terms in brackets', '英文術語放在括號內'))}${opt('explain', 'mix', C('Chinese + English terms', '中文 + 英文術語'), C('Learn the English words', '同時學英文詞彙'))}</div>
           <span class="muted" style="font-size:14px;line-height:1.5">${C('English lessons are always explained in simple English, with Chinese only for hard words.', '英文科一律用淺白英文講解，只在難字旁加中文。')}</span>
-          <span class="hint" style="margin:0;text-align:left">${C('Practice questions stay in the textbook’s language.', '練習題目會保持課本的語言。')}</span></section>` : `<section class="stack g10" data-st="1"><b>${C('Language', '語言')}</b><span class="muted" style="font-size:14px;line-height:1.5">${C('Buddy writes questions, marking and explanations in each textbook’s own language (for example French or Japanese).', 'Buddy 會用每本課本的語言出題、批改和講解（例如法文或日文）。')}</span></section>`}
-        <section class="stack g10" data-st="2"><b>${C('Reading voice', '朗讀聲音')}</b>
-          <span class="muted" style="font-size:14px;line-height:1.5;margin-top:-4px">${C('For dictation, listening and reading questions aloud (🔊). Tap ▶ to hear each one.', '用於默書、聆聽和朗讀題目（🔊）。按 ▶ 試聽。')}</span>
-          ${[['yue', C('Cantonese', '廣東話')], ['cmn', C('Putonghua', '普通話')], ['en', C('English', '英文')], ['fr', C('French', '法文')], ['ja', C('Japanese', '日文')]].filter(([lg]) => COUNTRIES[countryOf(L)].voices.includes(lg)).sort((a, b) => COUNTRIES[countryOf(L)].voices.indexOf(a[0]) - COUNTRIES[countryOf(L)].voices.indexOf(b[0])).map(([lg, name]) => `<div class="vc-group"><small>${name}</small><div class="vc-row">${VOICE_OPTS[lg].map(([id, zhn, en, zh], i) => {
-            const on = (L.voices && L.voices[lg] ? L.voices[lg] : VOICE_OPTS[lg][0][0]) === id;
-            return `<div class="vc-opt ${on ? 'on' : ''}"><button class="vc-pick" data-vlang="${lg}" data-voice="${id}" aria-pressed="${on}"><b>${LANG === 'zh' || lg !== 'en' ? zhn : id}</b><span>${C(en, zh)}</span></button><button class="vc-play" data-vplay="${lg}:${id}" aria-label="${C('Listen', '試聽')}">▶</button></div>`; }).join('')}</div></div>`).join('')}
-          <div class="prof-opts two">${opt('vrate', '', C('Normal speed', '正常速度'), '')}${opt('vrate', 'slower', C('A bit slower', '慢一點'), C('Good for younger children', '適合年紀較小的孩子'))}</div>
-          <div class="prof-opts two">${opt('autoread', '', C('Read questions only when tapped', '按 🔊 才朗讀題目'), C('Tap 🔊 on a question', '在題目按 🔊'))}${opt('autoread', 'on', C('Read each question automatically', '自動朗讀每一題'), C(`Good for ${COUNTRIES[countryOf(L)].chip('P1')}–${COUNTRIES[countryOf(L)].chip('P2')}`, `適合${gradeName('P1', countryOf(L))}至${gradeName('P2', countryOf(L))}`))}</div>
-        </section>
+          <span class="hint" style="margin:0;text-align:left">${C('Practice questions stay in the textbook’s language.', '練習題目會保持課本的語言。')}</span></section>` : ''}
         `}
         ${KIDS.list.length > 1 ? `<section class="stack g10" data-st="1"><label for="pnick"><b>${C('Nickname on this device', '在這部裝置上的稱呼')}</b> <span class="muted">${C('(optional)', '（可選填）')}</span></label>
           <input id="pnick" class="input" maxlength="12" placeholder="${C('e.g. Big brother, Kid 2', '例如：哥哥、妹妹')}" value="${esc(KID.nick || '')}">
@@ -6547,7 +6544,8 @@ function profileScreen({ first } = {}) {
         if (first) { keep(); local.name = nameV.replace(/[<>]/g, '').trim().slice(0, 30); if (cap('stars')) local.starsOn = starsV; }
         { const nk = document.getElementById('pnick'); if (nk) KID.nick = nk.value.replace(/[<>]/g, '').trim().slice(0, 12); }
         if (false && L.mainGoal) { const MG = myGoals(); MG.main = L.mainGoal; if (L.mainGoal === 'long' && !(MG.longs || []).length) MG.longs = [{ subj: null, target: 6.7 }]; local.mygoals = MG; }
-        local.learner = { grade: L.grade, country: countryOf(L), at: Date.now(), pace: L.pace || '', medium: L.medium || '', zhLang: L.zhLang || '', explain: L.explain || '', voices: L.voices || {}, vrate: L.vrate || '', autoread: L.autoread || '', goals: L.goals, likes: likes.value.replace(/[<>]/g, '').trim().slice(0, 80) };
+        local.learner = { grade: L.grade, country: countryOf(L), at: Date.now(), pace: L.pace || '', medium: L.medium || '', zhLang: L.zhLang || '', explain: L.explain || '', voices: {}, vrate: '', autoread: '', // 22 Dec 2026 (Philip): one reading voice, normal speed, read when tapped
+          goals: L.goals, likes: likes.value.replace(/[<>]/g, '').trim().slice(0, 80) };
         delete local.needProfile; delete local.setupDraft; saveLocal(); track('profile'); kidMeta();
         if (first && nav) nav.style.display = '';
         if (first) $app.innerHTML = `<main class="pad" style="flex:1"></main>`;
