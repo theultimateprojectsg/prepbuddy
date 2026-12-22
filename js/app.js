@@ -1776,6 +1776,38 @@ window.addEventListener('popstate', (e) => {
   try { go(st.v); } finally { navPopping = false; }
 });
 
+// 22 Dec 2026 (Philip): swipe in from the left edge to go back, everywhere, including the iPhone home-screen app (which
+// has no swipe of its own). In an iPhone Safari tab the browser already does this, so ours stays off there. Back = the
+// page's own back button if it has one (so it goes where that button goes), otherwise one step back in history; sessions,
+// pop-ups and Ask Buddy close the same way the phone's back does.
+(() => {
+  const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const standalone = navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+  if (ios && !standalone) return;
+  const EDGE = 24, GO = 80;
+  let x0 = null, y0 = 0, dx = 0, on = false, tip = null;
+  const canBack = () => !document.querySelector('main.pilotgate') && (document.querySelector('.backbtn, [data-goback], #quit') || navStack.length > 1 || document.querySelector('.cdlg-wrap') || helper.open);
+  const reset = () => { x0 = null; on = false; dx = 0; if (tip) { tip.style.opacity = '0'; tip.style.transform = 'translate(-56px,-50%)'; } };
+  document.addEventListener('touchstart', (e) => {
+    if (e.touches.length !== 1) return; const t = e.touches[0];
+    if (t.clientX > EDGE || !canBack()) return;
+    x0 = t.clientX; y0 = t.clientY; dx = 0; on = false;
+  }, { passive: true });
+  document.addEventListener('touchmove', (e) => {
+    if (x0 == null) return; const t = e.touches[0]; dx = t.clientX - x0; const dy = t.clientY - y0;
+    if (!on) { if (Math.abs(dy) > 14 && Math.abs(dy) > dx) { x0 = null; return; } if (dx > 12) on = true; else return; }
+    if (!tip) { tip = document.createElement('div'); tip.className = 'swb'; tip.innerHTML = ICON.back; document.body.appendChild(tip); }
+    const p = Math.min(1, dx / GO); tip.style.top = y0 + 'px'; tip.style.opacity = String(0.35 + 0.65 * p);
+    tip.style.transform = `translate(${Math.min(dx, GO + 20) - 56}px,-50%) scale(${0.8 + 0.2 * p})`; tip.classList.toggle('go', p >= 1);
+  }, { passive: true });
+  document.addEventListener('touchend', () => {
+    if (x0 == null) return; const fire = on && dx >= GO; reset(); if (!fire) return;
+    const dlg = document.querySelector('.cdlg-wrap'), b = !dlg && !helper.open && !inSession() && document.querySelector('.backbtn, [data-goback]'); // in a set: same as the phone's back (asks before leaving)
+    if (b && b.offsetParent !== null) b.click(); else history.back();
+  });
+  document.addEventListener('touchcancel', reset);
+})();
+
 // backTo: the screen notes / flashcards were opened from, so Back returns there.
 let backTo = null;
 // 15 Dec 2026 (Alicia): the screen a set was started from, so leaving a set with nothing answered goes back there
