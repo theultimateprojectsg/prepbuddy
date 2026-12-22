@@ -505,7 +505,13 @@ async function getQs(bookId, unitId) { const qs = (await store.get(`qs:${bookId}
 // Reading passages (a passage + its questions) only come up in a chapter's Reading set: they're kept out of
 // ordinary practice, checks, reviews, chapter tests and mock exams, which pick from the rest of the bank.
 const notReading = (q) => !(q && q.passage);
-const getPractice = async (bookId, unitId) => (await getQs(bookId, unitId)).filter(notReading);
+// 22 Dec 2026 (Philip): a question just seen as a lesson's quick check is kept out of practice and tests for a day,
+// so the child doesn't meet the same question word for word straight after the lesson. If the chapter has too few
+// other questions (under 8), nothing is held back.
+const LESSON_HOLD = 864e5; // one day
+const lessonHeld = () => { const m = local.lessonSeen || {}, now = Date.now(), out = new Set(); for (const [id, t] of Object.entries(m)) if (now - t < LESSON_HOLD) out.add(id); return out; };
+const getPractice = async (bookId, unitId) => { const all = (await getQs(bookId, unitId)).filter(notReading), held = lessonHeld(); if (!held.size) return all;
+  const rest = all.filter((q) => !held.has(q.id)); return rest.length >= 8 ? rest : all; };
 // A chapter's Reading set: one passage and its questions (one the child hasn't done yet, else the one done longest ago)
 async function startReading(book, unit) {
   const all = (await getQs(book.id, unit.id)).filter((q) => q.passage);
@@ -1347,7 +1353,7 @@ function lessonLeadHTML(st) {
 // approved multiple-choice question from the chapter's bank that best matches the step (easiest first); no match, no check
 async function approvedChecks(book, unit, L) {
   if (LIVE_AI_Q || !L || !Array.isArray(L.steps)) return L;
-  const bank = (await getPractice(book.id, unit.id)).filter((q) => q.type === 'mcq' && Array.isArray(q.options) && q.options.length >= 2 && !q.figure && /^[A-D]$/.test(String(q.correct_option || '')));
+  const bank = (await getQs(book.id, unit.id)).filter(notReading).filter((q) => q.type === 'mcq' && Array.isArray(q.options) && q.options.length >= 2 && !q.figure && /^[A-D]$/.test(String(q.correct_option || '')));
   const W = (t) => new Set(String(t || '').toLowerCase().match(/[a-z]{4,}|[\u4e00-\u9fff]/g) || []), used = new Set();
   const steps = L.steps.map((st) => {
     if (!st || !st.check) return st;
@@ -3541,6 +3547,7 @@ async function renderLearn(bookId, unitId, done) {
   }
   if (view !== myView) return;
   L = await approvedChecks(book, unit, L); // 18 Dec 2026 (Philip): the lesson's quick checks are approved bank questions
+  { const now = Date.now(), m = local.lessonSeen || {}; for (const k of Object.keys(m)) if (now - m[k] > 2 * DAY) delete m[k]; (L.steps || []).forEach((st) => { if (st && st.check && st.check.qid) m[st.check.qid] = now; }); local.lessonSeen = m; saveLocal(); }
   // 11 Dec 2026 (Philip: "I don't get the value of the lesson start page"): Start on Up next goes straight into step 1
   // the lesson's questions take this screen's place in history, so Back from Lesson done goes to where the lesson was opened from
   if (done == null) { const was = history.state; navSet({ session: 1, v: view, d: navStack.length - 1 }, false); if (startLessonSession(book, unit, L) !== false) return; if (was) navSet(was, false); }
