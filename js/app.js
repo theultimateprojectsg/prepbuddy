@@ -7658,7 +7658,7 @@ function celebrate(won) {
     : `<span class="sc3-ic">${esc(g.icon || '🎁')}</span><div class="sc3-t"><span class="sc3-lb">${st.bal >= g.cost ? ST('Ready to get!', '可以換了！') : st.saving === g.id ? ST('Saving for', '正在儲') : ST('Next reward', '下一個獎勵')}</span><b data-raw>${esc(g.name)}</b>
       <span class="sc3-bw"><i class="sc3-bar"><b style="width:${Math.min(100, Math.round(100 * (anim ? was : st.bal) / g.cost))}%" data-to="${Math.min(100, Math.round(100 * st.bal / g.cost))}"></b></i><small>${Math.min(st.bal, g.cost)} / ${g.cost}</small></span></div>
       <div class="sc3-side">${rw.length > 1 ? `<button class="pbtn ic sc3-ib" id="sc-chg" aria-label="${ST('Change reward', '更改獎勵')}" title="${ST('Change reward', '更改獎勵')}">${PEN}</button>` : ''}</div>`;
-  const pickHTML = () => `<span class="sc3-lb">${ST('Which reward are you saving for?', '你想儲星換甚麼？')}</span><div>${rw.map((r) => `<button class="${(goal && goal.id === r.id) ? 'on' : ''}" data-pick="${esc(r.id)}"><i>${esc(r.icon || '🎁')}</i><span data-raw>${esc(r.name)}</span><em>${starSVG(12)} ${r.cost}</em></button>`).join('')}</div>`;
+  const pickHTML = () => `<span class="sc3-lb">${ST('Which reward are you saving for?', '你想儲星換甚麼？')}</span><div>${rw.map((r) => `<button class="${(goal && goal.id === r.id) ? 'on' : ''}" data-pick="${esc(r.id)}"><i>${stickerArt(r.icon || '🎁', 24)}</i><span data-raw>${esc(r.name)}</span><em>${starSVG(12)} ${r.cost}</em></button>`).join('')}</div>`;
   const rays = Array.from({ length: 12 }, (_, i) => `<i style="transform:rotate(${i * 30}deg)"></i>`).join('');
   const fly = Array.from({ length: Math.min(8, Math.max(3, won.n || 3)) }, (_, i) => `<span style="--a:${-70 + i * (140 / Math.max(1, Math.min(8, Math.max(3, won.n || 3)) - 1))}deg;--d:${(0.15 + i * 0.06).toFixed(2)}s">${starSVG(18)}</span>`).join('');
   const rows = [
@@ -7749,7 +7749,7 @@ function renderStars(parent = false) {
   // 22 Dec 2026 (Philip): rewards as one list. Each row shows how close it is; Get it when there are enough, else Save for it.
   const rewardCard = (r) => {
     const can = s.bal >= r.cost, pct = Math.min(100, Math.round(100 * s.bal / r.cost)), sv = s.saving === r.id;
-    return `<div class="rw2 ${can ? 'can' : ''} ${sv ? 'saving' : ''}"><span class="rw2-ic" aria-hidden="true">${esc(r.icon)}</span>
+    return `<div class="rw2 ${can ? 'can' : ''} ${sv ? 'saving' : ''}"><span class="rw2-ic" aria-hidden="true">${stickerArt(r.icon || '🎁', 34)}</span>
       <span class="rw2-t"><b>${esc(r.name)}</b><span class="rw2-c">${starSVG(14)} ${r.cost}${can ? `<em class="ok">${ST('You have enough!', '星星夠了！')}</em>` : `<em>${ST(`${r.cost - s.bal} to go`, `還差 ${r.cost - s.bal} 粒`)}</em>`}</span>${can ? '' : `<span class="rw2-bar"><i style="width:${pct}%"></i></span>`}</span>
       ${can ? `<button class="rw2-get" data-get="${r.id}">${ST('Get it', '換領')}</button>` : `<button class="rw2-sv ${sv ? 'on' : ''}" data-save="${r.id}" aria-pressed="${sv}">${sv ? ST('Saving ✓', '正在儲 ✓') : ST('Save', '儲星')}</button>`}</div>`;
   };
@@ -7762,13 +7762,13 @@ function renderStars(parent = false) {
     <section class="st2-hero"><div class="st2-top">${starSVG(56)}<div class="st2-n"><b>${s.bal}</b><span>${ST('stars to spend', '粒星星可以用')}</span></div>
         <button class="st2-info" id="st-info"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 11v6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="7.6" r="1.4" fill="currentColor"/></svg>${ST('How to earn', '怎樣賺星星')}</button></div>
       <button class="st2-bdg" id="st-bdg"><span aria-hidden="true">${patchSVG('test', true, 30)}</span><b>${ST('Badges', '徽章')}</b><em>${Object.keys(s.badges || {}).length}/${BADGES.length}</em><span class="sgc" aria-hidden="true">›</span></button>
-      ${saving ? `<div class="st2-goal"><span class="g-ic" aria-hidden="true">${esc(saving.icon)}</span><span class="g-t"><small>${ST('Saving for', '正在儲')}</small><b>${esc(saving.name)}</b><span class="rw2-bar g"><i style="width:${Math.min(100, Math.round(100 * s.bal / saving.cost))}%"></i></span></span><span class="g-n">${s.bal >= saving.cost ? ST('Ready!', '夠了！') : `<b>${saving.cost - s.bal}</b>${ST('to go', '粒')}`}</span></div>`
+      ${saving ? `<div class="st2-goal"><span class="g-ic" aria-hidden="true">${stickerArt(saving.icon || '🎁', 34)}</span><span class="g-t"><small>${ST('Saving for', '正在儲')}</small><b>${esc(saving.name)}</b><span class="rw2-bar g"><i style="width:${Math.min(100, Math.round(100 * s.bal / saving.cost))}%"></i></span></span><span class="g-n">${s.bal >= saving.cost ? ST('Ready!', '夠了！') : `<b>${saving.cost - s.bal}</b>${ST('to go', '粒')}`}</span></div>`
         : `<div class="st2-goal none">${ST('Pick a reward below and tap <b>Save</b> to set a goal.', '在下面選一個獎勵，按<b>儲星</b>設定目標。')}</div>`}
     </section>
     ${false ? '' : `    <section class="stack g10">
       <div class="rw2-list">${s.rewards.slice().sort((a, b) => a.cost - b.cost).map(rewardCard).join('') || `<p class="muted">${ST('No rewards yet. Ask a parent to add some.', '還沒有獎勵，請家長加入。')}</p>`}</div>
     </section>
-${s.redeemed.length ? `<section class="stack g10"><h2 class="st-h">${ST('Rewards you got', '已換領的獎勵')}</h2><div class="st-hist">${s.redeemed.slice().reverse().slice(0, 8).map((x) => `<div><span>${esc(x.icon || '🎁')}</span><span>${esc(x.name)}</span><small>${fmt(x.t)} · ${x.cost} ★</small></div>`).join('')}</div></section>` : ''}`}
+${s.redeemed.length ? `<section class="stack g10"><h2 class="st-h">${ST('Rewards you got', '已換領的獎勵')}</h2><div class="st-hist">${s.redeemed.slice().reverse().slice(0, 8).map((x) => `<div><span>${stickerArt(x.icon || '🎁', 26)}</span><span>${esc(x.name)}</span><small>${fmt(x.t)} · ${x.cost} ${mi('star', 12)}</small></div>`).join('')}</div></section>` : ''}`}
     <template id="st-earn-t">    <section class="stack g10"><h2 class="st-h">${ST('How to earn stars', '怎樣賺星星')}</h2>
       <div class="st-earn">${[
         ['📘', ST(`Finish a practice set with ${STAR_PASS}% or more`, `完成一組練習並得 ${STAR_PASS}% 或以上`), 1], ['🛠️', ST(`Fix your mistakes with ${STAR_PASS}% or more`, `改正錯題並得 ${STAR_PASS}% 或以上`), 1], ['🎓', ST(`Finish a chapter test with ${STAR_PASS}% or more`, `完成章節測驗並得 ${STAR_PASS}% 或以上`), 2], ['🏆', ST(`Finish a mock exam with ${STAR_PASS}% or more`, `完成模擬考試並得 ${STAR_PASS}% 或以上`), 3],
@@ -7782,12 +7782,12 @@ ${s.redeemed.length ? `<section class="stack g10"><h2 class="st-h">${ST('Rewards
   $app.querySelectorAll('[data-get]').forEach((b) => (b.onclick = async () => {
     const r = s.rewards.find((x) => x.id === b.dataset.get); if (!r || s.bal < r.cost) return;
     if (!local.pin) { toast(ST('A parent needs to set a PIN first, in the Parent dashboard.', '家長要先在家長主頁設定密碼。')); return; }
-    if (!(await askPin(ST(`Ask Mum or Dad! ${r.icon} ${r.name} costs ${r.cost} stars. A parent enters the PIN to say yes.`, `去問爸爸媽媽！${r.icon} ${r.name}需要 ${r.cost} 粒星。家長輸入密碼即表示批准。`)))) return;
+    if (!(await askPin(ST(`Ask Mum or Dad! ${r.name} costs ${r.cost} stars. A parent enters the PIN to say yes.`, `去問爸爸媽媽！${r.name}需要 ${r.cost} 粒星。家長輸入密碼即表示批准。`)))) return;
     s.bal -= r.cost; s.redeemed.push({ t: Date.now(), id: r.id, name: r.name, icon: r.icon, cost: r.cost });
     if (s.saving === r.id) s.saving = null;
     saveLocal(); renderStars();
     celebrate({ n: 0, lines: [], badges: [], capped: false });
-    const t = document.querySelector('.star-cel #sc-t'); if (t) t.textContent = ST(`Enjoy: ${r.icon} ${r.name}!`, `好好享受：${r.icon} ${r.name}！`);
+    const t = document.querySelector('.star-cel #sc-t'); if (t) t.textContent = ST(`Enjoy: ${r.name}!`, `好好享受：${r.name}！`);
   }));
   { const bg = document.getElementById('st-bdg'); if (bg) bg.onclick = () => { go({ name: 'progress' }); setTimeout(() => { const el = [...document.querySelectorAll('.pm-mod, section')].find((x) => /My badges|Bests and badges|我的徽章|最佳紀錄/.test(x.textContent.slice(0, 80))); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 400); }; }
   { const inf = document.getElementById('st-info'); if (inf) inf.onclick = () => { // the app's pop-up style: yellow strip, Buddy says, then the list (22 Dec 2026)
@@ -7811,7 +7811,7 @@ function rewardEditor() {
   let capPick = local.starCap || 0;
   const ICONS = ['📱', '🎮', '🍦', '🍕', '🎬', '🧸', '📚', '🏊', '🎨', '🛝', '🍰', '🎁'];
   const row = (r) => `<div class="re-row" data-id="${r.id}">
-    <select class="input re-ic" aria-label="${ST('Icon', '圖示')}">${ICONS.map((i) => `<option ${i === r.icon ? 'selected' : ''}>${i}</option>`).join('')}</select>
+    <button type="button" class="re-ic" data-ic="${esc(r.icon || '🎁')}" aria-label="${ST('Picture', '圖片')}">${stickerArt(r.icon || '🎁', 30)}</button>
     <input class="input re-n" value="${esc(r.name)}" maxlength="40" aria-label="${ST('Reward', '獎勵')}">
     <input class="input re-c" type="number" min="1" max="999" value="${r.cost}" aria-label="${ST('Stars', '星星')}">
     <button class="btn-sm quiet re-del" aria-label="${ST('Remove', '刪除')}">✕</button></div>`;
@@ -7831,14 +7831,20 @@ function rewardEditor() {
   </div>`;
   document.body.appendChild(box);
   const list = box.querySelector('.re-list');
-  const bindDel = () => list.querySelectorAll('.re-del').forEach((b) => (b.onclick = () => b.closest('.re-row').remove()));
+  // 22 Dec 2026: the picture is a button; tapping it opens the 12 pictures under the row (no dropdown)
+  const bindDel = () => { list.querySelectorAll('.re-del').forEach((b) => (b.onclick = () => b.closest('.re-row').remove()));
+    list.querySelectorAll('.re-ic').forEach((b) => (b.onclick = () => { const row = b.closest('.re-row'), open = row.nextElementSibling && row.nextElementSibling.classList.contains('re-pick');
+      list.querySelectorAll('.re-pick').forEach((x) => x.remove()); if (open) return;
+      row.insertAdjacentHTML('afterend', `<div class="re-pick" role="group" aria-label="${ST('Pick a picture', '選一張圖片')}">${ICONS.map((i) => `<button type="button" class="${i === b.dataset.ic ? 'on' : ''}" data-pic="${i}">${stickerArt(i, 30)}</button>`).join('')}</div>`);
+      row.nextElementSibling.querySelectorAll('[data-pic]').forEach((x) => (x.onclick = () => { b.dataset.ic = x.dataset.pic; b.innerHTML = stickerArt(x.dataset.pic, 30); row.nextElementSibling.remove(); }));
+    })); };
   bindDel();
   box.querySelector('#re-add').onclick = () => { list.insertAdjacentHTML('beforeend', row({ id: uid(), icon: '🎁', name: '', cost: 20 })); bindDel(); list.lastElementChild.querySelector('.re-n').focus(); };
   box.querySelector('#re-no').onclick = () => box.remove();
   box.querySelectorAll('[data-cap]').forEach((b) => (b.onclick = () => { capPick = +b.dataset.cap; box.querySelectorAll('[data-cap]').forEach((x) => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-checked', on); }); }));
   box.querySelector('#re-pin').onclick = async () => { const old = local.pin; local.pin = ''; const ok = await askPin(ST('Choose a new 4-digit PIN.', '設定新的 4 位數密碼。')); if (!ok) { local.pin = old; } saveLocal(); };
   box.querySelector('#re-ok').onclick = () => {
-    s.rewards = [...list.querySelectorAll('.re-row')].map((x) => ({ id: x.dataset.id, icon: x.querySelector('.re-ic').value, name: x.querySelector('.re-n').value.trim().slice(0, 40), cost: Math.max(1, Math.min(999, parseInt(x.querySelector('.re-c').value, 10) || 0)) })).filter((r) => r.name);
+    s.rewards = [...list.querySelectorAll('.re-row')].map((x) => ({ id: x.dataset.id, icon: x.querySelector('.re-ic').dataset.ic, name: x.querySelector('.re-n').value.trim().slice(0, 40), cost: Math.max(1, Math.min(999, parseInt(x.querySelector('.re-c').value, 10) || 0)) })).filter((r) => r.name);
     if (s.saving && !s.rewards.some((r) => r.id === s.saving)) s.saving = null;
     local.starCap = capPick;
     saveLocal(); box.remove(); renderStars();
@@ -8998,7 +9004,7 @@ async function currentReport() {
     sr: starsOn() ? (() => { const st = starState(), wk = Date.now() - 7 * DAY;
       return { w: st.log.filter((x) => x.t > wk).reduce((a, x) => a + x.n, 0), bal: st.bal,
         b: BADGES.filter((b) => (st.badges[b.id] || 0) > wk).map((b) => `${b.icon} ${LANG === 'zh' ? b.zh : b.en}`),
-        r: st.redeemed.filter((x) => x.t > wk).map((x) => `${x.icon || '🎁'} ${x.name}`) }; })() : null });
+        r: st.redeemed.filter((x) => x.t > wk).map((x) => `${x.name}`) }; })() : null });
 }
 
 // The week (days practised + three numbers) and "How ready you are", shared by Today and Progress.
