@@ -1771,7 +1771,7 @@ window.addEventListener('popstate', (e) => {
   if (q && !leaving && !(e.state && e.state.session)) { if (was) navSet(was, true); q.click(); return; }
   const st = e.state && e.state.v ? e.state : { v: urlView() || { name: 'home' }, d: navStack.length }; // typed or pasted address: open it
   navCur = st;
-  navStack = navStack.slice(0, st.d || 0); navStack[st.d || 0] = st.v;
+  navStack = navStack.slice(0, st.d || 0); navStack[st.d || 0] = st.v; for (let i = 0; i < navStack.length; i++) if (!navStack[i]) navStack[i] = { name: 'home' }; // no gaps
   navPopping = true;
   try { go(st.v); } finally { navPopping = false; }
 });
@@ -7942,7 +7942,7 @@ const MAIN_TABS = ['home', 'books', 'practice', 'progress', 'settings'];
 function tabFor(v) {
   if (!v) return 'home';
   if (MAIN_TABS.includes(v.name) || ['book', 'notes', 'cards', 'paper'].includes(v.name)) return TAB_OF[v.name] || 'home';
-  for (let i = navStack.length - 2; i >= 0; i--) { const t = TAB_OF[navStack[i].name]; if (t && MAIN_TABS.includes(navStack[i].name)) return t; }
+  for (let i = navStack.length - 2; i >= 0; i--) { const n = navStack[i] && navStack[i].name, t = TAB_OF[n]; if (t && MAIN_TABS.includes(n)) return t; } // 22 Dec: the stack can have gaps after Back
   return TAB_OF[v.name] || 'home';
 }
 const timedPaper = () => !!(S && $app.querySelector('#quit') && (S.mode === 'dse' || S.deadline) && !S.review);
