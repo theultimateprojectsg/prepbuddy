@@ -5964,33 +5964,26 @@ function renderSettings(sec) {
     </section>` : ''}
 `;
   const SECS = {
-    child: [PLT('Your child', '你的孩子'), 'child', `    <section class="card stack g10" style="padding:16px">
-      <label for="sname" style="font-size:16px;font-weight:700">Your name</label>
-      <span class="muted" style="font-size:14px;line-height:1.5">Used to greet you and on the weekly report you send your parents.</span>
-      <input id="sname" class="input" autocomplete="given-name" placeholder="e.g. Ka Yan" value="${esc(local.name || '')}">
-    </section>
-    ${profileOn() ? `<section class="card stack g10" style="padding:16px">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><b style="font-size:16px">${PLT('About your child', '關於你的孩子')}</b><span style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="btn-sm quiet" id="skids">${KIDS.list.length > 1 ? PLT('Switch child', '轉換孩子') : PLT('Add a child', '新增孩子')}</button><button class="btn-sm" id="sprof">${gradeNow() ? PLT('Edit', '修改') : PLT('Set up', '設定')}</button></span></div>
-      <span class="muted" style="font-size:14px;line-height:1.5">${gradeNow() ? `<b data-raw>${esc(gradeName(gradeNow()))}</b> · ` : ''}${PLT('Buddy uses the grade and these details to explain and set questions at the right level.', 'Buddy 會按年級及這些資料，用合適的程度講解和出題。')}</span>
-    </section>` : ''}
-    <!-- 22 Dec 2026 (Philip): My goals and Daily study time removed from Your child (goals live on Today; the daily plan keeps its size) -->
-    <section class="card stack g10" style="padding:16px">
-      <b style="font-size:16px">${PLT('Study time reminder', '溫習時間提醒')}</b>
-      <span class="muted" style="font-size:14px;line-height:1.5">${PLT('Like a tutor who turns up: pick the days and time, and it goes into your phone’s calendar with an alert and a link straight to Today.', '就像補習老師準時上門：揀好日子和時間，就會加入手機日曆，有提示和直達「今日」的連結。')}</span>
-      <div class="rm-days" role="group" aria-label="${PLT('Days', '日子')}">${['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map((d, i) => `<button type="button" class="rm-day ${(local.remind || { days: [0, 1, 2, 3, 4] }).days.includes(i) ? 'on' : ''}" data-rmday="${i}" aria-pressed="${(local.remind || { days: [0, 1, 2, 3, 4] }).days.includes(i)}">${LANG === 'zh' ? '一二三四五六日'[i] : d}</button>`).join('')}</div>
-      <label class="rm-time">${PLT('Time', '時間')} <input type="time" id="rmTime" value="${(local.remind && local.remind.time) || '17:30'}"></label>
-      <button type="button" class="btn" id="rmAdd">${PLT('Add to my calendar', '加入我的日曆')}</button>
-    </section>
-    <section class="card stack g10" style="padding:16px">
-      <b style="font-size:16px">${PLT('Look', '外觀')}</b>
-      <span class="muted" style="font-size:14px;line-height:1.5">${PLT('Junior shows stars and streaks on every task (P1–P3). Senior keeps the same look without them (P4 and up). Auto picks by grade.', '初小版在每項任務顯示星星和連續紀錄（小一至小三）。高小版外觀一樣，但不顯示這些（小四或以上）。自動會按年級選擇。')}</span>
-      <div class="re-capo" role="radiogroup" aria-label="${PLT('Look', '外觀')}">${[['', PLT('Auto', '自動')], ['jr', PLT('Junior', '初小')], ['sr', PLT('Senior', '高小')]].map(([k, l]) => `<button type="button" role="radio" data-look="${k}" class="${(local.look || '') === k ? 'on' : ''}" aria-checked="${(local.look || '') === k}">${l}</button>`).join('')}</div>
-    </section>
-    <section class="card stack g10" style="padding:16px">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><b style="font-size:16px">${PLT('Sounds', '聲音')}</b>
-        <button class="switch ${soundOn() ? 'on' : ''}" id="ssound" role="switch" aria-checked="${soundOn()}" aria-label="${PLT('Sounds', '聲音')}"><i></i></button></div>
-      <span class="muted" style="font-size:14px;line-height:1.5">${PLT('A ding for right answers, cheers for wins, and a little buzz on phones that support it.', '答對有提示音，有進步時有歡呼聲，支援的手機還會輕輕震動。')}</span>
-    </section>
+    child: [PLT('Your child', '你的孩子'), 'child', `${(() => { // 22 Dec 2026 (Philip): Your child, redesigned as the Settings list. Name on top, then the child, the reminder, and app settings.
+      const CI = { cap: ['#FFF1D2', '<path d="M3 9.5L12 5l9 4.5-9 4.5z" fill="none" stroke="#C98A00" stroke-width="2" stroke-linejoin="round"/><path d="M7 11.5v4c1.4 1.4 3 2 5 2s3.6-.6 5-2v-4" fill="none" stroke="#C98A00" stroke-width="2" stroke-linejoin="round"/>'],
+        kids: ['#E8ECFB', '<circle cx="9" cy="8" r="3" fill="none" stroke="#3B55D9" stroke-width="2"/><path d="M3.5 19c.5-3.2 2.7-5 5.5-5s5 1.8 5.5 5" fill="none" stroke="#3B55D9" stroke-width="2" stroke-linecap="round"/><path d="M17 8v6M14 11h6" stroke="#3B55D9" stroke-width="2" stroke-linecap="round"/>'],
+        sound: ['#E3F5EB', '<path d="M5 9.5h3l4.5-4v13L8 14.5H5z" fill="none" stroke="#2EAD6B" stroke-width="2" stroke-linejoin="round"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="#2EAD6B" stroke-width="2" stroke-linecap="round"/>'],
+        look: ['#F3EDFC', '<rect x="4" y="5" width="16" height="14" rx="3" fill="none" stroke="#7B4FC9" stroke-width="2"/><path d="M4 9.5h16" stroke="#7B4FC9" stroke-width="2"/><circle cx="7" cy="7.3" r=".9" fill="#7B4FC9"/>'],
+        bell: ['#E6F4FB', '<path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5H5z" fill="none" stroke="#2A8CC2" stroke-width="2" stroke-linejoin="round"/><path d="M10 20.5h4" stroke="#2A8CC2" stroke-width="2" stroke-linecap="round"/>'] };
+      const ic = (k) => k === 'star' ? `<span class="sgi" style="background:#FFF1D2">${starSVG(22)}</span>` : `<span class="sgi" style="background:${CI[k][0]}"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">${CI[k][1]}</svg></span>`;
+      const nm0 = (local.name || '').trim(), rm = local.remind || { days: [0, 1, 2, 3, 4] };
+      const sw = (id, on, lab) => `<button class="switch ${on ? 'on' : ''}" id="${id}" role="switch" aria-checked="${on}" aria-label="${lab}"><i></i></button>`;
+      return `<section class="sg-kid ch-name"><span class="sgav" id="chAv">${nm0 ? esc(nm0[0].toUpperCase()) : '?'}</span><span class="sgt"><label for="sname"><small>${PLT('Your child’s name', '孩子的名字')}</small></label><input id="sname" class="input ch-in" autocomplete="given-name" placeholder="${PLT('e.g. Ka Yan', '例如：嘉欣')}" value="${esc(local.name || '')}"><span>${PLT('Used in greetings and the weekly report', '用於問候及每週報告')}</span></span></section>
+      ${profileOn() ? `<div class="sgg"><button class="sgr" id="sprof">${ic('cap')}<span class="sgt"><b>${PLT('Grade and details', '年級及資料')}</b><span>${gradeNow() ? `${esc(gradeName(gradeNow()))} · ` : ''}${PLT('Sets the level of questions and explanations', '決定題目和講解的程度')}</span></span><span class="sgc" aria-hidden="true">›</span></button>
+        ${KIDS.list.length > 1 ? `<button class="sgr" id="skids">${ic('kids')}<span class="sgt"><b>${PLT('Switch child', '轉換孩子')}</b><span>${PLT(`${KIDS.list.length} children on this device`, `此裝置上有 ${KIDS.list.length} 個孩子`)}</span></span><span class="sgc" aria-hidden="true">›</span></button>` : ''}</div>` : ''}
+      <h2 class="sgh">${PLT('Study reminder', '溫習提醒')}</h2>
+      <div class="sgg ch-rm"><div class="ch-rh">${ic('bell')}<span class="sgt"><b>${PLT('Add study time to your calendar', '把溫習時間加入日曆')}</b><span>${PLT('Your phone reminds you, with a link straight to Today', '手機會提醒你，並附上直達「今日」的連結')}</span></span></div>
+        <div class="rm-days" role="group" aria-label="${PLT('Days', '日子')}">${['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map((d, i) => `<button type="button" class="rm-day ${rm.days.includes(i) ? 'on' : ''}" data-rmday="${i}" aria-pressed="${rm.days.includes(i)}">${LANG === 'zh' ? '一二三四五六日'[i] : d}</button>`).join('')}</div>
+        <div class="ch-rt"><label class="rm-time">${PLT('Time', '時間')} <input type="time" id="rmTime" value="${rm.time || '17:30'}"></label><button type="button" class="btn ch-rb" id="rmAdd">${PLT('Add to calendar', '加入日曆')}</button></div></div>
+      <h2 class="sgh">${PLT('App', '應用程式')}</h2>
+      <div class="sgg"><div class="sgr">${ic('sound')}<span class="sgt"><b>${PLT('Sounds', '聲音')}</b><span>${PLT('Dings, cheers and a little buzz', '提示音、歡呼聲及輕微震動')}</span></span>${sw('ssound', soundOn(), PLT('Sounds', '聲音'))}</div>
+        <div class="sgr">${ic('star')}<span class="sgt"><b>${PLT('Stars and rewards', '星星及獎勵')}${locked('stars') ? ' <span class="lock-tag inl">Standard</span>' : ''}</b><span>${starsOn() ? PLT(`${starState().bal} stars</span><span><button type="button" data-stargo class="ch-lk">Open the Star shop ›</button>`, `${starState().bal} 粒星</span><span><button type="button" data-stargo class="ch-lk">打開星星商店 ›</button>`) : PLT('Earn stars for practising, spend them on rewards you choose', '練習賺星星，換取你設定的獎勵')}</span></span>${sw('sstars', starsOn(), 'Stars and rewards')}</div>
+</div>`; })()}
     ${DEV ? `<section class="card stack g10" style="padding:16px;border:1.5px dashed #C9D3EE">
       <b style="font-size:16px">DEV · Drawing questions</b>
       <span class="muted" style="font-size:14px;line-height:1.5">Four sample dot-grid questions, Singapore P5 style: pick the front view, shade views, draw shapes with a given area, freehand symmetry.</span>
@@ -6026,12 +6019,6 @@ function renderSettings(sec) {
         <button class="switch ${rushOff() ? '' : 'on'}" id="snorush" role="switch" aria-checked="${!rushOff()}" aria-label="Too fast check"><i></i></button></div>
       <span class="muted" style="font-size:14px;line-height:1.5">On: sets answered in under 4 seconds a question don’t count and earn no stars. Turn it off for quick testing. Only you see this, and it only changes this device.</span>
     </section>` : ''}
-    <section class="card stack g10" style="padding:16px">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><b style="font-size:16px">Stars and rewards${locked('stars') ? ' <span class="lock-tag inl">🔒 Standard</span>' : ''}</b>
-        <button class="switch ${starsOn() ? 'on' : ''}" id="sstars" role="switch" aria-checked="${starsOn()}" aria-label="Stars and rewards"><i></i></button></div>
-      <span class="muted" style="font-size:14px;line-height:1.5">Earn stars for practising and spend them on rewards your parents choose. On automatically for primary school books.</span>
-      ${starsOn() ? `<button class="btn-sm primary sstarshop" data-stargo style="align-self:flex-start">${starSVG(18)} ${PLT(`Open the Star shop · ${starState().bal} stars`, `打開星星商店 · ${starState().bal} 粒星`)}</button>` : ''}
-    </section>
 `],
     language: [PLT('Language', '語言'), 'language', `    <section class="card stack g10" style="padding:16px">
       <span class="muted" style="font-size:14px;line-height:1.5">For PrepBuddy’s buttons and messages. Your textbooks and their questions stay in the book’s own language.</span>
@@ -6106,7 +6093,7 @@ function renderSettings(sec) {
     }));
   }
   $app.querySelectorAll('[data-lang]').forEach((b) => (b.onclick = () => { if (b.dataset.lang === LANG) return; setLang(b.dataset.lang); go({ name: 'settings', sec }); }));
-  { const nm = document.getElementById('sname'); if (nm) nm.oninput = () => { local.name = nm.value.trim().slice(0, 30); saveLocal(); }; }
+  { const nm = document.getElementById('sname'); if (nm) nm.oninput = () => { local.name = nm.value.trim().slice(0, 30); saveLocal(); const av = document.getElementById('chAv'); if (av) av.textContent = local.name ? local.name[0].toUpperCase() : '?'; }; }
   { const u = document.getElementById('susage'); if (u) u.onclick = () => go({ name: 'usage' }); }
   { const d = document.getElementById('sdev'); if (d) d.onclick = async () => {
     const flip = () => { try { localStorage.setItem('pb.dev', DEV ? '0' : '1'); } catch (e) {} location.replace(location.pathname + location.search.replace(/[?&]dev=[01]\b/, '').replace(/^&/, '?') + location.hash); };
@@ -6430,7 +6417,8 @@ const dayMins = () => local.dayMin || (isPrimaryKid() ? 30 : 45);
 const bookSubj = (b, books) => subjOf(b, books); // for code where a local subjOf hides this one
 const subjOf = (b, books) => { const s = b.subject ? subj(b.subject) : b.title; if (!b.subject || !books) return s;
   const same = books.filter((x) => !x.demo && x.subject && subj(x.subject) === s); return same.length > 1 && b.level ? `${s} · ${b.level}` : s; };
-const juniorLook = () => { if (local.look === 'jr') return true; if (local.look === 'sr') return false; const g = gradeNow(); return g ? /^P[123]$/.test(g) : isPrimaryKid(); };
+// 22 Dec 2026 (Philip): the Look choice is gone from Settings; the grade decides. Only the developer panel can still override it.
+const juniorLook = () => { const lk = DEV ? local.look : ''; if (lk === 'jr') return true; if (lk === 'sr') return false; const g = gradeNow(); return g ? /^P[123]$/.test(g) : isPrimaryKid(); };
 const hwOn = () => !local.hwOff; // 7 Dec 2026: parents can turn the homework helper off (parent dashboard)
 const isPrimaryKid = () => (profileOn() && gradeNow() ? gradeNow()[0] === 'P' : !!primaryCache);
 const sessionSize = () => ({ p12: 6, p34: 8 }[gradeBand()] || SESSION_SIZE);
