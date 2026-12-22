@@ -6484,10 +6484,12 @@ function profileScreen({ first } = {}) {
     const draw = () => {
       L.goals = L.goals.filter((x) => GOALS(L.grade).some(([k]) => k === x));
       if (first && !starsSet) starsV = /^P/.test(L.grade || '');
-      $app.innerHTML = `<main class="pad ${first ? 'pilotgate' : 'stack g18'}" data-raw style="flex:1">
-      <div class="${first ? 'pg-box cs-box compact' : 'stack g18'} prof-box${drawn ? ' noanim' : ''}">
-        <div class="cs-head">${buddySVG('happy', 64)}<div>${first ? `<span class="pg-tag">${local.pilot && !local.needProfile ? C('Step 2 of 2 · for parents', '第 2 步，共 2 步 · 家長專用') : C('For parents', '家長專用')}</span>` : ''}<h1 class="${first ? '' : 'pagetitle'}" style="margin:6px 0 0">${C('About your child', '關於你的孩子')}</h1></div></div>
-        <p data-st="1" style="margin:0;line-height:1.5;color:var(--text-2)">${C('Buddy uses this to talk, explain and set questions at the right level for your child. It stays on this device.', 'Buddy 會按這些資料，用適合孩子程度的方式講解和出題。資料只保存在這部裝置。')}</p>
+      // 22 Dec 2026 (Philip): from Settings this page looks like the other Settings pages: back button, navy banner, white cards, one Save
+      $app.innerHTML = `${first ? '' : `<div class="topbar pagetop"><button class="backbtn" id="pcancel">${ICON.back}<span>${C('Back', '返回')}</span></button></div>`}<main class="pad ${first ? 'pilotgate' : 'stack g14 settings prof-set'}" data-raw style="flex:1">
+      ${first ? '' : pageBanner({ ic: 'a:child', eb: C('Your child', '你的孩子'), t: C('Grade and details', '年級及資料'), sub: C('Buddy uses this to set questions and explain at the right level.', 'Buddy 會按這些資料，用合適的程度出題和講解。') })}
+      <div class="${first ? 'pg-box cs-box compact' : 'stack g14'} prof-box${drawn ? ' noanim' : ''}">
+        ${first ? '' : '<!--'}<div class="cs-head">${buddySVG('happy', 64)}<div>${first ? `<span class="pg-tag">${local.pilot && !local.needProfile ? C('Step 2 of 2 · for parents', '第 2 步，共 2 步 · 家長專用') : C('For parents', '家長專用')}</span>` : ''}<h1 class="${first ? '' : 'pagetitle'}" style="margin:6px 0 0">${C('About your child', '關於你的孩子')}</h1></div></div>
+        <p data-st="1" style="margin:0;line-height:1.5;color:var(--text-2)">${C('Buddy uses this to talk, explain and set questions at the right level for your child. It stays on this device.', 'Buddy 會按這些資料，用適合孩子程度的方式講解和出題。資料只保存在這部裝置。')}</p>${first ? '' : '-->'}
         ${first ? `<section class="stack g10" data-st="1"><label for="pname"><b>${C('What’s your child’s name?', '孩子叫甚麼名字？')}</b></label>
           <input id="pname" class="input" autocomplete="given-name" maxlength="30" placeholder="${C(`e.g. ${EXN[countryOf(L)][0]}`, `例如：${EXN[countryOf(L)][1]}`)}" value="${esc(nameV)}">
           <span class="hint" style="margin:0;text-align:left">${C('Buddy uses it to greet them. A first name or nickname is enough.', 'Buddy 會用來打招呼。名字或小名都可以。')}</span></section>` : ''}
@@ -6511,7 +6513,7 @@ function profileScreen({ first } = {}) {
         ${false && first && cap('stars') ? `<section class="stack g10" data-st="1"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><b>${C('Stars and rewards', '星星及獎勵')}</b>
           <button class="switch ${starsV ? 'on' : ''}" id="pstars" role="switch" aria-checked="${starsV}" aria-label="${C('Stars and rewards', '星星及獎勵')}"><i></i></button></div>
           <span class="muted" style="font-size:14px;line-height:1.5">${C('Your child earns stars for practising and spends them on rewards you choose. You can change this later in Settings.', '孩子練習可賺取星星，再換取你設定的獎勵。之後可在「設定」更改。')}</span></section>` : ''}
-        <div style="display:flex;gap:10px;flex-wrap:wrap">${first ? '' : `<button class="btn-sm" id="pcancel">${C('Cancel', '取消')}</button>`}<button class="btn" id="psave" ${L.grade ? '' : 'disabled'} style="${first ? '' : 'width:auto;padding:12px 24px'}">${first ? C('Continue', '繼續') : C('Save', '儲存')}</button></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn${first ? '' : ' pf-save'}" id="psave" ${L.grade ? '' : 'disabled'}>${first ? C('Continue', '繼續') : C('Save', '儲存')}</button></div>
       </div></main>`;
       if (first) {
         $app.querySelectorAll('.prof-box [data-st]').forEach((el) => { if (+el.dataset.st !== step) el.hidden = true; });
