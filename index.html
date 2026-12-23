@@ -8861,6 +8861,15 @@ html body.bt2-side .app:has(> main.qpaper)>.qafter,html body.bt2-side .app:has(>
 .bt2-qt,.bt2-qt *{font-weight:600!important;color:#2A3352!important}
 .bt2-qo li span{font-weight:400!important}
 .bt2-r{font-weight:700!important;font-size:15.5px!important}
+
+/* 23 Dec 2026: a long question folds to a short preview (fading out) so Buddy keeps the room; tap opens it */
+.bt2-q:not(.open){max-height:200px;overflow:hidden;position:relative}
+.bt2-q:not(.open)::after{content:'';position:absolute;left:0;right:0;bottom:0;height:34px;background:linear-gradient(rgba(255,255,255,0),#fff);pointer-events:none;border-radius:0 0 16px 16px}
+.bt2-q:not(.open) .bt2-qt{display:block;-webkit-line-clamp:unset;max-height:2.85em;overflow:hidden}
+.bt2-q:not(.open) .bt2-qo li span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.bt2-q.open{max-height:55vh;overflow-y:auto}
+.bt2-qt p,.bt2-qt div{margin:0 0 4px!important}
+.bt2-q.long:not(.open) .bt2-qfull{display:none!important}.bt2-q.open .bt2-qask{display:none!important}
 </style>
 </head>
 <body>

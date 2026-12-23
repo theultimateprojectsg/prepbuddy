@@ -15052,7 +15052,10 @@ function bt2QCard(q, before) {
       ans = `<div class="bt2-qa">${mine && mine !== ok ? `<span class="no"><small>${PT('Your answer', '你的答案')}</small><b data-raw>${esc(opt(mine))}</b></span>` : ''}${ok ? `<span class="ok"><small>${mine === ok ? PT('Your answer', '你的答案') : PT('Right answer', '正確答案')}</small><b data-raw>${esc(opt(ok))}</b></span>` : ''}</div>`; }
     else { const t = String(studentAnswerText(q) || '').trim(); if (t) ans = `<div class="bt2-qa"><span class="${wrongAnswer(q) ? 'no' : 'ok'}"><small>${PT('Your answer', '你的答案')}</small><b data-raw>${esc(t.slice(0, 120))}</b></span></div>`; } }
   if (before && choiceType(q) && (q.options || []).length) ans = `<ol class="bt2-qo">${q.options.slice(0, 4).map((o, k) => `<li><b>${'ABCD'[k]}</b><span data-raw>${esc(String(o))}</span></li>`).join('')}</ol>`;
-  return `<div class="bt2-q" role="button" tabindex="0" aria-expanded="false"><small>${PT('The question', '題目')}<em>${PT('tap to see all', '按一下看全部')}</em></small><div class="bt2-qt rfx-q">${renderStem(q.stem || '')}</div>${ans}</div>`;
+  // folded, a long question shows the line that actually asks (usually the last), not the start of the story
+  const plain = String(q.stem || '').replace(/\$[^$]*\$/g, (m) => m).trim(), sents = plain.split(/\n+|(?<=[.!?。！？])\s+/).map((x) => x.trim()).filter(Boolean);
+  const askLine = sents.length > 1 ? (sents.slice().reverse().find((x) => /[?？]$/.test(x)) || sents[sents.length - 1]) : '';
+  return `<div class="bt2-q${askLine ? ' long' : ''}" role="button" tabindex="0" aria-expanded="false"><small>${PT('The question', '題目')}<em>${PT('tap to see all', '按一下看全部')}</em></small>${askLine ? `<div class="bt2-qt bt2-qask rfx-q">${tutorMd(askLine)}</div>` : ''}<div class="bt2-qt bt2-qfull rfx-q">${renderStem(q.stem || '')}</div>${ans}</div>`;
 }
 function buddyTalk(q, opts = {}) {
   if (!S || !q) return; const c = chatOf(), sess = S, idx = S.i;
@@ -15061,11 +15064,13 @@ function buddyTalk(q, opts = {}) {
   const side = !phoneQ(); // 23 Dec 2026 (Philip): laptops: a panel beside the question, which stays in full view
   const w = document.createElement('div'); w.className = `bt2-wrap${side ? ' side' : ''}`; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', side ? 'false' : 'true'); w.setAttribute('aria-label', 'Buddy');
   // Buddy lights up, in the question, the words he is talking about
-  const qRoots = () => side ? [...document.querySelectorAll('main.qpaper .qcard, main.qpaper .opt')] : [...w.querySelectorAll('.bt2-q')];
+  // 23 Dec 2026: before answering, only the question itself lights up, never the choices (that would hint the answer)
+  const qRoots = () => side ? [...document.querySelectorAll(before ? 'main.qpaper .qcard' : 'main.qpaper .qcard, main.qpaper .opt')] : [...w.querySelectorAll(before ? '.bt2-qt' : '.bt2-q')];
   const unmark = () => qRoots().forEach((r) => r.querySelectorAll('mark.bt2-hl').forEach((m) => m.replaceWith(...m.childNodes)));
-  const markQ = (terms) => { unmark(); terms = [...new Set(terms.filter((t) => t && t.length >= 2 && t.length <= 40))]; if (!terms.length) return;
+  const STOPW = /^(why|what|how|which|when|who|the|and|not|yes|no|is|are|it|its|this|that)$/i;
+  const markQ = (terms) => { unmark(); terms = [...new Set(terms.map((t) => t.replace(/[.,!?:;]+$/, '')).filter((t) => t && (t.length >= 3 || /^\d+$/.test(t)) && t.length <= 40 && !STOPW.test(t)))].slice(0, 3); if (!terms.length) return; const done = new Set();
     qRoots().forEach((root) => { const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.parentElement.closest('mark, button.bt2-qx, .katex, svg') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) }); const nodes = []; while (tw.nextNode()) nodes.push(tw.currentNode);
-      nodes.forEach((n) => { for (const t of terms) { const i = n.nodeValue.toLowerCase().indexOf(t.toLowerCase()); if (i < 0) continue; const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + t.length); const m = document.createElement('mark'); m.className = 'bt2-hl'; try { r.surroundContents(m); } catch (e) {} break; } }); }); };
+      nodes.forEach((n) => { for (const t of terms) { if (done.has(t)) continue; const i = n.nodeValue.toLowerCase().indexOf(t.toLowerCase()); if (i < 0) continue; done.add(t); const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + t.length); const m = document.createElement('mark'); m.className = 'bt2-hl'; try { r.surroundContents(m); } catch (e) {} break; } }); }); };
   let segs = [], si = 0, cur = null; const fig = figHTML(q, 'bt2-figi');
   const plain = (t) => { const d = document.createElement('div'); d.innerHTML = tutorMd(t); return d.textContent.trim(); };
   const starters = before ? [['mean', PT('What is it asking?', '題目問甚麼？')], ['words', PT('Explain the key words', '解釋關鍵字')], ['hint', PT('Give me a hint', '給我提示')]]
