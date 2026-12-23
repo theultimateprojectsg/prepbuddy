@@ -15071,7 +15071,7 @@ function buddyTalk(q, opts = {}) {
   if (!S || !q) return; const c = chatOf(), sess = S, idx = S.i;
   document.querySelectorAll('.bt2-wrap').forEach((x) => x.remove());
   const before = S.phase !== 'revealed', wrong = !before && wrongAnswer(q);
-  const side = !phoneQ(); // 23 Dec 2026 (Philip): laptops: a panel beside the question, which stays in full view
+  const side = matchMedia('(min-width:768px)').matches; // 23 Dec 2026 (Philip): tablets and laptops: a panel beside the question, which stays in full view
   const w = document.createElement('div'); w.className = `bt2-wrap${side ? ' side' : ''}`; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', side ? 'false' : 'true'); w.setAttribute('aria-label', 'Buddy');
   // Buddy lights up, in the question, the words he is talking about
   // 23 Dec 2026: before answering, only the question itself lights up, never the choices (that would hint the answer)
