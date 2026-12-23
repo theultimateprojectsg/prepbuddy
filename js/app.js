@@ -14889,6 +14889,8 @@ function liftActions() {
       // Buddy folds into one button here, so the result and explanation come first
       const tu = sheet.querySelector('#tutor');
       if (tu && !tu.querySelector('.tmsg')) { tu.style.display = 'none'; const ab = document.createElement('button'); ab.type = 'button'; ab.className = 'fbask'; ab.innerHTML = `${buddySVG('happy', 24)}<span>${good ? PT('Ask Buddy about this question', '問 Buddy 關於這題') : PT('Still don’t get it? Ask Buddy', '還是不明白？問 Buddy')}</span>`; ab.onclick = () => buddyTalk(S.qs[S.i]); tu.before(ab); missNote(ab); } // 15 Dec 2026: Buddy comes out full screen
+      // 23 Dec 2026 (Philip: "people may not know it's there"): Buddy also peeks out beside Next question, always on screen
+      { const bar = $app.querySelector('.qnext-fixed'), ab2 = sheet.querySelector('.fbask'); if (bar && ab2 && !bar.querySelector('.qask')) { const qa = document.createElement('button'); qa.type = 'button'; qa.className = `qask${good ? '' : ' wig'}`; qa.innerHTML = `<span class="qask-b" aria-hidden="true">${buddySVG(good ? 'happy' : 'smile', 54)}</span><span>${PT('Ask me!', '問我！')}</span>`; qa.setAttribute('aria-label', PT('Ask Buddy about this question', '問 Buddy 關於這題')); qa.onclick = () => ab2.click(); bar.prepend(qa); } }
       const grip = document.createElement('button'); grip.type = 'button'; grip.className = 'fbgrip'; grip.textContent = PT('Hide', '收起');
       // 5 Dec 2026 (Philip): lowering the panel used to leave the page parked on the empty room kept for it;
       // now that room shrinks and the page slides back up to the question
