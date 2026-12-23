@@ -12645,6 +12645,7 @@ function upsell(f, why) {
 }
 // API calls that use up a plan's allowance: which feature, by path and step.
 function apiFeature(path, body) {
+  if (path === 'explain' && body && (body.define || body.rewardIdeas)) return null; // 23 Dec 2026: word meanings and reward ideas don't count as Buddy chats
   if (path === 'explain' || path === 'coach') return 'buddy';
   if (path === 'homework') return body && body.step === 'read' ? 'homework' : body && body.step === 'chat' ? 'buddy' : null;
   if (path === 'writing') return body && body.step === 'mark' ? 'writing' : null;
@@ -16443,7 +16444,7 @@ async function kwOpen(el) {
     const txt = String((r && r.reply) || '').trim(); if (!txt) throw new Error('empty');
     defs[k] = txt.slice(0, 600); const keys = Object.keys(defs); if (keys.length > 400) delete defs[keys[0]]; saveLocal();
     if (document.getElementById('kwpop') === box) { paint(tutorMd(txt)); place(); }
-  } catch (e) { if (document.getElementById('kwpop') === box) { paint(`<span class="muted">${PT('Couldn’t look it up right now. Try again in a moment.', '暫時查不到，請稍後再試。')}</span>`); place(); } }
+  } catch (e) { if (document.getElementById('kwpop') === box) { paint(`<span class="muted">${PT('Couldn’t look it up right now. Try again in a moment.', '暫時查不到，請稍後再試。')}</span>${DEV ? `<small class="muted" style="display:block;margin-top:6px">DEV: ${esc(String((e && e.status) || ''))} ${esc((e && e.message) || '')}</small>` : ''}`); place(); } }
 }
 document.addEventListener('click', (e) => {
   const t0 = e.target.closest && e.target.closest(KW_SEL), t = t0 && kwOk(t0) ? t0 : null;
