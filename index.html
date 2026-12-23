@@ -8979,6 +8979,17 @@ html body.bt2-side .app:has(> main.qpaper)>.qafter,html body.bt2-side .app:has(>
 .pmj-nb{display:block;height:8px;border-radius:9px;background:#F1EAD6;margin:5px 0 3px;overflow:hidden}.pmj-nb i{display:block;height:100%;background:linear-gradient(90deg,#FFC531,#F0A02C)}
 .pmj-all2{all:unset;display:block;width:100%;box-sizing:border-box;text-align:center;margin-top:8px;padding:8px;font:800 14px var(--ui);color:#26357A;cursor:pointer}
 .pmj-row .pmj-rt small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* 23 Dec 2026 (Philip): Buddy talks: words come out one by one, he blinks, choices wait until he's done */
+.bt3-m .rv{opacity:0;transition:opacity .12s}.bt3-m .rv.on{opacity:1}
+.bt3-m.old .rv{opacity:1}
+.bt2-rep.wait,.bt3-fr.wait{visibility:hidden}
+.bt3-m li:not(:has(.rv.on))::before,.bt3-m .bt2-wk:not(:has(.rv.on)){opacity:0}
+.bt3-m li::before,.bt3-m .bt2-wk{transition:opacity .15s}
+.bt2-say.busy{font-style:italic;color:#6A7192}
+@keyframes bblink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.bt3-m:not(.old) .bt2-bud .b-eyes,.bt2-top .b-eyes{transform-box:fill-box;transform-origin:center;animation:bblink 4.2s infinite}
+@media (prefers-reduced-motion:reduce){.b-eyes{animation:none!important}}
 </style>
 </head>
 <body>

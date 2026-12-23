@@ -15152,6 +15152,16 @@ function buddyTalk(q, opts = {}) {
     // a step's working ("Add the digits: 2 + 4 + 1 + 2 = 9") goes on its own line
     m.querySelectorAll('.bt2-say li').forEach((li) => { const h = li.innerHTML, k = h.lastIndexOf(': '); if (k > 0 && /=/.test(h.slice(k)) && !/=/.test(h.slice(0, k)) && !/<[^>]*$/.test(h.slice(0, k))) li.innerHTML = `${h.slice(0, k)}<span class="bt2-wk">${h.slice(k + 2)}</span>`; });
     if (!o.busy && !o.tmp) { markQ([...m.querySelectorAll('.bt2-say strong, .bt2-say b')].map((x) => x.textContent.trim())); keep(); }
+    // 23 Dec 2026 (Philip: "as if it's talking to you"): the words come out at talking speed, Buddy bobs while he talks,
+    // and the choices appear when he's finished; a tap on the bubble shows it all at once
+    const body = !o.busy && !o.tmp && !matchMedia('(prefers-reduced-motion:reduce)').matches ? m.querySelector('.bt2-say > div:last-child') : null;
+    if (body) { const words = []; const tw = document.createTreeWalker(body, NodeFilter.SHOW_TEXT); const nodes = []; while (tw.nextNode()) nodes.push(tw.currentNode);
+      nodes.forEach((n) => { const parts = n.nodeValue.split(/(\s+)/); if (parts.length < 2 && !n.nodeValue.trim()) return; const f = document.createDocumentFragment();
+        parts.forEach((x) => { if (!x) return; if (/^\s+$/.test(x)) { f.appendChild(document.createTextNode(x)); return; } const sp = document.createElement('span'); sp.className = 'rv'; sp.textContent = x; words.push(sp); f.appendChild(sp); }); n.replaceWith(f); });
+      const bud = m.querySelector('.bt2-bud'); bud.classList.add('talk'); w.querySelector('.bt2-rep').classList.add('wait'); w.querySelector('.bt3-fr').classList.add('wait');
+      let k = 0, tm = null; const done = () => { clearTimeout(tm); words.forEach((x) => x.classList.add('on')); bud.classList.remove('talk'); w.querySelector('.bt2-rep').classList.remove('wait'); w.querySelector('.bt3-fr').classList.remove('wait'); m.onclick = null; };
+      const step = () => { if (!m.isConnected) return; if (k >= words.length) return done(); const x = words[k++]; x.classList.add('on'); tm = setTimeout(step, /[.!?。！？:]$/.test(x.textContent) ? 320 : /,$/.test(x.textContent) ? 150 : 55); };
+      m.onclick = done; step(); }
     drawBtns(o); toBottom(m);
     if (o.speak) say(o.speak); };
   const home = (msg, mood = 'happy') => draw({ mood, html: msg, speak: msg, btns: starters.map(([k, l]) => ({ html: l, run: () => ask(ASK[k], k) })) });
@@ -15165,7 +15175,8 @@ function buddyTalk(q, opts = {}) {
       const flip = (g.q.length % 2) === 1, opts2 = flip ? [['w', g.wrong], ['r', g.right]] : [['r', g.right], ['w', g.wrong]];
       return draw({ mood: 'happy', label: PT('Your turn', '到你'), html: tutorMd(g.q), speak: g.q, dots, btns: opts2.map(([v, t]) => ({ html: tutorMd(t), cls: 'ans', run: () => {
         if (cur && cur.picked) return; if (c.msgs.length) c.msgs[c.msgs.length - 1].pick = v; sfx(v === 'r' ? 'right' : 'wrong');
-        if (v === 'r') draw({ mood: 'done', picked: 1, html: PT('Yes! You’ve got it. 🎉', '答對了！你明白了 🎉'), speak: PT('Yes! You’ve got it.', '答對了！'), dots, btns: [{ html: PT('Back to the question', '返回題目'), run: close }, { html: PT('Ask my own question', '問我自己的問題'), cls: 'ghost', noEcho: 1, run: askOwn }, { html: PT('Explain a bit more', '再解釋多一點'), cls: 'ghost', run: () => ask(ASK.example, 'example') }] });
+        const nm = String(local.name || '').trim().split(/\s+/)[0];
+        if (v === 'r') draw({ mood: 'done', picked: 1, html: nm ? PT(`Yes! You’ve got it, ${esc(nm)}.`, `答對了，${esc(nm)}！你明白了。`) : PT('Yes! You’ve got it.', '答對了！你明白了。'), speak: PT('Yes! You’ve got it.', '答對了！'), dots, btns: [{ html: PT('Back to the question', '返回題目'), run: close }, { html: PT('Ask my own question', '問我自己的問題'), cls: 'ghost', noEcho: 1, run: askOwn }, { html: PT('Explain a bit more', '再解釋多一點'), cls: 'ghost', run: () => ask(ASK.example, 'example') }] });
         else draw({ mood: 'think', picked: 1, html: `${PT('Not quite. It’s', '差一點，答案是')} <b>${tutorMd(g.right)}</b>`, speak: `${PT('Not quite. It’s', '差一點，答案是')} ${plain(g.right)}`, dots, btns: [{ html: PT('Explain it another way', '換個方法解釋'), run: () => ask(ASK.more, 'more') }, { html: PT('Ok, I see', '明白了'), cls: 'ghost', run: finish }] }); } })) }); }
     if (g.kind === 'tricky') return draw({ mood: 'happy', emo: g.emo, label: PT('What it’s asking', '題目問甚麼'), html: `${tutorMd(g.text)}<p class="bt2-ask">${PT('Which bit is tricky?', '哪部分不明白？')}</p>`, speak: `${g.text} ${PT('Which bit is tricky?', '哪部分不明白？')}`, dots,
       btns: [{ html: PT('A word I don’t know', '有字不明白'), run: () => ask(ASK.words, 'words') }, { html: PT('How do I start?', '怎樣開始？'), run: () => ask(ASK.start, 'start') }, { html: PT('Give me a hint', '給我提示'), run: () => ask(ASK.hint, 'hint') }, { html: PT('I get it, let me try', '明白了，我試試'), cls: 'ghost', run: close }] });
@@ -15192,7 +15203,9 @@ function buddyTalk(q, opts = {}) {
       ...(o.CHECK && o.RIGHT && o.WRONG ? [{ kind: 'check', q: o.CHECK, right: o.RIGHT, wrong: o.WRONG }] : o.CHECK ? [{ kind: 'try', text: o.CHECK }] : []), ...(o.TRY ? [{ kind: 'try', text: o.TRY }] : [])]; };
   const ask = async (text, chip) => { text = String(text || '').trim(); if (!text || c.busy) return;
     const history = c.msgs.map((m) => ({ role: m.role, text: m.text })); c.msgs.push({ role: 'user', text, chip }); c.busy = true;
-    draw({ mood: 'think', busy: 1, html: PT('Hmm, let me think…', '嗯，讓我想想…') });
+    const ACK = { more: [PT('OK, let me try it a different way…', '好，我換個方法…'), PT('No problem. Slower this time…', '沒問題，慢慢來…')], example: [PT('Ooh, good idea. Let me find an example…', '好主意，我找個例子…')], steps: [PT('Sure, one step at a time…', '好，一步一步來…')], why: [PT('Let’s look at your answer together…', '一起看看你的答案…')], hint: [PT('Here’s a little hint coming up…', '給你一點提示…')], words: [PT('Which words are tricky? Let me explain…', '我來解釋那些字…')], start: [PT('Let’s find the first step…', '一起找第一步…')] };
+    const ackL = ACK[chip] && c.msgs.some((m) => m.role === 'assistant') ? ACK[chip][Math.floor(Math.random() * ACK[chip].length)] : PT('Hmm, let me think…', '嗯，讓我想想…');
+    draw({ mood: 'think', busy: 1, html: ackL });
     try { const [bookId, unitId] = qUnit(q.id); const chapter = await store.get(`text:${bookId}:${unitId}`, '');
       if (!chapter) throw new Error('This chapter’s text is missing on this device.');
       const r = await api('explain', { title: q.section, text: chapter, question: qForServer(q), figure: figB64(q), answer: before ? '' : studentAnswerText(q), before, ask: text, history, lang: langOf(chapter), turn: true });
