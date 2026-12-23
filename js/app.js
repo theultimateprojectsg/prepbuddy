@@ -16431,7 +16431,7 @@ const pauseKey = () => `prepbuddy.paused:${(typeof KID !== 'undefined' && KID &&
 const PZ_DAYS = 7;
 function pausedSaved() { try { const r = JSON.parse(localStorage.getItem(pauseKey()) || 'null', (k, v) => (v && v.__set ? new Set(v.__set) : v && v.__map ? new Map(v.__map) : v)); if (!r || !r.S || Date.now() - r.at > PZ_DAYS * DAY) return null; return r; } catch (e) { return null; } }
 function pausedCard() {
-  const r = pausedSaved(); if (!r || inSession()) return '';
+  const r = pausedSaved(); if (!r || (S && inSession())) return ''; // 23 Dec 2026: right after Finish later the old set is still on screen while Today is built, so check S too
   const C = (en, zh) => (LANG === 'zh' ? zh : en), n = r.S.target || r.S.qs.length, at = Math.min(n, (r.S.i || 0) + 1);
   const left = r.left ? Math.ceil(r.left / 60000) : 0;
   return `<div class="td-pz"><span class="pz-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><rect x="6.5" y="5" width="3.6" height="14" rx="1.3" fill="#26337A"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.3" fill="#26337A"/></svg></span>
