@@ -15166,11 +15166,15 @@ function buddyTalk(q, opts = {}) {
     if (body) { const words = []; const tw = document.createTreeWalker(body, NodeFilter.SHOW_TEXT); const nodes = []; while (tw.nextNode()) nodes.push(tw.currentNode);
       nodes.forEach((n) => { const parts = n.nodeValue.split(/(\s+)/); if (parts.length < 2 && !n.nodeValue.trim()) return; const f = document.createDocumentFragment();
         parts.forEach((x) => { if (!x) return; if (/^\s+$/.test(x)) { f.appendChild(document.createTextNode(x)); return; } const sp = document.createElement('span'); sp.className = 'rv'; sp.textContent = x; words.push(sp); f.appendChild(sp); }); n.replaceWith(f); });
-      const bud = m.querySelector('.bt2-bud'); bud.classList.add('talk'); w.querySelector('.bt2-rep').classList.add('wait'); w.querySelector('.bt3-fr').classList.add('wait');
-      let k = 0, tm = null; const done = () => { clearTimeout(tm); words.forEach((x) => x.classList.add('on')); bud.classList.remove('talk'); w.querySelector('.bt2-rep').classList.remove('wait'); w.querySelector('.bt3-fr').classList.remove('wait'); m.onclick = null; };
+      const bud = m.querySelector('.bt2-bud'); bud.classList.add('talk'); w.querySelector('.bt2-rep').classList.add('wait'); w._rv = 1;
+      let k = 0, tm = null; const done = () => { clearTimeout(tm); words.forEach((x) => x.classList.add('on')); bud.classList.remove('talk'); w.querySelector('.bt2-rep').classList.remove('wait'); w._rv = 0; w.querySelectorAll('.bt3-skip').forEach((x) => x.remove()); w.querySelector('.bt2-mainb').classList.remove('talking'); m.onclick = null; };
       const step = () => { if (!m.isConnected) return; if (k >= words.length) return done(); const x = words[k++]; x.classList.add('on'); tm = setTimeout(step, /[.!?。！？:]$/.test(x.textContent) ? 320 : /,$/.test(x.textContent) ? 150 : 55); };
-      m.onclick = done; step(); }
+      m.onclick = done; w._skip = done; step(); }
     drawBtns(o); toBottom(m);
+    // 23 Dec 2026 (Philip: "when Buddy is writing the button disappears"): while he talks, the bottom bar stays, as a soft
+    // "Show it all" that finishes his sentence; his real button comes back when he's done
+    if (w._rv) { const mb = w.querySelector('.bt2-mainb'); mb.classList.add('talking'); w.querySelectorAll('.bt3-skip').forEach((x) => x.remove());
+      mb.insertAdjacentHTML('beforebegin', `<button class="bt2-b bt3-wait bt3-skip"><span class="dots"><i></i><i></i><i></i></span> ${PT('Show it all', '顯示全部')}</button>`); w.querySelector('.bt3-skip').onclick = () => w._skip && w._skip(); }
     if (o.speak) say(o.speak); };
   const home = (msg, mood = 'happy') => draw({ mood, html: msg, speak: msg, btns: starters.map(([k, l]) => ({ html: l, run: () => ask(ASK[k], k) })) });
   // 23 Dec 2026 (Philip): Buddy teaches first; then the child can ask their own question, or go back
