@@ -16572,16 +16572,21 @@ if (DEV) window.__pbSnap = () => pilotSnap(); // test hook: what this device wou
    second tap is instant and free. */
 let KW_CTX = null, kwHover = 0;
 const KW_SEL = '.ln2-card .ln2-x b, .ln2-card .ln2-x strong, .lnlead .ln2-x b, .lnlead .ln2-x strong'; // only the bold words in the text, not the yellow chips (22 Dec 2026)
-const kwOk = (el) => { const s = (el.textContent || '').trim(); return !!s && s.length <= 60 && !/[×÷=]|\d\s*[+−-]\s*\d/.test(s); }; // words, not sums like 24 × 8 = 192
+const kwOk = (el) => { const s = (el.textContent || '').trim(); return !!s && s.length <= 60 && !/[×÷=]|\d\s*[+−-]\s*\d/.test(s) && /[A-Za-z\u3400-\u9fff]{2,}/.test(s); }; // words, not sums like 24 × 8 = 192, nor bare numbers like 2 or 5 (23 Dec 2026)
+// bold numbers and sums in a lesson stay plain bold: not red, not underlined, not tappable (23 Dec 2026, Philip: "why is 2 and 5 highlighted")
+{ let kwT = 0; new MutationObserver(() => { cancelAnimationFrame(kwT); kwT = requestAnimationFrame(() => document.querySelectorAll(KW_SEL).forEach((el) => { if (!el.classList.contains('kwchk')) { el.classList.add('kwchk'); if (!kwOk(el)) el.classList.add('nokw'); } })); }).observe(document.getElementById('app'), { childList: true, subtree: true }); }
 function kwClose() { const p = document.getElementById('kwpop'); if (p) p.remove(); }
+const parseDef = (t) => { const m = /MEANING\s*[:：]\s*([\s\S]*?)(?:\n\s*EXAMPLE\s*[:：]\s*([\s\S]*))?$/i.exec(String(t || '').trim()); return m ? { m: m[1].trim(), e: (m[2] || '').trim() } : null; };
 async function kwOpen(el) {
   const term = (el.textContent || '').trim(); if (!term || term.length > 60) return;
   kwClose();
   const box = document.createElement('div'); box.id = 'kwpop'; box.className = 'kwpop'; box.setAttribute('role', 'dialog');
   const ctxEl = el.closest('.ln2-in') || el.closest('.ln2-card'), context = ctxEl ? ctxEl.innerText.slice(0, 1500) : '';
-  const k = `${(KW_CTX && KW_CTX.book) || ''}|${term.toLowerCase()}`, defs = local.kwDefs || (local.kwDefs = {});
+  const k = `v2|${(KW_CTX && KW_CTX.book) || ''}|${term.toLowerCase()}`, defs = local.kwDefs || (local.kwDefs = {});
+  // 23 Dec 2026 (Philip: "a wall of text"): the meaning in one short line, the example set apart underneath
+  const shape = (t) => { const o = parseDef(t); return o ? `<p class="kwp-m">${tutorMd(o.m)}</p>${o.e ? `<div class="kwp-e"><small>${PT('For example', '例如')}</small>${tutorMd(o.e)}</div>` : ''}` : tutorMd(t); };
   const paint = (body) => { box.innerHTML = `<div class="kwp-h"><b data-raw>${esc(term)}</b><button type="button" class="kwp-x" aria-label="${PT('Close', '關閉')}">✕</button></div><div class="kwp-b">${body}</div>`; box.querySelector('.kwp-x').onclick = kwClose; };
-  paint(defs[k] ? tutorMd(defs[k]) : `<span class="dots"><i></i><i></i><i></i></span> ${PT('Buddy is looking it up…', 'Buddy 正在查…')}`);
+  paint(defs[k] ? shape(defs[k]) : `<span class="dots"><i></i><i></i><i></i></span> ${PT('Buddy is looking it up…', 'Buddy 正在查…')}`);
   document.body.appendChild(box);
   const place = () => { const r = el.getBoundingClientRect(), w = Math.min(320, window.innerWidth - 24); box.style.width = w + 'px';
     let x = r.left + r.width / 2 - w / 2; x = Math.max(12, Math.min(window.innerWidth - w - 12, x));
@@ -16592,7 +16597,7 @@ async function kwOpen(el) {
   try { const r = await api('explain', { define: term, context, title: (KW_CTX && KW_CTX.title) || '', lang: LANG === 'zh' ? 'zh' : 'en' });
     const txt = String((r && r.reply) || '').trim(); if (!txt) throw new Error('empty');
     defs[k] = txt.slice(0, 600); const keys = Object.keys(defs); if (keys.length > 400) delete defs[keys[0]]; saveLocal();
-    if (document.getElementById('kwpop') === box) { paint(tutorMd(txt)); place(); }
+    if (document.getElementById('kwpop') === box) { paint(shape(txt)); place(); }
   } catch (e) { if (document.getElementById('kwpop') === box) { paint(`<span class="muted">${PT('Couldn’t look it up right now. Try again in a moment.', '暫時查不到，請稍後再試。')}</span>${DEV ? `<small class="muted" style="display:block;margin-top:6px">DEV: ${esc(String((e && e.status) || ''))} ${esc((e && e.message) || '')}</small>` : ''}`); place(); } }
 }
 document.addEventListener('click', (e) => {
