@@ -221,10 +221,13 @@ function confirmLeave({ title, body, stay, leave, yes = false, extra = '', look 
     w.className = 'cdlg-wrap';
     // 4 Dec 2026 (Philip): Buddy asks, the safe choice is the big button, leaving is the quiet one underneath
     const zh = LANG === 'zh';
-    if (card) w.innerHTML = `<div class="cdlg upnext un3 un-${card.tone} cfm4" role="alertdialog" aria-modal="true" aria-labelledby="cdlgT" aria-describedby="cdlgB">
-      <div class="un3-strip un4-strip"><span class="un4-l">${card.pill}</span><span class="un4-r"><button class="un-x" data-v="0" aria-label="${zh ? '關閉' : 'Close'}">✕</button></span></div>
+    // 23 Dec 2026 (Philip): Buddy asks in a navy strip, with a face that fits (a little sad if leaving early, cheering when close);
+    // one Buddy only: the card shows the subject's picture
+    const near = card && card.left > 0 && card.left <= 3 && card.dots, ask = near ? (zh ? `仲有 ${card.left} 題就完成！` : `So close! Only ${card.left} to go`) : (zh ? '咁快就走？' : 'Leaving so soon?');
+    if (card) w.innerHTML = `<div class="cdlg upnext un3 un-${card.tone} cfm4 lvB" role="alertdialog" aria-modal="true" aria-labelledby="cdlgT" aria-describedby="cdlgB">
+      <div class="un3-strip un4-strip"><span class="un4-l lvB-t">${buddySVG(near ? 'happy' : 'sad', 40)}<span>${ask}</span></span><span class="un4-r"><button class="un-x" data-v="0" aria-label="${zh ? '關閉' : 'Close'}">✕</button></span></div>
       <div class="un3-body">
-        <div class="un3-top"><div class="un3-tt"><span class="un3-tb" aria-hidden="true">${buddySVG('think', 42)}</span><div><small class="un3-kind">${esc(card.kind)}</small><b data-raw>${esc(card.chap)}</b></div></div><span class="un3-line cfm4-say"><b id="cdlgT">${esc(title)}</b>${body ? `<span id="cdlgB">${esc(body)}</span>` : ''}</span></div>
+        <div class="un3-top"><div class="un3-tt"><span class="un3-tb lvB-art" aria-hidden="true">${card.art || ''}</span><div><small class="un3-kind">${esc(card.kind)}${card.sn ? ` · ${esc(card.sn)}` : ''}</small><b data-raw>${esc(card.chap)}</b></div></div><span class="un3-line cfm4-say"><b id="cdlgT">${esc(near ? (zh ? '要現在離開嗎？' : 'Leave this practice?') : title)}</b>${body ? `<span id="cdlgB">${esc(body)}</span>` : ''}</span></div>
         ${card.dots}
         ${card.left ? `<div class="un3-sk ln3-sec cfm4-keep"><small>${zh ? '如果繼續' : 'If you keep going'}</small>
           <div class="cfm4-r">${actionTile('target', 40)}<div><b>${zh ? `仲有 ${card.left} 題` : `${card.left} question${card.left === 1 ? '' : 's'} to go`}</b><span>${zh ? `大約 ${card.mins} 分鐘` : `About ${card.mins} minute${card.mins === 1 ? '' : 's'}`}</span></div></div>
@@ -260,7 +263,7 @@ function leaveInfo(zh) { try { if (!S || !S.qs || !S.book) return null; const b 
     const kind = S.check ? (zh ? '快速檢查' : 'Quick check') : ['mistakes', 'retry', 'drill'].includes(S.mode) ? (zh ? '改正錯題' : 'Fixing mistakes') : S.mode === 'spaced' ? (zh ? '溫習' : 'Review') : S.mode === 'test' ? (zh ? '章節測驗' : 'Chapter test') : (zh ? '練習' : 'Practice');
     const tone = S.check ? 'chk' : ['mistakes', 'retry', 'drill'].includes(S.mode) ? 'fix' : S.mode === 'spaced' ? 'rev' : S.mode === 'test' ? 'test' : 'prac';
     const sn = subj(b.subject || '').replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths');
-    return { kind, tone, chap: u ? shortTitle(u.title, true) : b.title, pill: sn ? `<span class="rc-subj" style="background:${coverColour(b)}">${esc(sn)}</span>` : '' }; } catch (e) { return null; } }
+    return { kind, tone, sn, art: subjectArt(b.subject, 40), chap: u ? shortTitle(u.title, true) : b.title, pill: sn ? `<span class="rc-subj" style="background:${coverColour(b)}">${esc(sn)}</span>` : '' }; } catch (e) { return null; } }
 // 23 Dec 2026 (Philip): where the set stands, as ✓ ✗ circles (or a coloured bar for long sets), for the Leave and Paused pop-ups
 function setStand(zh) { try { if (!S || !S.qs) return null; const T = S.target || S.qs.length;
     const st = (k) => { const g = S.got[k], q = S.qs[k]; return g === undefined || g === null ? (k === S.i ? 'now' : '') : q && g >= marksOf(q) ? 'ok' : g > 0 ? 'half' : 'no'; };
