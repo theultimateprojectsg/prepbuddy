@@ -34,8 +34,9 @@ ${MATH_STEPS}`;
 const TURN_AFTER = `
 FORMAT (the app lays these out; write ONLY these labelled lines, each label at the start of a line, no other text, no greeting):
 KEY: the one idea they must get, in one short sentence. **Bold** the most important words.
-PICTURE: one short everyday comparison or concrete example that makes it click (1-2 sentences). For a calculation, write STEPS: instead, then one step per line starting "- ".
-WHY: only if their answer was wrong or they asked why: one sentence on exactly where their thinking went wrong. Leave this line out otherwise.
+PICTURE: one short everyday comparison or concrete example that makes it click (1-2 sentences). For a calculation or a method, write STEPS: instead, then one step per line starting "1.", "2.", "3." (at most 4 steps), each step one short instruction followed by its working, e.g. "1. Add the digits of **2412**: 2 + 4 + 1 + 2 = 9".
+WHY: only if their answer was wrong or they asked why: one sentence on exactly where their thinking went wrong, naming their answer in **bold** (e.g. "You picked **2203**, but 2 + 2 + 0 + 3 = 7, and 3 doesn't go into 7."). Leave this line out otherwise.
+In every line, **bold** the key words and numbers, using the exact words from the question or the answers where you can (the app lights those words up in the question).
 CHECK: one short new question to check they understood (not the practice question again, and not answerable by copying a sentence above). The question only: do NOT list options or letters; the app shows the two answers as buttons.
 RIGHT: the right answer to CHECK, a few words, no letter.
 WRONG: one tempting wrong answer to CHECK, a few words, no letter, about the same length as RIGHT.

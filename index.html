@@ -8802,6 +8802,40 @@ main.pv .pm-mod:not(.pmj-lite .pm-mod)>.pm-h h2,main.pv .pm-mod:not(.pmj-lite .p
 .cfm4 .un3-foot.cfm2-btns{display:flex;flex-direction:column;gap:10px}
 .cfm4 .un3-foot .btn{margin:0;width:100%}
 .cfm4 .cfm4-leave{background:#fff;color:var(--navy,#26357A);border:1.5px solid #D5DAEA}
+
+/* 23 Dec 2026 (Philip): Buddy shows the question, sits beside his bubble, and lays replies out (headings, key words, steps) */
+.bt2-top span{display:inline-flex;align-items:center;gap:6px}
+.bt2-q{flex:none;background:#fff;border:1.5px solid #F0DFB4;border-radius:16px;padding:10px 12px;cursor:pointer;text-align:left}
+.bt2-q>small{display:flex;justify-content:space-between;gap:8px;font:800 11px var(--ui);letter-spacing:.04em;text-transform:uppercase;color:#A1520A}
+.bt2-q>small em{font-style:normal;text-transform:none;letter-spacing:0;color:#8C93B0;font-weight:700}
+.bt2-q.open>small em{visibility:hidden}
+.bt2-qt{margin:4px 0 0;font:700 15px/1.4 var(--ui);color:#1B2559;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bt2-q.open .bt2-qt{display:block;-webkit-line-clamp:unset;max-height:40vh;overflow-y:auto}
+.bt2-qt *{font-size:inherit!important;margin:0!important}
+.bt2-qa{display:flex;gap:8px;margin-top:8px}
+.bt2-qa span{flex:1;min-width:0;border-radius:10px;padding:6px 10px;font:700 13.5px/1.3 var(--ui)}
+.bt2-qa small{display:block;font:800 10.5px var(--ui);text-transform:uppercase;opacity:.85}
+.bt2-qa .no{background:#FDECEA;color:#B42318}.bt2-qa .ok{background:#E6F6EE;color:#127A52}
+mark.bt2-hl{background:#FFE58A;color:inherit;border-radius:4px;box-shadow:0 0 0 2px #FFE58A;transition:background .3s}
+.bt2-row{display:flex;align-items:flex-end;gap:10px;width:100%}
+.bt2-row .bt2-bud{flex:none}
+.bt2-row .bt2-say{flex:1;min-width:0;text-align:left;border-radius:20px 20px 20px 6px;font-size:16.5px}
+.bt2-row .bt2-say::before,.bt2-row .bt2-say::after{display:none}
+.bt2-say small.bt2-hd{display:inline-block;background:#FFF3C4;color:#A1520A;border-radius:99px;padding:3px 10px;font:800 12px var(--ui);letter-spacing:0;text-transform:none;margin-bottom:8px}
+.bt2-say strong,.bt2-say b{color:#3D5AFE;font-weight:800}
+.bt2-say p+p{margin-top:8px}.bt2-say .bt2-sub{color:#5B6488;font-size:15px}
+.bt2-say ol,.bt2-say ul{list-style:none;counter-reset:bs;padding:0!important;margin:6px 0 0!important}
+.bt2-say ol>li,.bt2-say ul>li{counter-increment:bs;position:relative;padding:6px 0 6px 34px;line-height:1.4}
+.bt2-say ol>li+li,.bt2-say ul>li+li{border-top:1px dashed #EADFC0}
+.bt2-say ol>li::before,.bt2-say ul>li::before{content:counter(bs);position:absolute;left:0;top:6px;width:24px;height:24px;border-radius:50%;background:#26357A;color:#fff;display:grid;place-items:center;font:800 13px var(--ui)}
+.bt2-say .katex-display{margin:4px 0!important;text-align:left}
+/* laptops: a panel on the right; the question stays in full view on the left */
+.bt2-wrap.side{left:auto;width:440px;border-left:1.5px solid #F0DFB4;box-shadow:-12px 0 40px rgba(20,28,60,.12)}
+.bt2-wrap.side .bt2{max-width:none}
+body.bt2-side #app>.sheet,body.bt2-side #app>aside.qside,body.bt2-side .qside{display:none!important}
+html body.bt2-side .app:has(> main.qpaper),html body.bt2-side[data-tab] .app:has(> main.qpaper){grid-template-columns:minmax(0,1fr)!important;margin-right:464px!important;max-width:none!important}
+html body.bt2-side .app:has(> main.qpaper)>.qafter,html body.bt2-side .app:has(> main.qpaper)>.pad{grid-column:1}
+.bt2-say .bt2-wk{display:table;margin-top:3px;padding:2px 9px;border-radius:8px;background:#F4F6FC;font:800 15px/1.4 var(--ui);color:#26357A;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
