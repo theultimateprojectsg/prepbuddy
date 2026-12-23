@@ -8701,7 +8701,9 @@ async function renderBook(bookId) {
       w.querySelectorAll(sel).forEach((x) => x.classList.toggle('on', x === btn)); w.querySelector('#dkp').innerHTML = prev();
       // 22 Dec 2026: the page behind updates too (title strip, its sticker, the dot by the name)
       document.querySelectorAll('.bkh2').forEach((h) => { h.style.setProperty('--cc', coverColour(book)); const ic = h.querySelector('.bkh-ic'); if (ic) ic.innerHTML = coverIcon(book, 28, null); });
-      document.querySelectorAll('.bk-dot').forEach((d) => (d.style.background = coverColour(book))); };
+      document.querySelectorAll('.bk-dot').forEach((d) => (d.style.background = coverColour(book)));
+      // 23 Dec 2026 (Philip): the chapter numbers and subject pills on the page change straight away too, not after a refresh
+      document.querySelectorAll('#app .c-num, #app .rc-subj').forEach((d) => (d.style.background = coverColour(book))); };
     w.querySelectorAll('.bkm-col').forEach((x) => (x.onclick = () => deco('cc', x.dataset.cc, '.bkm-col', x)));
     w.querySelectorAll('.bkm-stk').forEach((x) => (x.onclick = () => deco('stk', x.dataset.stk, '.bkm-stk', x)));
   };
