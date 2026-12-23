@@ -7846,7 +7846,7 @@ ${s.redeemed.length ? `<section class="stack g10"><h2 class="st-h">${ST('Rewards
           ['listening', ST('Listening, half or more right (all right: 2)', '聆聽答對一半或以上（全對 2）'), '1–2'], ['speaking', ST('Speak for 30 seconds or more (once a day)', '說話 30 秒或以上（每日一次）'), 2]])
         + grp(ST('Bonus stars', '額外星星'), '', [
           ['target', ST('Finish everything on Today', '完成今天所有任務'), 5], ['up', ST('Extra practice after that (up to 3 a day)', '之後再練習（每日最多 3 次）'), 2],
-          ['tick', ST('Reach your weekly goal', '達成每週目標'), 5], ['fire', ST('Streaks: 3, 7, 14, 30 days and more', '連續練習：3、7、14、30 日或更多'), '5–250'], ['stars', ST('Badges (once each)', '徽章（每個一次）'), '5–20']]);
+          ['tick', ST('Reach your weekly goal', '達成每週目標'), 5], ['stars', ST('5 right in a row (once a set)', '連續答對 5 題（每組一次）'), 1], ['fire', ST('Streaks: 3, 7, 14, 30 days and more', '連續練習：3、7、14、30 日或更多'), '5–250'], ['stars', ST('Badges (once each)', '徽章（每個一次）'), '5–20']]);
       })()}</div>
       <p class="hint">${ST('Rushing through answers earns no stars.', '亂答一通不會賺到星星。')}</p>
     </section>
@@ -11076,7 +11076,7 @@ async function renderProgress(PO = {}) {
       <li><b>${PT('Best time', '最好的時段')}</b> · ${PT('the 2-hour slot with your highest score over the last 30 days (with at least 20 answers in it).', '過去 30 日得分最高的兩小時時段（最少 20 題）。')}</li></ul>`)}
     <div class="pv-grid6">${tileE(`${r.dp}<small>/7</small>`, PT('days practised', '日有練習'), cmp(r.dp, logP.length ? daysP : null))}
       ${tileE(hmOf(mins), PT('practising', '練習時間'), r.pm != null && (r.pm || mins) ? (mins > r.pm ? `<small class="up">▲ ${PT(`from ${hmOf(r.pm)}`, `上週 ${hmOf(r.pm)}`)}</small>` : mins < r.pm ? `<small class="down">▼ ${PT(`from ${hmOf(r.pm)}`, `上週 ${hmOf(r.pm)}`)}</small>` : `<small>${PT('same as last week', '和上週一樣')}</small>`) : '')}
-      ${tileE(String(r.q), PT('questions', '題目'), r.pq || r.q ? cmp(r.q, r.pq) : '')}
+      ${tileE(String(r.q), PT('questions', '題目'), `${r.pq || r.q ? cmp(r.q, r.pq) : ''}${local.bestRow >= 3 ? `<small class="pv-best">${PT(`best: ${local.bestRow} right in a row`, `最佳：連續答對 ${local.bestRow} 題`)}</small>` : ''}`)}
       ${tileE(PT(`${D.streak} day${D.streak === 1 ? '' : 's'}`, `${D.streak} 日`), PT('streak', '連續練習'), bestRun > 1 ? `<small>${PT(`best ever: ${bestRun}`, `最長：${bestRun} 日`)}</small>` : '')}
       ${(() => { const md = local.mdone || {}, wkDays = Object.keys(md).map(Number).filter((d) => d > t0 - 7 * DAY), pv = Object.keys(md).map(Number).filter((d) => d <= t0 - 7 * DAY && d > t0 - 14 * DAY);
         const fin = (ds) => ds.filter((d) => md[d][1] && md[d][0] >= md[d][1]).length;
@@ -12456,16 +12456,23 @@ function inSetCheer(q, got) {
   sfx(right ? (msg && n >= 3 ? 'combo' : 'right') : 'wrong');
   // 23 Dec 2026 (Philip: "where is even Buddy? how does Duolingo do it"): a run of right answers gets a short celebration screen
   // with fiery Buddy; halfway is a small pill at the top that fades by itself
-  if (msg && right && n >= 3) streakSplash(n);
+  // 23 Dec 2026 (Philip): runs of right answers are rewarded: +1 star at 5 in a row (once a set, not when rushed),
+  // and a personal best to beat (kept, shown on Progress)
+  let extra = null;
+  if (right && n >= 3) { const prev = local.bestRow || 0;
+    if (n > prev) { local.bestRow = n; saveLocal(); if (prev >= 3 && !S.cheered.best) { S.cheered.best = 1; extra = { best: 1, prev }; if (!msg) msg = ['best']; } } }
+  if (right && n === 5 && !S.cheered.row5) { const ts = [...(S.times || []), Date.now()].slice(-5), slow = rushOff() || ts.length < 5 || ts[4] - ts[0] >= 4 * 4000;
+    if (slow) { S.cheered.row5 = 1; const got = addStars(1, 'row5', false); if (got) extra = { ...(extra || {}), star: got }; } }
+  if (msg && right && n >= 3) streakSplash(n, extra || {});
   else if (msg) halfPill(msg[0].replace(/\s*\p{Extended_Pictographic}\uFE0F?/gu, ''));
 }
-function streakSplash(n) {
+function streakSplash(n, ex = {}) {
   document.querySelectorAll('.stk-splash').forEach((x) => x.remove());
   const Z = PT, tier = n >= 10 ? 4 : n >= 5 ? 3 : 2;
   const d = document.createElement('div'); d.className = 'stk-splash'; d.setAttribute('role', 'status');
-  d.innerHTML = `<div class="stk-in">${buddyFire(tier, 150)}<b>${Z(`${n} in a row!`, `連續 ${n} 題！`)}</b><span>${n >= 10 ? Z('Amazing! You’re on a roll.', '太厲害了！') : n >= 5 ? Z('Unstoppable! Buddy’s got his shades on.', '勢不可擋！Buddy 戴上墨鏡了。') : Z('You’re on fire. Keep it going!', '好勁！繼續加油！')}</span><div class="stk-dots">${Array.from({ length: Math.min(n, 10) }, () => '<i></i>').join('')}</div><small>${Z('Tap to carry on', '按一下繼續')}</small></div>`;
+  d.innerHTML = `<div class="stk-in">${buddyFire(tier, 150)}<b>${Z(`${n} in a row!`, `連續 ${n} 題！`)}</b><span>${n >= 10 ? Z('Amazing! You’re on a roll.', '太厲害了！') : n >= 5 ? Z('Unstoppable! Buddy’s got his shades on.', '勢不可擋！Buddy 戴上墨鏡了。') : Z('You’re on fire. Keep it going!', '好勁！繼續加油！')}</span><div class="stk-dots">${Array.from({ length: Math.min(n, 10) }, () => '<i></i>').join('')}</div>${ex.star || ex.best ? `<div class="stk-tags">${ex.best ? `<em class="stk-best">${Z('New best!', '新紀錄！')}</em>` : ''}${ex.star ? `<em class="stk-star">+${ex.star} ${mi('star', 18)}</em>` : ''}</div>` : ''}<small>${Z('Tap to carry on', '按一下繼續')}</small></div>`;
   const off = () => { d.classList.add('out'); setTimeout(() => d.remove(), 250); };
-  d.onclick = off; document.body.appendChild(d); setTimeout(() => { if (d.isConnected) off(); }, 1800);
+  d.onclick = off; document.body.appendChild(d); setTimeout(() => { if (d.isConnected) off(); }, ex.star || ex.best ? 2600 : 1800);
 }
 function halfPill(text) {
   document.querySelectorAll('.half-pill').forEach((x) => x.remove());
