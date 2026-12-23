@@ -261,6 +261,16 @@ function leaveInfo(zh) { try { if (!S || !S.qs || !S.book) return null; const b 
     const tone = S.check ? 'chk' : ['mistakes', 'retry', 'drill'].includes(S.mode) ? 'fix' : S.mode === 'spaced' ? 'rev' : S.mode === 'test' ? 'test' : 'prac';
     const sn = subj(b.subject || '').replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths');
     return { kind, tone, chap: u ? shortTitle(u.title, true) : b.title, pill: sn ? `<span class="rc-subj" style="background:${coverColour(b)}">${esc(sn)}</span>` : '' }; } catch (e) { return null; } }
+// 23 Dec 2026 (Philip): where the set stands, as ✓ ✗ circles (or a coloured bar for long sets), for the Leave and Paused pop-ups
+function setStand(zh) { try { if (!S || !S.qs) return null; const T = S.target || S.qs.length;
+    const st = (k) => { const g = S.got[k], q = S.qs[k]; return g === undefined || g === null ? (k === S.i ? 'now' : '') : q && g >= marksOf(q) ? 'ok' : g > 0 ? 'half' : 'no'; };
+    const cls = Array.from({ length: T }, (_, k) => st(k)), done = cls.filter((c) => c && c !== 'now').length, right = cls.filter((c) => c === 'ok').length;
+    const OK = '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    const NO = '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg>';
+    const lbl = zh ? `已答 ${done} 題，答對 ${right} 題` : `${done} answered, ${right} right`;
+    const html = T <= 8 ? `<div class="cfm4-q" role="img" aria-label="${lbl}">${cls.map((c, k) => `<span class="${c}">${c === 'ok' ? OK : c === 'no' ? NO : c === 'half' ? '½' : k + 1}</span>`).join('<i></i>')}</div>`
+      : `<div class="cfm4-bar" role="img" aria-label="${lbl}">${cls.map((c) => `<i class="${c}"></i>`).join('')}</div><div class="cfm4-bl">${zh ? `已答 ${done} / ${T} 題 · 答對 ${right} 題` : `<b>${done}</b> of ${T} done · <b>${right}</b> right`}</div>`;
+    return { T, done, right, left: Math.max(0, T - done), html }; } catch (e) { return null; } }
 function leaveText(kind, viaMenu) {
   const zh = LANG === 'zh';
   if (kind === 'exam') return zh ? { title: '離開呢份試卷？', body: '試卷會停止計時，亦唔會評分。', stay: '繼續作答', leave: '離開' }
@@ -282,8 +292,7 @@ function leaveText(kind, viaMenu) {
     <div class="cfm2-stats"><span><b>${st.done}</b>${zh ? '題已答' : ' answered'}</span><span><b>${st.right}</b>${zh ? '題答對' : ' right'}</span><span><b>${st.left}</b>${zh ? '題未做' : ' to go'}</span></div></div>` : '';
   const near = st && st.left > 0 && st.left <= 3;
   const LI = leaveInfo(zh);
-  const card = LI && st ? { ...LI, dots: st.done ? `<div class="cfm4-q" role="img" aria-label="${zh ? `已答 ${st.done} 題，答對 ${st.right} 題` : `${st.done} answered, ${st.right} right`}">${S.qs.slice(0, st.T).map((q, k) => { const g = S.got[k]; const c = g === undefined || g === null ? (k === S.i ? 'now' : '') : q && g >= marksOf(q) ? 'ok' : g > 0 ? 'half' : 'no';
-      return `<span class="${c}">${c === 'ok' ? '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>' : c === 'no' ? '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg>' : c === 'half' ? '½' : k + 1}</span>`; }).join('<i></i>')}</div>` : '',
+  const card = LI && st ? { ...LI, dots: st.done ? ((setStand(zh) || {}).html || '') : '',
     left: st.left, mins: Math.max(1, Math.round(st.left * 0.75)), star: starsOn() } : null;
   // 15 Dec 2026 (Alicia): the same header as Up next (subject, what this is, which chapter) and what finishing is worth
   const head = leaveHead(zh);
@@ -16564,11 +16573,20 @@ function pauseSet() {
   const timed = !!(S.deadline && !S.review), left0 = timed ? Math.max(0, S.deadline - at) : 0;
   S.pauses = (S.pauses || 0) + 1; S.pausedAt = at; // shown on a timed paper's result, so a parent can see it
   const box = document.createElement('div'); box.className = 'cdlg-wrap stw-wrap'; // the app's usual pop-up (22 Dec 2026)
-  box.innerHTML = `<div class="cdlg un3 clsp2 pz2" role="dialog" aria-modal="true" aria-labelledby="pzT"><div class="un3-strip"><span class="pz2-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><rect x="6.5" y="5" width="3.6" height="14" rx="1.3" fill="#fff"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.3" fill="#fff"/></svg></span><b id="pzT">${C('Paused', '已暫停')}</b></div>
-    <div class="un3-body clsp-b pz2-b"><div class="un3-say"><span class="un3-b" aria-hidden="true">${buddySVG('happy', 44)}</span><div class="un3-bub"><b>${C('Take a break!', '休息一下！')}</b><span data-raw>${esc(S.title || '')}</span></div></div>
-    <div class="pz-facts"><span><b>${C(`Question ${Math.min(n, S.i + 1)}`, `第 ${Math.min(n, S.i + 1)} 題`)}</b>${C(`of ${n}`, `共 ${n} 題`)}</span>${timed ? `<span><b>${Math.ceil(left0 / 60000)} min</b>${C('left · timer stopped', '尚餘 · 計時已停')}</span>` : ''}</div>
-    <button class="btn" data-go>${C('Carry on', '繼續')}</button><button class="btn ghost" data-later>${C('Finish later', '稍後再做')}</button>
-    <small class="pz2-n">${C(`Finish later keeps your place for ${PZ_DAYS} days. It waits on Today.`, `「稍後再做」會保留進度 ${PZ_DAYS} 日，在「今日」可以繼續。`)}</small></div></div>`;
+  // 23 Dec 2026 (Philip: "looks so plain"): built like the Start and Leave pop-ups: subject strip, Buddy's card with the chapter,
+  // where the set stands, and what's left when they come back
+  const LI = leaveInfo(LANG === 'zh'), SS = setStand(LANG === 'zh'), mins = SS ? Math.max(1, Math.round(SS.left * 0.75)) : 0;
+  const PZI = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><rect x="6.5" y="5" width="3.6" height="14" rx="1.3" fill="currentColor"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.3" fill="currentColor"/></svg>';
+  box.innerHTML = `<div class="cdlg upnext un3 un-${(LI && LI.tone) || 'prac'} cfm4 pz3" role="dialog" aria-modal="true" aria-labelledby="pzT">
+    <div class="un3-strip un4-strip"><span class="un4-l">${(LI && LI.pill) || ''}</span><span class="un4-r"><span class="un3-st pz3-chip">${PZI} ${C('Paused', '已暫停')}</span></span></div>
+    <div class="un3-body">
+      <div class="un3-top"><div class="un3-tt"><span class="un3-tb" aria-hidden="true">${buddySVG('happy', 42)}</span><div><small class="un3-kind">${esc((LI && LI.kind) || C('Practice', '練習'))}</small><b data-raw>${esc((LI && LI.chap) || S.title || '')}</b></div></div><span class="un3-line cfm4-say"><b id="pzT">${C('Take a break!', '休息一下！')}</b><span>${timed ? C(`The timer has stopped with ${Math.ceil(left0 / 60000)} min left.`, `計時已停，尚餘 ${Math.ceil(left0 / 60000)} 分鐘。`) : C('Your place is saved.', '進度已儲存。')}</span></span></div>
+      ${SS && SS.done ? SS.html : ''}
+      ${SS && SS.left ? `<div class="un3-sk ln3-sec cfm4-keep"><small>${C('When you come back', '回來後')}</small>
+        <div class="cfm4-r">${actionTile('target', 40)}<div><b>${C(`${SS.left} question${SS.left === 1 ? '' : 's'} to go`, `仲有 ${SS.left} 題`)}</b><span>${timed ? C(`${Math.ceil(left0 / 60000)} min left on the timer`, `計時尚餘 ${Math.ceil(left0 / 60000)} 分鐘`) : C(`About ${mins} minute${mins === 1 ? '' : 's'}`, `大約 ${mins} 分鐘`)}</span></div></div>
+        ${starsOn() ? `<div class="cfm4-r">${actionTile('stars', 40)}<div><b>${C('Finish to earn 1 star', '完成可得 1 粒星')}</b><span>${C('Stars go to your rewards', '星星可以換獎勵')}</span></div></div>` : ''}</div>` : ''}
+    </div><div class="un3-foot cfm2-btns"><button class="btn" data-go>${C('Carry on', '繼續')}</button><button class="btn ghost cfm4-leave" data-later>${C('Finish later', '稍後再做')}</button>
+      <small class="pz2-n">${C(`Finish later keeps your place for ${PZ_DAYS} days on Today.`, `「稍後再做」會在「今日」保留進度 ${PZ_DAYS} 日。`)}</small></div></div>`;
   document.body.appendChild(box);
   box.querySelector('[data-go]').onclick = () => { if (timed) S.deadline = Date.now() + left0; delete S.pausedAt; box.remove(); };
   box.querySelector('[data-later]').onclick = () => {
