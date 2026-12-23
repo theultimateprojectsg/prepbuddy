@@ -78,7 +78,7 @@ module.exports = handler(async (body, usage, emit) => {
     const term = String(body.define).trim().slice(0, 80);
     if (!term) throw httpError(400, 'No word sent.');
     const ask = `A student reading this lesson tapped the words "${term}". Say what "${term}" means here, in 1-2 short sentences a student of their grade understands (see ABOUT THIS STUDENT). Plain words, no headings, no greeting, no bullet points. You may **bold** the word itself once. If it is a calculation step or example rather than a term, say in one sentence what it shows.${replyLang(body.lang) ? '\n' + replyLang(body.lang) : ''}\n\n<lesson_step>\n${String(body.context || '').slice(0, 1500)}\n</lesson_step>`;
-    const system = systemBlocks(sectionBlock(body.title, ''));
+    const system = systemBlocks(sectionBlock(body.title, String(body.context || '').slice(0, 4000)));
     const reply = await callText({ messages: { system, list: [{ role: 'user', content: ask }] }, usage, step: 'define', maxTokens: 200 });
     return { reply: String(reply || '').trim() };
   }
