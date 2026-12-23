@@ -15045,7 +15045,8 @@ function turnHTML(m, k) { const o = parseTurn(m.text); if (!o) return `<div clas
 // the conversation in chatOf() so a mistake still remembers it.
 // 23 Dec 2026 (Philip): "I don't even get to see the question": the question stays at the top of Buddy's screen,
 // with their answer and the right one; tap it to see all of it
-function bt2QCard(q, before) {
+const plainStem = (q) => { const d = document.createElement('div'); d.innerHTML = renderStem(String(q.stem || '')); const t = d.textContent.replace(/\s+/g, ' ').trim(); const m = t.match(/[^.!?。！？]*[?？]\s*$/); return (m && m[0].trim().length > 12 ? m[0] : t).trim(); };
+function bt2QCard(q, before, fig = '') {
   let ans = '';
   if (!before) { const mine = S.answers[S.i];
     if (choiceType(q)) { const opt = (L) => (q.options || [])['ABCD'.indexOf(L)] || '', ok = q.correct_option;
@@ -15055,7 +15056,7 @@ function bt2QCard(q, before) {
   // folded, a long question shows the line that actually asks (usually the last), not the start of the story
   const plain = String(q.stem || '').replace(/\$[^$]*\$/g, (m) => m).trim(), sents = plain.split(/\n+|(?<=[.!?。！？])\s+/).map((x) => x.trim()).filter(Boolean);
   const askLine = sents.length > 1 ? (sents.slice().reverse().find((x) => /[?？]$/.test(x)) || sents[sents.length - 1]) : '';
-  return `<div class="bt2-q${askLine ? ' long' : ''}" role="button" tabindex="0" aria-expanded="false"><small>${PT('The question', '題目')}<em>${PT('tap to see all', '按一下看全部')}</em></small>${askLine ? `<div class="bt2-qt bt2-qask rfx-q">${tutorMd(askLine)}</div>` : ''}<div class="bt2-qt bt2-qfull rfx-q">${renderStem(q.stem || '')}</div>${ans}</div>`;
+  return `<div class="bt2-q${askLine ? ' long' : ''}" role="button" tabindex="0" aria-expanded="false"><small>${PT('The question', '題目')}<em>${PT('tap to see all', '按一下看全部')}</em></small>${askLine ? `<div class="bt2-qt bt2-qask rfx-q">${tutorMd(askLine)}</div>` : ''}<div class="bt2-qt bt2-qfull rfx-q">${renderStem(q.stem || '')}</div>${fig ? `<div class="bt3-fig">${fig}</div>` : ''}${ans}</div>`;
 }
 function buddyTalk(q, opts = {}) {
   if (!S || !q) return; const c = chatOf(), sess = S, idx = S.i;
@@ -15082,43 +15083,48 @@ function buddyTalk(q, opts = {}) {
   // the player first. Emoji aren't read out.
   const say = (text) => { if (readAloudOn() && text) { try { sayAloud(plain(text).replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '').trim()); } catch (e) {} } };
   if (readAloudOn()) { try { const a = ttsPlayer(); a.muted = true; a.src = 'data:audio/mp3;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4Ljc2LjEwMAAAAAAAAAAAAAAA//tQxAADB8AhSmxhIIEVCSiJrDCQBTcu3UrAIwUdkRgQbFAZC1CQEwTJ9mjRvBA4UOLD8nKVOWfh+UlK3z/177OXrfOdKl7pyn3Xf//WreyTRUoAWgBgkOAGbZHBgG1OF6zM82DWbZaUmMBptgQhGjsyYqc9ae9XFz280948NMBWInljyzsNRFLPWdnZGWrddDsjK1unuSrVN9jJsK8KuQtQCtMBjCEtImISdNKJOopIpBFpNSMbIHCSRpRR5iakjTiyzLhchUUBwCgyKiweBv/7UsQbg8isVNoMPMjAAAA0gAAABEVFGmgqK////9bP/6XCykxBTUUzLjEwMKqqqqqqqqqqqqqq'; const pp = a.play(); if (pp) pp.then(() => { a.pause(); a.muted = false; }).catch(() => { a.muted = false; }); } catch (e) {} }
-  const draw = (o) => { cur = o;
-    const dots = o.dots ? `<div class="bt2-dots">${Array.from({ length: o.dots[1] }, (_, i) => `<i class="${i <= o.dots[0] ? 'on' : ''}"></i>`).join('')}</div>` : '';
-    // 16 Dec 2026 (Alicia: pictures or animation): Buddy moves while he talks, a big emoji picture of the idea, and the question's own diagram
-    // 23 Dec 2026 (Philip): Buddy beside his bubble; each bubble says what it is (What it means, Step by step…)
-    w.querySelector('.bt2-stage').innerHTML = `<div class="bt2-row"><div class="bt2-bud ${o.mood || 'happy'}${o.speak && readAloudOn() && !o.busy ? ' talk' : ''}">${buddySVG(o.mood || 'happy', 64)}</div>
-      <div class="bt2-say ${o.busy ? 'busy' : ''}">${o.busy ? `<span class="dots"><i></i><i></i><i></i></span>` : ''}${o.label ? `<small class="bt2-hd">${o.label}</small>` : ''}${o.emo ? `<div class="bt2-emo" aria-hidden="true">${esc(o.emo).split(' ').map((e, i) => `<span style="animation-delay:${i * 0.15}s">${e}</span>`).join('')}</div>` : ''}<div>${o.html}</div></div></div>${dots}${fig && !o.busy ? `<button class="bt2-fig" aria-label="${PT('See the picture from the question', '看題目的圖')}">${fig}</button>` : ''}`;
-    { const bd = w.querySelector('.bt2-bud.talk'); if (bd) { clearTimeout(w._talk); w._talk = setTimeout(() => bd.classList.remove('talk'), Math.min(9000, 900 + plain(o.speak).split(/\s+/).length * 330)); } }
+  // 23 Dec 2026 (Philip: "not enough room… does it keep the conversation?"): Buddy's screen is one page that grows downwards,
+  // like a worksheet: the question first, then each thing Buddy says under the last (earlier ones stay, lighter), the child's
+  // picks on the right. Only the header, a one-line question bar and the main button stay fixed. Reopening shows it again.
+  const LOG = () => w.querySelector('.bt3-log'), SC = () => w.querySelector('.bt3-sc');
+  const keep = () => { c.log = [...LOG().children].filter((x) => !x.classList.contains('bt3-tmp')).map((x) => x.outerHTML).slice(-40); };
+  const toBottom = (el) => { const sc = SC(); if (!sc || !el) return; requestAnimationFrame(() => sc.scrollTo({ top: Math.max(0, el.offsetTop - 10), behavior: 'smooth' })); };
+  const me = (html) => { const d = document.createElement('div'); d.className = 'bt3-me'; d.innerHTML = html; LOG().appendChild(d); keep(); };
+  const IC = (t) => { t = String(t).replace(/<[^>]+>/g, ''); return /word/i.test(t) || /字/.test(t) ? 'help' : /start|開始/i.test(t) ? 'target' : /hint|提示/i.test(t) ? 'bulb' : /wrong|錯/i.test(t) ? 'warn' : /step|一步/i.test(t) ? 'tick' : /example|例子/i.test(t) ? 'stars' : /own|自己/i.test(t) ? 'help' : /confus|不明白|more|another|換|多一點/i.test(t) ? 'why' : 'arrow'; };
+  const drawBtns = (o) => { const B = o.btns || [], solid = B.filter((b) => !b.cls), ghost = B.filter((b) => b.cls === 'ghost');
+    // one navy button for the main step (pinned at the bottom); the other choices are small chips under Buddy's last words
+    const main = solid.length >= 2 ? (ghost.length === 1 ? ghost[0] : null) : solid[0] || null;
+    const ans = B.filter((b) => b.cls === 'ans'), chips = B.filter((b) => b !== main && b.cls !== 'ans');
+    w.querySelector('.bt2-rep').innerHTML = `${ans.length ? `<div class="bt3-ans">${ans.map((b) => `<button class="bt2-b ans" data-i="${B.indexOf(b)}">${b.html}</button>`).join('')}</div>` : ''}${chips.length ? `<div class="bt3-chips">${chips.map((b) => `<button class="bt3-chip" data-i="${B.indexOf(b)}">${b.html}</button>`).join('')}</div>` : ''}`;
+    w.querySelector('.bt2-mainb').innerHTML = main ? `<button class="bt2-b" data-i="${B.indexOf(main)}">${main.html}</button>` : '';
+    w.querySelectorAll('.bt2-rep [data-i], .bt2-mainb [data-i]').forEach((el) => (el.onclick = () => { const b = B[+el.dataset.i]; if (!b || !b.run) return;
+      if (!el.closest('.bt2-mainb') && b.run !== close && !b.noEcho) me(el.innerHTML); // the child's pick shows on the right
+      b.run(); })); };
+  const draw = (o) => { cur = o; const log = LOG(); log.querySelectorAll('.bt3-tmp').forEach((x) => x.remove());
+    const m = document.createElement('div');
+    m.className = `bt3-m${o.busy || o.tmp ? ' bt3-tmp' : ''}`;
+    m.innerHTML = `<div class="bt2-bud ${o.mood || 'happy'}${o.speak && readAloudOn() && !o.busy ? ' talk' : ''}">${buddySVG(o.mood || 'happy', 40)}</div>
+      <div class="bt2-say ${o.busy ? 'busy' : ''}">${o.busy ? `<span class="dots"><i></i><i></i><i></i></span>` : ''}${o.label ? `<small class="bt2-hd">${o.label}</small>` : ''}${o.emo ? `<div class="bt2-emo" aria-hidden="true">${esc(o.emo).split(' ').map((e, i) => `<span style="animation-delay:${i * 0.15}s">${e}</span>`).join('')}</div>` : ''}<div>${o.html}</div></div>`;
+    if (!o.busy && !o.tmp) log.querySelectorAll('.bt3-m').forEach((x) => x.classList.add('old'));
+    log.appendChild(m);
+    { const bd = m.querySelector('.bt2-bud.talk'); if (bd) { clearTimeout(w._talk); w._talk = setTimeout(() => bd.classList.remove('talk'), Math.min(9000, 900 + plain(o.speak).split(/\s+/).length * 330)); } }
     // a step's working ("Add the digits: 2 + 4 + 1 + 2 = 9") goes on its own line
-    w.querySelectorAll('.bt2-say li').forEach((li) => { const h = li.innerHTML, k = h.lastIndexOf(': '); if (k > 0 && /=/.test(h.slice(k)) && !/=/.test(h.slice(0, k)) && !/<[^>]*$/.test(h.slice(0, k))) li.innerHTML = `${h.slice(0, k)}<span class="bt2-wk">${h.slice(k + 2)}</span>`; });
-    markQ([...w.querySelectorAll('.bt2-say strong, .bt2-say b')].map((x) => x.textContent.trim()));
-    { const sc = w.querySelector('.bt2'), st = w.querySelector('.bt2-stage'); if (sc && st && !o.busy) { const top = st.offsetTop - (w.querySelector('.bt2-top') || {}).offsetHeight - 8; if (sc.scrollTop > top || st.offsetTop + st.offsetHeight > sc.scrollTop + sc.clientHeight - ((w.querySelector('.bt2-foot') || {}).offsetHeight || 0)) sc.scrollTo({ top: Math.max(0, top), behavior: 'smooth' }); } }
-    { const fb = w.querySelector('.bt2-fig'); w.querySelector('.bt2-stage').classList.toggle('hasfig', !!fb); if (fb) fb.onclick = () => fb.classList.toggle('big'); }
-    // 23 Dec 2026 (Philip: "the buttons are ugly"): one navy button for the main step; the other choices are a list
-    // like Settings (drawn icon, label, ›); answer buttons stay as they are
-    { const B = o.btns || [], solid = B.filter((b) => !b.cls), ghost = B.filter((b) => b.cls === 'ghost');
-      const main = solid.length >= 2 ? (ghost.length === 1 ? ghost[0] : null) : solid[0] || null;
-      const IC = (t) => { t = String(t).replace(/<[^>]+>/g, ''); return /word/i.test(t) || /字/.test(t) ? 'help' : /start|開始/i.test(t) ? 'target' : /hint|提示/i.test(t) ? 'bulb' : /wrong|錯/i.test(t) ? 'warn' : /step|一步/i.test(t) ? 'tick' : /example|例子/i.test(t) ? 'stars' : /own|自己/i.test(t) ? 'help' : /confus|不明白|more|another|換|多一點/i.test(t) ? 'why' : 'arrow'; };
-      const btn = (b) => `<button class="bt2-b ${b.cls === 'ans' ? 'ans' : ''}" data-i="${B.indexOf(b)}">${b.html}</button>`;
-      const rows = B.filter((b) => b !== main && b.cls !== 'ans');
-      w.querySelector('.bt2-rep').innerHTML = `${B.filter((b) => b.cls === 'ans').map(btn).join('')}${rows.length ? `<div class="bt2-list">${rows.map((b) => `<button class="bt2-r" data-i="${B.indexOf(b)}">${actionTile(IC(b.html), 32)}<span class="bt2-rl">${b.html}</span><i aria-hidden="true">›</i></button>`).join('')}</div>` : ''}`;
-      // 23 Dec 2026 (Philip: "not enough room, only a tiny part scrolls"): the whole Buddy screen scrolls as one; the main button
-      // and the ask bar stay pinned at the bottom
-      w.querySelector('.bt2-mainb').innerHTML = main ? `<button class="bt2-b" data-i="${B.indexOf(main)}">${main.html}</button>` : ''; }
-    w.querySelectorAll('.bt2-rep [data-i], .bt2-mainb [data-i]').forEach((el) => (el.onclick = () => { const b = o.btns[+el.dataset.i]; if (b && b.run) b.run(); }));
+    m.querySelectorAll('.bt2-say li').forEach((li) => { const h = li.innerHTML, k = h.lastIndexOf(': '); if (k > 0 && /=/.test(h.slice(k)) && !/=/.test(h.slice(0, k)) && !/<[^>]*$/.test(h.slice(0, k))) li.innerHTML = `${h.slice(0, k)}<span class="bt2-wk">${h.slice(k + 2)}</span>`; });
+    if (!o.busy && !o.tmp) { markQ([...m.querySelectorAll('.bt2-say strong, .bt2-say b')].map((x) => x.textContent.trim())); keep(); }
+    drawBtns(o); toBottom(m);
     if (o.speak) say(o.speak); };
   const home = (msg, mood = 'happy') => draw({ mood, html: msg, speak: msg, btns: starters.map(([k, l]) => ({ html: l, run: () => ask(ASK[k], k) })) });
   // 23 Dec 2026 (Philip): Buddy teaches first; then the child can ask their own question, or go back
-  const askOwn = () => { form.hidden = false; w.querySelector('.bt2-alt').hidden = true; inp.focus(); };
+  const askOwn = () => { form.hidden = false; w.querySelector('.bt3-fr').hidden = true; inp.focus(); };
   const finish = () => draw({ mood: 'done', label: PT('Nice work', '做得好'), html: `<p>${PT('Now you’ve got it!', '你明白了！')}</p><p class="bt2-sub">${PT('Want to ask me something else about this question?', '想再問我這題的其他問題嗎？')}</p>`, speak: PT('Now you’ve got it!', '你明白了！'),
-    btns: [{ html: PT('Back to the question', '返回題目'), run: close }, { html: PT('Ask my own question', '問我自己的問題'), cls: 'ghost', run: askOwn }] });
+    btns: [{ html: PT('Back to the question', '返回題目'), run: close }, { html: PT('Ask my own question', '問我自己的問題'), cls: 'ghost', noEcho: 1, run: askOwn }] });
   const showSeg = () => { const g = segs[si]; if (!g) return finish();
     const last = si === segs.length - 1, dots = segs.length > 1 ? [si, segs.length] : null;
     if (g.kind === 'check') {
       const flip = (g.q.length % 2) === 1, opts2 = flip ? [['w', g.wrong], ['r', g.right]] : [['r', g.right], ['w', g.wrong]];
       return draw({ mood: 'happy', label: PT('Your turn', '到你'), html: tutorMd(g.q), speak: g.q, dots, btns: opts2.map(([v, t]) => ({ html: tutorMd(t), cls: 'ans', run: () => {
         if (cur && cur.picked) return; if (c.msgs.length) c.msgs[c.msgs.length - 1].pick = v; sfx(v === 'r' ? 'right' : 'wrong');
-        if (v === 'r') draw({ mood: 'done', picked: 1, html: PT('Yes! You’ve got it. 🎉', '答對了！你明白了 🎉'), speak: PT('Yes! You’ve got it.', '答對了！'), dots, btns: [{ html: PT('Back to the question', '返回題目'), run: close }, { html: PT('Ask my own question', '問我自己的問題'), cls: 'ghost', run: askOwn }, { html: PT('Explain a bit more', '再解釋多一點'), cls: 'ghost', run: () => ask(ASK.example, 'example') }] });
+        if (v === 'r') draw({ mood: 'done', picked: 1, html: PT('Yes! You’ve got it. 🎉', '答對了！你明白了 🎉'), speak: PT('Yes! You’ve got it.', '答對了！'), dots, btns: [{ html: PT('Back to the question', '返回題目'), run: close }, { html: PT('Ask my own question', '問我自己的問題'), cls: 'ghost', noEcho: 1, run: askOwn }, { html: PT('Explain a bit more', '再解釋多一點'), cls: 'ghost', run: () => ask(ASK.example, 'example') }] });
         else draw({ mood: 'think', picked: 1, html: `${PT('Not quite. It’s', '差一點，答案是')} <b>${tutorMd(g.right)}</b>`, speak: `${PT('Not quite. It’s', '差一點，答案是')} ${plain(g.right)}`, dots, btns: [{ html: PT('Explain it another way', '換個方法解釋'), run: () => ask(ASK.more, 'more') }, { html: PT('Ok, I see', '明白了'), cls: 'ghost', run: finish }] }); } })) }); }
     if (g.kind === 'tricky') return draw({ mood: 'happy', emo: g.emo, label: PT('What it’s asking', '題目問甚麼'), html: `${tutorMd(g.text)}<p class="bt2-ask">${PT('Which bit is tricky?', '哪部分不明白？')}</p>`, speak: `${g.text} ${PT('Which bit is tricky?', '哪部分不明白？')}`, dots,
       btns: [{ html: PT('A word I don’t know', '有字不明白'), run: () => ask(ASK.words, 'words') }, { html: PT('How do I start?', '怎樣開始？'), run: () => ask(ASK.start, 'start') }, { html: PT('Give me a hint', '給我提示'), run: () => ask(ASK.hint, 'hint') }, { html: PT('I get it, let me try', '明白了，我試試'), cls: 'ghost', run: close }] });
@@ -15142,30 +15148,33 @@ function buddyTalk(q, opts = {}) {
       c.msgs.push({ role: 'assistant', text: r.reply }); const mk = local.mistakes[q.id]; if (mk) { mk.chat = c.msgs.slice(-12).map((x) => ({ role: x.role, text: x.text.slice(0, 2500) })); saveLocal(); }
       c.busy = false; if (!w.isConnected || S !== sess || S.i !== idx) return; segs = toSegs(r.reply, chip); si = 0; showSeg();
     } catch (e) { c.msgs.pop(); c.busy = false; if (!w.isConnected) return;
-      draw({ mood: 'sad', html: e.status === 0 ? PT('You seem to be offline. Try again when you’re connected.', '你好像離線了，連線後再試。') : PT('Sorry, I couldn’t think of an answer just now. Try again?', '對不起，我剛才想不到答案。再試一次？'), btns: [{ html: PT('Try again', '再試一次'), run: () => ask(text, chip) }, { html: PT('Close', '關閉'), cls: 'ghost', run: close }] }); } };
+      draw({ mood: 'sad', tmp: 1, html: e.status === 0 ? PT('You seem to be offline. Try again when you’re connected.', '你好像離線了，連線後再試。') : PT('Sorry, I couldn’t think of an answer just now. Try again?', '對不起，我剛才想不到答案。再試一次？'), btns: [{ html: PT('Try again', '再試一次'), noEcho: 1, run: () => ask(text, chip) }, { html: PT('Close', '關閉'), cls: 'ghost', run: close }] }); } };
   const mic = !!SREC;
-  w.innerHTML = `<div class="bt2">
+  w.innerHTML = `<div class="bt2 bt3">
     <div class="bt2-top"><span data-raw>${buddySVG('happy', 22)} Buddy · ${esc(shortTitle(q.section || '', true) || PT('Ask Buddy', '問 Buddy'))}</span><button class="bt2-x" aria-label="${PT('Close', '關閉')}">✕</button></div>
-    ${side ? '' : bt2QCard(q, before)}
-    <div class="bt2-stage"></div>
-    <div class="bt2-rep"></div>
-    <div class="bt2-foot"><div class="bt2-mainb"></div>
-    <form class="bt2-type" hidden><input class="bt2-in" placeholder="${PT('Ask Buddy anything…', '問 Buddy 任何問題…')}" autocomplete="off"><button class="bt2-send" aria-label="${PT('Send', '傳送')}">${ICON.send}</button></form>
-    <div class="bt2-alt"><button class="bt2-askbar" data-kb>${PT('Or ask Buddy anything…', '或者問 Buddy 任何問題…')}</button>${mic ? `<button class="bt2-ic" data-mic aria-label="${PT('Say your question', '說出你的問題')}">${ICON.mic}</button>` : ''}</div></div>
+    ${side ? '' : `<button class="bt3-qbar" hidden><b>${PT('Q', '題')}</b><span data-raw>${esc(plainStem(q).slice(0, 140))}</span><i>${PT('see', '看')}</i></button>`}
+    <div class="bt3-sc">${side ? '' : bt2QCard(q, before, fig)}<div class="bt3-log" aria-live="polite"></div><div class="bt2-rep"></div></div>
+    <div class="bt2-foot"><div class="bt3-fr"><div class="bt2-mainb"></div><button class="bt3-kb" data-kb aria-label="${PT('Type your question', '輸入你的問題')}">${ICON.kb}</button></div>
+    <form class="bt2-type" hidden><input class="bt2-in" placeholder="${PT('Ask Buddy anything…', '問 Buddy 任何問題…')}" autocomplete="off">${mic ? `<button type="button" class="bt2-ic" data-mic aria-label="${PT('Say your question', '說出你的問題')}">${ICON.mic}</button>` : ''}<button class="bt2-send" aria-label="${PT('Send', '傳送')}">${ICON.send}</button></form></div>
   </div>`;
   document.body.appendChild(w); document.body.classList.add(side ? 'bt2-side' : 'bt2-lock');
-  { const qc = w.querySelector('.bt2-q'); if (qc) qc.onclick = () => { qc.classList.toggle('open'); qc.setAttribute('aria-expanded', qc.classList.contains('open')); }; }
+  { const qc = w.querySelector('.bt2-q'); if (qc) qc.onclick = () => { qc.classList.toggle('open'); qc.setAttribute('aria-expanded', qc.classList.contains('open')); };
+    // the question card scrolls away as Buddy talks; a one-line bar then keeps it in view (tap: back to the question)
+    const qb = w.querySelector('.bt3-qbar'); if (qc && qb && 'IntersectionObserver' in window) { new IntersectionObserver(([e]) => { qb.hidden = e.isIntersecting; }, { root: SC(), threshold: 0.15 }).observe(qc);
+      qb.onclick = () => { SC().scrollTo({ top: 0, behavior: 'smooth' }); if (!qc.classList.contains('open')) qc.click(); }; } }
   w.querySelector('.bt2-x').onclick = close;
   const form = w.querySelector('.bt2-type'), inp = w.querySelector('.bt2-in');
-  w.querySelector('[data-kb]').onclick = () => { form.hidden = !form.hidden; w.querySelector('.bt2-alt').hidden = !form.hidden; if (!form.hidden) inp.focus(); };
-  form.onsubmit = (e) => { e.preventDefault(); const t = inp.value.trim(); if (!t) return; inp.value = ''; form.hidden = true; w.querySelector('.bt2-alt').hidden = false; ask(t); };
+  w.querySelector('[data-kb]').onclick = askOwn;
+  form.onsubmit = (e) => { e.preventDefault(); const t = inp.value.trim(); if (!t) return; inp.value = ''; form.hidden = true; w.querySelector('.bt3-fr').hidden = false; me(esc(t)); ask(t); };
   { const mb = w.querySelector('[data-mic]'); if (mb) mb.onclick = () => { try { const r = new SREC(); r.lang = LANG === 'zh' ? 'zh-HK' : 'en-GB'; r.interimResults = false; r.maxAlternatives = 1;
-      mb.classList.add('on'); draw({ mood: 'listen', html: PT('I’m listening…', '我在聽…'), btns: [] });
-      r.onresult = (e) => { const t = e.results[0][0].transcript; mb.classList.remove('on'); ask(t); };
+      mb.classList.add('on'); draw({ mood: 'listen', tmp: 1, html: PT('I’m listening…', '我在聽…'), btns: [] });
+      r.onresult = (e) => { const t = e.results[0][0].transcript; mb.classList.remove('on'); form.hidden = true; w.querySelector('.bt3-fr').hidden = false; me(esc(t)); ask(t); };
       r.onerror = r.onend = () => { mb.classList.remove('on'); if (cur && cur.mood === 'listen' && !c.busy) home(PT('I didn’t catch that. Tap the mic and try again, or pick one below.', '我聽不清楚。再按咪試試，或選下面一個。'), 'think'); };
       r.start(); } catch (e) { mb.remove(); } }; }
   // what Buddy says first: straight into an answer when asked for (Go through it / I still don't understand), otherwise a greeting
-  if (!opts.auto && !opts.greet) opts.auto = before ? 'mean' : wrong ? 'why' : 'simple'; // 16 Dec 2026 (Alicia): tapping Ask Buddy already says 'I'm stuck', so Buddy starts helping
+  if (!opts.auto && !opts.greet && !(Array.isArray(c.log) && c.log.length)) opts.auto = before ? 'mean' : wrong ? 'why' : 'simple'; // 16 Dec 2026 (Alicia): tapping Ask Buddy already says 'I'm stuck', so Buddy starts helping
+  if (!opts.auto && Array.isArray(c.log) && c.log.length && !c.busy) { LOG().innerHTML = c.log.join(''); LOG().querySelectorAll('.bt3-m').forEach((x, i, a) => x.classList.toggle('old', i < a.length - 1)); LOG().querySelectorAll('.bt2-bud.talk').forEach((x) => x.classList.remove('talk'));
+    drawBtns({ btns: [{ html: PT('Back to the question', '返回題目'), run: close }, { html: PT('Explain it another way', '換個方法解釋'), cls: 'ghost', run: () => ask(ASK.more, 'more') }, { html: PT('Ask my own question', '問我自己的問題'), cls: 'ghost', noEcho: 1, run: askOwn }] }); toBottom(LOG().lastElementChild); return; }
   if (opts.auto && ASK[opts.auto]) { draw({ mood: 'think', busy: 1, html: PT('Hmm, let me think…', '嗯，讓我想想…') }); ask(ASK[opts.auto], opts.auto); }
   else home(before ? PT('Stuck? I can tell you what it’s asking or give you a hint. I won’t give the answer away!', '卡住了？我可以解釋題目或給你提示，不會直接說答案！')
     : wrong ? PT('That one was tricky! Want me to show you where it went wrong?', '這題有點難！想我告訴你哪裏出錯嗎？') : PT('Nice one! Want to understand it even better?', '做得好！想更明白一點嗎？'));
