@@ -15144,7 +15144,8 @@ function buddyTalk(q, opts = {}) {
     const main = solid.length >= 2 ? (ghost.length === 1 ? ghost[0] : null) : solid[0] || null;
     const ans = B.filter((b) => b.cls === 'ans'), chips = B.filter((b) => b !== main && b.cls !== 'ans');
     w.querySelector('.bt2-rep').innerHTML = `${ans.length ? `<div class="bt3-ans">${ans.map((b) => `<button class="bt2-b ans" data-i="${B.indexOf(b)}">${b.html}</button>`).join('')}</div>` : ''}${chips.length ? `<div class="bt3-chips">${chips.map((b) => `<button class="bt3-chip" data-i="${B.indexOf(b)}">${b.html}</button>`).join('')}</div>` : ''}`;
-    w.querySelector('.bt2-mainb').innerHTML = main ? `<button class="bt2-b" data-i="${B.indexOf(main)}">${main.html}</button>` : '';
+    // 23 Dec 2026 (Philip: "the bottom is blank while Buddy answers"): while he thinks, a soft bar says so (not tappable)
+    w.querySelector('.bt2-mainb').innerHTML = main ? `<button class="bt2-b" data-i="${B.indexOf(main)}">${main.html}</button>` : o.busy ? `<button class="bt2-b bt3-wait" disabled><span class="dots"><i></i><i></i><i></i></span> ${PT('Buddy is thinking…', 'Buddy 正在想…')}</button>` : '';
     w.querySelectorAll('.bt2-rep [data-i], .bt2-mainb [data-i]').forEach((el) => (el.onclick = () => { const b = B[+el.dataset.i]; if (!b || !b.run) return;
       if (!el.closest('.bt2-mainb') && b.run !== close && !b.noEcho) me(el.innerHTML); // the child's pick shows on the right
       b.run(); })); };
