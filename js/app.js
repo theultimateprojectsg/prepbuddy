@@ -11,6 +11,40 @@ import { logoSVG, buddySVG, buddyFace, buddyFire } from './buddy.js';
 import { PRIVACY, PRIVACY_UPDATED } from './privacy.js';
 import { stickerArt, menuIcon, subjectIcon, subjectArt, subjectTint, headIcon, mi, subjectTile, subjectColour, actionIcon, actionTile, subjectName } from './icons.js';
 const MIE = { '✅': 'check', '📝': 'paper', '🔥': 'fire', '⭐': 'star', '🏆': 'trophy', '🎯': 'target' }; // 16 Dec 2026: emoji → drawn mini icon
+// 23 Dec 2026 (Philip: "we shouldn't have any emojis"): a safety net over the whole app. Any emoji that reaches the screen,
+// from our own text, a toast, a pop-up or an AI reply, becomes the matching drawn mini icon, or is dropped when there is
+// no match. Plain symbols we use on purpose (✓ ✕ ✗ ★ ✦ ↻ arrows) stay. Inputs and text boxes are left alone.
+const EMO_MAP = { '✅': 'check', '✔': 'check', '☑': 'check', '📝': 'paper', '📄': 'paper', '📃': 'paper', '📋': 'paper', '🔥': 'fire', '⭐': 'star', '🌟': 'star', '🏆': 'trophy', '🥇': 'trophy', '🎖': 'trophy', '🏅': 'trophy', '🎯': 'target', '🎁': 'gift', '🔒': 'lock', '🔓': 'lock', '🔐': 'lock',
+  '📅': 'calendar', '🗓': 'calendar', '📆': 'calendar', '⏱': 'clock', '⏳': 'clock', '⌛': 'clock', '⏰': 'clock', '🕐': 'clock', '📷': 'camera', '📸': 'camera', '🖼': 'image', '📚': 'books', '📖': 'books', '📘': 'books', '📗': 'books', '📕': 'books',
+  '💡': 'info', 'ℹ': 'info', '⚠': 'info', '❗': 'info', '❓': 'info', '🧠': 'brain', '🔧': 'wrench', '🛠': 'wrench', '🏁': 'flag', '🚩': 'flag', '📊': 'report', '📈': 'report', '📉': 'report', '👨‍👩‍👧': 'family', '👪': 'family',
+  '🎉': 'trophy', '🥳': 'trophy', '💯': 'trophy', '💪': 'fire', '🍂': 'info', '🔤': 'books', '✏': 'a:writing', '✍': 'a:writing', '✎': 'a:writing', '🔊': 'a:dictation', '🔉': 'a:dictation', '🔈': 'a:dictation', '🎤': 'a:speaking', '🎧': 'a:listening', '⚡': 'a:sprint', '🔁': 'a:review', '🔄': 'a:review', '🕒': 'clock', '🕑': 'clock', '📲': 'camera', '📌': 'flag', '🧩': 'brain', '👋': 'star' };
+const EMO_RE = /(?:\p{Extended_Pictographic}|[\u{1F1E6}-\u{1F1FF}])(?:\uFE0F|\u{1F3FB}|\u{1F3FC}|\u{1F3FD}|\u{1F3FE}|\u{1F3FF})?(?:\u200D\p{Extended_Pictographic}\uFE0F?)*\uFE0F?/gu;
+const EMO_KEEP = new Set(['✓', '✕', '✗', '✘', '✦', '★', '☆', '↻', '↺', '©', '®', '™', '↔', '↕', '‼', '⁉', '〰', '✖', '✳', '✴', '❇', '•']);
+const emoHit = (t) => { EMO_RE.lastIndex = 0; let m; while ((m = EMO_RE.exec(t))) { if (!EMO_KEEP.has(m[0].replace(/\uFE0F/g, ''))) return true; } return false; };
+function emoClean(root) {
+  if (!root || !(root.nodeType === 3 || root.nodeType === 1)) return;
+  if (!emoHit((root.nodeType === 3 ? root.nodeValue : root.textContent) || '')) return;
+  const skip = (el) => !el || el.closest('textarea, input, [contenteditable="true"], script, style, svg, .no-emi');
+  const nodes = [];
+  if (root.nodeType === 3) nodes.push(root); else { const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) if (emoHit(n.nodeValue)) nodes.push(n); }
+  for (const n of nodes) {
+    if (!n.parentNode || skip(n.parentElement)) continue;
+    const t = n.nodeValue; let out = '', last = 0, html = false; EMO_RE.lastIndex = 0; let m;
+    const escT = (x) => x.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    while ((m = EMO_RE.exec(t))) { const e = m[0], k = e.replace(/\uFE0F/g, ''); if (EMO_KEEP.has(k)) continue;
+      out += escT(t.slice(last, m.index)); const key = EMO_MAP[k] || EMO_MAP[e];
+      if (key) { out += `<span class="emi-ic" aria-hidden="true">${key.startsWith('a:') ? actionIcon(key.slice(2), 18) : mi(key, 16)}</span>`; html = true; } else if (out.endsWith(' ') && t[m.index + e.length] === ' ') out = out.slice(0, -1);
+      last = m.index + e.length; }
+    out += escT(t.slice(last));
+    if (html) { const sp = document.createElement('span'); sp.className = 'emi-w'; sp.innerHTML = out.replace(/^\s+(?=<span class="emi-ic")/, ''); n.parentNode.replaceChild(sp, n); }
+    else n.nodeValue = out.replace(/&lt;/g, '<').replace(/&amp;/g, '&').replace(/^\s+/, (x) => (t.startsWith(x) ? x : '')).replace(/\s{2,}/g, ' ');
+  }
+}
+try {
+  const emoObs = new MutationObserver((ms) => { for (const r of ms) { if (r.type === 'characterData') emoClean(r.target); else r.addedNodes.forEach((x) => emoClean(x)); } });
+  const emoStart = () => { emoClean(document.body); emoObs.observe(document.body, { childList: true, subtree: true, characterData: true }); };
+  if (document.body) emoStart(); else document.addEventListener('DOMContentLoaded', emoStart);
+} catch (e) {}
 const emi = (ic, size = 20) => (MIE[ic] ? mi(MIE[ic], size) : ic); // 18 Dec 2026 (Philip): one star and one flame everywhere
 const subj = (s) => subjectName(s, LANG);
 
