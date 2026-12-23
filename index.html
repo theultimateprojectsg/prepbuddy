@@ -8836,6 +8836,22 @@ body.bt2-side #app>.sheet,body.bt2-side #app>aside.qside,body.bt2-side .qside{di
 html body.bt2-side .app:has(> main.qpaper),html body.bt2-side[data-tab] .app:has(> main.qpaper){grid-template-columns:minmax(0,1fr)!important;margin-right:464px!important;max-width:none!important}
 html body.bt2-side .app:has(> main.qpaper)>.qafter,html body.bt2-side .app:has(> main.qpaper)>.pad{grid-column:1}
 .bt2-say .bt2-wk{display:table;margin-top:3px;padding:2px 9px;border-radius:8px;background:#F4F6FC;font:800 15px/1.4 var(--ui);color:#26357A;font-variant-numeric:tabular-nums}
+
+/* 23 Dec 2026 (Philip): Buddy's choices as a Settings-style list, one navy button, one "ask anything" bar */
+.bt2-list{background:#fff;border:1.5px solid #F0DFB4;border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.bt2-r{display:flex;align-items:center;gap:12px;padding:10px 14px;border:0;background:none;text-align:left;font:800 16px/1.3 var(--ui);color:#26357A;cursor:pointer;width:100%}
+.bt2-r+.bt2-r{border-top:1px solid #F3EBD3}.bt2-r>.bt2-rl{flex:1;min-width:0;text-align:left}.bt2-rl p{margin:0;display:inline}.bt2-r>.atile{flex:none}
+.bt2-r>i{font-style:normal;color:#B9BFD6;font-size:22px;line-height:1}
+.bt2-r:active{background:#FFF8E8}
+.bt2-alt{display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid #E6E1D2;border-radius:99px;padding:5px 5px 5px 4px}
+.bt2-alt[hidden]{display:none}
+.bt2-askbar{flex:1;min-width:0;border:0;background:none;text-align:left;padding:8px 12px;font:600 15px var(--ui);color:#9AA0B8;cursor:text}
+.bt2-alt .bt2-ic{width:38px;height:38px;border:0;background:#FFF3C4}
+.bt2-qo{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
+.bt2-qo li{display:flex;gap:8px;align-items:baseline;font:600 14px/1.35 var(--ui);color:#1B2559}
+.bt2-qo li b{flex:none;width:20px;height:20px;border-radius:6px;background:#F1F3FA;color:#5B6488;font:800 11.5px/20px var(--ui);text-align:center}
+.bt2-q:not(.open) .bt2-qo{max-height:none}
+.bt2-r{text-align:left;justify-content:flex-start}
 </style>
 </head>
 <body>

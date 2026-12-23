@@ -15051,6 +15051,7 @@ function bt2QCard(q, before) {
     if (choiceType(q)) { const opt = (L) => (q.options || [])['ABCD'.indexOf(L)] || '', ok = q.correct_option;
       ans = `<div class="bt2-qa">${mine && mine !== ok ? `<span class="no"><small>${PT('Your answer', '你的答案')}</small><b data-raw>${esc(opt(mine))}</b></span>` : ''}${ok ? `<span class="ok"><small>${mine === ok ? PT('Your answer', '你的答案') : PT('Right answer', '正確答案')}</small><b data-raw>${esc(opt(ok))}</b></span>` : ''}</div>`; }
     else { const t = String(studentAnswerText(q) || '').trim(); if (t) ans = `<div class="bt2-qa"><span class="${wrongAnswer(q) ? 'no' : 'ok'}"><small>${PT('Your answer', '你的答案')}</small><b data-raw>${esc(t.slice(0, 120))}</b></span></div>`; } }
+  if (before && choiceType(q) && (q.options || []).length) ans = `<ol class="bt2-qo">${q.options.slice(0, 4).map((o, k) => `<li><b>${'ABCD'[k]}</b><span data-raw>${esc(String(o))}</span></li>`).join('')}</ol>`;
   return `<div class="bt2-q" role="button" tabindex="0" aria-expanded="false"><small>${PT('The question', '題目')}<em>${PT('tap to see all', '按一下看全部')}</em></small><div class="bt2-qt rfx-q">${renderStem(q.stem || '')}</div>${ans}</div>`;
 }
 function buddyTalk(q, opts = {}) {
@@ -15087,12 +15088,19 @@ function buddyTalk(q, opts = {}) {
     w.querySelectorAll('.bt2-say li').forEach((li) => { const h = li.innerHTML, k = h.lastIndexOf(': '); if (k > 0 && /=/.test(h.slice(k)) && !/=/.test(h.slice(0, k)) && !/<[^>]*$/.test(h.slice(0, k))) li.innerHTML = `${h.slice(0, k)}<span class="bt2-wk">${h.slice(k + 2)}</span>`; });
     markQ([...w.querySelectorAll('.bt2-say strong, .bt2-say b')].map((x) => x.textContent.trim()));
     { const fb = w.querySelector('.bt2-fig'); w.querySelector('.bt2-stage').classList.toggle('hasfig', !!fb); if (fb) fb.onclick = () => fb.classList.toggle('big'); }
-    w.querySelector('.bt2-rep').innerHTML = (o.btns || []).map((b, i) => `<button class="bt2-b ${b.cls || ''}" data-i="${i}">${b.html}</button>`).join('');
+    // 23 Dec 2026 (Philip: "the buttons are ugly"): one navy button for the main step; the other choices are a list
+    // like Settings (drawn icon, label, ›); answer buttons stay as they are
+    { const B = o.btns || [], solid = B.filter((b) => !b.cls), ghost = B.filter((b) => b.cls === 'ghost');
+      const main = solid.length >= 2 ? (ghost.length === 1 ? ghost[0] : null) : solid[0] || null;
+      const IC = (t) => { t = String(t).replace(/<[^>]+>/g, ''); return /word/i.test(t) || /字/.test(t) ? 'help' : /start|開始/i.test(t) ? 'target' : /hint|提示/i.test(t) ? 'bulb' : /wrong|錯/i.test(t) ? 'warn' : /step|一步/i.test(t) ? 'tick' : /example|例子/i.test(t) ? 'stars' : /own|自己/i.test(t) ? 'help' : /confus|不明白|more|another|換|多一點/i.test(t) ? 'why' : 'arrow'; };
+      const btn = (b) => `<button class="bt2-b ${b.cls === 'ans' ? 'ans' : ''}" data-i="${B.indexOf(b)}">${b.html}</button>`;
+      const rows = B.filter((b) => b !== main && b.cls !== 'ans');
+      w.querySelector('.bt2-rep').innerHTML = `${B.filter((b) => b.cls === 'ans').map(btn).join('')}${rows.length ? `<div class="bt2-list">${rows.map((b) => `<button class="bt2-r" data-i="${B.indexOf(b)}">${actionTile(IC(b.html), 36)}<span class="bt2-rl">${b.html}</span><i aria-hidden="true">›</i></button>`).join('')}</div>` : ''}${main ? `<button class="bt2-b" data-i="${B.indexOf(main)}">${main.html}</button>` : ''}`; }
     w.querySelectorAll('.bt2-rep [data-i]').forEach((el) => (el.onclick = () => { const b = o.btns[+el.dataset.i]; if (b && b.run) b.run(); }));
     if (o.speak) say(o.speak); };
   const home = (msg, mood = 'happy') => draw({ mood, html: msg, speak: msg, btns: starters.map(([k, l]) => ({ html: l, run: () => ask(ASK[k], k) })) });
   // 23 Dec 2026 (Philip): Buddy teaches first; then the child can ask their own question, or go back
-  const askOwn = () => { form.hidden = false; inp.focus(); };
+  const askOwn = () => { form.hidden = false; w.querySelector('.bt2-alt').hidden = true; inp.focus(); };
   const finish = () => draw({ mood: 'done', label: PT('Nice work', '做得好'), html: `<p>${PT('Now you’ve got it!', '你明白了！')}</p><p class="bt2-sub">${PT('Want to ask me something else about this question?', '想再問我這題的其他問題嗎？')}</p>`, speak: PT('Now you’ve got it!', '你明白了！'),
     btns: [{ html: PT('Back to the question', '返回題目'), run: close }, { html: PT('Ask my own question', '問我自己的問題'), cls: 'ghost', run: askOwn }] });
   const showSeg = () => { const g = segs[si]; if (!g) return finish();
@@ -15103,7 +15111,7 @@ function buddyTalk(q, opts = {}) {
         if (cur && cur.picked) return; if (c.msgs.length) c.msgs[c.msgs.length - 1].pick = v; sfx(v === 'r' ? 'right' : 'wrong');
         if (v === 'r') draw({ mood: 'done', picked: 1, html: PT('Yes! You’ve got it. 🎉', '答對了！你明白了 🎉'), speak: PT('Yes! You’ve got it.', '答對了！'), dots, btns: [{ html: PT('Back to the question', '返回題目'), run: close }, { html: PT('Ask my own question', '問我自己的問題'), cls: 'ghost', run: askOwn }, { html: PT('Explain a bit more', '再解釋多一點'), cls: 'ghost', run: () => ask(ASK.example, 'example') }] });
         else draw({ mood: 'think', picked: 1, html: `${PT('Not quite. It’s', '差一點，答案是')} <b>${tutorMd(g.right)}</b>`, speak: `${PT('Not quite. It’s', '差一點，答案是')} ${plain(g.right)}`, dots, btns: [{ html: PT('Explain it another way', '換個方法解釋'), run: () => ask(ASK.more, 'more') }, { html: PT('Ok, I see', '明白了'), cls: 'ghost', run: finish }] }); } })) }); }
-    if (g.kind === 'tricky') return draw({ mood: 'happy', emo: g.emo, html: `${tutorMd(g.text)}<p class="bt2-ask">${PT('Which bit is tricky?', '哪部分不明白？')}</p>`, speak: `${g.text} ${PT('Which bit is tricky?', '哪部分不明白？')}`, dots,
+    if (g.kind === 'tricky') return draw({ mood: 'happy', emo: g.emo, label: PT('What it’s asking', '題目問甚麼'), html: `${tutorMd(g.text)}<p class="bt2-ask">${PT('Which bit is tricky?', '哪部分不明白？')}</p>`, speak: `${g.text} ${PT('Which bit is tricky?', '哪部分不明白？')}`, dots,
       btns: [{ html: PT('A word I don’t know', '有字不明白'), run: () => ask(ASK.words, 'words') }, { html: PT('How do I start?', '怎樣開始？'), run: () => ask(ASK.start, 'start') }, { html: PT('Give me a hint', '給我提示'), run: () => ask(ASK.hint, 'hint') }, { html: PT('I get it, let me try', '明白了，我試試'), cls: 'ghost', run: close }] });
     if (g.kind === 'try') return draw({ mood: 'happy', label: PT('Think about it', '想一想'), html: tutorMd(g.text), speak: g.text, dots, btns: [{ html: PT('Let me try', '我試試'), run: close }, { html: PT('Still stuck', '還是不會'), cls: 'ghost', run: () => ask(ASK.hint, 'hint') }] });
     draw({ mood: g.mood || 'happy', emo: g.emo, label: g.label || '', html: tutorMd(g.text), speak: g.text, dots,
@@ -15133,14 +15141,14 @@ function buddyTalk(q, opts = {}) {
     <div class="bt2-stage"></div>
     <div class="bt2-rep"></div>
     <form class="bt2-type" hidden><input class="bt2-in" placeholder="${PT('Ask Buddy anything…', '問 Buddy 任何問題…')}" autocomplete="off"><button class="bt2-send" aria-label="${PT('Send', '傳送')}">${ICON.send}</button></form>
-    <div class="bt2-alt">${mic ? `<button class="bt2-ic" data-mic aria-label="${PT('Say your question', '說出你的問題')}">${ICON.mic}</button>` : ''}<button class="bt2-ic" data-kb aria-label="${PT('Type your question', '輸入你的問題')}">${ICON.kb}</button></div>
+    <div class="bt2-alt"><button class="bt2-askbar" data-kb>${PT('Or ask Buddy anything…', '或者問 Buddy 任何問題…')}</button>${mic ? `<button class="bt2-ic" data-mic aria-label="${PT('Say your question', '說出你的問題')}">${ICON.mic}</button>` : ''}</div>
   </div>`;
   document.body.appendChild(w); document.body.classList.add(side ? 'bt2-side' : 'bt2-lock');
   { const qc = w.querySelector('.bt2-q'); if (qc) qc.onclick = () => { qc.classList.toggle('open'); qc.setAttribute('aria-expanded', qc.classList.contains('open')); }; }
   w.querySelector('.bt2-x').onclick = close;
   const form = w.querySelector('.bt2-type'), inp = w.querySelector('.bt2-in');
-  w.querySelector('[data-kb]').onclick = () => { form.hidden = !form.hidden; if (!form.hidden) inp.focus(); };
-  form.onsubmit = (e) => { e.preventDefault(); const t = inp.value.trim(); if (!t) return; inp.value = ''; form.hidden = true; ask(t); };
+  w.querySelector('[data-kb]').onclick = () => { form.hidden = !form.hidden; w.querySelector('.bt2-alt').hidden = !form.hidden; if (!form.hidden) inp.focus(); };
+  form.onsubmit = (e) => { e.preventDefault(); const t = inp.value.trim(); if (!t) return; inp.value = ''; form.hidden = true; w.querySelector('.bt2-alt').hidden = false; ask(t); };
   { const mb = w.querySelector('[data-mic]'); if (mb) mb.onclick = () => { try { const r = new SREC(); r.lang = LANG === 'zh' ? 'zh-HK' : 'en-GB'; r.interimResults = false; r.maxAlternatives = 1;
       mb.classList.add('on'); draw({ mood: 'listen', html: PT('I’m listening…', '我在聽…'), btns: [] });
       r.onresult = (e) => { const t = e.results[0][0].transcript; mb.classList.remove('on'); ask(t); };
