@@ -8870,6 +8870,21 @@ html body.bt2-side .app:has(> main.qpaper)>.qafter,html body.bt2-side .app:has(>
 .bt2-q.open{max-height:55vh;overflow-y:auto}
 .bt2-qt p,.bt2-qt div{margin:0 0 4px!important}
 .bt2-q.long:not(.open) .bt2-qfull{display:none!important}.bt2-q.open .bt2-qask{display:none!important}
+
+/* 23 Dec 2026 (Philip, iPhone-size check): one scroll for the whole Buddy screen; top bar and bottom button pinned */
+.bt2{overflow-y:auto;-webkit-overflow-scrolling:touch;gap:10px;padding-top:0;padding-bottom:0}
+.bt2>*{flex:none}
+.bt2-top{position:sticky;top:0;z-index:2;background:#FFF8E8;padding:max(10px,env(safe-area-inset-top)) 0 8px;margin:0 -16px;padding-left:16px;padding-right:16px}
+.bt2-stage{flex:1 0 auto!important;overflow:visible!important;justify-content:flex-start!important;padding:4px 0!important;min-height:0}
+.bt2-foot{position:sticky;bottom:0;z-index:2;margin:auto -16px 0;padding:10px 16px max(12px,env(safe-area-inset-bottom));background:linear-gradient(rgba(255,248,232,0),#FFF8E8 14px);display:flex;flex-direction:column;gap:8px}
+.bt2-mainb:empty{display:none}
+.bt2-mainb .bt2-b{width:100%}
+.bt2-r{padding:8px 12px;font-size:15px!important}
+.bt2-r .atile{width:32px!important;height:32px!important}
+.bt2-q:not(.open){max-height:none}
+.bt2-q:not(.open)::after{display:none}
+.bt2-wrap.side .bt2-top{padding-top:14px}
+@media (max-width:480px){.bt2-row{gap:6px}.bt2-row .bt2-bud svg{width:44px;height:44px}.bt2-row .bt2-say{padding:12px 14px}}
 </style>
 </head>
 <body>

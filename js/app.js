@@ -15092,6 +15092,7 @@ function buddyTalk(q, opts = {}) {
     // a step's working ("Add the digits: 2 + 4 + 1 + 2 = 9") goes on its own line
     w.querySelectorAll('.bt2-say li').forEach((li) => { const h = li.innerHTML, k = h.lastIndexOf(': '); if (k > 0 && /=/.test(h.slice(k)) && !/=/.test(h.slice(0, k)) && !/<[^>]*$/.test(h.slice(0, k))) li.innerHTML = `${h.slice(0, k)}<span class="bt2-wk">${h.slice(k + 2)}</span>`; });
     markQ([...w.querySelectorAll('.bt2-say strong, .bt2-say b')].map((x) => x.textContent.trim()));
+    { const sc = w.querySelector('.bt2'), st = w.querySelector('.bt2-stage'); if (sc && st && !o.busy) { const top = st.offsetTop - (w.querySelector('.bt2-top') || {}).offsetHeight - 8; if (sc.scrollTop > top || st.offsetTop + st.offsetHeight > sc.scrollTop + sc.clientHeight - ((w.querySelector('.bt2-foot') || {}).offsetHeight || 0)) sc.scrollTo({ top: Math.max(0, top), behavior: 'smooth' }); } }
     { const fb = w.querySelector('.bt2-fig'); w.querySelector('.bt2-stage').classList.toggle('hasfig', !!fb); if (fb) fb.onclick = () => fb.classList.toggle('big'); }
     // 23 Dec 2026 (Philip: "the buttons are ugly"): one navy button for the main step; the other choices are a list
     // like Settings (drawn icon, label, ›); answer buttons stay as they are
@@ -15100,8 +15101,11 @@ function buddyTalk(q, opts = {}) {
       const IC = (t) => { t = String(t).replace(/<[^>]+>/g, ''); return /word/i.test(t) || /字/.test(t) ? 'help' : /start|開始/i.test(t) ? 'target' : /hint|提示/i.test(t) ? 'bulb' : /wrong|錯/i.test(t) ? 'warn' : /step|一步/i.test(t) ? 'tick' : /example|例子/i.test(t) ? 'stars' : /own|自己/i.test(t) ? 'help' : /confus|不明白|more|another|換|多一點/i.test(t) ? 'why' : 'arrow'; };
       const btn = (b) => `<button class="bt2-b ${b.cls === 'ans' ? 'ans' : ''}" data-i="${B.indexOf(b)}">${b.html}</button>`;
       const rows = B.filter((b) => b !== main && b.cls !== 'ans');
-      w.querySelector('.bt2-rep').innerHTML = `${B.filter((b) => b.cls === 'ans').map(btn).join('')}${rows.length ? `<div class="bt2-list">${rows.map((b) => `<button class="bt2-r" data-i="${B.indexOf(b)}">${actionTile(IC(b.html), 36)}<span class="bt2-rl">${b.html}</span><i aria-hidden="true">›</i></button>`).join('')}</div>` : ''}${main ? `<button class="bt2-b" data-i="${B.indexOf(main)}">${main.html}</button>` : ''}`; }
-    w.querySelectorAll('.bt2-rep [data-i]').forEach((el) => (el.onclick = () => { const b = o.btns[+el.dataset.i]; if (b && b.run) b.run(); }));
+      w.querySelector('.bt2-rep').innerHTML = `${B.filter((b) => b.cls === 'ans').map(btn).join('')}${rows.length ? `<div class="bt2-list">${rows.map((b) => `<button class="bt2-r" data-i="${B.indexOf(b)}">${actionTile(IC(b.html), 32)}<span class="bt2-rl">${b.html}</span><i aria-hidden="true">›</i></button>`).join('')}</div>` : ''}`;
+      // 23 Dec 2026 (Philip: "not enough room, only a tiny part scrolls"): the whole Buddy screen scrolls as one; the main button
+      // and the ask bar stay pinned at the bottom
+      w.querySelector('.bt2-mainb').innerHTML = main ? `<button class="bt2-b" data-i="${B.indexOf(main)}">${main.html}</button>` : ''; }
+    w.querySelectorAll('.bt2-rep [data-i], .bt2-mainb [data-i]').forEach((el) => (el.onclick = () => { const b = o.btns[+el.dataset.i]; if (b && b.run) b.run(); }));
     if (o.speak) say(o.speak); };
   const home = (msg, mood = 'happy') => draw({ mood, html: msg, speak: msg, btns: starters.map(([k, l]) => ({ html: l, run: () => ask(ASK[k], k) })) });
   // 23 Dec 2026 (Philip): Buddy teaches first; then the child can ask their own question, or go back
@@ -15145,8 +15149,9 @@ function buddyTalk(q, opts = {}) {
     ${side ? '' : bt2QCard(q, before)}
     <div class="bt2-stage"></div>
     <div class="bt2-rep"></div>
+    <div class="bt2-foot"><div class="bt2-mainb"></div>
     <form class="bt2-type" hidden><input class="bt2-in" placeholder="${PT('Ask Buddy anything…', '問 Buddy 任何問題…')}" autocomplete="off"><button class="bt2-send" aria-label="${PT('Send', '傳送')}">${ICON.send}</button></form>
-    <div class="bt2-alt"><button class="bt2-askbar" data-kb>${PT('Or ask Buddy anything…', '或者問 Buddy 任何問題…')}</button>${mic ? `<button class="bt2-ic" data-mic aria-label="${PT('Say your question', '說出你的問題')}">${ICON.mic}</button>` : ''}</div>
+    <div class="bt2-alt"><button class="bt2-askbar" data-kb>${PT('Or ask Buddy anything…', '或者問 Buddy 任何問題…')}</button>${mic ? `<button class="bt2-ic" data-mic aria-label="${PT('Say your question', '說出你的問題')}">${ICON.mic}</button>` : ''}</div></div>
   </div>`;
   document.body.appendChild(w); document.body.classList.add(side ? 'bt2-side' : 'bt2-lock');
   { const qc = w.querySelector('.bt2-q'); if (qc) qc.onclick = () => { qc.classList.toggle('open'); qc.setAttribute('aria-expanded', qc.classList.contains('open')); }; }
