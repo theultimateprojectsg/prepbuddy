@@ -16492,9 +16492,13 @@ function pauseSet() {
   };
 }
 function resumePaused() {
-  const r = pausedSaved(); try { localStorage.removeItem(pauseKey()); } catch (e) {}
+  const r = pausedSaved();
   if (!r) return go({ name: 'home' });
   S = r.S; S.times = S.times || []; delete S.pausedAt; if (r.left) S.deadline = Date.now() + r.left;
   if (S.target && S.qs.length < S.target) topUp(S);
   renderQuestion();
+  // 23 Dec 2026 (Philip: Carry on opened the set, then it closed): the saved place is only cleared once the set is
+  // really back on screen, so if anything closes it straight away the Paused card is still there to try again
+  const mine = S, key = pauseKey();
+  setTimeout(() => { if (S === mine && inSession()) { try { localStorage.removeItem(key); } catch (e) {} } }, 2500);
 }
