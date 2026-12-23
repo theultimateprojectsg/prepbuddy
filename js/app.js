@@ -5467,8 +5467,10 @@ ${nxt}
       // 16 Dec 2026 (Alicia: "doesn't look refined"): one bold thing per row — name, then a small "% mastered · chapters" line;
       // the bar full width under it (same on every card); the gear always in the same top-right slot
       const gear = b.units.length > 1 ? `<button class="sm11-gear" data-clspick="${esc(b.id)}" aria-label="${Z('Which chapter is your class on?', '班上現在教哪一章？')}" title="${Z('Which chapter is your class on?', '班上現在教哪一章？')}">${menuIcon('settings', false, 18)}</button>` : '<span></span>';
-      const head = `<div class="sm17-h"><span class="sm13-ic" aria-hidden="true">${subjectArt(b.subject, 48)}</span><span class="sm17-m"><b class="sm17-n" data-raw>${esc(sn)}</b><small>${Z(`${B.pct}% mastered`, `已掌握 ${B.pct}%`)}</small></span>${gear}</div>
-        <span class="sm13-track sm17-track"><i class="tc8-bar sm11-bar"><b style="width:${B.pct}%;background:${ragColour(B.pct)}"></b></i>${barBud(B.pct)}</span>`;
+      // 23 Dec 2026 (Philip): the same strip as the book cards (icon, subject, grade chip); "% · chapters" beside the bar, as on Books
+      const nCh = (b.units || []).filter((u) => !NOT_TEACHING.test(String(u.title))).length;
+      const head = `<div class="sm17-h"><span class="sm13-ic" aria-hidden="true">${subjectArt(b.subject, 40)}</span><span class="sm17-m"><b class="sm17-n" data-raw>${esc(sn)}${b.level ? ` <i class="sm17-lv">${esc(b.level)}</i>` : ''}</b></span>${gear}</div>
+        <div class="sm17-pr"><span class="sm13-track sm17-track"><i class="tc8-bar sm11-bar"><b style="width:${B.pct}%;background:${ragColour(B.pct)}"></b></i>${barBud(B.pct)}</span><span class="sm17-pt"><b>${B.pct}%</b> · ${Z(`${nCh} chapter${nCh === 1 ? '' : 's'}`, `${nCh} 章`)}</span></div>`;
       if (!B.best) return `<div class="sm6-bk sm17c" style="${ccStyle(b)}">${head}<small class="sm6-next">${Z('Everything that can move today has moved. 🎉', '今天能進步的都完成了 🎉')}</small></div>`;
       const KN = { learn: ['📖', Z('Lesson', '課堂')], practise: ['✏️', Z('Practice', '練習')], test: ['📝', Z('Chapter test', '章節測驗')], mistakes: ['🔧', Z('Fix mistakes', '改正錯題')], mixed: ['🏆', Z('Mock exam', '模擬考試')], check: ['⚡', Z('Quick check', '快速檢查')], review: ['🔁', Z('Review', '溫習')] }[B.best.step.kind] || ['✏️', Z('Practice', '練習')]; if (B.best.step.extra && B.best.step.kind === 'practise') KN[1] = Z('Extra practice', '額外練習');
       let mins = 12, ms = 1; try { const x = task({ b, c: B.best.c, st: B.best.step }); mins = jobMin(x); ms = maxStars(x); } catch (e) {}
