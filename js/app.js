@@ -1369,7 +1369,7 @@ async function stepPreview(book, c, step, testId = null) {
     const pill = book.subject ? `<span class="rc-subj" style="background:${coverColour(book)}">${esc(subj(book.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths'))}</span>` : '';
     const tp = known.topic.includes(':') ? known.topic.split(':').slice(1).join(':').trim() : '';
     const say = { practise: step.diff ? PT('Ready for a stretch? These are harder questions.', '準備好挑戰了嗎？這些是較深的題目。') : tp && LANG !== 'zh' ? `Let’s practise ${tp.replace(/[.!]$/, '')}!` : PT('Let’s practise this chapter!', '一起練習這一章！'),
-      learn: PT('Let’s go over the key ideas first, step by step.', '先一步一步看看重點。'), mistakes: PT('Let’s fix the ones you missed.', '一起改正答錯的題目。'), check: PT('Quick check: do you still remember it?', '快速檢查：你還記得嗎？'), review: PT('These questions are due back today. Answer them again so they stick.', '這些題目今天到期。再答一次，記得更牢。') }[step.kind] || PT('Let’s practise this chapter!', '一起練習這一章！');
+      learn: PT('New chapter! Let’s learn the key ideas together.', '新的一章！一起學重點吧。'), mistakes: PT('Let’s fix the ones you missed.', '一起改正答錯的題目。'), check: PT('Quick check: do you still remember it?', '快速檢查：你還記得嗎？'), review: PT('These questions are due back today. Answer them again so they stick.', '這些題目今天到期。再答一次，記得更牢。') }[step.kind] || PT('Let’s practise this chapter!', '一起練習這一章！');
     // facts as one tidy stat bar: big value, small label underneath
     const stats = step.kind === 'learn' ? [['📖', PT('key ideas, step by step', '一步一步學重點')], [`~${LESSON_MIN}`, PT('minutes', '分鐘')]] : [step.kind === 'practise' || !step.kind ? [MARKS().set, PT('marks', '分')] : [n, PT('questions', '題')], ...(info.setOf ? [[info.setOf.replace(' of ', '/'), (info.setLbl || PT('Set', '第')).toLowerCase()]] : []),
       ...(step.kind === 'practise' ? [[`<span class="un3-lv lv${step.diff ? 3 : lv}">${[1, 2, 3, 4].map((k) => `<i class="${k <= (step.diff ? 3 : lv) ? 'on' : ''}"></i>`).join('')}</span>${step.diff ? '3–4' : lv}`, PT('level', '程度')]] : [])];
@@ -1379,7 +1379,7 @@ async function stepPreview(book, c, step, testId = null) {
         const T = testId ? (local.sched || []).find((x) => x.id === testId) : null, tn = T ? T.name : '';
         return `<div class="un3-strip un4-strip"><span class="un4-l">${pill}</span><span class="un4-r"><span class="un3-st un3-tm" id="unTime">${mi('clock')} ${step.kind === 'learn' ? lessonMins(lessonSteps.length) : `~${mins}`} min</span>${starsOn() ? `<span class="un3-st">${mi('star')} 1</span>` : ''}<button class="un-x" id="unNo" aria-label="${PT('Close', '關閉')}">✕</button></span></div>`; })()}
       <div class="un3-body">
-        <div class="un3-top"><div class="un3-tt">${step.kind === 'learn' ? '' : `<span class="un3-tb" aria-hidden="true">${buddySVG('happy', 42)}</span>`}<div><small class="un3-kind">${K[0]}</small><b id="un-t" data-raw>${esc(name)}</b></div></div>${step.kind === 'learn' || (step.kind === 'practise' && !step.diff) ? '' : `<span class="un3-line">${say}</span>`}</div>
+        <div class="un3-top"><div class="un3-tt"><span class="un3-tb" aria-hidden="true">${buddySVG('happy', 42)}</span><div><small class="un3-kind">${K[0]}</small><b id="un-t" data-raw>${esc(name)}</b></div></div>${step.kind === 'practise' && !step.diff ? '' : `<span class="un3-line">${say}</span>`}</div>
         ${step.kind !== 'review' ? '<div class="un3-path"></div>' : ''}
         ${step.kind === 'learn' ? `<div class="un3-sk ln3-sec"><small>${PT('What we’ll cover', '會學甚麼')}</small><ol class="ln3-cover" id="unCover">${lessonHeads.length ? lessonHeads.map((h) => `<li data-raw><div>${coverHTML(h)}</div></li>`).join('') : `<li class="ln3-wait"><span class="ln3-sk"><i></i><i></i><i></i></span><small>${PT('Buddy is writing the lesson…', 'Buddy 正在寫課堂…')}</small></li>`}</ol></div>
         <!-- 16 Dec 2026 (Alicia): "After this lesson, you can" removed: nobody reads it before Start -->
@@ -7970,7 +7970,11 @@ const PBF_IC = [['rkdlg', 'star'], ['dkmenu', 'star'], ['bkmenu', 'books'], ['pi
 function pbfSubj(dlg) {
   dlg.querySelectorAll('.un3-strip .rc-subj, .un4-strip .rc-subj, .mo-hstrip .rc-subj, .cs3 .rc-subj').forEach((p) => {
     const nm = p.textContent.trim(), name = nm.charAt(0) + nm.slice(1).toLowerCase();
-    const sp = document.createElement('span'); sp.className = 'pbf-subj'; sp.innerHTML = `${subjectArt(nm, 28)}<b data-raw>${esc(name)}</b>`;
+    const sp = document.createElement('span'); sp.className = 'pbf-subj'; sp.innerHTML = `<span class="pbf-sic">${subjectArt(nm, 28)}</span><b data-raw>${esc(name)}</b>`;
+    // 24 Dec 2026 (Philip: "not obvious that this is science"): the strip wears the subject's colour, like the book cards
+    const st = p.closest('.un3-strip, .un4-strip'), m = String(p.style.background || p.style.backgroundColor || '').match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+    if (st && m && !st.classList.contains('lvB')) { const [r, g, bl] = m.slice(1, 4).map((x) => +x / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)), L = 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+      st.classList.add('subjc'); st.style.setProperty('--cc', `rgb(${m[1]},${m[2]},${m[3]})`); st.style.setProperty('--cci', 1.05 / (L + 0.05) >= 3 ? '#FFFFFF' : '#1E2A5E'); }
     p.replaceWith(sp);
   });
 }
