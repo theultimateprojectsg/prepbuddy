@@ -212,14 +212,24 @@ const ICON = {
   clock: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>',
 };
 // A small pop-up asking the student to confirm before leaving a practice. Resolves true to leave.
-function confirmLeave({ title, body, stay, leave, yes = false, extra = '', look = '', head = '' }) { // yes: the action is the good one (no red, it leads)
+function confirmLeave({ title, body, stay, leave, yes = false, extra = '', look = '', head = '', card = null }) { // yes: the action is the good one (no red, it leads)
   return new Promise((resolve) => {
     document.querySelectorAll('.cdlg-wrap').forEach((x) => x.remove());
     const back = document.activeElement;
     const w = document.createElement('div');
     w.className = 'cdlg-wrap';
     // 4 Dec 2026 (Philip): Buddy asks, the safe choice is the big button, leaving is the quiet one underneath
-    w.innerHTML = `<div class="cdlg cfm2${look ? ` ${look}` : ''}${head ? ' cfm3' : ''}" role="alertdialog" aria-modal="true" aria-labelledby="cdlgT" aria-describedby="cdlgB">${head}
+    const zh = LANG === 'zh';
+    if (card) w.innerHTML = `<div class="cdlg upnext un3 un-${card.tone} cfm4" role="alertdialog" aria-modal="true" aria-labelledby="cdlgT" aria-describedby="cdlgB">
+      <div class="un3-strip un4-strip"><span class="un4-l">${card.pill}</span><span class="un4-r"><button class="un-x" data-v="0" aria-label="${zh ? '關閉' : 'Close'}">✕</button></span></div>
+      <div class="un3-body">
+        <div class="un3-top"><div class="un3-tt"><span class="un3-tb" aria-hidden="true">${buddySVG('think', 42)}</span><div><small class="un3-kind">${esc(card.kind)}</small><b data-raw>${esc(card.chap)}</b></div></div><span class="un3-line cfm4-say"><b id="cdlgT">${esc(title)}</b>${body ? `<span id="cdlgB">${esc(body)}</span>` : ''}</span></div>
+        ${card.dots}
+        ${card.left ? `<div class="un3-sk ln3-sec cfm4-keep"><small>${zh ? '如果繼續' : 'If you keep going'}</small>
+          <div class="cfm4-r">${actionTile('target', 40)}<div><b>${zh ? `仲有 ${card.left} 題` : `${card.left} question${card.left === 1 ? '' : 's'} to go`}</b><span>${zh ? `大約 ${card.mins} 分鐘` : `About ${card.mins} minute${card.mins === 1 ? '' : 's'}`}</span></div></div>
+          ${card.star ? `<div class="cfm4-r">${actionTile('stars', 40)}<div><b>${zh ? '完成可得 1 粒星' : 'Finish to earn 1 star'}</b><span>${zh ? '星星可以換獎勵' : 'Stars go to your rewards'}</span></div></div>` : ''}</div>` : ''}
+      </div><div class="un3-foot cfm2-btns"><button class="btn" data-v="0">${esc(stay)}</button><button class="btn ghost cfm4-leave" data-v="1">${esc(leave)}</button></div></div>`;
+    else w.innerHTML = `<div class="cdlg cfm2${look ? ` ${look}` : ''}${head ? ' cfm3' : ''}" role="alertdialog" aria-modal="true" aria-labelledby="cdlgT" aria-describedby="cdlgB">${head}
       <div class="un3-say cfm2-say"><span class="un3-b" aria-hidden="true">${buddySVG(yes ? 'think' : 'sad', 48)}</span><div class="un3-bub"><b id="cdlgT">${esc(title)}</b>${body ? `<span id="cdlgB">${esc(body)}</span>` : ''}</div></div>${extra}
       <div class="cfm2-btns">${yes ? `<button class="btn" data-v="1">${esc(leave)}</button><button class="btn ghost" data-v="0">${esc(stay)}</button>` : `<button class="btn" data-v="0">${esc(stay)}</button><button class="btn cfm2-leave" data-v="1">${esc(leave)}</button>`}</div></div>`;
     const btns = [...w.querySelectorAll('button')];
@@ -234,7 +244,7 @@ function confirmLeave({ title, body, stay, leave, yes = false, extra = '', look 
     w.onclick = (e) => { if (e.target === w) done(false); };
     btns.forEach((b) => (b.onclick = () => done(b.dataset.v === '1')));
     document.body.appendChild(w);
-    btns[0].focus();
+    (w.querySelector('.un3-foot .btn') || btns[0]).focus();
   });
 }
 // What the pop-up says depends on what the student is leaving.
@@ -243,6 +253,13 @@ function leaveHead(zh, kindOverride) { try { if (!S || !S.qs || !S.book) return 
     const sn = subj(b.subject || '').replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths');
     return `<div class="un3-strip un4-strip cfm3-strip"><span class="un4-l">${sn ? `<span class="rc-subj" style="background:${coverColour(b)}">${esc(sn)}</span>` : ''}</span><span class="un4-r">${starsOn() && !kindOverride ? `<span class="un3-st">${mi('star')} 1</span>` : ''}</span></div>
       <div class="cfm3-ch"><small>${kind}</small><b data-raw>${esc(u ? shortTitle(u.title, true) : b.title)}</b></div>`; } catch (e) { return ''; } }
+// 23 Dec 2026 (Philip): the leave pop-up looks like the Start pop-up: subject strip, Buddy card with the chapter,
+// the questions as ✓ ✗ circles once some are answered, and what keeping going is worth.
+function leaveInfo(zh) { try { if (!S || !S.qs || !S.book) return null; const b = S.book, uid = qUnit(S.qs[0].id)[1], u = (b.units || []).find((x) => x.id === uid);
+    const kind = S.check ? (zh ? '快速檢查' : 'Quick check') : ['mistakes', 'retry', 'drill'].includes(S.mode) ? (zh ? '改正錯題' : 'Fixing mistakes') : S.mode === 'spaced' ? (zh ? '溫習' : 'Review') : S.mode === 'test' ? (zh ? '章節測驗' : 'Chapter test') : (zh ? '練習' : 'Practice');
+    const tone = S.check ? 'chk' : ['mistakes', 'retry', 'drill'].includes(S.mode) ? 'fix' : S.mode === 'spaced' ? 'rev' : S.mode === 'test' ? 'test' : 'prac';
+    const sn = subj(b.subject || '').replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths');
+    return { kind, tone, chap: u ? shortTitle(u.title, true) : b.title, pill: sn ? `<span class="rc-subj" style="background:${coverColour(b)}">${esc(sn)}</span>` : '' }; } catch (e) { return null; } }
 function leaveText(kind, viaMenu) {
   const zh = LANG === 'zh';
   if (kind === 'exam') return zh ? { title: '離開呢份試卷？', body: '試卷會停止計時，亦唔會評分。', stay: '繼續作答', leave: '離開' }
@@ -263,10 +280,14 @@ function leaveText(kind, viaMenu) {
   const extra = st ? `<div class="cfm2-set"><div class="cfm2-dots" style="--n:${st.T}">${st.dots}</div>
     <div class="cfm2-stats"><span><b>${st.done}</b>${zh ? '題已答' : ' answered'}</span><span><b>${st.right}</b>${zh ? '題答對' : ' right'}</span><span><b>${st.left}</b>${zh ? '題未做' : ' to go'}</span></div></div>` : '';
   const near = st && st.left > 0 && st.left <= 3;
+  const LI = leaveInfo(zh);
+  const card = LI && st ? { ...LI, dots: st.done ? `<div class="cfm4-q" role="img" aria-label="${zh ? `已答 ${st.done} 題，答對 ${st.right} 題` : `${st.done} answered, ${st.right} right`}">${S.qs.slice(0, st.T).map((q, k) => { const g = S.got[k]; const c = g === undefined || g === null ? (k === S.i ? 'now' : '') : q && g >= marksOf(q) ? 'ok' : g > 0 ? 'half' : 'no';
+      return `<span class="${c}">${c === 'ok' ? '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>' : c === 'no' ? '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg>' : c === 'half' ? '½' : k + 1}</span>`; }).join('<i></i>')}</div>` : '',
+    left: st.left, mins: Math.max(1, Math.round(st.left * 0.75)), star: starsOn() } : null;
   // 15 Dec 2026 (Alicia): the same header as Up next (subject, what this is, which chapter) and what finishing is worth
   const head = leaveHead(zh);
-  return zh ? { title: near ? `只差 ${st.left} 題！` : '離開呢次練習？', body: st && st.done ? '已答嘅題目會儲存，離開後會見到你嘅成績。' : '你仲未答任何題目。', stay: near ? '做埋佢' : '繼續練習', leave: st && st.done ? '停止並看成績' : '離開', extra, head, look: 'cfm2-p' }
-    : { title: near ? `Only ${st.left} to go!` : 'Leave this practice?', body: st && st.done ? 'Your answers are saved. You’ll see your results next.' : 'You haven’t answered any questions yet.', stay: near ? 'Finish the set' : 'Keep practising', leave: st && st.done ? 'Stop and see my results' : 'Leave', extra, head, look: 'cfm2-p' };
+  return zh ? { title: near ? `只差 ${st.left} 題！` : '離開呢次練習？', body: st && st.done ? (LI ? `你已答 ${st.done} 題，答案已儲存。` : '已答嘅題目會儲存，離開後會見到你嘅成績。') : '你仲未答任何題目。', stay: near ? '做埋佢' : '繼續練習', leave: st && st.done ? '停止並看成績' : '離開', extra, head, look: 'cfm2-p', card }
+    : { title: near ? `Only ${st.left} to go!` : 'Leave this practice?', body: st && st.done ? (LI ? `You’ve answered ${st.done}, and they’re saved.` : 'Your answers are saved. You’ll see your results next.') : 'You haven’t answered any questions yet.', stay: near ? 'Finish the set' : 'Keep practising', leave: st && st.done ? 'Stop and see my results' : 'Leave', extra, head, look: 'cfm2-p', card };
 }
 // A written answer that's been marked but not yet counted (the student hadn't pressed Next) is counted now.
 function saveOpenAnswer() {
