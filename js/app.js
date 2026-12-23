@@ -1940,6 +1940,9 @@ async function go(v) {
 /* ---------- home ---------- */
 // Book colours: one per subject (used on the book page and in lists).
 function coverColour(b) { return b.cc || subjectColour(b.subject, b.title); }
+// 23 Dec 2026 (Philip): book headers in full subject colour; the title goes white on dark colours, navy on light ones
+function coverInk(b) { const h = String(coverColour(b)).replace('#', ''); if (!/^[0-9a-f]{6}$/i.test(h)) return '#FFFFFF'; const [r, g, bl] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * bl > 0.42 ? '#1B2559' : '#FFFFFF'; }
+const ccStyle = (b) => `--cc:${coverColour(b)};--cci:${coverInk(b)}`;
 // The child can make a cover their own: a colour and a sticker (set from the book's ⋯ menu)
 // the cover label shows the book's own name: drop a leading subject word ("Math · PrepBuddy practice" → "PrepBuddy practice")
 const coverTitleOf = (b) => { const t = String(b.title || ''), m = t.match(/^\s*(maths?|mathematics|english(?: language)?|science|chinese|中文|數學|英文|常識)\s*[·:|-]\s*(.+)$/i); return m ? m[2] : t; };
@@ -5901,7 +5904,7 @@ async function renderBooks() {
   // colour; the subject leads, the book's own title sits under it in full, one progress line, and the next step in full.
   const sbjN = (b) => (b.subject ? String(subj(b.subject)).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths') : W('My upload', '我上載的'));
   const card2 = (it) => { const { b, sc, t } = it, started = sc || t, nx = (it.nextFull || it.next || '').replace(/ › ?$/, '').replace(/\s*[（(][^)）]*[)）]\s*$/, '').replace(/[,，]\s*(the key ideas|一步一步).*$/i, '');
-    return `<button class="bkc" data-book="${esc(b.id)}" style="--cc:${coverColour(b)}" aria-label="${esc(sbjN(b))}: ${esc(b.title)}">
+    return `<button class="bkc" data-book="${esc(b.id)}" style="${ccStyle(b)}" aria-label="${esc(sbjN(b))}: ${esc(b.title)}">
       <span class="bkc-h"><span class="bkc-ic" aria-hidden="true">${coverIcon(b, 28, null)}</span><span class="bkc-nm"><b data-raw>${esc(sbjN(b))}${b.level ? ` <i>${esc(b.level)}</i>` : ''}</b></span>${b.id === recentId ? `<span class="bkc-tag">${W('Last used', '最近使用')}</span>` : ''}</span><span class="bkc-in">
       <small class="bkc-bt" data-raw>${esc(coverTitle(b))}</small>
       <span class="bkc-pr"><i class="bkc-bar"><b style="width:${started ? Math.max(3, sc) : 0}%;background:${ragColour(sc)}"></b></i><span><b>${started ? `${sc}%` : W('New', '新')}</b> · ${chN(b.units.length)}</span></span>
@@ -8598,7 +8601,7 @@ async function renderBook(bookId) {
   const nxT = hp >= 100 ? PT('You’ve mastered this book! Keep it sharp with a mock exam.', '你已掌握這本書！做模擬考試保持水準。') : hs[0] ? trStep(hs[0].text).replace(/\s*[（(][^)）]*[)）]\s*$/, '').replace(/[,，]\s*(the key ideas|一步一步).*$/i, '') : PT('Start with the first chapter.', '從第一章開始。');
   const goL = /^lesson|^課堂|^上課/i.test(nxT) ? PT('Start the lesson', '開始上課') : /mock|模擬/i.test(nxT) ? PT('Start the mock exam', '開始模擬考試') : /chapter test|章節測驗/i.test(nxT) ? PT('Start the chapter test', '開始章節測驗') : /mistake|錯題/i.test(nxT) ? PT('Fix my mistakes', '改正錯題') : /practi|練習/i.test(nxT) ? PT('Start practising', '開始練習') : PT('Let’s go', '開始');
   const started = answered > 0 || hp > 0 || (local.log || []).some((e) => String(e.q || '').startsWith(`${book.id}:`)); // same rule as the Books cards
-  const head = `<section class="bkh bkh2" style="--cc:${coverColour(book)}">
+  const head = `<section class="bkh bkh2" style="${ccStyle(book)}">
       <div class="bkh-t"><span class="bkh-ic" aria-hidden="true">${coverIcon(book, 28, null)}</span><span class="bkh-nm"><b data-raw>${esc(sbjB)}${book.level ? ` <i>${esc(book.level)}</i>` : ''}</b></span>
         <button class="bkh-deco" id="bkdeco" aria-label="${PT('Decorate the cover', '設計封面')}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.8-1.7H17a4 4 0 0 0 4-4c0-4.6-4-8.2-9-8.2z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="15" cy="7" r="1.2"/></svg><span>${PT('Decorate', '裝飾')}</span></button></div><div class="bkh-in">
       <small class="bkh-bt" data-raw>${esc(coverTitleOf(book))}</small>
@@ -8686,7 +8689,7 @@ async function renderBook(bookId) {
     const w = document.createElement('div'); w.className = 'cdlg-wrap';
     // 17 Dec 2026: the preview is the new Books card (spine, tinted tile, sticker), so they see what they'll get
     // 22 Dec 2026: the preview is the Books card's title strip, in the colour they pick
-    const prev = () => `<span class="dk-prev3" style="--cc:${coverColour(book)}"><span class="bkc-ic">${coverIcon(book, 28, null)}</span><b>${esc(book.subject ? String(subj(book.subject)).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths') : shortTitle(book.title))}${book.level ? ` <i>${esc(book.level)}</i>` : ''}</b></span>`;
+    const prev = () => `<span class="dk-prev3" style="${ccStyle(book)}"><span class="bkc-ic">${coverIcon(book, 28, null)}</span><b>${esc(book.subject ? String(subj(book.subject)).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths') : shortTitle(book.title))}${book.level ? ` <i>${esc(book.level)}</i>` : ''}</b></span>`;
     w.innerHTML = `<div class="cdlg bkmenu dkmenu" role="dialog" aria-modal="true" aria-label="${PT('Decorate my book', '裝飾我的課本')}"><button class="mo-x" id="dkx" aria-label="${PT('Close', '關閉')}">✕</button>
       <div class="dk-top dk-top3"><span id="dkp">${prev()}</span><small class="dk-bt" data-raw>${esc(coverTitleOf(book))}</small></div>
       <small class="bkm-l bkm-l2">${PT('Colour', '顏色')}</small>
@@ -8700,7 +8703,7 @@ async function renderBook(bookId) {
     const deco = async (k, v, sel, btn) => { if (v) book[k] = v; else delete book[k]; await saveBook(book);
       w.querySelectorAll(sel).forEach((x) => x.classList.toggle('on', x === btn)); w.querySelector('#dkp').innerHTML = prev();
       // 22 Dec 2026: the page behind updates too (title strip, its sticker, the dot by the name)
-      document.querySelectorAll('.bkh2').forEach((h) => { h.style.setProperty('--cc', coverColour(book)); const ic = h.querySelector('.bkh-ic'); if (ic) ic.innerHTML = coverIcon(book, 28, null); });
+      document.querySelectorAll('.bkh2').forEach((h) => { h.style.setProperty('--cc', coverColour(book)); h.style.setProperty('--cci', coverInk(book)); const ic = h.querySelector('.bkh-ic'); if (ic) ic.innerHTML = coverIcon(book, 28, null); });
       document.querySelectorAll('.bk-dot').forEach((d) => (d.style.background = coverColour(book)));
       // 23 Dec 2026 (Philip): the chapter numbers and subject pills on the page change straight away too, not after a refresh
       document.querySelectorAll('#app .c-num, #app .rc-subj').forEach((d) => (d.style.background = coverColour(book))); };

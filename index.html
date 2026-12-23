@@ -9023,6 +9023,15 @@ html body.bt2-side .app:has(> main.qpaper)>.qafter,html body.bt2-side .app:has(>
 .cfm4.lvB .lvB-t svg{flex:none;width:40px;height:40px;margin:-6px 0}
 .cfm4.lvB .un3-strip .un-x{background:rgba(255,255,255,.16)!important;color:#fff!important}
 .cfm4.lvB .lvB-art{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:#FFF3E3}
+
+/* 23 Dec 2026 (Philip, "C"): book headers in full subject colour */
+.bkc-h,.bkh2 .bkh-t,.dk-prev3{background:var(--cc)!important;border-bottom:0!important}
+.bkc{border-color:var(--cc)!important}.bkh2{border-color:var(--cc)!important}
+.bkc-h .bkc-nm b,.bkh2 .bkh-nm b,.dk-prev3>b{color:var(--cci,#fff)!important}
+.bkc-h .bkc-nm b i,.bkh2 .bkh-nm b i,.dk-prev3 i{background:color-mix(in srgb, var(--cci,#fff) 22%, transparent)!important;color:var(--cci,#fff)!important}
+.bkc-h .bkc-ic,.bkh2 .bkh-ic,.dk-prev3 .bkc-ic{background:#fff!important}
+/* 23 Dec 2026 (Philip): phones go back with a swipe from the left edge, so the back-only bar at the top of pages goes */
+@media (max-width:1023px){.topbar.pagetop{display:none!important}}
 </style>
 </head>
 <body>
