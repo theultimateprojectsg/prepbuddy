@@ -14890,8 +14890,12 @@ function liftActions() {
       // Buddy folds into one button here, so the result and explanation come first
       const tu = sheet.querySelector('#tutor');
       if (tu && !tu.querySelector('.tmsg')) { tu.style.display = 'none'; const ab = document.createElement('button'); ab.type = 'button'; ab.className = 'fbask'; ab.innerHTML = `${buddySVG('happy', 24)}<span>${good ? PT('Ask Buddy about this question', '問 Buddy 關於這題') : PT('Still don’t get it? Ask Buddy', '還是不明白？問 Buddy')}</span>`; ab.onclick = () => buddyTalk(S.qs[S.i]); tu.before(ab); missNote(ab); } // 15 Dec 2026: Buddy comes out full screen
-      // 23 Dec 2026 (Philip: "people may not know it's there"): Buddy also peeks out beside Next question, always on screen
-      { const bar = $app.querySelector('.qnext-fixed'), ab2 = sheet.querySelector('.fbask'); if (bar && ab2 && !bar.querySelector('.qask')) { const qa = document.createElement('button'); qa.type = 'button'; qa.className = `qask${good ? '' : ' wig'}`; qa.innerHTML = `<span class="qask-b" aria-hidden="true">${buddySVG(good ? 'happy' : 'smile', 54)}</span><span>${PT('Ask me!', '問我！')}</span>`; qa.setAttribute('aria-label', PT('Ask Buddy about this question', '問 Buddy 關於這題')); qa.onclick = () => ab2.click(); bar.prepend(qa); } }
+      // 23 Dec 2026 (Philip: "people may not know it's there"): the app's round Buddy button floats above Next question;
+      // after a wrong answer a speech bubble pops out for a few seconds ("Stuck? Ask me!")
+      { const ab2 = sheet.querySelector('.fbask'); if (ab2 && !$app.querySelector('.qfab')) { const qa = document.createElement('div'); qa.className = 'qfab';
+        qa.innerHTML = `${good ? '' : `<button type="button" class="qfab-p">${PT('Stuck? Ask me!', '不明白？問我！')}<small>${PT('I’ll show you why', '我教你為甚麼')}</small></button>`}<button type="button" class="qfab-c${good ? '' : ' wig'}" aria-label="${PT('Ask Buddy about this question', '問 Buddy 關於這題')}">${buddySVG('happy', 46)}</button>`;
+        qa.querySelectorAll('button').forEach((b) => (b.onclick = () => ab2.click())); $app.appendChild(qa);
+        const p2 = qa.querySelector('.qfab-p'); if (p2) setTimeout(() => p2.classList.add('out'), 4500); } }
       const grip = document.createElement('button'); grip.type = 'button'; grip.className = 'fbgrip'; grip.textContent = PT('Hide', '收起');
       // 5 Dec 2026 (Philip): lowering the panel used to leave the page parked on the empty room kept for it;
       // now that room shrinks and the page slides back up to the question
