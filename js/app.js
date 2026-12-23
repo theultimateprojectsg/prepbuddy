@@ -1345,6 +1345,15 @@ function fitUpNext(box) {
     const onR = () => { if (!box.isConnected) { window.removeEventListener('resize', onR); mo.disconnect(); return; } fit(); }; window.addEventListener('resize', onR);
     setTimeout(() => mo.disconnect(), 60000); } catch (e) {}
 }
+// 24 Dec 2026 (Philip: "the example is another wall of text"): "Question: … Prediction: … Test: …" becomes labelled rows,
+// one part per row, so a child reads it a step at a time
+function exHTML(raw) {
+  const s = String(raw || '').trim();
+  const parts = s.split(/\n+|(?<=[.?!])\s+(?=[A-Z][A-Za-z ]{1,16}:\s)/).map((x) => x.trim()).filter(Boolean);
+  const lab = (x) => x.match(/^\**([A-Z\u3400-\u9fff][A-Za-z\u3400-\u9fff ]{0,16})\**\s*[:：]\**\s*(.+)$/s);
+  if (parts.length < 2 || parts.filter(lab).length < 2) return tutorMd(s);
+  return `<div class="exrows">${parts.map((x) => { const m = lab(x); return m ? `<div class="exr"><span class="exl">${esc(m[1])}</span><div class="ext">${tutorMd(m[2])}</div></div>` : `<div class="exr"><div class="ext">${tutorMd(x)}</div></div>`; }).join('')}</div>`;
+}
 async function stepPreview(book, c, step, testId = null) {
   const known = step.kind === 'review' ? { topic: '', skills: [] } : await chapterSkills(book, c.unit);
   const lessonSteps = step.kind === 'learn' ? (((l0) => (l0 && l0.v >= 6 ? l0.steps || [] : []))(await store.get(`lesson:${book.id}:${c.unit.id}`, null).catch(() => null))).filter((x) => x && x.heading) : [];
@@ -1415,7 +1424,7 @@ async function stepPreview(book, c, step, testId = null) {
 // no mistake book, no % (record() and the session log skip lessons). A step without a check is read with the next one.
 function lessonLeadHTML(st) {
   return `<section class="ln2-card ln2-step lnlead"><div class="ln2-in"><h2>${esc(st.heading)}</h2>${(st.examples || []).length ? `<span class="kqs">${st.examples.map((y) => `<mark class="kq">${esc(y)}</mark>`).join('')}</span>` : ''}
-    <div class="ln2-x">${tutorMd(st.explain)}</div>${st.example ? `<div class="ln2-ex"><small>💡 ${PT('Example', '例子')}</small><div data-keep>${tutorMd(st.example)}</div></div>` : ''}</div></section>`;
+    <div class="ln2-x">${tutorMd(st.explain)}</div>${st.example ? `<div class="ln2-ex"><small>💡 ${PT('Example', '例子')}</small><div data-keep>${exHTML(st.example)}</div></div>` : ''}</div></section>`;
 }
 // 18 Dec 2026 (Philip: every question a child sees is approved): each lesson step's quick check is swapped for the
 // approved multiple-choice question from the chapter's bank that best matches the step (easiest first); no match, no check
@@ -3747,7 +3756,7 @@ async function renderLearn(bookId, unitId, done) {
       body = `<section class="ln2-card ln2-step"><div class="ln2-in">
         <h2>${esc(st.heading)}</h2>${(st.examples || []).length ? `<span class="kqs">${st.examples.map((y) => `<mark class="kq">${esc(y)}</mark>`).join('')}</span>` : ''}
         <div class="ln2-x">${tutorMd(st.explain)}</div>
-        ${st.example ? `<div class="ln2-ex"><small>💡 ${T('Example', '例子')}</small><div data-keep>${tutorMd(st.example)}</div></div>` : ''}</div></section>
+        ${st.example ? `<div class="ln2-ex"><small>💡 ${T('Example', '例子')}</small><div data-keep>${exHTML(st.example)}</div></div>` : ''}</div></section>
         ${c ? `<section class="ln2-card ln2-chk"><div class="ln2-in"><small class="ln2-lab">${T('Quick check', '小測')}</small><div class="ln2-q">${tutorMd(c.question)}</div>
           <div class="ln2-opts">${c.options.map((o, i) => `<button class="opt ${p !== undefined ? (i === c.answer ? 'right' : i === p ? 'wrong' : '') : ''}" data-opt="${i}" ${p !== undefined ? 'disabled' : ''}><span class="dot">${p !== undefined && i === c.answer ? ICON.check : 'ABCD'[i]}</span><span>${tutorMd(o).replace(/^<p>|<\/p>$/g, '')}</span></button>`).join('')}</div>
           ${p !== undefined ? `<div class="ln-why ln2-why ${p === c.answer ? 'ok' : 'no'}"><b>${p === c.answer ? T('Yes! ', '答對了！') : T('Not quite. ', '差一點。')}</b><span data-keep>${esc(c.why)}</span></div>`
