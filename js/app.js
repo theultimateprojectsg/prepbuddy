@@ -15104,7 +15104,7 @@ function buddyTalk(q, opts = {}) {
     const m = document.createElement('div');
     m.className = `bt3-m${o.busy || o.tmp ? ' bt3-tmp' : ''}`;
     m.innerHTML = `<div class="bt2-bud ${o.mood || 'happy'}${o.speak && readAloudOn() && !o.busy ? ' talk' : ''}">${buddySVG(o.mood || 'happy', 40)}</div>
-      <div class="bt2-say ${o.busy ? 'busy' : ''}">${o.busy ? `<span class="dots"><i></i><i></i><i></i></span>` : ''}${o.label ? `<small class="bt2-hd">${o.label}</small>` : ''}${o.emo ? `<div class="bt2-emo" aria-hidden="true">${esc(o.emo).split(' ').map((e, i) => `<span style="animation-delay:${i * 0.15}s">${e}</span>`).join('')}</div>` : ''}<div>${o.html}</div></div>`;
+      <div class="bt2-say ${o.busy ? 'busy' : ''}">${o.busy ? `<span class="dots"><i></i><i></i><i></i></span>` : ''}${o.label ? `<small class="bt2-hd">${o.label}</small>` : ''}<div>${o.html}</div></div>`; // 23 Dec 2026: no emoji pictures (they showed as stray little icons)
     if (!o.busy && !o.tmp) log.querySelectorAll('.bt3-m').forEach((x) => x.classList.add('old'));
     log.appendChild(m);
     { const bd = m.querySelector('.bt2-bud.talk'); if (bd) { clearTimeout(w._talk); w._talk = setTimeout(() => bd.classList.remove('talk'), Math.min(9000, 900 + plain(o.speak).split(/\s+/).length * 330)); } }
@@ -15130,13 +15130,13 @@ function buddyTalk(q, opts = {}) {
       btns: [{ html: PT('A word I don’t know', '有字不明白'), run: () => ask(ASK.words, 'words') }, { html: PT('How do I start?', '怎樣開始？'), run: () => ask(ASK.start, 'start') }, { html: PT('Give me a hint', '給我提示'), run: () => ask(ASK.hint, 'hint') }, { html: PT('I get it, let me try', '明白了，我試試'), cls: 'ghost', run: close }] });
     if (g.kind === 'try') return draw({ mood: 'happy', label: PT('Think about it', '想一想'), html: tutorMd(g.text), speak: g.text, dots, btns: [{ html: PT('Let me try', '我試試'), run: close }, { html: PT('Still stuck', '還是不會'), cls: 'ghost', run: () => ask(ASK.hint, 'hint') }] });
     draw({ mood: g.mood || 'happy', emo: g.emo, label: g.label || '', html: tutorMd(g.text), speak: g.text, dots,
-      btns: last ? [{ html: PT('I get it now', '我明白了'), run: finish }, { html: PT('Still confused', '還是不明白'), cls: 'ghost', run: () => ask(ASK.more, 'more') }]
-        : [{ html: PT('Go on →', '繼續 →'), run: () => { si++; showSeg(); } }, { html: PT('Still confused', '還是不明白'), cls: 'ghost', run: () => ask(ASK.more, 'more') }] }); };
+      btns: last ? [{ html: PT('I understand now', '我明白了'), run: finish }, { html: PT('Still confused', '還是不明白'), cls: 'ghost', run: () => ask(ASK.more, 'more') }]
+        : [{ html: PT('Got it, next step →', '明白，下一步 →'), run: () => { si++; showSeg(); } }, { html: PT('Still confused', '還是不明白'), cls: 'ghost', run: () => ask(ASK.more, 'more') }] }); };
   const toSegs = (reply, chip) => { const o = parseTurn(reply);
     if (o && before && chip === 'mean') return [{ kind: 'tricky', text: o.KEY, emo: o.EMOJI }]; // 16 Dec 2026: say what it's asking, then ask which bit is tricky
     if (!o) { const parts = String(reply || '').split(/\n{2,}|(?<=[.!?。！？])\s+(?=[A-Z一-龥])/).map((x) => x.trim()).filter(Boolean), out = [];
       for (let i = 0; i < parts.length; i += 2) out.push({ kind: 'say', text: parts.slice(i, i + 2).join(' ') }); return out.length ? out : [{ kind: 'say', text: reply }]; }
-    return [{ kind: 'say', text: o.KEY, emo: o.PICTURE ? '' : o.EMOJI, label: before ? PT('What it’s asking', '題目問甚麼') : PT('What it means', '意思是') }, ...(o.PICTURE ? [{ kind: 'say', text: o.PICTURE, emo: o.EMOJI, label: PT('Picture it', '想像一下') }] : []), ...(o.STEPS ? [{ kind: 'say', text: o.STEPS, label: PT('Step by step', '一步一步') }] : []),
+    return [{ kind: 'say', text: o.KEY, emo: o.PICTURE ? '' : o.EMOJI, label: chip === 'more' ? PT('Another way to see it', '換個方法看') : chip === 'hint' ? PT('A hint', '提示') : chip === 'words' ? PT('Key words', '關鍵字') : chip === 'start' ? PT('How to start', '怎樣開始') : before ? PT('What it’s asking', '題目問甚麼') : PT('What it means', '意思是') }, ...(o.PICTURE ? [{ kind: 'say', text: o.PICTURE, emo: o.EMOJI, label: PT('Picture it', '想像一下') }] : []), ...(o.STEPS ? [{ kind: 'say', text: o.STEPS, label: PT('Step by step', '一步一步') }] : []),
       ...(o.WHY ? [{ kind: 'say', text: o.WHY, mood: 'smile', label: PT('Where it went wrong', '哪裏出錯') }] : []),
       ...(o.CHECK && o.RIGHT && o.WRONG ? [{ kind: 'check', q: o.CHECK, right: o.RIGHT, wrong: o.WRONG }] : o.CHECK ? [{ kind: 'try', text: o.CHECK }] : []), ...(o.TRY ? [{ kind: 'try', text: o.TRY }] : [])]; };
   const ask = async (text, chip) => { text = String(text || '').trim(); if (!text || c.busy) return;
