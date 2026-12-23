@@ -8937,6 +8937,27 @@ html body.bt2-side .app:has(> main.qpaper)>.qafter,html body.bt2-side .app:has(>
   html body.bt2-side .app{margin-left:16px!important;margin-right:calc(min(400px,48vw) + 16px)!important;max-width:none!important}
   body.bt2-side .qnext-fixed{right:calc(min(400px,48vw) + 8px)!important}
 }
+
+/* 23 Dec 2026 (Philip, Duolingo-style): Buddy reacts in the answer panel; streak celebration; halfway pill; two-miss note */
+.fbicon.fbbud{background:none!important;box-shadow:none!important;border:0!important;width:46px!important;height:46px!important;display:grid;place-items:center;font-size:0}
+.fbicon.fbbud svg{display:block}
+.fbicon.fbbud.yes svg{animation:bt2hop .6s ease-out 1}
+.fbicon.fbbud.no svg{animation:bt2tilt 1.6s ease-in-out 1}
+.stk-splash{position:fixed;inset:0;z-index:10060;background:radial-gradient(circle at 50% 42%,#FFE9A8 0,rgba(255,248,232,.97) 62%);display:grid;place-items:center;animation:bt2in .2s ease-out;cursor:pointer}
+.stk-splash.out{opacity:0;transition:opacity .25s}
+.stk-in{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:24px}
+.stk-in svg{animation:bt2pop .5s cubic-bezier(.2,1.4,.4,1)}
+.stk-in b{font:900 42px/1.1 var(--ui);color:#E8590C;letter-spacing:-.5px}
+.stk-in span{font:700 17px/1.4 var(--ui);color:#26357A}
+.stk-dots{display:flex;gap:7px;margin-top:4px}.stk-dots i{width:18px;height:18px;border-radius:50%;background:#F76707;box-shadow:0 0 0 3px #FFE3BF;animation:bt2pop .4s backwards}
+.stk-dots i:nth-child(2){animation-delay:.08s}.stk-dots i:nth-child(3){animation-delay:.16s}.stk-dots i:nth-child(4){animation-delay:.24s}.stk-dots i:nth-child(5){animation-delay:.32s}
+.stk-in small{margin-top:14px;color:#8C93B0;font:700 13px var(--ui)}
+.half-pill{position:fixed;left:0;right:0;top:max(10px,env(safe-area-inset-top));z-index:10055;display:flex;justify-content:center;pointer-events:none;animation:bt2in .25s ease-out}
+.half-pill.out{opacity:0;transition:opacity .3s}
+.half-pill span{display:flex;align-items:center;gap:6px;background:#26357A;color:#fff;border-radius:99px;padding:5px 14px 5px 5px;font:800 14px var(--ui);box-shadow:0 6px 18px rgba(20,28,60,.25)}
+.miss-note{display:flex;gap:10px;align-items:center;margin:4px 0 8px;padding:10px 12px;border-radius:14px;background:#FFF6DD;border:1.5px solid #F4DA8E;font:600 14.5px/1.35 var(--ui);color:#5A4300}
+.miss-note b{display:block;color:#8A5A00;font-weight:800}.miss-note .atile{flex:none}
+@media (prefers-reduced-motion:reduce){.stk-in svg,.stk-dots i,.fbicon.fbbud svg{animation:none!important}}
 </style>
 </head>
 <body>

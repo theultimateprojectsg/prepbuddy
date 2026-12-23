@@ -12451,10 +12451,31 @@ function inSetCheer(q, got) {
   const n = S.combo, tgt = S.target || (S.qs || []).length, at = (S.answered = (S.answered || 0) + 1);
   let msg = '';
   if (right && (n === 3 || n === 5 || n === 10 || (n > 10 && n % 5 === 0))) msg = n === 3 ? [Z('3 in a row! 🔥', '連續答對 3 題！🔥'), Z('Nice streak. Keep it going.', '保持下去！')] : n === 5 ? [Z('5 in a row! 🔥', '連續 5 題！🔥'), Z('You’re on fire!', '你太勁了！')] : [Z(`${n} in a row! 🚀`, `連續 ${n} 題！🚀`), Z('Unstoppable!', '無人能擋！')];
-  else if (!right && S.missRun === 2 && !S.cheered.miss) { S.cheered.miss = 1; msg = [Z('Hang in there! 💪', '堅持下去！💪'), Z('Tricky ones are how you learn. Buddy can give you a hint.', '難題正是學習的機會。Buddy 可以給你提示。')]; }
+  else if (!right && S.missRun === 2 && !S.cheered.miss) { S.cheered.miss = 1; S.missNoteAt = S.i; } // 23 Dec 2026: a note inside the answer panel, not a pop-up over it
   else if (tgt >= 6 && at === Math.ceil(tgt / 2) && !S.cheered.half) { S.cheered.half = 1; msg = [Z('Halfway there! 🎯', '已經一半了！🎯'), Z('Keep going, you’re doing well.', '繼續加油！')]; }
   sfx(right ? (msg && n >= 3 ? 'combo' : 'right') : 'wrong');
-  if (msg) cheerBubble(msg, right && n >= 3);
+  // 23 Dec 2026 (Philip: "where is even Buddy? how does Duolingo do it"): a run of right answers gets a short celebration screen
+  // with fiery Buddy; halfway is a small pill at the top that fades by itself
+  if (msg && right && n >= 3) streakSplash(n);
+  else if (msg) halfPill(msg[0].replace(/\s*\p{Extended_Pictographic}\uFE0F?/gu, ''));
+}
+function streakSplash(n) {
+  document.querySelectorAll('.stk-splash').forEach((x) => x.remove());
+  const Z = PT, tier = n >= 10 ? 4 : n >= 5 ? 3 : 2;
+  const d = document.createElement('div'); d.className = 'stk-splash'; d.setAttribute('role', 'status');
+  d.innerHTML = `<div class="stk-in">${buddyFire(tier, 150)}<b>${Z(`${n} in a row!`, `連續 ${n} 題！`)}</b><span>${n >= 10 ? Z('Amazing! You’re on a roll.', '太厲害了！') : n >= 5 ? Z('Unstoppable! Buddy’s got his shades on.', '勢不可擋！Buddy 戴上墨鏡了。') : Z('You’re on fire. Keep it going!', '好勁！繼續加油！')}</span><div class="stk-dots">${Array.from({ length: Math.min(n, 10) }, () => '<i></i>').join('')}</div><small>${Z('Tap to carry on', '按一下繼續')}</small></div>`;
+  const off = () => { d.classList.add('out'); setTimeout(() => d.remove(), 250); };
+  d.onclick = off; document.body.appendChild(d); setTimeout(() => { if (d.isConnected) off(); }, 1800);
+}
+function halfPill(text) {
+  document.querySelectorAll('.half-pill').forEach((x) => x.remove());
+  const d = document.createElement('div'); d.className = 'half-pill'; d.setAttribute('role', 'status');
+  d.innerHTML = `<span>${buddySVG('happy', 24)}${esc(text)}</span>`; document.body.appendChild(d);
+  setTimeout(() => { d.classList.add('out'); setTimeout(() => d.remove(), 300); }, 2200);
+}
+function missNote(ab) {
+  if (!S || S.missNoteAt !== S.i || !ab || ab.previousElementSibling?.classList.contains('miss-note')) return;
+  ab.insertAdjacentHTML('beforebegin', `<div class="miss-note">${actionTile('help', 34)}<span><b>${PT('Two tricky ones in a row.', '連續兩題都難。')}</b>${PT('That’s how you learn. Want me to show you?', '這正是學習的機會。想我教你嗎？')}</span></div>`);
 }
 function cheerBubble(text, hot, ms) {
   document.querySelectorAll('.cheer-bub').forEach((x) => x.remove());
@@ -14838,7 +14859,7 @@ function liftActions() {
       const vd = sheet.querySelector('.verdict'), good = vd.classList.contains('ok');
       sheet.classList.add(good ? 'good' : 'bad'); document.body.classList.toggle('fb-good', good); document.body.classList.toggle('fb-bad', !good);
       const head = document.createElement('div'); head.className = 'fbhead';
-      head.innerHTML = `<span class="fbicon" aria-hidden="true">${good ? '✓' : '💡'}</span>`; vd.before(head); head.appendChild(vd);
+      head.innerHTML = `<span class="fbicon fbbud ${good ? 'yes' : 'no'}" aria-hidden="true">${buddySVG(good ? 'done' : 'smile', 46)}</span>`; vd.before(head); head.appendChild(vd); // 23 Dec 2026 (Philip): Buddy reacts to every answer
       fbFlag(sheet, head);
       // 3 Dec 2026 (Philip): the panel covers the question, so it repeats it in short (and what was picked), tap to see it all
       { const card = main.querySelector('.qcard');
@@ -14856,7 +14877,7 @@ function liftActions() {
       const ex = sheet.querySelector('.expl-box'); if (ex && !ex.querySelector('.expl-h')) ex.insertAdjacentHTML('afterbegin', `<b class="fblab">${good ? PT('How it’s done', '點樣計') : PT('How to get it', '點樣計')}</b>`);
       // Buddy folds into one button here, so the result and explanation come first
       const tu = sheet.querySelector('#tutor');
-      if (tu && !tu.querySelector('.tmsg')) { tu.style.display = 'none'; const ab = document.createElement('button'); ab.type = 'button'; ab.className = 'fbask'; ab.innerHTML = `${buddySVG('happy', 24)}<span>${good ? PT('Ask Buddy about this question', '問 Buddy 關於這題') : PT('Still don’t get it? Ask Buddy', '還是不明白？問 Buddy')}</span>`; ab.onclick = () => buddyTalk(S.qs[S.i]); tu.before(ab); } // 15 Dec 2026: Buddy comes out full screen
+      if (tu && !tu.querySelector('.tmsg')) { tu.style.display = 'none'; const ab = document.createElement('button'); ab.type = 'button'; ab.className = 'fbask'; ab.innerHTML = `${buddySVG('happy', 24)}<span>${good ? PT('Ask Buddy about this question', '問 Buddy 關於這題') : PT('Still don’t get it? Ask Buddy', '還是不明白？問 Buddy')}</span>`; ab.onclick = () => buddyTalk(S.qs[S.i]); tu.before(ab); missNote(ab); } // 15 Dec 2026: Buddy comes out full screen
       const grip = document.createElement('button'); grip.type = 'button'; grip.className = 'fbgrip'; grip.textContent = PT('Hide', '收起');
       // 5 Dec 2026 (Philip): lowering the panel used to leave the page parked on the empty room kept for it;
       // now that room shrinks and the page slides back up to the question
@@ -14905,12 +14926,12 @@ function liftActions() {
     if (vd && !sheet.querySelector('.fbhead')) {
       const good = vd.classList.contains('ok'); sheet.classList.add('fbsheet', 'fbside', good ? 'good' : 'bad');
       const head = document.createElement('div'); head.className = 'fbhead';
-      head.innerHTML = `<span class="fbicon" aria-hidden="true">${good ? '✓' : '💡'}</span>`; vd.before(head); head.appendChild(vd);
+      head.innerHTML = `<span class="fbicon fbbud ${good ? 'yes' : 'no'}" aria-hidden="true">${buddySVG(good ? 'done' : 'smile', 46)}</span>`; vd.before(head); head.appendChild(vd); // 23 Dec 2026 (Philip): Buddy reacts to every answer
       fbFlag(sheet, head);
       const ex = sheet.querySelector('.expl-box'); if (ex && !ex.querySelector('.expl-h, .fblab')) ex.insertAdjacentHTML('afterbegin', `<b class="fblab">${good ? PT('How it’s done', '點樣計') : PT('How to get it', '點樣計')}</b>`);
       // 23 Dec 2026 (Philip): laptops fold Buddy into the same button as phones; it opens beside the question
       const tu = sheet.querySelector('#tutor');
-      if (tu && !tu.querySelector('.tmsg')) { tu.style.display = 'none'; const ab = document.createElement('button'); ab.type = 'button'; ab.className = 'fbask'; ab.innerHTML = `${buddySVG('happy', 24)}<span>${good ? PT('Ask Buddy about this question', '問 Buddy 關於這題') : PT('Still don’t get it? Ask Buddy', '還是不明白？問 Buddy')}</span>`; ab.onclick = () => buddyTalk(S.qs[S.i]); tu.before(ab); }
+      if (tu && !tu.querySelector('.tmsg')) { tu.style.display = 'none'; const ab = document.createElement('button'); ab.type = 'button'; ab.className = 'fbask'; ab.innerHTML = `${buddySVG('happy', 24)}<span>${good ? PT('Ask Buddy about this question', '問 Buddy 關於這題') : PT('Still don’t get it? Ask Buddy', '還是不明白？問 Buddy')}</span>`; ab.onclick = () => buddyTalk(S.qs[S.i]); tu.before(ab); missNote(ab); }
       else if (tu) sheet.classList.add('fbchat');
     } }
   const next = sheet.querySelector(':scope > #next'), rb = sheet.querySelector('#rbox');
