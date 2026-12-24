@@ -1925,7 +1925,8 @@ async function go(v) {
   if (v.name === 'about') return renderAbout();
   if (v.name === 'privacy') return renderPrivacy();
   if (v.name === 'settings') return renderSettings(v.sec);
-  if (v.name === 'progress') return renderProgress();
+  // 24 Dec 2026: a Progress failure (an odd book, old saved data) shows a message, never a blank page
+  if (v.name === 'progress') return renderProgress().catch((e) => { console.error('progress', e); try { $app.innerHTML = `<div class="card" style="margin:16px;padding:18px"><b>${LANG === 'zh' ? '進度頁暫時未能顯示' : 'Progress couldn’t load'}</b><p class="muted" style="margin:8px 0 0">${LANG === 'zh' ? '其他頁面仍可使用。' : 'Everything else still works. Please tell us.'}</p>${DEV ? `<pre style="white-space:pre-wrap;font-size:12px">${esc(String(e && (e.stack || e.message) || e)).slice(0, 800)}</pre>` : ''}</div>`; } catch (e2) {} });
   if (v.name === 'stars') return renderStars();
   if (v.name === 'goals') return renderGoals();
   if (v.name === 'homework') return renderHomework(v.id);
@@ -11681,7 +11682,7 @@ async function renderProgress(PO = {}) {
       const sjR = (chs) => (chs.length ? Math.round(100 * chs.reduce((a, c) => a + Math.min(70, c.pct || 0) / 70, 0) / chs.length) : 0);
       const SJH = (() => { const H = (local.sjHist || []).filter((x) => x.d >= t0 - 60 * DAY), now = Object.fromEntries(SJ.map((x) => [x.b.id, sjR(x.chs)])); const td = H.find((x) => x.d === t0); if (td) td.s = now; else H.push({ d: t0, s: now }); local.sjHist = H; saveLocal(); return H.filter((x) => x.d <= t0 - 6 * DAY).sort((a, b) => b.d - a.d)[0] || null; })();
       const mbCol = (p) => (p >= 70 ? '#2EAD6B' : p >= 40 ? '#F0A23B' : '#E5484D');
-      const gSubj = SJ.length ? pmod('📊', PT('Your subjects', '你的科目'), `${SJ.map(({ b, chs, st, tr, work, next, sec }) => { const rd = RD && RD.S2.find((x) => x.b.id === b.id), lab = rd ? [rd.k === 'r' ? 'u' : rd.k, RDK[rd.k]] : SEC ? sec : tr, fresh0 = !st.some(Boolean), go2 = work || next || (fresh0 ? chs[0] : null);
+      const gSubj = SJ.some((x) => x.chs.length) ? pmod('📊', PT('Your subjects', '你的科目'), `${SJ.filter((x) => x.chs.length).map(({ b, chs, st, tr, work, next, sec }) => { const rd = RD && RD.S2.find((x) => x.b.id === b.id), lab = rd ? [rd.k === 'r' ? 'u' : rd.k, RDK[rd.k]] : SEC ? sec : tr, fresh0 = !st.some(Boolean), go2 = work || next || (fresh0 ? chs[0] : null);
         const r = sjR(chs), r0 = SJH && SJH.s[b.id] != null ? SJH.s[b.id] : null, dw = r0 == null ? null : r - r0;
         const near = chs.filter((c, i) => (c.pct || 0) < 70 && st[i]).sort((x, y) => (y.pct || 0) - (x.pct || 0));
         // 24 Dec 2026 (Philip chose the chapter map): every chapter as a numbered square coloured by its score, in book
