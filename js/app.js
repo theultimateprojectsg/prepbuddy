@@ -11683,16 +11683,22 @@ async function renderProgress(PO = {}) {
       const mbCol = (p) => (p >= 70 ? '#2EAD6B' : p >= 40 ? '#F0A23B' : '#E5484D');
       const gSubj = SJ.length ? pmod('📊', PT('Your subjects', '你的科目'), `${SJ.map(({ b, chs, st, tr, work, next, sec }) => { const rd = RD && RD.S2.find((x) => x.b.id === b.id), lab = rd ? [rd.k === 'r' ? 'u' : rd.k, RDK[rd.k]] : SEC ? sec : tr, fresh0 = !st.some(Boolean), go2 = work || next || (fresh0 ? chs[0] : null);
         const r = sjR(chs), r0 = SJH && SJH.s[b.id] != null ? SJH.s[b.id] : null, dw = r0 == null ? null : r - r0;
-        const open = chs.filter((c) => (c.pct || 0) < 70 && st[chs.indexOf(c)]), near = [...open].sort((x, y) => (y.pct || 0) - (x.pct || 0)), weak = [...open].sort((x, y) => (x.pct || 0) - (y.pct || 0))[0];
-        const pick = [...near.slice(0, weak && near.length > 2 ? 2 : 3)]; if (weak && !pick.includes(weak)) pick.push(weak);
-        const rows = pick.map((c) => { const p = Math.round(c.pct || 0), tag = c === near[0] && p >= 40 ? ['g', PT('closest to Strong', '最接近穩固')] : c === weak && pick.length > 1 ? ['o', PT('weakest', '最弱')] : null;
-          return `<button class="sjc-r" data-pmch="${esc(b.id)}|${esc(c.unit.id)}"><span class="sjc-n"><b data-raw>${esc(shortCh(c.unit))}</b>${tag ? `<span class="sjc-tg ${tag[0]}">${tag[1]}</span>` : ''}</span><em>${p}%</em><span class="sjc-mb"><i style="width:${p}%;background:${mbCol(p)}"></i></span></button>`; }).join('');
+        const near = chs.filter((c, i) => (c.pct || 0) < 70 && st[i]).sort((x, y) => (y.pct || 0) - (x.pct || 0));
+        // 24 Dec 2026 (Philip chose the chapter map): every chapter as a numbered square coloured by its score, in book
+        // order; strongest and weakest called out; tapping a square (or a tile) opens that chapter's line underneath
+        const started = chs.map((c, i) => [c, i]).filter(([, i]) => st[i]), best = [...started].sort((x, y) => (y[0].pct || 0) - (x[0].pct || 0))[0], worst = [...started].sort((x, y) => (x[0].pct || 0) - (y[0].pct || 0))[0];
+        const sqCol = (c, i) => (!st[i] ? 'ns' : (c.pct || 0) >= 70 ? 'g' : (c.pct || 0) >= 40 ? 'o' : 'r');
+        const stLab = (c, i) => (!st[i] ? PT('Not started', '未開始') : (c.pct || 0) >= 70 ? PT('Strong', '穩固') : (c.pct || 0) >= 40 ? PT('Getting there', '進步中') : PT('Needs work', '要加強'));
+        const map = `<div class="sjm-g">${chs.map((c, i) => `<button class="sjm-q ${sqCol(c, i)}${best && best[1] === i ? ' hi' : ''}${worst && worst[1] === i && worst !== best ? ' lo' : ''}" data-sjm="${i}" aria-label="${esc(shortCh(c.unit))}: ${st[i] ? `${Math.round(c.pct || 0)}%` : PT('not started', '未開始')}">${i + 1}</button>`).join('')}</div>
+          <div class="sjm-k"><span><i class="g"></i>${PT('Strong 70%+', '穩固 70%+')}</span><span><i class="o"></i>40–69%</span><span><i class="r"></i>${PT('under 40%', '40% 以下')}</span><span><i class="ns"></i>${PT('not started', '未開始')}</span></div>
+          ${best ? `<div class="sjm-t">${[[best, 'g', PT('Strongest', '最強')], ...(worst && worst !== best ? [[worst, 'r', PT('Weakest', '最弱')]] : [])].map(([[c, i], k, l]) => `<button class="sjm-tl ${k}" data-sjm="${i}"><span class="sjm-l">${l}</span><b data-raw>${esc(shortCh(c.unit))}</b><em>${Math.round(c.pct || 0)}%</em></button>`).join('')}</div>` : ''}
+          ${chs.map((c, i) => `<div class="sjm-d" data-sjd="${i}" hidden><span class="sjm-dn"><span class="sjm-l">${PT(`Chapter ${i + 1}`, `第 ${i + 1} 章`)} · ${stLab(c, i)}</span><b data-raw>${esc(shortCh(c.unit))}</b></span><em class="${sqCol(c, i)}">${st[i] ? `${Math.round(c.pct || 0)}%` : '–'}</em><button class="sjc-go" data-pmch="${esc(b.id)}|${esc(c.unit.id)}">${st[i] ? PT('Open this chapter', '打開這一章') : PT('Start this chapter', '開始這一章')}<span aria-hidden="true">›</span></button></div>`).join('')}`;
         const nStrong = st.filter((x) => x === 's3' || x === 's4').length;
         return `<div class="pmx-sub pmx-sub2" style="${ccStyle(b)}"><span class="pmx-sh"><span class="pmx-sic" aria-hidden="true">${subjectArt(b.subject, 32)}</span><b data-raw>${esc(sjName(b))}</b>${fresh0 && !SJ.some((x) => x.st.some(Boolean)) ? '' : `<em class="pmx-t-${lab[0]}">${lab[1]}</em>`}</span>
           <span class="sjc-pr"><b>${r}%</b><span>${RD ? PT('exam ready', '應試準備度') : PT('ready', '準備度')}</span></span>${dw ? `<span class="sjc-dw ${dw > 0 ? 'up' : 'dn'}">${dw > 0 ? `+${dw}` : dw}% ${PT('this week', '本星期')}</span>` : ''}
           <span class="sjc-bar"><i style="width:${r}%"></i></span>
-          ${fresh0 ? `<span class="sjc-new">${PT(`${chs.length} chapters · start with ${esc(shortCh(chs[0].unit))}`, `${chs.length} 章 · 由「${esc(shortCh(chs[0].unit))}」開始`)}</span>` : `${rows ? `<div class="sjc-l">${rows}</div>` : `<span class="sjc-new">${PT(`${nStrong} of ${chs.length} chapters Strong`, `${chs.length} 章中 ${nStrong} 章穩固`)}</span>`}<button class="sjc-all" data-bookopen="${esc(b.id)}">${PT(`See all ${chs.length} chapters`, `查看全部 ${chs.length} 章`)} ›</button>`}
-          ${(() => { const g = (!fresh0 && near[0]) || go2; return g ? `<button class="sjc-go" data-pmch="${esc(b.id)}|${esc(g.unit.id)}">${fresh0 ? PT(`Start ${esc(shortCh(g.unit))}`, `開始「${esc(shortCh(g.unit))}」`) : PT(`Practise ${esc(shortCh(g.unit))}`, `練習「${esc(shortCh(g.unit))}」`)}<span aria-hidden="true">›</span></button>` : ''; })()}</div>`; }).join('')}`) : '';
+          ${fresh0 ? `<span class="sjc-new">${PT(`${chs.length} chapters · start with ${esc(shortCh(chs[0].unit))}`, `${chs.length} 章 · 由「${esc(shortCh(chs[0].unit))}」開始`)}</span>` : map}
+          ${(() => { const g = fresh0 && go2; return g ? `<button class="sjc-go" data-pmch="${esc(b.id)}|${esc(g.unit.id)}">${fresh0 ? PT(`Start ${esc(shortCh(g.unit))}`, `開始「${esc(shortCh(g.unit))}」`) : PT(`Practise ${esc(shortCh(g.unit))}`, `練習「${esc(shortCh(g.unit))}」`)}<span aria-hidden="true">›</span></button>` : ''; })()}</div>`; }).join('')}`) : '';
       // Where your time went: minutes per subject, last 7 days
       const minsB = (b) => { const ts = gW.filter((e) => bkOf(e) === b.id).map((e) => e.t).sort((x, y) => x - y); let ms = 0; for (let i = 1; i < ts.length; i++) { const d2 = ts[i] - ts[i - 1]; if (d2 < 5 * 60000) ms += d2; } return Math.round(ms / 60000 + ts.length * 0.3); };
       const TM = SBK.map((b) => [b, minsB(b)]).sort((x, y) => y[1] - x[1]), tMax = Math.max(1, ...TM.map((x) => x[1])), low = TM.length >= 2 && TM[0][1] >= 15 ? TM[TM.length - 1] : null;
@@ -16596,6 +16602,11 @@ if (DEV) window.__pbPreview = async (bid, uid, kind) => { const b = (await getBo
 // 23 Dec 2026 (Philip: "I like how the button looks on Today"): the next-step button from Today's My subjects, for the
 // Books cards too: the step's icon, its kind · minutes · stars, the chapter, and the yellow arrow.
 const NX_CACHE = {};
+// 24 Dec 2026: Progress chapter map, tap a square or a Strongest/Weakest tile to open (or close) that chapter's line
+document.addEventListener('click', (e) => { const q = e.target.closest && e.target.closest('[data-sjm]'); if (!q) return; const card = q.closest('.pmx-sub2'); if (!card) return;
+  const i = q.dataset.sjm, open = card.querySelector(`.sjm-d[data-sjd="${i}"]`), was = open && !open.hidden;
+  card.querySelectorAll('.sjm-d').forEach((d) => (d.hidden = true)); card.querySelectorAll('.sjm-q').forEach((s) => s.classList.toggle('on', !was && s.dataset.sjm === i));
+  if (open && !was) { open.hidden = false; open.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } });
 // 24 Dec 2026 (Philip: "should we just make them identical"): ONE subject card for Today's My subjects and the Books tab —
 // the subject-colour strip (icon, subject, grade, gear), the book's full title, Buddy on the progress bar with "% · chapters",
 // and the next step. Tapping the strip, title or bar opens the book; the next step starts it; the gear picks the class chapter.
