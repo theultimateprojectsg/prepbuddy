@@ -11701,7 +11701,7 @@ async function renderProgress(PO = {}) {
         return `<div class="pmx-sub pmx-sub2" style="${ccStyle(b)}"><span class="pmx-sh"><span class="pmx-sic" aria-hidden="true">${subjectArt(b.subject, 32)}</span><b data-raw>${esc(sjName(b))}</b>${fresh0 && !SJ.some((x) => x.st.some(Boolean)) ? '' : `<em class="pmx-t-${lab[0]}">${lab[1]}</em>`}</span>
           <span class="sjc-pr"><b>${r}%</b><span>${RD ? PT('exam ready', '應試準備度') : PT('ready', '準備度')}</span></span>${dw ? `<span class="sjc-dw ${dw > 0 ? 'up' : 'dn'}">${dw > 0 ? `+${dw}` : dw}% ${PT('this week', '本星期')}</span>` : ''}
           <span class="sjc-bar"><i style="width:${r}%"></i></span>
-          ${fresh0 ? `<span class="sjc-new">${PT(`${chs.length} chapters · start with ${esc(shortCh(chs[0].unit))}`, `${chs.length} 章 · 由「${esc(shortCh(chs[0].unit))}」開始`)}</span>` : map}
+          ${map}
           ${(() => { const g = fresh0 && go2; return g ? `<button class="sjc-go" data-pmch="${esc(b.id)}|${esc(g.unit.id)}">${fresh0 ? PT(`Start ${esc(shortCh(g.unit))}`, `開始「${esc(shortCh(g.unit))}」`) : PT(`Practise ${esc(shortCh(g.unit))}`, `練習「${esc(shortCh(g.unit))}」`)}<span aria-hidden="true">›</span></button>` : ''; })()}</div>`; }).join('')}`) : '';
       // Where your time went: minutes per subject, last 7 days
       const minsB = (b) => { const ts = gW.filter((e) => bkOf(e) === b.id).map((e) => e.t).sort((x, y) => x - y); let ms = 0; for (let i = 1; i < ts.length; i++) { const d2 = ts[i] - ts[i - 1]; if (d2 < 5 * 60000) ms += d2; } return Math.round(ms / 60000 + ts.length * 0.3); };
