@@ -9113,6 +9113,47 @@ html body.bt2-side .app:has(> main.qpaper)>.qafter,html body.bt2-side .app:has(>
 
 .pmx-sub2 .pmx-sl>span{flex-wrap:nowrap;min-width:0;width:100%}.pmx-sub2 .pmx-sl b{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap!important;text-align:left!important;margin:0!important}
 .pmx-sub2 .pmx-sl{font-size:14px}
+
+/* 24 Dec (Philip): readiness card, more visual */
+.rd2{gap:12px!important}
+.rd2-top{display:flex;align-items:center;gap:12px}
+.rd2-cd{flex:none;width:68px;height:68px;border-radius:18px;background:#26337A;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.rd2-cd b{font:800 30px var(--ui);color:#fff}.rd2-cd .rd2-wk{font:700 12px var(--ui);color:#FFD66B;margin-top:3px}
+.rd2-tt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.rd2-tt .rd-lb{font:700 13px var(--ui);color:#8A6A12}
+.rd2-tt>b{font:800 21px/1.2 var(--ui);color:var(--ink)}
+.rd2-subs{background:#fff;border-radius:16px;padding:6px 12px;border:1.5px solid #F1DFAE}
+.rd2-s{display:grid;grid-template-columns:32px 64px 1fr auto;align-items:center;gap:8px;padding:7px 0}
+.rd2-s+.rd2-s{border-top:1px solid #F5EBD2}
+.rd2-ic{width:32px;height:32px;border-radius:10px;background:color-mix(in srgb,var(--cc) 14%,#fff);display:grid;place-items:center}
+.rd2-n{font:700 14px var(--ui);color:var(--ink)}
+.rd2-bar{height:10px;border-radius:99px;background:color-mix(in srgb,var(--cc) 15%,#F1F2F6);overflow:hidden}.rd2-bar i{display:block;height:100%;background:var(--cc);border-radius:99px}
+.rd2-c{font:500 13px var(--ui);color:#5B6585;min-width:38px;text-align:right}.rd2-c b{font:800 15px var(--ui);color:var(--ink)}
+.rd2-pace{background:#fff;border-radius:16px;padding:10px 12px 26px;border:1.5px solid #F1DFAE}
+.rd2-ph{display:flex;align-items:center;justify-content:space-between;gap:8px;font:600 14px var(--ui);color:var(--ink)}
+.rd2-ph b{font:800 24px var(--ui)}.rd2-ph b.lo{color:#C2410C}.rd2-ph b.ok{color:#1C7F55}
+.rd2-g{position:relative;height:12px;border-radius:99px;background:#F1F2F6;margin-top:8px}
+.rd2-g>i{display:block;height:100%;border-radius:99px;min-width:12px}.rd2-g>i.lo{background:#F59E0B}.rd2-g>i.ok{background:#2EAD6B}
+.rd2-need{position:absolute;top:-4px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center}
+.rd2-need em{width:3px;height:20px;border-radius:2px;background:#26337A}
+.rd2-need .rd2-nl{font:700 12px var(--ui);color:#26337A;white-space:nowrap!important;margin-top:2px;width:max-content}
+.rd2-tip{display:flex;align-items:center;gap:10px;font:500 14.5px/1.4 var(--ui);color:var(--ink)}.rd2-tip>span:first-child{flex:none}
+.rd2-tt,.rd2-tt *{text-align:left!important}.rd2-tt>b{display:block}.rd2-cd *{text-align:center!important}
+
+/* 24 Dec (Philip): one overall readiness card */
+.rd3{gap:10px!important}
+.rd3-top{display:flex;align-items:center;gap:14px}
+.rd3-ring{position:relative;flex:none;width:112px;height:112px}.rd3-ring>b{position:absolute;inset:0;display:grid;place-items:center;font:800 28px var(--ui);color:var(--ink);text-align:center!important}
+.rd3-tt{display:flex;flex-direction:column;gap:4px;min-width:0}.rd3-tt>b{font:800 22px var(--ui);color:var(--ink)}.rd3-tt>span{font:500 15px/1.35 var(--ui);color:#4A5372}
+.rd3-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rd3-row>div{background:#fff;border-radius:16px;padding:10px 12px;border:1.5px solid #F1DFAE;display:flex;flex-direction:column;align-items:flex-start}
+.rd3-row .rd-k,.rd3-fc .rd-k{font:700 12.5px var(--ui);color:#8A6A12}
+.rd3-row b{font:800 26px/1.15 var(--ui);color:var(--ink)}.rd3-row b.lo{color:#C2410C}.rd3-row b.ok{color:#1C7F55}
+.rd3-fc{background:#fff;border-radius:16px;padding:10px 12px;border:1.5px solid #F1DFAE}
+.rd3-g{display:flex;height:12px;border-radius:99px;background:#F1F2F6;overflow:hidden;margin:8px 0 6px}
+.rd3-g .now{background:#26337A}.rd3-g .fc{background:repeating-linear-gradient(45deg,#8FA2E8 0 5px,#C9D3F5 5px 10px)}
+.rd3-gl{display:flex;justify-content:space-between;font:700 13px var(--ui);color:#26337A}.rd3-gl .lo{color:#C2410C}.rd3-gl .ok{color:#1C7F55}
+.rd3 .rd-lb{display:flex;align-items:center;gap:6px}
 </style>
 </head>
 <body>

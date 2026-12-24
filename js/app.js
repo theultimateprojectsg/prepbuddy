@@ -11618,18 +11618,34 @@ async function renderProgress(PO = {}) {
       const f1 = (x) => (x >= 10 ? Math.round(x) : Math.round(x * 10) / 10);
       const RDK = { r: PT('Ready', '已準備好'), u: PT('On pace', '進度理想'), d: PT('A little behind', '有點落後'), d2: PT('Behind pace', '落後'), n: PT('Not started', '未開始') };
       // the "i" explains every number on the card, with this student's own figures
-      const rdHow = RD ? howPanel('howRd', 'How is readiness worked out?', '準備程度是怎樣計算的？', [
-        ['🏆', 'Ready means every chapter is Strong by the exam.', '準備好＝考試前每章都穩固。', 'A chapter is Strong when its score is 70% or more and it has no weak spots. The score comes from practice and chapter tests.', '一章的分數達 70% 或以上，而且沒有弱項，就算穩固。分數來自練習和章節測驗。'],
-        ['📝', `Weeks to go: counted to ${new Date(BX.t).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}.`, `尚餘星期：計到 ${new Date(BX.t).toLocaleDateString('zh-HK', { month: 'long', day: 'numeric' })}。`, BX.about ? 'An estimate of when the written papers start. Check your school’s timetable.' : 'An estimate of when the written papers start. The real timetable can differ by a week or so.', '這是筆試開始日期的估計，實際時間表可能相差一星期左右。'],
-        ['✅', `Needed: chapters not yet Strong ÷ weeks left.`, '需要：未穩固的章數 ÷ 尚餘星期。', `${RD.L} chapters ÷ ${bxW} weeks = about ${f1(RD.need)} a week.`, `${RD.L} 章 ÷ ${bxW} 星期 ≈ 每星期 ${f1(RD.need)} 章。`],
-        ['🔥', 'This week: chapters that became Strong in the last 7 days.', '本星期：過去 7 日變穩固的章數。', 'If it matches or beats Needed, you’re on pace.', '達到或超過「需要」，就是進度理想。'],
-        ['🎯', 'Each subject is worked out the same way, on its own.', '每科都用同樣方法分開計算。', 'On pace: enough chapters became Strong this week. A little behind: not enough yet. Behind pace: not practised for 10 days.', '進度理想：本星期有足夠章節變穩固。有點落後：還未夠。落後：10 日沒有練習。'],
+      // 24 Dec 2026 (Philip: "the first section can be done better"): weeks left as a big countdown, each subject's
+      // Strong chapters as a bar in its own colour, this week's pace on a gauge against what's needed, and Buddy's tip
+      const bxDay = new Date(BX ? BX.t : 0).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'long' });
+      // 24 Dec 2026 (Philip: "it needs to be an overall readiness card, not the subjects again"): ONE exam-ready %, across
+      // every chapter of every subject (each chapter counts fully once it reaches 70%, the Strong line), how much it rose
+      // in the last 7 days, what it needs to rise each week, and where this pace lands on exam day. A daily snapshot of
+      // the % is kept (local.rdHist) so the weekly rise can be measured.
+      const RX = RD ? (() => { const all = RD.S2.flatMap((x) => x.chs), r = all.length ? Math.round(100 * all.reduce((a, c) => a + Math.min(70, c.pct || 0) / 70, 0) / all.length) : 0;
+        const H = (local.rdHist || []).filter((x) => x.d >= t0 - 60 * DAY); const td = H.find((x) => x.d === t0); if (td) td.r = r; else H.push({ d: t0, r }); local.rdHist = H; saveLocal();
+        const old = H.filter((x) => x.d <= t0 - 6 * DAY).sort((a, b) => b.d - a.d)[0], wk = old ? r - old.r : null, need = Math.max(0, (100 - r) / bxW);
+        const fc = wk == null ? null : Math.max(r, Math.min(100, Math.round(r + Math.max(0, wk) * bxW)));
+        return { r, wk, need, fc, k: r >= 100 ? 'r' : wk == null ? 'n' : wk >= need ? 'u' : 'd' }; })() : null;
+      const ring2 = (v) => { const r = 42, c = 2 * Math.PI * r; return `<svg width="112" height="112" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="${r}" fill="none" stroke="rgba(38,51,122,.12)" stroke-width="10"/><circle cx="50" cy="50" r="${r}" fill="none" stroke="${v >= 70 ? '#2EAD6B' : v >= 40 ? '#F0A23B' : '#E5484D'}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(c * v / 100).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 50 50)"/></svg>`; };
+      const sg = (x) => (x > 0 ? `+${f1(x)}` : f1(x));
+      // the "i" explains every number on the card, with this student's own figures
+      const rdHow = RX ? howPanel('howRd', 'How is readiness worked out?', '準備程度是怎樣計算的？', [
+        ['🎯', `Exam ready: ${RX.r}% of the way across every chapter.`, `應試準備度：所有章節已完成 ${RX.r}%。`, 'All chapters in all your subjects count. A chapter counts in full once its score reaches 70% (Strong). One at 35% counts half.', '所有科目的每一章都計算。一章的分數達 70%（穩固）就算完全計入；35% 就算一半。'],
+        ['📝', `Weeks to go: counted to ${bxDay}.`, `尚餘星期：計到 ${bxDay}。`, BX.about ? 'An estimate of when the written papers start. Check your school’s timetable.' : 'An estimate of when the written papers start. The real timetable can differ by a week or so.', '這是筆試開始日期的估計，實際時間表可能相差一星期左右。'],
+        ['🔥', 'Last 7 days: how much the % rose since a week ago.', '過去 7 日：比一星期前升了多少。', 'It shows after a week of practice.', '練習一星期後就會顯示。'],
+        ['✅', 'Needed each week: what’s left ÷ weeks to go.', '每星期需要：尚欠的百分比 ÷ 尚餘星期。', `${100 - RX.r}% ÷ ${bxW} weeks = about ${f1(RX.need)}% a week.`, `${100 - RX.r}% ÷ ${bxW} 星期 ≈ 每星期 ${f1(RX.need)}%。`],
+        ['🏆', 'At this pace: where last week’s rise, kept up every week, gets you by exam day.', '按這進度：每星期保持上星期的升幅，考試日會到達的水平。', 'Practise more each week and it moves up.', '每星期多練習，就會向上升。'],
       ]) : '';
-      const rHero = RD ? `<section class="pmx-hero rd"><span class="pmx-lb rd-lb">${PT(`${BX.name} · ${BX.about ? 'about ' : ''}${bxW} week${bxW === 1 ? '' : 's'} to go`, `${BX.name} · 尚餘${BX.about ? '約' : ''} ${bxW} 星期`)}${infoBtn('howRd', PT('How is readiness worked out?', '準備程度是怎樣計算的？'))}</span>
-        <b class="pmx-h">${RD.k === 'r' ? PT('Every chapter is Strong', '所有章節都穩固') : RD.k === 'u' ? PT('On pace for the exam', '按這進度可準時準備好') : PT(`${RD.L} chapter${RD.L === 1 ? '' : 's'} to go`, `尚有 ${RD.L} 章`)}</b>
-        <div class="rd-bar"><i style="width:${Math.round(100 * RD.Sx / Math.max(1, RD.N))}%"></i></div><span class="rd-cap">${PT(`${RD.Sx} of ${RD.N} chapters Strong`, `${RD.N} 章中 ${RD.Sx} 章穩固`)}</span>
-        ${RD.L ? `<div class="rd-pace"><div><span class="rd-k">${PT('Needed', '需要')}</span><b>${f1(RD.need)}</b><i>${PT('chapters a week', '章／星期')}</i></div><div class="${RD.got >= RD.need ? 'ok' : 'lo'}"><span class="rd-k">${PT('This week', '本星期')}</span><b>${RD.got}</b><i>${PT('became Strong', '章變穩固')}</i></div></div>
-        <span class="rd-tip">${RD.got >= RD.need ? PT('Keep this up every week and you will be ready in time.', '每星期保持這個進度，就能準時準備好。') : PT(`Make about ${Math.ceil(RD.need)} chapter${Math.ceil(RD.need) === 1 ? '' : 's'} Strong each week: finish its practice, then pass its chapter test.`, `每星期令大約 ${Math.ceil(RD.need)} 章變穩固：完成練習，再通過章節測驗。`)}</span>` : ''}${rdHow}</section>` : '';
+      const rHero = RD ? `<section class="pmx-hero rd rd3">
+        <span class="pmx-lb rd-lb">${PT(`${BX.name} · ${BX.about ? 'about ' : ''}${bxW} week${bxW === 1 ? '' : 's'} to go · ${bxDay}`, `${BX.name} · 尚餘${BX.about ? '約' : ''} ${bxW} 星期 · ${bxDay}`)}${infoBtn('howRd', PT('How is readiness worked out?', '準備程度是怎樣計算的？'))}</span>
+        <div class="rd3-top"><span class="rd3-ring">${ring2(RX.r)}<b>${RX.r}%</b></span><span class="rd3-tt"><b>${PT('Exam ready', '應試準備度')}</b><span>${RX.k === 'r' ? PT('Every chapter is Strong. Keep it fresh.', '每章都穩固，保持溫習。') : RX.k === 'u' ? PT('On pace to be ready in time.', '按這進度可準時準備好。') : RX.k === 'd' ? PT('Not on pace yet.', '進度未夠。') : PT('Your pace shows after a week of practice.', '練習一星期後就會顯示進度。')}</span></span></div>
+        ${RX.r < 100 ? `<div class="rd3-row"><div><span class="rd-k">${PT('Last 7 days', '過去 7 日')}</span><b class="${RX.wk == null ? '' : RX.wk >= RX.need ? 'ok' : 'lo'}">${RX.wk == null ? '–' : `${sg(RX.wk)}%`}</b></div><div><span class="rd-k">${PT('Needed each week', '每星期需要')}</span><b>+${f1(RX.need)}%</b></div></div>
+        ${RX.fc != null ? `<div class="rd3-fc"><span class="rd-k">${PT(`At this pace, on ${bxDay}`, `按這進度，${bxDay}時`)}</span><div class="rd3-g"><i class="now" style="width:${RX.r}%"></i><i class="fc" style="width:${RX.fc - RX.r}%"></i></div><span class="rd3-gl"><span>${PT(`Now ${RX.r}%`, `現在 ${RX.r}%`)}</span><span class="${RX.fc >= 100 ? 'ok' : 'lo'}">${PT(`Exam day ${RX.fc}%`, `考試日 ${RX.fc}%`)}</span></span></div>` : ''}
+        <div class="rd2-tip"><span aria-hidden="true">${buddySVG(RX.k === 'u' ? 'happy' : 'think', 40)}</span><span>${RX.k === 'u' ? PT('On pace. Keep it up!', '進度理想，繼續努力！') : PT(`This week: <b>${Math.ceil(RD.need)} chapters</b> to 70%`, `本星期：<b>${Math.ceil(RD.need)} 章</b>達 70%`)}</span></div>` : ''}${rdHow}</section>` : '';
       // Getting better at: chapters practised this week whose first-try % rose over the last 4 weeks (or a test passed this week)
       const wkFt = (k) => [3, 2, 1, 0].map((w) => { const a = wk0 - 7 * w * DAY, L2 = gL.filter((e) => e.t >= a && e.t < a + 7 * DAY && chKey(e) === k); return L2.length >= 4 ? ft(L2) : null; });
       const tPass = (local.tests || []).filter((t) => t.kind === 'test' && t.t >= wk0 && t.per).sort((x, y) => y.t - x.t).flatMap((t) => Object.entries(t.per).filter(([, r]) => r && r[1] >= TEST_MIN_Q && r[0] / r[1] >= PASS).map(([k, r]) => ({ k, p: Math.round(100 * r[0] / r[1]) })));
