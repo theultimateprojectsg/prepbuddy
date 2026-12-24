@@ -11630,22 +11630,35 @@ async function renderProgress(PO = {}) {
         const old = H.filter((x) => x.d <= t0 - 6 * DAY).sort((a, b) => b.d - a.d)[0], wk = old ? r - old.r : null, need = Math.max(0, (100 - r) / bxW);
         const fc = wk == null ? null : Math.max(r, Math.min(100, Math.round(r + Math.max(0, wk) * bxW)));
         const k = r >= 100 ? 'r' : wk == null ? 'n' : wk >= need ? 'u' : wk > 0 ? 'd' : 'd2';
-        return { r, wk, need, fc, k, k2: k === 'n' ? (RD.k === 'n' ? 'd2' : RD.k) : k }; })() : null;
-      const ring2 = (v) => { const r = 42, c = 2 * Math.PI * r; return `<svg width="112" height="112" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="${r}" fill="none" stroke="rgba(38,51,122,.12)" stroke-width="10"/><circle cx="50" cy="50" r="${r}" fill="none" stroke="${v >= 70 ? '#2EAD6B' : v >= 40 ? '#F0A23B' : '#E5484D'}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(c * v / 100).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 50 50)" opacity="${v > 0 ? 1 : 0}"/></svg>`; };
-      const sg = (x) => (x > 0 ? `+${f1(x)}` : f1(x));
-      // the "i" explains every number on the card, with this student's own figures
+        if (!local.rdStart || local.rdStart.r > r + 50) { local.rdStart = { d: t0, r }; saveLocal(); }
+        // where a steady line from the start to 100% on exam day says the student should be today, and how many weeks
+        // of that line the gap is (shown once there's a week of history)
+        const S0 = local.rdStart, span = Math.max(DAY, BX.t - S0.d), slopeW = (100 - S0.r) / (span / (7 * DAY)), exp = Math.min(100, Math.round(S0.r + (100 - S0.r) * Math.max(0, t0 - S0.d) / span));
+        const wb = t0 - S0.d >= 6 * DAY && slopeW > 0 ? Math.round((exp - r) / slopeW) : null;
+        return { r, wk, need, fc, k, exp, wb, k2: k === 'n' ? (RD.k === 'n' ? 'd2' : RD.k) : k }; })() : null;
+      const ring2 = (v) => { const r = 42, c = 2 * Math.PI * r; return `<svg width="118" height="118" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="${r}" fill="none" stroke="rgba(38,51,122,.12)" stroke-width="10"/><circle cx="50" cy="50" r="${r}" fill="none" stroke="${v >= 70 ? '#2EAD6B' : v >= 40 ? '#F0A23B' : '#E5484D'}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(c * v / 100).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 50 50)" opacity="${v > 0 ? 1 : 0}"/></svg>`; };
+      const bxDayS = new Date(BX ? BX.t : 0).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'long' });
+      // 24 Dec 2026 (Philip chose option C): the ready % in a ring, ahead or behind in weeks, where this pace lands,
+      // each subject's % at a glance, and the single quickest win (the chapter closest to Strong) with its time
+      const RC = RX ? (() => { const subs = RD.S2.map((x) => ({ b: x.b, r: x.chs.length ? Math.round(100 * x.chs.reduce((a, c) => a + Math.min(70, c.pct || 0) / 70, 0) / x.chs.length) : 0 }));
+        let win = null; for (const x of RD.S2) x.chs.forEach((c, i) => { if (x.st[i] && (c.pct || 0) < 70 && (!win || (c.pct || 0) > (win.c.pct || 0))) win = { b: x.b, c }; });
+        if (!win) { const f = RD.S2.find((x) => x.chs.length && x.left); if (f) win = { b: f.b, c: f.chs.find((c) => (c.pct || 0) < 70) || f.chs[0] }; }
+        let mins = null; if (win) { try { const P = stepsTo100({ book: win.b, units: [win.c.unit], ready: win.c.pct, left: 99 }, [win.c]); let m = 0; for (const it of P.items) { m += it.mins || 0; if (it.to != null && it.to >= 70) break; } mins = m ? Math.max(5, Math.round(m / 5) * 5) : null; } catch (e) {} }
+        const chip = RX.r >= 100 ? ['u', PT('Ready', '已準備好')] : RX.wb == null ? [RX.k2 === 'r' ? 'u' : RX.k2, RDK[RX.k2]] : RX.wb >= 1 ? ['d2', PT(`${RX.wb} week${RX.wb === 1 ? '' : 's'} behind`, `落後 ${RX.wb} 星期`)] : RX.wb <= -1 ? ['u', PT(`${-RX.wb} week${RX.wb === -1 ? '' : 's'} ahead`, `超前 ${-RX.wb} 星期`)] : ['u', PT('On pace', '進度理想')];
+        const line = RX.wb == null ? PT('Your pace shows from next week.', '下星期開始顯示進度。') : PT(`Should be ${RX.exp}% by now.${RX.fc != null ? ` On this pace: ${RX.fc}% by ${bxDayS}.` : ''}`, `現在應有 ${RX.exp}%。${RX.fc != null ? `按這進度，${bxDayS}時 ${RX.fc}%。` : ''}`);
+        return { subs, win, mins, chip, line }; })() : null;
       const rdHow = RX ? howPanel('howRd', 'How is readiness worked out?', '準備程度是怎樣計算的？', [
-        ['🎯', 'Exam ready: all chapters, all subjects.', '應試準備度：所有科目的所有章節。', 'A chapter at 70% (Strong) counts in full; 35% counts half.', '一章達 70%（穩固）全計；35% 計一半。'],
-        ['🔥', 'Last 7 days: how much it rose.', '過去 7 日：升了多少。', 'Shows after a week of practice.', '練習一星期後顯示。'],
-        ['✅', 'Needed: what’s left ÷ weeks to go.', '需要：尚欠 ÷ 尚餘星期。', `${100 - RX.r}% ÷ ${bxW} weeks = ${f1(RX.need)}% a week.`, `${100 - RX.r}% ÷ ${bxW} 星期 = 每星期 ${f1(RX.need)}%。`],
-        ['🏆', 'Exam day: this week’s rise, every week.', '考試日：每星期保持本星期升幅。', `Counted to ${bxDay}, an estimate of the first paper.`, `計到 ${bxDay}（第一卷的估計日期）。`],
+        ['🎯', 'Ready: all chapters, all subjects.', '準備度：所有科目的所有章節。', 'A chapter at 70% (Strong) counts in full; 35% counts half.', '一章達 70%（穩固）全計；35% 計一半。'],
+        ['🔥', 'Behind or ahead: against a steady path to 100%.', '落後或超前：對比穩步升到 100% 的路線。', `The path runs from where you started to 100% on ${bxDay}. Shows after a week.`, `路線由你開始時的水平，到 ${bxDay} 的 100%。一星期後顯示。`],
+        ['🏆', 'On this pace: last week’s rise, every week.', '按這進度：每星期保持上星期的升幅。', `Counted to ${bxDay}, an estimate of the first paper.`, `計到 ${bxDay}（第一卷的估計日期）。`],
+        ['✅', 'Quickest win: the chapter closest to Strong.', '最快進步：最接近穩固的一章。', 'The time is the app’s estimate to get it to 70%.', '時間是升到 70% 的估計。'],
       ]) : '';
-      const rHero = RD ? `<section class="pmx-hero rd rd3">
-        <span class="pmx-lb rd-lb">${PT(`${BX.name} · ${BX.about ? 'about ' : ''}${bxW} week${bxW === 1 ? '' : 's'} to go · ${bxDay}`, `${BX.name} · 尚餘${BX.about ? '約' : ''} ${bxW} 星期 · ${bxDay}`)}${infoBtn('howRd', PT('How is readiness worked out?', '準備程度是怎樣計算的？'))}</span>
-        <div class="rd3-top"><span class="rd3-ring">${ring2(RX.r)}<b>${RX.r}%</b></span><span class="rd3-tt"><b>${PT('Exam ready', '應試準備度')}</b><em class="rd3-st pmx-t-${RX.k2 === 'r' ? 'u' : RX.k2}">${RX.k2 === 'r' ? PT('Ready', '已準備好') : RDK[RX.k2]}</em></span></div>
-        ${RX.r < 100 ? `<div class="rd3-row"><div><span class="rd-k">${PT('Last 7 days', '過去 7 日')}</span>${RX.wk == null ? `<span class="rd3-soon">${PT('Shows from next week', '下星期開始顯示')}</span>` : `<b class="${RX.wk >= RX.need ? 'ok' : 'lo'}">${sg(RX.wk)}%</b>`}</div><div><span class="rd-k">${PT('Needed each week', '每星期需要')}</span><b>+${f1(RX.need)}%</b></div></div>
-        ${RX.fc != null ? `<div class="rd3-fc"><span class="rd-k">${PT(`At this pace, on ${bxDay}`, `按這進度，${bxDay}時`)}</span><div class="rd3-g"><i class="now" style="width:${RX.r}%"></i><i class="fc" style="width:${RX.fc - RX.r}%"></i></div><span class="rd3-gl"><span>${PT(`Now ${RX.r}%`, `現在 ${RX.r}%`)}</span><span class="${RX.fc >= 100 ? 'ok' : 'lo'}">${PT(`Exam day ${RX.fc}%`, `考試日 ${RX.fc}%`)}</span></span></div>` : ''}
-        <div class="rd2-tip"><span aria-hidden="true">${buddySVG(RX.k2 === 'u' ? 'happy' : 'think', 40)}</span><span>${RX.k2 === 'u' ? PT('On pace. Keep it up!', '進度理想，繼續努力！') : PT(`This week: <b>${Math.ceil(RD.need)} chapters</b> to 70%`, `本星期：<b>${Math.ceil(RD.need)} 章</b>達 70%`)}</span></div>` : ''}${rdHow}</section>` : '';
+      const rHero = RD ? `<section class="pmx-hero rd rd4">
+        <span class="pmx-lb rd-lb rd4-lb"><span>${esc(BX.name)}${infoBtn('howRd', PT('How is readiness worked out?', '準備程度是怎樣計算的？'))}</span><span>${PT(`${BX.about ? '~' : ''}${bxW} week${bxW === 1 ? '' : 's'} · ${bxDay}`, `${BX.about ? '約' : ''}${bxW} 星期 · ${bxDay}`)}</span></span>
+        <div class="rd4-top"><span class="rd4-ring">${ring2(RX.r)}<b>${RX.r}%<small>${PT('ready', '準備度')}</small></b></span><span class="rd4-tt"><em class="rd3-st pmx-t-${RC.chip[0]}">${RC.chip[1]}</em><span>${RC.line}</span></span></div>
+        <div class="rd4-subs">${RC.subs.map((x) => `<button class="rd4-s" style="${ccStyle(x.b)}" data-pmbook="${esc(x.b.id)}"><span class="rd4-ic" aria-hidden="true">${subjectArt(x.b.subject, 26)}</span><b data-raw>${esc(sjName(x.b))}</b><span class="rd4-bar"><i style="width:${x.r}%"></i></span><em>${x.r}%</em></button>`).join('')}</div>
+        ${RC.win ? `<div class="rd2-tip"><span aria-hidden="true">${buddySVG('happy', 40)}</span><span>${PT(`Quickest win: <b data-raw>${esc(shortCh(RC.win.c.unit))}</b>${RC.mins ? `, about ${RC.mins} min to Strong` : ''}.`, `最快進步：<b data-raw>${esc(shortCh(RC.win.c.unit))}</b>${RC.mins ? `，約 ${RC.mins} 分鐘到穩固` : ''}。`)}</span></div>
+        <button class="sjc-go" data-pmch="${esc(RC.win.b.id)}|${esc(RC.win.c.unit.id)}">${PT(`Practise ${esc(shortCh(RC.win.c.unit))}`, `練習「${esc(shortCh(RC.win.c.unit))}」`)}<span aria-hidden="true">${RC.mins ? `<span class="rd4-m">~${RC.mins} min</span> ` : ''}›</span></button>` : ''}${rdHow}</section>` : '';
       // Getting better at: chapters practised this week whose first-try % rose over the last 4 weeks (or a test passed this week)
       const wkFt = (k) => [3, 2, 1, 0].map((w) => { const a = wk0 - 7 * w * DAY, L2 = gL.filter((e) => e.t >= a && e.t < a + 7 * DAY && chKey(e) === k); return L2.length >= 4 ? ft(L2) : null; });
       const tPass = (local.tests || []).filter((t) => t.kind === 'test' && t.t >= wk0 && t.per).sort((x, y) => y.t - x.t).flatMap((t) => Object.entries(t.per).filter(([, r]) => r && r[1] >= TEST_MIN_Q && r[0] / r[1] >= PASS).map(([k, r]) => ({ k, p: Math.round(100 * r[0] / r[1]) })));
