@@ -11634,11 +11634,10 @@ async function renderProgress(PO = {}) {
       const sg = (x) => (x > 0 ? `+${f1(x)}` : f1(x));
       // the "i" explains every number on the card, with this student's own figures
       const rdHow = RX ? howPanel('howRd', 'How is readiness worked out?', '準備程度是怎樣計算的？', [
-        ['🎯', `Exam ready: ${RX.r}% of the way across every chapter.`, `應試準備度：所有章節已完成 ${RX.r}%。`, 'All chapters in all your subjects count. A chapter counts in full once its score reaches 70% (Strong). One at 35% counts half.', '所有科目的每一章都計算。一章的分數達 70%（穩固）就算完全計入；35% 就算一半。'],
-        ['📝', `Weeks to go: counted to ${bxDay}.`, `尚餘星期：計到 ${bxDay}。`, BX.about ? 'An estimate of when the written papers start. Check your school’s timetable.' : 'An estimate of when the written papers start. The real timetable can differ by a week or so.', '這是筆試開始日期的估計，實際時間表可能相差一星期左右。'],
-        ['🔥', 'Last 7 days: how much the % rose since a week ago.', '過去 7 日：比一星期前升了多少。', 'It shows after a week of practice.', '練習一星期後就會顯示。'],
-        ['✅', 'Needed each week: what’s left ÷ weeks to go.', '每星期需要：尚欠的百分比 ÷ 尚餘星期。', `${100 - RX.r}% ÷ ${bxW} weeks = about ${f1(RX.need)}% a week.`, `${100 - RX.r}% ÷ ${bxW} 星期 ≈ 每星期 ${f1(RX.need)}%。`],
-        ['🏆', 'At this pace: where last week’s rise, kept up every week, gets you by exam day.', '按這進度：每星期保持上星期的升幅，考試日會到達的水平。', 'Practise more each week and it moves up.', '每星期多練習，就會向上升。'],
+        ['🎯', 'Exam ready: all chapters, all subjects.', '應試準備度：所有科目的所有章節。', 'A chapter at 70% (Strong) counts in full; 35% counts half.', '一章達 70%（穩固）全計；35% 計一半。'],
+        ['🔥', 'Last 7 days: how much it rose.', '過去 7 日：升了多少。', 'Shows after a week of practice.', '練習一星期後顯示。'],
+        ['✅', 'Needed: what’s left ÷ weeks to go.', '需要：尚欠 ÷ 尚餘星期。', `${100 - RX.r}% ÷ ${bxW} weeks = ${f1(RX.need)}% a week.`, `${100 - RX.r}% ÷ ${bxW} 星期 = 每星期 ${f1(RX.need)}%。`],
+        ['🏆', 'Exam day: this week’s rise, every week.', '考試日：每星期保持本星期升幅。', `Counted to ${bxDay}, an estimate of the first paper.`, `計到 ${bxDay}（第一卷的估計日期）。`],
       ]) : '';
       const rHero = RD ? `<section class="pmx-hero rd rd3">
         <span class="pmx-lb rd-lb">${PT(`${BX.name} · ${BX.about ? 'about ' : ''}${bxW} week${bxW === 1 ? '' : 's'} to go · ${bxDay}`, `${BX.name} · 尚餘${BX.about ? '約' : ''} ${bxW} 星期 · ${bxDay}`)}${infoBtn('howRd', PT('How is readiness worked out?', '準備程度是怎樣計算的？'))}</span>
