@@ -5467,26 +5467,14 @@ ${nxt}
   if (hwOn()) { const open = (local.hw || []).slice().reverse().find((x) => (x.questions || []).length && hwDone(x) < x.questions.length && Date.now() - x.t < 3 * DAY);
     MOD.hw = modBox('hw', Z('Homework helper', '功課小幫手'), `<div class="hw5-card">${hwSnapHTML('data-hwf', 'data-hwf')}${open ? `<div class="hw5-keep"><small>${Z('Keep going', '繼續')}</small>${hwRowHTML(open, 'data-hwopen')}</div>` : ''}</div>`); }
   // 14 Dec 2026 (Philip): Subject mastery — each book's mastery, its next step, and Get me closer to 100%
-  { const rows = await Promise.all(books.filter((b) => !b.demo).map(async (b) => { const B = await bookCloser(b).catch(() => ({ pct: 0, best: null })); if (B.best) prefetchLesson(b, B.best.c, B.best.step); const sn = subj(b.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths');
+  { const lastT = {}; for (const e of local.log) { const [bid] = qUnit(e.q); if (bid && (!lastT[bid] || e.t > lastT[bid])) lastT[bid] = e.t; }
+    const rows = await Promise.all(books.filter((b) => !b.demo).sort((x, y) => ((lastT[y.id] || 0) - (lastT[x.id] || 0)) || subjectOf(x).localeCompare(subjectOf(y)) || x.title.localeCompare(y.title)).map(async (b) => { const B = await bookCloser(b).catch(() => ({ pct: 0, best: null })); if (B.best) prefetchLesson(b, B.best.c, B.best.step); const sn = subj(b.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths');
       // 15 Dec 2026 (Philip: "they do the same thing, they should look the same"): each subject reads like the test card —
       // subject and chapters; "N% mastered" over its bar; the Up next block with the same chips and a yellow Continue
       // 15 Dec 2026 (Alicia): one compact row — subject, its bar, the % at the end
       // 16 Dec 2026 (Alicia: "looks so plain… so sad"): the subject's icon tile, its name and %, and Buddy walking along the bar like the test card
-      const col = subjectColour(b.subject, b.title);
-      // 16 Dec 2026 (Alicia: "doesn't look refined"): one bold thing per row — name, then a small "% mastered · chapters" line;
-      // the bar full width under it (same on every card); the gear always in the same top-right slot
-      const gear = b.units.length > 1 ? `<button class="sm11-gear" data-clspick="${esc(b.id)}" aria-label="${Z('Which chapter is your class on?', '班上現在教哪一章？')}" title="${Z('Which chapter is your class on?', '班上現在教哪一章？')}">${menuIcon('settings', false, 18)}</button>` : '<span></span>';
-      // 23 Dec 2026 (Philip): the same strip as the book cards (icon, subject, grade chip); "% · chapters" beside the bar, as on Books
-      const nCh = (b.units || []).filter((u) => !NOT_TEACHING.test(String(u.title))).length;
-      const head = `<div class="sm17-h"><span class="sm13-ic" aria-hidden="true">${subjectArt(b.subject, 40)}</span><span class="sm17-m"><b class="sm17-n" data-raw>${esc(sn)}${b.level ? ` <i class="sm17-lv">${esc(b.level)}</i>` : ''}</b></span>${gear}</div>
-        <div class="sm17-pr"><span class="sm13-track sm17-track"><i class="tc8-bar sm11-bar"><b style="width:${B.pct}%;background:${ragColour(B.pct)}"></b></i>${barBud(B.pct)}</span><span class="sm17-pt"><b>${B.pct ? `${B.pct}%` : Z('New', '新')}</b> · ${Z(`${nCh} chapter${nCh === 1 ? '' : 's'}`, `${nCh} 章`)}</span></div>`;
-      if (!B.best) return `<div class="sm6-bk sm17c" style="${ccStyle(b)}">${head}<small class="sm6-next">${Z('Everything that can move today has moved. 🎉', '今天能進步的都完成了 🎉')}</small></div>`;
-      const KN = { learn: ['📖', Z('Lesson', '課堂')], practise: ['✏️', Z('Practice', '練習')], test: ['📝', Z('Chapter test', '章節測驗')], mistakes: ['🔧', Z('Fix mistakes', '改正錯題')], mixed: ['🏆', Z('Mock exam', '模擬考試')], check: ['⚡', Z('Quick check', '快速檢查')], review: ['🔁', Z('Review', '溫習')] }[B.best.step.kind] || ['✏️', Z('Practice', '練習')]; if (B.best.step.extra && B.best.step.kind === 'practise') KN[1] = Z('Extra practice', '額外練習');
-      let mins = 12, ms = 1; try { const x = task({ b, c: B.best.c, st: B.best.step }); mins = jobMin(x); ms = maxStars(x); } catch (e) {}
-      NX_CACHE[`${b.id}|${B.best.c.unit.id}|${B.best.step.kind}`] = { mins, ms }; // Books shows the same minutes and stars
-      // 15 Dec 2026 (Alicia): one white card; Up next with the chapter and its chips, a small Go on the right
-      // 16 Dec 2026 (Alicia): the next step is one soft row you can tap anywhere
-      return `<div class="sm6-bk sm17 sm17c" style="${ccStyle(b)}">${head}<button class="sm17-nx" data-smclose="${esc(b.id)}" aria-label="${Z('Continue learning', '繼續學習')}"><span class="sm17-ni" aria-hidden="true">${actionTile(STEPART[B.best.step.kind] || 'practise', 44)}</span><span class="sm17-nt"><small>${KN[1]} · ${mins} min${ms ? ` · ${mi('star')} ${ms}` : ''}</small><b data-raw>${esc(shortTitle(B.best.c.unit.title, true))}</b></span><span class="sm17-ar" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button></div>`; }));
+      if (B.best) { let mins = 12, ms = 1; try { const x = task({ b, c: B.best.c, st: B.best.step }); mins = jobMin(x); ms = maxStars(x); } catch (e) {} NX_CACHE[`${b.id}|${B.best.c.unit.id}|${B.best.step.kind}`] = { mins, ms }; }
+      return subjCard(b, B, Z); }));
     if (rows.length) MOD.mastery = modBox('mastery', Z('My subjects', '我的科目'), `<div class="sm6-list">${rows.join('')}</div>`); }
   // 21 Dec 2026 (Philip): My shortcuts — up to 6 tiles the child picks from everything on Practice (✏️ Edit), each
   // opening that tool straight away. Saved per child (local.shortcuts).
@@ -5929,8 +5917,9 @@ async function renderBooks() {
     const hits = items.filter((it) => (booksPick === 'all' || subjectOf(it.b) === booksPick) &&
       textMatch(words, `${it.b.title} ${it.b.subject || ''} ${subjectName(it.b.subject, 'zh')} ${it.b.code || ''} ${it.b.level || ''}`.toLowerCase()));
     shelf.innerHTML = !items.length ? addRow : hits.length
-      ? `<div class="bkc-list">${hits.map(card2).join('')}${!words.length ? addRow : ''}</div>`
+      ? `<div class="sm6-list bk-list2">${hits.map((it) => subjCard(it.b, it.B, W)).join('')}</div>${!words.length ? addRow : ''}`
       : `<div class="card" style="padding:18px 16px"><p style="margin:0;line-height:1.5">None of your textbooks match.</p><p class="muted" style="margin:8px 0 0;font-size:14px;line-height:1.5">Try another word, or tap Add a textbook to search the library.</p></div>`;
+    shelf.querySelectorAll('[data-smclose]').forEach((sm) => (sm.onclick = async () => { const bk = (await getBooks()).find((x) => x.id === sm.dataset.smclose); const B = bk && await bookCloser(bk); if (B && B.best) { track('closer'); boostSession(bk, B.best.c, B.best.step, false, null, { b: bk.id, ids: null }); } }));
     shelf.querySelectorAll('[data-book]').forEach((b) => (b.onclick = async (e) => { const sm = e.target.closest('[data-smclose]'); if (sm) { const bk = (await getBooks()).find((x) => x.id === sm.dataset.smclose); const B = bk && await bookCloser(bk); if (B && B.best) { track('closer'); boostSession(bk, B.best.c, B.best.step, false, null, { b: bk.id, ids: null }); } return; } const nx = e.target.closest('[data-next]'); if (nx) return runScopeNext({ b: nx.dataset.next, ids: null }); go({ name: 'book', bookId: b.dataset.book }); }));
     { const ac = document.getElementById('addcover'); if (ac) ac.onclick = () => addBookPop(); const ba = document.getElementById('bnAdd'); if (ba) ba.onclick = () => addBookPop(); }
   };
@@ -16536,6 +16525,25 @@ if (DEV) window.__pbPreview = async (bid, uid, kind) => { const b = (await getBo
 // 23 Dec 2026 (Philip: "I like how the button looks on Today"): the next-step button from Today's My subjects, for the
 // Books cards too: the step's icon, its kind · minutes · stars, the chapter, and the yellow arrow.
 const NX_CACHE = {};
+// 24 Dec 2026 (Philip: "should we just make them identical"): ONE subject card for Today's My subjects and the Books tab —
+// the subject-colour strip (icon, subject, grade, gear), the book's full title, Buddy on the progress bar with "% · chapters",
+// and the next step. Tapping the strip, title or bar opens the book; the next step starts it; the gear picks the class chapter.
+function subjCard(b, B, Z, tag = '') {
+  const sn = subj(b.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths') || Z('My upload', '我上載的');
+  const gear = b.units.length > 1 ? `<button class="sm11-gear" data-clspick="${esc(b.id)}" aria-label="${Z('Which chapter is your class on?', '班上現在教哪一章？')}" title="${Z('Which chapter is your class on?', '班上現在教哪一章？')}">${menuIcon('settings', false, 18)}</button>` : '<span></span>';
+  const nCh = (b.units || []).filter((u) => !NOT_TEACHING.test(String(u.title))).length, pct = (B && B.pct) || 0;
+  const head = `<div class="sm17-h" data-bookopen="${esc(b.id)}" role="button" tabindex="0" aria-label="${esc(sn)}: ${esc(b.title)}"><span class="sm13-ic" aria-hidden="true">${subjectArt(b.subject, 40)}</span><span class="sm17-m"><b class="sm17-n" data-raw>${esc(sn)}${b.level ? ` <i class="sm17-lv">${esc(b.level)}</i>` : ''}</b></span>${tag}${gear}</div>
+    <div class="sm17-open" data-bookopen="${esc(b.id)}"><small class="sm17-bt" data-raw>${esc(coverTitleOf(b))}</small>
+    <div class="sm17-pr"><span class="sm13-track sm17-track"><i class="tc8-bar sm11-bar"><b style="width:${pct}%;background:${ragColour(pct)}"></b></i>${barBud(pct)}</span><span class="sm17-pt"><b>${pct ? `${pct}%` : Z('New', '新')}</b> · ${Z(`${nCh} chapter${nCh === 1 ? '' : 's'}`, `${nCh} 章`)}</span></div></div>`;
+  if (!B || !B.best) return `<div class="sm6-bk sm17 sm17c" style="${ccStyle(b)}">${head}<small class="sm6-next">${Z('Everything that can move today has moved.', '今天能進步的都完成了')}</small></div>`;
+  const KN = { learn: Z('Lesson', '課堂'), practise: Z('Practice', '練習'), test: Z('Chapter test', '章節測驗'), mistakes: Z('Fix mistakes', '改正錯題'), mixed: Z('Mock exam', '模擬考試'), check: Z('Quick check', '快速檢查'), review: Z('Review', '溫習') };
+  let kn = KN[B.best.step.kind] || KN.practise; if (B.best.step.extra && B.best.step.kind === 'practise') kn = Z('Extra practice', '額外練習');
+  // minutes and stars as Today worked them out; before Today has been opened, a typical figure for the kind of step
+  const FB = { learn: [12, 1], practise: [13, 1], test: [40, 2], mistakes: [5, 1], mixed: [60, 3], check: [5, 1], review: [5, 1] }[B.best.step.kind] || [13, 1];
+  const c0 = NX_CACHE[`${b.id}|${B.best.c.unit.id}|${B.best.step.kind}`], mins = c0 ? c0.mins : FB[0], ms = c0 ? c0.ms : starsOn() ? FB[1] : 0;
+  return `<div class="sm6-bk sm17 sm17c" style="${ccStyle(b)}">${head}<button class="sm17-nx" data-smclose="${esc(b.id)}" aria-label="${Z('Continue learning', '繼續學習')}"><span class="sm17-ni" aria-hidden="true">${actionTile(({ mixed: 'mock', check: 'sprint' })[B.best.step.kind] || B.best.step.kind || 'practise', 44)}</span><span class="sm17-nt"><small>${kn} · ${mins} min${ms ? ` · ${mi('star')} ${ms}` : ''}</small><b data-raw>${esc(shortTitle(B.best.c.unit.title, true))}</b></span><span class="sm17-ar" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button></div>`;
+}
+document.addEventListener('click', (e) => { const o = e.target.closest && e.target.closest('[data-bookopen]'); if (!o || e.target.closest('[data-clspick],[data-smclose]')) return; go({ name: 'book', bookId: o.dataset.bookopen }); });
 function nextStepBtn(b, B) {
   const ZZ = (en, zh) => (LANG === 'zh' ? zh : en);
   if (!B || !B.best) return '';
