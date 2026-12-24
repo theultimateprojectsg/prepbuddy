@@ -11712,12 +11712,14 @@ async function renderProgress(PO = {}) {
       // line (icon, name, its % bar, a status dot) that folds open to its chapter map; the first started subject opens.
       // No quickest win or Practise button here; the arrow on a chapter's line is the way in.
       const firstOpen = (SJMAP.find((x) => x.any) || SJMAP[0] || {}).b;
-      const RCARD = RD && rHero ? `<section class="pmx-hero rd rd4 rd5">
-        <div class="rd5-h"><b>${PT('How ready you are', '準備程度')}</b><span class="rd5-x">${esc(BX.name)} · ${PT(`${BX.about ? '~' : ''}${bxW} week${bxW === 1 ? '' : 's'}`, `${BX.about ? '約' : ''}${bxW} 星期`)} · ${bxDay}${infoBtn('howRd', PT('How is readiness worked out?', '準備程度是怎樣計算的？'))}</span></div>
+      // 24 Dec 2026 (Philip): the card uses the same header as every other Progress section (drawn icon + title),
+      // titled 'Overall mastery'; the exam and weeks left sit as the first line inside, like 'Study habits'
+      const RCARD = RD && rHero ? pmod('📊', PT('Overall mastery', '整體掌握'), `<div class="rd5">
+        <h3 class="pmx-h3 pxfirst">${esc(BX.name)} · ${PT(`${BX.about ? '~' : ''}${bxW} week${bxW === 1 ? '' : 's'} to go`, `${BX.about ? '約' : ''}${bxW} 星期後`)} · ${bxDay}</h3>
         <div class="rd4-top"><span class="rd4-ring">${ring2(RX.r)}<b>${RX.r}%<small>${PT('ready', '準備度')}</small></b></span><span class="rd4-tt"><em class="rd3-st pmx-t-${RC.chip[0]}">${RC.chip[1]}</em><span>${RC.line}</span></span></div>
         <div class="rd5-subs">${SJMAP.map((x) => { const op = firstOpen && x.b.id === firstOpen.id;
           return `<div class="rd5-s${op ? ' open' : ''}" data-sjbox style="${ccStyle(x.b)}"><button class="rd5-row" data-sjfold aria-expanded="${op}"><span class="rd4-ic" aria-hidden="true">${subjectArt(x.b.subject, 26)}</span><b data-raw>${esc(sjName(x.b))}</b><span class="rd4-bar"><i style="width:${x.r}%"></i></span><em>${x.r}%</em><span class="rd5-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></button><div class="rd5-body">${x.map}${sjKey}</div></div>`; }).join('')}</div>
-        ${rdHow}</section>` : '';
+        ${rdHow}</div>`, infoBtn('howRd', PT('How is readiness worked out?', '準備程度是怎樣計算的？'))) : '';
       // Where your time went: minutes per subject, last 7 days
       const minsB = (b) => { const ts = gW.filter((e) => bkOf(e) === b.id).map((e) => e.t).sort((x, y) => x - y); let ms = 0; for (let i = 1; i < ts.length; i++) { const d2 = ts[i] - ts[i - 1]; if (d2 < 5 * 60000) ms += d2; } return Math.round(ms / 60000 + ts.length * 0.3); };
       const TM = SBK.map((b) => [b, minsB(b)]).sort((x, y) => y[1] - x[1]), tMax = Math.max(1, ...TM.map((x) => x[1])), low = TM.length >= 2 && TM[0][1] >= 15 ? TM[TM.length - 1] : null;
