@@ -11606,6 +11606,30 @@ async function renderProgress(PO = {}) {
         ${bxW ? `<span class="pmx-bx">${PT(`${BX.about ? 'About ' : ''}${bxW} week${bxW === 1 ? '' : 's'} to ${BX.name}`, `距離${BX.name}${BX.about ? '約' : ''} ${bxW} 星期`)}</span>` : ''}
         ${gW.length ? `<span class="pmx-ws">${DAYS.map((d) => `<span class="${d.m ? 'on' : ''}${d.i === 6 ? ' tod' : ''}"><i>${d.m ? '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2l2.3 2.3 4.7-4.9" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>' : ''}</i>${dLet(d.i)}</span>`).join('')}</span>
         ${WINS.length ? `<div class="pmx-wsh"><div class="pmx-wl">${PT("This week's wins", '本週成果')}</div><div class="pmx-wins">${WINS.map(([ic, t, body]) => `<div><span class="sq w-${ic}">${winIc[ic]}</span><span class="wb"><b>${t}</b>${body}</span></div>`).join('')}</div></div>` : ''}` : ''}</section>`;
+      // 24 Dec 2026 (Philip: "how does this add value for an S6 student with the DSE soon?"): with a big exam ahead, a
+      // secondary student's first card is readiness, not a streak: weeks left, chapters still to make Strong, the pace that
+      // needs (chapters a week) against this week's pace, and each subject's share of it.
+      const RD = SEC && bxW ? (() => { const S2 = SJ.filter((x) => x.chs.length).map((x) => { const n = x.chs.length, s = x.st.filter((y) => y === 's3' || y === 's4').length, left = n - s, need = left / bxW, l = lastOn(x.b), idle = !l || Date.now() - l >= 10 * DAY;
+          const got = becameStrong.filter((y) => y.startsWith(x.b.id + ':')).length, k = !left ? 'r' : !l ? 'n' : idle ? 'd2' : got >= need ? 'u' : 'd';
+          return { ...x, n, s, left, need, k }; });
+        const N = S2.reduce((a, x) => a + x.n, 0), Sx = S2.reduce((a, x) => a + x.s, 0), L = N - Sx, need = L / bxW, got = becameStrong.length;
+        const k = !L ? 'r' : got >= need ? 'u' : got > 0 || gDays.size >= 3 ? 'd' : 'd2';
+        return { S2, N, Sx, L, need, got, k }; })() : null;
+      const f1 = (x) => (x >= 10 ? Math.round(x) : Math.round(x * 10) / 10);
+      const RDK = { r: PT('Ready', '已準備好'), u: PT('On pace', '進度理想'), d: PT('A little behind', '有點落後'), d2: PT('Behind pace', '落後'), n: PT('Not started', '未開始') };
+      // the "i" explains every number on the card, with this student's own figures
+      const rdHow = RD ? howPanel('howRd', 'How is readiness worked out?', '準備程度是怎樣計算的？', [
+        ['🏆', 'Ready means every chapter is Strong by the exam.', '準備好＝考試前每章都穩固。', 'A chapter is Strong when its score is 70% or more and it has no weak spots. The score comes from practice and chapter tests.', '一章的分數達 70% 或以上，而且沒有弱項，就算穩固。分數來自練習和章節測驗。'],
+        ['📝', `Weeks to go: counted to ${new Date(BX.t).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}.`, `尚餘星期：計到 ${new Date(BX.t).toLocaleDateString('zh-HK', { month: 'long', day: 'numeric' })}。`, BX.about ? 'An estimate of when the written papers start. Check your school’s timetable.' : 'An estimate of when the written papers start. The real timetable can differ by a week or so.', '這是筆試開始日期的估計，實際時間表可能相差一星期左右。'],
+        ['✅', `Needed: chapters not yet Strong ÷ weeks left.`, '需要：未穩固的章數 ÷ 尚餘星期。', `${RD.L} chapters ÷ ${bxW} weeks = about ${f1(RD.need)} a week.`, `${RD.L} 章 ÷ ${bxW} 星期 ≈ 每星期 ${f1(RD.need)} 章。`],
+        ['🔥', 'This week: chapters that became Strong in the last 7 days.', '本星期：過去 7 日變穩固的章數。', 'If it matches or beats Needed, you’re on pace.', '達到或超過「需要」，就是進度理想。'],
+        ['🎯', 'Each subject is worked out the same way, on its own.', '每科都用同樣方法分開計算。', 'On pace: enough chapters became Strong this week. A little behind: not enough yet. Behind pace: not practised for 10 days.', '進度理想：本星期有足夠章節變穩固。有點落後：還未夠。落後：10 日沒有練習。'],
+      ]) : '';
+      const rHero = RD ? `<section class="pmx-hero rd"><span class="pmx-lb rd-lb">${PT(`${BX.name} · ${BX.about ? 'about ' : ''}${bxW} week${bxW === 1 ? '' : 's'} to go`, `${BX.name} · 尚餘${BX.about ? '約' : ''} ${bxW} 星期`)}${infoBtn('howRd', PT('How is readiness worked out?', '準備程度是怎樣計算的？'))}</span>
+        <b class="pmx-h">${RD.k === 'r' ? PT('Every chapter is Strong', '所有章節都穩固') : RD.k === 'u' ? PT('On pace for the exam', '按這進度可準時準備好') : PT(`${RD.L} chapter${RD.L === 1 ? '' : 's'} to go`, `尚有 ${RD.L} 章`)}</b>
+        <div class="rd-bar"><i style="width:${Math.round(100 * RD.Sx / Math.max(1, RD.N))}%"></i></div><span class="rd-cap">${PT(`${RD.Sx} of ${RD.N} chapters Strong`, `${RD.N} 章中 ${RD.Sx} 章穩固`)}</span>
+        ${RD.L ? `<div class="rd-pace"><div><span class="rd-k">${PT('Needed', '需要')}</span><b>${f1(RD.need)}</b><i>${PT('chapters a week', '章／星期')}</i></div><div class="${RD.got >= RD.need ? 'ok' : 'lo'}"><span class="rd-k">${PT('This week', '本星期')}</span><b>${RD.got}</b><i>${PT('became Strong', '章變穩固')}</i></div></div>
+        <span class="rd-tip">${RD.got >= RD.need ? PT('Keep this up every week and you will be ready in time.', '每星期保持這個進度，就能準時準備好。') : PT(`Make about ${Math.ceil(RD.need)} chapter${Math.ceil(RD.need) === 1 ? '' : 's'} Strong each week: finish its practice, then pass its chapter test.`, `每星期令大約 ${Math.ceil(RD.need)} 章變穩固：完成練習，再通過章節測驗。`)}</span>` : ''}${rdHow}</section>` : '';
       // Getting better at: chapters practised this week whose first-try % rose over the last 4 weeks (or a test passed this week)
       const wkFt = (k) => [3, 2, 1, 0].map((w) => { const a = wk0 - 7 * w * DAY, L2 = gL.filter((e) => e.t >= a && e.t < a + 7 * DAY && chKey(e) === k); return L2.length >= 4 ? ft(L2) : null; });
       const tPass = (local.tests || []).filter((t) => t.kind === 'test' && t.t >= wk0 && t.per).sort((x, y) => y.t - x.t).flatMap((t) => Object.entries(t.per).filter(([, r]) => r && r[1] >= TEST_MIN_Q && r[0] / r[1] >= PASS).map(([k, r]) => ({ k, p: Math.round(100 * r[0] / r[1]) })));
@@ -11622,8 +11646,8 @@ async function renderProgress(PO = {}) {
         const lines = [up ? PT(`Right first try went from <b>${x.first}%</b> to <b>${x.last}%</b> in ${x.n} weeks`, `第一次答對由 <b>${x.first}%</b> 升到 <b>${x.last}%</b>（${x.n} 星期）`) : '', x.tp ? PT(`Passed the chapter test with <b>${x.tp.p}%</b>`, `章節測驗合格，得 <b>${x.tp.p}%</b>`) : '', strongNow ? PT('Now <b>Strong</b>', '現在已<b>穩固</b>') : '', ...x.why.filter((w) => !/test|測驗/.test(w))];
         return pxRow(x.tp ? 'test' : up ? 'up' : 'star', `<span data-raw>${esc(shortCh(u))}</span>`, `<span data-raw>${esc(sjName(bk2))}</span>`, '', `<span class="pxln">${lines.filter(Boolean).map((l) => `<span>${l}</span>`).join('')}</span>`); }).join('')}</div>`) : '';
       // Your subjects
-      const gSubj = SJ.length ? pmod('📊', PT('Your subjects', '你的科目'), `${SJ.map(({ b, chs, st, tr, strong, work, next, sec }) => { const lab = SEC ? sec : tr, fresh0 = !st.some(Boolean), go2 = work || next || (fresh0 ? chs[0] : null);
-        return `<div class="pmx-sub"><span class="pmx-sh"><b data-raw>${esc(sjName(b))}</b>${fresh0 && !SJ.some((x) => x.st.some(Boolean)) ? '' : `<em class="pmx-t-${lab[0]}">${lab[1]}</em>`}</span><span class="pmx-dots">${st.map((x2, i) => `<i class="${x2}" title="${esc(shortCh(chs[i].unit))}"></i>`).join('')}</span>
+      const gSubj = SJ.length ? pmod('📊', PT('Your subjects', '你的科目'), `${SJ.map(({ b, chs, st, tr, strong, work, next, sec }) => { const rd = RD && RD.S2.find((x) => x.b.id === b.id), lab = rd ? [rd.k === 'r' ? 'u' : rd.k, RDK[rd.k]] : SEC ? sec : tr, fresh0 = !st.some(Boolean), go2 = work || next || (fresh0 ? chs[0] : null);
+        return `<div class="pmx-sub"><span class="pmx-sh"><b data-raw>${esc(sjName(b))}</b>${fresh0 && !SJ.some((x) => x.st.some(Boolean)) ? '' : `<em class="pmx-t-${lab[0]}">${lab[1]}</em>`}</span><span class="pmx-dots">${st.map((x2, i) => `<i class="${x2}" title="${esc(shortCh(chs[i].unit))}"></i>`).join('')}</span>${rd && rd.left ? `<span class="rd-sl">${PT(`${rd.s} of ${rd.n} Strong · about ${f1(rd.need)} a week to be ready`, `${rd.n} 章中 ${rd.s} 章穩固 · 每星期約 ${f1(rd.need)} 章`)}</span>` : ''}
           ${strong || go2 ? `<span class="pmx-sl">${strong ? `<span>${pxSq('star', 22)}${PT('Strong', '強項')}: <b data-raw>${esc(shortCh(strong.unit))}</b></span>` : ''}${work ? `<span>${pxSq('target', 22)}${PT('Work on', '要加強')}: <b data-raw>${esc(shortCh(work.unit))}</b></span>` : next ? `<span>${pxSq('next', 22)}${PT('Next', '下一步')}: <b data-raw>${esc(shortCh(next.unit))}</b></span>` : ''}</span>` : (fresh0 ? '' : `<span class="pmx-sl"><span>${PT('Keep going!', '繼續努力！')}</span></span>`)}
           ${go2 ? `<button class="pmx-pr" data-pmch="${esc(b.id)}|${esc(go2.unit.id)}">${fresh0 ? PT(`Start ${esc(shortCh(go2.unit))}`, `開始「${esc(shortCh(go2.unit))}」`) : PT(`Practise ${esc(shortCh(go2.unit))}`, `練習「${esc(shortCh(go2.unit))}」`)}</button>` : ''}</div>`; }).join('')}
         ${!SJ.some((x) => x.st.some(Boolean)) ? '' : `<span class="pmx-key"><span><i class="s1"></i>${PT('practising', '練習中')}</span><span><i class="s2"></i>${PT('needs work', '要加強')}</span><span><i class="s3"></i>${PT('strong', '穩固')}</span><span><i class="s4"></i>${PT('mastered', '已掌握')}</span></span>`}`) : '';
@@ -11708,7 +11732,7 @@ async function renderProgress(PO = {}) {
       // Bests and badges
       const nB = BADGES.filter((x) => (SBS || {})[x.id]).length;
       const gBB = !(bestDay || nB || bestRun) ? '' : pmod('🏆', PT('Bests and badges', '紀錄與徽章'), `<span class="pmx-tiles pmx-bb${starsOn() ? '' : ' n2'}"><span><b>${bestDay || '–'}</b><i>${PT('most right in a day', '一天最多答對')}</i></span><span><b>${Math.max(bestRun || 0, sk) || '–'}</b><i>${PT('days in a row, best', '最長連續日數')}</i></span>${starsOn() ? `<button data-pmstars><b>${nB}/${BADGES.length}</b><i>${PT('badges', '徽章')}</i></button>` : ''}</span>`);
-      v2Body = `<div class="pm pmx">${gStart || gHero}${gImp}${gSubj}${gRef}${gThink}${gTime}${gMist}${gSince}${gBB}${kParN}</div>`;
+      v2Body = `<div class="pm pmx">${gStart || rHero || gHero}${gImp}${gSubj}${gRef}${gThink}${gTime}${gMist}${gSince}${gBB}${kParN}</div>`;
     }
   }
 
