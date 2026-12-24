@@ -15607,8 +15607,13 @@ function writtenBody(q, revealed) {
     : m.skipped || blank || got >= marksOf(q) ? ''
     : m.local ? '<p class="hint" style="margin:0">Checked against the answer. Think it’s wrong? Tap “Report a problem”.</p>'
     : ai ? '<p class="hint" style="margin:0">Marked by AI. Think it’s wrong? Tap “Report a problem”.</p>' : '';
+  // 24 Dec 2026 (Philip: "it says 1 / 2 marks but I can't see where"): the sheet lists each mark point, got or missed,
+  // so the child sees which mark they earned without scrolling behind the sheet
+  const ptShort = (s) => { let x = String(s).replace(/\s*\(1\)\s*$/, '').replace(/^\s*[MABS]\d+\s*[:：.]\s*/, '').replace(/\s*\(\s*\d+\s*marks?\s*\)\s*/i, ''); const f = x.split(/(?<=[.;])\s+(?=Accept|Allow|Award|Give|Ignore|Do not|Don’t|Also)/i)[0]; return f.replace(/[.;]\s*$/, ''); };
+  const why = ai ? (m.parts || []).map((pm) => pm && pm.feedback).filter(Boolean)[0] : '';
+  const mlist = marksOf(q) >= 2 && !m.skipped && !blank && !m.error ? `<div class="mkl"><small>${PT('Your marks', '你的分數')}</small>${q.parts.map((p, k) => p.mark_scheme.map((pt, j) => `<div class="mkl-r ${ticks[k][j] ? 'ok' : 'no'}"><span class="mkl-i" aria-hidden="true">${ticks[k][j] ? ICON.check : '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'}</span><span class="mkl-t" data-raw>${esc(ptShort(pt))}</span><b class="mkl-m">${ticks[k][j] ? '+1' : '0'}</b></div>`).join('')).join('')}${why && got < marksOf(q) ? `<p class="mkl-why" data-raw>${esc(why)}</p>` : ''}</div>` : '';
   const footer = `<div class="sheet"><span class="verdict ${got === marksOf(q) ? 'ok' : 'no'}">${got} / ${marksOf(q)} mark${marksOf(q) === 1 ? '' : 's'}</span>
-    ${m.tip ? `<p class="tipline"><b>Tip:</b> <span data-raw>${esc(m.tip)}</span></p>` : ''}${feedbackBits(q)}<button class="btn" id="next">${nextLabel()}</button></div>`;
+    ${mlist}${m.tip ? `<p class="tipline"><b>Tip:</b> <span data-raw>${esc(m.tip)}</span></p>` : ''}${feedbackBits(q)}<button class="btn" id="next">${nextLabel()}</button></div>`;
   return { main: `${stem}${partHtml}${note}`, footer, bind() {
     bindPassage(q);
     const rm = document.getElementById('remark'); if (rm) rm.onclick = () => { delete S.marks[S.i]; renderQuestion(); };

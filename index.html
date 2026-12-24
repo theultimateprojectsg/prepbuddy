@@ -9072,6 +9072,18 @@ html body.bt2-side .app:has(> main.qpaper)>.qafter,html body.bt2-side .app:has(>
 .sm17c .sm17-h .bkc-tag{flex:none;margin-right:6px;background:rgba(255,255,255,.92);color:var(--ink);font:700 11.5px var(--ui);padding:3px 8px;border-radius:99px;align-self:center}
 .sm17c .sm17-h:has(.bkc-tag){grid-template-columns:44px minmax(0,1fr) auto 36px}
 .bk-list2{gap:12px!important;margin-bottom:12px}
+
+/* 24 Dec (Philip): which marks you got, on the answer sheet */
+.mkl{background:#fff;border:1.5px solid #F1D9D9;border-radius:16px;padding:10px 14px;display:flex;flex-direction:column;gap:2px}
+.mkl>small{font:700 13px var(--ui);color:#6B7391;margin-bottom:2px}
+.mkl-r{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid #F3ECEC}.mkl>small+.mkl-r{border-top:0}
+.mkl-i{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:#fff}
+.mkl-i svg{width:14px;height:14px}
+.mkl-r.ok .mkl-i{background:#22A06B}.mkl-r.no .mkl-i{background:#D9534F}
+.mkl-t{flex:1;min-width:0;font:500 15px/1.35 var(--ui);color:var(--ink)}
+.mkl-r.no .mkl-t{color:#8A3B38}
+.mkl-m{flex:none;font:800 14px var(--ui)}.mkl-r.ok .mkl-m{color:#1C7F55}.mkl-r.no .mkl-m{color:#B5403C}
+.mkl-why{margin:6px 0 2px;padding:8px 10px;background:#FFF4F3;border-radius:10px;font:500 14px/1.4 var(--ui);color:#7A3431}
 </style>
 </head>
 <body>
