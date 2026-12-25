@@ -866,6 +866,24 @@ async function bookMastery(book) {
   const areas = Object.fromEntries(AREAS.map(([k]) => [k, chapters.reduce((t, c) => t + c.score[k] * c.weight, 0) / w]));
   return { pct, chapters, areas, bookId: book.id };
 }
+// 26 Dec 2026 (Philip: progress over time): every chapter's % as it stood at each of the given moments, worked out with the
+// same rules as today by replaying only the answers, sets, tests and mistakes up to that moment (the clock is set back too,
+// so fading counts as it did then). Everything is put back afterwards. Question stats (boxes) stay as today: they only feed
+// the descriptive scores, not the %.
+async function masteryAt(books, ends) {
+  const data = await Promise.all(books.map(async (b) => { const [texts, lists] = await Promise.all([store.getMany(b.units.map((u) => `text:${b.id}:${u.id}`), ''), store.getMany(b.units.map((u) => `qs:${b.id}:${u.id}`), [])]);
+    return b.units.map((u, i) => { const qs = (lists[i] || []).filter((q) => !blocked(q)), tx = texts[i] || ''; return { u, qs, tx, nt: ntextOf(`${b.id}:${u.id}`, tx) }; }); }));
+  const L0 = local.log, S0 = local.sess, T0 = local.tests, M0 = local.mistakes, MD = local.mastDay, now0 = Date.now, out = [];
+  try {
+    for (const D of ends) {
+      local.log = L0.filter((e) => (e.t || 0) <= D); local.sess = (S0 || []).filter((x) => (x.t || 0) <= D); local.tests = (T0 || []).filter((x) => (x.t || 0) <= D);
+      local.mistakes = Object.fromEntries(Object.entries(M0 || {}).filter(([, m]) => m && (m.t || 0) <= D).map(([k, m]) => [k, m.done && (m.doneAt || 0) > D ? { ...m, done: false } : m]));
+      Date.now = () => D;
+      out.push({ d: D, b: books.map((b, i) => Object.fromEntries(data[i].map((x) => { try { return [x.u.id, chapterMastery(b, x.u, x.qs, x.tx, x.nt).pct || 0]; } catch (e) { return [x.u.id, 0]; } }))) });
+    }
+  } finally { local.log = L0; local.sess = S0; local.tests = T0; local.mistakes = M0; local.mastDay = MD; Date.now = now0; }
+  return out;
+}
 const cleanUnitTitle = (t) => String(t).replace(/\s*\*+\s*$/, '');
 // Where space is tight: "Unit 1: Multiplication (2-digit and 3-digit numbers × 2-digit numbers)" → "Unit 1 · Multiplication".
 // The full title stays on the chapter's own pages.
@@ -11383,7 +11401,7 @@ async function renderProgress(PO = {}) {
     // 16 Dec 2026 (Alicia): two student Progress pages, split by the Look setting (Junior P1–P3, Senior P4 up; the
     // split lives in juniorLook() alone). Today's style: navy header strips on cream, white cards inside.
     // 16 Dec 2026 (Alicia): drawn header icons, the same family as Today's
-    const PMHEAD = { '🧩': 'mistakes', '🧠': 'hw', '⏱️': 'week', '🔄': 'coming', '🚀': 'results', '📅': 'week', '📊': 'mastery', '📚': 'mastery', '🎯': 'coming', '📈': 'results', '🛠️': 'mistakes', '🏆': 'trophy', '🎖️': 'badge', '🎁': 'gift' };
+    const PMHEAD = { '🧩': 'mistakes', '🧠': 'hw', '⏱️': 'week', '🔄': 'coming', '🚀': 'results', '📅': 'week', '📊': 'mastery', '📚': 'mastery', '🎯': 'coming', '📈': 'results', '🛠️': 'mistakes', '🏆': 'trophy', '🎖️': 'badge', '🎁': 'gift', '🧗': 'climb', '🌟': 'miles' };
     // 22 Dec 2026 (Philip): no emoji on Progress. Small drawn icons in tinted squares, used by every card's list rows.
     const PXI = { star: ['#E3F5EB', '<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z" fill="#2EAD6B"/>'], up: ['#E8ECFB', '<path d="M12 19V5M6 11l6-6 6 6" fill="none" stroke="#3B55D9" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'],
       check: ['#FFF1D2', '<path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#C98A00" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>'], ok: ['#E3F5EB', '<path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#2EAD6B" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>'],
@@ -11803,6 +11821,61 @@ async function renderProgress(PO = {}) {
           ${LOSE.length ? `<h3 class="pmx-h3${UP.length ? '' : ' pxfirst'}">${PT('Where you lose marks', '你在哪裏失分')}</h3>${bars}<div class="pxpan">${LOSE.join('')}</div>` : ''}
           ${NOTE.length ? `<h3 class="pmx-h3${UP.length || LOSE.length ? '' : ' pxfirst'}">${PT('What Buddy noticed', '小助手留意到')}</h3><div class="pxpan">${NOTE.join('')}</div>` : ''}`);
       })();
+      // 26 Dec 2026 (Philip: "what is progress? ... add them all"): three cards about change over time for secondary students with
+      // an exam ahead. Your progress over time: the Overall mastery % week by week (8 weeks) with each subject, rebuilt by replaying
+      // the answer history (masteryAt). Then and now: their first 2 weeks against the last 2. Milestones: firsts and wins with dates.
+      let gOver = '', gThen = '', gMile = '';
+      if (RCARD) { try {
+        const SBs = RD.S2, bks = SBs.map((x) => x.b), LQ = local.log.filter((e) => e.q && e.m), first = LQ.length ? LQ[0].t : t0;
+        const ends = []; for (let k = 8; k >= 1; k--) { const D = t0 - 7 * k * DAY + DAY - 1; if (D >= first + 3 * DAY) ends.push(D); } ends.push(Date.now());
+        const okThen = first < t0 - 28 * DAY, H = await masteryAt(bks, okThen ? [first + 14 * DAY, ...ends] : ends), H14 = okThen ? H.shift() : null;
+        const rOf = (h, i) => { const xs = i == null ? SBs : [SBs[i]]; const all = xs.flatMap((x) => x.chs.map((c) => h.b[bks.indexOf(x.b)][c.unit.id] || 0)); return all.length ? Math.round(100 * all.reduce((a, p2) => a + Math.min(70, p2) / 70, 0) / all.length) : 0; };
+        const dS = (t) => new Date(t).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' });
+        // 1. progress over time
+        if (H.length >= 3 && H.some((h) => rOf(h) > 0)) {
+          const ser = [H.map((h) => rOf(h)), ...SBs.map((x, i) => H.map((h) => rOf(h, i)))], names = [PT('All', '全部'), ...SBs.map((x) => sjName(x.b))];
+          const top = Math.max(10, Math.ceil(Math.max(...ser.flat()) / 10) * 10), n = H.length, X = (i) => 34 + (i * 286) / (n - 1), Y = (v) => 132 - (v / top) * 118;
+          const line = (A, col, w) => `<polyline fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" points="${A.map((v, i) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(' ')}"/>`;
+          const svg = (sel) => `<svg viewBox="0 0 330 160" width="100%" role="img" aria-label="${esc(names[sel])}">${[0, top / 2, top].map((v) => `<line x1="34" x2="320" y1="${Y(v)}" y2="${Y(v)}" stroke="#EAE3D2"/><text x="0" y="${Y(v) + 4}" font-size="11" fill="#8A90A8">${Math.round(v)}%</text>`).join('')}
+            ${ser.map((A, i) => (i === sel ? '' : line(A, '#D3D7EA', 2))).join('')}${line(ser[sel], '#26337A', 3.5)}<circle cx="${X(n - 1)}" cy="${Y(ser[sel][n - 1])}" r="5" fill="#26337A"/>
+            ${H.map((h, i) => (i === n - 1 || i === 0 || (n > 5 && i === Math.floor((n - 1) / 2)) ? `<text x="${X(i)}" y="155" font-size="11" fill="#8A90A8" text-anchor="${i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle'}">${i === n - 1 ? PT('Now', '現在') : dS(h.d)}</text>` : '')).join('')}</svg>`;
+          const head = (sel) => { const A = ser[sel], d = A[n - 1] - A[0]; return `<b>${A[0]}% → ${A[n - 1]}%</b><span class="${d > 0 ? 'u' : d < 0 ? 'd' : ''}">${d > 0 ? '▲' : d < 0 ? '▼' : ''} ${d ? PT(`${Math.abs(d)} in ${n - 1} week${n - 1 === 1 ? '' : 's'}`, `${n - 1} 星期${d > 0 ? '升' : '跌'} ${Math.abs(d)}`) : PT(`no change in ${n - 1} weeks`, `${n - 1} 星期沒有變化`)}</span>`; };
+          let best = null; for (let i = 2; i < n; i++) { const g = ser[0][i] - ser[0][i - 2]; if (g >= 3 && (!best || g > best.g)) best = { g, a: H[i - 2].d, b: H[i].d }; }
+          const bestL = best ? (() => { const dd = new Set(LQ.filter((e) => e.t > best.a && e.t <= best.b).map((e) => dayStart(e.t))).size; return `<p class="ov-tip">${PT(`Your best stretch: <b>${dS(best.a + 1)} – ${dS(best.b)}</b>, up ${best.g}%. You practised ${Math.round(dd / 2)} day${Math.round(dd / 2) === 1 ? '' : 's'} a week then.`, `你最好的一段時間：<b>${dS(best.a + 1)} – ${dS(best.b)}</b>，升了 ${best.g}%。當時你每星期練習 ${Math.round(dd / 2)} 日。`)}</p>`; })() : '';
+          renderProgress.ov = { svg, head };
+          gOver = pmod('📈', PT('Your progress over time', '你的進度變化'), `<div class="ov-h" data-ovhead>${head(0)}</div>
+            <div class="ov-ch">${names.map((x, i) => `<button class="ov-c${i ? '' : ' on'}" data-ovsj="${i}" aria-pressed="${i ? 'false' : 'true'}">${esc(x)}</button>`).join('')}</div>
+            <div data-ovchart>${svg(0)}</div>${bestL}`);
+        }
+        // 2. then and now: first 2 weeks against the last 2
+        if (okThen) {
+          const A0 = first, A1 = first + 14 * DAY, B0 = t0 - 13 * DAY, seenQ = new Set(), FT = []; LQ.forEach((e) => { if (!seenQ.has(e.q)) { seenQ.add(e.q); FT.push(e); } });
+          const inA = (e) => e.t >= A0 && e.t < A1, inB = (e) => e.t >= B0, shr = (L2) => { const m = L2.reduce((a, e) => a + e.m, 0); return m ? Math.round(100 * L2.reduce((a, e) => a + Math.min(e.g || 0, e.m), 0) / m) : null; };
+          const pctR = (L2) => (L2.length >= 8 ? Math.round(100 * L2.filter((e) => e.g >= e.m).length / L2.length) : null), R = [];
+          const add = (lab, a, b2, unit = '%', hiGood = true) => { if (a == null || b2 == null || (!a && !b2)) return; const up = b2 > a, dn = b2 < a; R.push(`<div class="tn-r"><span>${lab}</span><s>${a}${unit}</s><i aria-hidden="true">→</i><b class="${(hiGood ? up : dn) ? 'u' : (hiGood ? dn : up) ? 'd' : ''}">${b2}${unit}</b></div>`); };
+          add(PT('Right first try', '第一次答對'), pctR(FT.filter(inA)), pctR(FT.filter(inB)));
+          { const lA = LQ.filter((e) => inA(e) && e.ty === 'w' && e.m >= 3), lB = LQ.filter((e) => inB(e) && e.ty === 'w' && e.m >= 3); if (lA.length >= 5 && lB.length >= 5) add(PT('Long-question marks', '長題目得分'), shr(lA), shr(lB)); }
+          { const nS = (h) => SBs.reduce((a, x) => a + x.chs.filter((c) => (h.b[bks.indexOf(x.b)][c.unit.id] || 0) >= 70).length, 0); add(PT('Chapters Strong', '穩固章節'), nS(H14), nS(H[H.length - 1]), ''); }
+          { const qd = (L2) => { const d = new Set(L2.map((e) => dayStart(e.t))).size; return d ? Math.round(L2.length / d) : null; }; add(PT('Questions a practice day', '每個練習日的題數'), qd(LQ.filter(inA)), qd(LQ.filter(inB)), ''); }
+          { const byQ = new Map(); LQ.forEach((e) => { if (!byQ.has(e.q)) byQ.set(e.q, []); byQ.get(e.q).push(e); }); const P2 = { a: [0, 0], b: [0, 0] };
+            byQ.forEach((a) => { for (let i = 1; i < a.length; i++) if (a[i - 1].g >= a[i - 1].m && a[i].t - a[i - 1].t >= 14 * DAY) { const w = inA(a[i]) ? 'a' : inB(a[i]) ? 'b' : null; if (w) { P2[w][0]++; P2[w][1] += a[i].g >= a[i].m ? 1 : 0; } } });
+            if (P2.a[0] >= 6 && P2.b[0] >= 6) add(PT('Still right after 2 weeks', '兩星期後仍答對'), Math.round(100 * P2.a[1] / P2.a[0]), Math.round(100 * P2.b[1] / P2.b[0])); }
+          if (R.length >= 2) gThen = pmod('🧗', PT('Then and now', '從前和現在'), `<h3 class="pmx-h3 pxfirst">${PT(`Your first 2 weeks (${dS(A0)}) against the last 2 weeks`, `你最初兩星期（${dS(A0)}）和最近兩星期比較`)}</h3><div class="tn">${R.join('')}</div>`);
+        }
+        // 3. milestones
+        const MS = [], ord = (k) => (LANG === 'zh' ? `第 ${k} 個` : `${k}${k % 100 >= 11 && k % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][k % 10] || 'th'}`);
+        { const done = new Set(); (local.tests || []).filter((x) => x.per && isChapterTest(x)).sort((a, b) => a.t - b.t).forEach((x) => Object.entries(x.per).forEach(([k, r]) => { if (done.has(k) || !r || r[1] < TEST_MIN_Q || r[0] / r[1] < PASS) return; const u = unitOfK(k); if (!u) return; done.add(k); MS.push({ t: x.t, h: PT(`Passed the ${shortCh(u[1])} test`, `「${shortCh(u[1])}」測驗合格`), s: `${sjName(u[0])} · ${Math.round(100 * r[0] / r[1])}%` }); })); }
+        { const strongAt = []; SBs.forEach((x, bi) => x.chs.forEach((c) => { const v = H.map((h) => h.b[bi][c.unit.id] || 0), i = v.findIndex((p2) => p2 >= 70); if (i > 0) strongAt.push({ t: H[i].d, c, b: x.b }); }));
+          const before = SBs.reduce((a, x, bi) => a + x.chs.filter((c) => (H[0].b[bi][c.unit.id] || 0) >= 70).length, 0);
+          strongAt.sort((a, b) => a.t - b.t).forEach((y, i) => MS.push({ t: y.t, wk: true, h: PT(`${shortCh(y.c.unit)} reached Strong`, `「${shortCh(y.c.unit)}」達到穩固`), s: PT(`${sjName(y.b)} · your ${ord(before + i + 1)} Strong chapter`, `${sjName(y.b)} · 你${ord(before + i + 1)}穩固章節`) })); }
+        [100, 250, 500, 1000, 2000, 5000].forEach((k) => { if (LQ.length >= k) MS.push({ t: LQ[k - 1].t, h: PT(`${k} questions answered`, `答了 ${k} 題`), s: PT('Since you started', '自開始以來') }); });
+        { const fx = Object.values(local.mistakes || {}).filter((m) => m && m.done && !m.manual && m.doneAt).map((m) => m.doneAt).sort((a, b) => a - b); [10, 25, 50, 100, 200].forEach((k) => { if (fx.length >= k) MS.push({ t: fx[k - 1], h: PT(`${k} mistakes fixed for good`, `改正了 ${k} 題錯題`), s: PT('Since you started', '自開始以來') }); }); }
+        { const days = [...new Set(LQ.map((e) => dayStart(e.t)))].sort((a, b) => a - b); let run = 1; const hit = new Set(); for (let i = 1; i < days.length; i++) { run = Math.round((days[i] - days[i - 1]) / DAY) === 1 ? run + 1 : 1; [7, 14, 30].forEach((k) => { if (run === k && !hit.has(k)) { hit.add(k); MS.push({ t: days[i], h: PT(`${k} days in a row`, `連續 ${k} 日`), s: PT('Your longest run so far', '你目前最長的連續練習') }); } }); } }
+        { const fl = LQ.find((e) => e.ty === 'w' && e.m >= 3 && e.g >= e.m), u = fl && unitOfK(String(fl.q).split(':').slice(0, 2).join(':')); if (fl) MS.push({ t: fl.t, h: PT('First full marks on a long question', '第一次長題目取得滿分'), s: u ? `${sjName(u[0])} · ${shortCh(u[1])}` : '' }); }
+        MS.sort((a, b) => b.t - a.t);
+        if (MS.length) { const row = (m, hid) => `<div class="mls-r${hid ? ' mls-x' : ''}"><span class="mls-d">${m.wk ? PT(`Week of ${dS(m.t - 6 * DAY)}`, `${dS(m.t - 6 * DAY)} 那星期`) : dS(m.t)}</span><i aria-hidden="true"></i><span class="mls-t"><b data-raw>${esc(m.h)}</b><small data-raw>${esc(m.s)}</small></span></div>`;
+          gMile = pmod('🌟', PT('Milestones', '里程碑'), `<div class="mls" data-ms>${MS.map((m, i) => row(m, i >= 5)).join('')}</div>${MS.length > 5 ? `<button class="pxbtn mls-more" data-msmore>${PT(`See all ${MS.length} milestones`, `查看全部 ${MS.length} 個里程碑`)}</button>` : ''}`); }
+      } catch (e) { console.warn('progress history', e); } }
       const gTime = (gW.length || gWhen || gThinkB) && SBK.length ? pmod('⏱️', PT('Study habits', '學習習慣'), `${gW.length ? `<h3 class="pmx-h3 pxfirst">${PT('Where your time went · last 7 days', '時間用在哪裏 · 過去 7 日')}</h3><div class="pmx-tm">${TM.map(([b, m]) => `<div><span data-raw>${esc(sjName(b))}</span><i><b style="width:${Math.round(100 * m / tMax)}%"></b></i><em>${m ? PT(`${m} min`, `${m} 分鐘`) : '–'}</em></div>`).join('')}
         ${low && low[1] < TM[0][1] / 4 ? `<p class="pmx-note">${low[1] ? PT(`${esc(sjName(low[0]))} is getting the least time. 10 minutes today would help.`, `${esc(sjName(low[0]))}用的時間最少，今天練習 10 分鐘會有幫助。`) : PT(`No ${esc(sjName(low[0]))} in the last 7 days. 10 minutes today would help.`, `過去 7 日沒有練習${esc(sjName(low[0]))}，今天練習 10 分鐘會有幫助。`)}</p>` : ''}</div>` : ''}${gWhen}${gThinkB}`) : '';
       // Mistakes to fix
@@ -11860,7 +11933,7 @@ async function renderProgress(PO = {}) {
       // Bests and badges
       const nB = BADGES.filter((x) => (SBS || {})[x.id]).length;
       const gBB = !(bestDay || nB || bestRun) ? '' : pmod('🏆', PT('Bests and badges', '紀錄與徽章'), `<span class="pmx-tiles pmx-bb${starsOn() ? '' : ' n2'}"><span><b>${bestDay || '–'}</b><i>${PT('most right in a day', '一天最多答對')}</i></span><span><b>${Math.max(bestRun || 0, sk) || '–'}</b><i>${PT('days in a row, best', '最長連續日數')}</i></span>${starsOn() ? `<button data-pmstars><b>${nB}/${BADGES.length}</b><i>${PT('badges', '徽章')}</i></button>` : ''}</span>`);
-      v2Body = `<div class="pm pmx">${gStart || RCARD || rHero || gHero}${gNotes}${gNotes ? '' : gImp}${RCARD ? '' : gSubj}${gRef}${gThink}${gTime}${gMist}${gSince}${gBB}${kParN}</div>`;
+      v2Body = `<div class="pm pmx">${gStart || RCARD || rHero || gHero}${gNotes}${gOver}${gThen}${gMile}${gNotes ? '' : gImp}${RCARD ? '' : gSubj}${gRef}${gThink}${gTime}${gMist}${gSince}${gBB}${kParN}</div>`;
     }
   }
 
@@ -16705,6 +16778,11 @@ if (DEV) window.__pbPreview = async (bid, uid, kind) => { const b = (await getBo
 // Books cards too: the step's icon, its kind · minutes · stars, the chapter, and the yellow arrow.
 const NX_CACHE = {};
 // 24 Dec 2026: How ready you are, a subject line folds its chapter map open or closed (one open at a time)
+// 26 Dec 2026: Your progress over time: tap a subject to bring its line forward; Milestones: show them all
+document.addEventListener('click', (e) => { const c = e.target.closest && e.target.closest('[data-ovsj]'); if (c && renderProgress.ov) { const m = c.closest('.pm-mod'), i = +c.dataset.ovsj;
+    m.querySelectorAll('[data-ovsj]').forEach((x) => { x.classList.toggle('on', x === c); x.setAttribute('aria-pressed', x === c ? 'true' : 'false'); });
+    m.querySelector('[data-ovchart]').innerHTML = renderProgress.ov.svg(i); m.querySelector('[data-ovhead]').innerHTML = renderProgress.ov.head(i); return; }
+  const mo = e.target.closest && e.target.closest('[data-msmore]'); if (mo) { const m = mo.closest('.pm-mod'); m.querySelectorAll('.mls-x').forEach((x) => x.classList.remove('mls-x')); mo.remove(); } });
 document.addEventListener('click', (e) => { const r = e.target.closest && e.target.closest('[data-sjfold]'); if (!r) return; const s = r.closest('.rd5-s'), was = s.classList.contains('open');
   s.parentElement.querySelectorAll('.rd5-s').forEach((x) => { x.classList.remove('open'); const b = x.querySelector('[data-sjfold]'); if (b) b.setAttribute('aria-expanded', 'false'); });
   if (!was) { s.classList.add('open'); r.setAttribute('aria-expanded', 'true'); } });
