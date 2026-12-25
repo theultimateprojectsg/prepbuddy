@@ -11741,6 +11741,40 @@ async function renderProgress(PO = {}) {
       const RF = SJ.flatMap(({ b, chs }) => chs.filter((c) => (c.earned || 0) >= 50 && (c.fading || 0) >= 5).map((c) => ({ b, c }))).sort((x, y) => y.c.fading - x.c.fading).slice(0, 3);
       const agoW = (d) => (d >= 14 ? PT(`${Math.round(d / 7)} weeks ago`, `${Math.round(d / 7)} 星期前`) : PT(`${Math.max(1, Math.round(d))} days ago`, `${Math.max(1, Math.round(d))} 日前`));
       const gRef = RF.length ? pmod('🔄', PT('Needs a refresh', '需要溫故知新'), `<p class="pmx-sub2">${PT('You learned these, but it’s been a while. A quick check brings them back.', '這些你學過，但已有一段時間沒練習。做個快速檢查就能追回。')}</p>${RF.map(({ b, c }) => `<div class="pmx-rf"><span class="pmx-st"><b data-raw>${esc(shortCh(c.unit))}</b><i>${esc(sjName(b))} · ${PT('last practised', '上次練習')} ${agoW(c.idle || 0)}</i><span class="pmx-rb"><s style="width:${c.earned}%"></s><b style="width:${c.pct}%"></b></span><em>${c.earned}% → ${c.pct}%</em></span><button data-pmref="${esc(b.id)}|${esc(c.unit.id)}">${PT('Refresh', '溫習')}</button></div>`).join('')}`) : '';
+      // Buddy's notes (25 Dec 2026, Philip: "tell me where I have improved" + "where I lose marks"): one card for secondary students
+      // with an exam ahead, right under Overall mastery. Improved = Getting better at (first-try % up 15+ over the weeks, or a chapter
+      // test passed) plus marks by kind of question this month vs last; lose marks = the kind of question with the lowest share of marks
+      // (with what goes wrong on long ones) and the chapter slipping most. Only shows what the data supports; nothing is made up.
+      const gNotes = (() => {
+        if (!RCARD) return '';
+        const kOf = (e) => String(e.q).split(':').slice(0, 2).join(':');
+        const L60 = local.log.filter((e) => e.q && e.m && e.t >= t0 - 59 * DAY && !['mistakes', 'spaced', 'place', 'lock'].includes(e.k) && unitOfK(kOf(e)));
+        const KIND = [['mc', PT('Multiple choice', '選擇題'), (e) => e.ty !== 'w'], ['sa', PT('Short answers', '短答題'), (e) => e.ty === 'w' && e.m <= 2], ['lq', PT('Long questions', '長題目'), (e) => e.ty === 'w' && e.m >= 3]];
+        const share = (L2) => { const m = L2.reduce((a, e) => a + e.m, 0); return m ? Math.round(100 * L2.reduce((a, e) => a + Math.min(e.g || 0, e.m), 0) / m) : null; };
+        const KD = KIND.map(([id, n, f]) => { const now = L60.filter((e) => e.t >= t0 - 29 * DAY && f(e)), was = L60.filter((e) => e.t < t0 - 29 * DAY && f(e)); return { id, n, now, was, p: now.length >= 8 ? share(now) : null, p0: was.length >= 8 ? share(was) : null }; });
+        const ar = (a, b) => `<span class="bn-ar${b < a ? ' dn' : ''}"><s>${a}%</s> → <b>${b}%</b></span>`;
+        const row = (ic, t, ev, btn) => `<div class="pxli bn-i">${pxSq(ic)}<span class="pxlt"><b data-raw>${t}</b><span>${ev}</span>${btn || ''}</span></div>`;
+        const go = (k, lab) => { const [bk2, u] = unitOfK(k) || []; return u ? `<button class="pxsm bn-b" data-sjstart="${esc(bk2.id)}|${esc(u.id)}">${lab}</button>` : ''; };
+        // where you've improved
+        const UP = IMP.slice(0, 2).map((x) => { const [bk2, u] = unitOfK(x.k), up = x.n >= 2 && x.gain >= 15, strongNow = x.st1 && x.st0 !== x.st1 && ['s3', 's4'].includes(x.st1);
+          return row('up', `${esc(shortCh(u))}, ${esc(sjName(bk2))}`, (up ? PT(`Right first try ${ar(x.first, x.last)} in ${x.n} weeks`, `第一次答對 ${ar(x.first, x.last)}（${x.n} 星期）`) : PT(`Passed the chapter test with <b>${x.tp.p}%</b>`, `章節測驗合格，得 <b>${x.tp.p}%</b>`)) + (strongNow ? PT(' · now Strong', ' · 現已穩固') : '')); });
+        KD.filter((x) => x.p != null && x.p0 != null && x.p - x.p0 >= 10).forEach((x) => UP.push(row('up', x.n, PT(`Marks ${ar(x.p0, x.p)} this month`, `本月得分 ${ar(x.p0, x.p)}`))));
+        // where you lose marks
+        const LOSE = [], KDk = KD.filter((x) => x.p != null), lo = KDk.slice().sort((a, b) => a.p - b.p)[0];
+        if (lo && lo.p < 75 && (KDk.length >= 2 || lo.id !== 'mc')) {
+          const part = lo.now.filter((e) => (e.g || 0) > 0 && e.g < e.m).length, zero = lo.now.filter((e) => !(e.g > 0)).length, avg = (lo.now.reduce((a, e) => a + Math.min(e.g || 0, e.m), 0) / lo.now.length).toFixed(1), mAvg = Math.round(lo.now.reduce((a, e) => a + e.m, 0) / lo.now.length);
+          const why = lo.id === 'lq' ? (part >= zero ? PT(`You get the first steps, then lose the last ones: ${avg} of ${mAvg} marks on average.`, `你做到頭幾步，但失去最後幾步的分數：平均 ${mAvg} 分得 ${avg} 分。`) : PT(`Often no marks at all: try writing the first step, even if unsure.`, `常常一分都拿不到：就算不肯定，也先寫出第一步。`))
+            : lo.id === 'sa' ? PT(`You get ${lo.p}% of the marks. Check units and the exact wording asked for.`, `你只拿到 ${lo.p}% 的分數。留意單位和題目要求的字眼。`) : PT(`You get ${lo.p}% right. Rule out the wrong options before picking.`, `你答對 ${lo.p}%。先刪去錯的選項再作答。`);
+          const byK = new Map(); lo.now.forEach((e) => { const k = kOf(e); byK.set(k, (byK.get(k) || 0) + e.m - Math.min(e.g || 0, e.m)); }); const wk = [...byK].sort((a, b) => b[1] - a[1])[0];
+          const wu = wk && unitOfK(wk[0]);
+          LOSE.push(row('red', lo.n, why, wu ? go(wk[0], PT(`Practise ${esc(shortCh(wu[1]))}`, `練習「${esc(shortCh(wu[1]))}」`)) : ''));
+        }
+        if (RF[0]) { const { b, c } = RF[0]; LOSE.push(row('amber', `${esc(shortCh(c.unit))}, ${esc(sjName(b))}`, PT(`Slipping ${ar(c.earned, c.pct)} · last practised ${agoW(c.idle || 0)}`, `退步中 ${ar(c.earned, c.pct)} · 上次練習 ${agoW(c.idle || 0)}`), `<button class="pxsm bn-b" data-pmref="${esc(b.id)}|${esc(c.unit.id)}">${PT('Refresh', '溫習')}</button>`)); }
+        const bars = KDk.length >= 2 ? `<div class="bn-k">${KDk.map((x) => `<span>${x.n}</span><i><b style="width:${x.p}%;background:${x.p >= 75 ? '#2EAD6B' : x.p >= 55 ? '#F3B23B' : '#E5484D'}"></b></i><em>${x.p}%</em>`).join('')}</div>` : '';
+        if (!UP.length && !LOSE.length) return '';
+        return pmod('🧠', PT("Buddy's notes", '小助手筆記'), `${UP.length ? `<h3 class="pmx-h3 pxfirst">${PT("Where you've improved", '你進步了的地方')}</h3><div class="pxpan">${UP.slice(0, 3).join('')}</div>` : ''}
+          ${LOSE.length ? `<h3 class="pmx-h3${UP.length ? '' : ' pxfirst'}">${PT('Where you lose marks', '你在哪裏失分')}</h3>${bars}<div class="pxpan">${LOSE.join('')}</div>` : ''}`);
+      })();
       const gTime = (gW.length || gWhen || gThinkB) && SBK.length ? pmod('⏱️', PT('Study habits', '學習習慣'), `${gW.length ? `<h3 class="pmx-h3 pxfirst">${PT('Where your time went · last 7 days', '時間用在哪裏 · 過去 7 日')}</h3><div class="pmx-tm">${TM.map(([b, m]) => `<div><span data-raw>${esc(sjName(b))}</span><i><b style="width:${Math.round(100 * m / tMax)}%"></b></i><em>${m ? PT(`${m} min`, `${m} 分鐘`) : '–'}</em></div>`).join('')}
         ${low && low[1] < TM[0][1] / 4 ? `<p class="pmx-note">${low[1] ? PT(`${esc(sjName(low[0]))} is getting the least time. 10 minutes today would help.`, `${esc(sjName(low[0]))}用的時間最少，今天練習 10 分鐘會有幫助。`) : PT(`No ${esc(sjName(low[0]))} in the last 7 days. 10 minutes today would help.`, `過去 7 日沒有練習${esc(sjName(low[0]))}，今天練習 10 分鐘會有幫助。`)}</p>` : ''}</div>` : ''}${gWhen}${gThinkB}`) : '';
       // Mistakes to fix
@@ -11798,7 +11832,7 @@ async function renderProgress(PO = {}) {
       // Bests and badges
       const nB = BADGES.filter((x) => (SBS || {})[x.id]).length;
       const gBB = !(bestDay || nB || bestRun) ? '' : pmod('🏆', PT('Bests and badges', '紀錄與徽章'), `<span class="pmx-tiles pmx-bb${starsOn() ? '' : ' n2'}"><span><b>${bestDay || '–'}</b><i>${PT('most right in a day', '一天最多答對')}</i></span><span><b>${Math.max(bestRun || 0, sk) || '–'}</b><i>${PT('days in a row, best', '最長連續日數')}</i></span>${starsOn() ? `<button data-pmstars><b>${nB}/${BADGES.length}</b><i>${PT('badges', '徽章')}</i></button>` : ''}</span>`);
-      v2Body = `<div class="pm pmx">${gStart || RCARD || rHero || gHero}${gImp}${RCARD ? '' : gSubj}${gRef}${gThink}${gTime}${gMist}${gSince}${gBB}${kParN}</div>`;
+      v2Body = `<div class="pm pmx">${gStart || RCARD || rHero || gHero}${gNotes}${gNotes ? '' : gImp}${RCARD ? '' : gSubj}${gRef}${gThink}${gTime}${gMist}${gSince}${gBB}${kParN}</div>`;
     }
   }
 
