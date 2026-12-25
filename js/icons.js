@@ -175,7 +175,7 @@ const HEAD = {
   gift: `<rect x="12" y="23" width="32" height="21" rx="3" fill="${RED}" ${O}/><rect x="10" y="17" width="36" height="8" rx="2" fill="${PINK}" ${O}/><path d="M28 17v27" stroke="${YEL}" stroke-width="4"/><path d="M28 17c-3-6-10-7-10-3s6 3 10 3zM28 17c3-6 10-7 10-3s-6 3-10 3z" fill="${YEL}" ${O}/>`,
   hw: `<path d="M28 9a12 12 0 0 1 7 21.7V36H21v-5.3A12 12 0 0 1 28 9z" fill="${YEL}" ${O}/><rect x="21" y="36" width="14" height="7" rx="2" fill="#fff" ${O}/><path d="M24 46h8" ${O} stroke-width="2.4"/><path d="M8 18l4 2M48 18l-4 2M28 3v3" stroke="${RED}" stroke-width="2.4" stroke-linecap="round"/>`,
   // 22 Dec 2026: Today headers that still showed an emoji now use the matching sticker drawing
-  climb: ACT2.up[1], miles: ACT2.stars[1], // 26 Dec 2026: Then and now, Milestones
+  climb: ACT2.up[1], miles: ACT2.stars[1], aim: ACT2.target[1], // 26 Dec 2026: Then and now, Milestones
   shortcuts: ACT2.sprint[1], picks: ACT2.sprint[1], weak: ACT2.weak[1], more: ACT2.target[1], keep: ACT2.learn[1], howdid: ACT2.test[1],
 };
 export const headIcon = (k, size = 30) => (HEAD[k] ? `<svg width="${size}" height="${size}" viewBox="0 0 56 56" aria-hidden="true" focusable="false"><circle cx="28" cy="28" r="28" fill="#FFE9A8"/>${HEAD[k]}</svg>` : '');
