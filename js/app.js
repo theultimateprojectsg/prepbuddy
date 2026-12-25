@@ -13164,8 +13164,29 @@ async function renderParent(v) {
       if (!SEC && wkC) M.push(PD(`At dinner, ask: ${HT ? `“${HT.ask}”` : `“Can you explain ${chN(wkC.c.unit.title)} to me in your own words?”`}`, `吃飯時問：${HT ? `「${HT.ask}」` : `「可以用你自己的話向我解釋${chN(wkC.c.unit.title)}嗎？」`}`));
       if (!wkLog.length) M.splice(1, 1, PD(`• No practice yet this week`, `• 本週仍未練習`));
       weekMsg = M.join('\n'); }
+    // Buddy's notes for parents of secondary students (25 Dec 2026, Philip chose weekly with one "Working on" line): what a tutor
+    // says at the weekly catch-up. Went well (first-try % up 15+ against the 3 weeks before, chapter tests passed), Working on (the
+    // kind of question losing most marks, else a chapter that needs work), Next (the chapter closest to Strong). Topics only:
+    // never questions, answers, mistakes or chats.
+    const bnC = (() => { if (!SEC || !wkLog.length) return '';
+      const cN = (t) => shortTitle(t, true).replace(/^[^·]*·\s*/, ''), kOf = (e) => String(e.q).split(':').slice(0, 2).join(':'), uOfK = (k) => { const [bid, uid] = k.split(':'), b = books.find((y) => y.id === bid), u = b && (b.units || []).find((y) => y.id === uid); return u ? [b, u] : null; };
+      const old = log.filter((e) => e.q && e.m && e.t >= wk - 28 * DAY && e.t < wk), WELL = [];
+      [...new Set(wkLog.map(kOf))].forEach((k) => { const x = uOfK(k); if (!x) return; const a = wkLog.filter((e) => kOf(e) === k), o = old.filter((e) => kOf(e) === k); if (a.length < 5 || o.length < 5) return; const p1 = firstTry(a), p0 = firstTry(o); if (p1 != null && p0 != null && p1 - p0 >= 15) WELL.push({ g: p1 - p0, t: cN(x[1].title), d: PD(`Right first try ${p0}% → ${p1}% · ${sName(x[0])}`, `第一次答對 ${p0}% → ${p1}% · ${sName(x[0])}`) }); });
+      (local.tests || []).filter((t) => t.kind === 'test' && t.t >= wk && t.per).forEach((t) => Object.entries(t.per).forEach(([k, r]) => { const x = uOfK(k); if (x && r && r[1] >= TEST_MIN_Q && r[0] / r[1] >= PASS) WELL.push({ g: 100, t: cN(x[1].title), d: PD(`Passed the chapter test with ${Math.round(100 * r[0] / r[1])}% · ${sName(x[0])}`, `章節測驗合格，得 ${Math.round(100 * r[0] / r[1])}% · ${sName(x[0])}`) }); }));
+      WELL.sort((a, b) => b.g - a.g);
+      const L30 = log.filter((e) => e.q && e.m && e.t >= t0 - 29 * DAY && uOfK(kOf(e))), share = (L2) => { const m = L2.reduce((a, e) => a + e.m, 0); return m ? Math.round(100 * L2.reduce((a, e) => a + Math.min(e.g || 0, e.m), 0) / m) : null; };
+      const KD = [[PD('Multiple choice', '選擇題'), (e) => e.ty !== 'w'], [PD('Short answers', '短答題'), (e) => e.ty === 'w' && e.m <= 2], [PD('Long questions', '長題目'), (e) => e.ty === 'w' && e.m >= 3]].map(([n, f]) => { const A = L30.filter(f); return { n, A, p: A.length >= 8 ? share(A) : null }; }).filter((x) => x.p != null);
+      const lo = KD.length >= 2 ? KD.slice().sort((a, b) => a.p - b.p)[0] : null; let WORK = null;
+      if (lo && lo.p < 75) { const by = new Map(); lo.A.forEach((e) => { const x = uOfK(kOf(e)); if (!x) return; const n = sName(x[0]); by.set(n, (by.get(n) || 0) + e.m - Math.min(e.g || 0, e.m)); }); const sj = ([...by].sort((a, b) => b[1] - a[1])[0] || [])[0];
+        WORK = { t: sj ? PD(`${lo.n} in ${sj}`, `${sj}的${lo.n}`) : lo.n, d: PD(`${lo.p}% of the marks so far this month. Practice is focusing here.`, `本月至今得分 ${lo.p}%。練習會集中在這裏。`) }; }
+      if (!WORK) { const nw = SB.map(({ b, chs }) => ({ b, c: chs.find((c) => stageOf(c) === 's2') })).find((x) => x.c); if (nw) WORK = { t: `${cN(nw.c.unit.title)}, ${sName(nw.b)}`, d: PD(`${nw.c.pct || 0}% so far. Practice is focusing here.`, `目前 ${nw.c.pct || 0}%。練習會集中在這裏。`) }; }
+      const near = SB.flatMap(({ b, chs }) => chs.filter((c) => c.done && (c.pct || 0) >= 50 && (c.pct || 0) < 70).map((c) => ({ b, c }))).sort((a, b) => b.c.pct - a.c.pct)[0];
+      const NEXT = near ? { t: `${cN(near.c.unit.title)}, ${sName(near.b)}`, d: PD(`${near.c.pct}%, close to Strong.`, `${near.c.pct}%，快將穩固。`) } : null;
+      const row = (cls, lab, x) => `<div class="pdp-bn ${cls}"><small>${lab}</small><b data-raw>${esc(x.t)}</b><span data-raw>${esc(x.d)}</span></div>`;
+      const rows = [...WELL.slice(0, 2).map((x) => row('u', PD('Went well', '做得好'), x)), WORK ? row('w', PD('Working on', '正在加強'), WORK) : '', NEXT ? row('n', PD('Next', '下一步'), NEXT) : ''].filter(Boolean);
+      return rows.length ? PM('hw', PD("Buddy's notes", '小助手筆記'), `<div class="pm-card pdp-list">${rows.join('')}</div><p class="pdp-bnf">${PD(`Topics and progress only. Never ${esc(name)}'s answers, mistakes or chats.`, `只顯示課題和進度，絕不顯示${esc(name)}的答案、錯題或對話。`)}</p>`) : ''; })();
     const trustC = SEC ? `<p class="pdp-trust">🔒 <b>${PD(`${esc(name)} can see exactly what you see here.`, `${esc(name)}可以看到你在這裏看到的一切。`)}</b> ${PD('Their questions, answers and chats with Buddy stay private to them.', '題目、答案和與 Buddy 的對話只有孩子自己看到。')}</p>` : '';
-    priBody = SEC ? `<div class="pdp">${top}${workC}${subjC}${attC}${testC}${timeC}${btns}${trustC}${moreC}</div>` : `<div class="pdp">${top}${workC}${attC}${subjC}${timeC}${praiseC}${helpC}${testC}${btns}${moreC}</div>`;
+    priBody = SEC ? `<div class="pdp">${top}${bnC}${workC}${subjC}${attC}${testC}${timeC}${btns}${trustC}${moreC}</div>` : `<div class="pdp">${top}${workC}${attC}${subjC}${timeC}${praiseC}${helpC}${testC}${btns}${moreC}</div>`;
     setTimeout(() => { fillCanDo(praise.map((x) => x[2]).filter(Boolean));
       if (wkC && !HT && navigator.onLine && !renderParent.tipBusy) { renderParent.tipBusy = true; (async () => { try {
         const ids = Object.entries(local.mistakes || {}).filter(([id]) => qUnit(id).join(':') === `${wkC.b.id}:${wkC.c.unit.id}`).sort((x, z) => z[1].t - x[1].t).slice(0, 4), qs = await getQs(wkC.b.id, wkC.c.unit.id);
