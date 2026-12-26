@@ -11848,21 +11848,7 @@ async function renderProgress(PO = {}) {
           gOver = pmod('📈', PT('Your progress over time', '你的進度變化'), `<h3 class="pmx-h3 pxfirst">${PT(`Last ${n - 1} week${n - 1 === 1 ? '' : 's'} · since ${dS(H[0].d)}`, `最近 ${n - 1} 星期 · 自 ${dS(H[0].d)}`)}</h3><div class="ov2">${rows.map(([nm, A, col]) => { const d = A[n - 1] - A[0];
             return `<div class="ov2-r"><b data-raw>${esc(nm)}</b>${spark(A, col)}<span class="ov2-v"><b>${A[n - 1]}%</b><span class="ov2-d ${d > 0 ? 'u' : d < 0 ? 'd' : ''}">${d > 0 ? `▲ ${d}` : d < 0 ? `▼ ${-d}` : '±0'}</span></span></div>`; }).join('')}</div>`);
         } else gOver = pmod('📈', PT('Your progress over time', '你的進度變化'), `<p class="bn-empty">${PT('Shows after 2 weeks of practice: a line for each subject, week by week.', '練習兩星期後顯示：每科每星期的進度線。')}</p>`);
-        // 2. then and now: first 2 weeks against the last 2
-        if (okThen) {
-          const A0 = first, A1 = first + 14 * DAY, B0 = t0 - 13 * DAY, seenQ = new Set(), FT = []; LQ.forEach((e) => { if (!seenQ.has(e.q)) { seenQ.add(e.q); FT.push(e); } });
-          const inA = (e) => e.t >= A0 && e.t < A1, inB = (e) => e.t >= B0, shr = (L2) => { const m = L2.reduce((a, e) => a + e.m, 0); return m ? Math.round(100 * L2.reduce((a, e) => a + Math.min(e.g || 0, e.m), 0) / m) : null; };
-          const pctR = (L2) => (L2.length >= 8 ? Math.round(100 * L2.filter((e) => e.g >= e.m).length / L2.length) : null), R = [];
-          const add = (lab, a, b2, unit = '%', hiGood = true) => { if (a == null || b2 == null || (!a && !b2)) return; const up = b2 > a, dn = b2 < a; R.push(`<div class="tn-r"><span>${lab}</span><s>${a}${unit}</s><i aria-hidden="true">→</i><b class="${(hiGood ? up : dn) ? 'u' : (hiGood ? dn : up) ? 'd' : ''}">${b2}${unit}</b></div>`); };
-          add(PT('Right first try', '第一次答對'), pctR(FT.filter(inA)), pctR(FT.filter(inB)));
-          { const lA = LQ.filter((e) => inA(e) && e.ty === 'w' && e.m >= 3), lB = LQ.filter((e) => inB(e) && e.ty === 'w' && e.m >= 3); if (lA.length >= 5 && lB.length >= 5) add(PT('Long-question marks', '長題目得分'), shr(lA), shr(lB)); }
-          { const nS = (h) => SBs.reduce((a, x) => a + x.chs.filter((c) => (h.b[bks.indexOf(x.b)][c.unit.id] || 0) >= 70).length, 0); const a0 = nS(H14), a1 = nS(H[H.length - 1]); if (a0 !== a1) add(PT('Chapters Strong', '穩固章節'), a0, a1, ''); }
-          { const qd = (L2) => { const d = new Set(L2.map((e) => dayStart(e.t))).size; return d ? Math.round(L2.length / d) : null; }; add(PT('Questions a practice day', '每個練習日的題數'), qd(LQ.filter(inA)), qd(LQ.filter(inB)), ''); }
-          { const byQ = new Map(); LQ.forEach((e) => { if (!byQ.has(e.q)) byQ.set(e.q, []); byQ.get(e.q).push(e); }); const P2 = { a: [0, 0], b: [0, 0] };
-            byQ.forEach((a) => { for (let i = 1; i < a.length; i++) if (a[i - 1].g >= a[i - 1].m && a[i].t - a[i - 1].t >= 14 * DAY) { const w = inA(a[i]) ? 'a' : inB(a[i]) ? 'b' : null; if (w) { P2[w][0]++; P2[w][1] += a[i].g >= a[i].m ? 1 : 0; } } });
-            if (P2.a[0] >= 6 && P2.b[0] >= 6) add(PT('Still right after 2 weeks', '兩星期後仍答對'), Math.round(100 * P2.a[1] / P2.a[0]), Math.round(100 * P2.b[1] / P2.b[0])); }
-          if (R.length >= 2) gThen = pmod('🧗', PT('Then and now', '從前和現在'), `<h3 class="pmx-h3 pxfirst">${PT(`Your first 2 weeks (${dS(A0)}) against the last 2 weeks`, `你最初兩星期（${dS(A0)}）和最近兩星期比較`)}</h3><div class="tn">${R.join('')}</div>`);
-        }
+        // 2. Then and now was removed on 26 Dec 2026 (Philip): it overlapped with Your progress over time and Buddy's notes
         // 3. milestones
         const MS = [], ord = (k) => (LANG === 'zh' ? `第 ${k} 個` : `${k}${k % 100 >= 11 && k % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][k % 10] || 'th'}`);
         { const done = new Set(); (local.tests || []).filter((x) => x.per && isChapterTest(x)).sort((a, b) => a.t - b.t).forEach((x) => Object.entries(x.per).forEach(([k, r]) => { if (done.has(k) || !r || r[1] < TEST_MIN_Q || r[0] / r[1] < PASS) return; const u = unitOfK(k); if (!u) return; done.add(k); MS.push({ t: x.t, h: PT(`Passed the ${shortCh(u[1])} test`, `「${shortCh(u[1])}」測驗合格`), s: `${sjName(u[0])} · ${Math.round(100 * r[0] / r[1])}%` }); })); }
@@ -11936,7 +11922,7 @@ async function renderProgress(PO = {}) {
       // Bests and badges
       const nB = BADGES.filter((x) => (SBS || {})[x.id]).length;
       const gBB = !(bestDay || nB || bestRun) ? '' : pmod('🏆', PT('Bests and badges', '紀錄與徽章'), `<span class="pmx-tiles pmx-bb${starsOn() ? '' : ' n2'}"><span><b>${bestDay || '–'}</b><i>${PT('most right in a day', '一天最多答對')}</i></span><span><b>${Math.max(bestRun || 0, sk) || '–'}</b><i>${PT('days in a row, best', '最長連續日數')}</i></span>${starsOn() ? `<button data-pmstars><b>${nB}/${BADGES.length}</b><i>${PT('badges', '徽章')}</i></button>` : ''}</span>`);
-      v2Body = `<div class="pm pmx">${gStart || RCARD || rHero || gHero}${gNotes}${gOver}${gThen}${gMile}${gNotes ? '' : gImp}${RCARD ? '' : gSubj}${RCARD ? '' : gRef}${gThink}${gTime}${RCARD ? '' : gMist}${RCARD ? gMarks : gSince}${RCARD ? '' : gBB}${kParN}</div>`;
+      v2Body = `<div class="pm pmx">${gStart || RCARD || rHero || gHero}${gNotes}${gOver}${gMile}${gNotes ? '' : gImp}${RCARD ? '' : gSubj}${RCARD ? '' : gRef}${gThink}${gTime}${RCARD ? '' : gMist}${RCARD ? gMarks : gSince}${RCARD ? '' : gBB}${kParN}</div>`;
     }
   }
 
