@@ -11767,7 +11767,7 @@ async function renderProgress(PO = {}) {
       // (with what goes wrong on long ones) and the chapter slipping most. Only shows what the data supports; nothing is made up.
       const gNotes = (() => {
         if (!RCARD) return '';
-        const kOf = (e) => String(e.q).split(':').slice(0, 2).join(':');
+        const kOf = (e) => String(e.q).split(':').slice(0, 2).join(':'), fullCh = (u) => shortTitle(u.title, true).replace(/^[^·]*·\s*/, '');
         const L60 = local.log.filter((e) => e.q && e.m && e.t >= t0 - 59 * DAY && !['mistakes', 'spaced', 'place', 'lock'].includes(e.k) && unitOfK(kOf(e)));
         const KIND = [['mc', PT('Multiple choice', '選擇題'), (e) => e.ty !== 'w'], ['sa', PT('Short answers', '短答題'), (e) => e.ty === 'w' && e.m <= 2], ['lq', PT('Long questions', '長題目'), (e) => e.ty === 'w' && e.m >= 3]];
         const share = (L2) => { const m = L2.reduce((a, e) => a + e.m, 0); return m ? Math.round(100 * L2.reduce((a, e) => a + Math.min(e.g || 0, e.m), 0) / m) : null; };
@@ -11775,9 +11775,11 @@ async function renderProgress(PO = {}) {
         const ar = (a, b) => `<span class="bn-ar${b < a ? ' dn' : ''}"><s>${a}%</s> → <b>${b}%</b></span>`;
         const row = (ic, t, ev, btn) => `<div class="pxli bn-i">${pxSq(ic)}<span class="pxlt"><b data-raw>${t}</b><span>${ev}</span>${btn || ''}</span></div>`;
         const go = (k, lab) => { const [bk2, u] = unitOfK(k) || []; return u ? `<button class="pxsm bn-b" data-sjstart="${esc(bk2.id)}|${esc(u.id)}">${lab}</button>` : ''; };
-        // where you've improved
-        const UP = IMP.slice(0, 2).map((x) => { const [bk2, u] = unitOfK(x.k), up = x.n >= 2 && x.gain >= 15, strongNow = x.st1 && x.st0 !== x.st1 && ['s3', 's4'].includes(x.st1);
-          return row('up', `${esc(shortCh(u))}, ${esc(sjName(bk2))}`, (up ? PT(`Right first try ${ar(x.first, x.last)} in ${x.n} weeks`, `第一次答對 ${ar(x.first, x.last)}（${x.n} 星期）`) : PT(`Passed the chapter test with <b>${x.tp.p}%</b>`, `章節測驗合格，得 <b>${x.tp.p}%</b>`)) + (strongNow ? PT(' · now Strong', ' · 現已穩固') : '')); });
+        // where you've improved. 26 Dec 2026 (Philip chose A): a chapter appears once in the whole card (it was under improved
+        // and slipping at once); 2 notes show per part, 'See all notes' opens the rest
+        const USED = new Set();
+        const UP = IMP.map((x) => { USED.add(x.k); const [bk2, u] = unitOfK(x.k), up = x.n >= 2 && x.gain >= 15, strongNow = x.st1 && x.st0 !== x.st1 && ['s3', 's4'].includes(x.st1);
+          return row('up', `${esc(fullCh(u))}, ${esc(sjName(bk2))}`, (up ? PT(`Right first try ${ar(x.first, x.last)} in ${x.n} weeks`, `第一次答對 ${ar(x.first, x.last)}（${x.n} 星期）`) : PT(`Passed the chapter test with <b>${x.tp.p}%</b>`, `章節測驗合格，得 <b>${x.tp.p}%</b>`)) + (strongNow ? PT(' · now Strong', ' · 現已穩固') : '')); });
         KD.filter((x) => x.p != null && x.p0 != null && x.p - x.p0 >= 10).forEach((x) => UP.push(row('up', x.n, PT(`Marks ${ar(x.p0, x.p)} this month`, `本月得分 ${ar(x.p0, x.p)}`))));
         // where you lose marks
         const LOSE = [], KDk = KD.filter((x) => x.p != null), lo = KDk.slice().sort((a, b) => a.p - b.p)[0];
@@ -11785,14 +11787,15 @@ async function renderProgress(PO = {}) {
           const part = lo.now.filter((e) => (e.g || 0) > 0 && e.g < e.m).length, zero = lo.now.filter((e) => !(e.g > 0)).length, avg = (lo.now.reduce((a, e) => a + Math.min(e.g || 0, e.m), 0) / lo.now.length).toFixed(1), mAvg = Math.round(lo.now.reduce((a, e) => a + e.m, 0) / lo.now.length);
           const why = lo.id === 'lq' ? (part >= zero ? PT(`You get the first steps, then lose the last ones: ${avg} of ${mAvg} marks on average.`, `你做到頭幾步，但失去最後幾步的分數：平均 ${mAvg} 分得 ${avg} 分。`) : PT(`Often no marks at all: try writing the first step, even if unsure.`, `常常一分都拿不到：就算不肯定，也先寫出第一步。`))
             : lo.id === 'sa' ? PT(`You get ${lo.p}% of the marks. Check units and the exact wording asked for.`, `你只拿到 ${lo.p}% 的分數。留意單位和題目要求的字眼。`) : PT(`You get ${lo.p}% right. Rule out the wrong options before picking.`, `你答對 ${lo.p}%。先刪去錯的選項再作答。`);
-          const byK = new Map(); lo.now.forEach((e) => { const k = kOf(e); byK.set(k, (byK.get(k) || 0) + e.m - Math.min(e.g || 0, e.m)); }); const wk = [...byK].sort((a, b) => b[1] - a[1])[0];
+          const byK = new Map(); lo.now.forEach((e) => { const k = kOf(e); byK.set(k, (byK.get(k) || 0) + e.m - Math.min(e.g || 0, e.m)); }); const wk = [...byK].filter(([k]) => !USED.has(k)).sort((a, b) => b[1] - a[1])[0]; if (wk) USED.add(wk[0]);
           const wu = wk && unitOfK(wk[0]);
-          LOSE.push(row('red', lo.n, why, wu ? go(wk[0], PT(`Practise ${esc(shortCh(wu[1]))}`, `練習「${esc(shortCh(wu[1]))}」`)) : ''));
+          LOSE.push(row('red', lo.n, why + (wu ? PT(` Most marks lost in ${esc(shortCh(wu[1]))}.`, ` 失分最多在「${esc(shortCh(wu[1]))}」。`) : ''), wu ? go(wk[0], PT(`Practise ${esc(shortCh(wu[1]))}`, `練習「${esc(shortCh(wu[1]))}」`)) : ''));
         }
-        if (RF[0]) { const { b, c } = RF[0]; LOSE.push(row('amber', `${esc(shortCh(c.unit))}, ${esc(sjName(b))}`, PT(`Slipping ${ar(c.earned, c.pct)} · last practised ${agoW(c.idle || 0)}`, `退步中 ${ar(c.earned, c.pct)} · 上次練習 ${agoW(c.idle || 0)}`), `<button class="pxsm bn-b" data-pmref="${esc(b.id)}|${esc(c.unit.id)}">${PT('Refresh', '溫習')}</button>`)); }
+        const RF1 = RF.find((x) => !USED.has(`${x.b.id}:${x.c.unit.id}`)); if (RF1) USED.add(`${RF1.b.id}:${RF1.c.unit.id}`);
+        if (RF1) { const { b, c } = RF1; LOSE.push(row('amber', `${esc(fullCh(c.unit))}, ${esc(sjName(b))}`, PT(`Slipping ${ar(c.earned, c.pct)} · last practised ${agoW(c.idle || 0)}`, `退步中 ${ar(c.earned, c.pct)} · 上次練習 ${agoW(c.idle || 0)}`), `<button class="pxsm bn-b" data-pmref="${esc(b.id)}|${esc(c.unit.id)}">${PT('Refresh', '溫習')}</button>`)); }
         const bars = KDk.length >= 2 ? `<div class="bn-k">${KDk.map((x) => `<span>${x.n}</span><i><b style="width:${x.p}%;background:${x.p >= 75 ? '#2EAD6B' : x.p >= 55 ? '#F3B23B' : '#E5484D'}"></b></i><em>${x.p}%</em>`).join('')}</div>` : '';
         // What Buddy noticed (25 Dec 2026, Philip: "add them all"): each note only appears when the student's own data clearly shows it
-        const NOTE = [], L30 = L60.filter((e) => e.t >= t0 - 29 * DAY), dayOf = (t) => Math.floor((t - t0) / DAY), topK = (L2) => { const m = new Map(); L2.forEach((e) => m.set(kOf(e), (m.get(kOf(e)) || 0) + 1)); return ([...m].sort((a, b) => b[1] - a[1])[0] || [])[0]; };
+        const NOTE = [], L30 = L60.filter((e) => e.t >= t0 - 29 * DAY), dayOf = (t) => Math.floor((t - t0) / DAY), topK = (L2) => { const m = new Map(); L2.forEach((e) => { if (!USED.has(kOf(e))) m.set(kOf(e), (m.get(kOf(e)) || 0) + 1); }); const k = ([...m].sort((a, b) => b[1] - a[1])[0] || [])[0]; if (k) USED.add(k); return k; };
         const chOf = (k) => { const x = k && unitOfK(k); return x ? esc(shortCh(x[1])) : ''; };
         const sheet = (k, lab) => { const [bk2, u] = (k && unitOfK(k)) || []; return u ? `<button class="pxsm bn-b" data-pmch="${esc(bk2.id)}|${esc(u.id)}">${lab}</button>` : ''; };
         // 1 rushing: wrong multiple-choice answers given in under 15 seconds
@@ -11819,13 +11822,15 @@ async function renderProgress(PO = {}) {
           const cand = [...bySj].map(([n, A]) => { const hp = A.filter((e) => e.h > 0), own = A.filter((e) => !(e.h > 0)); return { n, A, hp, own, sh: hp.length / A.length, po: own.length >= 10 ? share(own) : null }; }).filter((x) => x.A.length >= 20 && x.hp.length >= 8 && x.sh >= 0.25 && x.po != null && x.po < 70).sort((a, b) => b.sh - a.sh)[0];
           if (cand) NOTE.push(row('amber', PT(`You lean on Buddy's help in ${esc(cand.n)}.`, `你在${esc(cand.n)}很依賴小助手。`), PT(`You ask for help on ${Math.round(100 * cand.sh)}% of questions. On your own you get ${cand.po}% of the marks. Try one more step before asking.`, `你在 ${Math.round(100 * cand.sh)}% 的題目求助。自己做只拿到 ${cand.po}% 的分數。求助前多試一步。`))); }
         if (!UP.length && !LOSE.length && !NOTE.length) return '';
-        return pmod('🧠', PT("Buddy's notes", '小助手筆記'), `${UP.length ? `<h3 class="pmx-h3 pxfirst">${PT("Where you've improved", '你進步了的地方')}</h3><div class="pxpan">${UP.slice(0, 3).join('')}</div>` : ''}
-          ${LOSE.length ? `<h3 class="pmx-h3${UP.length ? '' : ' pxfirst'}">${PT('Where you lose marks', '你在哪裏失分')}</h3>${bars}<div class="pxpan">${LOSE.join('')}</div>` : ''}
-          ${NOTE.length ? `<h3 class="pmx-h3${UP.length || LOSE.length ? '' : ' pxfirst'}">${PT('What Buddy noticed', '小助手留意到')}</h3><div class="pxpan">${NOTE.join('')}</div>` : ''}`);
+        // most useful noticed notes first: rushing, practice vs tests, stuck questions, leaning on help, then the rest
+        const NORD = [/rush|太快/, /practising than|練習時比/, /catching you|一直答錯/, /lean on|依賴/, /slip after|兩星期沒練習/, /Regular practice|定期練習/], nr = (h) => { const i = NORD.findIndex((r) => r.test(h)); return i < 0 ? 9 : i; };
+        NOTE.sort((x, y) => nr(x) - nr(y));
+        const cap = (A, n) => A.map((h, i) => (i < n ? h : h.replace('<div class="pxli bn-i">', '<div class="pxli bn-i bn-x">'))), nAll = UP.length + LOSE.length + NOTE.length, nHid = Math.max(0, UP.length - 2) + Math.max(0, LOSE.length - 1) + Math.max(0, NOTE.length - 2);
+        return pmod('🧠', PT("Buddy's notes", '小助手筆記'), `<div class="bn">${UP.length ? `<h3 class="pmx-h3 pxfirst">${PT("Where you've improved", '你進步了的地方')}</h3><div class="pxpan">${cap(UP, 2).join('')}</div>` : ''}
+          ${LOSE.length ? `<h3 class="pmx-h3${UP.length ? '' : ' pxfirst'}">${PT('Where you lose marks', '你在哪裏失分')}</h3>${bars}<div class="pxpan">${cap(LOSE, 1).join('')}</div>` : ''}
+          ${NOTE.length ? `<h3 class="pmx-h3${UP.length || LOSE.length ? '' : ' pxfirst'}">${PT('What Buddy noticed', '小助手留意到')}</h3><div class="pxpan">${cap(NOTE, 2).join('')}</div>` : ''}
+          ${nHid ? `<button class="pxbtn bn-more" data-bnmore>${PT(`See all ${nAll} notes`, `查看全部 ${nAll} 則筆記`)}</button>` : ''}</div>`);
       })();
-      // 26 Dec 2026 (Philip: "what is progress? ... add them all"): three cards about change over time for secondary students with
-      // an exam ahead. Your progress over time: the Overall mastery % week by week (8 weeks) with each subject, rebuilt by replaying
-      // the answer history (masteryAt). Then and now: their first 2 weeks against the last 2. Milestones: firsts and wins with dates.
       let gOver = '', gThen = '', gMile = '';
       if (RCARD) { try {
         const SBs = RD.S2, bks = SBs.map((x) => x.b), LQ = local.log.filter((e) => e.q && e.m), first = LQ.length ? LQ[0].t : t0;
@@ -16791,6 +16796,8 @@ if (DEV) window.__pbPreview = async (bid, uid, kind) => { const b = (await getBo
 // Books cards too: the step's icon, its kind · minutes · stars, the chapter, and the yellow arrow.
 const NX_CACHE = {};
 // 24 Dec 2026: How ready you are, a subject line folds its chapter map open or closed (one open at a time)
+// 26 Dec 2026: Buddy's notes 'See all notes' shows the hidden ones
+document.addEventListener('click', (e) => { const m = e.target.closest && e.target.closest('[data-bnmore]'); if (!m) return; const c = m.closest('.bn'); c.querySelectorAll('.bn-x').forEach((x) => x.classList.remove('bn-x')); m.remove(); });
 // 26 Dec 2026: Your targets opens its target chips (the How strong / Last practised switch was removed the same day:
 // two meanings on one map was confusing, Philip)
 document.addEventListener('click', (e) => {
