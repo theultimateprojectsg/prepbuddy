@@ -11839,22 +11839,15 @@ async function renderProgress(PO = {}) {
         const okThen = first < t0 - 28 * DAY, H = await masteryAt(bks, okThen ? [first + 14 * DAY, ...ends] : ends), H14 = okThen ? H.shift() : null;
         const rOf = (h, i) => { const xs = i == null ? SBs : [SBs[i]]; const all = xs.flatMap((x) => x.chs.map((c) => h.b[bks.indexOf(x.b)][c.unit.id] || 0)); return all.length ? Math.round(100 * all.reduce((a, p2) => a + Math.min(70, p2) / 70, 0) / all.length) : 0; };
         const dS = (t) => new Date(t).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' });
-        // 1. progress over time
+        // 1. progress over time. 26 Dec 2026 (Philip chose C): all subjects, then each subject, each as a small line over the
+        // weeks in the subject's own colour, with its % now and the change; no buttons. Shows after 2 weeks of practice.
         if (H.length >= 3 && H.some((h) => rOf(h) > 0)) {
-          const ser = [H.map((h) => rOf(h)), ...SBs.map((x, i) => H.map((h) => rOf(h, i)))], names = [PT('All', '全部'), ...SBs.map((x) => sjName(x.b))];
-          const top = Math.max(10, Math.ceil(Math.max(...ser.flat()) / 10) * 10), n = H.length, X = (i) => 34 + (i * 286) / (n - 1), Y = (v) => 132 - (v / top) * 118;
-          const line = (A, col, w) => `<polyline fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" points="${A.map((v, i) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(' ')}"/>`;
-          const svg = (sel) => `<svg viewBox="0 0 330 160" width="100%" role="img" aria-label="${esc(names[sel])}">${[0, top / 2, top].map((v) => `<line x1="34" x2="320" y1="${Y(v)}" y2="${Y(v)}" stroke="#EAE3D2"/><text x="0" y="${Y(v) + 4}" font-size="11" fill="#8A90A8">${Math.round(v)}%</text>`).join('')}
-            ${ser.map((A, i) => (i === sel ? '' : line(A, '#D3D7EA', 2))).join('')}${line(ser[sel], '#26337A', 3.5)}<circle cx="${X(n - 1)}" cy="${Y(ser[sel][n - 1])}" r="5" fill="#26337A"/>
-            ${H.map((h, i) => (i === n - 1 || i === 0 || (n > 5 && i === Math.floor((n - 1) / 2)) ? `<text x="${X(i)}" y="155" font-size="11" fill="#8A90A8" text-anchor="${i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle'}">${i === n - 1 ? PT('Now', '現在') : dS(h.d)}</text>` : '')).join('')}</svg>`;
-          const head = (sel) => { const A = ser[sel], d = A[n - 1] - A[0]; return `<b>${A[0]}% → ${A[n - 1]}%</b><span class="${d > 0 ? 'u' : d < 0 ? 'd' : ''}">${d > 0 ? '▲' : d < 0 ? '▼' : ''} ${d ? PT(`${Math.abs(d)} in ${n - 1} week${n - 1 === 1 ? '' : 's'}`, `${n - 1} 星期${d > 0 ? '升' : '跌'} ${Math.abs(d)}`) : PT(`no change in ${n - 1} weeks`, `${n - 1} 星期沒有變化`)}</span>`; };
-          let best = null; for (let i = 2; i < n; i++) { const g = ser[0][i] - ser[0][i - 2]; if (g >= 3 && (!best || g > best.g)) best = { g, a: H[i - 2].d, b: H[i].d }; }
-          const bestL = best ? (() => { const dd = new Set(LQ.filter((e) => e.t > best.a && e.t <= best.b).map((e) => dayStart(e.t))).size; return `<p class="ov-tip">${PT(`Your best stretch: <b>${dS(best.a + 1)} – ${dS(best.b)}</b>, up ${best.g}%. You practised ${Math.round(dd / 2)} day${Math.round(dd / 2) === 1 ? '' : 's'} a week then.`, `你最好的一段時間：<b>${dS(best.a + 1)} – ${dS(best.b)}</b>，升了 ${best.g}%。當時你每星期練習 ${Math.round(dd / 2)} 日。`)}</p>`; })() : '';
-          renderProgress.ov = { svg, head };
-          gOver = pmod('📈', PT('Your progress over time', '你的進度變化'), `<div class="ov-h" data-ovhead>${head(0)}</div>
-            <div class="ov-ch">${names.map((x, i) => `<button class="ov-c${i ? '' : ' on'}" data-ovsj="${i}" aria-pressed="${i ? 'false' : 'true'}">${esc(x)}</button>`).join('')}</div>
-            <div data-ovchart>${svg(0)}</div>${bestL}`);
-        }
+          const n = H.length, spark = (A, col) => { const mid = (Math.max(...A) + Math.min(...A)) / 2, rg = Math.max(8, Math.max(...A) - Math.min(...A)), X = (i) => 4 + (i * 112) / (n - 1), Y = (v) => 18 - ((v - mid) / rg) * 26;
+            return `<svg viewBox="0 0 120 36" width="100%" height="36" aria-hidden="true"><polyline fill="none" stroke="${col}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${A.map((v, i) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(' ')}"/><circle cx="${X(n - 1)}" cy="${Y(A[n - 1])}" r="3.6" fill="${col}"/></svg>`; };
+          const rows = [[PT('All subjects', '所有科目'), H.map((h) => rOf(h)), '#26337A'], ...SBs.map((x, i) => [sjName(x.b), H.map((h) => rOf(h, i)), coverColour(x.b)])];
+          gOver = pmod('📈', PT('Your progress over time', '你的進度變化'), `<h3 class="pmx-h3 pxfirst">${PT(`Last ${n - 1} week${n - 1 === 1 ? '' : 's'} · since ${dS(H[0].d)}`, `最近 ${n - 1} 星期 · 自 ${dS(H[0].d)}`)}</h3><div class="ov2">${rows.map(([nm, A, col]) => { const d = A[n - 1] - A[0];
+            return `<div class="ov2-r"><b data-raw>${esc(nm)}</b>${spark(A, col)}<span class="ov2-v"><b>${A[n - 1]}%</b><span class="ov2-d ${d > 0 ? 'u' : d < 0 ? 'd' : ''}">${d > 0 ? `▲ ${d}` : d < 0 ? `▼ ${-d}` : '±0'}</span></span></div>`; }).join('')}</div>`);
+        } else gOver = pmod('📈', PT('Your progress over time', '你的進度變化'), `<p class="bn-empty">${PT('Shows after 2 weeks of practice: a line for each subject, week by week.', '練習兩星期後顯示：每科每星期的進度線。')}</p>`);
         // 2. then and now: first 2 weeks against the last 2
         if (okThen) {
           const A0 = first, A1 = first + 14 * DAY, B0 = t0 - 13 * DAY, seenQ = new Set(), FT = []; LQ.forEach((e) => { if (!seenQ.has(e.q)) { seenQ.add(e.q); FT.push(e); } });
@@ -16790,10 +16783,8 @@ const NX_CACHE = {};
 // 24 Dec 2026: How ready you are, a subject line folds its chapter map open or closed (one open at a time)
 // 26 Dec 2026: Buddy's notes 'See all notes' shows the hidden ones
 document.addEventListener('click', (e) => { const m = e.target.closest && e.target.closest('[data-bnmore]'); if (!m) return; const c = m.closest('.bn'); c.querySelectorAll('.bn-x').forEach((x) => x.classList.remove('bn-x')); m.remove(); });
-// 26 Dec 2026: Your progress over time: tap a subject to bring its line forward; Milestones: show them all
-document.addEventListener('click', (e) => { const c = e.target.closest && e.target.closest('[data-ovsj]'); if (c && renderProgress.ov) { const m = c.closest('.pm-mod'), i = +c.dataset.ovsj;
-    m.querySelectorAll('[data-ovsj]').forEach((x) => { x.classList.toggle('on', x === c); x.setAttribute('aria-pressed', x === c ? 'true' : 'false'); });
-    m.querySelector('[data-ovchart]').innerHTML = renderProgress.ov.svg(i); m.querySelector('[data-ovhead]').innerHTML = renderProgress.ov.head(i); return; }
+// 26 Dec 2026: Milestones: show them all
+document.addEventListener('click', (e) => {
   const mo = e.target.closest && e.target.closest('[data-msmore]'); if (mo) { const m = mo.closest('.pm-mod'); m.querySelectorAll('.mls-x').forEach((x) => x.classList.remove('mls-x')); mo.remove(); } });
 document.addEventListener('click', (e) => { const r = e.target.closest && e.target.closest('[data-sjfold]'); if (!r) return; const s = r.closest('.rd5-s'), was = s.classList.contains('open');
   s.parentElement.querySelectorAll('.rd5-s').forEach((x) => { x.classList.remove('open'); const b = x.querySelector('[data-sjfold]'); if (b) b.setAttribute('aria-expanded', 'false'); });
