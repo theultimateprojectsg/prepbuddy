@@ -11671,12 +11671,11 @@ async function renderProgress(PO = {}) {
         ['🎯', 'All chapters, all subjects.', '所有科目的所有章節。', 'A chapter at 70% (Strong) counts in full; 35% counts half.', '一章達 70%（穩固）全計；35% 計一半。'],
         ['📊', 'Each subject: the same, for its chapters.', '每科：同樣計算該科的章節。', 'Tap a subject to see every chapter.', '點一科查看每一章。'],
         ['✅', 'How strong: Strong 70%+, 40–69%, under 40%.', '掌握程度：穩固 70% 以上、40–69%、40% 以下。', 'Grey means not started yet.', '灰色表示未開始。'],
-        ['🔥', 'Last practised: this week, 1–2 weeks ago, 3+ weeks ago.', '上次練習：本星期、1–2 星期前、3 星期以上。', 'Red ones are the first to refresh.', '紅色的最先要溫習。'],
       ]) : '';
       const rHero = RD ? `<section class="pmx-hero rd rd4">
         <span class="pmx-lb rd-lb rd4-lb"><span>${esc(BX.name)}${infoBtn('howRd', PT('How is readiness worked out?', '準備程度是怎樣計算的？'))}</span><span>${PT(`${BX.about ? '~' : ''}${bxW} week${bxW === 1 ? '' : 's'} · ${bxDay}`, `${BX.about ? '約' : ''}${bxW} 星期 · ${bxDay}`)}</span></span>
         <div class="rd4-top"><span class="rd4-ring">${ring2(RX.r)}<b>${RX.r}%<small>${PT('ready', '準備度')}</small></b></span><span class="rd4-tt"><em class="rd3-st pmx-t-${RC.chip[0]}">${RC.chip[1]}</em><span>${RC.line}</span></span></div>
-        <div class="rd4-subs">${RC.subs.map((x) => `<button class="rd4-s" style="${ccStyle(x.b)}" data-pmbook="${esc(x.b.id)}"><span class="rd4-ic" aria-hidden="true">${subjectArt(x.b.subject, 26)}</span><b data-raw>${esc(sjName(x.b))}</b><span class="rd4-bar"><i style="width:${x.r}%"></i></span><em>${x.r}%</em></button>`).join('')}</div>
+        <div class="rd4-subs">${RC.subs.map((x) => `<button class="rd4-s" style="${ccStyle(x.b)}" data-pmbook="${esc(x.b.id)}"><span class="rd4-ic" aria-hidden="true">${subjectArt(x.b.subject, 26)}</span><b data-raw>${esc(sjName(x.b))}</b><span class="rd4-bar"><i style="width:${x.r}%;background:${ragColour(x.r)}"></i></span><em>${x.r}%</em></button>`).join('')}</div>
         ${RC.win ? `<div class="rd2-tip"><span aria-hidden="true">${buddySVG('happy', 40)}</span><span>${PT(`Quickest win: <b data-raw>${esc(shortCh(RC.win.c.unit))}</b>${RC.mins ? `, about ${RC.mins} min to Strong` : ''}.`, `最快進步：<b data-raw>${esc(shortCh(RC.win.c.unit))}</b>${RC.mins ? `，約 ${RC.mins} 分鐘到穩固` : ''}。`)}</span></div>
         <button class="sjc-go" data-pmch="${esc(RC.win.b.id)}|${esc(RC.win.c.unit.id)}">${PT(`Practise ${esc(shortCh(RC.win.c.unit))}`, `練習「${esc(shortCh(RC.win.c.unit))}」`)}<span aria-hidden="true">${RC.mins ? `<span class="rd4-m">~${RC.mins} min</span> ` : ''}›</span></button>` : ''}${rdHow}</section>` : '';
       // Getting better at: chapters practised this week whose first-try % rose over the last 4 weeks (or a test passed this week)
@@ -11701,8 +11700,7 @@ async function renderProgress(PO = {}) {
       const sjR = (chs) => (chs.length ? Math.round(100 * chs.reduce((a, c) => a + Math.min(70, c.pct || 0) / 70, 0) / chs.length) : 0);
       const SJH = (() => { const H = (local.sjHist || []).filter((x) => x.d >= t0 - 60 * DAY), now = Object.fromEntries(SJ.map((x) => [x.b.id, sjR(x.chs)])); const td = H.find((x) => x.d === t0); if (td) td.s = now; else H.push({ d: t0, s: now }); local.sjHist = H; saveLocal(); return H.filter((x) => x.d <= t0 - 6 * DAY).sort((a, b) => b.d - a.d)[0] || null; })();
       const mbCol = (p) => (p >= 70 ? '#2EAD6B' : p >= 40 ? '#F0A23B' : '#E5484D');
-      const sjKeyR = `<div class="sjm-k sjm-kr"><span><i class="g"></i>${PT('This week', '本星期')}</span><span><i class="o"></i>${PT('1–2 weeks ago', '1–2 星期前')}</span><span><i class="r"></i>${PT('3+ weeks ago', '3 星期以上')}</span><span><i class="ns"></i>${PT('not started', '未開始')}</span></div>`;
-      const sjKey = `<div class="sjm-k"><span><i class="g"></i>${PT('Strong', '穩固')}</span><span><i class="o"></i>40–69%</span><span><i class="r"></i>${PT('under 40%', '40% 以下')}</span><span><i class="ns"></i>${PT('not started', '未開始')}</span></div>`, SJMAP = [];
+            const sjKey = `<div class="sjm-k"><span><i class="g"></i>${PT('Strong', '穩固')}</span><span><i class="o"></i>40–69%</span><span><i class="r"></i>${PT('under 40%', '40% 以下')}</span><span><i class="ns"></i>${PT('not started', '未開始')}</span></div>`, SJMAP = [];
       const gSubj = SJ.some((x) => x.chs.length) ? pmod('📊', PT('Your subjects', '你的科目'), `${SJ.filter((x) => x.chs.length).map(({ b, chs, st, tr, work, next, sec }) => { const rd = RD && RD.S2.find((x) => x.b.id === b.id), lab = rd ? [rd.k === 'r' ? 'u' : rd.k, RDK[rd.k]] : SEC ? sec : tr, fresh0 = !st.some(Boolean), go2 = work || next || (fresh0 ? chs[0] : null);
         const r = sjR(chs), r0 = SJH && SJH.s[b.id] != null ? SJH.s[b.id] : null, dw = r0 == null ? null : r - r0;
         const near = chs.filter((c, i) => (c.pct || 0) < 70 && st[i]).sort((x, y) => (y.pct || 0) - (x.pct || 0));
@@ -11714,8 +11712,7 @@ async function renderProgress(PO = {}) {
         const cmp = started.length >= 2 && best0 && worst0 && (best0[0].pct || 0) > (worst0[0].pct || 0), best = cmp && (best0[0].pct || 0) > 0 ? best0 : null, worst = cmp ? worst0 : null;
         const sqCol = (c, i) => (!st[i] ? 'ns' : (c.pct || 0) >= 70 ? 'g' : (c.pct || 0) >= 40 ? 'o' : 'r');
         const stLab = (c, i) => (!st[i] ? PT('Not started', '未開始') : (c.pct || 0) >= 70 ? PT('Strong', '穩固') : (c.pct || 0) >= 40 ? PT('Getting there', '進步中') : PT('Needs work', '要加強'));
-        const rcOf = (c, i) => { if (!st[i]) return 'n'; const L = chapterLog(`${b.id}:${c.unit.id}`), l = L.length ? L[L.length - 1].t : 0, d = (Date.now() - l) / DAY; return !l ? 'c' : d < 7 ? 'a' : d < 21 ? 'b' : 'c'; };
-        const map = `<div class="sjm-g">${chs.map((c, i) => `<button class="sjm-q ${sqCol(c, i)}" data-rc="${rcOf(c, i)}" data-sjm="${i}" aria-label="${esc(shortCh(c.unit))}: ${st[i] ? `${Math.round(c.pct || 0)}%` : PT('not started', '未開始')}">${i + 1}</button>`).join('')}</div>
+                const map = `<div class="sjm-g">${chs.map((c, i) => `<button class="sjm-q ${sqCol(c, i)}" data-sjm="${i}" aria-label="${esc(shortCh(c.unit))}: ${st[i] ? `${Math.round(c.pct || 0)}%` : PT('not started', '未開始')}">${i + 1}</button>`).join('')}</div>
 
           ${chs.map((c, i) => { const mk = Object.entries(local.mistakes || {}).filter(([id, m]) => m && !m.done && id.startsWith(`${b.id}:${c.unit.id}:`)).length;
             const facts = [PT(`Chapter ${i + 1}`, `第 ${i + 1} 章`), st[i] ? `${Math.round(c.pct || 0)}%` : PT('not started', '未開始'), mk ? PT(`${mk} mistake${mk === 1 ? '' : 's'} to fix`, `${mk} 題錯題要改`) : ''].filter(Boolean).join(' · ');
@@ -11736,10 +11733,9 @@ async function renderProgress(PO = {}) {
       const nAll = RD ? RD.S2.reduce((a, x) => a + x.chs.length, 0) : 0, nSt = RD ? RD.S2.reduce((a, x) => a + x.st.filter(Boolean).length, 0) : 0;
       const RCARD = RD && rHero ? pmod('📊', PT('Overall mastery', '整體掌握'), `<div class="rd5">
         <div class="rd4-top"><span class="rd4-ring">${ring2(RX.r, true)}<b>${RX.r}%<small>${PT('ready', '準備度')}</small></b></span><span class="rd4-tt"><b class="rd6-n">${PT(`${nSt} of ${nAll} chapters started`, `${nAll} 章中已開始 ${nSt} 章`)}</b><span>${PT('Get each one to Strong (70%).', '把每一章練到穩固（70%）。')}</span></span></div>
-        <div class="rd5-tg" role="group" aria-label="${PT('Colour chapters by', '章節顏色顯示')}"><button class="on" data-rdtg="s" aria-pressed="true">${PT('How strong', '掌握程度')}</button><button data-rdtg="r" aria-pressed="false">${PT('Last practised', '上次練習')}</button></div>
         <div class="rd5-subs">${SJMAP.map((x) => { const op = firstOpen && x.b.id === firstOpen.id;
-          return `<div class="rd5-s${op ? ' open' : ''}" data-sjbox style="${ccStyle(x.b)}"><button class="rd5-row" data-sjfold aria-expanded="${op}"><span class="rd4-ic" aria-hidden="true">${subjectArt(x.b.subject, 26)}</span><b data-raw>${esc(sjName(x.b))}</b><span class="rd4-bar"><i style="width:${x.r}%"></i></span><em>${x.r}%</em><span class="rd5-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></button><div class="rd5-body">${x.map}</div></div>`; }).join('')}</div>
-        ${sjKey}${sjKeyR}${rdHow}</div>`, infoBtn('howRd', PT('How is the % worked out?', '百分比是怎樣計算的？'))) : '';
+          return `<div class="rd5-s${op ? ' open' : ''}" data-sjbox style="${ccStyle(x.b)}"><button class="rd5-row" data-sjfold aria-expanded="${op}"><span class="rd4-ic" aria-hidden="true">${subjectArt(x.b.subject, 26)}</span><b data-raw>${esc(sjName(x.b))}</b><span class="rd4-bar"><i style="width:${x.r}%;background:${ragColour(x.r)}"></i></span><em>${x.r}%</em><span class="rd5-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></button><div class="rd5-body">${x.map}</div></div>`; }).join('')}</div>
+        ${sjKey}${rdHow}</div>`, infoBtn('howRd', PT('How is the % worked out?', '百分比是怎樣計算的？'))) : '';
       // Where your time went: minutes per subject, last 7 days
       const minsB = (b) => { const ts = gW.filter((e) => bkOf(e) === b.id).map((e) => e.t).sort((x, y) => x - y); let ms = 0; for (let i = 1; i < ts.length; i++) { const d2 = ts[i] - ts[i - 1]; if (d2 < 5 * 60000) ms += d2; } return Math.round(ms / 60000 + ts.length * 0.3); };
       const TM = SBK.map((b) => [b, minsB(b)]).sort((x, y) => y[1] - x[1]), tMax = Math.max(1, ...TM.map((x) => x[1])), low = TM.length >= 2 && TM[0][1] >= 15 ? TM[TM.length - 1] : null;
@@ -16795,10 +16791,9 @@ if (DEV) window.__pbPreview = async (bid, uid, kind) => { const b = (await getBo
 // Books cards too: the step's icon, its kind · minutes · stars, the chapter, and the yellow arrow.
 const NX_CACHE = {};
 // 24 Dec 2026: How ready you are, a subject line folds its chapter map open or closed (one open at a time)
-// 26 Dec 2026 (Philip: "up to you"): Overall mastery's chapter maps colour by how strong or by when last practised;
-// Your targets opens its target chips
-document.addEventListener('click', (e) => { const t = e.target.closest && e.target.closest('[data-rdtg]'); if (t) { const c = t.closest('.rd5'); c.classList.toggle('rcv', t.dataset.rdtg === 'r');
-    c.querySelectorAll('[data-rdtg]').forEach((x) => { x.classList.toggle('on', x === t); x.setAttribute('aria-pressed', x === t ? 'true' : 'false'); }); return; }
+// 26 Dec 2026: Your targets opens its target chips (the How strong / Last practised switch was removed the same day:
+// two meanings on one map was confusing, Philip)
+document.addEventListener('click', (e) => {
   const te = e.target.closest && e.target.closest('[data-tgedit]'); if (te) { const m = te.closest('.pm-mod'); m.querySelector('.tg-ed').hidden = false; te.remove(); return; }
   const tc = e.target.closest && e.target.closest('[data-tgset]'); if (tc) { const [bid, v] = tc.dataset.tgset.split('|'); local.targets = local.targets || {}; local.targets[bid] = +v; saveLocal(); track('target-set');
     const row = tc.closest('.tg-er'); row.querySelectorAll('[data-tgset]').forEach((x) => { x.classList.toggle('on', x === tc); x.setAttribute('aria-pressed', x === tc ? 'true' : 'false'); });
