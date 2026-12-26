@@ -11821,14 +11821,15 @@ async function renderProgress(PO = {}) {
         { const bySj = new Map(); L30.forEach((e) => { const x = unitOfK(kOf(e)); if (!x) return; const n = sjName(x[0]); if (!bySj.has(n)) bySj.set(n, []); bySj.get(n).push(e); });
           const cand = [...bySj].map(([n, A]) => { const hp = A.filter((e) => e.h > 0), own = A.filter((e) => !(e.h > 0)); return { n, A, hp, own, sh: hp.length / A.length, po: own.length >= 10 ? share(own) : null }; }).filter((x) => x.A.length >= 20 && x.hp.length >= 8 && x.sh >= 0.25 && x.po != null && x.po < 70).sort((a, b) => b.sh - a.sh)[0];
           if (cand) NOTE.push(row('amber', PT(`You lean on Buddy's help in ${esc(cand.n)}.`, `你在${esc(cand.n)}很依賴小助手。`), PT(`You ask for help on ${Math.round(100 * cand.sh)}% of questions. On your own you get ${cand.po}% of the marks. Try one more step before asking.`, `你在 ${Math.round(100 * cand.sh)}% 的題目求助。自己做只拿到 ${cand.po}% 的分數。求助前多試一步。`))); }
-        if (!UP.length && !LOSE.length && !NOTE.length) return '';
+        // 26 Dec 2026 (Philip): the card always shows; a part with nothing to say yet explains what will appear and when
+        const nL30 = L60.filter((e) => e.t >= t0 - 29 * DAY).length, emp = (t) => `<p class="bn-empty">${t}</p>`;
         // most useful noticed notes first: rushing, practice vs tests, stuck questions, leaning on help, then the rest
         const NORD = [/rush|太快/, /practising than|練習時比/, /catching you|一直答錯/, /lean on|依賴/, /slip after|兩星期沒練習/, /Regular practice|定期練習/], nr = (h) => { const i = NORD.findIndex((r) => r.test(h)); return i < 0 ? 9 : i; };
         NOTE.sort((x, y) => nr(x) - nr(y));
         const cap = (A, n) => A.map((h, i) => (i < n ? h : h.replace('<div class="pxli bn-i">', '<div class="pxli bn-i bn-x">'))), nAll = UP.length + LOSE.length + NOTE.length, nHid = Math.max(0, UP.length - 2) + Math.max(0, LOSE.length - 1) + Math.max(0, NOTE.length - 2);
-        return pmod('🧠', PT("Buddy's notes", '小助手筆記'), `<div class="bn">${UP.length ? `<h3 class="pmx-h3 pxfirst">${PT("Where you've improved", '你進步了的地方')}</h3><div class="pxpan">${cap(UP, 2).join('')}</div>` : ''}
-          ${LOSE.length ? `<h3 class="pmx-h3${UP.length ? '' : ' pxfirst'}">${PT('Where you lose marks', '你在哪裏失分')}</h3>${bars}<div class="pxpan">${cap(LOSE, 1).join('')}</div>` : ''}
-          ${NOTE.length ? `<h3 class="pmx-h3${UP.length || LOSE.length ? '' : ' pxfirst'}">${PT('What Buddy noticed', '小助手留意到')}</h3><div class="pxpan">${cap(NOTE, 2).join('')}</div>` : ''}
+        return pmod('🧠', PT("Buddy's notes", '小助手筆記'), `<div class="bn"><h3 class="pmx-h3 pxfirst">${PT("Where you've improved", '你進步了的地方')}</h3>${UP.length ? `<div class="pxpan">${cap(UP, 2).join('')}</div>` : emp(PT('Nothing yet. This fills in when a chapter’s score goes up or you pass a chapter test.', '暫時未有。當某章分數上升或測驗合格，這裏就會顯示。'))}
+          <h3 class="pmx-h3">${PT('Where you lose marks', '你在哪裏失分')}</h3>${bars}${LOSE.length ? `<div class="pxpan">${cap(LOSE, 1).join('')}</div>` : bars ? emp(PT('No big gaps right now. Keep going.', '目前沒有明顯的弱點，繼續努力。')) : emp(nL30 < 20 ? PT(`Shows after about 20 answers this month (you have ${nL30}). Buddy then shows which kind of question costs you marks.`, `本月答大約 20 題後顯示（你已答 ${nL30} 題）。小助手會指出哪類題目最失分。`) : PT('No big gaps right now. Keep going.', '目前沒有明顯的弱點，繼續努力。'))}
+          <h3 class="pmx-h3">${PT('What Buddy noticed', '小助手留意到')}</h3>${NOTE.length ? `<div class="pxpan">${cap(NOTE, 2).join('')}</div>` : emp(PT('Nothing yet. As you practise, Buddy looks for patterns, like rushing, finding tests harder than practice, or questions that keep catching you out.', '暫時未有。你練習時，小助手會留意一些規律，例如答得太快、測驗比練習難，或一直答錯的題目。'))}
           ${nHid ? `<button class="pxbtn bn-more" data-bnmore>${PT(`See all ${nAll} notes`, `查看全部 ${nAll} 則筆記`)}</button>` : ''}</div>`);
       })();
       let gOver = '', gThen = '', gMile = '';
