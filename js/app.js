@@ -11884,15 +11884,6 @@ async function renderProgress(PO = {}) {
         if (MS.length) { const row = (m, hid) => `<div class="mls-r${hid ? ' mls-x' : ''}"><span class="mls-d">${m.wk ? PT(`Week of ${dS(m.t - 6 * DAY)}`, `${dS(m.t - 6 * DAY)} 那星期`) : dS(m.t)}</span><i aria-hidden="true"></i><span class="mls-t"><b data-raw>${esc(m.h)}</b><small data-raw>${esc(m.s)}</small></span></div>`;
           gMile = pmod('🌟', PT('Milestones', '里程碑'), `<div class="mls" data-ms>${MS.map((m, i) => row(m, i >= 5)).join('')}</div>${MS.length > 5 ? `<button class="pxbtn mls-more" data-msmore>${PT(`See all ${MS.length} milestones`, `查看全部 ${MS.length} 個里程碑`)}</button>` : ''}`); }
       } catch (e) { console.warn('progress history', e); } }
-      // Your targets (26 Dec 2026): each subject's share of chapters at Strong against the student's own aim (80% until they
-      // change it, with tappable chips); no exam dates, no predictions
-      const gTgt = RCARD ? (() => { const T = local.targets || {}, set = Object.keys(T).length > 0;
-        const rows = RD.S2.map((x) => { const n = x.chs.length, now = n ? Math.round(100 * x.chs.filter((c) => (c.pct || 0) >= 70).length / n) : 0, aim = T[x.b.id] || 80;
-          return `<div class="tg-r" data-tgrow="${esc(x.b.id)}" data-now="${now}"><div class="tg-h"><b data-raw>${esc(sjName(x.b))}</b><span class="tg-aim">${PT(`aim: Strong in ${aim}% of chapters`, `目標：${aim}% 章節穩固`)}</span></div>
-            <div class="tg-b"><i style="width:${now}%"></i><em class="tg-m" style="left:${aim}%" aria-hidden="true"></em></div><span class="tg-l">${now >= aim ? PT(`${now}% now · aim reached`, `現在 ${now}% · 已達目標`) : PT(`${now}% now · ${aim - now}% to go`, `現在 ${now}% · 還差 ${aim - now}%`)}</span></div>`; }).join('');
-        const ed = RD.S2.map((x) => { const aim = T[x.b.id] || 80; return `<div class="tg-er"><b data-raw>${esc(sjName(x.b))}</b><span>${[50, 60, 70, 80, 90, 100].map((v) => `<button class="ov-c${v === aim ? ' on' : ''}" data-tgset="${esc(x.b.id)}|${v}" aria-pressed="${v === aim}">${v}%</button>`).join('')}</span></div>`; }).join('');
-        return pmod('🏹', PT('Your targets', '你的目標'), `<h3 class="pmx-h3 pxfirst">${set ? PT('Chapters at Strong, against your aim', '穩固章節與你的目標') : PT('Chapters at Strong. Set your own aim for each subject.', '穩固章節。為每科訂立你自己的目標。')}</h3><div class="tg">${rows}</div>
-          <button class="pxbtn tg-btn" data-tgedit>${PT('Change my targets', '更改我的目標')}</button><div class="tg-ed" hidden><h3 class="pmx-h3">${PT('Aim: Strong in … of chapters', '目標：多少章節穩固')}</h3>${ed}</div>`); })() : '';
       const gTime = (gW.length || gWhen || gThinkB) && SBK.length ? pmod('⏱️', PT('Study habits', '學習習慣'), `${gW.length ? `<h3 class="pmx-h3 pxfirst">${PT('Where your time went · last 7 days', '時間用在哪裏 · 過去 7 日')}</h3><div class="pmx-tm">${TM.map(([b, m]) => `<div><span data-raw>${esc(sjName(b))}</span><i><b style="width:${Math.round(100 * m / tMax)}%"></b></i><em>${m ? PT(`${m} min`, `${m} 分鐘`) : '–'}</em></div>`).join('')}
         ${low && low[1] < TM[0][1] / 4 ? `<p class="pmx-note">${low[1] ? PT(`${esc(sjName(low[0]))} is getting the least time. 10 minutes today would help.`, `${esc(sjName(low[0]))}用的時間最少，今天練習 10 分鐘會有幫助。`) : PT(`No ${esc(sjName(low[0]))} in the last 7 days. 10 minutes today would help.`, `過去 7 日沒有練習${esc(sjName(low[0]))}，今天練習 10 分鐘會有幫助。`)}</p>` : ''}</div>` : ''}${gWhen}${gThinkB}`) : '';
       // Mistakes to fix
@@ -11952,7 +11943,7 @@ async function renderProgress(PO = {}) {
       // Bests and badges
       const nB = BADGES.filter((x) => (SBS || {})[x.id]).length;
       const gBB = !(bestDay || nB || bestRun) ? '' : pmod('🏆', PT('Bests and badges', '紀錄與徽章'), `<span class="pmx-tiles pmx-bb${starsOn() ? '' : ' n2'}"><span><b>${bestDay || '–'}</b><i>${PT('most right in a day', '一天最多答對')}</i></span><span><b>${Math.max(bestRun || 0, sk) || '–'}</b><i>${PT('days in a row, best', '最長連續日數')}</i></span>${starsOn() ? `<button data-pmstars><b>${nB}/${BADGES.length}</b><i>${PT('badges', '徽章')}</i></button>` : ''}</span>`);
-      v2Body = `<div class="pm pmx">${gStart || RCARD || rHero || gHero}${gNotes}${gTgt}${gOver}${gThen}${gMile}${gNotes ? '' : gImp}${RCARD ? '' : gSubj}${RCARD ? '' : gRef}${gThink}${gTime}${RCARD ? '' : gMist}${RCARD ? gMarks : gSince}${RCARD ? '' : gBB}${kParN}</div>`;
+      v2Body = `<div class="pm pmx">${gStart || RCARD || rHero || gHero}${gNotes}${gOver}${gThen}${gMile}${gNotes ? '' : gImp}${RCARD ? '' : gSubj}${RCARD ? '' : gRef}${gThink}${gTime}${RCARD ? '' : gMist}${RCARD ? gMarks : gSince}${RCARD ? '' : gBB}${kParN}</div>`;
     }
   }
 
@@ -16799,13 +16790,6 @@ const NX_CACHE = {};
 // 24 Dec 2026: How ready you are, a subject line folds its chapter map open or closed (one open at a time)
 // 26 Dec 2026: Buddy's notes 'See all notes' shows the hidden ones
 document.addEventListener('click', (e) => { const m = e.target.closest && e.target.closest('[data-bnmore]'); if (!m) return; const c = m.closest('.bn'); c.querySelectorAll('.bn-x').forEach((x) => x.classList.remove('bn-x')); m.remove(); });
-// 26 Dec 2026: Your targets opens its target chips (the How strong / Last practised switch was removed the same day:
-// two meanings on one map was confusing, Philip)
-document.addEventListener('click', (e) => {
-  const te = e.target.closest && e.target.closest('[data-tgedit]'); if (te) { const m = te.closest('.pm-mod'); m.querySelector('.tg-ed').hidden = false; te.remove(); return; }
-  const tc = e.target.closest && e.target.closest('[data-tgset]'); if (tc) { const [bid, v] = tc.dataset.tgset.split('|'); local.targets = local.targets || {}; local.targets[bid] = +v; saveLocal(); track('target-set');
-    const row = tc.closest('.tg-er'); row.querySelectorAll('[data-tgset]').forEach((x) => { x.classList.toggle('on', x === tc); x.setAttribute('aria-pressed', x === tc ? 'true' : 'false'); });
-    const r = tc.closest('.pm-mod').querySelector(`[data-tgrow="${bid}"]`); if (r) { const now = +r.dataset.now; r.querySelector('.tg-m').style.left = `${v}%`; r.querySelector('.tg-aim').textContent = (LANG === 'zh' ? `目標：${v}% 章節穩固` : `aim: Strong in ${v}% of chapters`); r.querySelector('.tg-l').textContent = now >= +v ? (LANG === 'zh' ? `現在 ${now}% · 已達目標` : `${now}% now · aim reached`) : (LANG === 'zh' ? `現在 ${now}% · 還差 ${v - now}%` : `${now}% now · ${v - now}% to go`); } } });
 // 26 Dec 2026: Your progress over time: tap a subject to bring its line forward; Milestones: show them all
 document.addEventListener('click', (e) => { const c = e.target.closest && e.target.closest('[data-ovsj]'); if (c && renderProgress.ov) { const m = c.closest('.pm-mod'), i = +c.dataset.ovsj;
     m.querySelectorAll('[data-ovsj]').forEach((x) => { x.classList.toggle('on', x === c); x.setAttribute('aria-pressed', x === c ? 'true' : 'false'); });
