@@ -11667,7 +11667,7 @@ async function renderProgress(PO = {}) {
         const line = RX.wb == null ? PT('Your pace shows from next week.', '下星期開始顯示進度。') : PT(`Should be ${RX.exp}% by now.${RX.fc != null ? ` On this pace: ${RX.fc}% by ${bxDayS}.` : ''}`, `現在應有 ${RX.exp}%。${RX.fc != null ? `按這進度，${bxDayS}時 ${RX.fc}%。` : ''}`);
         return { subs, win, mins, chip, line }; })() : null;
       // 26 Dec 2026 (Philip): no exam dates or pace on Progress, so the info panel explains the % and the colours only
-      const rdHow = RX ? howPanel('howRd', 'How is the % worked out?', '百分比是怎樣計算的？', [
+      const rdHow = SJ.some((x) => x.chs.length) ? howPanel('howRd', 'How is the % worked out?', '百分比是怎樣計算的？', [
         ['🎯', 'All chapters, all subjects.', '所有科目的所有章節。', 'A chapter at 70% (Strong) counts in full; 35% counts half.', '一章達 70%（穩固）全計；35% 計一半。'],
         ['📊', 'Each subject: the same, for its chapters.', '每科：同樣計算該科的章節。', 'Tap a subject to see every chapter.', '點一科查看每一章。'],
         ['✅', 'How strong: Strong 70%+, 40–69%, under 40%.', '掌握程度：穩固 70% 以上、40–69%、40% 以下。', 'Grey means not started yet.', '灰色表示未開始。'],
@@ -11730,9 +11730,11 @@ async function renderProgress(PO = {}) {
       // 24 Dec 2026 (Philip): the card uses the same header as every other Progress section (drawn icon + title),
       // titled 'Overall mastery'; the exam and weeks left sit as the first line inside, like 'Study habits'
       // 26 Dec 2026 (Philip chose B): no exam line or pace; how many chapters are started, and the aim
-      const nAll = RD ? RD.S2.reduce((a, x) => a + x.chs.length, 0) : 0, nSt = RD ? RD.S2.reduce((a, x) => a + x.st.filter(Boolean).length, 0) : 0;
-      const RCARD = RD && rHero ? pmod('📊', PT('Overall mastery', '整體掌握'), `<div class="rd5">
-        <div class="rd4-top"><span class="rd4-ring">${ring2(RX.r, ragColour(RX.r))}<b>${RX.r}%<small>${PT('ready', '準備度')}</small></b></span><span class="rd4-tt"><b class="rd6-n">${PT(`${nSt} of ${nAll} chapters started`, `${nAll} 章中已開始 ${nSt} 章`)}</b><span>${PT('Get each one to Strong (70%).', '把每一章練到穩固（70%）。')}</span></span></div>
+      // 28 Dec 2026 (Philip): the mastery card is the same for primary and secondary; SECX marks the secondary-with-exam page
+      const SECX = !!(RD && rHero), OMS = SJ.filter((x) => x.chs.length), omAll = OMS.flatMap((x) => x.chs), omR = omAll.length ? Math.round(100 * omAll.reduce((a, c) => a + Math.min(70, c.pct || 0) / 70, 0) / omAll.length) : 0;
+      const nAll = omAll.length, nSt = OMS.reduce((a, x) => a + x.st.filter(Boolean).length, 0);
+      const RCARD = OMS.length ? pmod('📊', PT('Overall mastery', '整體掌握'), `<div class="rd5">
+        <div class="rd4-top"><span class="rd4-ring">${ring2(omR, ragColour(omR))}<b>${omR}%<small>${PT('ready', '準備度')}</small></b></span><span class="rd4-tt"><b class="rd6-n">${PT(`${nSt} of ${nAll} chapters started`, `${nAll} 章中已開始 ${nSt} 章`)}</b><span>${PT('Get each one to Strong (70%).', '把每一章練到穩固（70%）。')}</span></span></div>
         <div class="rd5-subs">${SJMAP.map((x) => { const op = firstOpen && x.b.id === firstOpen.id;
           return `<div class="rd5-s${op ? ' open' : ''}" data-sjbox style="${ccStyle(x.b)}"><button class="rd5-row" data-sjfold aria-expanded="${op}"><span class="rd4-ic" aria-hidden="true">${subjectArt(x.b.subject, 26)}</span><b data-raw>${esc(sjName(x.b))}</b><span class="rd4-bar"><i style="width:${x.r}%;background:${ragColour(x.r)}"></i></span><em>${x.r}%</em><span class="rd5-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></button><div class="rd5-body">${x.map}</div></div>`; }).join('')}</div>
         ${sjKey}${rdHow}</div>`, infoBtn('howRd', PT('How is the % worked out?', '百分比是怎樣計算的？'))) : '';
@@ -11755,8 +11757,8 @@ async function renderProgress(PO = {}) {
       const TKk = TK.filter((x) => x.p != null), tkLo = TKk.slice().sort((a, b) => a.p - b.p)[0], tkHi = TKk.slice().sort((a, b) => b.p - a.p)[0];
       const tkTip = tkLo && tkHi && tkHi.p - tkLo.p >= 15 ? (tkLo.lv >= 3 && tkHi.lv <= 2 ? PT(`<b>You know the facts. Using them is where marks go.</b> ${tkLo.n} questions: read the question twice and underline what it's asking for.`, `<b>你記得知識，但運用時較易失分。</b>${tkLo.n}題：把題目讀兩次，圈出題目真正要問的。`)
         : tkLo.lv <= 2 ? PT(`<b>${tkLo.n} questions are where marks go.</b> A quick lesson recap before practice helps the facts stick.`, `<b>${tkLo.n}題最易失分。</b>練習前快速溫習一下課堂筆記，會記得更牢。`) : PT(`<b>${tkLo.n} questions are your hardest.</b> Break them into steps and check each one.`, `<b>${tkLo.n}題最難。</b>把題目分成幾步，每步都檢查一下。`)) : '';
-      // 26 Dec 2026 (Philip ok'd the trim): with an exam ahead, Buddy's notes already shows where marks go, so no How you think
-      const gThink = '', gThinkB = !RCARD && TKk.length >= 2 ? (`<h3 class="pmx-h3">${PT('How you think', '你的思考方式')}</h3><p class="pmx-sub2">${PT('Right first try, last 30 days, by kind of question', '過去 30 日，各類題目第一次答對的比率')}</p><div class="pmx-th">${TK.filter((x) => x.c).map((x) => `<span class="pmx-thn"><b>${x.n}</b><i>${x.d}</i></span><span class="pmx-thb">${x.p == null ? '' : `<b style="width:${x.p}%;background:${x.p >= 75 ? '#2EAD6B' : x.p >= 50 ? '#F3B23B' : '#E0603A'}"></b>`}</span><em>${x.p == null ? '–' : x.p + '%'}</em>`).join('')}</div>${tkTip ? `<div class="pxtip">${pxSq('bulb')}<span>${tkTip}</span></div>` : ''}`) : '';
+      // 28 Dec 2026 (Philip): How you think is back for secondary too (the primary Study habits looked better)
+      const gThink = '', gThinkB = TKk.length >= 2 ? (`<h3 class="pmx-h3">${PT('How you think', '你的思考方式')}</h3><p class="pmx-sub2">${PT('Right first try, last 30 days, by kind of question', '過去 30 日，各類題目第一次答對的比率')}</p><div class="pmx-th">${TK.filter((x) => x.c).map((x) => `<span class="pmx-thn"><b>${x.n}</b><i>${x.d}</i></span><span class="pmx-thb">${x.p == null ? '' : `<b style="width:${x.p}%;background:${x.p >= 75 ? '#2EAD6B' : x.p >= 50 ? '#F3B23B' : '#E0603A'}"></b>`}</span><em>${x.p == null ? '–' : x.p + '%'}</em>`).join('')}</div>${tkTip ? `<div class="pxtip">${pxSq('bulb')}<span>${tkTip}</span></div>` : ''}`) : '';
       // Needs a refresh: learned chapters that have faded (5+ points) because they haven't been practised
       const RF = SJ.flatMap(({ b, chs }) => chs.filter((c) => (c.earned || 0) >= 50 && (c.fading || 0) >= 5).map((c) => ({ b, c }))).sort((x, y) => y.c.fading - x.c.fading).slice(0, 3);
       const agoW = (d) => (d >= 14 ? PT(`${Math.round(d / 7)} weeks ago`, `${Math.round(d / 7)} 星期前`) : PT(`${Math.max(1, Math.round(d))} days ago`, `${Math.max(1, Math.round(d))} 日前`));
@@ -11766,7 +11768,7 @@ async function renderProgress(PO = {}) {
       // test passed) plus marks by kind of question this month vs last; lose marks = the kind of question with the lowest share of marks
       // (with what goes wrong on long ones) and the chapter slipping most. Only shows what the data supports; nothing is made up.
       const gNotes = (() => {
-        if (!RCARD) return '';
+        if (!SECX) return '';
         const kOf = (e) => String(e.q).split(':').slice(0, 2).join(':'), fullCh = (u) => shortTitle(u.title, true).replace(/^[^·]*·\s*/, '');
         const L60 = local.log.filter((e) => e.q && e.m && e.t >= t0 - 59 * DAY && !['mistakes', 'spaced', 'place', 'lock'].includes(e.k) && unitOfK(kOf(e)));
         const KIND = [['mc', PT('Multiple choice', '選擇題'), (e) => e.ty !== 'w'], ['sa', PT('Short answers', '短答題'), (e) => e.ty === 'w' && e.m <= 2], ['lq', PT('Long questions', '長題目'), (e) => e.ty === 'w' && e.m >= 3]];
@@ -11833,7 +11835,7 @@ async function renderProgress(PO = {}) {
           ${nHid ? `<button class="pxbtn bn-more" data-bnmore>${PT(`See all ${nAll} notes`, `查看全部 ${nAll} 則筆記`)}</button>` : ''}</div>`);
       })();
       let gOver = '', gThen = '', gMile = '';
-      if (RCARD) { try {
+      if (SECX) { try {
         const SBs = RD.S2, bks = SBs.map((x) => x.b), LQ = local.log.filter((e) => e.q && e.m), first = LQ.length ? LQ[0].t : t0;
         const ends = []; for (let k = 8; k >= 1; k--) { const D = t0 - 7 * k * DAY + DAY - 1; if (D >= first + 3 * DAY) ends.push(D); } ends.push(Date.now());
         const okThen = first < t0 - 28 * DAY, H = await masteryAt(bks, okThen ? [first + 14 * DAY, ...ends] : ends), H14 = okThen ? H.shift() : null;
@@ -11907,11 +11909,11 @@ async function renderProgress(PO = {}) {
       const gSince = gL.length ? pmod('🚀', first ? PT(`Since ${new Date(first).toLocaleDateString(LOCALE(), { month: 'long' })}`, `${new Date(first).toLocaleDateString(LOCALE(), { month: 'long' })}至今`) : PT('Since you started', '開始至今'), `<span class="pmx-tiles pmx-since"><span><b>${gL.length.toLocaleString()}</b><i>${PT('questions', '題')}</i></span>${nPassed ? `<span><b>${nPassed}</b><i>${PT(`chapter test${nPassed === 1 ? '' : 's'} passed`, '章節測驗合格')}</i></span>` : `<span><b>${nStarted}</b><i>${PT(`chapter${nStarted === 1 ? '' : 's'} started`, '章已開始')}</i></span>`}<span><b>${allD}</b><i>${PT('days practised', '練習日數')}</i></span></span>
         ${mkRows.length || tRows.length ? `<div class="pmx-res">${mkRows.join('')}${tRows.join('')}</div>` : ''}`) : '';
       // 26 Dec 2026 (trim): with an exam ahead, only the school marks stay (tests passed and totals are in Milestones)
-      const gMarks = RCARD && mkRows.length ? pmod('🚀', PT('School marks', '學校成績'), `<div class="pmx-res">${mkRows.join('')}</div>`) : '';
+      const gMarks = SECX && mkRows.length ? pmod('🚀', PT('School marks', '學校成績'), `<div class="pmx-res">${mkRows.join('')}</div>`) : '';
       // Bests and badges
       const nB = BADGES.filter((x) => (SBS || {})[x.id]).length;
       const gBB = !(bestDay || nB || bestRun) ? '' : pmod('🏆', PT('Bests and badges', '紀錄與徽章'), `<span class="pmx-tiles pmx-bb${starsOn() ? '' : ' n2'}"><span><b>${bestDay || '–'}</b><i>${PT('most right in a day', '一天最多答對')}</i></span><span><b>${Math.max(bestRun || 0, sk) || '–'}</b><i>${PT('days in a row, best', '最長連續日數')}</i></span>${starsOn() ? `<button data-pmstars><b>${nB}/${BADGES.length}</b><i>${PT('badges', '徽章')}</i></button>` : ''}</span>`);
-      v2Body = `<div class="pm pmx">${gStart || RCARD || rHero || gHero}${gNotes}${gOver}${gNotes ? '' : gImp}${RCARD ? '' : gSubj}${RCARD ? '' : gRef}${gThink}${gTime}${RCARD ? '' : gMist}${RCARD ? gMarks : gSince}${RCARD ? '' : gBB}${kParN}</div>`;
+      v2Body = `<div class="pm pmx">${gStart || (SECX ? RCARD : rHero || gHero)}${gNotes}${gOver}${gNotes ? '' : gImp}${SECX ? '' : RCARD || gSubj}${SECX ? '' : gRef}${gThink}${gTime}${SECX ? '' : gMist}${SECX ? gMarks : gSince}${SECX ? '' : gBB}${kParN}</div>`;
     }
   }
 
