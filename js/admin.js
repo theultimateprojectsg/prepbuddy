@@ -1430,6 +1430,7 @@ async function renderBank(book, note) {
   <div class="adm-list">${us.map((u, i) => { const n = L(u).length, w = L(u).filter((q) => q.pending).length;
     return `<button class="adm-srow" data-ch="${esc(u.id)}"><span aria-hidden="true">${i + 1}.</span><span style="flex:1;width:auto;text-align:left;font-size:inherit">${esc(u.title)}</span><em style="flex:none;max-width:none;margin-left:6px">${w ? `<b style="color:#A1520A;font-weight:600">${w} to review</b> · ` : ''}${n}</em><b>›</b></button>`; }).join('')}</div>
   <p class="hint" style="margin:0 4px">Tap a chapter to see all its questions and delete any.</p>
+  ${mixCard(us, L)}
   <div class="adm-list"><button class="adm-srow" id="mkvar"><span aria-hidden="true">🔁</span><span style="flex:1;width:auto;text-align:left;font-size:inherit">New-number versions</span><em style="flex:none;max-width:none;margin-left:6px">${us.reduce((a, u) => a + L(u).filter((q) => !q.pending && (q.variants || []).length).length, 0)} of ${us.reduce((a, u) => a + L(u).filter((q) => !q.pending && q.vary !== false && !q.layout && /\d/.test(String(q.stem || ''))).length, 0)} done</em><b>›</b></button>
   <button class="adm-srow" id="replaceall2"><span aria-hidden="true">♻️</span>Replace all with a fresh set<b>›</b></button></div>`;
   $('back').onclick = () => renderBook(book);
@@ -1441,6 +1442,36 @@ async function renderBank(book, note) {
     try { const r = await adminApi({ action: 'variants_start', id: book.id }); saveJobs([...myJobs(), { job: r.job, id: book.id, title: `${book.title} · new-number versions`, t: Date.now() }]); renderJob(r.job); }
     catch (er) { b.disabled = false; alert(er.message); } };
   $('replaceall2').onclick = () => { if (confirm(`Replace all ${total} questions in “${book.title}” with a fresh set made with the latest rules? Families lose the old ones at their next library check, and the new ones wait for your approval here.`)) startJob(book, { replace: true }).catch((e) => { if (!e.cancelled) alert(`Couldn’t start: ${e.message}`); }); };
+}
+// 28 Dec 2026 (Philip: "I can't see the breakdown … whether it meets a certain adequacy ratio for each chapter"): the mix
+// of APPROVED questions per chapter, by kind and by level, against a simple target (changeable here):
+//   at least 30 approved; choice 35-60%, short 20-40%, long answers 15%+; level 3-4 (harder) 20%+, level 1 at most 35%
+const MIX = { min: 30, kinds: [['choice', 'Multiple choice & tap', '#5B8DEF'], ['short', 'Short answer', '#5DBB7A'], ['long', 'Long answer', '#9B6FD6']],
+  levels: [[1, 'Level 1', '#CFE0FA'], [2, 'Level 2', '#8FB4F0'], [3, 'Level 3', '#4E7FD6'], [4, 'Level 4', '#26337A']] };
+const kindOf = (q) => (['structured', 'essay'].includes(q.type) ? 'long' : ['short', 'sketch', 'griddraw'].includes(q.type) ? 'short' : 'choice');
+function mixFlags(qs) {
+  const n = qs.length, k = (x) => qs.filter((q) => kindOf(q) === x).length / (n || 1), lv = (a) => qs.filter((q) => a.includes(Number(q.level) || 2)).length / (n || 1), f = [];
+  if (n < MIX.min) f.push(`${MIX.min - n} more questions`);
+  if (n) { if (k('long') < 0.15) f.push('more long answers'); if (k('short') < 0.2) f.push('more short answers'); if (k('choice') > 0.6) f.push('too much multiple choice');
+    if (lv([3, 4]) < 0.2) f.push('more harder (level 3-4)'); if (lv([1]) > 0.35) f.push('too many easy (level 1)'); }
+  return f;
+}
+function mixBar(qs, parts, key) {
+  const n = qs.length || 1;
+  return `<div class="mx-bar">${parts.map(([id, , col]) => { const c = qs.filter((q) => key(q) === id).length; return c ? `<i style="width:${(100 * c / n).toFixed(1)}%;background:${col}" title="${c}"><b>${c}</b></i>` : ''; }).join('')}</div>`;
+}
+function mixCard(us, L) {
+  const ap = (u) => L(u).filter((q) => !q.pending), all = us.flatMap(ap);
+  if (!all.length) return '';
+  const lvKey = (q) => Math.min(4, Math.max(1, Number(q.level) || 2));
+  const legend = (parts) => `<div class="mx-leg">${parts.map(([, t, c]) => `<span><i style="background:${c}"></i>${t}</span>`).join('')}</div>`;
+  const row = (title, qs, book) => { const f = book ? [] : mixFlags(qs);
+    return `<div class="mx-row"><div class="mx-h"><b>${esc(title)}</b><span class="${book ? '' : f.length ? 'mx-no' : 'mx-ok'}">${qs.length} approved${f.length || book ? '' : ' · enough'}</span></div>
+      ${qs.length ? mixBar(qs, MIX.kinds, kindOf) + mixBar(qs, MIX.levels, lvKey) : ''}${f.length ? `<div class="mx-f">Needs: ${f.map(esc).join(' · ')}</div>` : ''}</div>`; };
+  return `<div class="card mx"><h2 style="margin:0 0 4px">Mix of approved questions</h2>
+    <p class="hint" style="margin:0 0 8px">Top bar: kind of question. Bottom bar: level. Target per chapter: ${MIX.min}+ questions, 15%+ long answers, 20%+ short answers, at most 60% multiple choice, 20%+ at level 3–4.</p>
+    ${legend(MIX.kinds)}${legend(MIX.levels)}
+    ${row('Whole book', all, true)}${us.map((u, i) => row(`${i + 1}. ${u.title}`, ap(u))).join('')}</div>`;
 }
 // One question at a time, filling the screen: Approve / Delete save as you go (in small batches), Fix it rewrites or edits.
 // 19 Dec 2026: one question card, used by review mode and by a chapter's question list
