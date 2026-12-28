@@ -16741,8 +16741,18 @@ function fracsIn(root) {
     for (const n of nodes) { const v = n.nodeValue; if (!/\d\/\d/.test(v) || v.includes('$')) continue; const t = fracs(v); if (t !== v) n.nodeValue = t; }
   }
 }
+// 28 Dec 2026 (Philip: tables too wide, children had to swipe sideways): a table wider than the screen gets smaller text
+// and tighter cells, and only as a last resort breaks long words, so it fits the phone without scrolling
+function fitTables(root) {
+  const T = root.matches && root.matches('table.data') ? [root] : [...root.querySelectorAll('table.data')];
+  T.forEach((t) => { if (t.dataset.fit) return; t.dataset.fit = '1';
+    requestAnimationFrame(() => { const w = t.parentElement; if (!w || !w.clientWidth) return; let f = 14;
+      while (t.scrollWidth > w.clientWidth + 1 && f > 11) { f -= 1; t.style.fontSize = `${f}px`; t.querySelectorAll('td,th').forEach((c) => (c.style.padding = '5px 6px')); }
+      if (t.scrollWidth > w.clientWidth + 1) t.querySelectorAll('td,th').forEach((c) => { if (/\S{9,}/.test(c.textContent)) { c.style.hyphens = 'auto'; c.style.overflowWrap = 'anywhere'; } }); }); });
+}
 function renderMath(root) {
   if (!root || root.nodeType !== 1) return;
+  try { fitTables(root); } catch (e) {}
   try { boxBlanks(root); } catch (e) {}
   try { fracsIn(root); } catch (e) {}
   if (/\$|\{,\}/.test(root.textContent || '')) tidyMathIn(root);
