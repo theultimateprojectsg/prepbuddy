@@ -473,8 +473,7 @@
   "lang": "en",
   "at": 1798449905137,
   "from": "library",
-  "checked": false,
-  "pending": true
+  "checked": true
  },
  "u2": {
   "intro": "In this lesson you will learn how light and electron microscopes differ, how to focus a microscope safely, and how to work out magnification and real size. These skills let you study cells that are far too small to see with your eyes.",
@@ -729,8 +728,7 @@
   "lang": "en",
   "at": 1798449918477,
   "from": "library",
-  "checked": false,
-  "pending": true
+  "checked": true
  },
  "u3": {
   "intro": "Every living thing is built from tiny cells, and each cell has working parts that do different jobs. Knowing these parts helps you explain how a cell is built for its work, and how to look at cells yourself under a microscope.",
@@ -1019,7 +1017,6 @@
   "lang": "en",
   "at": 1798449918396,
   "from": "library",
-  "checked": false,
-  "pending": true
+  "checked": true
  }
 }
