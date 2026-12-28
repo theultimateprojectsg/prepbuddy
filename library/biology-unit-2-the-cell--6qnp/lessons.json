@@ -1,0 +1,1026 @@
+{
+ "u0": {
+  "intro": "Your body and every other living thing is built from chemicals. In this lesson you will find out which chemicals make up living things and what each one does, so you can explain why a plant needs water and why you need fats and proteins.",
+  "steps": [
+   {
+    "heading": "Water in organisms",
+    "examples": [
+     "water ≈ 60% of body",
+     "jellyfish ≈ 98%",
+     "reactant"
+    ],
+    "explain": "**Water** is the main inorganic constituent of organisms, and it makes up about 60% of the weight of the human body. Water has several roles: it can be a **reactant** (taken in and used up in a reaction, such as photosynthesis), a **medium** for reactions (it dissolves substances so reactions can happen), a **transport** agent (it carries substances around), a **support** (it keeps cells firm), a **coolant** (evaporating sweat removes heat) and a **lubricant** (it reduces friction, e.g. in pleural fluid around the lungs).",
+    "example": "Photosynthesis in plants:\ncarbon dioxide + water → food + oxygen\nHere water is a reactant, because it is used up to make food.",
+    "check": {
+     "question": "Sweat evaporates from your skin and your body cools down. Which role of water is this?",
+     "options": [
+      "Reactant",
+      "Coolant",
+      "Support",
+      "Medium for reactions"
+     ],
+     "answer": 1,
+     "why": "When water evaporates it takes heat away from the body, so it acts as a coolant."
+    },
+    "again": "Think of it like **a fan on a hot day**: moving air over wet skin makes the water leave as vapour, and that takes heat with it.\n**Evaporation** = water leaving the body as a gas.\n**Heat is removed** = the body gets cooler.\nSo water is working as a **coolant**.",
+    "check2": {
+     "question": "Pleural fluid around the lungs is mostly water. It lets the lungs slide smoothly during breathing. Which role is this?",
+     "options": [
+      "Lubricant",
+      "Reactant",
+      "Transport",
+      "Support"
+     ],
+     "answer": 0,
+     "why": "Reducing friction during movement is the job of a lubricant."
+    },
+    "again2": "**Friction** is the rubbing that slows things down.\nAdd water to a squeaky hinge and it moves smoothly.\nWater in body fluids does the same job, so it is a **lubricant**."
+   },
+   {
+    "heading": "Inorganic ions and their jobs",
+    "examples": [
+     "nitrate",
+     "magnesium",
+     "iron"
+    ],
+    "explain": "**Inorganic ions** are the second group of inorganic constituents. Each ion has a specific job. **Nitrate** is a source of nitrogen for making proteins in plants. **Magnesium** is a component of **chlorophyll**, the green pigment used in photosynthesis. **Iron** is a component of **haemoglobin**, which carries oxygen in red blood cells. **Calcium** is a component of bones and teeth. **Phosphate** is a component of phospholipids and nucleic acids.",
+    "example": "Match the ion to its job:\nIron → part of haemoglobin (carries oxygen)\nMagnesium → part of chlorophyll (used in photosynthesis)\nCalcium → part of bones and teeth",
+    "check": {
+     "question": "Which ion is needed to make haemoglobin in red blood cells?",
+     "options": [
+      "Magnesium",
+      "Nitrate",
+      "Iron",
+      "Phosphate"
+     ],
+     "answer": 2,
+     "why": "Iron is a component of haemoglobin, the oxygen-carrying molecule in red blood cells."
+    },
+    "again": "Think of the ion as a **brick** in a building.\nHaemoglobin is the oxygen-carrying 'building' in red blood cells.\nThe brick that is built into it is **iron**.",
+    "check2": {
+     "question": "Which ion is a component of bones and teeth?",
+     "options": [
+      "Nitrate",
+      "Calcium",
+      "Magnesium",
+      "Iron"
+     ],
+     "answer": 1,
+     "why": "Calcium is a component of bones and teeth, and it also helps blood clotting and muscle contraction."
+    },
+    "again2": "Remember: **Calcium = Canine teeth and bones**.\nIt is the mineral that makes your skeleton and teeth hard.\nSo the ion for bones and teeth is **calcium**."
+   },
+   {
+    "heading": "Carbohydrates",
+    "examples": [
+     "glucose",
+     "starch",
+     "glycogen"
+    ],
+    "explain": "**Carbohydrates** are organic molecules made of carbon, hydrogen and oxygen. **Glucose** is the main energy source for cells, because it is broken down in respiration. **Starch** is an energy reserve in plants, stored in potato cells, and **glycogen** is an energy reserve in animals, stored in the liver. **Cellulose** is a major component of plant cell walls.",
+    "example": "Starch and glycogen are both stored energy:\nPlant → starch (stored in potato cells)\nAnimal → glycogen (stored in liver cells)\nBoth are broken down to glucose when energy is needed.",
+    "check": {
+     "question": "Which carbohydrate forms the main part of plant cell walls?",
+     "options": [
+      "Starch",
+      "Glycogen",
+      "Cellulose",
+      "Glucose"
+     ],
+     "answer": 2,
+     "why": "Cellulose is the carbohydrate that makes up most of the plant cell wall."
+    },
+    "again": "Think of a plant cell wall as a **wooden fence**.\nThe fence is made of tough fibres that hold the cell in shape.\nThat tough fibre is **cellulose**.",
+    "check2": {
+     "question": "An animal's liver stores a carbohydrate that can be turned back into glucose when energy is needed. Which carbohydrate is this?",
+     "options": [
+      "Cellulose",
+      "Starch",
+      "Glycogen",
+      "Glucose"
+     ],
+     "answer": 2,
+     "why": "Animals store energy as glycogen, which is kept in the liver and broken down to glucose when needed."
+    },
+    "again2": "Compare the two stores:\n**Starch** = plant energy store.\n**Glycogen** = animal energy store.\nSince the question says animal liver, the answer is **glycogen**."
+   },
+   {
+    "heading": "Lipids and their roles",
+    "examples": [
+     "triglyceride",
+     "phospholipid",
+     "adipose"
+    ],
+    "explain": "**Lipids** also contain carbon, hydrogen and oxygen, but with a higher hydrogen-to-oxygen ratio than carbohydrates. **Triglycerides** (fats and oils) are an **energy reserve**. In animals, fat in **adipose tissue** under the skin acts as an **insulator** that reduces heat loss, and fat around internal organs acts as a **shock absorber**. **Phospholipids** are a major component of cell **membranes**.",
+    "example": "Fat under the skin of a polar bear:\nFat under the skin → reduces heat loss (insulator)\nFat around the organs → cushions the organs (shock absorber)",
+    "check": {
+     "question": "Which lipid is the main component of cell membranes?",
+     "options": [
+      "Triglyceride",
+      "Phospholipid",
+      "Glycogen",
+      "Cellulose"
+     ],
+     "answer": 1,
+     "why": "Phospholipids form the membranes around cells; triglycerides are fats used for storage and protection."
+    },
+    "again": "Think of a cell as a **balloon**.\nThe balloon's skin is the membrane, and it is built from **phospholipids**.\nFats (triglycerides) are the stored food inside the body, not the skin.",
+    "check2": {
+     "question": "Fat stored around the internal organs of an animal mainly does which job?",
+     "options": [
+      "Makes the cell walls stiff",
+      "Acts as a shock absorber",
+      "Carries oxygen",
+      "Forms the membranes"
+     ],
+     "answer": 1,
+     "why": "Fat around internal organs cushions them, so it acts as a shock absorber."
+    },
+    "again2": "Picture a **bubble-wrap packet** around a fragile cup.\nThe padding protects the cup when it is bumped.\nFat around organs works the same way as a **shock absorber**."
+   },
+   {
+    "heading": "Proteins and nucleic acids",
+    "examples": [
+     "enzyme",
+     "antibody",
+     "DNA"
+    ],
+    "explain": "**Proteins** contain carbon, hydrogen, oxygen and nitrogen, and some also contain sulphur. They do many jobs: **structural proteins** make up hair, muscles and skin; **enzymes** regulate chemical reactions; **hormones** such as growth hormone regulate body processes; **antibodies** protect the body against **pathogens**; and **haemoglobin** carries oxygen. **Nucleic acids** contain carbon, hydrogen, oxygen, nitrogen and phosphorus. **DNA** carries the genetic information, and **RNA** is involved in making proteins.",
+    "example": "Match each protein to its job:\nHaemoglobin → carries oxygen\nAntibody → fights pathogens\nGrowth hormone → regulates growth",
+    "check": {
+     "question": "Which molecule carries the genetic information that controls the features of an organism?",
+     "options": [
+      "RNA",
+      "Haemoglobin",
+      "DNA",
+      "Glycogen"
+     ],
+     "answer": 2,
+     "why": "DNA is the genetic material that carries the instructions for an organism's features."
+    },
+    "again": "Think of DNA as the **instruction manual** for building an organism.\nIt is the book that says what features to grow.\nThe nucleic acid that holds the whole book is **DNA**.",
+    "check2": {
+     "question": "Which element is found in nucleic acids but not in carbohydrates?",
+     "options": [
+      "Carbon",
+      "Oxygen",
+      "Nitrogen",
+      "Hydrogen"
+     ],
+     "answer": 2,
+     "why": "Nucleic acids contain nitrogen and phosphorus, while carbohydrates contain only carbon, hydrogen and oxygen."
+    },
+    "again2": "Count the elements:\nCarbohydrates → C, H, O only.\nNucleic acids → C, H, O, **N** and **P**.\nThe extra element that appears is **nitrogen**."
+   },
+   {
+    "heading": "Organic or inorganic?",
+    "examples": [
+     "water",
+     "nitrate",
+     "glucose"
+    ],
+    "explain": "A constituent is **organic** if it contains carbon; this includes carbohydrates, lipids, proteins and nucleic acids, which are also called biomolecules. A constituent is **inorganic** if it has no carbon in it, and this group includes water and inorganic ions such as nitrate, magnesium, iron, calcium and phosphate. To sort an unfamiliar substance, first ask: does it contain carbon?",
+    "example": "Sorting test:\nGlucose (C, H, O) → contains carbon → organic\nWater (H, O) → no carbon → inorganic\nCalcium ion → no carbon → inorganic",
+    "check": {
+     "question": "Which of these is an inorganic constituent of organisms?",
+     "options": [
+      "Cellulose",
+      "Triglyceride",
+      "Nitrate",
+      "Haemoglobin"
+     ],
+     "answer": 2,
+     "why": "Nitrate is an inorganic ion; cellulose, triglycerides and haemoglobin all contain carbon, so they are organic."
+    },
+    "again": "Use a **carbon detector** in your head.\nIf the substance is built on carbon, it is **organic**.\nIf it has no carbon at all, like water or ions, it is **inorganic**.",
+    "check2": {
+     "question": "Which group does phospholipid belong to, and why?",
+     "options": [
+      "Inorganic, because it contains phosphate",
+      "Inorganic, because it contains no carbon",
+      "Organic, because it contains carbon",
+      "Organic, because it is an ion"
+     ],
+     "answer": 2,
+     "why": "Phospholipids contain carbon, so they are organic even though they also contain phosphate."
+    },
+    "again2": "Ask one question: **Is there carbon in it?**\nPhospholipids have carbon, so they belong with the **organic** group.\nThe phosphate part does not change that."
+   },
+   {
+    "heading": "Reading a constituent table",
+    "examples": [
+     "glucose: energy",
+     "iron: haemoglobin",
+     "fat: insulator"
+    ],
+    "explain": "A table of constituents pairs each chemical with its function. To answer a checkpoint question, first find the chemical in the table, then check every function it is paired with. Only the combination that matches the table is correct. Some chemicals have more than one function, so read all of them.",
+    "example": "Step by step:\nFind glucose in the table.\nRead its function: main energy source for cells.\nCheck each option against that one function.",
+    "check": {
+     "question": "Which function belongs to starch in plants?",
+     "options": [
+      "Main energy source for cells",
+      "Energy reserve in plants",
+      "Component of plant cell walls",
+      "Carries oxygen"
+     ],
+     "answer": 1,
+     "why": "Starch is stored in plants as an energy reserve, while glucose is the main energy source for cells."
+    },
+    "again": "Think of the table as a **matching game**.\nStep 1: find **starch**.\nStep 2: which option says **stored energy in plants**?",
+    "check2": {
+     "question": "A student says: 'Cellulose is an energy reserve in animals.' Which correction is correct?",
+     "options": [
+      "Cellulose is a component of plant cell walls",
+      "Cellulose is an energy reserve in animals",
+      "Cellulose carries oxygen in blood",
+      "Cellulose is an insulator under the skin"
+     ],
+     "answer": 0,
+     "why": "Cellulose is a major component of plant cell walls; animals store energy as glycogen and fat."
+    },
+    "again2": "Compare the names:\n**Cellulose** = cell **w**all (both start with C-ell).\n**Glycogen** = animal store.\nSo cellulose belongs with **plant cell walls**."
+   }
+  ],
+  "summary": [
+   "Water is the main inorganic constituent of organisms and does six jobs: reactant, medium, transport, support, coolant and lubricant.",
+   "Iron is a component of haemoglobin, magnesium is a component of chlorophyll, and calcium is a component of bones and teeth.",
+   "Glucose is the main energy source for cells, starch is the energy reserve in plants, glycogen is the energy reserve in animals, and cellulose is in plant cell walls.",
+   "Triglycerides store energy and, in animals, insulate and cushion organs; phospholipids are the main component of cell membranes.",
+   "All organic constituents contain carbon, while water and inorganic ions do not; DNA carries genetic information and RNA helps make proteins."
+  ],
+  "v": 6,
+  "lang": "en",
+  "at": 1798449909314,
+  "from": "library",
+  "checked": false,
+  "pending": true
+ },
+ "u1": {
+  "intro": "Today you will learn what a cell is, how scientists first discovered cells, and how better microscopes helped them learn more. This matters because every living thing, from a tiny amoeba to you, is built from cells.",
+  "steps": [
+   {
+    "heading": "Cells are the basic unit",
+    "examples": [
+     "Amoeba: 1 cell",
+     "Plant: many cells",
+     "Human: many cells"
+    ],
+    "explain": "Every living thing is made of **cells**. Some organisms, such as an **amoeba**, are made of just one cell. Others, such as plants and animals, are made of many cells. A cell is the smallest unit that still shows all the features of life, so a single cell can do the jobs of life on its own.",
+    "example": "Amoeba → one cell, so it is a **unicellular** organism.\nYou → trillions of cells, so you are a **multicellular** organism.\nA cell is the smallest piece that is still alive.",
+    "check": {
+     "question": "Which statement is correct?",
+     "options": [
+      "Only plants are made of cells.",
+      "Every living thing is made of one or more cells.",
+      "Cells can be seen with the naked eye.",
+      "A cell is a group of organisms."
+     ],
+     "answer": 1,
+     "why": "All organisms are made of one or more cells; cells are too small to see without a microscope."
+    },
+    "again": "Think of a brick wall. One brick is a small piece, but a whole wall is many bricks joined together.\n**Some living things** are one brick (one cell), like an amoeba.\n**Other living things** are a whole wall (many cells), like a plant or you.",
+    "check2": {
+     "question": "What is the smallest unit that still shows all the features of life?",
+     "options": [
+      "An organ",
+      "A tissue",
+      "A cell",
+      "A molecule"
+     ],
+     "answer": 2,
+     "why": "A cell is the smallest unit that still shows all the characteristics of life."
+    },
+    "again2": "**Think of a single LEGO brick:** it is the smallest piece you can use to build the model, and it still counts as a LEGO brick.\nA **cell** is like that brick: the smallest living piece that still counts as alive."
+   },
+   {
+    "heading": "Hooke and the word cell",
+    "examples": [
+     "Robert Hooke",
+     "cork slice",
+     "'cell'"
+    ],
+    "explain": "In the 1600s, **Robert Hooke** used a microscope to look at a thin slice of **cork** (dead bark from a tree). He saw many small empty boxes, and he called them **cells**. Those boxes were really the walls of dead cork cells, but his work made other scientists interested in looking at materials under microscopes.",
+    "example": "Hooke looked at thin cork slice.\nHe saw many small boxes.\nHe named each box a 'cell'.\nThe name 'cell' started here.",
+    "check": {
+     "question": "Robert Hooke gave the name 'cell' to what he saw in a slice of cork?",
+     "options": [
+      "Living organisms moving around",
+      "Small empty boxes",
+      "Tiny animals in pond water",
+      "Round nuclei"
+     ],
+     "answer": 1,
+     "why": "Hooke saw many small empty boxes in the cork, and he called them cells."
+    },
+    "again": "Think of an egg carton: it has many small empty spaces inside.\nHooke saw **spaces like egg cups** in thin cork.\nHe called each **small box a cell**.",
+    "check2": {
+     "question": "Who was the first person to see living cells under a microscope?",
+     "options": [
+      "Robert Hooke",
+      "Theodor Schwann",
+      "Antoni van Leeuwenhoek",
+      "Robert Brown"
+     ],
+     "answer": 2,
+     "why": "Leeuwenhoek used his single-lens microscope to see living microorganisms in pond water, which were the first living cells seen."
+    },
+    "again2": "**Memory trick:** Hooke = Hollow boxes in cork.\nLeeuwenhoek = Living things in pond water.\nSo Hooke saw empty boxes, and Leeuwenhoek saw living cells."
+   },
+   {
+    "heading": "The Cell Theory",
+    "examples": [
+     "Cells from cells",
+     "One or more cells",
+     "Basic unit of life"
+    ],
+    "explain": "In 1839, **Theodor Schwann** proposed the **Cell Theory**, building on **Matthias Schleiden**'s discovery that plant parts are made of cells, and his own finding that animal parts are too. The theory has three ideas: every organism is made of one or more cells; the cell is the smallest living building block; and every new cell arises from an older cell that already existed.",
+    "example": "Idea 1: a frog and a fern are both made of cells.\nIdea 2: a cell is the smallest unit that is alive.\nIdea 3: a new cell forms only by dividing an old cell.",
+    "check": {
+     "question": "Which part of the Cell Theory says that new cells come from older cells?",
+     "options": [
+      "All organisms are made of cells.",
+      "The cell is the basic unit of life.",
+      "All cells come from pre-existing cells.",
+      "Cells can be seen with the naked eye."
+     ],
+     "answer": 2,
+     "why": "The third part of the Cell Theory says new cells come from pre-existing cells."
+    },
+    "again": "Think of a family tree: every baby comes from a parent.\nIn the same way, **every new cell comes from an older cell**.\nCells do not appear from nothing.",
+    "check2": {
+     "question": "Which two scientists' work led to the Cell Theory?",
+     "options": [
+      "Hooke and Brown",
+      "Schleiden and Schwann",
+      "Leeuwenhoek and Hooke",
+      "Brown and Schwann"
+     ],
+     "answer": 1,
+     "why": "Schleiden found that plants are made of cells, and Schwann found that animals are too, so Schwann proposed the theory in 1839."
+    },
+    "again2": "**Memory trick:** Schleiden looked at plants, Schwann looked at animals.\nPlants + animals = all organisms are made of cells.\nSo together they built the theory."
+   },
+   {
+    "heading": "Timeline of discoveries",
+    "examples": [
+     "1665: cells named",
+     "1831: nucleus",
+     "1839: Cell Theory"
+    ],
+    "explain": "Cell biology has a timeline of discoveries. Hooke named cells, Leeuwenhoek saw living cells, Robert Brown found the **nucleus** in orchid leaf cells, and Schwann proposed the Cell Theory. Later, scientists found **mitochondria** (about one tenth the diameter of a nucleus) and **ribosomes** (about a hundred times smaller than mitochondria). Each discovery became possible because microscopes improved.",
+    "example": "Order: Hooke named cells → Brown found nucleus → Schwann proposed Cell Theory → mitochondria found → ribosomes found.\nEach step needed a better microscope than the one before.",
+    "check": {
+     "question": "Which discovery came after the Cell Theory was proposed?",
+     "options": [
+      "The nucleus was found by Robert Brown.",
+      "Mitochondria were found in muscle cells.",
+      "Hooke named the cell.",
+      "Leeuwenhoek saw living cells."
+     ],
+     "answer": 1,
+     "why": "Mitochondria were discovered after the Cell Theory was proposed in 1839."
+    },
+    "again": "Think of a time line of your own life: you learn to walk before you ride a bike.\n**Put each discovery on a line** and see which came first.\nThe Cell Theory (1839) is in the middle, so anything found later is after it.",
+    "check2": {
+     "question": "Which microscope improvement made the discovery of ribosomes possible?",
+     "options": [
+      "The first simple single-lens microscope",
+      "The first light microscope with modern design",
+      "The first electron microscope",
+      "The first lens makers' microscope"
+     ],
+     "answer": 2,
+     "why": "Ribosomes are very small, so the high-power electron microscope was needed to see them."
+    },
+    "again2": "**Think of zoom:** a magnifying glass shows a leaf, but you need a very strong zoom to see a tiny ant's leg.\nRibosomes are so small that only the **strongest zoom (electron microscope)** shows them."
+   },
+   {
+    "heading": "Microscope magnification",
+    "examples": [
+     "Hooke: ~50 times",
+     "Light: ~1600 times",
+     "Electron: ~12000 times"
+    ],
+    "explain": "Magnification tells us how many times bigger an object looks. Hooke's microscope magnified about 50 times, and Leeuwenhoek's about 200 times. A modern light microscope reaches about 1600 times, and the first electron microscope about 12000 times. Stronger magnification lets us see finer structures inside cells.",
+    "example": "Hooke's microscope: ~50 times\nLight microscope now: ~1600 times\nElectron microscope: ~12000 times\nHigher magnification → more details of cells seen.",
+    "check": {
+     "question": "Roughly how many times stronger is an early electron microscope than Hooke's microscope?",
+     "options": [
+      "About 24 times",
+      "About 240 times",
+      "About 2400 times",
+      "About 12000 times"
+     ],
+     "answer": 1,
+     "why": "12000 ÷ 50 = 240, so the electron microscope is about 240 times stronger than Hooke's microscope."
+    },
+    "again": "Think of a photo zoom: a zoom of 50 times shows a bigger picture than a zoom of 5 times.\n**Divide the big number by the small number**, one step at a time.\n12000 ÷ 50 = 240 (about 240 times).",
+    "check2": {
+     "question": "Which microscope gives the most magnification?",
+     "options": [
+      "Hooke's microscope",
+      "Leeuwenhoek's microscope",
+      "Modern light microscope",
+      "Electron microscope"
+     ],
+     "answer": 3,
+     "why": "The electron microscope reaches about 12000 times, far more than the others."
+    },
+    "again2": "**Memory trick:** Lower number = weaker zoom, bigger number = stronger zoom.\nHooke ~50 < Leeuwenhoek ~200 < light ~1600 < electron ~12000.\nSo the electron microscope has the strongest zoom."
+   },
+   {
+    "heading": "Science develops over time",
+    "examples": [
+     "Observation",
+     "Technology",
+     "Build on others"
+    ],
+    "explain": "Scientific knowledge comes from **observations** of the natural world. It is also affected by the **technology** available, because better microscopes let scientists see more. Scientists also **build on the work of other scientists**, as Schwann built on Schleiden's work and Hooke's early study inspired others.",
+    "example": "Better microscope → more details seen (technology).\nHooke's cork study → others looked at materials (building on others).\nDiscoveries come from careful observations (observation).",
+    "check": {
+     "question": "Why could scientists discover mitochondria only after microscopes improved?",
+     "options": [
+      "Mitochondria are too large to see.",
+      "Mitochondria are too small to be seen with early microscopes.",
+      "Scientists did not want to look at cells.",
+      "Mitochondria only exist in plants."
+     ],
+     "answer": 1,
+     "why": "Mitochondria are small, so better technology was needed to observe them."
+    },
+    "again": "Think of finding a tiny coin in sand: a bare hand may miss it, but a magnifying glass can find it.\n**Better tools help us see smaller things**.\nSo science moves forward when technology improves.",
+    "check2": {
+     "question": "Which statement best describes how scientific knowledge grows?",
+     "options": [
+      "Scientists work alone and never use other people's findings.",
+      "Knowledge comes from observations and builds on earlier work.",
+      "Knowledge depends only on guessing without looking.",
+      "Old findings are never changed by new ones."
+     ],
+     "answer": 1,
+     "why": "Scientific knowledge is based on observations and builds on the work of other scientists."
+    },
+    "again2": "**Think of a tower of blocks:** each new scientist adds one more block on top of earlier ones.\nKnowledge grows from **observations** and **earlier work**, step by step."
+   }
+  ],
+  "summary": [
+   "**Cell:** the smallest unit that still shows all the features of life; every organism is made of one or more cells.",
+   "**Cell Theory:** every organism is made of cells, the cell is the smallest living building block, and every new cell comes from a cell that already existed.",
+   "**Hooke and Leeuwenhoek:** Hooke named the cell after seeing empty boxes in cork; Leeuwenhoek first saw living cells in pond water.",
+   "**Better microscopes reveal more:** Hooke about 50 times, modern light about 1600 times, electron about 12000 times, so finer structures like ribosomes became visible.",
+   "**Science grows:** knowledge comes from observations, depends on available technology, and builds on earlier scientists' work."
+  ],
+  "v": 6,
+  "lang": "en",
+  "at": 1798449905137,
+  "from": "library",
+  "checked": false,
+  "pending": true
+ },
+ "u2": {
+  "intro": "In this lesson you will learn how light and electron microscopes differ, how to focus a microscope safely, and how to work out magnification and real size. These skills let you study cells that are far too small to see with your eyes.",
+  "steps": [
+   {
+    "heading": "Light and electron microscopes",
+    "examples": [
+     "Light microscope",
+     "Electron microscope",
+     "Living specimens"
+    ],
+    "explain": "A **light microscope** uses light passing through a thin specimen to form a coloured image. An **electron microscope** uses a beam of electrons instead of light, so it can magnify far more. Light microscopes magnify up to about 1600 times, while electron microscopes reach hundreds of thousands of times. Electron microscope images are black and white, and a scanning electron microscope shows a 3D view of the surface.",
+    "example": "Light microscope: up to about 1600 times, coloured, 2D, can view living specimens.\nElectron microscope: up to about 1 500 000 times, black and white, needs dead, prepared specimens.\nSo for seeing a living cell in colour, use a light microscope.",
+    "check": {
+     "question": "Which microscope would you use to watch a living cell moving in its natural colour?",
+     "options": [
+      "An electron microscope",
+      "A light microscope",
+      "A scanning electron microscope",
+      "Any microscope gives the same result"
+     ],
+     "answer": 1,
+     "why": "Light microscopes can observe living specimens and give coloured images, while electron microscopes give black and white images."
+    },
+    "again": "Think of it like **light versus electrons**:\n- A light microscope uses **light**, so the image is **coloured**.\n- An electron microscope uses **electrons**, so its image is **black and white** and reaches much higher magnification.\n- Living cells need a light microscope.",
+    "check2": {
+     "question": "Which statement about electron microscopes is correct?",
+     "options": [
+      "They show coloured images",
+      "They can magnify more than light microscopes",
+      "They cannot show any detail",
+      "They use light beams"
+     ],
+     "answer": 1,
+     "why": "Electron microscopes reach far higher magnification, but their images are black and white."
+    },
+    "again2": "**Memory trick:** the **e** in electron stands for **extra** power. Electron microscopes have **extra** magnification, but they give **black and white** pictures and mostly need dead specimens."
+   },
+   {
+    "heading": "Resolution and detail",
+    "examples": [
+     "Resolution",
+     "Finer detail",
+     "Molecules seen"
+    ],
+    "explain": "**Resolution** is how clearly a microscope can show two points that are close together as separate points. A microscope with **higher resolution** shows finer detail, even at the same magnification. Some modern **super-resolution microscopes** are so powerful that they can show individual molecules inside cells.",
+    "example": "Two microscopes both magnify a cell 100 times.\nMicroscope P: the cell membrane looks like a blurred line.\nMicroscope Q: the membrane looks like a clear double line.\nQ has higher resolution, so it shows finer detail.",
+    "check": {
+     "question": "Two microscopes both magnify a specimen by the same amount. Which one shows finer detail?",
+     "options": [
+      "The one with lower resolution",
+      "The one with higher resolution",
+      "The one with the dimmer light",
+      "The one that is heavier"
+     ],
+     "answer": 1,
+     "why": "Higher resolution means finer detail is visible, even when the magnification is the same."
+    },
+    "again": "Think of it like **reading a blurry photo**:\n- Magnification makes the photo **bigger**.\n- Resolution makes the photo **sharper**.\n- A bigger but blurry photo still hides small details.",
+    "check2": {
+     "question": "What do super-resolution microscopes allow scientists to do?",
+     "options": [
+      "See only the colour of cells",
+      "Observe individual molecules",
+      "Magnify less than a light microscope",
+      "Replace the eyepiece"
+     ],
+     "answer": 1,
+     "why": "Super-resolution microscopes are so detailed that they can show individual molecules."
+    },
+    "again2": "**Memory trick:** **Resolution = sharpness**. Bigger is magnification; sharper is resolution. Super-resolution means so sharp you can see single molecules."
+   },
+   {
+    "heading": "Parts of a compound microscope",
+    "examples": [
+     "Eyepiece",
+     "Objective",
+     "Nosepiece"
+    ],
+    "explain": "A **compound microscope** has two sets of lenses. The **eyepiece** is the lens you look through. The **objective** is the lens pointing at the specimen, and the **nosepiece** holds several objectives so you can turn to the one you need. The **body tube** holds the eyepiece and objectives together.",
+    "example": "Want a stronger view? Turn the **nosepiece** to swap to a higher-power **objective**.\nYou look through the **eyepiece** and never change it to focus.",
+    "check": {
+     "question": "Which part do you turn to change from a low-power objective to a high-power objective?",
+     "options": [
+      "Eyepiece",
+      "Nosepiece",
+      "Stage",
+      "Light source"
+     ],
+     "answer": 1,
+     "why": "The nosepiece holds the objectives and is rotated to select the one required."
+    },
+    "again": "Think of it like **a revolving door of lenses**:\n- The **nosepiece** is the wheel.\n- Each **objective** is a lens fixed on the wheel.\n- Turn the wheel to bring a different objective over the specimen.",
+    "check2": {
+     "question": "Which part holds the eyepiece and the objectives together?",
+     "options": [
+      "Arm",
+      "Body tube",
+      "Base",
+      "Diaphragm"
+     ],
+     "answer": 1,
+     "why": "The body tube holds the eyepiece and the objectives."
+    },
+    "again2": "**Picture it:** the **body tube** is the tube in the middle, like a chimney, with the eyepiece at the top and the objectives at the bottom. Think of **body** as the frame that holds the parts together."
+   },
+   {
+    "heading": "Light, focus and adjustment parts",
+    "examples": [
+     "Condenser",
+     "Diaphragm",
+     "Coarse knob"
+    ],
+    "explain": "The **light source** gives light for viewing. The **condenser** is a lens that focuses that light onto the specimen. The **diaphragm** is an adjustable opening that controls how much light reaches the specimen. The **coarse adjustment knob** moves the stage a lot to get a rough focus, while the **fine adjustment knob** moves it a little to get a sharp focus.",
+    "example": "Image is too dark? Open the **diaphragm** to let in more light.\nImage is roughly in focus? Turn the **fine adjustment knob** to make it sharp.",
+    "check": {
+     "question": "Which knob should you turn to get a sharp focus?",
+     "options": [
+      "Coarse adjustment knob",
+      "Fine adjustment knob",
+      "Nosepiece",
+      "Diaphragm"
+     ],
+     "answer": 1,
+     "why": "The fine adjustment knob moves the stage only a small amount, giving a sharp focus."
+    },
+    "again": "Think of it like **a camera lens**:\n- The **coarse knob** is a big turn for a rough focus.\n- The **fine knob** is a tiny turn for a sharp focus.\n- Use the big turn first, then the tiny turn.",
+    "check2": {
+     "question": "Which part lets you decide how bright the light is on the specimen by changing its opening?",
+     "options": [
+      "Condenser",
+      "Diaphragm",
+      "Objective",
+      "Stage"
+     ],
+     "answer": 1,
+     "why": "The diaphragm is the adjustable opening that sets how much light reaches the specimen."
+    },
+    "again2": "**Memory trick:** the **diaphragm** works like the **iris** of your eye: it opens wider in dim places to let in more light and narrows in bright places to let in less."
+   },
+   {
+    "heading": "Focus on low power, then high power",
+    "examples": [
+     "Low power first",
+     "Coarse, then fine",
+     "Fine knob only"
+    ],
+    "explain": "Always start on **low power** because the wider field of view makes it easy to find and centre your specimen. Clip the slide, raise or lower the stage with the **coarse adjustment knob** to get a rough focus, then use the **fine adjustment knob** for a sharp focus. To switch to **high power**, rotate the nosepiece to a high-power objective, then use only the fine knob, never the coarse knob. Watch the stage from the side to stop the objective hitting the slide.",
+    "example": "Step 1: Clip the slide on the stage.\nStep 2: Select the low-power objective.\nStep 3: Use the coarse knob to get a rough focus.\nStep 4: Use the fine knob to get a sharp focus.\nStep 5: Rotate to high power and use only the fine knob.",
+    "check": {
+     "question": "You are on high power. Which knob should you use to focus?",
+     "options": [
+      "Only the coarse adjustment knob",
+      "Only the fine adjustment knob",
+      "Neither knob",
+      "Both knobs as hard as you can"
+     ],
+     "answer": 1,
+     "why": "On high power, use only the fine adjustment knob, because the coarse knob moves the stage too much and can crash the objective into the slide."
+    },
+    "again": "Think of it like **zooming in on a map**:\n- Coarse knob = big moves, which could **crash** the objective into the slide.\n- Fine knob = tiny moves, which are **safe** on high power.\n- Always start on low power, then switch to high power.",
+    "check2": {
+     "question": "What should you do first when you start observing a specimen?",
+     "options": [
+      "Select the high-power objective",
+      "Start on low power",
+      "Turn the fine knob before clipping the slide",
+      "Look at the eyepiece from the side"
+     ],
+     "answer": 1,
+     "why": "You should always start on low power, because its wider field of view helps you find and centre the specimen."
+    },
+    "again2": "**Memory trick:** **L before H**. Low power first, high power last. Find it big and wide, then zoom in close."
+   },
+   {
+    "heading": "Total magnification",
+    "examples": [
+     "Eyepiece × objective",
+     "10X × 40X = 400X",
+     "Field of view"
+    ],
+    "explain": "The **total magnification** of a compound microscope is found by multiplying the magnification of the **eyepiece** by the magnification of the **objective**. When you switch to a higher-power objective, the total magnification goes up, but the **field of view** gets smaller, you see fewer cells, and the image gets **dimmer**.",
+    "example": "Eyepiece: 10X\nObjective: 40X\nTotal magnification = 10 × 40 = 400X (multiply the two magnifications)",
+    "check": {
+     "question": "An eyepiece is 10X and an objective is 4X. What is the total magnification?",
+     "options": [
+      "14X",
+      "40X",
+      "6X",
+      "2.5X"
+     ],
+     "answer": 1,
+     "why": "Total magnification = 10 × 4 = 40X, because you multiply the eyepiece and objective magnifications."
+    },
+    "again": "Think of it like **magnifying glass stacks**:\n- The eyepiece magnifies the image once.\n- The objective magnifies it again.\n- Multiply the two: **10 × 4 = 40**.",
+    "check2": {
+     "question": "A 15X eyepiece is used with a 40X objective. What happens to the number of cells seen compared with using a 4X objective?",
+     "options": [
+      "More cells are seen",
+      "Fewer cells are seen",
+      "The same number is seen",
+      "The field of view becomes bigger"
+     ],
+     "answer": 1,
+     "why": "A higher-power objective makes the field of view smaller, so fewer cells are seen, though each cell looks bigger."
+    },
+    "again2": "**Picture it:** a **high-power** view is like looking at a single cell through a **keyhole**. You see one cell very big, but the keyhole shows fewer cells. A **low-power** view is like looking through a **window**: many cells, each smaller."
+   },
+   {
+    "heading": "Actual size from a micrograph",
+    "examples": [
+     "Magnification",
+     "Image ÷ object",
+     "μm"
+    ],
+    "explain": "A **micrograph** is a photo of a specimen taken through a microscope, and its **magnification** tells you how many times bigger the image is than the real object. To find the actual size, use magnification = size of image ÷ size of object, so size of object = size of image ÷ magnification. Measure the image with a ruler, then give the answer in a suitable unit such as **μm** (micrometres), where 1 cm = 10000 μm.",
+    "example": "Image length = 0.6 cm, magnification = 400\nSize of image = 0.6 cm = 6000 μm (1 cm = 10000 μm)\nSize of object = 6000 ÷ 400 = 15 μm (divide the image size by the magnification)",
+    "check": {
+     "question": "An image is 2 cm long and the magnification is 100. What is the actual size of the object?",
+     "options": [
+      "200 cm",
+      "0.02 cm",
+      "0.2 cm",
+      "2 cm"
+     ],
+     "answer": 1,
+     "why": "Size of object = 2 ÷ 100 = 0.02 cm, because the actual object is 100 times smaller than the image."
+    },
+    "again": "Think of it like **shrinking a poster**:\n- A poster is **100 times bigger** than the real thing.\n- To find the real size, **divide** the poster size by 100.\n- So 2 cm ÷ 100 = 0.02 cm.",
+    "check2": {
+     "question": "An image of a cell is 4 cm long and the magnification is 200. What is the actual length of the cell in μm?",
+     "options": [
+      "800 μm",
+      "200 μm",
+      "0.02 μm",
+      "20 μm"
+     ],
+     "answer": 1,
+     "why": "4 cm = 40000 μm, and 40000 ÷ 200 = 200 μm, because the image is divided by the magnification."
+    },
+    "again2": "**Memory trick:** **Big picture ÷ magnification = real size**. Always change cm to μm first (1 cm = 10000 μm), then divide."
+   }
+  ],
+  "summary": [
+   "A light microscope gives coloured 2D images and can view living specimens, while an electron microscope gives black and white images with much higher magnification.",
+   "Higher resolution shows finer detail at the same magnification, and super-resolution microscopes can show individual molecules.",
+   "Total magnification = eyepiece magnification × objective magnification, and a higher-power objective shows a smaller field of view and a dimmer image.",
+   "When focusing, always start on low power, use the coarse knob then the fine knob, and on high power use only the fine knob.",
+   "Actual size = size of image ÷ magnification, so convert cm to μm (1 cm = 10000 μm) before dividing."
+  ],
+  "v": 6,
+  "lang": "en",
+  "at": 1798449918477,
+  "from": "library",
+  "checked": false,
+  "pending": true
+ },
+ "u3": {
+  "intro": "Every living thing is built from tiny cells, and each cell has working parts that do different jobs. Knowing these parts helps you explain how a cell is built for its work, and how to look at cells yourself under a microscope.",
+  "steps": [
+   {
+    "heading": "Animal and plant cell parts",
+    "examples": [
+     "Nucleus",
+     "Cell wall",
+     "Chloroplast"
+    ],
+    "explain": "Every cell has tiny working parts called **sub-cellular structures**. Some are found in **both** animal and plant cells, such as the nucleus, cytoplasm and cell membrane. Others are only in plant cells, such as the **cell wall**, the **chloroplast** and a large central **vacuole**.",
+    "example": "Ask: is it in an animal cell?\nNucleus → yes (both cell types)\nCell wall → no (plant cells only)\nChloroplast → no (green plant cells only)",
+    "check": {
+     "question": "Which structure is found in plant cells but NOT in animal cells?",
+     "options": [
+      "Nucleus",
+      "Cell membrane",
+      "Cell wall",
+      "Cytoplasm"
+     ],
+     "answer": 2,
+     "why": "The cell wall is a thick, rigid outer layer that only plant cells have."
+    },
+    "again": "Think of an animal cell as a bag with a skin: it has the **cell membrane** but no extra **wall** outside it.\nPlant cells have that extra stiff outer layer.\nSo ask yourself: does it have a stiff outer layer? That is the **cell wall**.",
+    "check2": {
+     "question": "Which structure is found in BOTH animal and plant cells?",
+     "options": [
+      "Chloroplast",
+      "Cell wall",
+      "Mitochondrion",
+      "Large central vacuole"
+     ],
+     "answer": 2,
+     "why": "Mitochondria are the energy-making parts found in nearly all cells, plant or animal."
+    },
+    "again2": "Make a two-column list in your head: **animal cell** and **plant cell**.\nIf a part appears in both columns, it is shared.\nMitochondria and the nucleus go in both columns; the cell wall only in plant."
+   },
+   {
+    "heading": "Nucleus and cytoplasm",
+    "examples": [
+     "DNA",
+     "jelly-like fluid",
+     "reactions"
+    ],
+    "explain": "The **nucleus** is a round structure with a double **nuclear membrane**. It holds **DNA**, which carries the genetic information that controls what the cell does. The **cytoplasm** is a jelly-like fluid that holds the organelles, is a site for many chemical reactions, and lets substances move around inside the cell.",
+    "example": "A cell needs instructions to make new proteins.\nThe nucleus stores the DNA instructions.\nThe cytoplasm is where many reactions happen.",
+    "check": {
+     "question": "What does the nucleus contain that controls the activities of the cell?",
+     "options": [
+      "Cell sap",
+      "DNA",
+      "Chlorophyll",
+      "Starch grains"
+     ],
+     "answer": 1,
+     "why": "DNA is the genetic material in the nucleus, and it controls the cell's activities."
+    },
+    "again": "Think of the nucleus as the **head office** of a company.\nIt keeps the **instruction book**, which is DNA.\nThe instructions tell the cell what to do.",
+    "check2": {
+     "question": "Which part is a jelly-like fluid that holds the organelles?",
+     "options": [
+      "Cell membrane",
+      "Cytoplasm",
+      "Nuclear membrane",
+      "Cell wall"
+     ],
+     "answer": 1,
+     "why": "Cytoplasm is the jelly-like fluid inside the cell that holds the organelles."
+    },
+    "again2": "Picture a jar of jelly with fruit pieces floating in it.\nThe **jelly** is the cytoplasm; the fruit pieces are the organelles.\nSo the fluid that holds everything is the cytoplasm."
+   },
+   {
+    "heading": "Membranes and cell wall",
+    "examples": [
+     "Cell membrane",
+     "Cell wall",
+     "Permeable"
+    ],
+    "explain": "The **cell membrane** is thin and flexible, and it encloses the cell. It is **differentially permeable**, meaning it lets only certain substances pass through, so it decides what moves in and out. The **cell wall** is thick and rigid, made mainly of cellulose, and is fully permeable: it lets water and all dissolved substances through. It protects and supports the plant cell.",
+    "example": "Water and dissolved substances can pass through the cell wall freely.\nOnly chosen substances pass through the cell membrane.\nSo the membrane controls the cell; the wall only gives shape and support.",
+    "check": {
+     "question": "Which structure decides which substances may enter or leave a cell?",
+     "options": [
+      "Cell wall",
+      "Cell membrane",
+      "Vacuole",
+      "Ribosome"
+     ],
+     "answer": 1,
+     "why": "The cell membrane is differentially permeable, so it decides what enters and leaves the cell."
+    },
+    "again": "Think of the cell membrane as a **security guard at a door**: it lets some people in and some out.\nThe cell wall is more like a **fence** that just stands around the garden and lets everything through.",
+    "check2": {
+     "question": "Which structure is made mainly of cellulose and gives a plant cell its shape?",
+     "options": [
+      "Cell membrane",
+      "Cell wall",
+      "Nuclear membrane",
+      "Cytoplasm"
+     ],
+     "answer": 1,
+     "why": "The cell wall is made mainly of cellulose and gives shape and support to plant cells."
+    },
+    "again2": "Remember: **cellulose** starts with C, like **C**ell **w**all.\nCell membrane is thin and selective; cell wall is thick and rigid."
+   },
+   {
+    "heading": "Making things: ER and ribosomes",
+    "examples": [
+     "Rough ER",
+     "Smooth ER",
+     "Ribosome"
+    ],
+    "explain": "The **endoplasmic reticulum (ER)** is a network of membrane-bounded sacs that runs through the cytoplasm. **Rough ER** has **ribosomes** attached and is a site for making proteins. **Smooth ER** has no ribosomes and is a site for making lipids. **Ribosomes** are tiny particles, not surrounded by a membrane, that are involved in making proteins.",
+    "example": "A cell that makes a lot of enzymes:\nIt needs many ribosomes on rough ER.\nRough ER → makes proteins\nSmooth ER → makes lipids",
+    "check": {
+     "question": "Which structure is involved in the synthesis of proteins and is a tiny particle with no membrane?",
+     "options": [
+      "Ribosome",
+      "Mitochondrion",
+      "Vacuole",
+      "Smooth ER"
+     ],
+     "answer": 0,
+     "why": "Ribosomes are small particles without a membrane and are involved in making proteins."
+    },
+    "again": "Think of a **factory line**: ribosomes are the small machines that build proteins.\nRough ER is the **conveyor belt** with those machines stuck on it.\nSmooth ER has no machines, so it makes **fats (lipids)** instead.",
+    "check2": {
+     "question": "Which ER has no ribosomes attached and is a site for making lipids?",
+     "options": [
+      "Rough ER",
+      "Smooth ER",
+      "Nuclear membrane",
+      "Cell membrane"
+     ],
+     "answer": 1,
+     "why": "Smooth ER has no ribosomes and makes lipids; rough ER has ribosomes and makes proteins."
+    },
+    "again2": "Count the bumps: **rough** ER looks bumpy because of ribosomes.\n**Smooth** ER is smooth, so it makes lipids."
+   },
+   {
+    "heading": "Energy, chloroplasts and vacuoles",
+    "examples": [
+     "Mitochondrion",
+     "Chloroplast",
+     "Central vacuole"
+    ],
+    "explain": "The **mitochondrion** is the main site of **respiration**; it turns chemical energy in food into energy the cell can use. The **chloroplast** is found only in green plant cells, contains **chlorophyll**, and turns light energy into chemical energy in food during **photosynthesis**. The **vacuole** is a fluid-filled sac holding **cell sap**; a large central vacuole full of water keeps a plant cell turgid and supports the plant.",
+    "example": "Muscle cells use lots of energy, so they have many mitochondria.\nLeaf cells make food, so they have many chloroplasts.\nPlant cells with full vacuoles stay firm and support the plant.",
+    "check": {
+     "question": "Which organelle is the main site of respiration?",
+     "options": [
+      "Chloroplast",
+      "Mitochondrion",
+      "Vacuole",
+      "Ribosome"
+     ],
+     "answer": 1,
+     "why": "Mitochondria release energy from food by respiration."
+    },
+    "again": "Think of the mitochondrion as a **power station** that burns food to release energy.\nThe chloroplast is a **solar panel** that makes food from light; it only works in green plant parts.",
+    "check2": {
+     "question": "Which organelle captures light energy and makes food in photosynthesis?",
+     "options": [
+      "Mitochondrion",
+      "Chloroplast",
+      "Nucleus",
+      "Cell wall"
+     ],
+     "answer": 1,
+     "why": "Chloroplasts contain chlorophyll, which captures light energy for photosynthesis."
+    },
+    "again2": "Remember: **chloro**plast uses **chlorophyll**, the green pigment that catches sunlight.\nNo sunlight, no food-making."
+   },
+   {
+    "heading": "Structure fits function",
+    "examples": [
+     "Many mitochondria",
+     "Large vacuole",
+     "Folded membrane"
+    ],
+    "explain": "A cell's shape and parts match its job. A cell that works hard needs a lot of energy, so it has **many mitochondria**. The inner membrane of a mitochondrion is highly folded, which gives more surface for reactions. A plant cell has a **large central vacuole** that holds water, so the cell stays turgid and the plant stays firm.",
+    "example": "Enzyme-secreting cells make lots of protein:\nThey have plenty of rough ER (for protein making).\nThey need energy for this, so they have many mitochondria.",
+    "check": {
+     "question": "A muscle cell that contracts a lot would most likely have many of which organelle?",
+     "options": [
+      "Mitochondria",
+      "Chloroplasts",
+      "Cell walls",
+      "Central vacuoles"
+     ],
+     "answer": 0,
+     "why": "Contracting muscles use lots of energy, which mitochondria release through respiration."
+    },
+    "again": "Ask: **what is the cell's job?** A hard-working cell needs more **energy**.\nMore energy means more **mitochondria**.",
+    "check2": {
+     "question": "A saliva-secreting cell makes many enzymes. Which organelle is it most likely to have in large amounts?",
+     "options": [
+      "Rough endoplasmic reticulum",
+      "Chloroplast",
+      "Smooth ER only",
+      "Cell wall"
+     ],
+     "answer": 0,
+     "why": "Rough ER with attached ribosomes is where proteins such as enzymes are made."
+    },
+    "again2": "Ask: **what does the cell make?** Enzymes are proteins.\nProteins are made on **rough ER**, so the cell has lots of it."
+   },
+   {
+    "heading": "Drawing a labelled diagram",
+    "examples": [
+     "HB pencil",
+     "Label lines",
+     "Title and magnification"
+    ],
+    "explain": "A good **biological diagram** records what you see under the microscope. Use a sharp **HB pencil**, draw only a few typical cells, and keep the parts in proportion. Add **label lines** to the structures, a clear title, and the **magnification**, such as x400.",
+    "example": "Your drawing checklist:\nSharp HB pencil ✓\nFew cells, in proportion ✓\nLabels and title ✓\nMagnification (e.g. x400) ✓",
+    "check": {
+     "question": "Which of these should you do when making a biological drawing?",
+     "options": [
+      "Shade the cells with coloured pens",
+      "Use a sharp HB pencil and draw only a few typical cells",
+      "Draw every cell on the slide",
+      "Leave out the title"
+     ],
+     "answer": 1,
+     "why": "A sharp HB pencil and a few typical cells give a clear, accurate drawing."
+    },
+    "again": "Think of a **scientist's notebook**: it should be neat, accurate and easy to read.\nSo: **pencil**, **few cells**, **labels**, **title**, **magnification**.",
+    "check2": {
+     "question": "What information should be written so others know how much the cells were enlarged?",
+     "options": [
+      "The date",
+      "The magnification, such as x400",
+      "The name of the teacher",
+      "The colour of the stain"
+     ],
+     "answer": 1,
+     "why": "The magnification tells the reader how much bigger the drawing is than the real cell."
+    },
+    "again2": "Remember **TMLM**: **T**itle, **M**agnification, **L**abels, **M**ark the few cells you drew. Write the magnification like x400."
+   },
+   {
+    "heading": "Prokaryotic or eukaryotic",
+    "examples": [
+     "True nucleus",
+     "Bacteria",
+     "Unicellular"
+    ],
+    "explain": "**Eukaryotic cells** have a true nucleus surrounded by a nuclear membrane and membrane-bound organelles such as mitochondria; their DNA is enclosed in the nucleus. **Prokaryotic cells** are usually smaller, have no true nucleus, have their DNA lying free in the cytoplasm, and have no membrane-bound organelles. Both kinds have a cell membrane, DNA as their genetic material, and ribosomes.",
+    "example": "Bacteria are prokaryotes: no true nucleus, DNA free in the cytoplasm.\nAn animal cell is eukaryotic: it has a true nucleus and mitochondria.",
+    "check": {
+     "question": "Which feature tells you a cell is prokaryotic?",
+     "options": [
+      "It has a true nucleus",
+      "Its DNA lies free in the cytoplasm",
+      "It has mitochondria",
+      "It has a nuclear membrane"
+     ],
+     "answer": 1,
+     "why": "Prokaryotic cells have no true nucleus, so their DNA lies free in the cytoplasm."
+    },
+    "again": "Think of a **house with rooms**: eukaryotic cells have a room (a nucleus) with a door for their DNA.\nProkaryotic cells have their DNA **loose in the main hall**.",
+    "check2": {
+     "question": "Which of these is found in BOTH prokaryotic and eukaryotic cells?",
+     "options": [
+      "A true nucleus",
+      "Mitochondria",
+      "Ribosomes",
+      "A nuclear membrane"
+     ],
+     "answer": 2,
+     "why": "Ribosomes are in both kinds of cell; true nuclei and mitochondria are only in eukaryotes."
+    },
+    "again2": "Ask of each feature: **does a bacterium have it?**\nBacteria have a cell membrane, DNA and ribosomes, but no true nucleus or mitochondria."
+   }
+  ],
+  "summary": [
+   "Cell walls, chloroplasts and large central vacuoles are found only in plant cells, while the nucleus, cytoplasm, cell membrane, mitochondria, ER and ribosomes are found in both animal and plant cells.",
+   "The nucleus holds DNA that controls the cell's activities, and the cytoplasm is the jelly-like fluid where many chemical reactions happen.",
+   "Rough ER with ribosomes makes proteins, smooth ER without ribosomes makes lipids, and mitochondria release energy from food by respiration.",
+   "A cell's parts match its job: a cell that works hard has many mitochondria, and a plant cell with a full central vacuole stays firm.",
+   "Prokaryotic cells have no true nucleus and their DNA lies free in the cytoplasm, while eukaryotic cells have a true nucleus; both have a cell membrane, DNA and ribosomes."
+  ],
+  "v": 6,
+  "lang": "en",
+  "at": 1798449918396,
+  "from": "library",
+  "checked": false,
+  "pending": true
+ }
+}
