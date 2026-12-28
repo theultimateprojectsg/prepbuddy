@@ -1450,6 +1450,7 @@ async function renderBank(book, note) {
   $('back').onclick = () => renderBook(book);
   if ($('rev1')) $('rev1').onclick = () => renderReview(book);
   if ($('spot1')) $('spot1').onclick = () => renderReview(book, { spot: true });
+  fillMaps(book, us, L).catch(() => {});
   // 28 Dec 2026: write more for one chapter, aimed at what it lacks (Fill the gaps is the default kind)
   app.querySelectorAll('[data-gap]').forEach((b) => (b.onclick = () => startJob(book, { units: [b.dataset.gap] }).catch((e) => { if (!e.cancelled) alert(`Couldn’t start: ${e.message}`); })));
   if ($('live1')) $('live1').onclick = () => renderReview(book, { all: true, live: true });
@@ -1494,11 +1495,46 @@ function mixCard(us, L, level) {
   const legend = (parts) => `<div class="mx-leg">${parts.map(([, t, c]) => `<span><i style="background:${c}"></i>${t}</span>`).join('')}</div>`;
   const row = (title, qs, book, uid) => { const f = book ? [] : mixFlags(qs, T);
     return `<div class="mx-row"><div class="mx-h"><b>${esc(title)}</b><span class="${book ? '' : f.length ? 'mx-no' : 'mx-ok'}">${qs.length} approved${f.length || book ? '' : ' · enough'}</span></div>
-      ${qs.length ? mixBar(qs, MIX.kinds, kindOf) + mixBar(qs, MIX.levels, lvKey) : ''}${f.length ? `<div class="mx-f">Needs: ${f.map(esc).join(' · ')}</div><button class="btn small" data-gap="${esc(uid)}" style="margin-top:8px">Fill the gaps in this chapter</button>` : ''}</div>`; };
-  return `<div class="card mx"><h2 style="margin:0 0 4px">Mix of approved questions</h2>
+      ${qs.length ? mixBar(qs, MIX.kinds, kindOf) + mixBar(qs, MIX.levels, lvKey) : ''}${book ? '' : `<div class="mx-map" data-map="${esc(uid)}"></div>`}<div class="mx-f" data-needs="${esc(uid)}" ${f.length ? '' : 'hidden'}>Needs: <span>${f.map(esc).join(' · ')}</span></div><button class="btn small" data-gap="${esc(uid)}" style="margin-top:8px" ${f.length ? '' : 'hidden'}>Fill the gaps in this chapter</button></div>`; };
+  return `<div class="card mx"><h2 style="margin:0 0 4px">Mix of approved questions</h2><div id="mapbar"></div>
     <p class="hint" style="margin:0 0 8px">Top bar: kind of question. Bottom bar: level. <b>${T.name} target</b> per chapter: ${T.min}+ questions, at most ${pct(T.choiceMax)} multiple choice, ${pct(T.shortMin)}+ short, ${pct(T.longMin)}+ long, ${pct(T.hardMin)}+ at level 3–4. Fill the gaps aims for ${T.aim}.</p>
     ${legend(MIX.kinds)}${legend(MIX.levels)}
     ${row('Whole book', all, true)}${us.map((u, i) => row(`${i + 1}. ${u.title}`, ap(u), false, u.id)).join('')}</div>`;
+}
+// 29 Dec 2026 (Philip: "how do you know it covers everything I need to know?"): the chapter map. Each chapter's sections
+// (library/<id>/sections.json, lib/sections.js) as a strip, wide as the section is long, coloured by how many approved
+// questions come from it (found by each question's source quote). A teaching section with none is a gap, named under it.
+const normT = (s) => String(s || '').toLowerCase().replace(/\s+/g, ' ');
+function locateQ(T, quote) { // same as locate() in lib/sections.js
+  const q = normT(quote).trim(); if (q.length < 8) return -1;
+  let i = T.indexOf(q.slice(0, 40)); if (i >= 0) return i;
+  const w = q.match(/[a-z]{4,}/g) || [];
+  for (let k = 0; k + 2 < w.length; k++) { const m = new RegExp(`\\b${w[k]}\\W+(?:\\w+\\W+)?${w[k + 1]}\\W+(?:\\w+\\W+)?${w[k + 2]}`).exec(T); if (m) return m.index; }
+  return -1;
+}
+async function fillMaps(book, us, L) {
+  const sf = await fetch(`library/${book.id}/sections.json?t=${Date.now()}`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+  const missing = us.filter((u) => !(sf[u.id] && sf[u.id].list && sf[u.id].list.length));
+  const bar = $('mapbar');
+  if (bar && missing.length) { bar.innerHTML = `<div class="ok" style="margin:6px 0 8px;background:#FFF6E6;color:#7A4B00">${missing.length === us.length ? 'Chapter maps aren’t made yet' : `${missing.length} chapter${missing.length === 1 ? ' has' : 's have'} no map yet`}: they show which parts of a chapter have no questions.<br><button class="btn small" id="mkmaps" style="margin-top:6px">Make chapter maps</button></div>`;
+    $('mkmaps').onclick = async (e) => { e.target.disabled = true; e.target.textContent = 'Starting…';
+      try { const { job } = await adminApi({ action: 'sections_start', id: book.id, units: missing.map((u) => u.id) }); saveJobs([...myJobs(), { job, id: book.id, title: `${book.title} · chapter maps`, t: Date.now() }]); renderJob(job); }
+      catch (er) { e.target.disabled = false; e.target.textContent = 'Try again'; alert(er.message); } }; }
+  for (const u of us) {
+    const list = sf[u.id] && sf[u.id].list, el = app.querySelector(`[data-map="${CSS.escape(u.id)}"]`); if (!list || !el) continue;
+    const text = await fetch(`library/${book.id}/${u.id}.txt`).then((r) => (r.ok ? r.text() : '')).catch(() => ''); if (!text) continue;
+    const T = normT(text), c = list.map(() => 0);
+    for (const q of L(u)) { if (q.pending) continue; const p = locateQ(T, q.source_quote || q.source); if (p < 0) continue; const i = list.findIndex((x) => p >= x.s && p < x.e); if (i >= 0) c[i]++; }
+    const len = list[list.length - 1].e || text.length, teach = list.map((x, i) => [x, i]).filter(([x]) => x.k === 'teach' && x.e - x.s > 400);
+    const col = (x, n) => (x.k !== 'teach' ? '#E3E6EE' : !n ? '#E5534B' : n < 3 ? '#F2B94B' : n < 6 ? '#8CCB8F' : '#3E9E5A');
+    const empty = teach.filter(([, i]) => !c[i]), thin = teach.filter(([, i]) => c[i] > 0 && c[i] < 3);
+    el.innerHTML = `<div class="mx-strip">${list.map((x, i) => `<i style="width:${Math.max(0.6, 100 * (x.e - x.s) / len).toFixed(2)}%;background:${col(x, c[i])}" title="${esc(x.t)}: ${c[i]}"></i>`).join('')}</div>
+      <div class="mx-mapt">${teach.length - empty.length} of ${teach.length} sections have questions${empty.length ? ` · <b style="color:#B3261E">no questions: ${empty.map(([x]) => esc(x.t)).join('; ')}</b>` : ''}${thin.length ? ` · only 1-2: ${thin.map(([x]) => esc(x.t)).join('; ')}` : ''}</div>`;
+    if (empty.length) { const nd = app.querySelector(`[data-needs="${CSS.escape(u.id)}"]`), gb = app.querySelector(`[data-gap="${CSS.escape(u.id)}"]`);
+      if (nd) { nd.hidden = false; const sp = nd.querySelector('span'); sp.textContent = [sp.textContent, `questions on ${empty.length} section${empty.length === 1 ? '' : 's'}`].filter(Boolean).join(' · '); }
+      if (gb) gb.hidden = false;
+      const ok = el.closest('.mx-row') && el.closest('.mx-row').querySelector('.mx-ok'); if (ok) { ok.className = 'mx-no'; ok.textContent = ok.textContent.replace(' · enough', ''); } }
+  }
 }
 // One question at a time, filling the screen: Approve / Delete save as you go (in small batches), Fix it rewrites or edits.
 // 19 Dec 2026: one question card, used by review mode and by a chapter's question list

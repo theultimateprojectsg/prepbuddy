@@ -145,6 +145,7 @@ const roundSize = (book, unit) => Math.min(8, Math.max(Array.isArray(unit.mix) &
 // A chapter's skills are written once, checked by the admin, and then questions are aimed at the skills (and the
 // difficulties) with the fewest questions; lessons teach them in order.
 const SK_FILE = (id) => `library/${id}/skills.json`;
+const SEC_FILE = (id) => `library/${id}/sections.json`; // 29 Dec 2026: each chapter's sections (lib/sections.js)
 const diffOf = (q) => { const l = Number(q && q.level) || 2; return l <= 2 ? 0 : l === 3 ? 1 : 2; }; // 0 easy (remember/understand), 1 medium (apply), 2 hard (analyse)
 const DIFF_LV = [2, 3, 4];
 const SHARE = { balanced: [0.4, 0.4, 0.2], easier: [0.6, 0.3, 0.1], harder: [0.2, 0.4, 0.4] };
@@ -221,15 +222,18 @@ async function ghBin(path) { // 28 Dec 2026: a binary file (a figure picture) as
 async function ghJson(path, dflt) { try { return JSON.parse(await ghFile(path)); } catch (e) { if (/GitHub 404/.test(e.message)) return dflt; throw e; } }
 const jobPath = (job, f) => `jobs/${pilot.safe(job)}/${f}.json`;
 
-async function jobChapter(job, book, unit, have, rounds = 1, mix = null, skills = null, style = null, layouts = null, full = null, drawings = null, want = 0, figs = []) {
+async function jobChapter(job, book, unit, have, rounds = 1, mix = null, skills = null, style = null, layouts = null, full = null, drawings = null, want = 0, figs = [], secs = null) {
   const save = (st) => pilot.writeFile(jobPath(job, unit.id), { id: unit.id, title: unit.title, t: Date.now(), ...st }, `Job ${job}: ${unit.id} ${st.state}`).catch(() => {});
   const use = newUse(), why = {}, errs = [];
   const W = (p) => { const k = String((p || [])[0] || 'other').replace(/^checker chose.*/, 'checker got a different answer').replace(/^checker notes:.*/, 'other'); why[k] = (why[k] || 0) + 1; };
   const add = (u) => { if (u) for (const k of USE_KEYS) use[k] += u[k] || 0; };
   try {
-    let text = await ghFile(`library/${book.id}/${unit.id}.txt`).catch(() => '');
-    text = text.slice(0, 160000); // 29 Dec 2026: long chapters (40+ pages) were cut off at about 30 pages
+    const whole = await ghFile(`library/${book.id}/${unit.id}.txt`).catch(() => '');
+    let text = whole.slice(0, 160000); // 29 Dec 2026: long chapters (40+ pages) were cut off at about 30 pages
     if (text.length < 300) return save({ state: 'done', kept: [], wrote: 0, why: { 'no chapter text': 1 }, use });
+    // 29 Dec 2026: the chapter's sections (made once), so questions go to the thinnest sections, from that section's text
+    const SC = require('../lib/sections'); let newSecs = null;
+    if (!Array.isArray(secs) || !secs.length) { const u0 = newUse(); try { secs = newSecs = await SC.makeSections(require('../lib/claude'), unit.title, whole, u0); } finally { add(u0); } }
     const G = require('./generate').run, V = require('./verify').run;
     // 20 Dec 2026: full skills are left out; a chapter with nothing left to write ends here
     const open = skills ? skills.filter((k) => !(full && full.has(String(k.id)))) : null;
@@ -238,6 +242,15 @@ async function jobChapter(job, book, unit, have, rounds = 1, mix = null, skills 
     let sets = plan ? plan.sets : pickItems(book, unit, have, rounds, mix); const taken = takenList(have);
     if (!mix || ((mix.level || 'balanced') === 'balanced' && mix.type !== 'mcq')) sets = fillGaps(sets, have, !plan, book.level); // 28 Dec 2026: aim at what the chapter is short of
     if (want > 0) { let left = want; sets = sets.map((x) => { const k = Math.max(0, Math.min(x.length, left)); left -= k; return x.slice(0, k); }).filter((x) => x.length); } // 28 Dec 2026: the last round cut to the count asked for
+    // 29 Dec 2026: sections with fewer questions than half the chapter's average (or none) get questions first, written
+    // from their own text; a chapter too long to send whole is written section by section throughout
+    const longCh = whole.length > 160000, thin = SC.thinFirst(whole, secs, have), avg = thin.length ? thin.reduce((a, r) => a + r.d, 0) / thin.length : 0;
+    const need = longCh ? thin : thin.filter((r) => r.n === 0 || r.d < avg / 2), nItems = sets.reduce((a, x) => a + x.length, 0);
+    const nSec = longCh ? nItems : Math.min(need.length, Math.ceil(nItems / 2)); let si = 0; const secFocus = {};
+    if (nSec) sets = sets.map((its) => its.map((it) => { if (si >= nSec || !need.length) return it; const r = need[si++ % need.length]; secFocus[r.x.t] = (secFocus[r.x.t] || 0) + 1;
+      const { skill, ...rest } = it; return { ...rest, sec: r.i, section: { title: r.x.t } }; }).sort((a, b) => (a.sec ?? 999) - (b.sec ?? 999)));
+    const secText = (its) => { const ix = [...new Set(its.filter((it) => it.sec != null).map((it) => it.sec))]; if (!ix.length) return null;
+      return `CHAPTER OUTLINE (for context only; write from the section text below):\n${SC.outline(secs)}\n\n${ix.map((i) => `=== SECTION: ${secs[i].t} ===\n${SC.sectionText(whole, secs[i])}`).join('\n\n')}`; };
     // 28 Dec 2026: the chapter's own figures. Roughly one question in three uses one (more when the book's exercises are
     // built on figures); each piece of 3 questions is shown two of them, taking turns so the figures are spread around.
     // 28 Dec 2026 (Philip: "you can't just copy and paste the jpeg"): pictures cut from the page are no longer shown. A
@@ -258,7 +271,7 @@ async function jobChapter(job, book, unit, have, rounds = 1, mix = null, skills 
       let figPick = [];
       if (FG.length && its.some((it) => it.figure)) { for (let j = 0; j < Math.min(2, FG.length); j++) figPick.push(FG[(figTurn + j) % FG.length]); figTurn += 2;
         const imgs = await Promise.all(figPick.map(figImg)); figPick = figPick.filter((f, j) => imgs[j]); var figUrls = imgs.filter(Boolean).map((u) => u.split(',')[1]); } // raw base64, as the app sends
-      const r = await G({ ...base, items: its, ...(figPick.length ? { figures: figUrls, figureCrops: figPick.map((f) => f.what) } : { items: its.map((it) => (it.figure ? { ...it, figure: false } : it)) }) }, u); const qs = (r.questions || []).map((q) => {
+      const st = secText(its), r = await G({ ...base, ...(st ? { text: st } : {}), items: its, ...(figPick.length ? { figures: figUrls, figureCrops: figPick.map((f) => f.what) } : { items: its.map((it) => (it.figure ? { ...it, figure: false } : it)) }) }, u); const qs = (r.questions || []).map((q) => {
         if (!q || !q.figure) return q; const f = figPick[Number(q.figure.image) - 1]; // the book's own figure, shown whole
         return f ? { ...q, figure: { src: `library/${book.id}/figs/${f.file}`, what: f.what } } : { ...q, figure: undefined, drop: true }; }).filter((q) => q && !q.drop);
       (r.noNew || []).forEach((k) => { tal(k).skip++; W(['no new task left']); });
@@ -289,7 +302,8 @@ async function jobChapter(job, book, unit, have, rounds = 1, mix = null, skills 
           // 28 Dec 2026: questions on a figure are checked one by one with the figure (the batch check is text only)
           const plain = qs.map((q, k) => [q, k]).filter(([q]) => !q.figure), withFig = qs.map((q, k) => [q, k]).filter(([q]) => q.figure);
           res = new Array(qs.length);
-          if (plain.length) (await V({ title: unit.title, text, questions: plain.map(([q]) => q), bookLevel: book.level || '', existing }, u)).results.forEach((r, j) => { res[plain[j][1]] = r; });
+          const vt = longCh ? (secText(items) || text) : text;
+          if (plain.length) (await V({ title: unit.title, text: vt, questions: plain.map(([q]) => q), bookLevel: book.level || '', existing }, u)).results.forEach((r, j) => { res[plain[j][1]] = r; });
           await Promise.all(withFig.map(async ([q, k]) => { const f = FG.find((x) => q.figure.src.endsWith('/' + x.file)), img = f && (await figImg(f));
             try { res[k] = img ? await V({ title: unit.title, text, question: q, figure: img.split(',')[1], bookLevel: book.level || '' }, u) : { passed: false, problems: ['figure image missing'] }; }
             catch (e) { res[k] = { passed: false, problems: ['check failed'] }; } }));
@@ -297,7 +311,8 @@ async function jobChapter(job, book, unit, have, rounds = 1, mix = null, skills 
       return { qs, res: res || qs.map(() => ({ passed: false, problems: ['check failed'] })) };
     };
     const n = sets.reduce((a, x) => a + x.length, 0);
-    await save({ state: 'writing', n, focus: plan ? plan.focus : null });
+    const focus = [...(plan ? plan.focus.filter((f) => f.name !== 'Anything the skills miss' || !nSec) : []), ...Object.entries(secFocus).map(([name, k]) => ({ name: `§ ${name}`, n: k }))];
+    await save({ state: 'writing', n, focus: focus.length ? focus : null });
     const outs = await Promise.all(sets.map(round)); // all rounds at the same time
     const qs = outs.flatMap((o) => o.qs);
     if (!qs.length && outs.every((o) => !o.qs.length) && errs.length) return save({ state: 'failed', kept: [], wrote: 0, why, errs, use });
@@ -316,7 +331,7 @@ async function jobChapter(job, book, unit, have, rounds = 1, mix = null, skills 
       } catch (e) { errs.push('same-run check: ' + String(e.message).slice(0, 160)); } finally { add(u); }
     }
     kept.forEach((q) => tal(skOf(q)).kept++);
-    return save({ state: 'done', kept, wrote: qs.length, why, errs, use, focus: plan ? plan.focus : null, sk: T });
+    return save({ state: 'done', kept, wrote: qs.length, why, errs, use, focus: focus.length ? focus : null, sk: T, ...(newSecs ? { sections: newSecs } : {}) });
   } catch (e) { return save({ state: 'failed', kept: [], wrote: 0, why: { 'request failed': 1 }, errs: [...errs, String(e.message).slice(0, 200)], use }); }
 }
 
@@ -390,10 +405,14 @@ async function jobMerge(job, meta, chs) {
     if (t.asked >= 2 && t.kept <= 1 && t.rep + t.skip >= Math.ceil(t.asked / 2)) { (F[c.id] = F[c.id] || {})[k] = n; fullCh = true; }
     else if (t.kept >= 2 && F[c.id] && F[c.id][k] != null) { delete F[c.id][k]; fullCh = true; }
   }
-  if (added || meta.replace || fullCh) {
+  // 29 Dec 2026: sections made during the run are kept for next time (and for the chapter map)
+  const newSec = chs.filter((c) => Array.isArray(c.sections) && c.sections.length), files = [];
+  if (newSec.length) { const sf = await ghJson(SEC_FILE(meta.id), {}).catch(() => ({})); for (const c of newSec) if (!(sf[c.id] && sf[c.id].list)) sf[c.id] = { at: Date.now(), list: c.sections };
+    const sb = await gh('/git/blobs', { method: 'POST', body: { content: Buffer.from(JSON.stringify(sf)).toString('base64'), encoding: 'base64' } }); files.push({ path: SEC_FILE(meta.id), sha: sb.sha }); }
+  if (added || meta.replace || fullCh || files.length) {
     const total = Object.entries(bank).filter(([k]) => !k.startsWith('_')).reduce((a, [, l]) => a + l.length, 0);
     const b = await gh('/git/blobs', { method: 'POST', body: { content: Buffer.from(JSON.stringify(bank)).toString('base64'), encoding: 'base64' } });
-    await commitWith({ files: [{ path: `library/${meta.id}/questions.json`, sha: b.sha }], message: `Library: ${added} new questions for ${meta.id} (job ${job})`,
+    await commitWith({ files: [{ path: `library/${meta.id}/questions.json`, sha: b.sha }, ...files], message: `Library: ${added} new questions for ${meta.id} (job ${job})`,
       change: (cat) => cat.map((x) => (x.id === meta.id ? { ...x, questionCount: total, rev: (x.rev || 1) + 1 } : x)) });
   }
   // the ones that went live get their new-number versions, as approved ones do
@@ -412,7 +431,7 @@ async function jobStatus(job) {
   for (const c of chs) if (!['done', 'failed'].includes(c.state) && Date.now() - (c.t || meta.t0) > 360000) { c.state = 'failed'; c.why = { 'ran out of time': 1 }; }
   const finished = chs.every((c) => c.state === 'done' || c.state === 'failed');
   if (finished && !meta.merged) {
-    meta.added = meta.what === 'lessons' ? await jobMergeLessons(job, meta, chs) : meta.what === 'skills' ? await jobMergeSkills(job, meta, chs) : meta.what === 'tag' ? await jobMergeTags(job, meta, chs) : meta.what === 'style' ? await jobMergeStyle(job, meta, chs) : meta.what === 'variants' ? await jobMergeVariants(job, meta, chs) : await jobMerge(job, meta, chs); meta.merged = Date.now();
+    meta.added = meta.what === 'lessons' ? await jobMergeLessons(job, meta, chs) : meta.what === 'skills' ? await jobMergeSkills(job, meta, chs) : meta.what === 'tag' ? await jobMergeTags(job, meta, chs) : meta.what === 'style' ? await jobMergeStyle(job, meta, chs) : meta.what === 'sections' ? await jobMergeSections(job, meta, chs) : meta.what === 'variants' ? await jobMergeVariants(job, meta, chs) : await jobMerge(job, meta, chs); meta.merged = Date.now();
     await pilot.writeFile(jobPath(job, 'job'), meta, `Job ${job}: merged`);
   }
   const use = chs.reduce((a, c) => { for (const k of Object.keys(a)) a[k] += (c.use || {})[k] || 0; return a; }, newUse());
@@ -511,6 +530,37 @@ async function jobMergeSkills(job, meta, chs) {
     await commitWith({ files: [{ path: SK_FILE(meta.id), sha: b.sha }], message: `Library: skills to review for ${added} chapter${added === 1 ? '' : 's'} of ${meta.id} (job ${job})`, change: (cat) => cat });
   }
   return added;
+}
+// 29 Dec 2026: chapter maps for chapters that don't have one yet (or the ones asked for)
+async function jobSections(job, book, unit) {
+  const save = (st) => pilot.writeFile(jobPath(job, unit.id), { id: unit.id, title: unit.title, t: Date.now(), ...st }, `Job ${job}: ${unit.id} ${st.state}`).catch(() => {});
+  const use = newUse();
+  try {
+    const text = await ghFile(`library/${book.id}/${unit.id}.txt`).catch(() => '');
+    if (text.length < 300) return save({ state: 'failed', errs: ['no chapter text'], use });
+    await save({ state: 'writing', n: 1 });
+    const list = await require('../lib/sections').makeSections(require('../lib/claude'), unit.title, text, use);
+    return save({ state: 'done', sections: list, skills: list.length, use });
+  } catch (e) { return save({ state: 'failed', errs: [String(e.message).slice(0, 200)], use }); }
+}
+async function jobMergeSections(job, meta, chs) {
+  const sf = await ghJson(SEC_FILE(meta.id), {}).catch(() => ({})); let added = 0;
+  for (const c of chs) if (Array.isArray(c.sections) && c.sections.length) { sf[c.id] = { at: Date.now(), list: c.sections }; added++; }
+  if (added) { const b = await gh('/git/blobs', { method: 'POST', body: { content: Buffer.from(JSON.stringify(sf)).toString('base64'), encoding: 'base64' } });
+    await commitWith({ files: [{ path: SEC_FILE(meta.id), sha: b.sha }], message: `Library: chapter maps for ${added} chapter${added === 1 ? '' : 's'} of ${meta.id} (job ${job})`, change: (cat) => cat }); }
+  return added;
+}
+async function sectionsStart(body) {
+  if (!pilot.pilotOn()) throw err(500, 'PILOT_REPO is not set in Vercel (job progress is kept there).');
+  if (!safeId(body.id)) throw err(400, 'Bad book id.');
+  const book = (await ghJson(CATALOG, [])).find((x) => x.id === body.id);
+  if (!book) throw err(404, 'That book is not in the library.');
+  const have = await ghJson(SEC_FILE(book.id), {}).catch(() => ({}));
+  const only = Array.isArray(body.units) && body.units.length ? new Set(body.units.map(String)) : null;
+  const units = (book.units || []).filter((u) => (only ? only.has(u.id) : !(have[u.id] && have[u.id].list))).slice(0, 40);
+  if (!units.length) throw err(400, 'Every chapter already has its map.');
+  const job = newJobId();
+  return runUnits({ job, what: 'sections', id: book.id, title: `${book.title} · chapter maps`, t0: Date.now(), units: units.map((u) => ({ id: u.id, title: u.title })) }, units, (u) => jobSections(job, book, u));
 }
 async function skillsStart(body) {
   if (!pilot.pilotOn()) throw err(500, 'PILOT_REPO is not set in Vercel (job progress is kept there).');
@@ -852,8 +902,9 @@ async function jobStart(body) {
   const bank = await ghJson(`library/${book.id}/questions.json`, {}), sk = await ghJson(SK_FILE(book.id), {}), sy = await ghJson(STYLE_FILE(book.id), {}).catch(() => ({})), style = approvedStyle(sy), layouts = approvedLayouts(sy);
   const dr = await ghJson(`library/${book.id}/drawings.json`, {}).catch(() => ({})); // 28 Dec 2026: drawings the book's exercises use
   const fg = await ghJson(`library/${book.id}/figures.json`, {}).catch(() => ({})); // 28 Dec 2026: the book's own figures, cut out when it was added
+  const scf = await ghJson(SEC_FILE(book.id), {}).catch(() => ({})); // 29 Dec 2026: the chapters' sections
   const cnt = (u) => (body.counts && Number(body.counts[u.id]) > 0 ? Math.min(48, Math.round(Number(body.counts[u.id]))) : 0); // 28 Dec 2026: questions wanted for this chapter
-  const work = Promise.all(units.map((u) => jobChapter(job, book, u, body.replace ? [] : (bank[u.id] || []), (cnt(u) ? Math.max(1, Math.min(6, Math.ceil(cnt(u) / roundSize(book, u)))) : Math.max(1, Math.min(4, Math.round((Number(body.per) || 0) / roundSize(book, u)) || 1))), mix, approvedSkills(sk, u.id), style, layouts, body.replace ? null : fullSet(bank, u.id), (dr && dr[u.id]) || null, cnt(u), (fg && fg[u.id]) || [])))
+  const work = Promise.all(units.map((u) => jobChapter(job, book, u, body.replace ? [] : (bank[u.id] || []), (cnt(u) ? Math.max(1, Math.min(6, Math.ceil(cnt(u) / roundSize(book, u)))) : Math.max(1, Math.min(4, Math.round((Number(body.per) || 0) / roundSize(book, u)) || 1))), mix, approvedSkills(sk, u.id), style, layouts, body.replace ? null : fullSet(bank, u.id), (dr && dr[u.id]) || null, cnt(u), (fg && fg[u.id]) || [], (scf && scf[u.id] && scf[u.id].list) || null)))
     .then(() => jobStatus(job)).catch(() => {}); // merge as soon as everything is done
   if (!later(work)) await work; // without waitUntil (local), finish before replying
   return { job };
@@ -881,6 +932,7 @@ module.exports = async (req, res) => {
     else if (body.action === 'job_start') out = await jobStart(body);
     else if (body.action === 'lesson_start') out = await lessonStart(body);
     else if (body.action === 'skills_start') out = await skillsStart(body);
+    else if (body.action === 'sections_start') out = await sectionsStart(body);
     else if (body.action === 'q_decide') out = await qDecide(body);
     else if (body.action === 'variants_start') { // versions for approved questions that don't have them yet
       if (!safeId(body.id)) throw err(400, 'Bad book id.');
