@@ -50,6 +50,32 @@
     "level": 4
    }
   ],
-  "at": 1798460732862
+  "at": 1798460732862,
+  "suggest": [
+   {
+    "name": "Biological drawing rules",
+    "detail": "Draw a labelled high-power biological diagram of a specimen, following rules such as a sharp pencil, few representative cells, proportion, labels, title and magnification.",
+    "level": 3,
+    "from": "Skill builder 'Drawing high-power biological diagrams' (p.28) and exercise questions asking to draw labelled diagrams of liver cells, leaf cells and cheek cells"
+   },
+   {
+    "name": "Temporary mount preparation",
+    "detail": "Explain the purpose of steps in preparing a temporary mount, such as staining with iodine or methylene blue, adding a cover slip to flatten cells and prevent air bubbles.",
+    "level": 2,
+    "from": "Practical 2.1 and 2.2 procedures and the CE Bio 2008 table question on onion epidermis preparation"
+   },
+   {
+    "name": "Functions of water in organisms",
+    "detail": "Name the four functions of water (reactant, medium for reactions, medium of transport, support, cooling agent, lubricant) and give an example of each.",
+    "level": 2,
+    "from": "Section 'Water' with Fig 2.3 Functions of water in organisms"
+   },
+   {
+    "name": "Moving a specimen and inverted image",
+    "detail": "Work out the direction to move a slide so that an object at the edge of the field of view moves to the centre, knowing the image is inverted under a microscope.",
+    "level": 3,
+    "from": "Light microscope section 'works' (image is inverted) and exercise question on moving cell X to the centre of the field of view"
+   }
+  ]
  }
 }
