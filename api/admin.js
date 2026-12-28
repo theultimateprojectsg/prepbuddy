@@ -95,8 +95,14 @@ const VARIETY = { finance: [
 // 20%), and, when the chapter has no skills plan setting the levels, the level furthest below its share
 // (level 1 20%, 2 35%, 3 30%, 4 15%). Counts the chapter's questions already written (approved and waiting).
 const KIND_OF = (q) => (['structured', 'essay'].includes(q && q.type) ? 'long' : ['short', 'sketch', 'griddraw'].includes(q && q.type) ? 'short' : 'choice');
-const KIND_AIM = { choice: 0.5, short: 0.3, long: 0.2 }, LEVEL_AIM = { 1: 0.2, 2: 0.35, 3: 0.3, 4: 0.15 }, KIND_TYPE = { choice: 'mcq', short: 'short', long: 'structured' };
-function fillGaps(sets, have, levels) {
+// 28 Dec 2026 (Philip): different targets for primary and secondary books (secondary is closer to HKDSE papers: more
+// structured long answers). Keep in step with MIXES in js/admin.js.
+const SEC_LV = (lv) => /\b(S[1-6]|F\.?[1-6]|form|secondary|hkdse|dse|igcse|gcse|o level|a level|sec(ondary)? ?[1-5])\b/i.test(String(lv || '')) && !/\b(P[1-6]|primary)\b/i.test(String(lv || ''));
+const AIMS = { primary: { kind: { choice: 0.55, short: 0.35, long: 0.1 }, level: { 1: 0.25, 2: 0.4, 3: 0.25, 4: 0.1 } },
+  secondary: { kind: { choice: 0.35, short: 0.3, long: 0.35 }, level: { 1: 0.15, 2: 0.35, 3: 0.3, 4: 0.2 } } };
+const KIND_TYPE = { choice: 'mcq', short: 'short', long: 'structured' };
+function fillGaps(sets, have, levels, bookLevel) {
+  const A = AIMS[SEC_LV(bookLevel) ? 'secondary' : 'primary'], KIND_AIM = A.kind, LEVEL_AIM = A.level;
   const kc = { choice: 0, short: 0, long: 0 }, lc = { 1: 0, 2: 0, 3: 0, 4: 0 };
   for (const q of have || []) { kc[KIND_OF(q)]++; lc[Math.min(4, Math.max(1, Number(q && q.level) || 2))]++; }
   const most = (c, aim) => { const t = Object.values(c).reduce((a, b) => a + b, 0) + 1; return Object.keys(aim).reduce((b, k) => (aim[k] * t - c[k] > aim[b] * t - c[b] ? k : b), Object.keys(aim)[0]); };
@@ -227,7 +233,7 @@ async function jobChapter(job, book, unit, have, rounds = 1, mix = null, skills 
     if ((skills && skills.length && !open.length) || (!skills && full && full.has('*'))) return save({ state: 'done', kept: [], wrote: 0, full: true, why: {}, use });
     const plan = open && open.length ? pickSkillItems(book, unit, have, rounds, mix, open) : null; // 18 Dec 2026: aimed at the skills with the fewest questions
     let sets = plan ? plan.sets : pickItems(book, unit, have, rounds, mix); const taken = takenList(have);
-    if (!mix || ((mix.level || 'balanced') === 'balanced' && mix.type !== 'mcq')) sets = fillGaps(sets, have, !plan); // 28 Dec 2026: aim at what the chapter is short of
+    if (!mix || ((mix.level || 'balanced') === 'balanced' && mix.type !== 'mcq')) sets = fillGaps(sets, have, !plan, book.level); // 28 Dec 2026: aim at what the chapter is short of
     if (want > 0) { let left = want; sets = sets.map((x) => { const k = Math.max(0, Math.min(x.length, left)); left -= k; return x.slice(0, k); }).filter((x) => x.length); } // 28 Dec 2026: the last round cut to the count asked for
     // 28 Dec 2026: the chapter's own figures. Roughly one question in three uses one (more when the book's exercises are
     // built on figures); each piece of 3 questions is shown two of them, taking turns so the figures are spread around.
