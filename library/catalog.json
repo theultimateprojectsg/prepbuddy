@@ -609,7 +609,7 @@
   "lang": "en",
   "pageCount": 44,
   "addedAt": "2026-12-28",
-  "questionCount": 56,
+  "questionCount": 75,
   "units": [
    {
     "id": "u0",
@@ -640,7 +640,7 @@
     "endPage": 37
    }
   ],
-  "rev": 11,
+  "rev": 12,
   "isbn": [
    "BIO2"
   ]
