@@ -1271,7 +1271,7 @@ async function renderSkills(book, note, openId) {
       <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px">${[1, 2, 3, 4].map((l) => `<button class="btn ${Number(k.level) === l ? '' : 'ghost'} small" data-sklv="${l}" style="padding:10px 0">${SK_LV[l]}</button>`).join('')}</div>
       <div style="display:flex;gap:8px;margin-top:10px"><button class="btn" id="sksave" style="flex:1">Done</button><button class="btn ghost" id="skcancel">Cancel</button></div></div>`;
   const draw = (msg) => {
-    const first = openId || (units.find((u) => st(u) === 'review') || {}).id;
+    const first = openId || (units.find((u) => st(u) === 'review') || units.find((u) => ((all[u.id] || {}).suggest || []).length) || {}).id;
     const bad = sorting ? 0 : units.filter((u) => st(u) === 'ok' && unsorted(u)).reduce((a, u) => a + unsorted(u), 0);
     app.innerHTML = `<header class="adm-hd"><button class="adm-back" id="back" aria-label="Back">‹</button><h1>Skills</h1></header>
     ${note ? `<div class="ok">${esc(note)}</div>` : ''}${msg ? `<div class="err">${esc(msg)}</div>` : ''}
@@ -1282,12 +1282,17 @@ async function renderSkills(book, note, openId) {
         ${count('none') ? `<button class="btn" id="skwrite">Write skills for ${count('none')} chapter${count('none') === 1 ? '' : 's'}</button>` : ''}
         ${count('review') > 1 ? `<button class="btn" id="skokall" style="background:#1E7A50">Approve all ${count('review')} chapters</button>` : ''}
         ${bad ? `<button class="btn ghost" id="sktag">Sort ${bad} question${bad === 1 ? '' : 's'} into skills</button>` : ''}
+        ${units.some((u) => st(u) !== 'none') ? '<button class="btn ghost" id="skcover">Check for missing skills</button>' : ''}
       </div></div>
     ${units.map((u, i) => { const s2 = st(u), e = all[u.id] || {}, ks = e.skills || [], left = unsorted(u);
       return `<div class="card" style="padding-top:10px"><details ${u.id === first ? 'open' : ''}>
-        <summary style="display:flex;gap:8px;align-items:center;cursor:pointer;padding:4px 0"><b style="flex:1">${i + 1}. ${esc(u.title)}</b>${chip[s2]}</summary>
+        <summary style="display:flex;gap:8px;align-items:center;cursor:pointer;padding:4px 0"><b style="flex:1">${i + 1}. ${esc(u.title)}</b>${(e.suggest || []).length ? `<span class="tag warn">${e.suggest.length} may be missing</span>` : ''}${chip[s2]}</summary>
         ${s2 === 'none' ? '<p class="hint">No skills yet.</p>' : ks.map((k) => skillCard(u, k)).join('')}
         ${editing === `${u.id}|new` ? editCard(u, { id: 'new', name: '', detail: '', level: 2 }) : ''}
+        ${(e.suggest || []).length ? `<div style="border:1.5px dashed #E0A33A;background:#FFF8EC;border-radius:12px;padding:10px 12px;margin:10px 0">
+          <b style="display:block;color:#8A5A00">Buddy thinks ${e.suggest.length === 1 ? 'this skill may be' : 'these skills may be'} missing</b>
+          ${e.suggest.map((k, j) => `<div style="border-top:1px solid #F0DDB8;padding:8px 0 2px;margin-top:6px"><b>${esc(k.name)}</b><div class="hint" style="margin:2px 0">${esc(k.detail)}</div>${k.from ? `<div class="hint" style="margin:2px 0;font-style:italic">From the chapter: ${esc(k.from)}</div>` : ''}
+            <div style="display:flex;gap:8px;margin-top:6px"><button class="btn small" data-sgadd="${esc(u.id)}|${j}" style="background:#1E7A50">＋ Add it</button><button class="btn ghost small" data-sgno="${esc(u.id)}|${j}">Not needed</button></div></div>`).join('')}</div>` : ''}
         ${!sorting && s2 !== 'none' && left && s2 === 'ok' ? `<p class="hint" style="margin:6px 0">${left} question${left === 1 ? ' isn’t' : 's aren’t'} sorted into a skill yet.</p>` : ''}
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px">
           ${s2 !== 'none' ? `<button class="btn ghost" data-skadd="${esc(u.id)}">＋ Add a skill</button>` : ''}
@@ -1344,6 +1349,15 @@ async function renderSkills(book, note, openId) {
       catch (e) { btn.disabled = false; btn.textContent = 'Try again'; $('msg').innerHTML = `<div class="err">${esc(e.message)}</div>`; }
     };
     if ($('skwrite')) $('skwrite').onclick = (e) => write(units.filter((u) => st(u) === 'none').map((u) => u.id), e.target);
+    // 29 Dec 2026 (Philip: "what if we are not capturing all the necessary skills")
+    if ($('skcover')) $('skcover').onclick = async (ev) => { const btn = ev.target; btn.disabled = true; btn.textContent = 'Starting…';
+      try { const { job } = await adminApi({ action: 'skills_start', id: book.id, cover: true }); saveJobs([...myJobs(), { job, id: book.id, title: `${book.title} · missing skills check`, t: Date.now() }]); renderJob(job); }
+      catch (er) { btn.disabled = false; btn.textContent = 'Try again'; $('msg').innerHTML = `<div class="err">${esc(er.message)}</div>`; } };
+    const sg = (key) => { const [uid, j] = key.split('|'); return { uid, j: Number(j) }; };
+    app.querySelectorAll('[data-sgadd]').forEach((b) => (b.onclick = () => { const { uid, j } = sg(b.dataset.sgadd), e = all[uid], k = (e.suggest || [])[j]; if (!k) return;
+      e.skills = [...(e.skills || []), { id: `${Math.random().toString(36).slice(2, 6)}${(e.skills || []).length + 1}`, name: k.name, detail: k.detail, level: k.level || 2 }];
+      e.suggest = e.suggest.filter((_, i) => i !== j); if (!e.suggest.length) delete e.suggest; touch(uid); draw(); }));
+    app.querySelectorAll('[data-sgno]').forEach((b) => (b.onclick = () => { const { uid, j } = sg(b.dataset.sgno), e = all[uid]; e.suggest = (e.suggest || []).filter((_, i) => i !== j); if (!e.suggest.length) delete e.suggest; touch(uid); draw(); }));
     app.querySelectorAll('[data-skre]').forEach((b) => (b.onclick = () => { if (st({ id: b.dataset.skre }) !== 'none' && !confirm('Write this chapter’s skills again? The new list waits for you to approve it.')) return; write([b.dataset.skre], b); }));
     if ($('sktag')) $('sktag').onclick = async (e) => {
       e.target.disabled = true; e.target.textContent = 'Starting…';
@@ -2243,7 +2257,8 @@ async function runJob(book, { units = null, pending = true, replace = false, per
 const JOB_ICON = { waiting: '⏳', writing: '✍️', checking: '🔎', done: '✅', failed: '⚠️' };
 function jobLine(c) {
   const why = Object.entries(c.why || {}).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${n} ${k}`).join(', ');
-  if (c.what === 'skills' || c.what === 'tag' || c.what === 'style' || c.what === 'variants') { const t = c.state === 'writing' ? (c.what === 'tag' ? `sorting ${c.n} questions…` : c.what === 'variants' ? `making new-number versions of ${c.n} questions…` : c.what === 'style' ? 'reading the book’s style…' : 'writing the skills…') : c.state === 'done' ? (c.what === 'tag' ? `${c.tagged} of ${c.n} questions sorted` : c.what === 'variants' ? `${c.varied} of ${c.n} questions got versions` : c.what === 'style' ? `${c.skills} style rules` : `${c.skills} skills written`) : c.state === 'failed' ? 'didn’t finish' : 'waiting…';
+  if (c.what === 'skills' || c.what === 'tag' || c.what === 'style' || c.what === 'variants') { const t = c.state === 'writing' ? (c.what === 'tag' ? `sorting ${c.n} questions…` : c.what === 'variants' ? `making new-number versions of ${c.n} questions…` : c.what === 'style' ? 'reading the book’s style…' : 'writing the skills…') : c.state === 'done' ? (c.what === 'tag' ? `${c.tagged} of ${c.n} questions sorted` : c.what === 'variants' ? `${c.varied} of ${c.n} questions got versions` : c.what === 'style' ? `${c.skills} style rules` : c.skills ? `${c.skills} skills written${c.missing ? ` · ${c.missing} may be missing` : ''}` : c.missing ? `${c.missing} skill${c.missing === 1 ? '' : 's'} may be missing` : 'nothing missing') : c.state === 'failed' ? 'didn’t finish' : 'waiting…';
+
     return `<div class="row" style="align-items:flex-start"><div class="meta"><b>${JOB_ICON[c.state] || ''} ${esc(c.title)}</b><span>${esc(t)}${(c.errs || []).length ? `<br>Error: ${esc(c.errs[0])}` : ''}</span></div></div>`; }
   if (c.what === 'lessons') { const t = c.state === 'writing' ? 'writing the lesson…' : c.state === 'done' ? `lesson written · ${c.steps} steps` : c.state === 'failed' ? 'didn’t finish' : 'waiting…';
     return `<div class="row" style="align-items:flex-start"><div class="meta"><b>${JOB_ICON[c.state] || ''} ${esc(c.title)}</b><span>${esc(t)}${(c.errs || []).length ? `<br>Error: ${esc(c.errs[0])}` : ''}</span></div></div>`; }
