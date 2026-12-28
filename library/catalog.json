@@ -564,5 +564,30 @@
   "isbn": [
    "ABC1"
   ]
+ },
+ {
+  "id": "chapter-5-atomic-structu-7465",
+  "code": "SCI-CXTU",
+  "title": "Chapter 5 - Atomic structure",
+  "subject": "Science",
+  "level": "S1–S3",
+  "country": "hk",
+  "kind": "science",
+  "publisher": "",
+  "licence": "Licensed from the publisher",
+  "credit": "",
+  "lang": "en",
+  "pageCount": 32,
+  "addedAt": "2026-12-28",
+  "questionCount": 0,
+  "units": [
+   {
+    "id": "u0",
+    "title": "Chapter 5 - Atomic Structure",
+    "chapter": null,
+    "startPage": 1,
+    "endPage": 32
+   }
+  ]
  }
 ]
