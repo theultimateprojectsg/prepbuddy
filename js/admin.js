@@ -1436,6 +1436,8 @@ async function renderBank(book, note) {
   $('back').onclick = () => renderBook(book);
   if ($('rev1')) $('rev1').onclick = () => renderReview(book);
   if ($('spot1')) $('spot1').onclick = () => renderReview(book, { spot: true });
+  // 28 Dec 2026: write more for one chapter, aimed at what it lacks (Fill the gaps is the default kind)
+  app.querySelectorAll('[data-gap]').forEach((b) => (b.onclick = () => startJob(book, { units: [b.dataset.gap] }).catch((e) => { if (!e.cancelled) alert(`Couldn’t start: ${e.message}`); })));
   if ($('live1')) $('live1').onclick = () => renderReview(book, { all: true, live: true });
   app.querySelectorAll('[data-ch]').forEach((b) => (b.onclick = () => renderBankList(book, null, b.dataset.ch)));
   $('mkvar').onclick = async (e) => { const b = e.currentTarget; b.disabled = true;
@@ -1465,13 +1467,13 @@ function mixCard(us, L) {
   if (!all.length) return '';
   const lvKey = (q) => Math.min(4, Math.max(1, Number(q.level) || 2));
   const legend = (parts) => `<div class="mx-leg">${parts.map(([, t, c]) => `<span><i style="background:${c}"></i>${t}</span>`).join('')}</div>`;
-  const row = (title, qs, book) => { const f = book ? [] : mixFlags(qs);
+  const row = (title, qs, book, uid) => { const f = book ? [] : mixFlags(qs);
     return `<div class="mx-row"><div class="mx-h"><b>${esc(title)}</b><span class="${book ? '' : f.length ? 'mx-no' : 'mx-ok'}">${qs.length} approved${f.length || book ? '' : ' · enough'}</span></div>
-      ${qs.length ? mixBar(qs, MIX.kinds, kindOf) + mixBar(qs, MIX.levels, lvKey) : ''}${f.length ? `<div class="mx-f">Needs: ${f.map(esc).join(' · ')}</div>` : ''}</div>`; };
+      ${qs.length ? mixBar(qs, MIX.kinds, kindOf) + mixBar(qs, MIX.levels, lvKey) : ''}${f.length ? `<div class="mx-f">Needs: ${f.map(esc).join(' · ')}</div><button class="btn small" data-gap="${esc(uid)}" style="margin-top:8px">Fill the gaps in this chapter</button>` : ''}</div>`; };
   return `<div class="card mx"><h2 style="margin:0 0 4px">Mix of approved questions</h2>
     <p class="hint" style="margin:0 0 8px">Top bar: kind of question. Bottom bar: level. Target per chapter: ${MIX.min}+ questions, 15%+ long answers, 20%+ short answers, at most 60% multiple choice, 20%+ at level 3–4.</p>
     ${legend(MIX.kinds)}${legend(MIX.levels)}
-    ${row('Whole book', all, true)}${us.map((u, i) => row(`${i + 1}. ${u.title}`, ap(u))).join('')}</div>`;
+    ${row('Whole book', all, true)}${us.map((u, i) => row(`${i + 1}. ${u.title}`, ap(u), false, u.id)).join('')}</div>`;
 }
 // One question at a time, filling the screen: Approve / Delete save as you go (in small batches), Fix it rewrites or edits.
 // 19 Dec 2026: one question card, used by review mode and by a chapter's question list
