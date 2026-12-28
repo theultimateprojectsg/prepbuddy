@@ -2633,10 +2633,10 @@ async function renderHomework(id) {
     hwState.busy = true; hwState.error = null; renderHomework();
     try {
       const r = await api('homework', { step: 'read', images: hwState.photos, lang: LANG });
-      const item = { id: uid(), t: Date.now(), title: r.title, subject: r.subject, level: r.level, questions: r.questions, note: r.note, msgs: [] };
+      const item = { id: uid(), t: Date.now(), title: r.title, subject: r.subject, level: r.level, questions: r.questions, note: r.note, key: r.key || '', msgs: [] };
       if (hwState.mode === 'check') { // 28 Dec 2026: Check finished homework: mark every answer straight after reading it
         hwState.marking = true; renderHomework();
-        try { const c = await api('homework', { step: 'check', questions: r.questions, images: hwState.photos, lang: LANG }); item.check = { at: Date.now(), items: c.items || [], note: c.parent_note || '', practise: c.practise || '' }; }
+        try { const c = await api('homework', { step: 'check', questions: r.questions, images: hwState.photos, key: r.key || '', lang: LANG }); item.check = { at: Date.now(), items: c.items || [], note: c.parent_note || '', practise: c.practise || '', key: !!c.keyUsed }; }
         finally { hwState.marking = false; } }
       await store.set(`hwimg:${item.id}`, hwState.photos.slice());
       local.hw = [...(local.hw || []), item].slice(-10); saveLocal();
@@ -2681,7 +2681,7 @@ async function renderHwCheck(hw) {
   $app.innerHTML = `
   <div class="topbar"><button class="backbtn" id="back">${ICON.back}<span>${HW('Homework', '功課')}</span></button></div>
   <main class="pad stack g14 hw6" data-view="homework" style="flex:1">
-    <section class="hw6-hero">${hwRing(sc.right, sc.total)}<div><small>${sn ? esc(sn) + ' · ' : ''}${HW('Checked', '已檢查')}</small><b>${HW(`${sc.right} of ${sc.total} right`, `${sc.total} 題答對 ${sc.right} 題`)}</b><span data-raw>${esc(hw.title || '')}</span></div></section>
+    <section class="hw6-hero">${hwRing(sc.right, sc.total)}<div><small>${sn ? esc(sn) + ' · ' : ''}${hw.check.key ? HW('Checked with the answer key', '已按答案核對') : HW('Checked', '已檢查')}</small><b>${HW(`${sc.right} of ${sc.total} right`, `${sc.total} 題答對 ${sc.right} 題`)}</b><span data-raw>${esc(hw.title || '')}</span></div></section>
     <p class="hw6-say">${sc.fix ? HW(`Fix the ${sc.fix} marked below before you hand it in. Each one has a hint; the answer stays hidden so you can work it out.`, `交功課前，改正下面 ${sc.fix} 題。每題都有提示；答案會保留，讓你自己想出來。`) : sc.total ? HW('Everything Buddy could check is right. Well done!', 'Buddy 檢查到的全部答對，做得好！') : HW('Buddy couldn’t check these answers. Open a question to go through it with Buddy.', 'Buddy 未能檢查這些答案。打開題目，和 Buddy 一起做。')}</p>
     ${fixRows.length ? `<section class="hw6-list">${fixRows.map(row).join('')}</section>` : ''}
     ${rights.length ? `<section class="hw6-list"><div class="hw6-r"><span class="hw6-tk ok">${HW_OK}</span><div class="hw6-q"><b>${HW('Right', '答對')}</b><p>${rights.map(([q, i]) => HW(`Q${esc(hwLab(q, i))}`, `第 ${esc(hwLab(q, i))} 題`)).join(', ')}</p></div></div></section>` : ''}
@@ -13391,7 +13391,7 @@ async function renderParentHw(id) {
   const L = (q, i) => PD(`Q${esc(hwLab(q, i))}`, `第 ${esc(hwLab(q, i))} 題`);
   $app.innerHTML = `${backTop({ name: 'parent' }, 'Parent')}
   <main class="pad stack g14 parentpage pd2" data-view="parent-hw" data-raw style="flex:1"><div class="pdp">
-    <section class="hw6-hero">${hwRing(sc.right, sc.total)}<div><small>${PD('For parents', '家長專用')} · ${new Date(hw.check.at || hw.t).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })}</small><b>${PD(`${esc(name)}: ${sc.right} of ${sc.total} right`, `${esc(name)}：${sc.total} 題答對 ${sc.right} 題`)}</b><span data-raw>${esc(hw.title || '')}</span></div></section>
+    <section class="hw6-hero">${hwRing(sc.right, sc.total)}<div><small>${PD('For parents', '家長專用')} · ${new Date(hw.check.at || hw.t).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })}${hw.check.key ? PD(' · with the answer key', ' · 已按答案核對') : ''}</small><b>${PD(`${esc(name)}: ${sc.right} of ${sc.total} right`, `${esc(name)}：${sc.total} 題答對 ${sc.right} 題`)}</b><span data-raw>${esc(hw.title || '')}</span></div></section>
     ${bad.length ? `<section class="hw6-list">${bad.map(([q, i, x]) => `<div class="hw6-r"><span class="hw6-tk no">${HW_NO}</span><div class="hw6-q"><b>${L(q, i)}</b><p data-raw>${esc(short(q.text, 260))}</p>
       <span class="hw6-pair"><span class="a1">${x.status === 'blank' ? PD('Not answered', '未作答') : `${esc(name)}: <b data-raw>${esc(short(q.student_answer, 120))}</b>`}</span>${x.answer ? `<span class="a2">${PD('Answer', '答案')}: <b data-raw>${esc(short(x.answer, 120))}</b></span>` : ''}</span>
       ${x.why ? `<p class="hw6-why" data-raw>${esc(x.why)}</p>` : ''}</div></div>`).join('')}</section>` : ''}
