@@ -90,6 +90,23 @@ const VARIETY = { finance: [
   { type: 'mcq', level: 3, format: 'Follow a price path over the observation period and choose which outcome happens' },
   { type: 'short', level: 2, format: 'Explain in one or two sentences what a given feature is for and who it benefits' },
 ] };
+// 28 Dec 2026 (Philip: "make Write more questions fill a chapter's gaps"): with the usual (balanced) mix, each question in
+// the run is turned into the kind the chapter has least of compared with the target mix (choice 50%, short 30%, long
+// 20%), and, when the chapter has no skills plan setting the levels, the level furthest below its share
+// (level 1 20%, 2 35%, 3 30%, 4 15%). Counts the chapter's questions already written (approved and waiting).
+const KIND_OF = (q) => (['structured', 'essay'].includes(q && q.type) ? 'long' : ['short', 'sketch', 'griddraw'].includes(q && q.type) ? 'short' : 'choice');
+const KIND_AIM = { choice: 0.5, short: 0.3, long: 0.2 }, LEVEL_AIM = { 1: 0.2, 2: 0.35, 3: 0.3, 4: 0.15 }, KIND_TYPE = { choice: 'mcq', short: 'short', long: 'structured' };
+function fillGaps(sets, have, levels) {
+  const kc = { choice: 0, short: 0, long: 0 }, lc = { 1: 0, 2: 0, 3: 0, 4: 0 };
+  for (const q of have || []) { kc[KIND_OF(q)]++; lc[Math.min(4, Math.max(1, Number(q && q.level) || 2))]++; }
+  const most = (c, aim) => { const t = Object.values(c).reduce((a, b) => a + b, 0) + 1; return Object.keys(aim).reduce((b, k) => (aim[k] * t - c[k] > aim[b] * t - c[b] ? k : b), Object.keys(aim)[0]); };
+  return sets.map((its) => its.map((it) => {
+    const k = most(kc, KIND_AIM), lv = levels ? Number(most(lc, LEVEL_AIM)) : it.level, cur = KIND_OF(it);
+    const out = cur === k ? { ...it } : { type: KIND_TYPE[k], level: it.level, ...(it.skill ? { skill: it.skill } : {}) }; // a written format doesn't fit another kind: dropped
+    if (levels) out.level = lv;
+    kc[KIND_OF(out)]++; lc[Math.min(4, Math.max(1, Number(out.level) || 2))]++; return out;
+  }));
+}
 // This run's 8 question types: the chapter's own types and the variety list, least-used first; a type that already
 // has 2 questions in the chapter is used only when nothing else is left.
 // 18 Dec 2026: the admin's choice of difficulty (easier / balanced / harder) and type (all / multiple choice only)
@@ -210,6 +227,7 @@ async function jobChapter(job, book, unit, have, rounds = 1, mix = null, skills 
     if ((skills && skills.length && !open.length) || (!skills && full && full.has('*'))) return save({ state: 'done', kept: [], wrote: 0, full: true, why: {}, use });
     const plan = open && open.length ? pickSkillItems(book, unit, have, rounds, mix, open) : null; // 18 Dec 2026: aimed at the skills with the fewest questions
     let sets = plan ? plan.sets : pickItems(book, unit, have, rounds, mix); const taken = takenList(have);
+    if (!mix || ((mix.level || 'balanced') === 'balanced' && mix.type !== 'mcq')) sets = fillGaps(sets, have, !plan); // 28 Dec 2026: aim at what the chapter is short of
     if (want > 0) { let left = want; sets = sets.map((x) => { const k = Math.max(0, Math.min(x.length, left)); left -= k; return x.slice(0, k); }).filter((x) => x.length); } // 28 Dec 2026: the last round cut to the count asked for
     // 28 Dec 2026: the chapter's own figures. Roughly one question in three uses one (more when the book's exercises are
     // built on figures); each piece of 3 questions is shown two of them, taking turns so the figures are spread around.
