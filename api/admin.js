@@ -322,6 +322,13 @@ async function jobMergeLessons(job, meta, chs) {
   }
   return added;
 }
+// 28 Dec 2026 (Philip, option C): which questions may go live without the admin. They have already passed every check
+// (the blind answer agrees with the key, the key is right for the chapter, clear, complete, right for the grade, easy on a
+// phone, not a repeat, drawings and tables well formed). For now only kinds with one clear answer; longer written
+// questions, drawings to make, and anything on a picture from the book still come to the admin.
+const AUTO_TYPES = new Set(['mcq', 'graph', 'drawchoice', 'select', 'order', 'match', 'sort', 'short']);
+const SPOT_N = 5;
+const autoOK = (q) => !!q && AUTO_TYPES.has(q.type) && !q.figure && !q.rewritten;
 // Adds every finished chapter's questions to the book's bank in one commit. Safe to run twice (ids are checked).
 async function jobMerge(job, meta, chs) {
   const bank = await ghJson(`library/${meta.id}/questions.json`, {});
@@ -332,12 +339,22 @@ async function jobMerge(job, meta, chs) {
     bank._replaced = [...(bank._replaced || []), job].slice(-20);
   }
   const have = new Set(Object.entries(bank).filter(([k]) => !k.startsWith('_')).flatMap(([, l]) => l.map((q) => String(q.id))));
-  let added = 0;
-  chs.forEach((c, ci) => (c.kept || []).forEach((q, k) => {
-    const id = `j${String(job).slice(-5)}${ci}${k}`;
-    if (have.has(id)) return;
-    (bank[c.id] = bank[c.id] || []).push({ ...q, ...(meta.pending ? { pending: true } : {}), id }); added++;
-  }));
+  let added = 0, auto = 0, spot = 0;
+  chs.forEach((c, ci) => { const autoIds = [];
+    (c.kept || []).forEach((q, k) => {
+      const id = `j${String(job).slice(-5)}${ci}${k}`;
+      if (have.has(id)) return;
+      // 28 Dec 2026 (Philip): a question that passed every check, of a kind with one clear answer, goes straight to
+      // children; the rest wait in "To review"
+      const ok = meta.pending && meta.auto && autoOK(q);
+      (bank[c.id] = bank[c.id] || []).push({ ...q, ...(meta.pending && !ok ? { pending: true } : {}), ...(ok ? { auto: job } : {}), id }); added++;
+      if (ok) { auto++; autoIds.push(id); }
+    });
+    // up to 5 of them, picked at random, for the admin to glance at on the child's screen
+    const L = bank[c.id] || [];
+    for (const id of autoIds.sort(() => Math.random() - 0.5).slice(0, SPOT_N)) { const q = L.find((x) => x.id === id); if (q) { q.spot = 1; spot++; } }
+  });
+  meta.auto_n = auto; meta.spot_n = spot;
   // 20 Dec 2026: mostly repeats or "no new task left" and at most 1 kept → that skill is full for now; 2+ kept → not full
   let fullCh = false;
   if (meta.replace && bank._full && !bank._replaced?.includes('full:' + job)) { delete bank._full; fullCh = true; }
@@ -352,6 +369,9 @@ async function jobMerge(job, meta, chs) {
     await commitWith({ files: [{ path: `library/${meta.id}/questions.json`, sha: b.sha }], message: `Library: ${added} new questions for ${meta.id} (job ${job})`,
       change: (cat) => cat.map((x) => (x.id === meta.id ? { ...x, questionCount: total, rev: (x.rev || 1) + 1 } : x)) });
   }
+  // the ones that went live get their new-number versions, as approved ones do
+  if (auto) { try { const book = (await ghJson(CATALOG, [])).find((x) => x.id === meta.id), ids = new Set(Object.entries(bank).filter(([k]) => !k.startsWith('_')).flatMap(([, l]) => l.filter((q) => q.auto === job).map((q) => String(q.id))));
+    if (book) { const v = await variantsStart(book, needVariants(bank, book.units || [], ids)).catch(() => null); if (v && v.job) meta.vjob = v.job; } } catch (e) {} }
   return added;
 }
 
@@ -369,7 +389,7 @@ async function jobStatus(job) {
     await pilot.writeFile(jobPath(job, 'job'), meta, `Job ${job}: merged`);
   }
   const use = chs.reduce((a, c) => { for (const k of Object.keys(a)) a[k] += (c.use || {})[k] || 0; return a; }, newUse());
-  return { job, what: meta.what || 'questions', id: meta.id, title: meta.title, t0: meta.t0, merged: meta.merged || null, added: meta.added || 0, pending: !!meta.pending, replace: !!meta.replace, use,
+  return { job, what: meta.what || 'questions', id: meta.id, title: meta.title, t0: meta.t0, merged: meta.merged || null, added: meta.added || 0, pending: !!meta.pending, auto_n: meta.auto_n || 0, spot_n: meta.spot_n || 0, replace: !!meta.replace, use,
     chapters: chs.map((c) => ({ id: c.id, title: c.title, state: c.state, n: c.n || 0, full: !!c.full, fullNow: Object.values(c.sk || {}).some((t) => t.asked >= 2 && t.kept <= 1 && t.rep + t.skip >= Math.ceil(t.asked / 2)), wrote: c.wrote || 0, kept: (c.kept || []).length, steps: c.lesson ? c.lesson.steps.length : 0, skills: (c.skills || c.rules || []).length, tagged: Object.keys(c.tags || {}).length, varied: Object.values(c.made || {}).filter((r) => r && r.variants && r.variants.length).length, focus: c.focus || null, why: c.why || {}, errs: c.errs || [] })) };
 }
 
@@ -520,16 +540,20 @@ async function saveBank(id, bank, message) {
 async function qDecide(body) {
   if (!safeId(body.id)) throw err(400, 'Bad book id.');
   const bank = await ghJson(`library/${body.id}/questions.json`, {}), removed = new Set(Array.isArray(bank._removed) ? bank._removed : []);
-  let a = 0, r = 0;
-  for (const x of (Array.isArray(body.approve) ? body.approve : []).slice(0, 500)) { const q = (bank[x.u] || []).find((y) => String(y.id) === String(x.id)); if (q && q.pending) { delete q.pending; a++; } }
-  for (const x of (Array.isArray(body.remove) ? body.remove : []).slice(0, 500)) { const l = bank[x.u] || [], i = l.findIndex((y) => String(y.id) === String(x.id)); if (i >= 0) { l.splice(i, 1); removed.add(String(x.id)); r++; } }
+  let a = 0, r = 0, s = 0, more = 0;
+  for (const x of (Array.isArray(body.approve) ? body.approve : []).slice(0, 500)) { const q = (bank[x.u] || []).find((y) => String(y.id) === String(x.id)); if (q && q.pending) { delete q.pending; a++; } else if (q && q.spot) { delete q.spot; s++; } }
+  for (const x of (Array.isArray(body.remove) ? body.remove : []).slice(0, 500)) { const l = bank[x.u] || [], i = l.findIndex((y) => String(y.id) === String(x.id));
+    if (i >= 0) { const [q] = l.splice(i, 1); removed.add(String(x.id)); r++;
+      // 28 Dec 2026: Buddy approved one you didn't like, so every other question it approved in that chapter in the same
+      // run joins your spot check
+      if (q.auto) l.forEach((y) => { if (y.auto === q.auto && !y.spot && !y.pending) { y.spot = 1; more++; } }); } }
   for (const x of (Array.isArray(body.novary) ? body.novary : []).slice(0, 500)) { const q = (bank[x.u] || []).find((y) => String(y.id) === String(x.id)); if (q) { q.vary = false; delete q.variants; } }
   bank._removed = [...removed].slice(-2000);
-  const total = a || r ? await saveBank(body.id, bank, `Library: ${a} approved, ${r} deleted in ${body.id}`) : null;
+  const total = a || r || s ? await saveBank(body.id, bank, `Library: ${a} approved, ${s} spot-checked, ${r} deleted in ${body.id}`) : null;
   // the approved ones get their new-number versions in the background
   let job = null;
   if (a) { const book = (await ghJson(CATALOG, [])).find((x) => x.id === body.id); if (book) job = await variantsStart(book, needVariants(bank, book.units || [], new Set((body.approve || []).map((x) => String(x.id))))).catch(() => null); }
-  return { approved: a, removed: r, total, job: job && job.job };
+  return { approved: a, removed: r, spot: s, more, total, job: job && job.job };
 }
 const qFull = (q) => [String(q.stem || ''), ...(q.options || []).map((o, k) => `${'ABCD'[k]}. ${o}`), q.correct_option ? `Answer: ${q.correct_option}` : '',
   ...(q.parts || []).map((p) => `${p.label || ''} ${p.prompt || ''} [answer: ${(p.mark_scheme || []).join('; ')}]`), q.explanation ? `Why: ${q.explanation}` : ''].filter(Boolean).join('\n');
@@ -753,7 +777,7 @@ async function jobStart(body) {
   if (!units.length) throw err(400, 'No chapters chosen.');
   const mix = { level: ['easier', 'balanced', 'harder'].includes(body.mix && body.mix.level) ? body.mix.level : 'balanced', type: body.mix && body.mix.type === 'mcq' ? 'mcq' : 'all' };
   const job = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
-  const meta = { job, id: book.id, title: book.title, t0: Date.now(), per: Number(body.per) || 0, mix, pending: body.pending !== false, replace: !!body.replace, units: units.map((u) => ({ id: u.id, title: u.title })) };
+  const meta = { job, id: book.id, title: book.title, t0: Date.now(), per: Number(body.per) || 0, mix, pending: body.pending !== false, auto: body.auto === true, replace: !!body.replace, units: units.map((u) => ({ id: u.id, title: u.title })) };
   await pilot.writeFile(jobPath(job, 'job'), meta, `Job ${job}: ${book.id}`);
   const bank = await ghJson(`library/${book.id}/questions.json`, {}), sk = await ghJson(SK_FILE(book.id), {}), sy = await ghJson(STYLE_FILE(book.id), {}).catch(() => ({})), style = approvedStyle(sy), layouts = approvedLayouts(sy);
   const dr = await ghJson(`library/${book.id}/drawings.json`, {}).catch(() => ({})); // 28 Dec 2026: drawings the book's exercises use

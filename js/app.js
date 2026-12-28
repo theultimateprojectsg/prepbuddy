@@ -102,7 +102,9 @@ const local = Object.assign({ stats: {}, reports: [], code: '', usage: {}, log: 
 // Test-only things (plan preview, AI usage, library books that aren't starter books) show only with ?dev=1
 // (remembered on this device; ?dev=0 turns it off). Families never see them.
 const DEV = (() => { try { const m = location.search.match(/[?&]dev=([01])\b/); if (m) localStorage.setItem('pb.dev', m[1]); return localStorage.getItem('pb.dev') === '1'; } catch (e) { return false; } })();
-let WIPING = false; // set while 'Delete everything on this device' runs, so nothing is written back
+// 28 Dec 2026: the admin's preview of one question (index.html?qpv=1): shows it exactly as a child sees it, and saves nothing
+const QPV = typeof window !== 'undefined' && !!window.PB_QPV;
+let WIPING = QPV; // set while 'Delete everything on this device' runs, so nothing is written back
 function saveLocal() { if (WIPING) return; try { localStorage.setItem(LKEY, JSON.stringify(local)); } catch (e) {} }
 
 /* ---------- helpers ---------- */
@@ -7066,6 +7068,7 @@ async function startTour(replay) {
 // 8 Dec 2026: kept in localStorage (per child) for 6 hours, so it also survives the app being closed, not just a reload
 const RESUME_KEY = 'prepbuddy.resume', resumeKey = () => `${RESUME_KEY}:${(typeof KID !== 'undefined' && KID && KID.id) || 'x'}`;
 function saveResume() {
+  if (QPV) return;
   try {
     if (S && S.qs && S.qs.length && !TOURING && !(S.book && S.book.demo) && inSession()) localStorage.setItem(resumeKey(), JSON.stringify({ at: Date.now(), S: { ...S, waiting: false, generating: false, error: null, pending: 0 } }, (k, v) => (v instanceof Set ? { __set: [...v] } : v instanceof Map ? { __map: [...v] } : v)));
     else if (!inSession() && !resumeOffering) localStorage.removeItem(resumeKey());
@@ -16817,6 +16820,24 @@ document.addEventListener('click', (e) => {
   w.querySelector('.how-ok').focus({ preventScroll: true });
 });
 flushReports().catch(() => {});
+// the admin sends one question; it is shown as the first question of a one-question practice set
+if (QPV) {
+  addEventListener('message', (e) => {
+    if (e.origin !== location.origin || !e.data || !e.data.pbqpv) return;
+    const { book: b0, unit: u0, q: q0 } = e.data;
+    const book = { ...b0, units: (b0.units || []).map((u) => ({ ...u })) }, unit = book.units.find((u) => u.id === u0.id) || { ...u0 };
+    const q = { ...q0, id: `${book.id}:${unit.id}:${q0.id}`, section: unit.title };
+    delete q.pending; delete q.spot; delete q.auto; delete q.variants;
+    QCTX.set(q.id, { book, unit });
+    S = newSession({ mode: 'unit', title: PT(`Practice · ${shortTitle(unit.title)}`, `練習 · ${shortTitle(unit.title)}`), book, units: [unit], qs: [q], target: 1, pending: 0, types: 'mix', count: 1, bankLeft: {} });
+    S.metered = new Set([q.id]);
+    try { renderQuestion(); } catch (er) { $app.innerHTML = `<p style="padding:20px">Couldn’t show this question: ${esc(er.message)}</p>`; }
+  });
+  try { parent.postMessage({ pbqpvReady: 1 }, location.origin); } catch (e) {}
+  // the admin's frame grows to the question's full height, so only the admin page scrolls
+  let lastH = 0; setInterval(() => { const m = document.querySelector('main.qpaper'), h = m ? Math.ceil(m.getBoundingClientRect().bottom + 110) : 0;
+    if (h && Math.abs(h - lastH) > 4) { lastH = h; try { parent.postMessage({ pbqpvH: h }, location.origin); } catch (e) {} } }, 400);
+} else
 pilotGate().then(async () => { if ((await getBooks()).some((b) => b.demo)) await removeDemo(); }).then(() => pilotWelcome()).then(() => refreshOldQuestions().catch(() => {})).finally(async () => {
   let v = urlView() || { name: 'home' };
   // a screen whose book or item is gone (another device, cleared data) falls back to Today
