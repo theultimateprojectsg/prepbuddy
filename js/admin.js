@@ -1458,32 +1458,41 @@ const rvCard = (q) => latexPlain(`${q.diagram ? `<div class="rv-fig">${diagramSV
 const rvAnswer = (q) => latexPlain(`${Array.isArray(q.options) && q.options.length && q.correct_option ? `<div class="rv-ans">Answer: <b>${esc(q.correct_option)}</b>${/\$|\\\(/.test(q.options['ABCD'.indexOf(q.correct_option)] || '') ? ' (as shown above)' : ` · ${mdText(q.options['ABCD'.indexOf(q.correct_option)] || '')}`}</div>` : ''}
     ${(q.parts || []).map((p) => `<div class="rv-ans">${p.label ? `<b>${esc(p.label)}</b> ` : ''}${Array.isArray(p.options) && Number.isInteger(p.answer) ? esc(p.options[p.answer]) : esc((p.mark_scheme || []).join(' · '))} <span class="hint">(${esc(p.marks)})</span></div>`).join('')}
     ${q.explanation ? `<div class="rv-why"><b>Why</b>${rvFmt(q.explanation)}</div>` : ''}`);
-let cvBook = null;
-const childView = (x) => `<div class="rv-phone"><iframe data-h="560"  class="rv-frame" title="The question on a child’s phone" src="index.html?qpv=1" data-u="${esc(x.u)}" data-q="${esc(x.q.id)}"></iframe></div>
-  <div class="rv-cvt">The answer and explanation are below</div>${rvAnswer(x.q)}`;
-// hands the question to the frame once the app in it is ready (and again if it reloads)
-function childFeed(book, x) {
-  const f = app.querySelector('.rv-frame'); if (!f) return;
-  const unit = (book.units || []).find((u) => u.id === x.u) || { id: x.u, title: '' };
-  const send = () => { try { f.contentWindow.postMessage({ pbqpv: 1, book: { id: book.id, library: book.id, title: book.title, subject: book.subject, level: book.level, kind: book.kind, units: (book.units || []).map((u) => ({ id: u.id, title: u.title })) }, unit: { id: unit.id, title: unit.title }, q: x.q }, location.origin); } catch (e) {} };
-  cvBook = send;
+// 28 Dec 2026 (Philip: "I have to wait a few seconds for the picture"): ONE frame with the app in it is made when review
+// starts and kept for the whole review (and the next one); each question is just handed to it, so it shows at once. The
+// frame floats over a placeholder in the card, so redrawing the card never reloads it.
+const CV = { f: null, ready: false, msg: null };
+function cvFrame() {
+  if (CV.f && document.body.contains(CV.f)) return CV.f;
+  const f = document.createElement('iframe'); f.className = 'rv-frame rv-float'; f.title = 'The question on a child’s phone'; f.src = 'index.html?qpv=1'; f.dataset.h = '560';
+  document.body.appendChild(f); CV.f = f; CV.ready = false; return f;
 }
-addEventListener('message', (e) => { if (e.origin !== location.origin || !e.data) return;
-  if (e.data.pbqpvReady && cvBook) cvBook();
-  if (e.data.pbqpvH) { const f = app.querySelector('.rv-frame'); if (f && e.source === f.contentWindow) { f.dataset.h = Math.max(300, Math.min(2400, e.data.pbqpvH)); childFit(); } } });
+const childView = (x) => `<div class="rv-phone" id="rvph"></div>${rvAnswer(x.q)}`;
+function childFeed(book, x) {
+  cvFrame();
+  const unit = (book.units || []).find((u) => u.id === x.u) || { id: x.u, title: '' };
+  CV.msg = { pbqpv: 1, book: { id: book.id, library: book.id, title: book.title, subject: book.subject, level: book.level, kind: book.kind, units: (book.units || []).map((u) => ({ id: u.id, title: u.title })) }, unit: { id: unit.id, title: unit.title }, q: x.q };
+  if (CV.ready) try { CV.f.contentWindow.postMessage(CV.msg, location.origin); } catch (e) {}
+}
+addEventListener('message', (e) => { if (e.origin !== location.origin || !e.data || !CV.f || e.source !== CV.f.contentWindow) return;
+  if (e.data.pbqpvReady) { CV.ready = true; if (CV.msg) try { CV.f.contentWindow.postMessage(CV.msg, location.origin); } catch (er) {} }
+  if (e.data.pbqpvH) { CV.f.dataset.h = Math.max(240, Math.min(2400, e.data.pbqpvH)); childFit(); } });
 // 28 Dec 2026 (Philip: "I need to scroll down to see it before I approve"): the phone is drawn at a real phone's width
 // (393 px) and shrunk to fit between the top and the Approve buttons, so the whole question shows on one screen
 function childFit() {
-  const f = app.querySelector('.rv-frame'), w = f && f.parentElement; if (!f) return;
-  const H = Number(f.dataset.h) || 560, act = app.querySelector('.rv-act'), top = w.getBoundingClientRect().top + window.scrollY;
-  const avail = window.innerHeight - top - (act ? act.offsetHeight : 0) - 10, ww = w.clientWidth;
+  const f = CV.f, ph = document.getElementById('rvph'); if (!f) return;
+  if (!ph || !document.body.classList.contains('rev-on')) { f.style.display = 'none'; return; }
+  const H = Number(f.dataset.h) || 560, act = app.querySelector('.rv-act'), r = ph.getBoundingClientRect(), top = r.top + window.scrollY;
+  const avail = window.innerHeight - top - (act ? act.offsetHeight : 0) - 8, ww = ph.clientWidth;
   const sc = Math.max(0.5, Math.min(1, ww / 393, avail / H));
-  Object.assign(f.style, { width: '393px', height: `${H}px`, transform: `scale(${sc})`, transformOrigin: '0 0', marginLeft: `${Math.max(0, (ww - 393 * sc) / 2)}px` });
-  w.style.height = `${Math.ceil(H * sc)}px`;
+  ph.style.height = `${Math.ceil(H * sc)}px`;
+  const r2 = ph.getBoundingClientRect();
+  Object.assign(f.style, { display: 'block', position: 'absolute', zIndex: 2, width: '393px', height: `${H}px`, transform: `scale(${sc})`, transformOrigin: '0 0',
+    left: `${r2.left + window.scrollX + Math.max(0, (ww - 393 * sc) / 2)}px`, top: `${r2.top + window.scrollY}px` });
 }
 addEventListener('resize', () => { try { childFit(); } catch (e) {} });
 async function renderReview(book, o = {}) { // o.one {u, id}: just that question (Fix it from the questions list); o.back: where to go after
-  document.body.classList.add('rev-on'); closeSheet();
+  document.body.classList.add('rev-on'); closeSheet(); cvFrame();
   app.innerHTML = `<div class="card"><p class="hint">Loading…</p></div>`;
   const get = (f) => fetch(`library/${book.id}/${f}?t=${Date.now()}`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
   const [bank, sk] = await Promise.all([get('questions.json'), get('skills.json')]);
@@ -1534,7 +1543,7 @@ async function renderReview(book, o = {}) { // o.one {u, id}: just that question
           <div class="rv-sub"><button id="prev" ${idx ? '' : 'disabled'}>‹ Previous</button><button id="fix">✏️ Fix it</button><button id="skip">Skip ›</button></div></div>`}`;
     $('back').onclick = leave;
     if ($('retry')) $('retry').onclick = () => flush(true);
-    if (done) { $('fin').onclick = leave; if ($('prev2')) $('prev2').onclick = () => { idx = n - 1; draw(); }; return; }
+    if (done) { childFit(); $('fin').onclick = leave; if ($('prev2')) $('prev2').onclick = () => { idx = n - 1; draw(); }; return; }
     $('ok').onclick = () => decide('ok'); $('del').onclick = () => decide('del');
     $('prev').onclick = () => { if (idx) { idx--; draw(); } };
     $('skip').onclick = () => { idx++; draw(); };
