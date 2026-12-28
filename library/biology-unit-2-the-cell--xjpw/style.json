@@ -1,0 +1,41 @@
+{
+ "layouts": [
+  {
+   "name": "Term sheet table",
+   "use": "For key terms and their meanings, and for listing what each named item does (function tables).",
+   "example": "| Term | Meaning |\n|---|---|\n| Reactant | A substance that is used up in a chemical reaction |\n| Medium | A material in which other substances can dissolve and react |"
+  },
+  {
+   "name": "Comparison table",
+   "use": "When two kinds of cells, microscopes or organisms are contrasted feature by feature; each row is one feature and the two columns are the two things compared.",
+   "example": "| Feature | Type X | Type Y |\n|---|---|---|\n| Size | Usually smaller | Usually larger |\n| Genetic material | Lies free in the cytoplasm | Enclosed in a nucleus |"
+  },
+  {
+   "name": "Yes / no path",
+   "use": "When the book asks whether a feature or structure is present, deciding a classification by one test after another.",
+   "example": "Does the cell have a cell wall?\nYes → check for chloroplasts.\nNo → it is an animal-type cell."
+  },
+  {
+   "name": "Worked calculation in fixed steps",
+   "use": "Every calculation (e.g. actual size from a photomicrograph, total magnification) is laid out as a numbered table of Steps and Workings, with the formula first, ",
+   "example": "| Steps | Workings |\n|---|---|\n| 1 Measure the length of the image using a ruler. | Length of image = 4.5 cm |\n| 2 Find the magnification. | Magnification = 300 |\n| 3 Substitute into the equation. | 300 = 4.5 cm ÷ size of object |\n| 4 Give the answer with a suitable unit. | Size of object = 0.015 cm = 150 μm |"
+  },
+  {
+   "name": "Results table with observations",
+   "use": "When a practical's result is set out as a two-column comparison of low-power and high-power views (area, details, brightness).",
+   "example": "| Feature | Low-power view | High-power view |\n|---|---|---|\n| Area observed | Larger | Smaller |\n| Details seen | Less | More |"
+  }
+ ],
+ "rules": [
+  "Show every quantity with its unit and a space before it, and write powers and symbols in LaTeX, e.g. 0.015 cm, 150 μm, 10^{-3} m.",
+  "Give a situation first, then the question; use lab scenes (a student using a microscope, a specimen, a slide) and organism examples rather than everyday stories.",
+  "Set out processes as numbered steps, from the formula to the substituted values, then the answer, one step per row.",
+  "Use the order of the book: name the thing, say what it is or does, then give where it is found or the exceptions to it.",
+  "Use short, plain, factual sentences with no slang, and keep each option or statement to one idea.",
+  "Keep numbers round and easy to divide, and state the magnification or scale in the question whenever a size is asked for.",
+  "When a question is about a structure or part, name it with its standard term and give a letter or label so the student can refer to it, e.g. organelle X.",
+  "Give True/False and multiple-choice options in a set order with parallel wording, so the only difference between them is the fact being tested."
+ ],
+ "pending": true,
+ "at": 1798460545035
+}
