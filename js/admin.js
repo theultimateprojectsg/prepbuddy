@@ -1475,8 +1475,8 @@ async function renderReview(book, o = {}) { // o.one {u, id}: just that question
   const [bank, sk] = await Promise.all([get('questions.json'), get('skills.json')]);
   const SKN = {}; Object.values(sk || {}).forEach((e) => (e.skills || []).forEach((k) => (SKN[k.id] = k.name)));
   const us = book.units || [], CH = Object.fromEntries(us.map((u) => [u.id, u.title]));
-  const queue = us.flatMap((u) => (Array.isArray(bank[u.id]) ? bank[u.id] : []).filter((q) => (o.one ? u.id === o.one.u && String(q.id) === String(o.one.id) : o.spot ? q.spot && !q.pending : q.pending)).map((q) => ({ u: u.id, q })));
-  const LS = o.one ? `pbRev1:${book.id}` : o.spot ? `pbSpot:${book.id}` : `pbRev:${book.id}`, dec = new Map(); // key -> 'ok' | 'del'
+  const queue = us.flatMap((u) => (Array.isArray(bank[u.id]) ? bank[u.id] : []).filter((q) => (o.one ? u.id === o.one.u && String(q.id) === String(o.one.id) : o.all ? !o.ch || u.id === o.ch : o.job ? String(q.id).startsWith(`j${String(o.job).slice(-5)}`) || q.auto === o.job : o.spot ? q.spot && !q.pending : q.pending)).map((q) => ({ u: u.id, q })));
+  const LS = o.one ? `pbRev1:${book.id}` : o.all ? `pbRevA:${book.id}:${o.ch || ''}` : o.job ? `pbRevJ:${o.job}` : o.spot ? `pbSpot:${book.id}` : `pbRev:${book.id}`, dec = new Map(); // key -> 'ok' | 'del'
   let unsaved = []; try { unsaved = JSON.parse(localStorage.getItem(LS) || '[]'); } catch (e) {}
   if (o.one) unsaved = [];
   unsaved.forEach((d) => dec.set(`${d.u}|${d.id}`, d.d));
@@ -1505,18 +1505,18 @@ async function renderReview(book, o = {}) { // o.one {u, id}: just that question
   const draw = (fixHTML) => {
     const x = queue[idx], n = queue.length, done = idx >= n;
     const pend = unsaved.length;
-    app.innerHTML = `<div class="rv-top"><button class="adm-back" id="back" aria-label="Back">‹</button><b>${done ? 'All done' : o.one ? 'This question' : o.spot ? 'Spot check' : 'To review'}</b><small>${done ? '' : `${idx + 1} of ${n}`}</small></div>
+    app.innerHTML = `<div class="rv-top"><button class="adm-back" id="back" aria-label="Back">‹</button><b>${done ? 'All done' : o.one ? 'This question' : o.all ? 'All questions' : o.job ? 'This run' : o.spot ? 'Spot check' : 'To review'}</b><small>${done ? '' : `${idx + 1} of ${n}`}</small></div>
       <div class="rv-bar"><i style="width:${n ? Math.round(100 * Math.min(idx, n) / n) : 100}%"></i></div>
       ${err ? `<div class="err">Couldn’t save (${esc(err)}). Your choices are kept on this phone; it tries again with the next one. <button class="btn small" id="retry">Try now</button></div>` : ''}
       ${done ? `<div class="card" style="margin-top:12px;text-align:center"><div style="font-size:44px">🎉</div><h2>All ${n} reviewed</h2>
           <p class="hint">${[...dec.values()].filter((d) => d === 'ok').length} approved · ${[...dec.values()].filter((d) => d === 'del').length} deleted${pend ? ` · saving ${pend}…` : ' · all saved'}</p>
           <button class="adm-big" id="fin" style="justify-content:center;margin-top:8px"><b>Back to the questions</b></button>${n ? '<p style="margin:10px 0 0"><button class="btn ghost small" id="prev2">‹ Look at the last one again</button></p>' : ''}</div>`
-      : `<div class="rv-tags"><span class="tag">${esc(CH[x.u] || '')}</span>${o.spot ? '<span class="tag" style="background:#E3F4EA;color:#137A4B">Live · Buddy approved</span>' : ''}${SKN[x.q.skill] ? `<span class="tag" style="background:#EAF1FF;color:#1F4FB0">🎯 ${esc(SKN[x.q.skill])}</span>` : ''}<span class="tag">${esc(TYPE_NAME[x.q.layout || x.q.type] || x.q.type)} · level ${esc(x.q.level || '?')}</span>${x.q.rewritten ? '<span class="tag" style="background:#F1E8FF;color:#6B3FB0">✨ rewritten</span>' : ''}${dec.has(`${x.u}|${x.q.id}`) ? `<span class="tag warn">You chose: ${dec.get(`${x.u}|${x.q.id}`) === 'ok' ? 'approve' : 'delete'}</span>` : ''}</div>
+      : `<div class="rv-tags"><span class="tag">${esc(CH[x.u] || '')}</span>${o.spot || ((o.job || o.all) && !x.q.pending) ? `<span class="tag" style="background:#E3F4EA;color:#137A4B">Live${x.q.auto ? ' · Buddy approved' : ''}</span>` : o.job || o.all ? '<span class="tag warn">Waiting for you</span>' : ''}${SKN[x.q.skill] ? `<span class="tag" style="background:#EAF1FF;color:#1F4FB0">🎯 ${esc(SKN[x.q.skill])}</span>` : ''}<span class="tag">${esc(TYPE_NAME[x.q.layout || x.q.type] || x.q.type)} · level ${esc(x.q.level || '?')}</span>${x.q.rewritten ? '<span class="tag" style="background:#F1E8FF;color:#6B3FB0">✨ rewritten</span>' : ''}${dec.has(`${x.u}|${x.q.id}`) ? `<span class="tag warn">You chose: ${dec.get(`${x.u}|${x.q.id}`) === 'ok' ? 'approve' : 'delete'}</span>` : ''}</div>
         <div class="rv-card">${childView(x)}${canVaryC(x.q) ? (() => { const key = `${x.u}|${x.q.id}`, on = !noVary.has(key), pv = preview[key];
           return `<div class="rv-var"><b>🔁 New numbers each time</b><div class="rv-vhint">When a child meets this again, the prices, amounts and names change, and the checker works out the new answer first.</div>
           <button class="rv-sw ${on ? 'on' : ''}" id="vsw" aria-pressed="${on}"><i></i><span>${on ? 'On' : 'Off: always the same numbers'}</span></button>
           ${on ? (pv === 'wait' ? '<div class="rv-vhint" style="margin-top:8px">✨ Making a version with new numbers and checking it… (about 30–60 s)</div>' : pv && pv.q ? `<div class="rv-vprev"><div class="rv-vhint" style="margin:0 0 6px"><b>A version with new numbers</b> (checked)</div>${card(pv.q)}</div>` : pv && pv.msg ? `<div class="rv-vhint" style="margin-top:8px">${esc(pv.msg)}</div>` : '<button class="rv-vbtn" id="vprev">👀 Show me a version with new numbers</button>') : ''}</div>`; })() : ''}</div>${fixHTML || ''}
-        <div class="rv-act"><div class="rv-row"><button class="rv-bt rv-del" id="del">🗑️ ${o.spot ? 'Take it off' : 'Delete'}</button><button class="rv-bt rv-ok" id="ok">✓ ${o.spot ? 'Looks good' : 'Approve'}</button></div>
+        <div class="rv-act"><div class="rv-row"><button class="rv-bt rv-del" id="del">🗑️ ${o.spot || ((o.job || o.all) && !x.q.pending) ? 'Take it off' : 'Delete'}</button><button class="rv-bt rv-ok" id="ok">✓ ${o.spot || ((o.job || o.all) && !x.q.pending) ? 'Looks good' : 'Approve'}</button></div>
           <div class="rv-sub"><button id="prev" ${idx ? '' : 'disabled'}>‹ Previous</button><button id="fix">✏️ Fix it</button><button id="skip">Skip ›</button></div></div>`}`;
     $('back').onclick = leave;
     if ($('retry')) $('retry').onclick = () => flush(true);
@@ -1608,6 +1608,7 @@ async function renderBankList(book, note, only) {
   <div class="card">
     <h2>${esc(book.title)}</h2>
     <p class="hint" style="margin:0">${total} shared questions, with answers. Tick any that are wrong or unclear and press Delete. Families who already have the book lose them at their next library check; questions each child's app writes later aren't listed here (bad ones show under Reports).</p>
+    ${total ? `<button class="adm-big" id="cview" style="justify-content:center;margin:10px 0"><b>See ${only ? 'this chapter’s' : 'all'} questions on the child’s screen →</b></button>` : ''}
     ${waiting ? `<div class="ok" style="margin:10px 0;background:#FFF6E6;border-color:#F2C27F;color:#7A4A00"><b>${waiting} new question${waiting === 1 ? '' : 's'} to review.</b> Children don’t get these until you approve them. Tick Approve on the good ones (or Delete on the bad ones). <button class="btn small" id="okall" style="margin-left:6px">Approve all ${waiting}</button></div>` : ''}
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
       <button class="btn ghost small" data-pick="all">Select all</button>
@@ -1617,18 +1618,21 @@ async function renderBankList(book, note, only) {
     </div>
     ${book.units.filter((u) => !only || u.id === only).map((u, i) => { const l = bank[u.id] || []; return `<details ${i === 0 ? 'open' : ''}><summary><b>${i + 1}. ${esc(u.title)}</b> <span class="hint" style="margin:0">${l.length} question${l.length === 1 ? '' : 's'}</span></summary>${l.length ? `<button class="btn ghost small" data-pick="unit:${esc(u.id)}" style="margin:6px 0">Select all ${l.length} in this chapter</button>` : ''}${(u.mix || []).length ? `<p class="hint" style="margin:6px 0">Formats for this chapter (from the textbook): ${esc(u.mix.map((x) => `${TYPE_NAME[x.type] || x.type} – ${x.format}`).join(' · '))}</p>` : (book.match ? '<p class="hint" style="margin:6px 0">No formats saved for this chapter (made before formats were captured).</p>' : '')}${l.map((q) => qHTML(q, u.id)).join('') || '<p class="hint">None yet.</p>'}</details>`; }).join('')}
     <div id="msg"></div>
-    <div class="bank-bar" style="position:sticky;bottom:0;background:#fff;padding:10px 0;border-top:1px solid #DCE2EE;display:flex;gap:8px;flex-wrap:wrap">
+    <div class="bank-bar" style="position:static;bottom:0;background:#fff;padding:10px 0;border-top:1px solid #DCE2EE;display:flex;gap:8px;flex-wrap:wrap">
 ${waiting ? '<button class="btn" id="okgo" disabled style="background:#1E7A50">Approve 0 questions</button>' : ''}
             <button class="btn" id="delgo" disabled style="background:#B3261E">Delete 0 questions</button>
       <button class="btn ghost" id="replaceall">Replace all with a fresh set</button>
     </div>
   </div>`;
   $('back').onclick = () => renderBank(book);
+  if ($('cview')) $('cview').onclick = () => renderReview(book, { all: true, ch: only || null, back: (n) => renderBankList(book, n, only) });
   app.querySelectorAll('[data-fix]').forEach((b) => (b.onclick = () => { const [u, id] = b.dataset.fix.split('|'); renderReview(book, { one: { u, id }, back: (n) => renderBankList(book, n, only) }); }));
-  const showDel = () => { $('delgo').disabled = !del.size; $('delgo').textContent = `Delete ${del.size} question${del.size === 1 ? '' : 's'}`; };
+  // 28 Dec 2026: the buttons stay at the bottom of the screen only while something is ticked (on a phone they took half the screen)
+  const barPin = () => { const b = app.querySelector('.bank-bar'); if (b) b.style.position = del.size || ok.size ? 'sticky' : 'static'; };
+  const showDel = () => { barPin(); $('delgo').disabled = !del.size; $('delgo').textContent = `Delete ${del.size} question${del.size === 1 ? '' : 's'}`; };
   app.querySelectorAll('[data-del]').forEach((c) => (c.onchange = () => { c.checked ? del.add(c.dataset.del) : del.delete(c.dataset.del); showDel(); }));
   // the to-review pile (3 Dec 2026): "Make more" questions wait here; approving makes them live for families
-  const showOk = () => { const b = $('okgo'); if (b) { b.disabled = !ok.size; b.textContent = `Approve ${ok.size} question${ok.size === 1 ? '' : 's'}`; } };
+  const showOk = () => { barPin(); const b = $('okgo'); if (b) { b.disabled = !ok.size; b.textContent = `Approve ${ok.size} question${ok.size === 1 ? '' : 's'}`; } };
   app.querySelectorAll('[data-ok]').forEach((c) => (c.onchange = () => { c.checked ? ok.add(c.dataset.ok) : ok.delete(c.dataset.ok); showOk(); }));
   const approve = async (keys, btn) => {
     btn.disabled = true; btn.textContent = 'Approving…';
@@ -2201,8 +2205,8 @@ async function renderJob(job) {
       <p class="hint">${s.merged && s.what === 'variants' ? `<b>Finished.</b> ${s.added} question${s.added === 1 ? '' : 's'} now come back with new numbers.` : s.merged && s.what === 'style' ? '<b>Finished.</b> Check the style and approve it; new questions then follow it.' : s.merged && s.what === 'skills' ? `<b>Finished.</b> Skills written for ${s.added} chapter${s.added === 1 ? '' : 's'}. Check them and approve, then questions and lessons follow them.` : s.merged && s.what === 'tag' ? `<b>Finished.</b> ${s.added} question${s.added === 1 ? '' : 's'} sorted into skills.` : s.merged && s.what === 'lessons' ? `<b>Finished.</b> ${s.added} lesson${s.added === 1 ? '' : 's'} ready for you to read and approve. Families don’t get ${s.added === 1 ? 'it' : 'them'} until you do.` : s.merged && s.auto_n ? `<b>Finished.</b> ${s.auto_n} passed every check and are live for children${s.added - s.auto_n ? ` · <b>${s.added - s.auto_n} need you</b> in “To review”` : ''} · ${s.spot_n} to spot check.` : s.merged ? `<b>Finished.</b> ${s.added} new question${s.added === 1 ? '' : 's'} added${s.pending ? ' to the “To review” pile: approve the good ones so children get them' : ''}.` : `${done} of ${s.chapters.length} chapters done · <b>you can close this page</b>: the server keeps going, and the questions are added by themselves.`}</p>
       <p class="hint" style="margin:0 0 8px">${esc(['lessons', 'skills', 'tag', 'style', 'variants'].includes(s.what) ? jobSummary(s).split(' · ').slice(0, 3).join(' · ') : jobSummary(s))}</p>
       ${s.chapters.map((c) => jobLine({ ...c, what: s.what })).join('')}
-      ${s.merged ? `<p style="margin-top:12px"><button class="btn" id="jrev">${s.what === 'lessons' ? 'Read the lessons' : s.what === 'style' ? 'Check the style' : s.what === 'skills' || s.what === 'tag' ? 'Check the skills' : 'Review the questions'}</button></p>` : ''}`;
-    if (s.merged) { $('jrev').onclick = async () => { const cat = await catalog(); const b = cat.find((x) => x.id === s.id); !b ? renderLibrary() : s.what === 'lessons' ? renderLessons(b) : s.what === 'style' ? renderStyle(b) : s.what === 'skills' || s.what === 'tag' ? renderSkills(b) : renderBank(b); }; saveJobs(myJobs().map((j) => (j.job === job ? { ...j, done: true } : j))); return; }
+      ${s.merged ? `<p style="margin-top:12px"><button class="btn" id="jrev">${s.what === 'lessons' ? 'Read the lessons' : s.what === 'style' ? 'Check the style' : s.what === 'skills' || s.what === 'tag' ? 'Check the skills' : s.added ? `See all ${s.added} on the child’s screen` : 'Review the questions'}</button></p>` : ''}`;
+    if (s.merged) { $('jrev').onclick = async () => { const cat = await catalog(); const b = cat.find((x) => x.id === s.id); !b ? renderLibrary() : (s.what || 'questions') === 'questions' && s.added ? renderReview(b, { job: s.job || job }) : s.what === 'lessons' ? renderLessons(b) : s.what === 'style' ? renderStyle(b) : s.what === 'skills' || s.what === 'tag' ? renderSkills(b) : renderBank(b); }; saveJobs(myJobs().map((j) => (j.job === job ? { ...j, done: true } : j))); return; }
     timer = setTimeout(draw, 6000);
   };
   draw();
