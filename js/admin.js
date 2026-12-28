@@ -245,7 +245,7 @@ async function renderBook(book, note) {
 }
 // 28 Dec 2026 (Philip): the drawings Buddy saw on each chapter's pages when the book was added: the ones it uses in new
 // questions, and the ones the app can't draw yet (what to build next).
-const DRAW_NAME = { atom: 'Electron diagrams', particles: 'Particle boxes', table: 'Tables', shape: 'Shapes and figures', bar: 'Bar graphs', line: 'Line graphs', pie: 'Pie charts', band: 'Band graphs', model: 'Bar models', numberline: 'Number lines', fraction: 'Fraction bars', clock: 'Clocks', measure: 'Measuring scales', dnl: 'Double number lines', column: 'Vertical sums', longdiv: 'Long division', solid: 'Solids', circle: 'Circles', placevalue: 'Place value charts', dotgrid: 'Dot grids' };
+const DRAW_NAME = { atom: 'Electron diagrams', particles: 'Particle boxes', cell: 'Cell drawings', magnify: 'Magnification drawings', table: 'Tables', shape: 'Shapes and figures', bar: 'Bar graphs', line: 'Line graphs', pie: 'Pie charts', band: 'Band graphs', model: 'Bar models', numberline: 'Number lines', fraction: 'Fraction bars', clock: 'Clocks', measure: 'Measuring scales', dnl: 'Double number lines', column: 'Vertical sums', longdiv: 'Long division', solid: 'Solids', circle: 'Circles', placevalue: 'Place value charts', dotgrid: 'Dot grids' };
 async function renderDrawings(b) {
   setHash('#library');
   shell('library', `<header class="adm-hd"><button class="adm-back" id="dback" aria-label="Back">‹</button><h1>Drawings</h1></header><div class="card"><p class="hint">Loading…</p></div>`);

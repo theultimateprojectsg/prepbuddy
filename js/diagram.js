@@ -31,6 +31,8 @@ export function diagramOK(d) {
   if (d.kind === 'placevalue') return Array.isArray(d.columns) && Array.isArray(d.counts) && d.columns.length >= 2 && d.columns.length === d.counts.length && d.counts.every((v) => num(v));
   if (d.kind === 'pie') return Array.isArray(d.categories) && Array.isArray(d.values) && d.values.length >= 2 && d.categories.length === d.values.length && d.values.every((v) => num(v) && v >= 0);
   if (d.kind === 'band') return Array.isArray(d.categories) && Array.isArray(d.bands) && d.bands.length > 0 && d.bands.every((b) => b && Array.isArray(b.values) && b.values.length === d.categories.length && b.values.every((v) => num(v) && v >= 0));
+  if (d.kind === 'cell') return ['animal', 'plant', 'bacterium'].includes(d.cell) && Array.isArray(d.parts);
+  if (d.kind === 'magnify') return num(d.length_cm) && d.length_cm > 0 && num(d.magnification) && d.magnification > 0;
   if (d.kind === 'atom') return Array.isArray(d.shells) && d.shells.length >= 1 && d.shells.length <= 4 && d.shells.every((n) => num(n) && n >= 0 && n <= 18);
   if (d.kind === 'particles') return Array.isArray(d.boxes) && d.boxes.length >= 1 && d.boxes.length <= 4 && d.boxes.every((b) => b && Array.isArray(b.particles) && b.particles.length <= 12 && b.particles.every((x) => typeof x === 'string' && /^[A-D]{1,4}$/.test(x)));
   if (d.kind === 'bar' || d.kind === 'line') return Array.isArray(d.categories) && Array.isArray(d.values) && d.categories.length >= 2 && d.categories.length === d.values.length && d.values.every(num);
@@ -40,7 +42,7 @@ export function diagramOK(d) {
 export function diagramSVG(d) {
   if (!diagramOK(d)) return '';
   if (d.kind === 'dotgrid') return gridSVG({ ...d, given: d.given || { segments: d.segments, shaded: d.shaded, labels: d.labels } }, { label: 'Dot grid' }); // a figure on a dot grid (Singapore papers)
-  return ({ shape: shapeSVG, model: modelSVG, numberline: numberlineSVG, fraction: fractionSVG, clock: clockSVG, measure: measureSVG, dnl: dnlSVG, column: columnSVG, longdiv: longdivSVG, solid: solidSVG, circle: circleSVG, pie: pieSVG, band: bandSVG, placevalue: placevalueSVG, atom: atomSVG, particles: particlesSVG })[d.kind]?.(d) ?? chartSVG(d);
+  return ({ shape: shapeSVG, model: modelSVG, numberline: numberlineSVG, fraction: fractionSVG, clock: clockSVG, measure: measureSVG, dnl: dnlSVG, column: columnSVG, longdiv: longdivSVG, solid: solidSVG, circle: circleSVG, pie: pieSVG, band: bandSVG, placevalue: placevalueSVG, atom: atomSVG, particles: particlesSVG, cell: cellSVG, magnify: magnifySVG })[d.kind]?.(d) ?? chartSVG(d);
 }
 
 function shapeSVG(d) {
@@ -537,4 +539,61 @@ function particlesSVG(d) {
   key.forEach((k, i) => { const x = (i % 2) * (W / 2) + 10, y = BOX + (hasLab ? 22 : 4) + 14 + Math.floor(i / 2) * 24;
     out.push(atom(x, y, k.letter), `<text x="${x + 14}" y="${y + 4.5}" font-size="12.5" fill="${INK}">${esc(String(k.name).slice(0, 22))}</text>`); });
   return `<svg class="qdiag" viewBox="-2 -2 ${W + 4} ${H + 4}" width="100%" style="max-width:${Math.round(W * 1.3)}px" role="img" aria-label="Particle diagram">${out.join('')}</svg>`;
+}
+
+// 28 Dec 2026 (Philip): biology drawings, drawn by us (never from a book).
+// cell: { cell: 'animal' | 'plant' | 'bacterium', parts: [{ part, label: 'X' }] }: a cell with the named parts pointed to by
+//   their letters (or short names). Parts: animal: membrane, cytoplasm, nucleus, mitochondrion, ribosome, rough_er,
+//   vacuole; plant: wall, membrane, cytoplasm, nucleus, chloroplast, vacuole, mitochondrion; bacterium: wall, membrane,
+//   cytoplasm, dna, ribosome.
+const CELL_PARTS = {
+  animal: { membrane: [62, 100], cytoplasm: [110, 150], nucleus: [150, 100], mitochondrion: [95, 80], ribosome: [212, 72], rough_er: [192, 118], vacuole: [118, 128] },
+  plant: { wall: [42, 110], membrane: [50, 60], cytoplasm: [110, 34], nucleus: [200, 140], chloroplast: [60, 150], vacuole: [175, 88], mitochondrion: [100, 148] },
+  bacterium: { wall: [62, 100], membrane: [72, 112], cytoplasm: [110, 92], dna: [160, 100], ribosome: [205, 112] },
+};
+function cellSVG(d) {
+  const out = [], T = d.cell;
+  if (T === 'animal') {
+    out.push('<path d="M60 100 C55 45 120 20 170 28 C230 38 255 80 245 125 C235 170 170 185 120 175 C75 165 62 140 60 100 Z" fill="#FBEBC8" stroke="#B9862A" stroke-width="2.2"/>',
+      '<circle cx="150" cy="100" r="28" fill="#E7C7E8" stroke="#7A4C8A" stroke-width="1.6"/><circle cx="155" cy="96" r="8" fill="#9E6AB0"/>',
+      '<path d="M178 108 q10 4 20 0 t20 0 M180 118 q10 4 20 0 t20 0 M182 128 q10 4 18 0" fill="none" stroke="#C07A3A" stroke-width="1.4"/>',
+      '<circle cx="118" cy="128" r="7" fill="#E4EEF7" stroke="#6A8AA8"/>');
+    for (const [x, y, r] of [[95, 80, 0], [205, 150, 30], [100, 150, -20]]) out.push(`<g transform="rotate(${r} ${x} ${y})"><ellipse cx="${x}" cy="${y}" rx="15" ry="7" fill="#F2B4A0" stroke="#A0523A" stroke-width="1.2"/><path d="M${x - 10} ${y} q3 -4 6 0 t6 0 t6 0" fill="none" stroke="#A0523A"/></g>`);
+    for (let i = 0; i < 12; i++) out.push(`<circle cx="${(196 + 14 * Math.cos(i * 0.52)).toFixed(1)}" cy="${(72 + 8 * Math.sin(i * 0.52)).toFixed(1)}" r="1.8" fill="#5A6380"/>`);
+  } else if (T === 'plant') {
+    out.push('<rect x="40" y="20" width="200" height="150" rx="16" fill="#E9F3DD" stroke="#3E6B2A" stroke-width="5"/>',
+      '<rect x="47" y="27" width="186" height="136" rx="12" fill="#FBF3D6" stroke="#8A7A3A" stroke-width="1.2"/>',
+      '<path d="M70 50 Q70 40 82 40 L205 40 Q215 40 215 52 L215 120 Q215 140 195 140 L140 140 Q120 140 110 130 L80 130 Q70 130 70 118 Z" fill="#D4ECF7" stroke="#5B8FB0" stroke-width="1.2"/>',
+      '<circle cx="200" cy="140" r="15" fill="#D9C2E8" stroke="#6B4C8A" stroke-width="1.4"/><circle cx="203" cy="137" r="5" fill="#8E6AAE"/>');
+    for (const [x, y] of [[60, 150], [225, 70], [62, 40], [150, 152], [226, 105]]) out.push(`<ellipse cx="${x}" cy="${y}" rx="12" ry="7" fill="#7BBF5A" stroke="#3E6B2A" stroke-width="1.2"/>`);
+    out.push('<ellipse cx="100" cy="148" rx="9" ry="5" fill="#F2B4A0" stroke="#A0523A"/>');
+  } else {
+    out.push('<rect x="60" y="62" width="190" height="76" rx="38" fill="#E8F1E4" stroke="#4E7A3E" stroke-width="4"/>',
+      '<rect x="67" y="69" width="176" height="62" rx="31" fill="#FBF3D6" stroke="#8A7A3A" stroke-width="1.2"/>',
+      '<path d="M135 100 c10 -18 25 10 35 -6 s22 14 30 -2 M140 108 c12 10 22 -10 34 4" fill="none" stroke="#7A4C8A" stroke-width="2"/>');
+    for (const [x, y] of [[96, 84], [110, 116], [205, 112], [220, 88], [90, 104], [190, 82]]) out.push(`<circle cx="${x}" cy="${y}" r="2.4" fill="#5A6380"/>`);
+  }
+  const P = CELL_PARTS[T], labs = (d.parts || []).map((x) => [x && x.part, x && x.label]).filter(([k, v]) => P[k] && v).slice(0, 6);
+  // letters go to the nearer side, spaced so they never overlap
+  const L = labs.map(([k, v]) => ({ k, v: String(v).slice(0, 16), x: P[k][0], y: P[k][1], left: P[k][0] < 150 })).sort((a, b) => a.y - b.y);
+  for (const side of [true, false]) { let lastY = -99; L.filter((l) => l.left === side).forEach((l) => { l.ty = Math.max(l.y, lastY + 26); lastY = l.ty; }); }
+  // room for the longest name on each side, so no label is cut off
+  const long = L.some((l) => l.v.length > 2), cw = long ? 7.4 : 11;
+  const padL = Math.max(0, ...L.filter((l) => l.left).map((l) => l.v.length * cw - 10)), padR = Math.max(0, ...L.filter((l) => !l.left).map((l) => l.v.length * cw - 10));
+  L.forEach((l) => { const tx = l.left ? 16 : 284, anchor = l.left ? 'end' : 'start';
+    out.push(`<line x1="${l.x}" y1="${l.y}" x2="${l.left ? 22 : 278}" y2="${l.ty}" stroke="${INK}" stroke-width="1.2"/><circle cx="${l.x}" cy="${l.y}" r="2" fill="${INK}"/><text x="${tx}" y="${l.ty + 5}" font-size="${long ? 13 : 16}" font-weight="700" fill="${INK}" text-anchor="${anchor}">${esc(l.v)}</text>`); });
+  const vb = `${-padL - 4} 0 ${300 + padL + padR + 8} 195`;
+  const name = { animal: 'An animal cell', plant: 'A plant cell', bacterium: 'A bacterial cell' }[T];
+  return `<svg class="qdiag" viewBox="${vb}" width="100%" style="max-width:${long ? 380 : 330}px;display:block;margin:0 auto" role="img" aria-label="${name} with labels">${out.join('')}</svg>`;
+}
+// magnify: { length_cm, magnification, outline: 'oval' | 'round' | 'long' }: a cell drawn with a measured line and
+//   its magnification, for "calculate the actual size" questions (the numbers come from the question, so each can differ)
+function magnifySVG(d) {
+  const sh = d.outline === 'round' ? [52, 52] : d.outline === 'long' ? [110, 26] : [72, 44];
+  const cx = 150, cy = 72, x0 = cx - sh[0], x1 = cx + sh[0];
+  return `<svg class="qdiag" viewBox="0 0 300 160" width="100%" style="max-width:330px;display:block;margin:0 auto" role="img" aria-label="A cell drawn ${esc(String(d.length_cm))} cm long at ×${esc(String(d.magnification))}">
+    <ellipse cx="${cx}" cy="${cy}" rx="${sh[0]}" ry="${sh[1]}" fill="#FBEBC8" stroke="#B9862A" stroke-width="2"/><circle cx="${cx + 8}" cy="${cy - 2}" r="${Math.min(15, sh[1] * 0.45)}" fill="#E7C7E8" stroke="#7A4C8A"/>
+    <line x1="${x0}" y1="132" x2="${x1}" y2="132" stroke="${INK}" stroke-width="1.6"/><line x1="${x0}" y1="126" x2="${x0}" y2="138" stroke="${INK}" stroke-width="1.6"/><line x1="${x1}" y1="126" x2="${x1}" y2="138" stroke="${INK}" stroke-width="1.6"/>
+    <text x="${cx}" y="154" text-anchor="middle" font-size="13" fill="${INK}">${esc(String(d.length_cm))} cm on the diagram</text>
+    <text x="294" y="18" text-anchor="end" font-size="14" font-weight="700" fill="${INK}">×${esc(String(d.magnification))}</text></svg>`;
 }
