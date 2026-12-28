@@ -53,28 +53,28 @@
   "at": 1798460732862,
   "suggest": [
    {
-    "name": "Biological drawing rules",
-    "detail": "Draw a labelled high-power biological diagram of a specimen, following rules such as a sharp pencil, few representative cells, proportion, labels, title and magnification.",
+    "name": "Biological drawing skills",
+    "detail": "Draw a labelled high-power biological diagram of a cell or tissue, with a title, magnification, and proportional structures, and recognise a poor diagram from a good one.",
     "level": 3,
-    "from": "Skill builder 'Drawing high-power biological diagrams' (p.28) and exercise questions asking to draw labelled diagrams of liver cells, leaf cells and cheek cells"
+    "from": "Skill builder 'Drawing high-power biological diagrams' and Q 'Draw a labelled biological diagram of each photomicrograph' (Leaf, Human cheek)"
    },
    {
-    "name": "Temporary mount preparation",
-    "detail": "Explain the purpose of steps in preparing a temporary mount, such as staining with iodine or methylene blue, adding a cover slip to flatten cells and prevent air bubbles.",
+    "name": "Preparing temporary mounts",
+    "detail": "Explain the purpose of each step in preparing a temporary mount (staining with iodine or methylene blue, adding a cover slip to flatten cells and avoid air bubbles) and the safety precautions.",
     "level": 2,
-    "from": "Practical 2.1 and 2.2 procedures and the CE Bio 2008 table question on onion epidermis preparation"
+    "from": "Practical 2.1 and 2.2 'temporary mounts' procedure; Self test question on onion epidermis table with purposes of steps"
    },
    {
-    "name": "Functions of water in organisms",
-    "detail": "Name the four functions of water (reactant, medium for reactions, medium of transport, support, cooling agent, lubricant) and give an example of each.",
+    "name": "Field of view and moving the specimen",
+    "detail": "Work out which direction to move the slide to bring an object to the centre of the field of view, and explain why low power is used first to search.",
     "level": 2,
-    "from": "Section 'Water' with Fig 2.3 Functions of water in organisms"
+    "from": "Level 2 question on photomicrograph of cell X moved to centre; section 'Observation at high-power magnification' steps"
    },
    {
-    "name": "Moving a specimen and inverted image",
-    "detail": "Work out the direction to move a slide so that an object at the edge of the field of view moves to the centre, knowing the image is inverted under a microscope.",
+    "name": "Choosing objective for counting",
+    "detail": "Choose the low-power or high-power objective for a task such as counting stomata, and explain the choice using field of view and detail.",
     "level": 3,
-    "from": "Light microscope section 'works' (image is inverted) and exercise question on moving cell X to the centre of the field of view"
+    "from": "Exercise question on estimating stomata density with 4X or 40X objective; low- vs high-power results table"
    }
   ]
  }
