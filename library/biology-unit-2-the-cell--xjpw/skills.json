@@ -48,34 +48,32 @@
     "name": "Prokaryotic and eukaryotic cells",
     "detail": "Compare prokaryotic and eukaryotic cells in size, nucleus, membrane-bound organelles and cell wall, and identify which type a given micrograph shows, using evidence from the image.",
     "level": 4
-   }
-  ],
-  "at": 1798460732862,
-  "suggest": [
+   },
    {
+    "id": "dk8y9",
     "name": "Biological drawing skills",
     "detail": "Draw a labelled high-power biological diagram of a cell or tissue, with a title, magnification, and proportional structures, and recognise a poor diagram from a good one.",
-    "level": 3,
-    "from": "Skill builder 'Drawing high-power biological diagrams' and Q 'Draw a labelled biological diagram of each photomicrograph' (Leaf, Human cheek)"
+    "level": 3
    },
    {
+    "id": "2ytu10",
     "name": "Preparing temporary mounts",
     "detail": "Explain the purpose of each step in preparing a temporary mount (staining with iodine or methylene blue, adding a cover slip to flatten cells and avoid air bubbles) and the safety precautions.",
-    "level": 2,
-    "from": "Practical 2.1 and 2.2 'temporary mounts' procedure; Self test question on onion epidermis table with purposes of steps"
+    "level": 2
    },
    {
+    "id": "3h2f11",
     "name": "Field of view and moving the specimen",
     "detail": "Work out which direction to move the slide to bring an object to the centre of the field of view, and explain why low power is used first to search.",
-    "level": 2,
-    "from": "Level 2 question on photomicrograph of cell X moved to centre; section 'Observation at high-power magnification' steps"
+    "level": 2
    },
    {
+    "id": "1aut12",
     "name": "Choosing objective for counting",
     "detail": "Choose the low-power or high-power objective for a task such as counting stomata, and explain the choice using field of view and detail.",
-    "level": 3,
-    "from": "Exercise question on estimating stomata density with 4X or 40X objective; low- vs high-power results table"
+    "level": 3
    }
-  ]
+  ],
+  "at": 1798478596686
  }
 }
