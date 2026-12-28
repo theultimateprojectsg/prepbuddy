@@ -2636,8 +2636,7 @@ async function renderHomework(id) {
       const item = { id: uid(), t: Date.now(), title: r.title, subject: r.subject, level: r.level, questions: r.questions, note: r.note, key: r.key || '', msgs: [] };
       if (hwState.mode === 'check') { // 28 Dec 2026: Check finished homework: mark every answer straight after reading it
         hwState.marking = true; renderHomework();
-        try { const c = await api('homework', { step: 'check', questions: r.questions, images: hwState.photos, key: r.key || '', lang: LANG }); item.check = { at: Date.now(), items: c.items || [], note: c.parent_note || '', practise: c.practise || '', key: !!c.keyUsed }; }
-        finally { hwState.marking = false; } }
+        try { await hwMark(item, hwState.photos); } finally { hwState.marking = false; } }
       await store.set(`hwimg:${item.id}`, hwState.photos.slice());
       local.hw = [...(local.hw || []), item].slice(-10); saveLocal();
       // keep photos only for the last 10
@@ -2667,6 +2666,27 @@ function hwScore(hw) { const it = (hw.check && hw.check.items) || [], mk = it.fi
 const hwLab = (q, i) => { const m = String((q && q.label) || '').match(/^\s*[(（]?[0-9A-Za-z一二三四五六七八九十甲乙丙丁①-⑳]+[)）]?(?:\s*\([a-z]{1,3}\))?/); return (m ? m[0].trim() : '').replace(/[.．、。]+$/, '') || String(i + 1); };
 function hwRing(right, total, size = 74, dark = true) { const r = size / 2 - 7, c = 2 * Math.PI * r, p = total ? right / total : 0;
   return `<svg class="hw6-ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${dark ? 'rgba(255,255,255,.2)' : '#EEF1F6'}" stroke-width="8"/><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${ragColour(Math.round(100 * p))}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${(c * p).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 ${size / 2} ${size / 2})"/><text x="${size / 2}" y="${size / 2 + 6}" text-anchor="middle" font-size="${size > 60 ? 17 : 13}" font-weight="700" fill="${dark ? '#fff' : '#1E2A5A'}">${right}/${total}</text></svg>`; }
+// 28 Dec 2026: marking is its own step; if it fails the homework that was read is kept, with a "Mark it again" page
+async function hwMark(item, photos) {
+  try { const c = await api('homework', { step: 'check', questions: item.questions, images: photos, key: item.key || '', lang: LANG });
+    item.check = { at: Date.now(), items: c.items || [], note: c.parent_note || '', practise: c.practise || '', key: !!c.keyUsed }; delete item.checkFail; return true; }
+  catch (e) { item.checkFail = e.status === 0 ? HW('You seem to be offline.', '你好像離線了。') : (e.message || HW('Buddy couldn’t finish marking it.', 'Buddy 未能完成批改。')); return false; }
+}
+async function renderHwRetry(hw) {
+  $app.innerHTML = `
+  <div class="topbar"><button class="backbtn" id="back">${ICON.back}<span>${HW('Homework', '功課')}</span></button></div>
+  <main class="pad stack g14 hw6" data-view="homework" style="flex:1">
+    <section class="hw6-hero">${buddySVG('think', 56)}<div><small>${HW('Read, not marked yet', '已讀取，未批改')}</small><b>${HW(`${(hw.questions || []).length} questions found`, `找到 ${(hw.questions || []).length} 題`)}</b><span data-raw>${esc(hw.title || '')}</span></div></section>
+    <p class="hw6-say">${HW('Buddy read your homework but couldn’t finish marking it.', 'Buddy 讀到你的功課，但未能完成批改。')} <span class="muted" data-raw>${esc(hw.checkFail || '')}</span></p>
+    <button class="btn" id="hwRe">${hwState.marking ? HW('Marking every answer…', '正在逐題批改…') : HW('Mark it again', '再批改一次')}</button>
+    <button class="btn ghost" id="hwChat">${buddySVG('happy', 22)} ${HW('Go through it with Buddy instead', '改為和 Buddy 一起做')}</button>
+  </main>`;
+  document.getElementById('back').onclick = () => go({ name: 'homework' });
+  document.getElementById('hwChat').onclick = () => { hw.chat = true; delete hw.checkFail; saveLocal(); renderHomeworkChat(hw); };
+  const re = document.getElementById('hwRe'); re.disabled = !!hwState.marking;
+  re.onclick = async () => { hwState.marking = true; renderHwRetry(hw); const photos = await store.get(`hwimg:${hw.id}`, []);
+    await hwMark(hw, photos); hwState.marking = false; saveLocal(); renderHomeworkChat(hw); };
+}
 async function renderHwCheck(hw) {
   const it = hw.check.items || [], qs = hw.questions || [], sc = hwScore(hw);
   const short = (t, n = 160) => { t = String(t || '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; };
@@ -2701,6 +2721,7 @@ async function renderHwCheck(hw) {
 const hwChat = { busy: false, error: null };
 async function renderHomeworkChat(hw) {
   if (hw.check && !hw.chat) return renderHwCheck(hw);
+  if (hw.checkFail && !hw.chat) return renderHwRetry(hw);
   // 7 Dec 2026: warmer homework screen: question tabs, the current question pinned in a card with a step + hints tracker,
   // Buddy as a character (face changes), worked examples in their own box, big action buttons
   const photos = await store.get(`hwimg:${hw.id}`, []);
