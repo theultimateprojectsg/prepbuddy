@@ -1,0 +1,41 @@
+{
+ "layouts": [
+  {
+   "name": "Term and meaning table",
+   "use": "For key terms and technical vocabulary (e.g. the names of structures, organisms or constituents) and what each one does or is.",
+   "example": "| Term | What it means |\n|---|---|\n| Mitochondrion | The site where cells release energy from food |\n| Vacuole | A fluid-filled sac that holds water and dissolved substances |"
+  },
+  {
+   "name": "Comparison table",
+   "use": "To compare two or more things side by side on the same features, e.g. two types of microscope, prokaryotic and eukaryotic cells, or two groups of constituents.",
+   "example": "| Feature | Type X | Type Y |\n|---|---|---|\n| Maximum magnification | 500 times | 80 000 times |\n| Image colour | Coloured | Black and white |\n| Can show living specimens | Yes | No |"
+  },
+  {
+   "name": "Yes / no path",
+   "use": "For classifying a thing by a sequence of checks, e.g. whether an organism is a prokaryote or a eukaryote, or which structures a cell has.",
+   "example": "Does the cell have a membrane-bound nucleus?\nYes → it is a eukaryotic cell\nNo → it is a prokaryotic cell"
+  },
+  {
+   "name": "Worked calculation in fixed steps",
+   "use": "For calculations such as total magnification or actual size from a photomicrograph. The set-out is: the given values, the formula, the substitution, the working",
+   "example": "Total magnification = magnification of eyepiece × magnification of objective\nEyepiece 10X, objective 40X\nTotal magnification = 10 × 40 = 400 times\n\nSize of image = 4.5 cm; magnification = 300\nMagnification = size of image ÷ size of object\n300 = 4.5 cm ÷ size of object\nSize of object = 4.5 cm ÷ 300 = 0.015 cm = 150 µm"
+  },
+  {
+   "name": "Key learning summary grid",
+   "use": "At the end of each section, a grid of what each item is and what it does, ticked for where it is found (e.g. animal cell, plant cell).",
+   "example": "| Structure | Found in animal cells | Found in plant cells | Function |\n|---|---|---|---|\n| Cell wall | No | Yes | Protects and supports the plant cell |\n| Nucleus | Yes | Yes | Contains DNA that controls the cell's activities |"
+  }
+ ],
+ "rules": [
+  "Write each question as a short stem followed by a choice of four options (A to D) or a short written answer; keep sentences short and plain.",
+  "Use a classroom-style setting: a student observing a slide, a scientist describing a discovery, or a comparison of two cells or organisms, with new names and numbers each time.",
+  "Give information in the order a student would use it: first the observation or the given values, then the question, so the child reads the data before the task.",
+  "Keep the vocabulary of the topic exact (organelle names, magnification, resolution, constituents) and give a short meaning in brackets the first time a term appears.",
+  "Show calculations in fixed steps: write the formula, substitute the numbers, work through with units, then give the final answer with a suitable unit (µm, cm, times).",
+  "Use metric units written in full (cm, µm, nm) and write magnifications as a number followed by times or X, never as a bare figure.",
+  "Ask students to name, label, state true or false, or arrange steps in the right order; test the reason behind a fact, not only memory.",
+  "Write in a neutral, encouraging tone addressed to the student as you, with no chatty asides, and keep each option to one line."
+ ],
+ "pending": true,
+ "at": 1798449636970
+}
