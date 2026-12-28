@@ -42,6 +42,7 @@ const run = async (body, usage) => {
   const wanted = items.map((it, i) =>
     `${i + 1}. A level ${it.level} ${TYPES[it.type]} ${it.figure && figures.length && it.type !== 'graph' ? 'FIGURE ' : ''}question. Level ${it.level} means: ${levelText(it.level, body.learner || (g ? { grade: g } : null)) || LEVELS[it.level]}` +
     (it.format ? ` Follow this format (shape only; all content must be new): ${String(it.format).slice(0, 160)}.` : '') +
+    (it.section && it.section.title ? ` Write it about the section "${String(it.section.title).slice(0, 80)}" (its text is given below the outline); quote its own line as the source.` : '') +
     (it.skill && it.skill.free ? ` It is NOT tied to the chapter's planned skills (${(it.skill.names || []).map((n) => `"${String(n).slice(0, 60)}"`).join(', ')}): test something the chapter teaches that these skills miss, or the part of the chapter the existing questions cover least.` : '') +
     (it.skill && it.skill.name ? ` It must test this skill: "${String(it.skill.name).slice(0, 60)}": ${String(it.skill.detail || '').slice(0, 240)}` : '') +
     // 20 Dec 2026 (Philip): a well-covered skill gets a different KIND of task, or an honest "nothing new left"
