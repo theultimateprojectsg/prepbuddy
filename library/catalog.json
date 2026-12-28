@@ -579,7 +579,7 @@
   "lang": "en",
   "pageCount": 32,
   "addedAt": "2026-12-28",
-  "questionCount": 80,
+  "questionCount": 87,
   "units": [
    {
     "id": "u0",
@@ -589,7 +589,7 @@
     "endPage": 32
    }
   ],
-  "rev": 34,
+  "rev": 35,
   "families": true,
   "isbn": [
    "9789888705597"
