@@ -31,6 +31,8 @@ export function diagramOK(d) {
   if (d.kind === 'placevalue') return Array.isArray(d.columns) && Array.isArray(d.counts) && d.columns.length >= 2 && d.columns.length === d.counts.length && d.counts.every((v) => num(v));
   if (d.kind === 'pie') return Array.isArray(d.categories) && Array.isArray(d.values) && d.values.length >= 2 && d.categories.length === d.values.length && d.values.every((v) => num(v) && v >= 0);
   if (d.kind === 'band') return Array.isArray(d.categories) && Array.isArray(d.bands) && d.bands.length > 0 && d.bands.every((b) => b && Array.isArray(b.values) && b.values.length === d.categories.length && b.values.every((v) => num(v) && v >= 0));
+  if (d.kind === 'atom') return Array.isArray(d.shells) && d.shells.length >= 1 && d.shells.length <= 4 && d.shells.every((n) => num(n) && n >= 0 && n <= 18);
+  if (d.kind === 'particles') return Array.isArray(d.boxes) && d.boxes.length >= 1 && d.boxes.length <= 4 && d.boxes.every((b) => b && Array.isArray(b.particles) && b.particles.length <= 12 && b.particles.every((x) => typeof x === 'string' && /^[A-D]{1,4}$/.test(x)));
   if (d.kind === 'bar' || d.kind === 'line') return Array.isArray(d.categories) && Array.isArray(d.values) && d.categories.length >= 2 && d.categories.length === d.values.length && d.values.every(num);
   return false;
 }
@@ -38,7 +40,7 @@ export function diagramOK(d) {
 export function diagramSVG(d) {
   if (!diagramOK(d)) return '';
   if (d.kind === 'dotgrid') return gridSVG({ ...d, given: d.given || { segments: d.segments, shaded: d.shaded, labels: d.labels } }, { label: 'Dot grid' }); // a figure on a dot grid (Singapore papers)
-  return ({ shape: shapeSVG, model: modelSVG, numberline: numberlineSVG, fraction: fractionSVG, clock: clockSVG, measure: measureSVG, dnl: dnlSVG, column: columnSVG, longdiv: longdivSVG, solid: solidSVG, circle: circleSVG, pie: pieSVG, band: bandSVG, placevalue: placevalueSVG })[d.kind]?.(d) ?? chartSVG(d);
+  return ({ shape: shapeSVG, model: modelSVG, numberline: numberlineSVG, fraction: fractionSVG, clock: clockSVG, measure: measureSVG, dnl: dnlSVG, column: columnSVG, longdiv: longdivSVG, solid: solidSVG, circle: circleSVG, pie: pieSVG, band: bandSVG, placevalue: placevalueSVG, atom: atomSVG, particles: particlesSVG })[d.kind]?.(d) ?? chartSVG(d);
 }
 
 function shapeSVG(d) {
@@ -481,4 +483,58 @@ function placevalueSVG(d) {
     for (let j = 0; j < k; j++) { const cx = x + cw / 2 + ((j % 3) - 1) * 18, cy = 46 + Math.floor(j / 3) * 34; out.push(`<circle cx="${cx}" cy="${cy}" r="8" fill="${COLS[i % 8]}" stroke="${INK}" stroke-width="1.1"/>`); }
   });
   return `<svg class="qdiag" viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${Math.min(520, W * 1.3)}px" role="img" aria-label="Place value chart">${out.join('')}</svg>`;
+}
+
+// 28 Dec 2026 (Philip): science drawings, in the style of HK chemistry textbooks.
+// Drawn at a fixed scale (not stretched to fit), so four answer drawings with different numbers of shells are comparable.
+// atom: { symbol, shells: [2, 8, 1], protons, neutrons, mark: 'cross' | 'dot' }: an electron diagram. Electrons sit at the
+//   top, right, bottom and left of each shell, singly first and then in pairs (8 = four pairs); a shell of 2 has one at the
+//   top and one at the bottom. The nucleus shows the symbol, or "11p 12n" when protons and neutrons are given.
+function atomSVG(d) {
+  const sh = d.shells.map((n) => Math.round(n)), hasPN = num(d.protons) || num(d.neutrons);
+  const r0 = hasPN ? 22 : 15, gap = 17, S = 2 * (22 + gap * 4) + 20, c = S / 2, out = []; // always room for 4 shells: same scale whatever the shell count
+  out.push(`<circle cx="${c}" cy="${c}" r="${r0}" fill="#EEF1FB" stroke="${INK}" stroke-width="1.5"/>`);
+  if (hasPN) {
+    const L = [num(d.protons) ? `${Math.round(d.protons)}p` : '', num(d.neutrons) ? `${Math.round(d.neutrons)}n` : ''].filter(Boolean);
+    L.forEach((t, i) => out.push(`<text x="${c}" y="${(c + 4.5 + (i - (L.length - 1) / 2) * 13).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="600" fill="${INK}">${esc(t)}</text>`));
+  } else out.push(`<text x="${c}" y="${c + 4.5}" text-anchor="middle" font-size="${String(d.symbol || '').length > 2 ? 10 : 12.5}" font-weight="600" fill="${INK}">${esc(String(d.symbol || '').slice(0, 3))}</text>`);
+  const dot = d.mark === 'dot';
+  const mark = (x, y) => dot ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.4" fill="#26357A"/>`
+    : `<path d="M${(x - 3.6).toFixed(1)} ${(y - 3.6).toFixed(1)}l7.2 7.2M${(x + 3.6).toFixed(1)} ${(y - 3.6).toFixed(1)}l-7.2 7.2" stroke="#26357A" stroke-width="2" stroke-linecap="round"/>`;
+  sh.forEach((n, i) => {
+    const r = r0 + gap * (i + 1);
+    out.push(`<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="${INK}" stroke-width="1.3"/>`);
+    const ang = [];
+    if (n <= 2) for (let k = 0; k < n; k++) ang.push(k ? 180 : 0);
+    else if (n <= 8) for (let k = 0; k < n; k++) { const pos = k % 4, pair = k >= 4, partner = n - 4 > pos; ang.push(pos * 90 + (partner ? (pair ? 11 : -11) * (40 / r) : 0)); }
+    else for (let k = 0; k < n; k++) ang.push(k * 360 / n);
+    ang.forEach((a) => { const t = a * Math.PI / 180; out.push(mark(c + Math.sin(t) * r, c - Math.cos(t) * r)); });
+  });
+  const lab = d.symbol ? `Electron diagram of ${d.symbol}` : 'Electron diagram';
+  return `<svg class="qdiag" viewBox="0 0 ${S} ${S}" width="100%" style="max-width:250px;display:block;margin:0 auto" role="img" aria-label="${esc(lab)}">${out.join('')}</svg>`;
+}
+// particles: { boxes: [{ label, particles: ['AA', 'AB', 'B'] }], key: [{ letter: 'A', name: 'hydrogen atom' }] }: boxes of
+//   particles; each letter is one atom (A open, B filled, C grey, D striped), joined letters are atoms bonded together.
+function particlesSVG(d) {
+  const BOX = 104, GAP = 14, n = d.boxes.length, W = n * BOX + (n - 1) * GAP, hasLab = d.boxes.some((b) => b.label), key = (d.key || []).filter((k) => k && /^[A-D]$/.test(k.letter) && k.name).slice(0, 4);
+  const H = BOX + (hasLab ? 22 : 4) + (key.length ? 24 * Math.ceil(key.length / 2) : 0), out = [`<defs><pattern id="pbst" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="4" height="4" fill="#fff"/><path d="M0 0v4" stroke="${INK}" stroke-width="1.6"/></pattern></defs>`];
+  const fill = { A: '#fff', B: '#26357A', C: '#A9B2CC', D: 'url(#pbst)' }, R = 7.5;
+  const atom = (x, y, L) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${R}" fill="${fill[L]}" stroke="${INK}" stroke-width="1.3"/>`;
+  // fixed, evenly spread spots (3 per row) with a small fixed offset so it doesn't look like a grid
+  // spots depend on the widest particle, so molecules never touch each other
+  const SPOTS = { 1: [[26, 24], [64, 20], [84, 48], [40, 50], [22, 80], [62, 82], [86, 80]], 2: [[30, 22], [74, 28], [28, 52], [74, 58], [32, 84], [76, 86]], 3: [[30, 20], [72, 38], [30, 56], [72, 74], [32, 88]] };
+  const wide = Math.max(1, ...d.boxes.flatMap((b) => b.particles.map((x) => x.length))), SPOT = SPOTS[Math.min(3, wide)];
+  d.boxes.forEach((b, i) => {
+    const x0 = i * (BOX + GAP);
+    out.push(`<rect x="${x0 + 1}" y="1" width="${BOX - 2}" height="${BOX - 2}" rx="7" fill="#fff" stroke="${INK}" stroke-width="1.4"/>`);
+    const ps = b.particles.slice(0, SPOT.length);
+    ps.forEach((p, k) => {
+      const [sx, sy] = SPOT[k], m = p.length, w = (m - 1) * R * 1.55;
+      for (let j = 0; j < m; j++) out.push(atom(x0 + sx - w / 2 + j * R * 1.55 + (m > 2 ? 0 : 0), sy, p[j]));
+    });
+    if (b.label) out.push(`<text x="${x0 + BOX / 2}" y="${BOX + 17}" text-anchor="middle" font-size="13" font-weight="600" fill="${INK}">${esc(String(b.label).slice(0, 14))}</text>`);
+  });
+  key.forEach((k, i) => { const x = (i % 2) * (W / 2) + 10, y = BOX + (hasLab ? 22 : 4) + 14 + Math.floor(i / 2) * 24;
+    out.push(atom(x, y, k.letter), `<text x="${x + 14}" y="${y + 4.5}" font-size="12.5" fill="${INK}">${esc(String(k.name).slice(0, 22))}</text>`); });
+  return `<svg class="qdiag" viewBox="-2 -2 ${W + 4} ${H + 4}" width="100%" style="max-width:${Math.round(W * 1.3)}px" role="img" aria-label="Particle diagram">${out.join('')}</svg>`;
 }

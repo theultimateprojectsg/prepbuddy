@@ -6,7 +6,7 @@
 // actions:
 //   { action: 'ref_list' | 'ref_get' | 'ref_read' | 'ref_profile' | 'ref_save' | 'ref_remove' }  the private reference shelf (lib/refs.js)
 //   { action: 'check' }                                  -> { ok, github }
-//   { action: 'job_start', id, units?, pending?, replace?, per? } -> { job }  per = questions per chapter (rounds of the book's usual set, up to 4)   writes + checks questions on the server (18 Dec 2026)
+//   { action: 'job_start', id, units?, pending?, replace?, per?, rounds? } -> { job }  per = questions per chapter (rounds of the book's usual set, up to 4); rounds = { unit id: 1-6 } (28 Dec 2026: longer chapters get more)   writes + checks questions on the server (18 Dec 2026)
 //   { action: 'lesson_start', id, units? }               -> { job }   writes chapter lessons on the server; they wait for approval
 //   { action: 'lessons', id, sha, note? }                -> { ok }    saves library/<id>/lessons.json (approvals)
 //   { action: 'job_status', job }                        -> progress per chapter; adds the questions to the bank once all are done
@@ -113,7 +113,7 @@ function pickItems(book, unit, have, rounds = 1, mix = null) {
   const ranked = pool.map((it, i) => ({ it, i, c: n(it) })).sort((a, b) => (a.c >= 2) - (b.c >= 2) || a.c - b.c || a.i - b.i);
   const size = Math.min(8, Math.max(own.length, 4));
   // several rounds (18 Dec 2026: "how many per chapter"): each round takes the next types down the list, so rounds differ
-  return Array.from({ length: Math.max(1, Math.min(4, rounds)) }, (_, r) => Array.from({ length: size }, (_, k) => ranked[(r * size + k) % ranked.length].it));
+  return Array.from({ length: Math.max(1, Math.min(6, rounds)) }, (_, r) => Array.from({ length: size }, (_, k) => ranked[(r * size + k) % ranked.length].it));
 }
 const roundSize = (book, unit) => Math.min(8, Math.max(Array.isArray(unit.mix) && unit.mix.length >= 4 ? unit.mix.length : starterItems(book).length, 4));
 
@@ -149,8 +149,8 @@ function planSkills(skills, have, n, mix) {
   return plan;
 }
 function pickSkillItems(book, unit, have, rounds, mix, skills) {
-  const size = roundSize(book, unit), r = Math.max(1, Math.min(4, rounds));
-  const ranked = pickItems(book, unit, have, 4, mix).flat(); // the usual type rotation (least-used formats first)
+  const size = roundSize(book, unit), r = Math.max(1, Math.min(6, rounds));
+  const ranked = pickItems(book, unit, have, 6, mix).flat(); // the usual type rotation (least-used formats first)
   const used = new Set(), plan = planSkills(skills, have, size * r, mix);
   const items = plan.map((p, k) => {
     let j = ranked.findIndex((it, i) => !used.has(i) && diffOf(it) === p.d);
@@ -676,7 +676,7 @@ async function jobStart(body) {
   const meta = { job, id: book.id, title: book.title, t0: Date.now(), per: Number(body.per) || 0, mix, pending: body.pending !== false, replace: !!body.replace, units: units.map((u) => ({ id: u.id, title: u.title })) };
   await pilot.writeFile(jobPath(job, 'job'), meta, `Job ${job}: ${book.id}`);
   const bank = await ghJson(`library/${book.id}/questions.json`, {}), sk = await ghJson(SK_FILE(book.id), {}), sy = await ghJson(STYLE_FILE(book.id), {}).catch(() => ({})), style = approvedStyle(sy), layouts = approvedLayouts(sy);
-  const work = Promise.all(units.map((u) => jobChapter(job, book, u, body.replace ? [] : (bank[u.id] || []), Math.max(1, Math.min(4, Math.round((Number(body.per) || 0) / roundSize(book, u)) || 1)), mix, approvedSkills(sk, u.id), style, layouts, body.replace ? null : fullSet(bank, u.id))))
+  const work = Promise.all(units.map((u) => jobChapter(job, book, u, body.replace ? [] : (bank[u.id] || []), (body.rounds && Number(body.rounds[u.id]) ? Math.max(1, Math.min(6, Math.round(Number(body.rounds[u.id])))) : Math.max(1, Math.min(4, Math.round((Number(body.per) || 0) / roundSize(book, u)) || 1))), mix, approvedSkills(sk, u.id), style, layouts, body.replace ? null : fullSet(bank, u.id))))
     .then(() => jobStatus(job)).catch(() => {}); // merge as soon as everything is done
   if (!later(work)) await work; // without waitUntil (local), finish before replying
   return { job };
