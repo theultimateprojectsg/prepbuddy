@@ -9291,6 +9291,18 @@ button.sjm-d[hidden]{display:none!important}
 }
 /* 28 Dec 2026 (pilot families): on a laptop, Next stays in view at the bottom after answering (no scrolling to find it) */
 @media (min-width:1024px){main.qpaper>.qafter{position:sticky;bottom:0;z-index:5;background:var(--bg);padding-bottom:16px;box-shadow:0 -10px 14px -6px var(--bg)}}
+/* 28 Dec 2026 (Philip: "how about on iPads"): iPads in landscape use the phone-style bottom menu, so they get the same
+   hide tab as phones and iPads in portrait */
+@media (min-width:1024px){
+  html body.tnav[data-tab] .tabs{transition:transform .25s ease}
+  html body.tnav.nav-off[data-tab] .tabs{transform:translateY(100%)}
+  html body.tnav #navTog{display:grid;place-items:center;position:fixed;left:50%;bottom:var(--tabsH,64px);z-index:6;width:56px;height:22px;margin-left:-28px;padding:0;border:1px solid var(--line);border-bottom:0;border-radius:12px 12px 0 0;background:rgba(255,255,255,.96);color:#26357A;cursor:pointer;transition:bottom .25s ease}
+  html body.tnav #navTog[hidden]{display:none}
+  html body.tnav #navTog::before{content:'';position:absolute;inset:-12px -10px 0}
+  html body.tnav.nav-off #navTog{bottom:0;height:calc(24px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -2px 8px rgba(30,42,90,.08)}
+  html body.tnav.nav-off .helper-fab,html body.tnav.nav-off .dev-fab,html body.tnav.nav-off .rp-fab{translate:0 calc(var(--tabsH,64px) - 30px);transition:translate .25s ease}
+  html body.tnav.nav-off[data-tab] .app{padding-bottom:calc(10px + env(safe-area-inset-bottom))!important}
+}
 </style>
 </head>
 <body>
