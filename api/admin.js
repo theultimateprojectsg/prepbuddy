@@ -226,7 +226,7 @@ async function jobChapter(job, book, unit, have, rounds = 1, mix = null, skills 
     const write = async (its) => { const u = newUse(); try {
       let figPick = [];
       if (FG.length && its.some((it) => it.figure)) { for (let j = 0; j < Math.min(2, FG.length); j++) figPick.push(FG[(figTurn + j) % FG.length]); figTurn += 2;
-        const imgs = await Promise.all(figPick.map(figImg)); figPick = figPick.filter((f, j) => imgs[j]); var figUrls = imgs.filter(Boolean); }
+        const imgs = await Promise.all(figPick.map(figImg)); figPick = figPick.filter((f, j) => imgs[j]); var figUrls = imgs.filter(Boolean).map((u) => u.split(',')[1]); } // raw base64, as the app sends
       const r = await G({ ...base, items: its, ...(figPick.length ? { figures: figUrls, figureCrops: figPick.map((f) => f.what) } : { items: its.map((it) => (it.figure ? { ...it, figure: false } : it)) }) }, u); const qs = (r.questions || []).map((q) => {
         if (!q || !q.figure) return q; const f = figPick[Number(q.figure.image) - 1]; // the book's own figure, shown whole
         return f ? { ...q, figure: { src: `library/${book.id}/figs/${f.file}`, what: f.what } } : { ...q, figure: undefined, drop: true }; }).filter((q) => q && !q.drop);
