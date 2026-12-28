@@ -251,15 +251,17 @@ async function renderDrawings(b) {
   shell('library', `<header class="adm-hd"><button class="adm-back" id="dback" aria-label="Back">‹</button><h1>Drawings</h1></header><div class="card"><p class="hint">Loading…</p></div>`);
   $('dback').onclick = () => renderBook(b);
   const dr = await fetch(`library/${b.id}/drawings.json?t=${Date.now()}`, { cache: 'no-store' }).then((x) => (x.ok ? x.json() : {})).catch(() => ({}));
+  const fg = await fetch(`library/${b.id}/figures.json?t=${Date.now()}`, { cache: 'no-store' }).then((x) => (x.ok ? x.json() : {})).catch(() => ({})); // 28 Dec 2026: the figures cut from the book
   const pc = (x) => `${Math.max(1, Math.round(100 * (Number(x) || 0)))}%`;
-  const rows = (b.units || []).map((u, i) => { const e = dr[u.id]; if (!e) return '';
+  const figRow = (u) => { const L = fg[u.id] || []; return L.length ? `<p class="hint" style="margin:10px 0 6px"><b>Figures Buddy can show (${L.length})</b></p><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">${L.map((f) => `<figure style="margin:0"><img src="library/${esc(b.id)}/figs/${esc(f.file)}" alt="" loading="lazy" style="width:100%;aspect-ratio:1;object-fit:contain;background:#fff;border:1px solid #DCE2EE;border-radius:8px"><figcaption class="hint" style="font-size:11px;line-height:1.3;margin-top:2px">${esc(f.what)}</figcaption></figure>`).join('')}</div>` : ''; };
+  const rows = (b.units || []).map((u, i) => { const e = dr[u.id] || (fg[u.id] ? { uses: [], cant: [] } : null); if (!e) return '';
     return `<div class="card"><h2 style="font-size:16px">${i + 1}. ${esc(u.title)}</h2>
       ${(e.uses || []).length ? `<p class="hint" style="margin:6px 0 4px"><b>Buddy uses</b></p>${e.uses.map((x) => `<p style="margin:0 0 6px">✅ <b>${esc(DRAW_NAME[x.kind] || x.kind)}</b> · about ${pc(x.share)} of questions<br><span class="hint">${esc(x.what)}</span></p>`).join('')}` : ''}
-      ${(e.cant || []).length ? `<p class="hint" style="margin:10px 0 4px"><b>Can’t draw yet</b></p>${e.cant.map((x) => `<p style="margin:0 0 6px">⬜ ${esc(x.what)} <span class="hint">· about ${pc(x.share)} of questions</span></p>`).join('')}` : ''}</div>`; }).join('');
+      ${(e.cant || []).length ? `<p class="hint" style="margin:10px 0 4px"><b>Can’t draw yet</b></p>${e.cant.map((x) => `<p style="margin:0 0 6px">⬜ ${esc(x.what)} <span class="hint">· about ${pc(x.share)} of questions</span></p>`).join('')}` : ''}${figRow(u)}</div>`; }).join('');
   const cant = {}; Object.values(dr).forEach((e) => (e.cant || []).forEach((x) => { const k = x.what.toLowerCase(); cant[k] = cant[k] || { what: x.what, n: 0 }; cant[k].n++; }));
   const top = Object.values(cant).sort((a, c) => c.n - a.n).slice(0, 6);
   shell('library', `<header class="adm-hd"><button class="adm-back" id="dback" aria-label="Back">‹</button><h1>Drawings</h1></header>
-    <div class="card"><h2>${esc(b.title)}</h2><p class="hint" style="margin:4px 0 0">${rows ? 'What Buddy saw on each chapter’s exercise pages when the book was added. New questions use the same kinds of drawing, in about the same share. Only these notes are kept, not the pages.' : 'No notes yet. Buddy looks at the drawings when a book is added (from 28 Dec 2026); books added before then have none.'}</p>
+    <div class="card"><h2>${esc(b.title)}</h2><p class="hint" style="margin:4px 0 0">${rows ? 'What Buddy saw on each chapter’s pages when the book was added: the kinds of drawing its questions use (new questions use the same kinds, in about the same share), and the figures cut from the book that questions can show.' : 'No notes yet. Buddy looks at the drawings when a book is added (from 28 Dec 2026); books added before then have none.'}</p>
     ${top.length ? `<p class="hint" style="margin:10px 0 4px"><b>Worth building next</b></p>${top.map((x) => `<p style="margin:0 0 4px">⬜ ${esc(x.what)}${x.n > 1 ? ` <span class="hint">· ${x.n} chapters</span>` : ''}</p>`).join('')}` : ''}</div>${rows}`);
   $('dback').onclick = () => renderBook(b);
 }
@@ -1856,7 +1858,7 @@ async function publishMatch() {
   // ONLY our own words: the recipe notes per chapter and our questions. Never the book's page text.
   const files = [...units.map((u, i) => ({ path: `library/${id}/u${i}.txt`, content: u.ours })), { path: `library/${id}/questions.json`, content: JSON.stringify(bank) }];
   const out = [];
-  for (const f of files) { const { sha } = await adminApi({ action: 'blob', content: b64(f.content) }); out.push({ path: f.path, sha }); }
+  for (const f of files) { const { sha } = await adminApi({ action: 'blob', content: f.b64 || b64(f.content) }); out.push({ path: f.path, sha }); } // f.b64: a picture, already base64 (28 Dec 2026)
   const qc = Object.values(bank).reduce((a, l) => a + l.length, 0);
   const entry = {
     id, code, title: `${m.series} · PrepBuddy practice`, subject: m.subject, level: m.grade, kind: guessKind(m.subject), publisher: 'PrepBuddy',
@@ -1951,6 +1953,41 @@ function codeFor(subject) {
 // 28 Dec 2026 (Philip): Buddy looks at pictures of each chapter's pages (exercise pages first, then pages with diagrams) and
 // notes which drawings its questions use. Only those notes are kept ({ u0: { uses, cant, at } }), never the pictures.
 const EX_PAGE = /exercise|practice|questions|self-test|exam|check ?point|test yourself|revision|練習|習題|評估|試題/i;
+// 28 Dec 2026 (Philip): Buddy looks at every page of each chapter (up to 30) and finds its figures; each one is cut out
+// of a sharp copy of the page and published with the book as library/<id>/figs/u<i>-<k>.jpg, listed in figures.json
+// ({ u0: [{ file, page, what, kind, exercise }] }). Questions then show the book's own figures.
+async function findFigures(d, details) {
+  const index = {}, files = [];
+  if (!d.file || !d.units.length) return { index, files };
+  const pdfjs = await import('../vendor/pdf.min.mjs'); pdfjs.GlobalWorkerOptions.workerSrc = new URL('../vendor/pdf.worker.min.mjs', import.meta.url).href;
+  const pdf = await pdfjs.getDocument({ data: new Uint8Array(await d.file.arrayBuffer()), isEvalSupported: false }).promise;
+  const render = async (n, w, q) => { const pg = await pdf.getPage(n), v1 = pg.getViewport({ scale: 1 }), vp = pg.getViewport({ scale: Math.min(3, w / v1.width) }), c = document.createElement('canvas');
+    c.width = Math.round(vp.width); c.height = Math.round(vp.height); const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+    await pg.render({ canvasContext: ctx, viewport: vp }).promise; pg.cleanup(); return q ? (() => { const u = c.toDataURL('image/jpeg', q); c.width = c.height = 0; return u; })() : c; };
+  const cut = (c, box) => { const [l, t, r, b] = box, m = 0.012, x0 = Math.max(0, (l - m) * c.width), y0 = Math.max(0, (t - m) * c.height), x1 = Math.min(c.width, (r + m) * c.width), y1 = Math.min(c.height, (b + m) * c.height);
+    const w = Math.round(x1 - x0), h = Math.round(y1 - y0), k = Math.min(1, 1100 / Math.max(w, h)), o = document.createElement('canvas'); o.width = Math.round(w * k); o.height = Math.round(h * k);
+    const ctx = o.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, o.width, o.height); ctx.drawImage(c, x0, y0, w, h, 0, 0, o.width, o.height); return o.toDataURL('image/jpeg', 0.82).split(',')[1]; };
+  let done = 0;
+  for (let i = 0; i < d.units.length; i++) {
+    const u = d.units[i]; if (!u.startPage || !u.endPage) continue;
+    const pages = []; for (let p = u.startPage; p <= u.endPage && pages.length < 30; p++) pages.push(p);
+    const list = [];
+    for (let j = 0; j < pages.length; j += 6) {
+      const batch = pages.slice(j, j + 6);
+      if ($('pmsg')) $('pmsg').textContent = `Finding the figures: chapter ${i + 1} of ${d.units.length}, pages ${batch[0]}–${batch[batch.length - 1]}…`;
+      try { const imgs = []; for (const n of batch) imgs.push(await render(n, 1000, 0.6));
+        const r = await adminApi({ action: 'fig_find', title: u.title, subject: details.subject, level: details.level, images: imgs });
+        for (const f of r.figures || []) { const n = batch[f.page - 1]; if (!n) continue; const c = await render(n, 1800);
+          const name = `u${i}-${list.length + 1}.jpg`; files.push({ name, b64: cut(c, f.box) }); c.width = c.height = 0;
+          list.push({ file: name, page: n, what: f.what, kind: f.kind, exercise: !!f.exercise }); }
+      } catch (e) { console.warn('figures', u.title, e); }
+    }
+    if (list.length) index[`u${i}`] = list;
+    done++; if ($('bar')) $('bar').style.width = `${Math.round(100 * done / d.units.length)}%`;
+  }
+  try { await pdf.destroy(); } catch (e) {}
+  return { index, files };
+}
 async function lookDrawings(d, details) {
   if (!d.file || !d.units.length) return {};
   const pdfjs = await import('../vendor/pdf.min.mjs'); pdfjs.GlobalWorkerOptions.workerSrc = new URL('../vendor/pdf.worker.min.mjs', import.meta.url).href;
@@ -1986,6 +2023,7 @@ async function publish(details, codeIn) {
   app.innerHTML = `<header><h1>Publishing</h1></header>${steps(3)}
     <div class="card"><div class="progress"><i id="bar" style="width:0%"></i></div><p class="hint" id="pmsg">Looking at the drawings…</p></div>`;
   const drawings = await lookDrawings(d, details).catch(() => ({})); // 28 Dec 2026: what drawings each chapter's exercises use
+  const figs = await findFigures(d, details).catch((e) => { console.warn('figures', e); return { index: {}, files: [] }; }); // 28 Dec 2026: the book's own figures, cut out
   // files: chapter text, diagram pictures, an empty question bank
   const files = [];
   d.units.forEach((u, i) => {
@@ -1994,13 +2032,14 @@ async function publish(details, codeIn) {
   });
   files.push({ path: `library/${id}/questions.json`, content: '{}' });
   if (Object.keys(drawings).length) files.push({ path: `library/${id}/drawings.json`, content: JSON.stringify(drawings) });
+  if (figs.files.length) { figs.files.forEach((f) => files.push({ path: `library/${id}/figs/${f.name}`, b64: f.b64 })); files.push({ path: `library/${id}/figures.json`, content: JSON.stringify(figs.index) }); }
   $('pmsg').textContent = 'Uploading files…'; $('bar').style.width = '0%';
   // Upload 4 files at a time; each file gets up to 3 tries if the connection hiccups.
   const out = new Array(files.length);
   let next = 0, doneCount = 0;
   const upload = async (k) => {
     for (let tryNo = 1; ; tryNo++) {
-      try { const { sha } = await adminApi({ action: 'blob', content: b64(files[k].content) }); out[k] = { path: files[k].path, sha }; return; }
+      try { const { sha } = await adminApi({ action: 'blob', content: files[k].b64 || b64(files[k].content) }); out[k] = { path: files[k].path, sha }; return; } // b64: a picture, already base64 (28 Dec 2026)
       catch (err) { if (tryNo >= 3 || err.status === 401) throw err; await new Promise((r) => setTimeout(r, 1500 * tryNo)); }
     }
   };
