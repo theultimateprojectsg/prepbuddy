@@ -230,6 +230,7 @@ async function renderBook(book, note) {
     <div class="adm-list">
       ${b.starter ? `<div class="adm-srow"><span aria-hidden="true">👀</span>Who can find it<em>${who}</em></div>` : `<button class="adm-srow" data-fam="${esc(b.id)}"><span aria-hidden="true">👀</span>Who can find it<em>${esc(who)}</em><b>›</b></button>`}
       <button class="adm-srow" id="bstyle"><span aria-hidden="true">🎨</span>Style of this book<em>${!st ? '…' : st.style === 'ok' ? `${st.styleN} rules` : st.style === 'review' ? '<b style="color:#A1520A;font-weight:600">To check</b>' : 'Not read yet'}</em><b>›</b></button>
+      <button class="adm-srow" id="bdraw"><span aria-hidden="true">📐</span>Drawings in this book<b>›</b></button>
       <button class="adm-srow" data-isbn="${esc(b.id)}"><span aria-hidden="true">🏷️</span>Book codes<em>${esc(Array.isArray(b.isbn) && b.isbn.length ? b.isbn.join(', ') : 'none')}</em><b>›</b></button>
       <button class="adm-srow" data-edit="${esc(b.id)}"><span aria-hidden="true">✏️</span>Title, level, subject<b>›</b></button>
     </div>
@@ -237,9 +238,30 @@ async function renderBook(book, note) {
     $('back').onclick = () => renderLibrary();
     wireBookActs(cat, (n) => renderBook(b, n));
     $('bstyle').onclick = () => renderStyle(b);
+    $('bdraw').onclick = () => renderDrawings(b);
   };
   draw(BSTAT[b.id] || null);
   const st = await bookStatus(b, true); if (app.querySelector('.adm-hero')) { const y = window.scrollY; draw(st); window.scrollTo(0, y); }
+}
+// 28 Dec 2026 (Philip): the drawings Buddy saw on each chapter's pages when the book was added: the ones it uses in new
+// questions, and the ones the app can't draw yet (what to build next).
+const DRAW_NAME = { atom: 'Electron diagrams', particles: 'Particle boxes', table: 'Tables', shape: 'Shapes and figures', bar: 'Bar graphs', line: 'Line graphs', pie: 'Pie charts', band: 'Band graphs', model: 'Bar models', numberline: 'Number lines', fraction: 'Fraction bars', clock: 'Clocks', measure: 'Measuring scales', dnl: 'Double number lines', column: 'Vertical sums', longdiv: 'Long division', solid: 'Solids', circle: 'Circles', placevalue: 'Place value charts', dotgrid: 'Dot grids' };
+async function renderDrawings(b) {
+  setHash('#library');
+  shell('library', `<header class="adm-hd"><button class="adm-back" id="dback" aria-label="Back">‹</button><h1>Drawings</h1></header><div class="card"><p class="hint">Loading…</p></div>`);
+  $('dback').onclick = () => renderBook(b);
+  const dr = await fetch(`library/${b.id}/drawings.json?t=${Date.now()}`, { cache: 'no-store' }).then((x) => (x.ok ? x.json() : {})).catch(() => ({}));
+  const pc = (x) => `${Math.max(1, Math.round(100 * (Number(x) || 0)))}%`;
+  const rows = (b.units || []).map((u, i) => { const e = dr[u.id]; if (!e) return '';
+    return `<div class="card"><h2 style="font-size:16px">${i + 1}. ${esc(u.title)}</h2>
+      ${(e.uses || []).length ? `<p class="hint" style="margin:6px 0 4px"><b>Buddy uses</b></p>${e.uses.map((x) => `<p style="margin:0 0 6px">✅ <b>${esc(DRAW_NAME[x.kind] || x.kind)}</b> · about ${pc(x.share)} of questions<br><span class="hint">${esc(x.what)}</span></p>`).join('')}` : ''}
+      ${(e.cant || []).length ? `<p class="hint" style="margin:10px 0 4px"><b>Can’t draw yet</b></p>${e.cant.map((x) => `<p style="margin:0 0 6px">⬜ ${esc(x.what)} <span class="hint">· about ${pc(x.share)} of questions</span></p>`).join('')}` : ''}</div>`; }).join('');
+  const cant = {}; Object.values(dr).forEach((e) => (e.cant || []).forEach((x) => { const k = x.what.toLowerCase(); cant[k] = cant[k] || { what: x.what, n: 0 }; cant[k].n++; }));
+  const top = Object.values(cant).sort((a, c) => c.n - a.n).slice(0, 6);
+  shell('library', `<header class="adm-hd"><button class="adm-back" id="dback" aria-label="Back">‹</button><h1>Drawings</h1></header>
+    <div class="card"><h2>${esc(b.title)}</h2><p class="hint" style="margin:4px 0 0">${rows ? 'What Buddy saw on each chapter’s exercise pages when the book was added. New questions use the same kinds of drawing, in about the same share. Only these notes are kept, not the pages.' : 'No notes yet. Buddy looks at the drawings when a book is added (from 28 Dec 2026); books added before then have none.'}</p>
+    ${top.length ? `<p class="hint" style="margin:10px 0 4px"><b>Worth building next</b></p>${top.map((x) => `<p style="margin:0 0 4px">⬜ ${esc(x.what)}${x.n > 1 ? ` <span class="hint">· ${x.n} chapters</span>` : ''}</p>`).join('')}` : ''}</div>${rows}`);
+  $('dback').onclick = () => renderBook(b);
 }
 // The book page's buttons (the same actions the old Library list had).
 function wireBookActs(cat, again) {
@@ -1087,7 +1109,7 @@ function renderUpload(msg) {
       } catch (err) { /* keep the reader's own split */ }
       const sample = units.slice(0, 3).map((u) => u.text).join(' ').slice(0, 20000);
       const kana = (sample.match(/[\u3040-\u30ff]/g) || []).length, cjk = (sample.match(/[㐀-鿿]/g) || []).length, words = (sample.match(/[A-Za-z]{2,}/g) || []).length;
-      draft = { fileName: file.name, title: book.title, pageCount: book.pageCount, pageTexts: book.pageTexts, units, hidden: [], lang: kana >= 2 && kana > (kana + cjk) * 0.1 ? 'ja' : cjk > words ? 'zh-HK' : /\b(le|la|les|des|est|une|et|dans|pour)\b/gi.test(sample) && (sample.match(/\b(le|la|les|des|est|une|dans|pour)\b/gi) || []).length > (sample.match(/\b(the|and|is|of|to|in)\b/gi) || []).length ? 'fr' : 'en', method };
+      draft = { file, fileName: file.name, title: book.title, pageCount: book.pageCount, pageTexts: book.pageTexts, units, hidden: [], lang: kana >= 2 && kana > (kana + cjk) * 0.1 ? 'ja' : cjk > words ? 'zh-HK' : /\b(le|la|les|des|est|une|et|dans|pour)\b/gi.test(sample) && (sample.match(/\b(le|la|les|des|est|une|dans|pour)\b/gi) || []).length > (sample.match(/\b(the|and|is|of|to|in)\b/gi) || []).length ? 'fr' : 'en', method };
       // the book's details (title, subject, level, licence…) are read from its first pages while chapters are checked
       draft.infoP = aiApi('bookinfo', { fileName: file.name, pdfTitle: book.title, text: book.pageTexts.slice(0, 8).join('\n\n').slice(0, 12000) }).catch(() => null);
       renderChapters();
@@ -1926,6 +1948,34 @@ function codeFor(subject) {
   return `${letters.length >= 2 ? letters : 'BK'}-${rand(4)}`;
 }
 
+// 28 Dec 2026 (Philip): Buddy looks at pictures of each chapter's pages (exercise pages first, then pages with diagrams) and
+// notes which drawings its questions use. Only those notes are kept ({ u0: { uses, cant, at } }), never the pictures.
+const EX_PAGE = /exercise|practice|questions|self-test|exam|check ?point|test yourself|revision|練習|習題|評估|試題/i;
+async function lookDrawings(d, details) {
+  if (!d.file || !d.units.length) return {};
+  const pdfjs = await import('../vendor/pdf.min.mjs'); pdfjs.GlobalWorkerOptions.workerSrc = new URL('../vendor/pdf.worker.min.mjs', import.meta.url).href;
+  const pdf = await pdfjs.getDocument({ data: new Uint8Array(await d.file.arrayBuffer()), isEvalSupported: false }).promise;
+  const shot = async (n) => { const pg = await pdf.getPage(n), v1 = pg.getViewport({ scale: 1 }), vp = pg.getViewport({ scale: Math.min(2, 1000 / v1.width) }), c = document.createElement('canvas');
+    c.width = Math.round(vp.width); c.height = Math.round(vp.height); const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+    await pg.render({ canvasContext: ctx, viewport: vp }).promise; const url = c.toDataURL('image/jpeg', 0.6); c.width = c.height = 0; pg.cleanup(); return url; };
+  const pick = (u) => { const ps = []; for (let p = u.startPage; p <= u.endPage; p++) ps.push(p);
+    const ex = ps.filter((p) => EX_PAGE.test(d.pageTexts[p - 1] || '')), fig = (u.figures || []).map((f) => f.page);
+    let out = [...new Set([...ex.slice(-4), ...fig, ...ex])].slice(0, 6);
+    if (out.length < 3) { const k = Math.min(6, ps.length); out = [...new Set([...out, ...Array.from({ length: k }, (_, i) => ps[Math.floor((i + 0.5) * ps.length / k)])])].slice(0, 6); }
+    return out.sort((a, b) => a - b); };
+  const res = {}; let next = 0, done = 0;
+  const one = async (i) => { const u = d.units[i]; if (!u.startPage || !u.endPage) return;
+    try { const pages = pick(u), images = [];
+      for (const n of pages) images.push(await shot(n));
+      const r = await adminApi({ action: 'draw_look', title: u.title, subject: details.subject, level: details.level, text: pages.map((n) => d.pageTexts[n - 1] || '').join('\n\n').slice(0, 12000), images });
+      if ((r.uses || []).length || (r.cant || []).length) res[`u${i}`] = { uses: r.uses || [], cant: r.cant || [], at: Date.now() };
+    } catch (e) { console.warn('drawings', e); } };
+  const worker = async () => { while (next < d.units.length) { const i = next++; await one(i); done++;
+    if ($('pmsg')) $('pmsg').textContent = `Looking at the drawings: chapter ${done} of ${d.units.length}…`; if ($('bar')) $('bar').style.width = `${Math.round(100 * done / d.units.length)}%`; } };
+  await Promise.all(Array.from({ length: Math.min(3, d.units.length) }, worker));
+  try { await pdf.destroy(); } catch (e) {}
+  return res;
+}
 async function publish(details, codeIn) {
   const d = draft;
   const cat = await catalog();
@@ -1933,6 +1983,9 @@ async function publish(details, codeIn) {
   while (cat.some((b) => b.code === code)) code = codeFor(details.subject);
   const slug = details.title.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 24) || 'book';
   const id = `${slug}-${rand(4, 'abcdefghjkmnpqrstuvwxyz23456789')}`.replace(/^-/, '');
+  app.innerHTML = `<header><h1>Publishing</h1></header>${steps(3)}
+    <div class="card"><div class="progress"><i id="bar" style="width:0%"></i></div><p class="hint" id="pmsg">Looking at the drawings…</p></div>`;
+  const drawings = await lookDrawings(d, details).catch(() => ({})); // 28 Dec 2026: what drawings each chapter's exercises use
   // files: chapter text, diagram pictures, an empty question bank
   const files = [];
   d.units.forEach((u, i) => {
@@ -1940,8 +1993,8 @@ async function publish(details, codeIn) {
     if ((u.figures || []).length) files.push({ path: `library/${id}/figs/u${i}.json`, content: JSON.stringify(u.figures) });
   });
   files.push({ path: `library/${id}/questions.json`, content: '{}' });
-  app.innerHTML = `<header><h1>Publishing</h1></header>${steps(3)}
-    <div class="card"><div class="progress"><i id="bar" style="width:0%"></i></div><p class="hint" id="pmsg">Uploading files…</p></div>`;
+  if (Object.keys(drawings).length) files.push({ path: `library/${id}/drawings.json`, content: JSON.stringify(drawings) });
+  $('pmsg').textContent = 'Uploading files…'; $('bar').style.width = '0%';
   // Upload 4 files at a time; each file gets up to 3 tries if the connection hiccups.
   const out = new Array(files.length);
   let next = 0, doneCount = 0;
@@ -2007,10 +2060,11 @@ async function startJob(book, opts = {}) {
     const u0 = us[0] || {}, base = Math.min(8, Math.max(Array.isArray(u0.mix) && u0.mix.length >= 4 ? u0.mix.length : starterItems(book).length, 4));
     // 28 Dec 2026 (Philip): a long chapter gets more questions. About one round (up to 8 questions) per 8 pages, 1 to 4 rounds;
     // the four choices are half, the suggested amount, one and a half times and double it (at most 6 rounds a chapter).
+    // Sent as a question count per chapter; the last round is cut short to match.
     const pagesOf = (u) => Math.max(1, (Number(u.endPage) || 0) - (Number(u.startPage) || 0) + 1);
     const sizeOf = (u) => Math.max(1, Math.min(4, Math.round(pagesOf(u) / 8)));
-    const MULT = [0.5, 1, 1.5, 2], roundsOf = (u, m) => Math.max(1, Math.min(6, Math.round(sizeOf(u) * m)));
-    const totalFor = (m) => us.reduce((a, u) => a + roundsOf(u, m) * base, 0);
+    const MULT = [0.5, 1, 1.5, 2], countOf = (u, m) => Math.max(2, Math.min(6 * base, Math.round(sizeOf(u) * base * m)));
+    const totalFor = (m) => us.reduce((a, u) => a + countOf(u, m), 0);
     let mul = 1, lv = 'balanced', ty = 'all';
     setHash('#library');
     const tl = (attr, v, cur, label, sub) => `<button class="btn ${cur === v ? '' : 'ghost'}" ${attr}="${v}" style="padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1.2"><b>${label}</b>${sub ? `<span style="font-size:12px;font-weight:500;opacity:.8">${sub}</span>` : ''}</button>`;
@@ -2038,13 +2092,13 @@ async function startJob(book, opts = {}) {
       if ($('jqthin')) $('jqthin').onclick = () => { const t = all.filter((u) => cnt[u.id] < avg && !FULL.has(u.id)); sel.clear(); (t.length ? t : all).forEach((u) => sel.add(u.id)); pickCh(); };
       app.querySelectorAll('[data-lv]').forEach((b) => (b.onclick = () => { lv = b.dataset.lv; draw(); }));
       app.querySelectorAll('[data-ty]').forEach((b) => (b.onclick = () => { ty = b.dataset.ty; draw(); }));
-      $('jqgo').onclick = async (e) => { e.target.disabled = true; e.target.textContent = 'Starting…'; try { const { skilled, ...o2 } = opts; await runJob(book, { ...o2, ...(us.length < all.length ? { units: us.map((u) => u.id) } : {}), per: base, rounds: Object.fromEntries(us.map((u) => [u.id, roundsOf(u, mul)])), mix: { level: lv, type: ty } }); resolve(); } catch (err) { reject(err); } };
+      $('jqgo').onclick = async (e) => { e.target.disabled = true; e.target.textContent = 'Starting…'; try { const { skilled, ...o2 } = opts; await runJob(book, { ...o2, ...(us.length < all.length ? { units: us.map((u) => u.id) } : {}), per: base, counts: Object.fromEntries(us.map((u) => [u.id, countOf(u, mul)])), mix: { level: lv, type: ty } }); resolve(); } catch (err) { reject(err); } };
     };
     draw();
   });
 }
-async function runJob(book, { units = null, pending = true, replace = false, per = 0, rounds = null, mix = null } = {}) {
-  const { job } = await adminApi({ action: 'job_start', id: book.id, units: units ? [...units] : null, pending, replace, per, rounds, mix });
+async function runJob(book, { units = null, pending = true, replace = false, per = 0, counts = null, mix = null } = {}) {
+  const { job } = await adminApi({ action: 'job_start', id: book.id, units: units ? [...units] : null, pending, replace, per, counts, mix });
   saveJobs([...myJobs(), { job, id: book.id, title: book.title, t: Date.now() }]);
   renderJob(job);
 }
