@@ -2669,6 +2669,7 @@ function hwRing(right, total, size = 74, dark = true) { const r = size / 2 - 7, 
 // 28 Dec 2026: marking is its own step; if it fails the homework that was read is kept, with a "Mark it again" page
 async function hwMark(item, photos) {
   try { const c = await api('homework', { step: 'check', questions: item.questions, images: photos, key: item.key || '', lang: LANG });
+    (c.items || []).forEach((x, i) => { if (x && x.wrote && item.questions[i]) item.questions[i].student_answer = x.wrote; }); // 28 Dec 2026: what the marker read from the photo wins
     item.check = { at: Date.now(), items: c.items || [], note: c.parent_note || '', practise: c.practise || '', key: !!c.keyUsed }; delete item.checkFail; return true; }
   catch (e) { item.checkFail = e.status === 0 ? HW('You seem to be offline.', '你好像離線了。') : (e.message || HW('Buddy couldn’t finish marking it.', 'Buddy 未能完成批改。')); return false; }
 }
