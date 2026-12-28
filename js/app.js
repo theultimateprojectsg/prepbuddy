@@ -3953,9 +3953,13 @@ function bindHelperResize(panel) {
 // 4 Dec 2026 (Philip): on big and ultra-wide monitors the whole app scales up (as if the browser were zoomed), so
 // pages keep the same proportions as on a laptop instead of becoming a small island in a sea of empty space.
 // CSS viewport units are divided by --z so full-height panels still fit.
+// 28 Dec 2026 (pilot families): a Text size setting (Settings → App). It multiplies the same page zoom, so every screen
+// scales together. Kept per device (a shared laptop and a child's phone can differ).
+const TEXT_SIZES = [[0.9, 'Smaller', '較細'], [1, 'Normal', '正常'], [1.15, 'Larger', '較大'], [1.3, 'Largest', '最大']];
+const textSize = () => { try { const v = Number(localStorage.getItem('pb.textSize')); return TEXT_SIZES.some((t) => t[0] === v) ? v : 1; } catch (e) { return 1; } };
 function applyPageZoom() {
   const w = innerWidth, z = w > 1800 ? Math.min(1.35, 1 + (w - 1800) / 3000) : 1; // gentle: 1920 → 1.04, 2560 → 1.25, cap 1.35 (4 Dec: 1.8 felt giant)
-  const r = Math.round(z * 100) / 100;
+  const r = Math.round(z * textSize() * 100) / 100;
   if (r === (window.__pbz || 1)) return;
   window.__pbz = r; const el = document.documentElement;
   if (r === 1) { el.style.removeProperty('zoom'); el.style.removeProperty('--z'); el.style.removeProperty('--zr'); } else { el.style.zoom = String(r); el.style.setProperty('--z', String(r)); el.style.setProperty('--zr', String(r)); }
@@ -6099,6 +6103,8 @@ function renderSettings(sec) {
         <div class="rm-days" role="group" aria-label="${PLT('Days', '日子')}">${['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map((d, i) => `<button type="button" class="rm-day ${rm.days.includes(i) ? 'on' : ''}" data-rmday="${i}" aria-pressed="${rm.days.includes(i)}">${LANG === 'zh' ? '一二三四五六日'[i] : d}</button>`).join('')}</div>
         <div class="ch-rt"><label class="rm-time">${PLT('Time', '時間')} <input type="time" id="rmTime" value="${rm.time || '17:30'}"></label><button type="button" class="btn ch-rb" id="rmAdd">${PLT('Add to calendar', '加入日曆')}</button></div></div>
       <div class="sgg"><h2 class="ysh"><b>${PLT('App', '應用程式')}</b></h2><div class="sgr">${ic('sound')}<span class="sgt"><b>${PLT('Sounds', '聲音')}</b><span>${PLT('Dings, cheers and a little buzz', '提示音、歡呼聲及輕微震動')}</span></span>${sw('ssound', soundOn(), PLT('Sounds', '聲音'))}</div>
+        <div class="sgr sgr-ts">${ic('textsize')}<span class="sgt"><b>${PLT('Text size', '字體大小')}</b><span>${PLT('Makes everything bigger or smaller on this device', '調整這部裝置上所有內容的大小')}</span></span>
+          <div class="ts-seg" role="radiogroup" aria-label="${PLT('Text size', '字體大小')}">${TEXT_SIZES.map(([v, en, zh], k) => `<button type="button" role="radio" aria-checked="${textSize() === v}" class="${textSize() === v ? 'on' : ''}" data-tsz="${v}"><span style="font-size:${[12, 14.5, 17, 20][k]}px">A</span><small>${PLT(en, zh)}</small></button>`).join('')}</div></div>
         <div class="sgr">${ic('star')}<span class="sgt"><b>${PLT('Stars and rewards', '星星及獎勵')}${locked('stars') ? ' <span class="lock-tag inl">Standard</span>' : ''}</b><span>${starsOn() ? PLT(`${starState().bal} stars</span><span><button type="button" data-stargo class="ch-lk">Open the Star shop ›</button>`, `${starState().bal} 粒星</span><span><button type="button" data-stargo class="ch-lk">打開星星商店 ›</button>`) : PLT('Earn stars for practising, spend them on rewards you choose', '練習賺星星，換取你設定的獎勵')}</span></span>${sw('sstars', starsOn(), 'Stars and rewards')}</div>
 </div>`; })()}
     ${DEV ? `<section class="card stack g10" style="padding:16px;border:1.5px dashed #C9D3EE">
@@ -6260,6 +6266,10 @@ function renderSettings(sec) {
   { const sp = document.getElementById('sshowpass'); if (sp) sp.onclick = () => { try { localStorage.setItem('pb.devpass', showPass() ? '0' : '1'); } catch (e) {} sp.classList.toggle('on', showPass()); sp.setAttribute('aria-checked', String(showPass())); toast(showPass() ? 'Finish-at buttons shown' : 'Finish-at buttons hidden'); }; }
   { const sa = document.getElementById('sshowans'); if (sa) sa.onclick = () => { try { localStorage.setItem('pb.showans', showAns() ? '0' : '1'); } catch (e) {} sa.classList.toggle('on', showAns()); sa.setAttribute('aria-checked', String(showAns())); toast(showAns() ? 'Answers shown on this device' : 'Answers hidden'); }; }
   { const nr = document.getElementById('snorush'); if (nr) nr.onclick = () => { try { localStorage.setItem('pb.norush', rushOff() ? '0' : '1'); } catch (e) {} nr.classList.toggle('on', !rushOff()); nr.setAttribute('aria-checked', String(!rushOff())); toast(rushOff() ? 'Too-fast check off on this device' : 'Too-fast check on'); }; }
+  document.querySelectorAll('[data-tsz]').forEach((b) => (b.onclick = () => { // 28 Dec 2026: Text size
+    try { localStorage.setItem('pb.textSize', b.dataset.tsz); } catch (e) {}
+    document.querySelectorAll('[data-tsz]').forEach((x) => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-checked', String(on)); });
+    window.__pbz = -1; applyPageZoom(); b.scrollIntoView({ block: 'center' }); }));
   if (document.getElementById('ssound')) document.getElementById('ssound').onclick = (e) => { local.soundOn = !soundOn(); saveLocal(); const b = e.currentTarget; b.classList.toggle('on', soundOn()); b.setAttribute('aria-checked', soundOn()); if (soundOn()) sfx('right'); };
   if (document.getElementById('sstars')) document.getElementById('sstars').onclick = () => { if (locked('stars')) return upsell('stars', 'locked'); local.starsOn = !starsOn(); saveLocal(); renderSettings(sec); renderTabs(); };
   window.scrollTo(0, 0);
@@ -8056,10 +8066,15 @@ function renderTabs(active = tabNow) {
   if (!active) { delete document.body.dataset.tab; return; }
   document.body.dataset.tab = active;
   const mk = mistakeCount();
-  nav.innerHTML = `<span class="brand-side">${logoSVG(30)}<span>PrepBuddy</span></span><div class="tabs-in">${TABS.map(([k, label, ic]) => `<button class="${k === active ? 'on' : ''}" data-tabgo="${k}" ${k === active ? 'aria-current="page"' : ''}>${menuIcon(k, k === active)}<span>${label}</span>${k === 'practice' && mk ? `<span class="badge">${mk > 99 ? '99+' : mk}</span>` : k === 'home' && false && local.msLeft ? `<span class="badge">${local.msLeft.n}</span>` : ''}</button>`).join('')}</div>${planId() !== 'pro' ? `<button class="side-up" id="sideUp"><span class="plan-pill ${planId()}">${PL(curPlan().name, curPlan().zh)}</span><b>${PL('Upgrade', '升級')} →</b></button>` : ''}`;
+  // 28 Dec 2026 (pilot families): laptops can make the menu small (icons only); remembered on this device
+  let mini = false; try { mini = localStorage.getItem('pb.sideMini') === '1'; } catch (e) {}
+  document.body.classList.toggle('side-mini', mini);
+  const miniBtn = `<button type="button" id="sideMini" aria-label="${mini ? PT('Show the full menu', '顯示完整選單') : PT('Make the menu smaller', '收細選單')}" title="${mini ? PT('Show the full menu', '顯示完整選單') : PT('Make the menu smaller', '收細選單')}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${mini ? 'M7 6l6 6-6 6M13 6l6 6-6 6' : 'M17 6l-6 6 6 6M11 6l-6 6 6 6'}"/></svg><span>${PT('Smaller menu', '收細選單')}</span></button>`;
+  nav.innerHTML = `<span class="brand-side">${logoSVG(30)}<span>PrepBuddy</span></span><div class="tabs-in">${TABS.map(([k, label, ic]) => `<button class="${k === active ? 'on' : ''}" data-tabgo="${k}" title="${label}" ${k === active ? 'aria-current="page"' : ''}>${menuIcon(k, k === active)}<span>${label}</span>${k === 'practice' && mk ? `<span class="badge">${mk > 99 ? '99+' : mk}</span>` : k === 'home' && false && local.msLeft ? `<span class="badge">${local.msLeft.n}</span>` : ''}</button>`).join('')}</div>${planId() !== 'pro' ? `<button class="side-up" id="sideUp"><span class="plan-pill ${planId()}">${PL(curPlan().name, curPlan().zh)}</span><b>${PL('Upgrade', '升級')} →</b></button>` : ''}${miniBtn}`;
   bindStarChips(nav);
   navToggle(nav);
   { const su = nav.querySelector('#sideUp'); if (su) su.onclick = () => go({ name: 'plans' }); }
+  { const sm = nav.querySelector('#sideMini'); if (sm) sm.onclick = () => { try { localStorage.setItem('pb.sideMini', document.body.classList.contains('side-mini') ? '0' : '1'); } catch (e) {} renderTabs(active); }; }
   nav.querySelectorAll('[data-tabgo]').forEach((b) => (b.onclick = async () => {
     const q = inSession();
     if (q) {
@@ -14728,7 +14743,8 @@ const laterOK = () => !!S && !isExam() && S.mode !== 'lesson' && !S.review && !S
 // Skip for now: live when there's a later question to swap to; greyed out on the last one so the bar stays put
 // 11 Dec 2026 (Philip): no Skip in a lesson: the quick check is the learning, and a wrong guess gets 'another way'
 const laterShow = () => !!S && !isExam() && S.mode !== 'lesson' && !S.review && !S.view && S.phase !== 'revealed';
-const laterBtn = () => laterOK() ? `<button class="btn-skip" id="later" type="button" title="It moves to the end of the set">${LATER_IC}${PT('Skip for now', '稍後再做')}</button>` : laterShow() ? `<button class="btn-skip" id="later" type="button" disabled title="This is the last question">${LATER_IC}${PT('Skip for now', '稍後再做')}</button>` : '';
+// 28 Dec 2026 (pilot families: "Skip for now" wasn't clear): says it comes back later
+const laterBtn = () => laterOK() ? `<button class="btn-skip" id="later" type="button" title="${PT('Skip this question and come back to it at the end of the set', '跳過這題，完成前再做')}">${LATER_IC}${PT('Skip, come back later', '跳過，稍後再做')}</button>` : laterShow() ? `<button class="btn-skip" id="later" type="button" disabled title="${PT('This is the last question', '這是最後一題')}">${LATER_IC}${PT('Skip, come back later', '跳過，稍後再做')}</button>` : '';
 const canLookBack = () => !!S && !isExam() && !S.review && S.i > 0;
 function skipLater() {
   if (!laterOK()) return;
@@ -14740,7 +14756,7 @@ function skipLater() {
   S.answers = remap(S.answers); S.chat = remap(S.chat); S.ink = remap(S.ink); S.chg = remap(S.chg);
   S.qShown = null; S.phase = 'answer';
   renderQuestion();
-  cheerBubble([PT('Skipped for now ⏭', '稍後再做 ⏭'), PT('It’s moved to the end. You’ll see it again before you finish.', '已移到最後，完成前會再出現。')], false, 3500);
+  cheerBubble([PT('Skipped. You’ll come back to it', '已跳過，稍後再做'), PT('This question has moved to the end of the set. You’ll answer it before you finish.', '這題已移到最後，完成前要做返。')], false, 4500);
 }
 function viewBarHTML() {
   if (!S || !S.view) return '';
