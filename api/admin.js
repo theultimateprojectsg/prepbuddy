@@ -541,7 +541,7 @@ async function qDecide(body) {
   if (!safeId(body.id)) throw err(400, 'Bad book id.');
   const bank = await ghJson(`library/${body.id}/questions.json`, {}), removed = new Set(Array.isArray(bank._removed) ? bank._removed : []);
   let a = 0, r = 0, s = 0, more = 0;
-  for (const x of (Array.isArray(body.approve) ? body.approve : []).slice(0, 500)) { const q = (bank[x.u] || []).find((y) => String(y.id) === String(x.id)); if (q && q.pending) { delete q.pending; a++; } else if (q && q.spot) { delete q.spot; s++; } }
+  for (const x of (Array.isArray(body.approve) ? body.approve : []).slice(0, 500)) { const q = (bank[x.u] || []).find((y) => String(y.id) === String(x.id)); if (q && q.pending) { delete q.pending; q.ok = Date.now(); a++; } else if (q && (q.spot || (q.auto && !q.ok))) { delete q.spot; q.ok = Date.now(); s++; } } // 28 Dec 2026: ok = checked by the admin
   for (const x of (Array.isArray(body.remove) ? body.remove : []).slice(0, 500)) { const l = bank[x.u] || [], i = l.findIndex((y) => String(y.id) === String(x.id));
     if (i >= 0) { const [q] = l.splice(i, 1); removed.add(String(x.id)); r++;
       // 28 Dec 2026: Buddy approved one you didn't like, so every other question it approved in that chapter in the same
