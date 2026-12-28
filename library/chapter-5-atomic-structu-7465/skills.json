@@ -1,0 +1,43 @@
+{
+ "u0": {
+  "skills": [
+   {
+    "id": "hoti1",
+    "name": "Elements, atoms and symbols",
+    "detail": "Explain that an atom is the smallest particle of an element that keeps its chemical properties, and write or recognise the standard one- or two-letter symbols of common elements.",
+    "level": 1
+   },
+   {
+    "id": "hoti2",
+    "name": "Subatomic particles",
+    "detail": "Name the three subatomic particles, state each one's charge and relative mass, and explain why a neutral atom has equal numbers of protons and electrons.",
+    "level": 2
+   },
+   {
+    "id": "hoti3",
+    "name": "Atomic and mass numbers",
+    "detail": "Find the number of protons, neutrons and electrons from an atom's atomic number and mass number, and write its full atomic symbol.",
+    "level": 3
+   },
+   {
+    "id": "hoti4",
+    "name": "Isotopes and relative atomic mass",
+    "detail": "Explain what isotopes are, and calculate the relative atomic mass of an element from the relative abundances of its isotopes (weighted average).",
+    "level": 3
+   },
+   {
+    "id": "hoti5",
+    "name": "Electronic arrangement",
+    "detail": "Work out the electron shell arrangement of the first 20 elements using the maximum electrons per shell, and draw simple electron diagrams.",
+    "level": 3
+   },
+   {
+    "id": "hoti6",
+    "name": "Atomic models and history",
+    "detail": "Describe how Dalton, Thomson, Rutherford, Bohr and Chadwick changed the model of the atom, and link each discovery to the evidence behind it.",
+    "level": 2
+   }
+  ],
+  "at": 1798429749681
+ }
+}
