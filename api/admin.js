@@ -228,7 +228,7 @@ async function jobChapter(job, book, unit, have, rounds = 1, mix = null, skills 
   const add = (u) => { if (u) for (const k of USE_KEYS) use[k] += u[k] || 0; };
   try {
     let text = await ghFile(`library/${book.id}/${unit.id}.txt`).catch(() => '');
-    text = text.slice(0, 80000);
+    text = text.slice(0, 160000); // 29 Dec 2026: long chapters (40+ pages) were cut off at about 30 pages
     if (text.length < 300) return save({ state: 'done', kept: [], wrote: 0, why: { 'no chapter text': 1 }, use });
     const G = require('./generate').run, V = require('./verify').run;
     // 20 Dec 2026: full skills are left out; a chapter with nothing left to write ends here
@@ -326,7 +326,7 @@ async function jobLesson(job, book, unit) {
   const save = (st) => pilot.writeFile(jobPath(job, unit.id), { id: unit.id, title: unit.title, t: Date.now(), ...st }, `Job ${job}: ${unit.id} ${st.state}`).catch(() => {});
   const use = newUse();
   try {
-    const text = (await ghFile(`library/${book.id}/${unit.id}.txt`).catch(() => '')).slice(0, 80000);
+    const text = (await ghFile(`library/${book.id}/${unit.id}.txt`).catch(() => '')).slice(0, 160000);
     if (text.length < 300) return save({ state: 'failed', errs: ['no chapter text'], use });
     await save({ state: 'writing', n: 1 });
     const L = require('../lib/fns/learn').run;
@@ -456,8 +456,11 @@ const SKILL_SYSTEM = 'You plan what a learner must be able to do after studying 
 // is "not needed" is never suggested again; suggestions too close to an existing skill are dropped.
 const words = (t) => new Set(String(t || '').toLowerCase().match(/[a-z]{4,}/g) || []);
 const closeTo = (a, b) => { const A = words(a), B = words(b); if (!A.size || !B.size) return false; let n = 0; for (const w of A) if (B.has(w)) n++; return n / Math.min(A.size, B.size) >= 0.6; };
+// 29 Dec 2026 (Philip: "what if a chapter has more than 10 skills?"): how many skills a chapter gets grows with its length,
+// about one per 3 printed pages (a page is about 2,500 characters of text): at least 4, at most 20.
+const skillRange = (text) => { const pages = String(text || '').length / 2500, hi = Math.max(8, Math.min(20, Math.round(pages / 3))); return { lo: Math.min(4, hi), hi, pages: Math.round(pages) }; };
 async function coverCheck(C, book, unit, text, skills, use, dismissed = []) {
-  if (skills.length >= 10) return []; // a chapter with 10 skills is covered finely enough
+  if (skills.length >= skillRange(text).hi) return []; // as many skills as a chapter this long needs
   const u = newUse();
   try {
     const out = await C.callTool({ system: SKILL_SYSTEM, sectionBlock: C.sectionBlock(unit.title, text), toolName: 'save_coverage', maxTokens: 1800, usage: u, step: 'check', force: true,
@@ -474,7 +477,7 @@ async function jobSkill(job, book, unit, coverOnly) {
   const save = (st) => pilot.writeFile(jobPath(job, unit.id), { id: unit.id, title: unit.title, t: Date.now(), ...st }, `Job ${job}: ${unit.id} ${st.state}`).catch(() => {});
   const use = newUse();
   try {
-    const text = (await ghFile(`library/${book.id}/${unit.id}.txt`).catch(() => '')).slice(0, 80000);
+    const text = (await ghFile(`library/${book.id}/${unit.id}.txt`).catch(() => '')).slice(0, 160000);
     if (text.length < 300) return save({ state: 'failed', errs: ['no chapter text'], use });
     await save({ state: 'writing', n: 1 });
     const C = require('../lib/claude'), CC = require('../lib/copycheck'), adult = C.isAdult(book.level || '');
@@ -483,15 +486,15 @@ async function jobSkill(job, book, unit, coverOnly) {
     for (let t = 0; t < 2 && !out; t++) {
       const u = newUse();
       try {
-        out = await C.callTool({ system: SKILL_SYSTEM, sectionBlock: C.sectionBlock(unit.title, text), toolName: 'save_skills', maxTokens: 2500, usage: u, step: 'check', force: true,
-          instruction: `List the skills ${adult ? 'an adult learner' : `a ${book.level || 'school'} student`} must have after this chapter: 4-8 skills that together cover EVERYTHING the chapter teaches, in the order it teaches them.\n` +
+        out = await C.callTool({ system: SKILL_SYSTEM, sectionBlock: C.sectionBlock(unit.title, text), toolName: 'save_skills', maxTokens: 4000, usage: u, step: 'check', force: true,
+          instruction: `List the skills ${adult ? 'an adult learner' : `a ${book.level || 'school'} student`} must have after this chapter: ${skillRange(text).lo}-${skillRange(text).hi} skills (the chapter is about ${skillRange(text).pages} pages) that together cover EVERYTHING the chapter teaches, in the order it teaches them. One skill = one idea a test question could check; a longer chapter needs more skills, not broader ones.\n` +
             '- Each skill is something the learner can DO and a question could test (not just a topic name).\n- Keep unrelated ideas apart and don\'t split one idea into several skills.\n' +
             '- Leave out the book\'s introductions, contents pages, publisher information and exercises themselves.\n' +
             (CC.ownWords(book.id) ? `- ${CC.RULE}\n` : '') + `- Write in ${book.lang && book.lang !== 'en' ? 'the chapter\'s language' : 'English'}.` });
       } catch (e) { e1 = String(e.message).slice(0, 200); } finally { for (const k of USE_KEYS) use[k] += u[k] || 0; }
     }
     const tag = Math.random().toString(36).slice(2, 6);
-    const skills = ((out && out.skills) || []).filter((x) => x && x.name && x.detail).slice(0, 10)
+    const skills = ((out && out.skills) || []).filter((x) => x && x.name && x.detail).slice(0, skillRange(text).hi)
       .map((x, i) => ({ id: `${tag}${i + 1}`, name: String(x.name).slice(0, 60), detail: String(x.detail).slice(0, 240), level: [1, 2, 3, 4].includes(x.level) ? x.level : 2 }));
     if (skills.length < 2) return save({ state: 'failed', errs: [e1 || 'no skills came back'], use });
     const suggest = await coverCheck(C, book, unit, text, skills, use);
@@ -536,7 +539,7 @@ async function jobTag(job, book, unit, skills, qs) {
     if (!qs.length) return save({ state: 'done', tags, n: 0, use });
     await save({ state: 'writing', n: qs.length });
     const C = require('../lib/claude');
-    const text = (await ghFile(`library/${book.id}/${unit.id}.txt`).catch(() => '')).slice(0, 80000);
+    const text = (await ghFile(`library/${book.id}/${unit.id}.txt`).catch(() => '')).slice(0, 160000);
     const skl = skills.map((k, i) => `${i + 1}. ${k.name}: ${k.detail}`).join('\n');
     const full = (q) => [String(q.stem || '').replace(/\s+/g, ' ').slice(0, 400), ...(q.options || []).map((o, k) => `${'ABCD'[k]}. ${String(o).slice(0, 60)}`), ...(q.parts || []).map((p) => String(p.prompt || '').slice(0, 140))].join(' | ');
     for (let a = 0; a < qs.length; a += 50) {
@@ -622,7 +625,7 @@ async function qRewrite(body) {
   const unit = (book.units || []).find((u) => u.id === String(body.u)); if (!unit) throw err(404, 'No such chapter.');
   const bank = await ghJson(`library/${book.id}/questions.json`, {}), list = bank[unit.id] || [], q = list.find((y) => String(y.id) === String(body.qid));
   if (!q) throw err(404, 'That question is not in the book any more.');
-  const text = (await ghFile(`library/${book.id}/${unit.id}.txt`).catch(() => '')).slice(0, 80000);
+  const text = (await ghFile(`library/${book.id}/${unit.id}.txt`).catch(() => '')).slice(0, 160000);
   const sk = approvedSkills(await ghJson(SK_FILE(book.id), {}), unit.id), skill = sk && sk.find((k) => k.id === q.skill);
   const sy = await ghJson(STYLE_FILE(book.id), {}).catch(() => ({})), style = approvedStyle(sy), layouts = approvedLayouts(sy);
   const reasons = (Array.isArray(body.reasons) ? body.reasons : []).map(String).slice(0, 8), note = String(body.note || '').slice(0, 500);
@@ -739,7 +742,7 @@ async function jobVariants(job, book, unit, ids) {
   const save = (st) => pilot.writeFile(jobPath(job, unit.id), { id: unit.id, title: unit.title, t: Date.now(), ...st }, `Job ${job}: ${unit.id} ${st.state}`).catch(() => {});
   const use = newUse(), made = {}, errs = [], t0 = Date.now();
   try {
-    const text = (await ghFile(`library/${book.id}/${unit.id}.txt`).catch(() => '')).slice(0, 80000), sy = await ghJson(STYLE_FILE(book.id), {}).catch(() => ({}));
+    const text = (await ghFile(`library/${book.id}/${unit.id}.txt`).catch(() => '')).slice(0, 160000), sy = await ghJson(STYLE_FILE(book.id), {}).catch(() => ({}));
     const bank = await ghJson(`library/${book.id}/questions.json`, {}), qs = (bank[unit.id] || []).filter((q) => ids.includes(String(q.id)));
     await save({ state: 'writing', n: qs.length });
     const queue = qs.slice();
@@ -891,7 +894,7 @@ module.exports = async (req, res) => {
       const book = (await ghJson(CATALOG, [])).find((x) => x.id === body.id); if (!book) throw err(404, 'That book is not in the library.');
       const unit = (book.units || []).find((u) => u.id === String(body.u)); if (!unit) throw err(404, 'No such chapter.');
       const q = ((await ghJson(`library/${book.id}/questions.json`, {}))[unit.id] || []).find((y) => String(y.id) === String(body.qid)); if (!q) throw err(404, 'That question is not in the book any more.');
-      const use = newUse(), r = await makeVariants(book, unit, (await ghFile(`library/${book.id}/${unit.id}.txt`).catch(() => '')).slice(0, 80000), q, use, await ghJson(STYLE_FILE(book.id), {}).catch(() => ({})));
+      const use = newUse(), r = await makeVariants(book, unit, (await ghFile(`library/${book.id}/${unit.id}.txt`).catch(() => '')).slice(0, 160000), q, use, await ghJson(STYLE_FILE(book.id), {}).catch(() => ({})));
       out = r.error ? { failed: true, problems: [r.error] } : r.vary === false ? { vary: false } : r.variants.length ? { variant: r.variants[0], n: r.variants.length } : { failed: true, problems: ['none of the new versions passed the check'] };
     }
     else if (body.action === 'q_rewrite') out = await qRewrite(body);
