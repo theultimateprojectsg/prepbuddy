@@ -2563,7 +2563,7 @@ function bindCoach() {
    (hints, a similar example, checking their answers), never just handing over answers to copy.
    Recent homework is kept on this device: the questions and chat in local, the photos in IndexedDB. */
 const HW = (en, zh) => (LANG === 'zh' ? zh : en);
-const hwState = { photos: [], busy: false, error: null };
+const hwState = { photos: [], busy: false, error: null, mode: 'help' };
 function shrinkPhoto(file, max = 1600) {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file), img = new Image();
@@ -2585,8 +2585,18 @@ function hwRowHTML(x, attr = 'data-open') {
   return `<button class="hw5-bk" ${attr}="${esc(x.id)}"><span class="hw5-h"><span class="rc-subj" style="background:${x.subject ? subjectColour(x.subject, x.title || '') : '#26337A'}">${esc(sn)}</span><i class="tc8-bar hw5-bar"><b style="width:${pct}%;background:${ragColour(pct)}"></b></i><b class="hw5-pc">${d}/${n}</b></span>
     <span class="hw5-r"><span class="hw5-t"><b data-raw>${esc(x.title || HW('Homework', '功課'))}</b><span class="hw5-chips"><span class="tc9-chip">📅 ${new Date(x.t).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' })}</span>${d >= n && n ? `<span class="tc9-chip">${mi('check')} ${HW('Done', '完成')}</span>` : `<span class="tc9-chip">${mi('paper')} ${n} ${HW(n === 1 ? 'question' : 'questions', '題')}</span>`}</span></span><span class="sm12-go">${d >= n && n ? HW('Open', '打開') : HW('Go →', '開始 →')}</span></span></button>`;
 }
+// 28 Dec 2026 (Philip): two choices on the card: help with a question you're stuck on, or check finished homework
+const HW_TICK = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 12.5l2.8 2.8L16 9.5"/></svg>';
+const HW_HELP = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8 1c0 1.7-2.4 2.2-2.4 3.7"/><circle cx="12" cy="17.2" r=".6" fill="currentColor"/></svg>';
+function hwModeTiles() {
+  const m = hwState.mode === 'check' ? 'check' : 'help';
+  const tile = (k, ic, t, d) => `<button type="button" class="hw6-m ${m === k ? 'on' : ''}" data-hwmode="${k}" aria-pressed="${m === k}"><span class="hw6-mi">${ic}</span><span><b>${t}</b><span>${d}</span></span></button>`;
+  return `<div class="hw6-ms" role="group" aria-label="${HW('What do you need?', '你需要甚麼？')}">${tile('help', HW_HELP, HW('Stuck? Snap it', '不會做？拍下來'), HW('Buddy helps with a question you can’t do, step by step.', 'Buddy 一步步教你做不會的題目。'))}${tile('check', HW_TICK, HW('Check finished homework', '檢查做好的功課'), HW('Snap every page. Buddy marks each answer and shows what to fix.', '拍下每一頁。Buddy 會逐題批改，指出要改正的地方。'))}</div>`;
+}
+document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-hwmode]'); if (!b) return;
+  hwState.mode = b.dataset.hwmode; document.querySelectorAll('[data-hwmode]').forEach((x) => { const on = x.dataset.hwmode === hwState.mode; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); }); });
 function hwSnapHTML(camAttr, pickAttr, extra = '') {
-  return `<div class="hw5-snap"><div class="hw5-sh">${buddySVG('happy', 42)}<span><b>${HW('Stuck? Snap it!', '不會做？拍下來！')}</b><span class="hw5-d">${HW('Snap a question you’re stuck on. Buddy helps you work it out step by step and checks your answer.', '拍下不會做的題目。Buddy 會一步步幫你想，再檢查你的答案。')}</span></span></div>${extra}
+  return `<div class="hw5-snap">${hwModeTiles()}${extra}
     <div class="hw5-btns"><label class="hw5-go">${mi('camera', 20)} ${HW('Take a photo', '拍照')}<input type="file" accept="image/*" capture="environment" ${camAttr} hidden></label><label class="hw5-up">${mi('image', 20)} ${HW('Upload', '上載')}<input type="file" accept="image/*" multiple ${pickAttr} hidden></label></div></div>`;
 }
 async function renderHomework(id) {
@@ -2600,8 +2610,8 @@ async function renderHomework(id) {
   ${backTop({name:'home'}, 'Today')}
   <main class="pad stack g18 hwpage" data-view="homework" data-raw style="flex:1">
     ${pageBanner({ ic: 'a:homework', eb: HW('Snap · solve · check', '拍照 · 解題 · 檢查'), t: HW('Homework help', '功課輔導'), sub: HW('Buddy helps you work it out step by step.', 'Buddy 一步一步幫你想通。') })}
-    ${ph.length ? `<section class="hw5-snap"><div class="hw-thumbs">${ph.map((p, i) => `<div class="hw-th"><img src="${p}" alt="${HW(`Photo ${i + 1}`, `相片 ${i + 1}`)}"><button class="hw-del" data-del="${i}" aria-label="${HW('Remove photo', '刪除相片')}">✕</button></div>`).join('')}</div>
-      <button class="hw5-go hw5-read" id="hwRead" ${hwState.busy ? 'disabled' : ''}>${hwState.busy ? HW('Reading your homework…', '正在讀取你的功課…') : HW(`Read my homework (${ph.length} page${ph.length > 1 ? 's' : ''}) →`, `讀取我的功課（${ph.length} 頁）→`)}</button>
+    ${ph.length ? `<section class="hw5-snap">${hwState.busy ? '' : hwModeTiles()}<div class="hw-thumbs">${ph.map((p, i) => `<div class="hw-th"><img src="${p}" alt="${HW(`Photo ${i + 1}`, `相片 ${i + 1}`)}"><button class="hw-del" data-del="${i}" aria-label="${HW('Remove photo', '刪除相片')}">✕</button></div>`).join('')}</div>
+      <button class="hw5-go hw5-read" id="hwRead" ${hwState.busy ? 'disabled' : ''}>${hwState.busy ? (hwState.marking ? HW('Marking every answer…', '正在逐題批改…') : HW('Reading your homework…', '正在讀取你的功課…')) : hwState.mode === 'check' ? HW(`Check my homework (${ph.length} page${ph.length > 1 ? 's' : ''}) →`, `檢查我的功課（${ph.length} 頁）→`) : HW(`Read my homework (${ph.length} page${ph.length > 1 ? 's' : ''}) →`, `讀取我的功課（${ph.length} 頁）→`)}</button>
       ${hwState.busy ? `<div class="spinner" aria-hidden="true" style="align-self:center"></div>` : `<div class="hw5-btns">${ph.length < 6 ? `<label class="hw5-up">${mi('camera', 20)} ${HW('Add a page', '再加一頁')}<input type="file" accept="image/*" capture="environment" id="hwCam" hidden></label><label class="hw5-up">${mi('image', 20)} ${HW('Upload', '上載')}<input type="file" accept="image/*" multiple id="hwPick" hidden></label>` : ''}</div>`}
       ${hwState.error ? `<p class="hw-err" role="alert">${esc(hwState.error)}</p>` : ''}</section>`
     : `<section>${hwSnapHTML('id="hwCam"', 'id="hwPick"', `<span class="hw5-chips hw5-tips"><span class="tc9-chip">${HW('Good light', '光線充足')}</span><span class="tc9-chip">${HW('Up to 6 pages', '最多 6 頁')}</span></span>`)}${hwState.error ? `<p class="hw-err" role="alert">${esc(hwState.error)}</p>` : ''}</section>`}
@@ -2617,13 +2627,17 @@ async function renderHomework(id) {
   };
   { const c = document.getElementById('hwCam'), k = document.getElementById('hwPick'); if (c) c.onchange = (e) => add(e.target.files); if (k) k.onchange = (e) => add(e.target.files); }
   $app.querySelectorAll('[data-del]').forEach((b) => (b.onclick = () => { hwState.photos.splice(+b.dataset.del, 1); renderHomework(); }));
-  $app.querySelectorAll('[data-open]').forEach((b) => (b.onclick = () => go({ name: 'homework', id: b.dataset.open })));
+  $app.querySelectorAll('[data-open]').forEach((b) => (b.onclick = () => { const x = (local.hw || []).find((y) => y.id === b.dataset.open); if (x && x.check) { x.chat = false; saveLocal(); } go({ name: 'homework', id: b.dataset.open }); }));
   const rd = document.getElementById('hwRead');
   const readNow = async () => {
     hwState.busy = true; hwState.error = null; renderHomework();
     try {
       const r = await api('homework', { step: 'read', images: hwState.photos, lang: LANG });
       const item = { id: uid(), t: Date.now(), title: r.title, subject: r.subject, level: r.level, questions: r.questions, note: r.note, msgs: [] };
+      if (hwState.mode === 'check') { // 28 Dec 2026: Check finished homework: mark every answer straight after reading it
+        hwState.marking = true; renderHomework();
+        try { const c = await api('homework', { step: 'check', questions: r.questions, images: hwState.photos, lang: LANG }); item.check = { at: Date.now(), items: c.items || [], note: c.parent_note || '', practise: c.practise || '' }; }
+        finally { hwState.marking = false; } }
       await store.set(`hwimg:${item.id}`, hwState.photos.slice());
       local.hw = [...(local.hw || []), item].slice(-10); saveLocal();
       // keep photos only for the last 10
@@ -2645,8 +2659,48 @@ async function hwFromToday(files) {
   hwState.autoRead = hwState.photos.length > 0; go({ name: 'homework' });
 }
 
+// 28 Dec 2026 (Philip): Check finished homework, the child's view. Every question marked: what's wrong gets the child's
+// answer and a hint (never the answer, so they fix it themselves), with Try again / Hint / Ask Buddy opening the usual chat.
+const HW_OK = '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const HW_NO = '<svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg>';
+function hwScore(hw) { const it = (hw.check && hw.check.items) || [], mk = it.filter((x) => x.status !== 'unsure'); return { right: mk.filter((x) => x.status === 'right').length, total: mk.length, fix: it.filter((x) => x.status === 'wrong' || x.status === 'blank').length }; }
+const hwLab = (q, i) => { const m = String((q && q.label) || '').match(/^\s*[(（]?[0-9A-Za-z一二三四五六七八九十甲乙丙丁①-⑳]+[)）]?(?:\s*\([a-z]{1,3}\))?/); return (m ? m[0].trim() : '').replace(/[.．、。]+$/, '') || String(i + 1); };
+function hwRing(right, total, size = 74, dark = true) { const r = size / 2 - 7, c = 2 * Math.PI * r, p = total ? right / total : 0;
+  return `<svg class="hw6-ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${dark ? 'rgba(255,255,255,.2)' : '#EEF1F6'}" stroke-width="8"/><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${ragColour(Math.round(100 * p))}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${(c * p).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 ${size / 2} ${size / 2})"/><text x="${size / 2}" y="${size / 2 + 6}" text-anchor="middle" font-size="${size > 60 ? 17 : 13}" font-weight="700" fill="${dark ? '#fff' : '#1E2A5A'}">${right}/${total}</text></svg>`; }
+async function renderHwCheck(hw) {
+  const it = hw.check.items || [], qs = hw.questions || [], sc = hwScore(hw);
+  const short = (t, n = 160) => { t = String(t || '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; };
+  const sn = hw.subject ? subj(hw.subject).replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths') : '';
+  const fixRows = qs.map((q, i) => [q, i, it[i] || { status: 'unsure' }]).filter(([, , x]) => x.status === 'wrong' || x.status === 'blank');
+  const unsure = qs.map((q, i) => [q, i, it[i] || { status: 'unsure' }]).filter(([, , x]) => x.status === 'unsure');
+  const rights = qs.map((q, i) => [q, i, it[i]]).filter(([, , x]) => x && x.status === 'right');
+  const row = ([q, i, x]) => `<div class="hw6-r"><span class="hw6-tk no">${HW_NO}</span><div class="hw6-q"><b>${HW(`Question ${esc(hwLab(q, i))}`, `第 ${esc(hwLab(q, i))} 題`)}</b><p data-raw>${esc(short(q.text, 220))}</p>
+    ${x.status === 'blank' ? `<span class="hw6-said">${HW('Not answered yet', '未作答')}</span>` : `<span class="hw6-said">${HW('You wrote', '你寫了')}: <b data-raw>${esc(short(q.student_answer, 120))}</b></span>`}
+    <p class="hw6-hint" id="hwh${i}" hidden data-raw>${esc(x.hint || HW('Read the question again slowly and check each step.', '慢慢再讀一次題目，逐步檢查。'))}</p>
+    <div class="hw6-btns"><button type="button" data-hwtry="${i}">${x.status === 'blank' ? HW('Answer it', '作答') : HW('Try again', '再試一次')}</button><button type="button" data-hwhint="${i}">${HW('Hint', '提示')}</button><button type="button" data-hwask="${i}">${buddySVG('happy', 18)} ${HW('Ask Buddy', '問 Buddy')}</button></div></div></div>`;
+  $app.innerHTML = `
+  <div class="topbar"><button class="backbtn" id="back">${ICON.back}<span>${HW('Homework', '功課')}</span></button></div>
+  <main class="pad stack g14 hw6" data-view="homework" style="flex:1">
+    <section class="hw6-hero">${hwRing(sc.right, sc.total)}<div><small>${sn ? esc(sn) + ' · ' : ''}${HW('Checked', '已檢查')}</small><b>${HW(`${sc.right} of ${sc.total} right`, `${sc.total} 題答對 ${sc.right} 題`)}</b><span data-raw>${esc(hw.title || '')}</span></div></section>
+    <p class="hw6-say">${sc.fix ? HW(`Fix the ${sc.fix} marked below before you hand it in. Each one has a hint; the answer stays hidden so you can work it out.`, `交功課前，改正下面 ${sc.fix} 題。每題都有提示；答案會保留，讓你自己想出來。`) : sc.total ? HW('Everything Buddy could check is right. Well done!', 'Buddy 檢查到的全部答對，做得好！') : HW('Buddy couldn’t check these answers. Open a question to go through it with Buddy.', 'Buddy 未能檢查這些答案。打開題目，和 Buddy 一起做。')}</p>
+    ${fixRows.length ? `<section class="hw6-list">${fixRows.map(row).join('')}</section>` : ''}
+    ${rights.length ? `<section class="hw6-list"><div class="hw6-r"><span class="hw6-tk ok">${HW_OK}</span><div class="hw6-q"><b>${HW('Right', '答對')}</b><p>${rights.map(([q, i]) => HW(`Q${esc(hwLab(q, i))}`, `第 ${esc(hwLab(q, i))} 題`)).join(', ')}</p></div></div></section>` : ''}
+    ${unsure.length ? `<section class="hw6-list"><div class="hw6-r"><span class="hw6-tk un">?</span><div class="hw6-q"><b>${HW('Buddy couldn’t check', 'Buddy 未能檢查')}</b><p>${unsure.map(([q, i]) => HW(`Q${esc(hwLab(q, i))}`, `第 ${esc(hwLab(q, i))} 題`)).join(', ')}. ${HW('The answer couldn’t be read, or there isn’t one right answer.', '答案看不清楚，或者沒有唯一答案。')}</p></div></div></section>` : ''}
+    <button class="btn ghost" id="hwChat">${buddySVG('happy', 22)} ${HW('Go through any question with Buddy', '和 Buddy 逐題做')}</button>
+  </main>`;
+  renderMath($app);
+  document.getElementById('back').onclick = () => go({ name: 'homework' });
+  const open = (i, ask) => { hw.chat = true; hw.cur = i; if (ask) hw.askQ = i; saveLocal(); renderHomeworkChat(hw); };
+  $app.querySelectorAll('[data-hwtry]').forEach((b) => (b.onclick = () => open(+b.dataset.hwtry, false)));
+  $app.querySelectorAll('[data-hwask]').forEach((b) => (b.onclick = () => open(+b.dataset.hwask, true)));
+  $app.querySelectorAll('[data-hwhint]').forEach((b) => (b.onclick = () => { const h = document.getElementById('hwh' + b.dataset.hwhint); if (h) h.hidden = !h.hidden; }));
+  document.getElementById('hwChat').onclick = () => { hw.chat = true; saveLocal(); renderHomeworkChat(hw); };
+  window.scrollTo(0, 0);
+}
+
 const hwChat = { busy: false, error: null };
 async function renderHomeworkChat(hw) {
+  if (hw.check && !hw.chat) return renderHwCheck(hw);
   // 7 Dec 2026: warmer homework screen: question tabs, the current question pinned in a card with a step + hints tracker,
   // Buddy as a character (face changes), worked examples in their own box, big action buttons
   const photos = await store.get(`hwimg:${hw.id}`, []);
@@ -2688,7 +2742,7 @@ async function renderHomeworkChat(hw) {
     </main>`;
     renderMath($app);
     const log = document.getElementById('hwlog'); if (log && log.lastElementChild) log.lastElementChild.scrollIntoView({ block: 'nearest' });
-    document.getElementById('back').onclick = () => go({ name: 'homework' });
+    document.getElementById('back').onclick = () => { if (hw.check) { hw.chat = false; saveLocal(); return renderHwCheck(hw); } go({ name: 'homework' }); }; // 28 Dec 2026: back to the marks
     $app.querySelectorAll('[data-help]').forEach((b) => (b.onclick = () => { const i = +b.dataset.help; hw.cur = i; saveLocal();
       if (!hw.msgs.some((m) => m.q === i)) ask(HW(`Help me with question ${qName(hw.questions[i], i)}.`, `請幫我做第 ${qName(hw.questions[i], i)} 題。`)); else draw(); }));
     $app.querySelectorAll('[data-say]').forEach((b) => (b.onclick = () => ask(b.dataset.say)));
@@ -2716,6 +2770,7 @@ async function renderHomeworkChat(hw) {
     hw.msgs = hw.msgs.slice(-80); hwChat.busy = false; saveLocal(); draw();
   };
   draw();
+  if (hw.askQ !== undefined) { const i = hw.askQ; delete hw.askQ; const b = $app.querySelector(`[data-help="${i}"]`); if (b) b.click(); } // 28 Dec 2026: Ask Buddy from the marks
 }
 function zoomPhoto(src) {
   if (!src) return;
@@ -13022,6 +13077,7 @@ async function renderParent(v) {
   const subj_ = (x) => subjectName(x, LANG);
   if (locked('parent')) return go({ name: 'progress' });
   if (v && v.mk) return renderParentMk(v.mk);
+  if (v && v.hw) return renderParentHw(v.hw);
   if (v && v.subj) return renderParentSubj(v.subj);
   const books = await getBooks();
   const r = await currentReport();
@@ -13246,8 +13302,12 @@ async function renderParent(v) {
       const row = (cls, lab, x) => `<div class="pdp-bn ${cls}"><small>${lab}</small><b data-raw>${esc(x.t)}</b><span data-raw>${esc(x.d)}</span></div>`;
       const rows = [...WELL.slice(0, 2).map((x) => row('u', PD('Went well', '做得好'), x)), WORK ? row('w', PD('Working on', '正在加強'), WORK) : '', NEXT ? row('n', PD('Next', '下一步'), NEXT) : ''].filter(Boolean);
       return rows.length ? PM('hw', PD("Buddy's notes", '小助手筆記'), `<div class="pm-card pdp-list">${rows.join('')}</div><p class="pdp-bnf">${PD(`Topics and progress only. Never ${esc(name)}'s answers, mistakes or chats.`, `只顯示課題和進度，絕不顯示${esc(name)}的答案、錯題或對話。`)}</p>`) : ''; })();
+    // 28 Dec 2026 (Philip): homework the child checked with Buddy, primary only (secondary answers stay private to the student)
+    const hwChkC = (() => { if (SEC) return ''; const L = (local.hw || []).filter((x) => x.check && x.t >= Date.now() - 14 * DAY).slice(-4).reverse(); if (!L.length) return '';
+      return PM('hw', PD('Homework checked', '已檢查的功課'), `<div class="pm-card pdp-list">${L.map((x) => { const sc = hwScore(x);
+        return `<button class="pdh-r" data-pdhw="${esc(x.id)}">${hwRing(sc.right, sc.total, 44, false)}<span><b data-raw>${esc(x.title || PD('Homework', '功課'))}</b><small>${new Date(x.t).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })} · ${sc.fix ? PD(`${sc.fix} to fix`, `${sc.fix} 題要改`) : PD('all right', '全對')}</small></span><i aria-hidden="true">›</i></button>`; }).join('')}</div>`); })();
     const trustC = SEC ? `<p class="pdp-trust">🔒 <b>${PD(`${esc(name)} can see exactly what you see here.`, `${esc(name)}可以看到你在這裏看到的一切。`)}</b> ${PD('Their questions, answers and chats with Buddy stay private to them.', '題目、答案和與 Buddy 的對話只有孩子自己看到。')}</p>` : '';
-    priBody = SEC ? `<div class="pdp">${top}${bnC}${workC}${subjC}${attC}${testC}${timeC}${btns}${trustC}${moreC}</div>` : `<div class="pdp">${top}${workC}${attC}${subjC}${timeC}${praiseC}${helpC}${testC}${btns}${moreC}</div>`;
+    priBody = SEC ? `<div class="pdp">${top}${bnC}${workC}${subjC}${attC}${testC}${timeC}${btns}${trustC}${moreC}</div>` : `<div class="pdp">${top}${workC}${hwChkC}${attC}${subjC}${timeC}${praiseC}${helpC}${testC}${btns}${moreC}</div>`;
     setTimeout(() => { fillCanDo(praise.map((x) => x[2]).filter(Boolean));
       if (wkC && !HT && navigator.onLine && !renderParent.tipBusy) { renderParent.tipBusy = true; (async () => { try {
         const ids = Object.entries(local.mistakes || {}).filter(([id]) => qUnit(id).join(':') === `${wkC.b.id}:${wkC.c.unit.id}`).sort((x, z) => z[1].t - x[1].t).slice(0, 4), qs = await getQs(wkC.b.id, wkC.c.unit.id);
@@ -13275,6 +13335,7 @@ async function renderParent(v) {
   $app.querySelectorAll('.pdp [data-pdbook]').forEach((b) => (b.onclick = () => go({ name: 'parent', subj: b.dataset.pdbook })));
   $app.querySelectorAll('[data-pdbook]:not(.pdp [data-pdbook])').forEach((b) => (b.onclick = () => go({ name: 'book', bookId: b.dataset.pdbook })));
   $app.querySelectorAll('[data-pdmk]').forEach((b) => (b.onclick = () => go({ name: 'parent', mk: b.dataset.pdmk })));
+  $app.querySelectorAll('[data-pdhw]').forEach((b) => (b.onclick = () => go({ name: 'parent', hw: b.dataset.pdhw })));
   { const b = document.getElementById('pdOwn'); if (b) b.onclick = () => { const d = $app.querySelector('.pdp-more'), l = $app.querySelector('.pd-link'); if (d) d.open = true; if (l) l.scrollIntoView({ behavior: 'smooth', block: 'start' }); const g = document.getElementById('plGet'); if (g && !g.disabled) g.click(); }; }
   devPCwire();
   { const getL = async (fresh, b) => { if (b) b.disabled = true;
@@ -13318,6 +13379,28 @@ async function renderParentSubj(bookId) {
 
 // 19 Dec 2026 (Philip): a parent taps "mistakes to fix" (or a weak chapter) and sees the real questions: what their
 // child answered, the right answer, and whether it's been put right since. Read only; nothing here changes progress.
+// 28 Dec 2026 (Philip): Check finished homework, the parent's view (behind the PIN, primary only): the child's answer next to
+// the right one, what went wrong, and how to go through it together
+async function renderParentHw(id) {
+  const PD = (en, zh) => (LANG === 'zh' ? zh : en), hw = (local.hw || []).find((x) => x.id === id);
+  if (!hw || !hw.check) return go({ name: 'parent' });
+  const name = (local.name || '').trim() || PD('Your child', '孩子'), it = hw.check.items || [], qs = hw.questions || [], sc = hwScore(hw);
+  const short = (t, n = 200) => { t = String(t || '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; };
+  const bad = qs.map((q, i) => [q, i, it[i] || {}]).filter(([, , x]) => x.status === 'wrong' || x.status === 'blank');
+  const ok = qs.map((q, i) => [q, i, it[i] || {}]).filter(([, , x]) => x.status === 'right'), un = qs.map((q, i) => [q, i, it[i] || {}]).filter(([, , x]) => !x.status || x.status === 'unsure');
+  const L = (q, i) => PD(`Q${esc(hwLab(q, i))}`, `第 ${esc(hwLab(q, i))} 題`);
+  $app.innerHTML = `${backTop({ name: 'parent' }, 'Parent')}
+  <main class="pad stack g14 parentpage pd2" data-view="parent-hw" data-raw style="flex:1"><div class="pdp">
+    <section class="hw6-hero">${hwRing(sc.right, sc.total)}<div><small>${PD('For parents', '家長專用')} · ${new Date(hw.check.at || hw.t).toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric', month: 'short' })}</small><b>${PD(`${esc(name)}: ${sc.right} of ${sc.total} right`, `${esc(name)}：${sc.total} 題答對 ${sc.right} 題`)}</b><span data-raw>${esc(hw.title || '')}</span></div></section>
+    ${bad.length ? `<section class="hw6-list">${bad.map(([q, i, x]) => `<div class="hw6-r"><span class="hw6-tk no">${HW_NO}</span><div class="hw6-q"><b>${L(q, i)}</b><p data-raw>${esc(short(q.text, 260))}</p>
+      <span class="hw6-pair"><span class="a1">${x.status === 'blank' ? PD('Not answered', '未作答') : `${esc(name)}: <b data-raw>${esc(short(q.student_answer, 120))}</b>`}</span>${x.answer ? `<span class="a2">${PD('Answer', '答案')}: <b data-raw>${esc(short(x.answer, 120))}</b></span>` : ''}</span>
+      ${x.why ? `<p class="hw6-why" data-raw>${esc(x.why)}</p>` : ''}</div></div>`).join('')}</section>` : ''}
+    ${ok.length ? `<section class="hw6-list"><div class="hw6-r"><span class="hw6-tk ok">${HW_OK}</span><div class="hw6-q"><b>${PD('Right', '答對')}</b><p>${ok.map(([q, i]) => L(q, i)).join(', ')}</p></div></div></section>` : ''}
+    ${un.length ? `<section class="hw6-list"><div class="hw6-r"><span class="hw6-tk un">?</span><div class="hw6-q"><b>${PD('Not checked', '未能檢查')}</b><p>${un.map(([q, i]) => L(q, i)).join(', ')}. ${PD('Buddy couldn’t read the answer, or there isn’t one right answer.', 'Buddy 看不清答案，或者沒有唯一答案。')}</p></div></div></section>` : ''}
+    ${hw.check.note ? `<section class="pm-card pdp-help"><p><b>${PD('Going through it together', '一起檢查')}</b></p><small data-raw>${esc(hw.check.note)} ${bad.length ? PD(`${esc(name)} sees a hint for each one, not the answer, so let them find the mistake first.`, `${esc(name)}只會看到提示，看不到答案，讓孩子先自己找出錯處。`) : ''}</small></section>` : ''}
+  </div></main>`;
+  renderMath($app); window.scrollTo(0, 0);
+}
 async function renderParentMk(key) {
   const PD = (en, zh) => (LANG === 'zh' ? zh : en), books = await getBooks(), wk = Date.now() - 7 * DAY, t0 = dayStart();
   const dayW = (t) => { const d = Math.round((t0 - dayStart(t)) / DAY); return d <= 0 ? PD('today', '今天') : d === 1 ? PD('yesterday', '昨天') : new Date(t).toLocaleDateString(LOCALE(), { weekday: 'long' }); };
