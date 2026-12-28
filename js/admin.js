@@ -253,7 +253,11 @@ async function renderDrawings(b) {
   const dr = await fetch(`library/${b.id}/drawings.json?t=${Date.now()}`, { cache: 'no-store' }).then((x) => (x.ok ? x.json() : {})).catch(() => ({}));
   const fg = await fetch(`library/${b.id}/figures.json?t=${Date.now()}`, { cache: 'no-store' }).then((x) => (x.ok ? x.json() : {})).catch(() => ({})); // 28 Dec 2026: the figures cut from the book
   const pc = (x) => `${Math.max(1, Math.round(100 * (Number(x) || 0)))}%`;
-  const figRow = (u) => { const L = fg[u.id] || []; return L.length ? `<p class="hint" style="margin:10px 0 6px"><b>Figures Buddy can show (${L.length})</b></p><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">${L.map((f) => `<figure style="margin:0"><img src="library/${esc(b.id)}/figs/${esc(f.file)}" alt="" loading="lazy" style="width:100%;aspect-ratio:1;object-fit:contain;background:#fff;border:1px solid #DCE2EE;border-radius:8px"><figcaption class="hint" style="font-size:11px;line-height:1.3;margin-top:2px">${esc(f.what)}</figcaption></figure>`).join('')}</div>` : ''; };
+  const figRow = (u) => { const L = (fg[u.id] || []).filter((f) => f.table), P = (fg[u.id] || []).filter((f) => !f.table);
+    const tbl = (md) => { const rows = String(md).split('\n').filter((l) => /^\s*\|/.test(l) && !/^\s*\|[\s\-:|]+\|\s*$/.test(l)).map((l) => l.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim()));
+      return `<div style="overflow-x:auto"><table style="border-collapse:collapse;font-size:12.5px;margin:4px 0 10px">${rows.map((r, k) => `<tr>${r.map((c) => `<${k ? 'td' : 'th'} style="border:1px solid #DCE2EE;padding:4px 6px;text-align:left;vertical-align:top">${esc(c)}</${k ? 'td' : 'th'}>`).join('')}</tr>`).join('')}</table></div>`; };
+    return (L.length ? `<p class="hint" style="margin:10px 0 6px"><b>Tables Buddy rewrote from the book (${L.length})</b></p>${L.map((f) => `<p style="margin:0 0 2px;font-size:13px"><b>${esc(f.what)}</b></p>${tbl(f.table)}`).join('')}` : '') +
+      (P.length ? `<p class="hint" style="margin:10px 0 4px"><b>Pictures in the book (not shown in questions)</b></p>${P.map((f) => `<p style="margin:0 0 4px;font-size:13px">⬜ ${esc(f.what)} <span class="hint">· p.${f.page}</span></p>`).join('')}` : ''); };
   const rows = (b.units || []).map((u, i) => { const e = dr[u.id] || (fg[u.id] ? { uses: [], cant: [] } : null); if (!e) return '';
     return `<div class="card"><h2 style="font-size:16px">${i + 1}. ${esc(u.title)}</h2>
       ${(e.uses || []).length ? `<p class="hint" style="margin:6px 0 4px"><b>Buddy uses</b></p>${e.uses.map((x) => `<p style="margin:0 0 6px">✅ <b>${esc(DRAW_NAME[x.kind] || x.kind)}</b> · about ${pc(x.share)} of questions<br><span class="hint">${esc(x.what)}</span></p>`).join('')}` : ''}
@@ -261,7 +265,7 @@ async function renderDrawings(b) {
   const cant = {}; Object.values(dr).forEach((e) => (e.cant || []).forEach((x) => { const k = x.what.toLowerCase(); cant[k] = cant[k] || { what: x.what, n: 0 }; cant[k].n++; }));
   const top = Object.values(cant).sort((a, c) => c.n - a.n).slice(0, 6);
   shell('library', `<header class="adm-hd"><button class="adm-back" id="dback" aria-label="Back">‹</button><h1>Drawings</h1></header>
-    <div class="card"><h2>${esc(b.title)}</h2><p class="hint" style="margin:4px 0 0">${rows ? 'What Buddy saw on each chapter’s pages when the book was added: the kinds of drawing its questions use (new questions use the same kinds, in about the same share), and the figures cut from the book that questions can show.' : 'No notes yet. Buddy looks at the drawings when a book is added (from 28 Dec 2026); books added before then have none.'}</p>
+    <div class="card"><h2>${esc(b.title)}</h2><p class="hint" style="margin:4px 0 0">${rows ? 'What Buddy saw on each chapter’s pages when the book was added: the kinds of drawing its questions use (new questions use the same kinds, in about the same share), and the tables Buddy rewrote cleanly from the book for questions to use.' : 'No notes yet. Buddy looks at the drawings when a book is added (from 28 Dec 2026); books added before then have none.'}</p>
     ${top.length ? `<p class="hint" style="margin:10px 0 4px"><b>Worth building next</b></p>${top.map((x) => `<p style="margin:0 0 4px">⬜ ${esc(x.what)}${x.n > 1 ? ` <span class="hint">· ${x.n} chapters</span>` : ''}</p>`).join('')}` : ''}</div>${rows}`);
   $('dback').onclick = () => renderBook(b);
 }
@@ -1977,9 +1981,10 @@ async function findFigures(d, details) {
       if ($('pmsg')) $('pmsg').textContent = `Finding the figures: chapter ${i + 1} of ${d.units.length}, pages ${batch[0]}–${batch[batch.length - 1]}…`;
       try { const imgs = []; for (const n of batch) imgs.push(await render(n, 1000, 0.6));
         const r = await adminApi({ action: 'fig_find', title: u.title, subject: details.subject, level: details.level, images: imgs });
-        for (const f of r.figures || []) { const n = batch[f.page - 1]; if (!n) continue; const c = await render(n, 1800);
-          const name = `u${i}-${list.length + 1}.jpg`; files.push({ name, b64: cut(c, f.box) }); c.width = c.height = 0;
-          list.push({ file: name, page: n, what: f.what, kind: f.kind, exercise: !!f.exercise }); }
+        // 28 Dec 2026 (Philip): no pictures cut from the page; tables, timelines and charts are kept as clean tables Buddy
+        // rewrote from the printed page, and other figures are only listed (what they show)
+        for (const f of r.figures || []) { const n = batch[f.page - 1]; if (!n) continue;
+          list.push({ page: n, what: f.what, kind: f.kind, exercise: !!f.exercise, ...(f.table ? { table: f.table } : {}) }); }
       } catch (e) { console.warn('figures', u.title, e); }
     }
     if (list.length) index[`u${i}`] = list;
@@ -2032,7 +2037,8 @@ async function publish(details, codeIn) {
   });
   files.push({ path: `library/${id}/questions.json`, content: '{}' });
   if (Object.keys(drawings).length) files.push({ path: `library/${id}/drawings.json`, content: JSON.stringify(drawings) });
-  if (figs.files.length) { figs.files.forEach((f) => files.push({ path: `library/${id}/figs/${f.name}`, b64: f.b64 })); files.push({ path: `library/${id}/figures.json`, content: JSON.stringify(figs.index) }); }
+  figs.files.forEach((f) => files.push({ path: `library/${id}/figs/${f.name}`, b64: f.b64 }));
+  if (Object.keys(figs.index).length) files.push({ path: `library/${id}/figures.json`, content: JSON.stringify(figs.index) });
   $('pmsg').textContent = 'Uploading files…'; $('bar').style.width = '0%';
   // Upload 4 files at a time; each file gets up to 3 tries if the connection hiccups.
   const out = new Array(files.length);

@@ -213,13 +213,17 @@ async function jobChapter(job, book, unit, have, rounds = 1, mix = null, skills 
     if (want > 0) { let left = want; sets = sets.map((x) => { const k = Math.max(0, Math.min(x.length, left)); left -= k; return x.slice(0, k); }).filter((x) => x.length); } // 28 Dec 2026: the last round cut to the count asked for
     // 28 Dec 2026: the chapter's own figures. Roughly one question in three uses one (more when the book's exercises are
     // built on figures); each piece of 3 questions is shown two of them, taking turns so the figures are spread around.
-    const FG = (Array.isArray(figs) ? figs : []).filter((f) => f && f.file).slice(0, 24), figData = {};
+    // 28 Dec 2026 (Philip: "you can't just copy and paste the jpeg"): pictures cut from the page are no longer shown. A
+    // table, timeline or chart is used as a clean table Buddy rewrote from the printed page; other pictures wait for Buddy's
+    // own drawings.
+    const TB = (Array.isArray(figs) ? figs : []).filter((f) => f && f.table).slice(0, 12);
+    const FG = [], figData = {};
     const figImg = async (f) => { if (!(f.file in figData)) figData[f.file] = await ghBin(`library/${book.id}/figs/${f.file}`).then((b) => `data:image/jpeg;base64,${b}`).catch(() => null); return figData[f.file]; };
     let figTurn = 0;
     if (FG.length) { const share = FG.some((f) => f.exercise) ? 0.45 : 0.34; let k = 0;
       sets = sets.map((its) => its.map((it) => (['graph', 'drawchoice', 'sketch'].includes(it.type) || it.diagram ? it : ((k++ % Math.round(1 / share)) === 0 ? { ...it, figure: true } : it)))); }
     const CC = require('../lib/copycheck'), own = CC.ownWords(book.id), bk = own ? CC.bookRuns(text) : null; // 18 Dec 2026: no copying from our own books
-    const base = { ownWords: own, style, layouts, drawings: drawings && Array.isArray(drawings.uses) && drawings.uses.length ? drawings.uses : undefined, title: unit.title, text, kind: book.kind, bookLevel: book.level || '', lang: book.lang || 'en', avoid: have.map(gist).slice(-200), taken };
+    const base = { bookTables: TB.length ? TB.map((f) => ({ what: f.what, table: f.table })) : undefined, ownWords: own, style, layouts, drawings: drawings && Array.isArray(drawings.uses) && drawings.uses.length ? drawings.uses : undefined, title: unit.title, text, kind: book.kind, bookLevel: book.level || '', lang: book.lang || 'en', avoid: have.map(gist).slice(-200), taken };
     // a reply with no usable questions counts as a failure (so it is retried), and says why
     const T = {}, tal = (k) => (T[k] || (T[k] = { asked: 0, kept: 0, rep: 0, skip: 0 })), skOf = (x) => (x && x.skill ? String(x.skill.id || x.skill) : '*');
     sets.forEach((its) => its.forEach((it) => tal(skOf(it)).asked++));
@@ -711,12 +715,12 @@ async function figFind(body) {
   const imgs = (Array.isArray(body.images) ? body.images : []).filter((x) => typeof x === 'string' && x.length < 1500000).slice(0, 6);
   if (!imgs.length) return { figures: [] };
   const out = await C.callTool({
-    system: `These are pictures of consecutive pages from one chapter ("${String(body.title || '').slice(0, 120)}") of a ${String(body.level || '').slice(0, 40)} ${String(body.subject || '').slice(0, 60)} textbook. Find every figure a question could use: diagrams (labelled or with letters), photos, photomicrographs and electron micrographs, graphs, charts, tables of data, apparatus, maps. Skip decoration (icons, page banners, cartoons that carry no information, logos, QR codes) and plain text boxes. Give each figure's box tightly around the whole figure with all its labels and letters, but without its caption line or the text around it. One entry per separate figure; parts (a) and (b) shown side by side as one figure stay one entry.`,
+    system: `These are pictures of consecutive pages from one chapter ("${String(body.title || '').slice(0, 120)}") of a ${String(body.level || '').slice(0, 40)} ${String(body.subject || '').slice(0, 60)} textbook. Find every figure a question could use: diagrams (labelled or with letters), photos, photomicrographs and electron micrographs, graphs, charts, tables of data, apparatus, maps. Skip decoration (icons, page banners, cartoons that carry no information, logos, QR codes) and plain text boxes. For a table, timeline or chart made of words and numbers, also rewrite its printed content as a clean Markdown table in "table", ignoring anything a student wrote or highlighted on the page. Give each figure's box tightly around the whole figure with all its labels and letters, but without its caption line or the text around it. One entry per separate figure; parts (a) and (b) shown side by side as one figure stay one entry.`,
     sectionBlock: 'Chapter pages (pictures attached in order).', instruction: 'List the figures.', toolName: 'save_figures', maxTokens: 4000, usage, step: 'write',
     images: imgs.map((d, i) => ({ data: d.replace(/^data:image\/\w+;base64,/, ''), label: `Page picture ${i + 1}:` })), force: true });
   const n01 = (x) => Math.max(0, Math.min(1, Number(x) || 0));
   const figures = (Array.isArray(out.figures) ? out.figures : []).filter((f) => f && Array.isArray(f.box) && f.box.length === 4 && Number(f.page) >= 1 && Number(f.page) <= imgs.length).map((f) => {
-    const [l, t, r, b] = f.box.map(n01); return { page: Math.round(f.page), box: [Math.min(l, r), Math.min(t, b), Math.max(l, r), Math.max(t, b)], what: String(f.what || '').slice(0, 120), kind: String(f.kind || 'other').slice(0, 20), exercise: !!f.exercise }; })
+    const [l, t, r, b] = f.box.map(n01); return { page: Math.round(f.page), box: [Math.min(l, r), Math.min(t, b), Math.max(l, r), Math.max(t, b)], what: String(f.what || '').slice(0, 120), kind: String(f.kind || 'other').slice(0, 20), exercise: !!f.exercise, table: /\|.*\|/.test(String(f.table || '')) ? String(f.table).slice(0, 4000) : '' }; })
     .filter((f) => (f.box[2] - f.box[0]) > 0.08 && (f.box[3] - f.box[1]) > 0.05).slice(0, 12);
   return { figures, usage };
 }
