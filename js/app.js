@@ -260,7 +260,7 @@ function leaveHead(zh, kindOverride) { try { if (!S || !S.qs || !S.book) return 
 // 23 Dec 2026 (Philip): the leave pop-up looks like the Start pop-up: subject strip, Buddy card with the chapter,
 // the questions as ✓ ✗ circles once some are answered, and what keeping going is worth.
 function leaveInfo(zh) { try { if (!S || !S.qs || !S.book) return null; const b = S.book, uid = qUnit(S.qs[0].id)[1], u = (b.units || []).find((x) => x.id === uid);
-    const kind = S.check ? (zh ? '快速檢查' : 'Quick check') : ['mistakes', 'retry', 'drill'].includes(S.mode) ? (zh ? '改正錯題' : 'Fixing mistakes') : S.mode === 'spaced' ? (zh ? '溫習' : 'Review') : S.mode === 'test' ? (zh ? '章節測驗' : 'Chapter test') : (zh ? '練習' : 'Practice');
+    const kind = S.mode === 'lesson' ? (zh ? '課堂' : 'Lesson') : S.check ? (zh ? '快速檢查' : 'Quick check') : ['mistakes', 'retry', 'drill'].includes(S.mode) ? (zh ? '改正錯題' : 'Fixing mistakes') : S.mode === 'spaced' ? (zh ? '溫習' : 'Review') : S.mode === 'test' ? (zh ? '章節測驗' : 'Chapter test') : (zh ? '練習' : 'Practice');
     const tone = S.check ? 'chk' : ['mistakes', 'retry', 'drill'].includes(S.mode) ? 'fix' : S.mode === 'spaced' ? 'rev' : S.mode === 'test' ? 'test' : 'prac';
     const sn = subj(b.subject || '').replace(/\s+Language$/i, '').replace(/^Mathematics$/i, 'Maths');
     return { kind, tone, sn, art: subjectArt(b.subject, 40), chap: u ? shortTitle(u.title, true) : b.title, pill: sn ? `<span class="rc-subj" style="background:${coverColour(b)}">${esc(sn)}</span>` : '' }; } catch (e) { return null; } }
@@ -7677,14 +7677,14 @@ function homeOffer(prio, show) {
     if (!list.length || homePopVisit === v) return;
     const busy = () => document.querySelector('.cdlg-wrap, [aria-modal="true"], dialog[open], .skc-wrap');
     for (let i = 0; i < 40 && busy(); i++) await new Promise((r) => setTimeout(r, 700));
-    if (busy() || !view || view.name !== 'home' || homeVisit !== v || homePopVisit === v) return;
+    if (busy() || inSession() || !view || view.name !== 'home' || homeVisit !== v || homePopVisit === v) return; // 28 Dec 2026: not over a set or lesson started from Today (e.g. Carry on)
     homePopVisit = v; list.sort((a, b) => a.prio - b.prio)[0].show();
   }, 1200);
 }
 async function progressPop(pops) {
   const busy = () => document.querySelector('.cdlg-wrap, [aria-modal="true"], dialog[open], .skc-wrap');
   for (let i = 0; i < 60 && busy(); i++) await new Promise((r) => setTimeout(r, 1000));
-  if (busy() || !view || view.name !== 'home') return;
+  if (busy() || inSession() || !view || view.name !== 'home') return;
   const big = true, w = document.createElement('div'); // every gain gets confetti, however small
   w.className = 'cdlg-wrap pp-pop'; sfx('win');
   const conf = big ? `<div class="confetti" aria-hidden="true">${Array.from({ length: 22 }, (_, i) => `<i style="left:${(i * 41) % 100}%;animation-delay:${(i % 8) * 0.08}s;background:${['#FFC531', '#4CC38A', '#5B8DEF', '#FF7A59'][i % 4]}"></i>`).join('')}</div>` : '';
@@ -14821,7 +14821,7 @@ function header() {
     ${canLookBack() ? `<button class="backbtn qprev" id="qprev" type="button" aria-label="${PT('Look at the last question', '看上一題')}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>` : S && !isExam() && !S.review ? `<button class="backbtn qprev" id="qprev" type="button" disabled aria-label="${PT('Look at the last question', '看上一題')}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>` : ''}
     ${bar}
     <span class="count">${S.deadline && !S.review ? '<span class="timer" id="timer"></span><button class="btn-sm quiet addtime" id="addtime" title="Add 5 minutes">+5 min</button>' : `<span id="count">${(LP ? LP.cur : S.i) + 1} / ${n}</span>`}</span>
-    ${S.walk || S.review || S.mode === 'lesson' ? '' : `<button class="backbtn qpause" id="qpause" type="button" aria-label="${PT('Pause', '暫停')}"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="6.5" y="5" width="3.6" height="14" rx="1.3" fill="currentColor"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.3" fill="currentColor"/></svg></button>`}
+    ${S.walk || S.review ? '' : `<button class="backbtn qpause" id="qpause" type="button" aria-label="${PT('Pause', '暫停')}"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="6.5" y="5" width="3.6" height="14" rx="1.3" fill="currentColor"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.3" fill="currentColor"/></svg></button>`}
     <button class="backbtn qexit" id="quit" data-kind="${exam ? 'exam' : 'practice'}" aria-label="${PT('Stop and leave', '停止並離開')}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>${PT('Exit', '離開')}</span></button>
   </div>`;
 }
@@ -16893,12 +16893,15 @@ window.addEventListener('scroll', () => kwClose(), { passive: true });
 const pauseKey = () => `prepbuddy.paused:${(typeof KID !== 'undefined' && KID && KID.id) || 'x'}`;
 const PZ_DAYS = 7;
 function pausedSaved() { try { const r = JSON.parse(localStorage.getItem(pauseKey()) || 'null', (k, v) => (v && v.__set ? new Set(v.__set) : v && v.__map ? new Map(v.__map) : v)); if (!r || !r.S || Date.now() - r.at > PZ_DAYS * DAY) return null; return r; } catch (e) { return null; } }
+// 28 Dec 2026 (Philip): lessons can be paused too; they count steps, not questions (retries don't count)
+const lessonAt = (S0) => { const f = S0.qs.map((q, k) => [q, k]).filter(([q]) => !q.retry), n = Math.max(f.length, (S0.target || 0) - S0.qs.filter((q) => q.retry).length);
+  return { n, at: Math.min(n, Math.max(1, S0.qs.slice(0, (S0.i || 0) + 1).filter((q) => !q.retry).length)) }; };
 function pausedCard() {
   const r = pausedSaved(); if (!r || (S && inSession())) return ''; // 23 Dec 2026: right after Finish later the old set is still on screen while Today is built, so check S too
-  const C = (en, zh) => (LANG === 'zh' ? zh : en), n = r.S.target || r.S.qs.length, at = Math.min(n, (r.S.i || 0) + 1);
+  const C = (en, zh) => (LANG === 'zh' ? zh : en), LS = r.S.mode === 'lesson' ? lessonAt(r.S) : null, n = LS ? LS.n : r.S.target || r.S.qs.length, at = LS ? LS.at : Math.min(n, (r.S.i || 0) + 1);
   const left = r.left ? Math.ceil(r.left / 60000) : 0;
   return `<div class="td-pz"><span class="pz-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><rect x="6.5" y="5" width="3.6" height="14" rx="1.3" fill="#26337A"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.3" fill="#26337A"/></svg></span>
-    <span class="pz-t"><small>${C('Paused', '已暫停')}</small><b data-raw>${esc(r.S.title || C('Your set', '你的練習'))}</b><span>${C(`Question ${at} of ${n}`, `第 ${at} 題（共 ${n} 題）`)}${left ? C(` · ${left} min left on the timer`, ` · 計時尚餘 ${left} 分鐘`) : ''}</span></span>
+    <span class="pz-t"><small>${LS ? C('Paused lesson', '已暫停的課堂') : C('Paused', '已暫停')}</small><b data-raw>${esc(LS && r.S.unit ? shortTitle(r.S.unit.title) : r.S.title || C('Your set', '你的練習'))}</b><span>${LS ? C(`Step ${at} of ${n}`, `第 ${at} 步（共 ${n} 步）`) : C(`Question ${at} of ${n}`, `第 ${at} 題（共 ${n} 題）`)}${left ? C(` · ${left} min left on the timer`, ` · 計時尚餘 ${left} 分鐘`) : ''}</span></span>
     <span class="pz-b"><button class="pz-go" id="pzGo">${C('Carry on', '繼續')}</button><button class="pz-x" id="pzDrop" aria-label="${C('Drop this set', '放棄這一組')}">✕</button></span></div>`;
 }
 function pauseSet() {
@@ -16909,7 +16912,8 @@ function pauseSet() {
   const box = document.createElement('div'); box.className = 'cdlg-wrap stw-wrap'; // the app's usual pop-up (22 Dec 2026)
   // 23 Dec 2026 (Philip: "looks so plain"): built like the Start and Leave pop-ups: subject strip, Buddy's card with the chapter,
   // where the set stands, and what's left when they come back
-  const LI = leaveInfo(LANG === 'zh'), SS = setStand(LANG === 'zh'), mins = SS ? Math.max(1, Math.round(SS.left * 0.75)) : 0;
+  const isL = S.mode === 'lesson', LA = isL ? lessonAt(S) : null;
+  const LI = leaveInfo(LANG === 'zh'), SS = isL ? { done: 0, left: Math.max(0, LA.n - LA.at + 1), html: '' } : setStand(LANG === 'zh'), mins = SS ? Math.max(1, Math.round(SS.left * (isL ? 1 : 0.75))) : 0;
   const PZI = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><rect x="6.5" y="5" width="3.6" height="14" rx="1.3" fill="currentColor"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.3" fill="currentColor"/></svg>';
   box.innerHTML = `<div class="cdlg upnext un3 un-${(LI && LI.tone) || 'prac'} cfm4 pz3" role="dialog" aria-modal="true" aria-labelledby="pzT">
     <div class="un3-strip un4-strip"><span class="un4-l">${(LI && LI.pill) || ''}</span><span class="un4-r"><span class="un3-st pz3-chip">${PZI} ${C('Paused', '已暫停')}</span></span></div>
@@ -16917,8 +16921,8 @@ function pauseSet() {
       <div class="un3-top"><div class="un3-tt"><span class="un3-tb" aria-hidden="true">${buddySVG('happy', 42)}</span><div><small class="un3-kind">${esc((LI && LI.kind) || C('Practice', '練習'))}</small><b data-raw>${esc((LI && LI.chap) || S.title || '')}</b></div></div><span class="un3-line cfm4-say"><b id="pzT">${C('Take a break!', '休息一下！')}</b><span>${timed ? C(`The timer has stopped with ${Math.ceil(left0 / 60000)} min left.`, `計時已停，尚餘 ${Math.ceil(left0 / 60000)} 分鐘。`) : C('Your place is saved.', '進度已儲存。')}</span></span></div>
       ${SS && SS.done ? SS.html : ''}
       ${SS && SS.left ? `<div class="un3-sk ln3-sec cfm4-keep"><small>${C('When you come back', '回來後')}</small>
-        <div class="cfm4-r">${actionTile('target', 40)}<div><b>${C(`${SS.left} question${SS.left === 1 ? '' : 's'} to go`, `仲有 ${SS.left} 題`)}</b><span>${timed ? C(`${Math.ceil(left0 / 60000)} min left on the timer`, `計時尚餘 ${Math.ceil(left0 / 60000)} 分鐘`) : C(`About ${mins} minute${mins === 1 ? '' : 's'}`, `大約 ${mins} 分鐘`)}</span></div></div>
-        ${starsOn() ? `<div class="cfm4-r">${actionTile('stars', 40)}<div><b>${C('Finish to earn 1 star', '完成可得 1 粒星')}</b><span>${C('Stars go to your rewards', '星星可以換獎勵')}</span></div></div>` : ''}</div>` : ''}
+        <div class="cfm4-r">${actionTile('target', 40)}<div><b>${isL ? C(`${SS.left} step${SS.left === 1 ? '' : 's'} to go`, `仲有 ${SS.left} 步`) : C(`${SS.left} question${SS.left === 1 ? '' : 's'} to go`, `仲有 ${SS.left} 題`)}</b><span>${timed ? C(`${Math.ceil(left0 / 60000)} min left on the timer`, `計時尚餘 ${Math.ceil(left0 / 60000)} 分鐘`) : C(`About ${mins} minute${mins === 1 ? '' : 's'}`, `大約 ${mins} 分鐘`)}</span></div></div>
+        ${starsOn() && !isL ? `<div class="cfm4-r">${actionTile('stars', 40)}<div><b>${C('Finish to earn 1 star', '完成可得 1 粒星')}</b><span>${C('Stars go to your rewards', '星星可以換獎勵')}</span></div></div>` : ''}</div>` : ''}
     </div><div class="un3-foot cfm2-btns"><button class="btn" data-go>${C('Carry on', '繼續')}</button><button class="btn ghost cfm4-leave" data-later>${C('Finish later', '稍後再做')}</button>
       <small class="pz2-n">${C(`Finish later keeps your place for ${PZ_DAYS} days on Today.`, `「稍後再做」會在「今日」保留進度 ${PZ_DAYS} 日。`)}</small></div></div>`;
   document.body.appendChild(box);
