@@ -2005,40 +2005,46 @@ async function startJob(book, opts = {}) {
   return new Promise((resolve, reject) => {
     let us = all.filter((u) => sel.has(u.id));
     const u0 = us[0] || {}, base = Math.min(8, Math.max(Array.isArray(u0.mix) && u0.mix.length >= 4 ? u0.mix.length : starterItems(book).length, 4));
-    let per = base, lv = 'balanced', ty = 'all';
+    // 28 Dec 2026 (Philip): a long chapter gets more questions. About one round (up to 8 questions) per 8 pages, 1 to 4 rounds;
+    // the four choices are half, the suggested amount, one and a half times and double it (at most 6 rounds a chapter).
+    const pagesOf = (u) => Math.max(1, (Number(u.endPage) || 0) - (Number(u.startPage) || 0) + 1);
+    const sizeOf = (u) => Math.max(1, Math.min(4, Math.round(pagesOf(u) / 8)));
+    const MULT = [0.5, 1, 1.5, 2], roundsOf = (u, m) => Math.max(1, Math.min(6, Math.round(sizeOf(u) * m)));
+    const totalFor = (m) => us.reduce((a, u) => a + roundsOf(u, m) * base, 0);
+    let mul = 1, lv = 'balanced', ty = 'all';
     setHash('#library');
     const tl = (attr, v, cur, label, sub) => `<button class="btn ${cur === v ? '' : 'ghost'}" ${attr}="${v}" style="padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1.2"><b>${label}</b>${sub ? `<span style="font-size:12px;font-weight:500;opacity:.8">${sub}</span>` : ''}</button>`;
     const draw = () => {
-      const est = Math.max(0.01, 0.004 * per * us.length);
+      const est = Math.max(0.01, 0.004 * totalFor(mul));
       shell('library', `<header class="adm-hd"><button class="adm-back" id="jqback" aria-label="Back">‹</button><h1>${opts.replace ? 'Replace all questions' : 'Write questions'}</h1></header>
       <div class="card"><h2>${esc(book.title)}</h2>
         ${opts.replace || all.length < 2 ? '' : `<p class="hint" style="margin:0 0 8px">Which chapters? <span style="opacity:.8">(questions each has now)</span></p>
         <div class="jq-chs">${all.map((u, i) => `<button class="${sel.has(u.id) ? 'on' : ''} ${FULL.has(u.id) ? 'full' : cnt[u.id] < avg * 0.6 ? 'thin' : ''}" data-chq="${esc(u.id)}"><span>${sel.has(u.id) ? '✓ ' : ''}${i + 1}. ${esc(u.title)}</span><em>${cnt[u.id]}${FULL.has(u.id) ? ' · full' : ''}</em></button>`).join('')}</div>
         ${FULL.size ? `<p class="hint" style="margin:0 0 8px">“Full” chapters already have a different question for every way of testing their skills; Buddy skips them. Delete some of their questions to free them up.</p>` : ''}
         <div style="display:flex;gap:8px;margin:8px 0 14px"><button class="btn ghost small" id="jqall">All</button><button class="btn ghost small" id="jqthin">Thinnest only</button></div>`}
-        <p class="hint" style="margin:0 0 10px">${us.length} chapter${us.length === 1 ? '' : 's'}${opts.replace ? ' · the current questions are replaced' : ''}. How many questions per chapter?</p>
-        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">${[1, 2, 3, 4].map((k) => `<button class="btn ${per === base * k ? '' : 'ghost'}" data-per="${base * k}" style="padding:14px 0;font-size:18px">${base * k}</button>`).join('')}</div>
+        <p class="hint" style="margin:0 0 10px">${us.length} chapter${us.length === 1 ? '' : 's'}${opts.replace ? ' · the current questions are replaced' : ''}. How many questions? <span style="opacity:.8">(longer chapters get more)</span></p>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">${MULT.map((m, k) => `<button class="btn ${mul === m ? '' : 'ghost'}" data-mul="${m}" style="padding:10px 0;display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1.2"><b style="font-size:18px">${totalFor(m)}</b><span style="font-size:11px;opacity:.85">${['Fewer', 'Suggested', 'More', 'Most'][k]}</span></button>`).join('')}</div>
         <p class="hint" style="margin:14px 0 8px">What kind of questions?</p>
         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">${tl('data-lv', 'easier', lv, 'Easier', 'mostly recall')}${tl('data-lv', 'balanced', lv, 'Balanced', 'the usual mix')}${tl('data-lv', 'harder', lv, 'Harder', 'apply &amp; analyse')}</div>
         <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px">${tl('data-ty', 'all', ty, 'All types')}${tl('data-ty', 'mcq', ty, 'Multiple choice only')}</div>
         ${opts.skilled ? `<p class="hint" style="margin:10px 0 0;color:#1F4FB0">🎯 ${opts.skilled === us.length ? 'Aimed' : `${opts.skilled} of ${us.length} chapters aimed`} at the skills and difficulties with the fewest questions.</p>` : ''}
-        <p class="hint" style="margin:10px 0">About ${per * us.length} questions in all · about 2–4 minutes · about US$${est.toFixed(2)}. Some don’t pass the check, so a few fewer usually arrive. They go to “To review” for you to approve.</p>
+        <p class="hint" style="margin:10px 0">About ${totalFor(mul)} questions in all · about 2–4 minutes · about US$${est.toFixed(2)}. Some don’t pass the check, so a few fewer usually arrive. They go to “To review” for you to approve.</p>
         <button class="btn" id="jqgo" style="width:100%;padding:14px 0">Start writing</button></div>`);
       $('jqback').onclick = () => { reject(Object.assign(new Error('cancelled'), { cancelled: true })); renderBook(book); };
-      app.querySelectorAll('[data-per]').forEach((b) => (b.onclick = () => { per = Number(b.dataset.per); draw(); }));
+      app.querySelectorAll('[data-mul]').forEach((b) => (b.onclick = () => { mul = Number(b.dataset.mul); draw(); }));
       const pickCh = () => { us = all.filter((u) => sel.has(u.id)); draw(); };
       app.querySelectorAll('[data-chq]').forEach((b) => (b.onclick = () => { const id = b.dataset.chq; if (sel.has(id)) { if (sel.size > 1) sel.delete(id); } else sel.add(id); pickCh(); }));
       if ($('jqall')) $('jqall').onclick = () => { sel.clear(); const o = all.filter((u) => !FULL.has(u.id)); (o.length ? o : all).forEach((u) => sel.add(u.id)); pickCh(); };
       if ($('jqthin')) $('jqthin').onclick = () => { const t = all.filter((u) => cnt[u.id] < avg && !FULL.has(u.id)); sel.clear(); (t.length ? t : all).forEach((u) => sel.add(u.id)); pickCh(); };
       app.querySelectorAll('[data-lv]').forEach((b) => (b.onclick = () => { lv = b.dataset.lv; draw(); }));
       app.querySelectorAll('[data-ty]').forEach((b) => (b.onclick = () => { ty = b.dataset.ty; draw(); }));
-      $('jqgo').onclick = async (e) => { e.target.disabled = true; e.target.textContent = 'Starting…'; try { const { skilled, ...o2 } = opts; await runJob(book, { ...o2, ...(us.length < all.length ? { units: us.map((u) => u.id) } : {}), per, mix: { level: lv, type: ty } }); resolve(); } catch (err) { reject(err); } };
+      $('jqgo').onclick = async (e) => { e.target.disabled = true; e.target.textContent = 'Starting…'; try { const { skilled, ...o2 } = opts; await runJob(book, { ...o2, ...(us.length < all.length ? { units: us.map((u) => u.id) } : {}), per: base, rounds: Object.fromEntries(us.map((u) => [u.id, roundsOf(u, mul)])), mix: { level: lv, type: ty } }); resolve(); } catch (err) { reject(err); } };
     };
     draw();
   });
 }
-async function runJob(book, { units = null, pending = true, replace = false, per = 0, mix = null } = {}) {
-  const { job } = await adminApi({ action: 'job_start', id: book.id, units: units ? [...units] : null, pending, replace, per, mix });
+async function runJob(book, { units = null, pending = true, replace = false, per = 0, rounds = null, mix = null } = {}) {
+  const { job } = await adminApi({ action: 'job_start', id: book.id, units: units ? [...units] : null, pending, replace, per, rounds, mix });
   saveJobs([...myJobs(), { job, id: book.id, title: book.title, t: Date.now() }]);
   renderJob(job);
 }
