@@ -11,7 +11,7 @@ const { isAdult, VERIFY_SYSTEM, callTool, sectionBlock, questionForChecker, form
 const isSecondary = (lv) => /\b(S[1-6]|F[1-6]|form|secondary|hkdse|dse|igcse|gcse|o level|a level|sec(ondary)? ?[1-5])\b/i.test(String(lv || '')) && !/\b(P[1-6]|primary)\b/i.test(String(lv || ''));
 const SEC_NOTE = '\n\nREADER: a SECONDARY school student. phone_friendly is false ONLY if a part needs special symbols or shapes typed or drawn, or the marks are written into the text. Several points in one part ("Name X and state its function", "State two reasons") and parts that build on the scenario are normal in secondary exams: those are phone friendly.';
 // What the judge's report says is wrong with a question (shared by one-at-a-time and batch checks).
-function verdict(q, check, problems, fig, adult) {
+function verdict(q, check, problems, fig, adult, sec) {
   if (!check.key_correct) problems.push('answer key disputed');
   if (!check.unambiguous) problems.push('ambiguous');
   // a wrong level label is not a reason to throw a good question away: it is relabelled instead (3 Dec 2026)
@@ -20,7 +20,10 @@ function verdict(q, check, problems, fig, adult) {
   if (check.self_contained === false) problems.push('not self-contained');
   if (check.fully_specified === false) problems.push('missing a condition (could be read another way)');
   if (!adult && check.grade_fit === false) problems.push('not right for the student\'s grade (content or wording too hard)');
-  if (!adult && check.phone_friendly === false) problems.push('hard to answer on a phone (symbols to type, two answers in one part, a knock-on part, or marks in the text)');
+  // the checker AI kept failing secondary questions on the primary phone test even when told not to, so for secondary
+  // books its phone verdict is not used at all (marks written in the text are caught by formatProblems)
+  if (sec && /\(\s*\d+\s*marks?\s*\)/i.test([q.stem, ...(q.parts || []).map((p) => p && p.prompt)].join(' '))) problems.push('marks written in the question text');
+  if (!adult && !sec && check.phone_friendly === false) problems.push('hard to answer on a phone (symbols to type, two answers in one part, a knock-on part, or marks in the text)');
   if (fig && check.figure_complete === false) problems.push('figure cut off or unreadable');
   if (problems.length && check.problems) problems.push('checker notes: ' + check.problems);
   return { passed: problems.length === 0, problems, ...(level ? { level } : {}) };
@@ -73,7 +76,7 @@ async function batch(body, usage) {
     const rep = await reportOn(judge);
     const miss = judge.filter((r) => !rep[r.n]), pieces = []; for (let i = 0; i < miss.length; i += 2) pieces.push(miss.slice(i, i + 2));
     (await Promise.all(pieces.map(reportOn))).forEach((m) => Object.assign(rep, m));
-    for (const r of judge) { if (rep[r.n] && rep[r.n].same_task === true) r.problems.unshift('same task as an existing question'); if (rep[r.n]) r.out = verdict(r.q, rep[r.n], r.problems, false, adult); else r.problems.push('checker gave no report'); }
+    for (const r of judge) { if (rep[r.n] && rep[r.n].same_task === true) r.problems.unshift('same task as an existing question'); if (rep[r.n]) r.out = verdict(r.q, rep[r.n], r.problems, false, adult, isSecondary(body.bookLevel)); else r.problems.push('checker gave no report'); }
   }
   return { results: res.map((r) => r.out || { passed: false, problems: r.problems.length ? r.problems : ['not checked'] }) };
 }
@@ -109,7 +112,7 @@ const run = async (body, usage) => {
       (fig.length ? ' The attached image is exactly what the student sees. Mark it ambiguous if the figure is cut off or unreadable, if the question needs something not visible in it, or if the answer is simply printed as a label in the figure.' : '') + (isAdult(body.bookLevel) && !body.learner ? ' READER: these questions are for an ADULT learner (professional / own study), not a school student: judge them as a professional exam would. Ignore phone and school-grade concerns.' : ''),
     images: fig,
   });
-  return verdict(q, check, problems, fig.length, isAdult(body.bookLevel) && !body.learner);
+  return verdict(q, check, problems, fig.length, isAdult(body.bookLevel) && !body.learner, isSecondary(body.bookLevel));
 };
 module.exports = handler(run);
 module.exports.run = run; // used by the server's own question-writing jobs (api/admin.js, 18 Dec 2026)
