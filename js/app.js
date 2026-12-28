@@ -16836,7 +16836,7 @@ if (QPV) {
   // 28 Dec 2026: say ready only once the maths typesetter has loaded (it loads after this file), so $…$ is never shown raw
   { let n = 0; const ready = () => { if (window.renderMathInElement || n++ > 40) { try { parent.postMessage({ pbqpvReady: 1 }, location.origin); } catch (e) {} } else setTimeout(ready, 100); }; ready(); }
   // the admin's frame grows to the question's full height, so only the admin page scrolls
-  let lastH = 0; setInterval(() => { const m = document.querySelector('main.qpaper'), h = m ? Math.ceil(m.getBoundingClientRect().bottom + 110) : 0;
+  let lastH = 0; setInterval(() => { const m = document.querySelector('main.qpaper'), ck = document.getElementById('check'), h = m ? Math.ceil(Math.max(m.getBoundingClientRect().bottom, ck ? ck.getBoundingClientRect().bottom : 0) + 14) : 0;
     if (h && Math.abs(h - lastH) > 4) { lastH = h; try { parent.postMessage({ pbqpvH: h }, location.origin); } catch (e) {} } }, 400);
 } else
 pilotGate().then(async () => { if ((await getBooks()).some((b) => b.demo)) await removeDemo(); }).then(() => pilotWelcome()).then(() => refreshOldQuestions().catch(() => {})).finally(async () => {

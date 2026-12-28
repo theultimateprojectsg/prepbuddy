@@ -1458,8 +1458,8 @@ const rvAnswer = (q) => latexPlain(`${Array.isArray(q.options) && q.options.leng
     ${(q.parts || []).map((p) => `<div class="rv-ans">${p.label ? `<b>${esc(p.label)}</b> ` : ''}${Array.isArray(p.options) && Number.isInteger(p.answer) ? esc(p.options[p.answer]) : esc((p.mark_scheme || []).join(' · '))} <span class="hint">(${esc(p.marks)})</span></div>`).join('')}
     ${q.explanation ? `<div class="rv-why"><b>Why</b>${rvFmt(q.explanation)}</div>` : ''}`);
 let cvBook = null;
-const childView = (x) => `<div class="rv-phone"><iframe class="rv-frame" title="The question on a child’s phone" src="index.html?qpv=1" data-u="${esc(x.u)}" data-q="${esc(x.q.id)}"></iframe></div>
-  <div class="rv-cvt">What the child sees above · the answer and explanation below</div>${rvAnswer(x.q)}`;
+const childView = (x) => `<div class="rv-phone"><iframe data-h="560"  class="rv-frame" title="The question on a child’s phone" src="index.html?qpv=1" data-u="${esc(x.u)}" data-q="${esc(x.q.id)}"></iframe></div>
+  <div class="rv-cvt">The answer and explanation are below</div>${rvAnswer(x.q)}`;
 // hands the question to the frame once the app in it is ready (and again if it reloads)
 function childFeed(book, x) {
   const f = app.querySelector('.rv-frame'); if (!f) return;
@@ -1469,7 +1469,18 @@ function childFeed(book, x) {
 }
 addEventListener('message', (e) => { if (e.origin !== location.origin || !e.data) return;
   if (e.data.pbqpvReady && cvBook) cvBook();
-  if (e.data.pbqpvH) { const f = app.querySelector('.rv-frame'); if (f && e.source === f.contentWindow) f.style.height = `${Math.max(420, Math.min(2400, e.data.pbqpvH))}px`; } });
+  if (e.data.pbqpvH) { const f = app.querySelector('.rv-frame'); if (f && e.source === f.contentWindow) { f.dataset.h = Math.max(300, Math.min(2400, e.data.pbqpvH)); childFit(); } } });
+// 28 Dec 2026 (Philip: "I need to scroll down to see it before I approve"): the phone is drawn at a real phone's width
+// (393 px) and shrunk to fit between the top and the Approve buttons, so the whole question shows on one screen
+function childFit() {
+  const f = app.querySelector('.rv-frame'), w = f && f.parentElement; if (!f) return;
+  const H = Number(f.dataset.h) || 560, act = app.querySelector('.rv-act'), top = w.getBoundingClientRect().top + window.scrollY;
+  const avail = window.innerHeight - top - (act ? act.offsetHeight : 0) - 10, ww = w.clientWidth;
+  const sc = Math.max(0.5, Math.min(1, ww / 393, avail / H));
+  Object.assign(f.style, { width: '393px', height: `${H}px`, transform: `scale(${sc})`, transformOrigin: '0 0', marginLeft: `${Math.max(0, (ww - 393 * sc) / 2)}px` });
+  w.style.height = `${Math.ceil(H * sc)}px`;
+}
+addEventListener('resize', () => { try { childFit(); } catch (e) {} });
 async function renderReview(book, o = {}) { // o.one {u, id}: just that question (Fix it from the questions list); o.back: where to go after
   document.body.classList.add('rev-on'); closeSheet();
   app.innerHTML = `<div class="card"><p class="hint">Loading…</p></div>`;
@@ -1513,7 +1524,7 @@ async function renderReview(book, o = {}) { // o.one {u, id}: just that question
       ${done ? `<div class="card" style="margin-top:12px;text-align:center"><div style="font-size:44px">🎉</div><h2>All ${n} reviewed</h2>
           <p class="hint">${[...dec.values()].filter((d) => d === 'ok').length} approved · ${[...dec.values()].filter((d) => d === 'del').length} deleted${pend ? ` · saving ${pend}…` : ' · all saved'}</p>
           <button class="adm-big" id="fin" style="justify-content:center;margin-top:8px"><b>Back to the questions</b></button>${n ? '<p style="margin:10px 0 0"><button class="btn ghost small" id="prev2">‹ Look at the last one again</button></p>' : ''}</div>`
-      : `<div class="rv-tags"><span class="tag">${esc(CH[x.u] || '')}</span>${o.spot || ((o.job || o.all) && !x.q.pending) ? `<span class="tag" style="background:#E3F4EA;color:#137A4B">Live${x.q.auto ? ' · Buddy approved' : ''}</span>` : o.job || o.all ? '<span class="tag warn">Waiting for you</span>' : ''}${SKN[x.q.skill] ? `<span class="tag" style="background:#EAF1FF;color:#1F4FB0">🎯 ${esc(SKN[x.q.skill])}</span>` : ''}<span class="tag">${esc(TYPE_NAME[x.q.layout || x.q.type] || x.q.type)} · level ${esc(x.q.level || '?')}</span>${x.q.rewritten ? '<span class="tag" style="background:#F1E8FF;color:#6B3FB0">✨ rewritten</span>' : ''}${dec.has(`${x.u}|${x.q.id}`) ? `<span class="tag warn">You chose: ${dec.get(`${x.u}|${x.q.id}`) === 'ok' ? 'approve' : 'delete'}</span>` : ''}</div>
+      : `<div class="rv-tags"><span class="tag">${esc(CH[x.u] || '')}</span>${o.spot || ((o.job || o.all) && !x.q.pending) ? `<span class="tag" style="background:#E3F4EA;color:#137A4B">Live${x.q.auto ? ' · Buddy approved' : ''}</span>` : o.job || o.all ? '<span class="tag warn">Waiting for you</span>' : ''}${SKN[x.q.skill] ? `<span class="tag" style="background:#EAF1FF;color:#1F4FB0">🎯 ${esc(SKN[x.q.skill])}</span>` : ''}<span class="tag">${esc(TYPE_NAME[x.q.layout || x.q.type] || x.q.type)} · level ${esc(x.q.level || '?')}</span>${x.q.correct_option && Array.isArray(x.q.options) ? `<span class="tag" style="background:#E3F4EA;color:#137A4B;font-weight:700">Answer ${esc(x.q.correct_option)}</span>` : ''}${x.q.rewritten ? '<span class="tag" style="background:#F1E8FF;color:#6B3FB0">✨ rewritten</span>' : ''}${dec.has(`${x.u}|${x.q.id}`) ? `<span class="tag warn">You chose: ${dec.get(`${x.u}|${x.q.id}`) === 'ok' ? 'approve' : 'delete'}</span>` : ''}</div>
         <div class="rv-card">${childView(x)}${canVaryC(x.q) ? (() => { const key = `${x.u}|${x.q.id}`, on = !noVary.has(key), pv = preview[key];
           return `<div class="rv-var"><b>🔁 New numbers each time</b><div class="rv-vhint">When a child meets this again, the prices, amounts and names change, and the checker works out the new answer first.</div>
           <button class="rv-sw ${on ? 'on' : ''}" id="vsw" aria-pressed="${on}"><i></i><span>${on ? 'On' : 'Off: always the same numbers'}</span></button>
@@ -1527,7 +1538,7 @@ async function renderReview(book, o = {}) { // o.one {u, id}: just that question
     $('prev').onclick = () => { if (idx) { idx--; draw(); } };
     $('skip').onclick = () => { idx++; draw(); };
     $('fix').onclick = () => fixSheet(x);
-    childFeed(book, x);
+    childFeed(book, x); childFit();
     if ($('vsw')) $('vsw').onclick = () => { const key = `${x.u}|${x.q.id}`; noVary.has(key) ? noVary.delete(key) : noVary.add(key); const y = window.scrollY; draw(); window.scrollTo(0, y); };
     if ($('vprev')) $('vprev').onclick = async () => { const key = `${x.u}|${x.q.id}`; preview[key] = 'wait'; let y = window.scrollY; draw(); window.scrollTo(0, y);
       try { const r = await adminApi({ action: 'q_variant_preview', id: book.id, u: x.u, qid: x.q.id });
