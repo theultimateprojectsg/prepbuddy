@@ -451,13 +451,22 @@ async function runUnits(meta, units, fn, at = 6) {
 const SKILL_SYSTEM = 'You plan what a learner must be able to do after studying a textbook chapter, the way an experienced teacher writes a scheme of work.';
 // 29 Dec 2026 (Philip): after the skills are written (or when asked), a second look compares them with the whole chapter,
 // exercises included, and lists anything a question could test that no skill covers. The admin adds the ones that matter.
-async function coverCheck(C, book, unit, text, skills, use) {
+// 29 Dec 2026 (Philip: "I ran this a few times and each time it gave me more skills"): the check is told that most
+// chapters have nothing missing, only a heading or exercise question counts as evidence, and what the admin already said
+// is "not needed" is never suggested again; suggestions too close to an existing skill are dropped.
+const words = (t) => new Set(String(t || '').toLowerCase().match(/[a-z]{4,}/g) || []);
+const closeTo = (a, b) => { const A = words(a), B = words(b); if (!A.size || !B.size) return false; let n = 0; for (const w of A) if (B.has(w)) n++; return n / Math.min(A.size, B.size) >= 0.6; };
+async function coverCheck(C, book, unit, text, skills, use, dismissed = []) {
+  if (skills.length >= 10) return []; // a chapter with 10 skills is covered finely enough
   const u = newUse();
   try {
     const out = await C.callTool({ system: SKILL_SYSTEM, sectionBlock: C.sectionBlock(unit.title, text), toolName: 'save_coverage', maxTokens: 1800, usage: u, step: 'check', force: true,
       instruction: `<skills>\n${skills.map((k, i) => `${i + 1}. ${k.name}: ${k.detail}`).join('\n')}\n</skills>\n\nThese are the skills planned for this chapter. Go through the chapter section by section, including its key terms, worked examples and exercise questions. ` +
-        'List anything a test question could ask about that NONE of these skills covers. Leave out introductions, contents and things a skill already covers in other words. If everything is covered, return an empty list. At most 4.' });
-    return ((out && out.missing) || []).filter((x) => x && x.name && x.detail).slice(0, 4)
+        'List only a MAIN point of the chapter that NONE of these skills covers, even partly: something with its own section heading, or tested by one of the chapter\'s own exercise questions (quote that heading or question as evidence). ' +
+        'Do not split an existing skill into smaller ones, and leave out introductions, contents, side notes and examples of something a skill already covers. Most chapters have nothing missing: an empty list is the usual answer. At most 3.' +
+        (dismissed.length ? `\n\nThe teacher already decided these are NOT needed; never suggest them or anything like them: ${dismissed.map((d) => `"${String(d).slice(0, 60)}"`).join(', ')}.` : '') });
+    return ((out && out.missing) || []).filter((x) => x && x.name && x.detail && x.evidence)
+      .filter((x) => !skills.some((k) => closeTo(`${x.name} ${x.detail}`, `${k.name} ${k.detail}`)) && !dismissed.some((d) => closeTo(x.name, d))).slice(0, 3)
       .map((x) => ({ name: String(x.name).slice(0, 60), detail: String(x.detail).slice(0, 240), level: [1, 2, 3, 4].includes(x.level) ? x.level : 2, from: String(x.evidence || '').slice(0, 160) }));
   } catch (e) { return []; } finally { for (const k of USE_KEYS) use[k] += u[k] || 0; }
 }
@@ -469,7 +478,7 @@ async function jobSkill(job, book, unit, coverOnly) {
     if (text.length < 300) return save({ state: 'failed', errs: ['no chapter text'], use });
     await save({ state: 'writing', n: 1 });
     const C = require('../lib/claude'), CC = require('../lib/copycheck'), adult = C.isAdult(book.level || '');
-    if (coverOnly) { const cover = await coverCheck(C, book, unit, text, coverOnly, use); return save({ state: 'done', cover, use }); }
+    if (coverOnly) { const cover = await coverCheck(C, book, unit, text, coverOnly.skills, use, coverOnly.dismissed); return save({ state: 'done', cover, use }); }
     let out = null, e1 = '';
     for (let t = 0; t < 2 && !out; t++) {
       const u = newUse();
@@ -512,7 +521,7 @@ async function skillsStart(body) {
     const cu = (book.units || []).filter((u) => (!only || only.has(u.id)) && sk(u).length).slice(0, 40);
     if (!cu.length) throw err(400, 'No chapter has skills yet.');
     const job = newJobId();
-    return runUnits({ job, what: 'skills', id: book.id, title: `${book.title} · missing skills check`, t0: Date.now(), units: cu.map((u) => ({ id: u.id, title: u.title })) }, cu, (u) => jobSkill(job, book, u, sk(u)));
+    return runUnits({ job, what: 'skills', id: book.id, title: `${book.title} · missing skills check`, t0: Date.now(), units: cu.map((u) => ({ id: u.id, title: u.title })) }, cu, (u) => jobSkill(job, book, u, { skills: sk(u), dismissed: (have[u.id] && have[u.id].dismissed) || [] }));
   }
   const units = (book.units || []).filter((u) => (only ? only.has(u.id) : !sk(u).length)).slice(0, 40);
   if (!units.length) throw err(400, 'Every chapter already has its skills. Choose a chapter to write them again.');

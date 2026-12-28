@@ -1357,7 +1357,7 @@ async function renderSkills(book, note, openId) {
     app.querySelectorAll('[data-sgadd]').forEach((b) => (b.onclick = () => { const { uid, j } = sg(b.dataset.sgadd), e = all[uid], k = (e.suggest || [])[j]; if (!k) return;
       e.skills = [...(e.skills || []), { id: `${Math.random().toString(36).slice(2, 6)}${(e.skills || []).length + 1}`, name: k.name, detail: k.detail, level: k.level || 2 }];
       e.suggest = e.suggest.filter((_, i) => i !== j); if (!e.suggest.length) delete e.suggest; touch(uid); draw(); }));
-    app.querySelectorAll('[data-sgno]').forEach((b) => (b.onclick = () => { const { uid, j } = sg(b.dataset.sgno), e = all[uid]; e.suggest = (e.suggest || []).filter((_, i) => i !== j); if (!e.suggest.length) delete e.suggest; touch(uid); draw(); }));
+    app.querySelectorAll('[data-sgno]').forEach((b) => (b.onclick = () => { const { uid, j } = sg(b.dataset.sgno), e = all[uid], k = (e.suggest || [])[j]; if (k) e.dismissed = [...(e.dismissed || []), k.name].slice(-30); e.suggest = (e.suggest || []).filter((_, i) => i !== j); if (!e.suggest.length) delete e.suggest; touch(uid); draw(); }));
     app.querySelectorAll('[data-skre]').forEach((b) => (b.onclick = () => { if (st({ id: b.dataset.skre }) !== 'none' && !confirm('Write this chapter’s skills again? The new list waits for you to approve it.')) return; write([b.dataset.skre], b); }));
     if ($('sktag')) $('sktag').onclick = async (e) => {
       e.target.disabled = true; e.target.textContent = 'Starting…';
