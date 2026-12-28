@@ -11849,19 +11849,8 @@ async function renderProgress(PO = {}) {
             return `<div class="ov2-r"><b data-raw>${esc(nm)}</b>${spark(A, col)}<span class="ov2-v"><b>${A[n - 1]}%</b><span class="ov2-d ${d > 0 ? 'u' : d < 0 ? 'd' : ''}">${d > 0 ? `▲ ${d}` : d < 0 ? `▼ ${-d}` : '±0'}</span></span></div>`; }).join('')}</div>`);
         } else gOver = pmod('📈', PT('Your progress over time', '你的進度變化'), `<p class="bn-empty">${PT('Shows after 2 weeks of practice: a line for each subject, week by week.', '練習兩星期後顯示：每科每星期的進度線。')}</p>`);
         // 2. Then and now was removed on 26 Dec 2026 (Philip): it overlapped with Your progress over time and Buddy's notes
-        // 3. milestones
-        const MS = [], ord = (k) => (LANG === 'zh' ? `第 ${k} 個` : `${k}${k % 100 >= 11 && k % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][k % 10] || 'th'}`);
-        { const done = new Set(); (local.tests || []).filter((x) => x.per && isChapterTest(x)).sort((a, b) => a.t - b.t).forEach((x) => Object.entries(x.per).forEach(([k, r]) => { if (done.has(k) || !r || r[1] < TEST_MIN_Q || r[0] / r[1] < PASS) return; const u = unitOfK(k); if (!u) return; done.add(k); MS.push({ t: x.t, h: PT(`Passed the ${shortCh(u[1])} test`, `「${shortCh(u[1])}」測驗合格`), s: `${sjName(u[0])} · ${Math.round(100 * r[0] / r[1])}%` }); })); }
-        { const strongAt = []; SBs.forEach((x, bi) => x.chs.forEach((c) => { const v = H.map((h) => h.b[bi][c.unit.id] || 0), i = v.findIndex((p2) => p2 >= 70); if (i > 0) strongAt.push({ t: H[i].d, c, b: x.b }); }));
-          const before = SBs.reduce((a, x, bi) => a + x.chs.filter((c) => (H[0].b[bi][c.unit.id] || 0) >= 70).length, 0);
-          strongAt.sort((a, b) => a.t - b.t).forEach((y, i) => MS.push({ t: y.t, wk: true, h: PT(`${shortCh(y.c.unit)} reached Strong`, `「${shortCh(y.c.unit)}」達到穩固`), s: PT(`${sjName(y.b)} · your ${ord(before + i + 1)} Strong chapter`, `${sjName(y.b)} · 你${ord(before + i + 1)}穩固章節`) })); }
-        [100, 250, 500, 1000, 2000, 5000].forEach((k) => { if (LQ.length >= k) MS.push({ t: LQ[k - 1].t, h: PT(`${k} questions answered`, `答了 ${k} 題`), s: PT('Since you started', '自開始以來') }); });
-        { const fx = Object.values(local.mistakes || {}).filter((m) => m && m.done && !m.manual && m.doneAt).map((m) => m.doneAt).sort((a, b) => a - b); [10, 25, 50, 100, 200].forEach((k) => { if (fx.length >= k) MS.push({ t: fx[k - 1], h: PT(`${k} mistakes fixed for good`, `改正了 ${k} 題錯題`), s: PT('Since you started', '自開始以來') }); }); }
-        { const days = [...new Set(LQ.map((e) => dayStart(e.t)))].sort((a, b) => a - b); let run = 1; const hit = new Set(); for (let i = 1; i < days.length; i++) { run = Math.round((days[i] - days[i - 1]) / DAY) === 1 ? run + 1 : 1; [7, 14, 30].forEach((k) => { if (run === k && !hit.has(k)) { hit.add(k); MS.push({ t: days[i], h: PT(`${k} days in a row`, `連續 ${k} 日`), s: PT('Your longest run so far', '你目前最長的連續練習') }); } }); } }
-        { const fl = LQ.find((e) => e.ty === 'w' && e.m >= 3 && e.g >= e.m), u = fl && unitOfK(String(fl.q).split(':').slice(0, 2).join(':')); if (fl) MS.push({ t: fl.t, h: PT('First full marks on a long question', '第一次長題目取得滿分'), s: u ? `${sjName(u[0])} · ${shortCh(u[1])}` : '' }); }
-        MS.sort((a, b) => b.t - a.t);
-        if (MS.length) { const row = (m, hid) => `<div class="mls-r${hid ? ' mls-x' : ''}"><span class="mls-d">${m.wk ? PT(`Week of ${dS(m.t - 6 * DAY)}`, `${dS(m.t - 6 * DAY)} 那星期`) : dS(m.t)}</span><i aria-hidden="true"></i><span class="mls-t"><b data-raw>${esc(m.h)}</b><small data-raw>${esc(m.s)}</small></span></div>`;
-          gMile = pmod('🌟', PT('Milestones', '里程碑'), `<div class="mls" data-ms>${MS.map((m, i) => row(m, i >= 5)).join('')}</div>${MS.length > 5 ? `<button class="pxbtn mls-more" data-msmore>${PT(`See all ${MS.length} milestones`, `查看全部 ${MS.length} 個里程碑`)}</button>` : ''}`); }
+        // 3. Milestones was removed on 28 Dec 2026 (Philip): a record of past wins didn't change what the student does next,
+        // and wins already show in the results pop-up when they happen
       } catch (e) { console.warn('progress history', e); } }
       const gTime = (gW.length || gWhen || gThinkB) && SBK.length ? pmod('⏱️', PT('Study habits', '學習習慣'), `${gW.length ? `<h3 class="pmx-h3 pxfirst">${PT('Where your time went · last 7 days', '時間用在哪裏 · 過去 7 日')}</h3><div class="pmx-tm">${TM.map(([b, m]) => `<div><span data-raw>${esc(sjName(b))}</span><i><b style="width:${Math.round(100 * m / tMax)}%"></b></i><em>${m ? PT(`${m} min`, `${m} 分鐘`) : '–'}</em></div>`).join('')}
         ${low && low[1] < TM[0][1] / 4 ? `<p class="pmx-note">${low[1] ? PT(`${esc(sjName(low[0]))} is getting the least time. 10 minutes today would help.`, `${esc(sjName(low[0]))}用的時間最少，今天練習 10 分鐘會有幫助。`) : PT(`No ${esc(sjName(low[0]))} in the last 7 days. 10 minutes today would help.`, `過去 7 日沒有練習${esc(sjName(low[0]))}，今天練習 10 分鐘會有幫助。`)}</p>` : ''}</div>` : ''}${gWhen}${gThinkB}`) : '';
@@ -11922,7 +11911,7 @@ async function renderProgress(PO = {}) {
       // Bests and badges
       const nB = BADGES.filter((x) => (SBS || {})[x.id]).length;
       const gBB = !(bestDay || nB || bestRun) ? '' : pmod('🏆', PT('Bests and badges', '紀錄與徽章'), `<span class="pmx-tiles pmx-bb${starsOn() ? '' : ' n2'}"><span><b>${bestDay || '–'}</b><i>${PT('most right in a day', '一天最多答對')}</i></span><span><b>${Math.max(bestRun || 0, sk) || '–'}</b><i>${PT('days in a row, best', '最長連續日數')}</i></span>${starsOn() ? `<button data-pmstars><b>${nB}/${BADGES.length}</b><i>${PT('badges', '徽章')}</i></button>` : ''}</span>`);
-      v2Body = `<div class="pm pmx">${gStart || RCARD || rHero || gHero}${gNotes}${gOver}${gMile}${gNotes ? '' : gImp}${RCARD ? '' : gSubj}${RCARD ? '' : gRef}${gThink}${gTime}${RCARD ? '' : gMist}${RCARD ? gMarks : gSince}${RCARD ? '' : gBB}${kParN}</div>`;
+      v2Body = `<div class="pm pmx">${gStart || RCARD || rHero || gHero}${gNotes}${gOver}${gNotes ? '' : gImp}${RCARD ? '' : gSubj}${RCARD ? '' : gRef}${gThink}${gTime}${RCARD ? '' : gMist}${RCARD ? gMarks : gSince}${RCARD ? '' : gBB}${kParN}</div>`;
     }
   }
 
@@ -16769,9 +16758,6 @@ const NX_CACHE = {};
 // 24 Dec 2026: How ready you are, a subject line folds its chapter map open or closed (one open at a time)
 // 26 Dec 2026: Buddy's notes 'See all notes' shows the hidden ones
 document.addEventListener('click', (e) => { const m = e.target.closest && e.target.closest('[data-bnmore]'); if (!m) return; const c = m.closest('.bn'); c.querySelectorAll('.bn-x').forEach((x) => x.classList.remove('bn-x')); m.remove(); });
-// 26 Dec 2026: Milestones: show them all
-document.addEventListener('click', (e) => {
-  const mo = e.target.closest && e.target.closest('[data-msmore]'); if (mo) { const m = mo.closest('.pm-mod'); m.querySelectorAll('.mls-x').forEach((x) => x.classList.remove('mls-x')); mo.remove(); } });
 document.addEventListener('click', (e) => { const r = e.target.closest && e.target.closest('[data-sjfold]'); if (!r) return; const s = r.closest('.rd5-s'), was = s.classList.contains('open');
   s.parentElement.querySelectorAll('.rd5-s').forEach((x) => { x.classList.remove('open'); const b = x.querySelector('[data-sjfold]'); if (b) b.setAttribute('aria-expanded', 'false'); });
   if (!was) { s.classList.add('open'); r.setAttribute('aria-expanded', 'true'); } });
