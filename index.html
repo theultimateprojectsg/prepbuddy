@@ -9277,20 +9277,18 @@ button.sjm-d[hidden]{display:none!important}
 .ts-seg button{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;min-height:58px;padding:8px 4px;border:1.5px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);cursor:pointer;font-family:var(--ui)}
 .ts-seg button span{font-weight:800;line-height:1}.ts-seg button small{font-size:11.5px;color:var(--muted)}
 .ts-seg button.on{border-color:#26337A;background:#EEF1FB;box-shadow:inset 0 0 0 1px #26337A}.ts-seg button.on small{color:#26337A;font-weight:700}
-/* 28 Dec 2026 (pilot families): on a laptop the menu can be made small (icons only), giving the page more room */
-#sideMini{display:none}
+/* 28 Dec 2026 (pilot families): on a laptop the menu hides the same way as on phones: a tab on its edge slides it away
+   (and brings it back); the page then uses the whole width. Same setting as the phone's (local.navHid). */
 @media (min-width:1024px){
-  html body:not(.tnav)[data-tab] #sideMini{display:flex;align-items:center;gap:12px;width:100%;min-height:40px;margin-top:6px;padding:8px 12px;border:0;border-top:1px solid var(--line);border-radius:0;background:none;color:var(--muted);font:500 13px var(--ui);cursor:pointer;text-align:left}
-  html body:not(.tnav)[data-tab] #sideMini svg{flex:none;width:20px}
-  html body:not(.tnav)[data-tab] #sideMini:hover{color:var(--ink)}
-  html body.side-mini:not(.tnav){--sbw:76px}
-  html body.side-mini:not(.tnav)[data-tab] .tabs{width:76px!important;padding:24px 10px!important;align-items:center}
-  html body.side-mini:not(.tnav) .tabs .brand-side>span,html body.side-mini:not(.tnav) .tabs button[data-tabgo]>span:not(.badge),html body.side-mini:not(.tnav) #sideMini>span{display:none!important}
-  html body.side-mini:not(.tnav) .tabs .brand-side{padding:0 0 22px!important;justify-content:center}
-  html body.side-mini:not(.tnav) .tabs button[data-tabgo]{justify-content:center!important;padding:10px 0!important;width:52px;position:relative}
-  html body.side-mini:not(.tnav) .tabs button[data-tabgo] .badge{position:absolute!important;top:2px;right:2px;margin:0!important}
-  html body.side-mini:not(.tnav)[data-tab] #sideMini{width:52px;justify-content:center;padding:8px 0}
-  html body.side-mini:not(.tnav) .tabs .side-up,html body.side-mini:not(.tnav) .tabs .side-stars{display:none!important}
+  html body:not(.tnav)[data-tab] .tabs{transition:transform .25s ease}
+  html body.nav-off:not(.tnav){--sbw:0px}
+  html body.nav-off:not(.tnav)[data-tab] .tabs{transform:translateX(-100%)}
+  html body:not(.tnav) #navTog{display:grid;place-items:center;position:fixed;top:50%;left:var(--sbw,220px);z-index:6;width:22px;height:56px;margin-top:-28px;padding:0;border:1px solid var(--line);border-left:0;border-radius:0 12px 12px 0;background:#fff;color:var(--muted);cursor:pointer;box-shadow:2px 0 8px rgba(30,42,90,.06);transition:left .25s ease}
+  html body:not(.tnav) #navTog[hidden]{display:none}
+  html body:not(.tnav) #navTog:hover{color:var(--ink)}
+  html body:not(.tnav) #navTog svg{transform:rotate(90deg)}
+  html body.nav-off:not(.tnav) .nc-foot{bottom:12px}
+  html body.nav-off:not(.tnav) main.nc{min-height:calc(100dvh - 40px)}
 }
 /* 28 Dec 2026 (pilot families): on a laptop, Next stays in view at the bottom after answering (no scrolling to find it) */
 @media (min-width:1024px){main.qpaper>.qafter{position:sticky;bottom:0;z-index:5;background:var(--bg);padding-bottom:16px;box-shadow:0 -10px 14px -6px var(--bg)}}
