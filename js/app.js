@@ -15024,7 +15024,12 @@ function qWhere(q) {
   const seen = S.mode === 'spaced' && d != null ? (zh ? ` · ${d === 0 ? '今日' : d === 1 ? '昨日' : `${d} 日前`}做過` : ` · last seen ${d === 0 ? 'today' : d === 1 ? 'yesterday' : `${d} days ago`}`) : '';
   return `<p class="qwhere" data-raw>${S.mode === 'spaced' ? `<b>${zh ? '溫習' : 'Review'}</b>` : ''}<span>${esc(name)}${seen}</span></p>`;
 }
+// 28 Dec 2026: a question on one of the book's own figures (figure.src, published with the book) loads the picture once,
+// so checking, marking and Ask Buddy can send it with the question
+function figHydrate(q) { if (!q || !q.figure || !q.figure.src || q.figure.img || q.figure._ld) return; q.figure._ld = 1;
+  fetch(q.figure.src).then((r) => (r.ok ? r.blob() : null)).then((b) => b && new Promise((res) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(b); })).then((u) => { if (u) q.figure.img = u; }).catch(() => {}); }
 function renderQuestion() {
+  try { figHydrate(S && S.qs && S.qs[S.i]); } catch (e) {}
   S.waiting = false;
   navSession();
   const q = S.qs[S.i];
@@ -15172,7 +15177,7 @@ function cropFigure(pageUrl, box) {
     im.src = pageUrl;
   });
 }
-const figHTML = (q, cls = 'qfig') => (q.figure && q.figure.img ? `<figure class="${cls}"><img src="${q.figure.img}" alt="Diagram for this question"></figure>`
+const figHTML = (q, cls = 'qfig') => (q.figure && (q.figure.img || q.figure.src) ? `<figure class="${cls}"><img src="${q.figure.img || q.figure.src}" alt="Diagram for this question"></figure>`
   : q.diagram ? `<figure class="${cls}">${diagramSVG(q.diagram)}</figure>` : ''); // a drawn diagram (js/diagram.js)
 
 // On a laptop the answer panel sits beside the question, so Next and "Report a problem" go under the question

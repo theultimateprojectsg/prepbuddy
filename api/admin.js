@@ -187,10 +187,15 @@ async function ghFile(path) {
   if (f.content) return Buffer.from(f.content, 'base64').toString('utf8');
   const b = await gh(`/git/blobs/${f.sha}`); return Buffer.from(b.content, 'base64').toString('utf8'); // files over 1 MB
 }
+async function ghBin(path) { // 28 Dec 2026: a binary file (a figure picture) as base64
+  const f = await gh(`/contents/${path}?ref=${BRANCH()}`);
+  if (f.content) return String(f.content).replace(/\s+/g, '');
+  const b = await gh(`/git/blobs/${f.sha}`); return String(b.content).replace(/\s+/g, '');
+}
 async function ghJson(path, dflt) { try { return JSON.parse(await ghFile(path)); } catch (e) { if (/GitHub 404/.test(e.message)) return dflt; throw e; } }
 const jobPath = (job, f) => `jobs/${pilot.safe(job)}/${f}.json`;
 
-async function jobChapter(job, book, unit, have, rounds = 1, mix = null, skills = null, style = null, layouts = null, full = null, drawings = null, want = 0) {
+async function jobChapter(job, book, unit, have, rounds = 1, mix = null, skills = null, style = null, layouts = null, full = null, drawings = null, want = 0, figs = []) {
   const save = (st) => pilot.writeFile(jobPath(job, unit.id), { id: unit.id, title: unit.title, t: Date.now(), ...st }, `Job ${job}: ${unit.id} ${st.state}`).catch(() => {});
   const use = newUse(), why = {}, errs = [];
   const W = (p) => { const k = String((p || [])[0] || 'other').replace(/^checker chose.*/, 'checker got a different answer').replace(/^checker notes:.*/, 'other'); why[k] = (why[k] || 0) + 1; };
@@ -206,12 +211,25 @@ async function jobChapter(job, book, unit, have, rounds = 1, mix = null, skills 
     const plan = open && open.length ? pickSkillItems(book, unit, have, rounds, mix, open) : null; // 18 Dec 2026: aimed at the skills with the fewest questions
     let sets = plan ? plan.sets : pickItems(book, unit, have, rounds, mix); const taken = takenList(have);
     if (want > 0) { let left = want; sets = sets.map((x) => { const k = Math.max(0, Math.min(x.length, left)); left -= k; return x.slice(0, k); }).filter((x) => x.length); } // 28 Dec 2026: the last round cut to the count asked for
+    // 28 Dec 2026: the chapter's own figures. Roughly one question in three uses one (more when the book's exercises are
+    // built on figures); each piece of 3 questions is shown two of them, taking turns so the figures are spread around.
+    const FG = (Array.isArray(figs) ? figs : []).filter((f) => f && f.file).slice(0, 24), figData = {};
+    const figImg = async (f) => { if (!(f.file in figData)) figData[f.file] = await ghBin(`library/${book.id}/figs/${f.file}`).then((b) => `data:image/jpeg;base64,${b}`).catch(() => null); return figData[f.file]; };
+    let figTurn = 0;
+    if (FG.length) { const share = FG.some((f) => f.exercise) ? 0.45 : 0.34; let k = 0;
+      sets = sets.map((its) => its.map((it) => (['graph', 'drawchoice', 'sketch'].includes(it.type) || it.diagram ? it : ((k++ % Math.round(1 / share)) === 0 ? { ...it, figure: true } : it)))); }
     const CC = require('../lib/copycheck'), own = CC.ownWords(book.id), bk = own ? CC.bookRuns(text) : null; // 18 Dec 2026: no copying from our own books
     const base = { ownWords: own, style, layouts, drawings: drawings && Array.isArray(drawings.uses) && drawings.uses.length ? drawings.uses : undefined, title: unit.title, text, kind: book.kind, bookLevel: book.level || '', lang: book.lang || 'en', avoid: have.map(gist).slice(-200), taken };
     // a reply with no usable questions counts as a failure (so it is retried), and says why
     const T = {}, tal = (k) => (T[k] || (T[k] = { asked: 0, kept: 0, rep: 0, skip: 0 })), skOf = (x) => (x && x.skill ? String(x.skill.id || x.skill) : '*');
     sets.forEach((its) => its.forEach((it) => tal(skOf(it)).asked++));
-    const write = async (its) => { const u = newUse(); try { const r = await G({ ...base, items: its }, u); const qs = r.questions || [];
+    const write = async (its) => { const u = newUse(); try {
+      let figPick = [];
+      if (FG.length && its.some((it) => it.figure)) { for (let j = 0; j < Math.min(2, FG.length); j++) figPick.push(FG[(figTurn + j) % FG.length]); figTurn += 2;
+        const imgs = await Promise.all(figPick.map(figImg)); figPick = figPick.filter((f, j) => imgs[j]); var figUrls = imgs.filter(Boolean); }
+      const r = await G({ ...base, items: its, ...(figPick.length ? { figures: figUrls, figureCrops: figPick.map((f) => f.what) } : { items: its.map((it) => (it.figure ? { ...it, figure: false } : it)) }) }, u); const qs = (r.questions || []).map((q) => {
+        if (!q || !q.figure) return q; const f = figPick[Number(q.figure.image) - 1]; // the book's own figure, shown whole
+        return f ? { ...q, figure: { src: `library/${book.id}/figs/${f.file}`, what: f.what } } : { ...q, figure: undefined, drop: true }; }).filter((q) => q && !q.drop);
       (r.noNew || []).forEach((k) => { tal(k).skip++; W(['no new task left']); });
       if (!qs.length && (r.noNew || []).length) return [];
       if (!qs.length) { const sh = r.short || {}; throw new Error(`Buddy wrote no usable questions (${sh.wrote || 0} written, reply ended: ${sh.stop || u.stop || 'unknown'})`); }
@@ -234,9 +252,17 @@ async function jobChapter(job, book, unit, have, rounds = 1, mix = null, skills 
       outs2.forEach((o) => { if (!o) W(['request failed']); });
       const got = outs2.some(Boolean) ? outs2.flatMap((o) => o || []) : null;
       if (!got) return { qs: [], res: [] };
-      const qs = got.map((q) => (q ? toTable(q, layouts) : q)).filter((q) => { const ok = !q.figure && okQ(q); if (!ok) W(['badly formed']); else if (bk && CC.copied(CC.qText(q), bk)) { W(["copied the book's wording"]); return false; } else if (ignoresTable(q, layouts)) { W(["didn't use the book's table layout"]); return false; } return ok; });
+      const qs = got.map((q) => (q ? toTable(q, layouts) : q)).filter((q) => { const ok = (!q.figure || !!q.figure.src) && okQ(q); if (!ok) W(['badly formed']); else if (bk && CC.copied(CC.qText(q), bk)) { W(["copied the book's wording"]); return false; } else if (ignoresTable(q, layouts)) { W(["didn't use the book's table layout"]); return false; } return ok; });
       let res = null;
-      if (qs.length) { const u = newUse(); try { res = (await V({ title: unit.title, text, questions: qs, bookLevel: book.level || '', existing }, u)).results; } catch (e) { errs.push(String(e.message).slice(0, 200)); } finally { add(u); } }
+      if (qs.length) { const u = newUse(); try {
+          // 28 Dec 2026: questions on a figure are checked one by one with the figure (the batch check is text only)
+          const plain = qs.map((q, k) => [q, k]).filter(([q]) => !q.figure), withFig = qs.map((q, k) => [q, k]).filter(([q]) => q.figure);
+          res = new Array(qs.length);
+          if (plain.length) (await V({ title: unit.title, text, questions: plain.map(([q]) => q), bookLevel: book.level || '', existing }, u)).results.forEach((r, j) => { res[plain[j][1]] = r; });
+          await Promise.all(withFig.map(async ([q, k]) => { const f = FG.find((x) => q.figure.src.endsWith('/' + x.file)), img = f && (await figImg(f));
+            try { res[k] = img ? await V({ title: unit.title, text, question: q, figure: img.split(',')[1], bookLevel: book.level || '' }, u) : { passed: false, problems: ['figure image missing'] }; }
+            catch (e) { res[k] = { passed: false, problems: ['check failed'] }; } }));
+        } catch (e) { errs.push(String(e.message).slice(0, 200)); res = null; } finally { add(u); } }
       return { qs, res: res || qs.map(() => ({ passed: false, problems: ['check failed'] })) };
     };
     const n = sets.reduce((a, x) => a + x.length, 0);
@@ -676,6 +702,24 @@ model: Singapore bar model; numberline: number line; fraction: fraction bars; dn
 clock: analogue clock; measure: ruler, measuring jug, thermometer or weighing scale reading
 column / longdiv: a sum in vertical form or a long division; placevalue: place value chart
 solid: cuboid, prism or cylinder; circle: circle with radius, sectors; dotgrid: figure on a dot grid`;
+// 28 Dec 2026 (Philip: "once I upload a textbook you can always see all the diagrams… absorb all that before you
+// generate any questions"): when a book is added, Buddy looks at every page of each chapter and marks where its figures
+// are (diagrams, photos, micrographs, graphs, tables, apparatus). The browser cuts them out and they're published with the
+// book, so questions can show the book's own figures. Admin books are PrepBuddy's own (decision 18 Dec, confirmed 28 Dec).
+async function figFind(body) {
+  const C = require('../lib/claude'), usage = newUse();
+  const imgs = (Array.isArray(body.images) ? body.images : []).filter((x) => typeof x === 'string' && x.length < 1500000).slice(0, 6);
+  if (!imgs.length) return { figures: [] };
+  const out = await C.callTool({
+    system: `These are pictures of consecutive pages from one chapter ("${String(body.title || '').slice(0, 120)}") of a ${String(body.level || '').slice(0, 40)} ${String(body.subject || '').slice(0, 60)} textbook. Find every figure a question could use: diagrams (labelled or with letters), photos, photomicrographs and electron micrographs, graphs, charts, tables of data, apparatus, maps. Skip decoration (icons, page banners, cartoons that carry no information, logos, QR codes) and plain text boxes. Give each figure's box tightly around the whole figure with all its labels and letters, but without its caption line or the text around it. One entry per separate figure; parts (a) and (b) shown side by side as one figure stay one entry.`,
+    sectionBlock: 'Chapter pages (pictures attached in order).', instruction: 'List the figures.', toolName: 'save_figures', maxTokens: 4000, usage, step: 'write',
+    images: imgs.map((d, i) => ({ data: d.replace(/^data:image\/\w+;base64,/, ''), label: `Page picture ${i + 1}:` })), force: true });
+  const n01 = (x) => Math.max(0, Math.min(1, Number(x) || 0));
+  const figures = (Array.isArray(out.figures) ? out.figures : []).filter((f) => f && Array.isArray(f.box) && f.box.length === 4 && Number(f.page) >= 1 && Number(f.page) <= imgs.length).map((f) => {
+    const [l, t, r, b] = f.box.map(n01); return { page: Math.round(f.page), box: [Math.min(l, r), Math.min(t, b), Math.max(l, r), Math.max(t, b)], what: String(f.what || '').slice(0, 120), kind: String(f.kind || 'other').slice(0, 20), exercise: !!f.exercise }; })
+    .filter((f) => (f.box[2] - f.box[0]) > 0.08 && (f.box[3] - f.box[1]) > 0.05).slice(0, 12);
+  return { figures, usage };
+}
 async function drawLook(body) {
   const C = require('../lib/claude'), usage = newUse();
   const imgs = (Array.isArray(body.images) ? body.images : []).filter((x) => typeof x === 'string' && x.length < 1500000).slice(0, 6);
@@ -707,8 +751,9 @@ async function jobStart(body) {
   await pilot.writeFile(jobPath(job, 'job'), meta, `Job ${job}: ${book.id}`);
   const bank = await ghJson(`library/${book.id}/questions.json`, {}), sk = await ghJson(SK_FILE(book.id), {}), sy = await ghJson(STYLE_FILE(book.id), {}).catch(() => ({})), style = approvedStyle(sy), layouts = approvedLayouts(sy);
   const dr = await ghJson(`library/${book.id}/drawings.json`, {}).catch(() => ({})); // 28 Dec 2026: drawings the book's exercises use
+  const fg = await ghJson(`library/${book.id}/figures.json`, {}).catch(() => ({})); // 28 Dec 2026: the book's own figures, cut out when it was added
   const cnt = (u) => (body.counts && Number(body.counts[u.id]) > 0 ? Math.min(48, Math.round(Number(body.counts[u.id]))) : 0); // 28 Dec 2026: questions wanted for this chapter
-  const work = Promise.all(units.map((u) => jobChapter(job, book, u, body.replace ? [] : (bank[u.id] || []), (cnt(u) ? Math.max(1, Math.min(6, Math.ceil(cnt(u) / roundSize(book, u)))) : Math.max(1, Math.min(4, Math.round((Number(body.per) || 0) / roundSize(book, u)) || 1))), mix, approvedSkills(sk, u.id), style, layouts, body.replace ? null : fullSet(bank, u.id), (dr && dr[u.id]) || null, cnt(u))))
+  const work = Promise.all(units.map((u) => jobChapter(job, book, u, body.replace ? [] : (bank[u.id] || []), (cnt(u) ? Math.max(1, Math.min(6, Math.ceil(cnt(u) / roundSize(book, u)))) : Math.max(1, Math.min(4, Math.round((Number(body.per) || 0) / roundSize(book, u)) || 1))), mix, approvedSkills(sk, u.id), style, layouts, body.replace ? null : fullSet(bank, u.id), (dr && dr[u.id]) || null, cnt(u), (fg && fg[u.id]) || [])))
     .then(() => jobStatus(job)).catch(() => {}); // merge as soon as everything is done
   if (!later(work)) await work; // without waitUntil (local), finish before replying
   return { job };
@@ -728,6 +773,7 @@ module.exports = async (req, res) => {
     if (body.action === 'ref_list') out = { refs: await REFS.list() };
     else if (body.action === 'ref_get') out = { ref: await REFS.get(body.id) };
     else if (body.action === 'draw_look') out = await drawLook(body);
+    else if (body.action === 'fig_find') out = await figFind(body);
     else if (body.action === 'ref_read') { const r = await REFS.readPages(body.meta || {}, (Array.isArray(body.pages) ? body.pages : []).slice(0, 6)); out = r; }
     else if (body.action === 'ref_profile') out = await REFS.profile(body.meta || {}, Array.isArray(body.questions) ? body.questions : [], body.info || []);
     else if (body.action === 'ref_save') out = { entry: await REFS.save(body.ref) };
