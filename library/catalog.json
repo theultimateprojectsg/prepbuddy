@@ -594,34 +594,5 @@
   "isbn": [
    "9789888705597"
   ]
- },
- {
-  "id": "biology-unit-2-the-cell--wnv5",
-  "code": "BIO-3ET8",
-  "title": "Biology Unit 2 - The cell as the basic unit of life",
-  "subject": "Biology",
-  "level": "S3",
-  "country": "hk",
-  "kind": "science",
-  "publisher": "",
-  "licence": "My own material",
-  "credit": "",
-  "lang": "en",
-  "pageCount": 44,
-  "addedAt": "2026-12-28",
-  "questionCount": 114,
-  "units": [
-   {
-    "id": "u0",
-    "title": "The Cell as a basic unit of life",
-    "chapter": null,
-    "startPage": 1,
-    "endPage": 44
-   }
-  ],
-  "rev": 15,
-  "isbn": [
-   "BIO2"
-  ]
  }
 ]
