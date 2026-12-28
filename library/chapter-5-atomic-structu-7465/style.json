@@ -1,0 +1,40 @@
+{
+ "layouts": [
+  {
+   "name": "Term sheet table",
+   "use": "Whenever the book introduces a set of symbols, subatomic particles or key quantities side by side, e.g. the charge and mass of each particle, or the protons, ne",
+   "example": "| Particle | Symbol | Charge (relative) | Location |\n|---|---|---|---|\n| Alpha particle | α | +2 | moves outside the nucleus |\n| Beta particle | β | −1 | comes from the nucleus |"
+  },
+  {
+   "name": "Counting table (particle count)",
+   "use": "When the book asks the reader to deduce how many protons, neutrons and electrons an atom has from its symbol, using a fixed column order: element, atomic number",
+   "example": "| Element | Atomic number | Mass number | Protons | Neutrons | Electrons |\n|---|---|---|---|---|---|\n| Sodium | 11 | 23 | 11 | 12 | 11 |\n| Lithium | 3 | 7 | 3 | 4 | 3 |"
+  },
+  {
+   "name": "Worked calculation in fixed steps",
+   "use": "Every worked example and every problem-solving strategy: first identify the given values and write them down, then apply one rule per line, then give the answer",
+   "example": "Problem: Find the number of neutrons in an atom of fluorine-19.\nStep 1: Atomic number of F = 9; mass number = 19.\nStep 2: Number of neutrons = mass number − atomic number = 19 − 9 = 10.\nAnswer: 10 neutrons."
+  },
+  {
+   "name": "Weighted-average calculation",
+   "use": "When working out a relative atomic mass or the abundance of an isotope: the isotope data are listed first, then the formula written in words, then the substitut",
+   "example": "Data: Isotope X-63 has abundance 69.2%; isotope X-65 has abundance 30.8%.\nRelative atomic mass = 63 × 69.2% + 65 × 30.8%\n= 43.596 + 20.02\n= 63.6\nAnswer: 63.6"
+  },
+  {
+   "name": "Electron diagram / electronic arrangement table",
+   "use": "When the book lists the electronic arrangement of elements: a column for the element and symbol, the atomic number, and the number of electrons in each shell, f",
+   "example": "| Element | Symbol | Atomic number | 1st shell | 2nd shell | 3rd shell |\n|---|---|---|---|---|---|\n| Chlorine | Cl | 17 | 2 | 8 | 7 |\n| Silicon | Si | 14 | 2 | 8 | 4 |"
+  }
+ ],
+ "rules": [
+  "Give every example its own element, mass and abundance numbers; never reuse the book's elements, pairs or percentages.",
+  "Present each scenario as a short set of data first (atomic number, mass number, abundance), then ask the question, so the child sees the givens before the task.",
+  "Set out every calculation in numbered steps: identify the givens, state the rule in words, substitute, then give the answer with its unit or none for relative masses.",
+  "Use tables with the same fixed column order every time (element, atomic number, mass number, protons, neutrons, electrons), so the child learns to read one layout.",
+  "Use the situations of a science lab or everyday uses of isotopes such as dating fossils, food preservation or medicine; keep the story short and factual.",
+  "Write relative atomic masses to one decimal place and percentages with one decimal place; relative masses carry no unit, and atomic symbols are written in full with the mass number as a superscript and atomic number as a subscript.",
+  "Use a neutral, direct tone: address the reader as 'you' and state the rule before the example, with no jokes or cultural asides."
+ ],
+ "pending": true,
+ "at": 1798429052930
+}
