@@ -1,0 +1,36 @@
+{
+ "layouts": [
+  {
+   "name": "Term sheet table",
+   "use": "For key terms and their meanings, and for organelle or constituent tables that pair each item with its functions or features.",
+   "example": "| Constituent | Where it is found | Job it does |\n|---|---|---|\n| Nitrate | Plants | Source of nitrogen for making proteins |\n| Iron | Red blood cells | Part of an oxygen-carrying molecule |\n| Calcium | Bones and teeth | Helps blood clot |"
+  },
+  {
+   "name": "Comparison table (two-column contrast)",
+   "use": "When the book contrasts two kinds of thing, e.g. two microscopes or two cell types, with the same feature names down the left column.",
+   "example": "| Feature | Type A | Type B |\n|---|---|---|\n| Size | Usually smaller | Usually larger |\n| Genetic material | Lies free in the cytoplasm | Enclosed in a membrane-bound nucleus |\n| Organelles | Absent | Present |"
+  },
+  {
+   "name": "Yes / no path",
+   "use": "When the book asks the reader to check a feature to decide what a cell or organism is, one check at a time.",
+   "example": "Does the cell have a true nucleus enclosed by a nuclear membrane?\nYes → it is a eukaryotic cell.\nNo → it is a prokaryotic cell."
+  },
+  {
+   "name": "Worked calculation in fixed steps",
+   "use": "For every calculation, such as the actual size of an object from a micrograph or the total magnification of a microscope. The book sets out a Steps column besid",
+   "example": "Steps | Workings\n1 Measure the image with a ruler | Length of image = 4.5 cm\n2 Write the magnification formula | Magnification = size of image ÷ size of object\n3 Substitute the values | 250 = 4.5 cm ÷ size of object\n4 Rearrange and give the answer with a suitable unit | size of object = 0.018 cm = 180 μm"
+  }
+ ],
+ "rules": [
+  "Show the scenario first as a short setup: what the student sees or does, then the question, so the reader can picture the lab or the cell before reasoning about it.",
+  "Use real lab situations: a student observing a slide under a microscope, a teacher showing a micrograph, or a test on a cell or tissue, not abstract puzzles.",
+  "Give information in the order a student would use it: first the magnification or the image, then the measurement or the step asked for.",
+  "Work answers out in short numbered steps with the working in one column and the result in the next, and give the final answer with a unit.",
+  "Write measurements in metric units with a space before the unit (for example 0.5 cm, 40X for magnification), and write magnifications as a number followed by X.",
+  "Use a question stem followed by four options labelled A to D, and make the wrong options come from common mistakes such as mixing up eyepiece and objective, or forgetting a step in the procedure.",
+  "Keep the tone neutral and exam-like: short sentences, command words such as State, Explain, Calculate and Describe, and the mark allocation kept separate from the question text.",
+  "Ask for a labelled diagram, a table with blanks, or a sequence of steps when the question is about procedure or structure, rather than a long written essay."
+ ],
+ "pending": true,
+ "at": 1798452120210
+}
