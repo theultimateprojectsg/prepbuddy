@@ -1424,6 +1424,7 @@ async function renderBank(book, note) {
   <div class="card adm-hero"><p class="hint" style="margin:0">${esc(book.title)}</p>
     ${waiting ? `<div style="font-size:44px;font-weight:700;line-height:1.1;margin-top:6px">${waiting}</div><div>new question${waiting === 1 ? '' : 's'} to review</div>
     <button class="adm-big" id="rev1" style="margin-top:12px;justify-content:center"><b>Review one by one →</b></button>` : `<div style="font-size:17px;margin-top:6px">✅ Nothing to review. ${total} approved question${total === 1 ? '' : 's'}.</div>`}
+    ${total - waiting ? `<button class="adm-srow" id="live1" style="margin-top:12px"><span aria-hidden="true">📱</span><span style="flex:1;width:auto;text-align:left;font-size:inherit"><b>Check approved ones: ${total - waiting}</b><br><small style="color:#5A6380">One by one, on the child’s screen</small></span><b>›</b></button>` : ''}
     ${spots ? `<button class="adm-srow" id="spot1" style="margin-top:12px"><span aria-hidden="true">👀</span><span style="flex:1;width:auto;text-align:left;font-size:inherit"><b>Spot check: ${spots}</b><br><small style="color:#5A6380">Already live: Buddy approved them. Glance at each on the child’s screen.</small></span><b>›</b></button>` : ''}</div>
   <div class="adm-list">${us.map((u, i) => { const n = L(u).length, w = L(u).filter((q) => q.pending).length;
     return `<button class="adm-srow" data-ch="${esc(u.id)}"><span aria-hidden="true">${i + 1}.</span><span style="flex:1;width:auto;text-align:left;font-size:inherit">${esc(u.title)}</span><em style="flex:none;max-width:none;margin-left:6px">${w ? `<b style="color:#A1520A;font-weight:600">${w} to review</b> · ` : ''}${n}</em><b>›</b></button>`; }).join('')}</div>
@@ -1433,6 +1434,7 @@ async function renderBank(book, note) {
   $('back').onclick = () => renderBook(book);
   if ($('rev1')) $('rev1').onclick = () => renderReview(book);
   if ($('spot1')) $('spot1').onclick = () => renderReview(book, { spot: true });
+  if ($('live1')) $('live1').onclick = () => renderReview(book, { all: true, live: true });
   app.querySelectorAll('[data-ch]').forEach((b) => (b.onclick = () => renderBankList(book, null, b.dataset.ch)));
   $('mkvar').onclick = async (e) => { const b = e.currentTarget; b.disabled = true;
     try { const r = await adminApi({ action: 'variants_start', id: book.id }); saveJobs([...myJobs(), { job: r.job, id: book.id, title: `${book.title} · new-number versions`, t: Date.now() }]); renderJob(r.job); }
@@ -1475,8 +1477,8 @@ async function renderReview(book, o = {}) { // o.one {u, id}: just that question
   const [bank, sk] = await Promise.all([get('questions.json'), get('skills.json')]);
   const SKN = {}; Object.values(sk || {}).forEach((e) => (e.skills || []).forEach((k) => (SKN[k.id] = k.name)));
   const us = book.units || [], CH = Object.fromEntries(us.map((u) => [u.id, u.title]));
-  const queue = us.flatMap((u) => (Array.isArray(bank[u.id]) ? bank[u.id] : []).filter((q) => (o.one ? u.id === o.one.u && String(q.id) === String(o.one.id) : o.all ? !o.ch || u.id === o.ch : o.job ? String(q.id).startsWith(`j${String(o.job).slice(-5)}`) || q.auto === o.job : o.spot ? q.spot && !q.pending : q.pending)).map((q) => ({ u: u.id, q })));
-  const LS = o.one ? `pbRev1:${book.id}` : o.all ? `pbRevA:${book.id}:${o.ch || ''}` : o.job ? `pbRevJ:${o.job}` : o.spot ? `pbSpot:${book.id}` : `pbRev:${book.id}`, dec = new Map(); // key -> 'ok' | 'del'
+  const queue = us.flatMap((u) => (Array.isArray(bank[u.id]) ? bank[u.id] : []).filter((q) => (o.one ? u.id === o.one.u && String(q.id) === String(o.one.id) : o.all ? (!o.ch || u.id === o.ch) && (!o.live || !q.pending) : o.job ? String(q.id).startsWith(`j${String(o.job).slice(-5)}`) || q.auto === o.job : o.spot ? q.spot && !q.pending : q.pending)).map((q) => ({ u: u.id, q })));
+  const LS = o.one ? `pbRev1:${book.id}` : o.all ? `pbRevA:${book.id}:${o.ch || ''}:${o.live ? 1 : 0}` : o.job ? `pbRevJ:${o.job}` : o.spot ? `pbSpot:${book.id}` : `pbRev:${book.id}`, dec = new Map(); // key -> 'ok' | 'del'
   let unsaved = []; try { unsaved = JSON.parse(localStorage.getItem(LS) || '[]'); } catch (e) {}
   if (o.one) unsaved = [];
   unsaved.forEach((d) => dec.set(`${d.u}|${d.id}`, d.d));
@@ -1505,7 +1507,7 @@ async function renderReview(book, o = {}) { // o.one {u, id}: just that question
   const draw = (fixHTML) => {
     const x = queue[idx], n = queue.length, done = idx >= n;
     const pend = unsaved.length;
-    app.innerHTML = `<div class="rv-top"><button class="adm-back" id="back" aria-label="Back">‹</button><b>${done ? 'All done' : o.one ? 'This question' : o.all ? 'All questions' : o.job ? 'This run' : o.spot ? 'Spot check' : 'To review'}</b><small>${done ? '' : `${idx + 1} of ${n}`}</small></div>
+    app.innerHTML = `<div class="rv-top"><button class="adm-back" id="back" aria-label="Back">‹</button><b>${done ? 'All done' : o.one ? 'This question' : o.all ? (o.live ? 'Approved questions' : 'All questions') : o.job ? 'This run' : o.spot ? 'Spot check' : 'To review'}</b><small>${done ? '' : `${idx + 1} of ${n}`}</small></div>
       <div class="rv-bar"><i style="width:${n ? Math.round(100 * Math.min(idx, n) / n) : 100}%"></i></div>
       ${err ? `<div class="err">Couldn’t save (${esc(err)}). Your choices are kept on this phone; it tries again with the next one. <button class="btn small" id="retry">Try now</button></div>` : ''}
       ${done ? `<div class="card" style="margin-top:12px;text-align:center"><div style="font-size:44px">🎉</div><h2>All ${n} reviewed</h2>
