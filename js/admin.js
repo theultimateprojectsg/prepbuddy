@@ -1452,7 +1452,7 @@ const rvCard = (q) => latexPlain(`${q.diagram ? `<div class="rv-fig">${diagramSV
     ${q.explanation ? `<div class="rv-why"><b>Why</b>${rvFmt(q.explanation)}</div>` : ''}`);
 // 28 Dec 2026 (Philip: "I can't see it the way the student sees it"): the question is shown by the app itself, in a frame
 // the size of a phone (index.html?qpv=1 keeps nothing on this device), with the answer and the Why underneath
-const rvAnswer = (q) => latexPlain(`${Array.isArray(q.options) && q.options.length && q.correct_option ? `<div class="rv-ans">Answer: <b>${esc(q.correct_option)}</b> · ${mdText(q.options['ABCD'.indexOf(q.correct_option)] || '')}</div>` : ''}
+const rvAnswer = (q) => latexPlain(`${Array.isArray(q.options) && q.options.length && q.correct_option ? `<div class="rv-ans">Answer: <b>${esc(q.correct_option)}</b>${/\$|\\\(/.test(q.options['ABCD'.indexOf(q.correct_option)] || '') ? ' (as shown above)' : ` · ${mdText(q.options['ABCD'.indexOf(q.correct_option)] || '')}`}</div>` : ''}
     ${(q.parts || []).map((p) => `<div class="rv-ans">${p.label ? `<b>${esc(p.label)}</b> ` : ''}${Array.isArray(p.options) && Number.isInteger(p.answer) ? esc(p.options[p.answer]) : esc((p.mark_scheme || []).join(' · '))} <span class="hint">(${esc(p.marks)})</span></div>`).join('')}
     ${q.explanation ? `<div class="rv-why"><b>Why</b>${rvFmt(q.explanation)}</div>` : ''}`);
 let cvBook = null;
