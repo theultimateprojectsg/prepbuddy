@@ -1,4 +1,5 @@
 import { gridSVG, gridOK } from './dotgrid.js';
+import { EXTRA } from './diagram2.js';
 // Diagrams the AI describes as numbers and the app draws (2 Dec 2026): labelled shapes, bar graphs and line graphs.
 // The AI never draws: it gives coordinates and values, so the picture is always neat and the checker can read it.
 // d = { kind: 'shape', shapes: [{ points: [[x, y]…], shaded, closed }], side_labels: [{ from, to, text }],
@@ -35,12 +36,14 @@ export function diagramOK(d) {
   if (d.kind === 'magnify') return num(d.length_cm) && d.length_cm > 0 && num(d.magnification) && d.magnification > 0;
   if (d.kind === 'atom') return Array.isArray(d.shells) && d.shells.length >= 1 && d.shells.length <= 4 && d.shells.every((n) => num(n) && n >= 0 && n <= 18);
   if (d.kind === 'particles') return Array.isArray(d.boxes) && d.boxes.length >= 1 && d.boxes.length <= 4 && d.boxes.every((b) => b && Array.isArray(b.particles) && b.particles.length <= 12 && b.particles.every((x) => typeof x === 'string' && /^[A-D]{1,4}$/.test(x)));
+  if (EXTRA[d.kind]) { try { return !!EXTRA[d.kind].ok(d); } catch (e) { return false; } }
   if (d.kind === 'bar' || d.kind === 'line') return Array.isArray(d.categories) && Array.isArray(d.values) && d.categories.length >= 2 && d.categories.length === d.values.length && d.values.every(num);
   return false;
 }
 
 export function diagramSVG(d) {
   if (!diagramOK(d)) return '';
+  if (EXTRA[d.kind]) { try { return EXTRA[d.kind].svg(d); } catch (e) { return ''; } }
   if (d.kind === 'dotgrid') return gridSVG({ ...d, given: d.given || { segments: d.segments, shaded: d.shaded, labels: d.labels } }, { label: 'Dot grid' }); // a figure on a dot grid (Singapore papers)
   return ({ shape: shapeSVG, model: modelSVG, numberline: numberlineSVG, fraction: fractionSVG, clock: clockSVG, measure: measureSVG, dnl: dnlSVG, column: columnSVG, longdiv: longdivSVG, solid: solidSVG, circle: circleSVG, pie: pieSVG, band: bandSVG, placevalue: placevalueSVG, atom: atomSVG, particles: particlesSVG, cell: cellSVG, magnify: magnifySVG })[d.kind]?.(d) ?? chartSVG(d);
 }

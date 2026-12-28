@@ -725,6 +725,15 @@ const DRAWABLE = `atom: electron diagram of an atom (shells with crosses or dots
 particles: boxes of particles (atoms, molecules; element, compound, mixture)
 cell: an animal, plant or bacterial cell with parts labelled (letters or names)
 magnify: a cell drawn with a measured line and its magnification, for actual-size calculations
+coord: a graph on axes (straight lines, curves, travel / motion graphs, rate curves)
+venn: Venn diagram (2 or 3 sets); tree: probability tree; boxplot: box-and-whisker plot
+flow: food chain, food web, life cycle or other cycle / process with arrows
+circuit: circuit diagram (cells, bulbs, switches, resistors, meters, diodes…, series and parallel)
+forces: free-body diagram (box or ball on the ground, a slope, or hanging); moments: beam on a pivot with loads
+ray: ray diagram (convex or concave lens, plane mirror, glass block); wave: transverse or longitudinal wave
+magnet: magnetic field patterns (bar magnet, two magnets, solenoid, wire); energy: energy profile (exo / endo)
+bonding: dot-and-cross diagrams (ionic; simple covalent molecules); periodic: part of the periodic table
+figure: labelled drawings: heart, breathing system (lungs), digestive system, eye, ear, urinary system, flower, leaf section, flowering plant, microscope, heating a test tube, gas collection over water, filtration, distillation, titration, chromatography, electrolysis, shadow
 table: a table of data or a table to complete
 shape: flat geometric figures with labels, angles, grids
 bar / line / pie / band: bar graph, line graph, pie chart, 100% band graph
