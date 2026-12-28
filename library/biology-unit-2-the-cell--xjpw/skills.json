@@ -74,6 +74,32 @@
     "level": 3
    }
   ],
-  "at": 1798478596686
+  "at": 1798478596686,
+  "suggest": [
+   {
+    "name": "Functions of water in organisms",
+    "detail": "Name the functions of water (reactant, medium for reactions, medium of transport, support, cooling agent, lubricant) and give an example of each.",
+    "level": 2,
+    "from": "Section 'Inorganic chemical constituents of organisms': 'Water' subsection with functions shown in Fig 2.3 and checkpoint on water-based functions"
+   },
+   {
+    "name": "Cell membrane and cell wall features",
+    "detail": "Describe the cell membrane as differentially permeable and the cell wall as fully permeable, stating what each controls and what the cell wall is made of.",
+    "level": 2,
+    "from": "Section 2.4 'Cell membrane' and 'Cell wall' subsections, with Fig 2.21 and Fig 2.22"
+   },
+   {
+    "name": "Cell structure in relation to function",
+    "detail": "Explain why cells with a high energy requirement have many mitochondria, or why cells making proteins or lipids have abundant rough or smooth ER, using the cell's function.",
+    "level": 3,
+    "from": "Section 2.4 mitochondrion and ER subsections, and the table of cells and their abundant organelles (e.g. enzyme-secreting cell, liver cell, muscle cell)"
+   },
+   {
+    "name": "Stains and cell structures",
+    "detail": "Explain why cells are stained (for example with methylene blue or iodine) so structures show up under the microscope, and why a starch-storing cell shows starch grains.",
+    "level": 2,
+    "from": "Practical 2.2 and 2.3 (temporary mounts), and the 'Did you know?' note on starch grains in chloroplasts and vacuole"
+   }
+  ]
  }
 }
