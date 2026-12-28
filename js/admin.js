@@ -220,7 +220,7 @@ async function renderBook(book, note) {
     shell('library', `<header class="adm-hd"><button class="adm-back" id="back" aria-label="Back">‹</button><h1>Book</h1></header>
     ${note ? `<div class="ok">${esc(note)}</div>` : ''}
     <div class="card adm-hero"><h2>${esc(b.title)}</h2><p class="hint" style="margin:4px 0 0">${esc([b.subject, b.level, `${(b.units || []).length} chapter${(b.units || []).length === 1 ? '' : 's'}`, `code ${b.code}`].filter(Boolean).join(' · '))}</p></div>
-    <button class="adm-big" data-starter="${esc(b.id)}"><span aria-hidden="true">✍️</span><span><b>${b.questionCount ? 'Write more questions' : 'Write the first questions'}</b><small>${st && st.skOk ? 'Aimed at the skills with the fewest' : 'Checked by Buddy, then waiting for you'}</small></span></button>
+    <button class="adm-big" data-starter="${esc(b.id)}"><span aria-hidden="true">✍️</span><span><b>${b.questionCount ? 'Write more questions' : 'Write the first questions'}</b><small>${st && st.skOk ? 'Aimed at the skills with the fewest' : 'Checked by Buddy. Clear ones go live; the rest wait for you'}</small></span></button>
     <div class="adm-tiles">
       ${tile(`data-review="${esc(b.id)}"`, '❓', 'Questions', st ? `${st.approved} approved` : '…', st && st.pending ? `${st.pending} to review` : '')}
       ${tile(`data-skills="${esc(b.id)}"`, '🎯', 'Skills', !st ? '…' : st.skOk ? `${st.skN} skills${st.skEmpty ? ` · ${st.skEmpty} with none` : ''}` : st.skReview ? 'Written, not checked' : 'Not written yet', st && st.skReview ? 'To check' : '')}
@@ -1414,11 +1414,13 @@ async function renderBank(book, note) {
   const bank = await fetch(`library/${book.id}/questions.json?t=${Date.now()}`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
   const us = book.units || [], L = (u) => (Array.isArray(bank[u.id]) ? bank[u.id] : []);
   const waiting = us.reduce((a, u) => a + L(u).filter((q) => q.pending).length, 0), total = us.reduce((a, u) => a + L(u).length, 0);
+  const spots = us.reduce((a, u) => a + L(u).filter((q) => q.spot && !q.pending).length, 0); // 28 Dec 2026: live ones Buddy approved, to glance at
   app.innerHTML = `<header class="adm-hd"><button class="adm-back" id="back" aria-label="Back">‹</button><h1>Questions</h1></header>
   ${note ? `<div class="ok">${esc(note)}</div>` : ''}
   <div class="card adm-hero"><p class="hint" style="margin:0">${esc(book.title)}</p>
     ${waiting ? `<div style="font-size:44px;font-weight:700;line-height:1.1;margin-top:6px">${waiting}</div><div>new question${waiting === 1 ? '' : 's'} to review</div>
-    <button class="adm-big" id="rev1" style="margin-top:12px;justify-content:center"><b>Review one by one →</b></button>` : `<div style="font-size:17px;margin-top:6px">✅ Nothing to review. ${total} approved question${total === 1 ? '' : 's'}.</div>`}</div>
+    <button class="adm-big" id="rev1" style="margin-top:12px;justify-content:center"><b>Review one by one →</b></button>` : `<div style="font-size:17px;margin-top:6px">✅ Nothing to review. ${total} approved question${total === 1 ? '' : 's'}.</div>`}
+    ${spots ? `<button class="adm-srow" id="spot1" style="margin-top:12px"><span aria-hidden="true">👀</span><span style="flex:1;width:auto;text-align:left;font-size:inherit"><b>Spot check: ${spots}</b><br><small style="color:#5A6380">Already live: Buddy approved them. Glance at each on the child’s screen.</small></span><b>›</b></button>` : ''}</div>
   <div class="adm-list">${us.map((u, i) => { const n = L(u).length, w = L(u).filter((q) => q.pending).length;
     return `<button class="adm-srow" data-ch="${esc(u.id)}"><span aria-hidden="true">${i + 1}.</span><span style="flex:1;width:auto;text-align:left;font-size:inherit">${esc(u.title)}</span><em style="flex:none;max-width:none;margin-left:6px">${w ? `<b style="color:#A1520A;font-weight:600">${w} to review</b> · ` : ''}${n}</em><b>›</b></button>`; }).join('')}</div>
   <p class="hint" style="margin:0 4px">Tap a chapter to see all its questions and delete any.</p>
@@ -1426,6 +1428,7 @@ async function renderBank(book, note) {
   <button class="adm-srow" id="replaceall2"><span aria-hidden="true">♻️</span>Replace all with a fresh set<b>›</b></button></div>`;
   $('back').onclick = () => renderBook(book);
   if ($('rev1')) $('rev1').onclick = () => renderReview(book);
+  if ($('spot1')) $('spot1').onclick = () => renderReview(book, { spot: true });
   app.querySelectorAll('[data-ch]').forEach((b) => (b.onclick = () => renderBankList(book, null, b.dataset.ch)));
   $('mkvar').onclick = async (e) => { const b = e.currentTarget; b.disabled = true;
     try { const r = await adminApi({ action: 'variants_start', id: book.id }); saveJobs([...myJobs(), { job: r.job, id: book.id, title: `${book.title} · new-number versions`, t: Date.now() }]); renderJob(r.job); }
@@ -1443,6 +1446,24 @@ const rvCard = (q) => latexPlain(`${q.diagram ? `<div class="rv-fig">${diagramSV
     ${Array.isArray(q.options) && q.options.length ? q.options.map((o, k) => `<div class="rv-o ${'ABCD'[k] === q.correct_option ? 'ok' : ''}"><b>${'ABCD'[k]}</b><span>${mdText(o)}${'ABCD'[k] === q.correct_option ? ' ✓' : ''}</span></div>`).join('') : ''}
     ${(q.parts || []).map((p) => `<div class="rv-part"><div>${p.label ? `<b>${esc(p.label)}</b> ` : ''}${mdText(p.prompt)} <span class="hint">(${esc(p.marks)} mark${p.marks === 1 ? '' : 's'})</span></div>${Array.isArray(p.options) && Number.isInteger(p.answer) ? `<div class="rv-ans">Answer: ${esc(p.options[p.answer])}</div>` : (p.mark_scheme || []).length ? `<div class="rv-ans">Answer: ${esc(p.mark_scheme.join(' · '))}</div>` : ''}</div>`).join('')}
     ${q.explanation ? `<div class="rv-why"><b>Why</b>${rvFmt(q.explanation)}</div>` : ''}`);
+// 28 Dec 2026 (Philip: "I can't see it the way the student sees it"): the question is shown by the app itself, in a frame
+// the size of a phone (index.html?qpv=1 keeps nothing on this device), with the answer and the Why underneath
+const rvAnswer = (q) => latexPlain(`${Array.isArray(q.options) && q.options.length && q.correct_option ? `<div class="rv-ans">Answer: <b>${esc(q.correct_option)}</b> · ${mdText(q.options['ABCD'.indexOf(q.correct_option)] || '')}</div>` : ''}
+    ${(q.parts || []).map((p) => `<div class="rv-ans">${p.label ? `<b>${esc(p.label)}</b> ` : ''}${Array.isArray(p.options) && Number.isInteger(p.answer) ? esc(p.options[p.answer]) : esc((p.mark_scheme || []).join(' · '))} <span class="hint">(${esc(p.marks)})</span></div>`).join('')}
+    ${q.explanation ? `<div class="rv-why"><b>Why</b>${rvFmt(q.explanation)}</div>` : ''}`);
+let cvBook = null;
+const childView = (x) => `<div class="rv-phone"><iframe class="rv-frame" title="The question on a child’s phone" src="index.html?qpv=1" data-u="${esc(x.u)}" data-q="${esc(x.q.id)}"></iframe></div>
+  <div class="rv-cvt">What the child sees above · the answer and explanation below</div>${rvAnswer(x.q)}`;
+// hands the question to the frame once the app in it is ready (and again if it reloads)
+function childFeed(book, x) {
+  const f = app.querySelector('.rv-frame'); if (!f) return;
+  const unit = (book.units || []).find((u) => u.id === x.u) || { id: x.u, title: '' };
+  const send = () => { try { f.contentWindow.postMessage({ pbqpv: 1, book: { id: book.id, library: book.id, title: book.title, subject: book.subject, level: book.level, kind: book.kind, units: (book.units || []).map((u) => ({ id: u.id, title: u.title })) }, unit: { id: unit.id, title: unit.title }, q: x.q }, location.origin); } catch (e) {} };
+  cvBook = send;
+}
+addEventListener('message', (e) => { if (e.origin !== location.origin || !e.data) return;
+  if (e.data.pbqpvReady && cvBook) cvBook();
+  if (e.data.pbqpvH) { const f = app.querySelector('.rv-frame'); if (f && e.source === f.contentWindow) f.style.height = `${Math.max(420, Math.min(2400, e.data.pbqpvH))}px`; } });
 async function renderReview(book, o = {}) { // o.one {u, id}: just that question (Fix it from the questions list); o.back: where to go after
   document.body.classList.add('rev-on'); closeSheet();
   app.innerHTML = `<div class="card"><p class="hint">Loading…</p></div>`;
@@ -1450,8 +1471,8 @@ async function renderReview(book, o = {}) { // o.one {u, id}: just that question
   const [bank, sk] = await Promise.all([get('questions.json'), get('skills.json')]);
   const SKN = {}; Object.values(sk || {}).forEach((e) => (e.skills || []).forEach((k) => (SKN[k.id] = k.name)));
   const us = book.units || [], CH = Object.fromEntries(us.map((u) => [u.id, u.title]));
-  const queue = us.flatMap((u) => (Array.isArray(bank[u.id]) ? bank[u.id] : []).filter((q) => (o.one ? u.id === o.one.u && String(q.id) === String(o.one.id) : q.pending)).map((q) => ({ u: u.id, q })));
-  const LS = o.one ? `pbRev1:${book.id}` : `pbRev:${book.id}`, dec = new Map(); // key -> 'ok' | 'del'
+  const queue = us.flatMap((u) => (Array.isArray(bank[u.id]) ? bank[u.id] : []).filter((q) => (o.one ? u.id === o.one.u && String(q.id) === String(o.one.id) : o.spot ? q.spot && !q.pending : q.pending)).map((q) => ({ u: u.id, q })));
+  const LS = o.one ? `pbRev1:${book.id}` : o.spot ? `pbSpot:${book.id}` : `pbRev:${book.id}`, dec = new Map(); // key -> 'ok' | 'del'
   let unsaved = []; try { unsaved = JSON.parse(localStorage.getItem(LS) || '[]'); } catch (e) {}
   if (o.one) unsaved = [];
   unsaved.forEach((d) => dec.set(`${d.u}|${d.id}`, d.d));
@@ -1467,12 +1488,12 @@ async function renderReview(book, o = {}) { // o.one {u, id}: just that question
     try {
       const r0 = await adminApi({ action: 'q_decide', id: book.id, approve: batch.filter((d) => d.d === 'ok').map((d) => ({ u: d.u, id: d.id })), remove: batch.filter((d) => d.d === 'del').map((d) => ({ u: d.u, id: d.id })), novary: batch.filter((d) => d.d === 'ok' && d.nv).map((d) => ({ u: d.u, id: d.id })) });
       if (r0 && r0.job) saveJobs([...myJobs(), { job: r0.job, id: book.id, title: `${book.title} · new-number versions`, t: Date.now() }]);
-      batch.forEach((d) => savedN[d.d]++); unsaved = unsaved.filter((d) => !batch.includes(d)); keep(); err = '';
+      batch.forEach((d) => savedN[d.d]++); if (r0 && r0.more) savedN.more = (savedN.more || 0) + r0.more; unsaved = unsaved.filter((d) => !batch.includes(d)); keep(); err = '';
     } catch (e) { err = e.message; }
     saving = false; draw();
     if (all && unsaved.length && !err) return flush(true);
   };
-  const leave = async () => { await flush(true); document.body.classList.remove('rev-on'); (o.back || ((n) => renderBank(book, n)))(savedN.ok + savedN.del ? `Saved: ${savedN.ok} approved, ${savedN.del} deleted. Families get approved ones in about 1–2 minutes.` : null); };
+  const leave = async () => { await flush(true); document.body.classList.remove('rev-on'); (o.back || ((n) => renderBank(book, n)))(savedN.ok + savedN.del ? `Saved: ${savedN.ok} ${o.spot ? 'looked good' : 'approved'}, ${savedN.del} deleted. ${savedN.more ? `Because Buddy approved one you deleted, the other ${savedN.more} it approved in that chapter are now in your spot check. ` : ''}Families get the changes in about 1–2 minutes.` : null); };
   const decide = (d) => { const x = queue[idx]; if (!x) return; const key = `${x.u}|${x.q.id}`;
     unsaved = unsaved.filter((y) => `${y.u}|${y.id}` !== key).concat([{ u: x.u, id: String(x.q.id), d, ...(d === 'ok' && noVary.has(key) ? { nv: true } : {}) }]); dec.set(key, d); keep(); idx++; draw(); flush(idx >= queue.length); };
   const fmt = rvFmt, card = rvCard;
@@ -1480,18 +1501,18 @@ async function renderReview(book, o = {}) { // o.one {u, id}: just that question
   const draw = (fixHTML) => {
     const x = queue[idx], n = queue.length, done = idx >= n;
     const pend = unsaved.length;
-    app.innerHTML = `<div class="rv-top"><button class="adm-back" id="back" aria-label="Back">‹</button><b>${done ? 'All done' : o.one ? 'This question' : 'To review'}</b><small>${done ? '' : `${idx + 1} of ${n}`}</small></div>
+    app.innerHTML = `<div class="rv-top"><button class="adm-back" id="back" aria-label="Back">‹</button><b>${done ? 'All done' : o.one ? 'This question' : o.spot ? 'Spot check' : 'To review'}</b><small>${done ? '' : `${idx + 1} of ${n}`}</small></div>
       <div class="rv-bar"><i style="width:${n ? Math.round(100 * Math.min(idx, n) / n) : 100}%"></i></div>
       ${err ? `<div class="err">Couldn’t save (${esc(err)}). Your choices are kept on this phone; it tries again with the next one. <button class="btn small" id="retry">Try now</button></div>` : ''}
       ${done ? `<div class="card" style="margin-top:12px;text-align:center"><div style="font-size:44px">🎉</div><h2>All ${n} reviewed</h2>
           <p class="hint">${[...dec.values()].filter((d) => d === 'ok').length} approved · ${[...dec.values()].filter((d) => d === 'del').length} deleted${pend ? ` · saving ${pend}…` : ' · all saved'}</p>
           <button class="adm-big" id="fin" style="justify-content:center;margin-top:8px"><b>Back to the questions</b></button>${n ? '<p style="margin:10px 0 0"><button class="btn ghost small" id="prev2">‹ Look at the last one again</button></p>' : ''}</div>`
-      : `<div class="rv-tags"><span class="tag">${esc(CH[x.u] || '')}</span>${SKN[x.q.skill] ? `<span class="tag" style="background:#EAF1FF;color:#1F4FB0">🎯 ${esc(SKN[x.q.skill])}</span>` : ''}<span class="tag">${esc(TYPE_NAME[x.q.layout || x.q.type] || x.q.type)} · level ${esc(x.q.level || '?')}</span>${x.q.rewritten ? '<span class="tag" style="background:#F1E8FF;color:#6B3FB0">✨ rewritten</span>' : ''}${dec.has(`${x.u}|${x.q.id}`) ? `<span class="tag warn">You chose: ${dec.get(`${x.u}|${x.q.id}`) === 'ok' ? 'approve' : 'delete'}</span>` : ''}</div>
-        <div class="rv-card">${card(x.q)}${canVaryC(x.q) ? (() => { const key = `${x.u}|${x.q.id}`, on = !noVary.has(key), pv = preview[key];
+      : `<div class="rv-tags"><span class="tag">${esc(CH[x.u] || '')}</span>${o.spot ? '<span class="tag" style="background:#E3F4EA;color:#137A4B">Live · Buddy approved</span>' : ''}${SKN[x.q.skill] ? `<span class="tag" style="background:#EAF1FF;color:#1F4FB0">🎯 ${esc(SKN[x.q.skill])}</span>` : ''}<span class="tag">${esc(TYPE_NAME[x.q.layout || x.q.type] || x.q.type)} · level ${esc(x.q.level || '?')}</span>${x.q.rewritten ? '<span class="tag" style="background:#F1E8FF;color:#6B3FB0">✨ rewritten</span>' : ''}${dec.has(`${x.u}|${x.q.id}`) ? `<span class="tag warn">You chose: ${dec.get(`${x.u}|${x.q.id}`) === 'ok' ? 'approve' : 'delete'}</span>` : ''}</div>
+        <div class="rv-card">${childView(x)}${canVaryC(x.q) ? (() => { const key = `${x.u}|${x.q.id}`, on = !noVary.has(key), pv = preview[key];
           return `<div class="rv-var"><b>🔁 New numbers each time</b><div class="rv-vhint">When a child meets this again, the prices, amounts and names change, and the checker works out the new answer first.</div>
           <button class="rv-sw ${on ? 'on' : ''}" id="vsw" aria-pressed="${on}"><i></i><span>${on ? 'On' : 'Off: always the same numbers'}</span></button>
           ${on ? (pv === 'wait' ? '<div class="rv-vhint" style="margin-top:8px">✨ Making a version with new numbers and checking it… (about 30–60 s)</div>' : pv && pv.q ? `<div class="rv-vprev"><div class="rv-vhint" style="margin:0 0 6px"><b>A version with new numbers</b> (checked)</div>${card(pv.q)}</div>` : pv && pv.msg ? `<div class="rv-vhint" style="margin-top:8px">${esc(pv.msg)}</div>` : '<button class="rv-vbtn" id="vprev">👀 Show me a version with new numbers</button>') : ''}</div>`; })() : ''}</div>${fixHTML || ''}
-        <div class="rv-act"><div class="rv-row"><button class="rv-bt rv-del" id="del">🗑️ Delete</button><button class="rv-bt rv-ok" id="ok">✓ Approve</button></div>
+        <div class="rv-act"><div class="rv-row"><button class="rv-bt rv-del" id="del">🗑️ ${o.spot ? 'Take it off' : 'Delete'}</button><button class="rv-bt rv-ok" id="ok">✓ ${o.spot ? 'Looks good' : 'Approve'}</button></div>
           <div class="rv-sub"><button id="prev" ${idx ? '' : 'disabled'}>‹ Previous</button><button id="fix">✏️ Fix it</button><button id="skip">Skip ›</button></div></div>`}`;
     $('back').onclick = leave;
     if ($('retry')) $('retry').onclick = () => flush(true);
@@ -1500,6 +1521,7 @@ async function renderReview(book, o = {}) { // o.one {u, id}: just that question
     $('prev').onclick = () => { if (idx) { idx--; draw(); } };
     $('skip').onclick = () => { idx++; draw(); };
     $('fix').onclick = () => fixSheet(x);
+    childFeed(book, x);
     if ($('vsw')) $('vsw').onclick = () => { const key = `${x.u}|${x.q.id}`; noVary.has(key) ? noVary.delete(key) : noVary.add(key); const y = window.scrollY; draw(); window.scrollTo(0, y); };
     if ($('vprev')) $('vprev').onclick = async () => { const key = `${x.u}|${x.q.id}`; preview[key] = 'wait'; let y = window.scrollY; draw(); window.scrollTo(0, y);
       try { const r = await adminApi({ action: 'q_variant_preview', id: book.id, u: x.u, qid: x.q.id });
@@ -2121,7 +2143,7 @@ async function startJob(book, opts = {}) {
         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">${tl('data-lv', 'easier', lv, 'Easier', 'mostly recall')}${tl('data-lv', 'balanced', lv, 'Balanced', 'the usual mix')}${tl('data-lv', 'harder', lv, 'Harder', 'apply &amp; analyse')}</div>
         <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px">${tl('data-ty', 'all', ty, 'All types')}${tl('data-ty', 'mcq', ty, 'Multiple choice only')}</div>
         ${opts.skilled ? `<p class="hint" style="margin:10px 0 0;color:#1F4FB0">🎯 ${opts.skilled === us.length ? 'Aimed' : `${opts.skilled} of ${us.length} chapters aimed`} at the skills and difficulties with the fewest questions.</p>` : ''}
-        <p class="hint" style="margin:10px 0">About ${totalFor(mul)} questions in all · about 2–4 minutes · about US$${est.toFixed(2)}. Some don’t pass the check, so a few fewer usually arrive. They go to “To review” for you to approve.</p>
+        <p class="hint" style="margin:10px 0">About ${totalFor(mul)} questions in all · about 2–4 minutes · about US$${est.toFixed(2)}. Some don’t pass the check, so a few fewer usually arrive. Multiple-choice and short questions that pass every check go straight to children (you glance at 5 per chapter); the rest wait in “To review”.</p>
         <button class="btn" id="jqgo" style="width:100%;padding:14px 0">Start writing</button></div>`);
       $('jqback').onclick = () => { reject(Object.assign(new Error('cancelled'), { cancelled: true })); renderBook(book); };
       app.querySelectorAll('[data-mul]').forEach((b) => (b.onclick = () => { mul = Number(b.dataset.mul); draw(); }));
@@ -2137,7 +2159,7 @@ async function startJob(book, opts = {}) {
   });
 }
 async function runJob(book, { units = null, pending = true, replace = false, per = 0, counts = null, mix = null } = {}) {
-  const { job } = await adminApi({ action: 'job_start', id: book.id, units: units ? [...units] : null, pending, replace, per, counts, mix });
+  const { job } = await adminApi({ action: 'job_start', id: book.id, units: units ? [...units] : null, pending, auto: true, replace, per, counts, mix });
   saveJobs([...myJobs(), { job, id: book.id, title: book.title, t: Date.now() }]);
   renderJob(job);
 }
@@ -2170,7 +2192,7 @@ async function renderJob(job) {
     const done = s.chapters.filter((c) => c.state === 'done' || c.state === 'failed').length;
     $('jbox').innerHTML = `<h2>${esc(s.title)}</h2>
       <div class="progress"><i style="width:${Math.round(100 * done / s.chapters.length)}%"></i></div>
-      <p class="hint">${s.merged && s.what === 'variants' ? `<b>Finished.</b> ${s.added} question${s.added === 1 ? '' : 's'} now come back with new numbers.` : s.merged && s.what === 'style' ? '<b>Finished.</b> Check the style and approve it; new questions then follow it.' : s.merged && s.what === 'skills' ? `<b>Finished.</b> Skills written for ${s.added} chapter${s.added === 1 ? '' : 's'}. Check them and approve, then questions and lessons follow them.` : s.merged && s.what === 'tag' ? `<b>Finished.</b> ${s.added} question${s.added === 1 ? '' : 's'} sorted into skills.` : s.merged && s.what === 'lessons' ? `<b>Finished.</b> ${s.added} lesson${s.added === 1 ? '' : 's'} ready for you to read and approve. Families don’t get ${s.added === 1 ? 'it' : 'them'} until you do.` : s.merged ? `<b>Finished.</b> ${s.added} new question${s.added === 1 ? '' : 's'} added${s.pending ? ' to the “To review” pile: approve the good ones so children get them' : ''}.` : `${done} of ${s.chapters.length} chapters done · <b>you can close this page</b>: the server keeps going, and the questions are added by themselves.`}</p>
+      <p class="hint">${s.merged && s.what === 'variants' ? `<b>Finished.</b> ${s.added} question${s.added === 1 ? '' : 's'} now come back with new numbers.` : s.merged && s.what === 'style' ? '<b>Finished.</b> Check the style and approve it; new questions then follow it.' : s.merged && s.what === 'skills' ? `<b>Finished.</b> Skills written for ${s.added} chapter${s.added === 1 ? '' : 's'}. Check them and approve, then questions and lessons follow them.` : s.merged && s.what === 'tag' ? `<b>Finished.</b> ${s.added} question${s.added === 1 ? '' : 's'} sorted into skills.` : s.merged && s.what === 'lessons' ? `<b>Finished.</b> ${s.added} lesson${s.added === 1 ? '' : 's'} ready for you to read and approve. Families don’t get ${s.added === 1 ? 'it' : 'them'} until you do.` : s.merged && s.auto_n ? `<b>Finished.</b> ${s.auto_n} passed every check and are live for children${s.added - s.auto_n ? ` · <b>${s.added - s.auto_n} need you</b> in “To review”` : ''} · ${s.spot_n} to spot check.` : s.merged ? `<b>Finished.</b> ${s.added} new question${s.added === 1 ? '' : 's'} added${s.pending ? ' to the “To review” pile: approve the good ones so children get them' : ''}.` : `${done} of ${s.chapters.length} chapters done · <b>you can close this page</b>: the server keeps going, and the questions are added by themselves.`}</p>
       <p class="hint" style="margin:0 0 8px">${esc(['lessons', 'skills', 'tag', 'style', 'variants'].includes(s.what) ? jobSummary(s).split(' · ').slice(0, 3).join(' · ') : jobSummary(s))}</p>
       ${s.chapters.map((c) => jobLine({ ...c, what: s.what })).join('')}
       ${s.merged ? `<p style="margin-top:12px"><button class="btn" id="jrev">${s.what === 'lessons' ? 'Read the lessons' : s.what === 'style' ? 'Check the style' : s.what === 'skills' || s.what === 'tag' ? 'Check the skills' : 'Review the questions'}</button></p>` : ''}`;

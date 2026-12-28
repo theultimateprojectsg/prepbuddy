@@ -13,6 +13,7 @@ const out = (v, fallback) => (v === undefined ? fallback : v !== null && typeof 
 
 function open() {
   if (dbPromise) return dbPromise;
+  try { if (window.PB_QPV) return (dbPromise = Promise.resolve(null)); } catch (e) {} // the admin's question preview keeps nothing
   dbPromise = new Promise((resolve) => {
     try {
       const req = indexedDB.open(DB, 1);
