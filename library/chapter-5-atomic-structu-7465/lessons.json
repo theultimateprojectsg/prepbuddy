@@ -218,7 +218,6 @@
   "lang": "en",
   "at": 1798429623087,
   "from": "library",
-  "checked": false,
-  "pending": true
+  "checked": true
  }
 }
