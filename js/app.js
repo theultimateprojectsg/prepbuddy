@@ -11863,7 +11863,7 @@ async function renderProgress(PO = {}) {
       // and holding a chapter back), new vs fixed this week, the tricky spots (Buddy's mix-ups, else chapters) marked
       // still tricky (wrong again after fixing) / getting there, the spots fixed for good (every answer right since the
       // last fix), and slips on easy questions. Only what the answers show; nothing guessed.
-      let gMist = '', MMFIX = [];
+      let gMist = '', MMFIX = [], gFocus = '';
       try {
         const MKE = Object.entries(local.mistakes || {}).filter(([, m]) => m && !m.manual), now2 = Date.now();
         const AQ = await allQuestions(), QBm = new Map(AQ.map((x) => [x.q.id, x])), wd = (t) => new Date(t).toLocaleDateString(LOCALE(), { weekday: 'long' });
@@ -11897,6 +11897,21 @@ async function renderProgress(PO = {}) {
             ${good.length ? `<div class="pxlb">${PT('Fixed for good', '已徹底掌握')}</div>${good.map((x) => pxRow('ok', `<span data-raw>${esc(x.name)}</span>`, PT(`Right ${x.afterR} times since you fixed it`, `改正後答對了 ${x.afterR} 次`))).join('')}` : ''}
             ${slips >= 3 && slips / Math.max(1, newW.length) >= 0.25 ? `<div class="pxlb">${PT('Watch out', '留意')}</div>${pxRow('slow', PT(`${slips} of ${newW.length} new mistakes were easy questions`, `${newW.length} 個新錯題中有 ${slips} 個是容易題`), PT('Slow down and check before you tap', '作答前慢一點、檢查一下'))}` : ''}</div>` : ''}</div>`;
         gMist = MKE.length ? pmod('🧩', PT('Your mistakes', '你的錯題'), body) : '';
+        // 28 Dec 2026 (Philip): Areas of focus, for primary and secondary: what the student is good at and what needs work,
+        // by kind of question (last 30 days) and by chapter, with the same drawn icons as Your mistakes; mistakes to fix at the end
+        { const KQ = [[PT('Multiple choice', '選擇題'), (e) => e.ty !== 'w', PT('Rule out the wrong options before picking.', '先刪去錯的選項再作答。')], [PT('Short answers', '短答題'), (e) => e.ty === 'w' && e.m <= 2, PT('Check units and the exact wording asked for.', '留意單位和題目要求的字眼。')], [PT('Long questions', '長題目'), (e) => e.ty === 'w' && e.m >= 3, PT('Write every step: marks come for the working too.', '寫出每一步：步驟也有分。')]]
+            .map(([n, f, tip]) => { const L2 = F30.filter(f), m = L2.reduce((a, e) => a + e.m, 0); return { n, tip, c: L2.length, p: L2.length >= 8 && m ? Math.round(100 * L2.reduce((a, e) => a + Math.min(e.g || 0, e.m), 0) / m) : null }; }).filter((x) => x.p != null);
+          const kHi = KQ.slice().sort((a, b) => b.p - a.p)[0], kLo = KQ.length >= 2 ? KQ.slice().sort((a, b) => a.p - b.p)[0] : null;
+          const fullC = (u) => shortTitle(u.title, true).replace(/^[^·]*·\s*/, '');
+          const strongCh = SJ.flatMap((x) => x.chs.map((c, i) => ({ b: x.b, c, s: x.st[i] }))).filter((y) => y.s && (y.c.pct || 0) >= 70).sort((a, b) => b.c.pct - a.c.pct).slice(0, 2);
+          const GOOD = [...(kHi && kHi.p >= 75 && (!kLo || kHi !== kLo) ? [pxRow('ok', kHi.n, PT(`${kHi.p}% of the marks · last 30 days`, `得分 ${kHi.p}% · 最近 30 日`))] : []),
+            ...strongCh.map((y) => pxRow('ok', `<span data-raw>${esc(fullC(y.c.unit))}</span>`, `<span data-raw>${esc(sjName(y.b))}</span> · ${Math.round(y.c.pct)}%`)),
+            ...good.slice(0, 1).map((x) => pxRow('ok', `<span data-raw>${esc(x.name)}</span>`, PT(`Mistakes fixed for good · right ${x.afterR} times since`, `錯題已徹底掌握 · 之後答對了 ${x.afterR} 次`)))];
+          const WORK = [...(kLo && kLo.p < 70 && kHi && kHi.p - kLo.p >= 8 ? [pxRow('amber', kLo.n, `${PT(`${kLo.p}% of the marks · last 30 days.`, `得分 ${kLo.p}% · 最近 30 日。`)} ${kLo.tip}`)] : []),
+            ...tricky.map((x, i) => pxRow(x.c === 'r' ? 'red' : 'amber', `<span data-raw>${esc(x.name)}</span>`, `${x.sub ? `<span data-raw>${esc(x.sub)}</span> · ` : ''}${x.d}`, `<button class="pxsm" data-mmfix="${i}">${PT(`Fix ${x.open}`, `改正 ${x.open}`)}</button>`))];
+          const tail = nOpen ? `<div class="pxpan af-mk">${pxRow(nOld ? 'red' : 'amber', PT(`${nOpen} mistake${nOpen === 1 ? '' : 's'} waiting`, `${nOpen} 題錯題待改正`), fixW ? PT(`${fixW} fixed this week`, `本週改正了 ${fixW} 題`) : PT('Fix within 3 days to keep your chapters up', '3 日內改正，章節進度就不會下跌'), `<button class="pxsm" data-pmmist>${PT('Fix now', '去改正')}</button>`)}</div>` : '';
+          gFocus = GOOD.length || WORK.length || nOpen ? pmod('🧩', PT('Areas of focus', '重點範圍'), `${GOOD.length ? `<div class="pxpan"><div class="pxlb">${PT('Your strengths', '你的強項')}</div>${GOOD.join('')}</div>` : ''}
+            ${WORK.length ? `<div class="pxpan"${GOOD.length ? ' style="margin-top:10px"' : ''}><div class="pxlb">${PT('Needs work', '要加強')}</div>${WORK.join('')}</div>` : ''}${tail}`) : ''; }
       } catch (e) { gMist = pmod('🛠️', PT('Mistakes to fix', '要改正的錯題'), `<div class="pmx-mk"><span><b>${nOpen ? PT(`${nOpen} waiting`, `${nOpen} 題待改正`) : PT('All fixed!', '全部改正了！')}</b></span>${nOpen ? `<button class="pm-go" data-pmmist>${PT('Fix now', '去改正')} ›</button>` : ''}</div>`); }
       window.__pbMMFIX = MMFIX;
       // Since you started: the long view, school marks, chapter tests
@@ -11913,7 +11928,7 @@ async function renderProgress(PO = {}) {
       // Bests and badges
       const nB = BADGES.filter((x) => (SBS || {})[x.id]).length;
       const gBB = !(bestDay || nB || bestRun) ? '' : pmod('🏆', PT('Bests and badges', '紀錄與徽章'), `<span class="pmx-tiles pmx-bb${starsOn() ? '' : ' n2'}"><span><b>${bestDay || '–'}</b><i>${PT('most right in a day', '一天最多答對')}</i></span><span><b>${Math.max(bestRun || 0, sk) || '–'}</b><i>${PT('days in a row, best', '最長連續日數')}</i></span>${starsOn() ? `<button data-pmstars><b>${nB}/${BADGES.length}</b><i>${PT('badges', '徽章')}</i></button>` : ''}</span>`);
-      v2Body = `<div class="pm pmx">${gStart || (SECX ? RCARD : rHero || gHero)}${gNotes}${gOver}${gNotes ? '' : gImp}${SECX ? '' : RCARD || gSubj}${SECX ? '' : gRef}${gThink}${gTime}${SECX ? '' : gMist}${SECX ? gMarks : gSince}${SECX ? '' : gBB}${kParN}</div>`;
+      v2Body = `<div class="pm pmx">${gStart || (SECX ? RCARD : rHero || gHero)}${gNotes}${gOver}${SECX ? gFocus : ''}${gNotes ? '' : gImp}${SECX ? '' : RCARD || gSubj}${SECX ? '' : gRef}${gThink}${gTime}${SECX ? '' : gFocus || gMist}${SECX ? gMarks : gSince}${SECX ? '' : gBB}${kParN}</div>`;
     }
   }
 
