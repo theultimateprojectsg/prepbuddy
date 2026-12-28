@@ -1,0 +1,224 @@
+{
+ "u0": {
+  "intro": "Everything around you is built from tiny particles called atoms. In this lesson you will learn what atoms are made of, how to read an atom's numbers, and how its electrons are arranged, which helps explain how substances behave.",
+  "steps": [
+   {
+    "heading": "Atoms and elements",
+    "examples": [
+     "gold atom",
+     "Au",
+     "silver ring"
+    ],
+    "explain": "An **element** is a substance made of only one kind of atom. An **atom** is the smallest particle of an element that still has the chemical properties of that element. Every gold atom behaves like gold, and every silver atom behaves like silver.",
+    "example": "Gold is an element. A gold ring is made of gold atoms only.\nIf you split a gold atom into smaller pieces, those pieces no longer behave like gold.",
+    "check": {
+     "question": "Which statement best describes an atom?",
+     "options": [
+      "The smallest particle of an element that keeps its chemical properties",
+      "A large group of different elements joined together",
+      "Any piece of metal, no matter how small",
+      "A particle that has no charge at all"
+     ],
+     "answer": 0,
+     "why": "An atom is the smallest piece of an element that still acts like that element."
+    },
+    "again": "Think of a box of identical LEGO bricks.\n- **One brick** is like one atom of the element.\n- All bricks in the box are the **same kind**, like one element.\n- Cut a brick in half and it no longer works as a brick.",
+    "check2": {
+     "question": "Silver is an element. What is the smallest particle of silver that still behaves like silver?",
+     "options": [
+      "A silver atom",
+      "A silver proton",
+      "A silver electron",
+      "A silver neutron"
+     ],
+     "answer": 0,
+     "why": "The smallest particle that keeps the properties of silver is a silver atom."
+    },
+    "again2": "**Remember:** an element is a 'family' of matching atoms, and an atom is one member of that family. Whatever you break it into, the family resemblance is lost."
+   },
+   {
+    "heading": "Chemical symbols",
+    "examples": [
+     "Na",
+     "Cu",
+     "Fe"
+    ],
+    "explain": "Chemists write each element with a **symbol** of one or two letters. The first letter is always a capital letter and the second, if any, is small. Some symbols come from the English name, such as C for carbon, while others come from an older Latin name, such as Fe for iron (from ferrum).",
+    "example": "Sodium: symbol Na (from the Latin word natrium)\nCopper: symbol Cu (from the Latin word cuprum)\nMagnesium: symbol Mg (from the English name)",
+    "check": {
+     "question": "Which symbol is written correctly?",
+     "options": [
+      "cl",
+      "CL",
+      "Cl",
+      "cL"
+     ],
+     "answer": 2,
+     "why": "The first letter is a capital and the second is small, so Cl is correct."
+    },
+    "again": "Think of a name tag.\n- **Capital letter first**, like the first letter of your own name.\n- **Small letter second**, if there is one.\n- So chlorine becomes **Cl**, not cl or CL.",
+    "check2": {
+     "question": "Which element has the symbol Zn?",
+     "options": [
+      "Zinc",
+      "Zirconium",
+      "Nickel",
+      "Argon"
+     ],
+     "answer": 0,
+     "why": "Zn is the symbol for zinc. Capital Z, small n."
+    },
+    "again2": "**Memory trick:** a symbol is a short nickname. Zn is the nickname for **zinc**, and Ar is the nickname for **argon** (capital A, small r)."
+   },
+   {
+    "heading": "Parts of an atom",
+    "examples": [
+     "proton",
+     "neutron",
+     "electron"
+    ],
+    "explain": "An atom has a tiny, very dense centre called the **nucleus**. The nucleus contains **protons** (positive charge) and **neutrons** (no charge). **Electrons** (negative charge) move very fast around the nucleus, and they are much lighter than protons or neutrons.",
+    "example": "Proton: charge +1, relative mass 1\nNeutron: charge 0, relative mass 1\nElectron: charge -1, mass about 1 out of 1837 of a proton",
+    "check": {
+     "question": "Which particle has no electric charge?",
+     "options": [
+      "Proton",
+      "Electron",
+      "Neutron",
+      "Nucleus"
+     ],
+     "answer": 2,
+     "why": "Neutrons have no charge; protons are positive and electrons are negative."
+    },
+    "again": "Think of a sandwich with three layers.\n- **Protons** are the positive (+) layer.\n- **Neutrons** are the plain layer with no sign.\n- **Electrons** are the negative (-) layer that whizzes outside.",
+    "check2": {
+     "question": "Where are most of an atom's protons found?",
+     "options": [
+      "In the nucleus",
+      "Outside the atom",
+      "In the electron shells only",
+      "Between the electrons and nothing"
+     ],
+     "answer": 0,
+     "why": "Protons sit in the nucleus at the centre of the atom with the neutrons."
+    },
+    "again2": "**Quick picture:** the nucleus is like the **sun** in the middle, packed with protons and neutrons. The electrons are like tiny planets whizzing around it."
+   },
+   {
+    "heading": "Atomic number and mass number",
+    "examples": [
+     "Z = 6",
+     "A = 12",
+     "protons"
+    ],
+    "explain": "The **atomic number** (Z) is the number of protons in an atom, and each element has its own. The **mass number** (A) is the number of protons plus neutrons. In a neutral atom, the number of electrons equals the number of protons.",
+    "example": "Carbon atom: Z = 6, A = 12\nProtons = 6\nElectrons = 6 (same as protons)\nNeutrons = 12 - 6 = 6",
+    "check": {
+     "question": "An atom has atomic number 8 and mass number 16. How many neutrons does it have?",
+     "options": [
+      "8",
+      "16",
+      "24",
+      "6"
+     ],
+     "answer": 0,
+     "why": "Neutrons = mass number - atomic number = 16 - 8 = 8."
+    },
+    "again": "Think of a class of students.\n- **Protons** are the girls, **neutrons** are the boys.\n- The **atomic number** counts only the girls.\n- The **mass number** counts girls and boys together.\n- So boys = total - girls.",
+    "check2": {
+     "question": "An atom has 11 protons and 12 neutrons. What is its mass number?",
+     "options": [
+      "11",
+      "12",
+      "23",
+      "1"
+     ],
+     "answer": 2,
+     "why": "Mass number = protons + neutrons = 11 + 12 = 23."
+    },
+    "again2": "**Simple rule:** add up protons and neutrons to get the mass number. Count protons alone to get the atomic number. 11 + 12 = 23, and the 11 protons give the atomic number."
+   },
+   {
+    "heading": "Isotopes",
+    "examples": [
+     "same protons",
+     "different neutrons",
+     "H-1, H-2"
+    ],
+    "explain": "**Isotopes** are versions of the same element that share a proton count but carry a different number of neutrons. Because the neutron count changes, their mass numbers are different. Isotopes behave the same chemically, but their physical properties, such as mass, differ a little.",
+    "example": "Hydrogen has three isotopes:\nProtium: 1 proton, 0 neutrons\nDeuterium: 1 proton, 1 neutron\nTritium: 1 proton, 2 neutrons\nAll three are hydrogen because each has 1 proton.",
+    "check": {
+     "question": "Two atoms of one element have the same proton count but a different neutron count. What are they called?",
+     "options": [
+      "Isotopes",
+      "Ions",
+      "Molecules",
+      "Compounds"
+     ],
+     "answer": 0,
+     "why": "Atoms of the same element with different neutron numbers are isotopes."
+    },
+    "again": "Think of twins in one family.\n- Same **family name** = same number of protons = same element.\n- Different **weight** = different number of neutrons = different isotope.\n- They are still the same family!",
+    "check2": {
+     "question": "Carbon-12 and carbon-14 are two atoms of carbon. Why are they isotopes?",
+     "options": [
+      "They have the same number of protons",
+      "They have the same number of neutrons",
+      "They have different numbers of protons",
+      "They are both neutral ions"
+     ],
+     "answer": 0,
+     "why": "Both are carbon (6 protons each), but they differ in neutrons: 6 and 8."
+    },
+    "again2": "**Memory trick:** **I**sotopes are the **I**dentical-proton atoms. Same proton count, different neutron count."
+   },
+   {
+    "heading": "Electron arrangement",
+    "examples": [
+     "2, 8, 1",
+     "shell 1 = 2",
+     "shell 2 = 8"
+    ],
+    "explain": "Electrons are placed into **electron shells** around the nucleus, starting from the one closest to it. The first shell holds at most 2 electrons and the second at most 8. We write the arrangement as numbers, one number per shell, for example 2, 8, 1 for sodium.",
+    "example": "Sodium has 11 electrons:\nShell 1: 2 electrons (full)\nShell 2: 8 electrons (full)\nShell 3: 1 electron\nArrangement: 2, 8, 1",
+    "check": {
+     "question": "An atom has 7 electrons. What is its electron arrangement?",
+     "options": [
+      "2, 5",
+      "2, 8, 7",
+      "7, 0",
+      "2, 7"
+     ],
+     "answer": 0,
+     "why": "The first shell takes 2, the rest (5) go in the second shell, giving 2, 5."
+    },
+    "again": "Think of filling seats in a bus.\n- **Row 1** has only 2 seats. Fill it first.\n- When row 1 is full, move to **row 2**, which has 8 seats.\n- Keep going until all electrons have seats.",
+    "check2": {
+     "question": "An atom has 13 electrons. What is its electron arrangement?",
+     "options": [
+      "2, 8, 3",
+      "2, 11",
+      "2, 9, 2",
+      "13"
+     ],
+     "answer": 0,
+     "why": "Shell 1 takes 2, shell 2 takes 8, and the remaining 3 go in shell 3."
+    },
+    "again2": "**Quick recipe:** fill shell 1 with 2, then shell 2 with 8. Whatever is left goes into shell 3. For 13 electrons: 2, then 8, leaves 3."
+   }
+  ],
+  "summary": [
+   "An element is made of only one kind of atom, and an atom is the smallest particle of an element that still keeps that element's chemical properties.",
+   "Protons (positive) and neutrons (no charge) sit in the nucleus at the centre, while electrons (negative) move around outside it.",
+   "The atomic number counts the protons, the mass number adds protons and neutrons together, so a neutral atom's neutron count is its mass number minus its atomic number.",
+   "Isotopes are versions of one element that share a proton count but have different neutron counts, so they behave the same chemically but differ slightly in mass.",
+   "To write an electron arrangement, put up to 2 electrons in the first shell, up to 8 in the second, and place any remaining electrons in the next shell outward."
+  ],
+  "v": 6,
+  "lang": "en",
+  "at": 1798429623087,
+  "from": "library",
+  "checked": false,
+  "pending": true
+ }
+}
