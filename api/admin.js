@@ -699,6 +699,8 @@ async function variantsStart(book, list) {
 // ones it can't yet (a list of what to build next). Only these notes are kept, in our own words; the pictures are not.
 const DRAWABLE = `atom: electron diagram of an atom (shells with crosses or dots; symbol or "11p 12n" in the nucleus)
 particles: boxes of particles (atoms, molecules; element, compound, mixture)
+cell: an animal, plant or bacterial cell with parts labelled (letters or names)
+magnify: a cell drawn with a measured line and its magnification, for actual-size calculations
 table: a table of data or a table to complete
 shape: flat geometric figures with labels, angles, grids
 bar / line / pie / band: bar graph, line graph, pie chart, 100% band graph
