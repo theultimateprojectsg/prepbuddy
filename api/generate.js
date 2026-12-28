@@ -73,10 +73,15 @@ const run = async (body, usage) => {
       `(recall it, explain it, apply it), using only what the section says about it:\n<missed_idea>\n${target}\n</missed_idea>\n` +
       'Do not repeat the original question or simply reword it.'
     : '';
+  // 28 Dec 2026: drawings the book's own exercises use (from drawings.json, read at upload)
+  const drawUses = (Array.isArray(body.drawings) ? body.drawings : []).filter((u) => u && u.kind && u.what).slice(0, 8), drawKinds = drawUses.map((u) => String(u.kind));
+  const MATH_DRAW = ['shape', 'bar', 'line', 'model', 'numberline', 'fraction', 'clock', 'measure', 'dnl', 'column', 'longdiv', 'solid', 'circle', 'pie', 'band', 'placevalue', 'dotgrid'];
   const instruction =
     `Write exactly these ${items.length} questions, in this order:\n${wanted}` + (KIND_RULES[body.kind] !== undefined ? kindNote(body.kind) : '') + (isAdult(body.bookLevel) && !body.learner ? `\n\n${ADULT_RULES}` : '') + (primaryEn ? `\n\n${primaryEn}` : '') + focusText + targetText +
     (figures.length && items.some((it) => it.figure) ? `\n\n${FIGURE_RULES}${regionText}` : '') +
-    (body.kind === 'maths' || items.some((it) => DRAW[it.diagram]) ? `\n\n${DIAGRAM_RULES}` : '') + (body.kind === 'science' ? `\n\n${SCI_DIAGRAM_RULES}` : '') + langNote(body.lang, 'write') +
+    (body.kind === 'maths' || items.some((it) => DRAW[it.diagram]) ? `\n\n${DIAGRAM_RULES}` : '') + (body.kind === 'science' || drawKinds.some((k) => k === 'atom' || k === 'particles') ? `\n\n${SCI_DIAGRAM_RULES}` : '') +
+    (body.kind !== 'maths' && !items.some((it) => DRAW[it.diagram]) && drawKinds.some((k) => MATH_DRAW.includes(k)) ? `\n\n${DIAGRAM_RULES}` : '') +
+    (drawUses.length ? `\n\nTHIS CHAPTER'S DRAWINGS (seen on the textbook's own exercise pages): use the same kinds of drawing in about the same share of questions, with new content:\n- ${drawUses.map((u) => `${u.kind === 'table' ? 'a table (written as rows with | between cells)' : `"${u.kind}"`}: ${String(u.what).slice(0, 200)} (about ${Math.round(100 * (Number(u.share) || 0))}% of questions)`).join('\n- ')}` : '') + langNote(body.lang, 'write') +
     (avoid.length ? `\n\nQuestions already written for this section (test different ideas):\n- ${avoid.join('\n- ')}` : '') +
     (body.ownWords ? `\n\n${require('../lib/copycheck').RULE}` : '') +
     // 18 Dec 2026 (Philip): question mechanics for every question, and the book's own style (checked by the admin)

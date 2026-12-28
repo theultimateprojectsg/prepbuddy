@@ -4,9 +4,10 @@
 // optional GITHUB_REPO (default theultimateprojectsg/prepbuddy) and GITHUB_BRANCH (default main).
 //
 // actions:
+//   { action: 'draw_look', title, subject, level, text, images } -> { uses, cant }  drawings a chapter's pages use (28 Dec 2026)
 //   { action: 'ref_list' | 'ref_get' | 'ref_read' | 'ref_profile' | 'ref_save' | 'ref_remove' }  the private reference shelf (lib/refs.js)
 //   { action: 'check' }                                  -> { ok, github }
-//   { action: 'job_start', id, units?, pending?, replace?, per?, rounds? } -> { job }  per = questions per chapter (rounds of the book's usual set, up to 4); rounds = { unit id: 1-6 } (28 Dec 2026: longer chapters get more)   writes + checks questions on the server (18 Dec 2026)
+//   { action: 'job_start', id, units?, pending?, replace?, per?, rounds? } -> { job }  per = questions per chapter (rounds of the book's usual set, up to 4); counts = { unit id: questions } (28 Dec 2026: longer chapters get more; up to 6 rounds, the last cut short)   writes + checks questions on the server (18 Dec 2026)
 //   { action: 'lesson_start', id, units? }               -> { job }   writes chapter lessons on the server; they wait for approval
 //   { action: 'lessons', id, sha, note? }                -> { ok }    saves library/<id>/lessons.json (approvals)
 //   { action: 'job_status', job }                        -> progress per chapter; adds the questions to the bank once all are done
@@ -189,7 +190,7 @@ async function ghFile(path) {
 async function ghJson(path, dflt) { try { return JSON.parse(await ghFile(path)); } catch (e) { if (/GitHub 404/.test(e.message)) return dflt; throw e; } }
 const jobPath = (job, f) => `jobs/${pilot.safe(job)}/${f}.json`;
 
-async function jobChapter(job, book, unit, have, rounds = 1, mix = null, skills = null, style = null, layouts = null, full = null) {
+async function jobChapter(job, book, unit, have, rounds = 1, mix = null, skills = null, style = null, layouts = null, full = null, drawings = null, want = 0) {
   const save = (st) => pilot.writeFile(jobPath(job, unit.id), { id: unit.id, title: unit.title, t: Date.now(), ...st }, `Job ${job}: ${unit.id} ${st.state}`).catch(() => {});
   const use = newUse(), why = {}, errs = [];
   const W = (p) => { const k = String((p || [])[0] || 'other').replace(/^checker chose.*/, 'checker got a different answer').replace(/^checker notes:.*/, 'other'); why[k] = (why[k] || 0) + 1; };
@@ -203,9 +204,10 @@ async function jobChapter(job, book, unit, have, rounds = 1, mix = null, skills 
     const open = skills ? skills.filter((k) => !(full && full.has(String(k.id)))) : null;
     if ((skills && skills.length && !open.length) || (!skills && full && full.has('*'))) return save({ state: 'done', kept: [], wrote: 0, full: true, why: {}, use });
     const plan = open && open.length ? pickSkillItems(book, unit, have, rounds, mix, open) : null; // 18 Dec 2026: aimed at the skills with the fewest questions
-    const sets = plan ? plan.sets : pickItems(book, unit, have, rounds, mix), taken = takenList(have);
+    let sets = plan ? plan.sets : pickItems(book, unit, have, rounds, mix); const taken = takenList(have);
+    if (want > 0) { let left = want; sets = sets.map((x) => { const k = Math.max(0, Math.min(x.length, left)); left -= k; return x.slice(0, k); }).filter((x) => x.length); } // 28 Dec 2026: the last round cut to the count asked for
     const CC = require('../lib/copycheck'), own = CC.ownWords(book.id), bk = own ? CC.bookRuns(text) : null; // 18 Dec 2026: no copying from our own books
-    const base = { ownWords: own, style, layouts, title: unit.title, text, kind: book.kind, bookLevel: book.level || '', lang: book.lang || 'en', avoid: have.map(gist).slice(-200), taken };
+    const base = { ownWords: own, style, layouts, drawings: drawings && Array.isArray(drawings.uses) && drawings.uses.length ? drawings.uses : undefined, title: unit.title, text, kind: book.kind, bookLevel: book.level || '', lang: book.lang || 'en', avoid: have.map(gist).slice(-200), taken };
     // a reply with no usable questions counts as a failure (so it is retried), and says why
     const T = {}, tal = (k) => (T[k] || (T[k] = { asked: 0, kept: 0, rep: 0, skip: 0 })), skOf = (x) => (x && x.skill ? String(x.skill.id || x.skill) : '*');
     sets.forEach((its) => its.forEach((it) => tal(skOf(it)).asked++));
@@ -662,6 +664,34 @@ async function variantsStart(book, list) {
   const units = (book.units || []).filter((u) => by[u.id]), job = newJobId();
   return runUnits({ job, what: 'variants', id: book.id, title: `${book.title} · new-number versions`, t0: Date.now(), units: units.map((u) => ({ id: u.id, title: u.title })) }, units, (u) => jobVariants(job, book, u, by[u.id]));
 }
+// 28 Dec 2026 (Philip): Buddy looks at pictures of a chapter's pages (mostly its exercises) when a book is added, and notes
+// which drawings its questions use: the ones the app can draw (so new questions use them, in about the same share) and the
+// ones it can't yet (a list of what to build next). Only these notes are kept, in our own words; the pictures are not.
+const DRAWABLE = `atom: electron diagram of an atom (shells with crosses or dots; symbol or "11p 12n" in the nucleus)
+particles: boxes of particles (atoms, molecules; element, compound, mixture)
+table: a table of data or a table to complete
+shape: flat geometric figures with labels, angles, grids
+bar / line / pie / band: bar graph, line graph, pie chart, 100% band graph
+model: Singapore bar model; numberline: number line; fraction: fraction bars; dnl: double number line
+clock: analogue clock; measure: ruler, measuring jug, thermometer or weighing scale reading
+column / longdiv: a sum in vertical form or a long division; placevalue: place value chart
+solid: cuboid, prism or cylinder; circle: circle with radius, sectors; dotgrid: figure on a dot grid`;
+async function drawLook(body) {
+  const C = require('../lib/claude'), usage = newUse();
+  const imgs = (Array.isArray(body.images) ? body.images : []).filter((x) => typeof x === 'string' && x.length < 1500000).slice(0, 6);
+  if (!imgs.length) return { uses: [], cant: [] };
+  const out = await C.callTool({
+    system: `These are pictures of pages from one chapter ("${String(body.title || '').slice(0, 120)}") of a ${String(body.level || '').slice(0, 40)} ${String(body.subject || '').slice(0, 60)} textbook, mostly its exercises and worked examples. List the kinds of DRAWING the chapter's questions and examples use (diagrams, graphs, tables, apparatus), ignoring photos, decoration and page furniture. For each, if it is one the app can draw, put it in "uses" with that kind; otherwise put it in "cant". Describe each in your own words, generally (never copy the book's wording or numbers). The app can draw:
+${DRAWABLE}`,
+    sectionBlock: `CHAPTER PAGES (text read from the same pages, may be rough)
+${String(body.text || '').slice(0, 12000)}`,
+    instruction: 'List the drawings.', toolName: 'save_drawings', maxTokens: 2000, usage, step: 'write',
+    images: imgs.map((d, i) => ({ data: d.replace(/^data:image\/\w+;base64,/, ''), label: `Page picture ${i + 1}:` })), force: true });
+  const n01 = (x) => Math.max(0, Math.min(1, Number(x) || 0));
+  const uses = (Array.isArray(out.uses) ? out.uses : []).filter((u) => u && u.kind && u.what).slice(0, 8).map((u) => ({ kind: String(u.kind).slice(0, 20), what: String(u.what).slice(0, 200), share: n01(u.share) }));
+  const cant = (Array.isArray(out.cant) ? out.cant : []).filter((u) => u && u.what).slice(0, 8).map((u) => ({ what: String(u.what).slice(0, 120), share: n01(u.share) }));
+  return { uses, cant, usage };
+}
 async function jobStart(body) {
   if (!pilot.pilotOn()) throw err(500, 'PILOT_REPO is not set in Vercel (job progress is kept there).');
   if (!safeId(body.id)) throw err(400, 'Bad book id.');
@@ -676,7 +706,9 @@ async function jobStart(body) {
   const meta = { job, id: book.id, title: book.title, t0: Date.now(), per: Number(body.per) || 0, mix, pending: body.pending !== false, replace: !!body.replace, units: units.map((u) => ({ id: u.id, title: u.title })) };
   await pilot.writeFile(jobPath(job, 'job'), meta, `Job ${job}: ${book.id}`);
   const bank = await ghJson(`library/${book.id}/questions.json`, {}), sk = await ghJson(SK_FILE(book.id), {}), sy = await ghJson(STYLE_FILE(book.id), {}).catch(() => ({})), style = approvedStyle(sy), layouts = approvedLayouts(sy);
-  const work = Promise.all(units.map((u) => jobChapter(job, book, u, body.replace ? [] : (bank[u.id] || []), (body.rounds && Number(body.rounds[u.id]) ? Math.max(1, Math.min(6, Math.round(Number(body.rounds[u.id])))) : Math.max(1, Math.min(4, Math.round((Number(body.per) || 0) / roundSize(book, u)) || 1))), mix, approvedSkills(sk, u.id), style, layouts, body.replace ? null : fullSet(bank, u.id))))
+  const dr = await ghJson(`library/${book.id}/drawings.json`, {}).catch(() => ({})); // 28 Dec 2026: drawings the book's exercises use
+  const cnt = (u) => (body.counts && Number(body.counts[u.id]) > 0 ? Math.min(48, Math.round(Number(body.counts[u.id]))) : 0); // 28 Dec 2026: questions wanted for this chapter
+  const work = Promise.all(units.map((u) => jobChapter(job, book, u, body.replace ? [] : (bank[u.id] || []), (cnt(u) ? Math.max(1, Math.min(6, Math.ceil(cnt(u) / roundSize(book, u)))) : Math.max(1, Math.min(4, Math.round((Number(body.per) || 0) / roundSize(book, u)) || 1))), mix, approvedSkills(sk, u.id), style, layouts, body.replace ? null : fullSet(bank, u.id), (dr && dr[u.id]) || null, cnt(u))))
     .then(() => jobStatus(job)).catch(() => {}); // merge as soon as everything is done
   if (!later(work)) await work; // without waitUntil (local), finish before replying
   return { job };
@@ -695,6 +727,7 @@ module.exports = async (req, res) => {
     const REFS = require('../lib/refs');
     if (body.action === 'ref_list') out = { refs: await REFS.list() };
     else if (body.action === 'ref_get') out = { ref: await REFS.get(body.id) };
+    else if (body.action === 'draw_look') out = await drawLook(body);
     else if (body.action === 'ref_read') { const r = await REFS.readPages(body.meta || {}, (Array.isArray(body.pages) ? body.pages : []).slice(0, 6)); out = r; }
     else if (body.action === 'ref_profile') out = await REFS.profile(body.meta || {}, Array.isArray(body.questions) ? body.questions : [], body.info || []);
     else if (body.action === 'ref_save') out = { entry: await REFS.save(body.ref) };
