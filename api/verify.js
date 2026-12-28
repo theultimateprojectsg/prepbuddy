@@ -5,6 +5,11 @@
 
 const { isAdult, VERIFY_SYSTEM, callTool, sectionBlock, questionForChecker, formatProblems, handler, httpError } = require('../lib/claude');
 
+// 28 Dec 2026 (Philip: 0 of 24 kept, 14 "hard to answer on a phone" on an S4-S6 biology book): the phone test was written
+// for primary children. Secondary students answer several points in one part all the time ("Name X and state its
+// function"), and the marker marks each point, so for secondary books only symbols to type and marks in the text count.
+const isSecondary = (lv) => /\b(S[1-6]|F[1-6]|form|secondary|hkdse|dse|igcse|gcse|o level|a level|sec(ondary)? ?[1-5])\b/i.test(String(lv || '')) && !/\b(P[1-6]|primary)\b/i.test(String(lv || ''));
+const SEC_NOTE = '\n\nREADER: a SECONDARY school student. phone_friendly is false ONLY if a part needs special symbols or shapes typed or drawn, or the marks are written into the text. Several points in one part ("Name X and state its function", "State two reasons") and parts that build on the scenario are normal in secondary exams: those are phone friendly.';
 // What the judge's report says is wrong with a question (shared by one-at-a-time and batch checks).
 function verdict(q, check, problems, fig, adult) {
   if (!check.key_correct) problems.push('answer key disputed');
@@ -27,7 +32,7 @@ async function batch(body, usage) {
   const qs = body.questions.slice(0, 10), block = sectionBlock(body.title, body.text);
   const adult = isAdult(body.bookLevel) && !body.learner;
   const existing = (Array.isArray(body.existing) ? body.existing : []).slice(-200).map((x) => String(x).slice(0, 260)); // the chapter's whole history
-  const reader = adult ? '\n\nREADER: these questions are for an ADULT learner (professional / own study), not a school student: judge them as a professional exam would. Ignore phone and school-grade concerns.' : '';
+  const reader = !adult && isSecondary(body.bookLevel) ? SEC_NOTE : adult ? '\n\nREADER: these questions are for an ADULT learner (professional / own study), not a school student: judge them as a professional exam would. Ignore phone and school-grade concerns.' : '';
   const res = qs.map((q, i) => ({ q, n: i + 1, problems: q && typeof q === 'object' && !q.figure ? formatProblems(q, body.text) : ['not checkable here'] }));
   const live = res.filter((r) => !r.problems.length);
   const blind = {};
@@ -100,7 +105,7 @@ const run = async (body, usage) => {
     instruction: `<question>\n${questionForChecker(q, true, body.learner)}\n</question>\n\n<independent_answer>\n${blind.answer}\n</independent_answer>\n\n` +
       (blind.assumptions ? `<assumptions_the_answerer_had_to_make>\n${blind.assumptions}\n</assumptions_the_answerer_had_to_make>\n\nIf any of these assumptions could change the answer, the question is not fully specified.\n\n` : '') +
       (essay ? 'This is a writing task. key_correct = the task is clear, fits what the section teaches, and the rubric suits it; unambiguous = the student knows exactly what to write.'
-        : 'Judge the answer key. Where the independent answer and the key disagree, decide which the section supports.') +
+        : 'Judge the answer key. Where the independent answer and the key disagree, decide which the section supports.') + (!isAdult(body.bookLevel) && isSecondary(body.bookLevel) ? SEC_NOTE : '') +
       (fig.length ? ' The attached image is exactly what the student sees. Mark it ambiguous if the figure is cut off or unreadable, if the question needs something not visible in it, or if the answer is simply printed as a label in the figure.' : '') + (isAdult(body.bookLevel) && !body.learner ? ' READER: these questions are for an ADULT learner (professional / own study), not a school student: judge them as a professional exam would. Ignore phone and school-grade concerns.' : ''),
     images: fig,
   });
