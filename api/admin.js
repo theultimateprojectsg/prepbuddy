@@ -182,9 +182,12 @@ function pickSkillItems(book, unit, have, rounds, mix, skills) {
     if (j < 0) j = k % ranked.length; else used.add(j);
     const base = ranked[j];
     const mine = have.filter((q) => q && String(q.skill) === String(p.sk.id));
+    // 29 Dec 2026 (Philip: "what if we are not capturing all the necessary skills"): about 1 question in 5 is not tied
+    // to a skill, so parts of the chapter the skills list misses still get questions
+    if (k % 5 === 4) return { ...base, level: diffOf(base) === p.d ? base.level : DIFF_LV[p.d], skill: { free: true, names: skills.map((x) => x.name).slice(0, 12) } };
     return { ...base, level: diffOf(base) === p.d ? base.level : DIFF_LV[p.d], skill: { id: p.sk.id, name: p.sk.name, detail: p.sk.detail, n: mine.length, have: mine.slice(-8).map(gist) } };
   });
-  const f = {}; for (const p of plan) f[p.sk.name] = (f[p.sk.name] || 0) + 1;
+  const f = {}; plan.forEach((p, k) => { const nm = k % 5 === 4 ? 'Anything the skills miss' : p.sk.name; f[nm] = (f[nm] || 0) + 1; });
   return { sets: Array.from({ length: r }, (_, i) => items.slice(i * size, (i + 1) * size)), focus: Object.entries(f).map(([name, n]) => ({ name, n })) };
 }
 // 18 Dec 2026: the WHOLE chapter's history, one short line per question: the end of the stem (where the actual question
@@ -414,7 +417,7 @@ async function jobStatus(job) {
   }
   const use = chs.reduce((a, c) => { for (const k of Object.keys(a)) a[k] += (c.use || {})[k] || 0; return a; }, newUse());
   return { job, what: meta.what || 'questions', id: meta.id, title: meta.title, t0: meta.t0, merged: meta.merged || null, added: meta.added || 0, pending: !!meta.pending, auto_n: meta.auto_n || 0, spot_n: meta.spot_n || 0, replace: !!meta.replace, use,
-    chapters: chs.map((c) => ({ id: c.id, title: c.title, state: c.state, n: c.n || 0, full: !!c.full, fullNow: Object.values(c.sk || {}).some((t) => t.asked >= 2 && t.kept <= 1 && t.rep + t.skip >= Math.ceil(t.asked / 2)), wrote: c.wrote || 0, kept: (c.kept || []).length, steps: c.lesson ? c.lesson.steps.length : 0, skills: (c.skills || c.rules || []).length, tagged: Object.keys(c.tags || {}).length, varied: Object.values(c.made || {}).filter((r) => r && r.variants && r.variants.length).length, focus: c.focus || null, why: c.why || {}, errs: c.errs || [] })) };
+    chapters: chs.map((c) => ({ id: c.id, title: c.title, state: c.state, n: c.n || 0, full: !!c.full, fullNow: Object.values(c.sk || {}).some((t) => t.asked >= 2 && t.kept <= 1 && t.rep + t.skip >= Math.ceil(t.asked / 2)), wrote: c.wrote || 0, kept: (c.kept || []).length, steps: c.lesson ? c.lesson.steps.length : 0, skills: (c.skills || c.rules || []).length, missing: Array.isArray(c.cover) ? c.cover.length : Array.isArray(c.suggest) ? c.suggest.length : null, tagged: Object.keys(c.tags || {}).length, varied: Object.values(c.made || {}).filter((r) => r && r.variants && r.variants.length).length, focus: c.focus || null, why: c.why || {}, errs: c.errs || [] })) };
 }
 
 async function lessonStart(body) {
@@ -446,7 +449,19 @@ async function runUnits(meta, units, fn, at = 6) {
   return { job: meta.job };
 }
 const SKILL_SYSTEM = 'You plan what a learner must be able to do after studying a textbook chapter, the way an experienced teacher writes a scheme of work.';
-async function jobSkill(job, book, unit) {
+// 29 Dec 2026 (Philip): after the skills are written (or when asked), a second look compares them with the whole chapter,
+// exercises included, and lists anything a question could test that no skill covers. The admin adds the ones that matter.
+async function coverCheck(C, book, unit, text, skills, use) {
+  const u = newUse();
+  try {
+    const out = await C.callTool({ system: SKILL_SYSTEM, sectionBlock: C.sectionBlock(unit.title, text), toolName: 'save_coverage', maxTokens: 1800, usage: u, step: 'check', force: true,
+      instruction: `<skills>\n${skills.map((k, i) => `${i + 1}. ${k.name}: ${k.detail}`).join('\n')}\n</skills>\n\nThese are the skills planned for this chapter. Go through the chapter section by section, including its key terms, worked examples and exercise questions. ` +
+        'List anything a test question could ask about that NONE of these skills covers. Leave out introductions, contents and things a skill already covers in other words. If everything is covered, return an empty list. At most 4.' });
+    return ((out && out.missing) || []).filter((x) => x && x.name && x.detail).slice(0, 4)
+      .map((x) => ({ name: String(x.name).slice(0, 60), detail: String(x.detail).slice(0, 240), level: [1, 2, 3, 4].includes(x.level) ? x.level : 2, from: String(x.evidence || '').slice(0, 160) }));
+  } catch (e) { return []; } finally { for (const k of USE_KEYS) use[k] += u[k] || 0; }
+}
+async function jobSkill(job, book, unit, coverOnly) {
   const save = (st) => pilot.writeFile(jobPath(job, unit.id), { id: unit.id, title: unit.title, t: Date.now(), ...st }, `Job ${job}: ${unit.id} ${st.state}`).catch(() => {});
   const use = newUse();
   try {
@@ -454,6 +469,7 @@ async function jobSkill(job, book, unit) {
     if (text.length < 300) return save({ state: 'failed', errs: ['no chapter text'], use });
     await save({ state: 'writing', n: 1 });
     const C = require('../lib/claude'), CC = require('../lib/copycheck'), adult = C.isAdult(book.level || '');
+    if (coverOnly) { const cover = await coverCheck(C, book, unit, text, coverOnly, use); return save({ state: 'done', cover, use }); }
     let out = null, e1 = '';
     for (let t = 0; t < 2 && !out; t++) {
       const u = newUse();
@@ -469,13 +485,15 @@ async function jobSkill(job, book, unit) {
     const skills = ((out && out.skills) || []).filter((x) => x && x.name && x.detail).slice(0, 10)
       .map((x, i) => ({ id: `${tag}${i + 1}`, name: String(x.name).slice(0, 60), detail: String(x.detail).slice(0, 240), level: [1, 2, 3, 4].includes(x.level) ? x.level : 2 }));
     if (skills.length < 2) return save({ state: 'failed', errs: [e1 || 'no skills came back'], use });
-    return save({ state: 'done', skills, use });
+    const suggest = await coverCheck(C, book, unit, text, skills, use);
+    return save({ state: 'done', skills, suggest, use });
   } catch (e) { return save({ state: 'failed', errs: [String(e.message).slice(0, 200)], use }); }
 }
 async function jobMergeSkills(job, meta, chs) {
   const all = await ghJson(SK_FILE(meta.id), {});
   let added = 0;
-  for (const c of chs) if (c.skills && c.skills.length) { all[c.id] = { skills: c.skills, pending: true, at: Date.now() }; added++; }
+  for (const c of chs) if (c.skills && c.skills.length) { all[c.id] = { skills: c.skills, pending: true, at: Date.now(), ...(c.suggest && c.suggest.length ? { suggest: c.suggest } : {}) }; added++; }
+    else if (Array.isArray(c.cover) && all[c.id]) { if (c.cover.length) all[c.id].suggest = c.cover; else delete all[c.id].suggest; added++; } // a coverage check on approved skills
   if (added) {
     const b = await gh('/git/blobs', { method: 'POST', body: { content: Buffer.from(JSON.stringify(all, null, 1)).toString('base64'), encoding: 'base64' } });
     await commitWith({ files: [{ path: SK_FILE(meta.id), sha: b.sha }], message: `Library: skills to review for ${added} chapter${added === 1 ? '' : 's'} of ${meta.id} (job ${job})`, change: (cat) => cat });
@@ -489,7 +507,14 @@ async function skillsStart(body) {
   if (!book) throw err(404, 'That book is not in the library.');
   const have = await ghJson(SK_FILE(book.id), {});
   const only = Array.isArray(body.units) && body.units.length ? new Set(body.units.map(String)) : null;
-  const units = (book.units || []).filter((u) => (only ? only.has(u.id) : !(have[u.id] && (have[u.id].skills || []).length))).slice(0, 40);
+  const sk = (u) => (have[u.id] && have[u.id].skills) || [];
+  if (body.cover) { // 29 Dec 2026: check the existing skills for anything missing
+    const cu = (book.units || []).filter((u) => (!only || only.has(u.id)) && sk(u).length).slice(0, 40);
+    if (!cu.length) throw err(400, 'No chapter has skills yet.');
+    const job = newJobId();
+    return runUnits({ job, what: 'skills', id: book.id, title: `${book.title} · missing skills check`, t0: Date.now(), units: cu.map((u) => ({ id: u.id, title: u.title })) }, cu, (u) => jobSkill(job, book, u, sk(u)));
+  }
+  const units = (book.units || []).filter((u) => (only ? only.has(u.id) : !sk(u).length)).slice(0, 40);
   if (!units.length) throw err(400, 'Every chapter already has its skills. Choose a chapter to write them again.');
   const job = newJobId();
   return runUnits({ job, what: 'skills', id: book.id, title: `${book.title} · skills`, t0: Date.now(), units: units.map((u) => ({ id: u.id, title: u.title })) }, units, (u) => jobSkill(job, book, u));
