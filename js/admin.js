@@ -249,7 +249,7 @@ async function renderBook(book, note) {
       ${row(ap.style, !ap.style, 'Book style read')}
       ${row(!!a.questionsAt, qNow, 'Questions', qNow ? (a.round ? `filling the gaps, round ${a.round}` : 'writing') : '')}
       ${row(ap.lessons >= (b.units || []).length, !!a.plansAt && ap.lessons < (b.units || []).length, 'Lessons', `${ap.lessons} of ${(b.units || []).length}`)}
-      ${row(false, false, 'Opened to families')}</div>`; };
+      ${row(false, false, 'Ready for your sign-off')}</div>`; };
   const steps = (st) => { if (ap && ap.st && ap.st.stage !== 'done') return apCard() + needsCard();
     if (!st) return '<div class="card"><p class="hint" style="margin:0">Checking the steps…</p></div>';
     const U = st.units, open = b.starter || b.families === true || (Array.isArray(b.families) && b.families.length);
@@ -263,9 +263,16 @@ async function renderBook(book, note) {
       { t: 'Open it to families', d: !!open, sub: open ? who : 'Hidden from families', why: 'Choose who can find it.', btn: b.starter ? null : ['data-fam', 'Choose who can find it'] },
     ];
     const now = L.findIndex((x) => !x.d);
-    return (ap && ap.st && ap.st.stage === 'done' ? `<div class="ok">✓ Buddy set this book up${ap.st.opened ? ' and opened it to families' : ''}.</div>${needsCard()}` : '') + `<div class="card bk-steps">${now < 0 ? '<p style="margin:0 0 6px"><b style="color:#1E7A50">✓ This book is ready.</b></p>' : `<p class="hint" style="margin:0 0 6px">Step ${now + 1} of ${L.length}. Tap any step to go to it.</p>`}
+    const signed = b.starter || b.families === true || (Array.isArray(b.families) && b.families.length);
+    // 29 Dec 2026 (Philip: "keep one final sign-off"): Buddy sets the book up, but only the admin opens it to families
+    const signCard = ap && ap.st && ap.st.stage === 'done' && !signed ? `<div class="card" style="border:2px solid #1E7A50"><h2 style="font-size:17px;margin:0">Ready for your sign-off</h2>
+      <p class="hint" style="margin:4px 0 8px">Buddy set this book up: ${(b.units || []).length} chapter${(b.units || []).length === 1 ? '' : 's'}, ${st.approved} questions live, ${ap.lessons} lesson${ap.lessons === 1 ? '' : 's'}${cov ? `, ${(b.units || []).filter((u) => cov[u.id] && cov[u.id].done).length} of ${(b.units || []).length} chapters fully covered` : ''}. Families can’t see it until you open it.</p>
+      <p class="hint" style="margin:0 0 4px"><b>Before you open it:</b> clear “Needs you” below, glance at the chapter plans, and try a few questions on the child’s screen.</p>
+      <div class="pl-row"><button class="btn ghost small" data-skills="${esc(b.id)}">Chapter plans</button><button class="btn ghost small" data-live1="${esc(b.id)}">Try the questions</button><button class="btn ghost small" data-lessons="${esc(b.id)}">Lessons</button></div>
+      <button class="btn" id="apopen" style="width:100%;margin-top:12px;background:#1E7A50">Open it to families</button></div>` : '';
+    return (ap && ap.st && ap.st.stage === 'done' ? `${signed ? '<div class="ok">✓ Buddy set this book up and you opened it to families.</div>' : ''}${signCard}${needsCard()}` : '') + `<div class="card bk-steps">${now < 0 ? '<p style="margin:0 0 6px"><b style="color:#1E7A50">✓ This book is ready.</b></p>' : `<p class="hint" style="margin:0 0 6px">Step ${now + 1} of ${L.length}. Tap any step to go to it.</p>`}
       ${working.length ? `<div class="bk-work"><b>Buddy is working:</b> ${working.map((w) => esc(w)).join(' · ')}. Wait for it before that step.</div>` : ''}
-      ${(!ap || !ap.st) && now >= 0 ? `<div class="bk-work" style="background:#EEF2FB;color:#1C2551"><b>Let Buddy do the rest:</b> it approves the plans, writes the questions and lessons, fills the gaps and opens the book, leaving you only what it wasn’t sure about. <button class="btn small" id="apgo" style="margin-top:6px">Set it up for me</button></div>` : ''}
+      ${(!ap || !ap.st) && now >= 0 ? `<div class="bk-work" style="background:#EEF2FB;color:#1C2551"><b>Let Buddy do the rest:</b> it approves the plans, writes the questions and lessons and fills the gaps; you check it and open it to families at the end. <button class="btn small" id="apgo" style="margin-top:6px">Set it up for me</button></div>` : ''}
       ${L.map((x, i) => `<div class="bk-st ${i === now ? 'now' : ''}" ${x.btn ? `${x.btn[0]}="${esc(b.id)}"` : ''} role="button" tabindex="0"><span class="bk-n ${x.d ? 'dn' : i === now ? 'nw' : ''}">${x.d ? '✓' : i + 1}</span><div style="flex:1;min-width:0"><b>${x.t}</b><small>${esc(x.sub)}</small>${i === now ? `<small style="margin-top:4px">${x.why}</small>${x.btn ? `<span class="btn" style="margin-top:8px;display:inline-block">${x.btn[1]}</span>` : ''}` : ''}</div>${i === now ? '' : '<b class="bk-go">›</b>'}</div>`).join('')}
     </div>`; };
   const draw = (st) => {
@@ -296,8 +303,11 @@ async function renderBook(book, note) {
     $('bchaps').onclick = () => renderBookChapters(b);
     app.querySelectorAll('[data-bstyle]').forEach((x) => (x.onclick = () => renderStyle(b)));
     app.querySelectorAll('[data-applan]').forEach((x) => (x.onclick = () => renderSkills(b, null, x.dataset.applan)));
+    if ($('apopen')) $('apopen').onclick = async (e) => { if (!confirm(`Open “${b.title}” to all families?`)) return; e.target.disabled = true; e.target.textContent = 'Opening…';
+      try { await adminApi({ action: 'update', id: b.id, changes: { families: true } }); b.families = true; redraw(st); } catch (er) { alert(er.message); e.target.disabled = false; e.target.textContent = 'Open it to families'; } };
+    app.querySelectorAll('[data-live1]').forEach((x) => (x.onclick = () => renderReview(b, { all: true, live: true })));
     app.querySelectorAll('[data-apok]').forEach((x) => (x.onclick = () => { try { localStorage.setItem(NK, JSON.stringify([...nOk(), x.dataset.apok])); } catch (e) {} redraw(st); }));
-    if ($('apgo')) $('apgo').onclick = async (e) => { if (!confirm('Buddy will approve the chapter plans, write the questions and lessons, fill the gaps and open the book to families by itself. Start?')) return;
+    if ($('apgo')) $('apgo').onclick = async (e) => { if (!confirm('Buddy will approve the chapter plans, write the questions and lessons and fill the gaps by itself. You open the book to families at the end. Start?')) return;
       e.target.disabled = true; e.target.textContent = 'Starting…';
       try { const { job } = await adminApi({ action: 'auto_start', id: b.id }); saveJobs([...myJobs(), { job, id: b.id, title: `${b.title} · setting up`, t: Date.now() }]);
         if (!st || st.style === 'none') adminApi({ action: 'style_start', id: b.id, autopilot: true }).catch(() => {});
@@ -379,10 +389,14 @@ function renderBookChapters(b, note) {
     ${note ? `<div class="ok">${esc(note)}</div>` : ''}
     <div class="card"><h2 style="font-size:17px">${esc(b.title)}</h2>
       <p class="hint" style="margin:4px 0 6px">If a “chapter” is really the book’s exercises or practice questions, turn it into practice pages: families stop seeing it as a chapter, the questions written for it are removed, and its own questions become examples for the chapters they test.</p>
-      ${(b.units || []).map((u, i) => `<div class="cv-row" style="align-items:center"><div style="flex:1;min-width:0"><b>${i + 1}. ${esc(u.title)}</b>${u.startPage ? `<div class="hint" style="margin:2px 0 0">pp. ${u.startPage}–${u.endPage}</div>` : ''}</div>${(b.units || []).length > 1 ? `<button class="btn ghost small" data-topr="${esc(u.id)}">Practice pages</button>` : ''}</div>`).join('')}
+      ${(b.units || []).map((u, i) => `<div class="cv-row" style="align-items:center"><div style="flex:1;min-width:0"><b>${i + 1}. ${esc(u.title)}</b>${u.startPage ? `<div class="hint" style="margin:2px 0 0">pp. ${u.startPage}–${u.endPage}</div>` : ''}</div><button class="btn ghost small" data-cren="${esc(u.id)}">Rename</button>${(b.units || []).length > 1 ? `<button class="btn ghost small" data-topr="${esc(u.id)}">Practice pages</button>` : ''}</div>`).join('')}
       ${(b.practice || []).length ? `<h3 style="margin:14px 0 4px;font-size:15px">Practice pages</h3>${b.practice.map((p) => `<div class="cv-row"><div>📝 <b>${esc(p.title)}</b>${p.startPage ? `<div class="hint" style="margin:2px 0 0">pp. ${p.startPage}–${p.endPage}</div>` : ''}</div></div>`).join('')}` : ''}
     </div>`);
   $('cback').onclick = () => renderBook(b);
+  app.querySelectorAll('[data-cren]').forEach((x) => (x.onclick = async () => { const u = b.units.find((y) => y.id === x.dataset.cren); if (!u) return;
+    const t = prompt('Chapter name, as printed in the book (e.g. “2 Cells and molecules of life”):', u.title); if (!t || !t.trim() || t.trim() === u.title) return;
+    const units = b.units.map((y) => (y.id === u.id ? { ...y, title: t.trim().slice(0, 120) } : y));
+    try { await adminApi({ action: 'update', id: b.id, changes: { units } }); b.units = units; renderBookChapters(b, `Renamed to “${t.trim()}”.`); } catch (er) { alert(er.message); } }));
   app.querySelectorAll('[data-topr]').forEach((x) => (x.onclick = async () => { const u = b.units.find((y) => y.id === x.dataset.topr); if (!u) return;
     if (!confirm(`Turn “${u.title}” into practice pages? It stops being a chapter, and the questions and lesson written for it are removed.`)) return;
     x.disabled = true; x.textContent = 'Moving…';
@@ -1225,7 +1239,7 @@ function renderUpload(msg) {
       let heads = [];
       try { heads = await readHeadings(file, book, show); } catch (e) { console.warn('headings', e); }
       if (heads.length) for (const u of book.units || []) if (u.startPage && u.endPage) u.text = book.pageTexts.slice(u.startPage - 1, u.endPage).join('\n\n');
-      const hOut = heads.filter((h) => h.level !== 'sub').map((h) => `p${h.p}: ${h.number ? `${h.number} ` : ''}${h.title}${h.level === 'chapter' ? ' (chapter title)' : ''}`).join('\n');
+      const hOut = heads.filter((h) => h.level !== 'sub').map((h) => `p${h.p}: ${h.number ? `${h.number} ` : ''}${h.title}${h.level === 'chapter' ? ' (chapter title)' : ' (section inside a chapter)'}`).join('\n');
       show(96, 'Checking chapter names with AI…');
       let units = book.units, method = book.method;
       try {

@@ -1115,11 +1115,7 @@ async function autoStart(body) {
 async function autoFinishIfDone(book, st) {
   const ls = await ghJson(`library/${book.id}/lessons.json`, {}), lessonsDone = (book.units || []).every((u) => ls[u.id] && ls[u.id].steps) || !!(await pilot.readFile(AUTO_FILE(book.id, 'lessons'))).data;
   if (!st.plansAt || !st.questionsAt || !lessonsDone || st.stage === 'done') return;
-  st.stage = 'done'; st.doneAt = Date.now();
-  if (!book.starter && !(book.families === true || (Array.isArray(book.families) && book.families.length))) {
-    await commitWith({ message: `Library: autopilot opened ${book.id} to families`, change: (cat) => cat.map((x) => (x.id === book.id ? { ...x, families: true } : x)) });
-    st.opened = Date.now();
-  }
+  st.stage = 'done'; st.doneAt = Date.now(); // 29 Dec 2026 (Philip): the admin signs off and opens it to families, not Buddy
 }
 async function autoNext(body) {
   if (!safeId(body.id)) throw err(400, 'Bad book id.');
