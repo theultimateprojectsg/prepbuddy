@@ -1568,7 +1568,7 @@ async function renderSkills(book, note, openId) {
   const secs = JSON.parse(JSON.stringify(secSaved));
   const SL = (uid) => (secs[uid] && Array.isArray(secs[uid].list) ? secs[uid].list : null);
   const pg = (x, u) => secPages(u, SL(u.id) || [], x);
-  let editing = null, sorting = false, partEdit = null, glink = null, pcov = null, pread = null, preadOff = [0, 0]; const TXT = {}; // editing: `${uid}|${skill id}` or `${uid}|new`
+  let editing = null, sorting = false, partEdit = null, glink = null, pcov = null, pread = null, preadOff = [0, 0]; const TXT = {}, IDEA = {}; // editing: `${uid}|${skill id}` or `${uid}|new`
   const st = (u) => { const e = all[u.id]; return !e || !(e.skills || []).length ? 'none' : e.pending ? 'review' : dirty.has(u.id) ? 'changed' : 'ok'; };
   const count = (k) => units.filter((u) => st(u) === k).length;
   const diff = (q) => { const l = Number(q.level) || 2; return l <= 2 ? 0 : l === 3 ? 1 : 2; };
@@ -1619,6 +1619,16 @@ async function renderSkills(book, note, openId) {
       ${z < u.endPage ? '<button class="btn ghost small" data-pmore="1">Show the page after</button>' : ''}`
       : `<div class="hint" style="margin:0 0 6px">This book has no page pictures yet. <button class="btn ghost small" data-ppics="1">Add them (choose the book’s PDF)</button></div>`}
       <details style="margin-top:8px"${pics ? '' : ' open'}><summary class="hint" style="cursor:pointer">The text Buddy read from it</summary><div style="white-space:pre-wrap;font-size:13px;line-height:1.5;max-height:420px;overflow:auto;background:#F7F8FB;border-radius:8px;padding:8px;margin-top:6px">${t == null ? 'Loading…' : esc(t.slice(x.s, x.e).trim() || '(no text)')}</div></details></div>`; };
+  // 29 Dec 2026: on a part with no key idea, Buddy writes one from the part's pages; one tap adds it (or links the existing one)
+  const ideaCard = (u, x, i, key) => { const s2 = IDEA[key], ks = (all[u.id] || {}).skills || [];
+    if (!s2) return `<div class="pl-row"><button class="btn small" data-idea="${key}" style="background:#1E7A50">Buddy: suggest a key idea</button></div>`;
+    if (s2 === 'wait') return '<p class="hint" style="margin:6px 0">Buddy is reading this part…</p>';
+    if (s2.err) return `<p class="hint" style="margin:6px 0;color:#B3261E">${esc(s2.err)} <button class="btn ghost small" data-idea="${key}">Try again</button></p>`;
+    const cov = (s2.covered || []).map((id) => ks.find((k) => k.id === id)).filter(Boolean);
+    return `<div class="pl-also" style="background:#F1F5FF;border-color:#C9D6F5"><div class="hint" style="margin:0 0 4px">${esc(s2.why)}</div>
+      ${cov.length ? `<div style="margin-bottom:6px">Already taught by: ${cov.map((k) => `<b>${esc(k.name)}</b>`).join(', ')}</div><div class="pl-row" style="margin:0 0 8px"><button class="btn small" data-ilink="${key}" style="background:#1E7A50">Link ${cov.length === 1 ? 'it' : 'them'}</button></div><div class="hint" style="margin:0 0 4px">Or add a key idea of its own:</div>` : ''}
+      <b>${esc(s2.name)}</b><div class="hint" style="margin:2px 0 6px">${esc(s2.detail)}</div>
+      <div class="pl-row" style="margin:0"><button class="btn small" data-iadd="${key}" ${cov.length ? '' : 'style="background:#1E7A50"'}>＋ Add it</button><button class="btn ghost small" data-idea="${key}">Suggest another</button></div></div>`; };
   const planBody = (u, e, ks) => {
     const L = SL(u.id), titles = new Set(L.map((x) => x.t)), sg = e.secSuggest || [];
     const part = (x, i) => { const mine = ks.filter((k) => k.sec === x.t), gSug = (e.goals || []).some((g) => g.sec === x.t && !g.skip && g.name && !gBy(ks, g).length), alsoK = ks.filter((k) => k.sec !== x.t && covK(k, x.t)), sug = sg.filter((g) => g.sec === x.t && (g.not_tested || !gSug) && (g.not_tested || !alsoK.length)), teach = x.k === 'teach', gap = teach && !mine.length && !alsoK.length, key = `${u.id}|${i}`;
@@ -1632,6 +1642,7 @@ async function renderSkills(book, note, openId) {
         ${sug.map((g) => `<div class="pl-sug">${g.not_tested ? `<b>Buddy thinks this part wouldn’t be tested:</b> ${esc(g.not_tested)}` : `<b>${gap ? 'No key idea covers this part. ' : ''}Buddy suggests:</b> ${esc(g.name)}<div class="hint" style="margin:2px 0">${esc(g.detail)}</div>`}
           <div class="pl-row">${g.not_tested ? `<button class="btn small" data-pkind="${esc(u.id)}|${i}">Mark as not taught</button>` : `<button class="btn small" data-psadd="${esc(u.id)}|${sg.indexOf(g)}" style="background:#1E7A50">＋ Add it</button><button class="btn ghost small" data-psno="${esc(u.id)}|${sg.indexOf(g)}">Not needed</button>`}</div></div>`).join('')}
         ${gap && !sug.length ? '<div class="pl-sug red"><b>No key idea covers this part.</b> Add one, or mark it as not taught if it won’t be tested.</div>' : ''}
+        ${gap && !sug.some((g) => !g.not_tested) ? ideaCard(u, x, i, key) : ''}
         ${pread === key ? readPanel(u, x, i) : ''}
         <div class="pl-row"><button class="btn ghost small" data-pread="${key}">${pread === key ? 'Close the pages' : 'Read this part'}</button>${teach ? `<button class="btn ghost small" data-padd="${esc(u.id)}|${i}">＋ Key idea here</button>` : ''}${teach && gap && pcov !== key ? `<button class="btn ghost small" data-pcov="${key}">It’s covered by…</button>` : ''}${partEdit === `${u.id}|${i}` ? `<button class="btn ghost small" data-pren="${esc(u.id)}|${i}">Rename</button>${i + 1 < L.length ? `<button class="btn ghost small" data-pjoin="${esc(u.id)}|${i}">Join with next</button>` : ''}<button class="btn ghost small" data-psplit="${esc(u.id)}|${i}">Split</button><button class="btn ghost small" data-pkind="${esc(u.id)}|${i}">${teach ? 'Not taught' : 'Taught'}</button>` : `<button class="btn ghost small" data-pedit="${esc(u.id)}|${i}">Change this part</button>`}</div>
       </div>`; };
@@ -1692,6 +1703,13 @@ async function renderSkills(book, note, openId) {
       e.skills = [...(e.skills || []), { id: `${Math.random().toString(36).slice(2, 6)}${(e.skills || []).length + 1}`, name: g.name, detail: g.detail || g.q, level: g.level || 2, ...(g.sec ? { sec: g.sec } : {}), goal: [g.q] }]; if (e.secSuggest && g.sec) e.secSuggest = e.secSuggest.filter((x) => x.sec !== g.sec || x.not_tested); touch(uid); draw(); }));
     app.querySelectorAll('[data-gno]').forEach((b) => (b.onclick = () => { const { uid, g } = gget(b.dataset.gno); if (!g) return; g.skip = true; touch(uid); draw(); }));
     app.querySelectorAll('[data-gundo]').forEach((b) => (b.onclick = () => { const { uid, g } = gget(b.dataset.gundo); if (!g) return; delete g.skip; touch(uid); draw(); }));
+    app.querySelectorAll('[data-idea]').forEach((b) => (b.onclick = async () => { const key = b.dataset.idea, [uid, i] = key.split('|'), x = (SL(uid) || [])[Number(i)]; if (!x) return;
+      IDEA[key] = 'wait'; openId = uid; draw();
+      try { IDEA[key] = await adminApi({ action: 'idea_suggest', id: book.id, unit: uid, part: x.t }); } catch (er) { IDEA[key] = { err: `Couldn’t get a suggestion: ${er.message}` }; } draw(); }));
+    app.querySelectorAll('[data-iadd]').forEach((b) => (b.onclick = () => { const key = b.dataset.iadd, [uid, i] = key.split('|'), x = (SL(uid) || [])[Number(i)], s2 = IDEA[key], e = all[uid]; if (!x || !s2 || !e) return;
+      e.skills = [...(e.skills || []), { id: `${Math.random().toString(36).slice(2, 6)}${(e.skills || []).length + 1}`, name: s2.name, detail: s2.detail, level: s2.level || 2, sec: x.t }]; delete IDEA[key]; touch(uid); draw(); }));
+    app.querySelectorAll('[data-ilink]').forEach((b) => (b.onclick = () => { const key = b.dataset.ilink, [uid, i] = key.split('|'), x = (SL(uid) || [])[Number(i)], s2 = IDEA[key], e = all[uid]; if (!x || !s2 || !e) return;
+      for (const k of e.skills || []) if ((s2.covered || []).includes(k.id) && !covK(k, x.t)) k.also = [...(k.also || []), x.t]; delete IDEA[key]; touch(uid); draw(); }));
     app.querySelectorAll('[data-pread]').forEach((b) => (b.onclick = async () => { pread = pread === b.dataset.pread ? null : b.dataset.pread; preadOff = [0, 0]; openId = b.dataset.pread.split('|')[0]; draw();
       const uid = openId; if (pread && TXT[uid] == null) { TXT[uid] = await fetch(`library/${book.id}/${uid}.txt`).then((r) => (r.ok ? r.text() : '')).catch(() => ''); draw(); } }));
     app.querySelectorAll('[data-pmore]').forEach((b) => (b.onclick = () => { preadOff[+b.dataset.pmore]++; draw(); }));
@@ -1708,7 +1726,10 @@ async function renderSkills(book, note, openId) {
     app.querySelectorAll('[data-psplit]').forEach((b) => (b.onclick = () => { const { uid, i, L } = ui(b.dataset.psplit), x = L[i], m = Math.round((x.s + x.e) / 2);
       L.splice(i, 1, { ...x, t: `${x.t} (1)`, e: m }, { ...x, t: `${x.t} (2)`, s: m }); reSec(uid, x.t, `${x.t} (1)`); touch(uid); draw(); }));
     app.querySelectorAll('[data-pkind]').forEach((b) => (b.onclick = () => { const { uid, i, L } = ui(b.dataset.pkind); L[i].k = L[i].k === 'teach' ? 'other' : 'teach';
-      const e = all[uid]; if (e && e.secSuggest) { e.secSuggest = e.secSuggest.filter((g) => !(g.sec === L[i].t && g.not_tested)); } touch(uid); draw(); }));
+      const e = all[uid]; if (e && e.secSuggest) { e.secSuggest = e.secSuggest.filter((g) => !(g.sec === L[i].t && g.not_tested)); } touch(uid); draw();
+      // just made a taught part with no key idea: Buddy suggests one at once (29 Dec 2026)
+      if (L[i].k === 'teach' && !((e && e.skills) || []).some((k) => covK(k, L[i].t))) { const key = `${uid}|${i}`; partEdit = null; IDEA[key] = 'wait'; draw();
+        adminApi({ action: 'idea_suggest', id: book.id, unit: uid, part: L[i].t }).then((r) => { IDEA[key] = r; draw(); }).catch((er) => { IDEA[key] = { err: `Couldn’t get a suggestion: ${er.message}` }; draw(); }); } }));
     app.querySelectorAll('[data-psadd]').forEach((b) => (b.onclick = () => { const [uid, j] = b.dataset.psadd.split('|'), e = all[uid], g = (e.secSuggest || [])[Number(j)]; if (!g) return;
       e.skills = [...(e.skills || []), { id: `${Math.random().toString(36).slice(2, 6)}${(e.skills || []).length + 1}`, name: g.name, detail: g.detail, level: g.level || 2, sec: g.sec }];
       e.secSuggest = e.secSuggest.filter((_, k) => k !== Number(j)); touch(uid); draw(); }));
