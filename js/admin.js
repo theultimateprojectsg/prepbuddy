@@ -1123,6 +1123,10 @@ function renderUpload(msg) {
   };
 }
 
+// 29 Dec 2026: a section's pages in the PDF (from the chapter's own start and end pages), not a guess from text length
+const secPages = (u, list, x) => { const len = (list[list.length - 1] || {}).e || 1;
+  if (u && u.startPage && u.endPage >= u.startPage) { const n = u.endPage - u.startPage + 1, a = u.startPage + Math.min(n - 1, Math.floor((x.s / len) * n)), b = Math.max(a, u.startPage + Math.min(n - 1, Math.ceil((x.e / len) * n) - 1)); return a === b ? `p. ${a}` : `pp. ${a}–${b}`; }
+  const a = Math.floor(x.s / 2500) + 1, b = Math.max(a, Math.ceil(x.e / 2500)); return `about ${a === b ? `page ${a}` : `pages ${a}–${b}`} of the chapter`; };
 function renderChapters(openSplit = -1) {
   const d = draft;
   app.innerHTML = `<header class="adm-hd"><button class="adm-back" id="back" aria-label="Start again">‹</button><h1>Check the chapters</h1></header>${steps(1)}
@@ -1248,7 +1252,7 @@ async function renderSkills(book, note, openId) {
   // parts (its map) with the key ideas (skills) placed under the part that teaches them; a teaching part with none is red.
   const secs = JSON.parse(JSON.stringify(secSaved));
   const SL = (uid) => (secs[uid] && Array.isArray(secs[uid].list) ? secs[uid].list : null);
-  const pg = (x) => `p. ${Math.floor(x.s / 2500) + 1}–${Math.max(Math.floor(x.s / 2500) + 1, Math.ceil(x.e / 2500))}`;
+  const pg = (x, u) => secPages(u, SL(u.id) || [], x);
   let editing = null, sorting = false, partEdit = null, glink = null; // editing: `${uid}|${skill id}` or `${uid}|new`
   const st = (u) => { const e = all[u.id]; return !e || !(e.skills || []).length ? 'none' : e.pending ? 'review' : dirty.has(u.id) ? 'changed' : 'ok'; };
   const count = (k) => units.filter((u) => st(u) === k).length;
@@ -1292,7 +1296,7 @@ async function renderSkills(book, note, openId) {
     const L = SL(u.id), titles = new Set(L.map((x) => x.t)), sg = e.secSuggest || [];
     const part = (x, i) => { const mine = ks.filter((k) => k.sec === x.t), gSug = (e.goals || []).some((g) => g.sec === x.t && !g.skip && g.name && !gBy(ks, g).length), sug = sg.filter((g) => g.sec === x.t && (g.not_tested || !gSug)), teach = x.k === 'teach', gap = teach && !mine.length;
       return `<div class="pl-sec ${teach ? (gap ? 'gap' : '') : 'nt'}">
-        <div class="pl-h"><b>${esc(x.t)}</b><small>${pg(x)}${teach ? '' : x.k === 'exercise' ? ' · exercises' : ' · not taught'}</small></div>
+        <div class="pl-h"><b>${esc(x.t)}</b><small>${pg(x, u)}${teach ? '' : x.k === 'exercise' ? ' · exercises' : ' · not taught'}</small></div>
         ${(e.goals || []).filter((g) => g.sec === x.t).map((g) => goalBox(u, e, ks, g)).join('')}
         ${mine.map((k) => skillCard(u, k)).join('')}
         ${editing === `${u.id}|new|${i}` ? editCard(u, { id: 'new', name: '', detail: '', level: 2 }) : ''}
@@ -1601,7 +1605,7 @@ async function fillMaps(book, us, L) {
     const col = (x, n) => (x.k !== 'teach' ? '#E3E6EE' : !n ? '#E5534B' : n < 3 ? '#F2B94B' : n < 6 ? '#8CCB8F' : '#3E9E5A');
     const empty = teach.filter(([, i]) => !c[i]), thin = teach.filter(([, i]) => c[i] > 0 && c[i] < 3);
     el.innerHTML = `<div class="mx-strip">${list.map((x, i) => `<i style="width:${Math.max(0.6, 100 * (x.e - x.s) / len).toFixed(2)}%;background:${col(x, c[i])}" title="${esc(x.t)}: ${c[i]}"></i>`).join('')}</div>
-      <details class="mx-secs"><summary>See the ${list.length} sections</summary>${list.map((x, i) => `<div class="mx-sec"><i style="background:${col(x, c[i])}"></i><span>${esc(x.t)}<small> · p. ${Math.floor(x.s / 2500) + 1}–${Math.max(Math.floor(x.s / 2500) + 1, Math.ceil(x.e / 2500))}${x.k === 'teach' ? '' : x.k === 'exercise' ? ' · exercises' : ' · not taught'}</small></span><b>${x.k === 'teach' ? c[i] : ''}</b></div>`).join('')}<p class="hint" style="margin:6px 0 0">Check this list against the chapter’s headings in the book. The sections run end to end, so every page is in one of them.</p></details>
+      <details class="mx-secs"><summary>See the ${list.length} sections</summary>${list.map((x, i) => `<div class="mx-sec"><i style="background:${col(x, c[i])}"></i><span>${esc(x.t)}<small> · ${secPages(u, list, x)}${x.k === 'teach' ? '' : x.k === 'exercise' ? ' · exercises' : ' · not taught'}</small></span><b>${x.k === 'teach' ? c[i] : ''}</b></div>`).join('')}<p class="hint" style="margin:6px 0 0">Check this list against the chapter’s headings in the book. The sections run end to end, so every page is in one of them.</p></details>
       <div class="mx-mapt">${teach.length - empty.length} of ${teach.length} sections have questions${empty.length ? ` · <b style="color:#B3261E">no questions: ${empty.map(([x]) => esc(x.t)).join('; ')}</b>` : ''}${thin.length ? ` · only 1-2: ${thin.map(([x]) => esc(x.t)).join('; ')}` : ''}</div>`;
     if (empty.length) { const nd = app.querySelector(`[data-needs="${CSS.escape(u.id)}"]`), gb = app.querySelector(`[data-gap="${CSS.escape(u.id)}"]`);
       if (nd) { nd.hidden = false; const sp = nd.querySelector('span'); sp.textContent = [sp.textContent, `questions on ${empty.length} section${empty.length === 1 ? '' : 's'}`].filter(Boolean).join(' · '); }
