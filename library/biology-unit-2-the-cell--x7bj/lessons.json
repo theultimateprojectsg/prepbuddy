@@ -220,5 +220,227 @@
   "from": "library",
   "checked": false,
   "pending": true
+ },
+ "u1": {
+  "intro": "Everything alive is made of cells, but cells are far too small to see with your eyes. In this lesson you will learn what a cell is, how scientists first discovered cells with microscopes, and the Cell Theory that grew out of their work.",
+  "steps": [
+   {
+    "heading": "Cells as basic units",
+    "examples": [
+     "Amoeba: 1 cell",
+     "Plant: many cells",
+     "Animal: many cells"
+    ],
+    "explain": "All **organisms** (living things) are made up of one or more **cells**. Some organisms, such as Amoeba, are a single cell. Plants and animals are made of many cells. The **cell** is the **basic unit of life**: it is the smallest unit that shows all the characteristics of life.",
+    "example": "A bacterium is one cell and can feed, grow and reproduce on its own.\nA human body is made of many cells.\nSo a cell is the smallest living 'piece' that still counts as alive.",
+    "check": {
+     "question": "Which statement is correct?",
+     "options": [
+      "Only plants are made of cells",
+      "The cell is the smallest unit that shows all the characteristics of life",
+      "Cells can only be seen with the naked eye",
+      "Amoeba is made of many cells"
+     ],
+     "answer": 1,
+     "why": "The cell is the smallest unit that shows all the characteristics of life; organisms can be one cell or many."
+    },
+    "again": "Think of a **brick** in a wall: one brick is the smallest single piece that is still a brick.\nA cell is the smallest piece of a living thing that is still alive.\nA wall is made of many bricks, just as a body is made of many cells.",
+    "check2": {
+     "question": "What is the basic unit of life?",
+     "options": [
+      "The organ",
+      "The cell",
+      "The tissue",
+      "The molecule"
+     ],
+     "answer": 1,
+     "why": "The cell is the basic unit of life, the smallest unit showing all the characteristics of life."
+    },
+    "again2": "Remember: **C**ell = **C**ore unit of life.\nAn organ (like the heart) and a tissue are built FROM cells, so they are bigger than one cell.\nA molecule is even smaller than a cell, but it is not alive on its own."
+   },
+   {
+    "heading": "Hooke and the cork cells",
+    "examples": [
+     "cork slice",
+     "cork 'cells'",
+     "empty walls"
+    ],
+    "explain": "In the 1660s, **Robert Hooke** used a simple **microscope** to look at a thin **slice** of **cork** (bark). He saw many small boxes and called them '**cells**'. These boxes were really the **cell walls** of dead cork cells, not living cells.",
+    "example": "Hooke looked at thin cork slice under microscope (magnification about 50 times).\nHe saw many small boxes.\nHe named them 'cells' because they looked like the small rooms of a monastery.",
+    "check": {
+     "question": "What did Hooke actually see when he looked at the cork slice?",
+     "options": [
+      "Living cells with nuclei",
+      "The empty cell walls of dead cork cells",
+      "Bacteria in the cork",
+      "Ribosomes"
+     ],
+     "answer": 1,
+     "why": "The boxes Hooke saw were the cell walls of dead cork cells, which were empty inside."
+    },
+    "again": "Think of an **empty egg box**: you see the boxes, but nothing lives inside them.\nHooke saw the **boxes** (cell walls) of **dead** cork cells.\nThe living parts had already gone, so he only saw the walls.",
+    "check2": {
+     "question": "What tool did Robert Hooke use to study cork?",
+     "options": [
+      "An electron microscope",
+      "A microscope with light",
+      "A telescope",
+      "His eyes only"
+     ],
+     "answer": 1,
+     "why": "Hooke used a simple light microscope; electron microscopes were invented much later."
+    },
+    "again2": "Remember the story: **Hooke** + **cork** + **microscope** = the first 'cells' seen.\nHe saw empty walls, so the first 'cells' were not living.\nThe name 'cell' stuck, even though the boxes were only walls."
+   },
+   {
+    "heading": "The three Cell Theory points",
+    "examples": [
+     "basic unit",
+     "cells from cells",
+     "one or more cells"
+    ],
+    "explain": "The **Cell Theory** has three main statements: (1) all organisms are made up of one or more cells; (2) the cell is the basic unit of life; (3) all cells come from pre-existing cells, meaning new cells arise only from cells that already exist. A statement such as 'all cells contain DNA' is not part of the Cell Theory.",
+    "example": "Statement: 'All cells come from pre-existing cells.' → part of the Cell Theory.\nStatement: 'All organisms have the same chemicals.' → not part of the Cell Theory.",
+    "check": {
+     "question": "Which statement is part of the Cell Theory?",
+     "options": [
+      "All cells vary in size and shape",
+      "All cells come from pre-existing cells",
+      "All cells have a nucleus",
+      "All cells contain DNA"
+     ],
+     "answer": 1,
+     "why": "The third statement of the Cell Theory is that all cells come from pre-existing cells."
+    },
+    "again": "Think of the Cell Theory as a **list of three rules**.\nRule 1: living things are made of cells.\nRule 2: a cell is the basic unit of life.\nRule 3: **new cells come from old cells**. Anything else is not one of the rules.",
+    "check2": {
+     "question": "Which statement is NOT part of the Cell Theory?",
+     "options": [
+      "All organisms are made up of one or more cells",
+      "The cell is the basic unit of life",
+      "All cells come from pre-existing cells",
+      "All cells come from the sea"
+     ],
+     "answer": 3,
+     "why": "Cells come from pre-existing cells, not from the sea; the other three statements are part of the Cell Theory."
+    },
+    "again2": "Use a **family tree** picture: every new baby comes from parents who already exist.\nIn the same way, **every new cell comes from a cell that already existed**.\nA statement that cells come from nowhere, or from the sea, breaks this rule, so it is not part of the theory."
+   },
+   {
+    "heading": "Schleiden, Schwann and 1839",
+    "examples": [
+     "Schleiden: plants",
+     "Schwann: animals",
+     "1839"
+    ],
+    "explain": "**Matthias Schleiden** found that plant parts are made of cells. **Theodor Schwann** found that animal parts are made of cells. Both saw the same **structural pattern**: living things are built from cells. Using this and other scientists' work, Schwann proposed the Cell Theory in 1839. The theory was later **modified** (changed and improved) by other scientists.",
+    "example": "Schleiden studied plants → plant parts are made of cells.\nSchwann studied animals → animal parts are made of cells.\nTogether they show that all living things share the same pattern: cells.",
+    "check": {
+     "question": "Who found that animal parts are made of cells?",
+     "options": [
+      "Robert Hooke",
+      "Matthias Schleiden",
+      "Theodor Schwann",
+      "Antoni van Leeuwenhoek"
+     ],
+     "answer": 2,
+     "why": "Schwann studied animal parts; Schleiden studied plants, and Hooke saw cork cell walls."
+    },
+    "again": "Think of the two scientists as **two halves** of one story.\nSchleiden = **P**lants.\nSchwann = **S**ame pattern in **A**nimals, and he put the two together.",
+    "check2": {
+     "question": "What did Schwann propose in 1839?",
+     "options": [
+      "The discovery of the nucleus",
+      "The Cell Theory",
+      "The first electron microscope",
+      "The discovery of ribosomes"
+     ],
+     "answer": 1,
+     "why": "Schwann proposed the Cell Theory in 1839, based on the cell pattern in plants and animals."
+    },
+    "again2": "Remember: **1839** is the year of **the theory** (Schwann).\nSchleiden gave the plant evidence, and Schwann gave the animal evidence.\nTogether the two studies made the big idea: living things are made of cells."
+   },
+   {
+    "heading": "Microscopes make discoveries possible",
+    "examples": [
+     "Hooke: ~50 times",
+     "Light: ~1600 times",
+     "Electron: ~12 000 times"
+    ],
+    "explain": "Each new discovery was made possible by a better **microscope**. Hooke's microscope magnified about 50 times. Later light microscopes magnified about 1600 times, which allowed scientists to see **nuclei**, **mitochondria** and **ribosomes**. The first **electron microscope** magnifies about 12 000 times, showing even finer details.",
+    "example": "Hooke's microscope: about 50 times → cell walls seen.\nLight microscope (nowadays): about 1600 times → mitochondria and ribosomes seen.\nElectron microscope: about 12 000 times → finer structures seen.\nMore magnification = more details can be seen.",
+    "check": {
+     "question": "Roughly how many times more did the light microscope magnify than Hooke's microscope?",
+     "options": [
+      "About 2 times",
+      "About 10 times",
+      "About 30 times",
+      "About 100 times"
+     ],
+     "answer": 2,
+     "why": "About 1600 ÷ 50 is about 32, so roughly 30 times more magnification (1600 is about 30 times 50)."
+    },
+    "again": "Think of **zoom on a phone camera**: the more you zoom, the more tiny details you see.\n**Hooke** zoomed about **50** times.\n**Light microscope** zoomed about **1600** times, so you can see far smaller things.",
+    "check2": {
+     "question": "Which microscope magnifies the most?",
+     "options": [
+      "Hooke's microscope",
+      "The first light microscope",
+      "Leeuwenhoek's microscope",
+      "The first electron microscope"
+     ],
+     "answer": 3,
+     "why": "The electron microscope magnifies about 12 000 times, more than all the others listed."
+    },
+    "again2": "Use the **ladder** idea: each microscope is a higher step.\nHooke (about 50) → light (about 1600) → electron (about 12 000).\nThe higher the step, the more fine detail you can see."
+   },
+   {
+    "heading": "Science, technology and teamwork",
+    "examples": [
+     "better microscope",
+     "new discovery",
+     "build on work"
+    ],
+    "explain": "**Scientific knowledge** is based on **observations** of the natural world. **Technology** affects what scientists can discover: improved microscopes showed more details of cells, which led to new discoveries such as the nucleus and ribosomes. Scientists also **build on each other's work**, as Schwann did with Schleiden's findings.",
+    "example": "Better microscopes (technology) → more details seen (observation).\nMore details seen → discovery of mitochondria and ribosomes.\nSchwann used Schleiden's work → Cell Theory proposed.",
+    "check": {
+     "question": "Why could scientists discover ribosomes only after microscopes improved?",
+     "options": [
+      "Ribosomes were made only after 1900",
+      "Ribosomes are too small to see with earlier microscopes",
+      "Scientists did not want to look for them",
+      "Ribosomes are found only in plants"
+     ],
+     "answer": 1,
+     "why": "Ribosomes are tiny granules, so only better microscopes could show them."
+    },
+    "again": "Think of **reading small print**: with weak glasses you cannot read it, but with stronger glasses you can.\nEarly microscopes were **weak glasses**.\nBetter microscopes (technology) let scientists **see** ribosomes, which led to the discovery.",
+    "check2": {
+     "question": "Which statement shows that scientists build on each other's work?",
+     "options": [
+      "Hooke only looked at cork",
+      "Schwann used Schleiden's findings to propose the Cell Theory",
+      "Leeuwenhoek saw microorganisms in pond water",
+      "Brown discovered the nucleus in an orchid leaf"
+     ],
+     "answer": 1,
+     "why": "Schwann built on Schleiden's plant findings, combined with animal evidence, to propose the Cell Theory."
+    },
+    "again2": "Remember a **relay race**: each runner passes the baton to the next.\nHooke started the study of cells, Schleiden and Schwann took it further.\nScience grows when one scientist's work is used by the next."
+   }
+  ],
+  "summary": [
+   "All organisms are made of one or more cells, and the cell is the basic unit of life, the smallest unit that shows all the characteristics of life.",
+   "Robert Hooke saw empty cell walls of dead cork cells with a simple microscope and named them 'cells'.",
+   "The Cell Theory has three statements: organisms are made of one or more cells, the cell is the basic unit of life, and all cells come from pre-existing cells.",
+   "Schleiden (plants) and Schwann (animals) found the same cell pattern, and Schwann proposed the Cell Theory in 1839.",
+   "Better microscopes (higher magnification) let scientists discover nuclei, mitochondria and ribosomes, showing that technology affects scientific discovery."
+  ],
+  "v": 6,
+  "lang": "en",
+  "at": 1798519402496,
+  "from": "library",
+  "checked": false,
+  "pending": true
  }
 }
