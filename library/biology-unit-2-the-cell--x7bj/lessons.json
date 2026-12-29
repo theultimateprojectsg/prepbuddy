@@ -698,5 +698,159 @@
   "from": "library",
   "checked": false,
   "pending": true
+ },
+ "u3": {
+  "intro": "Today you will learn the main parts of animal, plant and bacterial cells and what each part does. Knowing these parts helps you explain how cells work and read diagrams in biology.",
+  "steps": [
+   {
+    "heading": "Animal and plant cells",
+    "examples": [
+     "nucleus",
+     "cell membrane",
+     "cytoplasm"
+    ],
+    "explain": "Both **animal cells** and **plant cells** are **eukaryotic cells**, so they share the same basic parts. Each has a **cytoplasm**, a jelly-like fluid holding the **organelles**, and a **cell membrane** around it. Both also have a **nucleus** that contains DNA.",
+    "example": "Shared parts of both cells:\n- nucleus (contains DNA)\n- cytoplasm (jelly-like fluid, mostly water and protein)\n- cell membrane (encloses the cell)",
+    "check": {
+     "question": "Which structure is found in BOTH animal cells and plant cells?",
+     "options": [
+      "Cell wall",
+      "Chloroplast",
+      "Cell membrane",
+      "Large central vacuole"
+     ],
+     "answer": 2,
+     "why": "The cell membrane is in every animal and plant cell; the other three are only in plant cells."
+    },
+    "again": "Think of a **cell** like a classroom: every classroom has walls, a door and students.\n- **Cell membrane** = the door, which controls what goes in and out.\n- **Cytoplasm** = the air and space inside the room.\n- **Nucleus** = the teacher's office where the instructions (DNA) are kept.",
+    "check2": {
+     "question": "Which part holds the DNA, the genetic material of the cell?",
+     "options": [
+      "Cytoplasm",
+      "Nucleus",
+      "Cell wall",
+      "Cell membrane"
+     ],
+     "answer": 1,
+     "why": "The nucleus contains the DNA, which controls the activities of the cell."
+    },
+    "again2": "Remember **DNA = Doctor's Notes**: the nucleus keeps the cell's instructions, like a doctor keeps a patient's notes in one folder. Every animal and plant cell has one, except mature human red blood cells."
+   },
+   {
+    "heading": "Parts only plant cells have",
+    "examples": [
+     "cell wall",
+     "chloroplast",
+     "vacuole"
+    ],
+    "explain": "Some structures are found only in **plant cells**. The **cell wall** is a thick, rigid outer layer made of cellulose that protects and supports the cell. **Chloroplasts** contain chlorophyll for photosynthesis, and a **large central vacuole** full of cell sap helps the plant stay firm when it is full of water.",
+    "example": "Plant cell features not found in animal cells:\n- cell wall (made of cellulose, outermost layer)\n- chloroplasts (green, capture light energy)\n- large central vacuole (holds cell sap)",
+    "check": {
+     "question": "Which structure captures light energy for photosynthesis?",
+     "options": [
+      "Chloroplast",
+      "Ribosome",
+      "Mitochondrion",
+      "Nucleus"
+     ],
+     "answer": 0,
+     "why": "Chloroplasts contain chlorophyll, which captures light energy and converts it into chemical energy in food."
+    },
+    "again": "Think of a **chloroplast** as a **solar panel** on a plant cell.\n- It is green, because of the pigment **chlorophyll**.\n- It catches light.\n- It turns that light into food energy.",
+    "check2": {
+     "question": "Which structure gives a plant cell its thick, rigid outer layer?",
+     "options": [
+      "Cell membrane",
+      "Cell wall",
+      "Cytoplasm",
+      "Vacuole"
+     ],
+     "answer": 1,
+     "why": "The cell wall is a thick, rigid outermost layer made mainly of cellulose, and it protects and supports the plant cell."
+    },
+    "again2": "Think of the **cell wall** as a **fence** around a garden: it is thick and stiff, and it keeps the shape. The **cell membrane** is more like a gate, which is thin and flexible and only lets certain things through."
+   },
+   {
+    "heading": "Energy and transport parts",
+    "examples": [
+     "mitochondrion",
+     "ribosome",
+     "rough ER"
+    ],
+    "explain": "The **mitochondrion** is the main site of **respiration**, where chemical energy in food is turned into energy the cell can use. **Ribosomes** are small particles, not surrounded by a membrane, that make proteins. **Endoplasmic reticulum (ER)** is a network of membrane sacs; **rough ER** has ribosomes attached and makes proteins, while **smooth ER** has none and makes lipids.",
+    "example": "Matching each part to its job:\n- mitochondrion → releases energy from food\n- ribosome → makes proteins\n- smooth ER → makes lipids",
+    "check": {
+     "question": "Which organelle is the main site of respiration?",
+     "options": [
+      "Ribosome",
+      "Mitochondrion",
+      "Rough ER",
+      "Vacuole"
+     ],
+     "answer": 1,
+     "why": "Mitochondria convert chemical energy in food into energy the cell can use."
+    },
+    "again": "Think of the cell as a **factory**.\n- The **mitochondrion** is the power plant that burns food to make energy.\n- **Ribosomes** are the machines that build proteins.\n- **ER** is the set of corridors that carries materials around.",
+    "check2": {
+     "question": "Which part is the site for the synthesis of proteins?",
+     "options": [
+      "Smooth ER",
+      "Rough ER",
+      "Cell membrane",
+      "Nucleus"
+     ],
+     "answer": 1,
+     "why": "Rough ER has ribosomes attached and is a site for protein synthesis; smooth ER makes lipids."
+    },
+    "again2": "Use the trick **'Rough = Protein'**: rough ER is covered in bumpy ribosomes, and the bumps are where proteins are built. Smooth ER is smooth with no bumps, so it makes lipids instead."
+   },
+   {
+    "heading": "Prokaryotic cells",
+    "examples": [
+     "no true nucleus",
+     "DNA free",
+     "bacteria"
+    ],
+    "explain": "**Prokaryotic cells** are usually smaller than eukaryotic cells and have **no true nucleus**. Their **DNA** lies free in the cytoplasm, and they have no membrane-bound organelles such as mitochondria or chloroplasts. **Bacteria** are examples of prokaryotes, and they are all unicellular.",
+    "example": "Comparing the two cell types:\n- Eukaryotic cell: DNA enclosed in a nucleus\n- Prokaryotic cell: DNA lying free in the cytoplasm\n- Bacterium: a prokaryote",
+    "check": {
+     "question": "Where is the DNA found in a bacterial cell?",
+     "options": [
+      "Inside a nucleus",
+      "Lying free in the cytoplasm",
+      "Inside the mitochondria",
+      "In the cell wall"
+     ],
+     "answer": 1,
+     "why": "Prokaryotic cells have no true nucleus, so their DNA lies free in the cytoplasm."
+    },
+    "again": "Think of it this way:\n- **Eukaryotic** = has a **true** nucleus, like a house with a locked room for the DNA.\n- **Prokaryotic** = **pro** means 'before', so it is the simpler, older type with no room for DNA.\n- Its DNA just floats in the cytoplasm.",
+    "check2": {
+     "question": "Which of these is a prokaryote?",
+     "options": [
+      "Amoeba",
+      "Onion cell",
+      "Bacterium",
+      "Human liver cell"
+     ],
+     "answer": 2,
+     "why": "Bacteria are prokaryotes; the other three are eukaryotic cells or organisms."
+    },
+    "again2": "Remember the word **'eu' = true**: eukaryotes have a **true** nucleus. Prokaryotes have **no true nucleus**, so if you see a cell with no nuclear membrane around its DNA, it is a prokaryote like a bacterium."
+   }
+  ],
+  "summary": [
+   "Animal cells and plant cells both have a nucleus, cytoplasm and cell membrane, which are their shared parts.",
+   "Only plant cells have a cell wall made of cellulose, chloroplasts for photosynthesis, and a large central vacuole.",
+   "Mitochondria are the main site of respiration, and ribosomes make proteins; rough ER makes proteins and smooth ER makes lipids.",
+   "Prokaryotic cells such as bacteria have no true nucleus, so their DNA lies free in the cytoplasm and they have no membrane-bound organelles.",
+   "Eukaryotic cells have DNA enclosed in a nucleus, and both cell types are bounded by a cell membrane."
+  ],
+  "v": 6,
+  "lang": "en",
+  "at": 1798519491473,
+  "from": "library",
+  "checked": false,
+  "pending": true
  }
 }
