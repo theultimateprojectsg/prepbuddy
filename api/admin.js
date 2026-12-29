@@ -1080,7 +1080,7 @@ async function ideaFor(book, u, x, L, ks) {
     toolName: 'save_idea', images: imgs, maxTokens: 1500, usage: newUse(), step: 'check', force: true,
     instruction: `<key_ideas>\n${ks.map((q, i) => `${i + 1}. ${q.name}: ${q.detail || ''}`).join('\n') || '(none)'}\n</key_ideas>\n\nThis part of the chapter (${imgs.length ? 'see the page pictures' : 'its text above'}) has no key idea yet. First decide if it is taught (taught: yes / no / unsure; say unsure only if you really cannot tell). Then write ONE key idea for it: what a student must be able to do, as it could be tested. If existing key ideas already teach all of it, list their numbers in covered_by (still write a key idea).` });
   return { taught: ['yes', 'no', 'unsure'].includes(r && r.taught) ? r.taught : 'unsure', name: String((r && r.name) || '').slice(0, 60), detail: String((r && r.detail) || '').slice(0, 260), level: [1, 2, 3, 4].includes(r && r.level) ? r.level : 2,
-    why: String((r && r.why) || '').slice(0, 200), covered: ((r && r.covered_by) || []).filter((n) => ks[n - 1]).map((n) => ks[n - 1].id), pages: imgs.length };
+    why: ((w) => (w.length > 240 ? `${w.slice(0, 236).replace(/\s+\S*$/, '')}…` : w))(String((r && r.why) || '')), covered: ((r && r.covered_by) || []).filter((n) => ks[n - 1]).map((n) => ks[n - 1].id), pages: imgs.length };
 }
 // decides the parts in `todo` [{u, x, hint}] itself; only what Buddy isn't sure about comes back as needs. Changes sk/sf in place.
 async function autoResolve(book, sk, sf, todo) {
