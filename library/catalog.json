@@ -692,7 +692,7 @@
   "lang": "en",
   "pageCount": 44,
   "addedAt": "2026-12-29",
-  "questionCount": 0,
+  "questionCount": 18,
   "units": [
    {
     "id": "u0",
@@ -701,6 +701,7 @@
     "startPage": 2,
     "endPage": 42
    }
-  ]
+  ],
+  "rev": 2
  }
 ]
