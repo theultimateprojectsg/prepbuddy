@@ -246,7 +246,8 @@ async function renderBook(book, note) {
     const D = ap.st.decided || [], fixing = ap.st.stage === 'done' && !ap.st.fixedAt && (ap.st.needs || []).some((n) => (n.kind === 'gap' || n.kind === 'nottaught') && live(n));
     const dec = D.length ? `<div class="card"><h2 style="font-size:17px;margin:0 0 4px">Buddy decided (${D.length})</h2><p class="hint" style="margin:0 0 4px">Nothing to do. To change one, open its chapter plan.</p>${D.map((d) => `<div class="cv-row"><i class="cv-d" style="background:#2E9E6A"></i><div style="flex:1;min-width:0"><b>${esc(d.part)}</b>: ${d.what === 'not taught' ? 'not taught, left out' : d.what === 'linked' ? `already taught by “${esc(d.name)}”` : `added the key idea “${esc(d.name)}”`}${d.why ? `<div class="hint" style="margin:2px 0 0">${esc(d.why)}</div>` : ''}</div></div>`).join('')}</div>` : '';
     const fx = fixing ? '<div class="card"><p class="hint" style="margin:0">Buddy is reading the parts it wasn’t sure about. About a minute…</p></div>' : '';
-    return fx + (items.length && !fixing ? `<div class="card"><h2 style="font-size:17px;margin:0 0 4px">Needs you (${items.length})</h2><p class="hint" style="margin:0 0 4px">Only what Buddy isn’t sure about. Everything else it did itself.</p>${items.join('')}</div>` : '') + dec; };
+    const tp = ap.st.topup, more = tp && !tp.done ? '<div class="card"><p class="hint" style="margin:0"><b>More practice:</b> Buddy is writing more questions in the background, aiming for 6 per key idea. Nothing to do; you can open the book now.</p></div>' : '';
+    return fx + more + (items.length && !fixing ? `<div class="card"><h2 style="font-size:17px;margin:0 0 4px">Needs you (${items.length})</h2><p class="hint" style="margin:0 0 4px">Only what Buddy isn’t sure about. Everything else it did itself.</p>${items.join('')}</div>` : '') + dec; };
   const apCard = () => { const a = ap.st, row = (ok, now, t, sub) => `<div class="bk-st" style="cursor:default;padding:9px 0"><span class="bk-n ${ok ? 'dn' : now ? 'nw' : ''}">${ok ? '✓' : now ? '…' : ''}</span><div style="flex:1"><b>${t}</b>${sub ? `<small>${sub}</small>` : ''}</div></div>`;
     const qNow = !!a.plansAt && !a.questionsAt;
     return `<div class="card"><h2 style="font-size:17px;margin:0">Buddy is setting this book up</h2><p class="hint" style="margin:2px 0 8px">Started ${new Date(a.t0).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}. Nothing to do: come back in about half an hour.</p>
@@ -329,9 +330,10 @@ async function renderBook(book, note) {
   const jobs = myJobs().filter((j) => j.id === b.id && Date.now() - j.t < 6 * 3600e3);
   const [cd, js, apx] = await Promise.all([coverData(b).catch(() => null), Promise.all(jobs.map((j) => adminApi({ action: 'job_status', job: j.job }).catch(() => null))), adminApi({ action: 'auto_status', id: b.id }).catch(() => null)]);
   ap = apx && apx.st ? apx : null; apLoaded = true;
-  // 29 Dec 2026: a book set up before Buddy decided parts itself: it does so now, once
+  // 29 Dec 2026: a book set up before Buddy decided parts itself: it does so now, once; then more practice (6 per key idea)
+  if (ap && ap.st.stage === 'done' && !ap.st.topup && (ap.st.fixedAt || !(ap.st.needs || []).some((n) => n.kind === 'gap' || n.kind === 'nottaught'))) adminApi({ action: 'auto_topup', id: b.id }).catch(() => null);
   if (ap && ap.st.stage === 'done' && !ap.st.fixedAt && (ap.st.needs || []).some((n) => n.kind === 'gap' || n.kind === 'nottaught'))
-    adminApi({ action: 'auto_fix', id: b.id }).catch(() => null).then(async () => { const a2 = await adminApi({ action: 'auto_status', id: b.id }).catch(() => null); if (a2 && a2.st) { a2.st.fixedAt = a2.st.fixedAt || Date.now(); ap = a2; } const c2 = await coverData(b).catch(() => null); if (c2) { cov = {}; for (const u of c2.units) cov[u.id] = c2.check(u); } redraw(BSTAT[b.id] || st); });
+    adminApi({ action: 'auto_fix', id: b.id }).catch(() => null).then((r) => (ap.st.topup ? r : adminApi({ action: 'auto_topup', id: b.id }).catch(() => null))).then(async () => { const a2 = await adminApi({ action: 'auto_status', id: b.id }).catch(() => null); if (a2 && a2.st) { a2.st.fixedAt = a2.st.fixedAt || Date.now(); ap = a2; } const c2 = await coverData(b).catch(() => null); if (c2) { cov = {}; for (const u of c2.units) cov[u.id] = c2.check(u); } redraw(BSTAT[b.id] || st); });
   if (cd) { cov = {}; for (const u of cd.units) cov[u.id] = cd.check(u); }
   working = js.filter((x) => x && !x.merged).map((x) => String(x.title || 'a run').replace(/^.*?·\s*/, ''));
   redraw(st);

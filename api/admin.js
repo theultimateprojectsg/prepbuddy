@@ -1122,12 +1122,12 @@ async function autoApprovePlans(book, st) {
   st.needs = needs;
 }
 // chapters still short of 3 approved questions per key idea and per teaching part, with how many are missing
-async function autoShort(book) {
+async function autoShort(book, per = 3) {
   const S = require('../lib/sections'), bank = await ghJson(`library/${book.id}/questions.json`, {}), sk = await ghJson(SK_FILE(book.id), {}), sf = await ghJson(SEC_FILE(book.id), {}).catch(() => ({}));
   const out = {};
   for (const u of book.units || []) {
     const qs = (bank[u.id] || []).filter((q) => !q.pending), ks = (sk[u.id] || {}).skills || [], L = sf[u.id] && Array.isArray(sf[u.id].list) ? sf[u.id].list : [];
-    let miss = ks.reduce((a, k) => a + Math.max(0, 3 - qs.filter((q) => String(q.skill) === String(k.id)).length), 0);
+    let miss = ks.reduce((a, k) => a + Math.max(0, per - qs.filter((q) => String(q.skill) === String(k.id)).length), 0);
     if (L.length) { const T = S.norm(await ghFile(`library/${book.id}/${u.id}.txt`).catch(() => '')); if (T) { const c = L.map(() => 0);
       for (const q of qs) { const p = S.locate(T, q.source_quote || q.source); if (p < 0) continue; const i = L.findIndex((x) => p >= x.s && p < x.e); if (i >= 0) c[i]++; }
       miss += L.reduce((a, x, i) => a + (x.k === 'teach' && x.e - x.s > 400 ? Math.max(0, 3 - c[i]) : 0), 0); } }
@@ -1169,15 +1169,30 @@ async function autoStart(body) {
   st.jobs = [r.job]; await autoPut(st);
   return { ok: true, job: r.job };
 }
+// 29 Dec 2026 (Philip: yes to 6 per key idea): once the book is set up, Buddy keeps writing in the background until each key
+// idea has 6 approved questions (3 are enough to open it). Rounds go on while they help, up to 4.
+const TOPUP_PER = 6;
+async function autoTopStep(book, st) {
+  const t = st.topup || (st.topup = { round: 0, t0: Date.now() }); if (t.done) return;
+  if ((await autoBusy(st)).length || (t.round && t.evalRound === t.round)) { await autoPut(st); return; }
+  t.evalRound = t.round;
+  const short = await autoShort(book, TOPUP_PER), ids = Object.keys(short), miss = ids.reduce((a, k) => a + short[k], 0);
+  const helps = t.lastMiss == null || miss < t.lastMiss; t.lastMiss = miss;
+  if (ids.length && t.round < 4 && helps) { t.round++; st.log.push(`More practice, round ${t.round}: ${ids.length} chapter(s)`); await autoPut(st); await autoQuestions(book, ids, short, st); }
+  else { t.done = Date.now(); t.left = ids.length ? miss : 0; st.log.push('More practice done'); }
+  await autoPut(st);
+}
 async function autoFinishIfDone(book, st) {
   const ls = await ghJson(`library/${book.id}/lessons.json`, {}), lessonsDone = (book.units || []).every((u) => ls[u.id] && ls[u.id].steps) || !!(await pilot.readFile(AUTO_FILE(book.id, 'lessons'))).data;
   if (!st.plansAt || !st.questionsAt || !lessonsDone || st.stage === 'done') return;
   st.stage = 'done'; st.doneAt = Date.now(); // 29 Dec 2026 (Philip): the admin signs off and opens it to families, not Buddy
+  await autoTopStep(book, st).catch(() => {});
 }
 async function autoNext(body) {
   if (!safeId(body.id)) throw err(400, 'Bad book id.');
   const book = (await ghJson(CATALOG, [])).find((x) => x.id === body.id); if (!book) throw err(404, 'That book is not in the library.');
-  const st = await autoGet(book.id); if (!st || st.stage === 'done') return { ok: true, idle: true };
+  const st = await autoGet(book.id); if (!st) return { ok: true, idle: true };
+  if (st.stage === 'done') { if (st.topup && !st.topup.done && (body.after === 'questions' || body.step === 'topup')) { await autoTopStep(book, st); return { ok: true }; } return { ok: true, idle: true }; }
   if (!st.host) st.host = CUR_HOST;
   if (body.job) { if ((st.handled || []).includes(body.job)) return { ok: true, seen: true }; st.handled = [...(st.handled || []), body.job].slice(-40); await autoPut(st); }
   const after = String(body.after || body.step || '');
@@ -1221,6 +1236,10 @@ async function autoStatus(body) {
   if (!safeId(body.id)) throw err(400, 'Bad book id.');
   let st = await autoGet(body.id).catch(() => null); if (!st) return { st: null };
   // a job cut off by the time limit only finishes (and moves the autopilot on) when someone asks for it
+  const topOn = st.stage === 'done' && st.topup && !st.topup.done;
+  if (topOn) { for (const j of st.jobs || []) { const m = (await pilot.readFile(jobPath(j, 'job')).catch(() => ({}))).data; if (m && !m.merged) await jobStatus(j).catch(() => {}); }
+    st = (await autoGet(body.id).catch(() => null)) || st;
+    if (st.topup && !st.topup.done && Date.now() - (st.touched || st.t0) > 90e3 && !(await autoBusy(st)).length) { await autoNext({ id: body.id, step: 'topup' }).catch(() => {}); st = (await autoGet(body.id).catch(() => null)) || st; } }
   if (st.stage !== 'done') { const lj = (await pilot.readFile(AUTO_FILE(body.id, 'lessonsjob')).catch(() => ({}))).data;
     for (const j of [...(st.jobs || []), ...(lj ? [lj.job] : [])]) { const m = (await pilot.readFile(jobPath(j, 'job')).catch(() => ({}))).data; if (m && !m.merged) await jobStatus(j).catch(() => {}); }
     st = (await autoGet(body.id).catch(() => null)) || st;
@@ -1233,7 +1252,7 @@ async function autoStatus(body) {
   const bank = await ghJson(`library/${body.id}/questions.json`, {}).catch(() => ({}));
   const waiting = Object.entries(bank).filter(([k]) => !k.startsWith('_')).reduce((a, [, l]) => a + (Array.isArray(l) ? l.filter((q) => q.pending).length : 0), 0);
   const ls = await ghJson(`library/${body.id}/lessons.json`, {}).catch(() => ({})), sy = await ghJson(STYLE_FILE(body.id), null).catch(() => null);
-  return { st: { stage: st.stage, t0: st.t0, plansAt: st.plansAt || null, questionsAt: st.questionsAt || null, doneAt: st.doneAt || null, opened: st.opened || null, round: st.round || 0, needs: st.needs || [], short: st.short || [], decided: st.decided || [], fixedAt: st.fixedAt || null },
+  return { st: { stage: st.stage, t0: st.t0, plansAt: st.plansAt || null, questionsAt: st.questionsAt || null, doneAt: st.doneAt || null, opened: st.opened || null, round: st.round || 0, needs: st.needs || [], short: st.short || [], decided: st.decided || [], fixedAt: st.fixedAt || null, topup: st.topup ? { round: st.topup.round, done: st.topup.done || null, left: st.topup.left || 0 } : null },
     waiting, lessons: Object.values(ls).filter((l) => l && l.steps).length, style: !!(sy && (sy.rules || []).length) };
 }
 
@@ -1432,6 +1451,10 @@ module.exports = async (req, res) => {
       const ks = ((await ghJson(SK_FILE(book.id), {}))[u.id] || {}).skills || [];
       out = await ideaFor(book, u, x, L, ks);
     } else if (body.action === 'auto_fix') { out = await autoFix(body);
+    } else if (body.action === 'auto_topup') { // a book finished before 6 per key idea was the aim
+      if (!safeId(body.id)) throw err(400, 'Bad book id.');
+      const book = (await ghJson(CATALOG, [])).find((x) => x.id === body.id); if (!book) throw err(404, 'That book is not in the library.');
+      const st = await autoGet(book.id).catch(() => null); if (!st || st.stage !== 'done' || st.topup) out = { ok: true, idle: true }; else { await autoTopStep(book, st); out = { ok: true }; }
     } else if (body.action === 'pages_save') { // 29 Dec 2026: pictures of a book's pages, uploaded as blobs first
       if (!safeId(body.id) || !Array.isArray(body.files) || !body.files.length) throw err(400, 'No pages.');
       const files = body.files.filter((f) => f && typeof f.sha === 'string' && new RegExp(`^library/${body.id}/pages/p\\d+\\.jpg$`).test(String(f.path))).slice(0, 400);
