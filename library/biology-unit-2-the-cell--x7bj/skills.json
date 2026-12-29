@@ -268,6 +268,9 @@
     "sec": "1 Nucleus",
     "goal": [
      "What are the sub-cellular structures found in animal cells and plant cells? What are their functions?"
+    ],
+    "also": [
+     "2 Cytoplasm"
     ]
    },
    {
@@ -300,6 +303,7 @@
      "What are the sub-cellular structures found in animal cells and plant cells? What are their functions?"
     ],
     "also": [
+     "5 Endoplasmic reticulum (ER)",
      "6 Ribosome"
     ]
    },
@@ -311,6 +315,9 @@
     "sec": "9 Vacuole",
     "goal": [
      "What are the sub-cellular structures found in animal cells and plant cells? What are their functions?"
+    ],
+    "also": [
+     "8 Chloroplast"
     ]
    },
    {
@@ -339,14 +346,10 @@
     "goal": [
      "What are the similarities and differences between prokaryotic cells and eukaryotic cells?",
      "Checkpoint: identify which comparisons between prokaryotic and eukaryotic cells are true, and which structures are found in both."
-    ],
-    "also": [
-     "Key learning: prokaryotic and eukaryotic cells"
     ]
    }
   ],
-  "pending": true,
-  "at": 1798519158896,
+  "at": 1798520205363,
   "goals": [
    {
     "q": "What are the sub-cellular structures found in animal cells and plant cells? What are their functions?",
@@ -368,8 +371,7 @@
     "a": "",
     "sec": "Checkpoint (prokaryotic and eukaryotic cells)"
    }
-  ],
-  "linkAt": 1798520165326
+  ]
  },
  "u4": {
   "skills": [
