@@ -1366,6 +1366,21 @@ module.exports = async (req, res) => {
         ...(body.phone !== undefined ? { phone: phoneOf(body.phone) } : {}), ...(body.lang !== undefined ? { lang: body.lang === 'zh' ? 'zh' : 'en' } : {}),
         ...(body.sent !== undefined ? { sent: Date.now() } : {}) } : f)), `Pilot: update ${body.code}`);
       out = { ok: true };
+    } else if (body.action === 'idea_suggest') { // 29 Dec 2026 (Philip: "why would you expect me to type all that"): Buddy writes the key idea for one part
+      if (!safeId(body.id)) throw err(400, 'Bad book id.');
+      const book = (await ghJson(CATALOG, [])).find((x) => x.id === body.id); if (!book) throw err(404, 'That book is not in the library.');
+      const u = (book.units || []).find((x) => x.id === String(body.unit || '')); if (!u) throw err(404, 'No such chapter.');
+      const sf = await ghJson(SEC_FILE(book.id), {}), L = (sf[u.id] && sf[u.id].list) || [], x = L.find((y) => y.t === String(body.part || '')); if (!x) throw err(404, 'No such part.');
+      const ks = ((await ghJson(SK_FILE(book.id), {}))[u.id] || {}).skills || [], t = await ghFile(`library/${book.id}/${u.id}.txt`).catch(() => '');
+      const len = (L[L.length - 1] || {}).e || 1, imgs = [];
+      if (book.pagePics && u.startPage && u.endPage) { const n = u.endPage - u.startPage + 1, a = u.startPage + Math.min(n - 1, Math.floor((x.s / len) * n)), b = Math.max(a, u.startPage + Math.min(n - 1, Math.ceil((x.e / len) * n) - 1));
+        for (let p = a; p <= Math.min(b, a + 2); p++) { try { imgs.push({ data: `data:image/jpeg;base64,${await ghBin(`library/${book.id}/pages/p${p}.jpg`)}`, label: `Page ${p}` }); } catch (e) {} } }
+      const C = require('../lib/claude'), use = newUse();
+      const r = await C.callTool({ system: 'You plan what a textbook chapter teaches.', sectionBlock: C.sectionBlock(`${book.title} · ${u.title} · part “${x.t}” (its text from a scan; may be garbled${imgs.length ? ': the page pictures are right' : ''})`, t.slice(x.s, x.e).slice(0, 20000)),
+        toolName: 'save_idea', images: imgs, maxTokens: 1500, usage: use, step: 'check', force: true,
+        instruction: `<key_ideas>\n${ks.map((k, i) => `${i + 1}. ${k.name}: ${k.detail || ''}`).join('\n') || '(none)'}\n</key_ideas>\n\nThis part of the chapter (${imgs.length ? 'see the page pictures' : 'its text above'}) has no key idea yet. Say what it teaches, and write ONE key idea for it: what a student must be able to do, as it could be tested. If existing key ideas already teach all of it, list their numbers in covered_by (still write a key idea).` });
+      out = { name: String((r && r.name) || '').slice(0, 60), detail: String((r && r.detail) || '').slice(0, 260), level: [1, 2, 3, 4].includes(r && r.level) ? r.level : 2, why: String((r && r.why) || '').slice(0, 200),
+        covered: ((r && r.covered_by) || []).filter((n) => ks[n - 1]).map((n) => ks[n - 1].id), pages: imgs.length };
     } else if (body.action === 'pages_save') { // 29 Dec 2026: pictures of a book's pages, uploaded as blobs first
       if (!safeId(body.id) || !Array.isArray(body.files) || !body.files.length) throw err(400, 'No pages.');
       const files = body.files.filter((f) => f && typeof f.sha === 'string' && new RegExp(`^library/${body.id}/pages/p\\d+\\.jpg$`).test(String(f.path))).slice(0, 400);
