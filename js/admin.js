@@ -229,8 +229,29 @@ async function renderBook(book, note) {
   const who = b.starter ? 'All families (starter)' : b.families === true ? 'All families' : Array.isArray(b.families) ? `${b.families.length} famil${b.families.length === 1 ? 'y' : 'ies'}` : 'Hidden';
   // 29 Dec 2026 (Philip chose A: "an instruction manual, step one, step two"): the book's six steps after publishing,
   // ticked when done, the first one not done highlighted with its button, and what Buddy is still working on.
-  let cov = null, working = [];
-  const steps = (st) => { if (!st) return '<div class="card"><p class="hint" style="margin:0">Checking the steps…</p></div>';
+  let cov = null, working = [], ap = null;
+  // 29 Dec 2026 (Philip chose A): while the autopilot runs, its progress; afterwards "Needs you" (only what Buddy wasn't sure about)
+  const NEED = { nottaught: (n) => `“${n.part}” (${n.t}): Buddy marked it not taught${n.why ? `: ${n.why}` : ''}.`, gap: (n) => `“${n.part}” (${n.t}) has no key idea.`, goal: (n) => `${n.t}: the book’s Key learning “${n.q}” isn’t covered.`, noplan: (n) => `${n.t} has no chapter plan.` };
+  const NK = `prepbuddy.needok.${b.id}`, nOk = () => { try { return JSON.parse(localStorage.getItem(NK) || '[]'); } catch (e) { return []; } };
+  const nKey = (n) => `${n.kind}|${n.u}|${n.part || n.q || ''}`;
+  const live = (n) => { const r = cov && cov[n.u]; if (nOk().includes(nKey(n))) return false; if (!r || r.none) return true;
+    if (n.kind === 'gap') return r.noIdea.some((x) => x.t === n.part); if (n.kind === 'goal') return !!(r.openG || []).some((g) => g.q === n.q);
+    if (n.kind === 'nottaught') return r.S.some((x) => x.t === n.part && x.k !== 'teach'); return true; };
+  const needsCard = () => { if (!ap || !ap.st) return ''; const N = (ap.st.needs || []).filter((n) => NEED[n.kind] && live(n));
+    const items = [...N.map((n) => `<div class="cv-row">${'<i class="cv-d" style="background:#F2B94B"></i>'}<div style="flex:1;min-width:0">${esc(NEED[n.kind](n))}<div class="pl-row">${n.kind === 'nottaught' ? `<button class="btn ghost small" data-apok="${esc(nKey(n))}">Agree</button>` : ''}<button class="btn ghost small" data-applan="${esc(n.u)}">${n.kind === 'nottaught' ? 'It’s taught: fix it' : 'Fix it'}</button></div></div></div>`),
+      ...(ap.waiting ? [`<div class="cv-row"><i class="cv-d" style="background:#F2B94B"></i><div style="flex:1">${ap.waiting} question${ap.waiting === 1 ? '' : 's'} Buddy wasn’t sure about.<div class="pl-row"><button class="btn ghost small" data-review="${esc(b.id)}">Review them</button></div></div></div>`] : [])];
+    return items.length ? `<div class="card"><h2 style="font-size:17px;margin:0 0 4px">Needs you (${items.length})</h2><p class="hint" style="margin:0 0 4px">Everything else Buddy approved itself.</p>${items.join('')}</div>` : ''; };
+  const apCard = () => { const a = ap.st, row = (ok, now, t, sub) => `<div class="bk-st" style="cursor:default;padding:9px 0"><span class="bk-n ${ok ? 'dn' : now ? 'nw' : ''}">${ok ? '✓' : now ? '…' : ''}</span><div style="flex:1"><b>${t}</b>${sub ? `<small>${sub}</small>` : ''}</div></div>`;
+    const qNow = !!a.plansAt && !a.questionsAt;
+    return `<div class="card"><h2 style="font-size:17px;margin:0">Buddy is setting this book up</h2><p class="hint" style="margin:2px 0 8px">Started ${new Date(a.t0).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}. Nothing to do: come back in about half an hour.</p>
+      ${row(true, false, 'Chapters and headings read')}
+      ${row(!!a.plansAt, !a.plansAt, 'Chapter plans made and checked')}
+      ${row(ap.style, !ap.style, 'Book style read')}
+      ${row(!!a.questionsAt, qNow, 'Questions', qNow ? (a.round ? `filling the gaps, round ${a.round}` : 'writing') : '')}
+      ${row(ap.lessons >= (b.units || []).length, !!a.plansAt && ap.lessons < (b.units || []).length, 'Lessons', `${ap.lessons} of ${(b.units || []).length}`)}
+      ${row(false, false, 'Opened to families')}</div>`; };
+  const steps = (st) => { if (ap && ap.st && ap.st.stage !== 'done') return apCard() + needsCard();
+    if (!st) return '<div class="card"><p class="hint" style="margin:0">Checking the steps…</p></div>';
     const U = st.units, open = b.starter || b.families === true || (Array.isArray(b.families) && b.families.length);
     const short = cov ? (b.units || []).filter((u) => { const r = cov[u.id]; return r && !r.none && !r.c[3]; }) : null, covDone = cov ? (b.units || []).filter((u) => cov[u.id] && cov[u.id].done).length : null;
     const L = [
@@ -242,8 +263,9 @@ async function renderBook(book, note) {
       { t: 'Open it to families', d: !!open, sub: open ? who : 'Hidden from families', why: 'Choose who can find it.', btn: b.starter ? null : ['data-fam', 'Choose who can find it'] },
     ];
     const now = L.findIndex((x) => !x.d);
-    return `<div class="card bk-steps">${now < 0 ? '<p style="margin:0 0 6px"><b style="color:#1E7A50">✓ This book is ready.</b></p>' : `<p class="hint" style="margin:0 0 6px">Step ${now + 1} of ${L.length}. Tap any step to go to it.</p>`}
+    return (ap && ap.st && ap.st.stage === 'done' ? `<div class="ok">✓ Buddy set this book up${ap.st.opened ? ' and opened it to families' : ''}.</div>${needsCard()}` : '') + `<div class="card bk-steps">${now < 0 ? '<p style="margin:0 0 6px"><b style="color:#1E7A50">✓ This book is ready.</b></p>' : `<p class="hint" style="margin:0 0 6px">Step ${now + 1} of ${L.length}. Tap any step to go to it.</p>`}
       ${working.length ? `<div class="bk-work"><b>Buddy is working:</b> ${working.map((w) => esc(w)).join(' · ')}. Wait for it before that step.</div>` : ''}
+      ${(!ap || !ap.st) && now >= 0 ? `<div class="bk-work" style="background:#EEF2FB;color:#1C2551"><b>Let Buddy do the rest:</b> it approves the plans, writes the questions and lessons, fills the gaps and opens the book, leaving you only what it wasn’t sure about. <button class="btn small" id="apgo" style="margin-top:6px">Set it up for me</button></div>` : ''}
       ${L.map((x, i) => `<div class="bk-st ${i === now ? 'now' : ''}" ${x.btn ? `${x.btn[0]}="${esc(b.id)}"` : ''} role="button" tabindex="0"><span class="bk-n ${x.d ? 'dn' : i === now ? 'nw' : ''}">${x.d ? '✓' : i + 1}</span><div style="flex:1;min-width:0"><b>${x.t}</b><small>${esc(x.sub)}</small>${i === now ? `<small style="margin-top:4px">${x.why}</small>${x.btn ? `<span class="btn" style="margin-top:8px;display:inline-block">${x.btn[1]}</span>` : ''}` : ''}</div>${i === now ? '' : '<b class="bk-go">›</b>'}</div>`).join('')}
     </div>`; };
   const draw = (st) => {
@@ -271,6 +293,14 @@ async function renderBook(book, note) {
     $('bstyle').onclick = () => renderStyle(b);
     $('bdraw').onclick = () => renderDrawings(b);
     app.querySelectorAll('[data-bstyle]').forEach((x) => (x.onclick = () => renderStyle(b)));
+    app.querySelectorAll('[data-applan]').forEach((x) => (x.onclick = () => renderSkills(b, null, x.dataset.applan)));
+    app.querySelectorAll('[data-apok]').forEach((x) => (x.onclick = () => { try { localStorage.setItem(NK, JSON.stringify([...nOk(), x.dataset.apok])); } catch (e) {} redraw(st); }));
+    if ($('apgo')) $('apgo').onclick = async (e) => { if (!confirm('Buddy will approve the chapter plans, write the questions and lessons, fill the gaps and open the book to families by itself. Start?')) return;
+      e.target.disabled = true; e.target.textContent = 'Starting…';
+      try { const { job } = await adminApi({ action: 'auto_start', id: b.id }); saveJobs([...myJobs(), { job, id: b.id, title: `${b.title} · setting up`, t: Date.now() }]);
+        if (!st || st.style === 'none') adminApi({ action: 'style_start', id: b.id, autopilot: true }).catch(() => {});
+        ap = { st: { stage: 'plans', t0: Date.now(), needs: [] }, waiting: 0, lessons: 0, style: !!st && st.style !== 'none' }; redraw(st); }
+      catch (er) { alert(er.message); e.target.disabled = false; e.target.textContent = 'Set it up for me'; } };
     app.querySelectorAll('[data-stgap]').forEach((x) => (x.onclick = () => { const ids = cov ? (b.units || []).filter((u) => cov[u.id] && !cov[u.id].none && !cov[u.id].c[3]).map((u) => u.id) : [];
       startJob(b, ids.length && st && st.approved ? { units: ids } : {}).catch((er) => { if (!er.cancelled) alert(`Couldn’t start: ${er.message}`); }); }));
   };
@@ -278,7 +308,8 @@ async function renderBook(book, note) {
   const redraw = (st2) => { if (app.querySelector('.adm-hero')) { const y = window.scrollY; draw(st2); window.scrollTo(0, y); } };
   const st = await bookStatus(b, true, true); redraw(st);
   const jobs = myJobs().filter((j) => j.id === b.id && Date.now() - j.t < 6 * 3600e3);
-  const [cd, js] = await Promise.all([coverData(b).catch(() => null), Promise.all(jobs.map((j) => adminApi({ action: 'job_status', job: j.job }).catch(() => null)))]);
+  const [cd, js, apx] = await Promise.all([coverData(b).catch(() => null), Promise.all(jobs.map((j) => adminApi({ action: 'job_status', job: j.job }).catch(() => null))), adminApi({ action: 'auto_status', id: b.id }).catch(() => null)]);
+  ap = apx && apx.st ? apx : null;
   if (cd) { cov = {}; for (const u of cd.units) cov[u.id] = cd.check(u); }
   working = js.filter((x) => x && !x.merged).map((x) => String(x.title || 'a run').replace(/^.*?·\s*/, ''));
   redraw(st);
@@ -2356,8 +2387,9 @@ async function renderDetails(existing, cat) {
       const wantStarter = !!($('starter') && $('starter').checked);
       const pub = await publish(details, val('code'));
       // 29 Dec 2026 (Philip: "can't this all be done in one go when I upload the book"): chapter maps too
-      adminApi({ action: 'plan_start', id: pub.entry.id }).then(({ job }) => saveJobs([...myJobs(), { job, id: pub.entry.id, title: `${pub.entry.title} · chapter plans`, t: Date.now() }])).catch(() => {}); // map + key ideas + placing them
-      adminApi({ action: 'style_start', id: pub.entry.id }).then(({ job }) => saveJobs([...myJobs(), { job, id: pub.entry.id, title: `${pub.entry.title} · style`, t: Date.now() }])).catch(() => {}); // 18 Dec 2026: skills first; approving them starts the lessons
+      // 29 Dec 2026 (Philip chose A): the autopilot sets the whole book up (plans, questions, lessons, coverage) by itself
+      adminApi({ action: 'auto_start', id: pub.entry.id }).then(({ job }) => saveJobs([...myJobs(), { job, id: pub.entry.id, title: `${pub.entry.title} · setting up`, t: Date.now() }])).catch(() => {});
+      adminApi({ action: 'style_start', id: pub.entry.id, autopilot: true }).then(({ job }) => saveJobs([...myJobs(), { job, id: pub.entry.id, title: `${pub.entry.title} · style`, t: Date.now() }])).catch(() => {});
       if (wantStarter) {
         try { return await startJob(pub.entry, { pending: true }); }
         catch (e2) { if (e2.cancelled) return renderLibrary(`Published “${details.title}” with book code ${pub.code}. Add questions any time from its Questions page.`); return renderLibrary(`Published “${details.title}” (code ${pub.code}), but the starter questions didn’t finish: ${e2.message}. Use “Add starter questions” to try again.`); }
