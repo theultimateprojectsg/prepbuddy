@@ -143,9 +143,23 @@
     "detail": "Recall the key terms of the chapter and link them in the concept map: cells are made of water, inorganic ions and biomolecules, and are seen under a microscope as eukaryotic (with a true nucleus) or prokaryotic cells.",
     "level": 1,
     "sec": "Concept map and key terms"
+   },
+   {
+    "id": "moa015",
+    "name": "Preparing and observing temporary mounts",
+    "detail": "Prepare a temporary mount of animal, plant or bacterial cells (stain, cover slip, avoid air bubbles), observe it under high power and draw a labelled high-power diagram.",
+    "level": 3,
+    "sec": "Practical 2.2 Preparation of temporary mounts and observation of animal cells"
+   },
+   {
+    "id": "nanu16",
+    "name": "Observe plant and animal cells",
+    "detail": "Prepare a temporary mount of onion, Hydrilla, pollen or banana cells and identify the cell wall, nucleus, chloroplast, starch grain and vacuole in micrographs of them.",
+    "level": 3,
+    "sec": "Practical 2.3 Preparation of temporary mounts and observation of plant cells"
    }
   ],
-  "at": 1798571202097,
+  "at": 1798571290495,
   "linkAt": 1798570389478,
   "goals": [
    {
