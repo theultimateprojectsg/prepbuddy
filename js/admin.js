@@ -224,6 +224,7 @@ async function renderBook(book, note) {
     <div class="adm-tiles">
       ${tile(`data-review="${esc(b.id)}"`, '❓', 'Questions', st ? `${st.approved} approved` : '…', st && st.pending ? `${st.pending} to review` : '')}
       ${tile(`data-skills="${esc(b.id)}"`, '🎯', 'Chapter plan', !st ? '…' : st.skOk ? `${st.skN} skills${st.skEmpty ? ` · ${st.skEmpty} with none` : ''}` : st.skReview ? 'Written, not checked' : 'Not written yet', st && st.skReview ? 'To check' : '')}
+      ${tile(`data-cover="${esc(b.id)}"`, '✅', 'Coverage', 'Is every part covered?')}
       ${tile(`data-lessons="${esc(b.id)}"`, '📖', 'Lessons', !st ? '…' : `${st.lsOk} of ${st.units} approved`, st && st.lsReview ? 'To read' : '')}
     </div>
     <div class="adm-lab">Settings</div>
@@ -274,6 +275,7 @@ function wireBookActs(cat, again) {
   const app2 = app;
   app2.querySelectorAll('[data-edit]').forEach((b) => (b.onclick = () => renderDetails(cat.find((x) => x.id === b.dataset.edit), cat)));
   app2.querySelectorAll('[data-review]').forEach((b) => (b.onclick = () => renderBank(cat.find((x) => x.id === b.dataset.review))));
+  app2.querySelectorAll('[data-cover]').forEach((b) => (b.onclick = () => renderCoverage(cat.find((x) => x.id === b.dataset.cover))));
   app2.querySelectorAll('[data-lessons]').forEach((b) => (b.onclick = () => renderLessons(cat.find((x) => x.id === b.dataset.lessons))));
   app2.querySelectorAll('[data-skills]').forEach((b) => (b.onclick = () => renderSkills(cat.find((x) => x.id === b.dataset.skills))));
   app2.querySelectorAll('[data-starter]').forEach((b) => (b.onclick = async () => {
@@ -1274,6 +1276,73 @@ async function renderLessons(book, note) {
 // Questions are aimed at the skills (and difficulties) with the fewest questions; lessons teach the skills in order.
 const SK_LV = { 1: 'Remember', 2: 'Understand', 3: 'Apply', 4: 'Analyse' };
 const SK_SH = ['#9DBBF3', '#2F6BDE', '#173A85']; // easy, medium, hard
+// 29 Dec 2026 (Philip: "How can I be confident that we have covered what needs to be covered", chose B): one page per book.
+// Each chapter passes four checks: its parts match the book (the admin confirms once), every teaching part has a key idea,
+// the book's own Key learning is covered, and every key idea and teaching part has 3+ approved questions. Below: every
+// part Buddy called "not taught", so the riskiest call is checked in one place.
+async function renderCoverage(book, note, openId) {
+  setHash('#library');
+  app.innerHTML = `<header class="adm-hd"><button class="adm-back" id="back" aria-label="Back">‹</button><h1>Coverage</h1></header><div class="card"><p class="hint">Checking…</p></div>`;
+  $('back').onclick = () => renderBook(book);
+  const get = (f, d) => fetch(`library/${book.id}/${f}?t=${Date.now()}`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : d)).catch(() => d);
+  const [sk, bank, secs] = await Promise.all([get('skills.json', {}), get('questions.json', {}), get('sections.json', {})]);
+  const units = book.units || [], NEED = 3, txt = {};
+  await Promise.all(units.map(async (u) => { if (secs[u.id] && Array.isArray(secs[u.id].list)) txt[u.id] = normT(await fetch(`library/${book.id}/${u.id}.txt`).then((r) => (r.ok ? r.text() : '')).catch(() => '')); }));
+  const check = (u) => {
+    const S = secs[u.id] && Array.isArray(secs[u.id].list) ? secs[u.id].list : null, e = sk[u.id] || {}, ks = e.skills || [], qs = (bank[u.id] || []).filter((q) => !q.pending);
+    if (!S) return { none: true };
+    const teach = S.filter((x) => x.k === 'teach'), T = txt[u.id] || '';
+    const inPart = S.map(() => 0); if (T) for (const q of qs) { const p = locateQ(T, q.source_quote || q.source); if (p < 0) continue; const i = S.findIndex((x) => p >= x.s && p < x.e); if (i >= 0) inPart[i]++; }
+    const noIdea = teach.filter((x) => !ks.some((k) => k.sec === x.t));
+    const goals = Array.isArray(e.goals) ? e.goals.filter((g) => !g.skip) : null, openG = goals ? goals.filter((g) => !ks.some((k) => (k.goal || []).includes(g.q))) : null;
+    const shortK = ks.map((k) => [k, qs.filter((q) => q.skill === k.id).length]).filter(([, n]) => n < NEED);
+    const shortP = T ? S.map((x, i) => [x, inPart[i]]).filter(([x, n]) => x.k === 'teach' && x.e - x.s > 400 && n < NEED) : [];
+    const c = [!!secs[u.id].checked, !!ks.length && !noIdea.length, !!goals && !openG.length, !!ks.length && !shortK.length && !shortP.length];
+    return { S, teach, ks, noIdea, goals, openG, shortK, shortP, c, done: c.every(Boolean) };
+  };
+  const R = {}; for (const u of units) R[u.id] = check(u);
+  const save = async (note2, btn) => {
+    if (btn) { btn.disabled = true; btn.textContent = 'Saving…'; }
+    try { const { sha } = await adminApi({ action: 'blob', content: b64(JSON.stringify(secs)) }); await adminApi({ action: 'sections_save', id: book.id, secSha: sha, note: note2 }); return true; }
+    catch (er) { alert(`Couldn’t save: ${er.message}`); if (btn) { btn.disabled = false; btn.textContent = 'Try again'; } return false; }
+  };
+  const dot = (ok, amber) => `<i class="cv-d" style="background:${ok ? '#3E9E5A' : amber ? '#F2B94B' : '#E5534B'}"></i>`;
+  const names = (arr, f) => arr.slice(0, 6).map(f).join(', ') + (arr.length > 6 ? ` and ${arr.length - 6} more` : '');
+  const row = (ok, amber, title, sub, btns) => `<div class="cv-row">${dot(ok, amber)}<div style="flex:1;min-width:0"><b>${title}</b>${sub ? `<div class="hint" style="margin:2px 0 0">${sub}</div>` : ''}${btns ? `<div class="pl-row">${btns}</div>` : ''}</div></div>`;
+  const detail = (u) => { const r = R[u.id];
+    if (r.none) return `<p class="hint">This chapter has no chapter map yet. Open the chapter plan and tap “Make chapter plans”.</p><div class="pl-row"><button class="btn ghost small" data-cvplan="${esc(u.id)}">Open the chapter plan</button></div>`;
+    const other = r.S.filter((x) => x.k !== 'teach' && x.k !== 'exercise').length;
+    return row(r.c[0], !r.c[0], 'Parts match the book', r.c[0] ? `Checked on ${new Date(secs[u.id].checked).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}.` : `${r.S.length} parts${other ? `, ${other} not taught` : ''}. Check them against the chapter’s headings once.`,
+        r.c[0] ? `<button class="btn ghost small" data-cvplan="${esc(u.id)}">See the parts</button>` : `<button class="btn ghost small" data-cvplan="${esc(u.id)}">See the parts</button><button class="btn small" data-cvok="${esc(u.id)}" style="background:#1E7A50">Yes, they match</button>`)
+      + row(r.c[1], false, 'Every teaching part has a key idea', !r.ks.length ? 'No key ideas yet.' : r.noIdea.length ? `Missing: ${names(r.noIdea, (x) => esc(x.t))}` : `${r.teach.length} of ${r.teach.length}`, r.c[1] ? '' : `<button class="btn ghost small" data-cvplan="${esc(u.id)}">Fix in the chapter plan</button>`)
+      + row(r.c[2], false, 'The book’s Key learning is covered', !r.goals ? 'Not checked yet: tap “Make chapter plans” on the chapter plan page.' : !r.goals.length ? 'This chapter has no Key learning boxes.' : r.openG.length ? `Not covered: ${names(r.openG, (g) => `“${esc(g.q)}”`)}` : `${r.goals.length} of ${r.goals.length}`, r.c[2] ? '' : `<button class="btn ghost small" data-cvplan="${esc(u.id)}">Fix in the chapter plan</button>`)
+      + row(r.c[3], false, `At least ${NEED} approved questions everywhere`, !r.ks.length ? 'No key ideas yet.' : r.c[3] ? 'Every key idea and every teaching part.' : [r.shortK.length && `Key ideas: ${names(r.shortK, ([k, n]) => `${esc(k.name)} (${n})`)}`, r.shortP.length && `Parts: ${names(r.shortP, ([x, n]) => `${esc(x.t)} (${n})`)}`].filter(Boolean).join('<br>'), r.c[3] ? '' : `<button class="btn small" data-cvgap="${esc(u.id)}">Fill the gaps in this chapter</button>`); };
+  const draw = () => {
+    const done = units.filter((u) => R[u.id].done).length;
+    const nt = []; for (const u of units) for (const x of (R[u.id].S || [])) if (x.k !== 'teach' && x.k !== 'exercise') nt.push([u, x]);
+    const why = (u, x) => { const g = ((sk[u.id] || {}).secSuggest || []).find((s) => s.sec === x.t && s.not_tested); return g ? g.not_tested : ''; };
+    app.innerHTML = `<header class="adm-hd"><button class="adm-back" id="back" aria-label="Back">‹</button><h1>Coverage</h1></header>
+    ${note ? `<div class="ok">${esc(note)}</div>` : ''}
+    <div class="card"><h2 style="margin:0">${esc(book.title)}</h2>
+      <div style="display:flex;align-items:baseline;gap:8px;margin-top:8px"><span style="font-size:30px;font-weight:800">${done}</span><span class="hint" style="margin:0">of ${units.length} chapter${units.length === 1 ? '' : 's'} fully covered</span></div>
+      <div class="cv-bar"><b style="width:${units.length ? Math.round(100 * done / units.length) : 0}%"></b></div>
+      <p class="hint" style="margin:0 0 4px">Dots: parts match the book · key ideas · the book’s Key learning · ${NEED}+ questions. Tap a chapter to see what’s missing.</p>
+      ${units.map((u, i) => { const r = R[u.id]; return `<details class="cv-ch" ${openId === u.id ? 'open' : ''}><summary><b style="flex:1">${i + 1}. ${esc(u.title)}</b>${r.none ? '<span class="tag">No map yet</span>' : `<span class="cv-dots">${r.c.map((ok, j) => dot(ok, j === 0 && !ok)).join('')}</span>${r.done ? '<span class="tag" style="background:#E3F3E7;color:#1E7A50">Covered</span>' : ''}`}</summary><div class="cv-body">${detail(u)}</div></details>`; }).join('')}
+    </div>
+    <div class="card"><h3 style="margin:0">Not taught, by Buddy’s call</h3>
+      <p class="hint" style="margin:4px 0 6px">${nt.length ? `${nt.length} part${nt.length === 1 ? '' : 's'} in this book won’t get key ideas or questions. If one is taught in class or tested, tap “It’s taught”.` : 'Buddy didn’t mark any part as not taught.'}</p>
+      ${nt.map(([u, x]) => row(false, true, esc(x.t), `${esc(u.title)}${why(u, x) ? ` · “${esc(why(u, x))}”` : ''}`, `<button class="btn ghost small" data-cvteach="${esc(u.id)}|${esc(x.t)}">It’s taught</button>`)).join('')}
+    </div>`;
+    $('back').onclick = () => renderBook(book);
+    app.querySelectorAll('[data-cvplan]').forEach((b) => (b.onclick = () => renderSkills(book, null, b.dataset.cvplan)));
+    app.querySelectorAll('[data-cvgap]').forEach((b) => (b.onclick = () => startJob(book, { units: [b.dataset.cvgap] }).catch((er) => { if (!er.cancelled) alert(`Couldn’t start: ${er.message}`); })));
+    app.querySelectorAll('[data-cvok]').forEach((b) => (b.onclick = async () => { const uid = b.dataset.cvok; secs[uid].checked = Date.now(); if (await save('parts checked against the book', b)) { R[uid] = check(units.find((u) => u.id === uid)); openId = uid; draw(); } else delete secs[uid].checked; }));
+    app.querySelectorAll('[data-cvteach]').forEach((b) => (b.onclick = async () => { const [uid, ...t] = b.dataset.cvteach.split('|'), x = (secs[uid].list || []).find((y) => y.t === t.join('|')); if (!x) return; const was = x.k; x.k = 'teach';
+      if (await save(`marked taught: ${x.t}`, b)) { R[uid] = check(units.find((u) => u.id === uid)); note = `“${x.t}” is taught now. Give it a key idea in the chapter plan.`; openId = uid; draw(); } else x.k = was; }));
+  };
+  draw();
+}
+
 async function renderSkills(book, note, openId) {
   setHash('#library');
   app.innerHTML = `<header class="adm-hd"><button class="adm-back" id="back" aria-label="Back">‹</button><h1>Chapter plan</h1></header><div class="card"><p class="hint">Loading…</p></div>`;
