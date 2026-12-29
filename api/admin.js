@@ -1353,6 +1353,26 @@ module.exports = async (req, res) => {
         ...(body.phone !== undefined ? { phone: phoneOf(body.phone) } : {}), ...(body.lang !== undefined ? { lang: body.lang === 'zh' ? 'zh' : 'en' } : {}),
         ...(body.sent !== undefined ? { sent: Date.now() } : {}) } : f)), `Pilot: update ${body.code}`);
       out = { ok: true };
+    } else if (body.action === 'trash') { // 29 Dec 2026 (Philip): Remove puts a book in the Trash (files kept); Restore takes it out
+      if (!safeId(body.id)) throw err(400, 'Bad book id.');
+      out = { ok: true, commit: await commitWith({ message: `Library: ${body.on ? 'move to Trash' : 'restore from Trash'} ${body.id}`, change: (cat) => cat.map((x) => { if (x.id !== body.id) return x; const { trashed, ...rest } = x; return body.on ? { ...rest, trashed: Date.now() } : rest; }) }) };
+    } else if (body.action === 'removed_list') { // books deleted for good earlier, from the repository's history
+      const cs = await gh(`/commits?sha=${BRANCH()}&path=${encodeURIComponent(CATALOG)}&per_page=100`);
+      const cat = await ghJson(CATALOG, []);
+      const seen = new Set(); out = { removed: [] };
+      for (const c of cs || []) { const m = /^Library: remove ([a-z0-9-]+)/.exec((c.commit && c.commit.message) || ''); if (!m || seen.has(m[1]) || cat.some((x) => x.id === m[1])) continue; seen.add(m[1]);
+        out.removed.push({ sha: c.sha, id: m[1], at: c.commit.author && c.commit.author.date }); }
+      for (const r of out.removed.slice(0, 15)) { try { const p = (await gh(`/commits/${r.sha}`)).parents[0].sha; const old = JSON.parse(Buffer.from((await gh(`/contents/${CATALOG}?ref=${p}`)).content, 'base64').toString('utf8')); const e = old.find((x) => x.id === r.id); if (e) { r.title = e.title; r.level = e.level; } } catch (e) {} }
+      out.removed = out.removed.slice(0, 15);
+    } else if (body.action === 'restore_removed') { // bring back a book deleted for good: its files and catalog entry as they were just before
+      const sha = String(body.sha || ''); if (!/^[0-9a-f]{7,40}$/.test(sha)) throw err(400, 'Bad id.');
+      const c = await gh(`/commits/${sha}`), m = /^Library: remove ([a-z0-9-]+)/.exec(c.commit.message || ''); if (!m) throw err(400, 'That is not a removal.');
+      const id = m[1], p = c.parents[0].sha;
+      const old = JSON.parse(Buffer.from((await gh(`/contents/${CATALOG}?ref=${p}`)).content, 'base64').toString('utf8')), e = old.find((x) => x.id === id);
+      if (!e) throw err(404, 'Couldn’t find the book in its history.');
+      const tree = await gh(`/git/trees/${(await gh(`/git/commits/${p}`)).tree.sha}?recursive=1`);
+      const files = (tree.tree || []).filter((t) => t.type === 'blob' && t.path.startsWith(`library/${id}/`)).map((t) => ({ path: t.path, sha: t.sha }));
+      out = { ok: true, id, files: files.length, commit: await commitWith({ files, message: `Library: restore ${id}`, change: (cat) => (cat.some((x) => x.id === id) ? cat : [...cat, (({ trashed, ...r }) => r)(e)]) }) };
     } else if (body.action === 'remove') {
       if (!safeId(body.id)) throw err(400, 'Bad book id.');
       const commit = await commitWith({ message: `Library: remove ${body.id}`, deletePrefix: `library/${body.id}/`, change: (cat) => cat.filter((x) => x.id !== body.id) });

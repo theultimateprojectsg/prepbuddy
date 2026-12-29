@@ -38,13 +38,13 @@ async function libFetch(url, opts) {
   catch (e) {}
   return fetch(url, opts);
 }
-async function catalog() {
+async function catalog(withTrash) {
   const r = await libFetch(`library/catalog.json?t=${Date.now()}`, { cache: 'no-store' });
   const cat = r.ok ? await r.json() : [], now = Date.now();
   for (const [id, x] of Object.entries(LOCAL.upd)) { const b = cat.find((y) => y.id === id);
     if (!b || now - x.t > 15 * 60e3 || Object.entries(x.c).every(([k, v]) => JSON.stringify(b[k]) === JSON.stringify(v))) delete LOCAL.upd[id]; else Object.assign(b, x.c); }
   for (const [id, t] of Object.entries(LOCAL.gone)) if (now - t > 15 * 60e3 || !cat.some((y) => y.id === id)) delete LOCAL.gone[id];
-  return cat.filter((b) => !LOCAL.gone[b.id]);
+  return cat.filter((b) => !LOCAL.gone[b.id] && (withTrash || !b.trashed)); // 29 Dec 2026: books in the Trash only show on the Trash page
 }
 const b64 = (str) => { const bytes = new TextEncoder().encode(str); let bin = ''; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(bin); };
 const rand = (n, set = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789') => Array.from({ length: n }, () => set[Math.floor(Math.random() * set.length)]).join('');
@@ -192,10 +192,12 @@ async function renderLibrary(note) {
     <span class="tx"><b>${esc(b.title)}</b><span class="m">${esc([b.level, `${(b.units || []).length} chapter${(b.units || []).length === 1 ? '' : 's'}`, b.starter ? 'starter' : ''].filter(Boolean).join(' · '))}</span>
     <span class="chips"><span class="c">${b.questionCount || 0} questions</span>${fam(b)}<span class="wait" data-wait="${esc(b.id)}"></span></span></span><span class="chev">›</span></button>`).join('') || '<p class="muted">No books yet.</p>'}</div>
   <button class="adm-bk adm-row1" id="supply"><span class="cov" style="background:#EEF1F6;color:#3A4566">📦</span><span class="tx"><b>Question supply</b><span class="m" id="supm">Which books are running low</span></span><span class="chev">›</span></button>
+  <button class="adm-bk adm-row1" id="trash"><span class="cov" style="background:#EEF1F6;color:#3A4566">🗑️</span><span class="tx"><b>Trash</b><span class="m">Books you removed: restore or delete for good</span></span><span class="chev">›</span></button>
   <p class="hint">Changes go live in about 1–2 minutes. Families only find PrepBuddy’s starter books plus books set to “All families”, or to a list that includes theirs.</p>`);
   $('add').onclick = () => renderUpload();
   jobsCard();
   $('supply').onclick = () => renderSupply(cat);
+  $('trash').onclick = () => renderTrash();
   supplyRows(cat).then((rows) => { const low = rows.filter((r) => r.pct >= 0.5 || (r.days !== null && r.days <= 14) || r.review).length; if ($('supm') && low) { $('supm').textContent = `${low} need${low === 1 ? 's' : ''} attention`; $('supm').style.color = '#A1520A'; } }).catch(() => {});
   app.querySelectorAll('[data-open]').forEach((b) => (b.onclick = () => renderBook(cat.find((x) => x.id === b.dataset.open))));
   let total = 0;
@@ -295,7 +297,7 @@ async function renderBook(book, note) {
       <button class="adm-srow" data-isbn="${esc(b.id)}"><span aria-hidden="true">🏷️</span>ISBN codes<em>${esc(Array.isArray(b.isbn) && b.isbn.length ? b.isbn.join(', ') : 'none')}</em><b>›</b></button>
       <button class="adm-srow" data-edit="${esc(b.id)}"><span aria-hidden="true">✏️</span>Title, level, subject<b>›</b></button>
     </div>
-    <div class="adm-list"><button class="adm-srow red" data-remove="${esc(b.id)}"><span aria-hidden="true">🗑️</span>Remove from the library</button></div>`);
+    <div class="adm-list"><button class="adm-srow red" data-remove="${esc(b.id)}"><span aria-hidden="true">🗑️</span>Move to Trash</button></div>`);
     $('back').onclick = () => renderLibrary();
     wireBookActs(cat, (n) => renderBook(b, n));
     $('bstyle').onclick = () => renderStyle(b);
@@ -407,6 +409,36 @@ function renderBookChapters(b, note) {
       renderBookChapters(b, `“${u.title}” is practice pages now${r.removed ? `; its ${r.removed} questions were removed` : ''}. Buddy is reading its questions and linking them to the chapters they test.`); }
     catch (er) { alert(er.message); x.disabled = false; x.textContent = 'Practice pages'; } }));
 }
+// 29 Dec 2026 (Philip: "put it in the trash, and delete it from the trash if I really want to; and a way to restore ones
+// deleted before"): the Trash. Removed books keep their files; "Delete for good" deletes them, and even those can be brought
+// back from the repository's history under "Deleted earlier".
+async function renderTrash(note) {
+  setHash('#library');
+  shell('library', `<header class="adm-hd"><button class="adm-back" id="tback" aria-label="Back">‹</button><h1>Trash</h1></header><div class="card"><p class="hint">Loading…</p></div>`);
+  $('tback').onclick = () => renderLibrary();
+  const [cat, gone] = await Promise.all([catalog(true), adminApi({ action: 'removed_list' }).catch(() => ({ removed: [] }))]);
+  const T = cat.filter((b) => b.trashed), R = gone.removed || [];
+  const when = (t) => (t ? new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '');
+  shell('library', `<header class="adm-hd"><button class="adm-back" id="tback" aria-label="Back">‹</button><h1>Trash</h1></header>
+    ${note ? `<div class="ok">${esc(note)}</div>` : ''}
+    <div class="card"><h2 style="font-size:17px">In the Trash</h2><p class="hint" style="margin:2px 0 6px">Families can’t find these. Everything is kept until you delete it for good.</p>
+      ${T.length ? T.map((b) => `<div class="cv-row" style="align-items:center"><div style="flex:1;min-width:0"><b>${esc(b.title)}</b><div class="hint" style="margin:2px 0 0">${esc([b.level, `${(b.units || []).length} chapters`, `${b.questionCount || 0} questions`, `moved ${when(b.trashed)}`].filter(Boolean).join(' · '))}</div>
+        <div class="pl-row"><button class="btn small" data-trest="${esc(b.id)}" style="background:#1E7A50">Restore</button><button class="btn ghost small" data-tdel="${esc(b.id)}" style="color:#B3261E">Delete for good</button></div></div></div>`).join('') : '<p class="hint" style="margin:0">The Trash is empty.</p>'}
+    </div>
+    ${R.length ? `<div class="card"><h2 style="font-size:17px">Deleted earlier</h2><p class="hint" style="margin:2px 0 6px">Books deleted for good can still be brought back, as they were when deleted.</p>
+      ${R.map((r) => `<div class="cv-row" style="align-items:center"><div style="flex:1;min-width:0"><b>${esc(r.title || r.id)}</b><div class="hint" style="margin:2px 0 0">${esc([r.level, `deleted ${when(r.at)}`].filter(Boolean).join(' · '))}</div></div><button class="btn ghost small" data-trold="${esc(r.sha)}">Restore</button></div>`).join('')}</div>` : ''}`);
+  $('tback').onclick = () => renderLibrary();
+  app.querySelectorAll('[data-trest]').forEach((x) => (x.onclick = async () => { const b = T.find((y) => y.id === x.dataset.trest); x.disabled = true; x.textContent = 'Restoring…';
+    try { await adminApi({ action: 'trash', id: b.id, on: false }); LOCAL.upd[b.id] = { t: Date.now(), c: { ...((LOCAL.upd[b.id] || {}).c || {}), trashed: undefined } }; delete LOCAL.upd[b.id]; renderTrash(`Restored “${b.title}”. Families can find it again in about 1–2 minutes (if it was open to them).`); }
+    catch (er) { alert(er.message); x.disabled = false; x.textContent = 'Restore'; } }));
+  app.querySelectorAll('[data-tdel]').forEach((x) => (x.onclick = async () => { const b = T.find((y) => y.id === x.dataset.tdel);
+    if (!confirm(`Delete “${b.title}” for good? Its chapters, questions and lessons are deleted. (It can still be brought back from “Deleted earlier”.)`)) return;
+    x.disabled = true; x.textContent = 'Deleting…';
+    try { await adminApi({ action: 'remove', id: b.id }); renderTrash(`Deleted “${b.title}” for good.`); } catch (er) { alert(er.message); x.disabled = false; x.textContent = 'Delete for good'; } }));
+  app.querySelectorAll('[data-trold]').forEach((x) => (x.onclick = async () => { x.disabled = true; x.textContent = 'Restoring…';
+    try { const r = await adminApi({ action: 'restore_removed', sha: x.dataset.trold }); delete LOCAL.gone[r.id]; renderTrash(`Restored it with ${r.files} files. It’s back in the library as it was.`); }
+    catch (er) { alert(er.message); x.disabled = false; x.textContent = 'Restore'; } }));
+}
 // The book page's buttons (the same actions the old Library list had).
 function wireBookActs(cat, again) {
   const app2 = app;
@@ -425,10 +457,10 @@ function wireBookActs(cat, again) {
   app2.querySelectorAll('[data-isbn]').forEach((b) => (b.onclick = () => { const book = cat.find((x) => x.id === b.dataset.isbn); if (book) renderIsbn(book, () => again()); }));
   app2.querySelectorAll('[data-remove]').forEach((b) => (b.onclick = async () => {
     const book = cat.find((x) => x.id === b.dataset.remove);
-    if (!confirm(`Remove “${book.title}” from the library? Students who already added it keep their copy; nobody new can add it.`)) return;
-    b.disabled = true; b.textContent = 'Removing…';
-    try { await adminApi({ action: 'remove', id: book.id }); renderLibrary(`Removed “${book.title}”. The library updates in about 1–2 minutes.`); }
-    catch (err) { alert(err.message); b.disabled = false; b.textContent = 'Remove'; }
+    if (!confirm(`Move “${book.title}” to the Trash? Families can’t find it there. You can restore it from the Trash any time.`)) return;
+    b.disabled = true; b.textContent = 'Moving…';
+    try { await adminApi({ action: 'trash', id: book.id, on: true }); LOCAL.upd[book.id] = { t: Date.now(), c: { ...((LOCAL.upd[book.id] || {}).c || {}), trashed: Date.now() } }; renderLibrary(`Moved “${book.title}” to the Trash.`); }
+    catch (err) { alert(err.message); b.disabled = false; b.textContent = 'Move to Trash'; }
   }));
 }
 

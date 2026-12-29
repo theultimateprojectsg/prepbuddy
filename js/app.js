@@ -8184,7 +8184,7 @@ async function getCatalog() {
   if (catalog) return catalog;
   const r = await fetch('library/catalog.json', { cache: 'no-cache' });
   if (!r.ok) throw new Error('The library could not be loaded.');
-  catalog = await r.json();
+  catalog = (await r.json()).filter((b) => !b.trashed); // 29 Dec 2026: a book in the admin's Trash can't be found
   return catalog;
 }
 const libBookId = (entry) => 'lib-' + entry.id;
