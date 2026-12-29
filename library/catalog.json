@@ -596,35 +596,6 @@
   ]
  },
  {
-  "id": "biology-unit-2-the-cell--xjpw",
-  "code": "BIO-CXHE",
-  "title": "Biology Unit 2 - The cell as the basic unit of life",
-  "subject": "Biology",
-  "level": "S3",
-  "country": "hk",
-  "kind": "science",
-  "publisher": "",
-  "licence": "My own material",
-  "credit": "Biology Unit 2: The cell as the basic unit of life. Licensed from the publisher.",
-  "lang": "en",
-  "pageCount": 44,
-  "addedAt": "2026-12-28",
-  "questionCount": 162,
-  "units": [
-   {
-    "id": "u0",
-    "title": "Chapter 2",
-    "chapter": null,
-    "startPage": 2,
-    "endPage": 44
-   }
-  ],
-  "rev": 60,
-  "isbn": [
-   "BIO2"
-  ]
- },
- {
   "id": "biology-unit-2-the-cell--x7bj",
   "code": "BIO2",
   "title": "Biology Unit 2: The cell as the basic unit of life",
