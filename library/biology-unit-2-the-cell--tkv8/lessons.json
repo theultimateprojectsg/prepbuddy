@@ -1,0 +1,292 @@
+{
+ "u0": {
+  "intro": "Cells are the building blocks of every living thing, and this lesson shows what cells are made of, how we discovered them, and how we study them with microscopes. Understanding these ideas will help you explain how living things work.",
+  "steps": [
+   {
+    "heading": "Inorganic constituents",
+    "examples": [
+     "water",
+     "nitrate",
+     "iron"
+    ],
+    "explain": "Organisms are made of **chemical constituents**, which fall into two groups: **inorganic** and **organic**. The inorganic ones are **water** and **inorganic ions** (also called minerals). Each has its own job: water is a **medium** for reactions and transports materials, while ions such as **nitrate** (source of nitrogen for proteins), **magnesium** (component of chlorophyll), **iron** (component of haemoglobin) and **calcium** (component of bones and teeth) each do a specific task.",
+    "example": "Iron → a component of haemoglobin, the oxygen-carrying molecule in red blood cells.\nCalcium → a component of bones and teeth, and needed for blood clotting and muscle contraction.",
+    "check": {
+     "question": "Which inorganic ion is a component of chlorophyll?",
+     "options": [
+      "Calcium",
+      "Iron",
+      "Magnesium",
+      "Nitrate"
+     ],
+     "answer": 2,
+     "why": "Magnesium is a component of chlorophyll, which plants need for photosynthesis."
+    },
+    "again": "Think of it like a **shopping list of minerals**, each with one job.\n**Iron** → blood (haemoglobin).\n**Calcium** → bones and teeth.\n**Magnesium** → the green pigment **chlorophyll** in plants.",
+    "check2": {
+     "question": "Which inorganic constituent is a source of nitrogen for making proteins?",
+     "options": [
+      "Water",
+      "Phosphate",
+      "Nitrate",
+      "Iron"
+     ],
+     "answer": 2,
+     "why": "Nitrate supplies nitrogen for the synthesis of proteins."
+    },
+    "again2": "Remember **N** in **N**itrate → **N**itrogen. Plants take in nitrate to build their proteins, just like we need food to build our bodies."
+   },
+   {
+    "heading": "Organic constituents",
+    "examples": [
+     "carbohydrates",
+     "lipids",
+     "proteins"
+    ],
+    "explain": "The **organic constituents** are **carbohydrates**, **lipids**, **proteins** and **nucleic acids**. All of them contain the element carbon, so they are also called **biomolecules**. Each group has its own functions in organisms.",
+    "example": "Carbohydrates → glucose is the main energy source for cells.\nLipids → triglycerides store energy as fats.\nProteins → enzymes regulate chemical reactions.\nNucleic acids → DNA carries genetic information.",
+    "check": {
+     "question": "Which organic constituent carries genetic information?",
+     "options": [
+      "Lipids",
+      "Carbohydrates",
+      "Nucleic acids",
+      "Proteins"
+     ],
+     "answer": 2,
+     "why": "DNA, a nucleic acid, is the genetic material that carries genetic information."
+    },
+    "again": "Think of the four groups by their **main job**:\n**Carbohydrates** → energy (glucose, starch, glycogen).\n**Lipids** → energy reserve and cell membranes.\n**Proteins** → enzymes, antibodies, hormones, structure.\n**Nucleic acids** → genes (DNA).",
+    "check2": {
+     "question": "Which organic constituent is a major component of cell walls in plants?",
+     "options": [
+      "Cellulose (a carbohydrate)",
+      "Phospholipids",
+      "Haemoglobin",
+      "RNA"
+     ],
+     "answer": 0,
+     "why": "Cellulose, a carbohydrate, is the major component of plant cell walls."
+    },
+    "again2": "Use the **C-words** trick: **C**arbohydrates = **C**ellulose in cell walls and **C**ellulose gives **C**ell **W**alls strength. Cell walls are not made of proteins or nucleic acids."
+   },
+   {
+    "heading": "Cell Theory",
+    "examples": [
+     "all organisms",
+     "basic unit",
+     "pre-existing cells"
+    ],
+    "explain": "The **Cell Theory** has three points: all organisms are made up of one or more cells; the cell is the basic unit of life; and all cells come from pre-existing cells. **Robert Hooke** first saw cell walls of dead cork cells and named them 'cells'. **Matthias Schleiden** found that plant parts are made of cells, and **Theodor Schwann** found that animal parts are made of cells. Based on this work, Schwann proposed the Cell Theory in 1839.",
+    "example": "Hooke (1665) → saw boxes in cork → named 'cells'.\nSchleiden → plant parts are made of cells.\nSchwann → animal parts are made of cells → proposed the Cell Theory.",
+    "check": {
+     "question": "Which point is part of the Cell Theory?",
+     "options": [
+      "All organisms have the same chemical constituents.",
+      "All cells come from pre-existing cells.",
+      "All cells contain chloroplasts.",
+      "All cells have a nucleus."
+     ],
+     "answer": 1,
+     "why": "The Cell Theory says all cells come from pre-existing cells."
+    },
+    "again": "Think of it as **three rules for cells**:\n**Rule 1:** Every living thing is made of cells.\n**Rule 2:** A cell is the smallest living unit.\n**Rule 3:** New cells come from old cells.",
+    "check2": {
+     "question": "Who found that animal parts are made of cells?",
+     "options": [
+      "Robert Hooke",
+      "Matthias Schleiden",
+      "Theodor Schwann",
+      "Antoni van Leeuwenhoek"
+     ],
+     "answer": 2,
+     "why": "Schwann discovered that animal parts are made of cells, and then proposed the Cell Theory with Schleiden's plant findings."
+    },
+    "again2": "Remember the pairs: **Schleiden = plants**, **Schwann = animals**. Schwann combined both findings into the Cell Theory."
+   },
+   {
+    "heading": "Microscopes and discovery",
+    "examples": [
+     "better lenses",
+     "more detail",
+     "new structures"
+    ],
+    "explain": "New discoveries depended on better **microscopes**. A better microscope lets scientists see finer details, so they can find new structures. For example, the **electron microscope** let scientists see **ribosomes** and other tiny parts. This shows that **scientific knowledge advances with improvement in technology**.",
+    "example": "Simple light microscope → cells seen.\nBetter light microscope → nucleus and mitochondria seen.\nElectron microscope → ribosomes seen.",
+    "check": {
+     "question": "Why did better microscopes help scientists discover new cell structures?",
+     "options": [
+      "They make the specimen bigger without changing it.",
+      "They show finer details that could not be seen before.",
+      "They kill the cells so they can be studied.",
+      "They remove the need for scientists to observe cells."
+     ],
+     "answer": 1,
+     "why": "Improved microscopes show more detail, so new structures can be found."
+    },
+    "again": "Think of it like **zooming in on a photo**:\n**Low zoom** → you see only the big shapes.\n**Higher zoom** → you see small details.\nBetter microscopes **zoom in further**, so smaller structures are seen.",
+    "check2": {
+     "question": "What does the statement 'scientific knowledge advances with improvement in technology' mean?",
+     "options": [
+      "Scientists stop learning once technology is good.",
+      "New tools let scientists learn more, so knowledge grows.",
+      "Technology is only useful for making microscopes.",
+      "Old discoveries are always wrong."
+     ],
+     "answer": 1,
+     "why": "Better tools allow new observations, so scientific knowledge grows."
+    },
+    "again2": "**Tool first, discovery next**: a better tool → sees more → finds new things → knowledge grows."
+   },
+   {
+    "heading": "Light vs electron microscope",
+    "examples": [
+     "light microscope",
+     "electron microscope",
+     "resolution"
+    ],
+    "explain": "A **light microscope** uses light and gives a coloured, two-dimensional image; its maximum magnification is about 1600 times. An **electron microscope** uses electron beams and gives a black and white image; it reaches about 1 500 000 times for transmission (through a thin slice) and 200 000 times for scanning (the surface). Electron microscopes have higher **resolution**, so details are clearer. Light microscopes can observe living specimens, so they are better for watching living cells.",
+    "example": "Want to watch living cells moving? → light microscope (living specimens can be observed).\nWant to see tiny internal structures like ribosomes? → electron microscope (higher resolution).",
+    "check": {
+     "question": "Which microscope can be used to observe living specimens?",
+     "options": [
+      "Electron microscope",
+      "Light microscope",
+      "Both cannot observe living cells",
+      "Only the scanning electron microscope"
+     ],
+     "answer": 1,
+     "why": "Living specimens can be observed with a light microscope, but not with electron microscopes."
+    },
+    "again": "Think of it like **a camera vs a powerful X-ray scanner**:\n**Light microscope** → colour photo of a living thing.\n**Electron microscope** → very sharp black and white picture, but the specimen is dead.",
+    "check2": {
+     "question": "You want to see the very small structures inside a mitochondrion. Which microscope should you choose?",
+     "options": [
+      "Light microscope, because it can show living cells",
+      "Electron microscope, because it has higher resolution",
+      "Light microscope, because its image is coloured",
+      "Either, because they show the same details"
+     ],
+     "answer": 1,
+     "why": "Electron microscopes have much higher resolution, so they show finer structures."
+    },
+    "again2": "**Higher resolution = sharper details.** If the job is tiny details, pick the electron microscope. If the job is living things, pick the light microscope."
+   },
+   {
+    "heading": "Parts and focusing a light microscope",
+    "examples": [
+     "eyepiece",
+     "objective",
+     "coarse knob"
+    ],
+    "explain": "A **compound light microscope** has an **eyepiece** (the lens you look through), **objectives** (lenses pointing at the specimen), a **nosepiece** (rotated to choose an objective), a **condenser** (focuses light), a **diaphragm** (controls the light), a **stage** (holds the slide), and **coarse** and **fine adjustment knobs**. Always start at low power. Use the coarse knob for a rough focus at low power, then the fine knob for a sharp focus. At high power, use only the fine knob, and watch the stage from the side so the objective does not hit the slide.",
+    "example": "Low power: clip slide → raise/lower stage with coarse knob → fine knob for sharp focus.\nHigh power: rotate nosepiece to a 40X objective → fine knob only → adjust diaphragm if dim.",
+    "check": {
+     "question": "Which knob should you use to get a sharp focus at high power?",
+     "options": [
+      "Coarse adjustment knob",
+      "Fine adjustment knob",
+      "Nosepiece",
+      "Diaphragm"
+     ],
+     "answer": 1,
+     "why": "At high power, only the fine adjustment knob is used, because the coarse knob moves the stage too much."
+    },
+    "again": "Think of it like **a zoom lens**:\n**Coarse knob** → big movements, for a rough focus only.\n**Fine knob** → tiny movements, for a sharp focus.\nAt high power, the image is so close that only tiny movements are safe.",
+    "check2": {
+     "question": "Which part of the microscope controls the amount of light shone onto the specimen?",
+     "options": [
+      "Diaphragm",
+      "Eyepiece",
+      "Nosepiece",
+      "Arm"
+     ],
+     "answer": 0,
+     "why": "The diaphragm is adjusted to control how much light reaches the specimen."
+    },
+    "again2": "**Diaphragm = dimmer switch.** Turn it to let in more or less light."
+   },
+   {
+    "heading": "Total magnification",
+    "examples": [
+     "10X × 40X",
+     "= 400X",
+     "eyepiece × objective"
+    ],
+    "explain": "The **total magnification** of a compound microscope is the magnification of the **eyepiece** times the magnification of the **objective**. At low power the field of view is larger, so you see more cells, but each cell looks smaller and the image is brighter. At high power the field of view is smaller, so you see fewer cells, with more detail, and the image is dimmer.",
+    "example": "Eyepiece 10X, objective 40X:\n10X × 40X = 400X (multiply the two magnifications)",
+    "check": {
+     "question": "An eyepiece of 10X and an objective of 4X are used. What is the total magnification?",
+     "options": [
+      "14X",
+      "40X",
+      "400X",
+      "4X"
+     ],
+     "answer": 1,
+     "why": "Total magnification = 10 × 4 = 40X, because you multiply the eyepiece and objective magnifications."
+    },
+    "again": "Think of it like **two magnifying glasses stacked**:\n**Eyepiece** magnifies first.\n**Objective** magnifies again.\nMultiply: **10 × 4 = 40** total.",
+    "check2": {
+     "question": "An eyepiece of 15X and an objective of 40X are used. What is the total magnification?",
+     "options": [
+      "55X",
+      "600X",
+      "25X",
+      "150X"
+     ],
+     "answer": 1,
+     "why": "15 × 40 = 600, so the total magnification is 600X."
+    },
+    "again2": "**Multiply, do not add.** Write it out: 15 × 40 → 15 × 4 = 60, then add a 0 → 600."
+   },
+   {
+    "heading": "Actual size and cell structures",
+    "examples": [
+     "size of object",
+     "magnification",
+     "size of image"
+    ],
+    "explain": "The **actual size** of an object in a micrograph is found using $\\text{size of object} = \\frac{\\text{size of image}}{\\text{magnification}}$. Measure the image with a ruler, then divide by the magnification. Then compare with the **sub-cellular structures** of animal and plant cells: the **nucleus** (contains DNA), **cell membrane** (controls movement of substances), **cytoplasm** (site of many chemical reactions), **mitochondrion** (main site of respiration), **ribosome** (synthesis of proteins). Plant cells also have a **cell wall**, **chloroplasts** (photosynthesis) and a large central **vacuole**; animal cells do not have these three.",
+    "example": "Image length = 0.6 cm, magnification = 400\nSize of object = 0.6 ÷ 400 = 0.0015 cm (divide image size by magnification)\n0.0015 cm = 15 μm (convert to micrometres: 1 cm = 10 000 μm)",
+    "check": {
+     "question": "Which structure is found in plant cells but NOT in animal cells?",
+     "options": [
+      "Mitochondrion",
+      "Cell membrane",
+      "Cell wall",
+      "Ribosome"
+     ],
+     "answer": 2,
+     "why": "Cell walls are present in plant cells but absent in animal cells."
+    },
+    "again": "Think of it like **a checklist for a plant cell**:\nAnimal cells have: nucleus, membrane, mitochondria, ribosomes.\nPlant cells **add** three extras: **cell wall**, **chloroplasts**, **large vacuole**.\nIf it is a plant-only extra, it is missing in animal cells.",
+    "check2": {
+     "question": "A micrograph has magnification 200 and the image is 2 cm long. What is the actual size of the object?",
+     "options": [
+      "400 cm",
+      "0.01 cm",
+      "0.1 cm",
+      "202 cm"
+     ],
+     "answer": 1,
+     "why": "Size of object = 2 ÷ 200 = 0.01 cm."
+    },
+    "again2": "**Divide, don't multiply.** Write: size of object = image ÷ magnification → 2 ÷ 200 = 0.01."
+   }
+  ],
+  "summary": [
+   "Inorganic constituents are water and inorganic ions (such as nitrate, magnesium, iron, calcium and phosphate), and each ion has a specific function like making proteins or chlorophyll.",
+   "The four organic constituents are carbohydrates, lipids, proteins and nucleic acids, and each has its own functions, such as energy reserve, cell walls, enzymes and genetic information.",
+   "The Cell Theory states that all organisms are made of cells, the cell is the basic unit of life, and all cells come from pre-existing cells.",
+   "Total magnification = eyepiece magnification × objective magnification, and actual size = size of image ÷ magnification.",
+   "Eukaryotic cells have a true nucleus and membrane-bound organelles, while prokaryotic cells (such as bacteria) have no true nucleus and their DNA lies free in the cytoplasm."
+  ],
+  "v": 6,
+  "lang": "en",
+  "at": 1798570461888,
+  "from": "library",
+  "checked": false,
+  "pending": false
+ }
+}
