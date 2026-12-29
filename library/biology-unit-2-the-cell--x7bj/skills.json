@@ -298,6 +298,9 @@
     "sec": "7 Mitochondrion",
     "goal": [
      "What are the sub-cellular structures found in animal cells and plant cells? What are their functions?"
+    ],
+    "also": [
+     "6 Ribosome"
     ]
    },
    {
@@ -336,6 +339,9 @@
     "goal": [
      "What are the similarities and differences between prokaryotic cells and eukaryotic cells?",
      "Checkpoint: identify which comparisons between prokaryotic and eukaryotic cells are true, and which structures are found in both."
+    ],
+    "also": [
+     "Key learning: prokaryotic and eukaryotic cells"
     ]
    }
   ],
@@ -362,7 +368,8 @@
     "a": "",
     "sec": "Checkpoint (prokaryotic and eukaryotic cells)"
    }
-  ]
+  ],
+  "linkAt": 1798520165326
  },
  "u4": {
   "skills": [
