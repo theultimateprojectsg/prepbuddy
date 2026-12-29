@@ -190,6 +190,7 @@ function pickSkillItems(book, unit, have, rounds, mix, skills) {
     // 29 Dec 2026 (Philip: "what if we are not capturing all the necessary skills"): about 1 question in 5 is not tied
     // to a skill, so parts of the chapter the skills list misses still get questions
     if (k % 5 === 4) return { ...base, level: diffOf(base) === p.d ? base.level : DIFF_LV[p.d], skill: { free: true, names: skills.map((x) => x.name).slice(0, 12) } };
+    if (mine.length < 3 && k % 5 !== 4) return { type: base.type === 'structured' ? 'short' : base.type, level: 1, skill: { id: p.sk.id, name: p.sk.name, detail: p.sk.detail, n: mine.length, have: mine.slice(-3).map(gist) } }; // 30 Dec 2026: a thin key idea gets simple recall questions
     return { ...base, level: diffOf(base) === p.d ? base.level : DIFF_LV[p.d], skill: { id: p.sk.id, name: p.sk.name, detail: p.sk.detail, ...(Array.isArray(p.sk.goal) && p.sk.goal.length ? { goal: p.sk.goal.slice(0, 3) } : {}), n: mine.length, have: mine.slice(-8).map(gist) } };
   });
   const f = {}; plan.forEach((p, k) => { const nm = k % 5 === 4 ? 'Anything the skills miss' : p.sk.name; f[nm] = (f[nm] || 0) + 1; });
