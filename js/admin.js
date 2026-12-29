@@ -2010,7 +2010,8 @@ const rvAnswer = (q) => latexPlain(`${Array.isArray(q.options) && q.options.leng
 const CV = { f: null, ready: false, msg: null };
 function cvFrame() {
   if (CV.f && document.body.contains(CV.f)) return CV.f;
-  const f = document.createElement('iframe'); f.className = 'rv-frame rv-float'; f.title = 'The question on a child’s phone'; f.src = 'index.html?qpv=1'; f.dataset.h = '560';
+  const f = document.createElement('iframe'); f.className = 'rv-frame rv-float'; f.title = 'The question on a child’s phone'; f.src = './?qpv=1#qpv'; // 29 Dec 2026: '#qpv' survives a redirect that drops the query (the live site showed the child's home screen)
+  f.dataset.h = '560';
   document.body.appendChild(f); CV.f = f; CV.ready = false; return f;
 }
 const childView = (x) => `<div class="rv-phone" id="rvph"></div>${rvAnswer(x.q)}`;
