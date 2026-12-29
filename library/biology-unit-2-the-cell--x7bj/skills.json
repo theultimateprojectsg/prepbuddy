@@ -6,7 +6,7 @@
     "name": "Inorganic constituents",
     "detail": "Name the two main inorganic chemical constituents of organisms (water and inorganic ions) and state that the others are organic.",
     "level": 1,
-    "sec": "A Inorganic chemical constituents of organisms",
+    "sec": "2.1 Chemicals of life",
     "goal": [
      "What inorganic chemical constituents do organisms contain?"
     ]
@@ -16,7 +16,7 @@
     "name": "Functions of water",
     "detail": "Explain the roles of water in organisms as a reactant, a medium for chemical reactions, a medium of transport, a provider of support, a cooling agent and a lubricant, with an example for each.",
     "level": 2,
-    "sec": "A Inorganic chemical constituents of organisms",
+    "sec": "2.1 Chemicals of life",
     "goal": [
      "What are their functions?"
     ]
@@ -26,7 +26,7 @@
     "name": "Functions of inorganic ions",
     "detail": "Match inorganic ions (nitrate, magnesium, iron, calcium, phosphate) to their functions in plants and animals, such as a component of chlorophyll or haemoglobin.",
     "level": 2,
-    "sec": "A Inorganic chemical constituents of organisms",
+    "sec": "2.1 Chemicals of life",
     "goal": [
      "What inorganic chemical constituents do organisms contain?",
      "What are their functions?"
@@ -63,7 +63,7 @@
     ]
    }
   ],
-  "at": 1798519341210,
+  "at": 1798519415658,
   "goals": [
    {
     "q": "What inorganic chemical constituents do organisms contain?",
