@@ -586,8 +586,11 @@ async function jobMergePlan(job, meta, chs) {
     if (!e) continue;
     const kept = e.skills.length && e.skills.every((k) => k.sec); // already placed (maybe by the admin): keep it
     if (!kept) for (const p of c.placed || []) if (e.skills[p.i]) { e.skills[p.i].sec = p.sec; if ((p.also || []).length) e.skills[p.i].also = p.also; }
-    // 29 Dec 2026: the book's own learning goals (Key learning boxes); each key idea remembers the goals it answers
-    if (Array.isArray(c.goals)) { e.goals = c.goals.map(({ by, ...g }) => g); for (const g of c.goals) for (const nm of g.by || []) { const k = e.skills.find((x) => x.name === nm); if (k) k.goal = [...new Set([...(k.goal || []), g.q])]; } }
+    // 29 Dec 2026 (Philip: "why do I need to do it"): a chapter already placed keeps its main parts and only gains the other
+    // parts each key idea also teaches; its Key learning (with the admin's links and "not needed") is kept if already there
+    if (kept) for (const p of c.placed || []) { const k = e.skills[p.i]; if (!k) continue; const add = (p.also || []).filter((t) => t !== k.sec); if (add.length) k.also = [...new Set([...(k.also || []), ...add])]; }
+    e.linkAt = Date.now();
+    if (Array.isArray(c.goals) && !(kept && Array.isArray(e.goals))) { e.goals = c.goals.map(({ by, ...g }) => g); for (const g of c.goals) for (const nm of g.by || []) { const k = e.skills.find((x) => x.name === nm); if (k) k.goal = [...new Set([...(k.goal || []), g.q])]; } }
     e.secSuggest = (c.secSuggest || []).filter((x) => !(e.dismissed || []).includes(x.name)); if (!e.secSuggest.length) delete e.secSuggest;
     n++;
   }
