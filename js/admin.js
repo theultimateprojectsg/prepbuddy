@@ -2269,7 +2269,7 @@ async function publishMatch() {
 }
 
 /* ---------- details (new book, or editing one already in the library) ---------- */
-const LICENCES = ['My own material', 'Licensed from the publisher', 'CC BY 4.0', 'CC BY-SA 4.0', 'CC BY-NC-SA 4.0', 'Public domain']; // 18 Dec 2026: PrepBuddy's own books first (the default)
+const LICENCES = ['My own material', 'Licensed from the publisher']; // 29 Dec 2026 (Philip): only these two; a book saved with an older one keeps it until changed
 const KINDS = [['science', 'Science'], ['maths', 'Maths'], ['language', 'Language'], ['humanities', 'Humanities'], ['finance', 'Finance / business']];
 function guessKind(t) {
   t = String(t || '');
@@ -2286,7 +2286,7 @@ async function renderDetails(existing, cat) {
   if (!existing && d && d.infoP) {
     app.innerHTML = `<header><h1>Book details</h1></header>${steps(2)}<div class="card"><p class="hint" style="margin:0">Reading the title and copyright pages…</p><div class="progress"><i style="width:60%"></i></div></div>`;
     ai = await d.infoP;
-    if (ai) b = { title: ai.title, subject: ai.subject, level: ai.level, kind: ai.kind, publisher: ai.publisher, licence: ai.licence, credit: ai.credit, country: ai.country };
+    if (ai) b = { title: ai.title, subject: ai.subject, level: ai.level, kind: ai.kind, publisher: ai.publisher, licence: LICENCES.includes(ai.licence) ? ai.licence : LICENCES[0], credit: ai.credit, country: ai.country };
   }
   const defTitle = b.title || (d && (d.title && d.title.length > 3 && !/^untitled|microsoft word/i.test(d.title) ? d.title : d.fileName.replace(/\.pdf$/i, '').replace(/[_]+/g, ' ')));
   app.innerHTML = `<header class="adm-hd"><button class="adm-back" id="back" aria-label="Back">‹</button><h1>${existing ? 'Edit book details' : 'Book details'}</h1></header>${existing ? '' : steps(2)}
@@ -2303,12 +2303,14 @@ async function renderDetails(existing, cat) {
       <label>Subject type<select id="kind">${KINDS.map(([k, l]) => `<option value="${k}" ${(b.kind || guessKind(defTitle)) === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
       <label>Publisher<input id="publisher" placeholder="e.g. OpenStax" value="${esc(b.publisher || '')}"></label>
     </div>
+    <div style="margin:4px 0 12px"><b style="display:block;font-size:14px;margin-bottom:6px">Licence</b><input type="hidden" id="licence" value="${esc(b.licence && !LICENCES.includes(b.licence) ? b.licence : b.licence === LICENCES[1] ? LICENCES[1] : LICENCES[0])}">
+      <div id="licrow" style="display:flex;gap:8px;flex-wrap:wrap">${[...LICENCES, ...(b.licence && !LICENCES.includes(b.licence) ? [b.licence] : [])].map((l) => `<button type="button" class="btn ${(b.licence || LICENCES[0]) === l || (!b.licence && l === LICENCES[0]) ? '' : 'ghost'} small" data-lic="${esc(l)}">${esc(l)}</button>`).join('')}</div>
+      <p class="hint" id="lichint" style="margin:6px 0 0"></p></div>
     <div class="grid2">
-      <label>Licence<select id="licence">${LICENCES.map((l) => `<option ${b.licence === l ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
       <label>Book code<input id="code" value="${esc(b.code || '')}" ${existing ? 'disabled' : ''} placeholder="made automatically"></label>
     </div>
     ${existing && existing.match ? `<label>Schools that use it (one per line). Remove a school when it stops using this book; the book stays for the others.<textarea id="schools" rows="4">${esc((existing.match.schools || []).join('\n'))}</textarea></label>` : ''}
-    <label>Credit line (shown to students)<input id="credit" placeholder="e.g. OpenStax Biology 2e, CC BY-NC-SA 4.0. Access for free at openstax.org." value="${esc(b.credit || '')}"></label>
+    <label id="creditrow">Credit line (shown to students)<input id="credit" placeholder="e.g. © Example Publishing Ltd. Used with permission." value="${esc(b.credit || '')}"></label>
     ${existing ? '' : `<label class="check"><input type="checkbox" id="starter" ${d && d.units.length <= 60 ? 'checked' : ''}> Make starter questions now: 4 checked questions per chapter, so students can start straight away (about ${Math.max(1, Math.round((d ? d.units.length : 0) * 25 / 3 / 60))} min for ${d ? d.units.length : 0} chapters).</label>`}
     ${existing ? '' : `<label class="check"><input type="checkbox" id="rights" required> PrepBuddy owns the rights to this book (we wrote it or have a licence), so it can be shared with every PrepBuddy student.</label>`}
     <div id="msg"></div>
@@ -2317,6 +2319,12 @@ async function renderDetails(existing, cat) {
   $('back').onclick = () => (existing ? renderBook(existing) : renderChapters());
   if (!existing) $('subject').oninput = () => { if (!$('code').dataset.touched) $('code').placeholder = codeFor($('subject').value); };
   $('code') && ($('code').oninput = () => { $('code').dataset.touched = '1'; });
+  const licShow = () => { const v = $('licence').value, own = v === LICENCES[0];
+    app.querySelectorAll('[data-lic]').forEach((x) => x.classList.toggle('ghost', x.dataset.lic !== v));
+    $('lichint').textContent = own ? 'PrepBuddy owns this book: no limits, no credit line needed.' : v === LICENCES[1] ? 'The publisher owns it and has given PrepBuddy permission. Add the credit line the agreement asks for.' : 'An older licence. Tap one of the two above to change it.';
+    $('creditrow').hidden = own && !$('credit').value.trim(); };
+  app.querySelectorAll('[data-lic]').forEach((x) => (x.onclick = () => { $('licence').value = x.dataset.lic; licShow(); }));
+  licShow();
   $('f').onsubmit = async (e) => {
     e.preventDefault();
     const val = (id) => $(id).value.trim();
