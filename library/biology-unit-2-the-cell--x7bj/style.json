@@ -1,0 +1,36 @@
+{
+ "layouts": [
+  {
+   "name": "Term sheet table",
+   "use": "For key terms and their functions or meanings, e.g. the list of organic constituents with their functions, and the Key learning summary tables at the end of eac",
+   "example": "| Organic constituent | Functions |\n|---|---|\n| Starch | Stored energy reserve in plant cells |\n| Cellulose | Main component of plant cell walls |"
+  },
+  {
+   "name": "Comparison table",
+   "use": "For comparing two kinds of things side by side (e.g. light and electron microscopes, prokaryotic and eukaryotic cells), with one row per feature and the feature",
+   "example": "| Feature | Type X | Type Y |\n|---|---|---|\n| Maximum magnification | 1200 times | 90 000 times |\n| Appearance of image | Coloured two-dimensional image | Black and white three-dimensional image |"
+  },
+  {
+   "name": "Organelle presence table",
+   "use": "For showing which structures are found in which cell types, with a tick (present), a cross (absent) and a note for partly present parts.",
+   "example": "| Structure | Cell A | Cell B |\n|---|---|---|\n| Cell wall | ✓ | ✗ |\n| Chloroplast | ✓ (in green parts only) | ✗ |\n| Vacuole | ✓ (often one large) | ✓ (small or absent) |"
+  },
+  {
+   "name": "Worked calculation in fixed steps",
+   "use": "For the Skill builder calculations (e.g. actual size from a photomicrograph), set out as a three-column table of Steps, Workings, with the formula first, then m",
+   "example": "| Steps | Workings |\n|---|---|\n| 1 Measure the length on the photo with a ruler | Length on photo = 0.8 cm |\n| 2 Write the magnification equation | Magnification = size of image ÷ size of object |\n| 3 Substitute the values | 500 = 0.8 cm ÷ size of object |\n| 4 Give the answer with a suitable unit | size of object = 0.0016 cm = 16 μm |"
+  }
+ ],
+ "rules": [
+  "Show information in a table with a header row, the terms in the first column, and short descriptions after, the way the book's key term sheets do.",
+  "Compare two things in a side-by-side table with one row per feature, in a fixed order: definition or size first, then structure, then function, then examples.",
+  "Use a tick, cross or note in presence tables for structures found in one type of cell only, and make the notes short, such as 'in green parts only'.",
+  "Give scenarios about a student or lab worker doing a task with a clear set of steps, and ask the learner to put the steps in the correct order or say whether each is true or false.",
+  "Use everyday biology contexts: food labels, the human body, common plants like onion or leaves, and common organisms like amoeba or bacteria; name structures and organisms with their common names.",
+  "Work out answers by stating the formula first, substituting measured values, then giving the answer with a suitable unit; write units in standard scientific form such as μm, cm or times for magnification.",
+  "Write in plain, neutral, factual sentences with short statements; ask 'which of the following' multiple choice questions with four options, and make the wrong options plausible misconceptions such as 'all cells have chloroplasts'.",
+  "Give magnifications as a bare number with a times sign, e.g. ×400, and keep numbers in ordinary text unless a power or unit needs LaTeX."
+ ],
+ "pending": true,
+ "at": 1798519145479
+}
