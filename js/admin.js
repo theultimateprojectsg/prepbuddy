@@ -216,14 +216,33 @@ async function renderBook(book, note) {
   const cat = await catalog(), b = cat.find((x) => x.id === book.id) || book;
   const tile = (attr, ic, label, sub, badge) => `<button class="adm-tile" ${attr}>${badge ? `<i>${esc(badge)}</i>` : ''}<span aria-hidden="true">${ic}</span><b>${label}</b><small data-sub="${label}">${sub}</small></button>`;
   const who = b.starter ? 'All families (starter)' : b.families === true ? 'All families' : Array.isArray(b.families) ? `${b.families.length} famil${b.families.length === 1 ? 'y' : 'ies'}` : 'Hidden';
+  // 29 Dec 2026 (Philip chose A: "an instruction manual, step one, step two"): the book's six steps after publishing,
+  // ticked when done, the first one not done highlighted with its button, and what Buddy is still working on.
+  let cov = null, working = [];
+  const steps = (st) => { if (!st) return '<div class="card"><p class="hint" style="margin:0">Checking the steps…</p></div>';
+    const U = st.units, open = b.starter || b.families === true || (Array.isArray(b.families) && b.families.length);
+    const short = cov ? (b.units || []).filter((u) => { const r = cov[u.id]; return r && !r.none && !r.c[3]; }) : null, covDone = cov ? (b.units || []).filter((u) => cov[u.id] && cov[u.id].done).length : null;
+    const L = [
+      { t: 'Chapter plans', d: st.skOk === U && !st.skReview, sub: `${st.skOk} of ${U} chapter${U === 1 ? '' : 's'} approved${st.skReview ? ` · ${st.skReview} to check` : ''}`, why: 'Check each chapter’s parts and key ideas against the book, then approve it. Buddy then writes its lesson.', btn: ['data-skills', 'Open the chapter plans'] },
+      { t: 'Book style', d: st.style === 'ok', sub: st.style === 'ok' ? `Approved: ${st.styleN} rules` : st.style === 'review' ? 'Read by Buddy, to check' : 'Not read yet', why: 'How this book writes its questions and answers. New questions follow it.', btn: ['data-bstyle', st.style === 'none' ? 'Read the style' : 'Check the style'] },
+      { t: 'Write the questions', d: !!short && !short.length && st.approved > 0, sub: `${st.approved} approved${short && short.length ? ` · ${short.length} chapter${short.length === 1 ? '' : 's'} short` : ''}`, why: 'Buddy writes what each chapter is missing. Clear ones go live; the rest wait for you.', btn: ['data-stgap', short && short.length && st.approved ? `Fill the gaps in ${short.length === U ? 'all chapters' : `${short.length} chapter${short.length === 1 ? '' : 's'}`}` : 'Write questions'] },
+      { t: 'Review', d: !st.pending && !st.lsReview && st.lsOk === U, sub: [st.pending && `${st.pending} question${st.pending === 1 ? '' : 's'} waiting`, st.lsReview && `${st.lsReview} lesson${st.lsReview === 1 ? '' : 's'} to read`, st.lsOk < U && !st.lsReview && `${U - st.lsOk} lesson${U - st.lsOk === 1 ? '' : 's'} not written yet`].filter(Boolean).join(' · ') || 'Nothing waiting', why: 'Questions Buddy wasn’t sure about, and the chapter lessons.', btn: st.pending ? ['data-review', 'Review the questions'] : ['data-lessons', 'Read the lessons'] },
+      { t: 'Coverage', d: covDone === U, sub: cov ? `${covDone} of ${U} chapter${U === 1 ? '' : 's'} fully covered` : 'Checking…', why: 'Every part of the book has key ideas and enough questions.', btn: ['data-cover', 'Open Coverage'] },
+      { t: 'Open it to families', d: !!open, sub: open ? who : 'Hidden from families', why: 'Choose who can find it.', btn: b.starter ? null : ['data-fam', 'Choose who can find it'] },
+    ];
+    const now = L.findIndex((x) => !x.d);
+    return `<div class="card bk-steps">${now < 0 ? '<p style="margin:0 0 6px"><b style="color:#1E7A50">✓ This book is ready.</b></p>' : `<p class="hint" style="margin:0 0 6px">Step ${now + 1} of ${L.length}. Tap any step to go to it.</p>`}
+      ${working.length ? `<div class="bk-work"><b>Buddy is working:</b> ${working.map((w) => esc(w)).join(' · ')}. Wait for it before that step.</div>` : ''}
+      ${L.map((x, i) => `<div class="bk-st ${i === now ? 'now' : ''}" ${x.btn ? `${x.btn[0]}="${esc(b.id)}"` : ''} role="button" tabindex="0"><span class="bk-n ${x.d ? 'dn' : i === now ? 'nw' : ''}">${x.d ? '✓' : i + 1}</span><div style="flex:1;min-width:0"><b>${x.t}</b><small>${esc(x.sub)}</small>${i === now ? `<small style="margin-top:4px">${x.why}</small>${x.btn ? `<span class="btn" style="margin-top:8px;display:inline-block">${x.btn[1]}</span>` : ''}` : ''}</div>${i === now ? '' : '<b class="bk-go">›</b>'}</div>`).join('')}
+    </div>`; };
   const draw = (st) => {
     shell('library', `<header class="adm-hd"><button class="adm-back" id="back" aria-label="Back">‹</button><h1>Book</h1></header>
     ${note ? `<div class="ok">${esc(note)}</div>` : ''}
     <div class="card adm-hero"><h2>${esc(b.title)}</h2><p class="hint" style="margin:4px 0 0">${esc([b.subject, b.level, `${(b.units || []).length} chapter${(b.units || []).length === 1 ? '' : 's'}`, `code ${b.code}`].filter(Boolean).join(' · '))}</p></div>
-    <button class="adm-big" data-starter="${esc(b.id)}"><span aria-hidden="true">✍️</span><span><b>${b.questionCount ? 'Write more questions' : 'Write the first questions'}</b><small>${st && st.skOk ? 'Aimed at the skills with the fewest' : 'Checked by Buddy. Clear ones go live; the rest wait for you'}</small></span></button>
+    ${steps(st)}
     <div class="adm-tiles">
       ${tile(`data-review="${esc(b.id)}"`, '❓', 'Questions', st ? `${st.approved} approved` : '…', st && st.pending ? `${st.pending} to review` : '')}
-      ${tile(`data-skills="${esc(b.id)}"`, '🎯', 'Chapter plan', !st ? '…' : st.skOk ? `${st.skN} skills${st.skEmpty ? ` · ${st.skEmpty} with none` : ''}` : st.skReview ? 'Written, not checked' : 'Not written yet', st && st.skReview ? 'To check' : '')}
+      ${tile(`data-skills="${esc(b.id)}"`, '🎯', 'Chapter plan', !st ? '…' : st.skOk ? `${st.skN} key ideas${st.skEmpty ? ` · ${st.skEmpty} with no questions` : ''}` : st.skReview ? 'Written, not checked' : 'Not written yet', st && st.skReview ? 'To check' : '')}
       ${tile(`data-cover="${esc(b.id)}"`, '✅', 'Coverage', 'Is every part covered?')}
       ${tile(`data-lessons="${esc(b.id)}"`, '📖', 'Lessons', !st ? '…' : `${st.lsOk} of ${st.units} approved`, st && st.lsReview ? 'To read' : '')}
     </div>
@@ -240,9 +259,18 @@ async function renderBook(book, note) {
     wireBookActs(cat, (n) => renderBook(b, n));
     $('bstyle').onclick = () => renderStyle(b);
     $('bdraw').onclick = () => renderDrawings(b);
+    app.querySelectorAll('[data-bstyle]').forEach((x) => (x.onclick = () => renderStyle(b)));
+    app.querySelectorAll('[data-stgap]').forEach((x) => (x.onclick = () => { const ids = cov ? (b.units || []).filter((u) => cov[u.id] && !cov[u.id].none && !cov[u.id].c[3]).map((u) => u.id) : [];
+      startJob(b, ids.length && st && st.approved ? { units: ids } : {}).catch((er) => { if (!er.cancelled) alert(`Couldn’t start: ${er.message}`); }); }));
   };
   draw(BSTAT[b.id] || null);
-  const st = await bookStatus(b, true); if (app.querySelector('.adm-hero')) { const y = window.scrollY; draw(st); window.scrollTo(0, y); }
+  const redraw = (st2) => { if (app.querySelector('.adm-hero')) { const y = window.scrollY; draw(st2); window.scrollTo(0, y); } };
+  const st = await bookStatus(b, true); redraw(st);
+  const jobs = myJobs().filter((j) => j.id === b.id && Date.now() - j.t < 6 * 3600e3);
+  const [cd, js] = await Promise.all([coverData(b).catch(() => null), Promise.all(jobs.map((j) => adminApi({ action: 'job_status', job: j.job }).catch(() => null)))]);
+  if (cd) { cov = {}; for (const u of cd.units) cov[u.id] = cd.check(u); }
+  working = js.filter((x) => x && !x.merged).map((x) => String(x.title || 'a run').replace(/^.*?·\s*/, ''));
+  redraw(st);
 }
 // 28 Dec 2026 (Philip): the drawings Buddy saw on each chapter's pages when the book was added: the ones it uses in new
 // questions, and the ones the app can't draw yet (what to build next).
@@ -1276,14 +1304,8 @@ async function renderLessons(book, note) {
 // Questions are aimed at the skills (and difficulties) with the fewest questions; lessons teach the skills in order.
 const SK_LV = { 1: 'Remember', 2: 'Understand', 3: 'Apply', 4: 'Analyse' };
 const SK_SH = ['#9DBBF3', '#2F6BDE', '#173A85']; // easy, medium, hard
-// 29 Dec 2026 (Philip: "How can I be confident that we have covered what needs to be covered", chose B): one page per book.
-// Each chapter passes four checks: its parts match the book (the admin confirms once), every teaching part has a key idea,
-// the book's own Key learning is covered, and every key idea and teaching part has 3+ approved questions. Below: every
-// part Buddy called "not taught", so the riskiest call is checked in one place.
-async function renderCoverage(book, note, openId) {
-  setHash('#library');
-  app.innerHTML = `<header class="adm-hd"><button class="adm-back" id="back" aria-label="Back">‹</button><h1>Coverage</h1></header><div class="card"><p class="hint">Checking…</p></div>`;
-  $('back').onclick = () => renderBook(book);
+// 29 Dec 2026: the four coverage checks per chapter, shared by the Coverage page and the book page's steps
+async function coverData(book) {
   const get = (f, d) => fetch(`library/${book.id}/${f}?t=${Date.now()}`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : d)).catch(() => d);
   const [sk, bank, secs] = await Promise.all([get('skills.json', {}), get('questions.json', {}), get('sections.json', {})]);
   const units = book.units || [], NEED = 3, txt = {};
@@ -1300,6 +1322,17 @@ async function renderCoverage(book, note, openId) {
     const c = [!!secs[u.id].checked, !!ks.length && !noIdea.length, !!goals && !openG.length, !!ks.length && !shortK.length && !shortP.length];
     return { S, teach, ks, noIdea, goals, openG, shortK, shortP, c, done: c.every(Boolean) };
   };
+  return { sk, bank, secs, units, NEED, check };
+}
+// 29 Dec 2026 (Philip: "How can I be confident that we have covered what needs to be covered", chose B): one page per book.
+// Each chapter passes four checks: its parts match the book (the admin confirms once), every teaching part has a key idea,
+// the book's own Key learning is covered, and every key idea and teaching part has 3+ approved questions. Below: every
+// part Buddy called "not taught", so the riskiest call is checked in one place.
+async function renderCoverage(book, note, openId) {
+  setHash('#library');
+  app.innerHTML = `<header class="adm-hd"><button class="adm-back" id="back" aria-label="Back">‹</button><h1>Coverage</h1></header><div class="card"><p class="hint">Checking…</p></div>`;
+  $('back').onclick = () => renderBook(book);
+  const { sk, bank, secs, units, NEED, check } = await coverData(book);
   const R = {}; for (const u of units) R[u.id] = check(u);
   const save = async (note2, btn) => {
     if (btn) { btn.disabled = true; btn.textContent = 'Saving…'; }
