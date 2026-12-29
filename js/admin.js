@@ -27,8 +27,19 @@ async function aiApi(path, body) {
 // 19 Dec 2026 (Philip): a saved change shows straight away. The site's catalog only updates after the 1–2 minute
 // redeploy, so changes saved from this page are laid over it until the live copy catches up (or 15 minutes pass).
 const LOCAL = { upd: {}, gone: {} };
+// 29 Dec 2026 (Philip: "I always need to pull down to refresh"): library files are read fresh from GitHub through the admin
+// API, so what was just saved or approved shows at once; the site's own copy (updated 1-2 minutes after each change) is the
+// fallback. Answers look like fetch() answers, so the pages didn't change.
+async function libFetch(url, opts) {
+  const path = String(url).split('?')[0];
+  if (/\.txt$/.test(path)) return fetch(url, opts); // chapter text only changes when a book is added
+  try { const d = await adminApi({ action: 'lib_read', path });
+    if (!d.big) return { ok: !d.missing, status: d.missing ? 404 : 200, json: async () => JSON.parse(d.text), text: async () => d.text }; }
+  catch (e) {}
+  return fetch(url, opts);
+}
 async function catalog() {
-  const r = await fetch(`library/catalog.json?t=${Date.now()}`, { cache: 'no-store' });
+  const r = await libFetch(`library/catalog.json?t=${Date.now()}`, { cache: 'no-store' });
   const cat = r.ok ? await r.json() : [], now = Date.now();
   for (const [id, x] of Object.entries(LOCAL.upd)) { const b = cat.find((y) => y.id === id);
     if (!b || now - x.t > 15 * 60e3 || Object.entries(x.c).every(([k, v]) => JSON.stringify(b[k]) === JSON.stringify(v))) delete LOCAL.upd[id]; else Object.assign(b, x.c); }
@@ -193,9 +204,9 @@ async function renderLibrary(note) {
 }
 // What waits for the admin on a book: questions to review, skills to check, lessons to read.
 const BSTAT = {};
-async function bookStatus(b, fresh) {
+async function bookStatus(b, fresh, live) {
   if (BSTAT[b.id] && !fresh) return BSTAT[b.id];
-  const get = (f) => fetch(`library/${b.id}/${f}?t=${Date.now()}`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+  const get = (f) => (live ? libFetch : fetch)(`library/${b.id}/${f}?t=${Date.now()}`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : {})).catch(() => ({})); // the list of books reads the site's copy; one book's page reads fresh
   const [q, sk, ls, sy] = await Promise.all([get('questions.json'), get('skills.json'), get('lessons.json'), get('style.json')]);
   const qs = Object.entries(q || {}).filter(([k]) => !k.startsWith('_')).flatMap(([, l]) => (Array.isArray(l) ? l : []));
   const us = b.units || [], has = (m, u) => m[u.id] && ((m[u.id].skills || m[u.id].steps || []).length);
@@ -251,7 +262,7 @@ async function renderBook(book, note) {
       ${b.starter ? `<div class="adm-srow"><span aria-hidden="true">👀</span>Who can find it<em>${who}</em></div>` : `<button class="adm-srow" data-fam="${esc(b.id)}"><span aria-hidden="true">👀</span>Who can find it<em>${esc(who)}</em><b>›</b></button>`}
       <button class="adm-srow" id="bstyle"><span aria-hidden="true">🎨</span>Style of this book<em>${!st ? '…' : st.style === 'ok' ? `${st.styleN} rules` : st.style === 'review' ? '<b style="color:#A1520A;font-weight:600">To check</b>' : 'Not read yet'}</em><b>›</b></button>
       <button class="adm-srow" id="bdraw"><span aria-hidden="true">📐</span>Drawings in this book<b>›</b></button>
-      <button class="adm-srow" data-isbn="${esc(b.id)}"><span aria-hidden="true">🏷️</span>Book codes<em>${esc(Array.isArray(b.isbn) && b.isbn.length ? b.isbn.join(', ') : 'none')}</em><b>›</b></button>
+      <button class="adm-srow" data-isbn="${esc(b.id)}"><span aria-hidden="true">🏷️</span>ISBN codes<em>${esc(Array.isArray(b.isbn) && b.isbn.length ? b.isbn.join(', ') : 'none')}</em><b>›</b></button>
       <button class="adm-srow" data-edit="${esc(b.id)}"><span aria-hidden="true">✏️</span>Title, level, subject<b>›</b></button>
     </div>
     <div class="adm-list"><button class="adm-srow red" data-remove="${esc(b.id)}"><span aria-hidden="true">🗑️</span>Remove from the library</button></div>`);
@@ -265,7 +276,7 @@ async function renderBook(book, note) {
   };
   draw(BSTAT[b.id] || null);
   const redraw = (st2) => { if (app.querySelector('.adm-hero')) { const y = window.scrollY; draw(st2); window.scrollTo(0, y); } };
-  const st = await bookStatus(b, true); redraw(st);
+  const st = await bookStatus(b, true, true); redraw(st);
   const jobs = myJobs().filter((j) => j.id === b.id && Date.now() - j.t < 6 * 3600e3);
   const [cd, js] = await Promise.all([coverData(b).catch(() => null), Promise.all(jobs.map((j) => adminApi({ action: 'job_status', job: j.job }).catch(() => null)))]);
   if (cd) { cov = {}; for (const u of cd.units) cov[u.id] = cd.check(u); }
@@ -279,8 +290,8 @@ async function renderDrawings(b) {
   setHash('#library');
   shell('library', `<header class="adm-hd"><button class="adm-back" id="dback" aria-label="Back">‹</button><h1>Drawings</h1></header><div class="card"><p class="hint">Loading…</p></div>`);
   $('dback').onclick = () => renderBook(b);
-  const dr = await fetch(`library/${b.id}/drawings.json?t=${Date.now()}`, { cache: 'no-store' }).then((x) => (x.ok ? x.json() : {})).catch(() => ({}));
-  const fg = await fetch(`library/${b.id}/figures.json?t=${Date.now()}`, { cache: 'no-store' }).then((x) => (x.ok ? x.json() : {})).catch(() => ({})); // 28 Dec 2026: the figures cut from the book
+  const dr = await libFetch(`library/${b.id}/drawings.json?t=${Date.now()}`, { cache: 'no-store' }).then((x) => (x.ok ? x.json() : {})).catch(() => ({}));
+  const fg = await libFetch(`library/${b.id}/figures.json?t=${Date.now()}`, { cache: 'no-store' }).then((x) => (x.ok ? x.json() : {})).catch(() => ({})); // 28 Dec 2026: the figures cut from the book
   const pc = (x) => `${Math.max(1, Math.round(100 * (Number(x) || 0)))}%`;
   const figRow = (u) => { const L = (fg[u.id] || []).filter((f) => f.table), P = (fg[u.id] || []).filter((f) => !f.table);
     const tbl = (md) => { const rows = String(md).split('\n').filter((l) => /^\s*\|/.test(l) && !/^\s*\|[\s\-:|]+\|\s*$/.test(l)).map((l) => l.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim()));
@@ -298,6 +309,35 @@ async function renderDrawings(b) {
     ${top.length ? `<p class="hint" style="margin:10px 0 4px"><b>Worth building next</b></p>${top.map((x) => `<p style="margin:0 0 4px">⬜ ${esc(x.what)}${x.n > 1 ? ` <span class="hint">· ${x.n} chapters</span>` : ''}</p>`).join('')}` : ''}</div>${rows}`);
   $('dback').onclick = () => renderBook(b);
 }
+// 29 Dec 2026 (Philip: "not very clear that it is ISBN code, and the way you import it is not very good"): a page for the
+// book's ISBNs, one row each, with what they're for; any code is still allowed (18 Dec), a real ISBN is marked as one.
+function isbnCheck(raw) { let d = String(raw || '').toUpperCase().replace(/[^0-9X]/g, '');
+  if (d.length === 10) { let sum = 0; for (let i = 0; i < 10; i++) sum += (10 - i) * (d[i] === 'X' ? 10 : +d[i]); return !(sum % 11); }
+  if (d.length !== 13 || /X/.test(d)) return false; let t = 0; for (let i = 0; i < 12; i++) t += (i % 2 ? 3 : 1) * +d[i]; return (10 - (t % 10)) % 10 === +d[12]; }
+function renderIsbn(book, back) {
+  setHash('#library');
+  let list = [...(Array.isArray(book.isbn) ? book.isbn : book.isbn ? [book.isbn] : [])].map(String), dirty = false;
+  const draw = (msg) => {
+    shell('library', `<header class="adm-hd"><button class="adm-back" id="iback" aria-label="Back">‹</button><h1>ISBN codes</h1></header>
+    ${msg ? `<div class="ok">${esc(msg)}</div>` : ''}
+    <div class="card"><h2 style="font-size:17px">${esc(book.title)}</h2>
+      <p class="hint" style="margin:6px 0 10px">A family adds this book by typing or scanning the ISBN on the back of their textbook. Add every ISBN this book should match: each volume, edition and workbook. Any other code (a test code) works too.</p>
+      ${list.length ? list.map((c, i) => `<div class="cv-row" style="align-items:center"><div style="flex:1;min-width:0"><b style="font-variant-numeric:tabular-nums">${esc(c)}</b><div class="hint" style="margin:2px 0 0">${isbnCheck(c) ? '✓ A valid ISBN' : 'Not an ISBN: matched exactly as typed'}</div></div><button class="btn ghost small" data-idel="${i}" aria-label="Remove ${esc(c)}">Remove</button></div>`).join('') : '<p class="hint" style="margin:0 0 6px"><b>No codes yet</b>: families can’t find this book by ISBN.</p>'}
+      <div style="display:flex;gap:8px;margin-top:12px"><input id="inew" inputmode="text" autocomplete="off" placeholder="e.g. 978-988-123-456-7" style="flex:1;min-width:0;font-size:16px;padding:10px 12px;border:1.5px solid #CBD2E6;border-radius:10px"><button class="btn" id="iadd">Add</button></div>
+      <p class="hint" style="margin:6px 0 0">Spaces and dashes don’t matter. Paste several at once, separated with commas.</p>
+      ${dirty ? '<button class="btn" id="isave" style="width:100%;margin-top:14px;background:#1E7A50">Save the codes</button>' : ''}
+    </div>`);
+    $('iback').onclick = () => { if (dirty && !confirm('Leave without saving the codes?')) return; back(); };
+    const add = () => { const v = $('inew').value; const nw = v.split(/[,\n;]+/).map((x) => x.trim()).filter(Boolean); if (!nw.length) return $('inew').focus();
+      list = [...new Set([...list, ...nw])].slice(0, 50); dirty = true; draw(); };
+    $('iadd').onclick = add; $('inew').onkeydown = (e) => { if (e.key === 'Enter') add(); };
+    app.querySelectorAll('[data-idel]').forEach((x) => (x.onclick = () => { list.splice(Number(x.dataset.idel), 1); dirty = true; draw(); }));
+    if ($('isave')) $('isave').onclick = async (e) => { e.target.disabled = true; e.target.textContent = 'Saving…';
+      try { await adminApi({ action: 'update', id: book.id, changes: { isbn: list } }); book.isbn = list; dirty = false; draw(`Saved. Families can find it by ${list.length === 1 ? 'this code' : `these ${list.length} codes`} in about 1–2 minutes.`); }
+      catch (er) { alert(er.message); e.target.disabled = false; e.target.textContent = 'Save the codes'; } };
+  };
+  draw();
+}
 // The book page's buttons (the same actions the old Library list had).
 function wireBookActs(cat, again) {
   const app2 = app;
@@ -313,11 +353,7 @@ function wireBookActs(cat, again) {
   // Families only see books switched on here (and PrepBuddy's starter books). Only for books you have the right to share.
   app2.querySelectorAll('[data-fam]').forEach((b) => (b.onclick = () => whoDialog(cat.find((x) => x.id === b.dataset.fam))));
   // 16 Dec 2026: the ISBNs that find this book (families add books by ISBN only)
-  app2.querySelectorAll('[data-isbn]').forEach((b) => (b.onclick = async () => { const book = cat.find((x) => x.id === b.dataset.isbn); if (!book) return;
-    const v = prompt(`Codes that find “${book.title}” (ISBNs or any code you like, separated with commas):`, (book.isbn || []).join(', ')); if (v == null) return;
-    // 18 Dec 2026 (Philip): any code is saved (no ISBN check); the app matches it ignoring spaces, dashes and case
-    const list = [...new Set(v.split(/[,\n]+/).map((x) => x.trim()).filter(Boolean))].slice(0, 50);
-    try { await adminApi({ action: 'update', id: book.id, changes: { isbn: list } }); book.isbn = list; again(`Saved ${list.length} code${list.length === 1 ? '' : 's'} for “${book.title}”. The library updates in about 1–2 minutes.`); } catch (e) { alert(e.message); } }));
+  app2.querySelectorAll('[data-isbn]').forEach((b) => (b.onclick = () => { const book = cat.find((x) => x.id === b.dataset.isbn); if (book) renderIsbn(book, () => again()); }));
   app2.querySelectorAll('[data-remove]').forEach((b) => (b.onclick = async () => {
     const book = cat.find((x) => x.id === b.dataset.remove);
     if (!confirm(`Remove “${book.title}” from the library? Students who already added it keep their copy; nobody new can add it.`)) return;
@@ -1255,7 +1291,7 @@ const latexPlain = (h) => String(h).replace(/\$([^$<]{1,80})\$/g, (m, x) => x
 // Families only get a library lesson once it's approved; until then each phone writes its own (as before).
 async function renderLessons(book, note) {
   setHash('#library');
-  const r = await fetch(`library/${book.id}/lessons.json?t=${Date.now()}`, { cache: 'no-store' });
+  const r = await libFetch(`library/${book.id}/lessons.json?t=${Date.now()}`, { cache: 'no-store' });
   const all = r.ok ? await r.json().catch(() => ({})) : {};
   const units = book.units || [];
   const lmd = (t) => esc(String(t || '')).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
@@ -1306,10 +1342,10 @@ const SK_LV = { 1: 'Remember', 2: 'Understand', 3: 'Apply', 4: 'Analyse' };
 const SK_SH = ['#9DBBF3', '#2F6BDE', '#173A85']; // easy, medium, hard
 // 29 Dec 2026: the four coverage checks per chapter, shared by the Coverage page and the book page's steps
 async function coverData(book) {
-  const get = (f, d) => fetch(`library/${book.id}/${f}?t=${Date.now()}`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : d)).catch(() => d);
+  const get = (f, d) => libFetch(`library/${book.id}/${f}?t=${Date.now()}`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : d)).catch(() => d);
   const [sk, bank, secs] = await Promise.all([get('skills.json', {}), get('questions.json', {}), get('sections.json', {})]);
   const units = book.units || [], NEED = 3, txt = {};
-  await Promise.all(units.map(async (u) => { if (secs[u.id] && Array.isArray(secs[u.id].list)) txt[u.id] = normT(await fetch(`library/${book.id}/${u.id}.txt`).then((r) => (r.ok ? r.text() : '')).catch(() => '')); }));
+  await Promise.all(units.map(async (u) => { if (secs[u.id] && Array.isArray(secs[u.id].list)) txt[u.id] = normT(await libFetch(`library/${book.id}/${u.id}.txt`).then((r) => (r.ok ? r.text() : '')).catch(() => '')); }));
   const check = (u) => {
     const S = secs[u.id] && Array.isArray(secs[u.id].list) ? secs[u.id].list : null, e = sk[u.id] || {}, ks = e.skills || [], qs = (bank[u.id] || []).filter((q) => !q.pending);
     if (!S) return { none: true };
@@ -1380,7 +1416,7 @@ async function renderSkills(book, note, openId) {
   setHash('#library');
   app.innerHTML = `<header class="adm-hd"><button class="adm-back" id="back" aria-label="Back">‹</button><h1>Chapter plan</h1></header><div class="card"><p class="hint">Loading…</p></div>`;
   $('back').onclick = () => renderBook(book);
-  const get = (f, d) => fetch(`library/${book.id}/${f}?t=${Date.now()}`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : d)).catch(() => d);
+  const get = (f, d) => libFetch(`library/${book.id}/${f}?t=${Date.now()}`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : d)).catch(() => d);
   const [saved, bank, secSaved] = await Promise.all([get('skills.json', {}), get('questions.json', {}), get('sections.json', {})]);
   const all = JSON.parse(JSON.stringify(saved)), units = book.units || [], dirty = new Set();
   // 29 Dec 2026 (Philip: "I need to be confident that we cover every aspect of the book"): the chapter plan. Each chapter's
@@ -1584,7 +1620,7 @@ async function renderStyle(book, note) {
   setHash('#library');
   app.innerHTML = `<header class="adm-hd"><button class="adm-back" id="back" aria-label="Back">‹</button><h1>Style of this book</h1></header><div class="card"><p class="hint">Loading…</p></div>`;
   $('back').onclick = () => renderBook(book);
-  const saved = await fetch(`library/${book.id}/style.json?t=${Date.now()}`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const saved = await libFetch(`library/${book.id}/style.json?t=${Date.now()}`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
   let rules = saved && Array.isArray(saved.rules) ? saved.rules.slice() : [], layouts = saved && Array.isArray(saved.layouts) ? saved.layouts.map((x) => ({ ...x })) : [];
   let editing = -2, lyEdit = -2, dirty = false;
   // a layout's example, shown the way a child's phone shows it (tables drawn, Yes/No lines coloured)
@@ -1640,7 +1676,7 @@ async function renderBank(book, note) {
   document.body.classList.remove('rev-on');
   app.innerHTML = `<header class="adm-hd"><button class="adm-back" id="back" aria-label="Back">‹</button><h1>Questions</h1></header><div class="card"><p class="hint">Loading…</p></div>`;
   $('back').onclick = () => renderBook(book);
-  const bank = await fetch(`library/${book.id}/questions.json?t=${Date.now()}`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+  const bank = await libFetch(`library/${book.id}/questions.json?t=${Date.now()}`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
   const us = book.units || [], L = (u) => (Array.isArray(bank[u.id]) ? bank[u.id] : []);
   const waiting = us.reduce((a, u) => a + L(u).filter((q) => q.pending).length, 0), total = us.reduce((a, u) => a + L(u).length, 0);
   const spots = us.reduce((a, u) => a + L(u).filter((q) => q.spot && !q.pending).length, 0); // 28 Dec 2026: live ones Buddy approved, to glance at
@@ -1724,7 +1760,7 @@ function locateQ(T, quote) { // same as locate() in lib/sections.js
   return -1;
 }
 async function fillMaps(book, us, L) {
-  const sf = await fetch(`library/${book.id}/sections.json?t=${Date.now()}`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+  const sf = await libFetch(`library/${book.id}/sections.json?t=${Date.now()}`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
   const missing = us.filter((u) => !(sf[u.id] && sf[u.id].list && sf[u.id].list.length));
   const bar = $('mapbar');
   if (bar && missing.length) { bar.innerHTML = `<div class="ok" style="margin:6px 0 8px;background:#FFF6E6;color:#7A4B00">${missing.length === us.length ? 'Chapter maps aren’t made yet' : `${missing.length} chapter${missing.length === 1 ? ' has' : 's have'} no map yet`}: they show which parts of a chapter have no questions.<br><button class="btn small" id="mkmaps" style="margin-top:6px">Make chapter maps</button></div>`;
@@ -1733,7 +1769,7 @@ async function fillMaps(book, us, L) {
       catch (er) { e.target.disabled = false; e.target.textContent = 'Try again'; alert(er.message); } }; }
   for (const u of us) {
     const list = sf[u.id] && sf[u.id].list, el = app.querySelector(`[data-map="${CSS.escape(u.id)}"]`); if (!list || !el) continue;
-    const text = await fetch(`library/${book.id}/${u.id}.txt`).then((r) => (r.ok ? r.text() : '')).catch(() => ''); if (!text) continue;
+    const text = await libFetch(`library/${book.id}/${u.id}.txt`).then((r) => (r.ok ? r.text() : '')).catch(() => ''); if (!text) continue;
     const T = normT(text), c = list.map(() => 0);
     for (const q of L(u)) { if (q.pending) continue; const p = locateQ(T, q.source_quote || q.source); if (p < 0) continue; const i = list.findIndex((x) => p >= x.s && p < x.e); if (i >= 0) c[i]++; }
     const len = list[list.length - 1].e || text.length, teach = list.map((x, i) => [x, i]).filter(([x]) => x.k === 'teach' && x.e - x.s > 400);
@@ -1800,7 +1836,7 @@ addEventListener('resize', () => { try { childFit(); } catch (e) {} });
 async function renderReview(book, o = {}) { // o.one {u, id}: just that question (Fix it from the questions list); o.back: where to go after
   document.body.classList.add('rev-on'); closeSheet(); cvFrame();
   app.innerHTML = `<div class="card"><p class="hint">Loading…</p></div>`;
-  const get = (f) => fetch(`library/${book.id}/${f}?t=${Date.now()}`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+  const get = (f) => libFetch(`library/${book.id}/${f}?t=${Date.now()}`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
   const [bank, sk] = await Promise.all([get('questions.json'), get('skills.json')]);
   const SKN = {}; Object.values(sk || {}).forEach((e) => (e.skills || []).forEach((k) => (SKN[k.id] = k.name)));
   const us = book.units || [], CH = Object.fromEntries(us.map((u) => [u.id, u.title]));
@@ -1918,9 +1954,9 @@ async function renderReview(book, o = {}) { // o.one {u, id}: just that question
 async function renderBankList(book, note, only) {
   app.innerHTML = `<header class="adm-hd"><button class="adm-back" id="back" aria-label="Back">‹</button><h1>Questions</h1></header><div class="card"><p class="hint">Loading…</p></div>`;
   $('back').onclick = () => renderBank(book);
-  const r = await fetch(`library/${book.id}/questions.json?t=${Date.now()}`, { cache: 'no-store' });
+  const r = await libFetch(`library/${book.id}/questions.json?t=${Date.now()}`, { cache: 'no-store' });
   const bank = r.ok ? await r.json().catch(() => ({})) : {};
-  const SKN = {}; await fetch(`library/${book.id}/skills.json?t=${Date.now()}`, { cache: 'no-store' }).then((x) => (x.ok ? x.json() : {})).then((m) => Object.values(m || {}).forEach((e) => (e.skills || []).forEach((k) => (SKN[k.id] = k.name)))).catch(() => {}); // 18 Dec 2026
+  const SKN = {}; await libFetch(`library/${book.id}/skills.json?t=${Date.now()}`, { cache: 'no-store' }).then((x) => (x.ok ? x.json() : {})).then((m) => Object.values(m || {}).forEach((e) => (e.skills || []).forEach((k) => (SKN[k.id] = k.name)))).catch(() => {}); // 18 Dec 2026
   const del = new Set(), ok = new Set();
   const qHTML = (q, uid) => {
     const key = `${uid}|${q.id}`;
@@ -2443,13 +2479,13 @@ const myJobs = () => { try { return JSON.parse(localStorage.getItem(JOBS_KEY) ||
 const saveJobs = (l) => { try { localStorage.setItem(JOBS_KEY, JSON.stringify(l.slice(-10))); } catch (e) {} };
 // "How many per chapter?" (18 Dec 2026): 1-4 rounds of the book's usual set, written at the same time on the server.
 async function startJob(book, opts = {}) {
-  if (opts.skilled === undefined) { const m = await fetch(`library/${book.id}/skills.json?t=${Date.now()}`, { cache: 'no-store' }).then((x) => (x.ok ? x.json() : {})).catch(() => ({}));
+  if (opts.skilled === undefined) { const m = await libFetch(`library/${book.id}/skills.json?t=${Date.now()}`, { cache: 'no-store' }).then((x) => (x.ok ? x.json() : {})).catch(() => ({}));
     opts = { ...opts, skilled: (book.units || []).filter((u) => (!opts.units || [...opts.units].includes(u.id)) && m[u.id] && !m[u.id].pending && (m[u.id].skills || []).length).length }; }
   // 19 Dec 2026 (Philip): pick the chapters (each shows how many questions it has; "Thinnest" picks the ones below average)
-  const qb = await fetch(`library/${book.id}/questions.json?t=${Date.now()}`, { cache: 'no-store' }).then((x) => (x.ok ? x.json() : {})).catch(() => ({}));
+  const qb = await libFetch(`library/${book.id}/questions.json?t=${Date.now()}`, { cache: 'no-store' }).then((x) => (x.ok ? x.json() : {})).catch(() => ({}));
   const all = book.units || [], cnt = Object.fromEntries(all.map((u) => [u.id, Array.isArray(qb[u.id]) ? qb[u.id].length : 0]));
   // 20 Dec 2026 (Philip): a chapter is full when every approved skill in it is full (see fullSet in api/admin.js)
-  const skm = await fetch(`library/${book.id}/skills.json?t=${Date.now()}`, { cache: 'no-store' }).then((x) => (x.ok ? x.json() : {})).catch(() => ({}));
+  const skm = await libFetch(`library/${book.id}/skills.json?t=${Date.now()}`, { cache: 'no-store' }).then((x) => (x.ok ? x.json() : {})).catch(() => ({}));
   const isFull = (u) => { const F = (qb._full || {})[u.id] || {}, L = Array.isArray(qb[u.id]) ? qb[u.id] : [], e = skm[u.id], sks = e && !e.pending ? (e.skills || []).map((k) => String(k.id)) : [];
     const ok = (k) => F[k] != null && (k === '*' ? L.length : L.filter((q) => String(q.skill) === k).length) >= F[k];
     return sks.length ? sks.every(ok) : ok('*'); };
@@ -2643,7 +2679,7 @@ async function supplyRows(cat) {
   const snaps = Object.values(PILOT.activity || {}).flat().filter((x) => x && x.used);
   const rows = [];
   for (const b of cat) {
-    let bank = {}; try { const r = await fetch(`library/${b.id}/questions.json?t=${Date.now()}`, { cache: 'no-store' }); if (r.ok) bank = await r.json(); } catch (e) {}
+    let bank = {}; try { const r = await libFetch(`library/${b.id}/questions.json?t=${Date.now()}`, { cache: 'no-store' }); if (r.ok) bank = await r.json(); } catch (e) {}
     for (const u of b.units || []) {
       const list = bank[u.id] || [], live = list.filter((q) => !q.pending);
       const nc = live.filter(isChoiceQ).length, nw = live.length - nc, review = list.length - live.length;
@@ -2684,8 +2720,8 @@ async function renderSupply(cat) {
 }
 async function starterFor(book, replace = false, only = null, pending = true) {
   app.innerHTML = `<header><h1>Starter questions</h1></header><div class="card"><p class="hint">Downloading the chapters…</p></div>`;
-  const units = await Promise.all(book.units.filter((u) => !only || only.has(u.id)).map(async (u) => { const r = await fetch(`library/${book.id}/${u.id}.txt`); return { id: u.id, title: u.title, text: r.ok ? await r.text() : '', mix: u.mix }; }));
-  const qr = await fetch(`library/${book.id}/questions.json?t=${Date.now()}`, { cache: 'no-store' });
+  const units = await Promise.all(book.units.filter((u) => !only || only.has(u.id)).map(async (u) => { const r = await libFetch(`library/${book.id}/${u.id}.txt`); return { id: u.id, title: u.title, text: r.ok ? await r.text() : '', mix: u.mix }; }));
+  const qr = await libFetch(`library/${book.id}/questions.json?t=${Date.now()}`, { cache: 'no-store' });
   let existing = qr.ok ? await qr.json().catch(() => ({})) : {};
   // replace: every current question is marked removed (phones drop them at their next library check) and a fresh set is made
   if (replace) existing = { _removed: [...new Set([...(existing._removed || []), ...Object.entries(existing).filter(([k]) => !k.startsWith('_')).flatMap(([, l]) => l.map((q) => String(q.id)))])].slice(-2000) };
