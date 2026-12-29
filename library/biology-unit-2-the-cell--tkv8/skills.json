@@ -1,0 +1,217 @@
+{
+ "u0": {
+  "skills": [
+   {
+    "id": "u1ku1",
+    "name": "Inorganic constituents and functions",
+    "detail": "Name the main inorganic constituents (water, inorganic ions such as nitrate, magnesium, iron, calcium, phosphate) and state a function of each in organisms.",
+    "level": 2,
+    "sec": "A Inorganic chemical constituents of organisms",
+    "goal": [
+     "What are the inorganic chemical constituents of organisms? What are their functions?",
+     "Checkpoint: Which of the following about inorganic ions, carbohydrate functions, microscope steps, focusing, and cell structures are correct?"
+    ],
+    "also": [
+     "2.1 Chemicals of life"
+    ]
+   },
+   {
+    "id": "u1ku2",
+    "name": "Organic constituents and functions",
+    "detail": "Name the four organic constituents (carbohydrates, lipids, proteins, nucleic acids) and match each to its functions, such as energy reserve, cell wall, enzymes, or genetic information.",
+    "level": 2,
+    "sec": "B Organic chemical constituents of organisms",
+    "goal": [
+     "What are the organic chemical constituents of organisms? What are their functions?",
+     "Checkpoint: Which of the following about inorganic ions, carbohydrate functions, microscope steps, focusing, and cell structures are correct?"
+    ],
+    "also": [
+     "2.1 Chemicals of life"
+    ]
+   },
+   {
+    "id": "u1ku3",
+    "name": "Cell Theory and discovery of cells",
+    "detail": "State the three points of the Cell Theory and explain how the work of Hooke, Schleiden and Schwann led to it.",
+    "level": 2,
+    "sec": "B The Cell Theory",
+    "also": [
+     "A Discovery of cells"
+    ],
+    "goal": [
+     "What is the Cell Theory?"
+    ]
+   },
+   {
+    "id": "u1ku4",
+    "name": "Link microscopes to discoveries",
+    "detail": "Explain how improved microscopes allowed new cell structures to be discovered and how scientific knowledge advances with technology.",
+    "level": 2,
+    "sec": "2.3 Microscopes: tools for studying cells",
+    "goal": [
+     "How did the development of microscopes contribute to our understanding of cells?"
+    ]
+   },
+   {
+    "id": "u1ku5",
+    "name": "Light and electron microscope comparison",
+    "detail": "Compare light and electron microscopes in magnification, resolution, specimen type and image appearance, and choose the better microscope for a given purpose.",
+    "level": 2,
+    "sec": "2.3 Microscopes: tools for studying cells",
+    "goal": [
+     "What are the types of microscopes commonly used today? What are the differences in the magnifications and resolution of their images?"
+    ]
+   },
+   {
+    "id": "u1ku6",
+    "name": "Parts and use of a light microscope",
+    "detail": "Name the parts of a compound light microscope and their functions, and follow the correct steps to focus at low and high power.",
+    "level": 3,
+    "sec": "2.3 Microscopes: tools for studying cells",
+    "goal": [
+     "Checkpoint: Which of the following about inorganic ions, carbohydrate functions, microscope steps, focusing, and cell structures are correct?"
+    ]
+   },
+   {
+    "id": "u1ku7",
+    "name": "Total magnification",
+    "detail": "Calculate the total magnification of a microscope as eyepiece magnification times objective magnification, and state how the field of view changes between low and high power.",
+    "level": 3,
+    "sec": "2.3 Microscopes: tools for studying cells",
+    "goal": [
+     "How can we calculate the total magnification of a compound microscope?"
+    ]
+   },
+   {
+    "id": "u1ku8",
+    "name": "Actual size from a micrograph",
+    "detail": "Calculate the actual size of an object from its image size and magnification, using size of object = size of image ÷ magnification and a suitable unit.",
+    "level": 3,
+    "sec": "Skill builder: Calculating actual size of object",
+    "goal": [
+     "Checkpoint: Calculate actual lengths of structures X and Y from electron micrographs."
+    ]
+   },
+   {
+    "id": "u1ku9",
+    "name": "Structures of animal and plant cells",
+    "detail": "Identify the sub-cellular structures of animal and plant cells and state the function of each (nucleus, cytoplasm, cell membrane, cell wall, ER, ribosome, mitochondrion, chloroplast, vacuole), including which are absent in animal cells.",
+    "level": 2,
+    "sec": "Sub-cellular structures (nucleus to vacuole)",
+    "also": [
+     "2.4 Structure of cells"
+    ],
+    "goal": [
+     "What are the sub-cellular structures found in animal cells and plant cells? What are their functions?",
+     "Checkpoint: Which of the following about inorganic ions, carbohydrate functions, microscope steps, focusing, and cell structures are correct?"
+    ]
+   },
+   {
+    "id": "u1ku10",
+    "name": "Prokaryotic and eukaryotic cells",
+    "detail": "Compare prokaryotic and eukaryotic cells in nucleus, membrane-bound organelles, size and cell wall, and classify example organisms into the two groups.",
+    "level": 3,
+    "sec": "Prokaryotic cells and eukaryotic cells",
+    "goal": [
+     "What are the similarities and differences between prokaryotic cells and eukaryotic cells?"
+    ]
+   },
+   {
+    "id": "u1ku11",
+    "name": "Levels of body organization",
+    "detail": "Arrange the levels of body organisation (cell, tissue, organ, organ system) and give an example at each level, such as the digestive system.",
+    "level": 2,
+    "sec": "2.5 Levels of body organization"
+   },
+   {
+    "id": "uvhb12",
+    "name": "Cell discovery context",
+    "detail": "Describe how Hooke's cork observation and early cell studies led scientists to see cells as the basic unit of life.",
+    "level": 1,
+    "sec": "2.2 Discovery and early studies of cells"
+   },
+   {
+    "id": "0t0r13",
+    "name": "Lab-grown meat context",
+    "detail": "Explain that cells can be selected, grown in a nutrient solution and divided to form new tissue, and that a microscope is needed to select cells.",
+    "level": 1,
+    "sec": "2 The cell as the basic unit of life"
+   },
+   {
+    "id": "5ufc14",
+    "name": "Key terms and concept map review",
+    "detail": "Recall the key terms of the chapter and link them in the concept map: cells are made of water, inorganic ions and biomolecules, and are seen under a microscope as eukaryotic (with a true nucleus) or prokaryotic cells.",
+    "level": 1,
+    "sec": "Concept map and key terms"
+   },
+   {
+    "id": "moa015",
+    "name": "Preparing and observing temporary mounts",
+    "detail": "Prepare a temporary mount of animal, plant or bacterial cells (stain, cover slip, avoid air bubbles), observe it under high power and draw a labelled high-power diagram.",
+    "level": 3,
+    "sec": "Practical 2.2 Preparation of temporary mounts and observation of animal cells"
+   },
+   {
+    "id": "nanu16",
+    "name": "Observe plant and animal cells",
+    "detail": "Prepare a temporary mount of onion, Hydrilla, pollen or banana cells and identify the cell wall, nucleus, chloroplast, starch grain and vacuole in micrographs of them.",
+    "level": 3,
+    "sec": "Practical 2.3 Preparation of temporary mounts and observation of plant cells"
+   }
+  ],
+  "at": 1798571290495,
+  "linkAt": 1798570389478,
+  "goals": [
+   {
+    "q": "What are the inorganic chemical constituents of organisms? What are their functions?",
+    "a": "Inorganic constituents include water and inorganic ions (e.g. nitrate, magnesium, iron, calcium, phosphate); each has functions listed in the table.",
+    "sec": "A Inorganic chemical constituents of organisms"
+   },
+   {
+    "q": "What are the organic chemical constituents of organisms? What are their functions?",
+    "a": "Carbohydrates (energy source, energy reserve, cell wall), lipids (energy reserve, insulation, cell membranes), proteins (structure, enzymes, hormones, antibodies, haemoglobin), nucleic acids (genetic information, protein synthesis).",
+    "sec": "B Organic chemical constituents of organisms"
+   },
+   {
+    "q": "What is the Cell Theory?",
+    "a": "All organisms are made up of one or more cells; the cell is the basic unit of life; all cells come from pre-existing cells.",
+    "sec": "B The Cell Theory"
+   },
+   {
+    "q": "How did the development of microscopes contribute to our understanding of cells?",
+    "a": "Improved microscopes revealed more details of cells, which led to the discovery of cells, the formulation of the Cell Theory and the discovery of fine structures and organelles.",
+    "sec": "2.3 Microscopes: tools for studying cells"
+   },
+   {
+    "q": "What are the types of microscopes commonly used today? What are the differences in the magnifications and resolution of their images?",
+    "a": "Light microscopes and electron microscopes. Light: about 1600 times, coloured 2D image, living specimens. Electron: up to about 1500000 (TEM) or 200000 (SEM) times, black and white, higher resolution.",
+    "sec": "2.3 Microscopes: tools for studying cells"
+   },
+   {
+    "q": "How can we calculate the total magnification of a compound microscope?",
+    "a": "Total magnification = magnification of eyepiece × magnification of objective.",
+    "sec": "2.3 Microscopes: tools for studying cells"
+   },
+   {
+    "q": "What are the sub-cellular structures found in animal cells and plant cells? What are their functions?",
+    "a": "Nucleus, cytoplasm, cell membrane, ER, ribosome, mitochondrion (both); cell wall, chloroplast, large central vacuole (plant, with chloroplasts green-plant only); each with its function in the table.",
+    "sec": "Sub-cellular structures (nucleus to vacuole)"
+   },
+   {
+    "q": "What are the similarities and differences between prokaryotic cells and eukaryotic cells?",
+    "a": "Both have cell membrane and DNA; prokaryotes are smaller, have no true nucleus, no membrane-bound organelles, DNA free in cytoplasm, ribosomes free; cell wall without cellulose if present.",
+    "sec": "Prokaryotic cells and eukaryotic cells"
+   },
+   {
+    "q": "Checkpoint: Which of the following about inorganic ions, carbohydrate functions, microscope steps, focusing, and cell structures are correct?",
+    "a": "",
+    "sec": "2.3 Microscopes: tools for studying cells"
+   },
+   {
+    "q": "Checkpoint: Calculate actual lengths of structures X and Y from electron micrographs.",
+    "a": "Actual size = size of image ÷ magnification.",
+    "sec": "Skill builder: Calculating actual size of object"
+   }
+  ]
+ }
+}
