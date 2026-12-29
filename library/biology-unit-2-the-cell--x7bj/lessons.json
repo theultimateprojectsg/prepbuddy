@@ -442,5 +442,261 @@
   "from": "library",
   "checked": false,
   "pending": true
+ },
+ "u2": {
+  "intro": "Today you will learn how microscopes help us see cells, how to use a light microscope safely, and how to calculate magnification and real sizes. These skills are needed to understand what scientists see when they study living things.",
+  "steps": [
+   {
+    "heading": "Two main types of microscope",
+    "examples": [
+     "Light microscope",
+     "Electron microscope",
+     "Living specimens"
+    ],
+    "explain": "Light microscopes and **electron microscopes** are the two types commonly used today. A **light microscope** passes light through a specimen, so it can show living specimens and gives a coloured image, with a maximum magnification of about 1600 times. An **electron microscope** uses electron beams instead, reaching magnifications of 200 000 times or more, but it gives black and white images and cannot normally observe living specimens.",
+    "example": "Light microscope: light passes through the specimen → coloured 2D image → up to 1600 times.\nElectron microscope: electron beams → black and white image → up to about 1 500 000 times (transmission) or 200 000 times (scanning).",
+    "check": {
+     "question": "Which microscope can show living specimens?",
+     "options": [
+      "Electron microscope",
+      "Light microscope",
+      "Both can equally",
+      "Neither can"
+     ],
+     "answer": 1,
+     "why": "Light microscopes let you observe living specimens; electron microscopes need specimens prepared in a vacuum."
+    },
+    "again": "Think of it like this:\n- **Light** passes through the specimen in a light microscope.\n- **Electron beams** are used in an electron microscope.\n- Ask: could a living cell survive the electron beam? If not, the answer is the light microscope.",
+    "check2": {
+     "question": "Which microscope gives a coloured image?",
+     "options": [
+      "Electron microscope",
+      "Light microscope",
+      "Scanning electron microscope",
+      "Transmission electron microscope"
+     ],
+     "answer": 1,
+     "why": "Light microscopes give coloured images; electron micrographs are black and white (colour is only added later by computer software)."
+    },
+    "again2": "**Remember:** Light = **L**ive and **L**ight-coloured images. Electron = **E**xtremely high magnification, black and white."
+   },
+   {
+    "heading": "Resolution and clarity",
+    "examples": [
+     "Resolution",
+     "Clearer details",
+     "Super-resolution"
+    ],
+    "explain": "**Resolution** is how well a microscope can show two close points as separate, so a microscope with **higher resolution** shows **clearer details** even at the same magnification. Some modern **super-resolution microscopes** have such high resolution that they can show individual molecules in cells.",
+    "example": "Two images of the same type of cell, both at ×70:\nMicroscope A (low resolution): blurry outline\nMicroscope B (higher resolution): clearer details → B is the better microscope for seeing details.",
+    "check": {
+     "question": "Two microscopes show the same cells at the same magnification. Which one shows more details?",
+     "options": [
+      "The one with lower resolution",
+      "The one with higher resolution",
+      "Both show the same details",
+      "It depends on the colour"
+     ],
+     "answer": 1,
+     "why": "Higher resolution means clearer details, even at the same magnification."
+    },
+    "again": "Think of it like **sharpness** on a photo:\n- Same zoom, but one photo is blurry and one is sharp.\n- The sharp one has **higher resolution**.\n- More resolution = more tiny details you can see.",
+    "check2": {
+     "question": "What can a super-resolution microscope allow scientists to observe?",
+     "options": [
+      "Only whole organs",
+      "Individual molecules in cells",
+      "Only the colour of cells",
+      "Only the surface of a dead specimen"
+     ],
+     "answer": 1,
+     "why": "Super-resolution microscopes are so powerful that they allow observation of individual molecules."
+    },
+    "again2": "**Remember:** **Resolution** = how **sharp** the picture is. Super-resolution = so sharp you can see single molecules."
+   },
+   {
+    "heading": "Parts of a light microscope",
+    "examples": [
+     "Eyepiece",
+     "Objective",
+     "Nosepiece"
+    ],
+    "explain": "The **eyepiece** is the lens you look through. The **objective** is the magnifying lens pointing at the specimen, and the **nosepiece** holds the objectives and is rotated to choose one. The **condenser** focuses light onto the specimen, and the **diaphragm** controls how much light gets through. The **stage** holds the slide, and the **coarse** and **fine adjustment knobs** raise or lower the stage (or the body tube) to focus.",
+    "example": "Coarse adjustment knob: big movement, for rough focus.\nFine adjustment knob: small movement, for sharp focus.\nDiaphragm: adjust to change the brightness.",
+    "check": {
+     "question": "Which part do you turn to choose a different objective?",
+     "options": [
+      "Eyepiece",
+      "Diaphragm",
+      "Nosepiece",
+      "Stage"
+     ],
+     "answer": 2,
+     "why": "The nosepiece holds the objectives and is rotated to select the one you need."
+    },
+    "again": "Think of it like this:\n- The **nosepiece** is the part that turns, like a rotating turret.\n- The objectives sit on it.\n- Turn it to swap the lens.",
+    "check2": {
+     "question": "Which part controls how much light shines on the specimen?",
+     "options": [
+      "Condenser",
+      "Diaphragm",
+      "Arm",
+      "Base"
+     ],
+     "answer": 1,
+     "why": "The diaphragm is adjusted to control the amount of light; the condenser focuses light rather than controlling its amount."
+    },
+    "again2": "**Remember:** the **D**iaphragm **D**ims or brightens the light. The **C**ondenser **C**onverges (focuses) it."
+   },
+   {
+    "heading": "Focusing with low and high power",
+    "examples": [
+     "Low power first",
+     "Fine knob only",
+     "Never raise stage"
+    ],
+    "explain": "Always **start with low-power magnification**, because the wider field of view makes it easy to find and centre the specimen. Use the **coarse adjustment knob** only at low power, and watch the stage from the side so the objective never touches the slide. At high power, use only the **fine adjustment knob** to get a sharp focus.",
+    "example": "Steps at low power:\n1. Clip the slide on the stage.\n2. Turn the coarse knob until the objective is close to the slide (watching from the side).\n3. Look through the eyepiece and turn the coarse knob slowly to rough focus.\n4. Turn the fine knob for a sharp focus.",
+    "check": {
+     "question": "You are at high-power magnification and the image is blurry. Which knob should you use?",
+     "options": [
+      "Coarse adjustment knob",
+      "Fine adjustment knob",
+      "Nosepiece",
+      "Diaphragm"
+     ],
+     "answer": 1,
+     "why": "At high power, only the fine adjustment knob is used; the coarse knob could crash the objective into the slide."
+    },
+    "again": "Think of it like focusing binoculars:\n- Big turns are for a **rough** focus (coarse knob).\n- Tiny turns are for a **sharp** focus (fine knob).\n- At high power, the lens is very close to the slide, so only tiny turns are safe.",
+    "check2": {
+     "question": "Why should you always start with low-power magnification?",
+     "options": [
+      "It makes the image darker",
+      "It gives a wider field of view to find the specimen",
+      "It gives a higher resolution",
+      "It stops the stage moving"
+     ],
+     "answer": 1,
+     "why": "The wider field of view at low power lets you find and centre the part you want before zooming in."
+    },
+    "again2": "**Remember:** **L**ow power **L**ocates, high power **H**elps you see details. Locate first, then zoom in."
+   },
+   {
+    "heading": "Total magnification",
+    "examples": [
+     "Eyepiece × objective",
+     "10X × 40X",
+     "= 400X"
+    ],
+    "explain": "The **total magnification** of a compound light microscope is found by multiplying the magnification of the eyepiece by the magnification of the objective. You multiply, not add.",
+    "example": "Eyepiece 10X, objective 40X:\nTotal magnification = 10 × 40 = 400 (multiply the two magnifications)\nTotal magnification = 400X",
+    "check": {
+     "question": "An eyepiece is 10X and an objective is 4X. What is the total magnification?",
+     "options": [
+      "14X",
+      "40X",
+      "400X",
+      "4X"
+     ],
+     "answer": 1,
+     "why": "Total magnification = 10 × 4 = 40X; you multiply the two magnifications."
+    },
+    "again": "Think of it like this:\n- The eyepiece magnifies first, then the objective magnifies again.\n- Each lens **multiplies** the picture.\n- So 10 × 4 means 10 times, then 4 times more, giving 40 times.",
+    "check2": {
+     "question": "An eyepiece is 15X and an objective is 40X. What is the total magnification?",
+     "options": [
+      "55X",
+      "600X",
+      "25X",
+      "150X"
+     ],
+     "answer": 1,
+     "why": "15 × 40 = 600, so the total magnification is 600X."
+    },
+    "again2": "**Remember:** **M**ultiply, don't add. 15 × 40: think 15 × 4 = 60, then add a zero to get 600."
+   },
+   {
+    "heading": "Actual size from a micrograph",
+    "examples": [
+     "Magnification = image ÷ object",
+     "Convert units",
+     "cm → µm"
+    ],
+    "explain": "To find the **actual size** of a structure, use the equation **magnification = size of the image ÷ size of the object**. Rearranging gives size of the object = size of the image ÷ magnification. Always make sure both sizes are in the same unit, and convert to a suitable unit such as µm at the end.",
+    "example": "Image length of a white blood cell = 0.6 cm, magnification = 400\nSize of the image = 0.6 cm = 6 mm (multiply by 10)\nSize of the object = 6 mm ÷ 400 = 0.015 mm (divide by the magnification)\n0.015 mm = 15 µm (multiply by 1000)",
+    "check": {
+     "question": "A structure is 4 cm long in a micrograph with magnification 200. What is its actual length in cm?",
+     "options": [
+      "800 cm",
+      "204 cm",
+      "0.02 cm",
+      "0.2 cm"
+     ],
+     "answer": 2,
+     "why": "Actual size = image size ÷ magnification = 4 ÷ 200 = 0.02 cm."
+    },
+    "again": "Think of it like this:\n- The picture is **200 times bigger** than the real thing.\n- So the real thing is 200 times **smaller** than the picture.\n- Divide, don't multiply: 4 ÷ 200.",
+    "check2": {
+     "question": "A cell is 3 mm wide in a micrograph with magnification 300. What is its actual width in µm?",
+     "options": [
+      "0.01 µm",
+      "10 µm",
+      "900 µm",
+      "3300 µm"
+     ],
+     "answer": 1,
+     "why": "3 mm ÷ 300 = 0.01 mm; 0.01 mm × 1000 = 10 µm."
+    },
+    "again2": "**Remember:** **D**ivide by magnification to shrink the picture back. Then convert: 1 mm = 1000 µm."
+   },
+   {
+    "heading": "Choosing lenses and fixing problems",
+    "examples": [
+     "More cells: low power",
+     "Sharp image: fine knob",
+     "Brighter: diaphragm"
+    ],
+    "explain": "To see **more cells** in the field of view, choose the **lowest total magnification**, so a low-power eyepiece with a low-power objective. When switching from low to high magnification to get a sharp image, you usually only need to turn the **fine adjustment knob** and the **nosepiece**, adjusting the **diaphragm** to brighten the view if needed. The coarse adjustment knob is not used at high power.",
+    "example": "Combination A: 10X eyepiece × 40X objective = 400X (fewer cells)\nCombination B: 10X eyepiece × 4X objective = 40X (more cells)\nSo B shows more cells in the field of view.",
+    "check": {
+     "question": "Which combination lets you see the most cells in the field of view?",
+     "options": [
+      "10X eyepiece, 40X objective",
+      "15X eyepiece, 40X objective",
+      "10X eyepiece, 4X objective",
+      "15X eyepiece, 10X objective"
+     ],
+     "answer": 2,
+     "why": "The lowest total magnification (10 × 4 = 40X) gives the largest field of view, so the most cells are seen."
+    },
+    "again": "Think of it like this:\n- A **bigger zoom** means a **smaller area** seen.\n- A **smaller zoom** means a **bigger area** seen.\n- So pick the combination with the **smallest** total magnification.",
+    "check2": {
+     "question": "After getting a rough focus at low power, which knob gives a sharp image at high power?",
+     "options": [
+      "Coarse adjustment knob",
+      "Fine adjustment knob",
+      "Base",
+      "Arm"
+     ],
+     "answer": 1,
+     "why": "Only the fine adjustment knob is used at high power to get a sharp focus; the coarse knob is not used there."
+    },
+    "again2": "**Remember:** **Low zoom = more cells**, and **at high power, only tiny turns (fine knob)**."
+   }
+  ],
+  "summary": [
+   "Light microscopes show coloured, living specimens up to about 1600 times, while electron microscopes give black and white images at much higher magnifications.",
+   "Higher resolution means clearer details, and super-resolution microscopes can show individual molecules.",
+   "Always start at low power, use only the coarse knob at low power and only the fine knob at high power, and watch the stage from the side.",
+   "Total magnification = eyepiece magnification × objective magnification (multiply, not add).",
+   "Actual size = size of image ÷ magnification, and convert units (1 cm = 10 mm, 1 mm = 1000 µm) so both sizes match."
+  ],
+  "v": 6,
+  "lang": "en",
+  "at": 1798519462478,
+  "from": "library",
+  "checked": false,
+  "pending": true
  }
 }
