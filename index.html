@@ -6,7 +6,7 @@
 <script>
 /* 28 Dec 2026: ?qpv=1 is the admin's "what the child sees" preview of one question. Nothing in it may touch this
    device's saved data (the admin's phone may also be a family's phone): storage is kept in memory only. */
-if (/[?&]qpv=1\b/.test(location.search)) { (function () {
+if (/[?&]qpv=1\b/.test(location.search) || location.hash === '#qpv') { (function () {
   var mk = function () { var m = {}; return { getItem: function (k) { return k in m ? m[k] : null; }, setItem: function (k, v) { m[k] = String(v); }, removeItem: function (k) { delete m[k]; }, clear: function () { m = {}; }, key: function (i) { return Object.keys(m)[i] || null; }, get length() { return Object.keys(m).length; } }; };
   try { Object.defineProperty(window, 'localStorage', { value: mk(), configurable: true }); } catch (e) {}
   try { Object.defineProperty(window, 'sessionStorage', { value: mk(), configurable: true }); } catch (e) {}
