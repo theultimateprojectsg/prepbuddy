@@ -1170,6 +1170,30 @@ async function autoStatus(body) {
     waiting, lessons: Object.values(ls).filter((l) => l && l.steps).length, style: !!(sy && (sy.rules || []).length) };
 }
 
+
+// 29 Dec 2026 (Philip: "let's say the AI mistakenly puts an exercise as a chapter, then what?"): a published chapter becomes
+// practice pages: it leaves the chapters (its questions, plan, map and lesson go), its text is kept as p<n>.txt, and the
+// book's own questions are read again so its questions join the reference pile.
+async function toPractice(body) {
+  if (!safeId(body.id)) throw err(400, 'Bad book id.');
+  const book = (await ghJson(CATALOG, [])).find((x) => x.id === body.id); if (!book) throw err(404, 'That book is not in the library.');
+  const u = (book.units || []).find((x) => x.id === String(body.unit || '')); if (!u) throw err(404, 'No such chapter.');
+  if ((book.units || []).length < 2) throw err(400, 'A book needs at least one chapter.');
+  const used = new Set((book.practice || []).map((p) => p.id)); let n = 0; while (used.has(`p${n}`)) n++;
+  const pid = `p${n}`, text = await ghFile(`library/${book.id}/${u.id}.txt`).catch(() => '');
+  const files = [];
+  const put = async (path, content) => { const b = await gh('/git/blobs', { method: 'POST', body: { content: Buffer.from(content).toString('base64'), encoding: 'base64' } }); files.push({ path, sha: b.sha }); };
+  await put(`library/${book.id}/${pid}.txt`, text);
+  for (const f of ['questions.json', 'skills.json', 'sections.json', 'lessons.json']) {
+    const j = await ghJson(`library/${book.id}/${f}`, null).catch(() => null);
+    if (j && typeof j === 'object' && j[u.id] !== undefined) { const removed = Array.isArray(j[u.id]) ? j[u.id].length : 0; delete j[u.id]; if (f === 'questions.json') body.removedQ = removed; await put(`library/${book.id}/${f}`, JSON.stringify(j, null, 1)); }
+  }
+  await commitWith({ files, message: `Library: "${u.title}" of ${book.id} is practice pages now`,
+    change: (cat) => cat.map((x) => (x.id === book.id ? { ...x, units: (x.units || []).filter((y) => y.id !== u.id), practice: [...(x.practice || []), { id: pid, title: u.title, startPage: u.startPage, endPage: u.endPage, from: u.id }], ...(typeof x.questionCount === 'number' ? { questionCount: Math.max(0, x.questionCount - (body.removedQ || 0)) } : {}) } : x)) });
+  let job = null; try { job = (await refsStart({ id: book.id })).job; } catch (e) {}
+  return { ok: true, removed: body.removedQ || 0, job };
+}
+
 module.exports = async (req, res) => {
   res.setHeader('content-type', 'application/json');
   try {
@@ -1197,6 +1221,7 @@ module.exports = async (req, res) => {
     else if (body.action === 'plan_start') out = await planStart(body);
     else if (body.action === 'auto_start') out = await autoStart(body);
     else if (body.action === 'refs_start') out = await refsStart(body);
+    else if (body.action === 'to_practice') out = await toPractice(body);
     else if (body.action === 'auto_next') out = await autoNext(body);
     else if (body.action === 'auto_status') out = await autoStatus(body);
     else if (body.action === 'q_decide') out = await qDecide(body);

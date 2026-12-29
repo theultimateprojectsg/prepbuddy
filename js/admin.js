@@ -284,6 +284,7 @@ async function renderBook(book, note) {
       ${b.starter ? `<div class="adm-srow"><span aria-hidden="true">👀</span>Who can find it<em>${who}</em></div>` : `<button class="adm-srow" data-fam="${esc(b.id)}"><span aria-hidden="true">👀</span>Who can find it<em>${esc(who)}</em><b>›</b></button>`}
       <button class="adm-srow" id="bstyle"><span aria-hidden="true">🎨</span>Style of this book<em>${!st ? '…' : st.style === 'ok' ? `${st.styleN} rules` : st.style === 'review' ? '<b style="color:#A1520A;font-weight:600">To check</b>' : 'Not read yet'}</em><b>›</b></button>
       <button class="adm-srow" id="bdraw"><span aria-hidden="true">📐</span>Drawings in this book<b>›</b></button>
+      <button class="adm-srow" id="bchaps"><span aria-hidden="true">📑</span>Chapters and practice pages<em>${(b.units || []).length}${(b.practice || []).length ? ` + ${(b.practice || []).length}` : ''}</em><b>›</b></button>
       <button class="adm-srow" data-isbn="${esc(b.id)}"><span aria-hidden="true">🏷️</span>ISBN codes<em>${esc(Array.isArray(b.isbn) && b.isbn.length ? b.isbn.join(', ') : 'none')}</em><b>›</b></button>
       <button class="adm-srow" data-edit="${esc(b.id)}"><span aria-hidden="true">✏️</span>Title, level, subject<b>›</b></button>
     </div>
@@ -292,6 +293,7 @@ async function renderBook(book, note) {
     wireBookActs(cat, (n) => renderBook(b, n));
     $('bstyle').onclick = () => renderStyle(b);
     $('bdraw').onclick = () => renderDrawings(b);
+    $('bchaps').onclick = () => renderBookChapters(b);
     app.querySelectorAll('[data-bstyle]').forEach((x) => (x.onclick = () => renderStyle(b)));
     app.querySelectorAll('[data-applan]').forEach((x) => (x.onclick = () => renderSkills(b, null, x.dataset.applan)));
     app.querySelectorAll('[data-apok]').forEach((x) => (x.onclick = () => { try { localStorage.setItem(NK, JSON.stringify([...nOk(), x.dataset.apok])); } catch (e) {} redraw(st); }));
@@ -368,6 +370,28 @@ function renderIsbn(book, back) {
       catch (er) { alert(er.message); e.target.disabled = false; e.target.textContent = 'Save the codes'; } };
   };
   draw();
+}
+// 29 Dec 2026 (Philip): a published book's chapters; one Buddy took for a chapter but which is really exercises can be
+// turned into practice pages (the book's own questions, not a chapter)
+function renderBookChapters(b, note) {
+  setHash('#library');
+  shell('library', `<header class="adm-hd"><button class="adm-back" id="cback" aria-label="Back">‹</button><h1>Chapters</h1></header>
+    ${note ? `<div class="ok">${esc(note)}</div>` : ''}
+    <div class="card"><h2 style="font-size:17px">${esc(b.title)}</h2>
+      <p class="hint" style="margin:4px 0 6px">If a “chapter” is really the book’s exercises or practice questions, turn it into practice pages: families stop seeing it as a chapter, the questions written for it are removed, and its own questions become examples for the chapters they test.</p>
+      ${(b.units || []).map((u, i) => `<div class="cv-row" style="align-items:center"><div style="flex:1;min-width:0"><b>${i + 1}. ${esc(u.title)}</b>${u.startPage ? `<div class="hint" style="margin:2px 0 0">pp. ${u.startPage}–${u.endPage}</div>` : ''}</div>${(b.units || []).length > 1 ? `<button class="btn ghost small" data-topr="${esc(u.id)}">Practice pages</button>` : ''}</div>`).join('')}
+      ${(b.practice || []).length ? `<h3 style="margin:14px 0 4px;font-size:15px">Practice pages</h3>${b.practice.map((p) => `<div class="cv-row"><div>📝 <b>${esc(p.title)}</b>${p.startPage ? `<div class="hint" style="margin:2px 0 0">pp. ${p.startPage}–${p.endPage}</div>` : ''}</div></div>`).join('')}` : ''}
+    </div>`);
+  $('cback').onclick = () => renderBook(b);
+  app.querySelectorAll('[data-topr]').forEach((x) => (x.onclick = async () => { const u = b.units.find((y) => y.id === x.dataset.topr); if (!u) return;
+    if (!confirm(`Turn “${u.title}” into practice pages? It stops being a chapter, and the questions and lesson written for it are removed.`)) return;
+    x.disabled = true; x.textContent = 'Moving…';
+    try { const r = await adminApi({ action: 'to_practice', id: b.id, unit: u.id });
+      b.units = b.units.filter((y) => y.id !== u.id); b.practice = [...(b.practice || []), { id: 'p', title: u.title, startPage: u.startPage, endPage: u.endPage }];
+      LOCAL.upd[b.id] = { t: Date.now(), c: { ...((LOCAL.upd[b.id] || {}).c || {}), units: b.units, practice: b.practice } };
+      if (r.job) saveJobs([...myJobs(), { job: r.job, id: b.id, title: `${b.title} · the book’s own questions`, t: Date.now() }]);
+      renderBookChapters(b, `“${u.title}” is practice pages now${r.removed ? `; its ${r.removed} questions were removed` : ''}. Buddy is reading its questions and linking them to the chapters they test.`); }
+    catch (er) { alert(er.message); x.disabled = false; x.textContent = 'Practice pages'; } }));
 }
 // The book page's buttons (the same actions the old Library list had).
 function wireBookActs(cat, again) {
