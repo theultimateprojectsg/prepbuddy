@@ -699,156 +699,224 @@
   "checked": false,
   "pending": true
  },
- "u3": {
-  "intro": "Today you will learn the main parts of animal, plant and bacterial cells and what each part does. Knowing these parts helps you explain how cells work and read diagrams in biology.",
+ "u4": {
+  "intro": "In this lesson you will learn how living things are built, from tiny cells up to whole bodies, and what cells are made of. This matters because it explains how your body and a plant stay alive and grow.",
   "steps": [
    {
-    "heading": "Animal and plant cells",
+    "heading": "Levels of organisation",
     "examples": [
-     "nucleus",
-     "cell membrane",
-     "cytoplasm"
+     "cell",
+     "tissue",
+     "organ"
     ],
-    "explain": "Both **animal cells** and **plant cells** are **eukaryotic cells**, so they share the same basic parts. Each has a **cytoplasm**, a jelly-like fluid holding the **organelles**, and a **cell membrane** around it. Both also have a **nucleus** that contains DNA.",
-    "example": "Shared parts of both cells:\n- nucleus (contains DNA)\n- cytoplasm (jelly-like fluid, mostly water and protein)\n- cell membrane (encloses the cell)",
+    "explain": "Most **eukaryotes** are **multicellular organisms**, meaning they are made of many cells. Different cells do different jobs, and they work together at increasing levels of organisation: **cells** form **tissues**, tissues form **organs**, and organs form **organ systems**. Each level is built from the one below it.",
+    "example": "Smooth muscle cells join to form smooth muscle tissue.\nSmooth muscle tissue, epithelial tissue and others form the stomach (an organ).\nThe stomach works with other organs in the digestive system.",
     "check": {
-     "question": "Which structure is found in BOTH animal cells and plant cells?",
+     "question": "Which order goes from the smallest level to the largest?",
      "options": [
-      "Cell wall",
-      "Chloroplast",
-      "Cell membrane",
-      "Large central vacuole"
+      "cell → tissue → organ → organ system",
+      "organ → tissue → cell → organ system",
+      "tissue → cell → organ system → organ",
+      "organ system → organ → tissue → cell"
      ],
-     "answer": 2,
-     "why": "The cell membrane is in every animal and plant cell; the other three are only in plant cells."
+     "answer": 0,
+     "why": "Cells build tissues, tissues build organs, and organs build organ systems."
     },
-    "again": "Think of a **cell** like a classroom: every classroom has walls, a door and students.\n- **Cell membrane** = the door, which controls what goes in and out.\n- **Cytoplasm** = the air and space inside the room.\n- **Nucleus** = the teacher's office where the instructions (DNA) are kept.",
+    "again": "Think of it like a school:\n**Cells** are like students.\n**Tissues** are like a class of students doing one job together.\n**Organs** are like a whole department, and **organ systems** are like the whole school working together.",
     "check2": {
-     "question": "Which part holds the DNA, the genetic material of the cell?",
+     "question": "A group of similar cells working together to do one job is called a ____.",
      "options": [
-      "Cytoplasm",
-      "Nucleus",
-      "Cell wall",
-      "Cell membrane"
+      "tissue",
+      "organ",
+      "system",
+      "cell"
      ],
-     "answer": 1,
-     "why": "The nucleus contains the DNA, which controls the activities of the cell."
+     "answer": 0,
+     "why": "A tissue is a group of similar cells that work together, such as smooth muscle tissue."
     },
-    "again2": "Remember **DNA = Doctor's Notes**: the nucleus keeps the cell's instructions, like a doctor keeps a patient's notes in one folder. Every animal and plant cell has one, except mature human red blood cells."
+    "again2": "Build it like a sandwich-making line:\n**One slice of bread** is a cell.\n**A layer of similar fillings** is a tissue.\n**A whole sandwich** made from several layers is an organ, and a whole lunch-making team is the system."
    },
    {
-    "heading": "Parts only plant cells have",
+    "heading": "Types of cells in the body",
+    "examples": [
+     "epithelial tissue",
+     "smooth muscle",
+     "digestive system"
+    ],
+    "explain": "Each example belongs to one level of organisation. **Epithelial tissue** is a tissue, so it is made of many cells. **Smooth muscle** is also a tissue, but it works differently from epithelial tissue. The **digestive system** is at the top level, because it is made of several organs (such as the stomach) working together.",
+    "example": "Epithelial tissue → tissue (many similar cells)\nStomach → organ (several tissues together)\nDigestive system → organ system (several organs together)",
+    "check": {
+     "question": "Which is an example of an organ?",
+     "options": [
+      "stomach",
+      "smooth muscle",
+      "digestive system",
+      "epithelial cell"
+     ],
+     "answer": 0,
+     "why": "The stomach is an organ made of several tissues, while the digestive system is a whole organ system."
+    },
+    "again": "Ask yourself: **how many parts** does it have?\n- One cell? It is a **cell**.\n- Many of the same cells? It is a **tissue**.\n- Several tissues working together? It is an **organ**.",
+    "check2": {
+     "question": "Heart and lungs working together to move blood and air are part of the ____.",
+     "options": [
+      "circulatory and respiratory systems",
+      "epithelial tissue",
+      "smooth muscle",
+      "one cell"
+     ],
+     "answer": 0,
+     "why": "Several organs working together form an organ system."
+    },
+    "again2": "Use a football team:\n**One player** is a cell.\n**The whole defence line** is a tissue.\n**The whole team** is an organ system, made of many lines working together."
+   },
+   {
+    "heading": "Four biomolecules",
+    "examples": [
+     "carbohydrates",
+     "lipids",
+     "proteins"
+    ],
+    "explain": "**Biomolecules** are the carbon-based molecules that living things are made of. There are four main groups: **carbohydrates**, **lipids**, **proteins** and **nucleic acids**. Cells must be supplied with these materials to make new cells, because new cells are built from them.",
+    "example": "Carbohydrates, lipids, proteins and nucleic acids → the four groups of biomolecules\nNew cells need these materials to be made.",
+    "check": {
+     "question": "How many main groups of biomolecules are there?",
+     "options": [
+      "two",
+      "three",
+      "four",
+      "six"
+     ],
+     "answer": 2,
+     "why": "The four groups are carbohydrates, lipids, proteins and nucleic acids."
+    },
+    "again": "Think of building a new house:\n**Bricks, wood, glass and cement** are needed to build it.\nIn the same way, a cell needs **biomolecules** as its building materials to make a new cell.",
+    "check2": {
+     "question": "Why must cells be supplied with biomolecules?",
+     "options": [
+      "to produce new cells",
+      "to make the cell wall of animal cells",
+      "to remove water from the cell",
+      "to make the nucleus disappear"
+     ],
+     "answer": 0,
+     "why": "Cells need a supply of biomolecules as materials to produce new cells."
+    },
+    "again2": "Think of a Lego set:\n**Each Lego brick** is like one biomolecule.\nYou need a supply of bricks to build a new model, and cells need a supply of biomolecules to build new cells."
+   },
+   {
+    "heading": "Prokaryotic and eukaryotic cells",
+    "examples": [
+     "prokaryotic",
+     "eukaryotic",
+     "true nucleus"
+    ],
+    "explain": "**Prokaryotic cells** have **no true nucleus**: their genetic material floats freely in the cytoplasm. **Eukaryotic cells** have a **true nucleus**, enclosed by a nuclear membrane. Bacteria are prokaryotic, while plant and animal cells are eukaryotic.",
+    "example": "Bacterium → prokaryotic → no true nucleus\nAnimal cell → eukaryotic → has a true nucleus",
+    "check": {
+     "question": "Which cell type has a true nucleus?",
+     "options": [
+      "prokaryotic cell",
+      "bacterium",
+      "eukaryotic cell",
+      "any cell without a membrane"
+     ],
+     "answer": 2,
+     "why": "Eukaryotic cells have a true nucleus enclosed by a membrane; prokaryotic cells do not."
+    },
+    "again": "Think of two kinds of houses:\n**Eukaryotic** cell = a house with a **locked room** (the nucleus) for its important papers.\n**Prokaryotic** cell = a house with **no locked room**; its papers are spread out in the main room.",
+    "check2": {
+     "question": "Which of these is a prokaryotic cell?",
+     "options": [
+      "a bacterium",
+      "an animal cell",
+      "a plant cell",
+      "a liver cell"
+     ],
+     "answer": 0,
+     "why": "Bacteria are prokaryotic cells, so they have no true nucleus."
+    },
+    "again2": "Remember with a simple rule:\n**Pro** = **pre** (before), so prokaryotes came first and have **no** nucleus.\n**Eu** = **true**, so eukaryotes have a **true** nucleus."
+   },
+   {
+    "heading": "Plant cell structures",
     "examples": [
      "cell wall",
      "chloroplast",
-     "vacuole"
+     "large vacuole"
     ],
-    "explain": "Some structures are found only in **plant cells**. The **cell wall** is a thick, rigid outer layer made of cellulose that protects and supports the cell. **Chloroplasts** contain chlorophyll for photosynthesis, and a **large central vacuole** full of cell sap helps the plant stay firm when it is full of water.",
-    "example": "Plant cell features not found in animal cells:\n- cell wall (made of cellulose, outermost layer)\n- chloroplasts (green, capture light energy)\n- large central vacuole (holds cell sap)",
+    "explain": "Plant cells have some structures that **animal cells** do not. These include a **cell wall**, **chloroplasts** (which contain chlorophyll and make food by photosynthesis) and a **large vacuole**. Animal cells have none of these, so they are a key way to tell a plant cell from an animal cell.",
+    "example": "Cell wall → only in plant cells\nChloroplast → only in plant cells (green)\nLarge vacuole → only in plant cells",
     "check": {
-     "question": "Which structure captures light energy for photosynthesis?",
+     "question": "Which structure is found in a plant cell but not in an animal cell?",
      "options": [
-      "Chloroplast",
-      "Ribosome",
-      "Mitochondrion",
-      "Nucleus"
-     ],
-     "answer": 0,
-     "why": "Chloroplasts contain chlorophyll, which captures light energy and converts it into chemical energy in food."
-    },
-    "again": "Think of a **chloroplast** as a **solar panel** on a plant cell.\n- It is green, because of the pigment **chlorophyll**.\n- It catches light.\n- It turns that light into food energy.",
-    "check2": {
-     "question": "Which structure gives a plant cell its thick, rigid outer layer?",
-     "options": [
-      "Cell membrane",
-      "Cell wall",
-      "Cytoplasm",
-      "Vacuole"
-     ],
-     "answer": 1,
-     "why": "The cell wall is a thick, rigid outermost layer made mainly of cellulose, and it protects and supports the plant cell."
-    },
-    "again2": "Think of the **cell wall** as a **fence** around a garden: it is thick and stiff, and it keeps the shape. The **cell membrane** is more like a gate, which is thin and flexible and only lets certain things through."
-   },
-   {
-    "heading": "Energy and transport parts",
-    "examples": [
-     "mitochondrion",
-     "ribosome",
-     "rough ER"
-    ],
-    "explain": "The **mitochondrion** is the main site of **respiration**, where chemical energy in food is turned into energy the cell can use. **Ribosomes** are small particles, not surrounded by a membrane, that make proteins. **Endoplasmic reticulum (ER)** is a network of membrane sacs; **rough ER** has ribosomes attached and makes proteins, while **smooth ER** has none and makes lipids.",
-    "example": "Matching each part to its job:\n- mitochondrion → releases energy from food\n- ribosome → makes proteins\n- smooth ER → makes lipids",
-    "check": {
-     "question": "Which organelle is the main site of respiration?",
-     "options": [
-      "Ribosome",
-      "Mitochondrion",
-      "Rough ER",
-      "Vacuole"
-     ],
-     "answer": 1,
-     "why": "Mitochondria convert chemical energy in food into energy the cell can use."
-    },
-    "again": "Think of the cell as a **factory**.\n- The **mitochondrion** is the power plant that burns food to make energy.\n- **Ribosomes** are the machines that build proteins.\n- **ER** is the set of corridors that carries materials around.",
-    "check2": {
-     "question": "Which part is the site for the synthesis of proteins?",
-     "options": [
-      "Smooth ER",
-      "Rough ER",
-      "Cell membrane",
-      "Nucleus"
-     ],
-     "answer": 1,
-     "why": "Rough ER has ribosomes attached and is a site for protein synthesis; smooth ER makes lipids."
-    },
-    "again2": "Use the trick **'Rough = Protein'**: rough ER is covered in bumpy ribosomes, and the bumps are where proteins are built. Smooth ER is smooth with no bumps, so it makes lipids instead."
-   },
-   {
-    "heading": "Prokaryotic cells",
-    "examples": [
-     "no true nucleus",
-     "DNA free",
-     "bacteria"
-    ],
-    "explain": "**Prokaryotic cells** are usually smaller than eukaryotic cells and have **no true nucleus**. Their **DNA** lies free in the cytoplasm, and they have no membrane-bound organelles such as mitochondria or chloroplasts. **Bacteria** are examples of prokaryotes, and they are all unicellular.",
-    "example": "Comparing the two cell types:\n- Eukaryotic cell: DNA enclosed in a nucleus\n- Prokaryotic cell: DNA lying free in the cytoplasm\n- Bacterium: a prokaryote",
-    "check": {
-     "question": "Where is the DNA found in a bacterial cell?",
-     "options": [
-      "Inside a nucleus",
-      "Lying free in the cytoplasm",
-      "Inside the mitochondria",
-      "In the cell wall"
-     ],
-     "answer": 1,
-     "why": "Prokaryotic cells have no true nucleus, so their DNA lies free in the cytoplasm."
-    },
-    "again": "Think of it this way:\n- **Eukaryotic** = has a **true** nucleus, like a house with a locked room for the DNA.\n- **Prokaryotic** = **pro** means 'before', so it is the simpler, older type with no room for DNA.\n- Its DNA just floats in the cytoplasm.",
-    "check2": {
-     "question": "Which of these is a prokaryote?",
-     "options": [
-      "Amoeba",
-      "Onion cell",
-      "Bacterium",
-      "Human liver cell"
+      "nucleus",
+      "cytoplasm",
+      "cell wall",
+      "cell membrane"
      ],
      "answer": 2,
-     "why": "Bacteria are prokaryotes; the other three are eukaryotic cells or organisms."
+     "why": "Plant cells have a cell wall; animal cells do not. Nucleus, cytoplasm and cell membrane are in both."
     },
-    "again2": "Remember the word **'eu' = true**: eukaryotes have a **true** nucleus. Prokaryotes have **no true nucleus**, so if you see a cell with no nuclear membrane around its DNA, it is a prokaryote like a bacterium."
+    "again": "Compare two lists:\n**Both cells have:** nucleus, cytoplasm, membrane.\n**Only plant cells have:** cell wall, chloroplasts, large vacuole.\nSo if it is on the second list, it is a plant cell structure.",
+    "check2": {
+     "question": "Which of these is found in a plant cell but NOT in an animal cell?",
+     "options": [
+      "mitochondrion",
+      "chloroplast",
+      "ribosome",
+      "cytoplasm"
+     ],
+     "answer": 1,
+     "why": "Chloroplasts are only in plant cells; mitochondria, ribosomes and cytoplasm are in both."
+    },
+    "again2": "Use a memory trick:\n**Plants make their own food** in green chloroplasts, and they have a **big bag of water** (large vacuole) and a **tough outer wall** (cell wall).\nAnimal cells have none of these three."
+   },
+   {
+    "heading": "Using a microscope",
+    "examples": [
+     "microscope",
+     "temporary mount",
+     "nucleus"
+    ],
+    "explain": "A **microscope** makes tiny cells large enough to see. A **temporary mount** is a thin specimen placed on a slide, often with a stain, so the cells can be viewed. Using them together reveals cells and **sub-cellular structures** such as the nucleus, cytoplasm and organelles.",
+    "example": "Prepare a thin onion skin on a slide → temporary mount\nView under the microscope → see cell walls and nuclei",
+    "check": {
+     "question": "What does a microscope with a temporary mount help you to see?",
+     "options": [
+      "the cell nucleus and cytoplasm",
+      "the whole human body",
+      "the molecules of water only",
+      "the age of a cell"
+     ],
+     "answer": 0,
+     "why": "A microscope with a temporary mount reveals cells and sub-cellular structures like the nucleus and cytoplasm."
+    },
+    "again": "Think of a magnifying glass for very small things:\n**Microscope** = makes tiny things big.\n**Temporary mount** = a thin, ready-to-look sample on a slide.\nTogether they show the **inside** of cells.",
+    "check2": {
+     "question": "Which structure inside a cell would you see using a microscope and temporary mount?",
+     "options": [
+      "the nucleus",
+      "the whole organism",
+      "an organ system",
+      "a biomolecule"
+     ],
+     "answer": 0,
+     "why": "The nucleus is a sub-cellular structure that can be seen with a microscope; the other options are too big or too small to be the answer."
+    },
+    "again2": "Remember the order:\n**Specimen** → **thin slice on a slide (temporary mount)** → **microscope** → **cell and its parts**."
    }
   ],
   "summary": [
-   "Animal cells and plant cells both have a nucleus, cytoplasm and cell membrane, which are their shared parts.",
-   "Only plant cells have a cell wall made of cellulose, chloroplasts for photosynthesis, and a large central vacuole.",
-   "Mitochondria are the main site of respiration, and ribosomes make proteins; rough ER makes proteins and smooth ER makes lipids.",
-   "Prokaryotic cells such as bacteria have no true nucleus, so their DNA lies free in the cytoplasm and they have no membrane-bound organelles.",
-   "Eukaryotic cells have DNA enclosed in a nucleus, and both cell types are bounded by a cell membrane."
+   "Cells work together at increasing levels: cells form tissues, tissues form organs, and organs form organ systems.",
+   "The four groups of biomolecules are carbohydrates, lipids, proteins and nucleic acids, and cells need a supply of them to produce new cells.",
+   "Prokaryotic cells (such as bacteria) have no true nucleus, while eukaryotic cells (plant and animal) have a true nucleus.",
+   "Cell wall, chloroplasts and a large vacuole are found in plant cells but not in animal cells.",
+   "A microscope with a temporary mount reveals cells and sub-cellular structures such as the nucleus, cytoplasm and organelles."
   ],
   "v": 6,
   "lang": "en",
-  "at": 1798519491473,
+  "at": 1798519493650,
   "from": "library",
   "checked": false,
   "pending": true
