@@ -1067,8 +1067,39 @@ async function autoQuestions(book, ids, counts, st) {
   st.qRuns = (st.qRuns || 0) + Math.ceil(ids.length / 12);
 }
 const covered = (k, t) => k.sec === t || (Array.isArray(k.also) && k.also.includes(t));
+// 29 Dec 2026 (Philip: "everything on autopilot except when Buddy is not sure"): Buddy reads one part's pages and text and
+// says whether it is taught and what its key idea is (or which key ideas already teach it).
+const TXTC = {};
+async function ideaFor(book, u, x, L, ks) {
+  const k = `${book.id}/${u.id}`; if (!(k in TXTC)) TXTC[k] = await ghFile(`library/${book.id}/${u.id}.txt`).catch(() => '');
+  const t = TXTC[k], len = (L[L.length - 1] || {}).e || 1, imgs = [];
+  if (book.pagePics && u.startPage && u.endPage) { const n = u.endPage - u.startPage + 1, a = u.startPage + Math.min(n - 1, Math.floor((x.s / len) * n)), b = Math.max(a, u.startPage + Math.min(n - 1, Math.ceil((x.e / len) * n) - 1));
+    for (let p = a; p <= Math.min(b, a + 2); p++) { try { imgs.push({ data: `data:image/jpeg;base64,${await ghBin(`library/${book.id}/pages/p${p}.jpg`)}`, label: `Page ${p}` }); } catch (e) {} } }
+  const C = require('../lib/claude');
+  const r = await C.callTool({ system: 'You plan what a textbook chapter teaches.', sectionBlock: C.sectionBlock(`${book.title} · ${u.title} · part “${x.t}” (its text from a scan; may be garbled${imgs.length ? ': the page pictures are right' : ''})`, t.slice(x.s, x.e).slice(0, 20000)),
+    toolName: 'save_idea', images: imgs, maxTokens: 1500, usage: newUse(), step: 'check', force: true,
+    instruction: `<key_ideas>\n${ks.map((q, i) => `${i + 1}. ${q.name}: ${q.detail || ''}`).join('\n') || '(none)'}\n</key_ideas>\n\nThis part of the chapter (${imgs.length ? 'see the page pictures' : 'its text above'}) has no key idea yet. First decide if it is taught (taught: yes / no / unsure; say unsure only if you really cannot tell). Then write ONE key idea for it: what a student must be able to do, as it could be tested. If existing key ideas already teach all of it, list their numbers in covered_by (still write a key idea).` });
+  return { taught: ['yes', 'no', 'unsure'].includes(r && r.taught) ? r.taught : 'unsure', name: String((r && r.name) || '').slice(0, 60), detail: String((r && r.detail) || '').slice(0, 260), level: [1, 2, 3, 4].includes(r && r.level) ? r.level : 2,
+    why: String((r && r.why) || '').slice(0, 200), covered: ((r && r.covered_by) || []).filter((n) => ks[n - 1]).map((n) => ks[n - 1].id), pages: imgs.length };
+}
+// decides the parts in `todo` [{u, x, hint}] itself; only what Buddy isn't sure about comes back as needs. Changes sk/sf in place.
+async function autoResolve(book, sk, sf, todo) {
+  const needs = [], decided = [], rid = (e) => `${Math.random().toString(36).slice(2, 6)}${(e.skills || []).length + 1}`;
+  const res = new Array(todo.length); let n = 0;
+  await Promise.all([0, 1, 2, 3].map(async () => { while (n < Math.min(todo.length, 16)) { const i = n++, w = todo[i], e = sk[w.u.id] || {};
+    res[i] = await ideaFor(book, w.u, w.x, sf[w.u.id].list, e.skills || []).catch(() => null); } }));
+  todo.forEach((w, i) => { const r = res[i], e = sk[w.u.id], base = { u: w.u.id, t: w.u.title, part: w.x.t };
+    if (!r || r.taught === 'unsure' || !e) { if (w.hint) { w.x.k = 'other'; needs.push({ kind: 'nottaught', ...base, why: w.hint, unsure: true }); } else needs.push({ kind: 'gap', ...base, why: (r && r.why) || '', unsure: true }); return; }
+    if (r.taught === 'no') { w.x.k = 'other'; decided.push({ ...base, what: 'not taught', why: r.why || w.hint || '' }); return; }
+    w.x.k = 'teach';
+    const cov = (e.skills || []).filter((k) => r.covered.includes(k.id));
+    if (cov.length) { for (const k of cov) if (!covered(k, w.x.t)) k.also = [...(k.also || []), w.x.t]; decided.push({ ...base, what: 'linked', name: cov.map((k) => k.name).join(', '), why: r.why }); }
+    else if (r.name) { (e.skills = e.skills || []).push({ id: rid(e), name: r.name, detail: r.detail, level: r.level, sec: w.x.t }); decided.push({ ...base, what: 'added', name: r.name, why: r.why }); }
+    else needs.push({ kind: 'gap', ...base, why: r.why, unsure: true }); });
+  return { needs, decided };
+}
 async function autoApprovePlans(book, st) {
-  const sk = await ghJson(SK_FILE(book.id), {}), sf = await ghJson(SEC_FILE(book.id), {}).catch(() => ({})), needs = [];
+  const sk = await ghJson(SK_FILE(book.id), {}), sf = await ghJson(SEC_FILE(book.id), {}).catch(() => ({})), needs = [], todo = [];
   const rid = (e) => `${Math.random().toString(36).slice(2, 6)}${(e.skills || []).length + 1}`;
   for (const u of book.units || []) {
     const e = sk[u.id]; if (!e || !(e.skills || []).length) { needs.push({ kind: 'noplan', u: u.id, t: u.title }); continue; }
@@ -1077,13 +1108,14 @@ async function autoApprovePlans(book, st) {
       if (g.name) e.skills.push({ id: rid(e), name: g.name, detail: g.detail || g.q, level: g.level || 2, ...(g.sec ? { sec: g.sec } : {}), goal: [g.q] });
       else needs.push({ kind: 'goal', u: u.id, t: u.title, q: g.q }); }
     for (const g of e.secSuggest || []) { const x = L && L.find((y) => y.t === g.sec);
-      if (g.not_tested) { if (x && x.k === 'teach') { x.k = 'other'; needs.push({ kind: 'nottaught', u: u.id, t: u.title, part: g.sec, why: g.not_tested }); } }
+      if (g.not_tested) { if (x && x.k === 'teach') todo.push({ u, x, hint: g.not_tested }); }
       else if (g.name && !e.skills.some((k) => k.name === g.name || (g.sec && covered(k, g.sec)))) e.skills.push({ id: rid(e), name: g.name, detail: g.detail || '', level: g.level || 2, ...(g.sec ? { sec: g.sec } : {}) }); }
     delete e.secSuggest;
-    if (L) { for (const x of L) if (x.k === 'teach' && !e.skills.some((k) => covered(k, x.t))) needs.push({ kind: 'gap', u: u.id, t: u.title, part: x.t });
+    if (L) { for (const x of L) if (x.k === 'teach' && !e.skills.some((k) => covered(k, x.t)) && !todo.some((w) => w.x === x)) todo.push({ u, x });
       sf[u.id].checked = sf[u.id].checked || Date.now(); sf[u.id].auto = true; }
     e.at = Date.now();
   }
+  const rs = await autoResolve(book, sk, sf, todo); needs.push(...rs.needs); st.decided = rs.decided;
   const b1 = await gh('/git/blobs', { method: 'POST', body: { content: Buffer.from(JSON.stringify(sk, null, 1)).toString('base64'), encoding: 'base64' } });
   const b2 = await gh('/git/blobs', { method: 'POST', body: { content: Buffer.from(JSON.stringify(sf)).toString('base64'), encoding: 'base64' } });
   await commitWith({ files: [{ path: SK_FILE(book.id), sha: b1.sha }, { path: SEC_FILE(book.id), sha: b2.sha }], message: `Library: autopilot approved the chapter plans of ${book.id}`, change: (cat) => cat });
@@ -1103,6 +1135,29 @@ async function autoShort(book) {
     if (miss > 0) out[u.id] = Math.min(48, Math.max(6, miss + 2));
   }
   return out;
+}
+async function autoFix(body) {
+  if (!safeId(body.id)) throw err(400, 'Bad book id.');
+  const book = (await ghJson(CATALOG, [])).find((x) => x.id === body.id); if (!book) throw err(404, 'That book is not in the library.');
+  const st = await autoGet(book.id).catch(() => null); if (!st || st.fixedAt) return { ok: true, idle: true };
+  st.fixedAt = Date.now(); await autoPut(st);
+  const sk = await ghJson(SK_FILE(book.id), {}), sf = await ghJson(SEC_FILE(book.id), {}).catch(() => ({})), todo = [];
+  for (const u of book.units || []) { const e = sk[u.id], L = sf[u.id] && sf[u.id].list; if (!e || !L) continue;
+    for (const x of L) { const nt = (st.needs || []).find((n) => n.kind === 'nottaught' && n.u === u.id && n.part === x.t);
+      if (nt && x.k !== 'teach') todo.push({ u, x, hint: nt.why || 'unsure' });
+      else if (x.k === 'teach' && !(e.skills || []).some((k) => covered(k, x.t))) todo.push({ u, x }); } }
+  if (!todo.length) return { ok: true, decided: 0 };
+  const before = Object.fromEntries((book.units || []).map((u) => [u.id, ((sk[u.id] || {}).skills || []).length]));
+  const rs = await autoResolve(book, sk, sf, todo);
+  const b1 = await gh('/git/blobs', { method: 'POST', body: { content: Buffer.from(JSON.stringify(sk, null, 1)).toString('base64'), encoding: 'base64' } });
+  const b2 = await gh('/git/blobs', { method: 'POST', body: { content: Buffer.from(JSON.stringify(sf)).toString('base64'), encoding: 'base64' } });
+  await commitWith({ files: [{ path: SK_FILE(book.id), sha: b1.sha }, { path: SEC_FILE(book.id), sha: b2.sha }], message: `Library: autopilot decided ${todo.length} part(s) of ${book.id}`, change: (cat) => cat });
+  st.needs = [...(st.needs || []).filter((n) => n.kind !== 'gap' && n.kind !== 'nottaught'), ...rs.needs]; st.decided = [...(st.decided || []), ...rs.decided];
+  // new key ideas need their questions
+  const grew = (book.units || []).filter((u) => ((sk[u.id] || {}).skills || []).length > before[u.id]).map((u) => u.id);
+  if (grew.length) { try { await autoQuestions(book, grew, Object.fromEntries(grew.map((id) => [id, Math.min(18, 3 * (((sk[id] || {}).skills || []).length - before[id]) + 3)])), st); } catch (e) {} }
+  st.log.push(`Decided ${rs.decided.length} part(s), ${rs.needs.length} left for the admin`); await autoPut(st);
+  return { ok: true, decided: rs.decided.length, left: rs.needs.length };
 }
 async function autoStart(body) {
   if (!pilot.pilotOn()) throw err(500, 'PILOT_REPO is not set in Vercel (job progress is kept there).');
@@ -1175,7 +1230,7 @@ async function autoStatus(body) {
   const bank = await ghJson(`library/${body.id}/questions.json`, {}).catch(() => ({}));
   const waiting = Object.entries(bank).filter(([k]) => !k.startsWith('_')).reduce((a, [, l]) => a + (Array.isArray(l) ? l.filter((q) => q.pending).length : 0), 0);
   const ls = await ghJson(`library/${body.id}/lessons.json`, {}).catch(() => ({})), sy = await ghJson(STYLE_FILE(body.id), null).catch(() => null);
-  return { st: { stage: st.stage, t0: st.t0, plansAt: st.plansAt || null, questionsAt: st.questionsAt || null, doneAt: st.doneAt || null, opened: st.opened || null, round: st.round || 0, needs: st.needs || [], short: st.short || [] },
+  return { st: { stage: st.stage, t0: st.t0, plansAt: st.plansAt || null, questionsAt: st.questionsAt || null, doneAt: st.doneAt || null, opened: st.opened || null, round: st.round || 0, needs: st.needs || [], short: st.short || [], decided: st.decided || [], fixedAt: st.fixedAt || null },
     waiting, lessons: Object.values(ls).filter((l) => l && l.steps).length, style: !!(sy && (sy.rules || []).length) };
 }
 
@@ -1371,16 +1426,9 @@ module.exports = async (req, res) => {
       const book = (await ghJson(CATALOG, [])).find((x) => x.id === body.id); if (!book) throw err(404, 'That book is not in the library.');
       const u = (book.units || []).find((x) => x.id === String(body.unit || '')); if (!u) throw err(404, 'No such chapter.');
       const sf = await ghJson(SEC_FILE(book.id), {}), L = (sf[u.id] && sf[u.id].list) || [], x = L.find((y) => y.t === String(body.part || '')); if (!x) throw err(404, 'No such part.');
-      const ks = ((await ghJson(SK_FILE(book.id), {}))[u.id] || {}).skills || [], t = await ghFile(`library/${book.id}/${u.id}.txt`).catch(() => '');
-      const len = (L[L.length - 1] || {}).e || 1, imgs = [];
-      if (book.pagePics && u.startPage && u.endPage) { const n = u.endPage - u.startPage + 1, a = u.startPage + Math.min(n - 1, Math.floor((x.s / len) * n)), b = Math.max(a, u.startPage + Math.min(n - 1, Math.ceil((x.e / len) * n) - 1));
-        for (let p = a; p <= Math.min(b, a + 2); p++) { try { imgs.push({ data: `data:image/jpeg;base64,${await ghBin(`library/${book.id}/pages/p${p}.jpg`)}`, label: `Page ${p}` }); } catch (e) {} } }
-      const C = require('../lib/claude'), use = newUse();
-      const r = await C.callTool({ system: 'You plan what a textbook chapter teaches.', sectionBlock: C.sectionBlock(`${book.title} · ${u.title} · part “${x.t}” (its text from a scan; may be garbled${imgs.length ? ': the page pictures are right' : ''})`, t.slice(x.s, x.e).slice(0, 20000)),
-        toolName: 'save_idea', images: imgs, maxTokens: 1500, usage: use, step: 'check', force: true,
-        instruction: `<key_ideas>\n${ks.map((k, i) => `${i + 1}. ${k.name}: ${k.detail || ''}`).join('\n') || '(none)'}\n</key_ideas>\n\nThis part of the chapter (${imgs.length ? 'see the page pictures' : 'its text above'}) has no key idea yet. Say what it teaches, and write ONE key idea for it: what a student must be able to do, as it could be tested. If existing key ideas already teach all of it, list their numbers in covered_by (still write a key idea).` });
-      out = { name: String((r && r.name) || '').slice(0, 60), detail: String((r && r.detail) || '').slice(0, 260), level: [1, 2, 3, 4].includes(r && r.level) ? r.level : 2, why: String((r && r.why) || '').slice(0, 200),
-        covered: ((r && r.covered_by) || []).filter((n) => ks[n - 1]).map((n) => ks[n - 1].id), pages: imgs.length };
+      const ks = ((await ghJson(SK_FILE(book.id), {}))[u.id] || {}).skills || [];
+      out = await ideaFor(book, u, x, L, ks);
+    } else if (body.action === 'auto_fix') { out = await autoFix(body);
     } else if (body.action === 'pages_save') { // 29 Dec 2026: pictures of a book's pages, uploaded as blobs first
       if (!safeId(body.id) || !Array.isArray(body.files) || !body.files.length) throw err(400, 'No pages.');
       const files = body.files.filter((f) => f && typeof f.sha === 'string' && new RegExp(`^library/${body.id}/pages/p\\d+\\.jpg$`).test(String(f.path))).slice(0, 400);
