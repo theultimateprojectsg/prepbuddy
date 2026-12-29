@@ -563,11 +563,12 @@ async function jobPlan(job, book, unit, secs, skillsIn) {
       out = await C.callTool({ system: SKILL_SYSTEM, sectionBlock: C.sectionBlock(unit.title, text.slice(0, 160000)), toolName: 'save_plan', maxTokens: 4000, usage: u, step: 'check', force: true,
         instruction: `<parts>\n${parts}\n</parts>\n<key_ideas>\n${skills.map((k, i) => `${i + 1}. ${k.name}: ${k.detail}`).join('\n')}\n</key_ideas>\n\n` +
           'The chapter is divided into the parts above (teach = teaches something; exercise and other are not taught). Place EVERY key idea in the teaching part that mainly teaches it. ' +
+          'A key idea that teaches several parts (e.g. one key idea on three organelles, each in its own part) gets its main part plus also_parts, so each of those parts counts as covered. ' +
           'Then list every teaching part that no key idea covers: suggest one key idea for it, or, if nothing in it would ever be tested (a story, a reading box, a recap), say why in not_tested. ' +
           'Finally list the chapter\'s OWN learning goals (every question or goal in boxes such as Key learning, Learning objectives, You should be able to, Checkpoint), say which part each sums up and which key ideas cover it; if none does, suggest one. These boxes are what the book itself says must be learnt, so be strict: a key idea covers a goal only if a learner who has it could answer the goal fully. A part that one of these goals sums up IS tested: never give it a not_tested reason.' });
     } finally { for (const k of USE_KEYS) use[k] += u[k] || 0; }
     const T = (n) => (secs[n - 1] ? secs[n - 1].t : null);
-    const placed = ((out && out.placed) || []).filter((p) => p && skills[p.skill - 1] && T(p.part)).map((p) => ({ i: p.skill - 1, sec: T(p.part) }));
+    const placed = ((out && out.placed) || []).filter((p) => p && skills[p.skill - 1] && T(p.part)).map((p) => ({ i: p.skill - 1, sec: T(p.part), also: [...new Set((p.also_parts || []).map(T).filter((t) => t && t !== T(p.part)))] }));
     const sugg = ((out && out.uncovered) || []).filter((x) => x && T(x.part) && secs[x.part - 1].k === 'teach').map((x) => ({ sec: T(x.part), name: String(x.name || '').slice(0, 60), detail: String(x.detail || '').slice(0, 240), level: [1, 2, 3, 4].includes(x.level) ? x.level : 2, not_tested: String(x.not_tested || '').slice(0, 160) }))
       .filter((x) => x.not_tested || (x.name && x.detail)).slice(0, 20);
     const goals = ((out && out.goals) || []).filter((g) => g && String(g.goal || '').trim()).slice(0, 30).map((g) => ({ q: String(g.goal).trim().slice(0, 240), a: String(g.answer || '').trim().slice(0, 500), sec: T(g.part) || null,
@@ -584,7 +585,7 @@ async function jobMergePlan(job, meta, chs) {
     const e = sk[c.id] && Array.isArray(sk[c.id].skills) && sk[c.id].skills.length ? sk[c.id] : (c.newSkills ? (sk[c.id] = { skills: c.newSkills, pending: true, at: Date.now() }) : null);
     if (!e) continue;
     const kept = e.skills.length && e.skills.every((k) => k.sec); // already placed (maybe by the admin): keep it
-    if (!kept) for (const p of c.placed || []) if (e.skills[p.i]) e.skills[p.i].sec = p.sec;
+    if (!kept) for (const p of c.placed || []) if (e.skills[p.i]) { e.skills[p.i].sec = p.sec; if ((p.also || []).length) e.skills[p.i].also = p.also; }
     // 29 Dec 2026: the book's own learning goals (Key learning boxes); each key idea remembers the goals it answers
     if (Array.isArray(c.goals)) { e.goals = c.goals.map(({ by, ...g }) => g); for (const g of c.goals) for (const nm of g.by || []) { const k = e.skills.find((x) => x.name === nm); if (k) k.goal = [...new Set([...(k.goal || []), g.q])]; } }
     e.secSuggest = (c.secSuggest || []).filter((x) => !(e.dismissed || []).includes(x.name)); if (!e.secSuggest.length) delete e.secSuggest;
