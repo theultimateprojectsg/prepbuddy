@@ -244,6 +244,8 @@ async function jobChapter(job, book, unit, have, rounds = 1, mix = null, skills 
     if (want > 0) { let left = want; sets = sets.map((x) => { const k = Math.max(0, Math.min(x.length, left)); left -= k; return x.slice(0, k); }).filter((x) => x.length); } // 28 Dec 2026: the last round cut to the count asked for
     // 29 Dec 2026: sections with fewer questions than half the chapter's average (or none) get questions first, written
     // from their own text; a chapter too long to send whole is written section by section throughout
+    // 29 Dec 2026: a question aimed at a key idea placed in a part of the chapter is written from that part's text
+    for (const its of sets) for (const it of its) if (it.skill && it.skill.id && it.sec == null) { const k = (skills || []).find((x) => String(x.id) === String(it.skill.id)), j = k && k.sec ? secs.findIndex((x) => x.t === k.sec) : -1; if (j >= 0) it.sec = j; }
     const longCh = whole.length > 160000, thin = SC.thinFirst(whole, secs, have), avg = thin.length ? thin.reduce((a, r) => a + r.d, 0) / thin.length : 0;
     const need = longCh ? thin : thin.filter((r) => r.n === 0 || r.d < avg / 2), nItems = sets.reduce((a, x) => a + x.length, 0);
     const nSec = longCh ? nItems : Math.min(need.length, Math.ceil(nItems / 2)); let si = 0; const secFocus = {};
@@ -431,7 +433,7 @@ async function jobStatus(job) {
   for (const c of chs) if (!['done', 'failed'].includes(c.state) && Date.now() - (c.t || meta.t0) > 360000) { c.state = 'failed'; c.why = { 'ran out of time': 1 }; }
   const finished = chs.every((c) => c.state === 'done' || c.state === 'failed');
   if (finished && !meta.merged) {
-    meta.added = meta.what === 'lessons' ? await jobMergeLessons(job, meta, chs) : meta.what === 'skills' ? await jobMergeSkills(job, meta, chs) : meta.what === 'tag' ? await jobMergeTags(job, meta, chs) : meta.what === 'style' ? await jobMergeStyle(job, meta, chs) : meta.what === 'sections' ? await jobMergeSections(job, meta, chs) : meta.what === 'variants' ? await jobMergeVariants(job, meta, chs) : await jobMerge(job, meta, chs); meta.merged = Date.now();
+    meta.added = meta.what === 'lessons' ? await jobMergeLessons(job, meta, chs) : meta.what === 'skills' ? await jobMergeSkills(job, meta, chs) : meta.what === 'tag' ? await jobMergeTags(job, meta, chs) : meta.what === 'style' ? await jobMergeStyle(job, meta, chs) : meta.what === 'sections' ? await jobMergeSections(job, meta, chs) : meta.what === 'plan' ? await jobMergePlan(job, meta, chs) : meta.what === 'variants' ? await jobMergeVariants(job, meta, chs) : await jobMerge(job, meta, chs); meta.merged = Date.now();
     await pilot.writeFile(jobPath(job, 'job'), meta, `Job ${job}: merged`);
   }
   const use = chs.reduce((a, c) => { for (const k of Object.keys(a)) a[k] += (c.use || {})[k] || 0; return a; }, newUse());
@@ -492,8 +494,8 @@ async function coverCheck(C, book, unit, text, skills, use, dismissed = []) {
       .map((x) => ({ name: String(x.name).slice(0, 60), detail: String(x.detail).slice(0, 240), level: [1, 2, 3, 4].includes(x.level) ? x.level : 2, from: String(x.evidence || '').slice(0, 160) }));
   } catch (e) { return []; } finally { for (const k of USE_KEYS) use[k] += u[k] || 0; }
 }
-async function jobSkill(job, book, unit, coverOnly) {
-  const save = (st) => pilot.writeFile(jobPath(job, unit.id), { id: unit.id, title: unit.title, t: Date.now(), ...st }, `Job ${job}: ${unit.id} ${st.state}`).catch(() => {});
+async function jobSkill(job, book, unit, coverOnly, opts = {}) {
+  const save = (st) => opts.returnOnly ? Promise.resolve(st) : pilot.writeFile(jobPath(job, unit.id), { id: unit.id, title: unit.title, t: Date.now(), ...st }, `Job ${job}: ${unit.id} ${st.state}`).catch(() => {});
   const use = newUse();
   try {
     const text = (await ghFile(`library/${book.id}/${unit.id}.txt`).catch(() => '')).slice(0, 160000);
@@ -501,21 +503,25 @@ async function jobSkill(job, book, unit, coverOnly) {
     await save({ state: 'writing', n: 1 });
     const C = require('../lib/claude'), CC = require('../lib/copycheck'), adult = C.isAdult(book.level || '');
     if (coverOnly) { const cover = await coverCheck(C, book, unit, text, coverOnly.skills, use, coverOnly.dismissed); return save({ state: 'done', cover, use }); }
+    // 29 Dec 2026: with the chapter's parts, enough skills to give every teaching part at least one
+    const R = skillRange(text); if (Array.isArray(opts.parts)) R.hi = Math.min(20, Math.max(R.hi, opts.parts.filter((x) => x.k === 'teach').length));
     let out = null, e1 = '';
     for (let t = 0; t < 2 && !out; t++) {
       const u = newUse();
       try {
         out = await C.callTool({ system: SKILL_SYSTEM, sectionBlock: C.sectionBlock(unit.title, text), toolName: 'save_skills', maxTokens: 4000, usage: u, step: 'check', force: true,
-          instruction: `List the skills ${adult ? 'an adult learner' : `a ${book.level || 'school'} student`} must have after this chapter: ${skillRange(text).lo}-${skillRange(text).hi} skills (the chapter is about ${skillRange(text).pages} pages) that together cover EVERYTHING the chapter teaches, in the order it teaches them. One skill = one idea a test question could check; a longer chapter needs more skills, not broader ones.\n` +
+          instruction: `List the skills ${adult ? 'an adult learner' : `a ${book.level || 'school'} student`} must have after this chapter: ${R.lo}-${R.hi} skills (the chapter is about ${R.pages} pages) that together cover EVERYTHING the chapter teaches, in the order it teaches them. One skill = one idea a test question could check; a longer chapter needs more skills, not broader ones.\n` +
             '- Each skill is something the learner can DO and a question could test (not just a topic name).\n- Keep unrelated ideas apart and don\'t split one idea into several skills.\n' +
             '- Leave out the book\'s introductions, contents pages, publisher information and exercises themselves.\n' +
-            (CC.ownWords(book.id) ? `- ${CC.RULE}\n` : '') + `- Write in ${book.lang && book.lang !== 'en' ? 'the chapter\'s language' : 'English'}.` });
+            (CC.ownWords(book.id) ? `- ${CC.RULE}\n` : '') + `- Write in ${book.lang && book.lang !== 'en' ? 'the chapter\'s language' : 'English'}.` +
+            (Array.isArray(opts.parts) && opts.parts.length ? `\n- The chapter's parts are below. Every part marked teach must be covered by at least one skill:\n${opts.parts.map((x, i) => `${i + 1}. [${x.k}] ${x.t}`).join('\n')}` : '') });
       } catch (e) { e1 = String(e.message).slice(0, 200); } finally { for (const k of USE_KEYS) use[k] += u[k] || 0; }
     }
     const tag = Math.random().toString(36).slice(2, 6);
-    const skills = ((out && out.skills) || []).filter((x) => x && x.name && x.detail).slice(0, skillRange(text).hi)
+    const skills = ((out && out.skills) || []).filter((x) => x && x.name && x.detail).slice(0, R.hi)
       .map((x, i) => ({ id: `${tag}${i + 1}`, name: String(x.name).slice(0, 60), detail: String(x.detail).slice(0, 240), level: [1, 2, 3, 4].includes(x.level) ? x.level : 2 }));
     if (skills.length < 2) return save({ state: 'failed', errs: [e1 || 'no skills came back'], use });
+    if (opts.returnOnly) return { skills, use };
     const suggest = await coverCheck(C, book, unit, text, skills, use);
     return save({ state: 'done', skills, suggest, use });
   } catch (e) { return save({ state: 'failed', errs: [String(e.message).slice(0, 200)], use }); }
@@ -530,6 +536,71 @@ async function jobMergeSkills(job, meta, chs) {
     await commitWith({ files: [{ path: SK_FILE(meta.id), sha: b.sha }], message: `Library: skills to review for ${added} chapter${added === 1 ? '' : 's'} of ${meta.id} (job ${job})`, change: (cat) => cat });
   }
   return added;
+}
+// 29 Dec 2026 (Philip: "I need to be confident that we cover every aspect of the book"): the CHAPTER PLAN. For each
+// chapter: its sections (made if missing), its key ideas (skills, written if missing), each key idea placed in the part
+// that teaches it, and for every teaching part no key idea covers, a suggested key idea (or why it wouldn't be tested).
+// The admin reviews it on the Chapter plan page (renderSkills), part by part, and approves it.
+async function jobPlan(job, book, unit, secs, skillsIn) {
+  const save = (st) => pilot.writeFile(jobPath(job, unit.id), { id: unit.id, title: unit.title, t: Date.now(), ...st }, `Job ${job}: ${unit.id} ${st.state}`).catch(() => {});
+  const use = newUse();
+  try {
+    const text = await ghFile(`library/${book.id}/${unit.id}.txt`).catch(() => '');
+    if (text.length < 300) return save({ state: 'failed', errs: ['no chapter text'], use });
+    await save({ state: 'writing', n: 1 });
+    const C = require('../lib/claude'), SC = require('../lib/sections');
+    let newSecs = null; if (!Array.isArray(secs) || !secs.length) secs = newSecs = await SC.makeSections(C, unit.title, text, use);
+    let skills = skillsIn, newSkills = null;
+    if (!Array.isArray(skills) || !skills.length) {
+      // write the key ideas part by part: tell the writer the parts so it covers each teaching part
+      await jobSkill(`${job}`, book, unit, null, { returnOnly: true, parts: secs }).then((r) => { if (r && r.skills) { skills = newSkills = r.skills; if (r.use) for (const k of USE_KEYS) use[k] += r.use[k] || 0; } });
+      if (!skills || !skills.length) return save({ state: 'failed', errs: ['no key ideas came back'], use, ...(newSecs ? { sections: newSecs } : {}) });
+    }
+    const parts = secs.map((x, i) => `${i + 1}. [${x.k}] ${x.t} (p. ${Math.floor(x.s / 2500) + 1}-${Math.max(Math.floor(x.s / 2500) + 1, Math.ceil(x.e / 2500))})`).join('\n');
+    const u = newUse(); let out = null;
+    try {
+      out = await C.callTool({ system: SKILL_SYSTEM, sectionBlock: C.sectionBlock(unit.title, text.slice(0, 160000)), toolName: 'save_plan', maxTokens: 4000, usage: u, step: 'check', force: true,
+        instruction: `<parts>\n${parts}\n</parts>\n<key_ideas>\n${skills.map((k, i) => `${i + 1}. ${k.name}: ${k.detail}`).join('\n')}\n</key_ideas>\n\n` +
+          'The chapter is divided into the parts above (teach = teaches something; exercise and other are not taught). Place EVERY key idea in the teaching part that mainly teaches it. ' +
+          'Then list every teaching part that no key idea covers: suggest one key idea for it, or, if nothing in it would ever be tested (a story, a reading box, a recap), say why in not_tested.' });
+    } finally { for (const k of USE_KEYS) use[k] += u[k] || 0; }
+    const T = (n) => (secs[n - 1] ? secs[n - 1].t : null);
+    const placed = ((out && out.placed) || []).filter((p) => p && skills[p.skill - 1] && T(p.part)).map((p) => ({ i: p.skill - 1, sec: T(p.part) }));
+    const sugg = ((out && out.uncovered) || []).filter((x) => x && T(x.part) && secs[x.part - 1].k === 'teach').map((x) => ({ sec: T(x.part), name: String(x.name || '').slice(0, 60), detail: String(x.detail || '').slice(0, 240), level: [1, 2, 3, 4].includes(x.level) ? x.level : 2, not_tested: String(x.not_tested || '').slice(0, 160) }))
+      .filter((x) => x.not_tested || (x.name && x.detail)).slice(0, 20);
+    return save({ state: 'done', placed, secSuggest: sugg, skills: skills.length, use, ...(newSecs ? { sections: newSecs } : {}), ...(newSkills ? { newSkills } : {}) });
+  } catch (e) { return save({ state: 'failed', errs: [String(e.message).slice(0, 200)], use }); }
+}
+async function jobMergePlan(job, meta, chs) {
+  const sf = await ghJson(SEC_FILE(meta.id), {}).catch(() => ({})), sk = await ghJson(SK_FILE(meta.id), {}).catch(() => ({}));
+  let n = 0, secCh = false;
+  for (const c of chs) {
+    if (c.state !== 'done') continue;
+    if (Array.isArray(c.sections) && c.sections.length && !(sf[c.id] && sf[c.id].list)) { sf[c.id] = { at: Date.now(), list: c.sections }; secCh = true; }
+    const e = sk[c.id] && Array.isArray(sk[c.id].skills) && sk[c.id].skills.length ? sk[c.id] : (c.newSkills ? (sk[c.id] = { skills: c.newSkills, pending: true, at: Date.now() }) : null);
+    if (!e) continue;
+    for (const p of c.placed || []) if (e.skills[p.i]) e.skills[p.i].sec = p.sec;
+    e.secSuggest = (c.secSuggest || []).filter((x) => !(e.dismissed || []).includes(x.name)); if (!e.secSuggest.length) delete e.secSuggest;
+    n++;
+  }
+  const files = [];
+  if (secCh) { const b = await gh('/git/blobs', { method: 'POST', body: { content: Buffer.from(JSON.stringify(sf)).toString('base64'), encoding: 'base64' } }); files.push({ path: SEC_FILE(meta.id), sha: b.sha }); }
+  if (n) { const b = await gh('/git/blobs', { method: 'POST', body: { content: Buffer.from(JSON.stringify(sk, null, 1)).toString('base64'), encoding: 'base64' } }); files.push({ path: SK_FILE(meta.id), sha: b.sha }); }
+  if (files.length) await commitWith({ files, message: `Library: chapter plans for ${n} chapter${n === 1 ? '' : 's'} of ${meta.id} (job ${job})`, change: (cat) => cat });
+  return n;
+}
+async function planStart(body) {
+  if (!pilot.pilotOn()) throw err(500, 'PILOT_REPO is not set in Vercel (job progress is kept there).');
+  if (!safeId(body.id)) throw err(400, 'Bad book id.');
+  const book = (await ghJson(CATALOG, [])).find((x) => x.id === body.id);
+  if (!book) throw err(404, 'That book is not in the library.');
+  const sf = await ghJson(SEC_FILE(book.id), {}).catch(() => ({})), sk = await ghJson(SK_FILE(book.id), {}).catch(() => ({}));
+  const only = Array.isArray(body.units) && body.units.length ? new Set(body.units.map(String)) : null;
+  const units = (book.units || []).filter((u) => !only || only.has(u.id)).slice(0, 40);
+  if (!units.length) throw err(400, 'No chapters chosen.');
+  const job = newJobId();
+  return runUnits({ job, what: 'plan', id: book.id, title: `${book.title} · chapter plans`, t0: Date.now(), units: units.map((u) => ({ id: u.id, title: u.title })) }, units,
+    (u) => jobPlan(job, book, u, sf[u.id] && sf[u.id].list, sk[u.id] && sk[u.id].skills));
 }
 // 29 Dec 2026: chapter maps for chapters that don't have one yet (or the ones asked for)
 async function jobSections(job, book, unit) {
@@ -933,6 +1004,7 @@ module.exports = async (req, res) => {
     else if (body.action === 'lesson_start') out = await lessonStart(body);
     else if (body.action === 'skills_start') out = await skillsStart(body);
     else if (body.action === 'sections_start') out = await sectionsStart(body);
+    else if (body.action === 'plan_start') out = await planStart(body);
     else if (body.action === 'q_decide') out = await qDecide(body);
     else if (body.action === 'variants_start') { // versions for approved questions that don't have them yet
       if (!safeId(body.id)) throw err(400, 'Bad book id.');
@@ -960,7 +1032,7 @@ module.exports = async (req, res) => {
     }
     else if (body.action === 'skills') { // the admin approved or edited a book's skills: commit skills.json, then sort existing questions and write missing lessons
       if (!safeId(body.id) || typeof body.sha !== 'string') throw err(400, 'Bad skills file.');
-      out = { ok: true, commit: await commitWith({ files: [{ path: SK_FILE(body.id), sha: body.sha }], message: `Library: skills for ${body.id} (${String(body.note || 'updated').slice(0, 60)})`, change: (cat) => cat }), jobs: [] };
+      out = { ok: true, commit: await commitWith({ files: [{ path: SK_FILE(body.id), sha: body.sha }, ...(typeof body.secSha === 'string' && body.secSha ? [{ path: SEC_FILE(body.id), sha: body.secSha }] : [])], message: `Library: skills for ${body.id} (${String(body.note || 'updated').slice(0, 60)})`, change: (cat) => cat }), jobs: [] };
       const ids = (Array.isArray(body.approved) ? body.approved : []).map(String).slice(0, 40);
       if (ids.length) {
         const book = (await ghJson(CATALOG, [])).find((x) => x.id === body.id);
