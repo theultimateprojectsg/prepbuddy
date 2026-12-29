@@ -1,0 +1,292 @@
+{
+ "u0": {
+  "intro": "",
+  "steps": [
+   {
+    "heading": "Inorganic constituents",
+    "examples": [
+     "water",
+     "inorganic ions",
+     "nitrate"
+    ],
+    "explain": "Organisms are made of **inorganic chemical constituents** and **organic chemical constituents**. The two main inorganic ones are **water** and **inorganic ions**. Water is a reactant, a medium for reactions, a transport medium, gives support, cools the body and reduces friction. Inorganic ions, also called **minerals**, each have their own job.",
+    "example": "Nitrate: a source of nitrogen for making proteins.\nMagnesium: a component of chlorophyll (in plants).\nIron: a component of haemoglobin, which carries oxygen in red blood cells.\nCalcium: a component of bones and teeth.\nPhosphate: a component of bones, teeth, phospholipids and nucleic acids.",
+    "check": {
+     "question": "Which ion is a component of haemoglobin?",
+     "options": [
+      "Iron",
+      "Calcium",
+      "Nitrate",
+      "Magnesium"
+     ],
+     "answer": 0,
+     "why": "Iron is a component of haemoglobin, the oxygen-carrying molecule in red blood cells."
+    },
+    "again": "Think of it like a team of helpers:\n**Each ion has one job.**\nIron → helps carry **oxygen** in blood.\nCalcium → builds **bones and teeth**.\nAsk yourself: which one is needed to carry oxygen?",
+    "check2": {
+     "question": "Which ion is a component of bones and teeth?",
+     "options": [
+      "Nitrate",
+      "Iron",
+      "Calcium",
+      "Magnesium"
+     ],
+     "answer": 2,
+     "why": "Calcium is a component of bones and teeth."
+    },
+    "again2": "Use a memory trick: **Calcium = Columns of bones.** Nitrate is a source of nitrogen for proteins, and iron is for haemoglobin. Match each ion to one job, then remember the job."
+   },
+   {
+    "heading": "Organic constituents",
+    "examples": [
+     "carbohydrates",
+     "lipids",
+     "proteins"
+    ],
+    "explain": "The four **organic chemical constituents** are **carbohydrates**, **lipids**, **proteins** and **nucleic acids**. They are also called **biomolecules** and all contain carbon. Each group has its own functions, so learn them as pairs.",
+    "example": "Carbohydrates (e.g. glucose, starch, glycogen, cellulose): energy source, energy reserve, cell walls.\nLipids (e.g. triglycerides, phospholipids): energy reserve, insulation, cell membranes.\nProteins: make up tissues, enzymes, hormones, antibodies, haemoglobin.\nNucleic acids (DNA, RNA): carry genetic information, synthesis of proteins.",
+    "check": {
+     "question": "Which organic constituent makes up cell walls in plants?",
+     "options": [
+      "Carbohydrate (cellulose)",
+      "Lipid",
+      "Nucleic acid",
+      "Protein"
+     ],
+     "answer": 0,
+     "why": "Cellulose, a carbohydrate, is the major component of plant cell walls."
+    },
+    "again": "Think of each group as a job list:\n**Carbohydrates** → fuel and building cell walls.\n**Proteins** → workers, such as enzymes.\n**Nucleic acids** → instructions (DNA).\nWhich group is the cell-wall one?",
+    "check2": {
+     "question": "Which organic constituent carries genetic information?",
+     "options": [
+      "Lipid",
+      "Carbohydrate",
+      "Nucleic acid",
+      "Protein"
+     ],
+     "answer": 2,
+     "why": "DNA, a nucleic acid, carries genetic information."
+    },
+    "again2": "Memory trick: **DNA = the Design Notebook of All cells.** Nucleic acids hold the plans; proteins do the work; carbohydrates and lipids store energy."
+   },
+   {
+    "heading": "Discovery of cells",
+    "examples": [
+     "Hooke",
+     "cork",
+     "cell theory"
+    ],
+    "explain": "**Robert Hooke** looked at a thin slice of **cork** under a simple microscope and saw many small boxes, which he called **cells**. Later, **Antoni van Leeuwenhoek** saw living cells and microorganisms. Each time microscopes improved, scientists saw more detail, such as the nucleus, mitochondria and ribosomes.",
+    "example": "Hooke (1665): cork looked like many small boxes, so he named them 'cells'.\nSchleiden (plants) and Schwann (animals): both found that living things are made of cells.\nBetter microscopes → more discoveries, e.g. mitochondria and ribosomes.",
+    "check": {
+     "question": "Who first named the small boxes he saw in cork as 'cells'?",
+     "options": [
+      "Robert Hooke",
+      "Theodor Schwann",
+      "Robert Brown",
+      "Antoni van Leeuwenhoek"
+     ],
+     "answer": 0,
+     "why": "Robert Hooke observed thin slices of cork and called the small boxes 'cells'."
+    },
+    "again": "Think of it like a story:\n**Hooke** looked at cork and saw tiny boxes.\nHe named them **cells**.\nImproved microscopes then let other scientists see more.",
+    "check2": {
+     "question": "What did improved microscopes allow scientists to do?",
+     "options": [
+      "Observe more details of cells",
+      "Stop cells from dividing",
+      "Make cork softer",
+      "Find out that cells have no nucleus"
+     ],
+     "answer": 0,
+     "why": "Improved microscopes let scientists observe more details of cells, leading to new discoveries."
+    },
+    "again2": "Memory trick: **Better lens, better view.** Each new microscope gave new discoveries, such as the nucleus (Brown) and ribosomes."
+   },
+   {
+    "heading": "Cell Theory",
+    "examples": [
+     "one or more cells",
+     "basic unit",
+     "pre-existing cells"
+    ],
+    "explain": "The **Cell Theory** was proposed by **Schwann** in 1839 and has three points: all organisms are made of one or more cells; the cell is the basic unit of life; and all cells come from pre-existing cells. A cell is called the **basic unit of life** because it is the smallest unit that shows all the characteristics of life.",
+    "example": "Amoeba: made of one cell, so it is a unicellular organism.\nHumans: made of many cells, so they are multicellular.\nBoth show life, because each cell is the smallest unit that can do life processes.",
+    "check": {
+     "question": "Which statement is part of the Cell Theory?",
+     "options": [
+      "All cells come from pre-existing cells",
+      "All cells contain chloroplasts",
+      "Cells can be seen by the naked eye",
+      "Viruses are made of cells"
+     ],
+     "answer": 0,
+     "why": "The Cell Theory states that all cells come from pre-existing cells."
+    },
+    "again": "Think of it like a family:\n**Every new cell has a parent cell.**\nSo cells come only from other cells.\nWhich option says where new cells come from?",
+    "check2": {
+     "question": "Why is a cell called the basic unit of life?",
+     "options": [
+      "It is the smallest unit that shows all characteristics of life",
+      "It is always larger than an organ",
+      "It can only be seen with an electron microscope",
+      "It contains a nucleus in all cases"
+     ],
+     "answer": 0,
+     "why": "A cell is the smallest unit that shows all the characteristics of life."
+    },
+    "again2": "Memory trick: **Cell = Building block.** Just as a brick is the smallest piece of a wall that is still a wall, a cell is the smallest living piece of an organism."
+   },
+   {
+    "heading": "Light and electron microscopes",
+    "examples": [
+     "light: 1600×",
+     "electron: 200 000×",
+     "resolution"
+    ],
+    "explain": "**Light microscopes** pass light through a specimen and show a coloured, two-dimensional image. **Electron microscopes** use beams of electrons and show black-and-white images; they have much higher **resolution**, so details can be seen. Light microscopes can observe living specimens; electron microscopes need specimens to be prepared.",
+    "example": "Light microscope: maximum magnification about 1600 times; living specimens can be seen.\nTransmission electron microscope: maximum magnification about 1 500 000 times; shows internal structures.\nScanning electron microscope: maximum magnification about 200 000 times; shows external structures in 3D.",
+    "check": {
+     "question": "Which microscope can show living specimens?",
+     "options": [
+      "Light microscope",
+      "Scanning electron microscope",
+      "Transmission electron microscope",
+      "Any electron microscope"
+     ],
+     "answer": 0,
+     "why": "Light microscopes allow living specimens to be observed, while electron microscopes need prepared specimens."
+    },
+    "again": "Think of it like two cameras:\n**Light microscope** → light, colour, can view living things.\n**Electron microscope** → electrons, black and white, much more detail.\nWhich one is the colour, living-friendly camera?",
+    "check2": {
+     "question": "What is the main advantage of an electron microscope over a light microscope?",
+     "options": [
+      "Higher resolution",
+      "Colour images",
+      "Can observe living specimens",
+      "Smaller and cheaper"
+     ],
+     "answer": 0,
+     "why": "Electron microscopes produce images with higher resolution, so finer details can be seen."
+    },
+    "again2": "Memory trick: **Electrons = Extra zoom.** The more zoom and detail, the higher the resolution."
+   },
+   {
+    "heading": "Parts of a light microscope",
+    "examples": [
+     "eyepiece",
+     "objective",
+     "diaphragm"
+    ],
+    "explain": "A **compound microscope** has an **eyepiece** you look through and an **objective** pointing to the specimen. The **nosepiece** holds the objectives and is rotated to choose one. The **diaphragm** controls the amount of light, the **condenser** focuses light onto the specimen, and the **stage** holds the slide. The **coarse adjustment knob** gives a rough focus and the **fine adjustment knob** gives a sharp focus.",
+    "example": "Eyepiece: the lens your eye looks through.\nObjective: the lens near the specimen that magnifies it.\nCoarse knob: large movement, for rough focus.\nFine knob: small movement, for sharp focus.",
+    "check": {
+     "question": "Which part controls the amount of light reaching the specimen?",
+     "options": [
+      "Diaphragm",
+      "Stage",
+      "Nosepiece",
+      "Eyepiece"
+     ],
+     "answer": 0,
+     "why": "The diaphragm is adjusted to control the amount of light shone onto the specimen."
+    },
+    "again": "Think of it like a set of jobs:\n**Diaphragm** → light amount.\n**Stage** → holds the slide.\n**Nosepiece** → turns to choose the objective.\nWhich part is the light-control dial?",
+    "check2": {
+     "question": "Which part is turned to choose the objective required?",
+     "options": [
+      "Nosepiece",
+      "Stage",
+      "Condenser",
+      "Body tube"
+     ],
+     "answer": 0,
+     "why": "The nosepiece is rotated to choose the objective required."
+    },
+    "again2": "Memory trick: **Nose turns, eye looks.** The nosepiece turns to pick a lens, and the eyepiece is where your eye looks."
+   },
+   {
+    "heading": "Using a light microscope",
+    "examples": [
+     "low power first",
+     "no coarse knob",
+     "fine knob"
+    ],
+    "explain": "Always start with **low-power magnification** because the wider field of view lets you find and centre the part you want. Then turn the nosepiece to a high-power objective. At high power, use only the **fine adjustment knob**, because the coarse knob causes a large movement of the stage and can make the objective hit the slide.",
+    "example": "Low power first:\n1 Clip the slide on the stage.\n2 Select the low-power objective.\n3 Focus with the coarse knob, then the fine knob.\n4 Centre the part you want.\n5 Turn to high power and use only the fine knob.",
+    "check": {
+     "question": "Why do we start with low-power magnification?",
+     "options": [
+      "A wider field of view helps us find and centre the specimen",
+      "High power makes the image darker",
+      "Low power gives more detail",
+      "The slide must be stained first"
+     ],
+     "answer": 0,
+     "why": "A wider field of view makes it easier to find and centre the part to observe."
+    },
+    "again": "Think of it like looking for a friend in a crowd:\n**Low power** = wide view, easy to spot them.\n**High power** = zoomed in, only see a small area.\nSo you find them first, then zoom in.",
+    "check2": {
+     "question": "Why should you not use the coarse adjustment knob at high power?",
+     "options": [
+      "It can make the objective hit the slide",
+      "It makes the image brighter",
+      "It changes the eyepiece",
+      "It reduces magnification"
+     ],
+     "answer": 0,
+     "why": "The coarse knob causes a large movement of the stage, so the objective could touch and damage the slide."
+    },
+    "again2": "Memory trick: **High power = Hands gentle.** Use only the small fine knob, so the big coarse movement cannot crash the objective into the slide."
+   },
+   {
+    "heading": "Total magnification",
+    "examples": [
+     "10X × 40X",
+     "= 400X",
+     "eyepiece × objective"
+    ],
+    "explain": "The **total magnification** of a compound microscope is found by multiplying the magnification of the eyepiece by the magnification of the objective.",
+    "example": "Eyepiece 10X, objective 40X:\nTotal magnification = 10 × 40\n10 × 40 = 400 (multiply the two lenses)\nAnswer: 400X",
+    "check": {
+     "question": "An eyepiece is 15X and an objective is 4X. What is the total magnification?",
+     "options": [
+      "60X",
+      "19X",
+      "11X",
+      "150X"
+     ],
+     "answer": 0,
+     "why": "15 × 4 = 60, so the total magnification is 60X."
+    },
+    "again": "Think of it like a chain of zooms:\n**Step 1:** Write the eyepiece number.\n**Step 2:** Write the objective number.\n**Step 3:** Multiply them together.",
+    "check2": {
+     "question": "An eyepiece is 5X and an objective is 40X. What is the total magnification?",
+     "options": [
+      "200X",
+      "45X",
+      "8X",
+      "35X"
+     ],
+     "answer": 0,
+     "why": "5 × 40 = 200, so the total magnification is 200X."
+    },
+    "again2": "Memory trick: **Times, not add.** Eyepiece × objective, so 10X and 40X give 400X, not 50X."
+   }
+  ],
+  "summary": [
+   "Inorganic constituents include water and ions such as nitrate (nitrogen for proteins), magnesium (chlorophyll), iron (haemoglobin) and calcium (bones and teeth).",
+   "Carbohydrates provide energy and form cellulose cell walls, lipids store energy and form cell membranes, proteins do many jobs such as enzymes, and nucleic acids (DNA, RNA) carry genetic information.",
+   "The Cell Theory says all organisms are made of cells, the cell is the basic unit of life, and all cells come from pre-existing cells.",
+   "At high power, use only the fine adjustment knob, because the coarse knob can make the objective hit the slide.",
+   "Total magnification = eyepiece magnification × objective magnification, and electron microscopes give higher resolution than light microscopes."
+  ],
+  "v": 6,
+  "lang": "en",
+  "at": 1798536899070,
+  "from": "library",
+  "checked": false,
+  "pending": false
+ }
+}
