@@ -1,0 +1,40 @@
+{
+ "layouts": [
+  {
+   "name": "Term sheet of key terms",
+   "use": "At the end of each section (Key learning box) and in the Key terms list: a term with a one-line meaning, often with its Chinese translation alongside.",
+   "example": "| Term | Meaning |\n|---|---|\n| Biomolecule | A complex organic molecule that is a constituent of living organisms |\n| Organelle | A structure with a specific function found inside a cell |"
+  },
+  {
+   "name": "Comparison table (features against two groups)",
+   "use": "When the book contrasts two kinds of things (e.g. two microscopes, prokaryotic and eukaryotic cells, rough and smooth ER): rows are features, columns are the tw",
+   "example": "| Feature | Type X | Type Y |\n|---|---|---|\n| Size | Usually small | Usually large |\n| Membrane-bound organelles | Absent | Present |\n| Genetic material | DNA lying free | DNA enclosed in a nucleus |"
+  },
+  {
+   "name": "Function or property table",
+   "use": "When the book lists what each item does (e.g. organic constituents and their functions, sub-cellular structures and functions), with a ticks grid for where each",
+   "example": "| Structure | Found in animal cells | Found in plant cells | Function |\n|---|---|---|---|\n| Vacuole | Yes (small, often absent) | Yes (often one large central vacuole) | Stores water, enzymes and food |\n| Chloroplast | No | Yes (green parts only) | Captures light energy for photosynthesis |"
+  },
+  {
+   "name": "Yes / no path (true or false checklist)",
+   "use": "Used in Checkpoint questions to test a single statement: the student decides whether the statement is true or false, or ticks correct statements in a list.",
+   "example": "Statement: A hand lens can show the nucleus of a cell.\nTrue or false? Give a reason from the chapter.\nYes → the statement is true, the nucleus needs a light microscope.\nNo → the statement is false, ..."
+  },
+  {
+   "name": "Worked calculation in fixed steps",
+   "use": "For magnification and actual size: a steps-and-workings table, one step per row, with the formula written first, then the substitution and the answer with a uni",
+   "example": "| Steps | Workings |\n|---|---|\n| 1 Measure the length of the image with a ruler | Length of image = 3.2 cm |\n| 2 Write the magnification formula | Magnification = size of image ÷ size of object |\n| 3 Substitute the values | 200 = 3.2 cm ÷ size of object |\n| 4 Give the answer with a suitable unit | size of object = 0.016 cm = 160 μm |"
+  }
+ ],
+ "rules": [
+  "Write each question in plain, short sentences; name the structure or instrument and say what it does, as the book does in its Key learning boxes.",
+  "Build comparison questions on a table with features in rows and two named things in the columns, then ask which feature or which statement is correct.",
+  "Use the book's own kinds of situation: a student observing a prepared slide, a biologist preparing a temporary mount, a cell seen under a microscope at a stated magnification.",
+  "Give magnification and size problems in the fixed steps layout: measure, write the formula, substitute, then give the answer with a unit.",
+  "Use metric units with a space before them (cm, mm, μm, nm) and write the magnification as a number followed by X or times, e.g. 400X.",
+  "Set multiple-choice options as four short statements in A to D, with one clearly correct option and distractors that are close but wrong, often a mix-up of two similar structures.",
+  "Ask true-or-false and which-of-the-following questions with a short reason expected, e.g. name the organelle or give the feature that shows it.",
+  "Keep the tone neutral and factual: state what is seen or done, avoid chatty wording, and always give the expected answer in the textbook's words."
+ ],
+ "at": 1798570380448
+}
