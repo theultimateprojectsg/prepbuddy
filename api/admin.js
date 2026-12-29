@@ -1233,7 +1233,7 @@ async function autoQuality(book, st) {
         instruction: `<questions>\n${lines.join('\n')}\n</questions>\n\nThese are the practice questions written for this chapter (${book.level || 'secondary'} students; * marks the right MCQ option). Check them against the chapter like an experienced teacher. problems: each question whose answer is wrong or relies on a fact, name, date or number the chapter does not state (kind "wrong"), that is only trivia such as arithmetic on years (kind "trivia"), or that is unclear or debatable (kind "doubtful"). Only real problems; give its number. Then score the style, say if the level suits ${book.level || 'these'} students, and list what the chapter teaches that the questions barely test.` });
       checked += lines.length;
       for (const p of (r && r.problems) || []) { const q = qs[Number(p.n) - 1]; if (q) found.push({ u: u.id, id: String(q.id), kind: p.kind, why: String(p.why || '').slice(0, 160) }); }
-      meta.push({ u: u.id, style: Math.max(0, Math.min(100, Number(r && r.style) || 0)), level: String((r && r.level) || '').slice(0, 200), missing: ((r && r.missing) || []).slice(0, 3).map((x) => String(x).slice(0, 80)) });
+      meta.push({ u: u.id, style: Math.max(0, Math.min(100, Number(r && r.style) || 0)), level: ((w) => (w.length > 220 ? `${w.slice(0, 216).replace(/\s+\S*$/, '')}…` : w))(String((r && r.level) || '').replace(/\s*\((e\.g\.|eg)[^)]*\)/g, '')), missing: ((r && r.missing) || []).slice(0, 3).map((x) => String(x).slice(0, 80)) });
     } catch (e) {}
   }));
   // apply to the bank as it is NOW (jobs may have merged meanwhile)
