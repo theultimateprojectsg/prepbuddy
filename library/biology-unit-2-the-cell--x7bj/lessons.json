@@ -920,5 +920,295 @@
   "from": "library",
   "checked": false,
   "pending": true
+ },
+ "u3": {
+  "intro": "Every living thing is made of cells, and each cell has tiny parts called organelles that each do a job. In this lesson you will learn the main parts of animal and plant cells, what they do, and how to look at them under a microscope, which helps you understand how your body and plants work.",
+  "steps": [
+   {
+    "heading": "Animal and plant cells",
+    "examples": [
+     "Nucleus",
+     "Cell membrane",
+     "Cell wall"
+    ],
+    "explain": "Most cells have a **nucleus**, a **cytoplasm** and a **cell membrane**, so animal and plant cells are alike in many ways. Only plant cells have a **cell wall**, and many plant cells also have a **large central vacuole** and **chloroplasts**. Plant cells are generally larger than animal cells and have a more regular shape.",
+    "example": "Animal cell: nucleus, cytoplasm, cell membrane, mitochondria (no cell wall, no chloroplasts)\nPlant cell: all of these, plus cell wall, large central vacuole and chloroplasts",
+    "check": {
+     "question": "Which structure is found in plant cells but NOT in animal cells?",
+     "options": [
+      "Cell membrane",
+      "Nucleus",
+      "Cell wall",
+      "Cytoplasm"
+     ],
+     "answer": 2,
+     "why": "Only plant cells have a thick cell wall made of cellulose."
+    },
+    "again": "Think of an animal cell as a basic room with walls made of a thin skin only.\n**Every cell has a cell membrane** as its skin.\nA plant cell adds an extra **thick outer wall** on top of that skin.\nSo the wall is the extra part that only plants have.",
+    "check2": {
+     "question": "Which of these is found in both animal and plant cells?",
+     "options": [
+      "Chloroplast",
+      "Cell wall",
+      "Mitochondrion",
+      "Large central vacuole"
+     ],
+     "answer": 2,
+     "why": "Mitochondria are in nearly all cells; chloroplasts, cell walls and large central vacuoles are only in plant cells."
+    },
+    "again2": "Remember this: **plants have the extra parts**, so the parts that **both** share are the basic ones.\nMitochondria are the cell's power plant, and **every** cell needs energy.\nIf a part is green or thick and outside, it is probably the plant-only extra."
+   },
+   {
+    "heading": "Nucleus and cytoplasm",
+    "examples": [
+     "DNA",
+     "Cytoplasm",
+     "Jelly-like fluid"
+    ],
+    "explain": "The **nucleus** contains **DNA**, the genetic material. DNA carries genetic information that controls the activities of the cell. The **cytoplasm** is a jelly-like fluid, mainly water and proteins, which holds the organelles, is the site of many chemical reactions, and allows materials to move inside the cell.",
+    "example": "Nucleus → contains DNA → controls what the cell does\nCytoplasm → holds organelles → many chemical reactions happen → materials move around",
+    "check": {
+     "question": "What does the DNA in the nucleus do?",
+     "options": [
+      "Makes the cell wall",
+      "Controls the activities of the cell",
+      "Captures light energy",
+      "Stores water"
+     ],
+     "answer": 1,
+     "why": "DNA carries genetic information, which controls the cell's activities."
+    },
+    "again": "Think of the nucleus as the **instruction manual** of a factory.\nThe **DNA** is the written instructions.\nThe instructions tell the factory (the cell) what to do.",
+    "check2": {
+     "question": "Which describes the cytoplasm?",
+     "options": [
+      "A thick rigid layer made of cellulose",
+      "A jelly-like fluid that holds organelles",
+      "A double membrane around the chloroplast",
+      "A sac of cell sap"
+     ],
+     "answer": 1,
+     "why": "Cytoplasm is a jelly-like fluid, mainly water and protein, that holds the organelles."
+    },
+    "again2": "Think of the cytoplasm as **jelly in a bowl**.\nThe jelly **holds** the organelles in place.\nChemical reactions and materials moving around happen **in the jelly**."
+   },
+   {
+    "heading": "Cell membrane",
+    "examples": [
+     "Thin, flexible",
+     "Differentially permeable",
+     "Controls"
+    ],
+    "explain": "The **cell membrane** is thin and flexible, made mainly of phospholipids and proteins. It **encloses the cell** and separates the cell contents from the outside. It is **differentially permeable**, meaning it only lets certain substances pass through, so it **controls the movement of substances** into and out of the cell.",
+    "example": "Glucose and oxygen can enter the cell through the membrane\nUnwanted large particles are kept out",
+    "check": {
+     "question": "What does it mean that the cell membrane is differentially permeable?",
+     "options": [
+      "It lets all substances pass through",
+      "It only lets certain substances pass through",
+      "It is made of cellulose",
+      "It is thick and rigid"
+     ],
+     "answer": 1,
+     "why": "Differentially permeable means only certain substances can pass through the membrane."
+    },
+    "again": "Think of the cell membrane as a **security guard at a door**.\nIt lets **some** things in and out.\nIt does **not** let everything through.",
+    "check2": {
+     "question": "Which job belongs to the cell membrane?",
+     "options": [
+      "Holding the organelles in jelly",
+      "Controlling what goes into and out of the cell",
+      "Storing starch grains",
+      "Carrying out photosynthesis"
+     ],
+     "answer": 1,
+     "why": "The cell membrane controls the movement of substances into and out of the cell."
+    },
+    "again2": "Remember: **Membrane = Mouth of the cell**... it decides what goes **in** and what comes **out**.\nIt is thin and flexible, so it can change shape as the cell moves.\nIt wraps the cell and keeps the contents inside."
+   },
+   {
+    "heading": "Cell wall",
+    "examples": [
+     "Cellulose",
+     "Fully permeable",
+     "Gives shape"
+    ],
+    "explain": "The **cell wall** is a thick, rigid outer layer made mainly of **cellulose**. It is **fully permeable**, so water and all dissolved substances can pass through it. Its job is to **protect**, **support** and **give shape** to the plant cell.",
+    "example": "Cell membrane: only certain substances pass\nCell wall: water and all dissolved substances pass",
+    "check": {
+     "question": "Why can a plant cell keep its shape even though the cell wall is fully permeable?",
+     "options": [
+      "The cell wall is thick and rigid, so it supports the cell",
+      "The cell wall stops all water",
+      "The cell wall is made of protein",
+      "The cell wall controls the nucleus"
+     ],
+     "answer": 0,
+     "why": "The cell wall is thick and rigid, which protects, supports and gives shape to the plant cell."
+    },
+    "again": "Think of the cell wall as a **wooden crate** around a fruit.\nThe crate is **stiff**, so it keeps the shape.\nThe crate has gaps, so water and dissolved things can get through.",
+    "check2": {
+     "question": "Which material is the cell wall mainly made of?",
+     "options": [
+      "Cellulose",
+      "Phospholipid",
+      "Chlorophyll",
+      "DNA"
+     ],
+     "answer": 0,
+     "why": "The cell wall is mainly made up of cellulose."
+    },
+    "again2": "Remember: **Cell wall = cellulose**, a stiff material that makes plant cells strong.\nOnly plant cells have it, so animal cells are soft and have no cell wall.\nIt is **outside** the cell membrane."
+   },
+   {
+    "heading": "Rough and smooth ER",
+    "examples": [
+     "Rough ER",
+     "Smooth ER",
+     "Ribosomes"
+    ],
+    "explain": "The **endoplasmic reticulum (ER)** is a network of membrane-bounded sacs. **Rough ER** has **ribosomes** attached and is a site for the synthesis of proteins. **Smooth ER** has no ribosomes attached and is a site for the synthesis of lipids.",
+    "example": "Rough ER → ribosomes attached → makes proteins (e.g. enzymes in saliva)\nSmooth ER → no ribosomes → makes lipids (e.g. male sex hormones)",
+    "check": {
+     "question": "A cell makes a lot of lipids. Which ER does it probably have most of?",
+     "options": [
+      "Rough ER",
+      "Smooth ER",
+      "No ER at all",
+      "Rough ER with no ribosomes"
+     ],
+     "answer": 1,
+     "why": "Smooth ER has no ribosomes and is the site for making lipids."
+    },
+    "again": "Think of the two kinds of ER as **two factories**:\n**Rough ER** has tiny workers (ribosomes) stuck on it, so it makes **proteins**.\n**Smooth ER** has no workers stuck on it, so it makes **lipids**.",
+    "check2": {
+     "question": "Which ER would a cell use to make many enzymes?",
+     "options": [
+      "Smooth ER",
+      "Rough ER",
+      "Mitochondrial ER",
+      "Chloroplast ER"
+     ],
+     "answer": 1,
+     "why": "Enzymes are proteins, and rough ER (with ribosomes) makes proteins."
+    },
+    "again2": "Remember: **R for Rough = Ribosomes = Proteins**.\n**S for Smooth = Syntheses of lipids**, with no ribosomes.\nSaliva enzymes come from rough ER."
+   },
+   {
+    "heading": "Mitochondria and ribosomes",
+    "examples": [
+     "Respiration",
+     "Energy",
+     "Protein"
+    ],
+    "explain": "**Ribosomes** are small particles, not surrounded by a membrane, and are involved in the **synthesis of proteins**. **Mitochondria** have a double membrane and are the **main site of respiration**, converting chemical energy in food into energy the cell can use. Cells that use a lot of energy, such as muscle cells, have many mitochondria.",
+    "example": "Muscle cell → high energy needs → many mitochondria\nRibosome → makes protein",
+    "check": {
+     "question": "Which cell would most likely have many mitochondria?",
+     "options": [
+      "A muscle cell",
+      "A cell in a leaf that does not move",
+      "A mature red blood cell",
+      "A root cell with no energy use"
+     ],
+     "answer": 0,
+     "why": "Muscle cells use a lot of energy, so they need many mitochondria."
+    },
+    "again": "Think of mitochondria as **power plants** for the cell.\nA busy cell, like a muscle cell, needs **lots of power**, so it has **many power plants**.\nA quiet cell needs fewer.",
+    "check2": {
+     "question": "What is the main job of the ribosome?",
+     "options": [
+      "Synthesis of proteins",
+      "Respiration",
+      "Photosynthesis",
+      "Storing cell sap"
+     ],
+     "answer": 0,
+     "why": "Ribosomes are involved in the synthesis of proteins."
+    },
+    "again2": "Remember: **Ribosome = Protein factory**, and it has no membrane around it.\n**Mitochondrion = Energy factory**, where food is turned into usable energy.\nMore activity means more energy needed, so more mitochondria."
+   },
+   {
+    "heading": "Chloroplasts and vacuoles",
+    "examples": [
+     "Chlorophyll",
+     "Cell sap",
+     "Turgid"
+    ],
+    "explain": "**Chloroplasts** contain **chlorophyll**, a green pigment that captures **light energy** and converts it into chemical energy in food during **photosynthesis**. A **vacuole** is a fluid-filled sac containing **cell sap**. When a plant cell's large central vacuole is full of water, the cell becomes **turgid**, which helps support the plant.",
+    "example": "Light energy → chlorophyll → chemical energy in food (photosynthesis)\nVacuole full of water → cell becomes turgid → plant is supported",
+    "check": {
+     "question": "What does chlorophyll in chloroplasts do?",
+     "options": [
+      "Captures light energy for photosynthesis",
+      "Stores water in the cell",
+      "Makes proteins",
+      "Controls the cell"
+     ],
+     "answer": 0,
+     "why": "Chlorophyll captures light energy and converts it into chemical energy in food during photosynthesis."
+    },
+    "again": "Think of chloroplasts as **solar panels** on a plant cell.\nThe **green** chlorophyll catches **sunlight**.\nThe sunlight's energy is turned into **food energy**.",
+    "check2": {
+     "question": "Why does a large central vacuole full of water help support a plant?",
+     "options": [
+      "It makes the cell turgid, so the plant stays firm",
+      "It makes the cell wall permeable",
+      "It produces chlorophyll",
+      "It makes the cell lose water"
+     ],
+     "answer": 0,
+     "why": "A full vacuole makes the cell turgid, which provides support to the plant."
+    },
+    "again2": "Think of a **water balloon** filled tight: it is firm.\nA plant cell full of water in its vacuole is firm too, and so the plant stands up.\n**Full vacuole = firm cell = supported plant**."
+   },
+   {
+    "heading": "Reading and drawing cell diagrams",
+    "examples": [
+     "Label",
+     "Title",
+     "Magnification"
+    ],
+    "explain": "Under a **light microscope** or **electron microscope**, you can identify organelles in a photomicrograph or an electron micrograph. A good **biological diagram** shows only a few representative cells, uses a sharp HB pencil, has sharp lines, is in proportion, has **labels**, a **title** and the **magnification** (e.g. x400).",
+    "example": "Title: Liver cell (x400)\nDraw only 2 to 3 cells, not the whole slide\nLabel each part with a line that points to it",
+    "check": {
+     "question": "Which should you include when drawing a high-power biological diagram?",
+     "options": [
+      "Shading the whole slide",
+      "A title and the magnification",
+      "Many cells drawn in full",
+      "Coloured pencils and shading"
+     ],
+     "answer": 1,
+     "why": "A good biological diagram has a title, the magnification and labels, and shows only a few representative cells."
+    },
+    "again": "Think of a biological diagram like a **science report photo**.\nIt needs a **name** (title).\nIt needs a **size** (magnification, e.g. x400).\nIt needs **labels** pointing to each part.",
+    "check2": {
+     "question": "What should the lines of a biological diagram look like?",
+     "options": [
+      "Thick and sketchy",
+      "Sharp and clear, drawn with a sharp HB pencil",
+      "Coloured in with crayon",
+      "Made of dots only"
+     ],
+     "answer": 1,
+     "why": "Biological diagrams should use sharp lines drawn with a sharp HB pencil."
+    },
+    "again2": "Remember: **Diagram checklist = T-M-L**: **Title**, **Magnification**, **Labels**.\nAdd **sharp HB pencil** lines, and draw only a **few cells**.\nKeep everything in the right proportion."
+   }
+  ],
+  "summary": [
+   "Animal and plant cells share a nucleus, cytoplasm, cell membrane, ribosomes and mitochondria, while only plant cells have a cell wall, chloroplasts and usually a large central vacuole.",
+   "The nucleus contains DNA which controls the activities of the cell, and the cytoplasm is a jelly-like fluid that holds organelles and is the site of many chemical reactions.",
+   "Rough ER has ribosomes attached and makes proteins, smooth ER has no ribosomes and makes lipids, and mitochondria are the main site of respiration.",
+   "Chloroplasts contain chlorophyll that captures light energy for photosynthesis, and a full central vacuole makes a plant cell turgid to support the plant.",
+   "Prokaryotic cells such as bacteria have no true nucleus and DNA lying free in the cytoplasm, while eukaryotic cells have a true nucleus and membrane-bound organelles."
+  ],
+  "v": 6,
+  "lang": "en",
+  "at": 1798520240838,
+  "from": "library",
+  "checked": false,
+  "pending": true
  }
 }

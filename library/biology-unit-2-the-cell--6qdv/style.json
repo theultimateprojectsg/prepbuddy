@@ -1,0 +1,41 @@
+{
+ "layouts": [
+  {
+   "name": "Term and meaning table",
+   "use": "for key terms and vocabulary introduced in a section, shown with a short meaning beside each term",
+   "example": "| Term | Meaning |\n|---|---|\n| Energy reserve | A substance stored in an organism and broken down when energy is needed |\n| Insulator | A material that reduces the loss of heat from the body |"
+  },
+  {
+   "name": "Function table (what a part does)",
+   "use": "for comparing a group of constituents, structures or parts with what each one does, in a fixed two-column layout",
+   "example": "| Component | Function |\n|---|---|\n| Starch | Stored energy in plant tissues |\n| Cellulose | Main material of plant cell walls |"
+  },
+  {
+   "name": "Comparison table (two groups side by side)",
+   "use": "for comparing two kinds of thing on the same features, with each feature in its own row",
+   "example": "| Feature | Type A | Type B |\n|---|---|---|\n| Size | Usually small | Usually large |\n| Covering | Thick outer layer | No outer layer |"
+  },
+  {
+   "name": "Tick table of which parts each type has",
+   "use": "to show which structures are present or absent in each kind of cell or object, with a tick or cross",
+   "example": "| Structure | Kind 1 | Kind 2 |\n|---|---|---|\n| Nucleus | ✓ | ✓ |\n| Pouch | ✓ | × |"
+  },
+  {
+   "name": "Measurement working set out in fixed steps",
+   "use": "for worked calculations of a real size from a picture, always in a three-column layout: Steps, Workings, with a final line giving the answer with a unit",
+   "example": "| Steps | Workings |\n|---|---|\n| 1 Measure the length of the picture | Length = 4.0 cm |\n| 2 Write the magnification formula | Magnification = size of image ÷ size of object |\n| 3 Substitute and rearrange | 200 = 4.0 cm ÷ size of object |\n| 4 Give the answer with a suitable unit | size of object = 0.02 cm = 200 µm |"
+  }
+ ],
+ "rules": [
+  "Present every set of facts as a table with a short header row (term/meaning, component/function, or feature across two kinds), never as a long paragraph of comparisons.",
+  "Put the item being described in the first column and the explanation in the next, so each row reads as one complete idea.",
+  "Keep each cell to a few words; a learner should be able to scan a row and find one fact without reading a sentence.",
+  "Work through calculations in numbered steps with the formula written first, the numbers substituted next, and the answer last with its unit; show every step rather than jumping to the result.",
+  "Use a plain, friendly tone that speaks to the learner as 'you' and explains the reason behind a rule in one clause.",
+  "Build questions around everyday items and scientific specimens drawn from real life (food labels, a student observing a prepared slide, a plant leaf), using familiar contexts rather than invented scenarios.",
+  "Use metric units with a space before the unit and convert between them by powers of ten; write very small sizes in a clear unit such as micrometres or nanometres.",
+  "Keep the 'Key learning' summary as a two-column table of what something is and what it does, and ask a question as a short 'what / how' prompt followed by a multiple-choice or fill-in answer."
+ ],
+ "pending": true,
+ "at": 1798521417540
+}
