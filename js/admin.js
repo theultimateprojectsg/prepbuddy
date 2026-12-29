@@ -1456,6 +1456,8 @@ async function renderSkills(book, note, openId) {
   // 29 Dec 2026: the book's own learning goals (Key learning boxes): each must be answered by a key idea
   const gBy = (ks, g) => ks.filter((k) => (k.goal || []).includes(g.q));
   const gOpen = (u) => { const e = all[u.id] || {}, ks = e.skills || []; return (e.goals || []).filter((g) => !g.skip && !gBy(ks, g).length).length; };
+  // 29 Dec 2026: chapters planned before a key idea could cover several parts, with red parts: Buddy re-links them by itself
+  const needLink = (u) => { const e = all[u.id] || {}, ks = e.skills || [], L = SL(u.id); return !!L && ks.length && ks.every((k) => k.sec) && !e.linkAt && L.some((x) => x.k === 'teach' && !ks.some((k) => covK(k, x.t))); };
   const needPlan = (u) => { const e = all[u.id] || {}, ks = e.skills || []; return !SL(u.id) || !ks.length || ks.some((k) => !k.sec) || !Array.isArray(e.goals); };
   const goalBox = (u, e, ks, g) => { const gi = e.goals.indexOf(g), by = gBy(ks, g), key = `${u.id}|${gi}`;
     return `<div class="pl-goal ${g.skip ? 'skip' : by.length ? '' : 'red'}"><small>The book’s key learning</small><b>${esc(g.q)}</b>
@@ -1621,6 +1623,12 @@ async function renderSkills(book, note, openId) {
     };
   };
   draw();
+  const lk = units.filter(needLink), LK = `prepbuddy.link.${book.id}`;
+  if (lk.length && !(Date.now() - Number(localStorage.getItem(LK) || 0) < 3600e3)) {
+    try { localStorage.setItem(LK, String(Date.now())); } catch (e) {}
+    adminApi({ action: 'plan_start', id: book.id, units: lk.map((u) => u.id) }).then(({ job }) => { saveJobs([...myJobs(), { job, id: book.id, title: `${book.title} · linking key ideas to their parts`, t: Date.now() }]);
+      note = `Buddy is checking which parts each key idea teaches in ${lk.length} chapter${lk.length === 1 ? '' : 's'}. Red parts that a key idea already teaches turn green by themselves in a few minutes: nothing to tap.`; draw(); }).catch(() => {});
+  }
 }
 // 18 Dec 2026 (Philip): the book's own style (how its examples are set out), read by Buddy once and checked here.
 // Every new question for the book copies this shape with new wording, names and numbers.
