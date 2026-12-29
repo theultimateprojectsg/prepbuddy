@@ -623,5 +623,65 @@
   "isbn": [
    "BIO2"
   ]
+ },
+ {
+  "id": "biology-unit-2-the-cell--aku7",
+  "code": "BIO-DCGX",
+  "title": "Biology Unit 2: The cell as the basic unit of life",
+  "subject": "Biology",
+  "level": "S3",
+  "country": "hk",
+  "kind": "science",
+  "publisher": "",
+  "licence": "My own material",
+  "credit": "Biology Unit 2: The cell as the basic unit of life. Licensed from the publisher.",
+  "lang": "en",
+  "pageCount": 44,
+  "addedAt": "2026-12-29",
+  "questionCount": 0,
+  "units": [
+   {
+    "id": "u0",
+    "title": "2.1 Chemicals of life",
+    "chapter": null,
+    "startPage": 2,
+    "endPage": 7
+   },
+   {
+    "id": "u1",
+    "title": "2.2 Discovery and early studies of cells",
+    "chapter": null,
+    "startPage": 8,
+    "endPage": 11
+   },
+   {
+    "id": "u2",
+    "title": "2.3 Microscopes: tools for studying cells",
+    "chapter": null,
+    "startPage": 12,
+    "endPage": 19
+   },
+   {
+    "id": "u3",
+    "title": "2.4 Structure of cells",
+    "chapter": null,
+    "startPage": 20,
+    "endPage": 35
+   },
+   {
+    "id": "u4",
+    "title": "2.5 Levels of body organization",
+    "chapter": null,
+    "startPage": 36,
+    "endPage": 37
+   },
+   {
+    "id": "u5",
+    "title": "Exercise",
+    "chapter": null,
+    "startPage": 38,
+    "endPage": 44
+   }
+  ]
  }
 ]
