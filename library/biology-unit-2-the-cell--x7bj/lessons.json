@@ -1,0 +1,224 @@
+{
+ "u0": {
+  "intro": "Your body, a plant and a bacterium are all built from the same kinds of chemicals. In this lesson you will learn what these chemicals are, what jobs they do, and why knowing them helps you understand food labels and how living things work.",
+  "steps": [
+   {
+    "heading": "Two main inorganic constituents",
+    "examples": [
+     "water",
+     "inorganic ions",
+     "nitrate"
+    ],
+    "explain": "Organisms are made of **chemical constituents**. The **inorganic** ones are the simple ones, and there are two main groups: **water** and **inorganic ions**. Water makes up about 60% of your weight. Inorganic ions are charged particles such as nitrate, magnesium and calcium. All other chemical constituents are **organic**, which means they are complex molecules containing carbon.",
+    "example": "Human body:\nWater = about 60% of body weight (inorganic)\nInorganic ions = a small part (inorganic)\nCarbohydrates, lipids, proteins, nucleic acids = organic",
+    "check": {
+     "question": "Which of these is an inorganic chemical constituent of organisms?",
+     "options": [
+      "Glucose",
+      "Protein",
+      "Water",
+      "DNA"
+     ],
+     "answer": 2,
+     "why": "Water is one of the two main inorganic constituents; glucose, protein and DNA are organic."
+    },
+    "again": "Think of inorganic as the **simple** group and organic as the **complex carbon** group.\n**Simple:** water and inorganic ions.\n**Complex, with carbon:** carbohydrates, lipids, proteins, nucleic acids.\nWhich group does water belong to?",
+    "check2": {
+     "question": "Which group does inorganic ion belong to?",
+     "options": [
+      "Organic constituents",
+      "Inorganic constituents",
+      "Carbohydrates",
+      "Nucleic acids"
+     ],
+     "answer": 1,
+     "why": "Inorganic ions are one of the two main inorganic constituents."
+    },
+    "again2": "Sort the words by family, like sorting cards: **Water** and **inorganic ions** go in one pile, and **carbohydrates, lipids, proteins, nucleic acids** go in the other pile. The pile names tell you if the chemical is inorganic or organic."
+   },
+   {
+    "heading": "Functions of water",
+    "examples": [
+     "reactant",
+     "cooling agent",
+     "lubricant"
+    ],
+    "explain": "Water has several jobs. It is a **reactant** in some reactions, a **medium** (the liquid in which reactions happen), a **medium of transport** for moving substances, a **support** that keeps cells and seedlings firm, a **cooling agent** when it evaporates, and a **lubricant** that reduces friction.",
+    "example": "Photosynthesis in plants:\ncarbon dioxide + water → food + oxygen\n(water is a reactant)\nSweat evaporating from skin:\nwater leaves the body, taking heat with it\n(water is a cooling agent)",
+    "check": {
+     "question": "When sweat evaporates from your skin and your body cools down, what role is water playing?",
+     "options": [
+      "Reactant",
+      "Cooling agent",
+      "Lubricant",
+      "Medium of transport"
+     ],
+     "answer": 1,
+     "why": "Water removes heat when it evaporates, so it acts as a cooling agent."
+    },
+    "again": "Think of water as a **taxi, a cooler and a slippery oil**.\n**Cooling agent:** the water turns into vapour and carries heat away, like a breeze on wet skin.\nSo when you sweat and it dries, you feel cooler.",
+    "check2": {
+     "question": "Pleural fluid around the lungs is mostly water and it reduces friction when you breathe. What role does water play here?",
+     "options": [
+      "Reactant",
+      "Medium for reactions",
+      "Lubricant",
+      "Provides support"
+     ],
+     "answer": 2,
+     "why": "Water is the major component of lubricating fluids, which reduce friction during movement."
+    },
+    "again2": "Remember the **\"slippery\" job**: when water is the main part of a fluid that makes things slide smoothly, like the fluid around your lungs, it is a **lubricant**. Think of water on a slide making you go faster and smoother."
+   },
+   {
+    "heading": "Functions of inorganic ions",
+    "examples": [
+     "nitrate",
+     "magnesium",
+     "iron"
+    ],
+    "explain": "Each inorganic ion has its own job. **Nitrate** is a source of nitrogen for making proteins. **Magnesium** is a component of chlorophyll in plants. **Iron** is a component of haemoglobin, which carries oxygen in red blood cells. **Calcium** is a component of bones and teeth, and **phosphate** is a component of bones, teeth, phospholipids and nucleic acids.",
+    "example": "Iron → haemoglobin → carries oxygen in red blood cells\nMagnesium → chlorophyll → used by plants to trap light\nCalcium → bones and teeth → makes them strong",
+    "check": {
+     "question": "Which ion is a component of chlorophyll in plants?",
+     "options": [
+      "Iron",
+      "Calcium",
+      "Magnesium",
+      "Nitrate"
+     ],
+     "answer": 2,
+     "why": "Magnesium is a component of chlorophyll, which plants use in photosynthesis."
+    },
+    "again": "Use a **pairing game**: match each ion to its partner.\n**Iron** goes with **haemoglobin** (oxygen in blood).\n**Magnesium** goes with **chlorophyll** (plant green colour).\nWhich partner does calcium go with?",
+    "check2": {
+     "question": "Which ion is a component of bones and teeth, and of nucleic acids such as DNA?",
+     "options": [
+      "Nitrate",
+      "Calcium",
+      "Phosphate",
+      "Iron"
+     ],
+     "answer": 2,
+     "why": "Phosphate is a component of bones, teeth, phospholipids and nucleic acids; calcium is only in bones and teeth."
+    },
+    "again2": "Think of **phosphate as the everywhere ion**: it builds bones, teeth, membranes (phospholipids) and DNA. Calcium is the bone and teeth ion only, and it also helps blood clotting and muscle contraction."
+   },
+   {
+    "heading": "Organic constituents and elements",
+    "examples": [
+     "carbon",
+     "nitrogen",
+     "sulphur"
+    ],
+    "explain": "The four main **organic** constituents are **carbohydrates**, **lipids**, **proteins** and **nucleic acids**. All of them contain carbon. Carbohydrates and lipids contain carbon, hydrogen and oxygen. Proteins also contain nitrogen and sometimes sulphur. Nucleic acids contain carbon, hydrogen, oxygen, nitrogen and phosphorus.",
+    "example": "Carbohydrates: C, H, O\nLipids: C, H, O (more hydrogen than oxygen)\nProteins: C, H, O, N (some also S)\nNucleic acids: C, H, O, N, P",
+    "check": {
+     "question": "Which elements do proteins contain in addition to carbon, hydrogen and oxygen?",
+     "options": [
+      "Nitrogen only",
+      "Phosphorus only",
+      "Nitrogen and sometimes sulphur",
+      "Iron and calcium"
+     ],
+     "answer": 2,
+     "why": "Proteins contain nitrogen, and some also contain sulphur."
+    },
+    "again": "Think of each group as a **recipe**.\nAll four groups use **carbon** as the base.\nCarbohydrates and lipids add **hydrogen and oxygen**.\nProteins add **nitrogen**, and nucleic acids add **nitrogen and phosphorus**.",
+    "check2": {
+     "question": "Which group contains phosphorus as one of its elements?",
+     "options": [
+      "Carbohydrates",
+      "Lipids",
+      "Proteins",
+      "Nucleic acids"
+     ],
+     "answer": 3,
+     "why": "Nucleic acids contain carbon, hydrogen, oxygen, nitrogen and phosphorus."
+    },
+    "again2": "Use a memory line: **Carbs and fats are just C, H, O**. **Proteins add N**. **Nucleic acids add N and P** (the P for their phosphate backbone)."
+   },
+   {
+    "heading": "Carbohydrate and lipid jobs",
+    "examples": [
+     "glucose",
+     "starch",
+     "triglycerides"
+    ],
+    "explain": "**Glucose** is the main energy source for cells, broken down in respiration. **Starch** is the energy reserve in plants and **glycogen** is the energy reserve in animals. **Cellulose** is a major part of plant cell walls. **Triglycerides** (fats and oils) store energy, and fat in adipose tissue under the skin acts as an **insulator** to reduce heat loss, while fat around internal organs acts as a **shock absorber**. **Phospholipids** are a major component of cell membranes.",
+    "example": "Potato stores energy as starch grains\nLiver stores energy as glycogen granules\nFat under the skin → insulator (keeps heat in)\nFat around organs → shock absorber (protects them)",
+    "check": {
+     "question": "Which carbohydrate is the energy reserve stored in plants?",
+     "options": [
+      "Glycogen",
+      "Cellulose",
+      "Starch",
+      "Glucose"
+     ],
+     "answer": 2,
+     "why": "Starch is the energy reserve in plants; glycogen is the reserve in animals."
+    },
+    "again": "Think of plants and animals as two **different storage rooms** for energy.\n**Plants** store energy as **starch**.\n**Animals** store energy as **glycogen**.\nWhich storage does the potato use?",
+    "check2": {
+     "question": "Fat stored under the skin mainly helps an animal by:",
+     "options": [
+      "Making cell walls stronger",
+      "Acting as an insulator to reduce heat loss",
+      "Carrying oxygen in blood",
+      "Forming DNA"
+     ],
+     "answer": 1,
+     "why": "Adipose tissue under the skin acts as an insulator to reduce heat loss from the body."
+    },
+    "again2": "Picture a **thick winter jacket**: fat under the skin keeps body heat in, just like the jacket. Fat around the organs is more like a **cushion**, taking the knocks so the organs are protected."
+   },
+   {
+    "heading": "Protein and nucleic acid jobs",
+    "examples": [
+     "enzymes",
+     "antibodies",
+     "DNA"
+    ],
+    "explain": "Proteins have many jobs: **structural proteins** make up hair, muscles and skin; **enzymes** regulate chemical reactions; **hormones** such as growth hormone regulate body processes; **antibodies** help protect the body against **pathogens**; and **haemoglobin** carries oxygen in red blood cells. **DNA** is the genetic material that carries **genetic information** and controls the activities of cells. **RNA** is involved in the synthesis of proteins.",
+    "example": "Enzyme → speeds up/regulates a reaction\nAntibody → protects against pathogens\nDNA → carries genetic information\nRNA → helps make proteins",
+    "check": {
+     "question": "Which molecule carries the genetic information that controls the activities of cells?",
+     "options": [
+      "Haemoglobin",
+      "DNA",
+      "Antibody",
+      "Enzyme"
+     ],
+     "answer": 1,
+     "why": "DNA is the genetic material that carries genetic information."
+    },
+    "again": "Think of DNA as the **instruction manual** of the cell.\nThe manual holds the **genetic information**.\nEnzymes, antibodies and haemoglobin are the **workers** that do the jobs.\nWhich one is the manual?",
+    "check2": {
+     "question": "Which protein helps protect the body against pathogens?",
+     "options": [
+      "Antibody",
+      "Haemoglobin",
+      "Growth hormone",
+      "Keratin-like structural protein"
+     ],
+     "answer": 0,
+     "why": "Antibodies are proteins that help protect the body against pathogens; haemoglobin carries oxygen and growth hormone regulates growth."
+    },
+    "again2": "Picture a **security guard**: antibodies are the body's guards that protect against pathogens. Haemoglobin is the **delivery van** carrying oxygen, and enzymes are the **chefs** speeding up reactions."
+   }
+  ],
+  "summary": [
+   "Water and inorganic ions are the two main inorganic constituents of organisms; all other main constituents are organic and contain carbon.",
+   "Water acts as a reactant, a medium for reactions, a medium of transport, a support, a cooling agent (when it evaporates) and a lubricant.",
+   "Nitrate, magnesium, iron, calcium and phosphate each have specific roles, such as magnesium in chlorophyll and iron in haemoglobin.",
+   "Starch and glycogen are energy reserves in plants and animals, cellulose builds plant cell walls, and phospholipids make up cell membranes.",
+   "Proteins have structural, enzyme, hormone, antibody and haemoglobin roles, while DNA carries genetic information and RNA helps make proteins."
+  ],
+  "v": 6,
+  "lang": "en",
+  "at": 1798519367958,
+  "from": "library",
+  "checked": false,
+  "pending": true
+ }
+}
