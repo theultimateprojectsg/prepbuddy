@@ -1248,7 +1248,7 @@ async function renderSkills(book, note, openId) {
   const secs = JSON.parse(JSON.stringify(secSaved));
   const SL = (uid) => (secs[uid] && Array.isArray(secs[uid].list) ? secs[uid].list : null);
   const pg = (x) => `p. ${Math.floor(x.s / 2500) + 1}–${Math.max(Math.floor(x.s / 2500) + 1, Math.ceil(x.e / 2500))}`;
-  let editing = null, sorting = false, partEdit = null; // editing: `${uid}|${skill id}` or `${uid}|new`
+  let editing = null, sorting = false, partEdit = null, glink = null; // editing: `${uid}|${skill id}` or `${uid}|new`
   const st = (u) => { const e = all[u.id]; return !e || !(e.skills || []).length ? 'none' : e.pending ? 'review' : dirty.has(u.id) ? 'changed' : 'ok'; };
   const count = (k) => units.filter((u) => st(u) === k).length;
   const diff = (q) => { const l = Number(q.level) || 2; return l <= 2 ? 0 : l === 3 ? 1 : 2; };
@@ -1275,11 +1275,24 @@ async function renderSkills(book, note, openId) {
       <div class="hint" style="margin:8px 0 4px">Kind of thinking</div>
       <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px">${[1, 2, 3, 4].map((l) => `<button class="btn ${Number(k.level) === l ? '' : 'ghost'} small" data-sklv="${l}" style="padding:10px 0">${SK_LV[l]}</button>`).join('')}</div>
       <div style="display:flex;gap:8px;margin-top:10px"><button class="btn" id="sksave" style="flex:1">Done</button><button class="btn ghost" id="skcancel">Cancel</button></div></div>`;
+  // 29 Dec 2026: the book's own learning goals (Key learning boxes): each must be answered by a key idea
+  const gBy = (ks, g) => ks.filter((k) => (k.goal || []).includes(g.q));
+  const gOpen = (u) => { const e = all[u.id] || {}, ks = e.skills || []; return (e.goals || []).filter((g) => !g.skip && !gBy(ks, g).length).length; };
+  const needPlan = (u) => { const e = all[u.id] || {}, ks = e.skills || []; return !SL(u.id) || !ks.length || ks.some((k) => !k.sec) || !Array.isArray(e.goals); };
+  const goalBox = (u, e, ks, g) => { const gi = e.goals.indexOf(g), by = gBy(ks, g), key = `${u.id}|${gi}`;
+    return `<div class="pl-goal ${g.skip ? 'skip' : by.length ? '' : 'red'}"><small>The book’s key learning</small><b>${esc(g.q)}</b>
+      ${g.a ? `<details><summary>The book’s answer</summary><div class="hint" style="margin:4px 0 0">${esc(g.a)}</div></details>` : ''}
+      ${g.skip ? `<div class="hint" style="margin:4px 0 0">Marked as not needed. <button class="btn ghost small" data-gundo="${key}">Undo</button></div>`
+      : by.length ? `<div style="margin-top:4px">✓ Covered by: ${by.map((k) => `<b>${esc(k.name)}</b>`).join(', ')}</div>`
+      : `<div style="margin-top:4px;color:#B3261E"><b>No key idea covers this yet.</b></div>${g.name ? `<div style="margin-top:2px"><b>Buddy suggests:</b> ${esc(g.name)}<div class="hint" style="margin:2px 0">${esc(g.detail || '')}</div></div>` : ''}`}
+      ${glink === key ? `<div class="hint" style="margin:6px 0 2px">Tap the key ideas that answer it:</div><div class="pl-row">${ks.map((k) => `<button class="btn ${(k.goal || []).includes(g.q) ? '' : 'ghost'} small" data-gtog="${key}|${esc(k.id)}">${esc(k.name)}</button>`).join('')}<button class="btn small" data-gdone="1" style="background:#1E7A50">Done</button></div>`
+      : g.skip ? '' : `<div class="pl-row">${!by.length && g.name ? `<button class="btn small" data-gadd="${key}" style="background:#1E7A50">＋ Add it</button>` : ''}<button class="btn ghost small" data-glink="${key}">${by.length ? 'Change' : 'It’s covered by…'}</button>${by.length ? '' : `<button class="btn ghost small" data-gno="${key}">Not needed</button>`}</div>`}</div>`; };
   const planBody = (u, e, ks) => {
     const L = SL(u.id), titles = new Set(L.map((x) => x.t)), sg = e.secSuggest || [];
-    const part = (x, i) => { const mine = ks.filter((k) => k.sec === x.t), sug = sg.filter((g) => g.sec === x.t), teach = x.k === 'teach', gap = teach && !mine.length;
+    const part = (x, i) => { const mine = ks.filter((k) => k.sec === x.t), gSug = (e.goals || []).some((g) => g.sec === x.t && !g.skip && g.name && !gBy(ks, g).length), sug = sg.filter((g) => g.sec === x.t && (g.not_tested || !gSug)), teach = x.k === 'teach', gap = teach && !mine.length;
       return `<div class="pl-sec ${teach ? (gap ? 'gap' : '') : 'nt'}">
         <div class="pl-h"><b>${esc(x.t)}</b><small>${pg(x)}${teach ? '' : x.k === 'exercise' ? ' · exercises' : ' · not taught'}</small></div>
+        ${(e.goals || []).filter((g) => g.sec === x.t).map((g) => goalBox(u, e, ks, g)).join('')}
         ${mine.map((k) => skillCard(u, k)).join('')}
         ${editing === `${u.id}|new|${i}` ? editCard(u, { id: 'new', name: '', detail: '', level: 2 }) : ''}
         ${sug.map((g) => `<div class="pl-sug">${g.not_tested ? `<b>Buddy thinks this part wouldn’t be tested:</b> ${esc(g.not_tested)}` : `<b>${gap ? 'No key idea covers this part. ' : ''}Buddy suggests:</b> ${esc(g.name)}<div class="hint" style="margin:2px 0">${esc(g.detail)}</div>`}
@@ -1287,14 +1300,15 @@ async function renderSkills(book, note, openId) {
         ${gap && !sug.length ? '<div class="pl-sug red"><b>No key idea covers this part.</b> Add one, or mark it as not taught if it won’t be tested.</div>' : ''}
         <div class="pl-row">${teach ? `<button class="btn ghost small" data-padd="${esc(u.id)}|${i}">＋ Key idea here</button>` : ''}${partEdit === `${u.id}|${i}` ? `<button class="btn ghost small" data-pren="${esc(u.id)}|${i}">Rename</button>${i + 1 < L.length ? `<button class="btn ghost small" data-pjoin="${esc(u.id)}|${i}">Join with next</button>` : ''}<button class="btn ghost small" data-psplit="${esc(u.id)}|${i}">Split</button><button class="btn ghost small" data-pkind="${esc(u.id)}|${i}">${teach ? 'Not taught' : 'Taught'}</button>` : `<button class="btn ghost small" data-pedit="${esc(u.id)}|${i}">Change this part</button>`}</div>
       </div>`; };
-    const loose = ks.filter((k) => !titles.has(k.sec));
+    const loose = ks.filter((k) => !titles.has(k.sec)), G = (e.goals || []).filter((g) => !g.skip), gLeft = gOpen(u), gLoose = (e.goals || []).filter((g) => !titles.has(g.sec));
     const gaps = L.filter((x) => x.k === 'teach' && !ks.some((k) => k.sec === x.t)).length;
-    return `<p class="hint" style="margin:6px 0">${L.filter((x) => x.k === 'teach').length - gaps} of ${L.filter((x) => x.k === 'teach').length} teaching parts have a key idea${gaps ? ` · <b style="color:#B3261E">${gaps} with none</b>` : ''}. Check the parts against the chapter’s headings in the book.</p>
+    return `<p class="hint" style="margin:6px 0">${L.filter((x) => x.k === 'teach').length - gaps} of ${L.filter((x) => x.k === 'teach').length} teaching parts have a key idea${gaps ? ` · <b style="color:#B3261E">${gaps} with none</b>` : ''}. Check the parts against the chapter’s headings in the book.${Array.isArray(e.goals) ? `<br>${e.goals.length ? `${G.length - gLeft} of ${G.length} of the book’s key learning points covered${gLeft ? ` · <b style="color:#B3261E">${gLeft} not covered</b>` : ''}.` : 'This chapter has no key learning boxes.'}` : ''}</p>
+      ${gLoose.map((g) => goalBox(u, e, ks, g)).join('')}
       ${L.map(part).join('')}
       ${loose.length ? `<div class="pl-sec"><div class="pl-h"><b>Not placed in a part yet</b></div>${loose.map((k) => skillCard(u, k)).join('')}<button class="btn small" data-plan="${esc(u.id)}">Place them</button></div>` : ''}`;
   };
   const draw = (msg) => {
-    const first = openId || (units.find((u) => st(u) === 'review') || units.find((u) => ((all[u.id] || {}).secSuggest || []).length || ((all[u.id] || {}).suggest || []).length) || {}).id;
+    const first = openId || (units.find((u) => st(u) === 'review') || units.find((u) => gOpen(u) || ((all[u.id] || {}).secSuggest || []).length || ((all[u.id] || {}).suggest || []).length) || {}).id;
     const bad = sorting ? 0 : units.filter((u) => st(u) === 'ok' && unsorted(u)).reduce((a, u) => a + unsorted(u), 0);
     app.innerHTML = `<header class="adm-hd"><button class="adm-back" id="back" aria-label="Back">‹</button><h1>Chapter plan</h1></header>
     ${note ? `<div class="ok">${esc(note)}</div>` : ''}${msg ? `<div class="err">${esc(msg)}</div>` : ''}
@@ -1305,11 +1319,11 @@ async function renderSkills(book, note, openId) {
 
         ${count('review') > 1 ? `<button class="btn" id="skokall" style="background:#1E7A50">Approve all ${count('review')} chapters</button>` : ''}
         ${bad ? `<button class="btn ghost" id="sktag">Sort ${bad} question${bad === 1 ? '' : 's'} into skills</button>` : ''}
-        ${units.some((u) => !SL(u.id) || !((all[u.id] || {}).skills || []).length || ((all[u.id] || {}).skills || []).some((k) => !k.sec)) ? `<button class="btn" id="planall">Make chapter plans for ${units.filter((u) => !SL(u.id) || !((all[u.id] || {}).skills || []).length || ((all[u.id] || {}).skills || []).some((k) => !k.sec)).length} chapter${units.filter((u) => !SL(u.id) || !((all[u.id] || {}).skills || []).length || ((all[u.id] || {}).skills || []).some((k) => !k.sec)).length === 1 ? '' : 's'}</button>` : ''}
+        ${units.some(needPlan) ? `<button class="btn" id="planall">Make chapter plans for ${units.filter(needPlan).length} chapter${units.filter(needPlan).length === 1 ? '' : 's'}</button>` : ''}
       </div></div>
     ${units.map((u, i) => { const s2 = st(u), e = all[u.id] || {}, ks = e.skills || [], left = unsorted(u);
       return `<div class="card" style="padding-top:10px"><details ${u.id === first ? 'open' : ''}>
-        <summary style="display:flex;gap:8px;align-items:center;cursor:pointer;padding:4px 0"><b style="flex:1">${i + 1}. ${esc(u.title)}</b>${SL(u.id) && s2 !== 'none' && SL(u.id).some((x) => x.k === 'teach' && !ks.some((k) => k.sec === x.t)) ? `<span class="tag" style="background:#FDECEC;color:#B3261E">${SL(u.id).filter((x) => x.k === 'teach' && !ks.some((k) => k.sec === x.t)).length} part${SL(u.id).filter((x) => x.k === 'teach' && !ks.some((k) => k.sec === x.t)).length === 1 ? '' : 's'} uncovered</span>` : ''}${(e.suggest || []).length ? `<span class="tag warn">${e.suggest.length} may be missing</span>` : ''}${chip[s2]}</summary>
+        <summary style="display:flex;gap:8px;align-items:center;cursor:pointer;padding:4px 0"><b style="flex:1">${i + 1}. ${esc(u.title)}</b>${gOpen(u) ? `<span class="tag" style="background:#FDECEC;color:#B3261E">${gOpen(u)} key learning uncovered</span>` : ''}${SL(u.id) && s2 !== 'none' && SL(u.id).some((x) => x.k === 'teach' && !ks.some((k) => k.sec === x.t)) ? `<span class="tag" style="background:#FDECEC;color:#B3261E">${SL(u.id).filter((x) => x.k === 'teach' && !ks.some((k) => k.sec === x.t)).length} part${SL(u.id).filter((x) => x.k === 'teach' && !ks.some((k) => k.sec === x.t)).length === 1 ? '' : 's'} uncovered</span>` : ''}${(e.suggest || []).length ? `<span class="tag warn">${e.suggest.length} may be missing</span>` : ''}${chip[s2]}</summary>
         ${SL(u.id) && s2 !== 'none' ? planBody(u, e, ks) : s2 === 'none' ? '<p class="hint">No key ideas yet.</p>' : ks.map((k) => skillCard(u, k)).join('')}
         ${!SL(u.id) && s2 !== 'none' ? `<div class="ok" style="background:#FFF6E6;color:#7A4B00;margin:8px 0">This chapter has no map yet, so its key ideas aren’t placed in its parts. <button class="btn small" data-plan="${esc(u.id)}" style="margin-top:6px">Make the chapter plan</button></div>` : ''}
         ${editing === `${u.id}|new` ? editCard(u, { id: 'new', name: '', detail: '', level: 2 }) : ''}
@@ -1328,12 +1342,21 @@ async function renderSkills(book, note, openId) {
     const find = (key) => { const [uid, id] = key.split('|'); return { uid, k: ((all[uid] || {}).skills || []).find((x) => x.id === id) }; };
     const touch = (uid) => { if (!(all[uid] || {}).pending) dirty.add(uid); openId = uid; };
     const ui = (key) => { const [uid, i] = key.split('|'); return { uid, i: Number(i), L: SL(uid) }; };
-    const reSec = (uid, from, to) => { for (const k of (all[uid] || {}).skills || []) if (k.sec === from) k.sec = to; for (const g of (all[uid] || {}).secSuggest || []) if (g.sec === from) g.sec = to; };
+    const reSec = (uid, from, to) => { for (const k of (all[uid] || {}).skills || []) if (k.sec === from) k.sec = to; for (const g of (all[uid] || {}).secSuggest || []) if (g.sec === from) g.sec = to; for (const g of (all[uid] || {}).goals || []) if (g.sec === from) g.sec = to; };
     const planJob = async (uids, btn) => { if (btn) { btn.disabled = true; btn.textContent = 'Starting…'; }
       try { const { job } = await adminApi({ action: 'plan_start', id: book.id, units: uids }); saveJobs([...myJobs(), { job, id: book.id, title: `${book.title} · chapter plans`, t: Date.now() }]); renderJob(job); }
       catch (er) { if (btn) { btn.disabled = false; btn.textContent = 'Try again'; } $('msg').innerHTML = `<div class="err">${esc(er.message)}</div>`; } };
-    if ($('planall')) $('planall').onclick = (ev) => planJob(units.filter((u) => !SL(u.id) || !((all[u.id] || {}).skills || []).length || ((all[u.id] || {}).skills || []).some((k) => !k.sec)).map((u) => u.id), ev.target);
+    if ($('planall')) $('planall').onclick = (ev) => planJob(units.filter(needPlan).map((u) => u.id), ev.target);
     app.querySelectorAll('[data-plan]').forEach((b) => (b.onclick = () => planJob([b.dataset.plan], b)));
+    const gget = (key) => { const [uid, gi] = key.split('|'), e = all[uid]; return { uid, e, g: ((e || {}).goals || [])[Number(gi)] }; };
+    app.querySelectorAll('[data-glink]').forEach((b) => (b.onclick = () => { glink = b.dataset.glink; openId = glink.split('|')[0]; draw(); }));
+    app.querySelectorAll('[data-gdone]').forEach((b) => (b.onclick = () => { glink = null; draw(); }));
+    app.querySelectorAll('[data-gtog]').forEach((b) => (b.onclick = () => { const [uid, gi, kid] = b.dataset.gtog.split('|'), { e, g } = gget(`${uid}|${gi}`), k = (e.skills || []).find((x) => x.id === kid); if (!g || !k) return;
+      k.goal = (k.goal || []).includes(g.q) ? k.goal.filter((x) => x !== g.q) : [...(k.goal || []), g.q]; if (!k.goal.length) delete k.goal; touch(uid); draw(); }));
+    app.querySelectorAll('[data-gadd]').forEach((b) => (b.onclick = () => { const { uid, e, g } = gget(b.dataset.gadd); if (!g || !g.name) return;
+      e.skills = [...(e.skills || []), { id: `${Math.random().toString(36).slice(2, 6)}${(e.skills || []).length + 1}`, name: g.name, detail: g.detail || g.q, level: g.level || 2, ...(g.sec ? { sec: g.sec } : {}), goal: [g.q] }]; if (e.secSuggest && g.sec) e.secSuggest = e.secSuggest.filter((x) => x.sec !== g.sec || x.not_tested); touch(uid); draw(); }));
+    app.querySelectorAll('[data-gno]').forEach((b) => (b.onclick = () => { const { uid, g } = gget(b.dataset.gno); if (!g) return; g.skip = true; touch(uid); draw(); }));
+    app.querySelectorAll('[data-gundo]').forEach((b) => (b.onclick = () => { const { uid, g } = gget(b.dataset.gundo); if (!g) return; delete g.skip; touch(uid); draw(); }));
     app.querySelectorAll('[data-pedit]').forEach((b) => (b.onclick = () => { partEdit = b.dataset.pedit; openId = b.dataset.pedit.split('|')[0]; draw(); }));
     app.querySelectorAll('[data-padd]').forEach((b) => (b.onclick = () => { editing = `${b.dataset.padd.split('|')[0]}|new|${b.dataset.padd.split('|')[1]}`; openId = b.dataset.padd.split('|')[0]; draw(); }));
     app.querySelectorAll('[data-pren]').forEach((b) => (b.onclick = () => { const { uid, i, L } = ui(b.dataset.pren); const t = prompt('Name of this part', L[i].t); if (!t || !t.trim() || t.trim() === L[i].t) return;
