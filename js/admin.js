@@ -330,11 +330,11 @@ async function renderBook(book, note) {
   const jobs = myJobs().filter((j) => j.id === b.id && Date.now() - j.t < 6 * 3600e3);
   const [cd, js, apx] = await Promise.all([coverData(b).catch(() => null), Promise.all(jobs.map((j) => adminApi({ action: 'job_status', job: j.job }).catch(() => null))), adminApi({ action: 'auto_status', id: b.id }).catch(() => null)]);
   ap = apx && apx.st ? apx : null; apLoaded = true;
+  if (cd) { cov = {}; for (const u of cd.units) cov[u.id] = cd.check(u); }
   // 29 Dec 2026: a book set up before Buddy decided parts itself: it does so now, once; then more practice (6 per key idea)
-  if (ap && ap.st.stage === 'done' && !ap.st.topup && (ap.st.fixedAt || !(ap.st.needs || []).some((n) => n.kind === 'gap' || n.kind === 'nottaught'))) adminApi({ action: 'auto_topup', id: b.id }).catch(() => null);
+  if (ap && ap.st.stage === 'done' && (!ap.st.topup || (ap.st.topup.done && cov && Object.values(cov).some((r) => r && !r.none && !r.done))) && (ap.st.fixedAt || !(ap.st.needs || []).some((n) => n.kind === 'gap' || n.kind === 'nottaught'))) adminApi({ action: 'auto_topup', id: b.id }).catch(() => null);
   if (ap && ap.st.stage === 'done' && !ap.st.fixedAt && (ap.st.needs || []).some((n) => n.kind === 'gap' || n.kind === 'nottaught'))
     adminApi({ action: 'auto_fix', id: b.id }).catch(() => null).then((r) => (ap.st.topup ? r : adminApi({ action: 'auto_topup', id: b.id }).catch(() => null))).then(async () => { const a2 = await adminApi({ action: 'auto_status', id: b.id }).catch(() => null); if (a2 && a2.st) { a2.st.fixedAt = a2.st.fixedAt || Date.now(); ap = a2; } const c2 = await coverData(b).catch(() => null); if (c2) { cov = {}; for (const u of c2.units) cov[u.id] = c2.check(u); } redraw(BSTAT[b.id] || st); });
-  if (cd) { cov = {}; for (const u of cd.units) cov[u.id] = cd.check(u); }
   working = js.filter((x) => x && !x.merged).map((x) => String(x.title || 'a run').replace(/^.*?·\s*/, ''));
   redraw(st);
 }
@@ -1508,7 +1508,8 @@ async function coverData(book) {
     const noIdea = teach.filter((x) => !ks.some((k) => covK(k, x.t)));
     const goals = Array.isArray(e.goals) ? e.goals.filter((g) => !g.skip) : null, openG = goals ? goals.filter((g) => !ks.some((k) => (k.goal || []).includes(g.q))) : null;
     const shortK = ks.map((k) => [k, qs.filter((q) => q.skill === k.id).length]).filter(([, n]) => n < NEED);
-    const shortP = T ? S.map((x, i) => [x, inPart[i]]).filter(([x, n]) => x.k === 'teach' && x.e - x.s > 400 && n < NEED) : [];
+    const kOk = (t) => ks.some((k) => covK(k, t) && qs.filter((q) => q.skill === k.id).length >= NEED); // 29 Dec 2026: covered through its key idea
+    const shortP = T ? S.map((x, i) => [x, inPart[i]]).filter(([x, n]) => x.k === 'teach' && x.e - x.s > 400 && n < NEED && !kOk(x.t)) : [];
     const c = [!!secs[u.id].checked, !!ks.length && !noIdea.length, !!goals && !openG.length, !!ks.length && !shortK.length && !shortP.length];
     return { S, teach, ks, noIdea, goals, openG, shortK, shortP, c, done: c.every(Boolean) };
   };

@@ -157,7 +157,8 @@ const approvedSkills = (all, uid) => { const e = all && all[uid]; return e && !e
 function fullSet(bank, uid) {
   const F = ((bank && bank._full) || {})[uid] || {}, L = Array.isArray(bank && bank[uid]) ? bank[uid] : [], c = {};
   for (const q of L) { const k = q && q.skill ? String(q.skill) : ''; if (k) c[k] = (c[k] || 0) + 1; }
-  return new Set(Object.keys(F).filter((k) => (k === '*' ? L.length : c[k] || 0) >= F[k]));
+  // 29 Dec 2026 (Philip: "I never get 100% coverage"): a key idea is never full below 3 questions (coverage needs 3)
+  return new Set(Object.keys(F).filter((k) => (k === '*' || F[k] >= 3) && (k === '*' ? L.length : c[k] || 0) >= F[k]));
 }
 function planSkills(skills, have, n, mix) {
   const share = SHARE[(mix && mix.level) || 'balanced'] || SHARE.balanced;
@@ -1131,7 +1132,9 @@ async function autoShort(book, per = 3) {
     let miss = ks.reduce((a, k) => a + Math.max(0, per - qs.filter((q) => String(q.skill) === String(k.id)).length), 0);
     if (L.length) { const T = S.norm(await ghFile(`library/${book.id}/${u.id}.txt`).catch(() => '')); if (T) { const c = L.map(() => 0);
       for (const q of qs) { const p = S.locate(T, q.source_quote || q.source); if (p < 0) continue; const i = L.findIndex((x) => p >= x.s && p < x.e); if (i >= 0) c[i]++; }
-      miss += L.reduce((a, x, i) => a + (x.k === 'teach' && x.e - x.s > 400 ? Math.max(0, 3 - c[i]) : 0), 0); } }
+      // a part whose key idea already has 3+ questions is covered (its questions may quote a sub-part)
+      const kOk = (t) => ks.some((k) => covered(k, t) && qs.filter((q) => String(q.skill) === String(k.id)).length >= 3);
+      miss += L.reduce((a, x, i) => a + (x.k === 'teach' && x.e - x.s > 400 && !kOk(x.t) ? Math.max(0, 3 - c[i]) : 0), 0); } }
     if (!ks.length && qs.length < 12) miss += 12 - qs.length;
     if (miss > 0) out[u.id] = Math.min(48, Math.max(6, miss + 2));
   }
@@ -1455,7 +1458,10 @@ module.exports = async (req, res) => {
     } else if (body.action === 'auto_topup') { // a book finished before 6 per key idea was the aim
       if (!safeId(body.id)) throw err(400, 'Bad book id.');
       const book = (await ghJson(CATALOG, [])).find((x) => x.id === body.id); if (!book) throw err(404, 'That book is not in the library.');
-      const st = await autoGet(book.id).catch(() => null); if (!st || st.stage !== 'done' || st.topup) out = { ok: true, idle: true }; else { await autoTopStep(book, st); out = { ok: true }; }
+      const st = await autoGet(book.id).catch(() => null);
+      // 29 Dec 2026: more practice that stopped while the chapter is still short of 3 per key idea starts again (at most every 6 h)
+      if (st && st.stage === 'done' && st.topup && st.topup.done && Date.now() - (st.rearmAt || 0) > 6 * 3600e3 && Object.keys(await autoShort(book)).length) { st.rearmAt = Date.now(); st.topup = null; }
+      if (!st || st.stage !== 'done' || st.topup) out = { ok: true, idle: true }; else { await autoTopStep(book, st); out = { ok: true }; }
     } else if (body.action === 'pages_save') { // 29 Dec 2026: pictures of a book's pages, uploaded as blobs first
       if (!safeId(body.id) || !Array.isArray(body.files) || !body.files.length) throw err(400, 'No pages.');
       const files = body.files.filter((f) => f && typeof f.sha === 'string' && new RegExp(`^library/${body.id}/pages/p\\d+\\.jpg$`).test(String(f.path))).slice(0, 400);
