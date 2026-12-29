@@ -1131,7 +1131,8 @@ function renderChapters(openSplit = -1) {
     <div>${d.units.map((u, i) => `<div class="chap">
       <div class="top"><span class="num">${i + 1}</span><input value="${esc(u.title)}" data-title="${i}" aria-label="Chapter ${i + 1} name"><span class="pp">pp. ${u.startPage}–${u.endPage}</span></div>
       <details><summary>Preview</summary><pre>${esc(u.text.slice(0, 700))}${u.text.length > 700 ? '…' : ''}</pre></details>
-      ${openSplit === i ? `<div class="split"><span>Start a new chapter at page</span><select id="at">${Array.from({ length: u.endPage - u.startPage }, (_, k) => u.startPage + 1 + k).map((p) => `<option value="${p}">${p} – ${esc((d.pageTexts[p - 1] || '').split('\n')[0].slice(0, 50))}</option>`).join('')}</select><button class="btn" id="dosplit">Split</button><button class="link" id="nosplit">Cancel</button></div>`
+      ${openSplit === i ? `<div class="split" style="display:block"><b style="display:block;margin:6px 0">Which page does the new part start on? Tap it.</b>${Array.from({ length: u.endPage - u.startPage }, (_, k) => u.startPage + 1 + k).map((p) => { const ls = (d.pageTexts[p - 1] || '').split('\n').map((x) => x.trim()).filter((x) => x.length > 3 && /[A-Za-z\u4e00-\u9fff]{3}/.test(x)).slice(0, 3);
+          return `<button class="btn ghost" data-at="${p}" style="display:block;width:100%;text-align:left;margin:6px 0;padding:10px 12px;font-weight:400"><b>Page ${p}</b><span style="display:block;font-size:13px;color:#5A6480;margin-top:2px">${esc(ls.join(' · ').slice(0, 140)) || '(no text)'}</span></button>`; }).join('')}<button class="link" id="nosplit">Cancel</button></div>`
         : `<div class="acts">${i < d.units.length - 1 ? `<button class="link" data-merge="${i}">Merge with next</button>` : ''}${u.endPage > u.startPage ? `<button class="link" data-split="${i}">Split</button>` : ''}<button class="link red" data-hide="${i}">Hide</button></div>`}
     </div>`).join('')}</div>
     ${d.hidden.length ? `<h3>Hidden (${d.hidden.length})</h3><div>${d.hidden.map((u, i) => `<div class="row"><div class="meta"><b>${esc(u.title)}</b><span>pp. ${u.startPage}–${u.endPage}</span></div><button class="link" data-show="${i}">Show</button></div>`).join('')}</div>` : ''}
@@ -1148,13 +1149,13 @@ function renderChapters(openSplit = -1) {
   }));
   app.querySelectorAll('[data-split]').forEach((b) => (b.onclick = () => renderChapters(+b.dataset.split)));
   const ns = $('nosplit'); if (ns) ns.onclick = () => renderChapters();
-  const ds = $('dosplit');
-  if (ds) ds.onclick = () => {
-    const i = openSplit, A = d.units[i], at = +$('at').value;
-    const B = { title: `${A.title} (part 2)`, startPage: at, endPage: A.endPage, text: pageText(at, A.endPage), figures: (A.figures || []).filter((f) => f.page >= at) };
+  app.querySelectorAll('[data-at]').forEach((b) => (b.onclick = () => {
+    const i = openSplit, A = d.units[i], at = +b.dataset.at;
+    const first = ((d.pageTexts[at - 1] || '').split('\n').map((x) => { x = x.trim(); return /[A-Za-z]{3}/.test(x) ? x.replace(/^[^A-Za-z0-9]+/, '') : x.replace(/^[^\p{L}\p{N}]+/u, ''); }).find((x) => x.length > 3 && /[A-Za-z\u4e00-\u9fff]{3}/.test(x)) || '').slice(0, 80);
+    const B = { title: first || `${A.title} (part 2)`, startPage: at, endPage: A.endPage, text: pageText(at, A.endPage), figures: (A.figures || []).filter((f) => f.page >= at) };
     A.endPage = at - 1; A.text = pageText(A.startPage, A.endPage); A.figures = (A.figures || []).filter((f) => f.page < at);
     d.units.splice(i + 1, 0, B); renderChapters();
-  };
+  }));
   app.querySelectorAll('[data-hide]').forEach((b) => (b.onclick = () => { d.hidden.push(...d.units.splice(+b.dataset.hide, 1)); renderChapters(); }));
   app.querySelectorAll('[data-show]').forEach((b) => (b.onclick = () => { d.units.push(...d.hidden.splice(+b.dataset.show, 1)); d.units.sort((x, y) => x.startPage - y.startPage); renderChapters(); }));
   $('next').onclick = () => { if (d.units.some((u) => !u.title.trim())) return alert('Every chapter needs a name.'); d.match ? renderMatchMake() : renderDetails(null); };
