@@ -439,6 +439,20 @@ async function renderTrash(note) {
     try { const r = await adminApi({ action: 'restore_removed', sha: x.dataset.trold }); delete LOCAL.gone[r.id]; renderTrash(`Restored it with ${r.files} files. It’s back in the library as it was.`); }
     catch (er) { alert(er.message); x.disabled = false; x.textContent = 'Restore'; } }));
 }
+// pictures of the pages for a book published before they were kept: choose its PDF again
+function addPagePictures(book, done) {
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'application/pdf';
+  inp.onchange = async () => { const f = inp.files && inp.files[0]; if (!f) return;
+    const box = document.createElement('div'); box.className = 'ok'; box.style.cssText = 'position:fixed;left:12px;right:12px;bottom:84px;z-index:50'; document.body.appendChild(box);
+    try { const pics = await pagePictures(f, book.pageCount, (n, N) => { box.textContent = `Making pictures of the pages: ${n} of ${N}…`; });
+      const files = []; let k = 0;
+      await Promise.all([0, 1, 2, 3].map(async () => { while (k < pics.length) { const p = pics[k++]; const { sha } = await adminApi({ action: 'blob', content: p.b64 }); files.push({ path: `library/${book.id}/pages/p${p.n}.jpg`, sha }); box.textContent = `Uploading the pages: ${files.length} of ${pics.length}…`; } }));
+      await adminApi({ action: 'pages_save', id: book.id, files, n: pics.length });
+      book.pagePics = pics.length; LOCAL.upd[book.id] = { t: Date.now(), c: { ...((LOCAL.upd[book.id] || {}).c || {}), pagePics: pics.length } };
+      box.textContent = `Saved ${pics.length} page pictures. They show in about 1–2 minutes.`; setTimeout(() => box.remove(), 5000); done && done(); }
+    catch (er) { box.remove(); alert(`Couldn’t save the pages: ${er.message}`); } };
+  inp.click();
+}
 // The book page's buttons (the same actions the old Library list had).
 function wireBookActs(cat, again) {
   const app2 = app;
@@ -1325,6 +1339,25 @@ async function readHeadings(file, book, show) {
     book.pageTexts[h.p - 1] = lines.join('\n'); }
   return heads;
 }
+// 29 Dec 2026 (Philip: "I need to see the PDF, those particular pages, not only what you extracted"): every page of a
+// book is kept as a picture (library/<id>/pages/p<N>.jpg), so the chapter plan can show a part's real pages
+async function pagePictures(file, pageCount, show) {
+  const pdfjs = await import('../vendor/pdf.min.mjs'); pdfjs.GlobalWorkerOptions.workerSrc = new URL('../vendor/pdf.worker.min.mjs', import.meta.url).href;
+  const pdf = await pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false }).promise;
+  const N = Math.min(pdf.numPages, pageCount || pdf.numPages, 400), out = [];
+  for (let n = 1; n <= N; n++) {
+    const pg = await pdf.getPage(n), v1 = pg.getViewport({ scale: 1 }), vp = pg.getViewport({ scale: Math.min(2, 1000 / v1.width) }), c = document.createElement('canvas');
+    c.width = Math.round(vp.width); c.height = Math.round(vp.height); const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+    await pg.render({ canvasContext: ctx, viewport: vp }).promise; pg.cleanup();
+    out.push({ n, b64: c.toDataURL('image/jpeg', 0.6).split(',')[1] }); c.width = c.height = 0;
+    if (show) show(n, N);
+  }
+  try { await pdf.destroy(); } catch (e) {}
+  return out;
+}
+// a part's pages in the PDF, as numbers (the same estimate as secPages)
+const secPageNums = (u, list, x) => { const len = (list[list.length - 1] || {}).e || 1; if (!(u && u.startPage && u.endPage >= u.startPage)) return null;
+  const n = u.endPage - u.startPage + 1, a = u.startPage + Math.min(n - 1, Math.floor((x.s / len) * n)), b = Math.max(a, u.startPage + Math.min(n - 1, Math.ceil((x.e / len) * n) - 1)); return [a, b]; };
 // 29 Dec 2026: a section's pages in the PDF (from the chapter's own start and end pages), not a guess from text length
 const secPages = (u, list, x) => { const len = (list[list.length - 1] || {}).e || 1;
   if (u && u.startPage && u.endPage >= u.startPage) { const n = u.endPage - u.startPage + 1, a = u.startPage + Math.min(n - 1, Math.floor((x.s / len) * n)), b = Math.max(a, u.startPage + Math.min(n - 1, Math.ceil((x.e / len) * n) - 1)); return a === b ? `p. ${a}` : `pp. ${a}–${b}`; }
@@ -1535,7 +1568,7 @@ async function renderSkills(book, note, openId) {
   const secs = JSON.parse(JSON.stringify(secSaved));
   const SL = (uid) => (secs[uid] && Array.isArray(secs[uid].list) ? secs[uid].list : null);
   const pg = (x, u) => secPages(u, SL(u.id) || [], x);
-  let editing = null, sorting = false, partEdit = null, glink = null, pcov = null; // editing: `${uid}|${skill id}` or `${uid}|new`
+  let editing = null, sorting = false, partEdit = null, glink = null, pcov = null, pread = null, preadOff = [0, 0]; const TXT = {}; // editing: `${uid}|${skill id}` or `${uid}|new`
   const st = (u) => { const e = all[u.id]; return !e || !(e.skills || []).length ? 'none' : e.pending ? 'review' : dirty.has(u.id) ? 'changed' : 'ok'; };
   const count = (k) => units.filter((u) => st(u) === k).length;
   const diff = (q) => { const l = Number(q.level) || 2; return l <= 2 ? 0 : l === 3 ? 1 : 2; };
@@ -1576,6 +1609,16 @@ async function renderSkills(book, note, openId) {
       : `<div style="margin-top:4px;color:#B3261E"><b>No key idea covers this yet.</b></div>${g.name ? `<div style="margin-top:2px"><b>Buddy suggests:</b> ${esc(g.name)}<div class="hint" style="margin:2px 0">${esc(g.detail || '')}</div></div>` : ''}`}
       ${glink === key ? `<div class="hint" style="margin:6px 0 2px">Tap the key ideas that answer it:</div><div class="pl-row">${ks.map((k) => `<button class="btn ${(k.goal || []).includes(g.q) ? '' : 'ghost'} small" data-gtog="${key}|${esc(k.id)}">${esc(k.name)}</button>`).join('')}<button class="btn small" data-gdone="1" style="background:#1E7A50">Done</button></div>`
       : g.skip ? '' : `<div class="pl-row">${!by.length && g.name ? `<button class="btn small" data-gadd="${key}" style="background:#1E7A50">＋ Add it</button>` : ''}<button class="btn ghost small" data-glink="${key}">${by.length ? 'Change' : 'It’s covered by…'}</button>${by.length ? '' : `<button class="btn ghost small" data-gno="${key}">Not needed</button>`}</div>`}</div>`; };
+  // the part's real pages (pictures of the PDF) and the text Buddy read from them
+  const readPanel = (u, x, i) => { const L = SL(u.id) || [], nums = secPageNums(u, L, x), t = TXT[u.id];
+    const a = nums ? Math.max(u.startPage, nums[0] - preadOff[0]) : 0, z = nums ? Math.min(u.endPage, nums[1] + preadOff[1]) : 0, pics = book.pagePics && nums;
+    const pages = pics ? Array.from({ length: z - a + 1 }, (_, k) => a + k) : [];
+    return `<div class="pl-read">${pics ? `<div class="hint" style="margin:0 0 6px">The book’s pages ${a === z ? a : `${a}–${z}`} (the part’s pages are worked out from its text, so it may start or end on the page before or after). Tap a page to open it full size.</div>
+      ${a > u.startPage ? '<button class="btn ghost small" data-pmore="0">Show the page before</button>' : ''}
+      ${pages.map((n) => `<a href="library/${esc(book.id)}/pages/p${n}.jpg" target="_blank" rel="noopener"><img src="library/${esc(book.id)}/pages/p${n}.jpg" alt="Page ${n}" loading="lazy" style="width:100%;border:1px solid #E3E6EE;border-radius:8px;margin:6px 0;display:block"></a><div class="hint" style="text-align:center;margin:0">Page ${n}</div>`).join('')}
+      ${z < u.endPage ? '<button class="btn ghost small" data-pmore="1">Show the page after</button>' : ''}`
+      : `<div class="hint" style="margin:0 0 6px">This book has no page pictures yet. <button class="btn ghost small" data-ppics="1">Add them (choose the book’s PDF)</button></div>`}
+      <details style="margin-top:8px"${pics ? '' : ' open'}><summary class="hint" style="cursor:pointer">The text Buddy read from it</summary><div style="white-space:pre-wrap;font-size:13px;line-height:1.5;max-height:420px;overflow:auto;background:#F7F8FB;border-radius:8px;padding:8px;margin-top:6px">${t == null ? 'Loading…' : esc(t.slice(x.s, x.e).trim() || '(no text)')}</div></details></div>`; };
   const planBody = (u, e, ks) => {
     const L = SL(u.id), titles = new Set(L.map((x) => x.t)), sg = e.secSuggest || [];
     const part = (x, i) => { const mine = ks.filter((k) => k.sec === x.t), gSug = (e.goals || []).some((g) => g.sec === x.t && !g.skip && g.name && !gBy(ks, g).length), alsoK = ks.filter((k) => k.sec !== x.t && covK(k, x.t)), sug = sg.filter((g) => g.sec === x.t && (g.not_tested || !gSug) && (g.not_tested || !alsoK.length)), teach = x.k === 'teach', gap = teach && !mine.length && !alsoK.length, key = `${u.id}|${i}`;
@@ -1589,7 +1632,8 @@ async function renderSkills(book, note, openId) {
         ${sug.map((g) => `<div class="pl-sug">${g.not_tested ? `<b>Buddy thinks this part wouldn’t be tested:</b> ${esc(g.not_tested)}` : `<b>${gap ? 'No key idea covers this part. ' : ''}Buddy suggests:</b> ${esc(g.name)}<div class="hint" style="margin:2px 0">${esc(g.detail)}</div>`}
           <div class="pl-row">${g.not_tested ? `<button class="btn small" data-pkind="${esc(u.id)}|${i}">Mark as not taught</button>` : `<button class="btn small" data-psadd="${esc(u.id)}|${sg.indexOf(g)}" style="background:#1E7A50">＋ Add it</button><button class="btn ghost small" data-psno="${esc(u.id)}|${sg.indexOf(g)}">Not needed</button>`}</div></div>`).join('')}
         ${gap && !sug.length ? '<div class="pl-sug red"><b>No key idea covers this part.</b> Add one, or mark it as not taught if it won’t be tested.</div>' : ''}
-        <div class="pl-row">${teach ? `<button class="btn ghost small" data-padd="${esc(u.id)}|${i}">＋ Key idea here</button>` : ''}${teach && gap && pcov !== key ? `<button class="btn ghost small" data-pcov="${key}">It’s covered by…</button>` : ''}${partEdit === `${u.id}|${i}` ? `<button class="btn ghost small" data-pren="${esc(u.id)}|${i}">Rename</button>${i + 1 < L.length ? `<button class="btn ghost small" data-pjoin="${esc(u.id)}|${i}">Join with next</button>` : ''}<button class="btn ghost small" data-psplit="${esc(u.id)}|${i}">Split</button><button class="btn ghost small" data-pkind="${esc(u.id)}|${i}">${teach ? 'Not taught' : 'Taught'}</button>` : `<button class="btn ghost small" data-pedit="${esc(u.id)}|${i}">Change this part</button>`}</div>
+        ${pread === key ? readPanel(u, x, i) : ''}
+        <div class="pl-row"><button class="btn ghost small" data-pread="${key}">${pread === key ? 'Close the pages' : 'Read this part'}</button>${teach ? `<button class="btn ghost small" data-padd="${esc(u.id)}|${i}">＋ Key idea here</button>` : ''}${teach && gap && pcov !== key ? `<button class="btn ghost small" data-pcov="${key}">It’s covered by…</button>` : ''}${partEdit === `${u.id}|${i}` ? `<button class="btn ghost small" data-pren="${esc(u.id)}|${i}">Rename</button>${i + 1 < L.length ? `<button class="btn ghost small" data-pjoin="${esc(u.id)}|${i}">Join with next</button>` : ''}<button class="btn ghost small" data-psplit="${esc(u.id)}|${i}">Split</button><button class="btn ghost small" data-pkind="${esc(u.id)}|${i}">${teach ? 'Not taught' : 'Taught'}</button>` : `<button class="btn ghost small" data-pedit="${esc(u.id)}|${i}">Change this part</button>`}</div>
       </div>`; };
     const loose = ks.filter((k) => !titles.has(k.sec)), G = (e.goals || []).filter((g) => !g.skip), gLeft = gOpen(u), gLoose = (e.goals || []).filter((g) => !titles.has(g.sec));
     const gaps = L.filter((x) => x.k === 'teach' && !ks.some((k) => covK(k, x.t))).length;
@@ -1648,6 +1692,10 @@ async function renderSkills(book, note, openId) {
       e.skills = [...(e.skills || []), { id: `${Math.random().toString(36).slice(2, 6)}${(e.skills || []).length + 1}`, name: g.name, detail: g.detail || g.q, level: g.level || 2, ...(g.sec ? { sec: g.sec } : {}), goal: [g.q] }]; if (e.secSuggest && g.sec) e.secSuggest = e.secSuggest.filter((x) => x.sec !== g.sec || x.not_tested); touch(uid); draw(); }));
     app.querySelectorAll('[data-gno]').forEach((b) => (b.onclick = () => { const { uid, g } = gget(b.dataset.gno); if (!g) return; g.skip = true; touch(uid); draw(); }));
     app.querySelectorAll('[data-gundo]').forEach((b) => (b.onclick = () => { const { uid, g } = gget(b.dataset.gundo); if (!g) return; delete g.skip; touch(uid); draw(); }));
+    app.querySelectorAll('[data-pread]').forEach((b) => (b.onclick = async () => { pread = pread === b.dataset.pread ? null : b.dataset.pread; preadOff = [0, 0]; openId = b.dataset.pread.split('|')[0]; draw();
+      const uid = openId; if (pread && TXT[uid] == null) { TXT[uid] = await fetch(`library/${book.id}/${uid}.txt`).then((r) => (r.ok ? r.text() : '')).catch(() => ''); draw(); } }));
+    app.querySelectorAll('[data-pmore]').forEach((b) => (b.onclick = () => { preadOff[+b.dataset.pmore]++; draw(); }));
+    app.querySelectorAll('[data-ppics]').forEach((b) => (b.onclick = () => addPagePictures(book, () => draw())));
     app.querySelectorAll('[data-pcov]').forEach((b) => (b.onclick = () => { pcov = b.dataset.pcov; openId = pcov.split('|')[0]; draw(); }));
     app.querySelectorAll('[data-pcdone]').forEach((b) => (b.onclick = () => { pcov = null; draw(); }));
     app.querySelectorAll('[data-ptog]').forEach((b) => (b.onclick = () => { const [uid, i, kid] = b.dataset.ptog.split('|'), L = SL(uid), x = L && L[Number(i)], k = ((all[uid] || {}).skills || []).find((y) => y.id === kid); if (!x || !k) return;
@@ -2567,6 +2615,8 @@ async function publish(details, codeIn) {
   if (Object.keys(drawings).length) files.push({ path: `library/${id}/drawings.json`, content: JSON.stringify(drawings) });
   figs.files.forEach((f) => files.push({ path: `library/${id}/figs/${f.name}`, b64: f.b64 }));
   if (Object.keys(figs.index).length) files.push({ path: `library/${id}/figures.json`, content: JSON.stringify(figs.index) });
+  if (d.file) { try { const pics = await pagePictures(d.file, d.pageCount, (n, N) => { $('pmsg').textContent = `Saving pictures of the pages: ${n} of ${N}…`; $('bar').style.width = `${Math.round(100 * n / N)}%`; });
+    pics.forEach((p) => files.push({ path: `library/${id}/pages/p${p.n}.jpg`, b64: p.b64 })); d.pagePics = pics.length; } catch (e) { console.warn('page pictures', e); } }
   $('pmsg').textContent = 'Uploading files…'; $('bar').style.width = '0%';
   // Upload 4 files at a time; each file gets up to 3 tries if the connection hiccups.
   const out = new Array(files.length);
@@ -2589,7 +2639,7 @@ async function publish(details, codeIn) {
   await Promise.all(Array.from({ length: Math.min(4, files.length) }, worker));
   $('pmsg').textContent = 'Adding it to the library…';
   const entry = {
-    id, code, ...details, lang: d.lang, pageCount: d.pageCount, addedAt: new Date().toISOString().slice(0, 10), questionCount: 0,
+    id, code, ...details, lang: d.lang, pageCount: d.pageCount, ...(d.pagePics ? { pagePics: d.pagePics } : {}), addedAt: new Date().toISOString().slice(0, 10), questionCount: 0,
     units: d.units.map((u, i) => ({ id: `u${i}`, title: u.title.trim(), chapter: null, startPage: u.startPage, endPage: u.endPage, ...((u.figures || []).length ? { figs: true } : {}) })),
     ...((d.practice || []).length ? { practice: d.practice.map((u, i) => ({ id: `p${i}`, title: u.title.trim(), startPage: u.startPage, endPage: u.endPage })) } : {}),
   };
