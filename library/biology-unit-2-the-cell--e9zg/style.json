@@ -1,0 +1,39 @@
+{
+ "layouts": [
+  {
+   "name": "Term sheet table",
+   "use": "For key terms and the chemical constituents or sub-cellular structures: a name column with its function or description beside it, often grouped by category.",
+   "example": "| Chemical constituent | Function |\n|---|---|\n| Iron | A component of oxygen-carrying molecules in blood |\n| Nitrate | A source of nitrogen for making proteins |"
+  },
+  {
+   "name": "Comparison table (two kinds side by side)",
+   "use": "When two kinds of cell, microscope or organism are contrasted: the feature in the first column, one column for each kind, and a tick or cross or short phrase in",
+   "example": "| Feature | Prokaryotic cell | Eukaryotic cell |\n|---|---|---|\n| Nucleus | No true nucleus | True nucleus enclosed by membrane |\n| Ribosomes | Present, free in cytoplasm | Present, free or attached to ER |\n| Cell wall | Present in most | Present only in plant cells |"
+  },
+  {
+   "name": "Key learning box",
+   "use": "At the end of each section: a question in bold, then a short answer in bullets, with the answer given as a short phrase or table of organelles and their functio",
+   "example": "Key learning: What are the functions of the lipids in organisms?\n- Triglycerides: an energy reserve; fat under skin acts as an insulator\n- Phospholipids: a major component of membranes"
+  },
+  {
+   "name": "Worked calculation in fixed steps",
+   "use": "For magnification and actual-size questions: a table with Steps and Workings columns, each step a short instruction followed by the equation with values substit",
+   "example": "| Steps | Workings |\n|---|---|\n| 1 Measure the length of the image with a ruler | Length of image = 4.5 cm |\n| 2 Substitute into the magnification equation | Magnification = size of image ÷ size of object, so 500 = 4.5 cm ÷ size of object |\n| 3 Rearrange and give the answer with a suitable unit | size of object = 0.009 cm = 9 μm |"
+  },
+  {
+   "name": "Multiple-choice checkpoint with the answer letter",
+   "use": "End-of-section checkpoint questions: a numbered question, then options A to D, with combinations written as (1) and (2) only, and a page reference after the que",
+   "example": "1 Which of the following is a function of water in organisms?\nA Provides energy for respiration\nB Acts as a medium for chemical reactions\nC Makes up cell walls\nD Regulates growth hormone\n@ p.7"
+  }
+ ],
+ "rules": [
+  "Give a short name to each item and state the exact kind of fact it holds (a function, a feature, a step) so a question writer can match the format.",
+  "Keep each table to two or three columns, with the term or feature first and the function or description second.",
+  "Use a number-led sequence for steps (1, 2, 3), each step one short instruction, and put the working beside it in the next column.",
+  "Write multiple-choice options as one short line each, with combinations in brackets such as (1) and (2) only and exactly four options A to D.",
+  "Use real-world biology settings: a food label, a laboratory slide, a cell in a leaf or liver, a student observing under a microscope, with the same scientific terms the book uses.",
+  "Give units in standard form with a space before the unit (for example 9 μm, 0.6 cm) and use powers of ten for very large or small sizes.",
+  "Keep the tone plain and instructional: state a fact, then ask about it; avoid chatty wording, and add a short 'Visit the website' or 'Did you know' note only as an extra."
+ ],
+ "at": 1798536821472
+}

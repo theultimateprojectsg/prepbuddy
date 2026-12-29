@@ -1,0 +1,357 @@
+{
+ "at": 1798536862331,
+ "items": [
+  {
+   "q": "Which of the following is/are functions of proteins? (1) making tissues (2) regulating chemical reactions in organisms (3) protecting against pathogens",
+   "type": "mcq",
+   "marks": 0,
+   "u": "u0",
+   "sec": "B Organic chemical constituents of organisms",
+   "src": "Exercise"
+  },
+  {
+   "q": "Which of the following have a main function that is similar to starch in organisms? (1) triglycerides (2) phospholipids (3) glycogen",
+   "type": "mcq",
+   "marks": 0,
+   "u": "u0",
+   "sec": "B Organic chemical constituents of organisms",
+   "src": "Exercise"
+  },
+  {
+   "q": "When using a microscope for high-power observation, we should focus on the specimen with a low-power objective before using the high-power objective. It is because under lower-power magnification, (1) the field of view is larger. (2) the light intensity is higher (3) it is easier to focus on the specimen.",
+   "type": "mcq",
+   "marks": 0,
+   "u": "u0",
+   "sec": "2.3 Microscopes: tools for studying cells",
+   "src": "Exercise"
+  },
+  {
+   "q": "The diagram below represents an animal cell. Which of the following diagrams best represents the image produced at high-power magnification?",
+   "type": "mcq",
+   "marks": 0,
+   "u": "u0",
+   "sec": "3 Magnification of a light microscope",
+   "src": "Exercise"
+  },
+  {
+   "q": "Peter is observing some cells using a light microscope at low-power magnification (x200). If he wants to move cell X to the centre of the field of view, to which direction should he move the slide?",
+   "type": "mcq",
+   "marks": 0,
+   "u": "u0",
+   "sec": "Practical 2.1 Observation with a light microscope",
+   "src": "Exercise"
+  },
+  {
+   "q": "The following photomicrographs show a cross section of a stem at different magnifications. A student first focused on the section and saw section 1. In order to see the section as shown in 2, the following steps are required. Arrange them in the correct sequence: (1) Turn nosepiece to higher magnification objective. (2) Turn coarse/fine adjustment knob. (3) Adjust position of section on stage.",
+   "type": "mcq",
+   "marks": 0,
+   "u": "u0",
+   "sec": "Practical 2.1 Observation with a light microscope",
+   "src": "Exercise"
+  },
+  {
+   "q": "A student observing a leaf epidermis under a microscope sees a guard cell in the field of view (x40). a) Calculate the actual length of guard cell (L).",
+   "type": "short",
+   "marks": 0,
+   "u": "u0",
+   "sec": "3 Magnification of a light microscope",
+   "src": "Exercise"
+  },
+  {
+   "q": "A student observing a leaf epidermis under a microscope sees a guard cell in the field of view (x40). b) If the student wants to observe one of the cells in more detail, describe what he should do. (3 marks)",
+   "type": "short",
+   "marks": 3,
+   "u": "u0",
+   "sec": "3 Magnification of a light microscope",
+   "src": "Exercise"
+  },
+  {
+   "q": "The student wants to estimate the density of stomata on the leaf epidermis using the equation: average number of stomata in three fields of view / area of a field of view. Should he use a 4X objective or a 40X objective when counting the stomata? Explain briefly. (3 marks)",
+   "type": "short",
+   "marks": 3,
+   "u": "u0",
+   "sec": "3 Magnification of a light microscope",
+   "src": "Exercise"
+  },
+  {
+   "q": "The electron micrograph below shows a plant cell. Which sub-cellular structures are also found in animal cells? (A) U, V, W and X only (B) U, W and Y only (C) V, W and X only (D) V, X and Y only",
+   "type": "mcq",
+   "marks": 0,
+   "u": "u0",
+   "sec": "2.4 Structure of cells",
+   "src": "Exercise"
+  },
+  {
+   "q": "The diagram below shows a plant cell. Which of the labelled structures are also found in a bacterial cell?",
+   "type": "mcq",
+   "marks": 0,
+   "u": "u0",
+   "sec": "Prokaryotic cells and eukaryotic cells",
+   "src": "Exercise"
+  },
+  {
+   "q": "The following table shows some steps of preparing a temporary slide of onion epidermis and the purpose behind each step. Complete the table. (2 marks) Steps: Peeling epidermis; Separate thin layer; Staining with iodine solution; Adding water; Adding cover slip. Purpose: (a) ...; Reduce refraction of light; (b) Flatten the tissue.",
+   "type": "structured",
+   "marks": 2,
+   "u": "u0",
+   "sec": "Practical 2.3 Preparation of temporary mounts and observation of plant cells",
+   "src": "Exercise"
+  },
+  {
+   "q": "A student wants to use an ordinary light microscope to observe the binary fission of a photosynthesizing protist under high magnification. Below are some steps in using a light microscope: (1) Focus with 10X objective (2) Focus with 40X objective (3) Search the field with 10X objective (4) Search the field with 40X objective (5) Move the slide until the protist is in the centre of the field (6) Adjust light intensity if necessary. Which is the most reasonable sequence of steps?",
+   "type": "mcq",
+   "marks": 0,
+   "u": "u0",
+   "sec": "2.3 Microscopes: tools for studying cells",
+   "src": "Exercise"
+  },
+  {
+   "q": "Which of the following structures would be observable in the above study (binary fission of a photosynthesizing protist under a light microscope)? A ribosome B chloroplast C mitochondrion D endoplasmic reticulum",
+   "type": "mcq",
+   "marks": 0,
+   "u": "u0",
+   "sec": "2.4 Structure of cells",
+   "src": "Exercise"
+  },
+  {
+   "q": "The following diagram shows an animal cell with its labelled organelles. Which of the labelled structures are particularly abundant in an enzyme-secreting cell?",
+   "type": "mcq",
+   "marks": 0,
+   "u": "u0",
+   "sec": "2.4 Structure of cells",
+   "src": "Exercise"
+  },
+  {
+   "q": "Cells lining the bronchi in the lungs secrete large amounts of mucus. Mucus contains protein. Name one organelle you would expect to find in large numbers in mucus-secreting cells and describe its role in the production of mucus. (2 marks)",
+   "type": "short",
+   "marks": 2,
+   "u": "u0",
+   "sec": "2.4 Structure of cells",
+   "src": "Exercise"
+  },
+  {
+   "q": "Photomicrograph A and Electron Micrograph B show the appearance of the same type of cell. a) Based on a comparison of the photographs, name two organelles which are revealed in Electron Micrograph B but not in Photomicrograph A. (2 marks) b) Discuss briefly the impact of the advances in microscopy on the study of cells.",
+   "type": "short",
+   "marks": 2,
+   "u": "u0",
+   "sec": "2.3 Microscopes: tools for studying cells",
+   "src": "Exercise"
+  },
+  {
+   "q": "Photomicrographs show two types of human cells, muscle cells and white blood cells. White blood cells produce antibodies to protect against diseases. a) The cells in the photomicrographs are stained. State the purpose of staining cells. (1 mark) b) With reference to the photomicrographs, describe two observable differences in the structures between muscle cells and white blood cells. (2 marks)",
+   "type": "short",
+   "marks": 3,
+   "u": "u0",
+   "sec": "Practical 2.2 Preparation of temporary mounts and observation of animal cells",
+   "src": "Exercise"
+  },
+  {
+   "q": "Photomicrograph of cells in the leaf of a plant (x1000 or similar). The table shows the relative abundance of mitochondria and rough endoplasmic reticulum (ER) in four cells W, X, Y and Z. a) Draw a labelled diagram of the cells shown in the photomicrograph. (4 marks)",
+   "type": "structured",
+   "marks": 4,
+   "u": "u0",
+   "sec": "2.4 Structure of cells",
+   "src": "Exercise"
+  },
+  {
+   "q": "Mitochondria are present in cell P. Suggest one reason why they cannot be observed in the photomicrograph above. (1 mark)",
+   "type": "short",
+   "marks": 1,
+   "u": "u0",
+   "sec": "3 Magnification of a light microscope",
+   "src": "Exercise"
+  },
+  {
+   "q": "Describe how organelle X and mitochondria in cell P work together so that the cell can obtain energy in usable form to perform its functions.",
+   "type": "short",
+   "marks": 0,
+   "u": "u0",
+   "sec": "2.4 Structure of cells",
+   "src": "Exercise"
+  },
+  {
+   "q": "Which cell (W, X, Y or Z) is likely to be the muscle cell and which one is likely to be the white blood cell? Explain your answer.",
+   "type": "short",
+   "marks": 0,
+   "u": "u0",
+   "sec": "2.4 Structure of cells",
+   "src": "Exercise"
+  },
+  {
+   "q": "A student suggests that W may be a bacterial cell. Do you agree with him? Give one piece of evidence from the table to support your answer. (2 marks)",
+   "type": "short",
+   "marks": 2,
+   "u": "u0",
+   "sec": "Prokaryotic cells and eukaryotic cells",
+   "src": "Exercise"
+  },
+  {
+   "q": "Compare and contrast the structures of plant cells and animal cells. (10 marks)",
+   "type": "essay",
+   "marks": 10,
+   "u": "u0",
+   "sec": "2.4 Structure of cells",
+   "src": "Exercise"
+  },
+  {
+   "q": "A student is observing a cell under a microscope. Which of the following features allow(s) him to determine whether the cell is an animal cell or a plant cell? (1) absence of cell wall (2) absence of chloroplasts (3) presence of nucleus",
+   "type": "mcq",
+   "marks": 0,
+   "u": "u0",
+   "sec": "2.4 Structure of cells",
+   "src": "Exercise"
+  },
+  {
+   "q": "Micrograph of part of a liver cell showing a glycogen granule. a) Name the organelles X and Y. (2 marks) b) Glycogen granules are found in the liver cell. State the function of glycogen in humans. (1 mark) c) Pie charts show the total membrane surface areas of organelles X and Y relative to all organelles in a liver cell and an unknown cell (Z). With reference to the functions of liver cells, explain why the total surface area of organelle X is higher in liver cells. (2 marks) ii) State one piece of evidence from the pie charts that Z may produce proteins more than a liver cell. Explain your a",
+   "type": "structured",
+   "marks": 7,
+   "u": "u0",
+   "sec": "2.4 Structure of cells",
+   "src": "Exercise"
+  },
+  {
+   "q": "The diagram shows the internal structure of a leaf. Which combination correctly identifies the levels of organization of X, Y and Z? A cell organ tissue B tissue cell organ C tissue organ cell D organ tissue cell",
+   "type": "mcq",
+   "marks": 0,
+   "u": "u0",
+   "sec": "2.5 Levels of body organization",
+   "src": "Exercise"
+  },
+  {
+   "q": "Section 2.5 true/false statements: Q5 The image observed under a light microscope is inverted. Q12 Protists are eukaryotes. Q20 A feature that is present in all animal cells but absent in all plant cells allows us to confirm that a cell is an animal cell. A feature present in all plant cells but absent in all animal cells allows us to confirm a plant cell. Q21 A large total surface area organelle X indicates may have large amount of organelle X.",
+   "type": "other",
+   "marks": 0,
+   "u": "u0",
+   "sec": "2.4 Structure of cells",
+   "src": "Exercise"
+  },
+  {
+   "q": "Umbrella alga reading (Hammerling experiment): Is an umbrella alga a eukaryote or a prokaryote? Explain your answer. (2 marks)",
+   "type": "short",
+   "marks": 2,
+   "u": "u0",
+   "sec": "Prokaryotic cells and eukaryotic cells",
+   "src": "Exercise"
+  },
+  {
+   "q": "Does the result of this experiment support Hammerling's view that genetic information was contained in the nucleus? (2 marks)",
+   "type": "short",
+   "marks": 2,
+   "u": "u0",
+   "sec": "2.2 Discovery and early studies of cells",
+   "src": "Exercise"
+  },
+  {
+   "q": "Give one aspect of nature of science demonstrated in this experiment. Explain your answer.",
+   "type": "short",
+   "marks": 0,
+   "u": "u0",
+   "sec": "2.2 Discovery and early studies of cells",
+   "src": "Exercise"
+  },
+  {
+   "q": "Which of the following is correct about inorganic ions in organisms? A Magnesium is a component of teeth. B Nitrate is a source of nitrogen for the synthesis of proteins. C Calcium is a component of chlorophyll. D Iron is a component of bones.",
+   "type": "mcq",
+   "marks": 0,
+   "u": "u0",
+   "sec": "A Inorganic chemical constituents of organisms",
+   "src": "2 The cell as the basic unit of life · exercises"
+  },
+  {
+   "q": "Which of the following are the functions of carbohydrates in organisms? (1) Makes up cell walls (2) Provides energy (3) Regulates chemical reactions. A (1) and (2) only B (1) and (3) only C (2) and (3) only D (1), (2) and (3)",
+   "type": "mcq",
+   "marks": 0,
+   "u": "u0",
+   "sec": "B Organic chemical constituents of organisms",
+   "src": "2 The cell as the basic unit of life · exercises"
+  },
+  {
+   "q": "A student is going to observe a cell using a light microscope under high-power magnification. State whether the statement is true or false: She should start with a high-power objective.",
+   "type": "short",
+   "marks": 0,
+   "u": "u0",
+   "sec": "Practical 2.1 Observation with a light microscope",
+   "src": "2 The cell as the basic unit of life · exercises"
+  },
+  {
+   "q": "State whether the statement is true or false: She should turn the coarse adjustment knob to focus when using the high-power objective.",
+   "type": "short",
+   "marks": 0,
+   "u": "u0",
+   "sec": "Practical 2.1 Observation with a light microscope",
+   "src": "2 The cell as the basic unit of life · exercises"
+  },
+  {
+   "q": "A student is observing a specimen using low-power magnification. Arrange the steps into the correct sequence: (1) Turn the coarse adjustment knob to lower the stage. (2) Turn the coarse adjustment knob to raise the stage. (3) Turn the fine adjustment knob. (4) Rotate the nosepiece to select a low-power objective. (5) Clip the slide on the stage.",
+   "type": "other",
+   "marks": 0,
+   "u": "u0",
+   "sec": "Practical 2.1 Observation with a light microscope",
+   "src": "2 The cell as the basic unit of life · exercises"
+  },
+  {
+   "q": "A student is observing a tissue under a light microscope. Which combination of eyepiece and objective allows him to see the largest number of cells in the field of view? A 10X eyepiece and 10X objective B 10X eyepiece and 40X objective C 15X eyepiece and 4X objective D 15X eyepiece and 40X objective",
+   "type": "mcq",
+   "marks": 0,
+   "u": "u0",
+   "sec": "3 Magnification of a light microscope",
+   "src": "2 The cell as the basic unit of life · exercises"
+  },
+  {
+   "q": "Which parts of the microscope should be adjusted to obtain a clear and sharp image when you switch from low-magnification to high-magnification observation? A 1 and 4 only B 2 and 3 only C 1, 3 and 4 only D 2, 3 and 4 only",
+   "type": "mcq",
+   "marks": 0,
+   "u": "u0",
+   "sec": "Practical 2.1 Observation with a light microscope",
+   "src": "2 The cell as the basic unit of life · exercises"
+  },
+  {
+   "q": "State whether the statement is true or false: All plant cells have chloroplasts.",
+   "type": "short",
+   "marks": 0,
+   "u": "u0",
+   "sec": "2.4 Structure of cells",
+   "src": "2 The cell as the basic unit of life · exercises"
+  },
+  {
+   "q": "State whether the statement is true or false: All plant cells have a large central vacuole.",
+   "type": "short",
+   "marks": 0,
+   "u": "u0",
+   "sec": "2.4 Structure of cells",
+   "src": "2 The cell as the basic unit of life · exercises"
+  },
+  {
+   "q": "Which of the labelled structures in the green plant cell on the right cannot be found in an animal cell? A X only B Z only C X and Y only D X and Z only",
+   "type": "mcq",
+   "marks": 0,
+   "u": "u0",
+   "sec": "2.4 Structure of cells",
+   "src": "2 The cell as the basic unit of life · exercises"
+  },
+  {
+   "q": "Label the structures shown in the photomicrograph (calls in leaf epidermis, x400) and electron micrograph below.",
+   "type": "structured",
+   "marks": 0,
+   "u": "u0",
+   "sec": "2.4 Structure of cells",
+   "src": "2 The cell as the basic unit of life · exercises"
+  },
+  {
+   "q": "Circle the structures found in both eukaryotic and prokaryotic cells: Nucleus, Cytoplasm, Mitochondrion, Chloroplast, Vacuole, Ribosome, Rough endoplasmic reticulum, Smooth endoplasmic reticulum.",
+   "type": "select",
+   "marks": 0,
+   "u": "u0",
+   "sec": "Prokaryotic cells and eukaryotic cells",
+   "src": "2 The cell as the basic unit of life · exercises"
+  },
+  {
+   "q": "Which of the following comparisons between a prokaryotic cell and a eukaryotic cell is correct? A Prokaryotic cells have no nucleic acid. B Both have cell wall. C Both have nuclear membrane. D Both have ribosomes.",
+   "type": "mcq",
+   "marks": 0,
+   "u": "u0",
+   "sec": "Prokaryotic cells and eukaryotic cells",
+   "src": "2 The cell as the basic unit of life · exercises"
+  }
+ ]
+}
