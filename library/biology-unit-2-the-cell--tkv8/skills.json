@@ -10,6 +10,9 @@
     "goal": [
      "What are the inorganic chemical constituents of organisms? What are their functions?",
      "Checkpoint: Which of the following about inorganic ions, carbohydrate functions, microscope steps, focusing, and cell structures are correct?"
+    ],
+    "also": [
+     "2.1 Chemicals of life"
     ]
    },
    {
@@ -21,6 +24,9 @@
     "goal": [
      "What are the organic chemical constituents of organisms? What are their functions?",
      "Checkpoint: Which of the following about inorganic ions, carbohydrate functions, microscope steps, focusing, and cell structures are correct?"
+    ],
+    "also": [
+     "2.1 Chemicals of life"
     ]
    },
    {
@@ -116,10 +122,16 @@
     "detail": "Arrange the levels of body organisation (cell, tissue, organ, organ system) and give an example at each level, such as the digestive system.",
     "level": 2,
     "sec": "2.5 Levels of body organization"
+   },
+   {
+    "id": "uvhb12",
+    "name": "Cell discovery context",
+    "detail": "Describe how Hooke's cork observation and early cell studies led scientists to see cells as the basic unit of life.",
+    "level": 1,
+    "sec": "2.2 Discovery and early studies of cells"
    }
   ],
-  "pending": true,
-  "at": 1798570389478,
+  "at": 1798570396222,
   "linkAt": 1798570389478,
   "goals": [
    {
@@ -171,22 +183,6 @@
     "q": "Checkpoint: Calculate actual lengths of structures X and Y from electron micrographs.",
     "a": "Actual size = size of image ÷ magnification.",
     "sec": "Skill builder: Calculating actual size of object"
-   }
-  ],
-  "secSuggest": [
-   {
-    "sec": "2.1 Chemicals of life",
-    "name": "",
-    "detail": "",
-    "level": 1,
-    "not_tested": "Introduction to chemicals of life; it only sets up parts A and B, which are covered by key ideas 1 and 2."
-   },
-   {
-    "sec": "2.2 Discovery and early studies of cells",
-    "name": "Cell discovery context",
-    "detail": "Describe how Hooke's cork observation and early cell studies led scientists to see cells as the basic unit of life.",
-    "level": 1,
-    "not_tested": ""
    }
   ]
  }
