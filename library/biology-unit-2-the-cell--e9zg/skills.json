@@ -9,6 +9,9 @@
     "sec": "A Inorganic chemical constituents of organisms",
     "goal": [
      "What are the inorganic chemical constituents of organisms? What are their functions?"
+    ],
+    "also": [
+     "2.1 Chemicals of life"
     ]
    },
    {
@@ -19,6 +22,9 @@
     "sec": "B Organic chemical constituents of organisms",
     "goal": [
      "What are the organic chemical constituents of organisms? What are their functions?"
+    ],
+    "also": [
+     "2.1 Chemicals of life"
     ]
    },
    {
@@ -90,6 +96,9 @@
     "sec": "1 Nucleus to 9 Vacuole (sub-cellular structures)",
     "goal": [
      "What are the sub-cellular structures found in animal cells and plant cells? What are their functions?"
+    ],
+    "also": [
+     "2.4 Structure of cells"
     ]
    },
    {
@@ -100,6 +109,9 @@
     "sec": "1 Nucleus to 9 Vacuole (sub-cellular structures)",
     "goal": [
      "What are the sub-cellular structures found in animal cells and plant cells? What are their functions?"
+    ],
+    "also": [
+     "2.4 Structure of cells"
     ]
    },
    {
