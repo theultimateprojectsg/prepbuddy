@@ -623,5 +623,31 @@
   "isbn": [
    "BIO2"
   ]
+ },
+ {
+  "id": "biology-unit-2-the-cell--kphz",
+  "code": "BIO-TRMK",
+  "title": "Biology Unit 2: The cell as the basic unit of life",
+  "subject": "Biology",
+  "level": "S3",
+  "country": "hk",
+  "kind": "science",
+  "publisher": "",
+  "licence": "My own material",
+  "credit": "",
+  "lang": "en",
+  "pageCount": 44,
+  "addedAt": "2026-12-29",
+  "questionCount": 22,
+  "units": [
+   {
+    "id": "u0",
+    "title": "Cells and Molecules of Life",
+    "chapter": null,
+    "startPage": 1,
+    "endPage": 43
+   }
+  ],
+  "rev": 4
  }
 ]
