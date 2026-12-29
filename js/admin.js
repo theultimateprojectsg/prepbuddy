@@ -231,17 +231,17 @@ async function renderBook(book, note) {
   const who = b.starter ? 'All families (starter)' : b.families === true ? 'All families' : Array.isArray(b.families) ? `${b.families.length} famil${b.families.length === 1 ? 'y' : 'ies'}` : 'Hidden';
   // 29 Dec 2026 (Philip chose A: "an instruction manual, step one, step two"): the book's six steps after publishing,
   // ticked when done, the first one not done highlighted with its button, and what Buddy is still working on.
-  let cov = null, working = [], ap = null;
+  let cov = null, working = [], ap = null, apLoaded = false;
   // 29 Dec 2026 (Philip chose A): while the autopilot runs, its progress; afterwards "Needs you" (only what Buddy wasn't sure about)
   const NEED = { nottaught: (n) => n.unsure ? `“${n.part}” (${n.t}): Buddy isn’t sure it’s taught${n.why ? `: ${n.why}` : ''}. For now it’s left out.` : `“${n.part}” (${n.t}): Buddy marked it not taught${n.why ? `: ${n.why}` : ''}.`,
-    gap: (n) => n.unsure ? `“${n.part}” (${n.t}): Buddy couldn’t work out its key idea${n.why ? `: ${n.why}` : ''}.` : `“${n.part}” (${n.t}) has no key idea.`, goal: (n) => `${n.t}: the book’s Key learning “${n.q}” isn’t covered.`, noplan: (n) => `${n.t} has no chapter plan.` };
+    gap: (n) => n.unsure ? `“${n.part}” (${n.t}): Buddy couldn’t work out its key idea${n.why ? `: ${n.why}` : ''}.` : `“${n.part}” (${n.t}) has no key idea.`, goal: (n) => `${n.t}: the book’s Key learning “${n.q}” isn’t covered.`, noplan: (n) => `${n.t} has no chapter plan.`, short: (n) => `${n.t}: after ${n.rounds || 'several'} tries Buddy still couldn’t write enough clear questions for some key ideas.` };
   const NK = `prepbuddy.needok.${b.id}`, nOk = () => { try { return JSON.parse(localStorage.getItem(NK) || '[]'); } catch (e) { return []; } };
   const nKey = (n) => `${n.kind}|${n.u}|${n.part || n.q || ''}`;
   const live = (n) => { const r = cov && cov[n.u]; if (nOk().includes(nKey(n))) return false; if (!r || r.none) return true;
-    if (n.kind === 'gap') return r.noIdea.some((x) => x.t === n.part); if (n.kind === 'goal') return !!(r.openG || []).some((g) => g.q === n.q);
+    if (n.kind === 'gap') return r.noIdea.some((x) => x.t === n.part); if (n.kind === 'short') return !r.c[3]; if (n.kind === 'goal') return !!(r.openG || []).some((g) => g.q === n.q);
     if (n.kind === 'nottaught') return r.S.some((x) => x.t === n.part && x.k !== 'teach'); return true; };
   const needsCard = () => { if (!ap || !ap.st) return ''; const N = (ap.st.needs || []).filter((n) => NEED[n.kind] && live(n));
-    const items = [...N.map((n) => `<div class="cv-row">${'<i class="cv-d" style="background:#F2B94B"></i>'}<div style="flex:1;min-width:0">${esc(NEED[n.kind](n))}<div class="pl-row">${n.kind === 'nottaught' ? `<button class="btn ghost small" data-apok="${esc(nKey(n))}">Agree</button>` : ''}<button class="btn ghost small" data-applan="${esc(n.u)}">${n.kind === 'nottaught' ? 'It’s taught: fix it' : 'Fix it'}</button></div></div></div>`),
+    const items = [...N.map((n) => `<div class="cv-row">${'<i class="cv-d" style="background:#F2B94B"></i>'}<div style="flex:1;min-width:0">${esc(NEED[n.kind](n))}<div class="pl-row">${n.kind === 'nottaught' ? `<button class="btn ghost small" data-apok="${esc(nKey(n))}">Agree</button>` : ''}${n.kind === 'short' ? '<button class="btn ghost small" data-apcov="1">See what’s missing</button>' : `<button class="btn ghost small" data-applan="${esc(n.u)}">${n.kind === 'nottaught' ? 'It’s taught: fix it' : 'Fix it'}</button>`}</div></div></div>`),
       ...(ap.waiting ? [`<div class="cv-row"><i class="cv-d" style="background:#F2B94B"></i><div style="flex:1">${ap.waiting} question${ap.waiting === 1 ? '' : 's'} Buddy wasn’t sure about.<div class="pl-row"><button class="btn ghost small" data-review="${esc(b.id)}">Review them</button></div></div></div>`] : [])];
     const D = ap.st.decided || [], fixing = ap.st.stage === 'done' && !ap.st.fixedAt && (ap.st.needs || []).some((n) => (n.kind === 'gap' || n.kind === 'nottaught') && live(n));
     const dec = D.length ? `<div class="card"><h2 style="font-size:17px;margin:0 0 4px">Buddy decided (${D.length})</h2><p class="hint" style="margin:0 0 4px">Nothing to do. To change one, open its chapter plan.</p>${D.map((d) => `<div class="cv-row"><i class="cv-d" style="background:#2E9E6A"></i><div style="flex:1;min-width:0"><b>${esc(d.part)}</b>: ${d.what === 'not taught' ? 'not taught, left out' : d.what === 'linked' ? `already taught by “${esc(d.name)}”` : `added the key idea “${esc(d.name)}”`}${d.why ? `<div class="hint" style="margin:2px 0 0">${esc(d.why)}</div>` : ''}</div></div>`).join('')}</div>` : '';
@@ -278,7 +278,7 @@ async function renderBook(book, note) {
       <button class="btn" id="apopen" style="width:100%;margin-top:12px;background:#1E7A50">Open it to families</button></div>` : '';
     return (ap && ap.st && ap.st.stage === 'done' ? `${signed ? '<div class="ok">✓ Buddy set this book up and you opened it to families.</div>' : ''}${signCard}${needsCard()}` : '') + `<div class="card bk-steps">${now < 0 ? '<p style="margin:0 0 6px"><b style="color:#1E7A50">✓ This book is ready.</b></p>' : `<p class="hint" style="margin:0 0 6px">Step ${now + 1} of ${L.length}. Tap any step to go to it.</p>`}
       ${working.length ? `<div class="bk-work"><b>Buddy is working:</b> ${working.map((w) => esc(w)).join(' · ')}. Wait for it before that step.</div>` : ''}
-      ${(!ap || !ap.st) && now >= 0 ? `<div class="bk-work" style="background:#EEF2FB;color:#1C2551"><b>Let Buddy do the rest:</b> it approves the plans, writes the questions and lessons and fills the gaps; you check it and open it to families at the end. <button class="btn small" id="apgo" style="margin-top:6px">Set it up for me</button></div>` : ''}
+      ${apLoaded && (!ap || !ap.st) && now >= 0 ? `<div class="bk-work" style="background:#EEF2FB;color:#1C2551"><b>Let Buddy do the rest:</b> it approves the plans, writes the questions and lessons and fills the gaps; you check it and open it to families at the end. <button class="btn small" id="apgo" style="margin-top:6px">Set it up for me</button></div>` : ''}
       ${L.map((x, i) => `<div class="bk-st ${i === now ? 'now' : ''}" ${x.btn ? `${x.btn[0]}="${esc(b.id)}"` : ''} role="button" tabindex="0"><span class="bk-n ${x.d ? 'dn' : i === now ? 'nw' : ''}">${x.d ? '✓' : i + 1}</span><div style="flex:1;min-width:0"><b>${x.t}</b><small>${esc(x.sub)}</small>${i === now ? `<small style="margin-top:4px">${x.why}</small>${x.btn ? `<span class="btn" style="margin-top:8px;display:inline-block">${x.btn[1]}</span>` : ''}` : ''}</div>${i === now ? '' : '<b class="bk-go">›</b>'}</div>`).join('')}
     </div>`; };
   const draw = (st) => {
@@ -309,6 +309,7 @@ async function renderBook(book, note) {
     $('bchaps').onclick = () => renderBookChapters(b);
     app.querySelectorAll('[data-bstyle]').forEach((x) => (x.onclick = () => renderStyle(b)));
     app.querySelectorAll('[data-applan]').forEach((x) => (x.onclick = () => renderSkills(b, null, x.dataset.applan)));
+    app.querySelectorAll('[data-apcov]').forEach((x) => (x.onclick = () => renderCoverage(b)));
     if ($('apopen')) $('apopen').onclick = async (e) => { if (!confirm(`Open “${b.title}” to all families?`)) return; e.target.disabled = true; e.target.textContent = 'Opening…';
       try { await adminApi({ action: 'update', id: b.id, changes: { families: true } }); b.families = true; redraw(st); } catch (er) { alert(er.message); e.target.disabled = false; e.target.textContent = 'Open it to families'; } };
     app.querySelectorAll('[data-live1]').forEach((x) => (x.onclick = () => renderReview(b, { all: true, live: true })));
@@ -327,7 +328,7 @@ async function renderBook(book, note) {
   const st = await bookStatus(b, true, true); redraw(st);
   const jobs = myJobs().filter((j) => j.id === b.id && Date.now() - j.t < 6 * 3600e3);
   const [cd, js, apx] = await Promise.all([coverData(b).catch(() => null), Promise.all(jobs.map((j) => adminApi({ action: 'job_status', job: j.job }).catch(() => null))), adminApi({ action: 'auto_status', id: b.id }).catch(() => null)]);
-  ap = apx && apx.st ? apx : null;
+  ap = apx && apx.st ? apx : null; apLoaded = true;
   // 29 Dec 2026: a book set up before Buddy decided parts itself: it does so now, once
   if (ap && ap.st.stage === 'done' && !ap.st.fixedAt && (ap.st.needs || []).some((n) => n.kind === 'gap' || n.kind === 'nottaught'))
     adminApi({ action: 'auto_fix', id: b.id }).catch(() => null).then(async () => { const a2 = await adminApi({ action: 'auto_status', id: b.id }).catch(() => null); if (a2 && a2.st) { a2.st.fixedAt = a2.st.fixedAt || Date.now(); ap = a2; } const c2 = await coverData(b).catch(() => null); if (c2) { cov = {}; for (const u of c2.units) cov[u.id] = c2.check(u); } redraw(BSTAT[b.id] || st); });

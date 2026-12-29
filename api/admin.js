@@ -1205,9 +1205,12 @@ async function autoNext(body) {
     // 29 Dec 2026: idempotent: wait while any question job runs; each round is judged once
     if (st.questionsAt || (await autoBusy(st)).length || st.evalRound === (st.round || 0)) { await autoPut(st); return { ok: true, waiting: true }; }
     st.evalRound = st.round || 0;
-    const short = await autoShort(book), ids = Object.keys(short);
-    if (ids.length && st.round < 2) { st.round++; st.log.push(`Filling gaps, round ${st.round}: ${ids.length} chapter(s)`); await autoPut(st); await autoQuestions(book, ids, short, st); await autoPut(st); return { ok: true }; }
+    // 29 Dec 2026 (Philip: "but why" should he tap Fill the gaps): keep filling while each round helps (up to 5); what is still short goes to Needs you
+    const short = await autoShort(book), ids = Object.keys(short), miss = ids.reduce((a, k) => a + short[k], 0);
+    const helps = !st.round || st.lastMiss == null || miss < st.lastMiss; st.lastMiss = miss;
+    if (ids.length && st.round < 5 && helps) { st.round++; st.log.push(`Filling gaps, round ${st.round}: ${ids.length} chapter(s)`); await autoPut(st); await autoQuestions(book, ids, short, st); await autoPut(st); return { ok: true }; }
     st.questionsAt = Date.now(); st.stage = 'lessons'; st.short = ids; st.log.push('Questions done');
+    for (const id of ids) { const u = (book.units || []).find((x) => x.id === id); st.needs = [...(st.needs || []).filter((n) => !(n.kind === 'short' && n.u === id)), { kind: 'short', u: id, t: u ? u.title : id, rounds: st.round }]; }
     await autoFinishIfDone(book, st); await autoPut(st); return { ok: true };
   }
   if (after === 'finish') { await autoFinishIfDone(book, st); await autoPut(st); return { ok: true }; }
