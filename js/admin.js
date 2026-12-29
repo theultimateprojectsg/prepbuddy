@@ -1918,10 +1918,10 @@ async function renderBank(book, note) {
 // Keep in step with AIMS in api/admin.js (what Fill the gaps aims for).
 const SEC_LV = (lv) => /\b(S[1-6]|F\.?[1-6]|form|secondary|hkdse|dse|igcse|gcse|o level|a level|sec(ondary)? ?[1-5])\b/i.test(String(lv || '')) && !/\b(P[1-6]|primary)\b/i.test(String(lv || ''));
 const MIXES = {
-  primary: { name: 'Primary', aim: 'about 55% multiple choice, 35% short, 10% long; levels 1-4 about 25 / 40 / 25 / 10%',
-    min: 30, choiceMax: 0.7, shortMin: 0.2, longMin: 0.05, hardMin: 0.25, easyMax: 0.4 },
-  secondary: { name: 'Secondary', aim: 'about 35% multiple choice, 30% short, 35% long (like HKDSE papers); levels 1-4 about 15 / 35 / 30 / 20%',
-    min: 30, choiceMax: 0.45, shortMin: 0.2, longMin: 0.25, hardMin: 0.35, easyMax: 0.25 },
+  primary: { name: 'Primary', aim: 'about 60% multiple choice, 20% short, 20% long; levels 1-4 about 25 / 40 / 25 / 10%',
+    min: 30, choiceMax: 0.7, shortMin: 0.12, longMin: 0.12, hardMin: 0.25, easyMax: 0.4 },
+  secondary: { name: 'Secondary', aim: 'about 60% multiple choice, 20% short, 20% long; levels 1-4 about 15 / 35 / 30 / 20%',
+    min: 30, choiceMax: 0.7, shortMin: 0.12, longMin: 0.12, hardMin: 0.35, easyMax: 0.25 },
 };
 const MIX = { kinds: [['choice', 'Multiple choice & tap', '#5B8DEF'], ['short', 'Short answer', '#5DBB7A'], ['long', 'Long answer', '#9B6FD6']],
   levels: [[1, 'Level 1', '#CFE0FA'], [2, 'Level 2', '#8FB4F0'], [3, 'Level 3', '#4E7FD6'], [4, 'Level 4', '#26337A']] };
@@ -1930,7 +1930,7 @@ const pct = (x) => `${Math.round(x * 100)}%`;
 function mixFlags(qs, T) {
   const n = qs.length, k = (x) => qs.filter((q) => kindOf(q) === x).length / (n || 1), lv = (a) => qs.filter((q) => a.includes(Number(q.level) || 2)).length / (n || 1), f = [];
   if (n < T.min) f.push(`${T.min - n} more questions`);
-  if (n) { if (k('long') < T.longMin) f.push('more long answers'); if (k('short') < T.shortMin) f.push('more short answers'); if (k('choice') > T.choiceMax) f.push('too much multiple choice');
+  if (n) { if (k('long') < T.longMin) f.push('more long answers'); if (k('long') > 0.3) f.push('too many long answers'); if (k('short') < T.shortMin) f.push('more short answers'); if (k('choice') > T.choiceMax) f.push('too much multiple choice');
     if (lv([3, 4]) < T.hardMin) f.push('more harder (level 3-4)'); if (lv([1]) > T.easyMax) f.push('too many easy (level 1)'); }
   return f;
 }

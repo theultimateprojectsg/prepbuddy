@@ -98,8 +98,9 @@ const KIND_OF = (q) => (['structured', 'essay'].includes(q && q.type) ? 'long' :
 // 28 Dec 2026 (Philip): different targets for primary and secondary books (secondary is closer to HKDSE papers: more
 // structured long answers). Keep in step with MIXES in js/admin.js.
 const SEC_LV = (lv) => /\b(S[1-6]|F\.?[1-6]|form|secondary|hkdse|dse|igcse|gcse|o level|a level|sec(ondary)? ?[1-5])\b/i.test(String(lv || '')) && !/\b(P[1-6]|primary)\b/i.test(String(lv || ''));
-const AIMS = { primary: { kind: { choice: 0.55, short: 0.35, long: 0.1 }, level: { 1: 0.25, 2: 0.4, 3: 0.25, 4: 0.1 } },
-  secondary: { kind: { choice: 0.35, short: 0.3, long: 0.35 }, level: { 1: 0.15, 2: 0.35, 3: 0.3, 4: 0.2 } } };
+// 29 Dec 2026 (Philip: "too many long questions"): every book 60% multiple choice, 20% short, 20% long
+const AIMS = { primary: { kind: { choice: 0.6, short: 0.2, long: 0.2 }, level: { 1: 0.25, 2: 0.4, 3: 0.25, 4: 0.1 } },
+  secondary: { kind: { choice: 0.6, short: 0.2, long: 0.2 }, level: { 1: 0.15, 2: 0.35, 3: 0.3, 4: 0.2 } } };
 const KIND_TYPE = { choice: 'mcq', short: 'short', long: 'structured' };
 function fillGaps(sets, have, levels, bookLevel) {
   const A = AIMS[SEC_LV(bookLevel) ? 'secondary' : 'primary'], KIND_AIM = A.kind, LEVEL_AIM = A.level;
