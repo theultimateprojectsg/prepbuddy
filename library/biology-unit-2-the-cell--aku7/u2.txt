@@ -1,0 +1,742 @@
+2.3 Microscopes: tools for studying cells
+Molecules
+=
+Microscopes:
+tools
+studying
+A Types of microscopes
+able for
+s are
+Nowadays, many different types of microscopes are avail,
+observing
+cells.
+microscopes
+microscopes
+two
+types
+commonly
+used
+microscopes.
+table
+differences.
+shows their
+|| Working Light passes through a Electron beams” pass | Electron beams scan over
+| principle | specimen or a thin slide of | through a very thin slide of a | the surface of a specimen
+| | it to form an image. specimen to form an image. | to form an image.
+還 3 | 1
+| Maximum | 1600 times | 1500 000 times : 200 000 times
+| magnification | |
+| |
+| ; << |
+_ Appearance | Coloured image | Black and white Black and white
+of the image | | two-dimensional image three-dimensional image
+| produced | showing the internal showing the external
+|| Most electron ©
+| micrographs in \
+| this book are in |
+| colour because
+‘false colour’ is
+| added to them
+using computer
+| software.
+| |
+{|
+,
+Advantages
+‧
+Living specimens
+be observed. |
+* Specimens can be
+structures of the specimen — structures of the specimen
+‧
+Magnifications
+resolution”
+images
+produced
+higher,
+so
+details can
+seen.
+prepared
+easily.
+和 a i aie > siete
+electron beam RSS resolution FHF scanning electron microscope WBST RAE
+1 Maruimigion electron microscope SA
+a Ve
+RiGRIR
+
+Resolution of images
+One
+advantages
+microscopes
+over
+microscopes
+they can
+produce
+images
+higher
+resolution.
+Fig
+images
+same
+type
+same
+magnification produced
+using
+microscope.
+We
+see
+image
+produced
+using
+microscope, which
+has
+higher
+resolution,
+clearer
+details.
+° (x70)
+Fig
+Images
+same
+type
+of cells
+produced
+using
+different
+microscopes
+Due
+advances
+technology,
+microscopes
+have
+become
+powerful.
+Nowadays, some microscopes
+have
+such
+high
+Fig 2.13 Protein molecules
+seen under a sg 了 7 4 :
+super-resolution (Fig 2.13). Using these microscopes, scientists can now study biological
+microscope” (red) structures and processes at a molecular level.
+resolution that they allow observation of individual molecules in cells
+一 Did you know?
+What
+you
+observe under
+microscope?
+®COR OOS @HOheight of width of width of width of thickness diameter width of a diameter width of diameter
+a5-year- ahand afinger anant -ofahuman ofan mitochondrion ofa aDNA ofan
+old child hair animal ribosome molecule atom
+cell ora
+plant cell
+im 01m 001m 1mm 01mm 0.01mm = tym 0.1 um 0.01 pm 1nm 01nm
+(0.001 m) (0.001 mm) (0.001 tm)
+naked eye
+Fig 2.14
+Size
+range
+objects
+that can
+seen with
+naked
+eye,
+and under
+super-resolution microscope #3 Reif/2 383
+
+Molecules
+Lite
+B Light microscopes
+16(IA)Q12
+1 Different parts of a light microscope
+The light microscopes used in the school la
+boratory
+compound
+microscopes’. They use two sets of lenses. an eyeprece and an
+Sons : acd Tet vs the differenobjective, to produce magnified images. Fig 2.15 shows the d t
+parts
+compound
+their
+functions.
+1 Eyepiece*
+[tis
+magnifying
+lens
+our
+eyes
+look
+through.
+¢
+Eyepieces
+with different
+magnifications
+often
+available.
+2 Body tube”
+‧ It holds the eyepiece and
+the objectives”.
+3 Nosepiece”
+‧ We can rotate it to choose SN
+the objective required.
+4 Objective
+‧ [tis a magnifying lens
+pointing to the specimen.
+‧ Objectives with different
+magnifications are held on
+the nosepiece.
+5 Condenser”
+‧ Itis.a lens that focuses
+light onto the specimen.
+6 Diaphragm’
+* We can adjust it to control
+the amount of light shone
+onto the:specimen.
+7 Light source Sane
+provides
+light for
+viewing
+; ;
+讓
+specimen. (Some microscopes
+have
+Fig 2.15 Light
+mirror
+reflecting
+from
+extemal
+light:
+source instead.)
+compound microscope 74
+nosepiece $
+節 器
+鏡
+筒
+。 coarse:
+adjustment knob
+body tube
+到
+eyepiece Bik fine adjustment knob 儉 focus RE objective We
+condenser
+83:3
+Arm
+We hold it when
+carrying the microscope
+from place to place.
+Coarse adjustment
+knob*
+We turn it to raise or
+lower the stage to get
+a rough focus”.
+(Some microscopes
+focus by moving the
+body tube instead.)
+Turning it causes a
+larger movement of
+the stage”.
+10 Fine adjustment knob*
+We turn it to raise or
+lower the stage (or the
+body tube) to get a
+sharp focus.
+Turning it causes a
+smaller movement of
+the stage.
+We often use it when
+the specimen is in
+rough focus,
+Stage
+We
+clip
+slide
+here
+observation.
+raised
+lowered
+focus.
+Base
+supports
+whole
+Microscope.
+diaphragm 光 欄
+Stage BS
+
+Practical 2.1 Observation with a light microscope
+2 How a light microscope works
+works
+When
+we
+observe
+specimen
+microscope,
+from
+source
+penetrates
+specimen
+enters
+objective.
+then
+passes
+through
+eyepiece
+enters
+our
+eye,
+so
+we
+see
+image.
+image
+observed
+inverted.
+example,
+if
+you observe
+letter
+‘p
+microscope,
+image
+becomes
+‘d’.
+A Observation at low-power magnification
+Observation
+Practical
+\
+Procedure
+Place a microscope on the bench.
+Insert a low-power eyepiece (e.g. 5X) into the body tube. Select a
+low-power objective (e.g. 4X) by rotating the nosepiece.
+Turn on the light source. Look through the eyepiece. Adjust the
+diaphragm until the light is sufficient.
+Clip a prepared slide of onion epidermal cells” onto the stage. Make sure
+the specimen is directly over the hole of the stage.
+Follow the steps below to focus on the specimen.
+Watch
+stage
+from
+side.
+Raise
+stage
+(or
+lower
+Caution
+tube)
+turning
+coarse
+adjustment
+knob
+until the
+objective
+Never
+raise
+stage
+at
+position
+closest
+slide.
+(or
+lower
+Look
+through
+eyepiece
+again.
+Lower
+stage
+(or
+raise
+tube)
+coarse
+adjustment knod
+| when you are looking
+_ through the eyepiece.
+tube) slowly by turning the coarse adjustment knob until the image
+of the specimen is roughly in focus.
+c Turn the fine adjustment knob to get a sharp focus.
+onion epidermal cell BRAD
+
+Molecules.
+B_ Observation at high-power magnification
+© Always start with lowpewer magnification
+because the wider
+Search
+field
+ar
+s s
+field
+gf
+view allows
+nd
+select
+spec
+sree.
+Select
+part
+specimen
+observe
+detail
+specimen
+ba
+Move
+that part
+centre
+field
+view.
+located
+easily
+Carry
+out
+steps
+Part
+so
+specimen
+focus
+at
+low-power
+magnification.
+Select a high-pewer objective (e.g. 40X) by rotating the nosepiece.
+specimen
+should
+rough
+focus
+now,
+Turn
+fine
+adjustment
+knob
+get
+sharp
+focus,
+Caution]
+re
+.
+Watch
+stage
+from
+side
+when
+rotating
+nosepiece
+te
+preveni
+objective
+from
+touching
+slide.
+Do
+not
+use
+coarse
+adjustment
+knob
+when
+using
+@
+high-power
+objective.
+5S
+Adjust
+diaphragm
+brighten
+view
+if
+necessary.
+Ifyou cannot
+get
+clear
+image,
+follow
+steps
+below:
+Keep
+watching
+stage
+from
+side.
+Raise
+stage
+(or
+lower
+tube)
+turning
+coarse
+adjustment
+knob
+until the
+objective
+nearly
+touches
+slide.
+b Look through the eyepiece. Focus the image by turning the fine
+adjustment knob. Adjust the diaphragm to brighten the view if necessary.
+7 Compare the observations at low-power and high-power magnifications.
+Results and discussion
+Low-power
+magnification
+High-power
+magnification
+e.g.
+x100
+e.g.
+x400
+Area
+specimen observed Larger Smaller
+(More
+observed)
+(Fewer
+observed)
+Details
+specimen observed
+Less
+_| More
+Brightness
+image Brighter
+Dimmer
+
+3 Magnification of a light microscope
+Magnification
+Magnification
+represents
+many
+times
+image
+larger
+than
+object.
+total
+magnification’
+depends
+on
+objective
+eyepiece
+used.
+calculated
+Total
+magnification magnification
+=
+eyepiece
+objective
+example,
+if
+10X
+eyepiece
+40X
+objective
+used,
+total
+magnification
+400X.
+On
+photomicrograph
+biological
+drawing, magnification
+often
+indicated.
+We
+find
+out
+actual
+size
+object
+shown
+using
+magnification
+given.
+Skill
+builder
+shows how
+this
+done.
+Skill builder
+\ 回
+Calculating
+actual
+size
+object
+calculate
+actual
+size
+object
+shown
+photomicrograph
+biological
+drawing,
+we
+use the
+equation
+shown
+below.
+size of the image
+vel
+Iya
+Magnification
+=
+二 一
+m
+Qo
+size
+object
+一
+aa
+《
+\
+u J}
+es
+.
+e
+>
+八
+bi
+Cos
+@P
+example,
+calculate
+actual
+size
+white blood
+shown
+nN
+“ww
+er)
+一
+(
+on
+the right
+Fig
+2.16,
+we
+do
+steps
+follows:
+ee
+ae
+ww
+(abo.
+Fig 2.16 A
+white
+blood
+Steps
+Workings
+;
+Measure
+length
+Length
+photomicrograph
+()
+=
+0.6 cm
+notomicrograph using a ruler.
+ae q Magnification = 400
+2 Find out the magnification of the size of the image
+Magnification = — 說
+photomicrograph. size of the object
+3 Substitute these values into the equation. 400 = 一 eke) on
+size of the object
+i i i nit. be4 Give the answer using a suitable u size of the object = aah
+size of the object = 0.0015 cm
+= (5 um
+magnification of |
+total magnification BAAS
+
+Ceils and Molecules of Life
+The electron micrographs show two structures found in cells, X and Y. Calculate the'r actual lengths.
+I length of X length of Y
+= Q7 (p. 39)
+sot
+|eeo0= 1
+X = de
+pt tpn
+wi
+Gr Ror = UY i
+y. Soe一 Je ove
+(2 [12 pan
+吧
+Key learning
+What are the types of microscopes commonly used today? What are
+the differences in the magnificationsand resolution of their images?
+o* Light microscopes and electron microscopes are commonly
+used today.
+images with al magnifications a:
+magnification
+Low-power
+“magnification
+Area of specimen Larger (more cells | Smaller (fewer cells
+observed
+observed)
+observed)
+Details
+specimen
+Less
+fi
+observed
+Brightness
+image
+Brighter
+"
+Dimmer
+microscope?
+How can we calculate the total magnification of a compound
+Total magnification of
+a microscope
+magnification of
+eyepiece
+- “Magnification of
+objective
+he ea, al ei,
+
+Checkpoint
+Questions 1 and 2: A student is going to observe a cell using a light
+microscope under high-power magnification. State whether the following
+statements about the procedure are true or false,
+1 She should start with a high-power objective. @ p.16
+She
+should
+turn
+coarse
+adjustment
+knob
+focus
+when
+using
+high-power
+objective.
+=
+p.
+steps
+observing
+specimen
+using
+low-power
+magnification
+shown
+below.
+Arrange
+them
+into
+correct
+sequence.
+(1) Turn the course adjustment knob to lower the stage.
+(2) Turn the course adjustment knob to raise the stage.
+(3) Turn the fine adjustment knob.
+(4) Rotate the nosepiece to select a low-power objective.
+(5) Clip the slide on the stage.
+> > > > p. 15,16
+LevelCY
+4 A student is observing a tissue under a light microscope. Which of
+the following combinations of eyepiece and objective allows him to
+see the largest number of cells in the field of view?
+A 10X eyepiece and 10X objective
+B 10X eyepiece and 40X objective
+C 15X eyepiece and 4X objective
+D 15X eyepiece and 40X objective @p.17
+5 DSE Bio 2015 1A Q1
+Which of the following parts of
+the microscope should be
+adjusted to obtain a clear and
+sharp image when you switch
+from low-magnification to
+nigh-magnification observation?
+A 1 and 4 only
+B 2 and 3 only
+C 1,3 and 4 only
+D 2, 3 and 4 only @ p.16
+to 19
