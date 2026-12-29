@@ -1858,6 +1858,7 @@ document.addEventListener('click', (e) => {
 document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-goback]'); if (b) { e.preventDefault(); goBack(JSON.parse(b.dataset.goback)); } });
 let navLeaving = false; // go() stepping back in history after the student already confirmed leaving: don't ask again
 window.addEventListener('popstate', (e) => {
+  if (QPV) return;
   const leaving = navLeaving; navLeaving = false;
   if (document.querySelector('main.pilotgate')) { try { history.pushState(history.state, '', location.href); } catch (er) {} return; } // the code and consent screens can't be skipped with Back
   const was = navCur;
@@ -1913,6 +1914,7 @@ let lastPlace = null;
 let dictReturn = null;
 const dictBack = () => go(dictReturn && dictReturn.name !== 'dictation' ? { ...dictReturn, fromTab: 1 } : { name: 'dictation' });
 async function go(v) {
+  if (QPV) return; // 29 Dec 2026: the admin's one-question preview never leaves the question (it showed the home screen)
   if (v && v.name === 'dictation') dictReturn = !v.id ? null : !view || view.name !== 'dictation' ? (view ? { ...view } : null) : !view.id ? { name: 'dictation' } : dictReturn; // 18 Dec 2026 (Philip): dictation goes back to where it was started
   if (v && ['home', 'book', 'books', 'practice', 'progress', 'chapters', 'mistakes', 'pick'].includes(v.name)) lastPlace = v;
   if (!document.querySelector('.mo-pop')) document.body.classList.remove('mo-lock');
@@ -4437,6 +4439,7 @@ function buddyFacts() {
   return K;
 }
 async function renderHome() {
+  if (QPV) return;
   S = null;
   const books = await getBooks();
   const hr = new Date().getHours();
