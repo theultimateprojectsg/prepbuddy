@@ -1670,16 +1670,14 @@ async function renderSkills(book, note, openId) {
     app.innerHTML = `<header class="adm-hd"><button class="adm-back" id="back" aria-label="Back">‹</button><h1>Chapter plan</h1></header>
     ${note ? `<div class="ok">${esc(note)}</div>` : ''}${msg ? `<div class="err">${esc(msg)}</div>` : ''}
     <div class="card"><h2>${esc(book.title)}</h2>
-      <p class="hint" style="margin:0 0 8px">Each chapter’s parts, in the book’s order, with the key ideas each part teaches. Check every chapter against the book once: a teaching part with no key idea is red. New questions then cover every part and every key idea.<br>${count('ok')} approved · ${count('review')} to review · ${count('none')} not made</p>
-      <p class="hint" style="margin:0 0 8px">Bars: <b style="color:${SK_SH[0]}">■</b> easy <b style="color:${SK_SH[1]}">■</b> medium <b style="color:${SK_SH[2]}">■</b> hard (approved questions)</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
 
         ${count('review') > 1 ? `<button class="btn" id="skokall" style="background:#1E7A50">Approve all ${count('review')} chapters</button>` : ''}
-        ${bad ? `<button class="btn ghost" id="sktag">Sort ${bad} question${bad === 1 ? '' : 's'} into skills</button>` : ''}
+        ${bad ? `<p class="hint" style="margin:0">Buddy is sorting ${bad} question${bad === 1 ? '' : 's'} into key ideas.</p>` : ''}
         ${units.some(needPlan) ? `<button class="btn" id="planall">Make chapter plans for ${units.filter(needPlan).length} chapter${units.filter(needPlan).length === 1 ? '' : 's'}</button>` : ''}
       </div></div>
     ${units.map((u, i) => { const s2 = st(u), e = all[u.id] || {}, ks = e.skills || [], left = unsorted(u);
-      return `<div class="card" style="padding-top:10px"><details ${u.id === first ? 'open' : ''}>
+      return `<div class="card" style="padding-top:10px"><details ${u.id === first || units.length === 1 ? 'open' : ''}>
         <summary style="display:flex;gap:8px;align-items:center;cursor:pointer;padding:4px 0"><b style="flex:1">${i + 1}. ${esc(u.title)}</b>${gOpen(u) ? `<span class="tag" style="background:#FDECEC;color:#B3261E">${gOpen(u)} key learning uncovered</span>` : ''}${SL(u.id) && s2 !== 'none' && SL(u.id).some((x) => x.k === 'teach' && !ks.some((k) => covK(k, x.t))) ? `<span class="tag" style="background:#FDECEC;color:#B3261E">${SL(u.id).filter((x) => x.k === 'teach' && !ks.some((k) => covK(k, x.t))).length} part${SL(u.id).filter((x) => x.k === 'teach' && !ks.some((k) => covK(k, x.t))).length === 1 ? '' : 's'} uncovered</span>` : ''}${(e.suggest || []).length ? `<span class="tag warn">${e.suggest.length} may be missing</span>` : ''}${chip[s2]}</summary>
         ${SL(u.id) && s2 !== 'none' ? planBody(u, e, ks) : s2 === 'none' ? '<p class="hint">No key ideas yet.</p>' : ks.map((k) => skillCard(u, k)).join('')}
         ${!SL(u.id) && s2 !== 'none' ? `<div class="ok" style="background:#FFF6E6;color:#7A4B00;margin:8px 0">This chapter has no map yet, so its key ideas aren’t placed in its parts. <button class="btn small" data-plan="${esc(u.id)}" style="margin-top:6px">Make the chapter plan</button></div>` : ''}
@@ -1805,6 +1803,9 @@ async function renderSkills(book, note, openId) {
       e.suggest = e.suggest.filter((_, i) => i !== j); if (!e.suggest.length) delete e.suggest; touch(uid); draw(); }));
     app.querySelectorAll('[data-sgno]').forEach((b) => (b.onclick = () => { const { uid, j } = sg(b.dataset.sgno), e = all[uid], k = (e.suggest || [])[j]; if (k) e.dismissed = [...(e.dismissed || []), k.name].slice(-30); e.suggest = (e.suggest || []).filter((_, i) => i !== j); if (!e.suggest.length) delete e.suggest; touch(uid); draw(); }));
     app.querySelectorAll('[data-skre]').forEach((b) => (b.onclick = () => { if (st({ id: b.dataset.skre }) !== 'none' && !confirm('Write this chapter’s skills again? The new list waits for you to approve it.')) return; write([b.dataset.skre], b); }));
+    // 30 Dec 2026 (Philip: "get rid of this page"): Buddy sorts loose questions into key ideas itself, no button
+    if (bad && !sorting && !myJobs().some((j) => j.id === book.id && /sorting questions/.test(j.title) && Date.now() - j.t < 3600e3)) { sorting = true;
+      adminApi({ action: 'skills_tag', id: book.id }).then(({ job }) => saveJobs([...myJobs(), { job, id: book.id, title: `${book.title} · sorting questions into skills`, t: Date.now() }])).catch(() => {}); }
     if ($('sktag')) $('sktag').onclick = async (e) => {
       e.target.disabled = true; e.target.textContent = 'Starting…';
       try { const { job } = await adminApi({ action: 'skills_tag', id: book.id }); saveJobs([...myJobs(), { job, id: book.id, title: `${book.title} · sorting questions into skills`, t: Date.now() }]); renderJob(job); }
