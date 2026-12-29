@@ -1,0 +1,82 @@
+{
+ "u0": {
+  "skills": [
+   {
+    "id": "2gl71",
+    "name": "Inorganic constituents and their roles",
+    "detail": "Name the main inorganic constituents (water and inorganic ions such as nitrate, magnesium, iron, calcium, phosphate) and state the function of each in organisms.",
+    "level": 2
+   },
+   {
+    "id": "2gl72",
+    "name": "Organic constituents and their functions",
+    "detail": "Name the four organic constituents (carbohydrates, lipids, proteins, nucleic acids) and match each to its function, such as energy source, energy reserve, cell membrane component, enzymes or DNA carrying genetic information.",
+    "level": 2
+   },
+   {
+    "id": "2gl73",
+    "name": "Cell Theory and early discoveries",
+    "detail": "State the three points of the Cell Theory and link early discoveries (Hooke's cork cells, Schleiden, Schwann) and the role of improved microscopes to them.",
+    "level": 2
+   },
+   {
+    "id": "2gl74",
+    "name": "Light microscope parts and functions",
+    "detail": "Identify the parts of a compound light microscope (eyepiece, objective, nosepiece, diaphragm, coarse and fine adjustment knobs, stage) and state what each does.",
+    "level": 2
+   },
+   {
+    "id": "2gl75",
+    "name": "Safe use and focusing of a light microscope",
+    "detail": "Describe the correct order of steps to focus a specimen at low power, then switch to high power, using the coarse and fine adjustment knobs safely.",
+    "level": 2
+   },
+   {
+    "id": "2gl76",
+    "name": "Compare low- and high-power views",
+    "detail": "Explain how the field of view, amount of detail and brightness change when moving from low-power to high-power magnification, and why low power is used first.",
+    "level": 2
+   },
+   {
+    "id": "2gl77",
+    "name": "Total magnification and actual size",
+    "detail": "Calculate total magnification as eyepiece times objective magnification, and calculate the actual size of an object from the image size and magnification (in cm and μm).",
+    "level": 2
+   },
+   {
+    "id": "2gl78",
+    "name": "Resolution and types of microscopes",
+    "detail": "Compare light and electron microscopes by maximum magnification, resolution and the appearance of the image, and choose a suitable microscope for a purpose.",
+    "level": 2
+   },
+   {
+    "id": "2gl79",
+    "name": "Sub-cellular structures and their functions",
+    "detail": "Identify the sub-cellular structures of animal and plant cells in diagrams and state the function of each (nucleus, cytoplasm, cell membrane, cell wall, ER, ribosome, mitochondrion, chloroplast, vacuole), and say which are found only in pla",
+    "level": 2
+   },
+   {
+    "id": "2gl710",
+    "name": "Make and label biological drawings",
+    "detail": "Make a labelled biological drawing of a cell seen under the microscope, including a title, magnification and labels, and explain why an organelle may not be visible under a light microscope.",
+    "level": 2
+   },
+   {
+    "id": "2gl711",
+    "name": "Prokaryotic and eukaryotic cells",
+    "detail": "Compare prokaryotic and eukaryotic cells by nucleus, membrane-bound organelles, DNA position, ribosomes, size and cell wall, and identify which type a given micrograph shows.",
+    "level": 2
+   },
+   {
+    "id": "2gl712",
+    "name": "Levels of body organisation",
+    "detail": "Order the levels of organisation (cell, tissue, organ, organ system, organism) and identify a given structure, such as a cell, tissue or organ, at its correct level.",
+    "level": 2
+   }
+  ],
+  "pending": true,
+  "at": 1798521428580,
+  "linkAt": 1798521428580,
+  "goals": []
+ }
+}
