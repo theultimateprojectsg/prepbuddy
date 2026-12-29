@@ -38,7 +38,7 @@ const run = async (body, usage) => {
     format: 'One multiple-choice question about a sequence the section describes: WHEN something happens, or WHAT happens next and what it means (not a full put-in-order list)' };
   const primaryEn = body.kind === 'language' && (body.lang || 'en') === 'en' ? primaryEnRules(bd) : '';
   const SIZE = { p12: { structured: '2 short parts totalling 2-3 marks', short: '1 mark' }, p34: { structured: '2-3 short parts totalling 3-5 marks', short: '1-2 marks' },
-    p56: { structured: '2-4 parts totalling 4-6 marks', short: '1-3 marks' } }[bd] || { structured: '2-4 parts totalling 4-8 marks', short: '2-3 marks' };
+    p56: { structured: '2-3 parts totalling 4-6 marks', short: '1-3 marks' } }[bd] || { structured: '2-3 parts totalling 4-7 marks (never more than 3 parts)', short: '2-3 marks' }; // 29 Dec 2026 (Philip): long ones 2-3 parts
   const wanted = items.map((it, i) =>
     `${i + 1}. A level ${it.level} ${TYPES[it.type]} ${it.figure && figures.length && it.type !== 'graph' ? 'FIGURE ' : ''}question. Level ${it.level} means: ${levelText(it.level, body.learner || (g ? { grade: g } : null)) || LEVELS[it.level]}` +
     (it.format ? ` Follow this format (shape only; all content must be new): ${String(it.format).slice(0, 160)}.` : '') +
