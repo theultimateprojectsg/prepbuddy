@@ -1340,6 +1340,8 @@ async function renderLessons(book, note) {
 // Questions are aimed at the skills (and difficulties) with the fewest questions; lessons teach the skills in order.
 const SK_LV = { 1: 'Remember', 2: 'Understand', 3: 'Apply', 4: 'Analyse' };
 const SK_SH = ['#9DBBF3', '#2F6BDE', '#173A85']; // easy, medium, hard
+// 29 Dec 2026 (Philip: why are these red): a key idea sits under its main part and can also cover other parts (k.also)
+const covK = (k, t) => k.sec === t || (Array.isArray(k.also) && k.also.includes(t));
 // 29 Dec 2026: the four coverage checks per chapter, shared by the Coverage page and the book page's steps
 async function coverData(book) {
   const get = (f, d) => libFetch(`library/${book.id}/${f}?t=${Date.now()}`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : d)).catch(() => d);
@@ -1351,7 +1353,7 @@ async function coverData(book) {
     if (!S) return { none: true };
     const teach = S.filter((x) => x.k === 'teach'), T = txt[u.id] || '';
     const inPart = S.map(() => 0); if (T) for (const q of qs) { const p = locateQ(T, q.source_quote || q.source); if (p < 0) continue; const i = S.findIndex((x) => p >= x.s && p < x.e); if (i >= 0) inPart[i]++; }
-    const noIdea = teach.filter((x) => !ks.some((k) => k.sec === x.t));
+    const noIdea = teach.filter((x) => !ks.some((k) => covK(k, x.t)));
     const goals = Array.isArray(e.goals) ? e.goals.filter((g) => !g.skip) : null, openG = goals ? goals.filter((g) => !ks.some((k) => (k.goal || []).includes(g.q))) : null;
     const shortK = ks.map((k) => [k, qs.filter((q) => q.skill === k.id).length]).filter(([, n]) => n < NEED);
     const shortP = T ? S.map((x, i) => [x, inPart[i]]).filter(([x, n]) => x.k === 'teach' && x.e - x.s > 400 && n < NEED) : [];
@@ -1424,7 +1426,7 @@ async function renderSkills(book, note, openId) {
   const secs = JSON.parse(JSON.stringify(secSaved));
   const SL = (uid) => (secs[uid] && Array.isArray(secs[uid].list) ? secs[uid].list : null);
   const pg = (x, u) => secPages(u, SL(u.id) || [], x);
-  let editing = null, sorting = false, partEdit = null, glink = null; // editing: `${uid}|${skill id}` or `${uid}|new`
+  let editing = null, sorting = false, partEdit = null, glink = null, pcov = null; // editing: `${uid}|${skill id}` or `${uid}|new`
   const st = (u) => { const e = all[u.id]; return !e || !(e.skills || []).length ? 'none' : e.pending ? 'review' : dirty.has(u.id) ? 'changed' : 'ok'; };
   const count = (k) => units.filter((u) => st(u) === k).length;
   const diff = (q) => { const l = Number(q.level) || 2; return l <= 2 ? 0 : l === 3 ? 1 : 2; };
@@ -1465,19 +1467,21 @@ async function renderSkills(book, note, openId) {
       : g.skip ? '' : `<div class="pl-row">${!by.length && g.name ? `<button class="btn small" data-gadd="${key}" style="background:#1E7A50">＋ Add it</button>` : ''}<button class="btn ghost small" data-glink="${key}">${by.length ? 'Change' : 'It’s covered by…'}</button>${by.length ? '' : `<button class="btn ghost small" data-gno="${key}">Not needed</button>`}</div>`}</div>`; };
   const planBody = (u, e, ks) => {
     const L = SL(u.id), titles = new Set(L.map((x) => x.t)), sg = e.secSuggest || [];
-    const part = (x, i) => { const mine = ks.filter((k) => k.sec === x.t), gSug = (e.goals || []).some((g) => g.sec === x.t && !g.skip && g.name && !gBy(ks, g).length), sug = sg.filter((g) => g.sec === x.t && (g.not_tested || !gSug)), teach = x.k === 'teach', gap = teach && !mine.length;
+    const part = (x, i) => { const mine = ks.filter((k) => k.sec === x.t), gSug = (e.goals || []).some((g) => g.sec === x.t && !g.skip && g.name && !gBy(ks, g).length), alsoK = ks.filter((k) => k.sec !== x.t && covK(k, x.t)), sug = sg.filter((g) => g.sec === x.t && (g.not_tested || !gSug) && (g.not_tested || !alsoK.length)), teach = x.k === 'teach', gap = teach && !mine.length && !alsoK.length, key = `${u.id}|${i}`;
       return `<div class="pl-sec ${teach ? (gap ? 'gap' : '') : 'nt'}">
         <div class="pl-h"><b>${esc(x.t)}</b><small>${pg(x, u)}${teach ? '' : x.k === 'exercise' ? ' · exercises' : ' · not taught'}</small></div>
         ${(e.goals || []).filter((g) => g.sec === x.t).map((g) => goalBox(u, e, ks, g)).join('')}
         ${mine.map((k) => skillCard(u, k)).join('')}
+        ${alsoK.length && pcov !== key ? `<div class="pl-also">✓ Also covered by: ${alsoK.map((k) => `<b>${esc(k.name)}</b>`).join(', ')} <button class="btn ghost small" data-pcov="${key}">Change</button></div>` : ''}
+        ${pcov === key ? `<div class="pl-also"><div style="margin-bottom:4px">Tap the key ideas that also teach this part:</div><div class="pl-row" style="margin:0">${ks.filter((k) => k.sec !== x.t).map((k) => `<button class="btn ${covK(k, x.t) ? '' : 'ghost'} small" data-ptog="${key}|${esc(k.id)}">${esc(k.name)}</button>`).join('') || '<span class="hint">No key ideas in other parts yet.</span>'}<button class="btn small" data-pcdone="1" style="background:#1E7A50">Done</button></div></div>` : ''}
         ${editing === `${u.id}|new|${i}` ? editCard(u, { id: 'new', name: '', detail: '', level: 2 }) : ''}
         ${sug.map((g) => `<div class="pl-sug">${g.not_tested ? `<b>Buddy thinks this part wouldn’t be tested:</b> ${esc(g.not_tested)}` : `<b>${gap ? 'No key idea covers this part. ' : ''}Buddy suggests:</b> ${esc(g.name)}<div class="hint" style="margin:2px 0">${esc(g.detail)}</div>`}
           <div class="pl-row">${g.not_tested ? `<button class="btn small" data-pkind="${esc(u.id)}|${i}">Mark as not taught</button>` : `<button class="btn small" data-psadd="${esc(u.id)}|${sg.indexOf(g)}" style="background:#1E7A50">＋ Add it</button><button class="btn ghost small" data-psno="${esc(u.id)}|${sg.indexOf(g)}">Not needed</button>`}</div></div>`).join('')}
         ${gap && !sug.length ? '<div class="pl-sug red"><b>No key idea covers this part.</b> Add one, or mark it as not taught if it won’t be tested.</div>' : ''}
-        <div class="pl-row">${teach ? `<button class="btn ghost small" data-padd="${esc(u.id)}|${i}">＋ Key idea here</button>` : ''}${partEdit === `${u.id}|${i}` ? `<button class="btn ghost small" data-pren="${esc(u.id)}|${i}">Rename</button>${i + 1 < L.length ? `<button class="btn ghost small" data-pjoin="${esc(u.id)}|${i}">Join with next</button>` : ''}<button class="btn ghost small" data-psplit="${esc(u.id)}|${i}">Split</button><button class="btn ghost small" data-pkind="${esc(u.id)}|${i}">${teach ? 'Not taught' : 'Taught'}</button>` : `<button class="btn ghost small" data-pedit="${esc(u.id)}|${i}">Change this part</button>`}</div>
+        <div class="pl-row">${teach ? `<button class="btn ghost small" data-padd="${esc(u.id)}|${i}">＋ Key idea here</button>` : ''}${teach && gap && pcov !== key ? `<button class="btn ghost small" data-pcov="${key}">It’s covered by…</button>` : ''}${partEdit === `${u.id}|${i}` ? `<button class="btn ghost small" data-pren="${esc(u.id)}|${i}">Rename</button>${i + 1 < L.length ? `<button class="btn ghost small" data-pjoin="${esc(u.id)}|${i}">Join with next</button>` : ''}<button class="btn ghost small" data-psplit="${esc(u.id)}|${i}">Split</button><button class="btn ghost small" data-pkind="${esc(u.id)}|${i}">${teach ? 'Not taught' : 'Taught'}</button>` : `<button class="btn ghost small" data-pedit="${esc(u.id)}|${i}">Change this part</button>`}</div>
       </div>`; };
     const loose = ks.filter((k) => !titles.has(k.sec)), G = (e.goals || []).filter((g) => !g.skip), gLeft = gOpen(u), gLoose = (e.goals || []).filter((g) => !titles.has(g.sec));
-    const gaps = L.filter((x) => x.k === 'teach' && !ks.some((k) => k.sec === x.t)).length;
+    const gaps = L.filter((x) => x.k === 'teach' && !ks.some((k) => covK(k, x.t))).length;
     return `<p class="hint" style="margin:6px 0">${L.filter((x) => x.k === 'teach').length - gaps} of ${L.filter((x) => x.k === 'teach').length} teaching parts have a key idea${gaps ? ` · <b style="color:#B3261E">${gaps} with none</b>` : ''}. Check the parts against the chapter’s headings in the book.${Array.isArray(e.goals) ? `<br>${e.goals.length ? `${G.length - gLeft} of ${G.length} of the book’s key learning points covered${gLeft ? ` · <b style="color:#B3261E">${gLeft} not covered</b>` : ''}.` : 'This chapter has no key learning boxes.'}` : ''}</p>
       ${gLoose.map((g) => goalBox(u, e, ks, g)).join('')}
       ${L.map(part).join('')}
@@ -1499,7 +1503,7 @@ async function renderSkills(book, note, openId) {
       </div></div>
     ${units.map((u, i) => { const s2 = st(u), e = all[u.id] || {}, ks = e.skills || [], left = unsorted(u);
       return `<div class="card" style="padding-top:10px"><details ${u.id === first ? 'open' : ''}>
-        <summary style="display:flex;gap:8px;align-items:center;cursor:pointer;padding:4px 0"><b style="flex:1">${i + 1}. ${esc(u.title)}</b>${gOpen(u) ? `<span class="tag" style="background:#FDECEC;color:#B3261E">${gOpen(u)} key learning uncovered</span>` : ''}${SL(u.id) && s2 !== 'none' && SL(u.id).some((x) => x.k === 'teach' && !ks.some((k) => k.sec === x.t)) ? `<span class="tag" style="background:#FDECEC;color:#B3261E">${SL(u.id).filter((x) => x.k === 'teach' && !ks.some((k) => k.sec === x.t)).length} part${SL(u.id).filter((x) => x.k === 'teach' && !ks.some((k) => k.sec === x.t)).length === 1 ? '' : 's'} uncovered</span>` : ''}${(e.suggest || []).length ? `<span class="tag warn">${e.suggest.length} may be missing</span>` : ''}${chip[s2]}</summary>
+        <summary style="display:flex;gap:8px;align-items:center;cursor:pointer;padding:4px 0"><b style="flex:1">${i + 1}. ${esc(u.title)}</b>${gOpen(u) ? `<span class="tag" style="background:#FDECEC;color:#B3261E">${gOpen(u)} key learning uncovered</span>` : ''}${SL(u.id) && s2 !== 'none' && SL(u.id).some((x) => x.k === 'teach' && !ks.some((k) => covK(k, x.t))) ? `<span class="tag" style="background:#FDECEC;color:#B3261E">${SL(u.id).filter((x) => x.k === 'teach' && !ks.some((k) => covK(k, x.t))).length} part${SL(u.id).filter((x) => x.k === 'teach' && !ks.some((k) => covK(k, x.t))).length === 1 ? '' : 's'} uncovered</span>` : ''}${(e.suggest || []).length ? `<span class="tag warn">${e.suggest.length} may be missing</span>` : ''}${chip[s2]}</summary>
         ${SL(u.id) && s2 !== 'none' ? planBody(u, e, ks) : s2 === 'none' ? '<p class="hint">No key ideas yet.</p>' : ks.map((k) => skillCard(u, k)).join('')}
         ${!SL(u.id) && s2 !== 'none' ? `<div class="ok" style="background:#FFF6E6;color:#7A4B00;margin:8px 0">This chapter has no map yet, so its key ideas aren’t placed in its parts. <button class="btn small" data-plan="${esc(u.id)}" style="margin-top:6px">Make the chapter plan</button></div>` : ''}
         ${editing === `${u.id}|new` ? editCard(u, { id: 'new', name: '', detail: '', level: 2 }) : ''}
@@ -1518,7 +1522,7 @@ async function renderSkills(book, note, openId) {
     const find = (key) => { const [uid, id] = key.split('|'); return { uid, k: ((all[uid] || {}).skills || []).find((x) => x.id === id) }; };
     const touch = (uid) => { if (!(all[uid] || {}).pending) dirty.add(uid); openId = uid; };
     const ui = (key) => { const [uid, i] = key.split('|'); return { uid, i: Number(i), L: SL(uid) }; };
-    const reSec = (uid, from, to) => { for (const k of (all[uid] || {}).skills || []) if (k.sec === from) k.sec = to; for (const g of (all[uid] || {}).secSuggest || []) if (g.sec === from) g.sec = to; for (const g of (all[uid] || {}).goals || []) if (g.sec === from) g.sec = to; };
+    const reSec = (uid, from, to) => { for (const k of (all[uid] || {}).skills || []) if (k.sec === from) k.sec = to; for (const g of (all[uid] || {}).secSuggest || []) if (g.sec === from) g.sec = to; for (const g of (all[uid] || {}).goals || []) if (g.sec === from) g.sec = to; for (const k of (all[uid] || {}).skills || []) if (Array.isArray(k.also)) { k.also = [...new Set(k.also.map((t) => (t === from ? to : t)))].filter((t) => t !== k.sec); if (!k.also.length) delete k.also; } };
     const planJob = async (uids, btn) => { if (btn) { btn.disabled = true; btn.textContent = 'Starting…'; }
       try { const { job } = await adminApi({ action: 'plan_start', id: book.id, units: uids }); saveJobs([...myJobs(), { job, id: book.id, title: `${book.title} · chapter plans`, t: Date.now() }]); renderJob(job); }
       catch (er) { if (btn) { btn.disabled = false; btn.textContent = 'Try again'; } $('msg').innerHTML = `<div class="err">${esc(er.message)}</div>`; } };
@@ -1533,6 +1537,10 @@ async function renderSkills(book, note, openId) {
       e.skills = [...(e.skills || []), { id: `${Math.random().toString(36).slice(2, 6)}${(e.skills || []).length + 1}`, name: g.name, detail: g.detail || g.q, level: g.level || 2, ...(g.sec ? { sec: g.sec } : {}), goal: [g.q] }]; if (e.secSuggest && g.sec) e.secSuggest = e.secSuggest.filter((x) => x.sec !== g.sec || x.not_tested); touch(uid); draw(); }));
     app.querySelectorAll('[data-gno]').forEach((b) => (b.onclick = () => { const { uid, g } = gget(b.dataset.gno); if (!g) return; g.skip = true; touch(uid); draw(); }));
     app.querySelectorAll('[data-gundo]').forEach((b) => (b.onclick = () => { const { uid, g } = gget(b.dataset.gundo); if (!g) return; delete g.skip; touch(uid); draw(); }));
+    app.querySelectorAll('[data-pcov]').forEach((b) => (b.onclick = () => { pcov = b.dataset.pcov; openId = pcov.split('|')[0]; draw(); }));
+    app.querySelectorAll('[data-pcdone]').forEach((b) => (b.onclick = () => { pcov = null; draw(); }));
+    app.querySelectorAll('[data-ptog]').forEach((b) => (b.onclick = () => { const [uid, i, kid] = b.dataset.ptog.split('|'), L = SL(uid), x = L && L[Number(i)], k = ((all[uid] || {}).skills || []).find((y) => y.id === kid); if (!x || !k) return;
+      k.also = covK(k, x.t) ? (k.also || []).filter((t) => t !== x.t) : [...(k.also || []), x.t]; if (!k.also.length) delete k.also; touch(uid); draw(); }));
     app.querySelectorAll('[data-pedit]').forEach((b) => (b.onclick = () => { partEdit = b.dataset.pedit; openId = b.dataset.pedit.split('|')[0]; draw(); }));
     app.querySelectorAll('[data-padd]').forEach((b) => (b.onclick = () => { editing = `${b.dataset.padd.split('|')[0]}|new|${b.dataset.padd.split('|')[1]}`; openId = b.dataset.padd.split('|')[0]; draw(); }));
     app.querySelectorAll('[data-pren]').forEach((b) => (b.onclick = () => { const { uid, i, L } = ui(b.dataset.pren); const t = prompt('Name of this part', L[i].t); if (!t || !t.trim() || t.trim() === L[i].t) return;
