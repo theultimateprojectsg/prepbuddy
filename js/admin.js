@@ -1101,10 +1101,14 @@ function renderUpload(msg) {
     try {
       const { readBook, unitsFromStarts } = await import('./book.js');
       const book = await readBook(new Uint8Array(await file.arrayBuffer()), (i, n, m) => show(Math.round(90 * i / n), m || `Reading page ${i} of ${n}`));
-      show(92, 'Checking chapter names with AI…');
+      let heads = [];
+      try { heads = await readHeadings(file, book, show); } catch (e) { console.warn('headings', e); }
+      if (heads.length) for (const u of book.units || []) if (u.startPage && u.endPage) u.text = book.pageTexts.slice(u.startPage - 1, u.endPage).join('\n\n');
+      const hOut = heads.filter((h) => h.level !== 'sub').map((h) => `p${h.p}: ${h.number ? `${h.number} ` : ''}${h.title}${h.level === 'chapter' ? ' (chapter title)' : ''}`).join('\n');
+      show(96, 'Checking chapter names with AI…');
       let units = book.units, method = book.method;
       try {
-        const r = await aiApi('chapters', { title: file.name, text: book.outline, pageCount: book.pageCount });
+        const r = await aiApi('chapters', { title: file.name, text: hOut ? `HEADINGS READ FROM THE PAGE PICTURES (reliable: the text below can be garbled by scanning; use these for the titles, numbers and start pages)\n${hOut}\n\n${book.outline}` : book.outline, pageCount: book.pageCount });
         const t = unitsFromStarts(book.pageTexts, r.chapters || []);
         const chars = (us) => us.reduce((a, u) => a + u.text.length, 0);
         if (t.length >= 2 && t.length <= 150 && chars(t) >= 0.6 * chars(units)) {
@@ -1123,6 +1127,35 @@ function renderUpload(msg) {
   };
 }
 
+// 29 Dec 2026 (Philip): scanned books often have a garbled text layer ("2.5" read as "回", a heading missing). Buddy reads
+// the headings off small pictures of the pages, then the clean headings are put back into the page text, so the chapter
+// split, the chapter maps and the plans all see "2.5 Prokaryotic cells and eukaryotic cells".
+async function readHeadings(file, book, show) {
+  const pdfjs = await import('../vendor/pdf.min.mjs'); pdfjs.GlobalWorkerOptions.workerSrc = new URL('../vendor/pdf.worker.min.mjs', import.meta.url).href;
+  const pdf = await pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false }).promise;
+  const N = Math.min(book.pageCount, 300), heads = [], B = 8; let done = 0;
+  const shot = async (n) => { const pg = await pdf.getPage(n), v1 = pg.getViewport({ scale: 1 }), vp = pg.getViewport({ scale: Math.min(2, 760 / v1.width) }), c = document.createElement('canvas');
+    c.width = Math.round(vp.width); c.height = Math.round(vp.height); const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+    await pg.render({ canvasContext: ctx, viewport: vp }).promise; pg.cleanup(); const u = c.toDataURL('image/jpeg', 0.55); c.width = c.height = 0; return u; };
+  const run = async (pages) => {
+    const images = []; for (const n of pages) images.push(await shot(n));
+    const text = pages.map((n, i) => `[image ${i + 1}]\n${book.pageTexts[n - 1] || ''}`).join('\n\n').padEnd(220, ' ');
+    for (let t = 0; t < 2; t++) { try { const r = await aiApi('chapters', { mode: 'headings', title: file.name, text, images }); for (const h of r.headings || []) if (pages[h.i]) heads.push({ ...h, p: pages[h.i] }); break; } catch (e) { if (t) console.warn('headings', pages[0], e); } }
+    done += pages.length; show(90 + Math.round(5 * done / N), `Reading the headings on the pages: ${done} of ${N}…`);
+  };
+  const batches = []; for (let p = 1; p <= N; p += B) batches.push(Array.from({ length: Math.min(B, N - p + 1) }, (_, k) => p + k));
+  let k = 0; await Promise.all([0, 1, 2].map(async () => { while (k < batches.length) await run(batches[k++]); }));
+  try { await pdf.destroy(); } catch (e) {}
+  heads.sort((a, b) => a.p - b.p);
+  // put the clean headings back into the text: replace the garbled line that holds the title, or add it at the top of its page
+  const low = (x) => String(x).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  for (const h of heads) { if (h.level === 'sub' && !h.number) continue;
+    const clean = `${h.number ? `${h.number} ` : ''}${h.title}`, lines = (book.pageTexts[h.p - 1] || '').split('\n'), want = low(h.title);
+    if (!want || lines.some((l) => low(l) === low(clean))) continue;
+    const j = lines.findIndex((l) => low(l).includes(want)); if (j >= 0 && low(lines[j]).length < want.length + 40) lines[j] = clean; else lines.unshift(clean);
+    book.pageTexts[h.p - 1] = lines.join('\n'); }
+  return heads;
+}
 // 29 Dec 2026: a section's pages in the PDF (from the chapter's own start and end pages), not a guess from text length
 const secPages = (u, list, x) => { const len = (list[list.length - 1] || {}).e || 1;
   if (u && u.startPage && u.endPage >= u.startPage) { const n = u.endPage - u.startPage + 1, a = u.startPage + Math.min(n - 1, Math.floor((x.s / len) * n)), b = Math.max(a, u.startPage + Math.min(n - 1, Math.ceil((x.e / len) * n) - 1)); return a === b ? `p. ${a}` : `pp. ${a}–${b}`; }

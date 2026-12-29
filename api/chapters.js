@@ -67,6 +67,18 @@ guess, and the first lines of every PDF page.
   numbering runs without gaps (2.1, 2.2, 2.3 ...): if a number is missing, or the contents or the exercises mention a
   section you haven't listed (e.g. "Section 2.5"), find that section's heading by its title and list it.`;
 module.exports = handler(async (body, usage) => {
+  if (body.mode === 'headings') {
+    // 29 Dec 2026 (Philip): scanned books often have a garbled text layer (a heading's "2.5" read as "回", a heading missing).
+    // Buddy reads the headings off small pictures of the pages instead, the way a person does.
+    const imgs = (Array.isArray(body.images) ? body.images : []).filter((x) => typeof x === 'string' && x.length < 400000).slice(0, 10);
+    if (!imgs.length) return { headings: [] };
+    const out = await callTool({ system: 'You read the headings printed on textbook pages.', sectionBlock: sectionBlock(`${String(body.title || 'Book pages').slice(0, 120)}: the pages' text layer (may be garbled; use it only to check spelling)`, String(body.text || '').slice(0, 30000)), toolName: 'save_headings', images: imgs.map((im, i) => ({ data: im, label: `Image ${i + 1}` })),
+      instruction: `The ${imgs.length} images are pages of a textbook, in order. List every heading printed on them, top to bottom: the chapter title, numbered sections (e.g. 2.1, 2.2) and the chapter's exercises, practicals, summaries and key learning boxes (level section), and smaller headings inside a section (level sub). Copy the number and the words exactly as printed. Leave out running headers and footers at the top or bottom edge of every page, page numbers, and figure or table captions.`,
+      maxTokens: 3000, usage, step: 'check', force: true });
+    const str = (x, n) => String(x || '').replace(/\s+/g, ' ').trim().slice(0, n);
+    return { headings: ((out && out.headings) || []).filter((h) => h && Number(h.page) >= 1 && Number(h.page) <= imgs.length && str(h.title, 140))
+      .map((h) => ({ i: Number(h.page) - 1, number: str(h.number, 30), title: str(h.title, 140), level: ['chapter', 'section', 'sub'].includes(h.level) ? h.level : 'sub' })).slice(0, 200) };
+  }
   if (body.mode === 'recipe') {
     // pages of the chapter that have diagrams (looked at only, never saved): to see which pictures its exercises use
     const pics = (Array.isArray(body.images) ? body.images : []).filter((x) => typeof x === 'string' && x.length < 900000).slice(0, 4);
