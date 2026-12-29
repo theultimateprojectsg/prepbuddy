@@ -563,7 +563,8 @@
   "rev": 3,
   "isbn": [
    "ABC1"
-  ]
+  ],
+  "trashed": 1798536584775
  },
  {
   "id": "chapter-5-atomic-structu-7465",
