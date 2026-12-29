@@ -2436,7 +2436,7 @@ async function renderDetails(existing, cat) {
     </div>
     ${existing && existing.match ? `<label>Schools that use it (one per line). Remove a school when it stops using this book; the book stays for the others.<textarea id="schools" rows="4">${esc((existing.match.schools || []).join('\n'))}</textarea></label>` : ''}
     <label id="creditrow">Credit line (shown to students)<input id="credit" placeholder="e.g. © Example Publishing Ltd. Used with permission." value="${esc(b.credit || '')}"></label>
-    ${existing ? '' : `<label class="check"><input type="checkbox" id="starter" ${d && d.units.length <= 60 ? 'checked' : ''}> Make starter questions now: 4 checked questions per chapter, so students can start straight away (about ${Math.max(1, Math.round((d ? d.units.length : 0) * 25 / 3 / 60))} min for ${d ? d.units.length : 0} chapters).</label>`}
+    ${'' /* 29 Dec 2026: no starter-questions box; the autopilot writes the questions after publishing */}
     ${existing ? '' : `<label class="check"><input type="checkbox" id="rights" required> PrepBuddy owns the rights to this book (we wrote it or have a licence), so it can be shared with every PrepBuddy student.</label>`}
     <div id="msg"></div>
     <button class="btn" id="go">${existing ? 'Save changes' : 'Publish to the library'}</button>
