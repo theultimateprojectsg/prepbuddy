@@ -1366,6 +1366,10 @@ module.exports = async (req, res) => {
         ...(body.phone !== undefined ? { phone: phoneOf(body.phone) } : {}), ...(body.lang !== undefined ? { lang: body.lang === 'zh' ? 'zh' : 'en' } : {}),
         ...(body.sent !== undefined ? { sent: Date.now() } : {}) } : f)), `Pilot: update ${body.code}`);
       out = { ok: true };
+    } else if (body.action === 'pages_save') { // 29 Dec 2026: pictures of a book's pages, uploaded as blobs first
+      if (!safeId(body.id) || !Array.isArray(body.files) || !body.files.length) throw err(400, 'No pages.');
+      const files = body.files.filter((f) => f && typeof f.sha === 'string' && new RegExp(`^library/${body.id}/pages/p\\d+\\.jpg$`).test(String(f.path))).slice(0, 400);
+      out = { ok: true, commit: await commitWith({ files, message: `Library: ${files.length} page pictures for ${body.id}`, change: (cat) => cat.map((x) => (x.id === body.id ? { ...x, pagePics: Number(body.n) || files.length } : x)) }) };
     } else if (body.action === 'trash') { // 29 Dec 2026 (Philip): Remove puts a book in the Trash (files kept); Restore takes it out
       if (!safeId(body.id)) throw err(400, 'Bad book id.');
       out = { ok: true, commit: await commitWith({ message: `Library: ${body.on ? 'move to Trash' : 'restore from Trash'} ${body.id}`, change: (cat) => cat.map((x) => { if (x.id !== body.id) return x; const { trashed, ...rest } = x; return body.on ? { ...rest, trashed: Date.now() } : rest; }) }) };
