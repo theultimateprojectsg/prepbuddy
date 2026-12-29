@@ -2263,7 +2263,8 @@ async function renderDetails(existing, cat) {
       const wantStarter = !!($('starter') && $('starter').checked);
       const pub = await publish(details, val('code'));
       // 29 Dec 2026 (Philip: "can't this all be done in one go when I upload the book"): chapter maps too
-      adminApi({ action: 'plan_start', id: pub.entry.id }).then(({ job }) => saveJobs([...myJobs(), { job, id: pub.entry.id, title: `${pub.entry.title} · chapter plans`, t: Date.now() }])).catch(() => {}); // map + key ideas + placing them adminApi({ action: 'style_start', id: pub.entry.id }).then(({ job }) => saveJobs([...myJobs(), { job, id: pub.entry.id, title: `${pub.entry.title} · style`, t: Date.now() }])).catch(() => {}); // 18 Dec 2026: skills first; approving them starts the lessons
+      adminApi({ action: 'plan_start', id: pub.entry.id }).then(({ job }) => saveJobs([...myJobs(), { job, id: pub.entry.id, title: `${pub.entry.title} · chapter plans`, t: Date.now() }])).catch(() => {}); // map + key ideas + placing them
+      adminApi({ action: 'style_start', id: pub.entry.id }).then(({ job }) => saveJobs([...myJobs(), { job, id: pub.entry.id, title: `${pub.entry.title} · style`, t: Date.now() }])).catch(() => {}); // 18 Dec 2026: skills first; approving them starts the lessons
       if (wantStarter) {
         try { return await startJob(pub.entry, { pending: true }); }
         catch (e2) { if (e2.cancelled) return renderLibrary(`Published “${details.title}” with book code ${pub.code}. Add questions any time from its Questions page.`); return renderLibrary(`Published “${details.title}” (code ${pub.code}), but the starter questions didn’t finish: ${e2.message}. Use “Add starter questions” to try again.`); }
