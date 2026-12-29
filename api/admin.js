@@ -1081,6 +1081,12 @@ module.exports = async (req, res) => {
         change: (cat) => { const list = cat.filter((x) => x.id !== e.id); list.push(e); return list; },
       });
       out = { ok: true, commit };
+    } else if (body.action === 'lib_read') { // 29 Dec 2026 (Philip: changes only showed after pulling down to refresh): the admin
+      // pages read library files straight from GitHub, so a save or an approval shows at once, not after the 1-2 minute deploy
+      const path = String(body.path || '');
+      if (!/^library\/[A-Za-z0-9_\-]+(\/[A-Za-z0-9_\-.]+)?$/.test(path) || path.includes('..')) throw err(400, 'Bad path.');
+      try { const text = await ghFile(path); out = text.length > 4000000 ? { big: true } : { text }; }
+      catch (e) { if (/GitHub 404/.test(e.message)) out = { missing: true }; else throw e; }
     } else if (body.action === 'update') {
       if (!safeId(body.id)) throw err(400, 'Bad book id.');
       const allowed = ['title', 'subject', 'level', 'publisher', 'licence', 'credit', 'kind', 'units', 'families', 'match', 'isbn'];
