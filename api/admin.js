@@ -1239,7 +1239,7 @@ module.exports = async (req, res) => {
     }
     else if (body.action === 'sections_save') { // 29 Dec 2026: the coverage page (parts checked against the book, a part marked taught)
       if (!safeId(body.id) || typeof body.secSha !== 'string' || !body.secSha) throw err(400, 'Bad sections file.');
-      out = { ok: true, commit: await commitWith({ files: [{ path: SEC_FILE(body.id), sha: body.secSha }], message: `Library: chapter parts for ${body.id} (${String(body.note || 'coverage').slice(0, 80)})` }) };
+      out = { ok: true, commit: await commitWith({ files: [{ path: SEC_FILE(body.id), sha: body.secSha }], message: `Library: chapter parts for ${body.id} (${String(body.note || 'coverage').slice(0, 80)})`, change: (cat) => cat }) };
     }
     else if (body.action === 'skills_tag') { // sort a book's questions into skills again
       if (!safeId(body.id)) throw err(400, 'Bad book id.');
