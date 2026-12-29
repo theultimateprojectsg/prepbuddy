@@ -186,7 +186,7 @@ function pickSkillItems(book, unit, have, rounds, mix, skills) {
     // 29 Dec 2026 (Philip: "what if we are not capturing all the necessary skills"): about 1 question in 5 is not tied
     // to a skill, so parts of the chapter the skills list misses still get questions
     if (k % 5 === 4) return { ...base, level: diffOf(base) === p.d ? base.level : DIFF_LV[p.d], skill: { free: true, names: skills.map((x) => x.name).slice(0, 12) } };
-    return { ...base, level: diffOf(base) === p.d ? base.level : DIFF_LV[p.d], skill: { id: p.sk.id, name: p.sk.name, detail: p.sk.detail, n: mine.length, have: mine.slice(-8).map(gist) } };
+    return { ...base, level: diffOf(base) === p.d ? base.level : DIFF_LV[p.d], skill: { id: p.sk.id, name: p.sk.name, detail: p.sk.detail, ...(Array.isArray(p.sk.goal) && p.sk.goal.length ? { goal: p.sk.goal.slice(0, 3) } : {}), n: mine.length, have: mine.slice(-8).map(gist) } };
   });
   const f = {}; plan.forEach((p, k) => { const nm = k % 5 === 4 ? 'Anything the skills miss' : p.sk.name; f[nm] = (f[nm] || 0) + 1; });
   return { sets: Array.from({ length: r }, (_, i) => items.slice(i * size, (i + 1) * size)), focus: Object.entries(f).map(([name, n]) => ({ name, n })) };
@@ -513,6 +513,7 @@ async function jobSkill(job, book, unit, coverOnly, opts = {}) {
           instruction: `List the skills ${adult ? 'an adult learner' : `a ${book.level || 'school'} student`} must have after this chapter: ${R.lo}-${R.hi} skills (the chapter is about ${R.pages} pages) that together cover EVERYTHING the chapter teaches, in the order it teaches them. One skill = one idea a test question could check; a longer chapter needs more skills, not broader ones.\n` +
             '- Each skill is something the learner can DO and a question could test (not just a topic name).\n- Keep unrelated ideas apart and don\'t split one idea into several skills.\n' +
             '- Leave out the book\'s introductions, contents pages, publisher information and exercises themselves.\n' +
+            '- If the chapter has its own learning-goal boxes (Key learning, Learning objectives, You should be able to, Checkpoint and the like), every goal in them must be covered by the skills.\n' +
             (CC.ownWords(book.id) ? `- ${CC.RULE}\n` : '') + `- Write in ${book.lang && book.lang !== 'en' ? 'the chapter\'s language' : 'English'}.` +
             (Array.isArray(opts.parts) && opts.parts.length ? `\n- The chapter's parts are below. Every part marked teach must be covered by at least one skill:\n${opts.parts.map((x, i) => `${i + 1}. [${x.k}] ${x.t}`).join('\n')}` : '') });
       } catch (e) { e1 = String(e.message).slice(0, 200); } finally { for (const k of USE_KEYS) use[k] += u[k] || 0; }
@@ -562,13 +563,16 @@ async function jobPlan(job, book, unit, secs, skillsIn) {
       out = await C.callTool({ system: SKILL_SYSTEM, sectionBlock: C.sectionBlock(unit.title, text.slice(0, 160000)), toolName: 'save_plan', maxTokens: 4000, usage: u, step: 'check', force: true,
         instruction: `<parts>\n${parts}\n</parts>\n<key_ideas>\n${skills.map((k, i) => `${i + 1}. ${k.name}: ${k.detail}`).join('\n')}\n</key_ideas>\n\n` +
           'The chapter is divided into the parts above (teach = teaches something; exercise and other are not taught). Place EVERY key idea in the teaching part that mainly teaches it. ' +
-          'Then list every teaching part that no key idea covers: suggest one key idea for it, or, if nothing in it would ever be tested (a story, a reading box, a recap), say why in not_tested.' });
+          'Then list every teaching part that no key idea covers: suggest one key idea for it, or, if nothing in it would ever be tested (a story, a reading box, a recap), say why in not_tested. ' +
+          'Finally list the chapter\'s OWN learning goals (every question or goal in boxes such as Key learning, Learning objectives, You should be able to, Checkpoint), say which part each sums up and which key ideas cover it; if none does, suggest one. These boxes are what the book itself says must be learnt, so be strict: a key idea covers a goal only if a learner who has it could answer the goal fully. A part that one of these goals sums up IS tested: never give it a not_tested reason.' });
     } finally { for (const k of USE_KEYS) use[k] += u[k] || 0; }
     const T = (n) => (secs[n - 1] ? secs[n - 1].t : null);
     const placed = ((out && out.placed) || []).filter((p) => p && skills[p.skill - 1] && T(p.part)).map((p) => ({ i: p.skill - 1, sec: T(p.part) }));
     const sugg = ((out && out.uncovered) || []).filter((x) => x && T(x.part) && secs[x.part - 1].k === 'teach').map((x) => ({ sec: T(x.part), name: String(x.name || '').slice(0, 60), detail: String(x.detail || '').slice(0, 240), level: [1, 2, 3, 4].includes(x.level) ? x.level : 2, not_tested: String(x.not_tested || '').slice(0, 160) }))
       .filter((x) => x.not_tested || (x.name && x.detail)).slice(0, 20);
-    return save({ state: 'done', placed, secSuggest: sugg, skills: skills.length, use, ...(newSecs ? { sections: newSecs } : {}), ...(newSkills ? { newSkills } : {}) });
+    const goals = ((out && out.goals) || []).filter((g) => g && String(g.goal || '').trim()).slice(0, 30).map((g) => ({ q: String(g.goal).trim().slice(0, 240), a: String(g.answer || '').trim().slice(0, 500), sec: T(g.part) || null,
+      by: [...new Set((g.covered_by || []).filter((n) => skills[n - 1]).map((n) => skills[n - 1].name))], ...((g.covered_by || []).some((n) => skills[n - 1]) || !g.name ? {} : { name: String(g.name).slice(0, 60), detail: String(g.detail || '').slice(0, 240), level: [1, 2, 3, 4].includes(g.level) ? g.level : 2 }) }));
+    return save({ state: 'done', placed, secSuggest: sugg, goals, skills: skills.length, use, ...(newSecs ? { sections: newSecs } : {}), ...(newSkills ? { newSkills } : {}) });
   } catch (e) { return save({ state: 'failed', errs: [String(e.message).slice(0, 200)], use }); }
 }
 async function jobMergePlan(job, meta, chs) {
@@ -579,7 +583,10 @@ async function jobMergePlan(job, meta, chs) {
     if (Array.isArray(c.sections) && c.sections.length && !(sf[c.id] && sf[c.id].list)) { sf[c.id] = { at: Date.now(), list: c.sections }; secCh = true; }
     const e = sk[c.id] && Array.isArray(sk[c.id].skills) && sk[c.id].skills.length ? sk[c.id] : (c.newSkills ? (sk[c.id] = { skills: c.newSkills, pending: true, at: Date.now() }) : null);
     if (!e) continue;
-    for (const p of c.placed || []) if (e.skills[p.i]) e.skills[p.i].sec = p.sec;
+    const kept = e.skills.length && e.skills.every((k) => k.sec); // already placed (maybe by the admin): keep it
+    if (!kept) for (const p of c.placed || []) if (e.skills[p.i]) e.skills[p.i].sec = p.sec;
+    // 29 Dec 2026: the book's own learning goals (Key learning boxes); each key idea remembers the goals it answers
+    if (Array.isArray(c.goals)) { e.goals = c.goals.map(({ by, ...g }) => g); for (const g of c.goals) for (const nm of g.by || []) { const k = e.skills.find((x) => x.name === nm); if (k) k.goal = [...new Set([...(k.goal || []), g.q])]; } }
     e.secSuggest = (c.secSuggest || []).filter((x) => !(e.dismissed || []).includes(x.name)); if (!e.secSuggest.length) delete e.secSuggest;
     n++;
   }
