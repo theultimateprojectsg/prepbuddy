@@ -359,7 +359,7 @@ async function jobLesson(job, book, unit) {
 async function jobMergeLessons(job, meta, chs) {
   const all = await ghJson(`library/${meta.id}/lessons.json`, {});
   let added = 0;
-  for (const c of chs) if (c.lesson && (!all[c.id] || (all[c.id].at || 0) < c.lesson.at)) { all[c.id] = c.lesson; added++; }
+  for (const c of chs) if (c.lesson && (!all[c.id] || (all[c.id].at || 0) < c.lesson.at)) { all[c.id] = meta.autopilot ? { ...c.lesson, pending: false } : c.lesson; added++; }
   if (added) {
     const b = await gh('/git/blobs', { method: 'POST', body: { content: Buffer.from(JSON.stringify(all, null, 1)).toString('base64'), encoding: 'base64' } });
     await commitWith({ files: [{ path: `library/${meta.id}/lessons.json`, sha: b.sha }], message: `Library: ${added} lesson${added === 1 ? '' : 's'} to review for ${meta.id} (job ${job})`, change: (cat) => cat });
@@ -435,6 +435,7 @@ async function jobStatus(job) {
   if (finished && !meta.merged) {
     meta.added = meta.what === 'lessons' ? await jobMergeLessons(job, meta, chs) : meta.what === 'skills' ? await jobMergeSkills(job, meta, chs) : meta.what === 'tag' ? await jobMergeTags(job, meta, chs) : meta.what === 'style' ? await jobMergeStyle(job, meta, chs) : meta.what === 'sections' ? await jobMergeSections(job, meta, chs) : meta.what === 'plan' ? await jobMergePlan(job, meta, chs) : meta.what === 'variants' ? await jobMergeVariants(job, meta, chs) : await jobMerge(job, meta, chs); meta.merged = Date.now();
     await pilot.writeFile(jobPath(job, 'job'), meta, `Job ${job}: merged`);
+    if (meta.autopilot) { const st = await autoGet(meta.id).catch(() => null); if (st) await autoKick(st, { after: meta.what || 'questions', job }); }
   }
   const use = chs.reduce((a, c) => { for (const k of Object.keys(a)) a[k] += (c.use || {})[k] || 0; return a; }, newUse());
   return { job, what: meta.what || 'questions', id: meta.id, title: meta.title, t0: meta.t0, merged: meta.merged || null, added: meta.added || 0, pending: !!meta.pending, auto_n: meta.auto_n || 0, spot_n: meta.spot_n || 0, replace: !!meta.replace, use,
@@ -452,7 +453,7 @@ async function lessonStart(body) {
   const units = (book.units || []).filter((u) => (only ? only.has(u.id) : !(have[u.id] && have[u.id].steps))).slice(0, 40);
   if (!units.length) throw err(400, 'Every chapter already has a lesson. Choose a chapter to rewrite it.');
   const job = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
-  const meta = { job, what: 'lessons', id: book.id, title: book.title, t0: Date.now(), units: units.map((u) => ({ id: u.id, title: u.title })) };
+  const meta = { job, what: 'lessons', id: book.id, title: book.title, t0: Date.now(), ...(body.autopilot === true ? { autopilot: true } : {}), units: units.map((u) => ({ id: u.id, title: u.title })) };
   await pilot.writeFile(jobPath(job, 'job'), meta, `Job ${job}: lessons for ${book.id}`);
   // 6 chapters at a time
   const queue = [...units], work = Promise.all(Array.from({ length: Math.min(6, units.length) }, async () => { while (queue.length) await jobLesson(job, book, queue.shift()); }))
@@ -610,7 +611,7 @@ async function planStart(body) {
   const units = (book.units || []).filter((u) => !only || only.has(u.id)).slice(0, 40);
   if (!units.length) throw err(400, 'No chapters chosen.');
   const job = newJobId();
-  return runUnits({ job, what: 'plan', id: book.id, title: `${book.title} · chapter plans`, t0: Date.now(), units: units.map((u) => ({ id: u.id, title: u.title })) }, units,
+  return runUnits({ job, what: 'plan', id: book.id, title: `${book.title} · chapter plans`, t0: Date.now(), ...(body.autopilot === true ? { autopilot: true } : {}), units: units.map((u) => ({ id: u.id, title: u.title })) }, units,
     (u) => jobPlan(job, book, u, sf[u.id] && sf[u.id].list, sk[u.id] && sk[u.id].skills));
 }
 // 29 Dec 2026: chapter maps for chapters that don't have one yet (or the ones asked for)
@@ -827,7 +828,7 @@ async function jobStyle(job, book) {
 }
 async function jobMergeStyle(job, meta, chs) {
   const c = chs.find((x) => x.rules && x.rules.length); if (!c) return 0;
-  const b = await gh('/git/blobs', { method: 'POST', body: { content: Buffer.from(JSON.stringify({ layouts: c.layouts || [], rules: c.rules, pending: true, at: Date.now() }, null, 1)).toString('base64'), encoding: 'base64' } });
+  const b = await gh('/git/blobs', { method: 'POST', body: { content: Buffer.from(JSON.stringify({ layouts: c.layouts || [], rules: c.rules, ...(meta.autopilot ? {} : { pending: true }), at: Date.now() }, null, 1)).toString('base64'), encoding: 'base64' } });
   await commitWith({ files: [{ path: STYLE_FILE(meta.id), sha: b.sha }], message: `Library: style of ${meta.id} to check (job ${job})`, change: (cat) => cat });
   return c.rules.length;
 }
@@ -836,7 +837,7 @@ async function styleStart(body) {
   if (!safeId(body.id)) throw err(400, 'Bad book id.');
   const book = (await ghJson(CATALOG, [])).find((x) => x.id === body.id); if (!book) throw err(404, 'That book is not in the library.');
   const job = newJobId();
-  return runUnits({ job, what: 'style', id: book.id, title: `${book.title} · style`, t0: Date.now(), units: [{ id: 'style', title: 'Style of this book' }] }, [{ id: 'style' }], () => jobStyle(job, book), 1);
+  return runUnits({ job, what: 'style', id: book.id, title: `${book.title} · style`, t0: Date.now(), ...(body.autopilot === true ? { autopilot: true } : {}), units: [{ id: 'style', title: 'Style of this book' }] }, [{ id: 'style' }], () => jobStyle(job, book), 1);
 }
 // ---- 19 Dec 2026 (Philip): "New numbers each time". An approved question that is worked out from numbers gets 3-4
 // versions with new numbers (same situation, same layout), each checked by the checker; a child who meets the question
@@ -979,7 +980,7 @@ async function jobStart(body) {
   if (!units.length) throw err(400, 'No chapters chosen.');
   const mix = { level: ['easier', 'balanced', 'harder'].includes(body.mix && body.mix.level) ? body.mix.level : 'balanced', type: body.mix && body.mix.type === 'mcq' ? 'mcq' : 'all' };
   const job = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
-  const meta = { job, id: book.id, title: book.title, t0: Date.now(), per: Number(body.per) || 0, mix, pending: body.pending !== false, auto: body.auto === true, replace: !!body.replace, units: units.map((u) => ({ id: u.id, title: u.title })) };
+  const meta = { job, id: book.id, title: book.title, t0: Date.now(), per: Number(body.per) || 0, mix, pending: body.pending !== false, auto: body.auto === true, ...(body.autopilot === true ? { autopilot: true } : {}), replace: !!body.replace, units: units.map((u) => ({ id: u.id, title: u.title })) };
   await pilot.writeFile(jobPath(job, 'job'), meta, `Job ${job}: ${book.id}`);
   const bank = await ghJson(`library/${book.id}/questions.json`, {}), sk = await ghJson(SK_FILE(book.id), {}), sy = await ghJson(STYLE_FILE(book.id), {}).catch(() => ({})), style = approvedStyle(sy), layouts = approvedLayouts(sy);
   const dr = await ghJson(`library/${book.id}/drawings.json`, {}).catch(() => ({})); // 28 Dec 2026: drawings the book's exercises use
@@ -992,6 +993,129 @@ async function jobStart(body) {
   return { job };
 }
 
+
+// ---- 29 Dec 2026 (Philip chose A: "I upload the book and everything else is taken care of"): the autopilot. After
+// publishing, Buddy makes the chapter plans and reads the style, approves them itself (a part Buddy suggests isn't tested
+// becomes "not taught" and is listed for the admin), writes the questions (clear ones go live, unsure ones wait) and the
+// lessons (approved), checks coverage and fills the gaps (up to 2 more rounds), then opens the book to families. Only what
+// Buddy wasn't sure about is left, in a "Needs you" list. Each step's job tells the next one through a fresh request.
+const AUTO_FILE = (id, f = '') => `jobs/autopilot/${pilot.safe(id)}${f ? `-${f}` : ''}.json`;
+let CUR_HOST = '';
+async function autoGet(id) { return (await pilot.readFile(AUTO_FILE(id))).data; }
+async function autoPut(st) { await pilot.writeFile(AUTO_FILE(st.id), st, `Autopilot ${st.id}: ${st.stage}`); }
+async function autoKick(st, extra) {
+  if (!st.host) return;
+  try { const c = new AbortController(); const t = setTimeout(() => c.abort(), 25000);
+    await fetch(`https://${st.host}/api/admin`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-admin-password': process.env.ADMIN_PASSWORD || '' }, body: JSON.stringify({ action: 'auto_next', id: st.id, ...extra }), signal: c.signal });
+    clearTimeout(t); } catch (e) {}
+}
+const autoCount = (book, u) => { const pages = Math.max(1, (Number(u.endPage) || 0) - (Number(u.startPage) || 0) + 1); return Math.min(48, Math.max(1, Math.min(4, Math.round(pages / 8))) * roundSize(book, u)); };
+async function autoQuestions(book, ids, counts, st) {
+  for (let i = 0; i < ids.length; i += 12) { const part = ids.slice(i, i + 12);
+    const r = await jobStart({ id: book.id, units: part, pending: true, auto: true, autopilot: true, mix: { level: 'balanced', type: 'all' }, counts: Object.fromEntries(part.map((x) => [x, counts[x]])) }); st.jobs = [...(st.jobs || []), r.job].slice(-20); }
+  st.qRuns = (st.qRuns || 0) + Math.ceil(ids.length / 12);
+}
+const covered = (k, t) => k.sec === t || (Array.isArray(k.also) && k.also.includes(t));
+async function autoApprovePlans(book, st) {
+  const sk = await ghJson(SK_FILE(book.id), {}), sf = await ghJson(SEC_FILE(book.id), {}).catch(() => ({})), needs = [];
+  const rid = (e) => `${Math.random().toString(36).slice(2, 6)}${(e.skills || []).length + 1}`;
+  for (const u of book.units || []) {
+    const e = sk[u.id]; if (!e || !(e.skills || []).length) { needs.push({ kind: 'noplan', u: u.id, t: u.title }); continue; }
+    delete e.pending; const L = sf[u.id] && Array.isArray(sf[u.id].list) ? sf[u.id].list : null;
+    for (const g of e.goals || []) { if (g.skip || e.skills.some((k) => (k.goal || []).includes(g.q))) continue;
+      if (g.name) e.skills.push({ id: rid(e), name: g.name, detail: g.detail || g.q, level: g.level || 2, ...(g.sec ? { sec: g.sec } : {}), goal: [g.q] });
+      else needs.push({ kind: 'goal', u: u.id, t: u.title, q: g.q }); }
+    for (const g of e.secSuggest || []) { const x = L && L.find((y) => y.t === g.sec);
+      if (g.not_tested) { if (x && x.k === 'teach') { x.k = 'other'; needs.push({ kind: 'nottaught', u: u.id, t: u.title, part: g.sec, why: g.not_tested }); } }
+      else if (g.name && !e.skills.some((k) => k.name === g.name || (g.sec && covered(k, g.sec)))) e.skills.push({ id: rid(e), name: g.name, detail: g.detail || '', level: g.level || 2, ...(g.sec ? { sec: g.sec } : {}) }); }
+    delete e.secSuggest;
+    if (L) { for (const x of L) if (x.k === 'teach' && !e.skills.some((k) => covered(k, x.t))) needs.push({ kind: 'gap', u: u.id, t: u.title, part: x.t });
+      sf[u.id].checked = sf[u.id].checked || Date.now(); sf[u.id].auto = true; }
+    e.at = Date.now();
+  }
+  const b1 = await gh('/git/blobs', { method: 'POST', body: { content: Buffer.from(JSON.stringify(sk, null, 1)).toString('base64'), encoding: 'base64' } });
+  const b2 = await gh('/git/blobs', { method: 'POST', body: { content: Buffer.from(JSON.stringify(sf)).toString('base64'), encoding: 'base64' } });
+  await commitWith({ files: [{ path: SK_FILE(book.id), sha: b1.sha }, { path: SEC_FILE(book.id), sha: b2.sha }], message: `Library: autopilot approved the chapter plans of ${book.id}`, change: (cat) => cat });
+  st.needs = needs;
+}
+// chapters still short of 3 approved questions per key idea and per teaching part, with how many are missing
+async function autoShort(book) {
+  const S = require('../lib/sections'), bank = await ghJson(`library/${book.id}/questions.json`, {}), sk = await ghJson(SK_FILE(book.id), {}), sf = await ghJson(SEC_FILE(book.id), {}).catch(() => ({}));
+  const out = {};
+  for (const u of book.units || []) {
+    const qs = (bank[u.id] || []).filter((q) => !q.pending), ks = (sk[u.id] || {}).skills || [], L = sf[u.id] && Array.isArray(sf[u.id].list) ? sf[u.id].list : [];
+    let miss = ks.reduce((a, k) => a + Math.max(0, 3 - qs.filter((q) => String(q.skill) === String(k.id)).length), 0);
+    if (L.length) { const T = S.norm(await ghFile(`library/${book.id}/${u.id}.txt`).catch(() => '')); if (T) { const c = L.map(() => 0);
+      for (const q of qs) { const p = S.locate(T, q.source_quote || q.source); if (p < 0) continue; const i = L.findIndex((x) => p >= x.s && p < x.e); if (i >= 0) c[i]++; }
+      miss += L.reduce((a, x, i) => a + (x.k === 'teach' && x.e - x.s > 400 ? Math.max(0, 3 - c[i]) : 0), 0); } }
+    if (!ks.length && qs.length < 12) miss += 12 - qs.length;
+    if (miss > 0) out[u.id] = Math.min(48, Math.max(6, miss + 2));
+  }
+  return out;
+}
+async function autoStart(body) {
+  if (!pilot.pilotOn()) throw err(500, 'PILOT_REPO is not set in Vercel (job progress is kept there).');
+  if (!safeId(body.id)) throw err(400, 'Bad book id.');
+  const book = (await ghJson(CATALOG, [])).find((x) => x.id === body.id); if (!book) throw err(404, 'That book is not in the library.');
+  const st = { id: book.id, host: CUR_HOST, t0: Date.now(), stage: 'plans', round: 0, needs: [], log: [`Started ${new Date().toISOString()}`] };
+  await autoPut(st);
+  const r = await planStart({ id: book.id, autopilot: true });
+  st.jobs = [r.job]; await autoPut(st);
+  return { ok: true, job: r.job };
+}
+async function autoFinishIfDone(book, st) {
+  const ls = await ghJson(`library/${book.id}/lessons.json`, {}), lessonsDone = (book.units || []).every((u) => ls[u.id] && ls[u.id].steps) || !!(await pilot.readFile(AUTO_FILE(book.id, 'lessons'))).data;
+  if (!st.plansAt || !st.questionsAt || !lessonsDone || st.stage === 'done') return;
+  st.stage = 'done'; st.doneAt = Date.now();
+  if (!book.starter && !(book.families === true || (Array.isArray(book.families) && book.families.length))) {
+    await commitWith({ message: `Library: autopilot opened ${book.id} to families`, change: (cat) => cat.map((x) => (x.id === book.id ? { ...x, families: true } : x)) });
+    st.opened = Date.now();
+  }
+}
+async function autoNext(body) {
+  if (!safeId(body.id)) throw err(400, 'Bad book id.');
+  const book = (await ghJson(CATALOG, [])).find((x) => x.id === body.id); if (!book) throw err(404, 'That book is not in the library.');
+  const st = await autoGet(book.id); if (!st || st.stage === 'done') return { ok: true, idle: true };
+  if (!st.host) st.host = CUR_HOST;
+  if (body.job) { if ((st.handled || []).includes(body.job)) return { ok: true, seen: true }; st.handled = [...(st.handled || []), body.job].slice(-40); await autoPut(st); }
+  const after = String(body.after || body.step || '');
+  if (after === 'plan') {
+    await autoApprovePlans(book, st); st.plansAt = Date.now(); st.stage = 'questions'; st.log.push('Chapter plans approved');
+    await autoPut(st);
+    await autoQuestions(book, (book.units || []).map((u) => u.id), Object.fromEntries((book.units || []).map((u) => [u.id, autoCount(book, u)])), st);
+    await autoPut(st);
+    await autoKick(st, { step: 'lessons' });
+    return { ok: true };
+  }
+  if (after === 'lessons' && body.step === 'lessons') {
+    try { const r = await lessonStart({ id: book.id, autopilot: true }); await pilot.writeFile(AUTO_FILE(book.id, 'lessonsjob'), { job: r.job, at: Date.now() }, `Autopilot ${book.id}: lessons job`); } catch (e) { await pilot.writeFile(AUTO_FILE(book.id, 'lessons'), { at: Date.now(), note: e.message }, `Autopilot ${book.id}: lessons`); }
+    return { ok: true };
+  }
+  if (after === 'lessons') { await pilot.writeFile(AUTO_FILE(book.id, 'lessons'), { at: Date.now() }, `Autopilot ${book.id}: lessons done`); await autoFinishIfDone(book, st); await autoPut(st); return { ok: true }; }
+  if (after === 'questions') {
+    st.qDone = (st.qDone || 0) + 1; if (st.qDone < (st.qRuns || 1)) { await autoPut(st); return { ok: true }; }
+    const short = await autoShort(book), ids = Object.keys(short);
+    if (ids.length && st.round < 2) { st.round++; st.qDone = 0; st.qRuns = 0; st.log.push(`Filling gaps, round ${st.round}: ${ids.length} chapter(s)`); await autoPut(st); await autoQuestions(book, ids, short, st); await autoPut(st); return { ok: true }; }
+    st.questionsAt = Date.now(); st.stage = 'lessons'; st.short = ids; st.log.push('Questions done');
+    await autoFinishIfDone(book, st); await autoPut(st); return { ok: true };
+  }
+  if (after === 'style') return { ok: true };
+  return { ok: true };
+}
+async function autoStatus(body) {
+  if (!safeId(body.id)) throw err(400, 'Bad book id.');
+  let st = await autoGet(body.id).catch(() => null); if (!st) return { st: null };
+  // a job cut off by the time limit only finishes (and moves the autopilot on) when someone asks for it
+  if (st.stage !== 'done') { const lj = (await pilot.readFile(AUTO_FILE(body.id, 'lessonsjob')).catch(() => ({}))).data;
+    for (const j of [...(st.jobs || []), ...(lj ? [lj.job] : [])]) { const m = (await pilot.readFile(jobPath(j, 'job')).catch(() => ({}))).data; if (m && !m.merged) await jobStatus(j).catch(() => {}); }
+    st = (await autoGet(body.id).catch(() => null)) || st; }
+  const bank = await ghJson(`library/${body.id}/questions.json`, {}).catch(() => ({}));
+  const waiting = Object.entries(bank).filter(([k]) => !k.startsWith('_')).reduce((a, [, l]) => a + (Array.isArray(l) ? l.filter((q) => q.pending).length : 0), 0);
+  const ls = await ghJson(`library/${body.id}/lessons.json`, {}).catch(() => ({})), sy = await ghJson(STYLE_FILE(body.id), null).catch(() => null);
+  return { st: { stage: st.stage, t0: st.t0, plansAt: st.plansAt || null, questionsAt: st.questionsAt || null, doneAt: st.doneAt || null, opened: st.opened || null, round: st.round || 0, needs: st.needs || [], short: st.short || [] },
+    waiting, lessons: Object.values(ls).filter((l) => l && l.steps).length, style: !!(sy && (sy.rules || []).length) };
+}
+
 module.exports = async (req, res) => {
   res.setHeader('content-type', 'application/json');
   try {
@@ -1002,6 +1126,7 @@ module.exports = async (req, res) => {
     let body = req.body;
     if (!body || typeof body !== 'object') { const chunks = []; for await (const c of req) chunks.push(c); body = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}'); }
     let out;
+    CUR_HOST = String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim();
     const REFS = require('../lib/refs');
     if (body.action === 'ref_list') out = { refs: await REFS.list() };
     else if (body.action === 'ref_get') out = { ref: await REFS.get(body.id) };
@@ -1016,6 +1141,9 @@ module.exports = async (req, res) => {
     else if (body.action === 'skills_start') out = await skillsStart(body);
     else if (body.action === 'sections_start') out = await sectionsStart(body);
     else if (body.action === 'plan_start') out = await planStart(body);
+    else if (body.action === 'auto_start') out = await autoStart(body);
+    else if (body.action === 'auto_next') out = await autoNext(body);
+    else if (body.action === 'auto_status') out = await autoStatus(body);
     else if (body.action === 'q_decide') out = await qDecide(body);
     else if (body.action === 'variants_start') { // versions for approved questions that don't have them yet
       if (!safeId(body.id)) throw err(400, 'Bad book id.');
