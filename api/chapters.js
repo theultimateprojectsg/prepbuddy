@@ -6,8 +6,11 @@ const { callTool, sectionBlock, handler } = require('../lib/claude');
 
 const RULES = `You are now organising a textbook into revision chapters. Below the request is an outline of the book:
 its contents pages (if found), the app's first guess at chapters, and the first lines of every PDF page.
-- Find the divisions a student would revise by: normally the numbered sections (e.g. "2.1", "第一課") or, if those are very short, the chapters.
-  Aim for parts of roughly 4-30 pages each.
+- Use the book's top-level chapters or units (e.g. "Chapter 2", "Unit 2", "2 Cells and molecules of life", "第一課"), one entry
+  each. Numbered sections inside a chapter (2.1, 2.2, ...) are NOT separate chapters: they stay inside their chapter, which
+  is split into its sections later. A PDF that holds a single chapter is ONE chapter, titled with that chapter's own title
+  and number (e.g. "2 Cells and molecules of life"), never with its first section's title. (29 Dec 2026, Philip)
+- The chapter's exercises, practice questions or revision pages at its end are their own entry, titled as printed.
 - Titles must be the real headings as printed (with their numbers), in the book's own language. Fix any wrong or cut-off guess.
 - start_page is the PDF page number (the "pN" in the outline). Printed page numbers often differ from PDF page numbers by a
   constant offset: use the "printed" numbers to convert contents-page numbers into PDF pages, and check against the page's first lines.
@@ -63,9 +66,9 @@ guess, and the first lines of every PDF page.
 - Also return entries marked skip for the front matter (cover, contents, preface) and any back matter (glossary, answers,
   index) so those pages are left out.
 - If there is no contents page, use the chapter headings printed on the pages themselves.
-- Scanned pages sometimes lose a section number (e.g. "2.5" read as a stray symbol like "回" before the title). Check the
-  numbering runs without gaps (2.1, 2.2, 2.3 ...): if a number is missing, or the contents or the exercises mention a
-  section you haven't listed (e.g. "Section 2.5"), find that section's heading by its title and list it.`;
+- Scanned pages sometimes lose a number (e.g. "3" read as a stray symbol like "回" before the title). Check the chapter
+  numbering runs without gaps (1, 2, 3 ...): if a chapter number is missing, or the contents mention a chapter you haven't
+  listed, find that chapter's heading by its title and list it.`;
 module.exports = handler(async (body, usage) => {
   if (body.mode === 'headings') {
     // 29 Dec 2026 (Philip): scanned books often have a garbled text layer (a heading's "2.5" read as "回", a heading missing).
