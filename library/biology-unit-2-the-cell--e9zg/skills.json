@@ -138,10 +138,16 @@
     "goal": [
      "What are the levels of body organization in multicellular organisms?"
     ]
+   },
+   {
+    "id": "2cci16",
+    "name": "Discovery of early cells",
+    "detail": "Describe how Robert Hooke and other early scientists discovered cells, and link improved microscopes to new discoveries in cell biology.",
+    "level": 2,
+    "sec": "2.2 Discovery and early studies of cells"
    }
   ],
-  "pending": true,
-  "at": 1798536832309,
+  "at": 1798536838409,
   "linkAt": 1798536832309,
   "goals": [
    {
@@ -188,22 +194,6 @@
     "q": "What are the levels of body organization in multicellular organisms?",
     "a": "Cells form tissues, tissues form organs, organs form organ systems, which work together in organisms.",
     "sec": "2.5 Levels of body organization"
-   }
-  ],
-  "secSuggest": [
-   {
-    "sec": "2.1 Chemicals of life",
-    "name": "",
-    "detail": "",
-    "level": 1,
-    "not_tested": "Section heading only, introducing the chemicals of life."
-   },
-   {
-    "sec": "2.2 Discovery and early studies of cells",
-    "name": "Discovery of early cells",
-    "detail": "Describe how Robert Hooke and other early scientists discovered cells, and link improved microscopes to new discoveries in cell biology.",
-    "level": 2,
-    "not_tested": ""
    }
   ]
  }
