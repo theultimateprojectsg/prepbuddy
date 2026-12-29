@@ -222,7 +222,7 @@ async function ghBin(path) { // 28 Dec 2026: a binary file (a figure picture) as
 async function ghJson(path, dflt) { try { return JSON.parse(await ghFile(path)); } catch (e) { if (/GitHub 404/.test(e.message)) return dflt; throw e; } }
 const jobPath = (job, f) => `jobs/${pilot.safe(job)}/${f}.json`;
 
-async function jobChapter(job, book, unit, have, rounds = 1, mix = null, skills = null, style = null, layouts = null, full = null, drawings = null, want = 0, figs = [], secs = null) {
+async function jobChapter(job, book, unit, have, rounds = 1, mix = null, skills = null, style = null, layouts = null, full = null, drawings = null, want = 0, figs = [], secs = null, refs = []) {
   const save = (st) => pilot.writeFile(jobPath(job, unit.id), { id: unit.id, title: unit.title, t: Date.now(), ...st }, `Job ${job}: ${unit.id} ${st.state}`).catch(() => {});
   const use = newUse(), why = {}, errs = [];
   const W = (p) => { const k = String((p || [])[0] || 'other').replace(/^checker chose.*/, 'checker got a different answer').replace(/^checker notes:.*/, 'other'); why[k] = (why[k] || 0) + 1; };
@@ -273,7 +273,10 @@ async function jobChapter(job, book, unit, have, rounds = 1, mix = null, skills 
       let figPick = [];
       if (FG.length && its.some((it) => it.figure)) { for (let j = 0; j < Math.min(2, FG.length); j++) figPick.push(FG[(figTurn + j) % FG.length]); figTurn += 2;
         const imgs = await Promise.all(figPick.map(figImg)); figPick = figPick.filter((f, j) => imgs[j]); var figUrls = imgs.filter(Boolean).map((u) => u.split(',')[1]); } // raw base64, as the app sends
-      const st = secText(its), r = await G({ ...base, ...(st ? { text: st } : {}), items: its, ...(figPick.length ? { figures: figUrls, figureCrops: figPick.map((f) => f.what) } : { items: its.map((it) => (it.figure ? { ...it, figure: false } : it)) }) }, u); const qs = (r.questions || []).map((q) => {
+      // 29 Dec 2026: the book's own questions on the parts these items aim at (else on the chapter), as examples
+      const tl = new Set(its.map((it) => (it.sec != null && secs && secs[it.sec] ? secs[it.sec].t : it.skill && it.skill.sec)).filter(Boolean));
+      const bq = [...(refs || []).filter((x) => x.sec && tl.has(x.sec)), ...(refs || []).filter((x) => !x.sec || !tl.has(x.sec))].slice(0, 5);
+      const st = secText(its), r = await G({ ...base, ...(bq.length ? { bookQuestions: bq.map((x) => `${x.q}${x.marks ? ` (${x.marks} marks)` : ''}`) } : {}), ...(st ? { text: st } : {}), items: its, ...(figPick.length ? { figures: figUrls, figureCrops: figPick.map((f) => f.what) } : { items: its.map((it) => (it.figure ? { ...it, figure: false } : it)) }) }, u); const qs = (r.questions || []).map((q) => {
         if (!q || !q.figure) return q; const f = figPick[Number(q.figure.image) - 1]; // the book's own figure, shown whole
         return f ? { ...q, figure: { src: `library/${book.id}/figs/${f.file}`, what: f.what } } : { ...q, figure: undefined, drop: true }; }).filter((q) => q && !q.drop);
       (r.noNew || []).forEach((k) => { tal(k).skip++; W(['no new task left']); });
@@ -433,7 +436,7 @@ async function jobStatus(job) {
   for (const c of chs) if (!['done', 'failed'].includes(c.state) && Date.now() - (c.t || meta.t0) > 360000) { c.state = 'failed'; c.why = { 'ran out of time': 1 }; }
   const finished = chs.every((c) => c.state === 'done' || c.state === 'failed');
   if (finished && !meta.merged) {
-    meta.added = meta.what === 'lessons' ? await jobMergeLessons(job, meta, chs) : meta.what === 'skills' ? await jobMergeSkills(job, meta, chs) : meta.what === 'tag' ? await jobMergeTags(job, meta, chs) : meta.what === 'style' ? await jobMergeStyle(job, meta, chs) : meta.what === 'sections' ? await jobMergeSections(job, meta, chs) : meta.what === 'plan' ? await jobMergePlan(job, meta, chs) : meta.what === 'variants' ? await jobMergeVariants(job, meta, chs) : await jobMerge(job, meta, chs); meta.merged = Date.now();
+    meta.added = meta.what === 'lessons' ? await jobMergeLessons(job, meta, chs) : meta.what === 'skills' ? await jobMergeSkills(job, meta, chs) : meta.what === 'tag' ? await jobMergeTags(job, meta, chs) : meta.what === 'style' ? await jobMergeStyle(job, meta, chs) : meta.what === 'sections' ? await jobMergeSections(job, meta, chs) : meta.what === 'plan' ? await jobMergePlan(job, meta, chs) : meta.what === 'refs' ? await jobMergeRefs(job, meta, chs) : meta.what === 'variants' ? await jobMergeVariants(job, meta, chs) : await jobMerge(job, meta, chs); meta.merged = Date.now();
     await pilot.writeFile(jobPath(job, 'job'), meta, `Job ${job}: merged`);
     if (meta.autopilot) { const st = await autoGet(meta.id).catch(() => null); if (st) await autoKick(st, { after: meta.what || 'questions', job }); }
   }
@@ -986,14 +989,60 @@ async function jobStart(body) {
   const dr = await ghJson(`library/${book.id}/drawings.json`, {}).catch(() => ({})); // 28 Dec 2026: drawings the book's exercises use
   const fg = await ghJson(`library/${book.id}/figures.json`, {}).catch(() => ({})); // 28 Dec 2026: the book's own figures, cut out when it was added
   const scf = await ghJson(SEC_FILE(book.id), {}).catch(() => ({})); // 29 Dec 2026: the chapters' sections
+  const rfs = ((await ghJson(REFS_FILE(book.id), {}).catch(() => ({}))).items || []); // 29 Dec 2026: the book's own questions
   const cnt = (u) => (body.counts && Number(body.counts[u.id]) > 0 ? Math.min(48, Math.round(Number(body.counts[u.id]))) : 0); // 28 Dec 2026: questions wanted for this chapter
-  const work = Promise.all(units.map((u) => jobChapter(job, book, u, body.replace ? [] : (bank[u.id] || []), (cnt(u) ? Math.max(1, Math.min(6, Math.ceil(cnt(u) / roundSize(book, u)))) : Math.max(1, Math.min(4, Math.round((Number(body.per) || 0) / roundSize(book, u)) || 1))), mix, approvedSkills(sk, u.id), style, layouts, body.replace ? null : fullSet(bank, u.id), (dr && dr[u.id]) || null, cnt(u), (fg && fg[u.id]) || [], (scf && scf[u.id] && scf[u.id].list) || null)))
+  const work = Promise.all(units.map((u) => jobChapter(job, book, u, body.replace ? [] : (bank[u.id] || []), (cnt(u) ? Math.max(1, Math.min(6, Math.ceil(cnt(u) / roundSize(book, u)))) : Math.max(1, Math.min(4, Math.round((Number(body.per) || 0) / roundSize(book, u)) || 1))), mix, approvedSkills(sk, u.id), style, layouts, body.replace ? null : fullSet(bank, u.id), (dr && dr[u.id]) || null, cnt(u), (fg && fg[u.id]) || [], (scf && scf[u.id] && scf[u.id].list, rfs.filter((r) => r.u === u.id)) || null)))
     .then(() => jobStatus(job)).catch(() => {}); // merge as soon as everything is done
   if (!later(work)) await work; // without waitUntil (local), finish before replying
   return { job };
 }
 
 
+
+// ---- 29 Dec 2026 (Philip chose A): the book's own practice questions. Exercise sections at the back ("practice pages",
+// not chapters) and the exercise parts inside chapters (end-of-chapter questions, a Quick check in the middle) are read,
+// each question is linked to the chapter and part it tests, and kept in library/<id>/refs.json. New questions on a part
+// are then written with the book's own questions on it as examples of style and difficulty.
+const REFS_FILE = (id) => `library/${id}/refs.json`;
+async function refsStart(body) {
+  if (!pilot.pilotOn()) throw err(500, 'PILOT_REPO is not set in Vercel (job progress is kept there).');
+  if (!safeId(body.id)) throw err(400, 'Bad book id.');
+  const book = (await ghJson(CATALOG, [])).find((x) => x.id === body.id); if (!book) throw err(404, 'That book is not in the library.');
+  const sf = await ghJson(SEC_FILE(book.id), {}).catch(() => ({}));
+  const srcs = [...(book.practice || []).map((p) => ({ id: p.id, title: p.title, kind: 'practice' })),
+    ...(book.units || []).filter((u) => sf[u.id] && (sf[u.id].list || []).some((x) => x.k === 'exercise')).map((u) => ({ id: u.id, title: `${u.title} · exercises`, kind: 'chapter' }))];
+  if (!srcs.length) throw err(400, 'This book has no practice pages or exercises.');
+  const job = newJobId();
+  return runUnits({ job, what: 'refs', id: book.id, title: `${book.title} · the book’s own questions`, t0: Date.now(), ...(body.autopilot === true ? { autopilot: true } : {}), units: srcs.map((x) => ({ id: x.id, title: x.title })) }, srcs,
+    (x) => jobRefs(job, book, x, sf), 4);
+}
+async function jobRefs(job, book, src, sf) {
+  const save = (st) => pilot.writeFile(jobPath(job, src.id), { id: src.id, title: src.title, t: Date.now(), ...st }, `Job ${job}: ${src.id} ${st.state}`).catch(() => {});
+  const use = newUse();
+  try {
+    await save({ state: 'writing', n: 1 });
+    let text = '';
+    if (src.kind === 'practice') text = await ghFile(`library/${book.id}/${src.id}.txt`).catch(() => '');
+    else { const t = await ghFile(`library/${book.id}/${src.id}.txt`).catch(() => ''); text = (sf[src.id].list || []).filter((x) => x.k === 'exercise').map((x) => `## ${x.t}\n${t.slice(x.s, x.e)}`).join('\n\n'); }
+    if (text.trim().length < 80) return save({ state: 'done', items: [], use });
+    const chs = (book.units || []).map((u, i) => `${i + 1}. ${u.title}${sf[u.id] && sf[u.id].list ? `\n   parts: ${sf[u.id].list.filter((x) => x.k === 'teach').map((x) => x.t).join(' | ')}` : ''}`).join('\n');
+    const here = src.kind === 'chapter' ? (book.units || []).findIndex((u) => u.id === src.id) + 1 : 0;
+    const C = require('../lib/claude');
+    const out = await C.callTool({ system: 'You sort a textbook\'s practice questions by the part of the book they test.', sectionBlock: C.sectionBlock(src.title, text.slice(0, 60000)), toolName: 'save_book_questions', maxTokens: 12000, usage: use, step: 'check', force: true,
+      instruction: `<chapters>\n${chs}\n</chapters>\n\nThe text above is the book's own practice questions${here ? ` from inside chapter ${here}` : ''}. List every question (each lettered sub-part of a long question can be one entry, or keep them together if they share a stem), and say which chapter and which part of it each one tests. ${here ? `They usually test chapter ${here}.` : 'A question that names a section (e.g. "Section 2.3") tests that section.'} Leave out answers, instructions and headings.` });
+    const T = (n) => (book.units || [])[Number(n) - 1];
+    const items = ((out && out.questions) || []).filter((q) => q && String(q.question || '').trim().length > 8 && T(q.chapter)).slice(0, 120).map((q) => {
+      const u = T(q.chapter), L = (sf[u.id] && sf[u.id].list) || [], sec = L.find((x) => x.t === q.part) ? q.part : '';
+      return { q: String(q.question).replace(/\s+/g, ' ').trim().slice(0, 600), type: q.type, marks: Number(q.marks) || 0, u: u.id, ...(sec ? { sec } : {}), src: src.title }; });
+    return save({ state: 'done', items, n: items.length, use });
+  } catch (e) { return save({ state: 'failed', errs: [String(e.message || e).slice(0, 200)], use }); }
+}
+async function jobMergeRefs(job, meta, chs) {
+  const items = chs.flatMap((c) => (c.state === 'done' && Array.isArray(c.items) ? c.items : []));
+  const b = await gh('/git/blobs', { method: 'POST', body: { content: Buffer.from(JSON.stringify({ at: Date.now(), items }, null, 1)).toString('base64'), encoding: 'base64' } });
+  await commitWith({ files: [{ path: REFS_FILE(meta.id), sha: b.sha }], message: `Library: ${items.length} of the book's own questions for ${meta.id} (job ${job})`, change: (cat) => cat });
+  return items.length;
+}
 // ---- 29 Dec 2026 (Philip chose A: "I upload the book and everything else is taken care of"): the autopilot. After
 // publishing, Buddy makes the chapter plans and reads the style, approves them itself (a part Buddy suggests isn't tested
 // becomes "not taught" and is listed for the admin), writes the questions (clear ones go live, unsure ones wait) and the
@@ -1080,8 +1129,13 @@ async function autoNext(body) {
   if (body.job) { if ((st.handled || []).includes(body.job)) return { ok: true, seen: true }; st.handled = [...(st.handled || []), body.job].slice(-40); await autoPut(st); }
   const after = String(body.after || body.step || '');
   if (after === 'plan') {
-    await autoApprovePlans(book, st); st.plansAt = Date.now(); st.stage = 'questions'; st.log.push('Chapter plans approved');
+    await autoApprovePlans(book, st); st.plansAt = Date.now(); st.stage = 'refs'; st.log.push('Chapter plans approved');
     await autoPut(st);
+    try { const r = await refsStart({ id: book.id, autopilot: true }); st.jobs = [...(st.jobs || []), r.job]; await autoPut(st); return { ok: true }; } catch (e) { st.log.push(`No book questions: ${e.message}`); }
+    return autoNext({ id: book.id, after: 'refs' });
+  }
+  if (after === 'refs') {
+    st.refsAt = Date.now(); st.stage = 'questions'; await autoPut(st);
     await autoQuestions(book, (book.units || []).map((u) => u.id), Object.fromEntries((book.units || []).map((u) => [u.id, autoCount(book, u)])), st);
     await autoPut(st);
     await autoKick(st, { step: 'lessons' });
@@ -1142,6 +1196,7 @@ module.exports = async (req, res) => {
     else if (body.action === 'sections_start') out = await sectionsStart(body);
     else if (body.action === 'plan_start') out = await planStart(body);
     else if (body.action === 'auto_start') out = await autoStart(body);
+    else if (body.action === 'refs_start') out = await refsStart(body);
     else if (body.action === 'auto_next') out = await autoNext(body);
     else if (body.action === 'auto_status') out = await autoStatus(body);
     else if (body.action === 'q_decide') out = await qDecide(body);

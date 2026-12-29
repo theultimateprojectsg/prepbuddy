@@ -1217,6 +1217,8 @@ function renderUpload(msg) {
       const sample = units.slice(0, 3).map((u) => u.text).join(' ').slice(0, 20000);
       const kana = (sample.match(/[\u3040-\u30ff]/g) || []).length, cjk = (sample.match(/[㐀-鿿]/g) || []).length, words = (sample.match(/[A-Za-z]{2,}/g) || []).length;
       draft = { file, fileName: file.name, title: book.title, pageCount: book.pageCount, pageTexts: book.pageTexts, units, hidden: [], lang: kana >= 2 && kana > (kana + cjk) * 0.1 ? 'ja' : cjk > words ? 'zh-HK' : /\b(le|la|les|des|est|une|et|dans|pour)\b/gi.test(sample) && (sample.match(/\b(le|la|les|des|est|une|dans|pour)\b/gi) || []).length > (sample.match(/\b(the|and|is|of|to|in)\b/gi) || []).length ? 'fr' : 'en', method };
+      // 29 Dec 2026 (Philip chose A): exercise / practice / revision sections are practice pages, not chapters
+      if (draft.units.length > 1) { const pr = draft.units.filter((u) => PRACT.test(u.title)); if (pr.length && pr.length < draft.units.length) { draft.practice = pr; draft.units = draft.units.filter((u) => !pr.includes(u)); } }
       // the book's details (title, subject, level, licence…) are read from its first pages while chapters are checked
       draft.infoP = aiApi('bookinfo', { fileName: file.name, pdfTitle: book.title, text: book.pageTexts.slice(0, 8).join('\n\n').slice(0, 12000) }).catch(() => null);
       renderChapters();
@@ -1257,6 +1259,8 @@ async function readHeadings(file, book, show) {
 const secPages = (u, list, x) => { const len = (list[list.length - 1] || {}).e || 1;
   if (u && u.startPage && u.endPage >= u.startPage) { const n = u.endPage - u.startPage + 1, a = u.startPage + Math.min(n - 1, Math.floor((x.s / len) * n)), b = Math.max(a, u.startPage + Math.min(n - 1, Math.ceil((x.e / len) * n) - 1)); return a === b ? `p. ${a}` : `pp. ${a}–${b}`; }
   const a = Math.floor(x.s / 2500) + 1, b = Math.max(a, Math.ceil(x.e / 2500)); return `about ${a === b ? `page ${a}` : `pages ${a}–${b}`} of the chapter`; };
+// 29 Dec 2026: a section whose title starts like this is the book's practice questions, not a chapter
+const PRACT = /^\s*(?:\d+(?:\.\d+)*\s*)?(?:exercises?|practice(?:\s+(?:questions|tests?|papers?))?|revision(?:\s+(?:exercises?|questions))?|self[- ]?tests?|test yourself|quick checks?|check ?points?|review questions|chapter (?:review|tests?|exercises?)|end[- ]of[- ]chapter|questions?|練習|習題|評估|試題|溫習|温習)(?![a-z])/i;
 function renderChapters(openSplit = -1) {
   const d = draft;
   app.innerHTML = `<header class="adm-hd"><button class="adm-back" id="back" aria-label="Start again">‹</button><h1>Check the chapters</h1></header>${steps(1)}
@@ -1267,8 +1271,9 @@ function renderChapters(openSplit = -1) {
       <details><summary>Preview</summary><pre>${esc(u.text.slice(0, 700))}${u.text.length > 700 ? '…' : ''}</pre></details>
       ${openSplit === i ? `<div class="split" style="display:block"><b style="display:block;margin:6px 0">Which page does the new part start on? Tap it.</b>${Array.from({ length: u.endPage - u.startPage }, (_, k) => u.startPage + 1 + k).map((p) => { const ls = (d.pageTexts[p - 1] || '').split('\n').map((x) => x.trim()).filter((x) => x.length > 3 && /[A-Za-z\u4e00-\u9fff]{3}/.test(x)).slice(0, 3);
           return `<button class="btn ghost" data-at="${p}" style="display:block;width:100%;text-align:left;margin:6px 0;padding:10px 12px;font-weight:400"><b>Page ${p}</b><span style="display:block;font-size:13px;color:#5A6480;margin-top:2px">${esc(ls.join(' · ').slice(0, 140)) || '(no text)'}</span></button>`; }).join('')}<button class="link" id="nosplit">Cancel</button></div>`
-        : `<div class="acts">${i < d.units.length - 1 ? `<button class="link" data-merge="${i}">Merge with next</button>` : ''}${u.endPage > u.startPage ? `<button class="link" data-split="${i}">Split</button>` : ''}<button class="link red" data-hide="${i}">Hide</button></div>`}
+        : `<div class="acts">${i < d.units.length - 1 ? `<button class="link" data-merge="${i}">Merge with next</button>` : ''}${u.endPage > u.startPage ? `<button class="link" data-split="${i}">Split</button>` : ''}<button class="link" data-topr="${i}">Practice pages</button><button class="link red" data-hide="${i}">Hide</button></div>`}
     </div>`).join('')}</div>
+    ${(d.practice || []).length ? `<h3>Practice pages (not chapters)</h3><p class="hint" style="margin:0 0 6px">The book’s own exercises. Buddy links each question to the part it tests and uses it as an example of how this book tests that part. Families don’t see these as chapters.</p><div>${d.practice.map((u, i) => `<div class="chap"><div><b>📝 ${esc(u.title)}</b> <span class="hint">pp. ${u.startPage}–${u.endPage}</span></div><div class="acts"><button class="link" data-pchap="${i}">Make it a chapter</button><button class="link red" data-phide="${i}">Hide</button></div></div>`).join('')}</div>` : ''}
     ${d.hidden.length ? `<h3>Hidden (${d.hidden.length})</h3><div>${d.hidden.map((u, i) => `<div class="row"><div class="meta"><b>${esc(u.title)}</b><span>pp. ${u.startPage}–${u.endPage}</span></div><button class="link" data-show="${i}">Show</button></div>`).join('')}</div>` : ''}
   </div>
   <button class="btn" id="next" ${d.units.length ? '' : 'disabled'}>Next: book details</button>`;
@@ -1290,6 +1295,9 @@ function renderChapters(openSplit = -1) {
     A.endPage = at - 1; A.text = pageText(A.startPage, A.endPage); A.figures = (A.figures || []).filter((f) => f.page < at);
     d.units.splice(i + 1, 0, B); renderChapters();
   }));
+  app.querySelectorAll('[data-pchap]').forEach((b) => (b.onclick = () => { d.units.push(...d.practice.splice(+b.dataset.pchap, 1)); d.units.sort((x, y) => x.startPage - y.startPage); renderChapters(); }));
+  app.querySelectorAll('[data-phide]').forEach((b) => (b.onclick = () => { d.hidden.push(...d.practice.splice(+b.dataset.phide, 1)); renderChapters(); }));
+  app.querySelectorAll('[data-topr]').forEach((b) => (b.onclick = () => { d.practice = [...(d.practice || []), ...d.units.splice(+b.dataset.topr, 1)]; renderChapters(); }));
   app.querySelectorAll('[data-hide]').forEach((b) => (b.onclick = () => { d.hidden.push(...d.units.splice(+b.dataset.hide, 1)); renderChapters(); }));
   app.querySelectorAll('[data-show]').forEach((b) => (b.onclick = () => { d.units.push(...d.hidden.splice(+b.dataset.show, 1)); d.units.sort((x, y) => x.startPage - y.startPage); renderChapters(); }));
   $('next').onclick = () => { if (d.units.some((u) => !u.title.trim())) return alert('Every chapter needs a name.'); d.match ? renderMatchMake() : renderDetails(null); };
@@ -2484,6 +2492,7 @@ async function publish(details, codeIn) {
     files.push({ path: `library/${id}/u${i}.txt`, content: u.text });
     if ((u.figures || []).length) files.push({ path: `library/${id}/figs/u${i}.json`, content: JSON.stringify(u.figures) });
   });
+  (d.practice || []).forEach((u, i) => files.push({ path: `library/${id}/p${i}.txt`, content: u.text })); // 29 Dec 2026: practice pages
   files.push({ path: `library/${id}/questions.json`, content: '{}' });
   if (Object.keys(drawings).length) files.push({ path: `library/${id}/drawings.json`, content: JSON.stringify(drawings) });
   figs.files.forEach((f) => files.push({ path: `library/${id}/figs/${f.name}`, b64: f.b64 }));
@@ -2512,6 +2521,7 @@ async function publish(details, codeIn) {
   const entry = {
     id, code, ...details, lang: d.lang, pageCount: d.pageCount, addedAt: new Date().toISOString().slice(0, 10), questionCount: 0,
     units: d.units.map((u, i) => ({ id: `u${i}`, title: u.title.trim(), chapter: null, startPage: u.startPage, endPage: u.endPage, ...((u.figures || []).length ? { figs: true } : {}) })),
+    ...((d.practice || []).length ? { practice: d.practice.map((u, i) => ({ id: `p${i}`, title: u.title.trim(), startPage: u.startPage, endPage: u.endPage })) } : {}),
   };
   await adminApi({ action: 'publish', entry, files: out });
   const units = d.units.map((u, i) => ({ id: `u${i}`, title: u.title.trim(), text: u.text }));
