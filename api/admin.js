@@ -1051,7 +1051,9 @@ async function jobMergeRefs(job, meta, chs) {
 const AUTO_FILE = (id, f = '') => `jobs/autopilot/${pilot.safe(id)}${f ? `-${f}` : ''}.json`;
 let CUR_HOST = '';
 async function autoGet(id) { return (await pilot.readFile(AUTO_FILE(id))).data; }
-async function autoPut(st) { await pilot.writeFile(AUTO_FILE(st.id), st, `Autopilot ${st.id}: ${st.stage}`); }
+async function autoPut(st) { st.touched = Date.now(); await pilot.writeFile(AUTO_FILE(st.id), st, `Autopilot ${st.id}: ${st.stage}`); }
+// jobs of the autopilot still running (not merged)
+async function autoBusy(st) { const out = []; for (const j of st.jobs || []) { const m = (await pilot.readFile(jobPath(j, 'job')).catch(() => ({}))).data; if (m && !m.merged) out.push(j); } return out; }
 async function autoKick(st, extra) {
   if (!st.host) return;
   try { const c = new AbortController(); const t = setTimeout(() => c.abort(), 25000);
@@ -1125,12 +1127,14 @@ async function autoNext(body) {
   if (body.job) { if ((st.handled || []).includes(body.job)) return { ok: true, seen: true }; st.handled = [...(st.handled || []), body.job].slice(-40); await autoPut(st); }
   const after = String(body.after || body.step || '');
   if (after === 'plan') {
+    if (st.plansAt) return { ok: true, seen: true };
     await autoApprovePlans(book, st); st.plansAt = Date.now(); st.stage = 'refs'; st.log.push('Chapter plans approved');
     await autoPut(st);
     try { const r = await refsStart({ id: book.id, autopilot: true }); st.jobs = [...(st.jobs || []), r.job]; await autoPut(st); return { ok: true }; } catch (e) { st.log.push(`No book questions: ${e.message}`); }
     return autoNext({ id: book.id, after: 'refs' });
   }
   if (after === 'refs') {
+    if (st.refsAt) return { ok: true, seen: true };
     st.refsAt = Date.now(); st.stage = 'questions'; await autoPut(st);
     await autoQuestions(book, (book.units || []).map((u) => u.id), Object.fromEntries((book.units || []).map((u) => [u.id, autoCount(book, u)])), st);
     await autoPut(st);
@@ -1143,12 +1147,15 @@ async function autoNext(body) {
   }
   if (after === 'lessons') { await pilot.writeFile(AUTO_FILE(book.id, 'lessons'), { at: Date.now() }, `Autopilot ${book.id}: lessons done`); await autoFinishIfDone(book, st); await autoPut(st); return { ok: true }; }
   if (after === 'questions') {
-    st.qDone = (st.qDone || 0) + 1; if (st.qDone < (st.qRuns || 1)) { await autoPut(st); return { ok: true }; }
+    // 29 Dec 2026: idempotent: wait while any question job runs; each round is judged once
+    if (st.questionsAt || (await autoBusy(st)).length || st.evalRound === (st.round || 0)) { await autoPut(st); return { ok: true, waiting: true }; }
+    st.evalRound = st.round || 0;
     const short = await autoShort(book), ids = Object.keys(short);
-    if (ids.length && st.round < 2) { st.round++; st.qDone = 0; st.qRuns = 0; st.log.push(`Filling gaps, round ${st.round}: ${ids.length} chapter(s)`); await autoPut(st); await autoQuestions(book, ids, short, st); await autoPut(st); return { ok: true }; }
+    if (ids.length && st.round < 2) { st.round++; st.log.push(`Filling gaps, round ${st.round}: ${ids.length} chapter(s)`); await autoPut(st); await autoQuestions(book, ids, short, st); await autoPut(st); return { ok: true }; }
     st.questionsAt = Date.now(); st.stage = 'lessons'; st.short = ids; st.log.push('Questions done');
     await autoFinishIfDone(book, st); await autoPut(st); return { ok: true };
   }
+  if (after === 'finish') { await autoFinishIfDone(book, st); await autoPut(st); return { ok: true }; }
   if (after === 'style') return { ok: true };
   return { ok: true };
 }
@@ -1158,7 +1165,13 @@ async function autoStatus(body) {
   // a job cut off by the time limit only finishes (and moves the autopilot on) when someone asks for it
   if (st.stage !== 'done') { const lj = (await pilot.readFile(AUTO_FILE(body.id, 'lessonsjob')).catch(() => ({}))).data;
     for (const j of [...(st.jobs || []), ...(lj ? [lj.job] : [])]) { const m = (await pilot.readFile(jobPath(j, 'job')).catch(() => ({}))).data; if (m && !m.merged) await jobStatus(j).catch(() => {}); }
-    st = (await autoGet(body.id).catch(() => null)) || st; }
+    st = (await autoGet(body.id).catch(() => null)) || st;
+    // a step whose hand-over got lost (29 Dec 2026, Philip: "is it stuck"): nothing running and quiet for 90 s → move it on
+    if (st && st.stage !== 'done' && Date.now() - (st.touched || st.t0) > 90e3 && !(await autoBusy(st)).length) {
+      const after = !st.plansAt ? 'plan' : !st.refsAt ? 'refs' : !st.questionsAt ? 'questions' : 'finish';
+      if (after !== 'plan' || (st.jobs || []).length) await autoNext({ id: body.id, after }).catch(() => {});
+      if (st.plansAt && !lj && !(await pilot.readFile(AUTO_FILE(body.id, 'lessons')).catch(() => ({}))).data) await autoNext({ id: body.id, after: 'lessons', step: 'lessons' }).catch(() => {});
+      st = (await autoGet(body.id).catch(() => null)) || st; } }
   const bank = await ghJson(`library/${body.id}/questions.json`, {}).catch(() => ({}));
   const waiting = Object.entries(bank).filter(([k]) => !k.startsWith('_')).reduce((a, [, l]) => a + (Array.isArray(l) ? l.filter((q) => q.pending).length : 0), 0);
   const ls = await ghJson(`library/${body.id}/lessons.json`, {}).catch(() => ({})), sy = await ghJson(STYLE_FILE(body.id), null).catch(() => null);
@@ -1218,7 +1231,7 @@ module.exports = async (req, res) => {
     else if (body.action === 'auto_start') out = await autoStart(body);
     else if (body.action === 'refs_start') out = await refsStart(body);
     else if (body.action === 'to_practice') out = await toPractice(body);
-    else if (body.action === 'auto_next') out = await autoNext(body);
+    else if (body.action === 'auto_next') { const w = autoNext(body).catch((e) => console.error('autopilot', e)); if (!later(w)) await w; out = { ok: true }; } // answer at once; the work goes on
     else if (body.action === 'auto_status') out = await autoStatus(body);
     else if (body.action === 'q_decide') out = await qDecide(body);
     else if (body.action === 'variants_start') { // versions for approved questions that don't have them yet
