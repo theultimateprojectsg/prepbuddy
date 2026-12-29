@@ -1,0 +1,924 @@
+{
+ "u0": {
+  "intro": "Your body, a plant and a bacterium are all built from the same kinds of chemicals. In this lesson you will learn what these chemicals are, what jobs they do, and why knowing them helps you understand food labels and how living things work.",
+  "steps": [
+   {
+    "heading": "Two main inorganic constituents",
+    "examples": [
+     "water",
+     "inorganic ions",
+     "nitrate"
+    ],
+    "explain": "Organisms are made of **chemical constituents**. The **inorganic** ones are the simple ones, and there are two main groups: **water** and **inorganic ions**. Water makes up about 60% of your weight. Inorganic ions are charged particles such as nitrate, magnesium and calcium. All other chemical constituents are **organic**, which means they are complex molecules containing carbon.",
+    "example": "Human body:\nWater = about 60% of body weight (inorganic)\nInorganic ions = a small part (inorganic)\nCarbohydrates, lipids, proteins, nucleic acids = organic",
+    "check": {
+     "question": "Which of these is an inorganic chemical constituent of organisms?",
+     "options": [
+      "Glucose",
+      "Protein",
+      "Water",
+      "DNA"
+     ],
+     "answer": 2,
+     "why": "Water is one of the two main inorganic constituents; glucose, protein and DNA are organic."
+    },
+    "again": "Think of inorganic as the **simple** group and organic as the **complex carbon** group.\n**Simple:** water and inorganic ions.\n**Complex, with carbon:** carbohydrates, lipids, proteins, nucleic acids.\nWhich group does water belong to?",
+    "check2": {
+     "question": "Which group does inorganic ion belong to?",
+     "options": [
+      "Organic constituents",
+      "Inorganic constituents",
+      "Carbohydrates",
+      "Nucleic acids"
+     ],
+     "answer": 1,
+     "why": "Inorganic ions are one of the two main inorganic constituents."
+    },
+    "again2": "Sort the words by family, like sorting cards: **Water** and **inorganic ions** go in one pile, and **carbohydrates, lipids, proteins, nucleic acids** go in the other pile. The pile names tell you if the chemical is inorganic or organic."
+   },
+   {
+    "heading": "Functions of water",
+    "examples": [
+     "reactant",
+     "cooling agent",
+     "lubricant"
+    ],
+    "explain": "Water has several jobs. It is a **reactant** in some reactions, a **medium** (the liquid in which reactions happen), a **medium of transport** for moving substances, a **support** that keeps cells and seedlings firm, a **cooling agent** when it evaporates, and a **lubricant** that reduces friction.",
+    "example": "Photosynthesis in plants:\ncarbon dioxide + water → food + oxygen\n(water is a reactant)\nSweat evaporating from skin:\nwater leaves the body, taking heat with it\n(water is a cooling agent)",
+    "check": {
+     "question": "When sweat evaporates from your skin and your body cools down, what role is water playing?",
+     "options": [
+      "Reactant",
+      "Cooling agent",
+      "Lubricant",
+      "Medium of transport"
+     ],
+     "answer": 1,
+     "why": "Water removes heat when it evaporates, so it acts as a cooling agent."
+    },
+    "again": "Think of water as a **taxi, a cooler and a slippery oil**.\n**Cooling agent:** the water turns into vapour and carries heat away, like a breeze on wet skin.\nSo when you sweat and it dries, you feel cooler.",
+    "check2": {
+     "question": "Pleural fluid around the lungs is mostly water and it reduces friction when you breathe. What role does water play here?",
+     "options": [
+      "Reactant",
+      "Medium for reactions",
+      "Lubricant",
+      "Provides support"
+     ],
+     "answer": 2,
+     "why": "Water is the major component of lubricating fluids, which reduce friction during movement."
+    },
+    "again2": "Remember the **\"slippery\" job**: when water is the main part of a fluid that makes things slide smoothly, like the fluid around your lungs, it is a **lubricant**. Think of water on a slide making you go faster and smoother."
+   },
+   {
+    "heading": "Functions of inorganic ions",
+    "examples": [
+     "nitrate",
+     "magnesium",
+     "iron"
+    ],
+    "explain": "Each inorganic ion has its own job. **Nitrate** is a source of nitrogen for making proteins. **Magnesium** is a component of chlorophyll in plants. **Iron** is a component of haemoglobin, which carries oxygen in red blood cells. **Calcium** is a component of bones and teeth, and **phosphate** is a component of bones, teeth, phospholipids and nucleic acids.",
+    "example": "Iron → haemoglobin → carries oxygen in red blood cells\nMagnesium → chlorophyll → used by plants to trap light\nCalcium → bones and teeth → makes them strong",
+    "check": {
+     "question": "Which ion is a component of chlorophyll in plants?",
+     "options": [
+      "Iron",
+      "Calcium",
+      "Magnesium",
+      "Nitrate"
+     ],
+     "answer": 2,
+     "why": "Magnesium is a component of chlorophyll, which plants use in photosynthesis."
+    },
+    "again": "Use a **pairing game**: match each ion to its partner.\n**Iron** goes with **haemoglobin** (oxygen in blood).\n**Magnesium** goes with **chlorophyll** (plant green colour).\nWhich partner does calcium go with?",
+    "check2": {
+     "question": "Which ion is a component of bones and teeth, and of nucleic acids such as DNA?",
+     "options": [
+      "Nitrate",
+      "Calcium",
+      "Phosphate",
+      "Iron"
+     ],
+     "answer": 2,
+     "why": "Phosphate is a component of bones, teeth, phospholipids and nucleic acids; calcium is only in bones and teeth."
+    },
+    "again2": "Think of **phosphate as the everywhere ion**: it builds bones, teeth, membranes (phospholipids) and DNA. Calcium is the bone and teeth ion only, and it also helps blood clotting and muscle contraction."
+   },
+   {
+    "heading": "Organic constituents and elements",
+    "examples": [
+     "carbon",
+     "nitrogen",
+     "sulphur"
+    ],
+    "explain": "The four main **organic** constituents are **carbohydrates**, **lipids**, **proteins** and **nucleic acids**. All of them contain carbon. Carbohydrates and lipids contain carbon, hydrogen and oxygen. Proteins also contain nitrogen and sometimes sulphur. Nucleic acids contain carbon, hydrogen, oxygen, nitrogen and phosphorus.",
+    "example": "Carbohydrates: C, H, O\nLipids: C, H, O (more hydrogen than oxygen)\nProteins: C, H, O, N (some also S)\nNucleic acids: C, H, O, N, P",
+    "check": {
+     "question": "Which elements do proteins contain in addition to carbon, hydrogen and oxygen?",
+     "options": [
+      "Nitrogen only",
+      "Phosphorus only",
+      "Nitrogen and sometimes sulphur",
+      "Iron and calcium"
+     ],
+     "answer": 2,
+     "why": "Proteins contain nitrogen, and some also contain sulphur."
+    },
+    "again": "Think of each group as a **recipe**.\nAll four groups use **carbon** as the base.\nCarbohydrates and lipids add **hydrogen and oxygen**.\nProteins add **nitrogen**, and nucleic acids add **nitrogen and phosphorus**.",
+    "check2": {
+     "question": "Which group contains phosphorus as one of its elements?",
+     "options": [
+      "Carbohydrates",
+      "Lipids",
+      "Proteins",
+      "Nucleic acids"
+     ],
+     "answer": 3,
+     "why": "Nucleic acids contain carbon, hydrogen, oxygen, nitrogen and phosphorus."
+    },
+    "again2": "Use a memory line: **Carbs and fats are just C, H, O**. **Proteins add N**. **Nucleic acids add N and P** (the P for their phosphate backbone)."
+   },
+   {
+    "heading": "Carbohydrate and lipid jobs",
+    "examples": [
+     "glucose",
+     "starch",
+     "triglycerides"
+    ],
+    "explain": "**Glucose** is the main energy source for cells, broken down in respiration. **Starch** is the energy reserve in plants and **glycogen** is the energy reserve in animals. **Cellulose** is a major part of plant cell walls. **Triglycerides** (fats and oils) store energy, and fat in adipose tissue under the skin acts as an **insulator** to reduce heat loss, while fat around internal organs acts as a **shock absorber**. **Phospholipids** are a major component of cell membranes.",
+    "example": "Potato stores energy as starch grains\nLiver stores energy as glycogen granules\nFat under the skin → insulator (keeps heat in)\nFat around organs → shock absorber (protects them)",
+    "check": {
+     "question": "Which carbohydrate is the energy reserve stored in plants?",
+     "options": [
+      "Glycogen",
+      "Cellulose",
+      "Starch",
+      "Glucose"
+     ],
+     "answer": 2,
+     "why": "Starch is the energy reserve in plants; glycogen is the reserve in animals."
+    },
+    "again": "Think of plants and animals as two **different storage rooms** for energy.\n**Plants** store energy as **starch**.\n**Animals** store energy as **glycogen**.\nWhich storage does the potato use?",
+    "check2": {
+     "question": "Fat stored under the skin mainly helps an animal by:",
+     "options": [
+      "Making cell walls stronger",
+      "Acting as an insulator to reduce heat loss",
+      "Carrying oxygen in blood",
+      "Forming DNA"
+     ],
+     "answer": 1,
+     "why": "Adipose tissue under the skin acts as an insulator to reduce heat loss from the body."
+    },
+    "again2": "Picture a **thick winter jacket**: fat under the skin keeps body heat in, just like the jacket. Fat around the organs is more like a **cushion**, taking the knocks so the organs are protected."
+   },
+   {
+    "heading": "Protein and nucleic acid jobs",
+    "examples": [
+     "enzymes",
+     "antibodies",
+     "DNA"
+    ],
+    "explain": "Proteins have many jobs: **structural proteins** make up hair, muscles and skin; **enzymes** regulate chemical reactions; **hormones** such as growth hormone regulate body processes; **antibodies** help protect the body against **pathogens**; and **haemoglobin** carries oxygen in red blood cells. **DNA** is the genetic material that carries **genetic information** and controls the activities of cells. **RNA** is involved in the synthesis of proteins.",
+    "example": "Enzyme → speeds up/regulates a reaction\nAntibody → protects against pathogens\nDNA → carries genetic information\nRNA → helps make proteins",
+    "check": {
+     "question": "Which molecule carries the genetic information that controls the activities of cells?",
+     "options": [
+      "Haemoglobin",
+      "DNA",
+      "Antibody",
+      "Enzyme"
+     ],
+     "answer": 1,
+     "why": "DNA is the genetic material that carries genetic information."
+    },
+    "again": "Think of DNA as the **instruction manual** of the cell.\nThe manual holds the **genetic information**.\nEnzymes, antibodies and haemoglobin are the **workers** that do the jobs.\nWhich one is the manual?",
+    "check2": {
+     "question": "Which protein helps protect the body against pathogens?",
+     "options": [
+      "Antibody",
+      "Haemoglobin",
+      "Growth hormone",
+      "Keratin-like structural protein"
+     ],
+     "answer": 0,
+     "why": "Antibodies are proteins that help protect the body against pathogens; haemoglobin carries oxygen and growth hormone regulates growth."
+    },
+    "again2": "Picture a **security guard**: antibodies are the body's guards that protect against pathogens. Haemoglobin is the **delivery van** carrying oxygen, and enzymes are the **chefs** speeding up reactions."
+   }
+  ],
+  "summary": [
+   "Water and inorganic ions are the two main inorganic constituents of organisms; all other main constituents are organic and contain carbon.",
+   "Water acts as a reactant, a medium for reactions, a medium of transport, a support, a cooling agent (when it evaporates) and a lubricant.",
+   "Nitrate, magnesium, iron, calcium and phosphate each have specific roles, such as magnesium in chlorophyll and iron in haemoglobin.",
+   "Starch and glycogen are energy reserves in plants and animals, cellulose builds plant cell walls, and phospholipids make up cell membranes.",
+   "Proteins have structural, enzyme, hormone, antibody and haemoglobin roles, while DNA carries genetic information and RNA helps make proteins."
+  ],
+  "v": 6,
+  "lang": "en",
+  "at": 1798519367958,
+  "from": "library",
+  "checked": false,
+  "pending": true
+ },
+ "u1": {
+  "intro": "Everything alive is made of cells, but cells are far too small to see with your eyes. In this lesson you will learn what a cell is, how scientists first discovered cells with microscopes, and the Cell Theory that grew out of their work.",
+  "steps": [
+   {
+    "heading": "Cells as basic units",
+    "examples": [
+     "Amoeba: 1 cell",
+     "Plant: many cells",
+     "Animal: many cells"
+    ],
+    "explain": "All **organisms** (living things) are made up of one or more **cells**. Some organisms, such as Amoeba, are a single cell. Plants and animals are made of many cells. The **cell** is the **basic unit of life**: it is the smallest unit that shows all the characteristics of life.",
+    "example": "A bacterium is one cell and can feed, grow and reproduce on its own.\nA human body is made of many cells.\nSo a cell is the smallest living 'piece' that still counts as alive.",
+    "check": {
+     "question": "Which statement is correct?",
+     "options": [
+      "Only plants are made of cells",
+      "The cell is the smallest unit that shows all the characteristics of life",
+      "Cells can only be seen with the naked eye",
+      "Amoeba is made of many cells"
+     ],
+     "answer": 1,
+     "why": "The cell is the smallest unit that shows all the characteristics of life; organisms can be one cell or many."
+    },
+    "again": "Think of a **brick** in a wall: one brick is the smallest single piece that is still a brick.\nA cell is the smallest piece of a living thing that is still alive.\nA wall is made of many bricks, just as a body is made of many cells.",
+    "check2": {
+     "question": "What is the basic unit of life?",
+     "options": [
+      "The organ",
+      "The cell",
+      "The tissue",
+      "The molecule"
+     ],
+     "answer": 1,
+     "why": "The cell is the basic unit of life, the smallest unit showing all the characteristics of life."
+    },
+    "again2": "Remember: **C**ell = **C**ore unit of life.\nAn organ (like the heart) and a tissue are built FROM cells, so they are bigger than one cell.\nA molecule is even smaller than a cell, but it is not alive on its own."
+   },
+   {
+    "heading": "Hooke and the cork cells",
+    "examples": [
+     "cork slice",
+     "cork 'cells'",
+     "empty walls"
+    ],
+    "explain": "In the 1660s, **Robert Hooke** used a simple **microscope** to look at a thin **slice** of **cork** (bark). He saw many small boxes and called them '**cells**'. These boxes were really the **cell walls** of dead cork cells, not living cells.",
+    "example": "Hooke looked at thin cork slice under microscope (magnification about 50 times).\nHe saw many small boxes.\nHe named them 'cells' because they looked like the small rooms of a monastery.",
+    "check": {
+     "question": "What did Hooke actually see when he looked at the cork slice?",
+     "options": [
+      "Living cells with nuclei",
+      "The empty cell walls of dead cork cells",
+      "Bacteria in the cork",
+      "Ribosomes"
+     ],
+     "answer": 1,
+     "why": "The boxes Hooke saw were the cell walls of dead cork cells, which were empty inside."
+    },
+    "again": "Think of an **empty egg box**: you see the boxes, but nothing lives inside them.\nHooke saw the **boxes** (cell walls) of **dead** cork cells.\nThe living parts had already gone, so he only saw the walls.",
+    "check2": {
+     "question": "What tool did Robert Hooke use to study cork?",
+     "options": [
+      "An electron microscope",
+      "A microscope with light",
+      "A telescope",
+      "His eyes only"
+     ],
+     "answer": 1,
+     "why": "Hooke used a simple light microscope; electron microscopes were invented much later."
+    },
+    "again2": "Remember the story: **Hooke** + **cork** + **microscope** = the first 'cells' seen.\nHe saw empty walls, so the first 'cells' were not living.\nThe name 'cell' stuck, even though the boxes were only walls."
+   },
+   {
+    "heading": "The three Cell Theory points",
+    "examples": [
+     "basic unit",
+     "cells from cells",
+     "one or more cells"
+    ],
+    "explain": "The **Cell Theory** has three main statements: (1) all organisms are made up of one or more cells; (2) the cell is the basic unit of life; (3) all cells come from pre-existing cells, meaning new cells arise only from cells that already exist. A statement such as 'all cells contain DNA' is not part of the Cell Theory.",
+    "example": "Statement: 'All cells come from pre-existing cells.' → part of the Cell Theory.\nStatement: 'All organisms have the same chemicals.' → not part of the Cell Theory.",
+    "check": {
+     "question": "Which statement is part of the Cell Theory?",
+     "options": [
+      "All cells vary in size and shape",
+      "All cells come from pre-existing cells",
+      "All cells have a nucleus",
+      "All cells contain DNA"
+     ],
+     "answer": 1,
+     "why": "The third statement of the Cell Theory is that all cells come from pre-existing cells."
+    },
+    "again": "Think of the Cell Theory as a **list of three rules**.\nRule 1: living things are made of cells.\nRule 2: a cell is the basic unit of life.\nRule 3: **new cells come from old cells**. Anything else is not one of the rules.",
+    "check2": {
+     "question": "Which statement is NOT part of the Cell Theory?",
+     "options": [
+      "All organisms are made up of one or more cells",
+      "The cell is the basic unit of life",
+      "All cells come from pre-existing cells",
+      "All cells come from the sea"
+     ],
+     "answer": 3,
+     "why": "Cells come from pre-existing cells, not from the sea; the other three statements are part of the Cell Theory."
+    },
+    "again2": "Use a **family tree** picture: every new baby comes from parents who already exist.\nIn the same way, **every new cell comes from a cell that already existed**.\nA statement that cells come from nowhere, or from the sea, breaks this rule, so it is not part of the theory."
+   },
+   {
+    "heading": "Schleiden, Schwann and 1839",
+    "examples": [
+     "Schleiden: plants",
+     "Schwann: animals",
+     "1839"
+    ],
+    "explain": "**Matthias Schleiden** found that plant parts are made of cells. **Theodor Schwann** found that animal parts are made of cells. Both saw the same **structural pattern**: living things are built from cells. Using this and other scientists' work, Schwann proposed the Cell Theory in 1839. The theory was later **modified** (changed and improved) by other scientists.",
+    "example": "Schleiden studied plants → plant parts are made of cells.\nSchwann studied animals → animal parts are made of cells.\nTogether they show that all living things share the same pattern: cells.",
+    "check": {
+     "question": "Who found that animal parts are made of cells?",
+     "options": [
+      "Robert Hooke",
+      "Matthias Schleiden",
+      "Theodor Schwann",
+      "Antoni van Leeuwenhoek"
+     ],
+     "answer": 2,
+     "why": "Schwann studied animal parts; Schleiden studied plants, and Hooke saw cork cell walls."
+    },
+    "again": "Think of the two scientists as **two halves** of one story.\nSchleiden = **P**lants.\nSchwann = **S**ame pattern in **A**nimals, and he put the two together.",
+    "check2": {
+     "question": "What did Schwann propose in 1839?",
+     "options": [
+      "The discovery of the nucleus",
+      "The Cell Theory",
+      "The first electron microscope",
+      "The discovery of ribosomes"
+     ],
+     "answer": 1,
+     "why": "Schwann proposed the Cell Theory in 1839, based on the cell pattern in plants and animals."
+    },
+    "again2": "Remember: **1839** is the year of **the theory** (Schwann).\nSchleiden gave the plant evidence, and Schwann gave the animal evidence.\nTogether the two studies made the big idea: living things are made of cells."
+   },
+   {
+    "heading": "Microscopes make discoveries possible",
+    "examples": [
+     "Hooke: ~50 times",
+     "Light: ~1600 times",
+     "Electron: ~12 000 times"
+    ],
+    "explain": "Each new discovery was made possible by a better **microscope**. Hooke's microscope magnified about 50 times. Later light microscopes magnified about 1600 times, which allowed scientists to see **nuclei**, **mitochondria** and **ribosomes**. The first **electron microscope** magnifies about 12 000 times, showing even finer details.",
+    "example": "Hooke's microscope: about 50 times → cell walls seen.\nLight microscope (nowadays): about 1600 times → mitochondria and ribosomes seen.\nElectron microscope: about 12 000 times → finer structures seen.\nMore magnification = more details can be seen.",
+    "check": {
+     "question": "Roughly how many times more did the light microscope magnify than Hooke's microscope?",
+     "options": [
+      "About 2 times",
+      "About 10 times",
+      "About 30 times",
+      "About 100 times"
+     ],
+     "answer": 2,
+     "why": "About 1600 ÷ 50 is about 32, so roughly 30 times more magnification (1600 is about 30 times 50)."
+    },
+    "again": "Think of **zoom on a phone camera**: the more you zoom, the more tiny details you see.\n**Hooke** zoomed about **50** times.\n**Light microscope** zoomed about **1600** times, so you can see far smaller things.",
+    "check2": {
+     "question": "Which microscope magnifies the most?",
+     "options": [
+      "Hooke's microscope",
+      "The first light microscope",
+      "Leeuwenhoek's microscope",
+      "The first electron microscope"
+     ],
+     "answer": 3,
+     "why": "The electron microscope magnifies about 12 000 times, more than all the others listed."
+    },
+    "again2": "Use the **ladder** idea: each microscope is a higher step.\nHooke (about 50) → light (about 1600) → electron (about 12 000).\nThe higher the step, the more fine detail you can see."
+   },
+   {
+    "heading": "Science, technology and teamwork",
+    "examples": [
+     "better microscope",
+     "new discovery",
+     "build on work"
+    ],
+    "explain": "**Scientific knowledge** is based on **observations** of the natural world. **Technology** affects what scientists can discover: improved microscopes showed more details of cells, which led to new discoveries such as the nucleus and ribosomes. Scientists also **build on each other's work**, as Schwann did with Schleiden's findings.",
+    "example": "Better microscopes (technology) → more details seen (observation).\nMore details seen → discovery of mitochondria and ribosomes.\nSchwann used Schleiden's work → Cell Theory proposed.",
+    "check": {
+     "question": "Why could scientists discover ribosomes only after microscopes improved?",
+     "options": [
+      "Ribosomes were made only after 1900",
+      "Ribosomes are too small to see with earlier microscopes",
+      "Scientists did not want to look for them",
+      "Ribosomes are found only in plants"
+     ],
+     "answer": 1,
+     "why": "Ribosomes are tiny granules, so only better microscopes could show them."
+    },
+    "again": "Think of **reading small print**: with weak glasses you cannot read it, but with stronger glasses you can.\nEarly microscopes were **weak glasses**.\nBetter microscopes (technology) let scientists **see** ribosomes, which led to the discovery.",
+    "check2": {
+     "question": "Which statement shows that scientists build on each other's work?",
+     "options": [
+      "Hooke only looked at cork",
+      "Schwann used Schleiden's findings to propose the Cell Theory",
+      "Leeuwenhoek saw microorganisms in pond water",
+      "Brown discovered the nucleus in an orchid leaf"
+     ],
+     "answer": 1,
+     "why": "Schwann built on Schleiden's plant findings, combined with animal evidence, to propose the Cell Theory."
+    },
+    "again2": "Remember a **relay race**: each runner passes the baton to the next.\nHooke started the study of cells, Schleiden and Schwann took it further.\nScience grows when one scientist's work is used by the next."
+   }
+  ],
+  "summary": [
+   "All organisms are made of one or more cells, and the cell is the basic unit of life, the smallest unit that shows all the characteristics of life.",
+   "Robert Hooke saw empty cell walls of dead cork cells with a simple microscope and named them 'cells'.",
+   "The Cell Theory has three statements: organisms are made of one or more cells, the cell is the basic unit of life, and all cells come from pre-existing cells.",
+   "Schleiden (plants) and Schwann (animals) found the same cell pattern, and Schwann proposed the Cell Theory in 1839.",
+   "Better microscopes (higher magnification) let scientists discover nuclei, mitochondria and ribosomes, showing that technology affects scientific discovery."
+  ],
+  "v": 6,
+  "lang": "en",
+  "at": 1798519402496,
+  "from": "library",
+  "checked": false,
+  "pending": true
+ },
+ "u2": {
+  "intro": "Today you will learn how microscopes help us see cells, how to use a light microscope safely, and how to calculate magnification and real sizes. These skills are needed to understand what scientists see when they study living things.",
+  "steps": [
+   {
+    "heading": "Two main types of microscope",
+    "examples": [
+     "Light microscope",
+     "Electron microscope",
+     "Living specimens"
+    ],
+    "explain": "Light microscopes and **electron microscopes** are the two types commonly used today. A **light microscope** passes light through a specimen, so it can show living specimens and gives a coloured image, with a maximum magnification of about 1600 times. An **electron microscope** uses electron beams instead, reaching magnifications of 200 000 times or more, but it gives black and white images and cannot normally observe living specimens.",
+    "example": "Light microscope: light passes through the specimen → coloured 2D image → up to 1600 times.\nElectron microscope: electron beams → black and white image → up to about 1 500 000 times (transmission) or 200 000 times (scanning).",
+    "check": {
+     "question": "Which microscope can show living specimens?",
+     "options": [
+      "Electron microscope",
+      "Light microscope",
+      "Both can equally",
+      "Neither can"
+     ],
+     "answer": 1,
+     "why": "Light microscopes let you observe living specimens; electron microscopes need specimens prepared in a vacuum."
+    },
+    "again": "Think of it like this:\n- **Light** passes through the specimen in a light microscope.\n- **Electron beams** are used in an electron microscope.\n- Ask: could a living cell survive the electron beam? If not, the answer is the light microscope.",
+    "check2": {
+     "question": "Which microscope gives a coloured image?",
+     "options": [
+      "Electron microscope",
+      "Light microscope",
+      "Scanning electron microscope",
+      "Transmission electron microscope"
+     ],
+     "answer": 1,
+     "why": "Light microscopes give coloured images; electron micrographs are black and white (colour is only added later by computer software)."
+    },
+    "again2": "**Remember:** Light = **L**ive and **L**ight-coloured images. Electron = **E**xtremely high magnification, black and white."
+   },
+   {
+    "heading": "Resolution and clarity",
+    "examples": [
+     "Resolution",
+     "Clearer details",
+     "Super-resolution"
+    ],
+    "explain": "**Resolution** is how well a microscope can show two close points as separate, so a microscope with **higher resolution** shows **clearer details** even at the same magnification. Some modern **super-resolution microscopes** have such high resolution that they can show individual molecules in cells.",
+    "example": "Two images of the same type of cell, both at ×70:\nMicroscope A (low resolution): blurry outline\nMicroscope B (higher resolution): clearer details → B is the better microscope for seeing details.",
+    "check": {
+     "question": "Two microscopes show the same cells at the same magnification. Which one shows more details?",
+     "options": [
+      "The one with lower resolution",
+      "The one with higher resolution",
+      "Both show the same details",
+      "It depends on the colour"
+     ],
+     "answer": 1,
+     "why": "Higher resolution means clearer details, even at the same magnification."
+    },
+    "again": "Think of it like **sharpness** on a photo:\n- Same zoom, but one photo is blurry and one is sharp.\n- The sharp one has **higher resolution**.\n- More resolution = more tiny details you can see.",
+    "check2": {
+     "question": "What can a super-resolution microscope allow scientists to observe?",
+     "options": [
+      "Only whole organs",
+      "Individual molecules in cells",
+      "Only the colour of cells",
+      "Only the surface of a dead specimen"
+     ],
+     "answer": 1,
+     "why": "Super-resolution microscopes are so powerful that they allow observation of individual molecules."
+    },
+    "again2": "**Remember:** **Resolution** = how **sharp** the picture is. Super-resolution = so sharp you can see single molecules."
+   },
+   {
+    "heading": "Parts of a light microscope",
+    "examples": [
+     "Eyepiece",
+     "Objective",
+     "Nosepiece"
+    ],
+    "explain": "The **eyepiece** is the lens you look through. The **objective** is the magnifying lens pointing at the specimen, and the **nosepiece** holds the objectives and is rotated to choose one. The **condenser** focuses light onto the specimen, and the **diaphragm** controls how much light gets through. The **stage** holds the slide, and the **coarse** and **fine adjustment knobs** raise or lower the stage (or the body tube) to focus.",
+    "example": "Coarse adjustment knob: big movement, for rough focus.\nFine adjustment knob: small movement, for sharp focus.\nDiaphragm: adjust to change the brightness.",
+    "check": {
+     "question": "Which part do you turn to choose a different objective?",
+     "options": [
+      "Eyepiece",
+      "Diaphragm",
+      "Nosepiece",
+      "Stage"
+     ],
+     "answer": 2,
+     "why": "The nosepiece holds the objectives and is rotated to select the one you need."
+    },
+    "again": "Think of it like this:\n- The **nosepiece** is the part that turns, like a rotating turret.\n- The objectives sit on it.\n- Turn it to swap the lens.",
+    "check2": {
+     "question": "Which part controls how much light shines on the specimen?",
+     "options": [
+      "Condenser",
+      "Diaphragm",
+      "Arm",
+      "Base"
+     ],
+     "answer": 1,
+     "why": "The diaphragm is adjusted to control the amount of light; the condenser focuses light rather than controlling its amount."
+    },
+    "again2": "**Remember:** the **D**iaphragm **D**ims or brightens the light. The **C**ondenser **C**onverges (focuses) it."
+   },
+   {
+    "heading": "Focusing with low and high power",
+    "examples": [
+     "Low power first",
+     "Fine knob only",
+     "Never raise stage"
+    ],
+    "explain": "Always **start with low-power magnification**, because the wider field of view makes it easy to find and centre the specimen. Use the **coarse adjustment knob** only at low power, and watch the stage from the side so the objective never touches the slide. At high power, use only the **fine adjustment knob** to get a sharp focus.",
+    "example": "Steps at low power:\n1. Clip the slide on the stage.\n2. Turn the coarse knob until the objective is close to the slide (watching from the side).\n3. Look through the eyepiece and turn the coarse knob slowly to rough focus.\n4. Turn the fine knob for a sharp focus.",
+    "check": {
+     "question": "You are at high-power magnification and the image is blurry. Which knob should you use?",
+     "options": [
+      "Coarse adjustment knob",
+      "Fine adjustment knob",
+      "Nosepiece",
+      "Diaphragm"
+     ],
+     "answer": 1,
+     "why": "At high power, only the fine adjustment knob is used; the coarse knob could crash the objective into the slide."
+    },
+    "again": "Think of it like focusing binoculars:\n- Big turns are for a **rough** focus (coarse knob).\n- Tiny turns are for a **sharp** focus (fine knob).\n- At high power, the lens is very close to the slide, so only tiny turns are safe.",
+    "check2": {
+     "question": "Why should you always start with low-power magnification?",
+     "options": [
+      "It makes the image darker",
+      "It gives a wider field of view to find the specimen",
+      "It gives a higher resolution",
+      "It stops the stage moving"
+     ],
+     "answer": 1,
+     "why": "The wider field of view at low power lets you find and centre the part you want before zooming in."
+    },
+    "again2": "**Remember:** **L**ow power **L**ocates, high power **H**elps you see details. Locate first, then zoom in."
+   },
+   {
+    "heading": "Total magnification",
+    "examples": [
+     "Eyepiece × objective",
+     "10X × 40X",
+     "= 400X"
+    ],
+    "explain": "The **total magnification** of a compound light microscope is found by multiplying the magnification of the eyepiece by the magnification of the objective. You multiply, not add.",
+    "example": "Eyepiece 10X, objective 40X:\nTotal magnification = 10 × 40 = 400 (multiply the two magnifications)\nTotal magnification = 400X",
+    "check": {
+     "question": "An eyepiece is 10X and an objective is 4X. What is the total magnification?",
+     "options": [
+      "14X",
+      "40X",
+      "400X",
+      "4X"
+     ],
+     "answer": 1,
+     "why": "Total magnification = 10 × 4 = 40X; you multiply the two magnifications."
+    },
+    "again": "Think of it like this:\n- The eyepiece magnifies first, then the objective magnifies again.\n- Each lens **multiplies** the picture.\n- So 10 × 4 means 10 times, then 4 times more, giving 40 times.",
+    "check2": {
+     "question": "An eyepiece is 15X and an objective is 40X. What is the total magnification?",
+     "options": [
+      "55X",
+      "600X",
+      "25X",
+      "150X"
+     ],
+     "answer": 1,
+     "why": "15 × 40 = 600, so the total magnification is 600X."
+    },
+    "again2": "**Remember:** **M**ultiply, don't add. 15 × 40: think 15 × 4 = 60, then add a zero to get 600."
+   },
+   {
+    "heading": "Actual size from a micrograph",
+    "examples": [
+     "Magnification = image ÷ object",
+     "Convert units",
+     "cm → µm"
+    ],
+    "explain": "To find the **actual size** of a structure, use the equation **magnification = size of the image ÷ size of the object**. Rearranging gives size of the object = size of the image ÷ magnification. Always make sure both sizes are in the same unit, and convert to a suitable unit such as µm at the end.",
+    "example": "Image length of a white blood cell = 0.6 cm, magnification = 400\nSize of the image = 0.6 cm = 6 mm (multiply by 10)\nSize of the object = 6 mm ÷ 400 = 0.015 mm (divide by the magnification)\n0.015 mm = 15 µm (multiply by 1000)",
+    "check": {
+     "question": "A structure is 4 cm long in a micrograph with magnification 200. What is its actual length in cm?",
+     "options": [
+      "800 cm",
+      "204 cm",
+      "0.02 cm",
+      "0.2 cm"
+     ],
+     "answer": 2,
+     "why": "Actual size = image size ÷ magnification = 4 ÷ 200 = 0.02 cm."
+    },
+    "again": "Think of it like this:\n- The picture is **200 times bigger** than the real thing.\n- So the real thing is 200 times **smaller** than the picture.\n- Divide, don't multiply: 4 ÷ 200.",
+    "check2": {
+     "question": "A cell is 3 mm wide in a micrograph with magnification 300. What is its actual width in µm?",
+     "options": [
+      "0.01 µm",
+      "10 µm",
+      "900 µm",
+      "3300 µm"
+     ],
+     "answer": 1,
+     "why": "3 mm ÷ 300 = 0.01 mm; 0.01 mm × 1000 = 10 µm."
+    },
+    "again2": "**Remember:** **D**ivide by magnification to shrink the picture back. Then convert: 1 mm = 1000 µm."
+   },
+   {
+    "heading": "Choosing lenses and fixing problems",
+    "examples": [
+     "More cells: low power",
+     "Sharp image: fine knob",
+     "Brighter: diaphragm"
+    ],
+    "explain": "To see **more cells** in the field of view, choose the **lowest total magnification**, so a low-power eyepiece with a low-power objective. When switching from low to high magnification to get a sharp image, you usually only need to turn the **fine adjustment knob** and the **nosepiece**, adjusting the **diaphragm** to brighten the view if needed. The coarse adjustment knob is not used at high power.",
+    "example": "Combination A: 10X eyepiece × 40X objective = 400X (fewer cells)\nCombination B: 10X eyepiece × 4X objective = 40X (more cells)\nSo B shows more cells in the field of view.",
+    "check": {
+     "question": "Which combination lets you see the most cells in the field of view?",
+     "options": [
+      "10X eyepiece, 40X objective",
+      "15X eyepiece, 40X objective",
+      "10X eyepiece, 4X objective",
+      "15X eyepiece, 10X objective"
+     ],
+     "answer": 2,
+     "why": "The lowest total magnification (10 × 4 = 40X) gives the largest field of view, so the most cells are seen."
+    },
+    "again": "Think of it like this:\n- A **bigger zoom** means a **smaller area** seen.\n- A **smaller zoom** means a **bigger area** seen.\n- So pick the combination with the **smallest** total magnification.",
+    "check2": {
+     "question": "After getting a rough focus at low power, which knob gives a sharp image at high power?",
+     "options": [
+      "Coarse adjustment knob",
+      "Fine adjustment knob",
+      "Base",
+      "Arm"
+     ],
+     "answer": 1,
+     "why": "Only the fine adjustment knob is used at high power to get a sharp focus; the coarse knob is not used there."
+    },
+    "again2": "**Remember:** **Low zoom = more cells**, and **at high power, only tiny turns (fine knob)**."
+   }
+  ],
+  "summary": [
+   "Light microscopes show coloured, living specimens up to about 1600 times, while electron microscopes give black and white images at much higher magnifications.",
+   "Higher resolution means clearer details, and super-resolution microscopes can show individual molecules.",
+   "Always start at low power, use only the coarse knob at low power and only the fine knob at high power, and watch the stage from the side.",
+   "Total magnification = eyepiece magnification × objective magnification (multiply, not add).",
+   "Actual size = size of image ÷ magnification, and convert units (1 cm = 10 mm, 1 mm = 1000 µm) so both sizes match."
+  ],
+  "v": 6,
+  "lang": "en",
+  "at": 1798519462478,
+  "from": "library",
+  "checked": false,
+  "pending": true
+ },
+ "u4": {
+  "intro": "In this lesson you will learn how living things are built, from tiny cells up to whole bodies, and what cells are made of. This matters because it explains how your body and a plant stay alive and grow.",
+  "steps": [
+   {
+    "heading": "Levels of organisation",
+    "examples": [
+     "cell",
+     "tissue",
+     "organ"
+    ],
+    "explain": "Most **eukaryotes** are **multicellular organisms**, meaning they are made of many cells. Different cells do different jobs, and they work together at increasing levels of organisation: **cells** form **tissues**, tissues form **organs**, and organs form **organ systems**. Each level is built from the one below it.",
+    "example": "Smooth muscle cells join to form smooth muscle tissue.\nSmooth muscle tissue, epithelial tissue and others form the stomach (an organ).\nThe stomach works with other organs in the digestive system.",
+    "check": {
+     "question": "Which order goes from the smallest level to the largest?",
+     "options": [
+      "cell → tissue → organ → organ system",
+      "organ → tissue → cell → organ system",
+      "tissue → cell → organ system → organ",
+      "organ system → organ → tissue → cell"
+     ],
+     "answer": 0,
+     "why": "Cells build tissues, tissues build organs, and organs build organ systems."
+    },
+    "again": "Think of it like a school:\n**Cells** are like students.\n**Tissues** are like a class of students doing one job together.\n**Organs** are like a whole department, and **organ systems** are like the whole school working together.",
+    "check2": {
+     "question": "A group of similar cells working together to do one job is called a ____.",
+     "options": [
+      "tissue",
+      "organ",
+      "system",
+      "cell"
+     ],
+     "answer": 0,
+     "why": "A tissue is a group of similar cells that work together, such as smooth muscle tissue."
+    },
+    "again2": "Build it like a sandwich-making line:\n**One slice of bread** is a cell.\n**A layer of similar fillings** is a tissue.\n**A whole sandwich** made from several layers is an organ, and a whole lunch-making team is the system."
+   },
+   {
+    "heading": "Types of cells in the body",
+    "examples": [
+     "epithelial tissue",
+     "smooth muscle",
+     "digestive system"
+    ],
+    "explain": "Each example belongs to one level of organisation. **Epithelial tissue** is a tissue, so it is made of many cells. **Smooth muscle** is also a tissue, but it works differently from epithelial tissue. The **digestive system** is at the top level, because it is made of several organs (such as the stomach) working together.",
+    "example": "Epithelial tissue → tissue (many similar cells)\nStomach → organ (several tissues together)\nDigestive system → organ system (several organs together)",
+    "check": {
+     "question": "Which is an example of an organ?",
+     "options": [
+      "stomach",
+      "smooth muscle",
+      "digestive system",
+      "epithelial cell"
+     ],
+     "answer": 0,
+     "why": "The stomach is an organ made of several tissues, while the digestive system is a whole organ system."
+    },
+    "again": "Ask yourself: **how many parts** does it have?\n- One cell? It is a **cell**.\n- Many of the same cells? It is a **tissue**.\n- Several tissues working together? It is an **organ**.",
+    "check2": {
+     "question": "Heart and lungs working together to move blood and air are part of the ____.",
+     "options": [
+      "circulatory and respiratory systems",
+      "epithelial tissue",
+      "smooth muscle",
+      "one cell"
+     ],
+     "answer": 0,
+     "why": "Several organs working together form an organ system."
+    },
+    "again2": "Use a football team:\n**One player** is a cell.\n**The whole defence line** is a tissue.\n**The whole team** is an organ system, made of many lines working together."
+   },
+   {
+    "heading": "Four biomolecules",
+    "examples": [
+     "carbohydrates",
+     "lipids",
+     "proteins"
+    ],
+    "explain": "**Biomolecules** are the carbon-based molecules that living things are made of. There are four main groups: **carbohydrates**, **lipids**, **proteins** and **nucleic acids**. Cells must be supplied with these materials to make new cells, because new cells are built from them.",
+    "example": "Carbohydrates, lipids, proteins and nucleic acids → the four groups of biomolecules\nNew cells need these materials to be made.",
+    "check": {
+     "question": "How many main groups of biomolecules are there?",
+     "options": [
+      "two",
+      "three",
+      "four",
+      "six"
+     ],
+     "answer": 2,
+     "why": "The four groups are carbohydrates, lipids, proteins and nucleic acids."
+    },
+    "again": "Think of building a new house:\n**Bricks, wood, glass and cement** are needed to build it.\nIn the same way, a cell needs **biomolecules** as its building materials to make a new cell.",
+    "check2": {
+     "question": "Why must cells be supplied with biomolecules?",
+     "options": [
+      "to produce new cells",
+      "to make the cell wall of animal cells",
+      "to remove water from the cell",
+      "to make the nucleus disappear"
+     ],
+     "answer": 0,
+     "why": "Cells need a supply of biomolecules as materials to produce new cells."
+    },
+    "again2": "Think of a Lego set:\n**Each Lego brick** is like one biomolecule.\nYou need a supply of bricks to build a new model, and cells need a supply of biomolecules to build new cells."
+   },
+   {
+    "heading": "Prokaryotic and eukaryotic cells",
+    "examples": [
+     "prokaryotic",
+     "eukaryotic",
+     "true nucleus"
+    ],
+    "explain": "**Prokaryotic cells** have **no true nucleus**: their genetic material floats freely in the cytoplasm. **Eukaryotic cells** have a **true nucleus**, enclosed by a nuclear membrane. Bacteria are prokaryotic, while plant and animal cells are eukaryotic.",
+    "example": "Bacterium → prokaryotic → no true nucleus\nAnimal cell → eukaryotic → has a true nucleus",
+    "check": {
+     "question": "Which cell type has a true nucleus?",
+     "options": [
+      "prokaryotic cell",
+      "bacterium",
+      "eukaryotic cell",
+      "any cell without a membrane"
+     ],
+     "answer": 2,
+     "why": "Eukaryotic cells have a true nucleus enclosed by a membrane; prokaryotic cells do not."
+    },
+    "again": "Think of two kinds of houses:\n**Eukaryotic** cell = a house with a **locked room** (the nucleus) for its important papers.\n**Prokaryotic** cell = a house with **no locked room**; its papers are spread out in the main room.",
+    "check2": {
+     "question": "Which of these is a prokaryotic cell?",
+     "options": [
+      "a bacterium",
+      "an animal cell",
+      "a plant cell",
+      "a liver cell"
+     ],
+     "answer": 0,
+     "why": "Bacteria are prokaryotic cells, so they have no true nucleus."
+    },
+    "again2": "Remember with a simple rule:\n**Pro** = **pre** (before), so prokaryotes came first and have **no** nucleus.\n**Eu** = **true**, so eukaryotes have a **true** nucleus."
+   },
+   {
+    "heading": "Plant cell structures",
+    "examples": [
+     "cell wall",
+     "chloroplast",
+     "large vacuole"
+    ],
+    "explain": "Plant cells have some structures that **animal cells** do not. These include a **cell wall**, **chloroplasts** (which contain chlorophyll and make food by photosynthesis) and a **large vacuole**. Animal cells have none of these, so they are a key way to tell a plant cell from an animal cell.",
+    "example": "Cell wall → only in plant cells\nChloroplast → only in plant cells (green)\nLarge vacuole → only in plant cells",
+    "check": {
+     "question": "Which structure is found in a plant cell but not in an animal cell?",
+     "options": [
+      "nucleus",
+      "cytoplasm",
+      "cell wall",
+      "cell membrane"
+     ],
+     "answer": 2,
+     "why": "Plant cells have a cell wall; animal cells do not. Nucleus, cytoplasm and cell membrane are in both."
+    },
+    "again": "Compare two lists:\n**Both cells have:** nucleus, cytoplasm, membrane.\n**Only plant cells have:** cell wall, chloroplasts, large vacuole.\nSo if it is on the second list, it is a plant cell structure.",
+    "check2": {
+     "question": "Which of these is found in a plant cell but NOT in an animal cell?",
+     "options": [
+      "mitochondrion",
+      "chloroplast",
+      "ribosome",
+      "cytoplasm"
+     ],
+     "answer": 1,
+     "why": "Chloroplasts are only in plant cells; mitochondria, ribosomes and cytoplasm are in both."
+    },
+    "again2": "Use a memory trick:\n**Plants make their own food** in green chloroplasts, and they have a **big bag of water** (large vacuole) and a **tough outer wall** (cell wall).\nAnimal cells have none of these three."
+   },
+   {
+    "heading": "Using a microscope",
+    "examples": [
+     "microscope",
+     "temporary mount",
+     "nucleus"
+    ],
+    "explain": "A **microscope** makes tiny cells large enough to see. A **temporary mount** is a thin specimen placed on a slide, often with a stain, so the cells can be viewed. Using them together reveals cells and **sub-cellular structures** such as the nucleus, cytoplasm and organelles.",
+    "example": "Prepare a thin onion skin on a slide → temporary mount\nView under the microscope → see cell walls and nuclei",
+    "check": {
+     "question": "What does a microscope with a temporary mount help you to see?",
+     "options": [
+      "the cell nucleus and cytoplasm",
+      "the whole human body",
+      "the molecules of water only",
+      "the age of a cell"
+     ],
+     "answer": 0,
+     "why": "A microscope with a temporary mount reveals cells and sub-cellular structures like the nucleus and cytoplasm."
+    },
+    "again": "Think of a magnifying glass for very small things:\n**Microscope** = makes tiny things big.\n**Temporary mount** = a thin, ready-to-look sample on a slide.\nTogether they show the **inside** of cells.",
+    "check2": {
+     "question": "Which structure inside a cell would you see using a microscope and temporary mount?",
+     "options": [
+      "the nucleus",
+      "the whole organism",
+      "an organ system",
+      "a biomolecule"
+     ],
+     "answer": 0,
+     "why": "The nucleus is a sub-cellular structure that can be seen with a microscope; the other options are too big or too small to be the answer."
+    },
+    "again2": "Remember the order:\n**Specimen** → **thin slice on a slide (temporary mount)** → **microscope** → **cell and its parts**."
+   }
+  ],
+  "summary": [
+   "Cells work together at increasing levels: cells form tissues, tissues form organs, and organs form organ systems.",
+   "The four groups of biomolecules are carbohydrates, lipids, proteins and nucleic acids, and cells need a supply of them to produce new cells.",
+   "Prokaryotic cells (such as bacteria) have no true nucleus, while eukaryotic cells (plant and animal) have a true nucleus.",
+   "Cell wall, chloroplasts and a large vacuole are found in plant cells but not in animal cells.",
+   "A microscope with a temporary mount reveals cells and sub-cellular structures such as the nucleus, cytoplasm and organelles."
+  ],
+  "v": 6,
+  "lang": "en",
+  "at": 1798519493650,
+  "from": "library",
+  "checked": false,
+  "pending": true
+ }
+}
