@@ -129,9 +129,23 @@
     "detail": "Describe how Hooke's cork observation and early cell studies led scientists to see cells as the basic unit of life.",
     "level": 1,
     "sec": "2.2 Discovery and early studies of cells"
+   },
+   {
+    "id": "0t0r13",
+    "name": "Lab-grown meat context",
+    "detail": "Explain that cells can be selected, grown in a nutrient solution and divided to form new tissue, and that a microscope is needed to select cells.",
+    "level": 1,
+    "sec": "2 The cell as the basic unit of life"
+   },
+   {
+    "id": "5ufc14",
+    "name": "Key terms and concept map review",
+    "detail": "Recall the key terms of the chapter and link them in the concept map: cells are made of water, inorganic ions and biomolecules, and are seen under a microscope as eukaryotic (with a true nucleus) or prokaryotic cells.",
+    "level": 1,
+    "sec": "Concept map and key terms"
    }
   ],
-  "at": 1798570396222,
+  "at": 1798571202097,
   "linkAt": 1798570389478,
   "goals": [
    {
