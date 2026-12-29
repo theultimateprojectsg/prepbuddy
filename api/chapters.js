@@ -62,7 +62,10 @@ guess, and the first lines of every PDF page.
   and check each chapter's first page really shows its heading.
 - Also return entries marked skip for the front matter (cover, contents, preface) and any back matter (glossary, answers,
   index) so those pages are left out.
-- If there is no contents page, use the chapter headings printed on the pages themselves.`;
+- If there is no contents page, use the chapter headings printed on the pages themselves.
+- Scanned pages sometimes lose a section number (e.g. "2.5" read as a stray symbol like "回" before the title). Check the
+  numbering runs without gaps (2.1, 2.2, 2.3 ...): if a number is missing, or the contents or the exercises mention a
+  section you haven't listed (e.g. "Section 2.5"), find that section's heading by its title and list it.`;
 module.exports = handler(async (body, usage) => {
   if (body.mode === 'recipe') {
     // pages of the chapter that have diagrams (looked at only, never saved): to see which pictures its exercises use
