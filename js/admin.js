@@ -75,8 +75,10 @@ function renderLogin(msg) {
 /* ---------- the library ---------- */
 // Admin sections, each with its own address (admin.html#families etc.), so Back and bookmarks work.
 const NAV = [['overview', 'Overview'], ['families', 'Families'], ['updates', 'Weekly updates'], ['numbers', 'Numbers'], ['feedback', 'Feedback'], ['library', 'Library'], ['refs', 'References'], ['reports', 'Reports']];
-const route = () => { const h = (location.hash || '').slice(1); return h === 'pilot' ? 'overview' : NAV.some(([k]) => k === h) ? h : 'overview'; };
-function home() { const h = (location.hash || '').slice(1); if (h.startsWith('fam/')) return renderFamily(decodeURIComponent(h.slice(4))); const r = route(); if (r === 'refs') return renderRefs(); if (r === 'library') return renderLibrary(); if (r === 'reports') return renderReports(); return renderPilot(null, r); }
+const route = () => { const h = (location.hash || '').slice(1); if (h.startsWith('book/')) return 'library'; return h === 'pilot' ? 'overview' : NAV.some(([k]) => k === h) ? h : 'overview'; };
+function home() { const h = (location.hash || '').slice(1); if (h.startsWith('fam/')) return renderFamily(decodeURIComponent(h.slice(4)));
+  // 30 Dec 2026 (Philip: pulling down on a book threw him back to the library): a book page has its own address
+  if (h.startsWith('book/')) { const id = decodeURIComponent(h.slice(5)); return catalog(true).then((c) => { const b = (c || []).find((x) => x.id === id); return b ? renderBook(b) : renderLibrary(); }).catch(() => renderLibrary()); } const r = route(); if (r === 'refs') return renderRefs(); if (r === 'library') return renderLibrary(); if (r === 'reports') return renderReports(); return renderPilot(null, r); }
 const setHash = (h) => { if (location.hash !== h) { try { history.pushState(null, '', h); } catch (e) {} } };
 window.addEventListener('popstate', () => { if (pw) home(); });
 let navBadge = {};
@@ -225,7 +227,7 @@ const waitChips = (st) => `${st.style === 'review' ? '<span class="c w">Style to
 // A book's own page: the main action, four tiles, then its settings.
 async function renderBook(book, note) {
   if (!book) return renderLibrary();
-  setHash('#library');
+  setHash('#book/' + encodeURIComponent(book.id));
   const cat = await catalog(), b = cat.find((x) => x.id === book.id) || book;
   const tile = (attr, ic, label, sub, badge) => `<button class="adm-tile" ${attr}>${badge ? `<i>${esc(badge)}</i>` : ''}<span aria-hidden="true">${ic}</span><b>${label}</b><small data-sub="${label}">${sub}</small></button>`;
   const who = b.starter ? 'All families (starter)' : b.families === true ? 'All families' : Array.isArray(b.families) ? `${b.families.length} famil${b.families.length === 1 ? 'y' : 'ies'}` : 'Hidden';
