@@ -1,0 +1,292 @@
+{
+ "u0": {
+  "intro": "Cells are the building blocks of every living thing, so in this lesson you will learn what cells are made of, how scientists discovered them, and how to look at them under a microscope. Understanding this is the first step to almost every topic in Biology.",
+  "steps": [
+   {
+    "heading": "Inorganic constituents",
+    "examples": [
+     "water",
+     "nitrate",
+     "calcium"
+    ],
+    "explain": "Organisms are made of **chemical constituents**, divided into **inorganic** and **organic** groups. The two main inorganic constituents are **water** and **inorganic ions**. Water is a reactant, a medium for reactions, a medium of transport, and it cools the body and reduces friction. Inorganic ions (also called minerals) are things like **nitrate**, **magnesium**, **iron**, **calcium** and **phosphate**.",
+    "example": "Iron is a component of haemoglobin, the oxygen-carrying molecule in red blood cells.\nCalcium is a component of bones and teeth.\nNitrate is a source of nitrogen for making proteins.",
+    "check": {
+     "question": "Which ion is a component of bones and teeth?",
+     "options": [
+      "Iron",
+      "Calcium",
+      "Nitrate",
+      "Magnesium"
+     ],
+     "answer": 1,
+     "why": "Calcium is a component of bones and teeth, and is also needed for blood clotting and muscle contraction."
+    },
+    "again": "Think of minerals as building materials for the body.\n**Calcium** is the 'brick' used to build **bones and teeth**.\n**Iron** is used to build haemoglobin, which carries oxygen.\nAsk: which of these is the bone and tooth builder?",
+    "check2": {
+     "question": "Which inorganic constituent is a component of chlorophyll?",
+     "options": [
+      "Iron",
+      "Water",
+      "Magnesium",
+      "Phosphate"
+     ],
+     "answer": 2,
+     "why": "Magnesium is a component of chlorophyll, which plants need for photosynthesis."
+    },
+    "again2": "Remember the word **'MaGnesium Green'**: Mg is in the green pigment **chlorophyll**.\nIron goes into **red** blood cells (haemoglobin).\nCalcium goes into **bones**, so the mineral and its job are paired."
+   },
+   {
+    "heading": "Organic constituents",
+    "examples": [
+     "glucose",
+     "DNA",
+     "enzyme"
+    ],
+    "explain": "The four **organic constituents** are **carbohydrates**, **lipids**, **proteins** and **nucleic acids**. They are called **biomolecules** and all contain carbon. Each has its own jobs: carbohydrates give energy and form cell walls, lipids store energy and form membranes, proteins build tissues and act as enzymes, and nucleic acids carry genetic information.",
+    "example": "Glucose is the main energy source for cells.\nCellulose is a major component of plant cell walls.\nDNA carries genetic information, and RNA is involved in making proteins.",
+    "check": {
+     "question": "Which organic constituent carries genetic information?",
+     "options": [
+      "Carbohydrates",
+      "Lipids",
+      "Proteins",
+      "Nucleic acids"
+     ],
+     "answer": 3,
+     "why": "DNA is a nucleic acid and carries the genetic information that controls the activities of cells."
+    },
+    "again": "Sort the four organic groups by their main job:\n**Carbohydrates** = energy and cell walls\n**Proteins** = body parts and enzymes\n**Nucleic acids** = genes (DNA, RNA)\nWhich group is the 'instruction book' of the cell?",
+    "check2": {
+     "question": "Which function matches proteins?",
+     "options": [
+      "Main energy source for cells",
+      "Acting as enzymes",
+      "Carrying genetic information",
+      "Major component of cell walls"
+     ],
+     "answer": 1,
+     "why": "Some proteins act as enzymes that regulate chemical reactions."
+    },
+    "again2": "Think of a protein as a **worker**: it builds tissues (hair, muscles, skin), acts as an **enzyme** that speeds up reactions, carries oxygen as haemoglobin, and fights pathogens as antibodies."
+   },
+   {
+    "heading": "Discovery of cells",
+    "examples": [
+     "Hooke",
+     "Leeuwenhoek",
+     "cork"
+    ],
+    "explain": "**Robert Hooke** used a microscope to examine thin slices of **cork** and saw small boxes, which he called 'cells'. **Antoni van Leeuwenhoek** was the first to observe living cells, such as microorganisms in pond water. Later, Schleiden and Schwann found that plants and animals are made of cells, and in **1839** Schwann proposed the **Cell Theory**.",
+    "example": "The Cell Theory has three points:\n1. All organisms are made up of one or more cells.\n2. The cell is the basic unit of life.\n3. All cells come from pre-existing cells.",
+    "check": {
+     "question": "Which scientist first called the small boxes in cork 'cells'?",
+     "options": [
+      "Leeuwenhoek",
+      "Schwann",
+      "Hooke",
+      "Brown"
+     ],
+     "answer": 2,
+     "why": "Robert Hooke looked at thin slices of cork and named the small boxes he saw 'cells'."
+    },
+    "again": "Picture **Hooke** looking at a thin slice of cork under a microscope.\nHe saw many tiny **boxes**, and called them **cells** (like small rooms).\nSo: **Hooke + cork = 'cells'**.",
+    "check2": {
+     "question": "Which statement is part of the Cell Theory?",
+     "options": [
+      "All organisms have the same chemical constituents",
+      "Cells vary in size and shape",
+      "All cells come from pre-existing cells",
+      "All cells contain a nucleus"
+     ],
+     "answer": 2,
+     "why": "The Cell Theory states that all cells come from pre-existing cells."
+    },
+    "again2": "Use the three-part memory: **Organisms = cells**, **Cell = basic unit**, **Cells come from cells** (no cell appears from nothing).\nIf an answer does not fit one of these three points, it is not the Cell Theory."
+   },
+   {
+    "heading": "Microscopes and discoveries",
+    "examples": [
+     "better lens",
+     "more detail",
+     "new discovery"
+    ],
+    "explain": "Scientific knowledge grows as **technology** improves. Better **microscopes** showed more detail of cells, which led to new discoveries: the **nucleus** (Robert Brown), **mitochondria**, and **ribosomes**. The first **electron microscope** allowed scientists to see even finer structures, such as the fine structure of organelles.",
+    "example": "Hooke's microscope gave about 50 times magnification.\nThe modern electron microscope gives about 12 000 times magnification.\nMore magnification and resolution means more discoveries.",
+    "check": {
+     "question": "Why could scientists discover mitochondria and ribosomes after microscopes improved?",
+     "options": [
+      "Because microscopes could show more detail of cells",
+      "Because cells were newly invented",
+      "Because Hooke gave them a new idea",
+      "Because cork became easier to find"
+     ],
+     "answer": 0,
+     "why": "Better microscopes showed more detail, so scientists could see small structures such as mitochondria and ribosomes."
+    },
+    "again": "Think of microscopes as **windows**.\nA dirty, small window (old microscope) shows only big shapes.\nA **clean, large window** (improved microscope) lets you see the tiny parts inside.",
+    "check2": {
+     "question": "What does the example of Hooke's and modern microscopes show about scientific knowledge?",
+     "options": [
+      "It stays the same over time",
+      "It advances as technology improves",
+      "It only depends on one scientist",
+      "It is not based on observation"
+     ],
+     "answer": 1,
+     "why": "Scientific knowledge advances as technology improves, because better tools allow more observations."
+    },
+    "again2": "Remember: **better tool → better observation → new knowledge**.\nHooke's microscope could magnify about 50 times; electron microscopes magnify about 12 000 times, so we know far more now."
+   },
+   {
+    "heading": "Light and electron microscopes",
+    "examples": [
+     "light",
+     "electron",
+     "resolution"
+    ],
+    "explain": "A **light microscope** passes light through the specimen and gives a coloured, two-dimensional image; it magnifies up to about 1 600 times. An **electron microscope** uses electron beams and gives black and white images; it magnifies up to about 1 500 000 times (transmission) or 200 000 times (scanning). Electron microscopes have much higher **resolution**, so they show finer details, but only light microscopes can observe living specimens.",
+    "example": "Light microscope: maximum about 1 600 times, coloured image, can view living specimens.\nElectron microscope: maximum about 1 500 000 times, black and white image, specimens must be dead.",
+    "check": {
+     "question": "Which microscope can be used to observe living specimens?",
+     "options": [
+      "Light microscope",
+      "Electron microscope",
+      "Both can",
+      "Neither can"
+     ],
+     "answer": 0,
+     "why": "Only the light microscope lets living specimens be observed; electron microscopes need specimens to be prepared and cannot show living ones."
+    },
+    "again": "Compare them with a **camera** and a **very strong zoom**:\n**Light microscope** = a normal coloured photo, can take a 'live' video.\n**Electron microscope** = a black and white photo of a very small, prepared object.\nWhich one can film living things?",
+    "check2": {
+     "question": "Which microscope gives a black and white image with much higher resolution?",
+     "options": [
+      "Light microscope",
+      "Compound microscope used in school",
+      "Electron microscope",
+      "Hooke's microscope"
+     ],
+     "answer": 2,
+     "why": "Electron microscopes give black and white images with much higher resolution and magnification than light microscopes."
+    },
+    "again2": "Use the tip: **E = Extreme detail**, **L = Living and coloured**.\nElectron microscope: **Extreme** detail, black and white.\nLight microscope: **Living** specimens and **colour**."
+   },
+   {
+    "heading": "Parts of a light microscope",
+    "examples": [
+     "eyepiece",
+     "objective",
+     "diaphragm"
+    ],
+    "explain": "A **compound light microscope** has two sets of lenses. The **eyepiece** is the lens you look through. The **objective** is the lens near the specimen, and the **nosepiece** holds several objectives so you can rotate to choose one. The **condenser** focuses light onto the specimen, and the **diaphragm** controls how much light passes through. The **coarse adjustment knob** gives rough focus, and the **fine adjustment knob** gives a sharp focus.",
+    "example": "Rotate the nosepiece to change the objective.\nTurn the coarse adjustment knob for a rough focus.\nTurn the fine adjustment knob for a sharp focus.",
+    "check": {
+     "question": "Which part do you use to get a sharp focus?",
+     "options": [
+      "Coarse adjustment knob",
+      "Fine adjustment knob",
+      "Nosepiece",
+      "Diaphragm"
+     ],
+     "answer": 1,
+     "why": "The fine adjustment knob gives a sharp focus, after the coarse knob has given a rough focus."
+    },
+    "again": "Think of focusing a pair of binoculars:\nFirst turn the **big knob** for a **rough** focus (coarse).\nThen turn the **small knob** for a **sharp** focus (fine).\nWhich knob is the small one?",
+    "check2": {
+     "question": "Which part controls how much light shines onto the specimen?",
+     "options": [
+      "Condenser",
+      "Eyepiece",
+      "Diaphragm",
+      "Stage"
+     ],
+     "answer": 2,
+     "why": "The diaphragm is adjusted to control the amount of light shone onto the specimen."
+    },
+    "again2": "Remember the **light path**: light source → **diaphragm** (amount of light) → **condenser** (focuses light) → **specimen** on the **stage** → objective → eyepiece → your eye."
+   },
+   {
+    "heading": "Total magnification",
+    "examples": [
+     "10X × 40X",
+     "= 400X",
+     "Low power"
+    ],
+    "explain": "The **total magnification** of a compound microscope is the eyepiece magnification multiplied by the objective magnification. At **low power** you see a larger area with fewer cells, and the image is brighter. At **high power** you see a smaller area with more detail, and the image is dimmer.",
+    "example": "Eyepiece 10X, objective 40X\nTotal magnification = 10 × 40 = 400 (multiply the two magnifications)\nSo the image is magnified 400 times.",
+    "check": {
+     "question": "A 10X eyepiece is used with a 4X objective. What is the total magnification?",
+     "options": [
+      "14X",
+      "40X",
+      "400X",
+      "4X"
+     ],
+     "answer": 1,
+     "why": "Total magnification = 10 × 4 = 40X."
+    },
+    "again": "Multiply, do not add:\n**Step 1:** write the eyepiece number (10X).\n**Step 2:** write the objective number (4X).\n**Step 3:** multiply them: 10 × 4 = 40.",
+    "check2": {
+     "question": "A 15X eyepiece is used with a 40X objective. What is the total magnification?",
+     "options": [
+      "55X",
+      "600X",
+      "150X",
+      "25X"
+     ],
+     "answer": 1,
+     "why": "Total magnification = 15 × 40 = 600X."
+    },
+    "again2": "**Multiply the two numbers** every time.\nExample: 15 × 40 → 15 × 4 = 60, then add a zero → 600.\nAdding 15 + 40 gives the wrong answer."
+   },
+   {
+    "heading": "Calculating actual size",
+    "examples": [
+     "M = I ÷ A",
+     "I = size of image",
+     "A = size of object"
+    ],
+    "explain": "The **magnification** tells us how many times bigger the image is than the real object. The formula is $\\text{Magnification} = \\frac{\\text{size of the image}}{\\text{size of the object}}$. To find the actual size, rearrange it to $\\text{size of object} = \\frac{\\text{size of image}}{\\text{magnification}}$. Always use the same unit, then give your answer in a suitable unit such as μm.",
+    "example": "Image length = 0.6 cm, magnification = 400\nChange 0.6 cm to μm: 0.6 cm = 6 000 μm\nSize of object = 6 000 ÷ 400 = 15 μm (divide the image size by the magnification)",
+    "check": {
+     "question": "An image of a cell is 2 cm long and the magnification is 100. What is the actual size of the cell?",
+     "options": [
+      "200 cm",
+      "0.02 cm",
+      "2.01 cm",
+      "98 cm"
+     ],
+     "answer": 1,
+     "why": "Size of object = 2 ÷ 100 = 0.02 cm."
+    },
+    "again": "Think of the image as a **photo blown up** 100 times.\n**Step 1:** the photo is 2 cm.\n**Step 2:** undo the enlargement by dividing by 100.\n**Step 3:** 2 ÷ 100 = 0.02 cm (smaller, because the real cell is small).",
+    "check2": {
+     "question": "An image is 3 cm long and the magnification is 300. What is the actual size of the object, in μm?",
+     "options": [
+      "900 μm",
+      "100 μm",
+      "10 μm",
+      "0.01 μm"
+     ],
+     "answer": 1,
+     "why": "3 cm = 30 000 μm; 30 000 ÷ 300 = 100 μm."
+    },
+    "again2": "**Convert first, then divide:**\n3 cm = 30 000 μm (1 cm = 10 000 μm)\n30 000 ÷ 300 = 100 μm\nThe answer is smaller than the image, because the magnification is bigger than 1."
+   }
+  ],
+  "summary": [
+   "**Chemical constituents:** water and inorganic ions (nitrate, magnesium, iron, calcium, phosphate) are inorganic; carbohydrates, lipids, proteins and nucleic acids are organic and all contain carbon.",
+   "**Cell Theory:** all organisms are made up of one or more cells, the cell is the basic unit of life, and all cells come from pre-existing cells.",
+   "**Microscopes:** light microscopes show coloured images and can view living specimens, while electron microscopes give much higher magnification and resolution in black and white.",
+   "**Total magnification:** multiply the eyepiece magnification by the objective magnification, and always start observation at low power, using only the fine knob at high power.",
+   "**Actual size:** use size of object = size of image ÷ magnification, converting to the same unit first; plant cells have a cell wall, chloroplasts and a large central vacuole, but animal cells do not."
+  ],
+  "v": 6,
+  "lang": "en",
+  "at": 1798600301130,
+  "from": "library",
+  "checked": false,
+  "pending": false
+ }
+}

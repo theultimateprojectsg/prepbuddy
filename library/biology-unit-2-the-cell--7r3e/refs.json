@@ -1,0 +1,220 @@
+{
+ "at": 1798600260247,
+ "items": [
+  {
+   "q": "Which of the following is/are functions of proteins? (1) making tissues (2) regulating chemical reactions (3) protecting against pathogens",
+   "type": "mcq",
+   "marks": 0,
+   "u": "u0",
+   "sec": "2.1 Chemicals of life",
+   "src": "Exercise"
+  },
+  {
+   "q": "Which of the following have a main function that is similar to starch in organisms? (1) triglycerides (2) phospholipids (3) glycogen",
+   "type": "mcq",
+   "marks": 0,
+   "u": "u0",
+   "sec": "B Organic chemical constituents of organisms",
+   "src": "Exercise"
+  },
+  {
+   "q": "When using a microscope for high-power observation, we should focus on the specimen with a low-power objective before using the high-power objective. Under lower-power magnification: (1) the field of view is larger. (2) the light intensity is higher. (3) it is easier to focus on the specimen.",
+   "type": "mcq",
+   "marks": 0,
+   "u": "u0",
+   "sec": "Light microscopes: parts and functions",
+   "src": "Exercise"
+  },
+  {
+   "q": "Which diagram best represents the image produced by the microscope at high-power magnification?",
+   "type": "mcq",
+   "marks": 0,
+   "u": "u0",
+   "sec": "Light microscopes: parts and functions",
+   "src": "Exercise"
+  },
+  {
+   "q": "Peter is observing some cells using a light microscope at low-power magnification (x200). If he wants to move cell X to the centre of the field of view, to which direction should he move the slide?",
+   "type": "mcq",
+   "marks": 0,
+   "u": "u0",
+   "sec": "Practical 2.1 Observation with a light microscope",
+   "src": "Exercise"
+  },
+  {
+   "q": "The photomicrographs show cross sections of a stem at different magnifications. A student first focused on section 1, then needed to see section 2. Arrange the following steps in the correct sequence: (1) Turn nosepiece to higher magnification objective. (2) Turn coarse/fine adjustment knob. (3) Adjust position of section on stage.",
+   "type": "mcq",
+   "marks": 0,
+   "u": "u0",
+   "sec": "Practical 2.1 Observation with a light microscope",
+   "src": "Exercise"
+  },
+  {
+   "q": "A student observes a leaf epidermis under a microscope and sees guard cells in the field of view (x40). a) Calculate the actual length of guard cell (L). b) If the student wants to observe one of the cells in more detail, describe what he should do. (3 marks)",
+   "type": "structured",
+   "marks": 3,
+   "u": "u0",
+   "sec": "Magnification of a light microscope and calculating actual size",
+   "src": "Exercise"
+  },
+  {
+   "q": "The student wants to estimate the density of stomata on the leaf epidermis using the equation: average number of stomata in three fields of view / area of a field of view. Should he use a 4X objective or a 40X objective when counting the stomata? Explain briefly. (3 marks)",
+   "type": "short",
+   "marks": 3,
+   "u": "u0",
+   "sec": "Magnification of a light microscope and calculating actual size",
+   "src": "Exercise"
+  },
+  {
+   "q": "The electron micrograph below shows a plant cell. Which sub-cellular structures are also found in animal cells? (options U, V, W, X, Y)",
+   "type": "mcq",
+   "marks": 0,
+   "u": "u0",
+   "sec": "Sub-cellular structures: nucleus, cytoplasm, membranes, cell wall",
+   "src": "Exercise"
+  },
+  {
+   "q": "The diagram below shows a plant cell. Which of the labelled structures are also found in a bacterial cell?",
+   "type": "mcq",
+   "marks": 0,
+   "u": "u0",
+   "sec": "Prokaryotic cells and eukaryotic cells",
+   "src": "Exercise"
+  },
+  {
+   "q": "The following table shows some steps of preparing a temporary slide of onion epidermis and the purpose behind each step. Complete the table. Steps: peeling epidermis, separate thin, staining with iodine solution (a), adding water (reduce refraction of light), flatten the tissue (b). (2 marks)",
+   "type": "structured",
+   "marks": 2,
+   "u": "u0",
+   "sec": "Practical 2.3 Preparation of temporary mounts and observation of plant cells",
+   "src": "Exercise"
+  },
+  {
+   "q": "A student wants to use an ordinary light microscope to observe the binary fission of a photosynthesizing protist under high magnification. Which is the most reasonable sequence of steps? (1) Focus with 10X objective (2) Focus with 40X objective (3) Search the field with 10X objective (4) Search the field with 40X objective (5) Move the slide until the protist is in the centre (6) Adjust light intensity if necessary",
+   "type": "mcq",
+   "marks": 0,
+   "u": "u0",
+   "sec": "Practical 2.1 Observation with a light microscope",
+   "src": "Exercise"
+  },
+  {
+   "q": "Which of the following structures would be observable in the above study using an ordinary light microscope? A ribosome B chloroplast C mitochondrion D endoplasmic reticulum",
+   "type": "mcq",
+   "marks": 0,
+   "u": "u0",
+   "sec": "Sub-cellular structures: ER, ribosome, mitochondrion, chloroplast, vacuole",
+   "src": "Exercise"
+  },
+  {
+   "q": "The diagram below shows an animal cell with its labelled organelles. Which labelled structures are particularly abundant in an enzyme-secreting cell? (P, Q, R)",
+   "type": "mcq",
+   "marks": 0,
+   "u": "u0",
+   "sec": "Sub-cellular structures: ER, ribosome, mitochondrion, chloroplast, vacuole",
+   "src": "Exercise"
+  },
+  {
+   "q": "Cells lining the bronchi in the lungs secrete large amounts of mucus. Mucus contains protein. Name one organelle you would expect to find in large numbers in mucus-secreting cells and describe its role in the production of mucus. (2 marks)",
+   "type": "short",
+   "marks": 2,
+   "u": "u0",
+   "sec": "Sub-cellular structures: ER, ribosome, mitochondrion, chloroplast, vacuole",
+   "src": "Exercise"
+  },
+  {
+   "q": "Photomicrograph A and Electron Micrograph B show the appearance of the same type of cell. a) Based on a comparison of the photographs, name two organelles revealed in Electron Micrograph B but not in Photomicrograph A. (2 marks) b) Discuss briefly the impact of the advances in microscopy on the study of cells.",
+   "type": "structured",
+   "marks": 2,
+   "u": "u0",
+   "sec": "Light microscopes: parts and functions",
+   "src": "Exercise"
+  },
+  {
+   "q": "Two photomicrographs show two types of human cells, muscle cells and white blood cells. White blood cells produce antibodies to protect against diseases. a) The cells are stained. State the purpose of staining cells. (1 mark) b) With reference to the photomicrographs, describe two observable differences in the structures between muscle cells and white blood cells. (2 marks)",
+   "type": "structured",
+   "marks": 3,
+   "u": "u0",
+   "sec": "Sub-cellular structures: nucleus, cytoplasm, membranes, cell wall",
+   "src": "Exercise"
+  },
+  {
+   "q": "A table shows relative abundance of mitochondria and rough endoplasmic reticulum (ER) in four cells W, X, Y, Z. Which cell is eukaryotic and which prokaryotic? Give one piece of evidence from the micrograph to support your answer. (2 marks)",
+   "type": "short",
+   "marks": 2,
+   "u": "u0",
+   "sec": "Prokaryotic cells and eukaryotic cells",
+   "src": "Exercise"
+  },
+  {
+   "q": "Draw a labelled diagram of the cells shown in the photomicrograph of cells in the leaf of a plant. (4 marks)",
+   "type": "structured",
+   "marks": 4,
+   "u": "u0",
+   "sec": "Practical 2.3 Preparation of temporary mounts and observation of plant cells",
+   "src": "Exercise"
+  },
+  {
+   "q": "Mitochondria are present in cell P. Suggest one reason why they cannot be observed in the photomicrograph above. (1 mark)",
+   "type": "short",
+   "marks": 1,
+   "u": "u0",
+   "sec": "Magnification of a light microscope and calculating actual size",
+   "src": "Exercise"
+  },
+  {
+   "q": "Describe how organelle X and mitochondria in cell P work together so that the cell can obtain energy in usable form to perform its functions.",
+   "type": "short",
+   "marks": 0,
+   "u": "u0",
+   "sec": "Sub-cellular structures: ER, ribosome, mitochondrion, chloroplast, vacuole",
+   "src": "Exercise"
+  },
+  {
+   "q": "i Which cell (W, X, Y or Z) is likely to be the muscle cell and which one is likely to be the white blood cell? ii A student suggests that W may be a bacterial cell. Do you agree? Give one piece of evidence from the table to support your answer. (2 marks)",
+   "type": "structured",
+   "marks": 2,
+   "u": "u0",
+   "sec": "Prokaryotic cells and eukaryotic cells",
+   "src": "Exercise"
+  },
+  {
+   "q": "Compare and contrast the structures of animal cells and plant cells. (10 marks)",
+   "type": "essay",
+   "marks": 10,
+   "u": "u0",
+   "sec": "Sub-cellular structures: nucleus, cytoplasm, membranes, cell wall",
+   "src": "Exercise"
+  },
+  {
+   "q": "A student is observing a cell under a microscope. Which features allow him to determine whether the cell is an animal cell or a plant cell? (1) absence of cell wall (2) absence of chloroplasts (3) presence of nucleus",
+   "type": "mcq",
+   "marks": 0,
+   "u": "u0",
+   "sec": "Sub-cellular structures: nucleus, cytoplasm, membranes, cell wall",
+   "src": "Exercise"
+  },
+  {
+   "q": "A micrograph shows part of a liver cell with a glycogen granule. a) Name the organelles X and Y. (2 marks) b) State the function of glycogen in humans. (1 mark) c) Pie charts show the total membrane surface areas of organelles X and Y in a liver cell and an unknown cell Z. With reference to the functions of liver cells, explain why the total surface area of organelle X is higher in liver cells. (2 marks) ii) State one piece of evidence from the pie charts that Z may produce more proteins than a liver cell. Explain your answer. (2 marks)",
+   "type": "structured",
+   "marks": 7,
+   "u": "u0",
+   "sec": "Sub-cellular structures: ER, ribosome, mitochondrion, chloroplast, vacuole",
+   "src": "Exercise"
+  },
+  {
+   "q": "The diagram shows the internal structure of a leaf. Which combination correctly identifies the levels of organisation of X, Y and Z? A cell organ tissue B tissue cell organ C tissue organ cell D organ tissue cell",
+   "type": "mcq",
+   "marks": 0,
+   "u": "u0",
+   "sec": "2.5 Levels of body organization",
+   "src": "Exercise"
+  },
+  {
+   "q": "True or false statements: Q5 The image observed under a light microscope is inverted. Q12 Protists are eukaryotes. Q20 A feature present in all animal cells but absent in all plant cells allows us to confirm a cell is an animal cell... Q21 A large total surface area of organelle X indicates may have large amount of organelle X.",
+   "type": "other",
+   "marks": 0,
+   "u": "u0",
+   "src": "Exercise"
+  }
+ ]
+}
