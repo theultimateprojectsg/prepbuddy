@@ -772,6 +772,22 @@ const qFull = (q) => [String(q.stem || ''), ...(q.options || []).map((o, k) => `
 // "Fix it" → Buddy writes a new version of one question (same chapter, same skill), checked before it comes back
 // 30 Dec 2026 (Philip: "do the restyle pass", aiming for about 95%): up to 48 questions per call are rewritten in the book's
 // style (checked as usual; one that fails stays as it was), then the next call carries on; at the end the book is checked again
+// the trial chapter is checked: under 85% the autopilot pauses and asks the admin; else the rest of the book is written,
+// with the quality check's writing tips (they reach the writer through st.quality.advice)
+async function autoTrialDecide(book, st) {
+  if (!st.trial || st.trial.done || st.paused) return;
+  const sc = st.quality && st.quality.overall;
+  if (sc != null && sc < 85) { st.paused = Date.now(); st.needs = [...(st.needs || []).filter((n) => n.kind !== 'trial'), { kind: 'trial', u: st.trial.u, t: st.trial.t, score: sc, why: [...((st.quality && st.quality.notes) || []), ...((st.quality && st.quality.advice) || [])].slice(0, 3) }];
+    st.log.push(`Trial chapter scored ${sc}%: paused for the admin`); await autoPut(st); return; }
+  await autoTrialGo(book, st);
+}
+async function autoTrialGo(book, st) {
+  st.trial.done = Date.now(); st.paused = null; st.restyleRounds = 0; st.needs = (st.needs || []).filter((n) => n.kind !== 'trial');
+  const rest = (book.units || []).filter((u) => u.id !== st.trial.u);
+  st.round = 0; st.lastMiss = null; st.evalRound = -1; st.log.push(`Trial chapter passed (${(st.quality && st.quality.overall) ?? '–'}%): writing the other ${rest.length} chapters`); await autoPut(st);
+  if (rest.length) await autoQuestions(book, rest.map((u) => u.id), Object.fromEntries(rest.map((u) => [u.id, autoCount(book, u)])), st);
+  await autoPut(st);
+}
 async function autoRestyle(book, st) {
   const R = st.restyle; if (!R || !R.queue || !R.queue.length) return;
   const take = R.queue.splice(0, 48); await autoPut(st); // 48 at a time (Philip: faster)
@@ -784,6 +800,7 @@ async function autoRestyle(book, st) {
   if (R.queue.length) { await autoPut(st); await autoKick(st, { step: 'restyle' }); return; }
   st.restyle = null; if (st.quality) st.quality.restyling = 0; await autoPut(st);
   await autoQuality(book, st).catch(() => {}); // the score again, with the rewritten questions
+  if (st.trial && !st.trial.done && !(st.restyle && st.restyle.queue && st.restyle.queue.length)) await autoKick(st, { step: 'trial' });
 }
 async function qRewrite(body) {
   if (!safeId(body.id)) throw err(400, 'Bad book id.');
@@ -1434,7 +1451,9 @@ async function autoNext(body) {
   if (!safeId(body.id)) throw err(400, 'Bad book id.');
   const book = (await ghJson(CATALOG, [])).find((x) => x.id === body.id); if (!book) throw err(404, 'That book is not in the library.');
   const st = await autoGet(book.id); if (!st) return { ok: true, idle: true };
-  if (st.stage === 'done') { if (body.step === 'restyle') { await autoRestyle(book, st); return { ok: true }; } if (st.topup && !st.topup.done && (body.after === 'questions' || body.step === 'topup')) { await autoTopStep(book, st); return { ok: true }; } return { ok: true, idle: true }; }
+  if (body.step === 'restyle') { await autoRestyle(book, st); return { ok: true }; }
+  if (body.step === 'trial') { await autoTrialDecide(book, st); return { ok: true }; }
+  if (st.stage === 'done') { if (st.topup && !st.topup.done && (body.after === 'questions' || body.step === 'topup')) { await autoTopStep(book, st); return { ok: true }; } return { ok: true, idle: true }; }
   if (!st.host) st.host = CUR_HOST;
   if (body.job) { if ((st.handled || []).includes(body.job)) return { ok: true, seen: true }; st.handled = [...(st.handled || []), body.job].slice(-40); await autoPut(st); }
   const after = String(body.after || body.step || '');
@@ -1448,7 +1467,12 @@ async function autoNext(body) {
   if (after === 'refs') {
     if (st.refsAt) return { ok: true, seen: true };
     st.refsAt = Date.now(); st.stage = 'questions'; await autoPut(st);
-    await autoQuestions(book, (book.units || []).map((u) => u.id), Object.fromEntries((book.units || []).map((u) => [u.id, autoCount(book, u)])), st);
+    // 30 Dec 2026 (Philip: "I don't want you to write all 20 and then find out something is wrong"): a book of 2+ chapters
+    // writes one trial chapter first, checks it, learns from it, and only then writes the rest
+    const U = book.units || [], first = U.find((u) => (u.endPage || 0) - (u.startPage || 0) >= 2) || U[0];
+    if (U.length >= 2 && first) { st.trial = { u: first.id, t: first.title, t0: Date.now() }; st.log.push(`Trial chapter: ${first.title}`); await autoPut(st);
+      await autoQuestions(book, [first.id], { [first.id]: autoCount(book, first) }, st); }
+    else await autoQuestions(book, U.map((u) => u.id), Object.fromEntries(U.map((u) => [u.id, autoCount(book, u)])), st);
     await autoPut(st);
     await autoKick(st, { step: 'lessons' });
     return { ok: true };
@@ -1462,6 +1486,16 @@ async function autoNext(body) {
     // 29 Dec 2026: idempotent: wait while any question job runs; each round is judged once
     if (st.questionsAt || (await autoBusy(st)).length || st.evalRound === (st.round || 0)) { await autoPut(st); return { ok: true, waiting: true }; }
     st.evalRound = st.round || 0;
+    if (st.trial && !st.trial.done) {
+      if (st.trial.checking || st.paused) { await autoPut(st); return { ok: true, waiting: true }; }
+      const sh = await autoShort(book), need = sh[st.trial.u];
+      const helps = !st.round || st.lastMiss == null || (need || 0) < st.lastMiss; st.lastMiss = need || 0;
+      if (need && st.round < 3 && helps) { st.round++; st.log.push(`Trial chapter, round ${st.round}`); await autoPut(st); await autoQuestions(book, [st.trial.u], { [st.trial.u]: need }, st); await autoPut(st); return { ok: true }; }
+      st.trial.checking = Date.now(); st.log.push('Trial chapter written: checking it'); await autoPut(st);
+      await autoQuality(book, st).catch(() => {});
+      if (st.restyle && st.restyle.queue && st.restyle.queue.length) { await autoPut(st); return { ok: true }; } // the restyle pass calls the decision when it ends
+      await autoTrialDecide(book, st); return { ok: true };
+    }
     // 29 Dec 2026 (Philip: "but why" should he tap Fill the gaps): keep filling while each round helps (up to 5); what is still short goes to Needs you
     const short = await autoShort(book), ids = Object.keys(short), miss = ids.reduce((a, k) => a + short[k], 0);
     const helps = !st.round || st.lastMiss == null || miss < st.lastMiss; st.lastMiss = miss;
@@ -1488,13 +1522,15 @@ async function autoStatus(body) {
     // a step whose hand-over got lost (29 Dec 2026, Philip: "is it stuck"): nothing running and quiet for 90 s → move it on
     if (st && st.stage !== 'done' && Date.now() - (st.touched || st.t0) > 90e3 && !(await autoBusy(st)).length) {
       const after = !st.plansAt ? 'plan' : !st.refsAt ? 'refs' : !st.questionsAt ? 'questions' : 'finish';
-      if (after !== 'plan' || (st.jobs || []).length) await autoNext({ id: body.id, after }).catch(() => {});
+      // the trial chapter's check or restyle went quiet for 5 minutes: carry on from where it is
+      if (st.trial && !st.trial.done && st.trial.checking && !st.paused && Date.now() - (st.touched || st.t0) > 300e3) { if (st.restyle && st.restyle.queue && st.restyle.queue.length) await autoNext({ id: body.id, step: 'restyle' }).catch(() => {}); else await autoNext({ id: body.id, step: 'trial' }).catch(() => {}); }
+      else if (after !== 'plan' || (st.jobs || []).length) await autoNext({ id: body.id, after }).catch(() => {});
       if (st.plansAt && !lj && !(await pilot.readFile(AUTO_FILE(body.id, 'lessons')).catch(() => ({}))).data) await autoNext({ id: body.id, after: 'lessons', step: 'lessons' }).catch(() => {});
       st = (await autoGet(body.id).catch(() => null)) || st; } }
   const bank = await ghJson(`library/${body.id}/questions.json`, {}).catch(() => ({}));
   const waiting = Object.entries(bank).filter(([k]) => !k.startsWith('_')).reduce((a, [, l]) => a + (Array.isArray(l) ? l.filter((q) => q.pending).length : 0), 0);
   const ls = await ghJson(`library/${body.id}/lessons.json`, {}).catch(() => ({})), sy = await ghJson(STYLE_FILE(body.id), null).catch(() => null);
-  return { st: { stage: st.stage, t0: st.t0, plansAt: st.plansAt || null, questionsAt: st.questionsAt || null, doneAt: st.doneAt || null, opened: st.opened || null, round: st.round || 0, needs: st.needs || [], short: st.short || [], decided: st.decided || [], fixedAt: st.fixedAt || null, quality: st.quality || null, qualityRun: st.qualityRun || null, restyle: st.restyle && st.restyle.queue ? { left: st.restyle.queue.length, total: st.restyle.total } : null, topup: st.topup ? { round: st.topup.round, done: st.topup.done || null, left: st.topup.left || 0 } : null },
+  return { st: { stage: st.stage, t0: st.t0, plansAt: st.plansAt || null, questionsAt: st.questionsAt || null, doneAt: st.doneAt || null, opened: st.opened || null, round: st.round || 0, needs: st.needs || [], short: st.short || [], decided: st.decided || [], fixedAt: st.fixedAt || null, quality: st.quality || null, qualityRun: st.qualityRun || null, trial: st.trial || null, paused: st.paused || null, restyle: st.restyle && st.restyle.queue ? { left: st.restyle.queue.length, total: st.restyle.total } : null, topup: st.topup ? { round: st.topup.round, done: st.topup.done || null, left: st.topup.left || 0 } : null },
     waiting, lessons: Object.values(ls).filter((l) => l && l.steps).length, style: !!(sy && (sy.rules || []).length) };
 }
 
@@ -1732,6 +1768,10 @@ module.exports = async (req, res) => {
           if (Object.keys(fg).length) { const b = await gh('/git/blobs', { method: 'POST', body: { content: Buffer.from(JSON.stringify(fg)).toString('base64'), encoding: 'base64' } });
             await commitWith({ files: [{ path: `library/${book.id}/figures.json`, sha: b.sha }], message: `Library: the figures of ${book.id} described for redrawing (from its page pictures)`, change: (c) => c }); } })().catch(() => {});
         if (!later(p)) await p; out = { ok: true, started: true }; }
+    } else if (body.action === 'auto_continue') { // the admin carries on after the trial chapter paused the autopilot
+      if (!safeId(body.id)) throw err(400, 'Bad book id.');
+      const book = (await ghJson(CATALOG, [])).find((x) => x.id === body.id); if (!book) throw err(404, 'That book is not in the library.');
+      const st = await autoGet(book.id); if (!st || !st.trial || st.trial.done) out = { ok: true, idle: true }; else { if (!st.host) st.host = CUR_HOST; await autoTrialGo(book, st); out = { ok: true }; }
     } else if (body.action === 'ingest_hide') { if (!ingOk(body.uid)) throw err(400, 'Bad upload.'); const st = await ingGet(body.uid); if (st) { st.hidden = true; await ingPut(st); } out = { ok: true };
     } else if (body.action === 'auto_fix') { out = await autoFix(body);
     } else if (body.action === 'auto_quality') { // a book set up before the quality check: check it now, then rebalance
