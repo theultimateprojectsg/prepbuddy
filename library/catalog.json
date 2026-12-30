@@ -709,5 +709,39 @@
   ],
   "rev": 16,
   "trashed": 1798597938876
+ },
+ {
+  "id": "biology-unit-2-the-cell--7r3e",
+  "code": "BIO-ZZJP",
+  "title": "Biology Unit 2 - The cell as the basic unit of life",
+  "subject": "Biology",
+  "level": "S4–S6 (HKDSE)",
+  "country": "hk",
+  "kind": "science",
+  "publisher": "",
+  "licence": "Licensed from the publisher",
+  "credit": "",
+  "lang": "en",
+  "pageCount": 44,
+  "pagePics": 44,
+  "addedAt": "2026-12-30",
+  "questionCount": 0,
+  "units": [
+   {
+    "id": "u0",
+    "title": "2 The cell as the basic unit of life",
+    "chapter": null,
+    "startPage": 1,
+    "endPage": 37
+   }
+  ],
+  "practice": [
+   {
+    "id": "p0",
+    "title": "Exercise",
+    "startPage": 38,
+    "endPage": 42
+   }
+  ]
  }
 ]
