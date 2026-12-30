@@ -323,7 +323,7 @@ async function jobChapter(job, book, unit, have, rounds = 1, mix = null, skills 
       outs2.forEach((o) => { if (!o) W(['request failed']); });
       const got = outs2.some(Boolean) ? outs2.flatMap((o) => o || []) : null;
       if (!got) return { qs: [], res: [] };
-      const qs = got.map((q) => (q ? toTable(q, layouts) : q)).filter((q) => { const ok = (!q.figure || !!q.figure.src) && okQ(q); if (!ok) W(['badly formed']); else if (bk && CC.copied(CC.qText(q), bk)) { W(["copied the book's wording"]); return false; } else if (ignoresTable(q, layouts)) { W(["didn't use the book's table layout"]); return false; } return ok; });
+      const qs = got.map((q) => (q ? unorder(toTable(q, layouts)) : q)).filter((q) => { const ok = (!q.figure || !!q.figure.src) && okQ(q); if (!ok) W(['badly formed']); else if (bk && CC.copied(CC.qText(q), bk)) { W(["copied the book's wording"]); return false; } else if (ignoresTable(q, layouts)) { W(["didn't use the book's table layout"]); return false; } return ok; });
       let res = null;
       if (qs.length) { const u = newUse(); try {
           // 28 Dec 2026: questions on a figure are checked one by one with the figure (the batch check is text only)
@@ -734,6 +734,21 @@ const STYLE_FILE = (id) => `library/${id}/style.json`;
 const approvedStyle = (m) => (m && !m.pending && Array.isArray(m.rules) && m.rules.length ? m.rules : null);
 const approvedLayouts = (m) => (m && !m.pending && Array.isArray(m.layouts) && m.layouts.length ? m.layouts : null);
 const cleanLayouts = (l) => (Array.isArray(l) ? l : []).filter((x) => x && x.name && x.example).slice(0, 8).map((x) => ({ name: String(x.name).slice(0, 60), use: String(x.use || '').slice(0, 160), example: String(x.example).slice(0, 1500) }));
+// 30 Dec 2026 (Philip: an ordering question listed the steps already in the right order, so the answer was (1)-(5)):
+// when the right option is the listed order, the steps are jumbled and every option renumbered to match
+function unorder(q) {
+  if (!q || !Array.isArray(q.options) || typeof q.correct_option !== 'string') return q;
+  const lines = String(q.stem || '').split('\n'), at = [], re = /^(\s*[-•*]?\s*)\((\d)\)\s*(.*)$/;
+  lines.forEach((l, i) => { const m = l.match(re); if (m) at.push({ i, pre: m[1], n: Number(m[2]), t: m[3] }); });
+  const n = at.length; if (n < 3 || at.some((x, k) => x.n !== k + 1)) return q;
+  const ans = String(q.options['ABCD'.indexOf(q.correct_option)] || ''), seq = (ans.match(/\((\d)\)/g) || []).map((x) => Number(x[1]));
+  if (seq.length !== n || seq.some((x, k) => x !== k + 1) || /\bonly\b|\band\b/i.test(ans)) return q;
+  let p; do { p = [...Array(n).keys()].sort(() => Math.random() - 0.5); } while (p.every((x, k) => x === k));
+  const newNum = {}; p.forEach((old, k) => { newNum[old + 1] = k + 1; });
+  const out = [...lines]; p.forEach((old, k) => { const src = at[old]; out[at[k].i] = `${at[k].pre}(${k + 1}) ${src.t}`; });
+  const ren = (t) => String(t).replace(/\((\d)\)/g, (m, d) => (newNum[d] ? `(${newNum[d]})` : m));
+  return { ...q, stem: out.join('\n'), options: q.options.map(ren), ...(q.explanation ? { explanation: ren(q.explanation) } : {}) };
+}
 // 19 Dec 2026: a question that lists 3+ "label: value" lines where the book uses a table is turned INTO the book's table
 // (same header row), instead of being thrown away.
 function toTable(q, layouts) {
@@ -840,7 +855,7 @@ async function qRewrite(body) {
         bookFigures: FGS.length ? FGS.map((f) => ({ number: f.number, what: f.what, kind: f.kind, redraw: f.redraw, labels: f.labels })) : undefined,
         items: [{ type, level, ...(q.format ? { format: q.format } : {}), ...(skill ? { skill: { id: skill.id, name: skill.name, detail: skill.detail } } : {}) }],
         avoid: list.filter((y) => y !== q).map(gist).slice(-200), rewrite: { old: qFull(q), reasons, note: [note, ...last].filter(Boolean).join(' Also fix: ') } }, u);
-      const nq0 = (r.questions || [])[0], nq = nq0 ? toTable(nq0, layouts) : nq0;
+      const nq0 = (r.questions || [])[0], nq = nq0 ? unorder(toTable(nq0, layouts)) : nq0;
       if (!nq || nq.figure || !okQ(nq)) { last = ['the question came back incomplete']; continue; }
       if (bk && CC.copied(CC.qText(nq), bk)) { last = ['it repeated the book word for word']; continue; }
       if (ignoresTable(nq, layouts)) { last = ['it listed the terms instead of using the book\'s table']; continue; }
