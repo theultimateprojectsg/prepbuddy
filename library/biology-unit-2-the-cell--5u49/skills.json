@@ -185,9 +185,51 @@
     "detail": "Explain that organisms are made of similar chemical constituents, divided into inorganic and organic groups.",
     "level": 1,
     "sec": "2.1 Chemicals of life"
+   },
+   {
+    "id": "plgi20",
+    "name": "Opening story and questions",
+    "detail": "Explain how lab-grown meat shows cells dividing in a nutrient solution, and suggest a tool for viewing cells and materials needed for new cells.",
+    "level": 1,
+    "sec": "2 The cell as the basic unit of life (opening story: Meat from a laboratory)"
+   },
+   {
+    "id": "0vyb21",
+    "name": "Chemicals of life from food labels",
+    "detail": "Explain, using a milk powder label and the pie chart of human body constituents, that the chemicals in food (carbohydrates, fats, proteins) are also chemical constituents of the body, and that these constituents are grouped as inorganic or organic.",
+    "level": 2,
+    "sec": "Concept map and key terms"
+   },
+   {
+    "id": "hftm22",
+    "name": "Discovery of cells and Cell Theory",
+    "detail": "Describe how Hooke's cork observation gave the word 'cell', how Schleiden and Schwann contributed to the Cell Theory, and how better microscopes and technology advanced knowledge of cells.",
+    "level": 2,
+    "sec": "Key learning and Checkpoint (2.1)"
+   },
+   {
+    "id": "giby23",
+    "name": "Plant and animal cell structures",
+    "detail": "Identify the structures found in animal and plant cells (cell wall, chloroplasts, large central vacuole, nucleus, mitochondria, ER, ribosomes) and tell which cell type has each.",
+    "level": 2,
+    "sec": "Checkpoint (2.3)"
+   },
+   {
+    "id": "a4yw24",
+    "name": "Animal and plant cell structures checkpoint",
+    "detail": "Identify which sub-cellular structures (nucleus, chloroplast, cell wall, large central vacuole) are found in plant cells, animal cells or both, and label them on micrographs and diagrams.",
+    "level": 2,
+    "sec": "Key learning and Checkpoint (2.4)"
+   },
+   {
+    "id": "wgtr25",
+    "name": "Organisation from cell to organism",
+    "detail": "Order the levels of body organisation from cell to organism and give an example of each level, such as smooth muscle cell, epithelial tissue, stomach, digestive system and human.",
+    "level": 1,
+    "sec": "Key learning and Checkpoint (prokaryotic and eukaryotic cells)"
    }
   ],
-  "at": 1798595634756,
+  "at": 1798597188145,
   "linkAt": 1798595628386,
   "goals": [
    {
