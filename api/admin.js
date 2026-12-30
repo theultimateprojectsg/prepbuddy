@@ -1678,7 +1678,8 @@ module.exports = async (req, res) => {
       out = { ok: true, commit: await commitWith({ files: [{ path: `library/${body.id}/lessons.json`, sha: body.sha }], message: `Library: lessons for ${body.id} (${String(body.note || 'updated').slice(0, 60)})`, change: (cat) => cat }) };
     }
     else if (body.action === 'job_status') out = await jobStatus(String(body.job || ''));
-    else if (body.action === 'check') out = { ok: true, github: !!process.env.GITHUB_TOKEN, repo: REPO() };
+    else if (body.action === 'check') { const ai = (await pilot.readFile('status/ai.json').catch(() => ({}))).data || {};
+      out = { ok: true, github: !!process.env.GITHUB_TOKEN, repo: REPO(), creditOutAt: ai.creditOutAt && Date.now() - ai.creditOutAt < 6 * 3600e3 ? ai.creditOutAt : null }; }
     else if (body.action === 'blob') {
       if (typeof body.content !== 'string' || !body.content) throw err(400, 'No file content.');
       const b = await gh('/git/blobs', { method: 'POST', body: { content: body.content, encoding: 'base64' } });
