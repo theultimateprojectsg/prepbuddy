@@ -748,5 +748,52 @@
   "isbn": [
    "BIOUNIT2"
   ]
+ },
+ {
+  "id": "biology-unit-4-enzymes-a-q8jv",
+  "code": "BIO-NS8E",
+  "title": "Biology Unit 4 - Enzymes and metabolism",
+  "subject": "Biology",
+  "level": "S4–S6 (HKDSE)",
+  "country": "hk",
+  "kind": "science",
+  "publisher": "",
+  "licence": "My own material",
+  "credit": "",
+  "lang": "en",
+  "pageCount": 40,
+  "addedAt": "2026-12-30",
+  "questionCount": 0,
+  "upload": "vpj5bfy524kx",
+  "units": [
+   {
+    "id": "u0",
+    "title": "4 Enzymes and metabolism",
+    "chapter": null,
+    "startPage": 1,
+    "endPage": 26
+   },
+   {
+    "id": "u1",
+    "title": "Cross-topic exercise 1 (Chapters 1 to 4)",
+    "chapter": null,
+    "startPage": 36,
+    "endPage": 40
+   }
+  ],
+  "practice": [
+   {
+    "id": "p0",
+    "title": "Exercise",
+    "startPage": 27,
+    "endPage": 34
+   },
+   {
+    "id": "p1",
+    "title": "Self test",
+    "startPage": 35,
+    "endPage": 35
+   }
+  ]
  }
 ]
