@@ -1,0 +1,548 @@
+{
+ "u0": {
+  "intro": "Today you will learn what enzymes are and how they help your body's reactions happen quickly at body temperature. This matters because almost everything that keeps you alive, from digesting food to making energy, depends on them.",
+  "steps": [
+   {
+    "heading": "Metabolism and its two types",
+    "examples": [
+     "respiration",
+     "photosynthesis",
+     "digestion"
+    ],
+    "explain": "**Metabolism** is the sum of all the chemical reactions that take place in an organism to keep it alive. These reactions are divided into two types. **Catabolism** is the breaking-down reactions, where complex molecules are split into simpler ones and **energy is released**. **Anabolism** is the building-up reactions, where simpler molecules are joined into complex ones and **energy is absorbed**.",
+    "example": "Respiration: glucose is broken down into carbon dioxide and water, releasing energy. So respiration is catabolic.\nPhotosynthesis: carbon dioxide and water are built into glucose, using energy from sunlight. So photosynthesis is anabolic.",
+    "check": {
+     "question": "Digesting starch into simpler sugars in the body is an example of which type of reaction?",
+     "options": [
+      "Anabolic, because it builds molecules",
+      "Catabolic, because it breaks molecules down",
+      "Metabolism, because it is a sum of reactions",
+      "Neither, because no energy is involved"
+     ],
+     "answer": 1,
+     "why": "Digestion breaks complex molecules into simpler ones, so it is a breaking-down (catabolic) reaction."
+    },
+    "again": "Think of it like **taking apart a Lego model**: breaking it into single bricks is **catabolic**.\nBuilding a new model from bricks is **anabolic**.\nAsk yourself: is the molecule getting **bigger** (anabolic) or **smaller** (catabolic)?",
+    "check2": {
+     "question": "Which statement describes anabolism?",
+     "options": [
+      "Breaking down glucose to release energy",
+      "Building complex molecules from simpler ones",
+      "Adding up all the reactions in an organism",
+      "Breaking down starch into sugars"
+     ],
+     "answer": 1,
+     "why": "Anabolism is the building-up reactions that join simpler molecules into complex molecules."
+    },
+    "again2": "Remember the word parts: **ana** sounds like **a-n-d** ... **build** it up, and **cata** sounds like **cut**... **break** it down. Catabolism breaks things down; anabolism builds things up."
+   },
+   {
+    "heading": "Activation energy",
+    "examples": [
+     "activation energy",
+     "push the rock",
+     "start a reaction"
+    ],
+    "explain": "Before most reactions can start, energy must be supplied to the **reactants**. This is the **activation energy**: the energy needed to start a reaction. Once started, the reaction can carry on. In the body, the activation energy is hard to supply at body temperature, so reactions would be too slow.",
+    "example": "Like a rock on a hill: you must push it up to the top (activation energy) before it can roll down by itself.\nA match needs a strike (activation energy) before it burns.",
+    "check": {
+     "question": "What is the activation energy of a reaction?",
+     "options": [
+      "The energy released by the products",
+      "The energy needed to start the reaction",
+      "The total energy in the reactants",
+      "The energy used by enzymes to bind substrates"
+     ],
+     "answer": 1,
+     "why": "Activation energy is the energy you must supply to the reactants before the reaction can start."
+    },
+    "again": "Think of it like **pushing a rock up a hill**.\nThe push to the top is the **start-up energy**.\nOnce the rock is over the top, it rolls down by itself.",
+    "check2": {
+     "question": "A match needs to be struck before it burns. What does the strike represent?",
+     "options": [
+      "The products of the reaction",
+      "The activation energy",
+      "The enzyme",
+      "The energy released"
+     ],
+     "answer": 1,
+     "why": "The strike supplies the energy needed to start the reaction, which is the activation energy."
+    },
+    "again2": "Picture a **spark** that lights a candle. The spark is small, but without it nothing starts. That spark is the **activation energy**."
+   },
+   {
+    "heading": "Enzymes as catalysts",
+    "examples": [
+     "biological catalyst",
+     "lower Ea",
+     "body temperature"
+    ],
+    "explain": "**Enzymes** are **biological catalysts**: they speed up reactions in organisms without being used up. They work by **lowering the activation energy**, so reactions can happen at **body temperature** and at a faster rate. Without enzymes, many reactions would be far too slow.",
+    "example": "Hydrogen peroxide breaks down slowly on its own.\nWith the enzyme catalase, the reaction is about 10 to the power of 7 (10 million) times faster.",
+    "check": {
+     "question": "What do enzymes do to the activation energy?",
+     "options": [
+      "Increase it",
+      "Lower it",
+      "Use it up",
+      "Keep it the same"
+     ],
+     "answer": 1,
+     "why": "Enzymes lower the activation energy so reactions can start more easily and go faster."
+    },
+    "again": "Think of it like a **shortcut over the hill**.\nThe enzyme does not change the rock or the top of the hill.\nIt just makes the **climb much smaller**, so things happen faster.",
+    "check2": {
+     "question": "Why can reactions in the body happen at body temperature?",
+     "options": [
+      "Because enzymes lower the activation energy",
+      "Because enzymes add energy to the products",
+      "Because the reactants are heated by enzymes",
+      "Because enzymes are used up in reactions"
+     ],
+     "answer": 0,
+     "why": "Enzymes lower the activation energy, so reactions can proceed at the lower body temperature."
+    },
+    "again2": "Imagine **a ramp instead of a steep hill**. Both reach the top, but the ramp needs much less push. An enzyme is the **ramp** for the reaction."
+   },
+   {
+    "heading": "Energy profile diagrams",
+    "examples": [
+     "energy released",
+     "energy absorbed",
+     "products lower"
+    ],
+    "explain": "An **energy profile** shows the energy level of the reactants and products during a reaction. In a **catabolic** reaction, the products are at a **lower** energy level than the reactants, so **energy is released**. In an **anabolic** reaction, the products are at a **higher** energy level, so **energy is absorbed**. The **peak** shows the activation energy, and an enzyme makes the peak lower.",
+    "example": "Read the diagram step by step:\n1 Are the products lower than the reactants? Yes → catabolic, energy released.\n2 Are the products higher than the reactants? Yes → anabolic, energy absorbed.\n3 With an enzyme, the peak is lower, but the start and end levels stay the same.",
+    "check": {
+     "question": "An energy profile shows the products at a higher level than the reactants. What type of reaction is this?",
+     "options": [
+      "Catabolic, energy released",
+      "Anabolic, energy absorbed",
+      "Catabolic, energy absorbed",
+      "Anabolic, energy released"
+     ],
+     "answer": 1,
+     "why": "Products higher than reactants means the reaction is anabolic and it absorbs energy."
+    },
+    "again": "Think of it like **a ball on steps**.\nIf the ball ends **higher** than it started, it needed energy to climb (**anabolic, absorbed**).\nIf the ball ends **lower**, it gave energy away (**catabolic, released**).",
+    "check2": {
+     "question": "A reaction has products lower than its reactants. Which statement is correct?",
+     "options": [
+      "It is anabolic and energy is absorbed",
+      "It is catabolic and energy is released",
+      "It is anabolic and energy is released",
+      "It is catabolic and energy is absorbed"
+     ],
+     "answer": 1,
+     "why": "Products lower than reactants means energy is released, so the reaction is catabolic."
+    },
+    "again2": "Remember **down means catabolic**: energy goes **down** and is released. **Up means anabolic**: energy goes **up** and is absorbed."
+   },
+   {
+    "heading": "Enzyme action step by step",
+    "examples": [
+     "active site",
+     "enzyme-substrate complex",
+     "released unchanged"
+    ],
+    "explain": "Each enzyme has an **active site**. The **substrate** binds to the active site, forming an **enzyme-substrate complex**. The substrate is then converted into **products**, which leave the active site. The enzyme is released in its original form and can be reused on another substrate.",
+    "example": "1 Substrate binds to the active site.\n2 Enzyme-substrate complex forms.\n3 Substrate is converted into products.\n4 Products leave the active site.\n5 Enzyme is released unchanged and can be reused.",
+    "check": {
+     "question": "What happens to the enzyme after the products leave its active site?",
+     "options": [
+      "It is used up",
+      "It is released in its original form",
+      "It becomes a product",
+      "It becomes a substrate"
+     ],
+     "answer": 1,
+     "why": "The enzyme is released unchanged, so it can bind to another substrate molecule."
+    },
+    "again": "Think of it like a **key in a lock** that opens a door and then is pulled out **unchanged**.\n**Substrate in** → **products out** → **enzyme still whole**.\nThe enzyme is a tool that is used again and again.",
+    "check2": {
+     "question": "Which step comes immediately after the substrate binds to the active site?",
+     "options": [
+      "The products leave",
+      "The enzyme is used up",
+      "An enzyme-substrate complex forms",
+      "The substrate is released"
+     ],
+     "answer": 2,
+     "why": "Binding forms the enzyme-substrate complex; the substrate is converted only after that."
+    },
+    "again2": "Picture a **sandwich maker**: bread (substrate) goes in the machine, a sandwich (product) comes out, and the machine (enzyme) is still ready for the next sandwich."
+   },
+   {
+    "heading": "Lock and key: specificity",
+    "examples": [
+     "unique shape",
+     "lock-and-key",
+     "only one substrate"
+    ],
+    "explain": "Each enzyme's active site has a **unique, specific shape**. Only substrates that **fit** this shape can bind. This is the **lock-and-key hypothesis**: the enzyme is the lock, and only the right substrate is the key. So each enzyme catalyses only **one type** of reaction, which is why enzymes are **specific** in action.",
+    "example": "Amylase has an active site that fits starch, so it breaks down starch.\nAmylase cannot fit a different molecule such as a protein, so no enzyme-substrate complex forms and no reaction happens.",
+    "check": {
+     "question": "Why does an enzyme act on only one type of substrate?",
+     "options": [
+      "Its active site has a unique shape that only fits certain substrates",
+      "It is used up by the wrong substrate",
+      "It only works at high temperatures",
+      "It only works in acid"
+     ],
+     "answer": 0,
+     "why": "Only substrates that fit the unique shape of the active site can bind, so the enzyme is specific."
+    },
+    "again": "Think of it like **a key and a lock**.\nOnly one key fits a lock.\nSo the enzyme's **shape** decides which substrate can bind.",
+    "check2": {
+     "question": "A molecule cannot fit into an enzyme's active site. What happens?",
+     "options": [
+      "The enzyme breaks it down quickly",
+      "An enzyme-substrate complex forms and the enzyme is used up",
+      "No enzyme-substrate complex forms, so no reaction happens",
+      "The enzyme changes its shape to fit it"
+     ],
+     "answer": 2,
+     "why": "If the molecule cannot fit the active site, no enzyme-substrate complex forms and no reaction takes place."
+    },
+    "again2": "Imagine trying to put **a square peg in a round hole**. It will not go in, so nothing happens. That is why the enzyme only works on its own substrate."
+   },
+   {
+    "heading": "Properties of enzymes",
+    "examples": [
+     "reusable",
+     "small amounts",
+     "proteins"
+    ],
+    "explain": "Enzymes have five main properties. They are **biological catalysts**, their actions are **specific**, they are **proteins** whose activity is easily affected by **temperature and pH**, they are **reusable**, and they are needed in **small amounts** only. Because they are reusable and needed in small amounts, they are cheap to use.",
+    "example": "A tiny amount of catalase can break down a large amount of hydrogen peroxide over and over, because it is not used up.\nThis is why only a small amount of enzyme is needed in a reaction.",
+    "check": {
+     "question": "Which property explains why only a small amount of enzyme is needed?",
+     "options": [
+      "Enzymes are proteins",
+      "Enzymes are reusable",
+      "Enzymes are specific",
+      "Enzymes are catalysts"
+     ],
+     "answer": 1,
+     "why": "Because enzymes are reused after each reaction, a small amount can process many substrate molecules."
+    },
+    "again": "Think of it like **a library card**: one card lets you borrow many books over time.\nAn enzyme is **used again and again**, so a small amount does a lot of work.",
+    "check2": {
+     "question": "Which of the following is NOT a property of enzymes?",
+     "options": [
+      "They are biological catalysts",
+      "They are specific in action",
+      "They are used up after one reaction",
+      "They are affected by temperature and pH"
+     ],
+     "answer": 2,
+     "why": "Enzymes are reusable and remain unchanged after a reaction, so being used up is not a property."
+    },
+    "again2": "Remember the word **RSC-P-R**: **R**eusable, **S**pecific, **C**atalysts, **P**roteins, and **R** for small amounts. Enzymes are never used up."
+   },
+   {
+    "heading": "Temperature and enzyme activity",
+    "examples": [
+     "optimum temperature",
+     "low kinetic energy",
+     "denatured"
+    ],
+    "explain": "At **low temperatures**, enzymes are inactive because molecules have little **kinetic energy**. They move slowly and collide rarely. As temperature rises, activity increases, reaching a maximum at the **optimum temperature** (about 45 to 50 °C for many enzymes). Above this, activity falls because high temperature **denatures** the enzyme.",
+    "example": "Amylase tested at different temperatures: time for starch to disappear is shortest at 40 to 60 °C in the practical, so activity is highest there.\nAt 0 °C and 100 °C, the starch does not disappear, so activity is very low.",
+    "check": {
+     "question": "Why is enzyme activity low at low temperatures?",
+     "options": [
+      "The enzyme is denatured",
+      "Molecules have less kinetic energy and collide less often",
+      "The substrate is used up",
+      "The enzyme is killed"
+     ],
+     "answer": 1,
+     "why": "Low temperature means molecules move slowly, so fewer enzyme-substrate collisions happen."
+    },
+    "again": "Think of it like **people in a crowded room**.\nWhen it is **cold**, people move slowly and rarely bump into each other.\nWhen it is **warm**, they move faster and meet more often, so the reaction speeds up.",
+    "check2": {
+     "question": "What is the optimum temperature of an enzyme?",
+     "options": [
+      "The temperature at which the enzyme is denatured",
+      "The temperature at which the enzyme activity is at its maximum",
+      "The lowest temperature at which the enzyme works",
+      "The temperature at which the enzyme stops working"
+     ],
+     "answer": 1,
+     "why": "The optimum temperature is where activity is highest; above it, the enzyme begins to denature."
+    },
+    "again2": "Think of **the best seat in a theatre**: not too cold, not too hot. The optimum temperature is the **best spot** for the enzyme."
+   }
+  ],
+  "summary": [
+   "Metabolism is the sum of all chemical reactions in an organism: catabolism breaks molecules down and releases energy, while anabolism builds molecules up and absorbs energy.",
+   "Activation energy is the energy needed to start a reaction, and enzymes lower it so reactions can happen faster at body temperature.",
+   "Each enzyme has an active site with a unique shape, so it acts only on substrates that fit it (the lock-and-key hypothesis).",
+   "Temperature and pH affect enzymes: activity peaks at the optimum, and high temperature or extreme pH denatures the enzyme so it permanently loses its catalytic ability.",
+   "Enzymes are biological catalysts that are reusable, needed in small amounts, and specific in action, but they are not living and cannot be killed."
+  ],
+  "v": 6,
+  "lang": "en",
+  "at": 1798619852310,
+  "from": "library",
+  "checked": false,
+  "pending": false
+ },
+ "u1": {
+  "intro": "You will learn how cells, membranes, enzymes and ions move in and out of cells, and how to read experiments on them. These ideas explain how your body absorbs food and how plants take in water and minerals.",
+  "steps": [
+   {
+    "heading": "Cell structures and microscopes",
+    "examples": [
+     "Cell wall",
+     "Chloroplast",
+     "Ribosome"
+    ],
+    "explain": "Plant cells have a **cell wall**, **chloroplasts** and a large **vacuole**; animal cells have none of these. **Prokaryotic cells** (bacteria) have no nucleus; their DNA floats in the **cytoplasm**. A **light microscope** shows whole cells and large parts like the nucleus and chloroplasts. A **transmission electron microscope (TEM)** shows very small parts such as ribosomes and membranes. A **scanning electron microscope (SEM)** shows the 3D surface of a structure.",
+    "example": "Q: Can a light microscope show ribosomes?\nRibosomes are about 20 nm wide.\nA light microscope cannot resolve them.\nSo a TEM is needed.",
+    "check": {
+     "question": "Which structure is found in a plant cell but NOT in an animal cell?",
+     "options": [
+      "Cell membrane",
+      "Cell wall",
+      "Ribosome",
+      "Cytoplasm"
+     ],
+     "answer": 1,
+     "why": "Only plant cells have a cell wall made of cellulose."
+    },
+    "again": "Think of it like a **brick wall around a house**.\nA plant cell has a wall outside its membrane.\nAn animal cell has only the membrane, like a house with no wall.\nCell membranes and ribosomes are in both kinds of cell.",
+    "check2": {
+     "question": "Which microscope would you use to see ribosomes?",
+     "options": [
+      "Light microscope",
+      "Transmission electron microscope",
+      "Scanning electron microscope",
+      "Hand lens"
+     ],
+     "answer": 1,
+     "why": "Only a TEM is powerful enough to show ribosomes."
+    },
+    "again2": "Think of a **magnifying glass** (light) versus a **super zoom camera** (TEM).\nThe light microscope is like a magnifying glass: it shows whole cells.\nThe TEM is like a super zoom: it shows the tiny parts inside.\n**Ribosomes are tiny, so they need the super zoom.**"
+   },
+   {
+    "heading": "Phospholipid bilayer",
+    "examples": [
+     "Phospholipid",
+     "Hydrophilic head",
+     "Hydrophobic tail"
+    ],
+    "explain": "The **cell membrane** is a **phospholipid bilayer**: two layers of phospholipid molecules. Each phospholipid has a **hydrophilic** (water-loving) head facing outward and a **hydrophobic** (water-hating) tail facing inward. This middle core blocks most water-soluble substances, so they cannot pass through freely.",
+    "example": "Water-soluble ions, such as Na⁺, cannot pass through the hydrophobic core.\nSo they need a **carrier protein** to cross.\nSmall fat-soluble molecules can pass directly.",
+    "check": {
+     "question": "Why can small fat-soluble molecules pass directly through the membrane?",
+     "options": [
+      "The bilayer has a hydrophobic core that lets them dissolve in it",
+      "The bilayer has water channels",
+      "The bilayer contains only water",
+      "The bilayer has no core"
+     ],
+     "answer": 0,
+     "why": "Fat-soluble molecules dissolve in the hydrophobic core of the bilayer."
+    },
+    "again": "Think of the membrane as a **sandwich with an oily filling**.\nThe bread (heads) likes water.\nThe filling (tails) hates water.\nOil-like things slip through the filling; water-like things get stuck.",
+    "check2": {
+     "question": "Which part of a phospholipid faces the water inside and outside the cell?",
+     "options": [
+      "The tail",
+      "The head",
+      "The core",
+      "The protein"
+     ],
+     "answer": 1,
+     "why": "The hydrophilic head faces the water on both sides."
+    },
+    "again2": "Picture a **lollipop** with a round candy head and a stick.\nThe **head** (candy) mixes with water.\nThe **tail** (stick) pushes away water.\nSo the heads face out, and the tails hide in the middle."
+   },
+   {
+    "heading": "Diffusion, osmosis and active transport",
+    "examples": [
+     "Diffusion",
+     "Osmosis",
+     "Active transport"
+    ],
+    "explain": "**Diffusion** is the movement of particles from a high to a low concentration, with no energy needed. **Osmosis** is the diffusion of water across a partially permeable membrane, from high water potential to low water potential. **Active transport** moves substances against the concentration gradient, from low to high concentration, using energy from respiration and carrier proteins.",
+    "example": "Ion X is at 10 units outside and 2 units inside a root hair cell.\nIon X moves inside against the gradient.\nSo this is active transport, which needs energy.",
+    "check": {
+     "question": "Which process needs energy from respiration?",
+     "options": [
+      "Diffusion",
+      "Osmosis",
+      "Active transport",
+      "Water moving out of a cell"
+     ],
+     "answer": 2,
+     "why": "Only active transport moves substances against the concentration gradient, which needs energy."
+    },
+    "again": "Think of it like **rolling a ball**.\nDiffusion: the ball rolls downhill for free.\nActive transport: you push the ball uphill, using energy.\nSo active transport always needs energy.",
+    "check2": {
+     "question": "Water moves from a dilute to a concentrated solution through a partially permeable membrane. What is this called?",
+     "options": [
+      "Active transport",
+      "Diffusion of ions",
+      "Osmosis",
+      "Phagocytosis"
+     ],
+     "answer": 2,
+     "why": "Diffusion of water across a partially permeable membrane is osmosis."
+    },
+    "again2": "Remember **ACTIVE = ACTS AGAINST the gradient**.\nDiffusion and osmosis go **with** the gradient, for free.\nActive transport goes **against** it, and costs energy."
+   },
+   {
+    "heading": "Absorption in the small intestine",
+    "examples": [
+     "Villi",
+     "Glucose",
+     "Carrier protein"
+    ],
+    "explain": "The inner wall of the **small intestine** is highly folded into **villi**, which give a large surface area. Food molecules such as glucose are absorbed into the cells by **active transport** when they are at low concentration inside. Other small molecules use **diffusion**. Both need the cell membrane and its carrier proteins.",
+    "example": "Large surface area, more absorption.\nFolds in the inner wall (villi) = large surface area.\nSo more glucose can be absorbed at once.",
+    "check": {
+     "question": "Why is the inner wall of the small intestine highly folded?",
+     "options": [
+      "To make the food smaller",
+      "To increase the surface area for absorption",
+      "To stop bacteria",
+      "To make the cell wall thicker"
+     ],
+     "answer": 1,
+     "why": "Folds increase surface area so more food molecules can be absorbed."
+    },
+    "again": "Think of a **towel**.\nA flat towel has a small surface.\nA folded, fluffy towel has a much bigger surface.\nVilli make the intestine wall like that fluffy towel.",
+    "check2": {
+     "question": "What does a large surface area of the small intestine lead to?",
+     "options": [
+      "Less food absorbed",
+      "More food absorbed",
+      "Less water absorbed",
+      "More bacteria in the blood"
+     ],
+     "answer": 1,
+     "why": "A larger surface area allows more food molecules to pass through the membrane at once."
+    },
+    "again2": "Picture a **bigger door in a crowded room**.\nMore people leave through a wide door than a narrow one.\nMore surface area = more doorways = more food absorbed."
+   },
+   {
+    "heading": "Enzyme properties",
+    "examples": [
+     "Specificity",
+     "Catalyse",
+     "Anabolic"
+    ],
+    "explain": "An **enzyme** is a protein that **catalyses** (speeds up) a reaction. Each enzyme has **specificity**: it acts on only one substrate, like a key that fits one lock. **Anabolic** reactions build larger molecules, such as making protein from amino acids. **Catabolic** reactions break molecules down, such as digesting starch.",
+    "example": "Amylase breaks down starch (a substrate).\nBreaking down = catabolic reaction.\nAmylase does not break down protein.",
+    "check": {
+     "question": "Which reaction is an anabolic reaction?",
+     "options": [
+      "Starch broken into sugars",
+      "Amino acids joined to make protein",
+      "Glucose broken down in respiration",
+      "Fat digested into fatty acids"
+     ],
+     "answer": 1,
+     "why": "Anabolic reactions build larger molecules from smaller ones."
+    },
+    "again": "Think of **building vs breaking**.\nAnabolic = **A**ssemble big from small (building a Lego tower).\nCatabolic = **C**rumble big into small (knocking the tower down).",
+    "check2": {
+     "question": "Pepsin acts only on proteins and not on starch. What property does this show?",
+     "options": [
+      "Catalysis",
+      "Specificity",
+      "Anabolism",
+      "Permeability"
+     ],
+     "answer": 1,
+     "why": "An enzyme acts on only one kind of substrate, which is specificity."
+    },
+    "again2": "Think of a **key and lock**.\nOne key (enzyme) fits one lock (substrate).\nA key for a door does not open a car.\nSo each enzyme works only on its own substrate."
+   },
+   {
+    "heading": "Testing an enzyme with dialysis tubing",
+    "examples": [
+     "Control",
+     "Dialysis tubing",
+     "Iodine test"
+    ],
+    "explain": "To show an enzyme causes an effect, set up a **controlled test**. Put amylase and starch inside **dialysis tubing**, which lets small molecules pass but not starch. Place it in distilled water at 37 °C. Keep everything the same except the amylase, as the **control**, so only the enzyme can explain the result.",
+    "example": "Set-up A: starch + amylase in tubing, water outside, 37 °C.\nSet-up B: starch only (no amylase), 37 °C.\nIf only A's water gains sugar, amylase caused it.",
+    "check": {
+     "question": "Why is a set-up with no amylase used in this test?",
+     "options": [
+      "To make the test cheaper",
+      "As a control, to show the amylase caused the change",
+      "To keep the temperature low",
+      "To test the membrane's colour"
+     ],
+     "answer": 1,
+     "why": "The control keeps all else the same, so the only difference is the amylase."
+    },
+    "again": "Think of **a fair race**.\nEveryone starts at the same line and wears the same shoes.\nOnly one runner has a different thing (amylase).\nThat is how you know the difference came from that thing.",
+    "check2": {
+     "question": "In the test, which variable is changed on purpose?",
+     "options": [
+      "Temperature",
+      "Presence of amylase",
+      "Volume of water outside",
+      "Size of the tubing"
+     ],
+     "answer": 1,
+     "why": "The amylase is the one factor changed; the rest are kept the same."
+    },
+    "again2": "Make a **two-column table**:\nColumn 1: what stays the same (temperature, starch, tubing).\nColumn 2: what you change (amylase in or out).\nThe thing you change is the one that explains the result."
+   },
+   {
+    "heading": "Ions and water in plant roots",
+    "examples": [
+     "Root hair cell",
+     "Active uptake",
+     "Fertiliser"
+    ],
+    "explain": "Plants take in **ions** from soil through **root hair cells**. If the ion concentration inside the root hair cell is **higher** than in the soil, the ion must have been moved **against** the gradient, so it is **active transport**. Too much fertiliser makes the soil water potential very low, so water may leave the root by **osmosis** instead of entering.",
+    "example": "Magnesium: 75 ppm in root cells, 17 ppm in soil.\n75 is higher than 17, so the ion moves against the gradient.\nSo magnesium is taken up by active transport.",
+    "check": {
+     "question": "Nitrate is 125 ppm in root hair cells and 45 ppm in soil. What does this show?",
+     "options": [
+      "Diffusion from soil into cells",
+      "Active transport into the root hair cells",
+      "Osmosis of nitrate",
+      "Nitrate leaves the cells"
+     ],
+     "answer": 1,
+     "why": "Nitrate is higher inside the cell than in the soil, so it moves against the gradient by active transport."
+    },
+    "again": "Think of **a hill**.\nSoil is at the bottom (45 ppm).\nRoot cell is at the top (125 ppm).\nMoving up the hill needs energy, so it is active transport.",
+    "check2": {
+     "question": "Adding large amounts of fertiliser to soil makes the soil water potential:",
+     "options": [
+      "Higher than in root cells",
+      "Lower than in root cells, so water may leave roots",
+      "The same as before",
+      "Zero"
+     ],
+     "answer": 1,
+     "why": "Fertilisers lower the soil water potential, so water can move out of the root hair cells by osmosis."
+    },
+    "again2": "Think of **a sponge in salty water**.\nIf the soil is very salty, it holds water tightly.\nThe root cannot pull water in, so it may dry out."
+   }
+  ],
+  "summary": [
+   "A plant cell has a cell wall, chloroplasts and a large vacuole, while an animal cell has none of these; prokaryotic cells have no nucleus.",
+   "A light microscope shows whole cells, a TEM shows tiny internal parts such as ribosomes, and an SEM shows the 3D surface of a structure.",
+   "Diffusion and osmosis move substances down the gradient without energy, while active transport moves them against the gradient using energy from respiration.",
+   "Each enzyme has specificity and acts on one substrate; anabolic reactions build molecules and catabolic reactions break them down.",
+   "In a controlled test, a set-up without the enzyme is the control, so the only difference explains the result."
+  ],
+  "v": 6,
+  "lang": "en",
+  "at": 1798619845399,
+  "from": "library",
+  "checked": false,
+  "pending": false
+ }
+}
