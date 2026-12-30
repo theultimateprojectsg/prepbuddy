@@ -1437,6 +1437,15 @@ const qLine = (q) => { const L = 'ABCD', c = typeof q.correct_option === 'string
 // 30 Dec 2026 (Philip: "get it close to 100%, stop asking me"): questions Buddy itself sent to Review under the old,
 // stricter rules are checked once more with the current rules: the ones that pass go live, wrong ones are removed, the
 // rest stay in Review for the admin. Each question is re-checked once (rc).
+// 30 Dec 2026 (Philip's evaluation: 28 near-copies in Unit 2): near-duplicate questions (same type, stems sharing 75%+
+// of their words) are removed, keeping the first (or the book's own); at most 30 a chapter per check
+function dedupe(list) {
+  const tok = (q) => new Set(String(q.stem || '').toLowerCase().match(/[a-z0-9]{3,}/g) || []), out = [], gone = [], kept = [];
+  for (const q of list) { if (!q || q.pending) { out.push(q); continue; } const t = tok(q);
+    const dup = t.size >= 6 && gone.length < 30 && q.src !== 'book' && kept.some((k) => { if (k.q.type !== q.type) return false; let n = 0; for (const w of t) if (k.t.has(w)) n++; return n / (t.size + k.t.size - n) >= 0.75; });
+    if (dup) gone.push(q); else { out.push(q); kept.push({ q, t }); } }
+  return { out, gone };
+}
 async function reviewRecheck(book, st) {
   const C = require('../lib/claude'), bank0 = await ghJson(`library/${book.id}/questions.json`, {}), T0 = Date.now(), verdict = new Map(); let n = 0;
   st.log.push('Checking the questions waiting in Review again'); await autoPut(st);
@@ -1498,6 +1507,7 @@ async function autoQuality(book, st) {
   for (const f of found) { const l = bank[f.u] || [], i = l.findIndex((y) => String(y.id) === f.id); if (i < 0) continue;
     if (f.kind === 'doubtful') { if (!l[i].pending) { l[i].pending = true; l[i].qnote = `Quality check: ${f.why}`; rv++; } }
     else { l.splice(i, 1); removed.add(f.id); rm++; } }
+  let dd = 0; for (const u of book.units || []) { const r = dedupe(bank[u.id] || []); if (r.gone.length) { bank[u.id] = r.out; r.gone.forEach((q) => removed.add(String(q.id))); dd += r.gone.length; } } rm += dd;
   let marked = 0; for (const [k, l] of Object.entries(bank)) { if (k.startsWith('_') || !Array.isArray(l)) continue; for (const q of l) if (q && !q.pending && !q.qc && seen.has(String(q.id))) { q.qc = 1; marked++; } }
   if (rm || rv || marked) { bank._removed = [...removed].slice(-2000); await saveBank(book.id, bank, `Library: quality check of ${book.id}: ${rm} removed, ${rv} to review, ${marked} passed`); }
   // scores (only chapters with key ideas count towards coverage and balance)
@@ -1517,15 +1527,18 @@ async function autoQuality(book, st) {
   const vals = Object.values(sc).filter((v) => v != null);
   st.quality = { v: QV, at: Date.now(), overall: vals.length ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length) : null, ...sc, checked, removed: rm, review: rv,
     level: (meta[0] || {}).level || '', missing: meta.flatMap((m) => m.missing).slice(0, 4), advice: meta.flatMap((m) => m.advice || []).slice(0, 4), notes: found.filter((f) => f.kind !== 'doubtful').slice(0, 6).map((f) => f.why), gaps: SM ? SM.gaps.slice(0, 4).map((g) => g.text) : [], styleFrom: PROF ? PROF.label || '' : '' };
-  if (errs.length) st.log.push(`${errs.length} part(s) of the check failed (${errs[0]}); the rest counted`); st.qualityRun = null; st.log.push(`Check done: ${st.quality.overall}% (${rm} removed, ${rv} to review, ${marked} passed)`);
+  if (errs.length) st.log.push(`${errs.length} part(s) of the check failed (${errs[0]}); the rest counted`); st.qualityRun = null; if (dd) st.log.push(`Removed ${dd} near-duplicate question${dd === 1 ? '' : 's'}`); st.log.push(`Check done: ${st.quality.overall}% (${rm} removed, ${rv} to review, ${marked} passed)`);
   // 30 Dec 2026 (Philip: "ideally 95%"): below 95%, the questions that don't read like the book are rewritten (twice at most)
+  // questions not linked to a key idea are sorted into one (at most once a day)
+  { const sk2 = await ghJson(SK_FILE(book.id), {}).catch(() => ({})), untagged = (book.units || []).reduce((a, u) => { const ids = new Set(((sk2[u.id] || {}).skills || []).map((k) => String(k.id))); return a + (bank[u.id] || []).filter((q) => q && !q.pending && !ids.has(String(q.skill))).length; }, 0);
+    if (untagged >= 5 && Date.now() - (st.tagAt || 0) > 24 * 3600e3) { st.tagAt = Date.now(); st.log.push(`Linking ${untagged} questions to their key ideas`); await autoPut(st); await tagStart(book, (book.units || []).map((u) => u.id)).catch(() => null); } }
   // the measured gaps decide what is rewritten (biggest gap first, each with what to change); the AI's list fills any room left
   const bad = new Set(found.map((f) => f.id)), rq = [];
   for (const u of book.units || []) for (const x of SF.fixes(bank[u.id] || [], PROF, 72).list) if (!bad.has(x.id)) rq.push({ u: u.id, id: x.id, why: x.why });
   // 30 Dec 2026 (Philip: "why didn't we write them in the proper format in the first place"): the AI checker's own
   // list of questions it would rewrite is no longer used; only measured gaps are rewritten
-  if (st.quality.overall != null && st.quality.overall != null && st.quality.overall < 95 && SM && SM.score < 90 && rq.length && (st.restyleRounds || 0) < 2 /* 30 Dec 2026 (Philip: "it's 95%, why is it continuing"): stop at 95% overall */ && !(st.restyle && st.restyle.queue && st.restyle.queue.length)) {
-    st.restyleRounds = (st.restyleRounds || 0) + 1; st.restyle = { queue: rq, done: 0, total: rq.length, t0: Date.now() }; st.quality.restyling = rq.length; st.log.push(`Rewriting ${rq.length} questions to read like the book`); await autoPut(st); await autoKick(st, { step: 'restyle' }); }
+  if (st.quality.overall != null && (st.forceStyle || (st.quality.overall != null && st.quality.overall < 95 && SM && SM.score < 90)) && rq.length && (st.restyleRounds || 0) < 2 /* 30 Dec 2026 (Philip: "it's 95%, why is it continuing"): stop at 95% overall */ && !(st.restyle && st.restyle.queue && st.restyle.queue.length)) {
+    st.forceStyle = null; st.restyleRounds = (st.restyleRounds || 0) + 1; st.restyle = { queue: rq, done: 0, total: rq.length, t0: Date.now() }; st.quality.restyling = rq.length; st.log.push(`Rewriting ${rq.length} questions to read like the book`); await autoPut(st); await autoKick(st, { step: 'restyle' }); }
   // questions Buddy held back that were never re-checked under the current rules: check them again (once each)
   else if (allQ.some((q) => q && q.pending && !q.rc && !q.byAdmin) && Date.now() - (st.recheckAt || 0) > 10 * 60e3) { /* each question is re-checked once (rc), so this can't loop */ st.recheckAt = Date.now(); await autoPut(st); await autoKick(st, { step: 'recheck' }); }
   // removed questions or key ideas short of 3: Buddy writes more straight away (at most twice in 6 hours)
@@ -1608,6 +1621,8 @@ async function autoNext(body) {
 async function autoStatus(body) {
   if (!safeId(body.id)) throw err(400, 'Bad book id.');
   let st = await autoGet(body.id).catch(() => null); if (!st) return { st: null };
+  // 30 Dec 2026 (Philip: "yes" to the evaluation's fixes): once per finished book, one check with style fixes allowed
+  if (st.stage === 'done' && !st.paused && !st.evalFixAt && !(st.restyle && st.restyle.queue && st.restyle.queue.length)) { st.evalFixAt = Date.now(); st.forceStyle = 1; st.restyleRounds = 0; st.qualityRun = null; st.log.push('Fixing what the full evaluation found'); await autoPut(st); await autoKick(st, { step: 'quality' }).catch(() => {}); }
   // "Wake Buddy up" (body.wake): every quiet-time test below counts as passed
   const quiet = (ms) => !!body.wake || Date.now() - (st.touched || st.t0) > ms;
   if (st.stage === 'done' && !st.paused) {
