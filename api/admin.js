@@ -1454,6 +1454,15 @@ const qLine = (q) => { const L = 'ABCD', c = typeof q.correct_option === 'string
 // 30 Dec 2026 (Philip: "get it close to 100%, stop asking me"): questions Buddy itself sent to Review under the old,
 // stricter rules are checked once more with the current rules: the ones that pass go live, wrong ones are removed, the
 // rest stay in Review for the admin. Each question is re-checked once (rc).
+// 30 Dec 2026 (Philip: "so many diagrams, not necessary"): a finished book's questions with a pointless drawing (the question
+// names its labels) are rewritten once so the student identifies the labels, or the drawing goes
+async function autoDeco(book, st) {
+  const bank = await ghJson(`library/${book.id}/questions.json`, {}), SF = require('../lib/stylefit'), q = [];
+  for (const u of book.units || []) for (const x of bank[u.id] || []) if (x && !x.pending && x.src !== 'book' && SF.feats(x).deco) q.push({ u: u.id, id: String(x.id), why: 'the drawing is pointless because the question names its labels: make the student identify the labelled parts from the drawing (never say what P, Q, R... are, in the question or the options), or drop the drawing if the question doesn\'t need it' });
+  st.decoAt = Date.now(); if (!q.length) { await autoPut(st); return; }
+  st.restyleRounds = 2; // a one-off: no further style rounds follow it
+  st.restyle = { queue: q.slice(0, 60), done: 0, total: Math.min(60, q.length), t0: Date.now() }; st.log.push(`Fixing ${Math.min(60, q.length)} questions whose drawing wasn't needed`); await autoPut(st); await autoKick(st, { step: 'restyle' });
+}
 // 30 Dec 2026 (Philip: "easy, then medium"): a finished book whose key ideas lack plain easy and medium questions gets
 // them added once (2 easy + 3 medium per key idea), nothing rewritten
 async function autoLadder(book, st) {
@@ -1523,7 +1532,7 @@ async function autoQuality(book, st) {
     await Promise.all([0, 1].map(async () => { while (k < groups.length && Date.now() - T0 < 210e3) { const G = groups[k++];
     try {
       const ask = () => C.callTool({ system: C.VERIFY_SYSTEM, sectionBlock: C.sectionBlock(`${book.title} · ${u.title}`, text), toolName: 'save_quality', maxTokens: 8000, usage: newUse(), step: 'check', force: true,
-        instruction: `<questions>\n${G.lines.join('\n')}\n</questions>\n\nThese are some of the practice questions written for this chapter (${book.level || 'secondary'} students; * marks the right MCQ option). Check them against the chapter like an experienced teacher. problems: each question whose answer is wrong or relies on a fact, name, date or number the chapter does not state (kind "wrong"), that is only trivia such as arithmetic on years, or whose answer can simply be read off a table, text or drawing given in the question without knowing any biology or chemistry (kind "trivia"), or that is unclear or debatable (kind "doubtful"). Only real problems: do NOT list a question you find fine or acceptable, and never list one just because a drawing is mentioned (the student sees it; what it shows is given in square brackets). New experiments, data, tables and graphs given IN the question are allowed, as in the real exam: only the subject facts must come from the chapter. Give its number. Then score the style and, in restyle, list every question that keeps the style score down (each one that a teacher would rewrite to match the book's own exercises), say if the level suits ${book.level || 'these'} students, and list what the chapter teaches that the questions barely test.` });
+        instruction: `<questions>\n${G.lines.join('\n')}\n</questions>\n\nThese are some of the practice questions written for this chapter (${book.level || 'secondary'} students; * marks the right MCQ option). Check them against the chapter like an experienced teacher. problems: each question whose answer is wrong or relies on a fact, name, date or number the chapter does not state (kind "wrong"), that is only trivia such as arithmetic on years, or whose answer can simply be read off a table, text or drawing given in the question without knowing any biology or chemistry, or whose drawing is pointless because the question names what its labels are (kind "trivia"), or that is unclear or debatable (kind "doubtful"). Only real problems: do NOT list a question you find fine or acceptable, and never list one just because a drawing is mentioned (the student sees it; what it shows is given in square brackets). New experiments, data, tables and graphs given IN the question are allowed, as in the real exam: only the subject facts must come from the chapter. Give its number. Then score the style and, in restyle, list every question that keeps the style score down (each one that a teacher would rewrite to match the book's own exercises), say if the level suits ${book.level || 'these'} students, and list what the chapter teaches that the questions barely test.` });
       let r = null; const t1 = Date.now(); try { r = await ask(); } catch (e) { if (Date.now() - t1 > 110e3) throw e; r = await ask(); } if (!r || !Array.isArray(r.problems)) throw new Error('the check came back incomplete');
       const at = (x) => qs[G.at + Number(x) - 1];
       checked += G.lines.length; qs.slice(G.at, G.at + G.lines.length).forEach((q) => seen.add(String(q.id)));
@@ -1592,6 +1601,7 @@ async function autoNext(body) {
   if (body.step === 'restyle') { await autoRestyle(book, st); return { ok: true }; }
   if (body.step === 'quality') { st.qualityRun = null; await autoQuality(book, st); return { ok: true }; }
   if (body.step === 'ladder') { await autoLadder(book, st); return { ok: true }; }
+  if (body.step === 'deco') { await autoDeco(book, st); return { ok: true }; }
   if (body.step === 'recheck') { const ch = await reviewRecheck(book, st); if (ch) { st.qualityRun = null; await autoQuality(book, st).catch(() => {}); } return { ok: true }; }
   if (body.step === 'trial') { await autoTrialDecide(book, st); return { ok: true }; }
   if (st.stage === 'done') { if (st.topup && !st.topup.done && (body.after === 'questions' || body.step === 'topup')) { await autoTopStep(book, st); return { ok: true }; } return { ok: true, idle: true }; }
@@ -1654,7 +1664,8 @@ async function autoStatus(body) {
   let st = await autoGet(body.id).catch(() => null); if (!st) return { st: null };
   // 30 Dec 2026 (Philip: "yes" to the evaluation's fixes): once per finished book, one check with style fixes allowed
   if (st.stage === 'done' && !st.paused && !st.evalFixAt && !(st.restyle && st.restyle.queue && st.restyle.queue.length)) { st.evalFixAt = Date.now(); st.forceStyle = 1; st.restyleRounds = 0; st.qualityRun = null; st.log.push('Fixing what the full evaluation found'); await autoPut(st); await autoKick(st, { step: 'quality' }).catch(() => {}); }
-  if (st.stage === 'done' && !st.paused && !st.ladderAt && st.evalFixAt && !(st.restyle && st.restyle.queue && st.restyle.queue.length)) { st.ladderAt = Date.now(); await autoPut(st); await autoKick(st, { step: 'ladder' }).catch(() => {}); }
+  if (st.stage === 'done' && !st.paused && !st.decoAt && st.evalFixAt && !(st.restyle && st.restyle.queue && st.restyle.queue.length)) { st.decoAt = Date.now(); await autoPut(st); await autoKick(st, { step: 'deco' }).catch(() => {}); }
+  else if (st.stage === 'done' && !st.paused && !st.ladderAt && st.evalFixAt && !(st.restyle && st.restyle.queue && st.restyle.queue.length)) { st.ladderAt = Date.now(); await autoPut(st); await autoKick(st, { step: 'ladder' }).catch(() => {}); }
   // "Wake Buddy up" (body.wake): every quiet-time test below counts as passed
   const quiet = (ms) => !!body.wake || Date.now() - (st.touched || st.t0) > ms;
   if (st.stage === 'done' && !st.paused) {
