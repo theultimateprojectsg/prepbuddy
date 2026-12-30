@@ -798,9 +798,9 @@ async function autoRestyle(book, st) {
     catch (e) { R.failed = (R.failed || 0) + 1; R.err = String(e.message || e).slice(0, 160); } } }));
   const ok = out;
   if (ok.length) { const now = await ghJson(`library/${book.id}/questions.json`, {});
-    for (const { x, q } of ok) { const l = now[x.u] || [], i = l.findIndex((y) => String(y.id) === x.id); if (i >= 0) l[i] = q; }
+    for (const { x, q } of ok) { const l = now[x.u] || [], i = l.findIndex((y) => String(y.id) === x.id); if (i >= 0) l[i] = { ...q, qc: 1 }; }
     await saveBank(book.id, now, `Library: restyled ${ok.length} questions in ${book.id} to read like the book`); }
-  R.done += take.length; R.kept = (R.kept || 0) + ok.length; st.log.push(`Restyled ${ok.length} of ${take.length}`);
+  R.done += take.length; R.kept = (R.kept || 0) + ok.length; st.log.push(`Restyled ${ok.length} of ${take.length}${R.failed ? ` (${R.failed} kept as they were${R.err ? `: ${R.err}` : ''})` : ''}`);
   if (R.queue.length) { await autoPut(st); await autoKick(st, { step: 'restyle' }); return; }
   st.restyle = null; if (st.quality) st.quality.restyling = 0; await autoPut(st);
   await autoQuality(book, st).catch(() => {}); // the score again, with the rewritten questions
@@ -1409,6 +1409,11 @@ async function autoQuality(book, st) {
   st.qualityRun = Date.now(); await autoPut(st);
   const C = require('../lib/claude'), bank0 = await ghJson(`library/${book.id}/questions.json`, {}), sk = await ghJson(SK_FILE(book.id), {}), sf = await ghJson(SEC_FILE(book.id), {}).catch(() => ({}));
   const found = [], meta = [], restyle = []; let checked = 0;
+  // 30 Dec 2026 (Philip's Biology dropped 88% → 83%): a question that passed a check, or that the admin approved, stays
+  // passed; only new or changed questions can be removed or sent to review. A book checked before this rule has
+  // all its current questions counted as passed.
+  const gf = !!(st.quality && st.quality.at) && !Object.values(bank0).some((l) => Array.isArray(l) && l.some((q) => q && q.qc));
+  const passed = (q) => !!(q && (q.qc || q.ok || q.src === 'book' || gf)), seen = new Set();
   await Promise.all((book.units || []).slice(0, 12).map(async (u) => {
     const qs = (bank0[u.id] || []).filter((q) => !q.pending); if (qs.length < 5) return;
     const text = (await ghFile(`library/${book.id}/${u.id}.txt`).catch(() => '')).slice(0, 150000); if (text.length < 300) return;
@@ -1416,9 +1421,9 @@ async function autoQuality(book, st) {
     try {
       const r = await C.callTool({ system: C.VERIFY_SYSTEM, sectionBlock: C.sectionBlock(`${book.title} · ${u.title}`, text), toolName: 'save_quality', maxTokens: 6000, usage: newUse(), step: 'check', force: true,
         instruction: `<questions>\n${lines.join('\n')}\n</questions>\n\nThese are the practice questions written for this chapter (${book.level || 'secondary'} students; * marks the right MCQ option). Check them against the chapter like an experienced teacher. problems: each question whose answer is wrong or relies on a fact, name, date or number the chapter does not state (kind "wrong"), that is only trivia such as arithmetic on years (kind "trivia"), or that is unclear or debatable (kind "doubtful"). Only real problems: do NOT list a question you find fine or acceptable, and never list one just because a drawing is mentioned (the student sees it). Give its number. Then score the style, say if the level suits ${book.level || 'these'} students, and list what the chapter teaches that the questions barely test.` });
-      checked += lines.length;
+      checked += lines.length; qs.slice(0, lines.length).forEach((q) => seen.add(String(q.id)));
       for (const p of ((r && r.restyle) || []).slice(0, 40)) { const q = qs[Number(p.n) - 1]; if (q && !q.restyled && q.src !== 'book') restyle.push({ u: u.id, id: String(q.id), why: String(p.why || '').slice(0, 160) }); }
-      for (const p of (r && r.problems) || []) { if (p.kind === 'doubtful' && /\b(fine|ok|acceptable)\b\.?\s*$/i.test(String(p.why || '').trim())) continue; const q = qs[Number(p.n) - 1]; if (q) found.push({ u: u.id, id: String(q.id), kind: p.kind, why: String(p.why || '').slice(0, 160) }); }
+      for (const p of (r && r.problems) || []) { if (p.kind === 'doubtful' && /\b(fine|ok|acceptable)\b\.?\s*$/i.test(String(p.why || '').trim())) continue; const q = qs[Number(p.n) - 1]; if (q && !passed(q)) found.push({ u: u.id, id: String(q.id), kind: p.kind, why: String(p.why || '').slice(0, 160) }); }
       meta.push({ u: u.id, advice: ((r && r.advice) || []).slice(0, 4).map((x) => String(x).slice(0, 200)), style: Number(r && r.style) > 0 ? Math.min(100, Number(r.style)) : null, level: ((w) => (w.length > 220 ? `${w.slice(0, 216).replace(/\s+\S*$/, '')}…` : w))(String((r && r.level) || '').replace(/\s*\((e\.g\.|eg)[^)]*\)/g, '')), missing: ((r && r.missing) || []).slice(0, 3).map((x) => String(x).slice(0, 80)) });
     } catch (e) {}
   }));
@@ -1427,7 +1432,8 @@ async function autoQuality(book, st) {
   for (const f of found) { const l = bank[f.u] || [], i = l.findIndex((y) => String(y.id) === f.id); if (i < 0) continue;
     if (f.kind === 'doubtful') { if (!l[i].pending) { l[i].pending = true; l[i].qnote = `Quality check: ${f.why}`; rv++; } }
     else { l.splice(i, 1); removed.add(f.id); rm++; } }
-  if (rm || rv) { bank._removed = [...removed].slice(-2000); await saveBank(book.id, bank, `Library: quality check of ${book.id}: ${rm} removed, ${rv} to review`); }
+  let marked = 0; for (const [k, l] of Object.entries(bank)) { if (k.startsWith('_') || !Array.isArray(l)) continue; for (const q of l) if (q && !q.pending && !q.qc && seen.has(String(q.id))) { q.qc = 1; marked++; } }
+  if (rm || rv || marked) { bank._removed = [...removed].slice(-2000); await saveBank(book.id, bank, `Library: quality check of ${book.id}: ${rm} removed, ${rv} to review, ${marked} passed`); }
   // scores (only chapters with key ideas count towards coverage and balance)
   const RFq = ((await ghJson(REFS_FILE(book.id), {}).catch(() => ({}))).items || []);
   let cov = [0, 0], bal = [], wrong = found.filter((f) => f.kind === 'wrong').length;
@@ -1445,6 +1451,10 @@ async function autoQuality(book, st) {
   const bad = new Set(found.map((f) => f.id)), rq = restyle.filter((x) => !bad.has(x.id));
   if (st.quality.overall != null && st.quality.overall < 95 && rq.length && (st.restyleRounds || 0) < 2 && !(st.restyle && st.restyle.queue && st.restyle.queue.length)) {
     st.restyleRounds = (st.restyleRounds || 0) + 1; st.restyle = { queue: rq, done: 0, total: rq.length, t0: Date.now() }; st.quality.restyling = rq.length; await autoPut(st); await autoKick(st, { step: 'restyle' }); }
+  // removed questions or key ideas short of 3: Buddy writes more straight away (at most twice in 6 hours)
+  else if (st.stage === 'done' && (rm || (sc.cov != null && sc.cov < 90)) && !(st.topup && !st.topup.done)) {
+    const R = (st.refills || []).filter((t) => Date.now() - t < 6 * 3600e3);
+    if (R.length < 2) { st.refills = [...R, Date.now()]; st.topup = { round: 0, t0: Date.now() }; st.log.push('Writing more where questions were removed'); await autoPut(st); await autoKick(st, { step: 'topup' }); } }
   await autoPut(st);
   return st.quality;
 }
