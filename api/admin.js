@@ -803,7 +803,7 @@ async function autoRestyle(book, st) {
   // 30 Dec 2026: no new rewrite after 3 minutes (picture rewrites are slow and the server stops at 5); the rest go back
   const out = []; let k = 0; const T0 = Date.now();
   await Promise.all([0, 1, 2, 3, 4, 5].map(async () => { while (k < take.length && Date.now() - T0 < 180e3) { const x = take[k++];
-    try { const r = await qRewrite({ id: book.id, u: x.u, qid: x.id, reasons: ['match the book\'s own exercise questions'], note: x.why, keepLive: true, noSave: true }); if (r && r.q && r.q.id) out.push({ x, q: r.q }); else R.failed = (R.failed || 0) + 1; }
+    try { const r = await qRewrite({ id: book.id, u: x.u, qid: x.id, reasons: ['match the book\'s own exercise questions', ...(/level 4/.test(x.why || '') ? ['too easy'] : [])], note: x.why, keepLive: true, noSave: true }); if (r && r.q && r.q.id) out.push({ x, q: r.q }); else R.failed = (R.failed || 0) + 1; }
     catch (e) { R.failed = (R.failed || 0) + 1; R.err = String(e.message || e).slice(0, 160); } } }));
   const ok = out; if (k < take.length) R.queue.unshift(...take.slice(k)); // not started in time: next call
   if (ok.length) { const now = await ghJson(`library/${book.id}/questions.json`, {});
@@ -844,7 +844,7 @@ async function qRewrite(body) {
       if (ignoresTable(nq, layouts)) { last = ['it listed the terms instead of using the book\'s table']; continue; }
       const v = (await require('./verify').run({ title: unit.title, text, questions: [nq], bookLevel: book.level || '', existing: list.filter((y) => y !== q).map(gist).slice(-200) }, u2)).results[0] || {};
       if (!v.passed) { last = (v.problems || ['the checker found a problem']).map(String).slice(0, 3); continue; }
-      const fresh = { ...nq, ...(v.level ? { level: v.level } : {}), id: q.id, ...(body.keepLive ? { restyled: true, ...(q.src ? { src: q.src } : {}) } : { pending: true }), ...(skill ? { skill: skill.id } : q.skill ? { skill: q.skill } : {}), rewritten: (q.rewritten || 0) + 1 };
+      const fresh = { ...nq, ...(v.level || reasons.some((x) => /easy/i.test(x)) ? { level: reasons.some((x) => /easy/i.test(x)) ? Math.max(level, Number(v.level) || 0) : v.level } : {}), id: q.id, ...(body.keepLive ? { restyled: true, ...(q.src ? { src: q.src } : {}) } : { pending: true }), ...(skill ? { skill: skill.id } : q.skill ? { skill: q.skill } : {}), rewritten: (q.rewritten || 0) + 1 };
       // the bank may have changed while Buddy worked: replace this one question in the latest copy
       const now = await ghJson(`library/${book.id}/questions.json`, {}), l2 = now[unit.id] || [], i = l2.findIndex((y) => String(y.id) === String(q.id));
       if (body.noSave) return { q: fresh, use };
