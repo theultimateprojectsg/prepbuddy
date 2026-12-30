@@ -190,7 +190,7 @@ function pickSkillItems(book, unit, have, rounds, mix, skills) {
     // 29 Dec 2026 (Philip: "what if we are not capturing all the necessary skills"): about 1 question in 5 is not tied
     // to a skill, so parts of the chapter the skills list misses still get questions
     if (k % 5 === 4) return { ...base, level: diffOf(base) === p.d ? base.level : DIFF_LV[p.d], skill: { free: true, names: skills.map((x) => x.name).slice(0, 12) } };
-    if (mine.length < 3 && k % 5 !== 4) return { type: base.type === 'structured' ? 'short' : base.type, level: 1, skill: { id: p.sk.id, name: p.sk.name, detail: p.sk.detail, n: mine.length, have: mine.slice(-3).map(gist) } }; // 30 Dec 2026: a thin key idea gets simple recall questions
+    if (p.sk.thin && mine.length < 3 && k % 5 !== 4) return { type: base.type === 'structured' ? 'short' : base.type, level: 1, skill: { id: p.sk.id, name: p.sk.name, detail: p.sk.detail, thin: true, n: mine.length, have: mine.slice(-3).map(gist) } }; // 30 Dec 2026 (Philip): only a key idea where Buddy already ran out of ideas below 3 gets simple recall questions
     return { ...base, level: diffOf(base) === p.d ? base.level : DIFF_LV[p.d], skill: { id: p.sk.id, name: p.sk.name, detail: p.sk.detail, ...(Array.isArray(p.sk.goal) && p.sk.goal.length ? { goal: p.sk.goal.slice(0, 3) } : {}), n: mine.length, have: mine.slice(-8).map(gist) } };
   });
   const f = {}; plan.forEach((p, k) => { const nm = k % 5 === 4 ? 'Anything the skills miss' : p.sk.name; f[nm] = (f[nm] || 0) + 1; });
@@ -997,7 +997,7 @@ async function jobStart(body) {
   const scf = await ghJson(SEC_FILE(book.id), {}).catch(() => ({})); // 29 Dec 2026: the chapters' sections
   const rfs = ((await ghJson(REFS_FILE(book.id), {}).catch(() => ({}))).items || []); // 29 Dec 2026: the book's own questions
   const cnt = (u) => (body.counts && Number(body.counts[u.id]) > 0 ? Math.min(48, Math.round(Number(body.counts[u.id]))) : 0); // 28 Dec 2026: questions wanted for this chapter
-  const work = Promise.all(units.map((u) => jobChapter(job, book, u, body.replace ? [] : (bank[u.id] || []), (cnt(u) ? Math.max(1, Math.min(6, Math.ceil(cnt(u) / roundSize(book, u)))) : Math.max(1, Math.min(4, Math.round((Number(body.per) || 0) / roundSize(book, u)) || 1))), mix, wSkills(approvedSkills(sk, u.id), scf[u.id]), style, layouts, body.replace ? null : fullSet(bank, u.id), (dr && dr[u.id]) || null, cnt(u), (fg && fg[u.id]) || [], (scf && scf[u.id] && scf[u.id].list) || null, rfs.filter((r) => r.u === u.id))))
+  const work = Promise.all(units.map((u) => jobChapter(job, book, u, body.replace ? [] : (bank[u.id] || []), (cnt(u) ? Math.max(1, Math.min(6, Math.ceil(cnt(u) / roundSize(book, u)))) : Math.max(1, Math.min(4, Math.round((Number(body.per) || 0) / roundSize(book, u)) || 1))), mix, thinSkills(wSkills(approvedSkills(sk, u.id), scf[u.id]), bank, u.id), style, layouts, body.replace ? null : fullSet(bank, u.id), (dr && dr[u.id]) || null, cnt(u), (fg && fg[u.id]) || [], (scf && scf[u.id] && scf[u.id].list) || null, rfs.filter((r) => r.u === u.id))))
     .then(() => jobStatus(job)).catch(() => {}); // merge as soon as everything is done
   if (!later(work)) await work; // without waitUntil (local), finish before replying
   return { job };
@@ -1083,6 +1083,8 @@ function skillWeights(ks, L) {
   for (const k of ks) w[k.id] = Math.max(0.3 / ks.length, w[k.id] / t);
   t = Object.values(w).reduce((a, b) => a + b, 0); for (const k of ks) w[k.id] /= t; return w;
 }
+// a key idea Buddy said it had no new questions for while it had under 3 (bank._full)
+function thinSkills(ks, bank, uid) { const F = ((bank && bank._full) || {})[uid] || {}; return (ks || []).map((k) => (F[k.id] != null && F[k.id] < 3 ? { ...k, thin: true } : k)); }
 function wSkills(ks, sec) { if (!ks || !sec || !Array.isArray(sec.list)) return ks; const w = skillWeights(ks, sec.list); return ks.map((k) => ({ ...k, w: w[k.id] })); }
 // 30 Dec 2026: the formats the book's own questions use (true/false, "(1) and (2) only", putting steps in order, labelling)
 function refFormats(refs, book) {
