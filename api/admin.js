@@ -1405,7 +1405,7 @@ const qLine = (q) => { const L = 'ABCD', c = typeof q.correct_option === 'string
   for (const p of q.parts || []) s += ` || (${p.label || ''}) ${String(p.prompt || '')} => ${(p.mark_scheme || [p.answer]).map(String).join('; ').slice(0, 800)}`;
   if (!(q.parts || []).length && q.type !== 'mcq') s += ` => ${(q.mark_scheme || [q.answer]).map(String).join('; ').slice(0, 800)}`;
   return s; };
-const QV = 8; // 30 Dec 2026: v2 = full question text and drawings shown to the checker; v3 = it also lists questions to restyle
+const QV = 9; // 30 Dec 2026: v2 = full question text and drawings shown to the checker; v3 = it also lists questions to restyle
 async function autoQuality(book, st) {
   st.qualityRun = Date.now(); st.log.push('Checking the questions against the book'); await autoPut(st);
   const C = require('../lib/claude'), bank0 = await ghJson(`library/${book.id}/questions.json`, {}), sk = await ghJson(SK_FILE(book.id), {}), sf = await ghJson(SEC_FILE(book.id), {}).catch(() => ({}));
@@ -1418,17 +1418,23 @@ async function autoQuality(book, st) {
   await Promise.all((book.units || []).slice(0, 12).map(async (u) => {
     const qs = (bank0[u.id] || []).filter((q) => !q.pending); if (qs.length < 5) return;
     const text = (await ghFile(`library/${book.id}/${u.id}.txt`).catch(() => '')).slice(0, 150000); if (text.length < 300) return;
-    const lines = []; let n = 0; for (let i = 0; i < qs.length; i++) { const l = `[${i + 1}] ${qLine(qs[i])}`; if (n + l.length > 170000) break; n += l.length; lines.push(l); }
+    // 30 Dec 2026: the check runs on 40 questions per call, 4 calls at once: one call for the whole chapter ran past the
+    // server's 5-minute limit once it had to list every question to restyle (the check kept failing)
+    const groups = []; let n = 0;
+    for (let i = 0; i < qs.length; i++) { const l = `[${(i % 40) + 1}] ${qLine(qs[i])}`; if (n + l.length > 170000) break; n += l.length;
+      if (i % 40 === 0) groups.push({ at: i, lines: [] }); groups[groups.length - 1].lines.push(l); }
+    let k = 0;
+    await Promise.all([0, 1, 2, 3].map(async () => { while (k < groups.length) { const G = groups[k++];
     try {
-      const ask = () => C.callTool({ system: C.VERIFY_SYSTEM, sectionBlock: C.sectionBlock(`${book.title} · ${u.title}`, text), toolName: 'save_quality', maxTokens: 16000, usage: newUse(), step: 'check', force: true,
-        instruction: `<questions>\n${lines.join('\n')}\n</questions>\n\nThese are the practice questions written for this chapter (${book.level || 'secondary'} students; * marks the right MCQ option). Check them against the chapter like an experienced teacher. problems: each question whose answer is wrong or relies on a fact, name, date or number the chapter does not state (kind "wrong"), that is only trivia such as arithmetic on years (kind "trivia"), or that is unclear or debatable (kind "doubtful"). Only real problems: do NOT list a question you find fine or acceptable, and never list one just because a drawing is mentioned (the student sees it). Give its number. Then score the style and, in restyle, list every question that keeps the style score down (each one that a teacher would rewrite to match the book's own exercises), say if the level suits ${book.level || 'these'} students, and list what the chapter teaches that the questions barely test.` });
-      // 30 Dec 2026: a long restyle list once cut the reply short and the check failed (scores showed –): more room, and one retry
+      const ask = () => C.callTool({ system: C.VERIFY_SYSTEM, sectionBlock: C.sectionBlock(`${book.title} · ${u.title}`, text), toolName: 'save_quality', maxTokens: 8000, usage: newUse(), step: 'check', force: true,
+        instruction: `<questions>\n${G.lines.join('\n')}\n</questions>\n\nThese are some of the practice questions written for this chapter (${book.level || 'secondary'} students; * marks the right MCQ option). Check them against the chapter like an experienced teacher. problems: each question whose answer is wrong or relies on a fact, name, date or number the chapter does not state (kind "wrong"), that is only trivia such as arithmetic on years (kind "trivia"), or that is unclear or debatable (kind "doubtful"). Only real problems: do NOT list a question you find fine or acceptable, and never list one just because a drawing is mentioned (the student sees it). Give its number. Then score the style and, in restyle, list every question that keeps the style score down (each one that a teacher would rewrite to match the book's own exercises), say if the level suits ${book.level || 'these'} students, and list what the chapter teaches that the questions barely test.` });
       let r = null; const t1 = Date.now(); try { r = await ask(); } catch (e) { if (Date.now() - t1 > 110e3) throw e; r = await ask(); } if (!r || !Array.isArray(r.problems)) throw new Error('the check came back incomplete');
-      checked += lines.length; qs.slice(0, lines.length).forEach((q) => seen.add(String(q.id)));
-      for (const p of ((r && r.restyle) || []).slice(0, 80)) { const q = qs[Number(p.n) - 1]; if (q && !q.restyled && q.src !== 'book') restyle.push({ u: u.id, id: String(q.id), why: String(p.why || '').slice(0, 160) }); }
-      for (const p of (r && r.problems) || []) { if (p.kind === 'doubtful' && /\b(fine|ok|acceptable)\b\.?\s*$/i.test(String(p.why || '').trim())) continue; const q = qs[Number(p.n) - 1]; if (q && !passed(q)) found.push({ u: u.id, id: String(q.id), kind: p.kind, why: String(p.why || '').slice(0, 160) }); }
-      meta.push({ u: u.id, advice: ((r && r.advice) || []).slice(0, 4).map((x) => String(x).slice(0, 200)), style: Number(r && r.style) > 0 ? Math.min(100, Number(r.style)) : null, level: ((w) => (w.length > 220 ? `${w.slice(0, 216).replace(/\s+\S*$/, '')}…` : w))(String((r && r.level) || '').replace(/\s*\((e\.g\.|eg)[^)]*\)/g, '')), missing: ((r && r.missing) || []).slice(0, 3).map((x) => String(x).slice(0, 80)) });
-    } catch (e) {}
+      const at = (x) => qs[G.at + Number(x) - 1];
+      checked += G.lines.length; qs.slice(G.at, G.at + G.lines.length).forEach((q) => seen.add(String(q.id)));
+      for (const p of ((r && r.restyle) || []).slice(0, 40)) { const q = at(p.n); if (q && !q.restyled && q.src !== 'book') restyle.push({ u: u.id, id: String(q.id), why: String(p.why || '').slice(0, 160) }); }
+      for (const p of (r && r.problems) || []) { if (p.kind === 'doubtful' && /\b(fine|ok|acceptable)\b\.?\s*$/i.test(String(p.why || '').trim())) continue; const q = at(p.n); if (q && !passed(q)) found.push({ u: u.id, id: String(q.id), kind: p.kind, why: String(p.why || '').slice(0, 160) }); }
+      meta.push({ u: u.id, n: G.lines.length, advice: ((r && r.advice) || []).slice(0, 4).map((x) => String(x).slice(0, 200)), style: Number(r && r.style) > 0 ? Math.min(100, Number(r.style)) : null, level: ((w) => (w.length > 220 ? `${w.slice(0, 216).replace(/\s+\S*$/, '')}…` : w))(String((r && r.level) || '').replace(/\s*\((e\.g\.|eg)[^)]*\)/g, '')), missing: ((r && r.missing) || []).slice(0, 3).map((x) => String(x).slice(0, 80)) });
+    } catch (e) {} } }));
   }));
   // apply to the bank as it is NOW (jobs may have merged meanwhile)
   const bank = await ghJson(`library/${book.id}/questions.json`, {}), removed = new Set(Array.isArray(bank._removed) ? bank._removed : []); let rm = 0, rv = 0;
@@ -1444,7 +1450,7 @@ async function autoQuality(book, st) {
     const W = skillWeights(ks, L, RFq.filter((r) => r.u === u.id)), c = (k) => qs.filter((q) => String(q.skill) === String(k.id)).length, tagged = ks.reduce((a, k) => a + c(k), 0) || 1;
     cov[0] += ks.filter((k) => c(k) >= 3).length; cov[1] += ks.length;
     bal.push(1 - 0.5 * ks.reduce((a, k) => a + Math.abs(c(k) / tagged - W[k.id]), 0)); }
-  const pct = (x) => Math.round(100 * x), sm = meta.filter((m) => m.style != null), sty = sm.length ? Math.round(sm.reduce((a, m) => a + m.style, 0) / sm.length) : null;
+  const pct = (x) => Math.round(100 * x), sm = meta.filter((m) => m.style != null), sw = sm.reduce((a, m) => a + (m.n || 1), 0), sty = sm.length ? Math.round(sm.reduce((a, m) => a + m.style * (m.n || 1), 0) / sw) : null;
   const sc = { acc: checked ? pct(1 - wrong / checked) : null, cov: cov[1] ? pct(cov[0] / cov[1]) : null, bal: bal.length ? pct(bal.reduce((a, b) => a + b, 0) / bal.length) : null, style: sty };
   if (checked === 0 && st.quality && st.quality.overall != null) { st.qualityRun = null; st.log.push('The check didn\'t come back: the last score is kept. Buddy tries again on the next visit'); st.quality.v = 0; await autoPut(st); return st.quality; }
   const vals = Object.values(sc).filter((v) => v != null);
