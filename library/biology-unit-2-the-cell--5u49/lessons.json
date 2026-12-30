@@ -1,0 +1,292 @@
+{
+ "u0": {
+  "intro": "Today you will learn what living things are made of, how microscopes helped us discover cells, and how to use a light microscope and work out how big things really are. These ideas are the foundation of all biology.",
+  "steps": [
+   {
+    "heading": "Inorganic constituents",
+    "examples": [
+     "water",
+     "nitrate",
+     "calcium"
+    ],
+    "explain": "Living things are made of **inorganic constituents** and **organic constituents**. The two main inorganic constituents are **water** and **inorganic ions** (also called minerals). Water makes up about 60% of the human body. Each ion has its own job: **nitrate** is a source of nitrogen for making proteins, **magnesium** is a component of chlorophyll, **iron** is a component of haemoglobin, **calcium** is a component of bones and teeth, and **phosphate** is a component of bones, teeth, phospholipids and nucleic acids.",
+    "example": "Calcium is needed for bones and teeth.\nIron is needed for haemoglobin in red blood cells.\nSo the mineral in haemoglobin is iron, not calcium.",
+    "check": {
+     "question": "Which inorganic ion is a component of haemoglobin, the oxygen-carrying molecule in red blood cells?",
+     "options": [
+      "Calcium",
+      "Iron",
+      "Nitrate",
+      "Phosphate"
+     ],
+     "answer": 1,
+     "why": "Iron is a component of haemoglobin; calcium is a component of bones and teeth."
+    },
+    "again": "Think of it like a shopping list for the body:\n- **Water** and **minerals** are the simple parts.\n- Each mineral has one **job**.\n- Ask: 'Which mineral is the red blood cell's oxygen helper?' — that is **iron**.",
+    "check2": {
+     "question": "Which inorganic ion is a component of chlorophyll in plants?",
+     "options": [
+      "Magnesium",
+      "Calcium",
+      "Iron",
+      "Nitrate"
+     ],
+     "answer": 0,
+     "why": "Magnesium is a component of chlorophyll, the green pigment that captures light energy."
+    },
+    "again2": "Remember the pairs with a trick:\n- **Iron** → **I**n red blood cells (haemoglobin).\n- **Calcium** → **C**lear bones and teeth.\n- **Magnesium** → **M**ust be in chlorophyll (the **M**ade-green pigment).\nWrite your own pair list and test yourself."
+   },
+   {
+    "heading": "Organic constituents",
+    "examples": [
+     "glucose",
+     "cellulose",
+     "DNA"
+    ],
+    "explain": "**Organic constituents** are complex molecules that all contain carbon. The four main ones are **carbohydrates**, **lipids**, **proteins** and **nucleic acids**. Each has a main job: carbohydrates such as **glucose** give energy, **cellulose** is a major part of plant cell walls, lipids such as **triglycerides** store energy, proteins make up tissues and carry out jobs like enzymes and haemoglobin, and nucleic acids such as **DNA** carry genetic information.",
+    "example": "Glucose is the main energy source for cells.\nCellulose makes up plant cell walls.\nDNA carries genetic information.",
+    "check": {
+     "question": "Which organic constituent carries genetic information?",
+     "options": [
+      "Carbohydrates",
+      "Lipids",
+      "Proteins",
+      "Nucleic acids"
+     ],
+     "answer": 3,
+     "why": "DNA, a nucleic acid, carries the genetic information that controls the cell."
+    },
+    "again": "Think of each group as a tool box:\n- **Carbohydrates** and **lipids** are the **fuel** (energy).\n- **Proteins** are the **building bricks and workers**.\n- **Nucleic acids** are the **instruction manual** (DNA).\nAsk: 'Which box holds the instructions?'",
+    "check2": {
+     "question": "Which organic constituent is a major component of cell membranes?",
+     "options": [
+      "Glucose",
+      "Cellulose",
+      "Phospholipids",
+      "Haemoglobin"
+     ],
+     "answer": 2,
+     "why": "Phospholipids are lipids that are a major component of cell membranes."
+    },
+    "again2": "Use the **fuel, building, instructions** idea:\n- Membranes are built from **phospholipids**, which are lipids.\n- Lipids = fats that store energy and build membranes.\n- Phospholipids are the **membrane builders**."
+   },
+   {
+    "heading": "Functions of water",
+    "examples": [
+     "reactant",
+     "lubricant",
+     "cooling"
+    ],
+    "explain": "Water has several functions in organisms. It is a **reactant** in some reactions, such as photosynthesis, and a **medium** that dissolves substances so reactions can take place. It is a **medium of transport**, carrying ions from the roots to other parts of a plant. Water also acts as a **cooling agent** when it evaporates from the body, as in sweating, and as a **lubricant** that reduces friction, such as pleural fluid around the lungs. Finally, water gives **support**: full, turgid cells press against each other and keep a seedling upright.",
+    "example": "In photosynthesis: carbon dioxide + water → food + oxygen.\nWater is used up here, so it is a reactant.",
+    "check": {
+     "question": "Sweat evaporating from your skin helps to cool your body. Which function of water does this show?",
+     "options": [
+      "Reactant",
+      "Cooling agent",
+      "Support",
+      "Medium of transport"
+     ],
+     "answer": 1,
+     "why": "Water removes heat when it evaporates, so it acts as a cooling agent."
+    },
+    "again": "Think of it like a fan on a hot day:\n- Sweat is **water**.\n- When sweat **evaporates** (turns into vapour), it takes **heat** away from your skin.\n- Taking heat away = **cooling agent**.",
+    "check2": {
+     "question": "Pleural fluid around the lungs is mainly water. Which function does this show?",
+     "options": [
+      "Lubricant",
+      "Reactant",
+      "Support",
+      "Medium of transport"
+     ],
+     "answer": 0,
+     "why": "Water is the major component of lubricating fluids that reduce friction during breathing."
+    },
+    "again2": "Think of a squeaky door hinge:\n- Oil on the hinge lets the door move **without friction**.\n- Pleural fluid is like that oil for the lungs.\n- Less **friction** = **lubricant**."
+   },
+   {
+    "heading": "Discovery of cells",
+    "examples": [
+     "cork",
+     "cell",
+     "microscope"
+    ],
+    "explain": "In 1665 **Robert Hooke** used a simple microscope to look at a thin slice of **cork**. He saw many small boxes and called them **cells**. The boxes were really the cell walls of dead cork cells. Later, as **microscopes were improved**, scientists could see more: **Antoni van Leeuwenhoek** saw living cells and microorganisms, and **Robert Brown** found the nucleus. Better tools led to more discoveries.",
+    "example": "Hooke looked at cork → saw boxes → called them 'cells'.\nBetter microscopes → more details seen → more discoveries.",
+    "check": {
+     "question": "What did Robert Hooke look at when he first named the 'cells'?",
+     "options": [
+      "Living pond water",
+      "A thin slice of cork",
+      "An orchid leaf",
+      "Human muscle cells"
+     ],
+     "answer": 1,
+     "why": "Hooke examined a thin slice of cork and saw small boxes, which he called cells."
+    },
+    "again": "Think of it like finding a honeycomb:\n- **Cork** is the sample.\n- Hooke's microscope showed **small empty boxes**.\n- He named each box a **cell**, like a cell in a honeycomb.",
+    "check2": {
+     "question": "Which scientist discovered the nucleus in cells of an orchid leaf?",
+     "options": [
+      "Robert Hooke",
+      "Antoni van Leeuwenhoek",
+      "Robert Brown",
+      "Theodor Schwann"
+     ],
+     "answer": 2,
+     "why": "Robert Brown discovered nuclei in cells of an orchid leaf."
+    },
+    "again2": "Use a timeline trick:\n- **Hooke** (cork, named cells) came first.\n- **Brown** found the **nucleus** in an orchid leaf.\n- Remember: Hooke = **H**ow cells got their name."
+   },
+   {
+    "heading": "Cell Theory",
+    "examples": [
+     "one or more cells",
+     "basic unit",
+     "pre-existing cells"
+    ],
+    "explain": "The **Cell Theory** is one of the foundations of biology. It has three points: all organisms are made up of **one or more cells**; the **cell** is the basic unit of life, the smallest unit that shows all the characteristics of life; and all cells come from **pre-existing cells**. **Matthias Schleiden** (plants) and **Theodor Schwann** (animals) found that plant and animal parts are made of cells, and Schwann proposed the Cell Theory in 1839.",
+    "example": "Amoeba = one cell → it is a living organism.\nHuman = many cells → it is a living organism.\nBoth fit the first point.",
+    "check": {
+     "question": "Which statement is part of the Cell Theory?",
+     "options": [
+      "All organisms have the same chemical constituents",
+      "All cells come from pre-existing cells",
+      "All cells contain chloroplasts",
+      "Cells can only be seen with a microscope"
+     ],
+     "answer": 1,
+     "why": "The Cell Theory states that all cells come from pre-existing cells."
+    },
+    "again": "Think of a family tree:\n- Every new cell has a **parent cell**.\n- So **cells come from cells**, never from nothing.\n- That is the third point of the Cell Theory.",
+    "check2": {
+     "question": "Which scientist proposed the Cell Theory in 1839 after studying plant and animal parts?",
+     "options": [
+      "Robert Hooke",
+      "Theodor Schwann",
+      "Antoni van Leeuwenhoek",
+      "Robert Brown"
+     ],
+     "answer": 1,
+     "why": "Theodor Schwann proposed the Cell Theory in 1839, based on the work of Schleiden and others."
+    },
+    "again2": "Remember the three points as a sentence:\n- **O**rganisms = **1+ cells**\n- **U**nit = **cell** is the basic unit\n- **C**omes from cells = **pre-existing cells**\nSay 'One, Unit, Comes' to recall the three points."
+   },
+   {
+    "heading": "Light microscope parts",
+    "examples": [
+     "eyepiece",
+     "nosepiece",
+     "condenser"
+    ],
+    "explain": "A **compound light microscope** has two sets of lenses. The **eyepiece** is the lens you look through, and the **objective** is the lens pointing at the specimen. The **nosepiece** holds the objectives and is rotated to choose one. The **condenser** focuses light onto the specimen, and the **diaphragm** controls how much light passes through. The **stage** holds the slide, the **arm** is held when carrying the microscope, and the **body tube** holds the eyepiece and objectives. The **coarse adjustment knob** gives a rough focus with a large movement, and the **fine adjustment knob** gives a sharp focus with a small movement.",
+    "example": "Eyepiece → the lens your eye looks through.\nObjective → the lens near the specimen.\nCoarse knob → rough focus; fine knob → sharp focus.",
+    "check": {
+     "question": "Which part is the lens your eye looks through?",
+     "options": [
+      "Objective",
+      "Eyepiece",
+      "Condenser",
+      "Stage"
+     ],
+     "answer": 1,
+     "why": "The eyepiece is the magnifying lens that our eyes look through."
+    },
+    "again": "Think of a telescope with two lenses:\n- The **eyepiece** is the one **next to your eye**.\n- The **objective** is the one **near the thing you look at**.\n- The **condenser** is below the stage, shining light up.",
+    "check2": {
+     "question": "Which part do you turn to get a sharp focus on the specimen?",
+     "options": [
+      "Coarse adjustment knob",
+      "Fine adjustment knob",
+      "Nosepiece",
+      "Diaphragm"
+     ],
+     "answer": 1,
+     "why": "The fine adjustment knob makes a small movement and gives a sharp focus."
+    },
+    "again2": "Use the knob sizes:\n- **Coarse** = **big** movement, rough focus first.\n- **Fine** = **small** movement, sharp focus last.\n- Think: coarse first, fine finish."
+   },
+   {
+    "heading": "Using the microscope",
+    "examples": [
+     "low power",
+     "high power",
+     "inverted"
+    ],
+    "explain": "Light passes through the specimen, enters the objective, then the eyepiece, and reaches your eye. The image you see is **inverted**: a letter 'p' looks like 'd'. Always start with **low-power** magnification to find and centre the specimen, because the wide field of view makes it easy. Focus with the **coarse adjustment knob** at low power only, and never use it at high power. At **high power**, use the **fine adjustment knob** to get a sharp focus. Watch the stage from the side when changing objectives so the objective does not touch the slide.",
+    "example": "Low power: find and centre the specimen, use the coarse knob, then the fine knob.\nHigh power: turn the nosepiece, use only the fine knob.",
+    "check": {
+     "question": "You are using high-power magnification. Which knob should you use to focus?",
+     "options": [
+      "Coarse adjustment knob only",
+      "Fine adjustment knob",
+      "The nosepiece only",
+      "Neither knob"
+     ],
+     "answer": 1,
+     "why": "At high power use only the fine adjustment knob, because the coarse knob could crash the objective into the slide."
+    },
+    "again": "Think of zooming in on a map:\n- Start **zoomed out** (low power) to find the place.\n- Then zoom in (high power) and make only **small** changes.\n- So at high power, use only the **fine** knob.",
+    "check2": {
+     "question": "Why should you always start with low-power magnification?",
+     "options": [
+      "Low power makes the image brighter",
+      "The wider field of view makes it easy to find and centre the specimen",
+      "Low power lets you use the coarse knob at high power",
+      "Low power shows more detail"
+     ],
+     "answer": 1,
+     "why": "The wide field of view lets you find the specimen before moving to high power."
+    },
+    "again2": "Remember the order: **find, centre, then zoom**.\n- Low power = wide view = **find** the part.\n- Move it to the **centre**.\n- High power = close view = **zoom** in and see detail."
+   },
+   {
+    "heading": "Total magnification",
+    "examples": [
+     "10X × 40X",
+     "15X × 4X",
+     "400X"
+    ],
+    "explain": "The **total magnification** of a compound light microscope is found by multiplying the magnification of the **eyepiece** by the magnification of the **objective**. Low power (e.g. 4X objective) gives a larger field of view, more cells seen, less detail and a brighter image. High power (e.g. 40X objective) gives a smaller field of view, more detail and a dimmer image.",
+    "example": "Eyepiece 10X, objective 40X:\n10 × 40 = 400 (multiply the two magnifications)\nTotal magnification = 400X",
+    "check": {
+     "question": "A microscope has a 10X eyepiece and a 4X objective. What is the total magnification?",
+     "options": [
+      "14X",
+      "40X",
+      "400X",
+      "4X"
+     ],
+     "answer": 1,
+     "why": "Total magnification = 10 × 4 = 40X, because you multiply the eyepiece and objective magnifications."
+    },
+    "again": "Think of it as a chain of lenses:\n- The image is magnified by the **eyepiece**, and that image is magnified again by the **objective**.\n- So you **multiply** them: eyepiece × objective.\n- Ask: 'How many times bigger?' — multiply.",
+    "check2": {
+     "question": "A student uses a 15X eyepiece and a 40X objective. Which choice is the total magnification?",
+     "options": [
+      "55X",
+      "600X",
+      "25X",
+      "150X"
+     ],
+     "answer": 1,
+     "why": "Total magnification = 15 × 40 = 600X."
+    },
+    "again2": "Use a quick two-step check:\n- Write the two numbers: 15 and 40.\n- Multiply them: 15 × 40 = 600.\n- Check: a bigger objective number makes the total bigger, so 600 must be bigger than both."
+   }
+  ],
+  "summary": [
+   "Water and inorganic ions such as nitrate, magnesium, iron, calcium and phosphate are the main inorganic constituents, and each has its own function.",
+   "The four organic constituents are carbohydrates, lipids, proteins and nucleic acids; glucose gives energy, cellulose builds plant cell walls and DNA carries genetic information.",
+   "The Cell Theory says all organisms are made of one or more cells, the cell is the basic unit of life, and all cells come from pre-existing cells.",
+   "Total magnification of a light microscope = eyepiece magnification × objective magnification, and low power shows more cells while high power shows more detail.",
+   "Actual size = size of image ÷ magnification; convert units (1 mm = 1000 µm) before you divide."
+  ],
+  "v": 6,
+  "lang": "en",
+  "at": 1798595705930,
+  "from": "library",
+  "checked": false,
+  "pending": false
+ }
+}
