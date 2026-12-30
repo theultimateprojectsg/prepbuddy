@@ -1,0 +1,40 @@
+{
+ "layouts": [
+  {
+   "name": "Term and meaning list",
+   "use": "For key terms and the Key learning summary boxes: each technical term paired with a short plain meaning, one pair per row.",
+   "example": "| Term | Meaning |\n|---|---|\n| Biomolecule | A complex molecule made by living things that contains carbon |\n| Enzyme | A protein that speeds up a chemical reaction in the body |"
+  },
+  {
+   "name": "Comparison table",
+   "use": "When the book contrasts two kinds of things (e.g. two types of cell or microscope) on the same features, with the same row labels for each.",
+   "example": "| Feature | Type A | Type B |\n|---|---|---|\n| Size | Usually larger | Usually smaller |\n| Genetic material | Enclosed in a nucleus | Lies free in the cytoplasm |"
+  },
+  {
+   "name": "Ticked presence table",
+   "use": "When the book shows which structures are found in which kinds of cell, using a tick or a cross.",
+   "example": "| Structure | Kind 1 | Kind 2 |\n|---|---|---|\n| Outer wall | ✓ | ✗ |\n| Storage sac | ✓ (often large) | ✓ |"
+  },
+  {
+   "name": "Worked calculation in fixed steps",
+   "use": "In the Skill builder boxes: a two-column layout with Steps on the left and Workings on the right, each step numbered, with the equation written first and the fi",
+   "example": "| Steps | Workings |\n|---|---|\n| 1 Measure the length on the photo with a ruler. | Length of image = 8 cm |\n| 2 Write the magnification equation. | Magnification = size of image ÷ size of object |\n| 3 Substitute and rearrange. | 200 = 8 ÷ size of object |\n| 4 Give the answer with a suitable unit. | size of object = 0.04 cm = 400 μm |"
+  },
+  {
+   "name": "Labelled comparison plus question pair",
+   "use": "Each Checkpoint and Think-about box: a short stem with the data, then numbered questions, each with options A-D, with the answer and page reference given after.",
+   "example": "Question 3: Which of the labelled structures below is found in both a leaf cell and a skin cell?\nA Cell wall\nB Chloroplast\nC Nucleus\nD Vacuole"
+  }
+ ],
+ "rules": [
+  "Open each question with a short stem that names the context (a cell, a microscope, a food label), then ask one clear question, and keep stems under about 40 words.",
+  "Write the options as four short phrases or single words in the same grammatical form, with exactly one clearly correct answer and distractors that are close but wrong (e.g. a true fact about a related structure).",
+  "Use true/false statement lists and sequence questions (put the steps in order) for procedures such as using a microscope or preparing a slide.",
+  "Work through calculations in numbered steps with the equation first, substitute values with units, and give the final answer with a suitable unit (cm, μm, nm); convert between units explicitly.",
+  "Use scientific units and notation consistently: magnification as a plain times value (e.g. ×400), sizes in cm, mm or μm, and use the standard symbols for the µm unit.",
+  "Set situations in real biology: human and plant tissues, a food label, a lab practical, or a scientist's historical discovery, and ask students to reason from the given figure or data.",
+  "Use a neutral, factual, textbook tone with no jokes; define each new term in plain words the first time it appears and use the same term throughout.",
+  "Tie each question to one named structure, function or step, and keep the same vocabulary as the glossary (e.g. nucleus, cytoplasm, organelle, mitochondrion)."
+ ],
+ "at": 1798595618074
+}
