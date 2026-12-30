@@ -1482,8 +1482,9 @@ async function autoQuality(book, st) {
   // the measured gaps decide what is rewritten (biggest gap first, each with what to change); the AI's list fills any room left
   const bad = new Set(found.map((f) => f.id)), rq = [];
   for (const u of book.units || []) for (const x of SF.fixes(bank[u.id] || [], PROF, 72).list) if (!bad.has(x.id)) rq.push({ u: u.id, id: x.id, why: x.why });
-  for (const x of restyle) if (rq.length < 96 && !bad.has(x.id) && !rq.some((y) => y.id === x.id)) rq.push(x);
-  if (st.quality.overall != null && st.quality.overall < 95 && (sc.style == null || sc.style < 90) && rq.length && (st.restyleRounds || 0) < 3 && !(st.restyle && st.restyle.queue && st.restyle.queue.length)) {
+  // 30 Dec 2026 (Philip: "why didn't we write them in the proper format in the first place"): the AI checker's own
+  // list of questions it would rewrite is no longer used; only measured gaps are rewritten
+  if (st.quality.overall != null && SM && SM.score < 90 && rq.length && (st.restyleRounds || 0) < 3 && !(st.restyle && st.restyle.queue && st.restyle.queue.length)) {
     st.restyleRounds = (st.restyleRounds || 0) + 1; st.restyle = { queue: rq, done: 0, total: rq.length, t0: Date.now() }; st.quality.restyling = rq.length; st.log.push(`Rewriting ${rq.length} questions to read like the book`); await autoPut(st); await autoKick(st, { step: 'restyle' }); }
   // removed questions or key ideas short of 3: Buddy writes more straight away (at most twice in 6 hours)
   else if (st.stage === 'done' && (rm || (sc.cov != null && sc.cov < 90)) && !(st.topup && !st.topup.done)) {
