@@ -279,7 +279,8 @@ async function jobChapter(job, book, unit, have, rounds = 1, mix = null, skills 
     if (FG.length) { const share = FG.some((f) => f.exercise) ? 0.45 : 0.34; let k = 0;
       sets = sets.map((its) => its.map((it) => (['graph', 'drawchoice', 'sketch'].includes(it.type) || it.diagram ? it : ((k++ % Math.round(1 / share)) === 0 ? { ...it, figure: true } : it)))); }
     const CC = require('../lib/copycheck'), own = CC.ownWords(book.id), bk = own ? CC.bookRuns(text) : null; // 18 Dec 2026: no copying from our own books
-    const base = { bookTables: TB.length ? TB.map((f) => ({ what: f.what, table: f.table })) : undefined, ownWords: own, style, layouts, drawings: drawings && Array.isArray(drawings.uses) && drawings.uses.length ? drawings.uses : undefined, title: unit.title, text, kind: book.kind, bookLevel: book.level || '', lang: book.lang || 'en', avoid: have.map(gist).slice(-200), taken };
+    const RF2 = (Array.isArray(figs) ? figs : []).filter((f) => f && f.redraw && !f.table).slice(0, 14); // 30 Dec 2026: the book's figures, described for redrawing
+    const base = { bookFigures: RF2.length ? RF2.map((f) => ({ number: f.number, what: f.what, kind: f.kind, redraw: f.redraw, labels: f.labels })) : undefined, bookTables: TB.length ? TB.map((f) => ({ what: f.what, table: f.table })) : undefined, ownWords: own, style, layouts, drawings: drawings && Array.isArray(drawings.uses) && drawings.uses.length ? drawings.uses : undefined, title: unit.title, text, kind: book.kind, bookLevel: book.level || '', lang: book.lang || 'en', avoid: have.map(gist).slice(-200), taken };
     // a reply with no usable questions counts as a failure (so it is retried), and says why
     const T = {}, tal = (k) => (T[k] || (T[k] = { asked: 0, kept: 0, rep: 0, skip: 0 })), skOf = (x) => (x && x.skill ? String(x.skill.id || x.skill) : '*');
     sets.forEach((its) => its.forEach((it) => tal(skOf(it)).asked++));
@@ -1237,6 +1238,21 @@ async function ingPdf() { // pdf.js in Node: two small stand-ins it needs at loa
 }
 const ingLang = (sample) => { const kana = (sample.match(/[\u3040-\u30ff]/g) || []).length, cjk = (sample.match(/[㐀-鿿]/g) || []).length, words = (sample.match(/[A-Za-z]{2,}/g) || []).length;
   return kana >= 2 && kana > (kana + cjk) * 0.1 ? 'ja' : cjk > words ? 'zh-HK' : (sample.match(/\b(le|la|les|des|est|une|dans|pour)\b/gi) || []).length > (sample.match(/\b(the|and|is|of|to|in)\b/gi) || []).length ? 'fr' : 'en'; };
+// 30 Dec 2026 (Philip: "if we're drawing pictures it needs to match the book's pictures"): Buddy describes every figure
+// of each chapter from the PDF (layout, parts, labels, magnification), so its own drawings follow the book's figures
+async function ingFigures(pdf, units, info, pics) {
+  const out = {}, C = require('../lib/claude');
+  await Promise.all(units.slice(0, 6).map(async (u, i) => { if (!u.startPage || !u.endPage) return;
+    // a book added from the phone has page pictures instead of its PDF: up to 30 of the chapter's pages are looked at
+    let images = []; if (pics) { for (let p = u.startPage; p <= u.endPage && images.length < 30; p++) { try { images.push({ data: await ghBin(`library/${pics}/pages/p${p}.jpg`), label: `PDF page ${p}:` }); } catch (e) {} } if (!images.length) return; }
+    try { const r = await C.callTool({ ...(pics ? { images } : {}), system: `You describe the figures of a ${info.level || ''} ${info.subject || ''} textbook so a drawing artist can redraw them faithfully (never copying the photo itself).`, sectionBlock: `Chapter "${u.title}", PDF pages ${u.startPage}-${u.endPage}.`,
+        toolName: 'save_book_figures', ...(pics ? {} : { documents: [pdf] }), maxTokens: 8000, usage: newUse(), step: 'write', force: true,
+        instruction: `Look only at PDF pages ${u.startPage} to ${u.endPage}. List every figure on them: photomicrographs, photos, diagrams, apparatus set-ups, graphs, tables. For each, give everything needed to redraw it faithfully as a clean line drawing, and its labels and what each points to. Skip logos, icons and decorations.` });
+      const L = ((r && r.figures) || []).filter((f) => f && f.what && Number(f.page) >= u.startPage && Number(f.page) <= u.endPage).slice(0, 40).map((f) => ({ page: Number(f.page), number: String(f.number || '').slice(0, 20), what: String(f.what).slice(0, 160), kind: String(f.kind || 'other').slice(0, 20),
+        redraw: String(f.redraw || '').slice(0, 800), labels: (f.labels || []).slice(0, 12).map((x) => String(x).slice(0, 120)), exercise: !!f.exercise, ...(/\|.*\|/.test(String(f.table || '')) ? { table: String(f.table).slice(0, 3000) } : {}) }));
+      if (L.length) out[`u${i}`] = L; } catch (e) {} }));
+  return out;
+}
 async function ingDrawings(st, units, d, info) {
   const out = {}; if (!st.shas || st.shas.length > 12 || (d.pageCount || 0) > 100) return out;
   let pdf = null; try { pdf = (await Promise.all(st.shas.map((s) => pilot.blobGet(s)))).join(''); } catch (e) { return out; } if (pdf.length > 30e6) return out;
@@ -1293,12 +1309,14 @@ async function ingStep(uid) {
       // 30 Dec 2026 (Philip: "why can't you just draw the pictures?"): which drawings the chapter's exercises use, read off the PDF,
       // so new questions use the app's own drawings (cells, microscope, organs…) in about the same share
       const drawings = await ingDrawings(st, units, d, info);
+      let figures = {}; if ((d.pageCount || 0) <= 100 && st.shas.length <= 12) { try { const pdf = (await Promise.all(st.shas.map((s) => pilot.blobGet(s)))).join(''); if (pdf.length < 30e6) figures = await ingFigures(pdf, units, info); } catch (e) {} }
       const files = [];
       const put = async (path, content) => files.push({ path, sha: (await gh('/git/blobs', { method: 'POST', body: { content: Buffer.from(content).toString('base64'), encoding: 'base64' } })).sha });
       for (let i = 0; i < units.length; i++) await put(`library/${id}/u${i}.txt`, units[i].text);
       for (let i = 0; i < practice.length; i++) await put(`library/${id}/p${i}.txt`, practice[i].text);
       await put(`library/${id}/questions.json`, '{}');
       if (Object.keys(drawings).length) await put(`library/${id}/drawings.json`, JSON.stringify(drawings));
+      if (Object.keys(figures).length) await put(`library/${id}/figures.json`, JSON.stringify(figures));
       const entry = { id, code, title, subject: info.subject || '', level: info.level || '', country: info.country || 'hk', kind: info.kind || 'science', publisher: info.publisher || '',
         licence: own ? 'My own material' : 'Licensed from the publisher', credit: own ? '' : info.credit || '', lang: ingLang(units.slice(0, 3).map((u) => u.text).join(' ').slice(0, 20000)),
         pageCount: d.pageCount, addedAt: new Date().toISOString().slice(0, 10), questionCount: 0, upload: st.uid,
@@ -1672,14 +1690,26 @@ module.exports = async (req, res) => {
     } else if (body.action === 'ingest_draw') { // a book uploaded before drawings were read from the PDF
       if (!safeId(body.id)) throw err(400, 'Bad book id.');
       const book = (await ghJson(CATALOG, [])).find((x) => x.id === body.id); if (!book || !ingOk(book.upload)) throw err(404, 'No upload for that book.');
-      const have = await ghJson(`library/${book.id}/drawings.json`, null).catch(() => null); if (have) { out = { ok: true, idle: true }; }
+      const have = (await ghJson(`library/${book.id}/drawings.json`, null).catch(() => null)) && (await ghJson(`library/${book.id}/figures.json`, null).catch(() => null)); if (have) { out = { ok: true, idle: true }; }
       else { const st = await ingGet(book.upload); if (!st || !st.data) throw err(404, 'The upload is gone.');
         const d = JSON.parse(Buffer.from(await pilot.blobGet(st.data), 'base64').toString('utf8'));
         const units = (book.units || []).map((u) => ({ title: u.title, startPage: u.startPage, endPage: u.endPage, text: d.pageTexts.slice((u.startPage || 1) - 1, u.endPage || 1).join('\n\n') }));
         const dr = await ingDrawings(st, units, d, book);
+        if (!(await ghJson(`library/${book.id}/figures.json`, null).catch(() => null)) && st.shas.length <= 12) { try { const pdf = (await Promise.all(st.shas.map((s) => pilot.blobGet(s)))).join('');
+          const fg = pdf.length < 30e6 ? await ingFigures(pdf, units, book) : {}; if (Object.keys(fg).length) { const b2 = await gh('/git/blobs', { method: 'POST', body: { content: Buffer.from(JSON.stringify(fg)).toString('base64'), encoding: 'base64' } });
+            await commitWith({ files: [{ path: `library/${book.id}/figures.json`, sha: b2.sha }], message: `Library: the figures of ${book.id} described for redrawing (read from the PDF)`, change: (c) => c }); } } catch (e) {} }
         if (Object.keys(dr).length) { const b = await gh('/git/blobs', { method: 'POST', body: { content: Buffer.from(JSON.stringify(dr)).toString('base64'), encoding: 'base64' } });
           await commitWith({ files: [{ path: `library/${book.id}/drawings.json`, sha: b.sha }], message: `Library: drawings the exercises of ${book.id} use (read from the PDF)`, change: (c) => c }); }
         out = { ok: true, found: Object.keys(dr).length }; }
+    } else if (body.action === 'figs_describe') { // 30 Dec 2026: a book added from the phone (it has page pictures): its figures described for redrawing
+      if (!safeId(body.id)) throw err(400, 'Bad book id.');
+      const book = (await ghJson(CATALOG, [])).find((x) => x.id === body.id); if (!book || !book.pagePics) throw err(404, 'No page pictures for that book.');
+      const cur = await ghJson(`library/${book.id}/figures.json`, {}).catch(() => ({}));
+      if (Object.values(cur).some((L) => Array.isArray(L) && L.some((f) => f && f.redraw))) out = { ok: true, idle: true };
+      else { const p = (async () => { const fg = await ingFigures(null, book.units || [], book, book.id);
+          if (Object.keys(fg).length) { const b = await gh('/git/blobs', { method: 'POST', body: { content: Buffer.from(JSON.stringify(fg)).toString('base64'), encoding: 'base64' } });
+            await commitWith({ files: [{ path: `library/${book.id}/figures.json`, sha: b.sha }], message: `Library: the figures of ${book.id} described for redrawing (from its page pictures)`, change: (c) => c }); } })().catch(() => {});
+        if (!later(p)) await p; out = { ok: true, started: true }; }
     } else if (body.action === 'ingest_hide') { if (!ingOk(body.uid)) throw err(400, 'Bad upload.'); const st = await ingGet(body.uid); if (st) { st.hidden = true; await ingPut(st); } out = { ok: true };
     } else if (body.action === 'auto_fix') { out = await autoFix(body);
     } else if (body.action === 'auto_quality') { // a book set up before the quality check: check it now, then rebalance
