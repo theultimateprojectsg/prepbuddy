@@ -1821,7 +1821,29 @@ async function renderSkills(book, note, openId) {
       ${L.map(part).join('')}
       ${loose.length ? `<div class="pl-sec"><div class="pl-h"><b>Not placed in a part yet</b></div>${loose.map((k) => skillCard(u, k)).join('')}<button class="btn small" data-plan="${esc(u.id)}">Place them</button></div>` : ''}`;
   };
+  // 30 Dec 2026 (Philip: "all I'm doing is going up and down, there's no summary"): the plan opens as a summary, one line per
+  // key idea; the book's parts and every tool are one tap away ("Show the book's pages and parts")
+  let simple = !openId;
+  const drawSimple = () => {
+    const rows = units.map((u, i) => { const ks = (all[u.id] || {}).skills || [];
+      return `${units.length > 1 ? `<h3 style="font-size:16px;margin:16px 0 4px">${i + 1}. ${esc(u.title)}</h3>` : ''}${ks.length ? ks.map((k) => { const t = tally(u.id, k.id), ok = t.n >= 3;
+        return `<button class="pl-k" data-kopen="${esc(u.id)}|${esc(k.id)}"><span class="pl-i ${ok ? 'ok' : 'sh'}">${ok ? '✓' : '…'}</span><span class="pl-t">${esc(k.name)}${t.wait ? `<small>${t.wait} waiting in Review</small>` : ''}</span><span class="pl-n">${t.n}</span><span class="chev">›</span></button>`; }).join('') : '<p class="hint">No key ideas yet: Buddy is planning this chapter.</p>'}`; }).join('');
+    const K = units.flatMap((u) => ((all[u.id] || {}).skills || []).map((k) => tally(u.id, k.id))), ready = K.filter((t) => t.n >= 3).length, nq = K.reduce((a, t) => a + t.n, 0);
+    app.innerHTML = `<header class="adm-hd"><button class="adm-back" id="back" aria-label="Back">‹</button><h1>Chapter plan</h1></header>
+    ${note ? `<div class="ok">${esc(note)}</div>` : ''}
+    <div class="card"><h2 style="font-size:19px;margin:0">${esc(units.length === 1 ? units[0].title : book.title)}</h2>
+      <p class="hint" style="margin:6px 0 0">Buddy tests <b>${K.length} key idea${K.length === 1 ? '' : 's'}</b> from ${units.length === 1 ? 'this chapter' : `these ${units.length} chapters`}. ${!K.length ? 'It is still planning.' : ready === K.length ? 'All of them have enough practice. Nothing for you to do.' : `${ready} have enough practice; Buddy is filling the other ${K.length - ready}.`}</p>
+      <div class="pl-sum"><div><small>Questions</small><b>${nq}</b></div><div><small>Key ideas ready</small><b>${ready} / ${K.length}</b></div></div>
+      <p class="hint" style="margin:14px 0 4px"><b>Key ideas</b> · number of questions</p>${rows}
+      <p class="hint" style="margin:10px 0 0">Tap a key idea to see its questions, change it or remove it.</p></div>
+    <div class="adm-list"><button class="adm-srow" id="plfull"><span aria-hidden="true">📖</span>Show the book’s pages and parts<b>›</b></button></div>`;
+    $('back').onclick = () => renderBook(book);
+    $('plfull').onclick = () => { simple = false; draw(); };
+    app.querySelectorAll('[data-kopen]').forEach((b) => (b.onclick = () => { const [uid] = b.dataset.kopen.split('|'); simple = false; openId = uid; draw();
+      setTimeout(() => { const el = [...app.querySelectorAll('b')].find((x) => x.textContent === (((all[uid] || {}).skills || []).find((k) => k.id === b.dataset.kopen.split('|')[1]) || {}).name); if (el) el.scrollIntoView({ block: 'center' }); }, 50); }));
+  };
   const draw = (msg) => {
+    if (simple && !msg) return drawSimple();
     const first = openId || (units.find((u) => st(u) === 'review') || units.find((u) => gOpen(u) || ((all[u.id] || {}).secSuggest || []).length || ((all[u.id] || {}).suggest || []).length) || {}).id;
     const bad = sorting ? 0 : units.filter((u) => st(u) === 'ok' && unsorted(u)).reduce((a, u) => a + unsorted(u), 0);
     app.innerHTML = `<header class="adm-hd"><button class="adm-back" id="back" aria-label="Back">‹</button><h1>Chapter plan</h1></header>
@@ -1850,7 +1872,7 @@ async function renderSkills(book, note, openId) {
           <button class="btn ghost" data-skre="${esc(u.id)}">${s2 === 'none' ? 'Write skills' : 'Write again'}</button>
         </div></details></div>`; }).join('')}
     <div id="msg"></div>`;
-    $('back').onclick = () => renderBook(book);
+    $('back').onclick = () => { if (!simple) { simple = true; openId = null; drawSimple(); window.scrollTo(0, 0); } else renderBook(book); };
     const find = (key) => { const [uid, id] = key.split('|'); return { uid, k: ((all[uid] || {}).skills || []).find((x) => x.id === id) }; };
     const touch = (uid) => { if (!(all[uid] || {}).pending) dirty.add(uid); openId = uid; };
     const ui = (key) => { const [uid, i] = key.split('|'); return { uid, i: Number(i), L: SL(uid) }; };
