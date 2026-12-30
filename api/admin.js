@@ -227,7 +227,12 @@ async function ghBin(path) { // 28 Dec 2026: a binary file (a figure picture) as
 async function ghJson(path, dflt) { try { return JSON.parse(await ghFile(path)); } catch (e) { if (/GitHub 404/.test(e.message)) return dflt; throw e; } }
 const jobPath = (job, f) => `jobs/${pilot.safe(job)}/${f}.json`;
 
+// 30 Dec 2026: the book's style profile, measured from all of its own exercise questions (lib/stylefit.js)
+async function bookProfile(id) { const R = (await ghJson(REFS_FILE(id), {}).catch(() => ({}))).items || []; return require('../lib/stylefit').profileFrom(R); }
+// the book's table layouts come from its notes; they only steer questions when its exercises use tables too
+const layoutsFor = (layouts, P) => (P && P.table < 10 ? null : layouts);
 async function jobChapter(job, book, unit, have, rounds = 1, mix = null, skills = null, style = null, layouts = null, full = null, drawings = null, want = 0, figs = [], secs = null, refs = []) {
+  const PROF = await bookProfile(book.id).catch(() => null); layouts = layoutsFor(layouts, PROF);
   const save = (st) => pilot.writeFile(jobPath(job, unit.id), { id: unit.id, title: unit.title, t: Date.now(), ...st }, `Job ${job}: ${unit.id} ${st.state}`).catch(() => {});
   const use = newUse(), why = {}, errs = [];
   const W = (p) => { const k = String((p || [])[0] || 'other').replace(/^checker chose.*/, 'checker got a different answer').replace(/^checker notes:.*/, 'other'); why[k] = (why[k] || 0) + 1; };
@@ -280,7 +285,7 @@ async function jobChapter(job, book, unit, have, rounds = 1, mix = null, skills 
       sets = sets.map((its) => its.map((it) => (['graph', 'drawchoice', 'sketch'].includes(it.type) || it.diagram ? it : ((k++ % Math.round(1 / share)) === 0 ? { ...it, figure: true } : it)))); }
     const CC = require('../lib/copycheck'), own = CC.ownWords(book.id), bk = own ? CC.bookRuns(text) : null; // 18 Dec 2026: no copying from our own books
     const RF2 = (Array.isArray(figs) ? figs : []).filter((f) => f && f.redraw && !f.table).slice(0, 14); // 30 Dec 2026: the book's figures, described for redrawing
-    const base = { bookFigures: RF2.length ? RF2.map((f) => ({ number: f.number, what: f.what, kind: f.kind, redraw: f.redraw, labels: f.labels })) : undefined, bookTables: TB.length ? TB.map((f) => ({ what: f.what, table: f.table })) : undefined, ownWords: own, style, layouts, drawings: drawings && Array.isArray(drawings.uses) && drawings.uses.length ? drawings.uses : undefined, title: unit.title, text, kind: book.kind, bookLevel: book.level || '', lang: book.lang || 'en', avoid: have.map(gist).slice(-200), taken };
+    const base = { profile: PROF || undefined, bookFigures: RF2.length ? RF2.map((f) => ({ number: f.number, what: f.what, kind: f.kind, redraw: f.redraw, labels: f.labels })) : undefined, bookTables: TB.length ? TB.map((f) => ({ what: f.what, table: f.table })) : undefined, ownWords: own, style, layouts, drawings: drawings && Array.isArray(drawings.uses) && drawings.uses.length ? drawings.uses : undefined, title: unit.title, text, kind: book.kind, bookLevel: book.level || '', lang: book.lang || 'en', avoid: have.map(gist).slice(-200), taken };
     // a reply with no usable questions counts as a failure (so it is retried), and says why
     const T = {}, tal = (k) => (T[k] || (T[k] = { asked: 0, kept: 0, rep: 0, skip: 0 })), skOf = (x) => (x && x.skill ? String(x.skill.id || x.skill) : '*');
     sets.forEach((its) => its.forEach((it) => tal(skOf(it)).asked++));
@@ -791,14 +796,14 @@ async function autoTrialGo(book, st) {
 async function autoRestyle(book, st) {
   const R = st.restyle; if (!R || !R.queue || !R.queue.length) return;
   // 24 per call, 6 at once: 48 at once ran into the AI's rate limit and every rewrite failed (30 Dec 2026)
-  const take = R.queue.splice(0, 24); await autoPut(st);
+  const take = R.queue.splice(0, 18); await autoPut(st); // 18: picture rewrites take longer (5-minute limit)
   const out = []; let k = 0;
   await Promise.all([0, 1, 2, 3, 4, 5].map(async () => { while (k < take.length) { const x = take[k++];
-    try { const r = await qRewrite({ id: book.id, u: x.u, qid: x.id, reasons: ['read like the book\'s own questions'], note: x.why, keepLive: true, noSave: true }); if (r && r.q && r.q.id) out.push({ x, q: r.q }); else R.failed = (R.failed || 0) + 1; }
+    try { const r = await qRewrite({ id: book.id, u: x.u, qid: x.id, reasons: ['match the book\'s own exercise questions'], note: x.why, keepLive: true, noSave: true }); if (r && r.q && r.q.id) out.push({ x, q: r.q }); else R.failed = (R.failed || 0) + 1; }
     catch (e) { R.failed = (R.failed || 0) + 1; R.err = String(e.message || e).slice(0, 160); } } }));
   const ok = out;
   if (ok.length) { const now = await ghJson(`library/${book.id}/questions.json`, {});
-    for (const { x, q } of ok) { const l = now[x.u] || [], i = l.findIndex((y) => String(y.id) === x.id); if (i >= 0) l[i] = { ...q, qc: 1 }; }
+    for (const { x, q } of ok) { const l = now[x.u] || [], i = l.findIndex((y) => String(y.id) === x.id); if (i >= 0) l[i] = { ...q, qc: 1, restyled: (Number(l[i].restyled) || (l[i].restyled ? 1 : 0)) + 1 }; }
     await saveBank(book.id, now, `Library: restyled ${ok.length} questions in ${book.id} to read like the book`); }
   R.done += take.length; R.kept = (R.kept || 0) + ok.length; st.log.push(`Restyled ${ok.length} of ${take.length}${R.failed ? ` (${R.failed} kept as they were${R.err ? `: ${R.err}` : ''})` : ''}`);
   if (R.queue.length) { await autoPut(st); await autoKick(st, { step: 'restyle' }); return; }
@@ -814,7 +819,9 @@ async function qRewrite(body) {
   if (!q) throw err(404, 'That question is not in the book any more.');
   const text = (await ghFile(`library/${book.id}/${unit.id}.txt`).catch(() => '')).slice(0, 160000);
   const sk = approvedSkills(await ghJson(SK_FILE(book.id), {}), unit.id), skill = sk && sk.find((k) => k.id === q.skill);
-  const sy = await ghJson(STYLE_FILE(book.id), {}).catch(() => ({})), style = approvedStyle(sy), layouts = approvedLayouts(sy);
+  const sy = await ghJson(STYLE_FILE(book.id), {}).catch(() => ({})), style = approvedStyle(sy), PROF = await bookProfile(book.id).catch(() => null), layouts = layoutsFor(approvedLayouts(sy), PROF);
+  // 30 Dec 2026: a rewrite can rebuild a question around one of the book's figures, so it gets them (described for redrawing)
+  const FGS = (((await ghJson(`library/${book.id}/figures.json`, {}).catch(() => ({})))[unit.id]) || []).filter((f) => f && f.redraw && !f.table).slice(0, 14);
   const reasons = (Array.isArray(body.reasons) ? body.reasons : []).map(String).slice(0, 8), note = String(body.note || '').slice(0, 500);
   let level = Number(q.level) || 2; if (reasons.some((x) => /easy/i.test(x))) level = Math.min(4, level + 1); if (reasons.some((x) => /hard/i.test(x))) level = Math.max(1, level - 1);
   const T = require('./generate'), type = (q.layout && q.layout !== 'order' ? q.layout : '') || (q.rubric ? 'essay' : ['mcq', 'short', 'structured', 'graph'].includes(q.type) ? q.type : 'mcq');
@@ -823,7 +830,8 @@ async function qRewrite(body) {
   for (let t = 0; t < 2; t++) {
     const u = newUse(), u2 = newUse();
     try {
-      const r = await T.run({ title: unit.title, text, kind: book.kind, bookLevel: book.level || '', lang: book.lang || 'en', ownWords: own, style, layouts,
+      const r = await T.run({ title: unit.title, text, kind: book.kind, bookLevel: book.level || '', lang: book.lang || 'en', ownWords: own, style, layouts, profile: PROF || undefined,
+        bookFigures: FGS.length ? FGS.map((f) => ({ number: f.number, what: f.what, kind: f.kind, redraw: f.redraw, labels: f.labels })) : undefined,
         items: [{ type, level, ...(q.format ? { format: q.format } : {}), ...(skill ? { skill: { id: skill.id, name: skill.name, detail: skill.detail } } : {}) }],
         avoid: list.filter((y) => y !== q).map(gist).slice(-200), rewrite: { old: qFull(q), reasons, note: [note, ...last].filter(Boolean).join(' Also fix: ') } }, u);
       const nq0 = (r.questions || [])[0], nq = nq0 ? toTable(nq0, layouts) : nq0;
@@ -1405,11 +1413,12 @@ const qLine = (q) => { const L = 'ABCD', c = typeof q.correct_option === 'string
   for (const p of q.parts || []) s += ` || (${p.label || ''}) ${String(p.prompt || '')} => ${(p.mark_scheme || [p.answer]).map(String).join('; ').slice(0, 800)}`;
   if (!(q.parts || []).length && q.type !== 'mcq') s += ` => ${(q.mark_scheme || [q.answer]).map(String).join('; ').slice(0, 800)}`;
   return s; };
-const QV = 10; // 30 Dec 2026: v2 = full question text and drawings shown to the checker; v3 = it also lists questions to restyle
+const QV = 11; // 30 Dec 2026: v2 = full question text and drawings shown to the checker; v3 = it also lists questions to restyle
 async function autoQuality(book, st) {
   st.qualityRun = Date.now(); st.log.push('Checking the questions against the book'); await autoPut(st);
   const C = require('../lib/claude'), bank0 = await ghJson(`library/${book.id}/questions.json`, {}), sk = await ghJson(SK_FILE(book.id), {}), sf = await ghJson(SEC_FILE(book.id), {}).catch(() => ({}));
   const found = [], meta = [], restyle = [], errs = [], T0 = Date.now(); let checked = 0;
+  const SF = require('../lib/stylefit'), PROF = await bookProfile(book.id).catch(() => null);
   // 30 Dec 2026 (Philip's Biology dropped 88% → 83%): a question that passed a check, or that the admin approved, stays
   // passed; only new or changed questions can be removed or sent to review. A book checked before this rule has
   // all its current questions counted as passed.
@@ -1432,7 +1441,7 @@ async function autoQuality(book, st) {
       let r = null; const t1 = Date.now(); try { r = await ask(); } catch (e) { if (Date.now() - t1 > 110e3) throw e; r = await ask(); } if (!r || !Array.isArray(r.problems)) throw new Error('the check came back incomplete');
       const at = (x) => qs[G.at + Number(x) - 1];
       checked += G.lines.length; qs.slice(G.at, G.at + G.lines.length).forEach((q) => seen.add(String(q.id)));
-      for (const p of ((r && r.restyle) || []).slice(0, 40)) { const q = at(p.n); if (q && !q.restyled && q.src !== 'book') restyle.push({ u: u.id, id: String(q.id), why: String(p.why || '').slice(0, 160) }); }
+      for (const p of ((r && r.restyle) || []).slice(0, 40)) { const q = at(p.n); if (q && (Number(q.restyled) || (q.restyled ? 1 : 0)) < 2 && q.src !== 'book') restyle.push({ u: u.id, id: String(q.id), why: String(p.why || '').slice(0, 160) }); }
       for (const p of (r && r.problems) || []) { if (p.kind === 'doubtful' && /\b(fine|ok|acceptable)\b\.?\s*$/i.test(String(p.why || '').trim())) continue; const q = at(p.n); if (q && !passed(q)) found.push({ u: u.id, id: String(q.id), kind: p.kind, why: String(p.why || '').slice(0, 160) }); }
       meta.push({ u: u.id, n: G.lines.length, advice: ((r && r.advice) || []).slice(0, 4).map((x) => String(x).slice(0, 200)), style: Number(r && r.style) > 0 ? Math.min(100, Number(r.style)) : null, level: ((w) => (w.length > 220 ? `${w.slice(0, 216).replace(/\s+\S*$/, '')}…` : w))(String((r && r.level) || '').replace(/\s*\((e\.g\.|eg)[^)]*\)/g, '')), missing: ((r && r.missing) || []).slice(0, 3).map((x) => String(x).slice(0, 80)) });
     } catch (e) { errs.push(String(e.message || e).replace(/\s+/g, ' ').slice(0, 140)); } } }));
@@ -1452,15 +1461,22 @@ async function autoQuality(book, st) {
     cov[0] += ks.filter((k) => c(k) >= 3).length; cov[1] += ks.length;
     bal.push(1 - 0.5 * ks.reduce((a, k) => a + Math.abs(c(k) / tagged - W[k.id]), 0)); }
   const pct = (x) => Math.round(100 * x), sm = meta.filter((m) => m.style != null), sw = sm.reduce((a, m) => a + (m.n || 1), 0), sty = sm.length ? Math.round(sm.reduce((a, m) => a + m.style * (m.n || 1), 0) / sw) : null;
-  const sc = { acc: checked ? pct(1 - wrong / checked) : null, cov: cov[1] ? pct(cov[0] / cov[1]) : null, bal: bal.length ? pct(bal.reduce((a, b) => a + b, 0) / bal.length) : null, style: sty };
+  // 30 Dec 2026 (Philip: "it seems like you're just doing patchwork"): style is MEASURED against the book's own exercises
+  // (pictures, people, the (1)(2)(3) format, tables, length, command words, giveaway options); the AI's opinion is a fifth
+  const allQ = (book.units || []).flatMap((u) => bank[u.id] || []), SM = SF.measure(allQ, PROF);
+  const styleAll = SM ? (sty != null ? Math.round(0.8 * SM.score + 0.2 * sty) : SM.score) : sty;
+  const sc = { acc: checked ? pct(1 - wrong / checked) : null, cov: cov[1] ? pct(cov[0] / cov[1]) : null, bal: bal.length ? pct(bal.reduce((a, b) => a + b, 0) / bal.length) : null, style: styleAll };
   if (checked === 0 && st.quality && st.quality.overall != null) { st.qualityRun = null; st.log.push(`The check didn't come back${errs.length ? ` (${errs[0]})` : ''}: the last score is kept. Buddy tries again on the next visit`); st.quality.v = 0; await autoPut(st); return st.quality; }
   const vals = Object.values(sc).filter((v) => v != null);
   st.quality = { v: QV, at: Date.now(), overall: vals.length ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length) : null, ...sc, checked, removed: rm, review: rv,
-    level: (meta[0] || {}).level || '', missing: meta.flatMap((m) => m.missing).slice(0, 4), advice: meta.flatMap((m) => m.advice || []).slice(0, 4), notes: found.filter((f) => f.kind !== 'doubtful').slice(0, 6).map((f) => f.why) };
+    level: (meta[0] || {}).level || '', missing: meta.flatMap((m) => m.missing).slice(0, 4), advice: meta.flatMap((m) => m.advice || []).slice(0, 4), notes: found.filter((f) => f.kind !== 'doubtful').slice(0, 6).map((f) => f.why), gaps: SM ? SM.gaps.slice(0, 4).map((g) => g.text) : [], styleFrom: PROF ? (PROF.source === 'book' ? `${PROF.n} of the book's own questions` : 'usual exam style') : '' };
   if (errs.length) st.log.push(`${errs.length} part(s) of the check failed (${errs[0]}); the rest counted`); st.qualityRun = null; st.log.push(`Check done: ${st.quality.overall}% (${rm} removed, ${rv} to review, ${marked} passed)`);
   // 30 Dec 2026 (Philip: "ideally 95%"): below 95%, the questions that don't read like the book are rewritten (twice at most)
-  const bad = new Set(found.map((f) => f.id)), rq = restyle.filter((x) => !bad.has(x.id));
-  if (st.quality.overall != null && st.quality.overall < 95 && rq.length && (st.restyleRounds || 0) < 2 && !(st.restyle && st.restyle.queue && st.restyle.queue.length)) {
+  // the measured gaps decide what is rewritten (biggest gap first, each with what to change); the AI's list fills any room left
+  const bad = new Set(found.map((f) => f.id)), rq = [];
+  for (const u of book.units || []) for (const x of SF.fixes(bank[u.id] || [], PROF, 72).list) if (!bad.has(x.id)) rq.push({ u: u.id, id: x.id, why: x.why });
+  for (const x of restyle) if (rq.length < 96 && !bad.has(x.id) && !rq.some((y) => y.id === x.id)) rq.push(x);
+  if (st.quality.overall != null && st.quality.overall < 95 && (sc.style == null || sc.style < 90) && rq.length && (st.restyleRounds || 0) < 3 && !(st.restyle && st.restyle.queue && st.restyle.queue.length)) {
     st.restyleRounds = (st.restyleRounds || 0) + 1; st.restyle = { queue: rq, done: 0, total: rq.length, t0: Date.now() }; st.quality.restyling = rq.length; st.log.push(`Rewriting ${rq.length} questions to read like the book`); await autoPut(st); await autoKick(st, { step: 'restyle' }); }
   // removed questions or key ideas short of 3: Buddy writes more straight away (at most twice in 6 hours)
   else if (st.stage === 'done' && (rm || (sc.cov != null && sc.cov < 90)) && !(st.topup && !st.topup.done)) {
