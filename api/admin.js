@@ -1426,7 +1426,33 @@ const qLine = (q) => { const L = 'ABCD', c = typeof q.correct_option === 'string
   for (const p of q.parts || []) s += ` || (${p.label || ''}) ${String(p.prompt || '')} => ${(p.mark_scheme || [p.answer]).map(String).join('; ').slice(0, 800)}`;
   if (!(q.parts || []).length && q.type !== 'mcq') s += ` => ${(q.mark_scheme || [q.answer]).map(String).join('; ').slice(0, 800)}`;
   return s; };
-const QV = 11; // 30 Dec 2026: v2 = full question text and drawings shown to the checker; v3 = it also lists questions to restyle
+// 30 Dec 2026 (Philip: "get it close to 100%, stop asking me"): questions Buddy itself sent to Review under the old,
+// stricter rules are checked once more with the current rules: the ones that pass go live, wrong ones are removed, the
+// rest stay in Review for the admin. Each question is re-checked once (rc).
+async function reviewRecheck(book, st) {
+  const C = require('../lib/claude'), bank0 = await ghJson(`library/${book.id}/questions.json`, {}), T0 = Date.now(), verdict = new Map(); let n = 0;
+  st.log.push('Checking the questions waiting in Review again'); await autoPut(st);
+  await Promise.all((book.units || []).slice(0, 12).map(async (u) => {
+    const qs = (bank0[u.id] || []).filter((q) => q && q.pending && !q.rc && !q.byAdmin).slice(0, 80); if (!qs.length) return;
+    const text = (await ghFile(`library/${book.id}/${u.id}.txt`).catch(() => '')).slice(0, 150000); if (text.length < 300) return;
+    for (let at = 0; at < qs.length && Date.now() - T0 < 200e3; at += 40) { const G = qs.slice(at, at + 40);
+      try { const r = await C.callTool({ system: C.VERIFY_SYSTEM, sectionBlock: C.sectionBlock(`${book.title} · ${u.title}`, text), toolName: 'save_quality', maxTokens: 8000, usage: newUse(), step: 'check', force: true,
+          instruction: `<questions>\n${G.map((q, i) => `[${i + 1}] ${qLine(q)}`).join('\n')}\n</questions>\n\nThese practice questions (${book.level || 'secondary'} students; * marks the right MCQ option) were held back as doubtful. Check each against the chapter like an experienced exam setter. problems: each question whose answer is wrong or relies on a subject fact the chapter does not state (kind "wrong"), that is only trivia (kind "trivia"), or that a student could not answer because it is unclear or has two right answers (kind "doubtful"). New experiments, data, tables and graphs given IN the question are allowed, as in the real exam; what a drawing shows is given in square brackets. Only real problems: do NOT list a question that is fine or acceptable. Leave restyle empty; still give the other fields briefly.` });
+        if (!r || !Array.isArray(r.problems)) continue;
+        const bad = new Map(); for (const p of r.problems) { if (p.kind === 'doubtful' && /\b(fine|ok|acceptable|reasonable|plausible|arguably correct|key is correct|answer is correct)\b/i.test(String(p.why || ''))) continue; const q = G[Number(p.n) - 1]; if (q) bad.set(String(q.id), p); }
+        for (const q of G) { verdict.set(String(q.id), bad.get(String(q.id)) || 'ok'); n++; }
+      } catch (e) {} } }));
+  const bank = await ghJson(`library/${book.id}/questions.json`, {}), removed = new Set(Array.isArray(bank._removed) ? bank._removed : []); let up = 0, rm = 0, kept = 0;
+  for (const u of book.units || []) { const l = bank[u.id] || [];
+    for (let i = l.length - 1; i >= 0; i--) { const q = l[i], v = verdict.get(String(q.id)); if (!v || !q.pending) continue;
+      if (v === 'ok') { delete q.pending; delete q.qnote; q.qc = 1; q.rc = 1; up++; }
+      else if (v.kind === 'doubtful') { q.rc = 1; q.qnote = `Checked again: ${String(v.why || '').slice(0, 160)}`; kept++; }
+      else { l.splice(i, 1); removed.add(String(q.id)); rm++; } } }
+  if (up || rm || kept) { bank._removed = [...removed].slice(-2000); await saveBank(book.id, bank, `Library: Review checked again in ${book.id}: ${up} went live, ${rm} removed, ${kept} still for the admin`); }
+  st.log.push(`Review checked again: ${up} went live, ${rm} removed, ${kept} still need you`); await autoPut(st);
+  return up + rm;
+}
+const QV = 12; // 30 Dec 2026: v2 = full question text and drawings shown to the checker; v3 = it also lists questions to restyle
 async function autoQuality(book, st) {
   st.qualityRun = Date.now(); st.log.push('Checking the questions against the book'); await autoPut(st);
   const C = require('../lib/claude'), bank0 = await ghJson(`library/${book.id}/questions.json`, {}), sk = await ghJson(SK_FILE(book.id), {}), sf = await ghJson(SEC_FILE(book.id), {}).catch(() => ({}));
@@ -1490,8 +1516,10 @@ async function autoQuality(book, st) {
   for (const u of book.units || []) for (const x of SF.fixes(bank[u.id] || [], PROF, 72).list) if (!bad.has(x.id)) rq.push({ u: u.id, id: x.id, why: x.why });
   // 30 Dec 2026 (Philip: "why didn't we write them in the proper format in the first place"): the AI checker's own
   // list of questions it would rewrite is no longer used; only measured gaps are rewritten
-  if (st.quality.overall != null && SM && SM.score < 90 && rq.length && (st.restyleRounds || 0) < 3 && !(st.restyle && st.restyle.queue && st.restyle.queue.length)) {
+  if (st.quality.overall != null && SM && SM.score < 95 && rq.length && (st.restyleRounds || 0) < 3 && !(st.restyle && st.restyle.queue && st.restyle.queue.length)) {
     st.restyleRounds = (st.restyleRounds || 0) + 1; st.restyle = { queue: rq, done: 0, total: rq.length, t0: Date.now() }; st.quality.restyling = rq.length; st.log.push(`Rewriting ${rq.length} questions to read like the book`); await autoPut(st); await autoKick(st, { step: 'restyle' }); }
+  // questions Buddy held back that were never re-checked under the current rules: check them again (once each)
+  else if (allQ.some((q) => q && q.pending && !q.rc && !q.byAdmin) && !st.recheckAt) { st.recheckAt = Date.now(); await autoPut(st); await autoKick(st, { step: 'recheck' }); }
   // removed questions or key ideas short of 3: Buddy writes more straight away (at most twice in 6 hours)
   else if (st.stage === 'done' && (rm || (sc.cov != null && sc.cov < 90)) && !(st.topup && !st.topup.done)) {
     const R = (st.refills || []).filter((t) => Date.now() - t < 6 * 3600e3);
@@ -1512,6 +1540,7 @@ async function autoNext(body) {
   const st = await autoGet(book.id); if (!st) return { ok: true, idle: true };
   if (body.step === 'restyle') { await autoRestyle(book, st); return { ok: true }; }
   if (body.step === 'quality') { st.qualityRun = null; await autoQuality(book, st); return { ok: true }; }
+  if (body.step === 'recheck') { const ch = await reviewRecheck(book, st); if (ch) { st.qualityRun = null; await autoQuality(book, st).catch(() => {}); } return { ok: true }; }
   if (body.step === 'trial') { await autoTrialDecide(book, st); return { ok: true }; }
   if (st.stage === 'done') { if (st.topup && !st.topup.done && (body.after === 'questions' || body.step === 'topup')) { await autoTopStep(book, st); return { ok: true }; } return { ok: true, idle: true }; }
   if (!st.host) st.host = CUR_HOST;
