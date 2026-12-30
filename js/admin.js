@@ -189,7 +189,7 @@ async function renderLibrary(note) {
   const fam = (b) => (b.starter ? '<span class="c g">All families</span>' : b.families === true ? '<span class="c g">All families</span>' : Array.isArray(b.families) ? `<span class="c">${b.families.length} famil${b.families.length === 1 ? 'y' : 'ies'}</span>` : '<span class="c">Hidden</span>');
   shell('library', `<header class="adm-hd"><h1>Library</h1><button class="btn" id="add">＋ Add a book</button></header>
   ${note ? `<div class="ok">${esc(note)}</div>` : ''}
-  <div id="jobs"></div>
+  <div id="jobs"></div><div id="ingests"></div>
   <div class="adm-books">${cat.map((b) => `<button class="adm-bk" data-open="${esc(b.id)}"><span class="cov" style="background:${col(b)}">${esc(AB(b))}</span>
     <span class="tx"><b>${esc(b.title)}</b><span class="m">${esc([b.level, `${(b.units || []).length} chapter${(b.units || []).length === 1 ? '' : 's'}`, b.starter ? 'starter' : ''].filter(Boolean).join(' · '))}</span>
     <span class="chips"><span class="c">${b.questionCount || 0} questions</span>${fam(b)}<span class="wait" data-wait="${esc(b.id)}"></span></span></span><span class="chev">›</span></button>`).join('') || '<p class="muted">No books yet.</p>'}</div>
@@ -197,7 +197,7 @@ async function renderLibrary(note) {
   <button class="adm-bk adm-row1" id="trash"><span class="cov" style="background:#EEF1F6;color:#3A4566">🗑️</span><span class="tx"><b>Trash</b><span class="m">Books you removed: restore or delete for good</span></span><span class="chev">›</span></button>
   <p class="hint">Changes go live in about 1–2 minutes. Families only find PrepBuddy’s starter books plus books set to “All families”, or to a list that includes theirs.</p>`);
   $('add').onclick = () => renderUpload();
-  jobsCard();
+  jobsCard(); ingestCards(cat);
   $('supply').onclick = () => renderSupply(cat);
   $('trash').onclick = () => renderTrash();
   supplyRows(cat).then((rows) => { const low = rows.filter((r) => r.pct >= 0.5 || (r.days !== null && r.days <= 14) || r.review).length; if ($('supm') && low) { $('supm').textContent = `${low} need${low === 1 ? 's' : ''} attention`; $('supm').style.color = '#A1520A'; } }).catch(() => {});
@@ -205,6 +205,19 @@ async function renderLibrary(note) {
   let total = 0;
   await Promise.all(cat.map(async (b) => { const st = await bookStatus(b, true); total += st.waiting; const el = app.querySelector(`[data-wait="${CSS.escape(b.id)}"]`); if (el) el.outerHTML = waitChips(st); }));
   navBadge.library = total; tabsBar();
+}
+// 30 Dec 2026: books being read on the server after an upload (see renderUpload)
+async function ingestCards(cat) {
+  const r = await adminApi({ action: 'ingest_list' }).catch(() => null), box = $('ingests'); if (!r || !box) return;
+  const S = { read: 'Reading the pages…', split: 'Finding the chapters and details…', setup: 'Publishing…' };
+  const L = (r.list || []).filter((x) => x.stage !== 'done' || !cat.some((b) => b.id === x.bookId));
+  box.innerHTML = L.map((x) => `<div class="card" style="padding:12px 14px">${x.stage === 'failed'
+    ? `<b>Couldn’t read “${esc(x.fileName)}”</b><p class="hint" style="margin:4px 0 8px">${esc(x.err || '')}</p><div class="pl-row"><button class="btn small" data-ingre="${esc(x.uid)}">Try again</button><button class="btn ghost small" data-inghide="${esc(x.uid)}">Dismiss</button></div>`
+    : x.stage === 'done' ? `<b>${esc(x.title || x.fileName)}</b><p class="hint" style="margin:4px 0 0">Published. It shows here in a minute or two; Buddy is already setting it up.</p>`
+    : `<span class="st-pill">Buddy is working</span><b style="display:block;margin-top:6px">${esc(x.fileName)}</b><p class="hint" style="margin:2px 0 0">${S[x.stage] || 'Working…'}${x.pages ? ` · ${x.pages} pages` : ''} Nothing to do.</p>`}</div>`).join('');
+  box.querySelectorAll('[data-ingre]').forEach((b) => (b.onclick = async () => { b.disabled = true; await adminApi({ action: 'ingest_run', uid: b.dataset.ingre, retry: true }).catch(() => {}); setTimeout(() => ingestCards(cat), 1500); }));
+  box.querySelectorAll('[data-inghide]').forEach((b) => (b.onclick = async () => { b.closest('.card').remove(); await adminApi({ action: 'ingest_hide', uid: b.dataset.inghide }).catch(() => {}); }));
+  if (L.some((x) => !['done', 'failed'].includes(x.stage)) && !box.dataset.t) { box.dataset.t = '1'; setTimeout(() => { if ($('ingests') === box) { box.dataset.t = ''; ingestCards(cat); } }, 20000); }
 }
 // What waits for the admin on a book: questions to review, skills to check, lessons to read.
 const BSTAT = {};
@@ -1309,7 +1322,49 @@ async function loadReports() {
 let draft = null; // { fileName, pageCount, pageTexts, units: [{ title, startPage, endPage, text, figures }], hidden: [], lang, method }
 const steps = (k) => `<div class="steps">${['1. Upload', '2. Check chapters', '3. Details', '4. Publish'].map((s, i) => `<span class="${i === k ? 'on' : ''}">${s}</span>`).join('')}</div>`;
 
+// 30 Dec 2026 (Philip: "once I click upload, things should just work in the background"): the phone only sends the PDF,
+// in pieces; the server reads it, finds the chapters, publishes it hidden from families and starts the autopilot.
 function renderUpload(msg) {
+  let lic = LICENCES[0];
+  app.innerHTML = `<header class="adm-hd"><button class="adm-back" id="back" aria-label="Back">‹</button><h1>Add a book</h1></header>
+  <div class="card">
+    <h2>Upload the PDF</h2>
+    <p class="hint" style="margin:0 0 10px">Choose the PDF. Once it has uploaded you can leave: Buddy reads it, publishes it (hidden from families) and sets it up by itself.</p>
+    <b style="display:block;font-size:14px;margin-bottom:6px">Licence</b>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">${LICENCES.map((l, i) => `<button type="button" class="btn ${i ? 'ghost' : ''}" data-ulic="${esc(l)}">${esc(l)}</button>`).join('')}</div>
+    <label class="check"><input type="checkbox" id="rights"> PrepBuddy owns the rights to this book (we wrote it or have a licence), so it can be shared with every PrepBuddy student.</label>
+    <input type="file" id="file" accept="application/pdf,.pdf" disabled style="margin-top:10px">
+    ${msg ? `<div class="err">${esc(msg)}</div>` : ''}
+    <div id="prog" hidden><div class="progress"><i id="bar" style="width:0%"></i></div><p class="hint" id="pmsg"></p></div>
+  </div>
+  <p class="hint" style="text-align:center"><a href="#" id="oldway">Check the chapters yourself before publishing (stay on the page)</a></p>`;
+  $('back').onclick = () => renderLibrary();
+  $('oldway').onclick = (e) => { e.preventDefault(); renderUploadOld(); };
+  app.querySelectorAll('[data-ulic]').forEach((x) => (x.onclick = () => { lic = x.dataset.ulic; app.querySelectorAll('[data-ulic]').forEach((y) => y.classList.toggle('ghost', y !== x)); }));
+  $('rights').onchange = () => { $('file').disabled = !$('rights').checked; };
+  $('file').onchange = async (e) => {
+    const file = e.target.files[0]; if (!file) return;
+    if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') return renderUpload('Choose a PDF file.');
+    $('prog').hidden = false; $('file').disabled = true;
+    const show = (pct, m) => { $('bar').style.width = pct + '%'; $('pmsg').textContent = m; };
+    try {
+      const uid = rand(12, 'abcdefghijkmnpqrstuvwxyz23456789'), SIZE = 2400000, n = Math.ceil(file.size / SIZE), shas = new Array(n);
+      if (n > 60) throw new Error('This PDF is over 140 MB. Make it smaller first (e.g. one chapter per file).');
+      const b64of = (blob) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] || ''); r.onerror = () => rej(new Error('Could not read the file.')); r.readAsDataURL(blob); });
+      let k = 0, done = 0; show(2, `Uploading… 0 of ${n}`);
+      await Promise.all([0, 1, 2].map(async () => { while (k < n) { const i = k++, b64 = await b64of(file.slice(i * SIZE, (i + 1) * SIZE));
+        for (let t = 1; ; t++) { try { shas[i] = (await adminApi({ action: 'ingest_chunk', uid, b64 })).sha; break; } catch (er) { if (t >= 3 || er.status === 401) throw er; await new Promise((r) => setTimeout(r, 1500 * t)); } }
+        done++; show(Math.round(95 * done / n), `Uploading… ${done} of ${n}`); } }));
+      await adminApi({ action: 'ingest_start', uid, shas, fileName: file.name, licence: lic });
+      app.innerHTML = `<header class="adm-hd"><button class="adm-back" id="back" aria-label="Back">‹</button><h1>Add a book</h1></header>
+        <div class="card" style="border:2px solid #1E7A50"><span class="st-pill ok">Uploaded</span><h2 style="font-size:19px;margin:8px 0 4px">Buddy has “${esc(file.name)}”</h2>
+        <p class="hint" style="margin:0">You can leave this page now. Buddy reads the book and publishes it (hidden from families) in about 5 minutes, then sets it up by itself, about 40 minutes more. Follow it in the Library.</p>
+        <button class="btn" id="tolib" style="width:100%;margin-top:12px">Go to the Library</button></div>`;
+      $('back').onclick = $('tolib').onclick = () => renderLibrary();
+    } catch (err) { renderUpload(err.message || 'The upload stopped. Try again.'); }
+  };
+}
+function renderUploadOld(msg) {
   app.innerHTML = `<header class="adm-hd"><button class="adm-back" id="back" aria-label="Back">‹</button><h1>Add a book</h1></header>${steps(0)}
   <div class="card">
     <h2>Upload the PDF</h2>
@@ -1350,7 +1405,7 @@ function renderUpload(msg) {
       // the book's details (title, subject, level, licence…) are read from its first pages while chapters are checked
       draft.infoP = aiApi('bookinfo', { fileName: file.name, pdfTitle: book.title, text: book.pageTexts.slice(0, 8).join('\n\n').slice(0, 12000) }).catch(() => null);
       renderChapters();
-    } catch (err) { renderUpload(err.message || 'That PDF could not be read.'); }
+    } catch (err) { renderUploadOld(err.message || 'That PDF could not be read.'); }
   };
 }
 
