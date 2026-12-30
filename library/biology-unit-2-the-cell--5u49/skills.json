@@ -1,0 +1,229 @@
+{
+ "u0": {
+  "skills": [
+   {
+    "id": "z9uh1",
+    "name": "Inorganic constituents and functions",
+    "detail": "Name the main inorganic constituents of organisms (water, inorganic ions such as nitrate, magnesium, iron, calcium, phosphate) and state a function of each.",
+    "level": 2,
+    "sec": "A Inorganic chemical constituents of organisms",
+    "goal": [
+     "What are the inorganic chemical constituents of organisms? What are their functions?"
+    ]
+   },
+   {
+    "id": "z9uh2",
+    "name": "Organic constituents and functions",
+    "detail": "Name the four organic constituents (carbohydrates, lipids, proteins, nucleic acids) and match each to its main function, e.g. glucose as energy source, cellulose in cell walls, haemoglobin carrying oxygen, DNA carrying genetic information.",
+    "level": 2,
+    "sec": "B Organic chemical constituents of organisms",
+    "goal": [
+     "What are the organic chemical constituents of organisms? What are their functions?"
+    ]
+   },
+   {
+    "id": "z9uh3",
+    "name": "Functions of water in organisms",
+    "detail": "Explain how water acts as a reactant, a medium for reactions, a medium of transport, a cooling agent, a lubricant and a source of support in organisms.",
+    "level": 2,
+    "sec": "A Inorganic chemical constituents of organisms",
+    "goal": [
+     "What are the inorganic chemical constituents of organisms? What are their functions?"
+    ]
+   },
+   {
+    "id": "z9uh4",
+    "name": "Discovery of cells",
+    "detail": "Describe how Robert Hooke's observation of cork led to the term 'cell', and how later microscope improvements revealed more cells.",
+    "level": 2,
+    "sec": "A Discovery of cells",
+    "goal": [
+     "How did the development of microscopes contribute to our understanding of cells?"
+    ]
+   },
+   {
+    "id": "z9uh5",
+    "name": "Cell Theory",
+    "detail": "State the three points of the Cell Theory and identify which scientist(s) contributed to it.",
+    "level": 2,
+    "sec": "B The Cell Theory",
+    "goal": [
+     "What is the Cell Theory?"
+    ]
+   },
+   {
+    "id": "z9uh6",
+    "name": "Nature of scientific knowledge",
+    "detail": "Explain how scientific knowledge advances with technology, e.g. how better microscopes allowed new discoveries of nuclei, mitochondria and ribosomes.",
+    "level": 2,
+    "sec": "Timeline of major events in cell biology and Key learning (2.2)",
+    "goal": [
+     "How did the development of microscopes contribute to our understanding of cells?"
+    ]
+   },
+   {
+    "id": "z9uh7",
+    "name": "Light microscope parts",
+    "detail": "Name the parts of a compound light microscope (eyepiece, body tube, nosepiece, objective, condenser, diaphragm, light source, arm, coarse and fine adjustment knobs, stage) and state each one's function.",
+    "level": 2,
+    "sec": "B Light microscopes (parts, working, magnification)"
+   },
+   {
+    "id": "z9uh8",
+    "name": "Light microscope use and image",
+    "detail": "Describe how light passes through the specimen to form an inverted image, and use the coarse and fine adjustment knobs safely to focus at low and high power.",
+    "level": 2,
+    "sec": "Practical 2.1 Observation with a light microscope"
+   },
+   {
+    "id": "z9uh9",
+    "name": "Magnification and total magnification",
+    "detail": "Calculate the total magnification of a light microscope as eyepiece magnification × objective magnification, and compare the field of view, detail and brightness at low and high power.",
+    "level": 2,
+    "sec": "B Light microscopes (parts, working, magnification)",
+    "goal": [
+     "How can we calculate the total magnification of a compound microscope?"
+    ]
+   },
+   {
+    "id": "z9uh10",
+    "name": "Actual size from magnification",
+    "detail": "Use magnification = size of image ÷ size of object, with units converted (e.g. mm to µm), to calculate the actual size of a structure from a micrograph measurement.",
+    "level": 2,
+    "sec": "Skill builder: Calculating actual size of an object"
+   },
+   {
+    "id": "z9uh11",
+    "name": "Types of microscopes and resolution",
+    "detail": "Compare light and electron microscopes in maximum magnification, resolution, appearance of image and whether living specimens can be observed.",
+    "level": 2,
+    "sec": "2.3 Microscopes: tools for studying cells",
+    "goal": [
+     "What are the types of microscopes commonly used today? What are the differences in magnifications and resolution of their images?"
+    ]
+   },
+   {
+    "id": "z9uh12",
+    "name": "Sub-cellular structures: nucleus, membranes and wall",
+    "detail": "State the structure and function of the nucleus, cytoplasm, cell membrane and cell wall, including the nuclear pores and differential permeability of the membrane.",
+    "level": 2,
+    "sec": "Sub-cellular structures: nucleus, cytoplasm, cell membrane, cell wall",
+    "goal": [
+     "What are the sub-cellular structures found in animal cells and plant cells? What are their functions?"
+    ]
+   },
+   {
+    "id": "z9uh13",
+    "name": "Sub-cellular structures: organelles",
+    "detail": "State the structure and function of rough and smooth ER, ribosomes, mitochondria, chloroplasts and vacuoles, and which cells contain them in greater numbers.",
+    "level": 2,
+    "sec": "Sub-cellular structures: ER, ribosome, mitochondrion, chloroplast, vacuole",
+    "goal": [
+     "What are the sub-cellular structures found in animal cells and plant cells? What are their functions?"
+    ]
+   },
+   {
+    "id": "z9uh14",
+    "name": "Animal and plant cell comparison",
+    "detail": "Distinguish animal cells from plant cells by identifying the structures present in each (cell wall, chloroplasts, large central vacuole) and label them in diagrams.",
+    "level": 2,
+    "sec": "2.4 Structure of cells",
+    "also": [
+     "Sub-cellular structures: nucleus, cytoplasm, cell membrane, cell wall",
+     "Sub-cellular structures: ER, ribosome, mitochondrion, chloroplast, vacuole"
+    ],
+    "goal": [
+     "What are the sub-cellular structures found in animal cells and plant cells? What are their functions?"
+    ]
+   },
+   {
+    "id": "z9uh15",
+    "name": "Biological diagrams",
+    "detail": "Draw a labelled high-power biological diagram following the rules: sharp HB pencil, a few representative cells, proportion, labels, title and magnification.",
+    "level": 2,
+    "sec": "Skill builder: Drawing high-power biological diagrams"
+   },
+   {
+    "id": "z9uh16",
+    "name": "Temporary mounts and observation",
+    "detail": "Describe the steps to prepare a temporary mount of animal cells (cheek or ox cornea with stain, cover slip without air bubbles) and plant cells (onion epidermis with iodine, banana tissue, Hydrilla leaf), and observe them under high power.",
+    "level": 2,
+    "sec": "Practical 2.2 Preparation of temporary mounts of animal cells",
+    "also": [
+     "Practical 2.3 Preparation of temporary mounts of plant cells"
+    ]
+   },
+   {
+    "id": "z9uh17",
+    "name": "Prokaryotic and eukaryotic cells",
+    "detail": "Compare prokaryotic and eukaryotic cells in nucleus, DNA location, membrane-bound organelles, size and cell wall, and classify organisms (e.g. bacteria as prokaryotes, animals and plants as eukaryotes).",
+    "level": 2,
+    "sec": "Prokaryotic cells and eukaryotic cells",
+    "goal": [
+     "What are the similarities and differences between prokaryotic and eukaryotic cells?"
+    ]
+   },
+   {
+    "id": "z9uh18",
+    "name": "Levels of body organization",
+    "detail": "Order the levels of body organisation (cell, tissue, organ, organ system, organism) and give an example at each level, e.g. epithelial tissue, stomach, digestive system.",
+    "level": 2,
+    "sec": "2.5 Levels of body organization"
+   }
+  ],
+  "pending": true,
+  "at": 1798595628386,
+  "linkAt": 1798595628386,
+  "goals": [
+   {
+    "q": "What are the inorganic chemical constituents of organisms? What are their functions?",
+    "a": "Inorganic constituents include water and inorganic ions (e.g. nitrate, magnesium, iron, calcium, phosphate) with their functions.",
+    "sec": "A Inorganic chemical constituents of organisms"
+   },
+   {
+    "q": "What are the organic chemical constituents of organisms? What are their functions?",
+    "a": "Carbohydrates, lipids, proteins and nucleic acids, with functions such as energy source, energy reserve, structure, enzymes, hormones, antibodies, transport, genetic information.",
+    "sec": "B Organic chemical constituents of organisms"
+   },
+   {
+    "q": "What is the Cell Theory?",
+    "a": "All organisms are made up of one or more cells; the cell is the basic unit of life; all cells come from pre-existing cells.",
+    "sec": "B The Cell Theory"
+   },
+   {
+    "q": "How did the development of microscopes contribute to our understanding of cells?",
+    "a": "Improved microscopes revealed more details, leading to discovery of nuclei, mitochondria, ribosomes and the Cell Theory.",
+    "sec": "Timeline of major events in cell biology and Key learning (2.2)"
+   },
+   {
+    "q": "What are the types of microscopes commonly used today? What are the differences in magnifications and resolution of their images?",
+    "a": "Light and electron microscopes; electron microscopes have much higher magnification and resolution.",
+    "sec": "2.3 Microscopes: tools for studying cells"
+   },
+   {
+    "q": "How can we calculate the total magnification of a compound microscope?",
+    "a": "Total magnification = eyepiece magnification × objective magnification.",
+    "sec": "B Light microscopes (parts, working, magnification)"
+   },
+   {
+    "q": "What are the sub-cellular structures found in animal cells and plant cells? What are their functions?",
+    "a": "Nucleus, cytoplasm, cell membrane, ER, ribosomes, mitochondria, vacuole in both; cell wall, chloroplasts and large central vacuole in plants; with functions.",
+    "sec": "Sub-cellular structures: ER, ribosome, mitochondrion, chloroplast, vacuole"
+   },
+   {
+    "q": "What are the similarities and differences between prokaryotic and eukaryotic cells?",
+    "a": "Both have cell membrane and DNA; eukaryotes have a true nucleus, membrane-bound organelles and are usually larger; prokaryotes lack these.",
+    "sec": "Key learning and Checkpoint (prokaryotic and eukaryotic cells)"
+   }
+  ],
+  "secSuggest": [
+   {
+    "sec": "2.1 Chemicals of life",
+    "name": "Chemicals of life overview",
+    "detail": "Explain that organisms are made of similar chemical constituents, divided into inorganic and organic groups.",
+    "level": 1,
+    "not_tested": ""
+   }
+  ]
+ }
+}
