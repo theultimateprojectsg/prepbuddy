@@ -246,8 +246,14 @@ async function jobChapter(job, book, unit, have, rounds = 1, mix = null, skills 
     const plan = open && open.length ? pickSkillItems(book, unit, have, rounds, mix, open) : null; // 18 Dec 2026: aimed at the skills with the fewest questions
     let sets = plan ? plan.sets : pickItems(book, unit, have, rounds, mix); const taken = takenList(have);
     if (!mix || ((mix.level || 'balanced') === 'balanced' && mix.type !== 'mcq')) sets = fillGaps(sets, have, !plan, book.level); // 28 Dec 2026: aim at what the chapter is short of
-    { const RF = refFormats(refs, book); let rn = 0; if (RF.length) sets = sets.map((its) => its.map((it, k) => { if (k % 4 !== 1 || it.format || it.layout) return it; const f = RF.filter((x) => x.type === it.type); return f.length ? { ...it, format: f[rn++ % f.length].format } : it; })); }
+    { const RF = refFormats(refs, book); let rn = 0; if (RF.length) sets = sets.map((its) => its.map((it, k) => { if (k % 4 !== 1 || it.format || it.layout || it.adopt) return it; const f = RF.filter((x) => x.type === it.type); return f.length ? { ...it, format: f[rn++ % f.length].format } : it; })); }
     if (want > 0) { let left = want; sets = sets.map((x) => { const k = Math.max(0, Math.min(x.length, left)); left -= k; return x.slice(0, k); }).filter((x) => x.length); } // 28 Dec 2026: the last round cut to the count asked for
+    // 30 Dec 2026 (Philip): the book's own exercise questions go into the bank, once, on top of the count asked for (with answers Buddy writes)
+    if (full && Array.isArray(refs) && refs.length && !(have || []).some((q) => q && q.src === 'book')) {
+      const T = { mcq: 'mcq', short: 'short', structured: 'structured', essay: 'structured', other: 'short', select: 'mcq' };
+      const ad = refs.filter((r) => r && r.q && String(r.q).length > 15).slice(0, 60).map((r) => { const k = (skills || []).find((x) => covered(x, r.sec));
+        return { type: T[r.type] || 'short', level: 2, adopt: r.q, ...(k ? { skill: { id: k.id, name: k.name, detail: k.detail, n: 0 } } : {}) }; });
+      if (ad.length) { const A = []; for (let i = 0; i < ad.length; i += 6) A.push(ad.slice(i, i + 6)); sets = [...A, ...sets]; } }
     // 29 Dec 2026: sections with fewer questions than half the chapter's average (or none) get questions first, written
     // from their own text; a chapter too long to send whole is written section by section throughout
     // 29 Dec 2026: a question aimed at a key idea placed in a part of the chapter is written from that part's text
@@ -1001,7 +1007,7 @@ async function jobStart(body) {
   const scf = await ghJson(SEC_FILE(book.id), {}).catch(() => ({})); // 29 Dec 2026: the chapters' sections
   const rfs = ((await ghJson(REFS_FILE(book.id), {}).catch(() => ({}))).items || []); // 29 Dec 2026: the book's own questions
   const cnt = (u) => (body.counts && Number(body.counts[u.id]) > 0 ? Math.min(48, Math.round(Number(body.counts[u.id]))) : 0); // 28 Dec 2026: questions wanted for this chapter
-  const work = Promise.all(units.map((u) => jobChapter(job, book, u, body.replace ? [] : (bank[u.id] || []), (cnt(u) ? Math.max(1, Math.min(6, Math.ceil(cnt(u) / roundSize(book, u)))) : Math.max(1, Math.min(4, Math.round((Number(body.per) || 0) / roundSize(book, u)) || 1))), mix, thinSkills(wSkills(approvedSkills(sk, u.id), scf[u.id]), bank, u.id), styleQ, layouts, body.replace ? null : trimFull(fullSet(bank, u.id), thinSkills(wSkills(approvedSkills(sk, u.id), scf[u.id]), bank, u.id), bank[u.id]), (dr && dr[u.id]) || null, cnt(u), (fg && fg[u.id]) || [], (scf && scf[u.id] && scf[u.id].list) || null, rfs.filter((r) => r.u === u.id))))
+  const work = Promise.all(units.map((u) => jobChapter(job, book, u, body.replace ? [] : (bank[u.id] || []), (cnt(u) ? Math.max(1, Math.min(6, Math.ceil(cnt(u) / roundSize(book, u)))) : Math.max(1, Math.min(4, Math.round((Number(body.per) || 0) / roundSize(book, u)) || 1))), mix, thinSkills(wSkills(approvedSkills(sk, u.id), scf[u.id], rfs.filter((r) => r.u === u.id)), bank, u.id), styleQ, layouts, body.replace ? null : trimFull(fullSet(bank, u.id), thinSkills(wSkills(approvedSkills(sk, u.id), scf[u.id], rfs.filter((r) => r.u === u.id)), bank, u.id), bank[u.id]), (dr && dr[u.id]) || null, cnt(u), (fg && fg[u.id]) || [], (scf && scf[u.id] && scf[u.id].list) || null, rfs.filter((r) => r.u === u.id))))
     .then(() => jobStatus(job)).catch(() => {}); // merge as soon as everything is done
   if (!later(work)) await work; // without waitUntil (local), finish before replying
   return { job };
@@ -1079,11 +1085,16 @@ async function autoQuestions(book, ids, counts, st) {
 const covered = (k, t) => k.sec === t || (Array.isArray(k.also) && k.also.includes(t));
 // 30 Dec 2026 (Philip: questions balanced like the book): each key idea's share of the chapter = the length of the
 // teaching parts it covers (a part shared by several key ideas is split between them), with a small floor
-function skillWeights(ks, L) {
+function skillWeights(ks, L, refs) {
   const w = {}; for (const k of ks) w[k.id] = 0;
   for (const x of (L || []).filter((y) => y.k === 'teach')) { const c = ks.filter((k) => covered(k, x.t)); for (const k of c) w[k.id] += Math.max(0, (x.e - x.s)) / c.length; }
   let t = Object.values(w).reduce((a, b) => a + b, 0);
   if (!t) { for (const k of ks) w[k.id] = 1 / (ks.length || 1); return w; }
+  // 30 Dec 2026 (Philip): the book's own exercises show what matters: half of each share comes from how often they test it
+  const R = (refs || []).filter((r) => r && r.sec), rw = {}; for (const k of ks) rw[k.id] = 0;
+  for (const r of R) { const c = ks.filter((k) => covered(k, r.sec)); for (const k of c) rw[k.id] += 1 / c.length; }
+  const rt = Object.values(rw).reduce((a, b) => a + b, 0);
+  if (rt >= 5) { for (const k of ks) w[k.id] = 0.5 * (w[k.id] / t) + 0.5 * (rw[k.id] / rt); t = 1; }
   for (const k of ks) w[k.id] = Math.max(0.3 / ks.length, w[k.id] / t);
   t = Object.values(w).reduce((a, b) => a + b, 0); for (const k of ks) w[k.id] /= t; return w;
 }
@@ -1092,7 +1103,7 @@ function thinSkills(ks, bank, uid) { const F = ((bank && bank._full) || {})[uid]
 // 30 Dec 2026 (Philip: "I thought we fixed this"): a key idea is never 'full' before it has its share of the book's questions
 function trimFull(full, ks, list) { if (!full) return full; const c = (id) => (list || []).filter((q) => !q.pending && String(q.skill) === String(id)).length;
   for (const k of ks || []) if (k.aim && full.has(String(k.id)) && c(k.id) < k.aim) full.delete(String(k.id)); return full; }
-function wSkills(ks, sec) { if (!ks || !sec || !Array.isArray(sec.list)) return ks; const w = skillWeights(ks, sec.list); return ks.map((k) => ({ ...k, w: w[k.id] })); }
+function wSkills(ks, sec, refs) { if (!ks || !sec || !Array.isArray(sec.list)) return ks; const w = skillWeights(ks, sec.list, refs); return ks.map((k) => ({ ...k, w: w[k.id] })); }
 // 30 Dec 2026: the formats the book's own questions use (true/false, "(1) and (2) only", putting steps in order, labelling)
 function refFormats(refs, book) {
   const R = refs || [], has = (re) => R.some((r) => re.test(String(r.q || ''))), out = [];
@@ -1113,7 +1124,7 @@ async function ideaFor(book, u, x, L, ks) {
   const C = require('../lib/claude');
   const r = await C.callTool({ system: 'You plan what a textbook chapter teaches.', sectionBlock: C.sectionBlock(`${book.title} · ${u.title} · part “${x.t}” (its text from a scan; may be garbled${imgs.length ? ': the page pictures are right' : ''})`, t.slice(x.s, x.e).slice(0, 20000)),
     toolName: 'save_idea', images: imgs, maxTokens: 1500, usage: newUse(), step: 'check', force: true,
-    instruction: `<key_ideas>\n${ks.map((q, i) => `${i + 1}. ${q.name}: ${q.detail || ''}`).join('\n') || '(none)'}\n</key_ideas>\n\nThis part of the chapter (${imgs.length ? 'see the page pictures' : 'its text above'}) has no key idea yet. First decide if it is taught (taught: yes / no / unsure; say unsure only if you really cannot tell). Then write ONE key idea for it: what a student must be able to do, as it could be tested. If existing key ideas already teach all of it, list their numbers in covered_by (still write a key idea).` });
+    instruction: `<key_ideas>\n${ks.map((q, i) => `${i + 1}. ${q.name}: ${q.detail || ''}`).join('\n') || '(none)'}\n</key_ideas>\n\nThis part of the chapter (${imgs.length ? 'see the page pictures' : 'its text above'}) has no key idea yet. First decide if it is taught (taught: yes / no / unsure; say unsure only if you really cannot tell). Everything in the book is testable: a page that repeats or introduces other parts (opening story, timeline, concept map, key terms, summary) is taught, and covered_by lists the key ideas it repeats. Then write ONE key idea for it: what a student must be able to do, as it could be tested. If existing key ideas already teach all of it, list their numbers in covered_by (still write a key idea).` });
   return { taught: ['yes', 'no', 'unsure'].includes(r && r.taught) ? r.taught : 'unsure', name: String((r && r.name) || '').slice(0, 60), detail: String((r && r.detail) || '').slice(0, 260), level: [1, 2, 3, 4].includes(r && r.level) ? r.level : 2,
     why: ((w) => (w.length > 240 ? `${w.slice(0, 236).replace(/\s+\S*$/, '')}…` : w))(String((r && r.why) || '')), covered: ((r && r.covered_by) || []).filter((n) => ks[n - 1]).map((n) => ks[n - 1].id), pages: imgs.length };
 }
@@ -1159,11 +1170,11 @@ async function autoApprovePlans(book, st) {
 // chapters still short of 3 approved questions per key idea and per teaching part, with how many are missing
 async function autoShort(book, per = 3) {
   const S = require('../lib/sections'), bank = await ghJson(`library/${book.id}/questions.json`, {}), sk = await ghJson(SK_FILE(book.id), {}), sf = await ghJson(SEC_FILE(book.id), {}).catch(() => ({}));
-  const out = {};
+  const out = {}, RF = ((await ghJson(REFS_FILE(book.id), {}).catch(() => ({}))).items || []);
   for (const u of book.units || []) {
     const qs = (bank[u.id] || []).filter((q) => !q.pending), ks = (sk[u.id] || {}).skills || [], L = sf[u.id] && Array.isArray(sf[u.id].list) ? sf[u.id].list : [];
     // 30 Dec 2026: above 3, each key idea's aim follows its share of the book (per x key ideas in all)
-    const W = per > 3 ? skillWeights(ks, L) : null, aim = (k) => (W ? Math.max(3, Math.round(per * ks.length * W[k.id])) : per);
+    const W = per > 3 ? skillWeights(ks, L, RF.filter((r) => r.u === u.id)) : null, aim = (k) => (W ? Math.max(3, Math.round(per * ks.length * W[k.id])) : per);
     let miss = ks.reduce((a, k) => a + Math.max(0, aim(k) - qs.filter((q) => String(q.skill) === String(k.id)).length), 0);
     if (L.length) { const T = S.norm(await ghFile(`library/${book.id}/${u.id}.txt`).catch(() => '')); if (T) { const c = L.map(() => 0);
       for (const q of qs) { const p = S.locate(T, q.source_quote || q.source); if (p < 0) continue; const i = L.findIndex((x) => p >= x.s && p < x.e); if (i >= 0) c[i]++; }
@@ -1256,9 +1267,10 @@ async function autoQuality(book, st) {
     else { l.splice(i, 1); removed.add(f.id); rm++; } }
   if (rm || rv) { bank._removed = [...removed].slice(-2000); await saveBank(book.id, bank, `Library: quality check of ${book.id}: ${rm} removed, ${rv} to review`); }
   // scores (only chapters with key ideas count towards coverage and balance)
+  const RFq = ((await ghJson(REFS_FILE(book.id), {}).catch(() => ({}))).items || []);
   let cov = [0, 0], bal = [], wrong = found.filter((f) => f.kind === 'wrong').length;
   for (const u of book.units || []) { const ks = (sk[u.id] || {}).skills || [], L = (sf[u.id] || {}).list || [], qs = (bank[u.id] || []).filter((q) => !q.pending); if (!ks.length || !qs.length) continue;
-    const W = skillWeights(ks, L), c = (k) => qs.filter((q) => String(q.skill) === String(k.id)).length, tagged = ks.reduce((a, k) => a + c(k), 0) || 1;
+    const W = skillWeights(ks, L, RFq.filter((r) => r.u === u.id)), c = (k) => qs.filter((q) => String(q.skill) === String(k.id)).length, tagged = ks.reduce((a, k) => a + c(k), 0) || 1;
     cov[0] += ks.filter((k) => c(k) >= 3).length; cov[1] += ks.length;
     bal.push(1 - 0.5 * ks.reduce((a, k) => a + Math.abs(c(k) / tagged - W[k.id]), 0)); }
   const pct = (x) => Math.round(100 * x), sm = meta.filter((m) => m.style != null), sty = sm.length ? Math.round(sm.reduce((a, m) => a + m.style, 0) / sm.length) : null;
