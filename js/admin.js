@@ -64,7 +64,7 @@ function renderLogin(msg) {
   $('login').onsubmit = async (e) => {
     e.preventDefault(); pw = $('pw').value;
     try {
-      const r = await adminApi({ action: 'check' });
+      const r = aiCheck(await adminApi({ action: 'check' }));
       sessionStorage.setItem(PW_KEY, pw);
       if (!r.github) return renderLogin('Signed in, but GITHUB_TOKEN is not set in Vercel yet, so books can’t be published.');
       home();
@@ -130,13 +130,21 @@ function openSheet() {
   w.querySelectorAll('[data-go]').forEach((b) => (b.onclick = () => { if (b.dataset.go === 'out') { closeSheet(); sessionStorage.removeItem(PW_KEY); pw = ''; PILOT = null; renderLogin(); } else navTo(b.dataset.go); }));
 }
 // The top bar every section shares: brand, the sections, sign out.
+// 30 Dec 2026 (Philip: the AI account ran out of credit and everything failed quietly): a red banner on every admin page
+let aiOut = null;
+function aiBanner() { const B = app.querySelector('.adm-body'); if (!B) return; let el = document.getElementById('aibanner');
+  if (!aiOut) { if (el) el.remove(); return; }
+  if (!el) { el = document.createElement('div'); el.id = 'aibanner'; B.prepend(el); }
+  el.className = 'ai-banner'; el.innerHTML = `<b>AI credit has run out</b><span>Since ${new Date(aiOut).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}. Buddy and the children’s tutor can’t work until you top up in the Anthropic billing settings. This goes away by itself once it works again.</span>`; }
+const aiCheck = (r) => { aiOut = (r && r.creditOutAt) || null; aiBanner(); return r; };
+setInterval(() => { if (pw && !document.hidden) adminApi({ action: 'check' }).then(aiCheck).catch(() => {}); }, 120000);
 function shell(active, body) {
   app.innerHTML = `<div class="adm-top"><a class="adm-brand" href="#overview" data-nav="overview"><img src="/icons/logo.svg" width="28" height="28" alt="">PrepBuddy <span>admin</span></a>
     <nav class="adm-nav" aria-label="Admin sections">${NAV.map(([k, l]) => `<a href="#${k}" data-nav="${k}" class="${k === active ? 'on' : ''}" ${k === active ? 'aria-current="page"' : ''}>${l}${navBadge[k] ? `<i>${navBadge[k]}</i>` : ''}</a>`).join('')}</nav>
     <button class="link adm-out" id="out">Sign out</button></div>
   <div class="adm-body">${body}</div>`;
   app.querySelectorAll('[data-nav]').forEach((a) => (a.onclick = (e) => { e.preventDefault(); navTo(a.dataset.nav); }));
-  tabsBar(active);
+  tabsBar(active); aiBanner();
   $('out').onclick = () => { sessionStorage.removeItem(PW_KEY); pw = ''; PILOT = null; renderLogin(); };
   const cur = app.querySelector('.adm-nav .on'); if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   window.scrollTo(0, 0);
@@ -3064,7 +3072,7 @@ async function starterFor(book, replace = false, only = null, pending = true) {
   return makeBank(book, units, existing, { pending });
 }
 
-if (pw) adminApi({ action: 'check' }).then(() => home()).catch(() => { pw = ''; renderLogin(); });
+if (pw) adminApi({ action: 'check' }).then(aiCheck).then(() => home()).catch(() => { pw = ''; renderLogin(); });
 else renderLogin();
 
 
