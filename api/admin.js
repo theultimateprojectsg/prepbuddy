@@ -1404,7 +1404,7 @@ const qLine = (q) => { const L = 'ABCD', c = typeof q.correct_option === 'string
   for (const p of q.parts || []) s += ` || (${p.label || ''}) ${String(p.prompt || '')} => ${(p.mark_scheme || [p.answer]).map(String).join('; ').slice(0, 800)}`;
   if (!(q.parts || []).length && q.type !== 'mcq') s += ` => ${(q.mark_scheme || [q.answer]).map(String).join('; ').slice(0, 800)}`;
   return s; };
-const QV = 4; // 30 Dec 2026: v2 = full question text and drawings shown to the checker; v3 = it also lists questions to restyle
+const QV = 5; // 30 Dec 2026: v2 = full question text and drawings shown to the checker; v3 = it also lists questions to restyle
 async function autoQuality(book, st) {
   st.qualityRun = Date.now(); await autoPut(st);
   const C = require('../lib/claude'), bank0 = await ghJson(`library/${book.id}/questions.json`, {}), sk = await ghJson(SK_FILE(book.id), {}), sf = await ghJson(SEC_FILE(book.id), {}).catch(() => ({}));
