@@ -781,8 +781,11 @@ const qFull = (q) => [String(q.stem || ''), ...(q.options || []).map((o, k) => `
 // with the quality check's writing tips (they reach the writer through st.quality.advice)
 async function autoTrialDecide(book, st) {
   if (!st.trial || st.trial.done || st.paused) return;
-  const sc = st.quality && st.quality.overall;
-  if (sc != null && sc < 85) { st.paused = Date.now(); st.needs = [...(st.needs || []).filter((n) => n.kind !== 'trial'), { kind: 'trial', u: st.trial.u, t: st.trial.t, score: sc, why: [...((st.quality && st.quality.notes) || []), ...((st.quality && st.quality.advice) || [])].slice(0, 3) }];
+  const sc = st.quality && st.quality.overall, Q = st.quality || {};
+  // 30 Dec 2026 (Philip): pause only for real quality problems (wrong answers, a style far from the exam). Key ideas short
+  // of questions (often because doubtful ones wait in Review) are filled later, so they don't stop the book
+  const bad = (Q.acc != null && Q.acc < 90) || (Q.style != null && Q.style < 75);
+  if (sc != null && bad) { st.paused = Date.now(); st.needs = [...(st.needs || []).filter((n) => n.kind !== 'trial'), { kind: 'trial', u: st.trial.u, t: st.trial.t, score: sc, why: [...(Q.acc != null && Q.acc < 90 ? [`answers right ${Q.acc}%`, ...(Q.notes || []).slice(0, 2)] : []), ...(Q.style != null && Q.style < 75 ? [`exam style ${Q.style}%`, ...(Q.gaps || []).slice(0, 2)] : [])].slice(0, 4) }];
     st.log.push(`Trial chapter scored ${sc}%: paused for the admin`); await autoPut(st); return; }
   await autoTrialGo(book, st);
 }
