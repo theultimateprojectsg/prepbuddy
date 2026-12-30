@@ -1224,7 +1224,10 @@ async function autoShort(book, per = 3) {
   const S = require('../lib/sections'), bank = await ghJson(`library/${book.id}/questions.json`, {}), sk = await ghJson(SK_FILE(book.id), {}), sf = await ghJson(SEC_FILE(book.id), {}).catch(() => ({}));
   const out = {}, RF = ((await ghJson(REFS_FILE(book.id), {}).catch(() => ({}))).items || []);
   for (const u of book.units || []) {
-    const qs = (bank[u.id] || []).filter((q) => !q.pending), ks = (sk[u.id] || {}).skills || [], L = sf[u.id] && Array.isArray(sf[u.id].list) ? sf[u.id].list : [];
+    // 30 Dec 2026: questions Buddy held back that weren't re-checked yet still count (most go live after the re-check), so
+    // Buddy doesn't write replacements for them; and a chapter with 180 questions is full (safety ceiling)
+    const qs = (bank[u.id] || []).filter((q) => !q.pending || (!q.rc && !q.byAdmin)), ks = (sk[u.id] || {}).skills || [], L = sf[u.id] && Array.isArray(sf[u.id].list) ? sf[u.id].list : [];
+    if (qs.length >= 180) continue;
     // 30 Dec 2026: above 3, each key idea's aim follows its share of the book (per x key ideas in all)
     const W = per > 3 ? skillWeights(ks, L, RF.filter((r) => r.u === u.id)) : null, aim = (k) => (W ? Math.max(3, Math.round(per * ks.length * W[k.id])) : per);
     let miss = ks.reduce((a, k) => a + Math.max(0, aim(k) - qs.filter((q) => String(q.skill) === String(k.id)).length), 0);
@@ -1403,7 +1406,7 @@ async function autoStart(body) {
 }
 // 29 Dec 2026 (Philip: yes to 6 per key idea): once the book is set up, Buddy keeps writing in the background until each key
 // idea has 6 approved questions (3 are enough to open it). Rounds go on while they help, up to 4.
-const TOPUP_PER = 6;
+const TOPUP_PER = 10; // 30 Dec 2026 (Philip): ~150 questions a chapter, enough for practice, 3 chapter tests and 2 mocks without repeats
 async function autoTopStep(book, st) {
   const t = st.topup || (st.topup = { round: 0, t0: Date.now() }); if (t.done) return;
   // 30 Dec 2026 (Philip: "I don't want it to keep on looping"): writing more for short key ideas is tried at most twice per
@@ -1524,7 +1527,7 @@ async function autoQuality(book, st) {
   if (st.quality.overall != null && st.quality.overall != null && st.quality.overall < 95 && SM && SM.score < 90 && rq.length && (st.restyleRounds || 0) < 2 /* 30 Dec 2026 (Philip: "it's 95%, why is it continuing"): stop at 95% overall */ && !(st.restyle && st.restyle.queue && st.restyle.queue.length)) {
     st.restyleRounds = (st.restyleRounds || 0) + 1; st.restyle = { queue: rq, done: 0, total: rq.length, t0: Date.now() }; st.quality.restyling = rq.length; st.log.push(`Rewriting ${rq.length} questions to read like the book`); await autoPut(st); await autoKick(st, { step: 'restyle' }); }
   // questions Buddy held back that were never re-checked under the current rules: check them again (once each)
-  else if (allQ.some((q) => q && q.pending && !q.rc && !q.byAdmin) && !st.recheckAt) { st.recheckAt = Date.now(); await autoPut(st); await autoKick(st, { step: 'recheck' }); }
+  else if (allQ.some((q) => q && q.pending && !q.rc && !q.byAdmin) && Date.now() - (st.recheckAt || 0) > 10 * 60e3) { /* each question is re-checked once (rc), so this can't loop */ st.recheckAt = Date.now(); await autoPut(st); await autoKick(st, { step: 'recheck' }); }
   // removed questions or key ideas short of 3: Buddy writes more straight away (at most twice in 6 hours)
   else if (st.stage === 'done' && (rm || (sc.cov != null && sc.cov < 90)) && !(st.topup && !st.topup.done)) {
     const R = (st.refills || []).filter((t) => Date.now() - t < 6 * 3600e3);
