@@ -1516,7 +1516,7 @@ async function autoQuality(book, st) {
   for (const u of book.units || []) for (const x of SF.fixes(bank[u.id] || [], PROF, 72).list) if (!bad.has(x.id)) rq.push({ u: u.id, id: x.id, why: x.why });
   // 30 Dec 2026 (Philip: "why didn't we write them in the proper format in the first place"): the AI checker's own
   // list of questions it would rewrite is no longer used; only measured gaps are rewritten
-  if (st.quality.overall != null && SM && SM.score < 95 && rq.length && (st.restyleRounds || 0) < 3 && !(st.restyle && st.restyle.queue && st.restyle.queue.length)) {
+  if (st.quality.overall != null && st.quality.overall != null && st.quality.overall < 95 && SM && SM.score < 90 && rq.length && (st.restyleRounds || 0) < 2 /* 30 Dec 2026 (Philip: "it's 95%, why is it continuing"): stop at 95% overall */ && !(st.restyle && st.restyle.queue && st.restyle.queue.length)) {
     st.restyleRounds = (st.restyleRounds || 0) + 1; st.restyle = { queue: rq, done: 0, total: rq.length, t0: Date.now() }; st.quality.restyling = rq.length; st.log.push(`Rewriting ${rq.length} questions to read like the book`); await autoPut(st); await autoKick(st, { step: 'restyle' }); }
   // questions Buddy held back that were never re-checked under the current rules: check them again (once each)
   else if (allQ.some((q) => q && q.pending && !q.rc && !q.byAdmin) && !st.recheckAt) { st.recheckAt = Date.now(); await autoPut(st); await autoKick(st, { step: 'recheck' }); }
