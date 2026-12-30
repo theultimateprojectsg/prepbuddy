@@ -1642,10 +1642,10 @@ async function renderCoverage(book, note, openId) {
       <p class="hint" style="margin:0 0 4px">Dots: parts match the book · key ideas · the book’s Key learning · ${NEED}+ questions. Tap a chapter to see what’s missing.</p>
       ${units.map((u, i) => { const r = R[u.id]; return `<details class="cv-ch" ${openId === u.id ? 'open' : ''}><summary><b style="flex:1">${i + 1}. ${esc(u.title)}</b>${r.none ? '<span class="tag">No map yet</span>' : `<span class="cv-dots">${r.c.map((ok, j) => dot(ok, j === 0 && !ok)).join('')}</span>${r.done ? '<span class="tag" style="background:#E3F3E7;color:#1E7A50">Covered</span>' : ''}`}</summary><div class="cv-body">${detail(u)}</div></details>`; }).join('')}
     </div>
-    <div class="card"><h3 style="margin:0">Not taught, by Buddy’s call</h3>
-      <p class="hint" style="margin:4px 0 6px">${nt.length ? `${nt.length} part${nt.length === 1 ? '' : 's'} in this book won’t get key ideas or questions. If one is taught in class or tested, tap “It’s taught”.` : 'Buddy didn’t mark any part as not taught.'}</p>
-      ${nt.map(([u, x]) => row(false, true, esc(x.t), `${esc(u.title)}${why(u, x) ? ` · “${esc(why(u, x))}”` : ''}`, `<button class="btn ghost small" data-cvteach="${esc(u.id)}|${esc(x.t)}">It’s taught</button>`)).join('')}
-    </div>`;
+    ${nt.length ? `<div class="card"><h3 style="margin:0">Pages that repeat the chapter (${nt.length})</h3>
+      <p class="hint" style="margin:4px 0 6px">Opening stories, summaries, checkpoints and concept maps. Nothing is skipped: their content is tested through the topics they repeat, and the book’s checkpoint questions are used as questions. Nothing to do.</p>
+      <details><summary class="hint" style="cursor:pointer">Show them</summary>${nt.map(([u, x]) => row(true, false, esc(x.t), esc(u.title), `<button class="btn ghost small" data-cvteach="${esc(u.id)}|${esc(x.t)}">This page teaches something new</button>`)).join('')}</details>
+    </div>` : ''}`;
     $('back').onclick = () => renderBook(book);
     app.querySelectorAll('[data-cvplan]').forEach((b) => (b.onclick = () => renderSkills(book, null, b.dataset.cvplan)));
     app.querySelectorAll('[data-cvgap]').forEach((b) => (b.onclick = () => startJob(book, { units: [b.dataset.cvgap] }).catch((er) => { if (!er.cancelled) alert(`Couldn’t start: ${er.message}`); })));
