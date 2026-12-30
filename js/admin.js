@@ -273,7 +273,12 @@ async function renderBook(book, note) {
   let showAll = false;
   const statusCard = (st) => { const a = ap.st, Q = a.quality, signed = b.starter || b.families === true || (Array.isArray(b.families) && b.families.length);
     const qRun = a.qualityRun && Date.now() - a.qualityRun < 15 * 60e3, fixing = a.stage === 'done' && !a.fixedAt && (a.needs || []).some((n) => (n.kind === 'gap' || n.kind === 'nottaught') && live(n));
+    if (a.paused) { const n = (a.needs || []).find((x) => x.kind === 'trial') || {};
+      return `<div class="card" style="border:2px solid #F2B84B"><span class="st-pill">Paused · needs you</span><h2 style="font-size:19px;margin:8px 0 0">The trial chapter scored ${n.score ?? '–'}%</h2>
+        <p class="hint" style="margin:6px 0 0">Buddy wrote “${esc(n.t || a.trial && a.trial.t || '')}” first and stopped before the other chapters, so the same problems aren’t repeated in all of them.${(n.why || []).length ? ` What it found: ${(n.why || []).map((w) => esc(w)).join('; ')}.` : ''}</p>
+        <button class="btn" id="apcont" style="width:100%;margin-top:12px">Carry on with the other chapters</button><button class="btn ghost small" data-live1="${esc(b.id)}" style="width:100%;margin-top:8px">Try its questions first</button></div>`; }
     const S = !a.plansAt ? [1, 'Reading the book and planning the chapters', 'About 30 minutes left.']
+      : a.trial && !a.trial.done && a.stage !== 'done' ? [2, a.restyle && a.restyle.left ? `Trial chapter: rewriting ${a.restyle.total} questions to read like the book` : a.trial.checking ? `Trial chapter: checking “${a.trial.t}”` : `Trial chapter: writing “${a.trial.t}” first`, 'The other chapters follow once it checks out. About 15 minutes.']
       : a.stage !== 'done' ? [2, a.questionsAt ? 'Writing the lessons' : a.round ? `Writing questions (filling gaps, round ${a.round})` : 'Writing the questions', 'About 20 minutes left.']
       : fixing ? [2, 'Reading the parts it wasn’t sure about', 'About a minute left.']
       : a.topup && !a.topup.done ? [2, 'Writing more practice questions', 'About 20 minutes left.']
@@ -350,6 +355,7 @@ async function renderBook(book, note) {
     <div class="adm-list"><button class="adm-srow red" data-remove="${esc(b.id)}"><span aria-hidden="true">🗑️</span>Move to Trash</button></div>`}`);
     $('back').onclick = () => renderLibrary();
     if ($('bmore')) $('bmore').onclick = () => { showAll = true; draw(st); };
+    if ($('apcont')) $('apcont').onclick = async (e) => { e.target.disabled = true; e.target.textContent = 'Starting…'; try { await adminApi({ action: 'auto_continue', id: b.id }); ap.st.paused = null; if (ap.st.trial) ap.st.trial.done = Date.now(); draw(st); } catch (er) { alert(er.message); e.target.disabled = false; e.target.textContent = 'Carry on with the other chapters'; } };
     if ($('stneeds')) $('stneeds').onclick = () => { showAll = true; draw(st); const h = [...app.querySelectorAll('h2')].find((x) => /^Needs you/.test(x.textContent)); if (h) h.scrollIntoView({ block: 'start' }); };
     wireBookActs(cat, (n) => renderBook(b, n));
     if ($('bstyle')) $('bstyle').onclick = () => renderStyle(b);
