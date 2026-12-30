@@ -255,7 +255,9 @@ async function jobChapter(job, book, unit, have, rounds = 1, mix = null, skills 
     const longCh = whole.length > 160000, thin = SC.thinFirst(whole, secs, have), avg = thin.length ? thin.reduce((a, r) => a + r.d, 0) / thin.length : 0;
     const need = longCh ? thin : thin.filter((r) => r.n === 0 || r.d < avg / 2), nItems = sets.reduce((a, x) => a + x.length, 0);
     const nSec = longCh ? nItems : Math.min(need.length, Math.ceil(nItems / 2)); let si = 0; const secFocus = {};
-    if (nSec) sets = sets.map((its) => its.map((it) => { if (si >= nSec || !need.length) return it; const r = need[si++ % need.length]; secFocus[r.x.t] = (secFocus[r.x.t] || 0) + 1;
+    // 30 Dec 2026: a book with key ideas keeps every question on its key idea (key ideas already follow the book's parts);
+    // taking the key idea off half the questions left them untagged and stopped the autopilot after one round
+    if (nSec && !(Array.isArray(skills) && skills.length)) sets = sets.map((its) => its.map((it) => { if (si >= nSec || !need.length) return it; const r = need[si++ % need.length]; secFocus[r.x.t] = (secFocus[r.x.t] || 0) + 1;
       const { skill, ...rest } = it; return { ...rest, sec: r.i, section: { title: r.x.t } }; }).sort((a, b) => (a.sec ?? 999) - (b.sec ?? 999)));
     const secText = (its) => { const ix = [...new Set(its.filter((it) => it.sec != null).map((it) => it.sec))]; if (!ix.length) return null;
       return `CHAPTER OUTLINE (for context only; write from the section text below):\n${SC.outline(secs)}\n\n${ix.map((i) => `=== SECTION: ${secs[i].t} ===\n${SC.sectionText(whole, secs[i])}`).join('\n\n')}`; };
@@ -1244,7 +1246,7 @@ async function autoQuality(book, st) {
         instruction: `<questions>\n${lines.join('\n')}\n</questions>\n\nThese are the practice questions written for this chapter (${book.level || 'secondary'} students; * marks the right MCQ option). Check them against the chapter like an experienced teacher. problems: each question whose answer is wrong or relies on a fact, name, date or number the chapter does not state (kind "wrong"), that is only trivia such as arithmetic on years (kind "trivia"), or that is unclear or debatable (kind "doubtful"). Only real problems: do NOT list a question you find fine or acceptable, and never list one just because a drawing is mentioned (the student sees it). Give its number. Then score the style, say if the level suits ${book.level || 'these'} students, and list what the chapter teaches that the questions barely test.` });
       checked += lines.length;
       for (const p of (r && r.problems) || []) { if (p.kind === 'doubtful' && /\b(fine|ok|acceptable)\b\.?\s*$/i.test(String(p.why || '').trim())) continue; const q = qs[Number(p.n) - 1]; if (q) found.push({ u: u.id, id: String(q.id), kind: p.kind, why: String(p.why || '').slice(0, 160) }); }
-      meta.push({ u: u.id, advice: ((r && r.advice) || []).slice(0, 4).map((x) => String(x).slice(0, 200)), style: Math.max(0, Math.min(100, Number(r && r.style) || 0)), level: ((w) => (w.length > 220 ? `${w.slice(0, 216).replace(/\s+\S*$/, '')}…` : w))(String((r && r.level) || '').replace(/\s*\((e\.g\.|eg)[^)]*\)/g, '')), missing: ((r && r.missing) || []).slice(0, 3).map((x) => String(x).slice(0, 80)) });
+      meta.push({ u: u.id, advice: ((r && r.advice) || []).slice(0, 4).map((x) => String(x).slice(0, 200)), style: Number(r && r.style) > 0 ? Math.min(100, Number(r.style)) : null, level: ((w) => (w.length > 220 ? `${w.slice(0, 216).replace(/\s+\S*$/, '')}…` : w))(String((r && r.level) || '').replace(/\s*\((e\.g\.|eg)[^)]*\)/g, '')), missing: ((r && r.missing) || []).slice(0, 3).map((x) => String(x).slice(0, 80)) });
     } catch (e) {}
   }));
   // apply to the bank as it is NOW (jobs may have merged meanwhile)
@@ -1259,7 +1261,7 @@ async function autoQuality(book, st) {
     const W = skillWeights(ks, L), c = (k) => qs.filter((q) => String(q.skill) === String(k.id)).length, tagged = ks.reduce((a, k) => a + c(k), 0) || 1;
     cov[0] += ks.filter((k) => c(k) >= 3).length; cov[1] += ks.length;
     bal.push(1 - 0.5 * ks.reduce((a, k) => a + Math.abs(c(k) / tagged - W[k.id]), 0)); }
-  const pct = (x) => Math.round(100 * x), sty = meta.length ? Math.round(meta.reduce((a, m) => a + m.style, 0) / meta.length) : null;
+  const pct = (x) => Math.round(100 * x), sm = meta.filter((m) => m.style != null), sty = sm.length ? Math.round(sm.reduce((a, m) => a + m.style, 0) / sm.length) : null;
   const sc = { acc: checked ? pct(1 - wrong / checked) : null, cov: cov[1] ? pct(cov[0] / cov[1]) : null, bal: bal.length ? pct(bal.reduce((a, b) => a + b, 0) / bal.length) : null, style: sty };
   const vals = Object.values(sc).filter((v) => v != null);
   st.quality = { v: QV, at: Date.now(), overall: vals.length ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length) : null, ...sc, checked, removed: rm, review: rv,
