@@ -1452,7 +1452,7 @@ async function reviewRecheck(book, st) {
   st.log.push(`Review checked again: ${up} went live, ${rm} removed, ${kept} still need you`); await autoPut(st);
   return up + rm;
 }
-const QV = 12; // 30 Dec 2026: v2 = full question text and drawings shown to the checker; v3 = it also lists questions to restyle
+const QV = 13; // 30 Dec 2026: v2 = full question text and drawings shown to the checker; v3 = it also lists questions to restyle
 async function autoQuality(book, st) {
   st.qualityRun = Date.now(); st.log.push('Checking the questions against the book'); await autoPut(st);
   const C = require('../lib/claude'), bank0 = await ghJson(`library/${book.id}/questions.json`, {}), sk = await ghJson(SK_FILE(book.id), {}), sf = await ghJson(SEC_FILE(book.id), {}).catch(() => ({}));
