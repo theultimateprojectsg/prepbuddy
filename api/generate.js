@@ -51,6 +51,8 @@ const run = async (body, usage) => {
     // 30 Dec 2026 (Philip: "just add simpler questions"): a key idea with a short part of the book still gets its 3
     (it.skill && it.skill.aim && Number(it.skill.n) < it.skill.aim ? ` This skill has ${Number(it.skill.n) || 0} of the ${it.skill.aim} questions its share of the book needs, so never set no_new_task for it: test another fact or example from its part of the book, or a different kind of task.` : '') +
     (it.skill && it.skill.name && it.skill.thin && Number(it.skill.n) < 3 ? ` This skill has only ${Number(it.skill.n) || 0} question${Number(it.skill.n) === 1 ? '' : 's'} and its part of the book may be short. A SIMPLE recall question is right here: ask a fact from that part in a different form from the questions it already has (true or false with a correction, fill in the missing word, a one-line multiple choice, the term for a description). The same fact asked in a different form counts as new for this skill. Never set no_new_task for it.${Array.isArray(it.skill.have) && it.skill.have.length ? ` Its questions so far: ${it.skill.have.slice(0, 3).map((g) => `«${String(g).slice(0, 160)}»`).join(' ')}` : ''}` : '') +
+    // 30 Dec 2026 (Philip: "all those questions are very valid"): the book's own exercise question, used as it is
+    (it.adopt ? ` THIS ITEM IS THE BOOK'S OWN QUESTION. Use it as written (fix only obvious scan errors; keep its wording and statements): «${String(it.adopt).slice(0, 1500)}». If its answer options are not given, write them in the book's style (for statements (1), (2), (3) use the usual combinations). Write the correct answer, mark scheme and explanation from the section. For this item the rule that content must be new does not apply.` : '') +
     (DRAW[it.diagram] && it.type !== 'graph' ? ` It needs a picture: give ${DRAW[it.diagram]} in "diagram".` : '') +
     (it.type === 'structured' ? ` Give a short scenario or data in the stem, then ${SIZE.structured}.` : '') +
     (it.type === 'short' ? ` One part, ${SIZE.short}.` : '') +
@@ -193,7 +195,7 @@ const run = async (body, usage) => {
       figure: items[i].figure && type !== 'graph' && q.figure && Number(q.figure.image) >= 1 && Number(q.figure.image) <= figures.length ? q.figure : undefined,
     };
   });
-  const kept = questions.map((q, i) => (q && items[i] && items[i].skill && items[i].skill.id ? { ...q, skill: String(items[i].skill.id) } : q)).filter(Boolean); // 18 Dec 2026: the skill it was written for
+  const kept = questions.map((q, i) => (q && items[i] && items[i].adopt ? { ...q, src: 'book' } : q)).map((q, i) => (q && items[i] && items[i].skill && items[i].skill.id ? { ...q, skill: String(items[i].skill.id) } : q)).filter(Boolean); // 18 Dec 2026: the skill it was written for
   // 18 Dec 2026: say why when fewer came back than asked for (the admin's job report shows it)
   return { questions: kept, ...(noNew.length ? { noNew } : {}), ...(kept.length + noNew.length < items.length ? { short: { asked: items.length, wrote: (out.questions || []).length, usable: kept.length, stop: usage && usage.stop } } : {}) };
 };
