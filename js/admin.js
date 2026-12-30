@@ -302,7 +302,8 @@ async function renderBook(book, note) {
     const now = L.findIndex((x) => !x.d);
     const signed = b.starter || b.families === true || (Array.isArray(b.families) && b.families.length);
     // 29 Dec 2026 (Philip: "keep one final sign-off"): Buddy sets the book up, but only the admin opens it to families
-    const signCard = ap && ap.st && ap.st.stage === 'done' && !signed ? `<div class="card" style="border:2px solid #1E7A50"><h2 style="font-size:17px;margin:0">Ready for your sign-off</h2>
+    const signCard = false && ap && ap.st && ap.st.stage === 'done' && !signed ? ` // 30 Dec 2026: replaced by the status card at the top
+      <div class="card" style="border:2px solid #1E7A50"><h2 style="font-size:17px;margin:0">Ready for your sign-off</h2>
       <p class="hint" style="margin:4px 0 8px">Buddy set this book up: ${(b.units || []).length} chapter${(b.units || []).length === 1 ? '' : 's'}, ${st.approved} questions live, ${ap.lessons} lesson${ap.lessons === 1 ? '' : 's'}${cov ? `, ${(b.units || []).filter((u) => cov[u.id] && cov[u.id].done).length} of ${(b.units || []).length} chapters fully covered` : ''}. Families can’t see it until you open it.</p>
       <p class="hint" style="margin:0 0 4px"><b>Before you open it:</b> clear “Needs you” below, glance at the chapter plans, and try a few questions on the child’s screen.</p>
       <div class="pl-row"><button class="btn ghost small" data-skills="${esc(b.id)}">Chapter plans</button><button class="btn ghost small" data-live1="${esc(b.id)}">Try the questions</button><button class="btn ghost small" data-lessons="${esc(b.id)}">Lessons</button></div>
