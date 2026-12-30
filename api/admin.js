@@ -932,7 +932,8 @@ async function variantsStart(book, list) {
 // 28 Dec 2026 (Philip): Buddy looks at pictures of a chapter's pages (mostly its exercises) when a book is added, and notes
 // which drawings its questions use: the ones the app can draw (so new questions use them, in about the same share) and the
 // ones it can't yet (a list of what to build next). Only these notes are kept, in our own words; the pictures are not.
-const DRAWABLE = `atom: electron diagram of an atom (shells with crosses or dots; symbol or "11p 12n" in the nucleus)
+const DRAWABLE = `svg: ANY other picture, which Buddy draws itself: a microscope view of cells, a specimen, an experiment set-up (only use cant for something no drawing can stand in for)
+atom: electron diagram of an atom (shells with crosses or dots; symbol or "11p 12n" in the nucleus)
 particles: boxes of particles (atoms, molecules; element, compound, mixture)
 cell: an animal, plant or bacterial cell with parts labelled (letters or names)
 magnify: a cell drawn with a measured line and its magnification, for actual-size calculations
