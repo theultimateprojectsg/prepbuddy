@@ -725,7 +725,7 @@
   "pageCount": 44,
   "pagePics": 44,
   "addedAt": "2026-12-30",
-  "questionCount": 0,
+  "questionCount": 29,
   "units": [
    {
     "id": "u0",
@@ -742,6 +742,7 @@
     "startPage": 38,
     "endPage": 42
    }
-  ]
+  ],
+  "rev": 2
  }
 ]
