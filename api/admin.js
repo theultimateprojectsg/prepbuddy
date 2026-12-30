@@ -191,7 +191,7 @@ function pickSkillItems(book, unit, have, rounds, mix, skills) {
     // to a skill, so parts of the chapter the skills list misses still get questions
     if (k % 5 === 4) return { ...base, level: diffOf(base) === p.d ? base.level : DIFF_LV[p.d], skill: { free: true, names: skills.map((x) => x.name).slice(0, 12) } };
     if (p.sk.thin && mine.length < 3 && k % 5 !== 4) return { type: base.type === 'structured' ? 'short' : base.type, level: 1, skill: { id: p.sk.id, name: p.sk.name, detail: p.sk.detail, thin: true, n: mine.length, have: mine.slice(-3).map(gist) } }; // 30 Dec 2026 (Philip): only a key idea where Buddy already ran out of ideas below 3 gets simple recall questions
-    return { ...base, level: diffOf(base) === p.d ? base.level : DIFF_LV[p.d], skill: { id: p.sk.id, name: p.sk.name, detail: p.sk.detail, ...(Array.isArray(p.sk.goal) && p.sk.goal.length ? { goal: p.sk.goal.slice(0, 3) } : {}), n: mine.length, have: mine.slice(-8).map(gist) } };
+    return { ...base, level: diffOf(base) === p.d ? base.level : DIFF_LV[p.d], skill: { id: p.sk.id, name: p.sk.name, detail: p.sk.detail, ...(Array.isArray(p.sk.goal) && p.sk.goal.length ? { goal: p.sk.goal.slice(0, 3) } : {}), n: mine.length, ...(p.sk.aim && mine.length < p.sk.aim ? { aim: p.sk.aim } : {}), have: mine.slice(-8).map(gist) } };
   });
   const f = {}; plan.forEach((p, k) => { const nm = k % 5 === 4 ? 'Anything the skills miss' : p.sk.name; f[nm] = (f[nm] || 0) + 1; });
   return { sets: Array.from({ length: r }, (_, i) => items.slice(i * size, (i + 1) * size)), focus: Object.entries(f).map(([name, n]) => ({ name, n })) };
@@ -992,12 +992,14 @@ async function jobStart(body) {
   const meta = { job, id: book.id, title: book.title, t0: Date.now(), per: Number(body.per) || 0, mix, pending: body.pending !== false, auto: body.auto === true, ...(body.autopilot === true ? { autopilot: true } : {}), replace: !!body.replace, units: units.map((u) => ({ id: u.id, title: u.title })) };
   await pilot.writeFile(jobPath(job, 'job'), meta, `Job ${job}: ${book.id}`);
   const bank = await ghJson(`library/${book.id}/questions.json`, {}), sk = await ghJson(SK_FILE(book.id), {}), sy = await ghJson(STYLE_FILE(book.id), {}).catch(() => ({})), style = approvedStyle(sy), layouts = approvedLayouts(sy);
+  // 30 Dec 2026 (Philip): the quality check's writing advice goes to the writer first
+  const stQ = await autoGet(book.id).catch(() => null), adv = (stQ && stQ.quality && stQ.quality.advice) || [], styleQ = adv.length ? [...adv.map((a) => `From the quality check: ${a}`), ...(style || [])] : style;
   const dr = await ghJson(`library/${book.id}/drawings.json`, {}).catch(() => ({})); // 28 Dec 2026: drawings the book's exercises use
   const fg = await ghJson(`library/${book.id}/figures.json`, {}).catch(() => ({})); // 28 Dec 2026: the book's own figures, cut out when it was added
   const scf = await ghJson(SEC_FILE(book.id), {}).catch(() => ({})); // 29 Dec 2026: the chapters' sections
   const rfs = ((await ghJson(REFS_FILE(book.id), {}).catch(() => ({}))).items || []); // 29 Dec 2026: the book's own questions
   const cnt = (u) => (body.counts && Number(body.counts[u.id]) > 0 ? Math.min(48, Math.round(Number(body.counts[u.id]))) : 0); // 28 Dec 2026: questions wanted for this chapter
-  const work = Promise.all(units.map((u) => jobChapter(job, book, u, body.replace ? [] : (bank[u.id] || []), (cnt(u) ? Math.max(1, Math.min(6, Math.ceil(cnt(u) / roundSize(book, u)))) : Math.max(1, Math.min(4, Math.round((Number(body.per) || 0) / roundSize(book, u)) || 1))), mix, thinSkills(wSkills(approvedSkills(sk, u.id), scf[u.id]), bank, u.id), style, layouts, body.replace ? null : fullSet(bank, u.id), (dr && dr[u.id]) || null, cnt(u), (fg && fg[u.id]) || [], (scf && scf[u.id] && scf[u.id].list) || null, rfs.filter((r) => r.u === u.id))))
+  const work = Promise.all(units.map((u) => jobChapter(job, book, u, body.replace ? [] : (bank[u.id] || []), (cnt(u) ? Math.max(1, Math.min(6, Math.ceil(cnt(u) / roundSize(book, u)))) : Math.max(1, Math.min(4, Math.round((Number(body.per) || 0) / roundSize(book, u)) || 1))), mix, thinSkills(wSkills(approvedSkills(sk, u.id), scf[u.id]), bank, u.id), styleQ, layouts, body.replace ? null : trimFull(fullSet(bank, u.id), thinSkills(wSkills(approvedSkills(sk, u.id), scf[u.id]), bank, u.id), bank[u.id]), (dr && dr[u.id]) || null, cnt(u), (fg && fg[u.id]) || [], (scf && scf[u.id] && scf[u.id].list) || null, rfs.filter((r) => r.u === u.id))))
     .then(() => jobStatus(job)).catch(() => {}); // merge as soon as everything is done
   if (!later(work)) await work; // without waitUntil (local), finish before replying
   return { job };
@@ -1084,7 +1086,10 @@ function skillWeights(ks, L) {
   t = Object.values(w).reduce((a, b) => a + b, 0); for (const k of ks) w[k.id] /= t; return w;
 }
 // a key idea Buddy said it had no new questions for while it had under 3 (bank._full)
-function thinSkills(ks, bank, uid) { const F = ((bank && bank._full) || {})[uid] || {}; return (ks || []).map((k) => (F[k.id] != null && F[k.id] < 3 ? { ...k, thin: true } : k)); }
+function thinSkills(ks, bank, uid) { const F = ((bank && bank._full) || {})[uid] || {}; return (ks || []).map((k) => (F[k.id] != null && F[k.id] < 3 ? { ...k, thin: true } : k)).map((k, i, a) => (k.w ? { ...k, aim: Math.max(3, Math.round(TOPUP_PER * a.length * k.w)) } : k)); }
+// 30 Dec 2026 (Philip: "I thought we fixed this"): a key idea is never 'full' before it has its share of the book's questions
+function trimFull(full, ks, list) { if (!full) return full; const c = (id) => (list || []).filter((q) => !q.pending && String(q.skill) === String(id)).length;
+  for (const k of ks || []) if (k.aim && full.has(String(k.id)) && c(k.id) < k.aim) full.delete(String(k.id)); return full; }
 function wSkills(ks, sec) { if (!ks || !sec || !Array.isArray(sec.list)) return ks; const w = skillWeights(ks, sec.list); return ks.map((k) => ({ ...k, w: w[k.id] })); }
 // 30 Dec 2026: the formats the book's own questions use (true/false, "(1) and (2) only", putting steps in order, labelling)
 function refFormats(refs, book) {
@@ -1236,7 +1241,7 @@ async function autoQuality(book, st) {
         instruction: `<questions>\n${lines.join('\n')}\n</questions>\n\nThese are the practice questions written for this chapter (${book.level || 'secondary'} students; * marks the right MCQ option). Check them against the chapter like an experienced teacher. problems: each question whose answer is wrong or relies on a fact, name, date or number the chapter does not state (kind "wrong"), that is only trivia such as arithmetic on years (kind "trivia"), or that is unclear or debatable (kind "doubtful"). Only real problems; give its number. Then score the style, say if the level suits ${book.level || 'these'} students, and list what the chapter teaches that the questions barely test.` });
       checked += lines.length;
       for (const p of (r && r.problems) || []) { const q = qs[Number(p.n) - 1]; if (q) found.push({ u: u.id, id: String(q.id), kind: p.kind, why: String(p.why || '').slice(0, 160) }); }
-      meta.push({ u: u.id, style: Math.max(0, Math.min(100, Number(r && r.style) || 0)), level: ((w) => (w.length > 220 ? `${w.slice(0, 216).replace(/\s+\S*$/, '')}…` : w))(String((r && r.level) || '').replace(/\s*\((e\.g\.|eg)[^)]*\)/g, '')), missing: ((r && r.missing) || []).slice(0, 3).map((x) => String(x).slice(0, 80)) });
+      meta.push({ u: u.id, advice: ((r && r.advice) || []).slice(0, 4).map((x) => String(x).slice(0, 200)), style: Math.max(0, Math.min(100, Number(r && r.style) || 0)), level: ((w) => (w.length > 220 ? `${w.slice(0, 216).replace(/\s+\S*$/, '')}…` : w))(String((r && r.level) || '').replace(/\s*\((e\.g\.|eg)[^)]*\)/g, '')), missing: ((r && r.missing) || []).slice(0, 3).map((x) => String(x).slice(0, 80)) });
     } catch (e) {}
   }));
   // apply to the bank as it is NOW (jobs may have merged meanwhile)
@@ -1255,7 +1260,7 @@ async function autoQuality(book, st) {
   const sc = { acc: checked ? pct(1 - wrong / checked) : null, cov: cov[1] ? pct(cov[0] / cov[1]) : null, bal: bal.length ? pct(bal.reduce((a, b) => a + b, 0) / bal.length) : null, style: sty };
   const vals = Object.values(sc).filter((v) => v != null);
   st.quality = { at: Date.now(), overall: vals.length ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length) : null, ...sc, checked, removed: rm, review: rv,
-    level: (meta[0] || {}).level || '', missing: meta.flatMap((m) => m.missing).slice(0, 4), notes: found.filter((f) => f.kind !== 'doubtful').slice(0, 6).map((f) => f.why) };
+    level: (meta[0] || {}).level || '', missing: meta.flatMap((m) => m.missing).slice(0, 4), advice: meta.flatMap((m) => m.advice || []).slice(0, 4), notes: found.filter((f) => f.kind !== 'doubtful').slice(0, 6).map((f) => f.why) };
   st.qualityRun = null; st.log.push(`Quality check: ${st.quality.overall}% (${rm} removed, ${rv} to review)`); await autoPut(st);
   return st.quality;
 }
@@ -1541,8 +1546,8 @@ module.exports = async (req, res) => {
       if (!safeId(body.id)) throw err(400, 'Bad book id.');
       const book = (await ghJson(CATALOG, [])).find((x) => x.id === body.id); if (!book) throw err(404, 'That book is not in the library.');
       const st = await autoGet(book.id).catch(() => null);
-      // 29 Dec 2026: more practice that stopped while the chapter is still short of 3 per key idea starts again (at most every 6 h)
-      if (st && st.stage === 'done' && st.topup && st.topup.done && Date.now() - (st.rearmAt || 0) > 6 * 3600e3 && Object.keys(await autoShort(book)).length) { st.rearmAt = Date.now(); st.topup = null; }
+      // more practice that stopped while a key idea is still under its share starts again (at most every 3 h; 30 Dec 2026)
+      if (st && st.stage === 'done' && st.topup && st.topup.done && Date.now() - (st.rearmAt || 0) > 3 * 3600e3 && Object.keys(await autoShort(book, TOPUP_PER)).length) { st.rearmAt = Date.now(); st.topup = null; }
       if (!st || st.stage !== 'done' || st.topup) out = { ok: true, idle: true }; else { await autoTopStep(book, st); out = { ok: true }; }
     } else if (body.action === 'pages_save') { // 29 Dec 2026: pictures of a book's pages, uploaded as blobs first
       if (!safeId(body.id) || !Array.isArray(body.files) || !body.files.length) throw err(400, 'No pages.');
