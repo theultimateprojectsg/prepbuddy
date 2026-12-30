@@ -770,11 +770,11 @@ async function qDecide(body) {
 const qFull = (q) => [String(q.stem || ''), ...(q.options || []).map((o, k) => `${'ABCD'[k]}. ${o}`), q.correct_option ? `Answer: ${q.correct_option}` : '',
   ...(q.parts || []).map((p) => `${p.label || ''} ${p.prompt || ''} [answer: ${(p.mark_scheme || []).join('; ')}]`), q.explanation ? `Why: ${q.explanation}` : ''].filter(Boolean).join('\n');
 // "Fix it" → Buddy writes a new version of one question (same chapter, same skill), checked before it comes back
-// 30 Dec 2026 (Philip: "do the restyle pass", aiming for about 95%): up to 16 questions per call are rewritten in the book's
+// 30 Dec 2026 (Philip: "do the restyle pass", aiming for about 95%): up to 48 questions per call are rewritten in the book's
 // style (checked as usual; one that fails stays as it was), then the next call carries on; at the end the book is checked again
 async function autoRestyle(book, st) {
   const R = st.restyle; if (!R || !R.queue || !R.queue.length) return;
-  const take = R.queue.splice(0, 16); await autoPut(st);
+  const take = R.queue.splice(0, 48); await autoPut(st); // 48 at a time (Philip: faster)
   const out = await Promise.all(take.map((x) => qRewrite({ id: book.id, u: x.u, qid: x.id, reasons: ['read like the book\'s own questions'], note: x.why, keepLive: true, noSave: true }).then((r) => ({ x, q: r.q })).catch(() => null)));
   const ok = out.filter(Boolean);
   if (ok.length) { const now = await ghJson(`library/${book.id}/questions.json`, {});
