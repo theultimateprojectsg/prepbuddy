@@ -725,7 +725,7 @@
   "pageCount": 44,
   "pagePics": 44,
   "addedAt": "2026-12-30",
-  "questionCount": 129,
+  "questionCount": 123,
   "units": [
    {
     "id": "u0",
@@ -743,7 +743,7 @@
     "endPage": 42
    }
   ],
-  "rev": 59,
+  "rev": 60,
   "families": true,
   "isbn": [
    "BIOUNIT2"
