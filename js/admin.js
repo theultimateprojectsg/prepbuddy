@@ -1407,6 +1407,7 @@ function renderUpload(msg) {
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">${UCTY.map(([v, l]) => `<button type="button" class="btn ${v ? 'ghost' : ''}" data-ucty="${v}">${l}</button>`).join('')}</div>
     <b style="display:block;font-size:14px;margin-bottom:6px">Level</b>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">${ULEV.map((v) => `<button type="button" class="btn ${v ? 'ghost' : ''}" data-ulev="${v}">${v || 'Let Buddy decide'}</button>`).join('')}</div>
+    <p class="hint" id="ustyle" style="margin:0 0 12px;background:#F2F4F9;border-radius:10px;padding:10px 12px"></p>
     <label class="check"><input type="checkbox" id="rights"> PrepBuddy owns the rights to this book (we wrote it or have a licence), so it can be shared with every PrepBuddy student.</label>
     <input type="file" id="file" accept="application/pdf,.pdf" disabled style="margin-top:10px">
     ${msg ? `<div class="err">${esc(msg)}</div>` : ''}
@@ -1416,8 +1417,15 @@ function renderUpload(msg) {
   $('back').onclick = () => renderLibrary();
   $('oldway').onclick = (e) => { e.preventDefault(); renderUploadOld(); };
   app.querySelectorAll('[data-ulic]').forEach((x) => (x.onclick = () => { lic = x.dataset.ulic; app.querySelectorAll('[data-ulic]').forEach((y) => y.classList.toggle('ghost', y !== x)); }));
-  app.querySelectorAll('[data-ucty]').forEach((x) => (x.onclick = () => { ucty = x.dataset.ucty; app.querySelectorAll('[data-ucty]').forEach((y) => y.classList.toggle('ghost', y !== x)); }));
-  app.querySelectorAll('[data-ulev]').forEach((x) => (x.onclick = () => { ulev = x.dataset.ulev; app.querySelectorAll('[data-ulev]').forEach((y) => y.classList.toggle('ghost', y !== x)); }));
+  // 30 Dec 2026 (Philip: "make it clear for me"): what style the questions will follow, for the choice made
+  const styleNote = () => { const t = !ucty || !ulev ? '<b>Question style:</b> Buddy works out the school system and level from the book’s first pages, then picks the style below. Hong Kong S4–S6 follows the DSE; the rest follow the book’s own exercises.'
+    : ucty === 'hk' && ulev === 'S4–S6' ? '<b>Question style: the DSE.</b> Questions follow the real DSE papers for this subject (pictures, (1)(2)(3) questions, length). The book’s own exercises are used as examples.'
+    : ucty === 'sg' && ulev === 'P5–P6' ? '<b>Question style: the PSLE.</b> Questions follow the PSLE style (an estimate until we have real papers), with the book’s exercises as examples.'
+    : `<b>Question style: the book’s own exercises.</b> There’s no ${ucty === 'hk' ? 'DSE' : 'PSLE'} at this level, so Buddy copies the style of the book’s exercise questions${ucty === 'sg' ? ' (if it has none, a PSLE-based estimate)' : ' (if it has none, a general exam style)'}.`;
+    $('ustyle').innerHTML = t; };
+  styleNote();
+  app.querySelectorAll('[data-ucty]').forEach((x) => (x.onclick = () => { ucty = x.dataset.ucty; app.querySelectorAll('[data-ucty]').forEach((y) => y.classList.toggle('ghost', y !== x)); styleNote(); }));
+  app.querySelectorAll('[data-ulev]').forEach((x) => (x.onclick = () => { ulev = x.dataset.ulev; app.querySelectorAll('[data-ulev]').forEach((y) => y.classList.toggle('ghost', y !== x)); styleNote(); }));
   $('rights').onchange = () => { $('file').disabled = !$('rights').checked; };
   $('file').onchange = async (e) => {
     const file = e.target.files[0]; if (!file) return;
