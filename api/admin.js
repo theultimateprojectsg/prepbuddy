@@ -1271,7 +1271,8 @@ async function ingKick(st) {
     await fetch(`https://${st.host}/api/admin`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-admin-password': process.env.ADMIN_PASSWORD || '' }, body: JSON.stringify({ action: 'ingest_run', uid: st.uid }), signal: c.signal });
     clearTimeout(t); } catch (e) {}
 }
-const ING_PRACT = /^\s*(?:\d+(?:\.\d+)*\s*)?(?:exercises?|practice(?:\s+(?:questions|tests?|papers?))?|revision(?:\s+(?:exercises?|questions))?|self[- ]?tests?|test yourself|quick checks?|check ?points?|review questions|chapter (?:review|tests?|exercises?)|end[- ]of[- ]chapter|questions?|練習|習題|評估|試題|溫習|温習)(?![a-z])/i; // the same test as the upload page's PRACT
+// 30 Dec 2026: "Cross-topic exercise 1 (Chapters 1 to 4)" was taken for a chapter
+const ING_PRACT = /^\s*(?:\d+(?:\.\d+)*\s*)?(?:(?:cross[- ]?topic|integrated|mixed|further|extra|additional|supplementary|unit|topic)\s+(?:exercises?|questions|practice|tests?|revision)|exercises?|practice(?:\s+(?:questions|tests?|papers?))?|revision(?:\s+(?:exercises?|questions))?|self[- ]?tests?|test yourself|quick checks?|check ?points?|review questions|chapter (?:review|tests?|exercises?)|end[- ]of[- ]chapter|questions?|練習|習題|評估|試題|溫習|温習)(?![a-z])/i; // the same test as the upload page's PRACT
 // 30 Dec 2026 (Philip's upload: "exports is not defined in ES module scope"): Vercel bundles our ES modules as CommonJS,
 // so each one pdf.js needs is checked, and if it was converted, the original is read from the repo; all are put in /tmp
 async function esmCopy(rel, name) {
