@@ -323,6 +323,8 @@ async function renderBook(book, note) {
       [/^Questions done/, 'Every chapter has its questions; next come the lessons.'],
       [/^Checking the questions/, 'Every question is checked against the textbook: right answers, coverage, balance and exam style.'],
       [/^(Check done|Quality check:)/, 'The score is ready. Wrong questions were removed; doubtful ones went to Review for you.'],
+      [/^Checking the questions waiting in Review/, 'Questions held back under the old, stricter rules are checked again with the current ones.'],
+      [/^Review checked again/, 'The ones that passed are live now; only the ones still in doubt wait for you in Review.'],
       [/^Rewriting \d+ questions/, 'These questions don’t look enough like the exam, so they’re rewritten (for example with a diagram, or asking directly).'],
       [/^Restyled/, 'A batch of rewrites. “Kept as they were” means the rewrite failed its own check, so the original stayed.'],
       [/^More practice, round/, 'Extra questions so every key idea gets enough practice.'],
