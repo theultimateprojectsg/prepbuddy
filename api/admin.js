@@ -797,15 +797,16 @@ async function autoRestyle(book, st) {
   const R = st.restyle; if (!R || !R.queue || !R.queue.length) return;
   // 24 per call, 6 at once: 48 at once ran into the AI's rate limit and every rewrite failed (30 Dec 2026)
   const take = R.queue.splice(0, 18); await autoPut(st); // 18: picture rewrites take longer (5-minute limit)
-  const out = []; let k = 0;
-  await Promise.all([0, 1, 2, 3, 4, 5].map(async () => { while (k < take.length) { const x = take[k++];
+  // 30 Dec 2026: no new rewrite after 3 minutes (picture rewrites are slow and the server stops at 5); the rest go back
+  const out = []; let k = 0; const T0 = Date.now();
+  await Promise.all([0, 1, 2, 3, 4, 5].map(async () => { while (k < take.length && Date.now() - T0 < 180e3) { const x = take[k++];
     try { const r = await qRewrite({ id: book.id, u: x.u, qid: x.id, reasons: ['match the book\'s own exercise questions'], note: x.why, keepLive: true, noSave: true }); if (r && r.q && r.q.id) out.push({ x, q: r.q }); else R.failed = (R.failed || 0) + 1; }
     catch (e) { R.failed = (R.failed || 0) + 1; R.err = String(e.message || e).slice(0, 160); } } }));
-  const ok = out;
+  const ok = out; if (k < take.length) R.queue.unshift(...take.slice(k)); // not started in time: next call
   if (ok.length) { const now = await ghJson(`library/${book.id}/questions.json`, {});
     for (const { x, q } of ok) { const l = now[x.u] || [], i = l.findIndex((y) => String(y.id) === x.id); if (i >= 0) l[i] = { ...q, qc: 1, restyled: (Number(l[i].restyled) || (l[i].restyled ? 1 : 0)) + 1 }; }
     await saveBank(book.id, now, `Library: restyled ${ok.length} questions in ${book.id} to read like the book`); }
-  R.done += take.length; R.kept = (R.kept || 0) + ok.length; st.log.push(`Restyled ${ok.length} of ${take.length}${R.failed ? ` (${R.failed} kept as they were${R.err ? `: ${R.err}` : ''})` : ''}`);
+  R.done += k; R.kept = (R.kept || 0) + ok.length; st.log.push(`Restyled ${ok.length} of ${k}${R.failed ? ` (${R.failed} kept as they were${R.err ? `: ${R.err}` : ''})` : ''}`);
   if (R.queue.length) { await autoPut(st); await autoKick(st, { step: 'restyle' }); return; }
   st.restyle = null; if (st.quality) st.quality.restyling = 0; await autoPut(st);
   await autoQuality(book, st).catch(() => {}); // the score again, with the rewritten questions
@@ -1582,7 +1583,7 @@ async function autoStatus(body) {
     if (st && st.stage !== 'done' && quiet(90e3) && !(await autoBusy(st)).length) {
       const after = !st.plansAt ? 'plan' : !st.refsAt ? 'refs' : !st.questionsAt ? 'questions' : 'finish';
       // the trial chapter's check or restyle went quiet for 5 minutes: carry on from where it is
-      if (st.trial && !st.trial.done && st.trial.checking && !st.paused && quiet(300e3)) { if (st.restyle && st.restyle.queue && st.restyle.queue.length) await autoNext({ id: body.id, step: 'restyle' }).catch(() => {}); else await autoNext({ id: body.id, step: 'trial' }).catch(() => {}); }
+      if (st.trial && !st.trial.done && st.trial.checking && !st.paused && quiet(300e3)) { st.log.push('Woke up: carrying on with the trial chapter'); await autoPut(st); if (st.restyle && st.restyle.queue && st.restyle.queue.length) await autoNext({ id: body.id, step: 'restyle' }).catch(() => {}); else await autoNext({ id: body.id, step: 'trial' }).catch(() => {}); }
       else if (after !== 'plan' || (st.jobs || []).length) await autoNext({ id: body.id, after }).catch(() => {});
       if (st.plansAt && !lj && !(await pilot.readFile(AUTO_FILE(body.id, 'lessons')).catch(() => ({}))).data) await autoNext({ id: body.id, after: 'lessons', step: 'lessons' }).catch(() => {});
       st = (await autoGet(body.id).catch(() => null)) || st; } }
