@@ -377,6 +377,8 @@ async function renderBook(book, note) {
   const [cd, js, apx] = await Promise.all([coverData(b).catch(() => null), Promise.all(jobs.map((j) => adminApi({ action: 'job_status', job: j.job }).catch(() => null))), adminApi({ action: 'auto_status', id: b.id }).catch(() => null)]);
   ap = apx && apx.st ? apx : null; apLoaded = true;
   if (cd) { cov = {}; for (const u of cd.units) cov[u.id] = cd.check(u); }
+  // 30 Dec 2026: a book uploaded in the background before drawings were read from its PDF gets them now, once
+  try { if (b.upload && !localStorage.getItem(`pb.idraw.${b.id}`)) { localStorage.setItem(`pb.idraw.${b.id}`, '1'); adminApi({ action: 'ingest_draw', id: b.id }).catch(() => {}); } } catch (e) {}
   // 29 Dec 2026: a book set up before Buddy decided parts itself: it does so now, once; then more practice (6 per key idea)
   if (ap && ap.st.stage === 'done' && (!ap.st.topup || (ap.st.topup.done && cov && Object.values(cov).some((r) => r && !r.none && !r.done))) && (ap.st.fixedAt || !(ap.st.needs || []).some((n) => n.kind === 'gap' || n.kind === 'nottaught'))) adminApi({ action: 'auto_topup', id: b.id }).catch(() => null);
   if (ap && ap.st.stage === 'done' && (!ap.st.quality || ap.st.quality.v !== 2) && !(ap.st.qualityRun && Date.now() - ap.st.qualityRun < 15 * 60e3) && ap.st.fixedAt) { ap.st.qualityRun = Date.now(); adminApi({ action: 'auto_quality', id: b.id }).catch(() => null); } // 30 Dec 2026

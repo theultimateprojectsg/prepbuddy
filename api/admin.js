@@ -973,14 +973,14 @@ async function figFind(body) {
 async function drawLook(body) {
   const C = require('../lib/claude'), usage = newUse();
   const imgs = (Array.isArray(body.images) ? body.images : []).filter((x) => typeof x === 'string' && x.length < 1500000).slice(0, 6);
-  if (!imgs.length) return { uses: [], cant: [] };
+  if (!imgs.length && !body.pdf) return { uses: [], cant: [] };
   const out = await C.callTool({
     system: `These are pictures of pages from one chapter ("${String(body.title || '').slice(0, 120)}") of a ${String(body.level || '').slice(0, 40)} ${String(body.subject || '').slice(0, 60)} textbook, mostly its exercises and worked examples. List the kinds of DRAWING the chapter's questions and examples use (diagrams, graphs, tables, apparatus), ignoring photos, decoration and page furniture. For each, if it is one the app can draw, put it in "uses" with that kind; otherwise put it in "cant". Describe each in your own words, generally (never copy the book's wording or numbers). The app can draw:
 ${DRAWABLE}`,
     sectionBlock: `CHAPTER PAGES (text read from the same pages, may be rough)
 ${String(body.text || '').slice(0, 12000)}`,
-    instruction: 'List the drawings.', toolName: 'save_drawings', maxTokens: 2000, usage, step: 'write',
-    images: imgs.map((d, i) => ({ data: d.replace(/^data:image\/\w+;base64,/, ''), label: `Page picture ${i + 1}:` })), force: true });
+    instruction: body.pdf ? `The PDF is the book; this chapter is PDF pages ${Number(body.from) || 1} to ${Number(body.to) || 1}. Look at those pages only, mostly its exercises and worked examples. List the drawings.` : 'List the drawings.', toolName: 'save_drawings', maxTokens: 2000, usage, step: 'write',
+    ...(body.pdf ? { documents: [body.pdf] } : {}), images: imgs.map((d, i) => ({ data: d.replace(/^data:image\/\w+;base64,/, ''), label: `Page picture ${i + 1}:` })), force: true });
   const n01 = (x) => Math.max(0, Math.min(1, Number(x) || 0));
   const uses = (Array.isArray(out.uses) ? out.uses : []).filter((u) => u && u.kind && u.what).slice(0, 8).map((u) => ({ kind: String(u.kind).slice(0, 20), what: String(u.what).slice(0, 200), share: n01(u.share) }));
   const cant = (Array.isArray(out.cant) ? out.cant : []).filter((u) => u && u.what).slice(0, 8).map((u) => ({ what: String(u.what).slice(0, 120), share: n01(u.share) }));
@@ -1236,6 +1236,15 @@ async function ingPdf() { // pdf.js in Node: two small stand-ins it needs at loa
 }
 const ingLang = (sample) => { const kana = (sample.match(/[\u3040-\u30ff]/g) || []).length, cjk = (sample.match(/[㐀-鿿]/g) || []).length, words = (sample.match(/[A-Za-z]{2,}/g) || []).length;
   return kana >= 2 && kana > (kana + cjk) * 0.1 ? 'ja' : cjk > words ? 'zh-HK' : (sample.match(/\b(le|la|les|des|est|une|dans|pour)\b/gi) || []).length > (sample.match(/\b(the|and|is|of|to|in)\b/gi) || []).length ? 'fr' : 'en'; };
+async function ingDrawings(st, units, d, info) {
+  const out = {}; if (!st.shas || st.shas.length > 12 || (d.pageCount || 0) > 100) return out;
+  let pdf = null; try { pdf = (await Promise.all(st.shas.map((s) => pilot.blobGet(s)))).join(''); } catch (e) { return out; } if (pdf.length > 30e6) return out;
+  await Promise.all(units.slice(0, 6).map(async (u, i) => { if (!u.startPage || !u.endPage) return;
+    try { const r = await drawLook({ pdf, from: u.startPage, to: u.endPage, title: u.title, subject: info.subject || '', level: info.level || '', text: d.pageTexts.slice(u.startPage - 1, u.endPage).filter((t) => EX_RE.test(t)).join('\n\n').slice(0, 12000) || String(u.text || '').slice(-12000) });
+      if ((r.uses || []).length || (r.cant || []).length) out[`u${i}`] = { uses: r.uses || [], cant: r.cant || [], at: Date.now() }; } catch (e) {} }));
+  return out;
+}
+const EX_RE = /exercise|practice|questions|self-test|exam|check ?point|test yourself|revision|練習|習題|評估|試題/i;
 async function ingStep(uid) {
   const st = await ingGet(uid); if (!st || st.stage === 'done' || st.stage === 'failed') return;
   try {
@@ -1280,11 +1289,15 @@ async function ingStep(uid) {
       do code = `${letters.length >= 2 ? letters : 'BK'}-${rnd(4)}`; while (cat.some((b) => b.code === code));
       const id = `${title.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 24) || 'book'}-${rnd(4, 'abcdefghjkmnpqrstuvwxyz23456789')}`.replace(/^-/, '');
       const own = st.licence !== 'Licensed from the publisher';
+      // 30 Dec 2026 (Philip: "why can't you just draw the pictures?"): which drawings the chapter's exercises use, read off the PDF,
+      // so new questions use the app's own drawings (cells, microscope, organs…) in about the same share
+      const drawings = await ingDrawings(st, units, d, info);
       const files = [];
       const put = async (path, content) => files.push({ path, sha: (await gh('/git/blobs', { method: 'POST', body: { content: Buffer.from(content).toString('base64'), encoding: 'base64' } })).sha });
       for (let i = 0; i < units.length; i++) await put(`library/${id}/u${i}.txt`, units[i].text);
       for (let i = 0; i < practice.length; i++) await put(`library/${id}/p${i}.txt`, practice[i].text);
       await put(`library/${id}/questions.json`, '{}');
+      if (Object.keys(drawings).length) await put(`library/${id}/drawings.json`, JSON.stringify(drawings));
       const entry = { id, code, title, subject: info.subject || '', level: info.level || '', country: info.country || 'hk', kind: info.kind || 'science', publisher: info.publisher || '',
         licence: own ? 'My own material' : 'Licensed from the publisher', credit: own ? '' : info.credit || '', lang: ingLang(units.slice(0, 3).map((u) => u.text).join(' ').slice(0, 20000)),
         pageCount: d.pageCount, addedAt: new Date().toISOString().slice(0, 10), questionCount: 0, upload: st.uid,
@@ -1655,6 +1668,17 @@ module.exports = async (req, res) => {
       // a step that went quiet for 6 minutes (the server was stopped) starts again
       for (const x of all) if (!['done', 'failed'].includes(x.stage) && Date.now() - (x.touched || x.t0) > 6 * 60e3) { x.touched = Date.now(); await ingPut(x).catch(() => {}); await ingKick(x); }
       out = { list: all.sort((a, b) => b.t0 - a.t0).slice(0, 10).map((x) => ({ uid: x.uid, fileName: x.fileName, stage: x.stage, err: x.err || null, bookId: x.bookId || null, title: x.title || null, t0: x.t0, pages: x.pages || null })) };
+    } else if (body.action === 'ingest_draw') { // a book uploaded before drawings were read from the PDF
+      if (!safeId(body.id)) throw err(400, 'Bad book id.');
+      const book = (await ghJson(CATALOG, [])).find((x) => x.id === body.id); if (!book || !ingOk(book.upload)) throw err(404, 'No upload for that book.');
+      const have = await ghJson(`library/${book.id}/drawings.json`, null).catch(() => null); if (have) { out = { ok: true, idle: true }; }
+      else { const st = await ingGet(book.upload); if (!st || !st.data) throw err(404, 'The upload is gone.');
+        const d = JSON.parse(Buffer.from(await pilot.blobGet(st.data), 'base64').toString('utf8'));
+        const units = (book.units || []).map((u) => ({ title: u.title, startPage: u.startPage, endPage: u.endPage, text: d.pageTexts.slice((u.startPage || 1) - 1, u.endPage || 1).join('\n\n') }));
+        const dr = await ingDrawings(st, units, d, book);
+        if (Object.keys(dr).length) { const b = await gh('/git/blobs', { method: 'POST', body: { content: Buffer.from(JSON.stringify(dr)).toString('base64'), encoding: 'base64' } });
+          await commitWith({ files: [{ path: `library/${book.id}/drawings.json`, sha: b.sha }], message: `Library: drawings the exercises of ${book.id} use (read from the PDF)`, change: (c) => c }); }
+        out = { ok: true, found: Object.keys(dr).length }; }
     } else if (body.action === 'ingest_hide') { if (!ingOk(body.uid)) throw err(400, 'Bad upload.'); const st = await ingGet(body.uid); if (st) { st.hidden = true; await ingPut(st); } out = { ok: true };
     } else if (body.action === 'auto_fix') { out = await autoFix(body);
     } else if (body.action === 'auto_quality') { // a book set up before the quality check: check it now, then rebalance
