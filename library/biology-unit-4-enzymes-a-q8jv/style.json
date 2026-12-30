@@ -1,0 +1,35 @@
+{
+ "layouts": [
+  {
+   "name": "Term sheet (key terms with meanings)",
+   "use": "At the end of each section, as a Key terms list pairing each English term with its meaning, often with a Chinese translation beside it.",
+   "example": "| Term | Meaning |\n|---|---|\n| Photosynthesis | Process in which plants build glucose from carbon dioxide and water, using light energy |\n| Chlorophyll | Green pigment in chloroplasts that absorbs light |"
+  },
+  {
+   "name": "Comparison table (two processes or types side by side)",
+   "use": "When two related things are contrasted, such as catabolic versus anabolic reactions, or advantages versus limitations of a method. Rows are the properties; colu",
+   "example": "| Property | Type A (e.g. fast-setting cement) | Type B (e.g. slow-setting cement) |\n|---|---|---|\n| Setting time | Under 10 minutes | Over 30 minutes |\n| Heat released | High | Low |"
+  },
+  {
+   "name": "Yes / no decision path",
+   "use": "When the book gives a rule for deciding between two outcomes, such as whether a reaction is catabolic or anabolic, or whether a substance can fit a site.",
+   "example": "Does the reaction break a large molecule into smaller ones?\nYes → it is a breakdown (catabolic) reaction; energy is released.\nNo → it builds larger molecules (anabolic); energy is absorbed."
+  },
+  {
+   "name": "Worked calculation in fixed steps",
+   "use": "In every worked example and suggested answer: the data, then the formula or rule, then the substitution, then the answer with its unit, often with the reciproca",
+   "example": "Rate of reaction = 1 / time taken\nTime taken = 8 min\nRate = 1 / 8 = 0.125 min⁻¹"
+  }
+ ],
+ "rules": [
+  "Open each question with a short scenario of a familiar everyday situation (food, household product, body process), then ask the question directly in one or two sentences.",
+  "Give data in a small table with a header row and units in the header, such as Temperature (°C) and Time taken (min), before asking for a graph, rate or description.",
+  "Ask for a result with its unit written after it, and round to a sensible number of decimal places, as in the book's worked answers.",
+  "Use the same command words as the book: state, explain, suggest, describe, compare, calculate, draw; keep the wording plain and short.",
+  "Keep the activity the question tests to one idea; when a question is about a cause, give the observed effect and ask why it happens, using a named model or property.",
+  "Include a sentence on what to write as the answer, such as naming a labelled structure or choosing a statement from (1), (2), (3) combinations, to match the book's multiple-choice format.",
+  "Use standard units with symbols and spaced sentences; show scientific names in italics and give key terms in bold at first use.",
+  "Keep a neutral, encouraging tone with no slang or jokes, and never add a worked answer that is longer than the question itself."
+ ],
+ "at": 1798619343181
+}
