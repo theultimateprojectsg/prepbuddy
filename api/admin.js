@@ -100,7 +100,7 @@ const KIND_OF = (q) => (['structured', 'essay'].includes(q && q.type) ? 'long' :
 const SEC_LV = (lv) => /\b(S[1-6]|F\.?[1-6]|form|secondary|hkdse|dse|igcse|gcse|o level|a level|sec(ondary)? ?[1-5])\b/i.test(String(lv || '')) && !/\b(P[1-6]|primary)\b/i.test(String(lv || ''));
 // 29 Dec 2026 (Philip: "too many long questions"): every book 60% multiple choice, 20% short, 20% long
 const AIMS = { primary: { kind: { choice: 0.6, short: 0.2, long: 0.2 }, level: { 1: 0.25, 2: 0.4, 3: 0.25, 4: 0.1 } },
-  secondary: { kind: { choice: 0.6, short: 0.2, long: 0.2 }, level: { 1: 0.2, 2: 0.35, 3: 0.25, 4: 0.2 } } }; // 30 Dec 2026: the ladder (easy 20, medium 35, exam 45)
+  secondary: { kind: { choice: 0.6, short: 0.2, long: 0.2 }, level: { 1: 0.26, 2: 0.32, 3: 0.25, 4: 0.17 } } }; // 31 Dec 2026: the ladder per chapter: ~45 easy, ~55 medium, ~70 exam-style
 const KIND_TYPE = { choice: 'mcq', short: 'short', long: 'structured' };
 function fillGaps(sets, have, levels, bookLevel) {
   const A = AIMS[SEC_LV(bookLevel) ? 'secondary' : 'primary'], KIND_AIM = A.kind, LEVEL_AIM = A.level;
@@ -123,13 +123,13 @@ const PRESET = { easier: [M('mcq', 1), M('mcq', 1), M('mcq', 2), M('mcq', 2), M(
 function shaped(own, mix) {
   const lv = mix && mix.level, mcq = mix && mix.type === 'mcq';
   if ((!lv || lv === 'balanced') && !mcq) return own;
-  const fitL = (it) => (lv === 'easier' || lv === 'ladder' ? it.level <= 2 : lv === 'harder' ? it.level >= 3 : true);
+  const fitL = (it) => (lv === 'easier' || lv === 'ladder' || lv === 'easy' || lv === 'medium' ? it.level <= 2 : lv === 'harder' ? it.level >= 3 : true);
   const asMcq = (it) => (it.type === 'mcq' ? it : { type: 'mcq', level: it.level }); // a written type's format doesn't fit an MCQ: dropped
-  const base = (PRESET[lv === 'ladder' ? 'easier' : lv] || own).map((it) => (mcq ? asMcq(it) : it));
+  const base = (PRESET[['ladder', 'easy', 'medium'].includes(lv) ? 'easier' : lv] || own).map((it) => (mcq ? asMcq(it) : it));
   const ownFit = own.filter((it) => it.format && fitL(it) && (!mcq || it.type === 'mcq')); // the book's own styles that fit the choice
   return [...ownFit, ...base].slice(0, Math.max(own.length, 4));
 }
-const fitsMix = (mix) => (it) => (!mix || mix.type !== 'mcq' || it.type === 'mcq') && (!mix || (mix.level !== 'easier' && mix.level !== 'ladder') || it.level <= 2) && (!mix || mix.level !== 'harder' || it.level >= 3);
+const fitsMix = (mix) => (it) => (!mix || mix.type !== 'mcq' || it.type === 'mcq') && (!mix || !['easier', 'ladder', 'easy', 'medium'].includes(mix.level) || it.level <= 2) && (!mix || mix.level !== 'harder' || it.level >= 3);
 function pickItems(book, unit, have, rounds = 1, mix = null) {
   const own = shaped(Array.isArray(unit.mix) && unit.mix.length >= 4 ? unit.mix : starterItems(book), mix);
   const pool = [...own, ...(VARIETY[book.kind] || []).filter(fitsMix(mix))];
@@ -151,7 +151,7 @@ const SEC_FILE = (id) => `library/${id}/sections.json`; // 29 Dec 2026: each cha
 // 2 exam (level 3), 3 exam-hard (level 4). Easy and medium are written short and plain; only levels 3-4 take the exam's style.
 const diffOf = (q) => Math.min(4, Math.max(1, Number(q && q.level) || 2)) - 1;
 const DIFF_LV = [1, 2, 3, 4];
-const SHARE = { balanced: [0.2, 0.35, 0.25, 0.2], primary: [0.25, 0.4, 0.25, 0.1], easier: [0.4, 0.4, 0.15, 0.05], harder: [0.1, 0.25, 0.35, 0.3], ladder: [0.45, 0.55, 0, 0] };
+const SHARE = { balanced: [0.26, 0.32, 0.25, 0.17], primary: [0.3, 0.35, 0.25, 0.1], easy: [1, 0, 0, 0], medium: [0, 1, 0, 0], easier: [0.4, 0.4, 0.15, 0.05], harder: [0.1, 0.25, 0.35, 0.3], ladder: [0.45, 0.55, 0, 0] };
 const approvedSkills = (all, uid) => { const e = all && all[uid]; return e && !e.pending && Array.isArray(e.skills) && e.skills.length ? e.skills : null; };
 // 20 Dec 2026 (Philip): a skill (or a chapter without skills, key '*') is FULL when a run mostly brought back repeats
 // or "no new task left". questions.json _full[unit][skill] = how many questions it had then; it stays full while it
@@ -1063,7 +1063,7 @@ async function jobStart(body) {
   const only = Array.isArray(body.units) && body.units.length ? new Set(body.units.map(String)) : null;
   const units = (book.units || []).filter((u) => !only || only.has(u.id)).slice(0, 12);
   if (!units.length) throw err(400, 'No chapters chosen.');
-  const mix = { level: ['easier', 'balanced', 'harder', 'ladder'].includes(body.mix && body.mix.level) ? body.mix.level : 'balanced', type: body.mix && body.mix.type === 'mcq' ? 'mcq' : 'all' };
+  const mix = { level: ['easier', 'balanced', 'harder', 'ladder', 'easy', 'medium'].includes(body.mix && body.mix.level) ? body.mix.level : 'balanced', type: body.mix && body.mix.type === 'mcq' ? 'mcq' : 'all' };
   const job = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
   const meta = { job, id: book.id, title: book.title, t0: Date.now(), per: Number(body.per) || 0, mix, pending: body.pending !== false, auto: body.auto === true, ...(body.autopilot === true ? { autopilot: true } : {}), replace: !!body.replace, units: units.map((u) => ({ id: u.id, title: u.title })) };
   await pilot.writeFile(jobPath(job, 'job'), meta, `Job ${job}: ${book.id}`);
@@ -1423,7 +1423,7 @@ async function autoStart(body) {
 }
 // 29 Dec 2026 (Philip: yes to 6 per key idea): once the book is set up, Buddy keeps writing in the background until each key
 // idea has 6 approved questions (3 are enough to open it). Rounds go on while they help, up to 4.
-const TOPUP_PER = 10; // 30 Dec 2026 (Philip): ~150 questions a chapter, enough for practice, 3 chapter tests and 2 mocks without repeats
+const TOPUP_PER = 12; // 31 Dec 2026: ~170 a chapter (45 easy, 55 medium, 70 exam-style) so even a struggling child doesn't meet repeats; // 30 Dec 2026 (Philip): ~150 questions a chapter, enough for practice, 3 chapter tests and 2 mocks without repeats
 async function autoTopStep(book, st) {
   const t = st.topup || (st.topup = { round: 0, t0: Date.now() }); if (t.done) return;
   // 30 Dec 2026 (Philip: "I don't want it to keep on looping"): writing more for short key ideas is tried at most twice per
@@ -1466,15 +1466,17 @@ async function autoDeco(book, st) {
 // 30 Dec 2026 (Philip: "easy, then medium"): a finished book whose key ideas lack plain easy and medium questions gets
 // them added once (2 easy + 3 medium per key idea), nothing rewritten
 async function autoLadder(book, st) {
-  const bank = await ghJson(`library/${book.id}/questions.json`, {}), sk = await ghJson(SK_FILE(book.id), {}), SF = require('../lib/stylefit'), counts = {};
-  for (const u of book.units || []) { const ks = (sk[u.id] || {}).skills || [], qs = (bank[u.id] || []).filter((q) => q && !q.pending); let need = 0;
-    for (const k of ks) { const mine = qs.filter((q) => String(q.skill) === String(k.id)).map((q) => ({ q, f: SF.feats(q) })), plain = (x) => x.f.words <= (x.f.mcq ? 40 : 45) && !x.f.person && !x.f.combo;
-      need += Math.max(0, 2 - mine.filter((x) => Number(x.q.level) <= 1 && plain(x)).length) + Math.max(0, 3 - mine.filter((x) => Number(x.q.level) === 2 && plain(x)).length); }
-    if (need >= 3) counts[u.id] = Math.min(60, need); }
-  const ids = Object.keys(counts); st.ladderAt = Date.now();
-  if (!ids.length) { st.log.push('Easy and medium questions: every key idea already has them'); await autoPut(st); return; }
-  st.log.push(`Adding ${ids.reduce((a, k) => a + counts[k], 0)} easy and medium questions`); await autoPut(st);
-  await autoQuestions(book, ids, counts, st, 'ladder'); await autoPut(st);
+  // 31 Dec 2026 (Philip: "enough for a good ramp-up, no repeats"): each chapter gets up to ~45 plain easy and ~55 plain medium
+  const bank = await ghJson(`library/${book.id}/questions.json`, {}), SF = require('../lib/stylefit'), easy = {}, med = {};
+  for (const u of book.units || []) { const qs = (bank[u.id] || []).filter((q) => q && !q.pending).map((q) => ({ q, f: SF.feats(q) })), plain = (x) => x.f.words <= (x.f.mcq ? 40 : 45) && !x.f.person && !x.f.combo;
+    const e = Math.max(0, 45 - qs.filter((x) => Number(x.q.level) <= 1 && plain(x)).length), m = Math.max(0, 55 - qs.filter((x) => Number(x.q.level) === 2 && plain(x)).length);
+    if (e >= 3) easy[u.id] = Math.min(45, e); if (m >= 3) med[u.id] = Math.min(55, m); }
+  st.ladderAt = st.ladder2At = Date.now(); const ne = Object.values(easy).reduce((a, b) => a + b, 0), nm = Object.values(med).reduce((a, b) => a + b, 0);
+  if (!ne && !nm) { st.log.push('Easy and medium questions: every chapter already has enough'); await autoPut(st); return; }
+  st.log.push(`Adding ${ne + nm} easy and medium questions (${ne} easy, ${nm} medium)`); await autoPut(st);
+  if (ne) await autoQuestions(book, Object.keys(easy), easy, st, 'easy');
+  if (nm) await autoQuestions(book, Object.keys(med), med, st, 'medium');
+  await autoPut(st);
 }
 // 30 Dec 2026 (Philip's evaluation: 28 near-copies in Unit 2): near-duplicate questions (same type, stems sharing 75%+
 // of their words) are removed, keeping the first (or the book's own); at most 30 a chapter per check
@@ -1666,7 +1668,7 @@ async function autoStatus(body) {
   // 30 Dec 2026 (Philip: "yes" to the evaluation's fixes): once per finished book, one check with style fixes allowed
   if (st.stage === 'done' && !st.paused && !st.evalFixAt && !(st.restyle && st.restyle.queue && st.restyle.queue.length)) { st.evalFixAt = Date.now(); st.forceStyle = 1; st.restyleRounds = 0; st.qualityRun = null; st.log.push('Fixing what the full evaluation found'); await autoPut(st); await autoKick(st, { step: 'quality' }).catch(() => {}); }
   if (st.stage === 'done' && !st.paused && !st.decoAt && st.evalFixAt && !(st.restyle && st.restyle.queue && st.restyle.queue.length)) { st.decoAt = Date.now(); await autoPut(st); await autoKick(st, { step: 'deco' }).catch(() => {}); }
-  else if (st.stage === 'done' && !st.paused && !st.ladderAt && st.evalFixAt && !(st.restyle && st.restyle.queue && st.restyle.queue.length)) { st.ladderAt = Date.now(); await autoPut(st); await autoKick(st, { step: 'ladder' }).catch(() => {}); }
+  else if (st.stage === 'done' && !st.paused && !st.ladder2At && st.evalFixAt && !(st.restyle && st.restyle.queue && st.restyle.queue.length)) { st.ladderAt = Date.now(); await autoPut(st); await autoKick(st, { step: 'ladder' }).catch(() => {}); }
   // "Wake Buddy up" (body.wake): every quiet-time test below counts as passed
   const quiet = (ms) => !!body.wake || Date.now() - (st.touched || st.t0) > ms;
   if (st.stage === 'done' && !st.paused) {
