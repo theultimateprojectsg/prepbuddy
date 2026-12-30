@@ -256,6 +256,28 @@ async function renderBook(book, note) {
       ${Q.level ? `<p class="hint" style="margin:0">${esc(Q.level)}</p>` : ''}${qRun ? '<p class="hint" style="margin:6px 0 0">Checking again…</p>' : ap.st.topup && !ap.st.topup.done ? '<p class="hint" style="margin:6px 0 0">Checked before the extra practice; Buddy checks again when it’s done.</p>' : ''}</div>`
       : qRun ? '<div class="card"><p class="hint" style="margin:0"><b>Quality check:</b> Buddy is checking every question against the book. A few minutes…</p></div>' : '';
     return qc + fx + more + (items.length && !fixing ? `<div class="card"><h2 style="font-size:17px;margin:0 0 4px">Needs you (${items.length})</h2><p class="hint" style="margin:0 0 4px">Only what Buddy isn’t sure about. Everything else it did itself.</p>${items.join('')}</div>` : '') + dec; };
+  // 30 Dec 2026 (Philip chose A: "there should be a status at the top"): one card says what stage the book is at and whose turn it is
+  let showAll = false;
+  const statusCard = (st) => { const a = ap.st, Q = a.quality, signed = b.starter || b.families === true || (Array.isArray(b.families) && b.families.length);
+    const qRun = a.qualityRun && Date.now() - a.qualityRun < 15 * 60e3, fixing = a.stage === 'done' && !a.fixedAt && (a.needs || []).some((n) => (n.kind === 'gap' || n.kind === 'nottaught') && live(n));
+    const S = !a.plansAt ? [1, 'Reading the book and planning the chapters', 'About 30 minutes left.']
+      : a.stage !== 'done' ? [2, a.questionsAt ? 'Writing the lessons' : a.round ? `Writing questions (filling gaps, round ${a.round})` : 'Writing the questions', 'About 20 minutes left.']
+      : fixing ? [2, 'Reading the parts it wasn’t sure about', 'About a minute left.']
+      : a.topup && !a.topup.done ? [2, 'Writing more practice questions', 'About 20 minutes left.']
+      : qRun ? [3, 'Checking every question against the book', 'A few minutes left.'] : [4, null, null];
+    const bars = `<div class="st-bars">${[0, 1, 2, 3, 4].map((i) => `<i class="${i < S[0] ? 'd' : i === S[0] ? 'n' : ''}"></i>`).join('')}</div><div class="st-lab"><span>Read</span><span>Plan</span><span>Write</span><span>Check</span><span>You</span></div>`;
+    const score = Q && Q.overall != null ? `<p class="hint" style="margin:6px 0 0">Quality: answers right ${Q.acc ?? '–'}% · topics covered ${Q.cov ?? '–'}% · balance ${Q.bal ?? '–'}% · book’s style ${Q.style ?? '–'}%</p>` : '';
+    if (S[0] < 4) return `<div class="card"><span class="st-pill">Step ${S[0] + 1} of 5 · Buddy is working</span><h2 style="font-size:19px;margin:8px 0 0">${S[1]}</h2>${bars}
+      <p class="hint" style="margin:6px 0 0">${S[2]} Nothing for you to do. You can leave this page.${signed ? ' The book is already open to families.' : ''}</p></div>`;
+    if (signed) return `<div class="card"><span class="st-pill ok">Done · open to families</span><h2 style="font-size:19px;margin:8px 0 0">${Q && Q.overall != null ? `${Q.overall}% match with the book` : 'This book is live'}</h2>${score}</div>`;
+    const nN = (a.needs || []).filter((n) => NEED[n.kind] && live(n)).length, T = [];
+    if (ap.waiting) T.push([`Review ${ap.waiting} question${ap.waiting === 1 ? '' : 's'} Buddy wasn’t sure about`, `data-review="${esc(b.id)}"`, `Review ${ap.waiting} question${ap.waiting === 1 ? '' : 's'}`]);
+    if (nN) T.push([`Check ${nN} thing${nN === 1 ? '' : 's'} Buddy wasn’t sure about`, 'id="stneeds"', `See ${nN === 1 ? 'it' : 'them'}`]);
+    T.push(['Try a few questions on the child’s screen', `data-live1="${esc(b.id)}"`, 'Try the questions'], ['Open it to families', 'id="apopen"', 'Open it to families']);
+    return `<div class="card" style="border:2px solid #1E7A50"><span class="st-pill ok">Step 5 of 5 · Your turn</span><h2 style="font-size:19px;margin:8px 0 0">Ready for you${Q && Q.overall != null ? `: ${Q.overall}% match with the book` : ''}</h2>${bars}${score}
+      <ol class="st-todo">${T.map((t) => `<li>${t[0]}</li>`).join('')}</ol>
+      <button class="btn" ${T[0][1]} style="width:100%;margin-top:6px;${T[0][1] === 'id="apopen"' ? 'background:#1E7A50' : ''}">${T[0][2]}</button>
+      ${T[0][1] !== 'id="apopen"' ? '<button class="btn ghost small" id="apopen" style="width:100%;margin-top:8px">Open it to families now</button>' : ''}</div>`; };
   const apCard = () => { const a = ap.st, row = (ok, now, t, sub) => `<div class="bk-st" style="cursor:default;padding:9px 0"><span class="bk-n ${ok ? 'dn' : now ? 'nw' : ''}">${ok ? '✓' : now ? '…' : ''}</span><div style="flex:1"><b>${t}</b>${sub ? `<small>${sub}</small>` : ''}</div></div>`;
     const qNow = !!a.plansAt && !a.questionsAt;
     return `<div class="card"><h2 style="font-size:17px;margin:0">Buddy is setting this book up</h2><p class="hint" style="margin:2px 0 8px">Started ${new Date(a.t0).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}. Nothing to do: come back in about half an hour.</p>
@@ -294,7 +316,7 @@ async function renderBook(book, note) {
     shell('library', `<header class="adm-hd"><button class="adm-back" id="back" aria-label="Back">‹</button><h1>Book</h1></header>
     ${note ? `<div class="ok">${esc(note)}</div>` : ''}
     <div class="card adm-hero"><h2>${esc(b.title)}</h2><p class="hint" style="margin:4px 0 0">${esc([b.subject, b.level, `${(b.units || []).length} chapter${(b.units || []).length === 1 ? '' : 's'}`, `code ${b.code}`].filter(Boolean).join(' · '))}</p></div>
-    ${steps(st)}
+    ${ap && ap.st ? statusCard(st) : ''}${ap && ap.st && !showAll ? '<div class="adm-list"><button class="adm-srow" id="bmore"><span aria-hidden="true">⚙️</span>Book details and settings<b>›</b></button></div>' : `${steps(st)}
     <div class="adm-tiles">
       ${tile(`data-review="${esc(b.id)}"`, '❓', 'Questions', st ? `${st.approved} approved` : '…', st && st.pending ? `${st.pending} to review` : '')}
       ${tile(`data-skills="${esc(b.id)}"`, '🎯', 'Chapter plan', !st ? '…' : st.skOk ? `${st.skN} key ideas${st.skEmpty ? ` · ${st.skEmpty} with no questions` : ''}` : st.skReview ? 'Written, not checked' : 'Not written yet', st && st.skReview ? 'To check' : '')}
@@ -310,12 +332,14 @@ async function renderBook(book, note) {
       <button class="adm-srow" data-isbn="${esc(b.id)}"><span aria-hidden="true">🏷️</span>ISBN codes<em>${esc(Array.isArray(b.isbn) && b.isbn.length ? b.isbn.join(', ') : 'none')}</em><b>›</b></button>
       <button class="adm-srow" data-edit="${esc(b.id)}"><span aria-hidden="true">✏️</span>Title, level, subject<b>›</b></button>
     </div>
-    <div class="adm-list"><button class="adm-srow red" data-remove="${esc(b.id)}"><span aria-hidden="true">🗑️</span>Move to Trash</button></div>`);
+    <div class="adm-list"><button class="adm-srow red" data-remove="${esc(b.id)}"><span aria-hidden="true">🗑️</span>Move to Trash</button></div>`}`);
     $('back').onclick = () => renderLibrary();
+    if ($('bmore')) $('bmore').onclick = () => { showAll = true; draw(st); };
+    if ($('stneeds')) $('stneeds').onclick = () => { showAll = true; draw(st); const h = [...app.querySelectorAll('h2')].find((x) => /^Needs you/.test(x.textContent)); if (h) h.scrollIntoView({ block: 'start' }); };
     wireBookActs(cat, (n) => renderBook(b, n));
-    $('bstyle').onclick = () => renderStyle(b);
-    $('bdraw').onclick = () => renderDrawings(b);
-    $('bchaps').onclick = () => renderBookChapters(b);
+    if ($('bstyle')) $('bstyle').onclick = () => renderStyle(b);
+    if ($('bdraw')) $('bdraw').onclick = () => renderDrawings(b);
+    if ($('bchaps')) $('bchaps').onclick = () => renderBookChapters(b);
     app.querySelectorAll('[data-bstyle]').forEach((x) => (x.onclick = () => renderStyle(b)));
     app.querySelectorAll('[data-applan]').forEach((x) => (x.onclick = () => renderSkills(b, null, x.dataset.applan)));
     app.querySelectorAll('[data-apcov]').forEach((x) => (x.onclick = () => renderCoverage(b)));
