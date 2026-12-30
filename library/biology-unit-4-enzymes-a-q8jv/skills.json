@@ -121,54 +121,5 @@
   "at": 1798619354835,
   "linkAt": 1798619348605,
   "goals": []
- },
- "u1": {
-  "skills": [
-   {
-    "id": "tjga1",
-    "name": "Cell structure and microscopy",
-    "detail": "Identify subcellular structures of plant, animal and prokaryotic cells, and decide which microscope (light, TEM or SEM) can show a given structure or process.",
-    "level": 2,
-    "sec": "Cross-topic exercise 1 (Chapters 1 to 4)"
-   },
-   {
-    "id": "tjga2",
-    "name": "Membrane structure and transport",
-    "detail": "Explain how the phospholipid bilayer, carrier proteins and permeability enable diffusion, osmosis and active transport across cell membranes, including absorption in the small intestine.",
-    "level": 3,
-    "sec": "Cross-topic exercise 1 (Chapters 1 to 4)"
-   },
-   {
-    "id": "tjga3",
-    "name": "Enzyme properties and investigation",
-    "detail": "Describe properties of enzymes such as specificity and catalysis of anabolic or catabolic reactions, and design a controlled test (e.g. dialysis tubing with amylase and starch) to show an enzyme causes an observed effect.",
-    "level": 4,
-    "sec": "Cross-topic exercise 1 (Chapters 1 to 4)"
-   },
-   {
-    "id": "tjga4",
-    "name": "Ion uptake in plants",
-    "detail": "Use concentration data for ions in root hair cells and soil to decide whether uptake is by active transport, and explain how high fertiliser levels affect water absorption by osmosis.",
-    "level": 4,
-    "sec": "Short questions"
-   },
-   {
-    "id": "tjga5",
-    "name": "Interpreting osmosis experiments",
-    "detail": "Read a table of percentage mass change of potato discs in sucrose solutions, identify the concentration giving no change, estimate the water potential of the tissue, and state valid procedures such as equal disc size and timing.",
-    "level": 4,
-    "sec": "Structured questions"
-   },
-   {
-    "id": "tjga6",
-    "name": "Comparing animal, plant and bacterial cells",
-    "detail": "Compare animal, plant and bacterial cells in size, shape and structure, and explain how each responds to a hypotonic solution, including the role of the cell wall.",
-    "level": 2,
-    "sec": "Structured questions"
-   }
-  ],
-  "at": 1798619354835,
-  "linkAt": 1798619348605,
-  "goals": []
  }
 }
