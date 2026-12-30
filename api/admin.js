@@ -1382,7 +1382,7 @@ async function ingStep(uid) {
       await put(`library/${id}/questions.json`, '{}');
       if (Object.keys(drawings).length) await put(`library/${id}/drawings.json`, JSON.stringify(drawings));
       if (Object.keys(figures).length) await put(`library/${id}/figures.json`, JSON.stringify(figures));
-      const entry = { id, code, title, subject: info.subject || '', level: info.level || '', country: info.country || 'hk', kind: info.kind || 'science', publisher: info.publisher || '',
+      const entry = { id, code, title, subject: info.subject || '', level: st.level ? (st.level === 'S4–S6' && (st.country || info.country || 'hk') === 'hk' ? 'S4–S6 (HKDSE)' : st.level) : info.level || '', country: st.country || info.country || 'hk', kind: info.kind || 'science', publisher: info.publisher || '',
         licence: own ? 'My own material' : 'Licensed from the publisher', credit: own ? '' : info.credit || '', lang: ingLang(units.slice(0, 3).map((u) => u.text).join(' ').slice(0, 20000)),
         pageCount: d.pageCount, addedAt: new Date().toISOString().slice(0, 10), questionCount: 0, upload: st.uid,
         units: units.map((u, i) => ({ id: `u${i}`, title: String(u.title).trim(), chapter: null, startPage: u.startPage, endPage: u.endPage })),
@@ -1842,7 +1842,8 @@ module.exports = async (req, res) => {
       out = { sha: await pilot.blobPut(body.b64) };
     } else if (body.action === 'ingest_start') {
       if (!ingOk(body.uid) || !Array.isArray(body.shas) || !body.shas.length || body.shas.length > 60 || !body.shas.every((x) => /^[0-9a-f]{40}$/.test(String(x)))) throw err(400, 'Bad upload.');
-      const st = { uid: body.uid, host: CUR_HOST, fileName: String(body.fileName || 'book.pdf').slice(0, 160), licence: body.licence === 'Licensed from the publisher' ? body.licence : 'My own material', shas: body.shas, stage: 'read', t0: Date.now(), log: [] };
+      const st = { uid: body.uid, host: CUR_HOST, fileName: String(body.fileName || 'book.pdf').slice(0, 160), licence: body.licence === 'Licensed from the publisher' ? body.licence : 'My own material', shas: body.shas, stage: 'read', t0: Date.now(), log: [],
+        country: ['hk', 'sg'].includes(body.country) ? body.country : '', level: ['P1–P2', 'P3–P4', 'P5–P6', 'S1–S3', 'S4–S6'].includes(body.level) ? body.level : '' }; // 30 Dec 2026: the admin may say it up front
       await ingPut(st); await ingKick(st); out = { ok: true };
     } else if (body.action === 'ingest_run') { // the server calling itself: answers at once, works in the background
       if (!ingOk(body.uid)) throw err(400, 'Bad upload.');

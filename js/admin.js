@@ -1394,13 +1394,19 @@ const steps = (k) => `<div class="steps">${['1. Upload', '2. Check chapters', '3
 // 30 Dec 2026 (Philip: "once I click upload, things should just work in the background"): the phone only sends the PDF,
 // in pieces; the server reads it, finds the chapters, publishes it hidden from families and starts the autopilot.
 function renderUpload(msg) {
-  let lic = LICENCES[0];
+  let lic = LICENCES[0], ucty = '', ulev = '';
+  // 30 Dec 2026 (Philip): say up front which school system and level the book is for (or let Buddy work it out)
+  const UCTY = [['hk', 'Hong Kong'], ['sg', 'Singapore'], ['', 'Let Buddy decide']], ULEV = ['P1–P2', 'P3–P4', 'P5–P6', 'S1–S3', 'S4–S6', ''];
   app.innerHTML = `<header class="adm-hd"><button class="adm-back" id="back" aria-label="Back">‹</button><h1>Add a book</h1></header>
   <div class="card">
     <h2>Upload the PDF</h2>
     <p class="hint" style="margin:0 0 10px">Choose the PDF. Once it has uploaded you can leave: Buddy reads it, publishes it (hidden from families) and sets it up by itself.</p>
     <b style="display:block;font-size:14px;margin-bottom:6px">Licence</b>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">${LICENCES.map((l, i) => `<button type="button" class="btn ${i ? 'ghost' : ''}" data-ulic="${esc(l)}">${esc(l)}</button>`).join('')}</div>
+    <b style="display:block;font-size:14px;margin-bottom:6px">School system</b>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">${UCTY.map(([v, l]) => `<button type="button" class="btn ${v ? 'ghost' : ''}" data-ucty="${v}">${l}</button>`).join('')}</div>
+    <b style="display:block;font-size:14px;margin-bottom:6px">Level</b>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">${ULEV.map((v) => `<button type="button" class="btn ${v ? 'ghost' : ''}" data-ulev="${v}">${v || 'Let Buddy decide'}</button>`).join('')}</div>
     <label class="check"><input type="checkbox" id="rights"> PrepBuddy owns the rights to this book (we wrote it or have a licence), so it can be shared with every PrepBuddy student.</label>
     <input type="file" id="file" accept="application/pdf,.pdf" disabled style="margin-top:10px">
     ${msg ? `<div class="err">${esc(msg)}</div>` : ''}
@@ -1410,6 +1416,8 @@ function renderUpload(msg) {
   $('back').onclick = () => renderLibrary();
   $('oldway').onclick = (e) => { e.preventDefault(); renderUploadOld(); };
   app.querySelectorAll('[data-ulic]').forEach((x) => (x.onclick = () => { lic = x.dataset.ulic; app.querySelectorAll('[data-ulic]').forEach((y) => y.classList.toggle('ghost', y !== x)); }));
+  app.querySelectorAll('[data-ucty]').forEach((x) => (x.onclick = () => { ucty = x.dataset.ucty; app.querySelectorAll('[data-ucty]').forEach((y) => y.classList.toggle('ghost', y !== x)); }));
+  app.querySelectorAll('[data-ulev]').forEach((x) => (x.onclick = () => { ulev = x.dataset.ulev; app.querySelectorAll('[data-ulev]').forEach((y) => y.classList.toggle('ghost', y !== x)); }));
   $('rights').onchange = () => { $('file').disabled = !$('rights').checked; };
   $('file').onchange = async (e) => {
     const file = e.target.files[0]; if (!file) return;
@@ -1424,7 +1432,7 @@ function renderUpload(msg) {
       await Promise.all([0, 1, 2].map(async () => { while (k < n) { const i = k++, b64 = await b64of(file.slice(i * SIZE, (i + 1) * SIZE));
         for (let t = 1; ; t++) { try { shas[i] = (await adminApi({ action: 'ingest_chunk', uid, b64 })).sha; break; } catch (er) { if (t >= 3 || er.status === 401) throw er; await new Promise((r) => setTimeout(r, 1500 * t)); } }
         done++; show(Math.round(95 * done / n), `Uploading… ${done} of ${n}`); } }));
-      await adminApi({ action: 'ingest_start', uid, shas, fileName: file.name, licence: lic });
+      await adminApi({ action: 'ingest_start', uid, shas, fileName: file.name, licence: lic, country: ucty, level: ulev });
       app.innerHTML = `<header class="adm-hd"><button class="adm-back" id="back" aria-label="Back">‹</button><h1>Add a book</h1></header>
         <div class="card" style="border:2px solid #1E7A50"><span class="st-pill ok">Uploaded</span><h2 style="font-size:19px;margin:8px 0 4px">Buddy has “${esc(file.name)}”</h2>
         <p class="hint" style="margin:0">You can leave this page now. Buddy reads the book and publishes it (hidden from families) in about 5 minutes, then sets it up by itself, about 40 minutes more. Follow it in the Library.</p>
