@@ -1209,6 +1209,94 @@ async function autoFix(body) {
   st.log.push(`Decided ${rs.decided.length} part(s), ${rs.needs.length} left for the admin`); await autoPut(st);
   return { ok: true, decided: rs.decided.length, left: rs.needs.length };
 }
+// ---------- 30 Dec 2026 (Philip: "once I click upload, things should just work in the background") ----------
+// The phone sends the PDF in pieces (kept as git blobs in the private repo) and can leave at once. The server reads it,
+// finds the chapters, fills in the details, publishes the book (hidden from families) and starts the autopilot.
+const ING = (uid) => `jobs/ingest/${uid}.json`;
+const ingOk = (x) => /^[a-z0-9]{8,24}$/.test(String(x || ''));
+const ingGet = async (uid) => (await pilot.readFile(ING(uid))).data;
+const ingPut = (st) => { st.touched = Date.now(); return pilot.writeFile(ING(st.uid), st, `Upload ${st.uid}: ${st.stage}`); };
+async function ingKick(st) {
+  if (!st.host) return;
+  try { const c = new AbortController(); const t = setTimeout(() => c.abort(), 25000);
+    await fetch(`https://${st.host}/api/admin`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-admin-password': process.env.ADMIN_PASSWORD || '' }, body: JSON.stringify({ action: 'ingest_run', uid: st.uid }), signal: c.signal });
+    clearTimeout(t); } catch (e) {}
+}
+const ING_PRACT = /^\s*(?:\d+(?:\.\d+)*\s*)?(?:exercises?|practice(?:\s+(?:questions|tests?|papers?))?|revision(?:\s+(?:exercises?|questions))?|self[- ]?tests?|test yourself|quick checks?|check ?points?|review questions|chapter (?:review|tests?|exercises?)|end[- ]of[- ]chapter|questions?|練習|習題|評估|試題|溫習|温習)(?![a-z])/i; // the same test as the upload page's PRACT
+async function ingPdf() { // pdf.js in Node: two small stand-ins it needs at load time (rendering is never used here)
+  globalThis.DOMMatrix ||= class DOMMatrix { constructor() { Object.assign(this, { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }); } multiplySelf() { return this; } preMultiplySelf() { return this; } translate() { return this; } scale() { return this; } invertSelf() { return this; } };
+  globalThis.Path2D ||= class Path2D { addPath() {} };
+  const path = require('path'), { pathToFileURL } = require('url');
+  const P = await import(pathToFileURL(path.join(__dirname, '../vendor/pdf.min.mjs')).href);
+  P.GlobalWorkerOptions.workerSrc = pathToFileURL(path.join(__dirname, '../vendor/pdf.worker.min.mjs')).href;
+  // js/book.js is an ES module in a folder Node treats as CommonJS: load a copy named .mjs that points at the real pdf.js
+  const fs = require('fs'), tmp = '/tmp/pb-book.mjs';
+  if (!fs.existsSync(tmp)) fs.writeFileSync(tmp, fs.readFileSync(path.join(__dirname, '../js/book.js'), 'utf8').replace(/(['"])\.\.\/vendor\/pdf\.min\.mjs\1/g, `'${pathToFileURL(path.join(__dirname, '../vendor/pdf.min.mjs')).href}'`));
+  return import(pathToFileURL(tmp).href);
+}
+const ingLang = (sample) => { const kana = (sample.match(/[\u3040-\u30ff]/g) || []).length, cjk = (sample.match(/[㐀-鿿]/g) || []).length, words = (sample.match(/[A-Za-z]{2,}/g) || []).length;
+  return kana >= 2 && kana > (kana + cjk) * 0.1 ? 'ja' : cjk > words ? 'zh-HK' : (sample.match(/\b(le|la|les|des|est|une|dans|pour)\b/gi) || []).length > (sample.match(/\b(the|and|is|of|to|in)\b/gi) || []).length ? 'fr' : 'en'; };
+async function ingStep(uid) {
+  const st = await ingGet(uid); if (!st || st.stage === 'done' || st.stage === 'failed') return;
+  try {
+    if (st.stage === 'read') {
+      const b64 = (await Promise.all(st.shas.map((s) => pilot.blobGet(s)))).join(''), data = new Uint8Array(Buffer.from(b64, 'base64'));
+      const { readBook } = await ingPdf(), book = await readBook(data);
+      // headings read off the pages themselves (scans garble the text layer): Claude reads the PDF; small books only
+      let heads = [];
+      if (book.pageCount <= 100 && b64.length < 30e6) {
+        try { const C = require('../lib/claude');
+          const r = await C.callTool({ system: 'You read the headings printed on textbook pages.', sectionBlock: C.sectionBlock(`${st.fileName}: the pages' text layer (may be garbled; use it only to check spelling)`, book.pageTexts.map((t, i) => `[page ${i + 1}]\n${t}`).join('\n\n').slice(0, 60000)),
+            toolName: 'save_headings', documents: [b64], maxTokens: 8000, usage: newUse(), step: 'check', force: true,
+            instruction: `The PDF is a textbook. List every heading printed in it, in page order: the chapter title, numbered sections (e.g. 2.1, 2.2) and the chapter's exercises, practicals, summaries and key learning boxes (level section), and smaller headings inside a section (level sub). "page" is the PDF page number (1 = first page of the PDF). Copy the number and the words exactly as printed. Leave out running headers and footers, page numbers, and figure or table captions.` });
+          const str = (x, n) => String(x || '').replace(/\s+/g, ' ').trim().slice(0, n);
+          heads = ((r && r.headings) || []).filter((h) => h && Number(h.page) >= 1 && Number(h.page) <= book.pageCount && str(h.title, 140))
+            .map((h) => ({ p: Number(h.page), number: str(h.number, 30), title: str(h.title, 140), level: ['chapter', 'section', 'sub'].includes(h.level) ? h.level : 'sub' })).sort((a, b) => a.p - b.p).slice(0, 300);
+        } catch (e) { st.log = [...(st.log || []), `headings: ${e.message}`]; }
+      }
+      const low = (x) => String(x).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+      for (const h of heads) { if (h.level === 'sub' && !h.number) continue;
+        const clean = `${h.number ? `${h.number} ` : ''}${h.title}`, lines = (book.pageTexts[h.p - 1] || '').split('\n'), want = low(h.title);
+        if (!want || lines.some((l) => low(l) === low(clean))) continue;
+        const j = lines.findIndex((l) => low(l).includes(want)); if (j >= 0 && low(lines[j]).length < want.length + 40) lines[j] = clean; else lines.unshift(clean);
+        book.pageTexts[h.p - 1] = lines.join('\n'); }
+      const keep = { title: book.title, pageCount: book.pageCount, method: book.method, outline: book.outline, pageTexts: book.pageTexts,
+        units: book.units.map((u) => ({ title: u.title, startPage: u.startPage, endPage: u.endPage, text: heads.length && u.startPage && u.endPage ? book.pageTexts.slice(u.startPage - 1, u.endPage).join('\n\n') : u.text })),
+        hOut: heads.filter((h) => h.level !== 'sub').map((h) => `p${h.p}: ${h.number ? `${h.number} ` : ''}${h.title}${h.level === 'chapter' ? ' (chapter title)' : ' (section inside a chapter)'}`).join('\n') };
+      st.data = await pilot.blobPut(Buffer.from(JSON.stringify(keep)).toString('base64'));
+      st.pages = book.pageCount; st.stage = 'split'; await ingPut(st); await ingKick(st); return;
+    }
+    if (st.stage === 'split') {
+      const d = JSON.parse(Buffer.from(await pilot.blobGet(st.data), 'base64').toString('utf8')), { unitsFromStarts } = await ingPdf();
+      let units = d.units;
+      try { const r = await require('./chapters').core({ title: st.fileName, text: d.hOut ? `HEADINGS READ FROM THE PAGES (reliable: the text below can be garbled by scanning; use these for the titles, numbers and start pages)\n${d.hOut}\n\n${d.outline}` : d.outline, pageCount: d.pageCount }, newUse());
+        const t = unitsFromStarts(d.pageTexts, r.chapters || []), chars = (us) => us.reduce((a, u) => a + u.text.length, 0);
+        if (t.length >= 1 && t.length <= 150 && chars(t) >= 0.6 * chars(units)) units = t; } catch (e) { st.log = [...(st.log || []), `chapters: ${e.message}`]; }
+      let practice = []; if (units.length > 1) { const pr = units.filter((u) => ING_PRACT.test(u.title)); if (pr.length && pr.length < units.length) { practice = pr; units = units.filter((u) => !pr.includes(u)); } }
+      let info = {}; try { info = await require('../lib/fns/bookinfo').core({ fileName: st.fileName, pdfTitle: d.title, text: d.pageTexts.slice(0, 8).join('\n\n').slice(0, 12000) }, newUse()); } catch (e) { st.log = [...(st.log || []), `details: ${e.message}`]; }
+      const cat = await ghJson(CATALOG, []), title = info.title || (d.title && d.title.length > 3 && !/^untitled|microsoft word/i.test(d.title) ? d.title : st.fileName.replace(/\.pdf$/i, '').replace(/[_]+/g, ' '));
+      const rnd = (n, abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789') => Array.from({ length: n }, () => abc[Math.floor(Math.random() * abc.length)]).join('');
+      const letters = String(info.subject || '').normalize('NFKD').replace(/[^A-Za-z]/g, '').toUpperCase().slice(0, 3); let code;
+      do code = `${letters.length >= 2 ? letters : 'BK'}-${rnd(4)}`; while (cat.some((b) => b.code === code));
+      const id = `${title.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 24) || 'book'}-${rnd(4, 'abcdefghjkmnpqrstuvwxyz23456789')}`.replace(/^-/, '');
+      const own = st.licence !== 'Licensed from the publisher';
+      const files = [];
+      const put = async (path, content) => files.push({ path, sha: (await gh('/git/blobs', { method: 'POST', body: { content: Buffer.from(content).toString('base64'), encoding: 'base64' } })).sha });
+      for (let i = 0; i < units.length; i++) await put(`library/${id}/u${i}.txt`, units[i].text);
+      for (let i = 0; i < practice.length; i++) await put(`library/${id}/p${i}.txt`, practice[i].text);
+      await put(`library/${id}/questions.json`, '{}');
+      const entry = { id, code, title, subject: info.subject || '', level: info.level || '', country: info.country || 'hk', kind: info.kind || 'science', publisher: info.publisher || '',
+        licence: own ? 'My own material' : 'Licensed from the publisher', credit: own ? '' : info.credit || '', lang: ingLang(units.slice(0, 3).map((u) => u.text).join(' ').slice(0, 20000)),
+        pageCount: d.pageCount, addedAt: new Date().toISOString().slice(0, 10), questionCount: 0, upload: st.uid,
+        units: units.map((u, i) => ({ id: `u${i}`, title: String(u.title).trim(), chapter: null, startPage: u.startPage, endPage: u.endPage })),
+        ...(practice.length ? { practice: practice.map((u, i) => ({ id: `p${i}`, title: String(u.title).trim(), startPage: u.startPage, endPage: u.endPage })) } : {}) };
+      await commitWith({ files, message: `Library: publish "${String(title).slice(0, 60)}" (${code}) from an upload`, change: (c) => [...c.filter((x) => x.id !== id), entry] });
+      st.bookId = id; st.title = title; st.stage = 'setup'; await ingPut(st);
+      await autoStart({ id }); try { await styleStart({ id, autopilot: true }); } catch (e) {}
+      st.stage = 'done'; st.doneAt = Date.now(); await ingPut(st); return;
+    }
+  } catch (e) { st.stage = 'failed'; st.err = String(e.message || e).slice(0, 300); await ingPut(st).catch(() => {}); }
+}
 async function autoStart(body) {
   if (!pilot.pilotOn()) throw err(500, 'PILOT_REPO is not set in Vercel (job progress is kept there).');
   if (!safeId(body.id)) throw err(400, 'Bad book id.');
@@ -1550,6 +1638,24 @@ module.exports = async (req, res) => {
       const sf = await ghJson(SEC_FILE(book.id), {}), L = (sf[u.id] && sf[u.id].list) || [], x = L.find((y) => y.t === String(body.part || '')); if (!x) throw err(404, 'No such part.');
       const ks = ((await ghJson(SK_FILE(book.id), {}))[u.id] || {}).skills || [];
       out = await ideaFor(book, u, x, L, ks);
+    } else if (body.action === 'ingest_chunk') { // 30 Dec 2026: one piece of an uploaded PDF (base64, under 3 MB)
+      if (!ingOk(body.uid) || typeof body.b64 !== 'string' || !body.b64 || body.b64.length > 4.2e6) throw err(400, 'Bad piece.');
+      out = { sha: await pilot.blobPut(body.b64) };
+    } else if (body.action === 'ingest_start') {
+      if (!ingOk(body.uid) || !Array.isArray(body.shas) || !body.shas.length || body.shas.length > 60 || !body.shas.every((x) => /^[0-9a-f]{40}$/.test(String(x)))) throw err(400, 'Bad upload.');
+      const st = { uid: body.uid, host: CUR_HOST, fileName: String(body.fileName || 'book.pdf').slice(0, 160), licence: body.licence === 'Licensed from the publisher' ? body.licence : 'My own material', shas: body.shas, stage: 'read', t0: Date.now(), log: [] };
+      await ingPut(st); await ingKick(st); out = { ok: true };
+    } else if (body.action === 'ingest_run') { // the server calling itself: answers at once, works in the background
+      if (!ingOk(body.uid)) throw err(400, 'Bad upload.');
+      if (body.retry) { const st = await ingGet(body.uid); if (st && st.stage === 'failed') { st.stage = st.data ? 'split' : 'read'; st.err = null; await ingPut(st); } }
+      const p = ingStep(body.uid).catch(() => {}); if (!later(p)) await p; out = { ok: true };
+    } else if (body.action === 'ingest_list') {
+      const L = (await pilot.listDir('jobs/ingest').catch(() => [])).filter((f) => /\.json$/.test(f.name)).slice(-30);
+      const all = (await Promise.all(L.map((f) => ingGet(f.name.replace(/\.json$/, '')).catch(() => null)))).filter((x) => x && Date.now() - x.t0 < 2 * 86400e3 && !x.hidden);
+      // a step that went quiet for 6 minutes (the server was stopped) starts again
+      for (const x of all) if (!['done', 'failed'].includes(x.stage) && Date.now() - (x.touched || x.t0) > 6 * 60e3) { x.touched = Date.now(); await ingPut(x).catch(() => {}); await ingKick(x); }
+      out = { list: all.sort((a, b) => b.t0 - a.t0).slice(0, 10).map((x) => ({ uid: x.uid, fileName: x.fileName, stage: x.stage, err: x.err || null, bookId: x.bookId || null, title: x.title || null, t0: x.t0, pages: x.pages || null })) };
+    } else if (body.action === 'ingest_hide') { if (!ingOk(body.uid)) throw err(400, 'Bad upload.'); const st = await ingGet(body.uid); if (st) { st.hidden = true; await ingPut(st); } out = { ok: true };
     } else if (body.action === 'auto_fix') { out = await autoFix(body);
     } else if (body.action === 'auto_quality') { // a book set up before the quality check: check it now, then rebalance
       if (!safeId(body.id)) throw err(400, 'Bad book id.');

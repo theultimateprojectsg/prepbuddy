@@ -69,7 +69,7 @@ guess, and the first lines of every PDF page.
 - Scanned pages sometimes lose a number (e.g. "3" read as a stray symbol like "回" before the title). Check the chapter
   numbering runs without gaps (1, 2, 3 ...): if a chapter number is missing, or the contents mention a chapter you haven't
   listed, find that chapter's heading by its title and list it.`;
-module.exports = handler(async (body, usage) => {
+const core = async (body, usage) => {
   if (body.mode === 'headings') {
     // 29 Dec 2026 (Philip): scanned books often have a garbled text layer (a heading's "2.5" read as "回", a heading missing).
     // Buddy reads the headings off small pictures of the pages instead, the way a person does.
@@ -123,4 +123,6 @@ module.exports = handler(async (body, usage) => {
     .map((c) => ({ title: String(c.title || '').slice(0, 140), start: Math.round(Number(c.start_page)), skip: !!c.skip }))
     .filter((c) => c.start >= 1 && c.start <= n);
   return { chapters };
-});
+};
+module.exports = handler(core);
+module.exports.core = core; // 30 Dec 2026: the server's own upload reading uses it too

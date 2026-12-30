@@ -1,7 +1,8 @@
 {
   "functions": {
     "api/*.js": {
-      "maxDuration": 300
+      "maxDuration": 300,
+      "includeFiles": "{vendor/pdf.min.mjs,vendor/pdf.worker.min.mjs,js/book.js}"
     }
   },
   "rewrites": [
