@@ -1,0 +1,167 @@
+{
+ "u0": {
+  "skills": [
+   {
+    "id": "iaep1",
+    "name": "Metabolism, catabolism, anabolism",
+    "detail": "Define metabolism as the sum of chemical reactions in an organism, and classify a reaction as catabolic (breaking down) or anabolic (building up) with examples such as respiration and photosynthesis.",
+    "level": 2,
+    "sec": "4.1 Enzymes and metabolism",
+    "also": [
+     "Role of enzymes in metabolism"
+    ]
+   },
+   {
+    "id": "iaep2",
+    "name": "Activation energy and enzymes as catalysts",
+    "detail": "Explain activation energy as the energy needed to start a reaction, and explain how enzymes, as biological catalysts, lower it so reactions proceed faster at body temperature.",
+    "level": 2,
+    "sec": "Role of enzymes in metabolism"
+   },
+   {
+    "id": "iaep3",
+    "name": "Energy profiles of reactions",
+    "detail": "Interpret an energy profile diagram to tell whether a catabolic reaction (energy released, products lower) or an anabolic reaction (energy absorbed, products higher) is shown, with and without an enzyme.",
+    "level": 3,
+    "sec": "Role of enzymes in metabolism"
+   },
+   {
+    "id": "iaep4",
+    "name": "Testing catalase action",
+    "detail": "Describe the observations in the catalase practical (gas from tissue in hydrogen peroxide, glowing splint test, control tube with no tissue) and conclude that the tissues contain a catalyst that breaks down hydrogen peroxide into oxygen and",
+    "level": 3,
+    "sec": "Practical 4.1 Demonstration of the action of enzymes"
+   },
+   {
+    "id": "iaep5",
+    "name": "Enzyme-substrate action",
+    "detail": "Describe step by step how an enzyme acts: substrate binds to the active site, forms an enzyme-substrate complex, is converted to products, products leave, and the enzyme is released unchanged.",
+    "level": 2,
+    "sec": "4.2 Actions and properties of enzymes"
+   },
+   {
+    "id": "iaep6",
+    "name": "Lock-and-key specificity",
+    "detail": "Explain why each enzyme acts on only one type of substrate, using the unique shape of the active site and the lock-and-key hypothesis.",
+    "level": 2,
+    "sec": "4.2 Actions and properties of enzymes"
+   },
+   {
+    "id": "iaep7",
+    "name": "Properties of enzymes",
+    "detail": "State and apply the properties of enzymes: biological catalysts, specific in action, proteins affected by temperature and pH, reusable, and needed in small amounts.",
+    "level": 2,
+    "sec": "Properties of enzymes"
+   },
+   {
+    "id": "iaep8",
+    "name": "Enzyme activity and temperature",
+    "detail": "Explain the effect of temperature on enzyme activity: low activity at low temperatures (less kinetic energy, fewer collisions), rising to an optimum, then falling as high temperature denatures the enzyme.",
+    "level": 3,
+    "sec": "4.3 Factors affecting enzyme activity"
+   },
+   {
+    "id": "iaep9",
+    "name": "Denaturation of enzymes",
+    "detail": "Explain denaturation as a permanent change in the active site shape caused by high temperature or extreme pH, so the substrate no longer fits and the enzyme loses its catalytic ability; distinguish enzymes being denatured from living things",
+    "level": 2,
+    "sec": "Denaturation of proteins (background chemistry)"
+   },
+   {
+    "id": "iaep10",
+    "name": "Enzyme activity and pH",
+    "detail": "Explain how pH affects enzyme activity: maximum at the optimum pH, decreasing at unsuitable pH because of denaturation, and recognise that different enzymes have different optimum pH values (e.g. pepsin about 2, pancreatic lipase about 9).",
+    "level": 3,
+    "sec": "pH"
+   },
+   {
+    "id": "iaep11",
+    "name": "Investigating temperature with amylase",
+    "detail": "Plan and interpret the amylase practical: calculate the rate of reaction as the reciprocal of time (1/t), plot rate against temperature with a title, labelled axes and units, and identify the optimum from the graph.",
+    "level": 3,
+    "sec": "Practical 4.2 Investigation of the effect of temperature on enzyme activity"
+   },
+   {
+    "id": "iaep12",
+    "name": "Designing a pH investigation",
+    "detail": "Design an investigation of the effect of pH on amylase activity, choosing independent, dependent and controlled variables and a method for measuring rate, using buffer solutions of different pH.",
+    "level": 4,
+    "sec": "Practical 4.3 Design an investigation of the effect of pH on enzyme activity"
+   },
+   {
+    "id": "iaep13",
+    "name": "Inhibitors and enzyme activity",
+    "detail": "Explain that inhibitors decrease enzyme activity (e.g. cyanide, mercuric ions), interpret the urease-mercuric chloride experiment against its control, and give the health risk of heavy metal ions in the body.",
+    "level": 3,
+    "sec": "Inhibitors",
+    "also": [
+     "Practical 4.4 Investigation of the effect of inhibitors on enzyme activity"
+    ]
+   },
+   {
+    "id": "iaep14",
+    "name": "Enzyme applications and limitations",
+    "detail": "Match enzymes to their uses (protease in cheese, pectinase in juice, cellulase in biofuel and stonewashed jeans, invertase in chocolate, papain in meat tenderisers, lysozyme as drug) and explain how enzyme properties give advantages and lim",
+    "level": 3,
+    "sec": "4.4 Applications of enzymes",
+    "also": [
+     "Did you know? Biological washing powders and Practical 4.5"
+    ]
+   }
+  ],
+  "pending": true,
+  "at": 1798619348605,
+  "linkAt": 1798619348605,
+  "goals": []
+ },
+ "u1": {
+  "skills": [
+   {
+    "id": "tjga1",
+    "name": "Cell structure and microscopy",
+    "detail": "Identify subcellular structures of plant, animal and prokaryotic cells, and decide which microscope (light, TEM or SEM) can show a given structure or process.",
+    "level": 2,
+    "sec": "Cross-topic exercise 1 (Chapters 1 to 4)"
+   },
+   {
+    "id": "tjga2",
+    "name": "Membrane structure and transport",
+    "detail": "Explain how the phospholipid bilayer, carrier proteins and permeability enable diffusion, osmosis and active transport across cell membranes, including absorption in the small intestine.",
+    "level": 3,
+    "sec": "Cross-topic exercise 1 (Chapters 1 to 4)"
+   },
+   {
+    "id": "tjga3",
+    "name": "Enzyme properties and investigation",
+    "detail": "Describe properties of enzymes such as specificity and catalysis of anabolic or catabolic reactions, and design a controlled test (e.g. dialysis tubing with amylase and starch) to show an enzyme causes an observed effect.",
+    "level": 4,
+    "sec": "Cross-topic exercise 1 (Chapters 1 to 4)"
+   },
+   {
+    "id": "tjga4",
+    "name": "Ion uptake in plants",
+    "detail": "Use concentration data for ions in root hair cells and soil to decide whether uptake is by active transport, and explain how high fertiliser levels affect water absorption by osmosis.",
+    "level": 4,
+    "sec": "Short questions"
+   },
+   {
+    "id": "tjga5",
+    "name": "Interpreting osmosis experiments",
+    "detail": "Read a table of percentage mass change of potato discs in sucrose solutions, identify the concentration giving no change, estimate the water potential of the tissue, and state valid procedures such as equal disc size and timing.",
+    "level": 4,
+    "sec": "Structured questions"
+   },
+   {
+    "id": "tjga6",
+    "name": "Comparing animal, plant and bacterial cells",
+    "detail": "Compare animal, plant and bacterial cells in size, shape and structure, and explain how each responds to a hypotonic solution, including the role of the cell wall.",
+    "level": 2,
+    "sec": "Structured questions"
+   }
+  ],
+  "pending": true,
+  "at": 1798619348605,
+  "linkAt": 1798619348605,
+  "goals": []
+ }
+}
