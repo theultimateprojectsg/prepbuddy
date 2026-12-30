@@ -100,7 +100,7 @@ const KIND_OF = (q) => (['structured', 'essay'].includes(q && q.type) ? 'long' :
 const SEC_LV = (lv) => /\b(S[1-6]|F\.?[1-6]|form|secondary|hkdse|dse|igcse|gcse|o level|a level|sec(ondary)? ?[1-5])\b/i.test(String(lv || '')) && !/\b(P[1-6]|primary)\b/i.test(String(lv || ''));
 // 29 Dec 2026 (Philip: "too many long questions"): every book 60% multiple choice, 20% short, 20% long
 const AIMS = { primary: { kind: { choice: 0.6, short: 0.2, long: 0.2 }, level: { 1: 0.25, 2: 0.4, 3: 0.25, 4: 0.1 } },
-  secondary: { kind: { choice: 0.6, short: 0.2, long: 0.2 }, level: { 1: 0.15, 2: 0.35, 3: 0.3, 4: 0.2 } } };
+  secondary: { kind: { choice: 0.6, short: 0.2, long: 0.2 }, level: { 1: 0.2, 2: 0.35, 3: 0.25, 4: 0.2 } } }; // 30 Dec 2026: the ladder (easy 20, medium 35, exam 45)
 const KIND_TYPE = { choice: 'mcq', short: 'short', long: 'structured' };
 function fillGaps(sets, have, levels, bookLevel) {
   const A = AIMS[SEC_LV(bookLevel) ? 'secondary' : 'primary'], KIND_AIM = A.kind, LEVEL_AIM = A.level;
@@ -123,13 +123,13 @@ const PRESET = { easier: [M('mcq', 1), M('mcq', 1), M('mcq', 2), M('mcq', 2), M(
 function shaped(own, mix) {
   const lv = mix && mix.level, mcq = mix && mix.type === 'mcq';
   if ((!lv || lv === 'balanced') && !mcq) return own;
-  const fitL = (it) => (lv === 'easier' ? it.level <= 2 : lv === 'harder' ? it.level >= 3 : true);
+  const fitL = (it) => (lv === 'easier' || lv === 'ladder' ? it.level <= 2 : lv === 'harder' ? it.level >= 3 : true);
   const asMcq = (it) => (it.type === 'mcq' ? it : { type: 'mcq', level: it.level }); // a written type's format doesn't fit an MCQ: dropped
-  const base = (PRESET[lv] || own).map((it) => (mcq ? asMcq(it) : it));
+  const base = (PRESET[lv === 'ladder' ? 'easier' : lv] || own).map((it) => (mcq ? asMcq(it) : it));
   const ownFit = own.filter((it) => it.format && fitL(it) && (!mcq || it.type === 'mcq')); // the book's own styles that fit the choice
   return [...ownFit, ...base].slice(0, Math.max(own.length, 4));
 }
-const fitsMix = (mix) => (it) => (!mix || mix.type !== 'mcq' || it.type === 'mcq') && (!mix || mix.level !== 'easier' || it.level <= 2) && (!mix || mix.level !== 'harder' || it.level >= 3);
+const fitsMix = (mix) => (it) => (!mix || mix.type !== 'mcq' || it.type === 'mcq') && (!mix || (mix.level !== 'easier' && mix.level !== 'ladder') || it.level <= 2) && (!mix || mix.level !== 'harder' || it.level >= 3);
 function pickItems(book, unit, have, rounds = 1, mix = null) {
   const own = shaped(Array.isArray(unit.mix) && unit.mix.length >= 4 ? unit.mix : starterItems(book), mix);
   const pool = [...own, ...(VARIETY[book.kind] || []).filter(fitsMix(mix))];
@@ -147,9 +147,11 @@ const roundSize = (book, unit) => Math.min(8, Math.max(Array.isArray(unit.mix) &
 // difficulties) with the fewest questions; lessons teach them in order.
 const SK_FILE = (id) => `library/${id}/skills.json`;
 const SEC_FILE = (id) => `library/${id}/sections.json`; // 29 Dec 2026: each chapter's sections (lib/sections.js)
-const diffOf = (q) => { const l = Number(q && q.level) || 2; return l <= 2 ? 0 : l === 3 ? 1 : 2; }; // 0 easy (remember/understand), 1 medium (apply), 2 hard (analyse)
-const DIFF_LV = [2, 3, 4];
-const SHARE = { balanced: [0.4, 0.4, 0.2], easier: [0.6, 0.3, 0.1], harder: [0.2, 0.4, 0.4] };
+// 30 Dec 2026 (Philip: "it needs easy then medium"): the ladder of every key idea: 0 easy (level 1), 1 medium (level 2),
+// 2 exam (level 3), 3 exam-hard (level 4). Easy and medium are written short and plain; only levels 3-4 take the exam's style.
+const diffOf = (q) => Math.min(4, Math.max(1, Number(q && q.level) || 2)) - 1;
+const DIFF_LV = [1, 2, 3, 4];
+const SHARE = { balanced: [0.2, 0.35, 0.25, 0.2], primary: [0.25, 0.4, 0.25, 0.1], easier: [0.4, 0.4, 0.15, 0.05], harder: [0.1, 0.25, 0.35, 0.3], ladder: [0.45, 0.55, 0, 0] };
 const approvedSkills = (all, uid) => { const e = all && all[uid]; return e && !e.pending && Array.isArray(e.skills) && e.skills.length ? e.skills : null; };
 // 20 Dec 2026 (Philip): a skill (or a chapter without skills, key '*') is FULL when a run mostly brought back repeats
 // or "no new task left". questions.json _full[unit][skill] = how many questions it had then; it stays full while it
@@ -160,11 +162,11 @@ function fullSet(bank, uid) {
   // 29 Dec 2026 (Philip: "I never get 100% coverage"): a key idea is never full below 3 questions (coverage needs 3)
   return new Set(Object.keys(F).filter((k) => (k === '*' || F[k] >= 3) && (k === '*' ? L.length : c[k] || 0) >= F[k]));
 }
-function planSkills(skills, have, n, mix) {
-  const share = SHARE[(mix && mix.level) || 'balanced'] || SHARE.balanced;
-  const c = {}; for (const sk of skills) c[sk.id] = [0, 0, 0];
+function planSkills(skills, have, n, mix, bookLevel) {
+  const lv = (mix && mix.level) || 'balanced', share = lv === 'balanced' && !SEC_LV(bookLevel) ? SHARE.primary : SHARE[lv] || SHARE.balanced;
+  const c = {}; for (const sk of skills) c[sk.id] = [0, 0, 0, 0];
   for (const q of have) if (q && q.skill && c[q.skill]) c[q.skill][diffOf(q)]++;
-  const tot = (id) => c[id][0] + c[id][1] + c[id][2];
+  const tot = (id) => c[id][0] + c[id][1] + c[id][2] + c[id][3];
   const plan = [], runN = {}, cap = Math.max(3, Math.ceil(n / 2)); // one skill takes at most half a run, so a run isn't 8 near-identical questions
   for (let k = 0; k < n; k++) {
     const open = skills.filter((x) => (runN[x.id] || 0) < cap), pool0 = open.length ? open : skills;
@@ -172,7 +174,7 @@ function planSkills(skills, have, n, mix) {
     const low = pool0.filter((x) => tot(x.id) < 3), pool = low.length ? low : pool0, sc = (x) => (low.length ? tot(x.id) : tot(x.id) / (x.w || 1 / skills.length));
     const sk = pool.reduce((b, x) => (sc(x) < sc(b) ? x : b), pool[0]); runN[sk.id] = (runN[sk.id] || 0) + 1; // the skill with the fewest (earlier skills win ties)
     const t = tot(sk.id) + 1, gap = (d) => share[d] * t - c[sk.id][d];
-    const d = [0, 1, 2].reduce((b, x) => (gap(x) > gap(b) ? x : b), 0); // the difficulty furthest below its share
+    const d = [0, 1, 2, 3].reduce((b, x) => (gap(x) > gap(b) ? x : b), 0); // the step of the ladder furthest below its share
     c[sk.id][d]++; plan.push({ sk, d });
   }
   return plan;
@@ -180,7 +182,7 @@ function planSkills(skills, have, n, mix) {
 function pickSkillItems(book, unit, have, rounds, mix, skills) {
   const size = roundSize(book, unit), r = Math.max(1, Math.min(6, rounds));
   const ranked = pickItems(book, unit, have, 6, mix).flat(); // the usual type rotation (least-used formats first)
-  const used = new Set(), plan = planSkills(skills, have, size * r, mix);
+  const used = new Set(), plan = planSkills(skills, have, size * r, mix, book.level);
   const items = plan.map((p, k) => {
     let j = ranked.findIndex((it, i) => !used.has(i) && diffOf(it) === p.d);
     if (j < 0) j = ranked.findIndex((it, i) => !used.has(i));
@@ -1046,7 +1048,7 @@ async function jobStart(body) {
   const only = Array.isArray(body.units) && body.units.length ? new Set(body.units.map(String)) : null;
   const units = (book.units || []).filter((u) => !only || only.has(u.id)).slice(0, 12);
   if (!units.length) throw err(400, 'No chapters chosen.');
-  const mix = { level: ['easier', 'balanced', 'harder'].includes(body.mix && body.mix.level) ? body.mix.level : 'balanced', type: body.mix && body.mix.type === 'mcq' ? 'mcq' : 'all' };
+  const mix = { level: ['easier', 'balanced', 'harder', 'ladder'].includes(body.mix && body.mix.level) ? body.mix.level : 'balanced', type: body.mix && body.mix.type === 'mcq' ? 'mcq' : 'all' };
   const job = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
   const meta = { job, id: book.id, title: book.title, t0: Date.now(), per: Number(body.per) || 0, mix, pending: body.pending !== false, auto: body.auto === true, ...(body.autopilot === true ? { autopilot: true } : {}), replace: !!body.replace, units: units.map((u) => ({ id: u.id, title: u.title })) };
   await pilot.writeFile(jobPath(job, 'job'), meta, `Job ${job}: ${book.id}`);
@@ -1129,9 +1131,9 @@ async function autoKick(st, extra) {
     clearTimeout(t); } catch (e) {}
 }
 const autoCount = (book, u) => { const pages = Math.max(1, (Number(u.endPage) || 0) - (Number(u.startPage) || 0) + 1); return Math.min(48, Math.max(1, Math.min(4, Math.round(pages / 8))) * roundSize(book, u)); };
-async function autoQuestions(book, ids, counts, st) {
+async function autoQuestions(book, ids, counts, st, level = 'balanced') {
   for (let i = 0; i < ids.length; i += 12) { const part = ids.slice(i, i + 12);
-    const r = await jobStart({ id: book.id, units: part, pending: true, auto: true, autopilot: true, mix: { level: 'balanced', type: 'all' }, counts: Object.fromEntries(part.map((x) => [x, counts[x]])) }); st.jobs = [...(st.jobs || []), r.job].slice(-20); }
+    const r = await jobStart({ id: book.id, units: part, pending: true, auto: true, autopilot: true, mix: { level, type: 'all' }, counts: Object.fromEntries(part.map((x) => [x, counts[x]])) }); st.jobs = [...(st.jobs || []), r.job].slice(-20); }
   st.qRuns = (st.qRuns || 0) + Math.ceil(ids.length / 12);
 }
 const covered = (k, t) => k.sec === t || (Array.isArray(k.also) && k.also.includes(t));
@@ -1437,6 +1439,19 @@ const qLine = (q) => { const L = 'ABCD', c = typeof q.correct_option === 'string
 // 30 Dec 2026 (Philip: "get it close to 100%, stop asking me"): questions Buddy itself sent to Review under the old,
 // stricter rules are checked once more with the current rules: the ones that pass go live, wrong ones are removed, the
 // rest stay in Review for the admin. Each question is re-checked once (rc).
+// 30 Dec 2026 (Philip: "easy, then medium"): a finished book whose key ideas lack plain easy and medium questions gets
+// them added once (2 easy + 3 medium per key idea), nothing rewritten
+async function autoLadder(book, st) {
+  const bank = await ghJson(`library/${book.id}/questions.json`, {}), sk = await ghJson(SK_FILE(book.id), {}), SF = require('../lib/stylefit'), counts = {};
+  for (const u of book.units || []) { const ks = (sk[u.id] || {}).skills || [], qs = (bank[u.id] || []).filter((q) => q && !q.pending); let need = 0;
+    for (const k of ks) { const mine = qs.filter((q) => String(q.skill) === String(k.id)).map((q) => ({ q, f: SF.feats(q) })), plain = (x) => x.f.words <= (x.f.mcq ? 40 : 45) && !x.f.person && !x.f.combo;
+      need += Math.max(0, 2 - mine.filter((x) => Number(x.q.level) <= 1 && plain(x)).length) + Math.max(0, 3 - mine.filter((x) => Number(x.q.level) === 2 && plain(x)).length); }
+    if (need >= 3) counts[u.id] = Math.min(60, need); }
+  const ids = Object.keys(counts); st.ladderAt = Date.now();
+  if (!ids.length) { st.log.push('Easy and medium questions: every key idea already has them'); await autoPut(st); return; }
+  st.log.push(`Adding ${ids.reduce((a, k) => a + counts[k], 0)} easy and medium questions`); await autoPut(st);
+  await autoQuestions(book, ids, counts, st, 'ladder'); await autoPut(st);
+}
 // 30 Dec 2026 (Philip's evaluation: 28 near-copies in Unit 2): near-duplicate questions (same type, stems sharing 75%+
 // of their words) are removed, keeping the first (or the book's own); at most 30 a chapter per check
 function dedupe(list) {
@@ -1561,6 +1576,7 @@ async function autoNext(body) {
   const st = await autoGet(book.id); if (!st) return { ok: true, idle: true };
   if (body.step === 'restyle') { await autoRestyle(book, st); return { ok: true }; }
   if (body.step === 'quality') { st.qualityRun = null; await autoQuality(book, st); return { ok: true }; }
+  if (body.step === 'ladder') { await autoLadder(book, st); return { ok: true }; }
   if (body.step === 'recheck') { const ch = await reviewRecheck(book, st); if (ch) { st.qualityRun = null; await autoQuality(book, st).catch(() => {}); } return { ok: true }; }
   if (body.step === 'trial') { await autoTrialDecide(book, st); return { ok: true }; }
   if (st.stage === 'done') { if (st.topup && !st.topup.done && (body.after === 'questions' || body.step === 'topup')) { await autoTopStep(book, st); return { ok: true }; } return { ok: true, idle: true }; }
@@ -1623,6 +1639,7 @@ async function autoStatus(body) {
   let st = await autoGet(body.id).catch(() => null); if (!st) return { st: null };
   // 30 Dec 2026 (Philip: "yes" to the evaluation's fixes): once per finished book, one check with style fixes allowed
   if (st.stage === 'done' && !st.paused && !st.evalFixAt && !(st.restyle && st.restyle.queue && st.restyle.queue.length)) { st.evalFixAt = Date.now(); st.forceStyle = 1; st.restyleRounds = 0; st.qualityRun = null; st.log.push('Fixing what the full evaluation found'); await autoPut(st); await autoKick(st, { step: 'quality' }).catch(() => {}); }
+  if (st.stage === 'done' && !st.paused && !st.ladderAt && st.evalFixAt && !(st.restyle && st.restyle.queue && st.restyle.queue.length)) { st.ladderAt = Date.now(); await autoPut(st); await autoKick(st, { step: 'ladder' }).catch(() => {}); }
   // "Wake Buddy up" (body.wake): every quiet-time test below counts as passed
   const quiet = (ms) => !!body.wake || Date.now() - (st.touched || st.t0) > ms;
   if (st.stage === 'done' && !st.paused) {
