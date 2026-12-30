@@ -228,11 +228,11 @@ async function ghJson(path, dflt) { try { return JSON.parse(await ghFile(path));
 const jobPath = (job, f) => `jobs/${pilot.safe(job)}/${f}.json`;
 
 // 30 Dec 2026: the book's style profile, measured from all of its own exercise questions (lib/stylefit.js)
-async function bookProfile(id) { const R = (await ghJson(REFS_FILE(id), {}).catch(() => ({}))).items || []; return require('../lib/stylefit').profileFrom(R); }
+async function bookProfile(id, book) { const R = (await ghJson(REFS_FILE(id), {}).catch(() => ({}))).items || []; return require('../lib/stylefit').profileFrom(R, book); }
 // the book's table layouts come from its notes; they only steer questions when its exercises use tables too
 const layoutsFor = (layouts, P) => (P && P.table < 10 ? null : layouts);
 async function jobChapter(job, book, unit, have, rounds = 1, mix = null, skills = null, style = null, layouts = null, full = null, drawings = null, want = 0, figs = [], secs = null, refs = []) {
-  const PROF = await bookProfile(book.id).catch(() => null); layouts = layoutsFor(layouts, PROF);
+  const PROF = await bookProfile(book.id, book).catch(() => null); layouts = layoutsFor(layouts, PROF);
   const save = (st) => pilot.writeFile(jobPath(job, unit.id), { id: unit.id, title: unit.title, t: Date.now(), ...st }, `Job ${job}: ${unit.id} ${st.state}`).catch(() => {});
   const use = newUse(), why = {}, errs = [];
   const W = (p) => { const k = String((p || [])[0] || 'other').replace(/^checker chose.*/, 'checker got a different answer').replace(/^checker notes:.*/, 'other'); why[k] = (why[k] || 0) + 1; };
@@ -819,7 +819,7 @@ async function qRewrite(body) {
   if (!q) throw err(404, 'That question is not in the book any more.');
   const text = (await ghFile(`library/${book.id}/${unit.id}.txt`).catch(() => '')).slice(0, 160000);
   const sk = approvedSkills(await ghJson(SK_FILE(book.id), {}), unit.id), skill = sk && sk.find((k) => k.id === q.skill);
-  const sy = await ghJson(STYLE_FILE(book.id), {}).catch(() => ({})), style = approvedStyle(sy), PROF = await bookProfile(book.id).catch(() => null), layouts = layoutsFor(approvedLayouts(sy), PROF);
+  const sy = await ghJson(STYLE_FILE(book.id), {}).catch(() => ({})), style = approvedStyle(sy), PROF = await bookProfile(book.id, book).catch(() => null), layouts = layoutsFor(approvedLayouts(sy), PROF);
   // 30 Dec 2026: a rewrite can rebuild a question around one of the book's figures, so it gets them (described for redrawing)
   const FGS = (((await ghJson(`library/${book.id}/figures.json`, {}).catch(() => ({})))[unit.id]) || []).filter((f) => f && f.redraw && !f.table).slice(0, 14);
   const reasons = (Array.isArray(body.reasons) ? body.reasons : []).map(String).slice(0, 8), note = String(body.note || '').slice(0, 500);
@@ -1418,7 +1418,7 @@ async function autoQuality(book, st) {
   st.qualityRun = Date.now(); st.log.push('Checking the questions against the book'); await autoPut(st);
   const C = require('../lib/claude'), bank0 = await ghJson(`library/${book.id}/questions.json`, {}), sk = await ghJson(SK_FILE(book.id), {}), sf = await ghJson(SEC_FILE(book.id), {}).catch(() => ({}));
   const found = [], meta = [], restyle = [], errs = [], T0 = Date.now(); let checked = 0;
-  const SF = require('../lib/stylefit'), PROF = await bookProfile(book.id).catch(() => null);
+  const SF = require('../lib/stylefit'), PROF = await bookProfile(book.id, book).catch(() => null);
   // 30 Dec 2026 (Philip's Biology dropped 88% → 83%): a question that passed a check, or that the admin approved, stays
   // passed; only new or changed questions can be removed or sent to review. A book checked before this rule has
   // all its current questions counted as passed.
@@ -1469,7 +1469,7 @@ async function autoQuality(book, st) {
   if (checked === 0 && st.quality && st.quality.overall != null) { st.qualityRun = null; st.log.push(`The check didn't come back${errs.length ? ` (${errs[0]})` : ''}: the last score is kept. Buddy tries again on the next visit`); st.quality.v = 0; await autoPut(st); return st.quality; }
   const vals = Object.values(sc).filter((v) => v != null);
   st.quality = { v: QV, at: Date.now(), overall: vals.length ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length) : null, ...sc, checked, removed: rm, review: rv,
-    level: (meta[0] || {}).level || '', missing: meta.flatMap((m) => m.missing).slice(0, 4), advice: meta.flatMap((m) => m.advice || []).slice(0, 4), notes: found.filter((f) => f.kind !== 'doubtful').slice(0, 6).map((f) => f.why), gaps: SM ? SM.gaps.slice(0, 4).map((g) => g.text) : [], styleFrom: PROF ? (PROF.source === 'book' ? `${PROF.n} of the book's own questions` : 'usual exam style') : '' };
+    level: (meta[0] || {}).level || '', missing: meta.flatMap((m) => m.missing).slice(0, 4), advice: meta.flatMap((m) => m.advice || []).slice(0, 4), notes: found.filter((f) => f.kind !== 'doubtful').slice(0, 6).map((f) => f.why), gaps: SM ? SM.gaps.slice(0, 4).map((g) => g.text) : [], styleFrom: PROF ? PROF.label || '' : '' };
   if (errs.length) st.log.push(`${errs.length} part(s) of the check failed (${errs[0]}); the rest counted`); st.qualityRun = null; st.log.push(`Check done: ${st.quality.overall}% (${rm} removed, ${rv} to review, ${marked} passed)`);
   // 30 Dec 2026 (Philip: "ideally 95%"): below 95%, the questions that don't read like the book are rewritten (twice at most)
   // the measured gaps decide what is rewritten (biggest gap first, each with what to change); the AI's list fills any room left
