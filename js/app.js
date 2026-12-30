@@ -15369,7 +15369,7 @@ function lessonAgainHTML(q) {
 }
 function feedbackBits(q) {
   return `<div class="expl-box">${explHTML(q)}</div>${lessonAgainHTML(q)}
-    ${q.source_quote ? `<div class="src2"><small>${mi('books', 16)} ${PT('From your textbook', '出自課本')}${q.pages ? ` · ${PT(`p. ${esc(q.pages)}`, `第 ${esc(q.pages)} 頁`)}` : ''}</small><p data-raw>“${esc(q.source_quote)}”</p></div>` : ''}<!-- 23 Dec 2026 (Philip): labelled, for everyone -->
+    ${q.source_quote ? `<div class="src2"><small>${mi('books', 16)} ${PT('From your textbook', '出自課本')}${q.pages ? ` · ${PT(`p. ${esc(q.pages)}`, `第 ${esc(q.pages)} 頁`)}` : ''}</small><p data-raw>“${esc(q.source_passage || q.source_quote)}”</p></div>` : ''}<!-- 23 Dec 2026 (Philip): labelled, for everyone; 30 Dec 2026: the whole passage -->
     ${tutorFolded(q) ? tutorCTA(LANG === 'zh' ? '問 Buddy 關於這題' : 'Ask Buddy about this question') : `<div class="tutor" id="tutor">${tutorHTML(q)}</div>`}
     <div class="rbox" id="rbox">${(local.reports || []).includes(q.id) ? '<p class="rdone">You reported this question. We’ll check it.</p>' : '<div style="display:flex;justify-content:flex-end"><button class="btn-sm quiet" id="report">Report a problem</button></div>'}</div>`;
 }
