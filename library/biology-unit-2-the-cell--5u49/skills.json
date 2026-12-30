@@ -39,6 +39,9 @@
     "sec": "A Discovery of cells",
     "goal": [
      "How did the development of microscopes contribute to our understanding of cells?"
+    ],
+    "also": [
+     "2.2 Discovery and early studies of cells"
     ]
    },
    {
@@ -49,6 +52,9 @@
     "sec": "B The Cell Theory",
     "goal": [
      "What is the Cell Theory?"
+    ],
+    "also": [
+     "2.2 Discovery and early studies of cells"
     ]
    },
    {
@@ -59,6 +65,9 @@
     "sec": "Timeline of major events in cell biology and Key learning (2.2)",
     "goal": [
      "How did the development of microscopes contribute to our understanding of cells?"
+    ],
+    "also": [
+     "2.2 Discovery and early studies of cells"
     ]
    },
    {
@@ -169,10 +178,16 @@
     "detail": "Order the levels of body organisation (cell, tissue, organ, organ system, organism) and give an example at each level, e.g. epithelial tissue, stomach, digestive system.",
     "level": 2,
     "sec": "2.5 Levels of body organization"
+   },
+   {
+    "id": "x7k119",
+    "name": "Chemicals of life overview",
+    "detail": "Explain that organisms are made of similar chemical constituents, divided into inorganic and organic groups.",
+    "level": 1,
+    "sec": "2.1 Chemicals of life"
    }
   ],
-  "pending": true,
-  "at": 1798595628386,
+  "at": 1798595634756,
   "linkAt": 1798595628386,
   "goals": [
    {
@@ -214,15 +229,6 @@
     "q": "What are the similarities and differences between prokaryotic and eukaryotic cells?",
     "a": "Both have cell membrane and DNA; eukaryotes have a true nucleus, membrane-bound organelles and are usually larger; prokaryotes lack these.",
     "sec": "Key learning and Checkpoint (prokaryotic and eukaryotic cells)"
-   }
-  ],
-  "secSuggest": [
-   {
-    "sec": "2.1 Chemicals of life",
-    "name": "Chemicals of life overview",
-    "detail": "Explain that organisms are made of similar chemical constituents, divided into inorganic and organic groups.",
-    "level": 1,
-    "not_tested": ""
    }
   ]
  }
