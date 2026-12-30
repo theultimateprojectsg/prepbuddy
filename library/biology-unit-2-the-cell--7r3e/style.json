@@ -1,0 +1,35 @@
+{
+ "layouts": [
+  {
+   "name": "Term sheet table",
+   "use": "For key terms and sub-cellular structures: a two-column or multi-column table with the term in one column and its function or meaning in the next.",
+   "example": "| Organelle | Function |\n|---|---|\n| Vacuole | Stores water and dissolved food in the cell |\n| Ribosome | Makes proteins |"
+  },
+  {
+   "name": "Comparison table",
+   "use": "For comparing two kinds of cells, microscopes or organic constituents: the feature down the left, one column per item being compared.",
+   "example": "| Feature | Microscope A | Microscope B |\n|---|---|---|\n| Maximum magnification | 1500 times | 200 000 times |\n| Image appearance | Coloured, two-dimensional | Black and white, three-dimensional |"
+  },
+  {
+   "name": "Yes/no check table",
+   "use": "For saying which structures or features a group of cells has: the structure down the left, a tick or cross against each cell type.",
+   "example": "| Structure | Animal cell | Plant cell |\n|---|---|---|\n| Cell wall | No | Yes |\n| Nucleus | Yes | Yes |"
+  },
+  {
+   "name": "Worked calculation",
+   "use": "For calculating actual size or total magnification: the steps numbered and the workings set beside each step in the same order.",
+   "example": "| Step | Working |\n|---|---|\n| 1 Measure the image with a ruler | Length in photomicrograph = 4.5 cm |\n| 2 Write the magnification | Magnification = 300 |\n| 3 Substitute and rearrange | Actual size = 4.5 cm ÷ 300 = 0.015 cm |\n| 4 Convert to a suitable unit | 0.015 cm = 150 µm |"
+  }
+ ],
+ "rules": [
+  "Keep the three-step pattern of a question: a short context, then labelled parts (a), (b), (c) that move from naming to explaining, with marks shown by the parts.",
+  "Use small everyday scenarios from real life or a lab bench (a student with a slide, a sample of meat, a food label) to open a question, then ask a precise scientific question about it.",
+  "Ask for a named structure, function or term with a clear, single answer; use multiple-choice options A to D, each a short statement, and make the distractors plausible misconceptions such as mixing up plant and animal features.",
+  "Use true/false statements or tick-the-correct-box items for recall of facts; use a sequence of steps to order procedures such as focusing a microscope.",
+  "Give quantities with a unit and a space before it (e.g. 0.6 cm, 400 times); write magnifications as a plain number with a multiplication sign or the word times, and use µm, nm and mm for sizes with the correct prefix.",
+  "Work out answers in a fixed order: write the equation, substitute the values, then state the answer with its unit; keep the wording of the equation the same as the book (magnification = size of image ÷ size of object).",
+  "Use the same formal, neutral tone as the book: short declarative sentences, no slang, and words like \"cell\", \"organelle\", \"specimen\" and \"magnification\" used consistently.",
+  "Name structures using the book's spelling and capital letters only for proper names; keep the wording of safety cautions short and direct."
+ ],
+ "at": 1798600218897
+}
