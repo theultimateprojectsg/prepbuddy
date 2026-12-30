@@ -58,21 +58,30 @@
     "name": "Enzyme activity and temperature",
     "detail": "Explain the effect of temperature on enzyme activity: low activity at low temperatures (less kinetic energy, fewer collisions), rising to an optimum, then falling as high temperature denatures the enzyme.",
     "level": 3,
-    "sec": "4.3 Factors affecting enzyme activity"
+    "sec": "4.3 Factors affecting enzyme activity",
+    "also": [
+     "Temperature: at high temperatures"
+    ]
    },
    {
     "id": "iaep9",
     "name": "Denaturation of enzymes",
     "detail": "Explain denaturation as a permanent change in the active site shape caused by high temperature or extreme pH, so the substrate no longer fits and the enzyme loses its catalytic ability; distinguish enzymes being denatured from living things",
     "level": 2,
-    "sec": "Denaturation of proteins (background chemistry)"
+    "sec": "Denaturation of proteins (background chemistry)",
+    "also": [
+     "Temperature: at high temperatures"
+    ]
    },
    {
     "id": "iaep10",
     "name": "Enzyme activity and pH",
     "detail": "Explain how pH affects enzyme activity: maximum at the optimum pH, decreasing at unsuitable pH because of denaturation, and recognise that different enzymes have different optimum pH values (e.g. pepsin about 2, pancreatic lipase about 9).",
     "level": 3,
-    "sec": "pH"
+    "sec": "pH",
+    "also": [
+     "Temperature: at high temperatures"
+    ]
    },
    {
     "id": "iaep11",
@@ -109,8 +118,7 @@
     ]
    }
   ],
-  "pending": true,
-  "at": 1798619348605,
+  "at": 1798619354835,
   "linkAt": 1798619348605,
   "goals": []
  },
@@ -159,8 +167,7 @@
     "sec": "Structured questions"
    }
   ],
-  "pending": true,
-  "at": 1798619348605,
+  "at": 1798619354835,
   "linkAt": 1798619348605,
   "goals": []
  }
