@@ -470,7 +470,7 @@ function renderStem0(stem, cls = 'stem') {
 // Each book's subject (grouped: two maths books are one subject), kept in memory for the progress tracker.
 const BOOK_SUBJ = {};
 async function getBooks() { const bs = await store.get('books', []); bs.forEach((b) => { BOOK_SUBJ[b.id] = PG.subjectKey(b.subject, b.id); const k = bookSubjKey(b); if (k === 'fre' || k === 'jpn') EXTRA_SUBJ.add(k); }); bs.forEach((b) => { if (reviewedOnly(b) && !LIBLS[b.library]) libLessons(b.library).catch(() => {}); });
-  if (!libSynced && bs.some((b) => b.library)) { libSynced = true; setTimeout(() => refreshLibBooks().catch(() => {}).then(() => purgeUnapproved()), 2500); } return bs; }
+  if (!libSynced && bs.some((b) => b.library)) { libSynced = true; libSyncAt = Date.now(); setTimeout(() => refreshLibBooks().catch(() => {}).then(() => purgeUnapproved()), 2500); } return bs; }
 // 17 Dec 2026 (Alicia: "rewrite everything"): explanations of maths questions made on this device are rewritten once
 // in the maths working style (each step with "(what it does)"), quietly in the background, 20 at a time.
 async function restepMaths() {
@@ -514,7 +514,12 @@ async function purgeUnapproved() {
     local.aiPurged = 1; saveLocal();
   } catch (e) {}
 }
-let libSynced = false;
+let libSynced = false, libSyncAt = 0;
+// 30 Dec 2026 (Philip): a tab left open still gets the library's updates: coming back to the app after an hour or more
+// looks for changed books again (new, rewritten or removed questions)
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible' || !libSynced || Date.now() - libSyncAt < 3600e3) return;
+  libSyncAt = Date.now(); catalog = null; refreshLibBooks().catch(() => {}).then(() => purgeUnapproved()).catch(() => {}); });
 async function refreshLibBooks() {
   const cat = await getCatalog();
   const books = await store.get('books', []);
