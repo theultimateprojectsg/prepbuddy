@@ -534,6 +534,24 @@ function figureSVG(d) {
 }
 export const FIGURE_PARTS = Object.fromEntries(Object.entries(FIGS).map(([k, f]) => [k, Object.keys(f.P)]));
 
+/* ---------- svg: a drawing Buddy made itself (30 Dec 2026, Philip: "you can draw anything") ----------
+   Only shapes, paths, gradients and text are kept: no scripts, links, images, styles or event handlers. */
+const SVG_OK = new Set(['svg', 'g', 'path', 'circle', 'ellipse', 'rect', 'line', 'polyline', 'polygon', 'text', 'tspan', 'defs', 'lineargradient', 'radialgradient', 'stop', 'clippath', 'title', 'marker', 'pattern']);
+function freeSVG(d) {
+  if (typeof DOMParser === 'undefined') return '';
+  const doc = new DOMParser().parseFromString(d.svg, 'image/svg+xml'), root = doc.documentElement;
+  if (!root || root.nodeName.toLowerCase() !== 'svg' || doc.getElementsByTagName('parsererror').length) return '';
+  const bad = (a) => /^on/i.test(a.name) || /^(href|xlink:href|style|src)$/i.test(a.name) || /javascript:|url\(\s*['"]?\s*(?!#)/i.test(a.value);
+  const walk = (n) => { for (const c of [...n.children]) { if (!SVG_OK.has(c.nodeName.toLowerCase())) { c.remove(); continue; } for (const a of [...c.attributes]) if (bad(a)) c.removeAttribute(a.name); walk(c); } };
+  for (const a of [...root.attributes]) if (bad(a)) root.removeAttribute(a.name);
+  walk(root);
+  if (!root.getAttribute('viewBox')) { const w = parseFloat(root.getAttribute('width')) || 400, h = parseFloat(root.getAttribute('height')) || 300; root.setAttribute('viewBox', `0 0 ${w} ${h}`); }
+  root.removeAttribute('width'); root.removeAttribute('height');
+  root.setAttribute('class', 'qdiag'); root.setAttribute('width', '100%'); root.setAttribute('role', 'img'); root.setAttribute('aria-label', String(d.alt || 'Drawing').slice(0, 200));
+  root.setAttribute('style', 'max-width:400px;display:block;margin:0 auto');
+  return new XMLSerializer().serializeToString(root);
+}
+
 /* ---------- moments: a beam on a pivot with loads ---------- */
 // { length: metres or units (beam), pivot: position from the left end, loads: [{ at: position, label, up?: bool }], unit?: 'm' | 'cm' }
 function momentsOK(d) { return num(d.length) && d.length > 0 && num(d.pivot) && d.pivot >= 0 && d.pivot <= d.length && arr(d.loads).length >= 1 && arr(d.loads).length <= 4 && arr(d.loads).every((l) => l && num(l.at) && l.at >= 0 && l.at <= d.length); }
@@ -554,4 +572,5 @@ export const EXTRA = {
   ray: { ok: rayOK, svg: raySVG }, wave: { ok: waveOK, svg: waveSVG }, energy: { ok: energyOK, svg: energySVG }, boxplot: { ok: boxOK, svg: boxSVG },
   magnet: { ok: magnetOK, svg: magnetSVG }, bonding: { ok: bondOK, svg: bondSVG }, periodic: { ok: periodicOK, svg: periodicSVG },
   figure: { ok: figureOK, svg: figureSVG }, moments: { ok: momentsOK, svg: momentsSVG },
+  svg: { ok: (d) => typeof d.svg === 'string' && /^\s*<svg[\s>]/i.test(d.svg) && d.svg.length <= 16000, svg: freeSVG },
 };
