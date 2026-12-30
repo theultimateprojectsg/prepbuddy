@@ -1646,6 +1646,12 @@ module.exports = async (req, res) => {
     else if (body.action === 'to_practice') out = await toPractice(body);
     else if (body.action === 'auto_next') { const w = autoNext(body).catch((e) => console.error('autopilot', e)); if (!later(w)) await w; out = { ok: true }; } // answer at once; the work goes on
     else if (body.action === 'auto_status') out = await autoStatus(body);
+    // 30 Dec 2026 (Philip: "when I go to the library I don't see it, I'm not sure if it's working"): which books Buddy is still working on
+    else if (body.action === 'auto_summary') { const files = (await pilot.listDir('jobs/autopilot').catch(() => [])).filter((f) => /\.json$/.test(f.name) && !/-(lessons|lessonsjob)\.json$/.test(f.name)).slice(0, 120), now = Date.now(), books = {};
+      await Promise.all(files.map(async (f) => { const st = (await pilot.readFile(`jobs/autopilot/${f.name}`).catch(() => ({}))).data; if (!st || !st.id || `${pilot.safe(st.id)}.json` !== f.name) return;
+        const busy = !st.paused && (st.stage !== 'done' || (st.topup && !st.topup.done) || (st.restyle && st.restyle.queue && st.restyle.queue.length) || (st.qualityRun && now - st.qualityRun < 15 * 60e3));
+        books[st.id] = { busy: !!busy, paused: !!st.paused, setup: st.stage !== 'done', touched: st.touched || null }; }));
+      out = { books }; }
     else if (body.action === 'q_decide') out = await qDecide(body);
     else if (body.action === 'variants_start') { // versions for approved questions that don't have them yet
       if (!safeId(body.id)) throw err(400, 'Bad book id.');

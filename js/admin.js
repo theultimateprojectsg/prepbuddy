@@ -205,7 +205,7 @@ async function renderLibrary(note) {
   <button class="adm-bk adm-row1" id="trash"><span class="cov" style="background:#EEF1F6;color:#3A4566">🗑️</span><span class="tx"><b>Trash</b><span class="m">Books you removed: restore or delete for good</span></span><span class="chev">›</span></button>
   <p class="hint">Changes go live in about 1–2 minutes. Families only find PrepBuddy’s starter books plus books set to “All families”, or to a list that includes theirs.</p>`);
   $('add').onclick = () => renderUpload();
-  jobsCard(); ingestCards(cat);
+  jobsCard(); ingestCards(cat); libBusy();
   $('supply').onclick = () => renderSupply(cat);
   $('trash').onclick = () => renderTrash();
   supplyRows(cat).then((rows) => { const low = rows.filter((r) => r.pct >= 0.5 || (r.days !== null && r.days <= 14) || r.review).length; if ($('supm') && low) { $('supm').textContent = `${low} need${low === 1 ? 's' : ''} attention`; $('supm').style.color = '#A1520A'; } }).catch(() => {});
@@ -215,6 +215,18 @@ async function renderLibrary(note) {
   navBadge.library = total; tabsBar();
 }
 // 30 Dec 2026: books being read on the server after an upload (see renderUpload)
+// 30 Dec 2026 (Philip: "I don't see it, I'm not sure if it's working"): books Buddy is still setting up or improving get a
+// label and go to the top of the list; it looks again every 30 seconds while the library is open
+async function libBusy() {
+  const r = await adminApi({ action: 'auto_summary' }).catch(() => null), list = app.querySelector('.adm-books'); if (!r || !list || location.hash !== '#library') return;
+  let any = false;
+  for (const [id, x] of Object.entries(r.books || {})) { const btn = list.querySelector(`[data-open="${CSS.escape(id)}"]`); if (!btn) continue;
+    btn.querySelectorAll('.c.bz').forEach((e) => e.remove());
+    const t = x.paused ? 'Paused: needs you' : x.busy ? (x.setup ? 'Buddy is setting this up' : 'Buddy is improving the questions') : '';
+    if (t) { const c = document.createElement('span'); c.className = `c bz${x.paused ? ' pz' : ''}`; c.textContent = t; btn.querySelector('.chips').prepend(c); list.prepend(btn); }
+    if (x.busy) any = true; }
+  if (any && !list.dataset.t) { list.dataset.t = '1'; setTimeout(() => { if (app.querySelector('.adm-books') === list) { list.dataset.t = ''; libBusy(); } }, 30000); }
+}
 async function ingestCards(cat) {
   const r = await adminApi({ action: 'ingest_list' }).catch(() => null), box = $('ingests'); if (!r || !box) return;
   const S = { read: 'Reading the pages…', split: 'Finding the chapters and details…', setup: 'Publishing…' };
