@@ -323,6 +323,7 @@ async function renderBook(book, note) {
       [/^Questions done/, 'Every chapter has its questions; next come the lessons.'],
       [/^Checking the questions/, 'Every question is checked against the textbook: right answers, coverage, balance and exam style.'],
       [/^(Check done|Quality check:)/, 'The score is ready. Wrong questions were removed; doubtful ones went to Review for you.'],
+      [/^Fixing \d+ questions whose drawing/, 'Questions that named their drawing’s labels are rewritten so the child reads the drawing (or the drawing goes).'],
       [/^Adding \d+ easy and medium/, 'Short, plain questions so a child can start each key idea easily before the exam-style ones.'],
       [/^Easy and medium questions: every key idea/, 'Nothing to add: each key idea already starts with easy questions.'],
       [/^Fixing what the full evaluation found/, 'A one-off round: harder questions, fewer near-copies, every question linked to its key idea.'],
