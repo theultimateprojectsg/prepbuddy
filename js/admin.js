@@ -308,7 +308,31 @@ async function renderBook(book, note) {
     // 30 Dec 2026 (Philip: "I don't know if it's working or stuck"): Buddy's steps with their times
     const hm = (t) => new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }), L = (a.log || []).filter((x) => x && x.m);
     const last = Math.max(a.touched || 0, ...L.map((x) => x.t || 0)), mins = last ? Math.floor((Date.now() - last) / 60e3) : null;
-    const ago = mins == null ? '' : mins < 1 ? 'just now' : `${mins} min ago`, row = (x) => `<li><span>${x.t ? hm(x.t) : ''}</span>${esc(x.m)}</li>`;
+    const ago = mins == null ? '' : mins < 1 ? 'just now' : `${mins} min ago`;
+    // 30 Dec 2026 (Philip: "I don't understand these steps"): each step with one plain sentence on what it means
+    const STEP_WHY = [[/^Started/, 'Buddy began setting up this book.'],
+      [/^Chapter plans approved/, 'Each chapter was split into its key ideas, with how many questions each one needs.'],
+      [/^Decided /, 'Buddy settled the parts of the book it wasn’t sure about by itself.'],
+      [/^Trial chapter: (?!writing)/, 'Buddy writes this one chapter first and checks it, before spending time on the rest.'],
+      [/^Trial chapter, round/, 'Another batch for the trial chapter, for key ideas that still have too few questions.'],
+      [/^Trial chapter written/, 'The trial chapter is written; now its questions are checked against the book.'],
+      [/^Trial chapter passed/, 'The trial chapter scored well, so the other chapters are written the same way.'],
+      [/^Trial chapter scored/, 'The trial chapter scored too low, so Buddy stopped. It needs you.'],
+      [/new questions? written/, 'Questions added to the book. Each one was checked against the textbook first.'],
+      [/^Filling gaps/, 'More questions for key ideas that are still short.'],
+      [/^Questions done/, 'Every chapter has its questions; next come the lessons.'],
+      [/^Checking the questions/, 'Every question is checked against the textbook: right answers, coverage, balance and exam style.'],
+      [/^(Check done|Quality check:)/, 'The score is ready. Wrong questions were removed; doubtful ones went to Review for you.'],
+      [/^Rewriting \d+ questions/, 'These questions don’t look enough like the exam, so they’re rewritten (for example with a diagram, or asking directly).'],
+      [/^Restyled/, 'A batch of rewrites. “Kept as they were” means the rewrite failed its own check, so the original stayed.'],
+      [/^More practice, round/, 'Extra questions so every key idea gets enough practice.'],
+      [/^More practice done/, 'Every key idea has enough practice now (or there was nothing new left to ask).'],
+      [/^Writing more where/, 'Some questions were removed, so Buddy writes replacements.'],
+      [/^Woke up/, 'Buddy had gone quiet, so it carried on from where it stopped.'],
+      [/didn.t come back/, 'This check failed. The last score stays, and Buddy tries again later.'],
+      [/part\(s\) of the check failed/, 'Part of the check failed; the score counts the rest.']];
+    const why = (m) => (STEP_WHY.find(([re]) => re.test(m)) || [])[1] || '';
+    const row = (x) => { const m = /^Started \d{4}-/.test(x.m) ? 'Started' : x.m, w = why(m); return `<li><span>${x.t ? hm(x.t) : ''}</span><div>${esc(m)}${w ? `<small>${esc(w)}</small>` : ''}</div></li>`; };
     const steps = (n, open) => { const R = L.slice().reverse(); if (!R.length) return '';
       return `<ul class="st-tl">${R.slice(0, n).map(row).join('')}</ul>${R.length > n ? `<details class="st-more"${open ? ' open' : ''}><summary>Show all steps</summary><ul class="st-tl">${R.slice(n).map(row).join('')}</ul></details>` : ''}`; };
     const score = Q && Q.overall != null ? `<p class="hint" style="margin:6px 0 0">Quality: answers right ${Q.acc ?? '–'}% · topics covered ${Q.cov ?? '–'}% · balance ${Q.bal ?? '–'}% · book’s style ${Q.style ?? '–'}%</p>${(Q.gaps || []).length ? `<p class="hint" style="margin:6px 0 0"><b>Style compared with the book${Q.styleFrom ? ` (${esc(Q.styleFrom)})` : ''}:</b></p><ul class="st-gaps">${Q.gaps.map((g) => `<li>${esc(g)}</li>`).join('')}</ul>` : ''}` : '';
