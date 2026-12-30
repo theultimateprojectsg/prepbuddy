@@ -1223,11 +1223,14 @@ async function autoTopStep(book, st) {
 // against the book like a teacher: wrong or off-book answers and trivia are removed, doubtful ones go to review; the
 // scores (answers right, key ideas covered, balance like the book, the book's style) go on the book page.
 const qLine = (q) => { const L = 'ABCD', c = typeof q.correct_option === 'string' ? L.indexOf(q.correct_option) : q.correct_option;
-  let s = `${q.type}, level ${q.level || 2}: ${String(q.stem || '').replace(/\s+/g, ' ').slice(0, 700)}`;
-  if (Array.isArray(q.options) && q.options.length) s += ` || options: ${q.options.map((o, i) => `${i === c ? '*' : ''}${L[i] || i}. ${String(o).slice(0, 160)}`).join(' / ')}`;
-  for (const p of q.parts || []) s += ` || (${p.label || ''}) ${String(p.prompt || '').slice(0, 200)} => ${(p.mark_scheme || [p.answer]).map(String).join('; ').slice(0, 300)}`;
-  if (!(q.parts || []).length && q.type !== 'mcq') s += ` => ${(q.mark_scheme || [q.answer]).map(String).join('; ').slice(0, 300)}`;
+  // 30 Dec 2026: nothing cut short (the checker took cut text for broken questions) and drawings named (it can't see them)
+  let s = `${q.type}, level ${q.level || 2}: ${String(q.stem || '').replace(/\s+/g, ' ').slice(0, 3000)}`;
+  if (q.diagram) s += ` [the student sees a drawing here${q.diagram.labels ? `, labelled ${JSON.stringify(q.diagram.labels).slice(0, 300)}` : ''}${q.diagram.kind ? ` (${q.diagram.kind})` : ''}]`;
+  if (Array.isArray(q.options) && q.options.length) s += ` || options: ${q.options.map((o, i) => `${i === c ? '*' : ''}${L[i] || i}. ${String(o)}`).join(' / ')}`;
+  for (const p of q.parts || []) s += ` || (${p.label || ''}) ${String(p.prompt || '')} => ${(p.mark_scheme || [p.answer]).map(String).join('; ').slice(0, 800)}`;
+  if (!(q.parts || []).length && q.type !== 'mcq') s += ` => ${(q.mark_scheme || [q.answer]).map(String).join('; ').slice(0, 800)}`;
   return s; };
+const QV = 2; // 30 Dec 2026: v2 = full question text and drawings shown to the checker
 async function autoQuality(book, st) {
   st.qualityRun = Date.now(); await autoPut(st);
   const C = require('../lib/claude'), bank0 = await ghJson(`library/${book.id}/questions.json`, {}), sk = await ghJson(SK_FILE(book.id), {}), sf = await ghJson(SEC_FILE(book.id), {}).catch(() => ({}));
@@ -1238,9 +1241,9 @@ async function autoQuality(book, st) {
     const lines = []; let n = 0; for (let i = 0; i < qs.length; i++) { const l = `[${i + 1}] ${qLine(qs[i])}`; if (n + l.length > 170000) break; n += l.length; lines.push(l); }
     try {
       const r = await C.callTool({ system: C.VERIFY_SYSTEM, sectionBlock: C.sectionBlock(`${book.title} · ${u.title}`, text), toolName: 'save_quality', maxTokens: 6000, usage: newUse(), step: 'check', force: true,
-        instruction: `<questions>\n${lines.join('\n')}\n</questions>\n\nThese are the practice questions written for this chapter (${book.level || 'secondary'} students; * marks the right MCQ option). Check them against the chapter like an experienced teacher. problems: each question whose answer is wrong or relies on a fact, name, date or number the chapter does not state (kind "wrong"), that is only trivia such as arithmetic on years (kind "trivia"), or that is unclear or debatable (kind "doubtful"). Only real problems; give its number. Then score the style, say if the level suits ${book.level || 'these'} students, and list what the chapter teaches that the questions barely test.` });
+        instruction: `<questions>\n${lines.join('\n')}\n</questions>\n\nThese are the practice questions written for this chapter (${book.level || 'secondary'} students; * marks the right MCQ option). Check them against the chapter like an experienced teacher. problems: each question whose answer is wrong or relies on a fact, name, date or number the chapter does not state (kind "wrong"), that is only trivia such as arithmetic on years (kind "trivia"), or that is unclear or debatable (kind "doubtful"). Only real problems: do NOT list a question you find fine or acceptable, and never list one just because a drawing is mentioned (the student sees it). Give its number. Then score the style, say if the level suits ${book.level || 'these'} students, and list what the chapter teaches that the questions barely test.` });
       checked += lines.length;
-      for (const p of (r && r.problems) || []) { const q = qs[Number(p.n) - 1]; if (q) found.push({ u: u.id, id: String(q.id), kind: p.kind, why: String(p.why || '').slice(0, 160) }); }
+      for (const p of (r && r.problems) || []) { if (p.kind === 'doubtful' && /\b(fine|ok|acceptable)\b\.?\s*$/i.test(String(p.why || '').trim())) continue; const q = qs[Number(p.n) - 1]; if (q) found.push({ u: u.id, id: String(q.id), kind: p.kind, why: String(p.why || '').slice(0, 160) }); }
       meta.push({ u: u.id, advice: ((r && r.advice) || []).slice(0, 4).map((x) => String(x).slice(0, 200)), style: Math.max(0, Math.min(100, Number(r && r.style) || 0)), level: ((w) => (w.length > 220 ? `${w.slice(0, 216).replace(/\s+\S*$/, '')}…` : w))(String((r && r.level) || '').replace(/\s*\((e\.g\.|eg)[^)]*\)/g, '')), missing: ((r && r.missing) || []).slice(0, 3).map((x) => String(x).slice(0, 80)) });
     } catch (e) {}
   }));
@@ -1259,7 +1262,7 @@ async function autoQuality(book, st) {
   const pct = (x) => Math.round(100 * x), sty = meta.length ? Math.round(meta.reduce((a, m) => a + m.style, 0) / meta.length) : null;
   const sc = { acc: checked ? pct(1 - wrong / checked) : null, cov: cov[1] ? pct(cov[0] / cov[1]) : null, bal: bal.length ? pct(bal.reduce((a, b) => a + b, 0) / bal.length) : null, style: sty };
   const vals = Object.values(sc).filter((v) => v != null);
-  st.quality = { at: Date.now(), overall: vals.length ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length) : null, ...sc, checked, removed: rm, review: rv,
+  st.quality = { v: QV, at: Date.now(), overall: vals.length ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length) : null, ...sc, checked, removed: rm, review: rv,
     level: (meta[0] || {}).level || '', missing: meta.flatMap((m) => m.missing).slice(0, 4), advice: meta.flatMap((m) => m.advice || []).slice(0, 4), notes: found.filter((f) => f.kind !== 'doubtful').slice(0, 6).map((f) => f.why) };
   st.qualityRun = null; st.log.push(`Quality check: ${st.quality.overall}% (${rm} removed, ${rv} to review)`); await autoPut(st);
   return st.quality;
@@ -1538,7 +1541,7 @@ module.exports = async (req, res) => {
       if (!safeId(body.id)) throw err(400, 'Bad book id.');
       const book = (await ghJson(CATALOG, [])).find((x) => x.id === body.id); if (!book) throw err(404, 'That book is not in the library.');
       const st = await autoGet(book.id).catch(() => null);
-      if (!st || st.stage !== 'done' || st.quality || (st.qualityRun && Date.now() - st.qualityRun < 15 * 60e3)) out = { ok: true, idle: true };
+      if (!st || st.stage !== 'done' || (st.quality && st.quality.v === QV) || (st.qualityRun && Date.now() - st.qualityRun < 15 * 60e3)) out = { ok: true, idle: true };
       else { if (!st.host) st.host = CUR_HOST;
         const p = autoQuality(book, st).then(async () => { const s2 = await autoGet(book.id); if (s2 && (!s2.topup || s2.topup.done)) { s2.topup = { round: 0, t0: Date.now() }; await autoPut(s2); await autoKick(s2, { step: 'topup' }); } }).catch(() => {});
         if (!later(p)) await p; out = { ok: true, started: true }; }
