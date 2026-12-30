@@ -1405,11 +1405,11 @@ const qLine = (q) => { const L = 'ABCD', c = typeof q.correct_option === 'string
   for (const p of q.parts || []) s += ` || (${p.label || ''}) ${String(p.prompt || '')} => ${(p.mark_scheme || [p.answer]).map(String).join('; ').slice(0, 800)}`;
   if (!(q.parts || []).length && q.type !== 'mcq') s += ` => ${(q.mark_scheme || [q.answer]).map(String).join('; ').slice(0, 800)}`;
   return s; };
-const QV = 9; // 30 Dec 2026: v2 = full question text and drawings shown to the checker; v3 = it also lists questions to restyle
+const QV = 10; // 30 Dec 2026: v2 = full question text and drawings shown to the checker; v3 = it also lists questions to restyle
 async function autoQuality(book, st) {
   st.qualityRun = Date.now(); st.log.push('Checking the questions against the book'); await autoPut(st);
   const C = require('../lib/claude'), bank0 = await ghJson(`library/${book.id}/questions.json`, {}), sk = await ghJson(SK_FILE(book.id), {}), sf = await ghJson(SEC_FILE(book.id), {}).catch(() => ({}));
-  const found = [], meta = [], restyle = []; let checked = 0;
+  const found = [], meta = [], restyle = [], errs = [], T0 = Date.now(); let checked = 0;
   // 30 Dec 2026 (Philip's Biology dropped 88% → 83%): a question that passed a check, or that the admin approved, stays
   // passed; only new or changed questions can be removed or sent to review. A book checked before this rule has
   // all its current questions counted as passed.
@@ -1424,7 +1424,8 @@ async function autoQuality(book, st) {
     for (let i = 0; i < qs.length; i++) { const l = `[${(i % 40) + 1}] ${qLine(qs[i])}`; if (n + l.length > 170000) break; n += l.length;
       if (i % 40 === 0) groups.push({ at: i, lines: [] }); groups[groups.length - 1].lines.push(l); }
     let k = 0;
-    await Promise.all([0, 1, 2, 3].map(async () => { while (k < groups.length) { const G = groups[k++];
+    // 2 at once (4 at once hit the AI's limit on how much it reads per minute); no new call after 3½ minutes
+    await Promise.all([0, 1].map(async () => { while (k < groups.length && Date.now() - T0 < 210e3) { const G = groups[k++];
     try {
       const ask = () => C.callTool({ system: C.VERIFY_SYSTEM, sectionBlock: C.sectionBlock(`${book.title} · ${u.title}`, text), toolName: 'save_quality', maxTokens: 8000, usage: newUse(), step: 'check', force: true,
         instruction: `<questions>\n${G.lines.join('\n')}\n</questions>\n\nThese are some of the practice questions written for this chapter (${book.level || 'secondary'} students; * marks the right MCQ option). Check them against the chapter like an experienced teacher. problems: each question whose answer is wrong or relies on a fact, name, date or number the chapter does not state (kind "wrong"), that is only trivia such as arithmetic on years (kind "trivia"), or that is unclear or debatable (kind "doubtful"). Only real problems: do NOT list a question you find fine or acceptable, and never list one just because a drawing is mentioned (the student sees it). Give its number. Then score the style and, in restyle, list every question that keeps the style score down (each one that a teacher would rewrite to match the book's own exercises), say if the level suits ${book.level || 'these'} students, and list what the chapter teaches that the questions barely test.` });
@@ -1434,7 +1435,7 @@ async function autoQuality(book, st) {
       for (const p of ((r && r.restyle) || []).slice(0, 40)) { const q = at(p.n); if (q && !q.restyled && q.src !== 'book') restyle.push({ u: u.id, id: String(q.id), why: String(p.why || '').slice(0, 160) }); }
       for (const p of (r && r.problems) || []) { if (p.kind === 'doubtful' && /\b(fine|ok|acceptable)\b\.?\s*$/i.test(String(p.why || '').trim())) continue; const q = at(p.n); if (q && !passed(q)) found.push({ u: u.id, id: String(q.id), kind: p.kind, why: String(p.why || '').slice(0, 160) }); }
       meta.push({ u: u.id, n: G.lines.length, advice: ((r && r.advice) || []).slice(0, 4).map((x) => String(x).slice(0, 200)), style: Number(r && r.style) > 0 ? Math.min(100, Number(r.style)) : null, level: ((w) => (w.length > 220 ? `${w.slice(0, 216).replace(/\s+\S*$/, '')}…` : w))(String((r && r.level) || '').replace(/\s*\((e\.g\.|eg)[^)]*\)/g, '')), missing: ((r && r.missing) || []).slice(0, 3).map((x) => String(x).slice(0, 80)) });
-    } catch (e) {} } }));
+    } catch (e) { errs.push(String(e.message || e).replace(/\s+/g, ' ').slice(0, 140)); } } }));
   }));
   // apply to the bank as it is NOW (jobs may have merged meanwhile)
   const bank = await ghJson(`library/${book.id}/questions.json`, {}), removed = new Set(Array.isArray(bank._removed) ? bank._removed : []); let rm = 0, rv = 0;
@@ -1452,11 +1453,11 @@ async function autoQuality(book, st) {
     bal.push(1 - 0.5 * ks.reduce((a, k) => a + Math.abs(c(k) / tagged - W[k.id]), 0)); }
   const pct = (x) => Math.round(100 * x), sm = meta.filter((m) => m.style != null), sw = sm.reduce((a, m) => a + (m.n || 1), 0), sty = sm.length ? Math.round(sm.reduce((a, m) => a + m.style * (m.n || 1), 0) / sw) : null;
   const sc = { acc: checked ? pct(1 - wrong / checked) : null, cov: cov[1] ? pct(cov[0] / cov[1]) : null, bal: bal.length ? pct(bal.reduce((a, b) => a + b, 0) / bal.length) : null, style: sty };
-  if (checked === 0 && st.quality && st.quality.overall != null) { st.qualityRun = null; st.log.push('The check didn\'t come back: the last score is kept. Buddy tries again on the next visit'); st.quality.v = 0; await autoPut(st); return st.quality; }
+  if (checked === 0 && st.quality && st.quality.overall != null) { st.qualityRun = null; st.log.push(`The check didn't come back${errs.length ? ` (${errs[0]})` : ''}: the last score is kept. Buddy tries again on the next visit`); st.quality.v = 0; await autoPut(st); return st.quality; }
   const vals = Object.values(sc).filter((v) => v != null);
   st.quality = { v: QV, at: Date.now(), overall: vals.length ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length) : null, ...sc, checked, removed: rm, review: rv,
     level: (meta[0] || {}).level || '', missing: meta.flatMap((m) => m.missing).slice(0, 4), advice: meta.flatMap((m) => m.advice || []).slice(0, 4), notes: found.filter((f) => f.kind !== 'doubtful').slice(0, 6).map((f) => f.why) };
-  st.qualityRun = null; st.log.push(`Check done: ${st.quality.overall}% (${rm} removed, ${rv} to review, ${marked} passed)`);
+  if (errs.length) st.log.push(`${errs.length} part(s) of the check failed (${errs[0]}); the rest counted`); st.qualityRun = null; st.log.push(`Check done: ${st.quality.overall}% (${rm} removed, ${rv} to review, ${marked} passed)`);
   // 30 Dec 2026 (Philip: "ideally 95%"): below 95%, the questions that don't read like the book are rewritten (twice at most)
   const bad = new Set(found.map((f) => f.id)), rq = restyle.filter((x) => !bad.has(x.id));
   if (st.quality.overall != null && st.quality.overall < 95 && rq.length && (st.restyleRounds || 0) < 2 && !(st.restyle && st.restyle.queue && st.restyle.queue.length)) {
