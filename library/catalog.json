@@ -796,6 +796,9 @@
    }
   ],
   "rev": 56,
-  "families": true
+  "families": true,
+  "isbn": [
+   "BIO4"
+  ]
  }
 ]
