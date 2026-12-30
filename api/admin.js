@@ -1547,8 +1547,9 @@ async function autoQuality(book, st) {
     if (f.kind === 'doubtful') { if (!l[i].pending) { l[i].pending = true; l[i].qnote = `Quality check: ${f.why}`; rv++; } }
     else { l.splice(i, 1); removed.add(f.id); rm++; } }
   let dd = 0; for (const u of book.units || []) { const r = dedupe(bank[u.id] || []); if (r.gone.length) { bank[u.id] = r.out; r.gone.forEach((q) => removed.add(String(q.id))); dd += r.gone.length; } } rm += dd;
+  let relev = 0; for (const u of book.units || []) for (const q of bank[u.id] || []) { const nl = q && !q.pending ? SF.relevel(q) : null; if (nl) { q.level = nl; relev++; } } // 31 Dec 2026: the step follows how it is written
   let marked = 0; for (const [k, l] of Object.entries(bank)) { if (k.startsWith('_') || !Array.isArray(l)) continue; for (const q of l) if (q && !q.pending && !q.qc && seen.has(String(q.id))) { q.qc = 1; marked++; } }
-  if (rm || rv || marked) { bank._removed = [...removed].slice(-2000); await saveBank(book.id, bank, `Library: quality check of ${book.id}: ${rm} removed, ${rv} to review, ${marked} passed`); }
+  if (rm || rv || marked || relev) { bank._removed = [...removed].slice(-2000); await saveBank(book.id, bank, `Library: quality check of ${book.id}: ${rm} removed, ${rv} to review, ${marked} passed`); }
   // scores (only chapters with key ideas count towards coverage and balance)
   const RFq = ((await ghJson(REFS_FILE(book.id), {}).catch(() => ({}))).items || []);
   let cov = [0, 0], bal = [], wrong = found.filter((f) => f.kind === 'wrong').length;
