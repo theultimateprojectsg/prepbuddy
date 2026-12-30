@@ -1406,6 +1406,11 @@ async function autoStart(body) {
 const TOPUP_PER = 6;
 async function autoTopStep(book, st) {
   const t = st.topup || (st.topup = { round: 0, t0: Date.now() }); if (t.done) return;
+  // 30 Dec 2026 (Philip: "I don't want it to keep on looping"): writing more for short key ideas is tried at most twice per
+  // book (counted again only when its chapters change); after that Buddy stops, whatever is still short
+  const nU = (book.units || []).length; if (st.topUnits !== nU) { st.topUnits = nU; st.topTries = 0; }
+  if (!t.counted) { if ((st.topTries || 0) >= 2) { t.done = Date.now(); t.left = 0; st.log.push('More practice: tried twice already, so Buddy stops here'); await autoPut(st); return; }
+    st.topTries = (st.topTries || 0) + 1; t.counted = 1; }
   if ((await autoBusy(st)).length || (t.round && t.evalRound === t.round)) { await autoPut(st); return; }
   t.evalRound = t.round;
   const short = await autoShort(book, TOPUP_PER), ids = Object.keys(short), miss = ids.reduce((a, k) => a + short[k], 0);

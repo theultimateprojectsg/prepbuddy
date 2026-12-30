@@ -328,6 +328,7 @@ async function renderBook(book, note) {
       [/^Rewriting \d+ questions/, 'These questions don’t look enough like the exam, so they’re rewritten (for example with a diagram, or asking directly).'],
       [/^Restyled/, 'A batch of rewrites. “Kept as they were” means the rewrite failed its own check, so the original stayed.'],
       [/^More practice, round/, 'Extra questions so every key idea gets enough practice.'],
+      [/^More practice: tried twice/, 'Buddy has tried twice to fill the short key ideas; it stops to save credit. Adding chapters starts it again.'],
       [/^More practice done/, 'Every key idea has enough practice now (or there was nothing new left to ask).'],
       [/^Writing more where/, 'Some questions were removed, so Buddy writes replacements.'],
       [/^Woke up/, 'Buddy had gone quiet, so it carried on from where it stopped.'],
