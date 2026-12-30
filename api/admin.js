@@ -1271,16 +1271,23 @@ async function ingKick(st) {
     clearTimeout(t); } catch (e) {}
 }
 const ING_PRACT = /^\s*(?:\d+(?:\.\d+)*\s*)?(?:exercises?|practice(?:\s+(?:questions|tests?|papers?))?|revision(?:\s+(?:exercises?|questions))?|self[- ]?tests?|test yourself|quick checks?|check ?points?|review questions|chapter (?:review|tests?|exercises?)|end[- ]of[- ]chapter|questions?|練習|習題|評估|試題|溫習|温習)(?![a-z])/i; // the same test as the upload page's PRACT
+// 30 Dec 2026 (Philip's upload: "exports is not defined in ES module scope"): Vercel bundles our ES modules as CommonJS,
+// so each one pdf.js needs is checked, and if it was converted, the original is read from the repo; all are put in /tmp
+async function esmCopy(rel, name) {
+  const fs = require('fs'), path = require('path'), { pathToFileURL } = require('url'), dir = '/tmp/pb-esm', out = `${dir}/${name}`;
+  if (fs.existsSync(out)) return pathToFileURL(out).href;
+  const local = path.join(__dirname, '..', rel); let src = fs.existsSync(local) ? fs.readFileSync(local, 'utf8') : '';
+  const esm = (t) => /(^|[;\n}])\s*export\s*(\{|default|async|function|const|let|class|\*)/.test(t) && !/__esModule/.test(t);
+  if (!esm(src)) src = await ghFile(rel);
+  fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(out, name === 'book.mjs' ? src.replace(/(['"])\.\.\/vendor\/pdf\.min\.mjs\1/g, "'./pdf.min.mjs'") : src);
+  return pathToFileURL(out).href;
+}
 async function ingPdf() { // pdf.js in Node: two small stand-ins it needs at load time (rendering is never used here)
   globalThis.DOMMatrix ||= class DOMMatrix { constructor() { Object.assign(this, { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }); } multiplySelf() { return this; } preMultiplySelf() { return this; } translate() { return this; } scale() { return this; } invertSelf() { return this; } };
   globalThis.Path2D ||= class Path2D { addPath() {} };
-  const path = require('path'), { pathToFileURL } = require('url');
-  const P = await import(pathToFileURL(path.join(__dirname, '../vendor/pdf.min.mjs')).href);
-  P.GlobalWorkerOptions.workerSrc = pathToFileURL(path.join(__dirname, '../vendor/pdf.worker.min.mjs')).href;
-  // js/book.js is an ES module in a folder Node treats as CommonJS: load a copy named .mjs that points at the real pdf.js
-  const fs = require('fs'), tmp = '/tmp/pb-book.mjs';
-  if (!fs.existsSync(tmp)) fs.writeFileSync(tmp, fs.readFileSync(path.join(__dirname, '../js/book.js'), 'utf8').replace(/(['"])\.\.\/vendor\/pdf\.min\.mjs\1/g, `'${pathToFileURL(path.join(__dirname, '../vendor/pdf.min.mjs')).href}'`));
-  return import(pathToFileURL(tmp).href);
+  const pdfUrl = await esmCopy('vendor/pdf.min.mjs', 'pdf.min.mjs'), workerUrl = await esmCopy('vendor/pdf.worker.min.mjs', 'pdf.worker.min.mjs');
+  const P = await import(pdfUrl); P.GlobalWorkerOptions.workerSrc = workerUrl;
+  return import(await esmCopy('js/book.js', 'book.mjs'));
 }
 const ingLang = (sample) => { const kana = (sample.match(/[\u3040-\u30ff]/g) || []).length, cjk = (sample.match(/[㐀-鿿]/g) || []).length, words = (sample.match(/[A-Za-z]{2,}/g) || []).length;
   return kana >= 2 && kana > (kana + cjk) * 0.1 ? 'ja' : cjk > words ? 'zh-HK' : (sample.match(/\b(le|la|les|des|est|une|dans|pour)\b/gi) || []).length > (sample.match(/\b(the|and|is|of|to|in)\b/gi) || []).length ? 'fr' : 'en'; };
