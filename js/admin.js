@@ -285,10 +285,18 @@ async function renderBook(book, note) {
       : a.restyle && a.restyle.left ? [3, `Rewriting ${a.restyle.total} questions to read like the book`, 'About 10 minutes left.']
       : qRun ? [3, 'Checking every question against the book', 'A few minutes left.'] : [4, null, null];
     const bars = `<div class="st-bars">${[0, 1, 2, 3, 4].map((i) => `<i class="${i < S[0] ? 'd' : i === S[0] ? 'n' : ''}"></i>`).join('')}</div><div class="st-lab"><span>Read</span><span>Plan</span><span>Write</span><span>Check</span><span>You</span></div>`;
+    // 30 Dec 2026 (Philip: "I don't know if it's working or stuck"): Buddy's steps with their times
+    const hm = (t) => new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }), L = (a.log || []).filter((x) => x && x.m);
+    const last = Math.max(a.touched || 0, ...L.map((x) => x.t || 0)), mins = last ? Math.floor((Date.now() - last) / 60e3) : null;
+    const ago = mins == null ? '' : mins < 1 ? 'just now' : `${mins} min ago`, row = (x) => `<li><span>${x.t ? hm(x.t) : ''}</span>${esc(x.m)}</li>`;
+    const steps = (n, open) => { const R = L.slice().reverse(); if (!R.length) return '';
+      return `<ul class="st-tl">${R.slice(0, n).map(row).join('')}</ul>${R.length > n ? `<details class="st-more"${open ? ' open' : ''}><summary>Show all steps</summary><ul class="st-tl">${R.slice(n).map(row).join('')}</ul></details>` : ''}`; };
     const score = Q && Q.overall != null ? `<p class="hint" style="margin:6px 0 0">Quality: answers right ${Q.acc ?? '–'}% · topics covered ${Q.cov ?? '–'}% · balance ${Q.bal ?? '–'}% · book’s style ${Q.style ?? '–'}%</p>` : '';
-    if (S[0] < 4) return `<div class="card"><span class="st-pill">Step ${S[0] + 1} of 5 · Buddy is working</span><h2 style="font-size:19px;margin:8px 0 0">${S[1]}</h2>${bars}
-      <p class="hint" style="margin:6px 0 0">${S[2]} Nothing for you to do. You can leave this page.${signed ? ' The book is already open to families.' : ''}</p></div>`;
-    if (signed) return `<div class="card"><span class="st-pill ok">Done · open to families</span><h2 style="font-size:19px;margin:8px 0 0">${Q && Q.overall != null ? `${Q.overall}% match with the book` : 'This book is live'}</h2>${score}</div>`;
+    if (S[0] < 4) { const stuck = mins != null && mins >= 10;
+      return `<div class="card"><span class="st-pill">Step ${S[0] + 1} of 5 · Buddy is working</span><h2 style="font-size:19px;margin:8px 0 0">${S[1]}</h2>${bars}
+      ${stuck ? `<p class="st-act warn">No step for ${mins} min · last ${hm(last)}</p><button class="btn" id="apwake" style="width:100%;margin:4px 0 8px">Wake Buddy up</button>` : last ? `<p class="st-act">Active · last step ${ago} (${hm(last)})</p>` : ''}
+      ${stuck ? '' : `<p class="hint" style="margin:6px 0 0">${S[2]} Nothing for you to do. You can leave this page.${signed ? ' The book is already open to families.' : ''}</p>`}${steps(5)}</div>`; }
+    if (signed) return `<div class="card"><span class="st-pill ok">Done · open to families</span><h2 style="font-size:19px;margin:8px 0 0">${Q && Q.overall != null ? `${Q.overall}% match with the book` : 'This book is live'}</h2>${score}${L.length ? `<details class="st-more"><summary>Buddy’s steps · last ${hm(last)}</summary>${steps(30)}</details>` : ''}</div>`;
     const nN = (a.needs || []).filter((n) => NEED[n.kind] && live(n)).length, T = [];
     if (ap.waiting) T.push([`Review ${ap.waiting} question${ap.waiting === 1 ? '' : 's'} Buddy wasn’t sure about`, `data-review="${esc(b.id)}"`, `Review ${ap.waiting} question${ap.waiting === 1 ? '' : 's'}`]);
     if (nN) T.push([`Check ${nN} thing${nN === 1 ? '' : 's'} Buddy wasn’t sure about`, 'id="stneeds"', `See ${nN === 1 ? 'it' : 'them'}`]);
@@ -296,7 +304,7 @@ async function renderBook(book, note) {
     return `<div class="card" style="border:2px solid #1E7A50"><span class="st-pill ok">Step 5 of 5 · Your turn</span><h2 style="font-size:19px;margin:8px 0 0">Ready for you${Q && Q.overall != null ? `: ${Q.overall}% match with the book` : ''}</h2>${bars}${score}
       <ol class="st-todo">${T.map((t) => `<li>${t[0]}</li>`).join('')}</ol>
       <button class="btn" ${T[0][1]} style="width:100%;margin-top:6px;${T[0][1] === 'id="apopen"' ? 'background:#1E7A50' : ''}">${T[0][2]}</button>
-      ${T[0][1] !== 'id="apopen"' ? '<button class="btn ghost small" id="apopen" style="width:100%;margin-top:8px">Open it to families now</button>' : ''}</div>`; };
+      ${T[0][1] !== 'id="apopen"' ? '<button class="btn ghost small" id="apopen" style="width:100%;margin-top:8px">Open it to families now</button>' : ''}${L.length ? `<details class="st-more"><summary>Buddy’s steps · last ${hm(last)}</summary>${steps(30)}</details>` : ''}</div>`; };
   const apCard = () => { const a = ap.st, row = (ok, now, t, sub) => `<div class="bk-st" style="cursor:default;padding:9px 0"><span class="bk-n ${ok ? 'dn' : now ? 'nw' : ''}">${ok ? '✓' : now ? '…' : ''}</span><div style="flex:1"><b>${t}</b>${sub ? `<small>${sub}</small>` : ''}</div></div>`;
     const qNow = !!a.plansAt && !a.questionsAt;
     return `<div class="card"><h2 style="font-size:17px;margin:0">Buddy is setting this book up</h2><p class="hint" style="margin:2px 0 8px">Started ${new Date(a.t0).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}. Nothing to do: come back in about half an hour.</p>
@@ -356,6 +364,7 @@ async function renderBook(book, note) {
     $('back').onclick = () => renderLibrary();
     if ($('bmore')) $('bmore').onclick = () => { showAll = true; draw(st); };
     if ($('apcont')) $('apcont').onclick = async (e) => { e.target.disabled = true; e.target.textContent = 'Starting…'; try { await adminApi({ action: 'auto_continue', id: b.id }); ap.st.paused = null; if (ap.st.trial) ap.st.trial.done = Date.now(); draw(st); } catch (er) { alert(er.message); e.target.disabled = false; e.target.textContent = 'Carry on with the other chapters'; } };
+    if ($('apwake')) $('apwake').onclick = async (e) => { e.target.disabled = true; e.target.textContent = 'Waking Buddy…'; const a2 = await adminApi({ action: 'auto_status', id: b.id, wake: 1 }).catch(() => null); if (a2 && a2.st) ap = a2; ap.st.touched = Date.now(); draw(st); };
     if ($('stneeds')) $('stneeds').onclick = () => { showAll = true; draw(st); const h = [...app.querySelectorAll('h2')].find((x) => /^Needs you/.test(x.textContent)); if (h) h.scrollIntoView({ block: 'start' }); };
     wireBookActs(cat, (n) => renderBook(b, n));
     if ($('bstyle')) $('bstyle').onclick = () => renderStyle(b);
@@ -394,6 +403,9 @@ async function renderBook(book, note) {
     adminApi({ action: 'auto_fix', id: b.id }).catch(() => null).then((r) => (ap.st.topup ? r : adminApi({ action: 'auto_topup', id: b.id }).catch(() => null))).then(async () => { const a2 = await adminApi({ action: 'auto_status', id: b.id }).catch(() => null); if (a2 && a2.st) { a2.st.fixedAt = a2.st.fixedAt || Date.now(); ap = a2; } const c2 = await coverData(b).catch(() => null); if (c2) { cov = {}; for (const u of c2.units) cov[u.id] = c2.check(u); } redraw(BSTAT[b.id] || st); });
   working = js.filter((x) => x && !x.merged).map((x) => String(x.title || 'a run').replace(/^.*?·\s*/, ''));
   redraw(st);
+  // 30 Dec 2026: the status card updates itself every 20 seconds while this book is open (no pulling down)
+  const here = location.hash, tick = setInterval(async () => { if (location.hash !== here || !app.querySelector('.adm-hero')) return clearInterval(tick);
+    if (document.hidden) return; const a2 = await adminApi({ action: 'auto_status', id: b.id }).catch(() => null); if (a2 && a2.st && location.hash === here) { ap = a2; redraw(st); } }, 20000);
 }
 // 28 Dec 2026 (Philip): the drawings Buddy saw on each chapter's pages when the book was added: the ones it uses in new
 // questions, and the ones the app can't draw yet (what to build next).

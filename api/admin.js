@@ -453,7 +453,7 @@ async function jobStatus(job) {
   if (finished && !meta.merged) {
     meta.added = meta.what === 'lessons' ? await jobMergeLessons(job, meta, chs) : meta.what === 'skills' ? await jobMergeSkills(job, meta, chs) : meta.what === 'tag' ? await jobMergeTags(job, meta, chs) : meta.what === 'style' ? await jobMergeStyle(job, meta, chs) : meta.what === 'sections' ? await jobMergeSections(job, meta, chs) : meta.what === 'plan' ? await jobMergePlan(job, meta, chs) : meta.what === 'refs' ? await jobMergeRefs(job, meta, chs) : meta.what === 'variants' ? await jobMergeVariants(job, meta, chs) : await jobMerge(job, meta, chs); meta.merged = Date.now();
     await pilot.writeFile(jobPath(job, 'job'), meta, `Job ${job}: merged`);
-    if (meta.autopilot) { const st = await autoGet(meta.id).catch(() => null); if (st) await autoKick(st, { after: meta.what || 'questions', job }); }
+    if (meta.autopilot) { const st = await autoGet(meta.id).catch(() => null); if (st) { if ((meta.what || 'questions') === 'questions' && typeof meta.added === 'number') { st.log.push(`${meta.added} new question${meta.added === 1 ? '' : 's'} written`); await autoPut(st); } await autoKick(st, { after: meta.what || 'questions', job }); } }
   }
   const use = chs.reduce((a, c) => { for (const k of Object.keys(a)) a[k] += (c.use || {})[k] || 0; return a; }, newUse());
   return { job, what: meta.what || 'questions', id: meta.id, title: meta.title, t0: meta.t0, merged: meta.merged || null, added: meta.added || 0, pending: !!meta.pending, auto_n: meta.auto_n || 0, spot_n: meta.spot_n || 0, replace: !!meta.replace, use,
@@ -1106,7 +1106,8 @@ async function jobMergeRefs(job, meta, chs) {
 const AUTO_FILE = (id, f = '') => `jobs/autopilot/${pilot.safe(id)}${f ? `-${f}` : ''}.json`;
 let CUR_HOST = '';
 async function autoGet(id) { return (await pilot.readFile(AUTO_FILE(id))).data; }
-async function autoPut(st) { st.touched = Date.now(); await pilot.writeFile(AUTO_FILE(st.id), st, `Autopilot ${st.id}: ${st.stage}`); }
+// 30 Dec 2026 (Philip: "I don't know if it's working"): every step in the log gets its time
+async function autoPut(st) { st.touched = Date.now(); if (Array.isArray(st.log)) st.log = st.log.map((x) => (typeof x === 'string' ? { t: st.touched, m: x } : x)).slice(-80); await pilot.writeFile(AUTO_FILE(st.id), st, `Autopilot ${st.id}: ${st.stage}`); }
 // jobs of the autopilot still running (not merged)
 async function autoBusy(st) { const out = []; for (const j of st.jobs || []) { const m = (await pilot.readFile(jobPath(j, 'job')).catch(() => ({}))).data; if (m && !m.merged) out.push(j); } return out; }
 async function autoKick(st, extra) {
@@ -1406,7 +1407,7 @@ const qLine = (q) => { const L = 'ABCD', c = typeof q.correct_option === 'string
   return s; };
 const QV = 5; // 30 Dec 2026: v2 = full question text and drawings shown to the checker; v3 = it also lists questions to restyle
 async function autoQuality(book, st) {
-  st.qualityRun = Date.now(); await autoPut(st);
+  st.qualityRun = Date.now(); st.log.push('Checking the questions against the book'); await autoPut(st);
   const C = require('../lib/claude'), bank0 = await ghJson(`library/${book.id}/questions.json`, {}), sk = await ghJson(SK_FILE(book.id), {}), sf = await ghJson(SEC_FILE(book.id), {}).catch(() => ({}));
   const found = [], meta = [], restyle = []; let checked = 0;
   // 30 Dec 2026 (Philip's Biology dropped 88% → 83%): a question that passed a check, or that the admin approved, stays
@@ -1446,11 +1447,11 @@ async function autoQuality(book, st) {
   const vals = Object.values(sc).filter((v) => v != null);
   st.quality = { v: QV, at: Date.now(), overall: vals.length ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length) : null, ...sc, checked, removed: rm, review: rv,
     level: (meta[0] || {}).level || '', missing: meta.flatMap((m) => m.missing).slice(0, 4), advice: meta.flatMap((m) => m.advice || []).slice(0, 4), notes: found.filter((f) => f.kind !== 'doubtful').slice(0, 6).map((f) => f.why) };
-  st.qualityRun = null; st.log.push(`Quality check: ${st.quality.overall}% (${rm} removed, ${rv} to review)`);
+  st.qualityRun = null; st.log.push(`Check done: ${st.quality.overall}% (${rm} removed, ${rv} to review, ${marked} passed)`);
   // 30 Dec 2026 (Philip: "ideally 95%"): below 95%, the questions that don't read like the book are rewritten (twice at most)
   const bad = new Set(found.map((f) => f.id)), rq = restyle.filter((x) => !bad.has(x.id));
   if (st.quality.overall != null && st.quality.overall < 95 && rq.length && (st.restyleRounds || 0) < 2 && !(st.restyle && st.restyle.queue && st.restyle.queue.length)) {
-    st.restyleRounds = (st.restyleRounds || 0) + 1; st.restyle = { queue: rq, done: 0, total: rq.length, t0: Date.now() }; st.quality.restyling = rq.length; await autoPut(st); await autoKick(st, { step: 'restyle' }); }
+    st.restyleRounds = (st.restyleRounds || 0) + 1; st.restyle = { queue: rq, done: 0, total: rq.length, t0: Date.now() }; st.quality.restyling = rq.length; st.log.push(`Rewriting ${rq.length} questions to read like the book`); await autoPut(st); await autoKick(st, { step: 'restyle' }); }
   // removed questions or key ideas short of 3: Buddy writes more straight away (at most twice in 6 hours)
   else if (st.stage === 'done' && (rm || (sc.cov != null && sc.cov < 90)) && !(st.topup && !st.topup.done)) {
     const R = (st.refills || []).filter((t) => Date.now() - t < 6 * 3600e3);
@@ -1470,6 +1471,7 @@ async function autoNext(body) {
   const book = (await ghJson(CATALOG, [])).find((x) => x.id === body.id); if (!book) throw err(404, 'That book is not in the library.');
   const st = await autoGet(book.id); if (!st) return { ok: true, idle: true };
   if (body.step === 'restyle') { await autoRestyle(book, st); return { ok: true }; }
+  if (body.step === 'quality') { st.qualityRun = null; await autoQuality(book, st); return { ok: true }; }
   if (body.step === 'trial') { await autoTrialDecide(book, st); return { ok: true }; }
   if (st.stage === 'done') { if (st.topup && !st.topup.done && (body.after === 'questions' || body.step === 'topup')) { await autoTopStep(book, st); return { ok: true }; } return { ok: true, idle: true }; }
   if (!st.host) st.host = CUR_HOST;
@@ -1529,26 +1531,31 @@ async function autoNext(body) {
 async function autoStatus(body) {
   if (!safeId(body.id)) throw err(400, 'Bad book id.');
   let st = await autoGet(body.id).catch(() => null); if (!st) return { st: null };
+  // "Wake Buddy up" (body.wake): every quiet-time test below counts as passed
+  const quiet = (ms) => !!body.wake || Date.now() - (st.touched || st.t0) > ms;
+  if (st.stage === 'done' && !st.paused) {
+    if (st.restyle && st.restyle.queue && st.restyle.queue.length && quiet(300e3)) { st.log.push('Woke up: carrying on with the rewriting'); await autoPut(st); await autoNext({ id: body.id, step: 'restyle' }).catch(() => {}); st = (await autoGet(body.id).catch(() => null)) || st; }
+    else if (st.qualityRun && quiet(420e3)) { st.log.push('Woke up: checking again'); await autoPut(st); await autoKick(st, { step: 'quality' }).catch(() => {}); st = (await autoGet(body.id).catch(() => null)) || st; } }
   // a job cut off by the time limit only finishes (and moves the autopilot on) when someone asks for it
   const topOn = st.stage === 'done' && st.topup && !st.topup.done;
   if (topOn) { for (const j of st.jobs || []) { const m = (await pilot.readFile(jobPath(j, 'job')).catch(() => ({}))).data; if (m && !m.merged) await jobStatus(j).catch(() => {}); }
     st = (await autoGet(body.id).catch(() => null)) || st;
-    if (st.topup && !st.topup.done && Date.now() - (st.touched || st.t0) > 90e3 && !(await autoBusy(st)).length) { await autoNext({ id: body.id, step: 'topup' }).catch(() => {}); st = (await autoGet(body.id).catch(() => null)) || st; } }
+    if (st.topup && !st.topup.done && quiet(90e3) && !(await autoBusy(st)).length) { await autoNext({ id: body.id, step: 'topup' }).catch(() => {}); st = (await autoGet(body.id).catch(() => null)) || st; } }
   if (st.stage !== 'done') { const lj = (await pilot.readFile(AUTO_FILE(body.id, 'lessonsjob')).catch(() => ({}))).data;
     for (const j of [...(st.jobs || []), ...(lj ? [lj.job] : [])]) { const m = (await pilot.readFile(jobPath(j, 'job')).catch(() => ({}))).data; if (m && !m.merged) await jobStatus(j).catch(() => {}); }
     st = (await autoGet(body.id).catch(() => null)) || st;
     // a step whose hand-over got lost (29 Dec 2026, Philip: "is it stuck"): nothing running and quiet for 90 s → move it on
-    if (st && st.stage !== 'done' && Date.now() - (st.touched || st.t0) > 90e3 && !(await autoBusy(st)).length) {
+    if (st && st.stage !== 'done' && quiet(90e3) && !(await autoBusy(st)).length) {
       const after = !st.plansAt ? 'plan' : !st.refsAt ? 'refs' : !st.questionsAt ? 'questions' : 'finish';
       // the trial chapter's check or restyle went quiet for 5 minutes: carry on from where it is
-      if (st.trial && !st.trial.done && st.trial.checking && !st.paused && Date.now() - (st.touched || st.t0) > 300e3) { if (st.restyle && st.restyle.queue && st.restyle.queue.length) await autoNext({ id: body.id, step: 'restyle' }).catch(() => {}); else await autoNext({ id: body.id, step: 'trial' }).catch(() => {}); }
+      if (st.trial && !st.trial.done && st.trial.checking && !st.paused && quiet(300e3)) { if (st.restyle && st.restyle.queue && st.restyle.queue.length) await autoNext({ id: body.id, step: 'restyle' }).catch(() => {}); else await autoNext({ id: body.id, step: 'trial' }).catch(() => {}); }
       else if (after !== 'plan' || (st.jobs || []).length) await autoNext({ id: body.id, after }).catch(() => {});
       if (st.plansAt && !lj && !(await pilot.readFile(AUTO_FILE(body.id, 'lessons')).catch(() => ({}))).data) await autoNext({ id: body.id, after: 'lessons', step: 'lessons' }).catch(() => {});
       st = (await autoGet(body.id).catch(() => null)) || st; } }
   const bank = await ghJson(`library/${body.id}/questions.json`, {}).catch(() => ({}));
   const waiting = Object.entries(bank).filter(([k]) => !k.startsWith('_')).reduce((a, [, l]) => a + (Array.isArray(l) ? l.filter((q) => q.pending).length : 0), 0);
   const ls = await ghJson(`library/${body.id}/lessons.json`, {}).catch(() => ({})), sy = await ghJson(STYLE_FILE(body.id), null).catch(() => null);
-  return { st: { stage: st.stage, t0: st.t0, plansAt: st.plansAt || null, questionsAt: st.questionsAt || null, doneAt: st.doneAt || null, opened: st.opened || null, round: st.round || 0, needs: st.needs || [], short: st.short || [], decided: st.decided || [], fixedAt: st.fixedAt || null, quality: st.quality || null, qualityRun: st.qualityRun || null, trial: st.trial || null, paused: st.paused || null, restyle: st.restyle && st.restyle.queue ? { left: st.restyle.queue.length, total: st.restyle.total } : null, log: (st.log || []).slice(-12), topup: st.topup ? { round: st.topup.round, done: st.topup.done || null, left: st.topup.left || 0 } : null },
+  return { st: { stage: st.stage, t0: st.t0, plansAt: st.plansAt || null, questionsAt: st.questionsAt || null, doneAt: st.doneAt || null, opened: st.opened || null, round: st.round || 0, needs: st.needs || [], short: st.short || [], decided: st.decided || [], fixedAt: st.fixedAt || null, quality: st.quality || null, qualityRun: st.qualityRun || null, trial: st.trial || null, paused: st.paused || null, restyle: st.restyle && st.restyle.queue ? { left: st.restyle.queue.length, total: st.restyle.total } : null, log: (st.log || []).slice(-30).map((x) => (typeof x === 'string' ? { m: x } : x)), touched: st.touched || null, topup: st.topup ? { round: st.topup.round, done: st.topup.done || null, left: st.topup.left || 0 } : null },
     waiting, lessons: Object.values(ls).filter((l) => l && l.steps).length, style: !!(sy && (sy.rules || []).length) };
 }
 
