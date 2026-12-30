@@ -770,7 +770,7 @@ async function qDecide(body) {
 const qFull = (q) => [String(q.stem || ''), ...(q.options || []).map((o, k) => `${'ABCD'[k]}. ${o}`), q.correct_option ? `Answer: ${q.correct_option}` : '',
   ...(q.parts || []).map((p) => `${p.label || ''} ${p.prompt || ''} [answer: ${(p.mark_scheme || []).join('; ')}]`), q.explanation ? `Why: ${q.explanation}` : ''].filter(Boolean).join('\n');
 // "Fix it" → Buddy writes a new version of one question (same chapter, same skill), checked before it comes back
-// 30 Dec 2026 (Philip: "do the restyle pass", aiming for about 95%): up to 48 questions per call are rewritten in the book's
+// 30 Dec 2026 (Philip: "do the restyle pass", aiming for about 95%): up to 24 questions per call are rewritten (6 at once) in the book's
 // style (checked as usual; one that fails stays as it was), then the next call carries on; at the end the book is checked again
 // the trial chapter is checked: under 85% the autopilot pauses and asks the admin; else the rest of the book is written,
 // with the quality check's writing tips (they reach the writer through st.quality.advice)
@@ -790,9 +790,13 @@ async function autoTrialGo(book, st) {
 }
 async function autoRestyle(book, st) {
   const R = st.restyle; if (!R || !R.queue || !R.queue.length) return;
-  const take = R.queue.splice(0, 48); await autoPut(st); // 48 at a time (Philip: faster)
-  const out = await Promise.all(take.map((x) => qRewrite({ id: book.id, u: x.u, qid: x.id, reasons: ['read like the book\'s own questions'], note: x.why, keepLive: true, noSave: true }).then((r) => ({ x, q: r.q })).catch(() => null)));
-  const ok = out.filter(Boolean);
+  // 24 per call, 6 at once: 48 at once ran into the AI's rate limit and every rewrite failed (30 Dec 2026)
+  const take = R.queue.splice(0, 24); await autoPut(st);
+  const out = []; let k = 0;
+  await Promise.all([0, 1, 2, 3, 4, 5].map(async () => { while (k < take.length) { const x = take[k++];
+    try { const r = await qRewrite({ id: book.id, u: x.u, qid: x.id, reasons: ['read like the book\'s own questions'], note: x.why, keepLive: true, noSave: true }); if (r && r.q && r.q.id) out.push({ x, q: r.q }); else R.failed = (R.failed || 0) + 1; }
+    catch (e) { R.failed = (R.failed || 0) + 1; R.err = String(e.message || e).slice(0, 160); } } }));
+  const ok = out;
   if (ok.length) { const now = await ghJson(`library/${book.id}/questions.json`, {});
     for (const { x, q } of ok) { const l = now[x.u] || [], i = l.findIndex((y) => String(y.id) === x.id); if (i >= 0) l[i] = q; }
     await saveBank(book.id, now, `Library: restyled ${ok.length} questions in ${book.id} to read like the book`); }
@@ -1277,13 +1281,17 @@ async function ingFigures(pdf, units, info, pics) {
   const out = {}, C = require('../lib/claude');
   await Promise.all(units.slice(0, 6).map(async (u, i) => { if (!u.startPage || !u.endPage) return;
     // a book added from the phone has page pictures instead of its PDF: up to 30 of the chapter's pages are looked at
-    let images = []; if (pics) { for (let p = u.startPage; p <= u.endPage && images.length < 30; p++) { try { images.push({ data: await ghBin(`library/${pics}/pages/p${p}.jpg`), label: `PDF page ${p}:` }); } catch (e) {} } if (!images.length) return; }
-    try { const r = await C.callTool({ ...(pics ? { images } : {}), system: `You describe the figures of a ${info.level || ''} ${info.subject || ''} textbook so a drawing artist can redraw them faithfully (never copying the photo itself).`, sectionBlock: `Chapter "${u.title}", PDF pages ${u.startPage}-${u.endPage}.`,
+    const runs = pics ? [] : [null]; if (pics) for (let p = u.startPage; p <= u.endPage && p < u.startPage + 60; p += 10) runs.push([p, Math.min(u.endPage, p + 9)]);
+    const got = [];
+    await Promise.all(runs.map(async (rg) => { let images = [];
+      if (rg) { for (let p = rg[0]; p <= rg[1]; p++) { try { images.push({ data: await ghBin(`library/${pics}/pages/p${p}.jpg`), label: `PDF page ${p}:` }); } catch (e) {} } if (!images.length) return; }
+    try { const r = await C.callTool({ ...(rg ? { images } : {}), system: `You describe the figures of a ${info.level || ''} ${info.subject || ''} textbook so a drawing artist can redraw them faithfully (never copying the photo itself).`, sectionBlock: `Chapter "${u.title}", PDF pages ${u.startPage}-${u.endPage}.`,
         toolName: 'save_book_figures', ...(pics ? {} : { documents: [pdf] }), maxTokens: 8000, usage: newUse(), step: 'write', force: true,
-        instruction: `Look only at PDF pages ${u.startPage} to ${u.endPage}. List every figure on them: photomicrographs, photos, diagrams, apparatus set-ups, graphs, tables. For each, give everything needed to redraw it faithfully as a clean line drawing, and its labels and what each points to. Skip logos, icons and decorations.` });
+        instruction: `Look only at PDF pages ${rg ? rg[0] : u.startPage} to ${rg ? rg[1] : u.endPage}. List every figure on them: photomicrographs, photos, diagrams, apparatus set-ups, graphs, tables. For each, give everything needed to redraw it faithfully as a clean line drawing, and its labels and what each points to. Skip logos, icons and decorations.` });
       const L = ((r && r.figures) || []).filter((f) => f && f.what && Number(f.page) >= u.startPage && Number(f.page) <= u.endPage).slice(0, 40).map((f) => ({ page: Number(f.page), number: String(f.number || '').slice(0, 20), what: String(f.what).slice(0, 160), kind: String(f.kind || 'other').slice(0, 20),
         redraw: String(f.redraw || '').slice(0, 800), labels: (f.labels || []).slice(0, 12).map((x) => String(x).slice(0, 120)), exercise: !!f.exercise, ...(/\|.*\|/.test(String(f.table || '')) ? { table: String(f.table).slice(0, 3000) } : {}) }));
-      if (L.length) out[`u${i}`] = L; } catch (e) {} }));
+      got.push(...L); } catch (e) {} }));
+    got.sort((a, b) => a.page - b.page); if (got.length) out[`u${i}`] = got.slice(0, 60); }));
   return out;
 }
 async function ingDrawings(st, units, d, info) {
@@ -1396,7 +1404,7 @@ const qLine = (q) => { const L = 'ABCD', c = typeof q.correct_option === 'string
   for (const p of q.parts || []) s += ` || (${p.label || ''}) ${String(p.prompt || '')} => ${(p.mark_scheme || [p.answer]).map(String).join('; ').slice(0, 800)}`;
   if (!(q.parts || []).length && q.type !== 'mcq') s += ` => ${(q.mark_scheme || [q.answer]).map(String).join('; ').slice(0, 800)}`;
   return s; };
-const QV = 3; // 30 Dec 2026: v2 = full question text and drawings shown to the checker; v3 = it also lists questions to restyle
+const QV = 4; // 30 Dec 2026: v2 = full question text and drawings shown to the checker; v3 = it also lists questions to restyle
 async function autoQuality(book, st) {
   st.qualityRun = Date.now(); await autoPut(st);
   const C = require('../lib/claude'), bank0 = await ghJson(`library/${book.id}/questions.json`, {}), sk = await ghJson(SK_FILE(book.id), {}), sf = await ghJson(SEC_FILE(book.id), {}).catch(() => ({}));
@@ -1530,7 +1538,7 @@ async function autoStatus(body) {
   const bank = await ghJson(`library/${body.id}/questions.json`, {}).catch(() => ({}));
   const waiting = Object.entries(bank).filter(([k]) => !k.startsWith('_')).reduce((a, [, l]) => a + (Array.isArray(l) ? l.filter((q) => q.pending).length : 0), 0);
   const ls = await ghJson(`library/${body.id}/lessons.json`, {}).catch(() => ({})), sy = await ghJson(STYLE_FILE(body.id), null).catch(() => null);
-  return { st: { stage: st.stage, t0: st.t0, plansAt: st.plansAt || null, questionsAt: st.questionsAt || null, doneAt: st.doneAt || null, opened: st.opened || null, round: st.round || 0, needs: st.needs || [], short: st.short || [], decided: st.decided || [], fixedAt: st.fixedAt || null, quality: st.quality || null, qualityRun: st.qualityRun || null, trial: st.trial || null, paused: st.paused || null, restyle: st.restyle && st.restyle.queue ? { left: st.restyle.queue.length, total: st.restyle.total } : null, topup: st.topup ? { round: st.topup.round, done: st.topup.done || null, left: st.topup.left || 0 } : null },
+  return { st: { stage: st.stage, t0: st.t0, plansAt: st.plansAt || null, questionsAt: st.questionsAt || null, doneAt: st.doneAt || null, opened: st.opened || null, round: st.round || 0, needs: st.needs || [], short: st.short || [], decided: st.decided || [], fixedAt: st.fixedAt || null, quality: st.quality || null, qualityRun: st.qualityRun || null, trial: st.trial || null, paused: st.paused || null, restyle: st.restyle && st.restyle.queue ? { left: st.restyle.queue.length, total: st.restyle.total } : null, log: (st.log || []).slice(-12), topup: st.topup ? { round: st.topup.round, done: st.topup.done || null, left: st.topup.left || 0 } : null },
     waiting, lessons: Object.values(ls).filter((l) => l && l.steps).length, style: !!(sy && (sy.rules || []).length) };
 }
 
@@ -1779,7 +1787,7 @@ module.exports = async (req, res) => {
       const book = (await ghJson(CATALOG, [])).find((x) => x.id === body.id); if (!book) throw err(404, 'That book is not in the library.');
       const st = await autoGet(book.id).catch(() => null);
       if (!st || st.stage !== 'done' || (st.quality && st.quality.v === QV) || (st.qualityRun && Date.now() - st.qualityRun < 15 * 60e3)) out = { ok: true, idle: true };
-      else { if (!st.host) st.host = CUR_HOST;
+      else { if (!st.host) st.host = CUR_HOST; st.restyleRounds = 0;
         const p = autoQuality(book, st).then(async () => { const s2 = await autoGet(book.id); if (s2 && (!s2.topup || s2.topup.done)) { s2.topup = { round: 0, t0: Date.now() }; await autoPut(s2); await autoKick(s2, { step: 'topup' }); } }).catch(() => {});
         if (!later(p)) await p; out = { ok: true, started: true }; }
     } else if (body.action === 'auto_topup') { // a book finished before 6 per key idea was the aim
