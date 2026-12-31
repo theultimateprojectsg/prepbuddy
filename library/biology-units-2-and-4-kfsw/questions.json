@@ -8379,7 +8379,7 @@
   {
    "type": "mcq",
    "level": 3,
-   "stem": "The key shows what each letter stands for. E is an enzyme. Its substrate is a molecule made of P joined to Q. Which diagram shows the reaction mixture after the substrate has been converted into products and the enzyme has been released?",
+   "stem": "In the drawings, particle A is an enzyme. Its substrate is a molecule made of part B joined to part C (see the key). Which drawing shows the reaction mixture after the substrate has been converted into products and the enzyme has been released?",
    "options": [
     "A",
     "B",
@@ -8387,7 +8387,7 @@
     "D"
    ],
    "correct_option": "C",
-   "explanation": "After the reaction, the substrate has been split into the products P and Q, which have left the active site, and the enzyme E is free in its original form. In A the enzyme is still bound to a product, but products leave the active site. In B the enzyme is free but the substrate is unchanged, so no reaction took place. In D the enzyme-substrate complex is still present, so the reaction is not finished.",
+   "explanation": "After the reaction, the substrate has been split into the products B and C, which have left the active site, and the enzyme A is free in its original form. In the first drawing the enzyme is still bound to a product, but products leave the active site. In the second the enzyme is free but the substrate is unchanged, so no reaction took place. In the last the enzyme-substrate complex is still present, so the reaction is not finished.",
    "source_quote": "The enzyme is released in its original form.",
    "source_passage": "How does an enzyme work? Each enzyme has an active site. Substrate(s) binds to the active site to form an enzyme-substrate complex. The substrate(s) is then converted into product(s), which then leaves the active site. The enzyme is released in its original form.",
    "option_diagrams": [
@@ -8397,23 +8397,23 @@
       {
        "label": "",
        "particles": [
-        "EP",
-        "Q"
+        "AB",
+        "C"
        ]
       }
      ],
      "key": [
       {
-       "letter": "E",
+       "letter": "A",
        "name": "enzyme molecule"
       },
       {
-       "letter": "P",
-       "name": "part P of the substrate"
+       "letter": "B",
+       "name": "part B of the substrate"
       },
       {
-       "letter": "Q",
-       "name": "part Q of the substrate"
+       "letter": "C",
+       "name": "part C of the substrate"
       }
      ]
     },
@@ -8423,23 +8423,23 @@
       {
        "label": "",
        "particles": [
-        "PQ",
-        "E"
+        "BC",
+        "A"
        ]
       }
      ],
      "key": [
       {
-       "letter": "E",
+       "letter": "A",
        "name": "enzyme molecule"
       },
       {
-       "letter": "P",
-       "name": "part P of the substrate"
+       "letter": "B",
+       "name": "part B of the substrate"
       },
       {
-       "letter": "Q",
-       "name": "part Q of the substrate"
+       "letter": "C",
+       "name": "part C of the substrate"
       }
      ]
     },
@@ -8449,24 +8449,24 @@
       {
        "label": "",
        "particles": [
-        "E",
-        "P",
-        "Q"
+        "A",
+        "B",
+        "C"
        ]
       }
      ],
      "key": [
       {
-       "letter": "E",
+       "letter": "A",
        "name": "enzyme molecule"
       },
       {
-       "letter": "P",
-       "name": "part P of the substrate"
+       "letter": "B",
+       "name": "part B of the substrate"
       },
       {
-       "letter": "Q",
-       "name": "part Q of the substrate"
+       "letter": "C",
+       "name": "part C of the substrate"
       }
      ]
     },
@@ -8476,22 +8476,22 @@
       {
        "label": "",
        "particles": [
-        "EPQ"
+        "ABC"
        ]
       }
      ],
      "key": [
       {
-       "letter": "E",
+       "letter": "A",
        "name": "enzyme molecule"
       },
       {
-       "letter": "P",
-       "name": "part P of the substrate"
+       "letter": "B",
+       "name": "part B of the substrate"
       },
       {
-       "letter": "Q",
-       "name": "part Q of the substrate"
+       "letter": "C",
+       "name": "part C of the substrate"
       }
      ]
     }
