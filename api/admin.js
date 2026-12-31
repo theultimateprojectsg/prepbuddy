@@ -1249,7 +1249,7 @@ async function autoApprovePlans(book, st) {
 // chapters still short of 3 approved questions per key idea and per teaching part, with how many are missing
 async function autoShort(book, per = 3) {
   const S = require('../lib/sections'), bank = await ghJson(`library/${book.id}/questions.json`, {}), sk = await ghJson(SK_FILE(book.id), {}), sf = await ghJson(SEC_FILE(book.id), {}).catch(() => ({}));
-  const out = {}, RF = ((await ghJson(REFS_FILE(book.id), {}).catch(() => ({}))).items || []);
+  let raw = 0; const out = {}, RF = ((await ghJson(REFS_FILE(book.id), {}).catch(() => ({}))).items || []);
   for (const u of book.units || []) {
     // 30 Dec 2026: questions Buddy held back that weren't re-checked yet still count (most go live after the re-check), so
     // Buddy doesn't write replacements for them; and a chapter with 180 questions is full (safety ceiling)
@@ -1264,8 +1264,9 @@ async function autoShort(book, per = 3) {
       const kOk = (t) => ks.some((k) => covered(k, t) && qs.filter((q) => String(q.skill) === String(k.id)).length >= 3);
       miss += L.reduce((a, x, i) => a + (x.k === 'teach' && x.e - x.s > 400 && !kOk(x.t) ? Math.max(0, 3 - c[i]) : 0), 0); } }
     if (!ks.length && qs.length < 12) miss += 12 - qs.length;
-    if (miss > 0) out[u.id] = Math.min(48, Math.max(6, miss + 2));
+    if (miss > 0) { out[u.id] = Math.min(48, Math.max(6, miss + 2)); raw += miss; }
   }
+  Object.defineProperty(out, 'raw', { value: raw, enumerable: false }); // 31 Dec 2026: the real shortfall (each chapter's is capped at 48)
   return out;
 }
 async function autoFix(body) {
@@ -1433,7 +1434,7 @@ async function autoStart(body) {
 }
 // 29 Dec 2026 (Philip: yes to 6 per key idea): once the book is set up, Buddy keeps writing in the background until each key
 // idea has 6 approved questions (3 are enough to open it). Rounds go on while they help, up to 4.
-const TOPUP_PER = 12, CH_AIM = 170, TOP_V = '170b'; // 31 Dec 2026 (Philip: "why did it stop at 90"): the aim was 12 per key idea, so a chapter with 6 key ideas stopped near 90; now each chapter aims for ~170 however many key ideas it has
+const TOPUP_PER = 12, CH_AIM = 170, TOP_V = '170c'; // 31 Dec 2026 (Philip: "why did it stop at 90"): the aim was 12 per key idea, so a chapter with 6 key ideas stopped near 90; now each chapter aims for ~170 however many key ideas it has
  // 31 Dec 2026: ~170 a chapter (45 easy, 55 medium, 70 exam-style) so even a struggling child doesn't meet repeats; // 30 Dec 2026 (Philip): ~150 questions a chapter, enough for practice, 3 chapter tests and 2 mocks without repeats
 async function autoTopStep(book, st) {
   const t = st.topup || (st.topup = { round: 0, t0: Date.now() }); if (t.done) return;
@@ -1444,7 +1445,7 @@ async function autoTopStep(book, st) {
     st.topTries = (st.topTries || 0) + 1; t.counted = 1; }
   if ((await autoBusy(st)).length || (t.round && t.evalRound === t.round)) { await autoPut(st); return; }
   t.evalRound = t.round;
-  const short = await autoShort(book, TOPUP_PER), ids = Object.keys(short), miss = ids.reduce((a, k) => a + short[k], 0);
+  const short = await autoShort(book, TOPUP_PER), ids = Object.keys(short), miss = short.raw != null ? short.raw : ids.reduce((a, k) => a + short[k], 0); // 31 Dec 2026: capped counts never went down, so a round that helped looked useless and the fill-up stopped
   const helps = t.lastMiss == null || miss < t.lastMiss; t.lastMiss = miss;
   if (ids.length && t.round < 4 && helps) { t.round++; st.log.push(`More practice, round ${t.round}: ${ids.length} chapter(s)`); await autoPut(st); await autoQuestions(book, ids, short, st); }
   else { t.done = Date.now(); t.left = ids.length ? miss : 0; st.log.push('More practice done'); await autoPut(st); await autoQuality(book, st).catch(() => {}); } // checked again with the new questions
