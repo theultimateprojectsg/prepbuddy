@@ -210,11 +210,17 @@ function takenList(have) {
 const newUse = () => ({ calls: 0, input: 0, output: 0, cache_write: 0, cache_read: 0, usd: 0 });
 const USE_KEYS = ['calls', 'input', 'output', 'cache_write', 'cache_read', 'usd'];
 // Vercel keeps the function running after the reply for work handed to waitUntil (up to maxDuration).
-function later(p) {
+// 31 Dec 2026 (Philip: "why does it stall sometimes"): the server stops background work after 300 s. Work cut off there
+// never said it had finished, so nothing started the next step until someone opened the book page. Now work that is
+// still running at 280 s hands over first (rescue): a writing job merges what it has, an autopilot step starts again.
+function later(p, rescue) {
   const ctx = globalThis[Symbol.for('@vercel/request-context')];
   const wu = ctx && ctx.get && ctx.get() && ctx.get().waitUntil;
-  if (wu) { wu(p); return true; }
-  return false;
+  if (!wu) return false;
+  if (!rescue) { wu(p); return true; }
+  wu(new Promise((res) => { let fired = false; const t = setTimeout(() => { fired = true; Promise.resolve().then(rescue).catch((e) => console.error('rescue', e)).then(res); }, 280e3);
+    Promise.resolve(p).catch(() => {}).then(() => { clearTimeout(t); if (!fired) res(); }); }));
+  return true;
 }
 async function ghFile(path) {
   const f = await gh(`/contents/${path}?ref=${BRANCH()}`);
@@ -448,14 +454,14 @@ async function jobMerge(job, meta, chs) {
   return added;
 }
 
-async function jobStatus(job) {
+async function jobStatus(job, force) {
   const meta = (await pilot.readFile(jobPath(job, 'job'))).data;
   if (!meta) throw err(404, 'No such job.');
   const files = await pilot.listDir(`jobs/${pilot.safe(job)}`);
   const chs = (await Promise.all(meta.units.map((u) => (files.some((f) => f.name === `${u.id}.json`) ? pilot.readFile(jobPath(job, u.id)).then((r) => r.data) : null))))
     .map((c, i) => c || { id: meta.units[i].id, title: meta.units[i].title, state: 'waiting' });
   // a chapter not updated for 6 minutes was cut off (the server's time limit)
-  for (const c of chs) if (!['done', 'failed'].includes(c.state) && Date.now() - (c.t || meta.t0) > 360000) { c.state = 'failed'; c.why = { 'ran out of time': 1 }; }
+  for (const c of chs) if (!['done', 'failed'].includes(c.state) && (force || Date.now() - (c.t || meta.t0) > 360000)) { c.state = 'failed'; c.why = { 'ran out of time': 1 }; }
   const finished = chs.every((c) => c.state === 'done' || c.state === 'failed');
   if (finished && !meta.merged) {
     meta.added = meta.what === 'lessons' ? await jobMergeLessons(job, meta, chs) : meta.what === 'skills' ? await jobMergeSkills(job, meta, chs) : meta.what === 'tag' ? await jobMergeTags(job, meta, chs) : meta.what === 'style' ? await jobMergeStyle(job, meta, chs) : meta.what === 'sections' ? await jobMergeSections(job, meta, chs) : meta.what === 'plan' ? await jobMergePlan(job, meta, chs) : meta.what === 'refs' ? await jobMergeRefs(job, meta, chs) : meta.what === 'variants' ? await jobMergeVariants(job, meta, chs) : await jobMerge(job, meta, chs); meta.merged = Date.now();
@@ -483,7 +489,7 @@ async function lessonStart(body) {
   // 6 chapters at a time
   const queue = [...units], work = Promise.all(Array.from({ length: Math.min(6, units.length) }, async () => { while (queue.length) await jobLesson(job, book, queue.shift()); }))
     .then(() => jobStatus(job)).catch(() => {});
-  if (!later(work)) await work;
+  if (!later(work, () => jobStatus(job, true))) await work;
   return { job };
 }
 // ---- skills jobs (18 Dec 2026) ----
@@ -492,7 +498,7 @@ async function runUnits(meta, units, fn, at = 6) {
   await pilot.writeFile(jobPath(meta.job, 'job'), meta, `Job ${meta.job}: ${meta.what} for ${meta.id}`);
   const queue = [...units], work = Promise.all(Array.from({ length: Math.min(at, units.length) }, async () => { while (queue.length) await fn(queue.shift()); }))
     .then(() => jobStatus(meta.job)).catch(() => {});
-  if (!later(work)) await work;
+  if (!later(work, () => jobStatus(meta.job, true))) await work;
   return { job: meta.job };
 }
 const SKILL_SYSTEM = 'You plan what a learner must be able to do after studying a textbook chapter, the way an experienced teacher writes a scheme of work.';
@@ -1077,7 +1083,7 @@ async function jobStart(body) {
   const cnt = (u) => (body.counts && Number(body.counts[u.id]) > 0 ? Math.min(48, Math.round(Number(body.counts[u.id]))) : 0); // 28 Dec 2026: questions wanted for this chapter
   const work = Promise.all(units.map((u) => jobChapter(job, book, u, body.replace ? [] : (bank[u.id] || []), (cnt(u) ? Math.max(1, Math.min(6, Math.ceil(cnt(u) / roundSize(book, u)))) : Math.max(1, Math.min(4, Math.round((Number(body.per) || 0) / roundSize(book, u)) || 1))), mix, thinSkills(wSkills(approvedSkills(sk, u.id), scf[u.id], rfs.filter((r) => r.u === u.id)), bank, u.id), styleQ, layouts, body.replace ? null : trimFull(fullSet(bank, u.id), thinSkills(wSkills(approvedSkills(sk, u.id), scf[u.id], rfs.filter((r) => r.u === u.id)), bank, u.id), bank[u.id]), (dr && dr[u.id]) || null, cnt(u), (fg && fg[u.id]) || [], (scf && scf[u.id] && scf[u.id].list) || null, rfs.filter((r) => r.u === u.id))))
     .then(() => jobStatus(job)).catch(() => {}); // merge as soon as everything is done
-  if (!later(work)) await work; // without waitUntil (local), finish before replying
+  if (!later(work, () => jobStatus(job, true))) await work; // without waitUntil (local), finish before replying
   return { job };
 }
 
@@ -1141,9 +1147,13 @@ async function autoPut(st) { st.touched = Date.now(); { const c = require('../li
 async function autoBusy(st) { const out = []; for (const j of st.jobs || []) { const m = (await pilot.readFile(jobPath(j, 'job')).catch(() => ({}))).data; if (m && !m.merged) out.push(j); } return out; }
 async function autoKick(st, extra) {
   if (!st.host) return;
-  try { const c = new AbortController(); const t = setTimeout(() => c.abort(), 25000);
-    await fetch(`https://${st.host}/api/admin`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-admin-password': process.env.ADMIN_PASSWORD || '' }, body: JSON.stringify({ action: 'auto_next', id: st.id, ...extra }), signal: c.signal });
-    clearTimeout(t); } catch (e) {}
+  // 31 Dec 2026: a hand-over that doesn't get through is tried once more (a dropped one used to stall the book)
+  for (let a = 0; a < 2; a++) {
+    try { const c = new AbortController(); const t = setTimeout(() => c.abort(), 25000);
+      const r = await fetch(`https://${st.host}/api/admin`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-admin-password': process.env.ADMIN_PASSWORD || '' }, body: JSON.stringify({ action: 'auto_next', id: st.id, ...extra }), signal: c.signal });
+      clearTimeout(t); if (r.ok) return; } catch (e) {}
+    await new Promise((res) => setTimeout(res, 3000));
+  }
 }
 const autoCount = (book, u) => { const pages = Math.max(1, (Number(u.endPage) || 0) - (Number(u.startPage) || 0) + 1); return Math.min(48, Math.max(1, Math.min(4, Math.round(pages / 8))) * roundSize(book, u)); };
 async function autoQuestions(book, ids, counts, st, level = 'balanced') {
@@ -1774,7 +1784,9 @@ module.exports = async (req, res) => {
     else if (body.action === 'auto_start') out = await autoStart(body);
     else if (body.action === 'refs_start') out = await refsStart(body);
     else if (body.action === 'to_practice') out = await toPractice(body);
-    else if (body.action === 'auto_next') { const w = autoNext(body).catch((e) => console.error('autopilot', e)); if (!later(w)) await w; out = { ok: true }; } // answer at once; the work goes on
+    else if (body.action === 'auto_next') { const w = autoNext(body).catch((e) => console.error('autopilot', e)); const tries = Number(body.retry) || 0;
+      // a step cut off by the time limit starts again (twice at most; its progress so far is kept), then Buddy carries on with what is next
+      if (!later(w, () => autoKick({ host: CUR_HOST, id: body.id }, tries < 2 ? { step: body.step, after: body.after, retry: tries + 1 } : { after: body.after }))) await w; out = { ok: true }; } // answer at once; the work goes on
     else if (body.action === 'auto_status') out = await autoStatus(body);
     // 30 Dec 2026 (Philip: "when I go to the library I don't see it, I'm not sure if it's working"): which books Buddy is still working on
     else if (body.action === 'auto_summary') { const files = (await pilot.listDir('jobs/autopilot').catch(() => [])).filter((f) => /\.json$/.test(f.name) && !/-(lessons|lessonsjob)\.json$/.test(f.name)).slice(0, 120), now = Date.now(), books = {};
