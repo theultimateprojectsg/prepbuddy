@@ -88,54 +88,5 @@
     "sec": "5.6 Electronic arrangement of atoms"
    }
   ]
- },
- "u1": {
-  "skills": [
-   {
-    "id": "98501",
-    "name": "Atomic number and mass number",
-    "detail": "Work out the number of protons, neutrons and electrons in an atom from its full atomic symbol, and state the atomic number and mass number.",
-    "level": 2,
-    "sec": "Exam practice"
-   },
-   {
-    "id": "98502",
-    "name": "Isotopes and their properties",
-    "detail": "Explain that isotopes have the same number of protons but different numbers of neutrons, and state the chemical properties they share.",
-    "level": 2,
-    "sec": "Exam practice"
-   },
-   {
-    "id": "98503",
-    "name": "Isotope notation and identification",
-    "detail": "Write the full atomic symbol of an isotope (such as deuterium or tritium) and identify the isotope or element from the protons and neutrons given.",
-    "level": 3,
-    "sec": "Exam practice"
-   },
-   {
-    "id": "98504",
-    "name": "Relative atomic mass from abundance",
-    "detail": "Calculate the relative atomic mass of an element from the mass numbers and relative abundances of its isotopes, and deduce the most abundant isotope from a given relative atomic mass.",
-    "level": 3,
-    "sec": "Exam practice"
-   },
-   {
-    "id": "98505",
-    "name": "Electron arrangement and atomic number",
-    "detail": "Deduce the atomic number of an element from its electron diagram, using the number of electrons and the outermost shell electrons.",
-    "level": 3,
-    "sec": "Exam practice"
-   },
-   {
-    "id": "98506",
-    "name": "Explaining isotope data",
-    "detail": "Explain briefly, with reasons, why two atoms are isotopes or why some atoms of the same element differ in mass, using the proton and neutron numbers.",
-    "level": 4,
-    "sec": "Structured questions"
-   }
-  ],
-  "at": 1798677323413,
-  "linkAt": 1798677316848,
-  "goals": []
  }
 }
