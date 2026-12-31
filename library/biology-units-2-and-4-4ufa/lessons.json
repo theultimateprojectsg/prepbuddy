@@ -1,0 +1,582 @@
+{
+ "u0": {
+  "intro": "You'll learn the main chemical parts of living things and how cells were discovered, then how to use a microscope and work out how big things are. Understanding this helps you read biology diagrams and do practical work accurately.",
+  "steps": [
+   {
+    "heading": "Inorganic constituents",
+    "examples": [
+     "Water",
+     "Nitrate",
+     "Iron"
+    ],
+    "explain": "Organisms are made of **inorganic constituents** and **organic constituents**. The two main inorganic constituents are **water** and **inorganic ions**. Water is the largest part of most organisms, and inorganic ions are also called **minerals** in biology. Each ion has its own job, such as nitrate being a source of nitrogen and iron being a component of haemoglobin.",
+    "example": "Nitrate: a source of nitrogen for making proteins.\nMagnesium: a component of chlorophyll.\nIron: a component of haemoglobin in red blood cells.\nCalcium: a component of bones and teeth.\nPhosphate: a component of phospholipids and nucleic acids.",
+    "check": {
+     "question": "Which ion is a component of chlorophyll?",
+     "options": [
+      "Iron",
+      "Magnesium",
+      "Calcium",
+      "Phosphate"
+     ],
+     "answer": 1,
+     "why": "Magnesium is a component of chlorophyll, the green pigment in plants."
+    },
+    "again": "Think of it like a **list of jobs**:\n- Each ion has ONE main job.\n- Calcium builds **bones and teeth**.\n- Pick the ion whose job is **chlorophyll**.",
+    "check2": {
+     "question": "Which function of water is shown when water carries inorganic ions from the roots to other parts of a plant?",
+     "options": [
+      "Reactant",
+      "Medium of transport",
+      "Cooling agent",
+      "Provides support"
+     ],
+     "answer": 1,
+     "why": "Water is a medium of transport: substances are carried in it through the organism."
+    },
+    "again2": "**Water** is like a **bus** for ions: it carries them around the plant.\n- Moving things around = **transport**.\n- Water also has other jobs: reactant, cooling and lubricant."
+   },
+   {
+    "heading": "Organic constituents",
+    "examples": [
+     "Lipids",
+     "Proteins",
+     "DNA"
+    ],
+    "explain": "The four **organic constituents** are **carbohydrates**, **lipids**, **proteins** and **nucleic acids**. They all contain carbon. Each one has its own function: carbohydrates give energy, lipids store energy and form membranes, proteins do many jobs, and nucleic acids carry genetic information.",
+    "example": "Glucose: the main energy source for cells.\nGlycogen: an energy reserve in animals.\nPhospholipids: a major component of cell membranes.\nEnzymes (proteins): regulate chemical reactions.\nDNA: carries genetic information.",
+    "check": {
+     "question": "Which organic constituent carries genetic information?",
+     "options": [
+      "Carbohydrates",
+      "Lipids",
+      "Proteins",
+      "Nucleic acids"
+     ],
+     "answer": 3,
+     "why": "DNA is a nucleic acid, and DNA carries the genetic information of the cell."
+    },
+    "again": "Think of a **recipe book**:\n- **Nucleic acids** (DNA) hold the recipe for the organism.\n- **Proteins** make body tissues and enzymes.\n- Ask: which one holds the **genetic information**?",
+    "check2": {
+     "question": "Which function matches glycogen?",
+     "options": [
+      "Energy reserve in animals",
+      "Major part of plant cell walls",
+      "Component of cell membranes",
+      "Carries oxygen in blood"
+     ],
+     "answer": 0,
+     "why": "Glycogen is stored in animals as an energy reserve, which is broken down to glucose when needed."
+    },
+    "again2": "**Glycogen** is like a **piggy bank** in an animal's body.\n- Save energy in it when there is extra.\n- Take energy out (as glucose) when it is needed."
+   },
+   {
+    "heading": "Discovery of cells",
+    "examples": [
+     "Hooke, 1665",
+     "Leeuwenhoek",
+     "Living cells"
+    ],
+    "explain": "Early scientists found cells because **microscopes** were improved. **Robert Hooke** looked at a thin slice of **cork** and saw small boxes he called 'cells'. **Antoni van Leeuwenhoek** later used a simple microscope to see living **microorganisms** in pond water. Better microscopes let scientists see more detail, so new discoveries followed.",
+    "example": "Hooke: thin slice of cork seen under a microscope, boxes called 'cells'.\nLeeuwenhoek: first observation of living cells and microorganisms using a simple single-lens microscope.\nBetter microscope → more detail seen → new discovery.",
+    "check": {
+     "question": "Which scientist first called small boxes in cork 'cells'?",
+     "options": [
+      "Theodor Schwann",
+      "Robert Hooke",
+      "Matthias Schleiden",
+      "Antoni van Leeuwenhoek"
+     ],
+     "answer": 1,
+     "why": "Robert Hooke examined a thin slice of cork and named the small boxes 'cells'."
+    },
+    "again": "Think of it like a **detective story**:\n- Hooke used his own microscope.\n- He looked at a thin slice of **cork**.\n- The boxes he saw were the **cell walls** of dead cork cells.",
+    "check2": {
+     "question": "Why could Leeuwenhoek see living microorganisms when earlier scientists could not?",
+     "options": [
+      "He used a better, more powerful microscope",
+      "He used a light-less method",
+      "He looked at dead cork",
+      "He had no microscope"
+     ],
+     "answer": 0,
+     "why": "Improved microscopes allowed Leeuwenhoek to see details of living organisms that could not be seen before."
+    },
+    "again2": "**Better tool, better view**:\n- Old tools = small magnification = fewer details.\n- New tools = more magnification = new things seen.\n- Remember: **improved microscope → new discovery**."
+   },
+   {
+    "heading": "The Cell Theory",
+    "examples": [
+     "One or more cells",
+     "Basic unit",
+     "Pre-existing cells"
+    ],
+    "explain": "In 1839, **Theodor Schwann** proposed the **Cell Theory**, based on work by other scientists. It has three points: all organisms are made of one or more cells, the cell is the basic unit of life, and all cells come from pre-existing cells. The timeline of cell biology links each discovery to its date and the technology used.",
+    "example": "1665: Hooke discovers cells using a light microscope (about 50 times magnification).\n1839: Schwann proposes the Cell Theory.\n1950s: ribosomes discovered using an electron microscope.",
+    "check": {
+     "question": "Which statement is part of the Cell Theory?",
+     "options": [
+      "All organisms have similar chemical constituents",
+      "All cells come from pre-existing cells",
+      "All cells contain DNA as genetic material",
+      "Cells vary in size and shape"
+     ],
+     "answer": 1,
+     "why": "The Cell Theory states that all cells come from pre-existing cells."
+    },
+    "again": "Remember the **three points**:\n1. Organisms = **one or more cells**.\n2. Cell = **basic unit of life**.\n3. New cells come from **old cells**.\nThe option you need is point 3.",
+    "check2": {
+     "question": "Which event on the timeline needed an electron microscope?",
+     "options": [
+      "Hooke's discovery of cells",
+      "Schwann's Cell Theory",
+      "Discovery of ribosomes",
+      "Discovery of the nucleus"
+     ],
+     "answer": 2,
+     "why": "Ribosomes are very small and were discovered using an electron microscope."
+    },
+    "again2": "**Link the date to the tool**:\n- Hooke, Leeuwenhoek: **light microscopes**.\n- Ribosomes (very small): **electron microscope**.\n- Ask: 'How small is it?' to guess the tool."
+   },
+   {
+    "heading": "Light and electron microscopes",
+    "examples": [
+     "Light microscope",
+     "Electron microscope",
+     "Living specimens"
+    ],
+    "explain": "A **light microscope** passes light through the specimen, and gives a coloured image up to about 1600 times. An **electron microscope** uses electron beams and gives a black and white image up to about 1500000 times. Only the **light microscope** can observe **living specimens**, because electron microscopes need special preparation of the specimen.",
+    "example": "Light: coloured image, up to 1600 times, living specimens can be seen.\nElectron: black and white image, up to 1500000 times, specimens must be prepared.\nSo a living cell is observed with a light microscope.",
+    "check": {
+     "question": "Which microscope can observe living specimens?",
+     "options": [
+      "Light microscope",
+      "Electron microscope",
+      "Both can",
+      "Neither can"
+     ],
+     "answer": 0,
+     "why": "Living specimens can be observed with a light microscope, but not with an electron microscope."
+    },
+    "again": "Think of it like a **camera comparison**:\n- Light microscope = a **normal coloured camera** that can take photos of living things.\n- Electron microscope = a **very powerful black and white scanner** that needs a prepared sample.",
+    "check2": {
+     "question": "What kind of image does an electron microscope produce?",
+     "options": [
+      "Coloured two-dimensional image",
+      "Black and white image",
+      "Coloured three-dimensional image",
+      "Black and white two-dimensional image"
+     ],
+     "answer": 1,
+     "why": "Electron microscopes give black and white images, and the images can be three-dimensional for the surface scanning type."
+    },
+    "again2": "**Electron = black and white**:\n- Light microscope: **colour**.\n- Electron microscope: **black and white**.\n- The bigger magnification (1500000 times) is the electron microscope's strength."
+   },
+   {
+    "heading": "Resolution of images",
+    "examples": [
+     "Resolution",
+     "Higher resolution",
+     "Clearer details"
+    ],
+    "explain": "**Resolution** means how clearly detail can be seen. Electron microscopes have **higher resolution** than light microscopes, so they show **clearer details** of the same specimen. Even with the same magnification, an electron micrograph shows more detail than a light micrograph. Super-resolution microscopes have even higher resolution, allowing scientists to see individual molecules.",
+    "example": "Same cells, same magnification:\nLight micrograph: outlines of cells visible, fine details blurry.\nElectron micrograph: structures inside the cell clearly seen.\nHigher resolution → more detail.",
+    "check": {
+     "question": "Why does an electron micrograph show more detail than a light micrograph of the same specimen?",
+     "options": [
+      "It has a lower resolution",
+      "It has a higher resolution",
+      "It has no magnification",
+      "It is always coloured"
+     ],
+     "answer": 1,
+     "why": "Higher resolution means clearer detail, and electron microscopes have higher resolution."
+    },
+    "again": "Think of it like **two photos of one car**:\n- A blurry photo hides small parts like the number plate.\n- A sharp photo shows the number plate clearly.\n- Higher **resolution** = sharper, clearer details.",
+    "check2": {
+     "question": "Which microscope allows scientists to observe individual molecules?",
+     "options": [
+      "Light microscope",
+      "Super-resolution microscope",
+      "Compound microscope",
+      "Hand lens"
+     ],
+     "answer": 1,
+     "why": "Super-resolution microscopes have such high resolution that they can observe individual molecules."
+    },
+    "again2": "**Higher resolution, smaller details**:\n- Light microscope: sees cells.\n- Electron microscope: sees structures inside cells.\n- Super-resolution microscope: sees single molecules."
+   },
+   {
+    "heading": "Parts of a light microscope",
+    "examples": [
+     "Eyepiece",
+     "Objective",
+     "Nosepiece"
+    ],
+    "explain": "A **compound light microscope** has an **eyepiece**, which our eye looks through, and an **objective**, which points to the specimen. The **nosepiece** holds the objectives and is rotated to choose one. The **condenser** focuses light onto the specimen and the **diaphragm** controls how much light passes through. The **stage** holds the slide, and the **coarse** and **fine adjustment knobs** raise or lower the stage to focus.",
+    "example": "Eyepiece: the lens you look through.\nObjective: the lens near the specimen.\nDiaphragm: adjusted to control the amount of light.\nCoarse knob: rough focus (big movement).\nFine knob: sharp focus (small movement).",
+    "check": {
+     "question": "Which part is turned to choose a different objective?",
+     "options": [
+      "Nosepiece",
+      "Diaphragm",
+      "Condenser",
+      "Base"
+     ],
+     "answer": 0,
+     "why": "The nosepiece holds the objectives, and you rotate it to choose the one you need."
+    },
+    "again": "Think of it like a **carousel**:\n- The **nosepiece** is a rotating part.\n- It holds several **objectives**.\n- Turn it to bring the one you want above the slide.",
+    "check2": {
+     "question": "Which part should be adjusted to control the amount of light shone onto the specimen?",
+     "options": [
+      "Diaphragm",
+      "Fine adjustment knob",
+      "Body tube",
+      "Arm"
+     ],
+     "answer": 0,
+     "why": "The diaphragm is adjusted to control the amount of light shone onto the specimen."
+    },
+    "again2": "**Light control**:\n- The **light source** makes the light.\n- The **condenser** focuses it.\n- The **diaphragm** decides how much light comes through."
+   },
+   {
+    "heading": "Focusing at low and high power",
+    "examples": [
+     "Low power first",
+     "Coarse knob",
+     "Fine knob only"
+    ],
+    "explain": "At **low power**, first clip the slide, then raise or lower the stage with the **coarse adjustment knob** to get a rough focus, then use the **fine adjustment knob** for a sharp focus. To go to **high power**, always start at low power, rotate the nosepiece to a high-power objective, and use only the **fine adjustment knob**. The **coarse knob** must not be used at high power, because its large movement could push the objective into the slide and break it.",
+    "example": "Low power:\n1 Clip the slide on the stage.\n2 Turn the coarse knob to get a rough focus.\n3 Turn the fine knob for a sharp focus.\nHigh power:\n1 Start at low power and focus.\n2 Rotate to the high-power objective.\n3 Turn only the fine knob.",
+    "check": {
+     "question": "Which knob should you use to focus with the high-power objective?",
+     "options": [
+      "Coarse adjustment knob",
+      "Fine adjustment knob",
+      "Nosepiece",
+      "Diaphragm"
+     ],
+     "answer": 1,
+     "why": "Only the fine adjustment knob is used at high power, because the coarse knob could make the objective hit the slide."
+    },
+    "again": "Think of it like **parking a car**:\n- The **coarse knob** is a big steering movement; use it only for the rough part.\n- The **fine knob** is a small, careful movement.\n- Near a high-power lens, you need the small, careful movement.",
+    "check2": {
+     "question": "What should you do first before changing to high power?",
+     "options": [
+      "Focus with the coarse knob at high power",
+      "Start with the low-power objective and focus the specimen",
+      "Remove the slide",
+      "Turn the diaphragm off"
+     ],
+     "answer": 1,
+     "why": "Always start with low power, because the wide field of view helps you find and centre the specimen first."
+    },
+    "again2": "**Low first, then high**:\n- Low power = wide view, easy to find the part you want.\n- Centre the part, then change to high power.\n- At high power, only the **fine knob** gives a sharp focus."
+   }
+  ],
+  "summary": [
+   "Water and inorganic ions are the two main inorganic constituents; water acts as a reactant, a medium, a transport medium, a support, a cooling agent and a lubricant.",
+   "The four organic constituents are carbohydrates, lipids, proteins and nucleic acids, and each has its own function, such as proteins acting as enzymes and DNA carrying genetic information.",
+   "The Cell Theory has three points: organisms are made of one or more cells, the cell is the basic unit of life, and all cells come from pre-existing cells.",
+   "Only light microscopes can observe living specimens, while electron microscopes give higher magnification and higher resolution.",
+   "Total magnification = eyepiece magnification × objective magnification, and actual size = size of image ÷ magnification."
+  ],
+  "v": 6,
+  "lang": "en",
+  "at": 1798693079348,
+  "from": "library",
+  "checked": false,
+  "pending": false
+ },
+ "u1": {
+  "intro": "Today you will learn how living things run thousands of chemical reactions every second, and how enzymes help them happen quickly. This matters because it explains why your body can digest food and why a small change in temperature or pH can stop an enzyme working.",
+  "steps": [
+   {
+    "heading": "Catabolism and anabolism",
+    "examples": [
+     "Breaking down",
+     "Building up",
+     "Respiration"
+    ],
+    "explain": "**Metabolism** is the sum of all the chemical reactions that take place in an organism to keep it alive. It has two halves. **Catabolism** is the breaking-down reactions, where complex molecules are split into simpler ones and **energy is released**. **Anabolism** is the building-up reactions, where simple molecules are joined into complex ones and **energy is absorbed**.",
+    "example": "Respiration: glucose → carbon dioxide + water, releases energy, so it is catabolic.\nPhotosynthesis: carbon dioxide + water → glucose, uses energy from sunlight, so it is anabolic.\nDigestion of starch into simpler sugars is catabolic; building starch for storage is anabolic.",
+    "check": {
+     "question": "Which reaction is anabolic?",
+     "options": [
+      "Respiration: glucose is broken down",
+      "Starch is broken down into simple sugars during digestion",
+      "Glucose is synthesised from carbon dioxide and water in photosynthesis",
+      "Proteins are split into amino acids"
+     ],
+     "answer": 2,
+     "why": "Photosynthesis builds a complex molecule (glucose) from simple ones, using energy, so it is anabolic."
+    },
+    "again": "Think of it like **building and demolishing a house**:\n**Demolishing** (breaking down bricks and releasing energy) is catabolism.\n**Building** (putting bricks together and using energy) is anabolism.\nAsk: is the reaction making a bigger molecule, or splitting one up?",
+    "check2": {
+     "question": "Which of these is a catabolic reaction?",
+     "options": [
+      "Building a protein from amino acids",
+      "Storing glucose as starch",
+      "Splitting a lipid into simpler molecules during digestion",
+      "Making a new cell membrane"
+     ],
+     "answer": 2,
+     "why": "Splitting complex molecules into simpler ones is catabolism; the other three build bigger molecules."
+    },
+    "again2": "**Memory trick:** the **C** in **C**atabolism sounds like **C**ut up (split apart). **A**nabolism is **A**dding together, so the molecule gets bigger. Metabolism is the whole team of both."
+   },
+   {
+    "heading": "Activation energy and enzymes",
+    "examples": [
+     "Activation energy",
+     "Catalyst",
+     "Body temperature"
+    ],
+    "explain": "Every reaction needs some energy to start, like pushing a rock up a hill before it rolls down. This starting energy is the **activation energy**. **Enzymes** are biological catalysts: they lower the activation energy, so reactions can happen quickly at **body temperature** instead of needing high heat.",
+    "example": "Without enzyme: high activation energy, reaction is very slow.\nWith catalase: lower activation energy, hydrogen peroxide breaks down about 10^7 times faster.\nSo the energy needed to start the reaction is reduced, not the energy released.",
+    "check": {
+     "question": "What do enzymes do to the activation energy of a reaction?",
+     "options": [
+      "Increase it",
+      "Lower it",
+      "Use it up",
+      "Keep it the same"
+     ],
+     "answer": 1,
+     "why": "Enzymes act as biological catalysts that lower the activation energy, making the reaction faster."
+    },
+    "again": "Think of it like **a hill with a path**:\nThe reaction needs to climb a hill first (**activation energy**).\nAn enzyme builds a lower path over the hill, so the climb is easier.",
+    "check2": {
+     "question": "Why can enzymes help reactions happen inside the body?",
+     "options": [
+      "They make the body very hot",
+      "They lower the activation energy so reactions work at body temperature",
+      "They are used up quickly in each reaction",
+      "They add energy to the products"
+     ],
+     "answer": 1,
+     "why": "Lowering activation energy lets reactions run fast at the normal body temperature."
+    },
+    "again2": "**Quick picture:** a **match** needs a strike to start burning. An enzyme is like a helper that makes the strike much smaller, so the match lights at room temperature."
+   },
+   {
+    "heading": "Testing catalase",
+    "examples": [
+     "Control tube",
+     "Glowing splint",
+     "Oxygen gas"
+    ],
+    "explain": "You can test enzyme action with **catalase** from tissue such as potato, liver or apple, and **hydrogen peroxide**. A **control set-up** has no tissue added; it shows whether the peroxide breaks down on its own. If the tissue tubes release a gas that **relights a glowing splint**, the gas is oxygen, showing catalase has broken down the peroxide.",
+    "example": "Tube A: hydrogen peroxide only → no gas (control)\nTubes B to E: peroxide + tissue cube → gas bubbles\nTest gas with glowing splint → splint relights, so the gas is oxygen",
+    "check": {
+     "question": "In this test, what is the purpose of the control tube with no tissue added?",
+     "options": [
+      "To make the reaction faster",
+      "To show the peroxide does not break down without the tissue",
+      "To produce more oxygen",
+      "To hold the glowing splint"
+     ],
+     "answer": 1,
+     "why": "The control shows whether any gas forms without the enzyme, so the tissue is proven to be the cause."
+    },
+    "again": "Think of it like **a fair race**:\nRun one race with the runner (tissue).\nRun the same race with no runner (control).\nIf only the first gives a result, the runner caused it.",
+    "check2": {
+     "question": "A glowing splint relights when placed in a tube's gas. What does this show?",
+     "options": [
+      "The gas is carbon dioxide",
+      "The gas is oxygen",
+      "The gas is hydrogen",
+      "No gas is present"
+     ],
+     "answer": 1,
+     "why": "A glowing splint relights in oxygen, so the gas released is oxygen."
+    },
+    "again2": "**Memory trick:** **O**xygen **O**n, splint **O**n fire: a glowing splint **lights up** only in **oxygen**."
+   },
+   {
+    "heading": "Enzyme-substrate action",
+    "examples": [
+     "Active site",
+     "Substrate",
+     "Enzyme-substrate complex"
+    ],
+    "explain": "An enzyme has an **active site** where the **substrate** binds. The substrate and enzyme form an **enzyme-substrate complex**. The substrate is converted into **products**, which leave the active site. The enzyme is released in its original form and can be used again.",
+    "example": "1 Substrate binds to the active site\n2 Enzyme-substrate complex forms\n3 Substrate becomes products\n4 Products leave; enzyme is released unchanged",
+    "check": {
+     "question": "Which part of the enzyme does the substrate bind to?",
+     "options": [
+      "Active site",
+      "Product",
+      "Cell membrane",
+      "Nucleus"
+     ],
+     "answer": 0,
+     "why": "The substrate binds to the active site to form the enzyme-substrate complex."
+    },
+    "again": "Think of it like **a key in a lock**:\nThe substrate is the thing going in.\nThe **active site** is the slot where it fits.\nAfter the job is done, the item comes out and the enzyme is free again.",
+    "check2": {
+     "question": "What happens to the enzyme after the products leave the active site?",
+     "options": [
+      "It is used up",
+      "It is released in its original form",
+      "It becomes a product",
+      "It is destroyed by the products"
+     ],
+     "answer": 1,
+     "why": "Enzymes are released unchanged and can bind to new substrate molecules."
+    },
+    "again2": "**Order to remember:** **B**ind, **C**omplex, **C**hange, **L**eave, **R**elease (the enzyme comes back ready to use)."
+   },
+   {
+    "heading": "Lock-and-key hypothesis",
+    "examples": [
+     "Specific shape",
+     "Lock-and-key",
+     "Specificity"
+    ],
+    "explain": "Each enzyme has an active site with a **specific shape**, so it only accepts substrates that fit. This is the **lock-and-key hypothesis**: the enzyme is the lock and only one key (substrate) fits. That is why each enzyme catalyses only one type of reaction, and enzymes are said to be **specific** in action.",
+    "example": "Catalase fits hydrogen peroxide → reaction happens\nA molecule with the wrong shape cannot fit → no enzyme-substrate complex → no reaction",
+    "check": {
+     "question": "Why can an enzyme catalyse only one type of reaction?",
+     "options": [
+      "It is made of many different shapes",
+      "Only substrates with the right shape fit its active site",
+      "It works on any molecule that is hot",
+      "Its active site changes shape for each substrate"
+     ],
+     "answer": 1,
+     "why": "The active site has a specific shape, so only the matching substrate binds."
+    },
+    "again": "Think of it like **a lock and keys**:\nOne lock only opens with one key.\nA wrong key simply does not go in.\nSo one enzyme works on one substrate only.",
+    "check2": {
+     "question": "An enzyme works on starch but not on protein. What explains this?",
+     "options": [
+      "Starch is hotter than protein",
+      "The active site fits starch's shape but not protein's",
+      "Protein is always a catalyst",
+      "Enzymes can change their shape to fit anything"
+     ],
+     "answer": 1,
+     "why": "Specificity: the active site only fits the substrate with the matching shape."
+    },
+    "again2": "**Trick:** one **lock**, one **key**: a specific shape gives a specific enzyme."
+   },
+   {
+    "heading": "Properties of enzymes",
+    "examples": [
+     "Reusable",
+     "Specific",
+     "Denatured"
+    ],
+    "explain": "Enzymes have five main properties. They are **biological catalysts** that speed up reactions by lowering activation energy. Their action is **specific**. They are **proteins**, so their shape and activity are easily affected by temperature and pH. They are **reusable**, and they are needed in **small amounts** only.",
+    "example": "A small amount of catalase can break down a large amount of peroxide, because it is reused many times.",
+    "check": {
+     "question": "Why are enzymes needed only in small amounts in the body?",
+     "options": [
+      "They are reusable after each reaction",
+      "They are used up in every reaction",
+      "They are not proteins",
+      "They only work at high temperatures"
+     ],
+     "answer": 0,
+     "why": "Because enzymes are released unchanged, one enzyme molecule can catalyse many reactions."
+    },
+    "again": "Think of it like **a reusable bag**:\nYou do not need a new bag for each shopping trip.\nIn the same way, one enzyme can help many substrate molecules.",
+    "check2": {
+     "question": "Which property explains why an enzyme's activity can be lost in very hot conditions?",
+     "options": [
+      "Enzymes are reusable",
+      "Enzymes are proteins affected by temperature",
+      "Enzymes are needed in small amounts",
+      "Enzymes are specific in action"
+     ],
+     "answer": 1,
+     "why": "As proteins, enzymes can change shape and lose activity when temperature is too high."
+    },
+    "again2": "**Memory trick:** **B**iological catalyst, **S**pecific, **P**rotein, **R**eusable, **S**mall amounts: BSPRS."
+   },
+   {
+    "heading": "Temperature and enzyme activity",
+    "examples": [
+     "Optimum temperature",
+     "Low temperature",
+     "Denatured"
+    ],
+    "explain": "At **low temperatures**, enzyme and substrate molecules have little kinetic energy, so they move slowly and collide rarely, and activity is low. As temperature rises, activity increases until it reaches a maximum at the **optimum temperature**. At **high temperatures**, the enzyme's shape changes; it is **denatured** and can no longer bind substrate, so it loses activity permanently.",
+    "example": "Low temperature (e.g. 0 °C): activity low, collisions rare\nOptimum temperature (e.g. about 40 °C for amylase): activity highest\nHigh temperature (e.g. 100 °C): enzyme denatured, activity lost for good",
+    "check": {
+     "question": "At which temperature does an enzyme work fastest?",
+     "options": [
+      "Low temperature",
+      "Optimum temperature",
+      "Extreme high temperature",
+      "Any temperature"
+     ],
+     "answer": 1,
+     "why": "Activity peaks at the optimum temperature, where collisions are frequent and the enzyme is not yet denatured."
+    },
+    "again": "Think of it like **a crowded hall**:\nCold: people walk slowly, they rarely meet.\nJust right (optimum): people move fast and meet often.\nVery hot: the hall's walls break down, so the meeting place is ruined for good.",
+    "check2": {
+     "question": "Why does high temperature stop an enzyme working permanently?",
+     "options": [
+      "The substrate runs out",
+      "The enzyme's shape changes so the substrate no longer fits",
+      "The enzyme becomes a product",
+      "Molecules stop moving"
+     ],
+     "answer": 1,
+     "why": "High temperature denatures the enzyme by changing its active site shape; it cannot recover."
+    },
+    "again2": "**Egg example:** heating an egg makes the protein set firmly and it does not turn back to liquid. Enzymes are denatured the same way, permanently."
+   },
+   {
+    "heading": "Effect of pH",
+    "examples": [
+     "Optimum pH",
+     "Acidic",
+     "Alkaline"
+    ],
+    "explain": "Each enzyme works best at its **optimum pH**. Salivary amylase works best at about pH 7, pepsin at about pH 2, and pancreatic lipase at about pH 9. At an **unsuitable pH**, the enzyme is denatured: its shape changes, the substrate can no longer fit, and the loss of activity is permanent.",
+    "example": "pH 7 (neutral): amylase works best\npH 2 (acidic): pepsin works best\npH 12 (alkaline): amylase is denatured and stops working",
+    "check": {
+     "question": "Pepsin works best at pH 2. What does this tell you?",
+     "options": [
+      "Pepsin works best in alkaline conditions",
+      "Pepsin's optimum pH is acidic",
+      "Pepsin works best at pH 7",
+      "Pepsin is not affected by pH"
+     ],
+     "answer": 1,
+     "why": "pH 2 is acidic, so pepsin has an acidic optimum pH."
+    },
+    "again": "Think of it like **a key that fits only in one shape**:\nEach enzyme has its own best pH.\nToo acidic or too alkaline bends the enzyme out of shape.\nThen the substrate cannot fit, so the reaction stops.",
+    "check2": {
+     "question": "A student says an enzyme at pH 12 is denatured. Which is the best reason?",
+     "options": [
+      "pH 12 is the optimum for every enzyme",
+      "The enzyme's shape changes so the substrate cannot fit the active site",
+      "The enzyme is used up at pH 12",
+      "pH 12 makes the substrate faster"
+     ],
+     "answer": 1,
+     "why": "Unsuitable pH breaks the attraction forces that hold the protein's shape, so the active site changes."
+    },
+    "again2": "**Memory trick:** pH 7 is neutral, lower is acidic, higher is alkaline; an enzyme's own optimum is its best spot, and moving away from it breaks its shape."
+   }
+  ],
+  "summary": [
+   "Metabolism is the sum of all the chemical reactions in an organism; catabolism breaks molecules down and releases energy, while anabolism builds them up and absorbs energy.",
+   "Enzymes are biological catalysts that lower the activation energy so reactions run fast at body temperature.",
+   "Each enzyme has a specific active site, so it only binds substrates that fit, as in the lock-and-key hypothesis.",
+   "Enzymes are proteins: at high temperatures or unsuitable pH they are denatured and lose their activity permanently.",
+   "In a catalase test, always set up a control tube with no tissue, and test the gas with a glowing splint to confirm oxygen."
+  ],
+  "v": 6,
+  "lang": "en",
+  "at": 1798693074189,
+  "from": "library",
+  "checked": false,
+  "pending": false
+ }
+}
