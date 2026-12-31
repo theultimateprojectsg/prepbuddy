@@ -2103,6 +2103,7 @@ async function renderBank(book, note) {
     <button class="adm-big" id="rev1" style="margin-top:12px;justify-content:center"><b>Review one by one →</b></button>` : `<div style="font-size:17px;margin-top:6px">✅ Nothing to review. ${total} approved question${total === 1 ? '' : 's'}.</div>`}
     ${unchecked ? `<button class="adm-srow" id="live1" style="margin-top:12px"><span aria-hidden="true">📱</span><span style="flex:1;width:auto;text-align:left;font-size:inherit"><b>Buddy approved, not checked by you: ${unchecked}</b><br><small style="color:#5A6380">One by one, on the child’s screen. Ones you’ve checked don’t come back.</small></span><b>›</b></button>` : total - waiting ? `<div style="margin-top:12px;color:#137A4B;font-size:15px">✅ You’ve checked every approved question.</div>` : ''}
     ${spots ? `<button class="adm-srow" id="spot1" style="margin-top:12px"><span aria-hidden="true">👀</span><span style="flex:1;width:auto;text-align:left;font-size:inherit"><b>Spot check: ${spots}</b><br><small style="color:#5A6380">Already live: Buddy approved them. Glance at each on the child’s screen.</small></span><b>›</b></button>` : ''}</div>
+  <div class="adm-list"><button class="adm-srow" id="allq"><span aria-hidden="true">🔎</span><span style="flex:1;width:auto;text-align:left;font-size:inherit"><b>All questions: pick a level or type</b><br><small style="color:#5A6380">Easy to Hardest, multiple choice, written, with a drawing…</small></span><b>›</b></button></div>
   <div class="adm-list">${us.map((u, i) => { const n = L(u).length, w = L(u).filter((q) => q.pending).length;
     return `<button class="adm-srow" data-ch="${esc(u.id)}"><span aria-hidden="true">${i + 1}.</span><span style="flex:1;width:auto;text-align:left;font-size:inherit">${esc(u.title)}</span><em style="flex:none;max-width:none;margin-left:6px">${w ? `<b style="color:#A1520A;font-weight:600">${w} to review</b> · ` : ''}${n}</em><b>›</b></button>`; }).join('')}</div>
   <p class="hint" style="margin:0 4px">Tap a chapter to see all its questions and delete any.</p>
@@ -2117,6 +2118,8 @@ async function renderBank(book, note) {
   app.querySelectorAll('[data-gap]').forEach((b) => (b.onclick = () => startJob(book, { units: [b.dataset.gap] }).catch((e) => { if (!e.cancelled) alert(`Couldn’t start: ${e.message}`); })));
   if ($('live1')) $('live1').onclick = () => renderReview(book, { all: true, live: true });
   app.querySelectorAll('[data-ch]').forEach((b) => (b.onclick = () => renderBankList(book, null, b.dataset.ch)));
+  // 1 Jan 2027 (Philip couldn't find the level/type filters, which were only inside a chapter): one row for the whole book
+  if ($('allq')) $('allq').onclick = () => renderBankList(book, null, null);
   $('mkvar').onclick = async (e) => { const b = e.currentTarget; b.disabled = true;
     try { const r = await adminApi({ action: 'variants_start', id: book.id }); saveJobs([...myJobs(), { job: r.job, id: book.id, title: `${book.title} · new-number versions`, t: Date.now() }]); renderJob(r.job); }
     catch (er) { b.disabled = false; alert(er.message); } };
