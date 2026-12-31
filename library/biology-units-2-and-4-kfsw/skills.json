@@ -102,7 +102,8 @@
     "sec": "Sub-cellular structures (nucleus, cytoplasm, membranes, ER, ribosome, mitochondr (part 1 of 2)",
     "also": [
      "Sub-cellular structures (nucleus, cytoplasm, membranes, ER, ribosome, mitochondr (part 2 of 2)",
-     "Key learning and Checkpoint (animal and plant cells)"
+     "Key learning and Checkpoint (animal and plant cells)",
+     "2.4 Structure of cells"
     ],
     "goal": [
      "What are the sub-cellular structures found in animal cells and plant cells? What are their functions?"
@@ -115,7 +116,8 @@
     "level": 3,
     "sec": "Prokaryotic cells and eukaryotic cells",
     "also": [
-     "Key learning and Checkpoint (prokaryotic and eukaryotic)"
+     "Key learning and Checkpoint (prokaryotic and eukaryotic)",
+     "2.4 Structure of cells"
     ],
     "goal": [
      "What are the similarities and differences between prokaryotic and eukaryotic cells?"
@@ -129,8 +131,7 @@
     "sec": "Levels of body organization"
    }
   ],
-  "pending": true,
-  "at": 1798699443202,
+  "at": 1798699450147,
   "linkAt": 1798699443202,
   "goals": [
    {
@@ -259,8 +260,7 @@
     "sec": "4.4 Applications of enzymes"
    }
   ],
-  "pending": true,
-  "at": 1798699443202,
+  "at": 1798699450147,
   "linkAt": 1798699443202,
   "goals": [
    {
