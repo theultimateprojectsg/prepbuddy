@@ -1,0 +1,409 @@
+{
+ "u0": {
+  "skills": [
+   {
+    "id": "qypi1",
+    "name": "Inorganic constituents and their roles",
+    "detail": "Name the main inorganic constituents (water and inorganic ions) and state the functions of water (reactant, medium, transport, support, cooling, lubricant) and of ions such as nitrate, magnesium, iron, calcium and phosphate.",
+    "level": 2,
+    "sec": "2.1 Inorganic chemical constituents of organisms",
+    "also": [
+     "Inorganic ions"
+    ],
+    "goal": [
+     "What are the inorganic chemical constituents of organisms? What are their functions?"
+    ]
+   },
+   {
+    "id": "qypi2",
+    "name": "Organic constituents and their functions",
+    "detail": "Name the four organic constituents (carbohydrates, lipids, proteins, nucleic acids), their elements, and match each to its function such as energy reserve, membrane component, enzyme, or carrier of genetic information.",
+    "level": 2,
+    "sec": "Organic chemical constituents of organisms",
+    "goal": [
+     "What are the organic chemical constituents of organisms? What are their functions?"
+    ]
+   },
+   {
+    "id": "qypi3",
+    "name": "Discovery of cells",
+    "detail": "Describe how Hooke, van Leeuwenhoek and other early scientists discovered cells and explain how improved microscopes made new observations possible.",
+    "level": 2,
+    "sec": "2.2 Discovery and early studies of cells",
+    "goal": [
+     "How did microscope development contribute to our understanding of cells?"
+    ]
+   },
+   {
+    "id": "qypi4",
+    "name": "Cell Theory",
+    "detail": "State the three points of the Cell Theory and use the timeline of cell biology to link a discovery or event to its date and the technology behind it.",
+    "level": 2,
+    "sec": "Cell Theory and timeline of cell biology",
+    "goal": [
+     "What is the Cell Theory? (Key learning, 2.2)",
+     "How did microscope development contribute to our understanding of cells?"
+    ]
+   },
+   {
+    "id": "qypi5",
+    "name": "Light and electron microscopes",
+    "detail": "Compare light and electron microscopes on working principle, maximum magnification, appearance of the image and advantages, and state which can observe living specimens.",
+    "level": 2,
+    "sec": "Microscopes: tools for studying cells",
+    "goal": [
+     "How did microscope development contribute to our understanding of cells?",
+     "What are the types of microscopes commonly used today? What are the differences in magnification and resolution of their images?"
+    ]
+   },
+   {
+    "id": "qypi6",
+    "name": "Resolution and super-resolution microscopes",
+    "detail": "Explain that resolution (clarity of detail) is higher in electron and super-resolution microscopes and use this to say why an electron micrograph shows more detail than a light micrograph of the same specimen.",
+    "level": 2,
+    "sec": "Resolution of images and super-resolution microscopes",
+    "goal": [
+     "What are the types of microscopes commonly used today? What are the differences in magnification and resolution of their images?"
+    ]
+   },
+   {
+    "id": "qypi7",
+    "name": "Parts of a compound light microscope",
+    "detail": "Identify the parts of a compound light microscope (eyepiece, body tube, nosepiece, objective, condenser, diaphragm, light source, arm, coarse and fine adjustment knobs, stage, base) and state the function of each.",
+    "level": 2,
+    "sec": "Light microscopes: parts of a compound microscope",
+    "goal": [
+     "Which parts should be adjusted to get a clear image when switching from low to high power?"
+    ]
+   },
+   {
+    "id": "qypi8",
+    "name": "Using a microscope at low and high power",
+    "detail": "Follow the correct steps to focus a specimen at low power (coarse then fine knob) and at high power (start low, rotate to high objective, use only the fine knob), and explain why the coarse knob is not used at high power.",
+    "level": 3,
+    "sec": "Light microscopes: parts of a compound microscope",
+    "goal": [
+     "State whether a student should start with a high-power objective, and the sequence for observing at low power.",
+     "Which parts should be adjusted to get a clear image when switching from low to high power?"
+    ]
+   },
+   {
+    "id": "qypi9",
+    "name": "Total magnification and comparing views",
+    "detail": "Calculate total magnification as eyepiece times objective magnification, and compare the area, detail and brightness of views at low and high power.",
+    "level": 3,
+    "sec": "Magnification and calculating actual size",
+    "goal": [
+     "How can we calculate the total magnification of a compound microscope?"
+    ]
+   },
+   {
+    "id": "qypi10",
+    "name": "Calculating actual size from a micrograph",
+    "detail": "Measure an image with a ruler and use magnification = size of image ÷ size of object to calculate the actual size of a structure, giving the answer in a suitable unit.",
+    "level": 3,
+    "sec": "Magnification and calculating actual size",
+    "goal": [
+     "Calculate the actual length of structures from electron micrographs using magnification."
+    ]
+   },
+   {
+    "id": "qypi11",
+    "name": "Animal and plant cell structures",
+    "detail": "Identify the structures shared by animal and plant cells and the features unique to plant cells (cell wall, large central vacuole, chloroplasts), and compare plant and animal cells in size and shape.",
+    "level": 2,
+    "sec": "2.4 Structure of cells: animal cells and plant cells",
+    "goal": [
+     "What are the sub-cellular structures found in animal and plant cells and what are their functions?"
+    ]
+   },
+   {
+    "id": "qypi12",
+    "name": "Functions of sub-cellular structures",
+    "detail": "State the function of the nucleus, cytoplasm, cell membrane, cell wall, rough and smooth ER, ribosome, mitochondrion, chloroplast and vacuole, and relate the number of mitochondria or the ER type to the cell's activity.",
+    "level": 2,
+    "sec": "Sub-cellular structures: nucleus, cytoplasm, cell membrane, cell wall",
+    "also": [
+     "Sub-cellular structures: ER, ribosome, mitochondrion, chloroplast, vacuole"
+    ],
+    "goal": [
+     "What are the sub-cellular structures found in animal and plant cells and what are their functions?"
+    ]
+   },
+   {
+    "id": "qypi13",
+    "name": "Biological drawings and labelling",
+    "detail": "Draw a neat labelled high-power biological diagram from a micrograph or specimen, using a sharp pencil, proportions, labels, a title and a magnification, and identify organelles in a micrograph (e.g. rough ER, mitochondrion).",
+    "level": 3,
+    "sec": "Drawing high-power biological diagrams and Learning through examples",
+    "goal": [
+     "Draw a labelled biological diagram of a micrograph and identify the structures in the micrograph."
+    ]
+   },
+   {
+    "id": "qypi14",
+    "name": "Temporary mounts and observation practicals",
+    "detail": "Prepare a temporary mount of animal or plant tissue (staining, cover slip, avoiding air bubbles) and observe cells under high power, following safety precautions.",
+    "level": 3,
+    "sec": "Practicals 2.1 to 2.3: temporary mounts and observation"
+   },
+   {
+    "id": "qypi15",
+    "name": "Prokaryotic and eukaryotic cells",
+    "detail": "Compare prokaryotic and eukaryotic cells on size, nucleus, DNA location, membrane-bound organelles, ribosomes and cell wall, and classify an organism as prokaryote or eukaryote.",
+    "level": 3,
+    "sec": "Prokaryotic cells and eukaryotic cells",
+    "also": [
+     "Key learning and Checkpoint (prokaryotic and eukaryotic)"
+    ],
+    "goal": [
+     "What are the similarities and differences between prokaryotic and eukaryotic cells?"
+    ]
+   }
+  ],
+  "pending": true,
+  "at": 1798692534495,
+  "linkAt": 1798692534495,
+  "goals": [
+   {
+    "q": "What are the inorganic chemical constituents of organisms? What are their functions?",
+    "a": "Water and inorganic ions (e.g. nitrate, magnesium, iron, calcium, phosphate). Water is a reactant, medium, transport medium, support, coolant and lubricant. Ions have roles such as nitrogen source, enzyme activation, or components of chlorophyll, haemoglobin, bones and nucleic acids.",
+    "sec": "Inorganic ions"
+   },
+   {
+    "q": "What are the organic chemical constituents of organisms? What are their functions?",
+    "a": "Carbohydrates (energy source/reserve, cell wall), lipids (energy reserve, insulation, membranes), proteins (structure, enzymes, hormones, antibodies, haemoglobin), nucleic acids (genetic information, protein synthesis).",
+    "sec": "Organic chemical constituents of organisms"
+   },
+   {
+    "q": "What is the Cell Theory? (Key learning, 2.2)",
+    "a": "All organisms are made of one or more cells; the cell is the basic unit of life; all cells come from pre-existing cells.",
+    "sec": "Cell Theory and timeline of cell biology"
+   },
+   {
+    "q": "How did microscope development contribute to our understanding of cells?",
+    "a": "Improved microscopes revealed more details, which led to the discovery of cells, formulation of the Cell Theory and discovery of sub-cellular structures.",
+    "sec": "Microscopes: tools for studying cells"
+   },
+   {
+    "q": "What are the types of microscopes commonly used today? What are the differences in magnification and resolution of their images?",
+    "a": "Light and electron microscopes; light microscopes give coloured images at up to about 1600 times, electron microscopes give black and white images at much higher magnification and resolution.",
+    "sec": "Resolution of images and super-resolution microscopes"
+   },
+   {
+    "q": "How can we calculate the total magnification of a compound microscope?",
+    "a": "Total magnification = magnification of eyepiece × magnification of objective.",
+    "sec": "Magnification and calculating actual size"
+   },
+   {
+    "q": "What are the sub-cellular structures found in animal and plant cells and what are their functions?",
+    "a": "Nucleus (controls cell activities), cytoplasm (site of reactions), cell membrane (controls movement), cell wall (support, plant only), rough/smooth ER, ribosome, mitochondrion (respiration), chloroplast (photosynthesis, plant only), vacuole (support, plant).",
+    "sec": "Sub-cellular structures: ER, ribosome, mitochondrion, chloroplast, vacuole"
+   },
+   {
+    "q": "What are the similarities and differences between prokaryotic and eukaryotic cells?",
+    "a": "Both have cell membrane and DNA. Eukaryotes are larger with a true nucleus and membrane-bound organelles; prokaryotes are smaller with no true nucleus, DNA free in cytoplasm and no membrane-bound organelles.",
+    "sec": "Key learning and Checkpoint (prokaryotic and eukaryotic)"
+   },
+   {
+    "q": "State whether a student should start with a high-power objective, and the sequence for observing at low power.",
+    "a": "Start with a low-power objective; at low power clip the slide, raise or lower the stage with the coarse knob, then use the fine knob.",
+    "sec": "Practicals 2.1 to 2.3: temporary mounts and observation"
+   },
+   {
+    "q": "Which parts should be adjusted to get a clear image when switching from low to high power?",
+    "a": "Only the fine adjustment knob and the nosepiece (to change objective) are used; the coarse knob is not used at high power.",
+    "sec": "Light microscopes: parts of a compound microscope"
+   },
+   {
+    "q": "Calculate the actual length of structures from electron micrographs using magnification.",
+    "a": "Actual size = size of image ÷ magnification.",
+    "sec": "Magnification and calculating actual size"
+   },
+   {
+    "q": "Draw a labelled biological diagram of a micrograph and identify the structures in the micrograph.",
+    "a": "Draw with sharp HB pencil, proportions, labels, title and magnification; name organelles such as rough ER or mitochondrion.",
+    "sec": "Drawing high-power biological diagrams and Learning through examples"
+   }
+  ],
+  "secSuggest": [
+   {
+    "sec": "Levels of body organization",
+    "name": "Levels of body organization",
+    "detail": "Describe the levels of body organisation from cell to tissue, organ and system, using an example such as the digestive system.",
+    "level": 2,
+    "not_tested": ""
+   }
+  ]
+ },
+ "u1": {
+  "skills": [
+   {
+    "id": "s43n1",
+    "name": "Catabolism, anabolism and metabolism",
+    "detail": "Classify a reaction as catabolic or anabolic, give examples of each, and explain that metabolism is the sum of all chemical reactions in an organism.",
+    "level": 2,
+    "sec": "4.1 Metabolism (catabolism, anabolism, role of enzymes)",
+    "also": [
+     "4 Enzymes and metabolism (opening: Metabolism, catabolism and anabolism)"
+    ],
+    "goal": [
+     "What are metabolism, catabolism and anabolism?"
+    ]
+   },
+   {
+    "id": "s43n2",
+    "name": "Role of enzymes and activation energy",
+    "detail": "Explain that energy must be supplied to start a reaction (activation energy) and that enzymes, as biological catalysts, lower this energy so reactions proceed fast at body temperature.",
+    "level": 2,
+    "sec": "4.1 Metabolism (catabolism, anabolism, role of enzymes)",
+    "goal": [
+     "What is the role of metabolism-related enzymes (biological catalysts)?"
+    ]
+   },
+   {
+    "id": "s43n3",
+    "name": "Design and carry out an enzyme test",
+    "detail": "Plan and carry out a simple test of enzyme action (e.g. catalase in tissue with hydrogen peroxide), identifying the control set-up and testing the gas produced with a glowing splint.",
+    "level": 3,
+    "sec": "Practical 4.1 Investigation of the action of enzymes"
+   },
+   {
+    "id": "s43n4",
+    "name": "Enzyme-substrate action",
+    "detail": "Describe the steps of enzyme action (substrate binds to active site, forms enzyme-substrate complex, products form and leave, enzyme is released unchanged) and identify the active site.",
+    "level": 2,
+    "sec": "4.2 Actions and properties of enzymes",
+    "goal": [
+     "How does an enzyme work?"
+    ]
+   },
+   {
+    "id": "s43n5",
+    "name": "Specificity and lock-and-key hypothesis",
+    "detail": "Explain why an enzyme acts on only one type of substrate, using the unique shape of the active site and the lock-and-key hypothesis.",
+    "level": 2,
+    "sec": "4.2 Actions and properties of enzymes",
+    "goal": [
+     "Why are enzyme actions specific?"
+    ]
+   },
+   {
+    "id": "s43n6",
+    "name": "Properties of enzymes",
+    "detail": "State and apply the properties of enzymes: biological catalysts, specific in action, proteins affected by temperature and pH, reusable, and needed in small amounts.",
+    "level": 2,
+    "sec": "Properties of enzymes",
+    "goal": [
+     "What are the properties of enzymes?"
+    ]
+   },
+   {
+    "id": "s43n7",
+    "name": "Temperature and enzyme activity",
+    "detail": "Explain and sketch how enzyme activity changes with temperature (low, optimum, high), including why high temperature causes denaturation and loss of activity.",
+    "level": 3,
+    "sec": "4.3 Factors affecting enzyme activity (temperature)",
+    "also": [
+     "Inhibitors and denaturation of proteins"
+    ],
+    "goal": [
+     "How does temperature affect enzyme activity?"
+    ]
+   },
+   {
+    "id": "s43n8",
+    "name": "Investigate effect of temperature on amylase",
+    "detail": "Use starch, amylase and iodine to measure the time for starch to disappear at different temperatures, calculate rate as 1/time, and plot a line graph of rate against temperature.",
+    "level": 3,
+    "sec": "Practical 4.2 Effect of temperature on amylase activity"
+   },
+   {
+    "id": "s43n9",
+    "name": "Investigate effect of pH on enzymes",
+    "detail": "Design an investigation of how pH affects enzyme activity, choosing buffer solutions and measuring the time or rate of starch breakdown; explain that unsuitable pH denatures enzymes.",
+    "level": 4,
+    "sec": "Practical 4.3 Design an investigation of the effect of pH on enzyme activity",
+    "goal": [
+     "How does pH affect enzyme activity?"
+    ]
+   },
+   {
+    "id": "s43n10",
+    "name": "Effect of inhibitors on enzymes",
+    "detail": "Explain how inhibitors (e.g. cyanide, mercuric ions) decrease enzyme activity, and interpret a test that uses colour change of an indicator to show whether an enzyme reaction has happened.",
+    "level": 3,
+    "sec": "Practical 4.4 Investigation of the effect of inhibitors",
+    "also": [
+     "Inhibitors and denaturation of proteins"
+    ],
+    "goal": [
+     "How do inhibitors affect enzyme activity?"
+    ]
+   },
+   {
+    "id": "s43n11",
+    "name": "Advantages and limitations of enzymes in industry",
+    "detail": "Explain how the properties of enzymes (speed, mild conditions, specificity, reusability) give advantages in production, and identify limitations (sensitivity to temperature, pH and inhibitors).",
+    "level": 3,
+    "sec": "Advantages and limitations of using enzymes in production"
+   },
+   {
+    "id": "s43n12",
+    "name": "Applications of enzymes",
+    "detail": "Match enzymes to their uses (e.g. proteases in cheese and washing powders, pectinase in juice, cellulase in biofuel and jeans, lysozyme as a drug) and explain how each use depends on enzyme action.",
+    "level": 2,
+    "sec": "4.4 Applications of enzymes",
+    "also": [
+     "Practical 4.5 Investigation of the effectiveness of different biological washing",
+     "Practical 4.6 Design an investigation of protease activity in different fruit ju"
+    ]
+   }
+  ],
+  "pending": true,
+  "at": 1798692534495,
+  "linkAt": 1798692534495,
+  "goals": [
+   {
+    "q": "What are metabolism, catabolism and anabolism?",
+    "a": "Metabolism is the sum of the chemical reactions in an organism. Catabolism is the breaking-down reactions; anabolism is the building-up reactions.",
+    "sec": "4 Enzymes and metabolism (opening: Metabolism, catabolism and anabolism)"
+   },
+   {
+    "q": "What is the role of metabolism-related enzymes (biological catalysts)?",
+    "a": "Enzymes are biological catalysts. They speed up chemical reactions in organisms by lowering the activation energy.",
+    "sec": "4.1 Metabolism (catabolism, anabolism, role of enzymes)"
+   },
+   {
+    "q": "How does an enzyme work?",
+    "a": "Each enzyme has an active site. Substrate binds to form an enzyme-substrate complex, which is converted into products that leave; the enzyme is released unchanged.",
+    "sec": "4.2 Actions and properties of enzymes"
+   },
+   {
+    "q": "Why are enzyme actions specific?",
+    "a": "Each enzyme has an active site of a unique shape that only fits certain substrates; explained by the lock-and-key hypothesis.",
+    "sec": "4.2 Actions and properties of enzymes"
+   },
+   {
+    "q": "What are the properties of enzymes?",
+    "a": "Biological catalysts; specific in action; proteins affected by temperature and pH; reusable; needed in small amounts.",
+    "sec": "Properties of enzymes"
+   },
+   {
+    "q": "How does temperature affect enzyme activity?",
+    "a": "Inactive at low temperatures; work best at optimum temperature; at high temperatures denatured and lose catalytic ability permanently.",
+    "sec": "4.3 Factors affecting enzyme activity (temperature)"
+   },
+   {
+    "q": "How does pH affect enzyme activity?",
+    "a": "Enzymes work best at optimum pH; unsuitable pH may cause denaturation.",
+    "sec": "Practical 4.3 Design an investigation of the effect of pH on enzyme activity"
+   },
+   {
+    "q": "How do inhibitors affect enzyme activity?",
+    "a": "Inhibitors decrease the activity of enzymes.",
+    "sec": "Practical 4.4 Investigation of the effect of inhibitors"
+   }
+  ]
+ }
+}
