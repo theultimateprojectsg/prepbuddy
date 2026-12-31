@@ -15861,8 +15861,15 @@ function writtenBody(q, revealed) {
   const syms = [...new Set((`${q.stem || ''} ${q.parts.map((p) => p.prompt).join(' ')}`).match(/[◆◇★☆●○▲△■□♦♥♠♣]/gu) || [])].filter((c) => c !== '□');
   const ans = S.answers[S.i] || q.parts.map(() => '');
   // 31 Dec 2026: tap-a-word blanks show the chosen word in the sentence
+  // 31 Dec 2026: the book's word box for 2+ blanks: the right words plus up to 3 that fit no blank; words can be used again
+  // (Philip: one unsure pick mustn't cost two marks), and the child can tap a blank to choose where the next word goes
+  const wbox = q.blanks && q.parts.length >= 2 && q.parts.every((p) => p.options) ? (Array.isArray(q.bank) && q.bank.length >= q.parts.length ? q.bank : (() => {
+    const right = [...new Set(q.parts.map((p) => p.options[p.answer]))], extra = [];
+    for (const p of q.parts) { const w = p.options.find((o, i) => i !== p.answer && !right.includes(o) && !extra.includes(o)); if (w && extra.length < 3) extra.push(w); }
+    return [...right, ...extra].sort((a, b) => a.localeCompare(b)); })()) : null;
+  const wsel = wbox && S.blkSel && S.blkSel.i === S.i ? S.blkSel.k : -1, wnext = wbox ? (wsel >= 0 ? wsel : ans.findIndex((a) => !a)) : -1;
   const stemT = q.blanks ? String(q.stem || '').replace(/\((\d)\) _{3,}/g, (m, d) => `⟦${d}⟧`) : null;
-  const blkFill = (h) => h.replace(/⟦(\d)⟧/g, (m, d) => (ans[d - 1] ? `<b class="blk on">${esc(ans[d - 1])}</b>` : `<b class="blk">(${d})</b>`));
+  const blkFill = (h) => h.replace(/⟦(\d)⟧/g, (m, d) => (ans[d - 1] ? `<b class="blk on${wbox && !revealed && wnext === d - 1 ? ' nx' : ''}"${wbox && !revealed ? ` data-blk="${d - 1}" role="button"` : ''}>${esc(ans[d - 1])}</b>` : `<b class="blk${wbox && !revealed && wnext === d - 1 ? ' nx' : ''}"${wbox && !revealed ? ` data-blk="${d - 1}" role="button"` : ''}>(${d})</b>`));
   const stem = `<div class="qcard">${passageHTML(q) + figHTML(q) + (q.stem ? (stemT ? blkFill(renderStem(stemT, 'q')) : renderStem(writtenStem(q), 'q')) : '')}</div>`; // the question is the biggest text on the screen, on its own card
   if (!revealed) {
     // The maths keypad and "show your working" only for questions that involve working something out.
@@ -15881,6 +15888,7 @@ function writtenBody(q, revealed) {
       if (q.layout === 'select') return `<button type="button" class="selchip ${ans[k] === 'Yes' ? 'on' : ''}" data-sel="${k}" aria-pressed="${ans[k] === 'Yes'}">${esc(p.prompt)}</button>`;
       if (p.options && q.layout) return `<div class="part mrow"><label class="mlab" for="a${k}">${esc(p.prompt)}</label>
       <select id="a${k}" data-k="${k}" class="msel"><option value="">${q.layout === 'order' ? 'Choose…' : q.layout === 'sort' ? 'Choose a group…' : 'Match with…'}</option>${p.options.map((o) => `<option ${ans[k] === o ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></div>`;
+      if (p.options && q.blanks && wbox) return '';
       if (p.options && q.blanks) return `<div class="part blkp"><div class="ph"><span><b class="plab">${esc(p.label || '')}</b> ${PT('Tap the missing word', '點選缺少的字詞')}</span></div>
       <div class="blk-chips" role="radiogroup">${p.options.map((o, i) => `<button type="button" role="radio" aria-checked="${ans[k] === o}" class="blk-chip ${ans[k] === o ? 'on' : ''}" data-opt="${k}:${i}">${esc(o)}</button>`).join('')}</div></div>`;
       if (p.options) return `<div class="part"><div class="ph"><span>${p.label ? `<b class="plab">${esc(p.label)}</b> ` : ''}${esc(p.prompt)}</span><span class="mk">${p.marks} mark${p.marks > 1 ? 's' : ''}</span></div>
@@ -15898,7 +15906,8 @@ function writtenBody(q, revealed) {
         : `<textarea id="a${k}" data-k="${k}" class="${essay ? 'essay' : ''}" placeholder="${essay ? 'Write your answer here' : /^\s*(explain|why|give a reason|describe)/i.test(p.prompt) ? 'Write your answer in a sentence' : maths ? 'Show your working, one step per line' : 'Type, or tap the microphone on your keyboard to speak'}">${esc(ans[k])}</textarea>
       ${essay ? `<span class="hint" id="wc">${wordCount(ans[k])} words</span>` : ''}`}</div>`;
     }).join('');
-    const main = `${stem}${q.layout === 'select' ? `<div class="selgrid">${parts}</div><p class="hint">Tap every one that fits. Tap again to undo.</p>` : parts}${q.layout || q.blanks || q.parts.some((p) => p.grid || p.sketch) ? '' : essay ? `<p class="hint">Marked on ${(q.rubric || []).map((r) => esc(r.criterion)).join(', ')}.</p>` : `<p class="hint ahint">${q.parts.every((p) => oneLine(p)) ? (kindSync(q.id) === 'maths' ? (maths && !q.parts.every((p) => oneLine(p)) ? 'Type or handwrite your answer. Showing your working helps Buddy see where it went wrong.' : 'Write just the answer. Units like cm² can be typed as cm2.') : 'Check your spelling: it counts.') : maths ? 'Method marks are given for correct working, even if the final answer is wrong.' : 'Aim for one clear point per mark.'}</p>`}`;
+    const wboxH = wbox ? `<div class="part blkp"><div class="ph"><span>${PT('Tap a word to fill the yellow blank. Tap a blank to choose it. A word can be used more than once.', '點選字詞填入黃色空格。點選空格可選擇它。字詞可重複使用。')}</span><span class="mk">${q.parts.length} marks</span></div><div class="blk-chips">${wbox.map((w) => { const used = ans.includes(w); return `<button type="button" class="blk-chip${used ? ' used' : ''}" data-wb="${esc(w)}">${esc(w)}</button>`; }).join('')}</div></div>` : '';
+    const main = `${stem}${wboxH}${q.layout === 'select' ? `<div class="selgrid">${parts}</div><p class="hint">Tap every one that fits. Tap again to undo.</p>` : parts}${q.layout || q.blanks || q.parts.some((p) => p.grid || p.sketch) ? '' : essay ? `<p class="hint">Marked on ${(q.rubric || []).map((r) => esc(r.criterion)).join(', ')}.</p>` : `<p class="hint ahint">${q.parts.every((p) => oneLine(p)) ? (kindSync(q.id) === 'maths' ? (maths && !q.parts.every((p) => oneLine(p)) ? 'Type or handwrite your answer. Showing your working helps Buddy see where it went wrong.' : 'Write just the answer. Units like cm² can be typed as cm2.') : 'Check your spelling: it counts.') : maths ? 'Method marks are given for correct working, even if the final answer is wrong.' : 'Aim for one clear point per mark.'}</p>`}`;
     const footer = `<div class="${isExam() ? 'qx-foot' : 'pad stack g8'}" style="${isExam() ? '' : 'padding-top:0'}"><button class="btn" id="check">${isExam() ? nextLabel() : 'Mark my answer'}</button>${isExam() ? '' : '<div class="skiprow">'+laterBtn()+'</div>'}</div>`;
     return { main, footer, bind() {
       const grab = () => {
@@ -15920,6 +15929,8 @@ function writtenBody(q, revealed) {
       $app.querySelectorAll('.qpaper .part textarea:not(.essay)').forEach((t) => { const fit = () => { t.style.height = 'auto'; t.style.height = Math.max(t.scrollHeight + 4, 96) + 'px'; }; t.addEventListener('input', fit); fit(); });
       $app.querySelectorAll('select.msel').forEach((t) => (t.onchange = grab));
       $app.querySelectorAll('[data-sel]').forEach((b) => (b.onclick = () => { grab(); const k = +b.dataset.sel; S.answers[S.i][k] = S.answers[S.i][k] === 'Yes' ? 'No' : 'Yes'; const y = window.scrollY; renderQuestion(); window.scrollTo(0, y); }));
+      $app.querySelectorAll('[data-wb]').forEach((b) => (b.onclick = () => { grab(); const a = S.answers[S.i], k = S.blkSel && S.blkSel.i === S.i ? S.blkSel.k : a.findIndex((x) => !x); if (k < 0) return; a[k] = b.dataset.wb; S.blkSel = null; const y = window.scrollY; renderQuestion(); window.scrollTo(0, y); }));
+      $app.querySelectorAll('[data-blk]').forEach((b) => (b.onclick = () => { grab(); const k = +b.dataset.blk; S.blkSel = S.blkSel && S.blkSel.i === S.i && S.blkSel.k === k ? null : { i: S.i, k }; const y = window.scrollY; renderQuestion(); window.scrollTo(0, y); }));
       $app.querySelectorAll('[data-opt]').forEach((b) => (b.onclick = () => { grab(); const [k, i] = b.dataset.opt.split(':').map(Number); S.answers[S.i][k] = q.parts[k].options[i]; const y = window.scrollY; renderQuestion(); window.scrollTo(0, y); }));
       bindPassage(q);
       document.getElementById('check').onclick = () => {

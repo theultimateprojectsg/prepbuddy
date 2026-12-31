@@ -291,6 +291,8 @@ async function jobChapter(job, book, unit, have, rounds = 1, mix = null, skills 
     let figTurn = 0;
     if (FG.length) { const share = FG.some((f) => f.exercise) ? 0.45 : 0.34; let k = 0;
       sets = sets.map((its) => its.map((it) => (['graph', 'drawchoice', 'sketch'].includes(it.type) || it.diagram ? it : ((k++ % Math.round(1 / share)) === 0 ? { ...it, figure: true } : it)))); }
+    // 31 Dec 2026 (Philip: "a lot of it is just words"): in science, about 1 question in 5 is built on a drawing the child must read
+    if (book.kind === 'science') { let k = 0; sets = sets.map((its) => its.map((it) => (it.figure || it.diagram || ['graph', 'drawchoice', 'sketch', 'essay'].includes(it.type) ? it : (k++ % 5 === 2 ? { ...it, diagram: 'read' } : it)))); }
     const CC = require('../lib/copycheck'), own = CC.ownWords(book.id), bk = own ? CC.bookRuns(text) : null; // 18 Dec 2026: no copying from our own books
     const RF2 = (Array.isArray(figs) ? figs : []).filter((f) => f && f.redraw && !f.table).slice(0, 14); // 30 Dec 2026: the book's figures, described for redrawing
     const base = { profile: PROF || undefined, bookFigures: RF2.length ? RF2.map((f) => ({ number: f.number, what: f.what, kind: f.kind, redraw: f.redraw, labels: f.labels })) : undefined, bookTables: TB.length ? TB.map((f) => ({ what: f.what, table: f.table })) : undefined, ownWords: own, style, layouts, drawings: drawings && Array.isArray(drawings.uses) && drawings.uses.length ? drawings.uses : undefined, title: unit.title, text, kind: book.kind, bookLevel: book.level || '', lang: book.lang || 'en', avoid: have.map(gist).slice(-200), taken };
