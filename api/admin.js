@@ -1456,6 +1456,29 @@ const qLine = (q) => { const L = 'ABCD', c = typeof q.correct_option === 'string
 // rest stay in Review for the admin. Each question is re-checked once (rc).
 // 30 Dec 2026 (Philip: "so many diagrams, not necessary"): a finished book's questions with a pointless drawing (the question
 // names its labels) are rewritten once so the student identifies the labels, or the drawing goes
+// 31 Dec 2026 (Philip: "a lot of those fill in the blank are single words that is better done via mcq"): a fill-in-the-blank
+// question becomes tap-a-word: the blanks are numbered in the sentence and each gets 4 word choices, marked on the phone
+// (no typing, no spelling slips, no AI marking). One cheap AI call per 30 questions picks the right word and 3 near-misses.
+const BLANK_RE = /_{3,}/g;
+const isBlankQ = (q) => q && !q.pending && (q.type === 'short' || q.type === 'structured') && !q.figure && !q.blanks && (q.parts || []).length === 1 && !q.parts[0].options
+  && ((q.stem || '').match(BLANK_RE) || []).length >= 1 && ((q.stem || '').match(BLANK_RE) || []).length <= 4 && /\b(missing|blanks?|fill)\b/i.test(`${q.parts[0].prompt || ''} ${q.stem}`);
+async function blankify(qs) {
+  if (!qs.length) return 0;
+  const C = require('../lib/claude'), lines = qs.map((q, i) => `#${i + 1}\nSentence: ${String(q.stem).replace(/^\s*fill in the blanks?\s*[:.]\s*/i, '')}\nMark scheme: ${(q.parts[0].mark_scheme || []).join(' | ')}`).join('\n\n');
+  const txt = await C.callText({ step: 'check', maxTokens: 4000, messages: { system: [{ type: 'text', text: 'You turn fill-in-the-blank questions into tap-a-word questions for school students.' }], list: [{ role: 'user', content:
+    `For each question below, give each blank (___), in order, the right word or short phrase (from the mark scheme) and 3 wrong choices: real subject words of the same kind that a student might confuse with it, each clearly wrong in that sentence, at most 4 words, about as long as the right one.\nReply with JSON only: [{"n":1,"blanks":[{"answer":"...","wrong":["...","...","..."]}]}]\n\n${lines}` }] } });
+  let R; try { R = JSON.parse(String(txt).replace(/^[^[]*/, '').replace(/[^\]]*$/, '')); } catch (e) { return 0; }
+  let n = 0;
+  for (const r of Array.isArray(R) ? R : []) { const q = qs[Number(r.n) - 1], B = Array.isArray(r.blanks) ? r.blanks : [];
+    if (!q || B.length !== (q.stem.match(BLANK_RE) || []).length) continue;
+    const ok = B.every((b) => b && typeof b.answer === 'string' && b.answer.trim() && Array.isArray(b.wrong) && b.wrong.length === 3 && new Set([b.answer, ...b.wrong].map((x) => String(x).trim().toLowerCase())).size === 4);
+    if (!ok) continue;
+    let k = 0; q.stem = String(q.stem).replace(/^\s*fill in the blanks?\s*[:.]\s*/i, '').replace(BLANK_RE, () => `(${++k}) ______`);
+    q.parts = B.map((b, i) => { const o = [b.answer, ...b.wrong].map((x) => String(x).trim()), sh = o.map((x, j) => [x, (j * 7 + i * 3 + String(q.id).length) % 11]).sort((a, c) => a[1] - c[1]).map((x) => x[0]);
+      return { label: `(${i + 1})`, prompt: 'Tap the missing word', options: sh, answer: sh.indexOf(o[0]), marks: 1, mark_scheme: [o[0]] }; });
+    q.type = 'short'; q.blanks = 1; n++; }
+  return n;
+}
 async function autoDeco(book, st) {
   const bank = await ghJson(`library/${book.id}/questions.json`, {}), SF = require('../lib/stylefit'), q = [];
   for (const u of book.units || []) for (const x of bank[u.id] || []) if (x && !x.pending && x.src !== 'book' && SF.feats(x).deco) q.push({ u: u.id, id: String(x.id), why: 'the drawing is pointless because the question names its labels: make the student identify the labelled parts from the drawing (never say what P, Q, R... are, in the question or the options), or drop the drawing if the question doesn\'t need it' });
@@ -1550,6 +1573,8 @@ async function autoQuality(book, st) {
     else { l.splice(i, 1); removed.add(f.id); rm++; } }
   let dd = 0; for (const u of book.units || []) { const r = dedupe(bank[u.id] || []); if (r.gone.length) { bank[u.id] = r.out; r.gone.forEach((q) => removed.add(String(q.id))); dd += r.gone.length; } } rm += dd;
   let relev = 0; for (const u of book.units || []) for (const q of bank[u.id] || []) { const nl = q && !q.pending ? SF.relevel(q) : null; if (nl) { q.level = nl; relev++; } } // 31 Dec 2026: the step follows how it is written
+  let blk = 0; try { const B = (book.units || []).flatMap((u) => (bank[u.id] || []).filter(isBlankQ)).slice(0, 60); for (let i = 0; i < B.length; i += 30) blk += await blankify(B.slice(i, i + 30)); } catch (e) {} relev += blk; // 31 Dec 2026: tap-a-word
+  if (blk) st.log.push(`${blk} fill-in-the-blank question${blk === 1 ? '' : 's'} turned into tap-a-word`);
   let marked = 0; for (const [k, l] of Object.entries(bank)) { if (k.startsWith('_') || !Array.isArray(l)) continue; for (const q of l) if (q && !q.pending && !q.qc && seen.has(String(q.id))) { q.qc = 1; marked++; } }
   if (rm || rv || marked || relev) { bank._removed = [...removed].slice(-2000); await saveBank(book.id, bank, `Library: quality check of ${book.id}: ${rm} removed, ${rv} to review, ${marked} passed`); }
   // scores (only chapters with key ideas count towards coverage and balance)
