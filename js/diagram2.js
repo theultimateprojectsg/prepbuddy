@@ -41,7 +41,9 @@ export function pointLabels(out, P, parts, W, H, mid = W / 2) {
 //   points: [{ at: [x, y], label? }], grid? (default true) }
 function coordOK(d) { return [d.xmin, d.xmax, d.ymin, d.ymax].every(num) && d.xmax > d.xmin && d.ymax > d.ymin && (arr(d.lines).length || arr(d.points).length); }
 function coordSVG(d) {
-  const W = 330, H = 270, L = 46, R = 16, T0 = 14, B = 44, out = [];
+  // 31 Dec 2026: two or more named lines get a key under the graph (their end labels landed on top of each other)
+  const named = arr(d.lines).slice(0, 4).filter((ln) => ln && ln.label).length >= 2, KEYH = named ? 18 * arr(d.lines).slice(0, 4).filter((ln) => ln && ln.label).length + 10 : 0;
+  const W = 330, H0 = 270, H = H0 + KEYH, L = 46, R = 16, T0 = 14, B = 44 + KEYH, out = [];
   const X = (v) => L + (v - d.xmin) / (d.xmax - d.xmin) * (W - L - R), Y = (v) => H - B - (v - d.ymin) / (d.ymax - d.ymin) * (H - B - T0);
   const st = (lo, hi, s) => (num(s) && s > 0 && (hi - lo) / s <= 25 ? s : niceStep(hi - lo));
   const sx = st(d.xmin, d.xmax, d.xstep), sy = st(d.ymin, d.ymax, d.ystep);
@@ -55,10 +57,11 @@ function coordSVG(d) {
   const COL = [BLUE, '#D2552B', '#1E8A5A', '#8A4FC8'];
   arr(d.lines).slice(0, 4).forEach((ln, i) => { const P = arr(ln.points).filter((p) => Array.isArray(p) && num(p[0]) && num(p[1])).map((p) => [X(p[0]), Y(p[1])]); if (P.length < 2) return;
     out.push(`<path d="${ln.smooth ? smooth(P) : P.map((p, k) => `${k ? 'L' : 'M'}${f1(p[0])} ${f1(p[1])}`).join(' ')}" fill="none" stroke="${COL[i]}" stroke-width="2.3" stroke-linejoin="round"${ln.dashed ? ' stroke-dasharray="6 4"' : ''}/>`);
-    if (ln.label) { const p = P[P.length - 1]; out.push(T(Math.min(p[0] + 4, W - 4), p[1] - 7, ln.label, { size: 12, bold: true, fill: COL[i], anchor: p[0] > W - 60 ? 'end' : 'start' })); } });
+    if (ln.label && named) { const ky = H0 + 8 + 18 * arr(d.lines).slice(0, i).filter((x) => x && x.label).length; out.push(`<line x1="${L}" y1="${ky}" x2="${L + 26}" y2="${ky}" stroke="${COL[i]}" stroke-width="2.6"${ln.dashed ? ' stroke-dasharray="6 4"' : ''}/>`, T(L + 32, ky + 4, ln.label, { size: 12, bold: true, fill: COL[i], anchor: 'start' })); }
+    else if (ln.label) { const p = P[P.length - 1]; out.push(T(Math.min(p[0] + 4, W - 4), p[1] - 7, ln.label, { size: 12, bold: true, fill: COL[i], anchor: p[0] > W - 60 ? 'end' : 'start' })); } });
   arr(d.points).slice(0, 10).forEach((p) => { if (!Array.isArray(p.at) || !num(p.at[0]) || !num(p.at[1])) return; const x = X(p.at[0]), y = Y(p.at[1]);
     out.push(`<circle cx="${f1(x)}" cy="${f1(y)}" r="3.6" fill="${INK}"/>`); if (p.label) out.push(T(x + 6, y - 7, p.label, { size: 12.5, bold: true, anchor: 'start' })); });
-  if (d.x_label) out.push(T((L + W - R) / 2, H - 10, d.x_label, { size: 11.5, bold: true }));
+  if (d.x_label) out.push(T((L + W - R) / 2, H0 - 10, d.x_label, { size: 11.5, bold: true }));
   if (d.y_label) out.push(`<text transform="translate(12 ${f1((T0 + H - B) / 2)}) rotate(-90)" text-anchor="middle" font-size="11.5" font-weight="700" fill="${INK}">${esc(d.y_label)}</text>`);
   return wrap(W, H, out.join(''), d.title || 'Graph', 380);
 }
@@ -69,9 +72,12 @@ function coordSVG(d) {
 function flowOK(d) { const N = arr(d.nodes); return ['chain', 'web', 'cycle'].includes(d.layout) && N.length >= 2 && N.length <= 9 && N.every((n) => n && n.id != null && n.label); }
 function flowSVG(d) {
   const N = arr(d.nodes), ids = new Map(N.map((n, i) => [String(n.id), i])), A = arr(d.arrows).filter((a) => Array.isArray(a) && ids.has(String(a[0])) && ids.has(String(a[1])) && String(a[0]) !== String(a[1])).map((a) => [ids.get(String(a[0])), ids.get(String(a[1]))]);
-  const bw = d.layout === 'cycle' ? 92 : 86, bh = 38, pos = [];
+  // 31 Dec 2026 (the visual check): a chain of long steps ("Stage X: pectinase added to…") goes top to bottom in wide boxes, so the words fit
+  const tall = d.layout === 'chain' && N.some((n) => String(n.label).length > 22);
+  const bw = tall ? 290 : d.layout === 'cycle' ? 92 : 86, bh = tall ? 40 : 38, pos = [];
   let W = 330, H;
   if (d.layout === 'cycle') { const n = N.length, r = n <= 3 ? 82 : n <= 5 ? 100 : 112; H = 2 * r + bh + 24; W = 2 * r + bw + 20; N.forEach((_, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / n; pos.push([W / 2 + r * Math.cos(a), H / 2 + r * Math.sin(a)]); }); }
+  else if (tall) { N.forEach((_, i) => pos.push([W / 2, 26 + i * 64])); H = 26 + (N.length - 1) * 64 + 30; }
   else if (d.layout === 'chain') { const per = N.length <= 3 ? N.length : N.length === 4 ? 2 : 3, rows = Math.ceil(N.length / per), gap = (W - per * bw) / (per + 1);
     N.forEach((_, i) => { const r = Math.floor(i / per), c = i % per, cc = r % 2 ? per - 1 - c : c; pos.push([gap + bw / 2 + cc * (bw + gap), 30 + r * 74]); }); H = 30 + (rows - 1) * 74 + 34; }
   else { const lvl = N.map(() => 0); for (let k = 0; k < N.length; k++) A.forEach(([a, b]) => { if (lvl[b] < lvl[a] + 1) lvl[b] = lvl[a] + 1; });
@@ -90,9 +96,9 @@ function flowSVG(d) {
     const u1 = [c[0] - p[0], c[1] - p[1]], l1 = Math.hypot(...u1) || 1, u2 = [q[0] - c[0], q[1] - c[1]], l2 = Math.hypot(...u2) || 1;
     const s = edge(p, u1[0] / l1, u1[1] / l1), e = edge(q, -u2[0] / l2, -u2[1] / l2);
     out.push(off ? `<path d="M${f1(s[0])} ${f1(s[1])} Q${f1(c[0])} ${f1(c[1])} ${f1(e[0])} ${f1(e[1])}" fill="none" stroke="${INK}" stroke-width="1.8" marker-end="url(#${id})"/>` : line(s[0], s[1], e[0], e[1], { w: 1.8, arrow: id })); });
-  N.forEach((n, i) => { const [x, y] = pos[i], L = lines2(n.label, 11);
+  N.forEach((n, i) => { const [x, y] = pos[i], L = tall ? lines2(String(n.label).slice(0, 72), 36) : lines2(n.label, 11);
     out.push(`<rect x="${f1(x - bw / 2)}" y="${f1(y - bh / 2)}" width="${bw}" height="${bh}" rx="9" fill="${SOFT}" stroke="#6F86C2" stroke-width="1.3"/>`);
-    L.forEach((t, k) => out.push(T(x, y + 4.5 + (k - (L.length - 1) / 2) * 14, t, { size: t.length > 11 ? 10.5 : t.length > 9 ? 11.5 : 12.5, bold: true }))); });
+    L.forEach((t, k) => out.push(T(x, y + 4.5 + (k - (L.length - 1) / 2) * 14, t, { size: tall ? (t.length > 40 ? 11 : 12) : t.length > 11 ? 10.5 : t.length > 9 ? 11.5 : 12.5, bold: true }))); });
   return wrap(W, H, out.join(''), d.layout === 'cycle' ? 'A cycle' : d.layout === 'web' ? 'A food web' : 'A chain', d.layout === 'cycle' ? 340 : 380);
 }
 
@@ -307,8 +313,12 @@ function energySVG(d) {
   out.push(`<text transform="translate(18 ${(B + 16) / 2}) rotate(-90)" text-anchor="middle" font-size="11.5" font-weight="700" fill="${INK}">Energy</text>`, T((L + W) / 2, B + 18, 'Progress of reaction', { size: 11.5, bold: true }));
   const curve = (pk, dash) => `<path d="M${L + 10} ${ry} H95 C135 ${ry} 140 ${pk} 170 ${pk} C200 ${pk} 205 ${py} 245 ${py} H${W - 20}" fill="none" stroke="${dash ? '#1E8A5A' : BLUE}" stroke-width="2.4"${dash ? ' stroke-dasharray="6 4"' : ''}/>`;
   out.push(curve(peak, false)); if (d.catalysed) out.push(curve(peak + (Math.min(ry, py) - peak) * 0.5, true));
-  out.push(T(72, ry - 8, String(d.reactants || 'reactants').slice(0, 22), { size: 11.5, bold: true }), T(292, py + (d.type === 'exo' ? 18 : -8), String(d.products || 'products').slice(0, 22), { size: 11.5, bold: true }));
-  if (d.ea) out.push(line(120, ry, 120, peak + 2, { w: 1.3, arrow: id, arrow2: id }), T(114, (ry + peak) / 2 + 4, d.ea, { size: 12, bold: true, anchor: 'end' }));
+  // 31 Dec 2026: long names stay inside the drawing (start-anchored on the left, end-anchored on the right, smaller if needed)
+  { const rn = String(d.reactants || 'reactants').slice(0, 24), pn = String(d.products || 'products').slice(0, 24), fs = (t) => Math.min(11.5, 150 / (t.length * 0.6));
+    out.push(T(L + 8, ry - 8, rn, { size: fs(rn), bold: true, anchor: 'start' }), T(W - 8, py + (d.type === 'exo' ? 18 : -8), pn, { size: fs(pn), bold: true, anchor: 'end' })); }
+  // 31 Dec 2026 (the visual check): a long label ("activation energy") goes on two lines, clear of the Energy axis title
+  if (d.ea) { const ea = String(d.ea).slice(0, 24), sp = ea.indexOf(' '), my = (ry + peak) / 2 + 4; out.push(line(120, ry, 120, peak + 2, { w: 1.3, arrow: id, arrow2: id }));
+    if (ea.length > 8 && sp > 0) out.push(T(114, my - 7, ea.slice(0, sp), { size: 11, bold: true, anchor: 'end' }), T(114, my + 7, ea.slice(sp + 1), { size: 11, bold: true, anchor: 'end' })); else out.push(T(114, my, ea, { size: 12, bold: true, anchor: 'end' })); }
   if (d.dh) out.push(line(205, ry, 262, ry, { w: 1, dash: '4 3' }), line(256, ry, 256, py, { w: 1.3, arrow: id }), T(262, (ry + py) / 2 + 4, d.dh, { size: 12, bold: true, anchor: 'start' }));
   if (d.catalysed) out.push(T(206, peak + (Math.min(ry, py) - peak) * 0.5 - 4, 'with catalyst', { size: 10.5, fill: '#1E8A5A', anchor: 'start' }));
   return wrap(W, H, out.join(''), 'Energy profile', 360);
