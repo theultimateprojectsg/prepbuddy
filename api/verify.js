@@ -95,7 +95,7 @@ const run = async (body, usage) => {
   const essay = q.type === 'essay';
   // 31 Dec 2026 (Philip: "can you not do that part too"): the deep check reads one question at a time with the stronger model
   const step = body.deep ? 'mark' : 'check';
-  const DEEP = body.deep ? ' DEEP CHECK: also decide whether a student would understand exactly what is asked, whether every fact in the question, options and key is scientifically right, and whether the question gives its own answer away. Put every problem you find in problems, in plain words (under 30 words).' : '';
+  const DEEP = body.deep ? ' DEEP CHECK: also decide whether a student would understand exactly what is asked, whether every fact in the question, options and key is scientifically right, and whether the question gives its own answer away. Put every problem you find in problems, in plain words (under 30 words). The "(n marks)" after each part is how the app shows the marks beside it, not part of the question text: do not mention it.' : '';
   const blind = essay ? { answer: '(writing task: no single answer)', option: '' } : await callTool({
     system: VERIFY_SYSTEM, sectionBlock: block, toolName: 'answer', maxTokens: 2000, usage, step,
     images: fig,
