@@ -78,6 +78,7 @@ const NAV = [['overview', 'Overview'], ['families', 'Families'], ['updates', 'We
 const route = () => { const h = (location.hash || '').slice(1); if (h.startsWith('book/')) return 'library'; return h === 'pilot' ? 'overview' : NAV.some(([k]) => k === h) ? h : 'overview'; };
 function home() { const h = (location.hash || '').slice(1); if (h.startsWith('fam/')) return renderFamily(decodeURIComponent(h.slice(4)));
   // 30 Dec 2026 (Philip: pulling down on a book threw him back to the library): a book page has its own address
+  if (h.startsWith('job/')) return renderJob(decodeURIComponent(h.slice(4))); // 31 Dec 2026: a writing run's report by its address
   if (h.startsWith('book/')) { const id = decodeURIComponent(h.slice(5)); return catalog(true).then((c) => { const b = (c || []).find((x) => x.id === id); return b ? renderBook(b) : renderLibrary(); }).catch(() => renderLibrary()); } const r = route(); if (r === 'refs') return renderRefs(); if (r === 'library') return renderLibrary(); if (r === 'reports') return renderReports(); return renderPilot(null, r); }
 const setHash = (h) => { if (location.hash !== h) { try { history.pushState(null, '', h); } catch (e) {} } };
 window.addEventListener('popstate', () => { if (pw) home(); });
