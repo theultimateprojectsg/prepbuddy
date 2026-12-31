@@ -295,7 +295,7 @@ async function renderBook(book, note) {
       : qRun ? '<div class="card"><p class="hint" style="margin:0"><b>Quality check:</b> Buddy is checking every question against the book. A few minutes…</p></div>' : '';
     return qc + fx + more + (items.length && !fixing ? `<div class="card"><h2 style="font-size:17px;margin:0 0 4px">Needs you (${items.length})</h2><p class="hint" style="margin:0 0 4px">Only what Buddy isn’t sure about. Everything else it did itself.</p>${items.join('')}</div>` : '') + dec; };
   // 30 Dec 2026 (Philip chose A: "there should be a status at the top"): one card says what stage the book is at and whose turn it is
-  let showAll = false;
+  let showAll = false, showQ = false, compact = null;
   const statusCard = (st) => { const a = ap.st, Q = a.quality, signed = b.starter || b.families === true || (Array.isArray(b.families) && b.families.length);
     const qRun = a.qualityRun && Date.now() - a.qualityRun < 15 * 60e3, fixing = a.stage === 'done' && !a.fixedAt && (a.needs || []).some((n) => (n.kind === 'gap' || n.kind === 'nottaught') && live(n));
     if (a.paused) { const n = (a.needs || []).find((x) => x.kind === 'trial') || {};
@@ -360,6 +360,9 @@ async function renderBook(book, note) {
       return `<div class="card"><span class="st-pill">Step ${S[0] + 1} of 5 · Buddy is working</span><h2 style="font-size:19px;margin:8px 0 0">${S[1]}</h2>${bars}
       ${stuck ? `<p class="st-act warn">No step for ${mins} min · last ${hm(last)}</p><button class="btn" id="apwake" style="width:100%;margin:4px 0 8px">Wake Buddy up</button>` : last ? `<p class="st-act">Active · last step ${ago} (${hm(last)})</p>` : ''}
       ${stuck ? '' : `<p class="hint" style="margin:6px 0 0">${S[2]} Nothing for you to do. You can leave this page.${signed ? ' The book is already open to families.' : ''}</p>`}${costP}${steps(5)}</div>`; }
+    // 1 Jan 2027 (Philip: "this screen can be done better"): a finished, open book shows two small labels under its title and
+    // a "Quality and cost" row; the full card only when that row is tapped
+    if (signed && !showQ) { compact = { m: Q && Q.overall != null ? `${Q.overall}% match with the book` : '', sub: [Q && Q.acc != null && `Answers right ${Q.acc}%`, Q && Q.style != null && `style ${Q.style}%`, a.cost && `cost US$${a.cost < 10 ? a.cost.toFixed(2) : a.cost.toFixed(1)}`].filter(Boolean).join(' · ') || 'Details', last: L.length ? hm(last) : '' }; return ''; }
     if (signed) return `<div class="card"><span class="st-pill ok">Done · open to families</span><h2 style="font-size:19px;margin:8px 0 0">${Q && Q.overall != null ? `${Q.overall}% match with the book` : 'This book is live'}</h2>${score}${L.length ? `<details class="st-more"><summary>Buddy’s steps · last ${hm(last)}</summary>${steps(30)}</details>` : ''}</div>`;
     const nN = (a.needs || []).filter((n) => NEED[n.kind] && live(n)).length, T = [];
     if (ap.waiting) T.push([`Review ${ap.waiting} question${ap.waiting === 1 ? '' : 's'} Buddy wasn’t sure about`, `data-review="${esc(b.id)}"`, `Review ${ap.waiting} question${ap.waiting === 1 ? '' : 's'}`]);
@@ -412,12 +415,13 @@ async function renderBook(book, note) {
       ${mrow(`data-lessons="${esc(b.id)}"`, '📖', 'Lessons', !st ? '…' : `${st.lsOk} of ${st.units} approved${st.lsReview ? ' · <b>to read</b>' : ''}`, st && st.lsReview)}
       ${b.starter ? '' : mrow(`data-fam="${esc(b.id)}"`, '👀', 'Who can find it', esc(who))}
     </div>
-    <div class="adm-list">${mrow('id="bmore"', '⚙️', 'Settings', 'Chapter plans, coverage, style, drawings, chapters, title, Trash')}</div>`;
+    <div class="adm-list">${compact ? mrow('id="bmq"', '📊', 'Quality and cost', `${esc(compact.sub)}${compact.last ? ` · Buddy’s steps (last ${compact.last})` : ''}`) : ''}${mrow('id="bmore"', '⚙️', 'Settings', 'Chapter plans, coverage, style, drawings, chapters, title, Trash')}</div>`;
   const draw = (st) => {
+    compact = null; const sc = ap && ap.st ? statusCard(st) : '';
     shell('library', `<header class="adm-hd"><button class="adm-back" id="back" aria-label="Back">‹</button><h1>Book</h1></header>
     ${note ? `<div class="ok">${esc(note)}</div>` : ''}
-    <div class="card adm-hero"><h2>${esc(b.title)}</h2><p class="hint" style="margin:4px 0 0">${esc([b.subject, b.level, `${(b.units || []).length} chapter${(b.units || []).length === 1 ? '' : 's'}`, `code ${b.code}`].filter(Boolean).join(' · '))}</p></div>
-    ${ap && ap.st ? statusCard(st) : ''}${ap && ap.st && !showAll ? bookMenu(st) : `${steps(st)}
+    <div class="card adm-hero"><h2>${esc(b.title)}</h2><p class="hint" style="margin:4px 0 0">${esc([b.subject, b.level, `${(b.units || []).length} chapter${(b.units || []).length === 1 ? '' : 's'}`, `code ${b.code}`].filter(Boolean).join(' · '))}</p>${compact ? `<div class="chips" style="margin-top:10px;display:flex;flex-wrap:wrap;gap:6px"><span class="c g">Open to families</span>${compact.m ? `<span class="c">${esc(compact.m)}</span>` : ''}</div>` : ''}</div>
+    ${sc}${ap && ap.st && !showAll ? bookMenu(st) : `${steps(st)}
     <div class="adm-tiles">
       ${tile(`data-review="${esc(b.id)}"`, '❓', 'Questions', st ? `${st.approved} approved` : '…', st && st.pending ? `${st.pending} to review` : '')}
       ${tile(`data-skills="${esc(b.id)}"`, '🎯', 'Chapter plan', !st ? '…' : st.skOk ? `${st.skN} key ideas${st.skEmpty ? ` · ${st.skEmpty} with no questions` : ''}` : st.skReview ? 'Written, not checked' : 'Not written yet', st && st.skReview ? 'To check' : '')}
@@ -436,6 +440,7 @@ async function renderBook(book, note) {
     <div class="adm-list"><button class="adm-srow red" data-remove="${esc(b.id)}"><span aria-hidden="true">🗑️</span>Move to Trash</button></div>`}`);
     $('back').onclick = () => renderLibrary();
     if ($('bmore')) $('bmore').onclick = () => { showAll = true; draw(st); };
+    if ($('bmq')) $('bmq').onclick = () => { showQ = true; draw(st); };
     if ($('bmtry')) $('bmtry').onclick = () => renderReview(b, { all: true });
     if ($('apcont')) $('apcont').onclick = async (e) => { e.target.disabled = true; e.target.textContent = 'Starting…'; try { await adminApi({ action: 'auto_continue', id: b.id }); ap.st.paused = null; if (ap.st.trial) ap.st.trial.done = Date.now(); draw(st); } catch (er) { alert(er.message); e.target.disabled = false; e.target.textContent = 'Carry on with the other chapters'; } };
     if ($('apwake')) $('apwake').onclick = async (e) => { e.target.disabled = true; e.target.textContent = 'Waking Buddy…'; const a2 = await adminApi({ action: 'auto_status', id: b.id, wake: 1 }).catch(() => null); if (a2 && a2.st) ap = a2; ap.st.touched = Date.now(); draw(st); };
