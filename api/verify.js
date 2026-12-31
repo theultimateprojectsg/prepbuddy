@@ -93,8 +93,11 @@ const run = async (body, usage) => {
   if (q.figure && !fig.length) return { passed: false, problems: ['figure image missing'] };
 
   const essay = q.type === 'essay';
+  // 31 Dec 2026 (Philip: "can you not do that part too"): the deep check reads one question at a time with the stronger model
+  const step = body.deep ? 'mark' : 'check';
+  const DEEP = body.deep ? ' DEEP CHECK: also decide whether a student would understand exactly what is asked, whether every fact in the question, options and key is scientifically right, and whether the question gives its own answer away. Put every problem you find in problems, in plain words (under 30 words).' : '';
   const blind = essay ? { answer: '(writing task: no single answer)', option: '' } : await callTool({
-    system: VERIFY_SYSTEM, sectionBlock: block, toolName: 'answer', maxTokens: 2000, usage, step: 'check',
+    system: VERIFY_SYSTEM, sectionBlock: block, toolName: 'answer', maxTokens: 2000, usage, step,
     images: fig,
     instruction: `<question>\n${questionForChecker(q, false, body.learner)}\n</question>\n\nAnswer this question as a top student would, using only the section${fig.length ? ' and the attached figure' : ''}. ` +
       'List any assumption you had to make because the question did not say it.',
@@ -104,15 +107,17 @@ const run = async (body, usage) => {
   }
 
   const check = await callTool({
-    system: VERIFY_SYSTEM, sectionBlock: block, toolName: 'report', maxTokens: 2000, usage, step: 'check',
+    system: VERIFY_SYSTEM, sectionBlock: block, toolName: 'report', maxTokens: 2000, usage, step,
     instruction: `<question>\n${questionForChecker(q, true, body.learner)}\n</question>\n\n<independent_answer>\n${blind.answer}\n</independent_answer>\n\n` +
       (blind.assumptions ? `<assumptions_the_answerer_had_to_make>\n${blind.assumptions}\n</assumptions_the_answerer_had_to_make>\n\nIf any of these assumptions could change the answer, the question is not fully specified.\n\n` : '') +
       (essay ? 'This is a writing task. key_correct = the task is clear, fits what the section teaches, and the rubric suits it; unambiguous = the student knows exactly what to write.'
-        : 'Judge the answer key. Where the independent answer and the key disagree, decide which the section supports.') + (!isAdult(body.bookLevel) && isSecondary(body.bookLevel) ? SEC_NOTE : '') +
+        : 'Judge the answer key. Where the independent answer and the key disagree, decide which the section supports.') + DEEP + (!isAdult(body.bookLevel) && isSecondary(body.bookLevel) ? SEC_NOTE : '') +
       (fig.length ? ' The attached image is exactly what the student sees. Mark it ambiguous if the figure is cut off or unreadable, if the question needs something not visible in it, or if the answer is simply printed as a label in the figure.' : '') + (isAdult(body.bookLevel) && !body.learner ? ' READER: these questions are for an ADULT learner (professional / own study), not a school student: judge them as a professional exam would. Ignore phone and school-grade concerns.' : ''),
     images: fig,
   });
-  return verdict(q, check, problems, fig.length, isAdult(body.bookLevel) && !body.learner, isSecondary(body.bookLevel));
+  const v = verdict(q, check, problems, fig.length, isAdult(body.bookLevel) && !body.learner, isSecondary(body.bookLevel));
+  if (body.deep) { v.notes = String(check.problems || '').slice(0, 400); v.actual = Number(check.actual_level) || 0; }
+  return v;
 };
 module.exports = handler(run);
 module.exports.run = run; // used by the server's own question-writing jobs (api/admin.js, 18 Dec 2026)

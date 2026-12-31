@@ -1818,6 +1818,18 @@ module.exports = async (req, res) => {
     else if (body.action === 'auto_status') out = await autoStatus(body);
     // 31 Dec 2026: Buddy's own wake-up check, every few minutes from GitHub (.github/workflows/buddy-tick.yml): every book
     // still being set up gets the same nudge as an open book page, so nothing waits for someone to open it
+    // 31 Dec 2026: the deep check (a test, report only: nothing in the book changes). A slice of one chapter's questions,
+    // each answered blind and judged by the stronger model, with the exact cost of the calls (tokens x price list).
+    else if (body.action === 'deep_check') { const C = await ghJson(CATALOG, []), book = C.find((b) => b.id === body.id); if (!book) throw err(404, 'No such book.');
+      const unit = (book.units || []).find((u) => u.id === body.unit); if (!unit) throw err(404, 'No such chapter.');
+      const Q = await ghJson(`library/${book.id}/questions.json`, {}), all = (Q[unit.id] || []).filter((q) => q && !q.pending && !q.figure);
+      const from = Math.max(0, Number(body.from) || 0), list = all.slice(from, from + Math.min(16, Number(body.n) || 8));
+      const text = (await ghFile(`library/${book.id}/${unit.id}.txt`).catch(() => '')).slice(0, 160000), use = newUse(), V = require('./verify').run;
+      const results = await Promise.all(list.map(async (q) => { const u = newUse();
+        try { const v = await V({ title: unit.title, text, question: q, bookLevel: book.level || '', deep: true }, u); for (const k of USE_KEYS) use[k] += u[k] || 0;
+          return { id: q.id, level: q.level, passed: v.passed, problems: v.problems, notes: v.notes, actual: v.actual }; }
+        catch (e) { for (const k of USE_KEYS) use[k] += u[k] || 0; return { id: q.id, error: String(e.message).slice(0, 200) }; } }));
+      out = { ok: true, unit: unit.id, total: all.length, from, next: from + list.length < all.length ? from + list.length : null, results, use }; }
     else if (body.action === 'auto_tick') { const host = CUR_HOST; const w = (async () => { const C = await ghJson(CATALOG, []), done = [];
         for (const b of C) { if (b.trashed) continue; const st = await autoGet(b.id).catch(() => null); if (!st || st.paused) continue;
           const busy = st.stage !== 'done' || (st.restyle && st.restyle.queue && st.restyle.queue.length) || (st.topup && !st.topup.done) || (st.trial && !st.trial.done) || st.qualityRun;
