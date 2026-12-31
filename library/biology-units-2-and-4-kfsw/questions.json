@@ -8405,15 +8405,15 @@
      "key": [
       {
        "letter": "A",
-       "name": "enzyme molecule"
+       "name": "enzyme"
       },
       {
        "letter": "B",
-       "name": "part B of the substrate"
+       "name": "part B"
       },
       {
        "letter": "C",
-       "name": "part C of the substrate"
+       "name": "part C"
       }
      ]
     },
@@ -8431,15 +8431,15 @@
      "key": [
       {
        "letter": "A",
-       "name": "enzyme molecule"
+       "name": "enzyme"
       },
       {
        "letter": "B",
-       "name": "part B of the substrate"
+       "name": "part B"
       },
       {
        "letter": "C",
-       "name": "part C of the substrate"
+       "name": "part C"
       }
      ]
     },
@@ -8458,15 +8458,15 @@
      "key": [
       {
        "letter": "A",
-       "name": "enzyme molecule"
+       "name": "enzyme"
       },
       {
        "letter": "B",
-       "name": "part B of the substrate"
+       "name": "part B"
       },
       {
        "letter": "C",
-       "name": "part C of the substrate"
+       "name": "part C"
       }
      ]
     },
@@ -8483,15 +8483,15 @@
      "key": [
       {
        "letter": "A",
-       "name": "enzyme molecule"
+       "name": "enzyme"
       },
       {
        "letter": "B",
-       "name": "part B of the substrate"
+       "name": "part B"
       },
       {
        "letter": "C",
-       "name": "part C of the substrate"
+       "name": "part C"
       }
      ]
     }
