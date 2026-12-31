@@ -588,7 +588,7 @@
   },
   {
    "type": "structured",
-   "level": 4,
+   "level": 3,
    "stem": "A scientist examines a cell under an electron microscope. The cell has a cell wall, a nucleus, mitochondria and a large central vacuole full of water, but no chloroplasts.\n\nShe concludes that the cell comes from an animal, because animal cells have a nucleus and mitochondria.",
    "explanation": "The conclusion is not valid: plant cells also have a nucleus and mitochondria, so these structures cannot show the cell is from an animal. The cell wall and the large central vacuole full of water point to a plant cell, since animal cells have no cell wall. The cell has no chloroplasts, so it cannot carry out photosynthesis. A plant part that gets no light, such as the root, is a likely source, because root hair cells also have no chloroplasts.",
    "source_quote": "Plant cells such as the epidermal cells of onion and root hair cells do not have chloroplasts.",
@@ -642,7 +642,7 @@
   },
   {
    "type": "mcq",
-   "level": 4,
+   "level": 3,
    "stem": "A child cannot make any antibodies. All her other body cells work normally. Her diet supplies enough glucose and fats.\n\nWhich of the following predictions is/are correct?\n(1) She is less able to protect her body against pathogens.\n(2) Her cells cannot break down glucose to release energy.\n(3) Her cells cannot store triglycerides as an energy reserve.",
    "options": [
     "(1) only",
@@ -687,7 +687,7 @@
   },
   {
    "type": "structured",
-   "level": 4,
+   "level": 3,
    "stem": "A school lab takes three photographs of the same type of cell, all at the same magnification of ×1000. One image is made by a light microscope, one by an electron microscope and one by a super-resolution microscope.\n\n- The light microscope image looks blurred, and the fine structures cannot be told apart.\n- The electron microscope image shows clearer details than the light microscope image.\n- A group member says: \"Magnification alone decides how clear an image is, so enlarging the light microscope photograph would show the same details.\"",
    "explanation": "Magnification makes the image bigger, but resolution decides whether fine details can be seen separately. Enlarging a blurred image only makes the blur bigger, so the claim is wrong. The electron microscope has higher resolution, so it shows clearer details at the same magnification. The super-resolution microscope can show individual molecules, which is a finer level of detail still.",
    "source_quote": "which has higher resolution, clearer details",
@@ -721,7 +721,7 @@
   },
   {
    "type": "mcq",
-   "level": 4,
+   "level": 3,
    "stem": "A student has focused a slide of onion epidermal cells at low power (4X objective) so that the image is sharp. He then rotates the nosepiece to a 40X objective and does not touch any knob or the diaphragm.\n\nWhich of the following predictions about his view and next steps are correct?\n(1) Fewer cells are seen, but more detail of each cell can be seen.\n(2) Opening the diaphragm further lets in more light, so the view becomes brighter.\n(3) Turning the coarse adjustment knob gives a sharper image faster than the fine adjustment knob.",
    "options": [
     "(1) only",
@@ -768,7 +768,7 @@
   },
   {
    "type": "mcq",
-   "level": 4,
+   "level": 3,
    "stem": "A scientist studies a plant cell from a leaf. The table shows its structures.\n\n| Structure | Leaf cell |\n|---|---|\n| Cell wall | ✓ |\n| Nucleus | ✓ |\n| Chloroplast | ✓ |\n| Mitochondrion | ✓ |\n\nA chemical destroys all the chloroplasts in the cell, but the other structures are not changed. The cell is then placed in bright light for a day. Which statement best predicts the effect on the cell?",
    "options": [
     "The cell can still make food, because the mitochondria capture light energy and make glucose.",
@@ -789,7 +789,7 @@
   },
   {
    "type": "mcq",
-   "level": 4,
+   "level": 2,
    "stem": "Two mammals of similar size are compared. Animal X has a thick layer of fat under its skin and around its internal organs. Animal Y has very little fat but many glycogen granules in its liver.\n\nBoth animals are moved from a warm room into cold water. Which prediction is best supported by this information?",
    "options": [
     "Animal X loses heat more slowly than Animal Y, because the fat under its skin acts as an insulator.",
@@ -810,7 +810,7 @@
   },
   {
    "type": "short",
-   "level": 3,
+   "level": 2,
    "stem": "Amoeba is made up of one cell only.",
    "parts": [
     {
@@ -834,7 +834,7 @@
   },
   {
    "type": "mcq",
-   "level": 3,
+   "level": 2,
    "stem": "A runner sweats a lot on a hot day, and her skin feels cooler afterwards. Which of the following statements help to explain this?\n\n(1) Evaporation of the sweat removes heat from her body.\n(2) Water acts as a reactant that absorbs heat from the skin.\n(3) Water in the sweat is broken down in respiration, which cools the skin.",
    "options": [
     "(1) only",
@@ -923,7 +923,7 @@
   },
   {
    "type": "mcq",
-   "level": 3,
+   "level": 2,
    "stem": "A pancreatic cell secretes large amounts of digestive enzymes. Which feature would you expect this cell to have in large numbers?",
    "options": [
     "Smooth endoplasmic reticulum with no ribosomes attached",
@@ -1011,7 +1011,7 @@
   },
   {
    "type": "structured",
-   "level": 2,
+   "level": 1,
    "stem": "The table shows some sub-cellular structures found in a leaf cell from a plant and a liver cell from an animal.\n\n| Structure | Leaf cell | Liver cell |\n|---|---|---|\n| Nucleus | ✓ | ✓ |\n| Cytoplasm | ✓ | ✓ |\n| Ribosome | ✓ | ✓ |\n| Cell wall | ✓ | ✗ |",
    "explanation": "(a) The nucleus contains DNA, which carries genetic information and controls the activities of the cell. (b) Ribosomes are small particles not surrounded by a membrane, and they are involved in the synthesis of proteins. (c) The cytoplasm holds many organelles, is the site for many chemical reactions, and allows the movement and transport of materials inside the cell. A student who names the cell wall or the mitochondrion has not used the structure that the question asks about: the cell wall is absent from the liver cell, and the question asks for structures present in the cell that carry out the functions named.",
    "source_quote": "It contains DNA, the genetic material of the cell. DNA carries genetic information, which controls the activities of the cell.",
@@ -1053,7 +1053,7 @@
   },
   {
    "type": "mcq",
-   "level": 3,
+   "level": 1,
    "stem": "Which of the following statements is/are correct?\n(1) Smooth ER has no ribosomes attached and is a site for the synthesis of lipids.\n(2) Mature human red blood cells have a nucleus.\n(3) Ribosomes are small particles that are not surrounded by a membrane.",
    "options": [
     "(1) and (2) only",
@@ -1098,7 +1098,7 @@
   },
   {
    "type": "short",
-   "level": 3,
+   "level": 2,
    "stem": "Consider a bacterial cell and a plant cell.",
    "parts": [
     {
@@ -1165,7 +1165,7 @@
   },
   {
    "type": "mcq",
-   "level": 2,
+   "level": 1,
    "stem": "Which type of cell is most likely to contain abundant smooth endoplasmic reticulum (ER)?",
    "options": [
     "Saliva-secreting cells",
@@ -1206,7 +1206,7 @@
   },
   {
    "type": "short",
-   "level": 3,
+   "level": 2,
    "stem": "The table shows features of two unicellular organisms, P and Q.\n\n| Feature | Organism P | Organism Q |\n|---|---|---|\n| Nucleus | No true nucleus | Nucleus with nuclear membrane |\n| DNA | Lying free in the cytoplasm | Enclosed within the nucleus |\n| Membrane-bound organelles | Absent | Present (mitochondria) |",
    "parts": [
     {
@@ -1231,7 +1231,7 @@
   },
   {
    "type": "mcq",
-   "level": 3,
+   "level": 2,
    "stem": "The bar graph shows the percentage of water by body weight in two organisms.\n\nWhich of the following statements about the graph and water in organisms is/are correct?\n\n(1) The jellyfish has a higher percentage of water than the human body in the graph.\n(2) Water is a reactant in some chemical reactions in organisms.\n(3) The human body has a higher percentage of water than the jellyfish.",
    "options": [
     "(2) and (3) only",
@@ -1303,7 +1303,7 @@
   },
   {
    "type": "mcq",
-   "level": 4,
+   "level": 3,
    "stem": "A seal living in icy sea water has a thick layer of fat under its skin. A zebra living in a hot savanna has only a thin layer of fat under its skin.\n\nA student concludes that the seal's fat is stored mainly as an energy reserve and not for insulation.\n\nWhich statement best evaluates the student's conclusion?",
    "options": [
     "A thicker fat layer always stores more energy, so the conclusion is correct.",
@@ -1385,7 +1385,7 @@
   },
   {
    "type": "structured",
-   "level": 3,
+   "level": 2,
    "stem": "A cucumber plant grows in a greenhouse. Its roots take in water and inorganic ions from the soil. On a hot day, water evaporates from its leaves.",
    "explanation": "(a) Inorganic ions dissolve in water, and water carries them from the roots to other parts, so water acts as a medium of transport. (b) Water removes heat when it evaporates, so the plant is cooled; water acts as a cooling agent. (c) Water is a reactant in photosynthesis: it reacts with carbon dioxide to form food and oxygen. Wrong ideas to avoid: saying water only keeps cells moist, or that water is used only in respiration.",
    "source_quote": "inorganic ions dissolve in water and are carried from the roots to other parts",
@@ -1447,7 +1447,7 @@
   },
   {
    "type": "mcq",
-   "level": 3,
+   "level": 2,
    "stem": "Which combination of the following statements about prokaryotic and eukaryotic cells is correct?\n\n(1) Both prokaryotic and eukaryotic cells are bounded by a cell membrane.\n(2) A bacterial cell has its DNA lying free in the cytoplasm.\n(3) The cell wall of a bacterial cell is made of cellulose, as a plant cell wall is.",
    "options": [
     "(1) and (2) only",
@@ -1534,7 +1534,7 @@
   },
   {
    "type": "mcq",
-   "level": 3,
+   "level": 1,
    "stem": "Which of the following statements about a compound light microscope are correct?\n\n(1) The diaphragm controls the amount of light shone onto the specimen.\n(2) The nosepiece is rotated to choose the objective required.\n(3) The coarse adjustment knob gives a sharper focus than the fine adjustment knob.",
    "options": [
     "(1) and (2) only",
@@ -1578,7 +1578,7 @@
   },
   {
    "type": "structured",
-   "level": 3,
+   "level": 2,
    "stem": "Ribosomes are small granules in the cytoplasm. They are about a hundred times smaller than mitochondria.\n\nThe table shows two microscopes.\n\n| Microscope | Maximum magnification | Appearance of the image |\n|---|---|---|\n| Light microscope | 1600 times | Coloured image |\n| Transmission electron microscope | 1 500 000 times | Black and white two-dimensional image |",
    "explanation": "(a) The light microscope's maximum magnification of 1600 times is too low, and its resolution is too low, so a ribosome, which is much smaller than a mitochondrion, appears as an unclear blur. (b) The electron microscope has higher resolution, so small structures such as ribosomes are shown as separate, clear details. A student who picks the light microscope because it shows colour has used the wrong feature; colour does not give finer detail.",
    "source_quote": "small granules about hundred times smaller than mitochondria",
@@ -1611,7 +1611,7 @@
   },
   {
    "type": "mcq",
-   "level": 3,
+   "level": 2,
    "stem": "Which of the following statements about microscopes is/are correct?\n(1) Higher resolution means the image shows clearer details.\n(2) A light microscope can show individual molecules in cells.\n(3) Super-resolution microscopes allow observation of individual molecules in cells.",
    "options": [
     "(1) and (2) only",
@@ -1634,7 +1634,7 @@
   },
   {
    "type": "structured",
-   "level": 3,
+   "level": 2,
    "stem": "A student observes a prepared slide of onion epidermal cells under a light microscope. He first uses a low-power objective and brings the specimen into sharp focus.\n\nHe then rotates the nosepiece to a high-power objective to see more detail.",
    "parts": [
     {
@@ -1775,7 +1775,7 @@
   },
   {
    "type": "short",
-   "level": 3,
+   "level": 2,
    "stem": "The diagram shows a light microscope. A student is viewing a specimen at high power, and the image looks too dim.",
    "diagram": {
     "kind": "svg",
@@ -1874,7 +1874,7 @@
   },
   {
    "type": "mcq",
-   "level": 3,
+   "level": 2,
    "stem": "The wall of the stomach contains smooth muscle tissue and epithelial tissue. Which of the following correctly classifies the stomach?",
    "options": [
     "A tissue, because it is made of only one type of cell",
@@ -1982,7 +1982,7 @@
   },
   {
    "type": "mcq",
-   "level": 2,
+   "level": 1,
    "stem": "A student examines a plant tissue. She finds a carbohydrate that forms part of the cell walls and is not used as an energy reserve. Which carbohydrate is it?",
    "options": [
     "Starch",
@@ -2048,7 +2048,7 @@
   },
   {
    "type": "mcq",
-   "level": 3,
+   "level": 2,
    "stem": "Which of the following statements about the light microscope and the electron microscope are correct?\n\n(1) A light microscope can be used to observe living specimens.\n(2) A light microscope produces a black and white image.\n(3) An electron microscope has a higher maximum magnification than a light microscope.",
    "options": [
     "(1) and (2) only",
@@ -2070,7 +2070,7 @@
   },
   {
    "type": "mcq",
-   "level": 3,
+   "level": 1,
    "stem": "The bar graph shows the maximum magnification of three microscopes, P, Q and R. A scientist needs a microscope that can magnify a specimen at least 1 000 000 times. Which microscope should she use?",
    "diagram": {
     "kind": "bar",
@@ -2148,7 +2148,7 @@
   },
   {
    "type": "mcq",
-   "level": 3,
+   "level": 2,
    "stem": "Which of the following statements about prokaryotic and eukaryotic cells is/are correct?\n(1) Amoeba is a prokaryote, because it is unicellular.\n(2) Bacteria are examples of prokaryotes, and all prokaryotes are unicellular.\n(3) Plant cells and animal cells are eukaryotic cells, and their DNA is enclosed within the nucleus.",
    "options": [
     "(1) and (2) only",
@@ -2233,7 +2233,7 @@
   },
   {
    "type": "mcq",
-   "level": 4,
+   "level": 3,
    "stem": "A student dries a fresh leaf in an oven until its mass stops falling. He claims that the dry mass left is the mass of all the organic constituents in the leaf. Which statement evaluates his claim?",
    "options": [
     "The claim is correct, because water is the only inorganic constituent of the leaf.",
@@ -2254,7 +2254,7 @@
   },
   {
    "type": "structured",
-   "level": 3,
+   "level": 2,
    "stem": "Organisms are grouped by the kind of cells they are made of. The name prokaryote comes from Greek: 'pro' means 'before' and 'kary' means 'nucleus'.",
    "explanation": "Prokaryotes are believed to be the earliest organisms on Earth. Most eukaryotes are multicellular, though some, such as Amoeba, are unicellular. The name prokaryote tells you that these cells have no true nucleus.",
    "source_quote": "Prokaryotes are believed to be the earliest types of organisms that appeared on Earth.",
@@ -2443,7 +2443,7 @@
   },
   {
    "type": "short",
-   "level": 4,
+   "level": 3,
    "stem": "The diagram shows a cell from an organism, with parts labelled P, Q and R. A student claims that this cell is a prokaryotic cell because it has a cell wall.",
    "diagram": {
     "kind": "cell",
