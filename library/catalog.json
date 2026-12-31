@@ -982,6 +982,9 @@
    }
   ],
   "rev": 65,
-  "families": true
+  "families": true,
+  "isbn": [
+   "BIOHEBE"
+  ]
  }
 ]
