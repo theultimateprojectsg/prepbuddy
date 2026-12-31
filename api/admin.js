@@ -1716,6 +1716,9 @@ async function autoStatus(body) {
     if (st.restyle && st.restyle.queue && st.restyle.queue.length && quiet(300e3)) { st.log.push('Woke up: carrying on with the rewriting'); await autoPut(st); await autoNext({ id: body.id, step: 'restyle' }).catch(() => {}); st = (await autoGet(body.id).catch(() => null)) || st; }
     else if (st.qualityRun && quiet(420e3)) { st.log.push('Woke up: checking again'); await autoPut(st); await autoKick(st, { step: 'quality' }).catch(() => {}); st = (await autoGet(body.id).catch(() => null)) || st; } }
   // a job cut off by the time limit only finishes (and moves the autopilot on) when someone asks for it
+  // 31 Dec 2026: a new fill-up aim (TOP_V) restarts a finished fill-up from here too, so it doesn't depend on the page's own script being up to date
+  if (st.stage === 'done' && st.topup && st.topup.done && st.topAim !== TOP_V && !st.paused) { const bk = (await ghJson(CATALOG, [])).find((x) => x.id === body.id);
+    if (bk && Object.keys(await autoShort(bk, TOPUP_PER)).length) { st.rearmAt = Date.now(); st.topup = null; await autoTopStep(bk, st).catch((e) => console.error('rearm', e)); st = (await autoGet(body.id).catch(() => null)) || st; } }
   const topOn = st.stage === 'done' && st.topup && !st.topup.done;
   if (topOn) { for (const j of st.jobs || []) { const m = (await pilot.readFile(jobPath(j, 'job')).catch(() => ({}))).data; if (m && !m.merged) await jobStatus(j).catch(() => {}); }
     st = (await autoGet(body.id).catch(() => null)) || st;
