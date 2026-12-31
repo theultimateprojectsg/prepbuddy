@@ -1443,7 +1443,7 @@ async function autoStart(body) {
 }
 // 29 Dec 2026 (Philip: yes to 6 per key idea): once the book is set up, Buddy keeps writing in the background until each key
 // idea has 6 approved questions (3 are enough to open it). Rounds go on while they help, up to 4.
-const TOPUP_PER = 12, CH_AIM = 170, TOP_V = '170c'; // 31 Dec 2026 (Philip: "why did it stop at 90"): the aim was 12 per key idea, so a chapter with 6 key ideas stopped near 90; now each chapter aims for ~170 however many key ideas it has
+const TOPUP_PER = 12, CH_AIM = 170, TOP_V = '170d'; // 31 Dec 2026 (Philip: "why did it stop at 90"): the aim was 12 per key idea, so a chapter with 6 key ideas stopped near 90; now each chapter aims for ~170 however many key ideas it has
  // 31 Dec 2026: ~170 a chapter (45 easy, 55 medium, 70 exam-style) so even a struggling child doesn't meet repeats; // 30 Dec 2026 (Philip): ~150 questions a chapter, enough for practice, 3 chapter tests and 2 mocks without repeats
 async function autoTopStep(book, st) {
   const t = st.topup || (st.topup = { round: 0, t0: Date.now() }); if (t.done) return;
