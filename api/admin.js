@@ -1178,7 +1178,7 @@ function skillWeights(ks, L, refs) {
   t = Object.values(w).reduce((a, b) => a + b, 0); for (const k of ks) w[k.id] /= t; return w;
 }
 // a key idea Buddy said it had no new questions for while it had under 3 (bank._full)
-function thinSkills(ks, bank, uid) { const F = ((bank && bank._full) || {})[uid] || {}; return (ks || []).map((k) => (F[k.id] != null && F[k.id] < 3 ? { ...k, thin: true } : k)).map((k, i, a) => (k.w ? { ...k, aim: Math.max(3, Math.round(TOPUP_PER * a.length * k.w)) } : k)); }
+function thinSkills(ks, bank, uid) { const F = ((bank && bank._full) || {})[uid] || {}; return (ks || []).map((k) => (F[k.id] != null && F[k.id] < 3 ? { ...k, thin: true } : k)).map((k, i, a) => (k.w ? { ...k, aim: Math.max(3, Math.round(Math.max(TOPUP_PER * a.length, CH_AIM) * k.w)) } : k)); }
 // 30 Dec 2026 (Philip: "I thought we fixed this"): a key idea is never 'full' before it has its share of the book's questions
 function trimFull(full, ks, list) { if (!full) return full; const c = (id) => (list || []).filter((q) => !q.pending && String(q.skill) === String(id)).length;
   for (const k of ks || []) if (k.aim && full.has(String(k.id)) && c(k.id) < k.aim) full.delete(String(k.id)); return full; }
@@ -1256,7 +1256,7 @@ async function autoShort(book, per = 3) {
     const qs = (bank[u.id] || []).filter((q) => !q.pending || (!q.rc && !q.byAdmin)), ks = (sk[u.id] || {}).skills || [], L = sf[u.id] && Array.isArray(sf[u.id].list) ? sf[u.id].list : [];
     if (qs.length >= 180) continue;
     // 30 Dec 2026: above 3, each key idea's aim follows its share of the book (per x key ideas in all)
-    const W = per > 3 ? skillWeights(ks, L, RF.filter((r) => r.u === u.id)) : null, aim = (k) => (W ? Math.max(3, Math.round(per * ks.length * W[k.id])) : per);
+    const W = per > 3 ? skillWeights(ks, L, RF.filter((r) => r.u === u.id)) : null, aim = (k) => (W ? Math.max(3, Math.round(Math.max(per * ks.length, CH_AIM) * W[k.id])) : per);
     let miss = ks.reduce((a, k) => a + Math.max(0, aim(k) - qs.filter((q) => String(q.skill) === String(k.id)).length), 0);
     if (L.length) { const T = S.norm(await ghFile(`library/${book.id}/${u.id}.txt`).catch(() => '')); if (T) { const c = L.map(() => 0);
       for (const q of qs) { const p = S.locate(T, q.source_quote || q.source); if (p < 0) continue; const i = L.findIndex((x) => p >= x.s && p < x.e); if (i >= 0) c[i]++; }
@@ -1433,12 +1433,13 @@ async function autoStart(body) {
 }
 // 29 Dec 2026 (Philip: yes to 6 per key idea): once the book is set up, Buddy keeps writing in the background until each key
 // idea has 6 approved questions (3 are enough to open it). Rounds go on while they help, up to 4.
-const TOPUP_PER = 12; // 31 Dec 2026: ~170 a chapter (45 easy, 55 medium, 70 exam-style) so even a struggling child doesn't meet repeats; // 30 Dec 2026 (Philip): ~150 questions a chapter, enough for practice, 3 chapter tests and 2 mocks without repeats
+const TOPUP_PER = 12, CH_AIM = 170; // 31 Dec 2026 (Philip: "why did it stop at 90"): the aim was 12 per key idea, so a chapter with 6 key ideas stopped near 90; now each chapter aims for ~170 however many key ideas it has
+ // 31 Dec 2026: ~170 a chapter (45 easy, 55 medium, 70 exam-style) so even a struggling child doesn't meet repeats; // 30 Dec 2026 (Philip): ~150 questions a chapter, enough for practice, 3 chapter tests and 2 mocks without repeats
 async function autoTopStep(book, st) {
   const t = st.topup || (st.topup = { round: 0, t0: Date.now() }); if (t.done) return;
   // 30 Dec 2026 (Philip: "I don't want it to keep on looping"): writing more for short key ideas is tried at most twice per
   // book (counted again only when its chapters change); after that Buddy stops, whatever is still short
-  const nU = (book.units || []).length; if (st.topUnits !== nU) { st.topUnits = nU; st.topTries = 0; }
+  const nU = (book.units || []).length; if (st.topUnits !== nU || st.topAim !== CH_AIM) { st.topUnits = nU; st.topAim = CH_AIM; st.topTries = 0; } // a new aim gets its own 2 tries
   if (!t.counted) { if ((st.topTries || 0) >= 2) { t.done = Date.now(); t.left = 0; st.log.push('More practice: tried twice already, so Buddy stops here'); await autoPut(st); return; }
     st.topTries = (st.topTries || 0) + 1; t.counted = 1; }
   if ((await autoBusy(st)).length || (t.round && t.evalRound === t.round)) { await autoPut(st); return; }
