@@ -522,7 +522,7 @@ function atomSVG(d) {
 //   particles; each letter is one atom (A open, B filled, C grey, D striped), joined letters are atoms bonded together.
 function particlesSVG(d) {
   const BOX = 104, GAP = 14, n = d.boxes.length, W = n * BOX + (n - 1) * GAP, hasLab = d.boxes.some((b) => b.label), key = (d.key || []).filter((k) => k && /^[A-D]$/.test(k.letter) && k.name).slice(0, 4);
-  const H = BOX + (hasLab ? 22 : 4) + (key.length ? 24 * Math.ceil(key.length / 2) : 0), out = [`<defs><pattern id="pbst" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="4" height="4" fill="#fff"/><path d="M0 0v4" stroke="${INK}" stroke-width="1.6"/></pattern></defs>`];
+  const KC = W >= 200 ? 2 : 1; /* 31 Dec 2026: one key item per row in a single box, so the names don't overlap */ const H = BOX + (hasLab ? 22 : 4) + (key.length ? 24 * Math.ceil(key.length / KC) : 0), out = [`<defs><pattern id="pbst" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="4" height="4" fill="#fff"/><path d="M0 0v4" stroke="${INK}" stroke-width="1.6"/></pattern></defs>`];
   const fill = { A: '#fff', B: '#26357A', C: '#A9B2CC', D: 'url(#pbst)' }, R = 7.5;
   const atom = (x, y, L) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${R}" fill="${fill[L]}" stroke="${INK}" stroke-width="1.3"/>`;
   // fixed, evenly spread spots (3 per row) with a small fixed offset so it doesn't look like a grid
@@ -539,7 +539,7 @@ function particlesSVG(d) {
     });
     if (b.label) out.push(`<text x="${x0 + BOX / 2}" y="${BOX + 17}" text-anchor="middle" font-size="13" font-weight="600" fill="${INK}">${esc(String(b.label).slice(0, 14))}</text>`);
   });
-  key.forEach((k, i) => { const x = (i % 2) * (W / 2) + 10, y = BOX + (hasLab ? 22 : 4) + 14 + Math.floor(i / 2) * 24;
+  key.forEach((k, i) => { const x = (i % KC) * (W / 2) + 10, y = BOX + (hasLab ? 22 : 4) + 14 + Math.floor(i / KC) * 24;
     out.push(atom(x, y, k.letter), `<text x="${x + 14}" y="${y + 4.5}" font-size="12.5" fill="${INK}">${esc(String(k.name).slice(0, 22))}</text>`); });
   return `<svg class="qdiag" viewBox="-2 -2 ${W + 4} ${H + 4}" width="100%" style="max-width:${Math.round(W * 1.3)}px" role="img" aria-label="Particle diagram">${out.join('')}</svg>`;
 }
