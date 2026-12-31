@@ -509,7 +509,7 @@
    "type": "structured",
    "level": 2,
    "stem": "A student studies four organic substances found in organisms: starch, triglycerides, antibodies and DNA.",
-   "explanation": "(a) Triglycerides stored under the skin act as an insulator, reducing heat loss from the body. (b) Antibodies are proteins that help protect the body against pathogens. (c) DNA is the genetic material: it carries genetic information that controls the activities of cells. Wrong answers often give a function of a different constituent, such as naming energy reserve for proteins.",
+   "explanation": "(a) Triglycerides stored under the skin act as an insulator, reducing heat loss from the body. (b) Antibodies protect the body against pathogens. (c) DNA is the genetic material: it carries genetic information that controls the activities of cells. Wrong answers often give a function of a different constituent, such as naming energy reserve for proteins.",
    "source_quote": "Fats stored in adipose tissues under skin act as insulator to reduce heat loss from the body.",
    "source_passage": "Triglycerides (fats and oil) act as an energy reserve in organisms. They also have the following functions in animals: fats stored in adipose tissues under skin act as insulator to reduce heat loss from the body. Some proteins act as antibodies. They help protect the body against pathogens. DNA is the genetic material of organisms. DNA carries genetic information which controls activities of cells and determines features of organisms.",
    "parts": [
@@ -524,11 +524,10 @@
     },
     {
      "label": "(b)",
-     "prompt": "State the function of antibodies, which are proteins, and explain how they help the body.",
-     "marks": 2,
+     "prompt": "State the function of antibodies.",
+     "marks": 1,
      "mark_scheme": [
-      "Antibodies are proteins that protect the body.",
-      "They help protect the body against pathogens."
+      "They protect the body against pathogens (disease-causing organisms)."
      ]
     },
     {
@@ -688,8 +687,8 @@
   {
    "type": "structured",
    "level": 3,
-   "stem": "A school lab takes three photographs of the same type of cell, all at the same magnification of ×1000. One image is made by a light microscope, one by an electron microscope and one by a super-resolution microscope.\n\n- The light microscope image looks blurred, and the fine structures cannot be told apart.\n- The electron microscope image shows clearer details than the light microscope image.\n- A group member says: \"Magnification alone decides how clear an image is, so enlarging the light microscope photograph would show the same details.\"",
-   "explanation": "Magnification makes the image bigger, but resolution decides whether fine details can be seen separately. Enlarging a blurred image only makes the blur bigger, so the claim is wrong. The electron microscope has higher resolution, so it shows clearer details at the same magnification. The super-resolution microscope can show individual molecules, which is a finer level of detail still.",
+   "stem": "A school lab takes two photographs of the same type of cell, both at the same magnification of ×1000. One image is made by a light microscope and one by an electron microscope.\n\n- The light microscope image looks blurred, and the fine structures cannot be told apart.\n- The electron microscope image shows clearer details than the light microscope image.\n- A group member says: \"Magnification alone decides how clear an image is, so enlarging the light microscope photograph would show the same details.\"",
+   "explanation": "Magnification makes the image bigger, but resolution decides whether fine details can be seen separately. Enlarging a blurred image only makes the blur bigger, so the claim is wrong. The electron microscope has higher resolution, so it shows clearer details at the same magnification.",
    "source_quote": "which has higher resolution, clearer details",
    "source_passage": "One advantage of electron microscopes over light microscopes is that they can produce images with higher resolution. We see the image produced using an electron microscope, which has higher resolution, clearer details. Nowadays, some microscopes have such high resolution that they allow observation of individual molecules in cells.",
    "parts": [
@@ -701,15 +700,6 @@
       "States that the claim is incorrect",
       "Explains that enlarging a blurred image does not add detail, so the blur is simply enlarged (magnification is not the same as resolution)",
       "Explains that resolution is the ability to show fine details clearly, and the electron microscope has higher resolution, so it gives clearer details at the same magnification"
-     ]
-    },
-    {
-     "label": "(b)",
-     "prompt": "Predict what a super-resolution microscope image of the cell would show that the electron microscope image cannot. Explain why.",
-     "marks": 2,
-     "mark_scheme": [
-      "States that individual molecules in cells, or structures at a molecular level, can be seen",
-      "Explains that super-resolution microscopes have such high resolution that they can show individual molecules"
      ]
     }
    ],
@@ -810,20 +800,19 @@
   },
   {
    "type": "short",
-   "level": 2,
-   "stem": "Amoeba is made up of one cell only.",
+   "level": 1,
+   "stem": "The Cell Theory has three statements.",
    "parts": [
     {
      "label": "",
-     "prompt": "State the first statement of the Cell Theory, and explain how Amoeba fits this statement.",
-     "marks": 2,
+     "prompt": "State the first statement of the Cell Theory.",
+     "marks": 1,
      "mark_scheme": [
-      "States that all organisms are made up of one or more cells",
-      "Explains that Amoeba is made of one cell, which is one of the 'one or more cells' allowed by the statement"
+      "All organisms are made up of one or more cells."
      ]
     }
    ],
-   "explanation": "The first statement of the Cell Theory is that all organisms are made up of one or more cells. Amoeba has only one cell, which is covered by 'one or more', so it agrees with the first statement.",
+   "explanation": "The first statement of the Cell Theory is that all organisms are made up of one or more cells. For example, Amoeba has one cell, and a human has many.",
    "source_quote": "all organisms are made up of one or more cells",
    "source_passage": "Some organisms (e.g. Amoeba) are made up of one cell only, while others (e.g. plants and animals) are made up of more than one cell. The Cell Theory (with subsequent modifications by other scientists) states that: all organisms are made up of one or more cells. the cell is the basic unit of life; it is the smallest unit that shows all the characteristics of life. all cells come from pre-existing cells.",
    "skill": "atzq4",
@@ -1013,7 +1002,7 @@
    "type": "structured",
    "level": 1,
    "stem": "The table shows some sub-cellular structures found in a leaf cell from a plant and a liver cell from an animal.\n\n| Structure | Leaf cell | Liver cell |\n|---|---|---|\n| Nucleus | ✓ | ✓ |\n| Cytoplasm | ✓ | ✓ |\n| Ribosome | ✓ | ✓ |\n| Cell wall | ✓ | ✗ |",
-   "explanation": "(a) The nucleus contains DNA, which carries genetic information and controls the activities of the cell. (b) Ribosomes are small particles not surrounded by a membrane, and they are involved in the synthesis of proteins. (c) The cytoplasm holds many organelles, is the site for many chemical reactions, and allows the movement and transport of materials inside the cell. A student who names the cell wall or the mitochondrion has not used the structure that the question asks about: the cell wall is absent from the liver cell, and the question asks for structures present in the cell that carry out the functions named.",
+   "explanation": "(a) The nucleus contains DNA, which carries genetic information and controls the activities of the cell. (b) Ribosomes are involved in the synthesis of proteins. (c) The cytoplasm holds many organelles, is the site for many chemical reactions, and allows the movement and transport of materials inside the cell. A student who names the cell wall or the mitochondrion has not used the structure that the question asks about: the cell wall is absent from the liver cell, and the question asks for structures present in the cell that carry out the functions named.",
    "source_quote": "It contains DNA, the genetic material of the cell. DNA carries genetic information, which controls the activities of the cell.",
    "source_passage": "1 Nucleus: It is a spherical structure bounded by a double membrane. It contains DNA, the genetic material of the cell. DNA carries genetic information, which controls the activities of the cell. 2 Cytoplasm: It is a jelly-like fluid consisting of mainly water and proteins. It holds many organelles. It is the site for many chemical reactions. It allows the movement and transport of materials inside the cell. Ribosome: It is involved in the synthesis of proteins.",
    "parts": [
@@ -1027,11 +1016,10 @@
     },
     {
      "label": "(b)",
-     "prompt": "Describe the role of ribosomes in the liver cell.",
-     "marks": 2,
+     "prompt": "State the role of ribosomes in the liver cell.",
+     "marks": 1,
      "mark_scheme": [
-      "Ribosomes are involved in the synthesis of proteins",
-      "Ribosomes are small particles that are not surrounded by a membrane"
+      "They are involved in the synthesis of proteins."
      ]
     },
     {
@@ -1232,7 +1220,7 @@
   {
    "type": "mcq",
    "level": 2,
-   "stem": "The bar graph shows the percentage of water by body weight in two organisms.\n\nWhich of the following statements about the graph and water in organisms is/are correct?\n\n(1) The jellyfish has a higher percentage of water than the human body in the graph.\n(2) Water is a reactant in some chemical reactions in organisms.\n(3) The human body has a higher percentage of water than the jellyfish.",
+   "stem": "The bar graph shows the percentage of water by body weight in two organisms.\n\nWhich of the following statements about the graph and water in organisms is/are correct?\n\n(1) The jellyfish has a higher percentage of water than the human body in the graph.\n(2) Water is a reactant in some chemical reactions in organisms.\n(3) Water makes up less than half of the human body weight.",
    "options": [
     "(2) and (3) only",
     "(1) and (2) only",
@@ -1255,7 +1243,7 @@
     ],
     "hidden": []
    },
-   "explanation": "Statement (1) is correct: the jellyfish bar (98%) is higher than the human bar (60%). Statement (2) is correct: the book says water is a reactant in some chemical reactions. Statement (3) is wrong: the jellyfish has the higher water content, not the human body. So only (1) and (2) are correct, which is option B. Option A misses statement (1). Option C wrongly accepts statement (3). Option D wrongly accepts statement (3).",
+   "explanation": "Statement (1) is correct: the jellyfish bar (98%) is higher than the human bar (60%). Statement (2) is correct: the book says water is a reactant in some chemical reactions. Statement (3) is wrong: the graph shows water is 60% of the human body weight, which is more than half. So only (1) and (2) are correct, which is option B. Option A misses statement (1). Option C wrongly accepts statement (3). Option D wrongly accepts statement (3).",
    "source_quote": "Water is a reactant in some chemical reactions.",
    "source_passage": "Inorganic chemical constituents of organisms: 1 Water. Organisms consist mostly water. It makes about 60% our body weight, even organisms like jellyfish (about 98%). Water is a reactant in some chemical reactions.",
    "format": "Three numbered statements (1), (2), (3) about the section; the four options are combinations such as \"(1) and (2) only\", \"(1) and (3) only\", \"(2) and (3) only\",",
@@ -1269,7 +1257,7 @@
   {
    "type": "structured",
    "level": 3,
-   "stem": "A root hair cell of a plant has a cell wall, a large central vacuole and many mitochondria. It has no chloroplasts.",
+   "stem": "A root hair cell of a plant has a cell wall, a large central vacuole and many mitochondria. It has no chloroplasts. It absorbs minerals from the soil.",
    "explanation": "(a) The vacuole contains cell sap, which is a liquid containing water. When the vacuole is full of water, the cell becomes turgid, and this gives support to the plant. (b) Mitochondria are the main site of respiration, and they convert chemical energy in food into energy the cell can use. The root hair cell absorbs minerals, which needs energy, so it has many mitochondria. The cell has no chloroplasts because root hair cells do not carry out photosynthesis (section fact: root hair cells do not have chloroplasts).",
    "source_quote": "It is the main site of respiration. It converts chemical energy in food into energy that the cell can use.",
    "source_passage": "Vacuole: It is a fluid-filled sac bounded by a membrane. It contains cell sap, which is a liquid containing water, dissolved substances such as glucose, pigments and waste. Plant cells often have a large central vacuole. When the large central vacuole is full of water, the cell becomes turgid. This provides support to the plant. Mitochondrion: It is the main site of respiration. It converts chemical energy in food into energy that the cell can use. The number of mitochondria is related to the energy requirement of the cell. Plant cells such as the epidermal cells of onion and root hair cells do not have chloroplasts.",
@@ -1580,7 +1568,7 @@
    "type": "structured",
    "level": 2,
    "stem": "Ribosomes are small granules in the cytoplasm. They are about a hundred times smaller than mitochondria.\n\nThe table shows two microscopes.\n\n| Microscope | Maximum magnification | Appearance of the image |\n|---|---|---|\n| Light microscope | 1600 times | Coloured image |\n| Transmission electron microscope | 1 500 000 times | Black and white two-dimensional image |",
-   "explanation": "(a) The light microscope's maximum magnification of 1600 times is too low, and its resolution is too low, so a ribosome, which is much smaller than a mitochondrion, appears as an unclear blur. (b) The electron microscope has higher resolution, so small structures such as ribosomes are shown as separate, clear details. A student who picks the light microscope because it shows colour has used the wrong feature; colour does not give finer detail.",
+   "explanation": "(a) The light microscope's resolution is too low, so a ribosome, which is much smaller than a mitochondrion, appears as an unclear blur; magnifying more would only enlarge the blur. (b) The electron microscope has higher resolution, so small structures such as ribosomes are shown as separate, clear details. A student who picks the light microscope because it shows colour has used the wrong feature; colour does not give finer detail.",
    "source_quote": "small granules about hundred times smaller than mitochondria",
    "source_passage": "Using electron microscope, scientists discovered ribosomes in cells. Ribosomes small granules about hundred times smaller than mitochondria. One of the advantages of electron microscopes over light microscopes is that they can produce images with higher resolution, so details can be seen more clearly.",
    "parts": [
@@ -1589,8 +1577,8 @@
      "prompt": "Explain why a light microscope at its maximum magnification cannot show ribosomes clearly.",
      "marks": 2,
      "mark_scheme": [
-      "The magnification of 1600 times is too low to enlarge such small structures enough.",
-      "The light microscope has low resolution, so ribosomes appear as a blur and cannot be seen as separate granules."
+      "The resolution of a light microscope is too low for structures as small as ribosomes.",
+      "So ribosomes close together appear as a blur and cannot be seen as separate granules (enlarging the image more would only enlarge the blur)."
      ]
     },
     {
@@ -1830,15 +1818,15 @@
   {
    "type": "mcq",
    "level": 2,
-   "stem": "Two microscopes view the same specimen at the same magnification. The image from the microscope with higher resolution shows clearer details. Which statement explains why?",
+   "stem": "Microscope X has a higher resolution than microscope Y. Both view the same specimen at the same magnification. How will the image from X differ from the image from Y?",
    "options": [
-    "The image covers a larger area of the specimen, so more cells are visible.",
-    "The microscope can show finer details of the specimen, so they are not blurred together.",
-    "The image is black and white, so the edges of structures look sharper.",
-    "The image is magnified more times, so the structures appear larger."
+    "It covers a larger area of the specimen.",
+    "It shows finer details as separate parts, not blurred together.",
+    "It is black and white.",
+    "The structures appear larger."
    ],
    "correct_option": "B",
-   "explanation": "Both microscopes give the same magnification, so the size of the image is the same. The difference is resolution: the higher-resolution microscope can show finer details of the specimen as clearer parts. Option A describes the area seen, which depends on magnification, not resolution. Option C is about colour, not detail. Option D is wrong because the magnification is the same for both.",
+   "explanation": "Resolution is about detail: a higher-resolution microscope shows fine details as separate parts instead of a blur. The magnification is the same, so the structures are the same size (not D), and the area seen does not depend on resolution (not A). Colour has nothing to do with resolution (not C).",
    "source_quote": "electron microscope, which has higher resolution, clearer details",
    "source_passage": "Resolution of images. One of the advantages of electron microscopes over light microscopes is that they can produce images of higher resolution. Fig 2.12 shows images of the same type of cells produced using a light microscope and an electron microscope at the same magnification. We see the image produced using an electron microscope, which has higher resolution, clearer details.",
    "parts": [],
@@ -2070,8 +2058,8 @@
   },
   {
    "type": "mcq",
-   "level": 1,
-   "stem": "The bar graph shows the maximum magnification of three microscopes, P, Q and R. A scientist needs a microscope that can magnify a specimen at least 1 000 000 times. Which microscope should she use?",
+   "level": 2,
+   "stem": "The bar graph shows the maximum magnification of three microscopes, P, Q and R. One of them is a light microscope. Which one?",
    "diagram": {
     "kind": "bar",
     "title": "Maximum magnification of three microscopes",
@@ -2091,12 +2079,12 @@
    },
    "options": [
     "Microscope P",
-    "Microscope R",
     "Microscope Q",
-    "Microscope P and Microscope Q"
+    "Microscope R",
+    "It cannot be told from the graph"
    ],
    "correct_option": "C",
-   "explanation": "Read the bars: Microscope P magnifies 200 000 times, Microscope Q magnifies 1 500 000 times and Microscope R magnifies 1600 times. Only Microscope Q reaches at least 1 000 000 times. Microscope P is too low, even though it is an electron microscope. Option D includes Microscope P, which does not reach 1 000 000 times.",
+   "explanation": "A light microscope can magnify up to about 1600 times. Microscope R reaches 1600 times, so it is the light microscope. Microscopes P (200 000 times) and Q (1 500 000 times) magnify far more than a light microscope can, so they are electron microscopes. The graph does tell us, because the maximum magnification shows the type.",
    "source_quote": "Maximum magnification 1600 times 1500 000 times 200 000 times",
    "source_passage": "Types of microscopes. Maximum magnification: light microscope 1600 times; electron microscope 1500 000 times; electron microscope 200 000 times. Each electron microscope type forms its image with electron beams; the light microscope uses light.",
    "parts": [],
@@ -2128,7 +2116,7 @@
   {
    "type": "mcq",
    "level": 4,
-   "stem": "Resolution is the ability to distinguish two points that are close together as separate points.\n\nA student views a bacterium under a light microscope at a total magnification of 100X. The cell wall and membrane look like one blurred line. He then raises the total magnification to 1000X and claims that the cell wall and membrane will now show as two separate lines.\n\nWhich judgement about the student's claim is correct?",
+   "stem": "Resolution is the ability to distinguish two points that are close together as separate points.\n\nA student views a bacterium under a light microscope at a total magnification of 100X. The cell wall and membrane look like one blurred line. The cell wall and membrane are about 0.01 µm apart. A light microscope can only separate points that are at least about 0.2 µm apart.\n\nThe student raises the total magnification to 1000X and claims that the cell wall and membrane will now show as two separate lines.\n\nWhich judgement about the student's claim is correct?",
    "options": [
     "Correct, because a higher total magnification always shows more detail in the image.",
     "Correct, because the image is larger, so the two lines are easier to see apart.",
@@ -2136,7 +2124,7 @@
     "Incorrect, because a higher total magnification makes the image too dim to show any detail."
    ],
    "correct_option": "C",
-   "explanation": "Magnification only makes the image bigger; the detail seen depends on resolution. The light microscope has a limited resolution, so two points that look like one blur at 100X will still look like one at 2000X. Option A and B confuse magnification with resolution. Option D is partly true (brightness falls at high power), but dimness is not the reason the lines cannot be separated.",
+   "explanation": "Magnification only makes the image bigger; the detail seen depends on resolution. The wall and membrane are 0.01 µm apart, much closer than the 0.2 µm a light microscope can separate, so two points that look like one blur at 100X will still look like one at 1000X. Option A and B confuse magnification with resolution. Option D is partly true (brightness falls at high power), but dimness is not the reason the lines cannot be separated.",
    "explanation_short": "",
    "source_quote": "Brightness: image Brighter (low power), Dimmer (high power)",
    "source_passage": "Low-power and high-power magnifications compared: area of specimen observed (larger at low power, smaller at high power); details of specimen observed (less at low power, more at high power); brightness of image (brighter at low power, dimmer at high power). Electron microscopes give images with higher resolution than light microscopes.",
@@ -2256,7 +2244,7 @@
    "type": "structured",
    "level": 2,
    "stem": "Organisms are grouped by the kind of cells they are made of. The name prokaryote comes from Greek: 'pro' means 'before' and 'kary' means 'nucleus'.",
-   "explanation": "Prokaryotes are believed to be the earliest organisms on Earth. Most eukaryotes are multicellular, though some, such as Amoeba, are unicellular. The name prokaryote tells you that these cells have no true nucleus.",
+   "explanation": "Prokaryotes are believed to be the earliest organisms on Earth. Most eukaryotes are multicellular, though some, such as Amoeba, are unicellular. The name means \"before a nucleus\": prokaryotic cells have no true nucleus, and their DNA lies free in the cytoplasm.",
    "source_quote": "Prokaryotes are believed to be the earliest types of organisms that appeared on Earth.",
    "source_passage": "Organisms consisting of prokaryotic cells are known as prokaryotes. All prokaryotes are unicellular. Bacteria are examples of prokaryotes. Prokaryotes are believed to be the earliest types of organisms that appeared on Earth. Most eukaryotes are multicellular (e.g. animals and plants), but some are unicellular (e.g. Amoeba). 'pro' means 'before', 'kary' means 'nucleus'.",
    "parts": [
@@ -2288,11 +2276,11 @@
     },
     {
      "label": "(c)",
-     "prompt": "Explain what the name 'prokaryote' tells you about the nucleus of these cells.",
+     "prompt": "Using the meaning of the name, state one structure that prokaryotic cells do not have, and where their DNA is found instead.",
      "marks": 2,
      "mark_scheme": [
-      "Prokaryotic cells have no true nucleus (no nucleus surrounded by a nuclear membrane).",
-      "'pro' means before and 'kary' means nucleus, so the name means 'before a nucleus'."
+      "No true nucleus (no nuclear membrane).",
+      "The DNA lies free in the cytoplasm."
      ]
     }
    ],
