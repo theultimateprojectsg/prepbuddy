@@ -180,7 +180,7 @@ function planSkills(skills, have, n, mix, bookLevel) {
   return plan;
 }
 function pickSkillItems(book, unit, have, rounds, mix, skills) {
-  const size = roundSize(book, unit), r = Math.max(1, Math.min(9, rounds)); // 31 Dec 2026: 9 rounds (was 6): with 4 a round, a fill-up could only ever ask 24 of its 48
+  const size = roundSize(book, unit), r = Math.max(1, Math.min(12, rounds)); // 31 Dec 2026: 12 rounds (was 6; 16 requests at once now): with 4 a round, a fill-up could only ever ask 24 of its 48
   const ranked = pickItems(book, unit, have, 6, mix).flat(); // the usual type rotation (least-used formats first)
   const used = new Set(), plan = planSkills(skills, have, size * r, mix, book.level);
   const items = plan.map((p, k) => {
@@ -1091,7 +1091,7 @@ async function jobStart(body) {
   const scf = await ghJson(SEC_FILE(book.id), {}).catch(() => ({})); // 29 Dec 2026: the chapters' sections
   const rfs = ((await ghJson(REFS_FILE(book.id), {}).catch(() => ({}))).items || []); // 29 Dec 2026: the book's own questions
   const cnt = (u) => (body.counts && Number(body.counts[u.id]) > 0 ? Math.min(48, Math.round(Number(body.counts[u.id]))) : 0); // 28 Dec 2026: questions wanted for this chapter
-  const work = require('../lib/bookcost').none(() => Promise.all(units.map((u) => jobChapter(job, book, u, body.replace ? [] : (bank[u.id] || []), (cnt(u) ? Math.max(1, Math.min(9, Math.ceil(cnt(u) / roundSize(book, u)))) : Math.max(1, Math.min(4, Math.round((Number(body.per) || 0) / roundSize(book, u)) || 1))), mix, thinSkills(wSkills(approvedSkills(sk, u.id), scf[u.id], rfs.filter((r) => r.u === u.id)), bank, u.id), styleQ, layouts, body.replace ? null : trimFull(fullSet(bank, u.id), thinSkills(wSkills(approvedSkills(sk, u.id), scf[u.id], rfs.filter((r) => r.u === u.id)), bank, u.id), bank[u.id]), (dr && dr[u.id]) || null, cnt(u), (fg && fg[u.id]) || [], (scf && scf[u.id] && scf[u.id].list) || null, rfs.filter((r) => r.u === u.id)))))
+  const work = require('../lib/bookcost').none(() => Promise.all(units.map((u) => jobChapter(job, book, u, body.replace ? [] : (bank[u.id] || []), (cnt(u) ? Math.max(1, Math.min(12, Math.ceil(cnt(u) / roundSize(book, u)))) : Math.max(1, Math.min(4, Math.round((Number(body.per) || 0) / roundSize(book, u)) || 1))), mix, thinSkills(wSkills(approvedSkills(sk, u.id), scf[u.id], rfs.filter((r) => r.u === u.id)), bank, u.id), styleQ, layouts, body.replace ? null : trimFull(fullSet(bank, u.id), thinSkills(wSkills(approvedSkills(sk, u.id), scf[u.id], rfs.filter((r) => r.u === u.id)), bank, u.id), bank[u.id]), (dr && dr[u.id]) || null, cnt(u), (fg && fg[u.id]) || [], (scf && scf[u.id] && scf[u.id].list) || null, rfs.filter((r) => r.u === u.id)))))
     .then(() => jobStatus(job)).catch(() => {}); // merge as soon as everything is done
   if (!later(work, () => jobStatus(job, true))) await work; // without waitUntil (local), finish before replying
   return { job };
@@ -1693,7 +1693,8 @@ async function autoNext(body) {
       if (st.trial.checking || st.paused) { await autoPut(st); return { ok: true, waiting: true }; }
       const sh = await autoShort(book), need = sh[st.trial.u];
       const helps = !st.round || st.lastMiss == null || (need || 0) < st.lastMiss; st.lastMiss = need || 0;
-      if (need && st.round < 3 && helps) { st.round++; st.log.push(`Trial chapter, round ${st.round}`); await autoPut(st); await autoQuestions(book, [st.trial.u], { [st.trial.u]: need }, st); await autoPut(st); return { ok: true }; }
+      const tq = need ? ((await ghJson(`library/${book.id}/questions.json`, {}))[st.trial.u] || []).filter((q) => q && !q.pending).length : 0;
+      if (need && st.round < 1 && helps && tq < 25) { /* 31 Dec 2026 (Philip: "make it faster"): the trial is judged on its first batch (about 35 questions); the fill-up later tops every chapter up together */ st.round++; st.log.push(`Trial chapter, round ${st.round}`); await autoPut(st); await autoQuestions(book, [st.trial.u], { [st.trial.u]: need }, st); await autoPut(st); return { ok: true }; }
       st.trial.checking = Date.now(); st.log.push('Trial chapter written: checking it'); await autoPut(st);
       await autoQuality(book, st).catch(() => {});
       if (st.restyle && st.restyle.queue && st.restyle.queue.length) { await autoPut(st); return { ok: true }; } // the restyle pass calls the decision when it ends
