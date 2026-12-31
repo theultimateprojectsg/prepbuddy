@@ -2325,7 +2325,7 @@ async function renderReview(book, o = {}) { // o.one {u, id}: just that question
     w.innerHTML = `<div class="adm-dim"></div><div class="adm-sheet rv-sheet" role="dialog" aria-label="Fix it"><div class="adm-grab"></div>
       <h2 style="margin:0 4px 4px">What’s wrong with it?</h2><p class="hint" style="margin:0 4px 10px">Tap any that fit. Buddy writes a new version for the same skill, checks it, and shows it here.</p>
       <div class="rv-chips">${REASONS.map((r) => `<button data-r="${esc(r)}">${esc(r)}</button>`).join('')}</div>
-      <textarea id="fxnote" rows="2" placeholder="Anything else? e.g. use a basket of 3 stocks" style="width:100%;margin:10px 0 0"></textarea>
+      <textarea id="fxnote" rows="2" placeholder="Anything else? e.g. ${esc(((k) => (k === 'finance' ? 'use a basket of 3 stocks' : k === 'maths' ? 'use a word problem about shopping' : k === 'language' ? 'use a more everyday sentence' : 'ask about a different example'))(book.kind))}" style="width:100%;margin:10px 0 0"></textarea>
       <div class="rv-row" style="margin-top:10px"><button class="rv-bt" id="fxedit" style="background:#EEF1F6;color:#26337A">✏️ Edit it myself</button><button class="rv-bt rv-ok" id="fxgo" style="background:#6B3FB0">✨ Rewrite</button></div></div>`;
     document.body.appendChild(w);
     w.querySelector('.adm-dim').onclick = closeSheet;
