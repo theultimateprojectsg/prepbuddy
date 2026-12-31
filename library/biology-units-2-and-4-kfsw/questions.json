@@ -136,7 +136,7 @@
    "source_passage": "Structure of a prokaryotic cell: Cell wall: present in most prokaryotic cells. Does not contain cellulose as a plant cell wall does. Cell membrane: present in all prokaryotic cells. Plant cells have a similar basic structure to animal cells, with a true nucleus and membrane-bound organelles.",
    "parts": [
     {
-     "label": "(ii)",
+     "label": "",
      "prompt": "Suggest how the presence of a cell wall in Hydrilla cells enables Hydrilla to survive in ponds.",
      "marks": 2,
      "mark_scheme": [
@@ -1232,7 +1232,7 @@
   {
    "type": "mcq",
    "level": 3,
-   "stem": "The bar graph shows the percentage of water by body weight in two organisms.\n\nWhich of the following statements about the graph and water in organisms is/are correct?\n\n(1) The jellyfish has a higher percentage of water than the human body in the graph.\n(2) Water is a reactant in some chemical reactions in organisms.\n(3) The human body contains more water than the jellyfish.",
+   "stem": "The bar graph shows the percentage of water by body weight in two organisms.\n\nWhich of the following statements about the graph and water in organisms is/are correct?\n\n(1) The jellyfish has a higher percentage of water than the human body in the graph.\n(2) Water is a reactant in some chemical reactions in organisms.\n(3) The human body has a higher percentage of water than the jellyfish.",
    "options": [
     "(2) and (3) only",
     "(1) and (2) only",
@@ -1558,52 +1558,7 @@
   {
    "type": "mcq",
    "level": 1,
-   "stem": "The flow chart shows photosynthesis in a plant. The arrows show the direction in which each substance moves.",
-   "diagram": {
-    "kind": "flow",
-    "layout": "web",
-    "nodes": [
-     {
-      "id": "co2",
-      "label": "Carbon dioxide"
-     },
-     {
-      "id": "water",
-      "label": "Water"
-     },
-     {
-      "id": "photo",
-      "label": "Photosynthesis"
-     },
-     {
-      "id": "food",
-      "label": "Food"
-     },
-     {
-      "id": "oxygen",
-      "label": "Oxygen"
-     }
-    ],
-    "arrows": [
-     [
-      "co2",
-      "photo"
-     ],
-     [
-      "water",
-      "photo"
-     ],
-     [
-      "photo",
-      "food"
-     ],
-     [
-      "photo",
-      "oxygen"
-     ]
-    ],
-    "alt": "Flow chart of photosynthesis: arrows from Carbon dioxide and"
-   },
+   "stem": "Which substances does a plant take in to carry out photosynthesis?",
    "options": [
     "Oxygen and food only",
     "Water and carbon dioxide only",
@@ -2173,7 +2128,7 @@
   {
    "type": "mcq",
    "level": 4,
-   "stem": "Resolution is the ability to distinguish two points that are close together as separate points.\n\nA student views a bacterium under a light microscope at a total magnification of 100X. The cell wall and membrane look like one blurred line. He then raises the total magnification to 2000X and claims that the cell wall and membrane will now show as two separate lines.\n\nWhich judgement about the student's claim is correct?",
+   "stem": "Resolution is the ability to distinguish two points that are close together as separate points.\n\nA student views a bacterium under a light microscope at a total magnification of 100X. The cell wall and membrane look like one blurred line. He then raises the total magnification to 1000X and claims that the cell wall and membrane will now show as two separate lines.\n\nWhich judgement about the student's claim is correct?",
    "options": [
     "Correct, because a higher total magnification always shows more detail in the image.",
     "Correct, because the image is larger, so the two lines are easier to see apart.",
@@ -2971,7 +2926,7 @@
   {
    "type": "short",
    "level": 4,
-   "stem": "The bar model below compares the water content of two organisms. Each bar stands for 100% of the body weight of one organism, and the shaded part is water.\n\n[Diagram: bars for Jellyfish (98% shaded, 2% unshaded) and Human body (60% shaded, 40% unshaded)]\n\nA student claims: \"The jellyfish has more water in its body than the human, because its shaded part is longer.\"",
+   "stem": "The bar model below compares the water content of two organisms. Each bar stands for 100% of the body weight of one organism, and the shaded part is water.\n\nA student claims: \"The jellyfish has more water in its body than the human, because its shaded part is longer.\"",
    "diagram": {
     "kind": "model",
     "bars": [
@@ -4050,7 +4005,7 @@
    "level": 1,
    "stem": "Which of the following describes the role of water in chemical reactions in cells?",
    "options": [
-    "It is broken down to release oxygen during photosynthesis",
+    "It stores energy for the chemical reactions in the cell",
     "It dissolves substances so that they can react with each other",
     "It presses against the cell wall to support the cell",
     "It evaporates from the skin to remove heat"
@@ -4463,7 +4418,7 @@
   {
    "type": "mcq",
    "level": 1,
-   "stem": "The diagram shows a light microscope. Which lettered part does she rotate to change from low power to high power?",
+   "stem": "The diagram shows a light microscope. Which lettered part does the student rotate to change from low power to high power?",
    "options": [
     "Q",
     "P",
@@ -5280,7 +5235,7 @@
   {
    "type": "structured",
    "level": 2,
-   "stem": "A student drafts a procedure to investigate the effect of temperature on the activity of catalase, an enzyme that breaks down hydrogen peroxide.\n\n| Term | Meaning |\n|---|---|\n| Step 1 | Put the catalase solution in a water bath at a chosen temperature for 10 minutes. |\n| Step 2 | Add hydrogen peroxide to the catalase in a conical flask and start timing. |\n| Step 3 | Collect the oxygen produced and record its volume. |\n\nThe catalase is taken from an animal organ.",
+   "stem": "A student drafts a procedure to investigate the effect of temperature on the activity of catalase, an enzyme that breaks down hydrogen peroxide.\n\n| Step | What the student does |\n|---|---|\n| Step 1 | Put the catalase solution in a water bath at a chosen temperature for 10 minutes. |\n| Step 2 | Add hydrogen peroxide to the catalase in a conical flask and start timing. |\n| Step 3 | Collect the oxygen produced and record its volume. |\n\nThe catalase is taken from an animal organ.",
    "explanation": "Catalase is most abundant in an organ with high metabolic activity, such as the liver. The important missing step is to incubate the hydrogen peroxide at the same temperature before mixing, so both solutions are at the test temperature when they meet. A gas syringe collects the oxygen, and the volume per unit time shows the rate.",
    "source_quote": "Put the test tubes into beakers of water at different temperatures for 10 minutes",
    "source_passage": "Put the test tubes into beakers of water at different temperatures for 10 minutes, as shown below. For each beaker, start the reaction by pouring the starch solution into the amylase solution. Why is it important to incubate the two solutions before mixing them together?",
@@ -5541,12 +5496,14 @@
    "auto": "myb7j221rgq",
    "id": "j21rgq011",
    "spot": 1,
-   "qc": 1
+   "qc": 1,
+   "pending": true,
+   "qnote": "Held back by Claude in a read-through: it is not clear which control the book means (water + fresh tissue, or hydrogen peroxide only, could both be argued). Please check the book’s answer before approving, or delete it."
   },
   {
    "type": "short",
    "level": 2,
-   "stem": "A student investigated enzyme action using a milk agar plate. Milk agar contains protein and is white. If the protein is broken down, the agar becomes clear.\n\nThree wells of the same size were made and filled as follows:\n\n| Term | Meaning |\n|---|---|\n| well 1 | 5 cm3 distilled water |\n| well 2 | 5 cm3 solution X |\n| well 3 | 5 cm3 boiled solution X |\n\nAfter incubation at 30 °C for 1 hour, a clear zone was seen around well 2 but not around well 3.\n\nSuggest how the student's set-up is used to check that the clear zone is caused by an enzyme.",
+   "stem": "A student investigated enzyme action using a milk agar plate. Milk agar contains protein and is white. If the protein is broken down, the agar becomes clear.\n\nThree wells of the same size were made and filled as follows:\n\n| Well | Contents |\n|---|---|\n| well 1 | 5 cm3 distilled water |\n| well 2 | 5 cm3 solution X |\n| well 3 | 5 cm3 boiled solution X |\n\nAfter incubation at 30 °C for 1 hour, a clear zone was seen around well 2 but not around well 3.\n\nSuggest how the student's set-up is used to check that the clear zone is caused by an enzyme.",
    "parts": [
     {
      "label": "",
@@ -6416,7 +6373,7 @@
   {
    "type": "mcq",
    "level": 1,
-   "stem": "In Practical 4.4, tube A contained mercuric chloride solution with urease and urea. The indicator stayed yellow in tube A. What does the mercuric chloride solution do to urease?",
+   "stem": "Tube A contained mercuric chloride solution with urease and urea. The indicator stayed yellow in tube A. What does the mercuric chloride solution do to urease?",
    "options": [
     "It speeds up the breakdown of urea into ammonia.",
     "It is broken down into ammonia and carbon dioxide.",
@@ -6631,7 +6588,7 @@
   {
    "type": "structured",
    "level": 2,
-   "stem": "The following reactions take place in a plant cell.\n\n| Term | Meaning |\n|---|---|\n| Reaction 1 | Glucose molecules are broken down into carbon dioxide and water, releasing energy. |\n| Reaction 2 | Amino acids are joined together to form protein molecules, using energy. |\n| Reaction 3 | Starch is broken down into glucose molecules. |",
+   "stem": "The following reactions take place in a plant cell.\n\n| Reaction | What happens |\n|---|---|\n| Reaction 1 | Glucose molecules are broken down into carbon dioxide and water, releasing energy. |\n| Reaction 2 | Amino acids are joined together to form protein molecules, using energy. |\n| Reaction 3 | Starch is broken down into glucose molecules. |",
    "explanation": "Metabolism is the sum of all chemical reactions in an organism. Reaction 2 builds a complex molecule (protein) from simpler molecules (amino acids) and needs energy, so it is anabolic. Reaction 1 breaks down glucose and releases energy, so it is catabolic.",
    "source_quote": "Energy released during reaction. Energy required drive reaction.",
    "source_passage": "Many chemical reactions take place in an organism at any given moment in order to keep the organism alive. The sum of all chemical reactions that take place in an organism is called metabolism. Metabolism is divided into catabolism and anabolism. Catabolic reactions refer to breaking-down reactions: complex molecules are broken down into simpler molecules, and energy is released during the reaction. Anabolic reactions refer to building-up reactions: complex molecules are synthesized from simpler molecules, and energy is required to drive the reaction.",
@@ -7306,7 +7263,7 @@
   {
    "type": "mcq",
    "level": 3,
-   "stem": "The bar graph shows the amount of product formed in 10 minutes in four test tubes. Each tube contains an enzyme, a substrate, or both, as labelled.",
+   "stem": "The bar graph shows the amount of product formed in 10 minutes in four test tubes. Each tube contains an enzyme, a substrate, or both, as labelled. Which statement is supported by the results?",
    "diagram": {
     "kind": "bar",
     "title": "Product formed in 10 minutes",
@@ -7807,7 +7764,7 @@
   {
    "type": "mcq",
    "level": 1,
-   "stem": "The line graph shows the activity of an enzyme at different temperatures.",
+   "stem": "The line graph shows the activity of an enzyme at different temperatures. Which statement about the graph is correct?",
    "diagram": {
     "kind": "line",
     "title": "Enzyme activity at different temperatures",
@@ -7919,7 +7876,7 @@
   {
    "type": "structured",
    "level": 3,
-   "stem": "A plant cell carries out the three reactions below.\n\n| Term | Meaning |\n|---|---|\n| Reaction 1 | Glucose molecules are joined together to form starch for storage. |\n| Reaction 2 | Starch is broken down into glucose molecules. |\n| Reaction 3 | Glucose is broken down into carbon dioxide and water, releasing energy. |",
+   "stem": "A plant cell carries out the three reactions below.\n\n| Reaction | What happens |\n|---|---|\n| Reaction 1 | Glucose molecules are joined together to form starch for storage. |\n| Reaction 2 | Starch is broken down into glucose molecules. |\n| Reaction 3 | Glucose is broken down into carbon dioxide and water, releasing energy. |",
    "explanation": "Metabolism is the sum of all chemical reactions in an organism. Reactions that build complex molecules from simpler ones are anabolic. Reactions that break complex molecules down, releasing energy, are catabolic. Reaction 3 is respiration, a breakdown reaction.",
    "source_quote": "sum chemical reactions take place organism called metabolism",
    "source_passage": "Metabolism: Many chemical reactions take place in an organism at any given moment in order to keep the organism alive. The sum of all chemical reactions that take place in an organism is called metabolism. Metabolism is divided into catabolism and anabolism. Catabolic reactions break down complex molecules into simpler molecules and release energy. Anabolic reactions build complex molecules from simpler molecules and require energy. Respiration: glucose molecules are broken down into carbon dioxide and water, releasing energy.",
@@ -8269,7 +8226,7 @@
   {
    "type": "short",
    "level": 4,
-   "stem": "A student tests whether biological washing powder removes protein stains. An egg white cube is placed in each of three tubes:\n\n| Term | Meaning |\n|---|---|\n| Tube A | 10 cm³ of washing powder solution |\n| Tube B | 10 cm³ of distilled water |\n| Tube C | 10 cm³ of washing powder solution, boiled for 10 minutes before use |\n\nAfter 24 hours, the cube in tube A is smaller and lighter. The cubes in tubes B and C are unchanged. A classmate claims that tube C is unnecessary, because boiling does not change the chemicals in the washing powder.",
+   "stem": "A student tests whether biological washing powder removes protein stains. An egg white cube is placed in each of three tubes:\n\n| Tube | Contents |\n|---|---|\n| Tube A | 10 cm³ of washing powder solution |\n| Tube B | 10 cm³ of distilled water |\n| Tube C | 10 cm³ of washing powder solution, boiled for 10 minutes before use |\n\nAfter 24 hours, the cube in tube A is smaller and lighter. The cubes in tubes B and C are unchanged. A classmate claims that tube C is unnecessary, because boiling does not change the chemicals in the washing powder.",
    "parts": [
     {
      "label": "",
@@ -9853,7 +9810,7 @@
   {
    "type": "mcq",
    "level": 4,
-   "stem": "A factory adds pectinase to crushed pears to extract juice. To speed up the process, it heats the mixture to 100 °C. The factory also wants the juice to look clear.",
+   "stem": "A factory adds pectinase to crushed pears to extract juice. To speed up the process, it heats the mixture to 100 °C. The factory also wants the juice to look clear. Which statement best evaluates the factory’s plan?",
    "options": [
     "The plan is good, because a higher temperature makes the pectinase work faster at every stage of the process.",
     "The plan is poor, because 100 °C would denature the pectinase, so it could not break down the pectin in the cell walls.",
@@ -9895,7 +9852,7 @@
   {
    "type": "structured",
    "level": 3,
-   "stem": "The table shows three reactions that take place in a cell.\n\n|Reaction|Description|\n|---|---|\n|Reaction 1|Proteins are broken down into simpler molecules during digestion.|\n|Reaction 2|Glucose molecules are joined to form starch molecules for storage, using energy.|\n|Reaction 3|Glucose molecules are broken down to carbon dioxide and water, releasing energy.|",
+   "stem": "The table shows three reactions that take place in organisms.\n\n|Reaction|Description|\n|---|---|\n|Reaction 1|Proteins are broken down into simpler molecules during digestion.|\n|Reaction 2|Glucose molecules are joined to form starch molecules for storage, using energy.|\n|Reaction 3|Glucose molecules are broken down to carbon dioxide and water, releasing energy.|",
    "explanation": "Metabolism is the sum of all chemical reactions in an organism. Reaction 1 breaks complex molecules down into simpler ones, so it is catabolic. Reaction 2 builds complex starch from simpler glucose molecules and needs energy, so it is an anabolic reaction.",
    "source_quote": "Breakdown of complex molecules in food like starch, proteins and lipids into simpler",
    "source_passage": "Metabolism is divided into catabolism and anabolism. Catabolic reactions refer to breaking-down reactions: complex molecules are broken down into simpler molecules. Energy is released during the reaction. Anabolic reactions refer to building-up reactions: simpler molecules are synthesized into complex molecules. Energy is required to drive the reaction.",
