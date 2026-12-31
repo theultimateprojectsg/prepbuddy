@@ -132,9 +132,11 @@ function niceAxis(max) {
 }
 
 function chartSVG(d) {
-  const n = d.categories.length, W = Math.max(300, 46 * n + 70), H = 240, L = 50, R = 12, T = d.title ? 28 : 12, B = 46;
+  // 31 Dec 2026 (the visual check): room for long numbers on the axis, two-line category names, a title that fits
+  const n = d.categories.length, W = Math.max(300, 46 * n + 70), H = 262, R = 12, T = d.title ? 28 : 12, B = 68;
   const hidden = new Set((d.hidden || []).filter(Number.isInteger));
   const { step, top } = niceAxis(Math.max(...d.values));
+  const tickW = Math.max(...Array.from({ length: Math.round(top / step) + 1 }, (_, k) => String(+(k * step).toFixed(2)).length)), L = Math.max(50, 30 + tickW * 6.6);
   const Y = (v) => H - B - v / top * (H - B - T), bw = (W - L - R) / n;
   const out = [];
   for (let v = 0; v <= top + 1e-9; v += step) {
@@ -150,10 +152,16 @@ function chartSVG(d) {
     pts.forEach(([i, v]) => out.push(`<circle cx="${mid(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="3.2" fill="#2F6FD6"/>`));
   }
   out.push(`<path d="M${L} ${T - 4}V${H - B}H${W - R}" fill="none" stroke="${INK}" stroke-width="1.4"/>`);
-  d.categories.forEach((c, i) => out.push(`<text x="${mid(i).toFixed(1)}" y="${H - B + 16}" text-anchor="middle" font-size="11" fill="${INK}">${esc(String(c).slice(0, 14))}</text>`));
+  // category names wrap onto up to 3 lines (whole words), smaller type only if a word is still too wide
+  const catText = (t, cx, y, w) => { const ws = String(t).slice(0, 40).split(/\s+/).filter(Boolean);
+    for (const f of [11, 10, 9, 8]) { const cw = f * 0.58, L = []; let cur = '';
+      ws.forEach((x) => { const nx = cur ? cur + ' ' + x : x; if (nx.length * cw <= w || !cur) cur = nx; else { L.push(cur); cur = x; } }); if (cur) L.push(cur);
+      if (L.length <= 3 && L.every((l) => l.length * cw <= w)) return L.map((l, k) => `<text x="${cx.toFixed(1)}" y="${(y + k * (f + 1.5)).toFixed(1)}" text-anchor="middle" font-size="${f}" fill="${INK}">${esc(l)}</text>`).join(''); }
+    return fitText(String(t).slice(0, 28), cx, y, w); };
+  d.categories.forEach((c, i) => out.push(catText(c, mid(i), H - B + 18, bw - 4)));
   if (d.x_label) out.push(`<text x="${(L + W - R) / 2}" y="${H - 8}" text-anchor="middle" font-size="11.5" font-weight="600" fill="${INK}">${esc(d.x_label)}</text>`);
   if (d.y_label) out.push(`<text transform="translate(13 ${(T + H - B) / 2}) rotate(-90)" text-anchor="middle" font-size="11.5" font-weight="600" fill="${INK}">${esc(d.y_label)}</text>`);
-  if (d.title) out.push(`<text x="${(L + W - R) / 2}" y="17" text-anchor="middle" font-size="13" font-weight="700" fill="${INK}">${esc(d.title)}</text>`);
+  if (d.title) { const fs = Math.max(9, Math.min(13, (W - 10) / (String(d.title).length * 0.6))); out.push(`<text x="${W / 2}" y="17" text-anchor="middle" font-size="${fs.toFixed(1)}" font-weight="700" fill="${INK}">${esc(d.title)}</text>`); }
   return `<svg class="qdiag" viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${Math.min(640, W + 60)}px" role="img" aria-label="${esc(d.title || (d.kind === 'bar' ? 'Bar graph' : 'Line graph'))}">${out.join('')}</svg>`;
 }
 
@@ -172,7 +180,7 @@ function fitText(t, cx, cy, w) {
 function modelSVG(d) {
   const braces = (d.braces || []).filter((b) => b && Array.isArray(b.rows) && b.text);
   const right = braces.some((b) => b.side === 'right');
-  const W = 380, LW = Math.max(70, 12 + 7.2 * Math.max(...d.bars.map((b) => String(b.label || '').slice(0, 12).length))), RW = right ? 66 : 14, BH = 30, GAP = 12, BR = 28;
+  const W = 380, LW = Math.max(70, 18 + 8.2 * Math.max(...d.bars.map((b) => String(b.label || '').slice(0, 12).length))), RW = right ? 66 : 14, BH = 30, GAP = 12, BR = 28;
   const total = (b) => b.parts.reduce((a, p) => a + p.size, 0);
   const k = (W - LW - RW) / Math.max(...d.bars.map(total));
   const out = [], rowY = [];
