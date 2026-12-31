@@ -2311,7 +2311,12 @@
      "marks": 1,
      "mark_scheme": [
       "Prokaryotes"
-     ]
+     ],
+     "options": [
+      "prokaryotes",
+      "eukaryotes"
+     ],
+     "answer": 0
     },
     {
      "label": "(b)",
@@ -2319,7 +2324,12 @@
      "marks": 1,
      "mark_scheme": [
       "Multicellular"
-     ]
+     ],
+     "options": [
+      "unicellular",
+      "multicellular"
+     ],
+     "answer": 1
     },
     {
      "label": "(c)",
@@ -3132,7 +3142,12 @@
      "marks": 1,
      "mark_scheme": [
       "Unicellular (made of one cell)"
-     ]
+     ],
+     "options": [
+      "unicellular",
+      "multicellular"
+     ],
+     "answer": 0
     },
     {
      "label": "(b)",
@@ -4584,29 +4599,6 @@
    "skill": "atzq10",
    "auto": "myb81xs1jqz",
    "id": "js1jqz015",
-   "qc": 1
-  },
-  {
-   "type": "short",
-   "level": 3,
-   "stem": "Antoni van Leeuwenhoek used his simple single-lens microscope to examine a sample of pond water.",
-   "parts": [
-    {
-     "label": "",
-     "prompt": "Describe how Antoni van Leeuwenhoek's observation of microorganisms in pond water contributed to the study of cells.",
-     "marks": 2,
-     "mark_scheme": [
-      "He made the first observation of living cells (microorganisms) under a microscope",
-      "He did this with his own simple single-lens microscope, which allowed the living cells to be seen"
-     ]
-    }
-   ],
-   "explanation": "Leeuwenhoek was the first to observe living cells under a microscope, when he saw microorganisms in pond water with his simple single-lens microscope. This opened the way for later study of cells.",
-   "source_quote": "Antoni van Leeuwenhoek observed microorganisms in pond water with his simple single-lens microscope",
-   "source_passage": "Discovery of cells: First observation of living cells under a microscope. Antoni van Leeuwenhoek observed microorganisms in pond water with his simple single-lens microscope.",
-   "skill": "atzq4",
-   "auto": "myb81xs1jqz",
-   "id": "js1jqz016",
    "qc": 1
   },
   {
