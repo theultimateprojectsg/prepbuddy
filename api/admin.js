@@ -267,7 +267,7 @@ async function jobChapter(job, book, unit, have, rounds = 1, mix = null, skills 
     // 30 Dec 2026 (Philip): the book's own exercise questions go into the bank, once, on top of the count asked for (with answers Buddy writes)
     if (full && Array.isArray(refs) && refs.length && !(have || []).some((q) => q && q.src === 'book')) {
       const T = { mcq: 'mcq', short: 'short', structured: 'structured', essay: 'structured', other: 'short', select: 'mcq' };
-      const ad = refs.filter((r) => r && r.q && String(r.q).length > 15).slice(0, 60).map((r) => { const k = (skills || []).find((x) => covered(x, r.sec));
+      const ad = refs.filter((r) => r && r.q && String(r.q).length > 15 && !r.pics /* 31 Dec 2026: answers that are drawings can't be copied */).slice(0, 60).map((r) => { const k = (skills || []).find((x) => covered(x, r.sec));
         return { type: T[r.type] || 'short', level: 2, adopt: r.q, ...(k ? { skill: { id: k.id, name: k.name, detail: k.detail, n: 0 } } : {}) }; });
       if (ad.length) { const A = []; for (let i = 0; i < ad.length; i += 6) A.push(ad.slice(i, i + 6)); sets = [...A, ...sets]; } }
     // 29 Dec 2026: sections with fewer questions than half the chapter's average (or none) get questions first, written
@@ -1137,7 +1137,7 @@ async function jobRefs(job, book, src, sf) {
     const T = (n) => (book.units || [])[Number(n) - 1];
     const items = ((out && out.questions) || []).filter((q) => q && String(q.question || '').trim().length > 8 && T(q.chapter)).slice(0, 120).map((q) => {
       const u = T(q.chapter), L = (sf[u.id] && sf[u.id].list) || [], sec = L.find((x) => x.t === q.part) ? q.part : '';
-      return { q: String(q.question).replace(/\s+/g, ' ').trim().slice(0, 600), type: q.type, marks: Number(q.marks) || 0, u: u.id, ...(sec ? { sec } : {}), src: src.title }; });
+      return { q: String(q.question).replace(/\s+/g, ' ').trim().slice(0, 900), type: q.type, marks: Number(q.marks) || 0, u: u.id, ...(sec ? { sec } : {}), ...(q.picture_options ? { pics: true } : {}), src: src.title }; });
     return save({ state: 'done', items, n: items.length, use });
   } catch (e) { return save({ state: 'failed', errs: [String(e.message || e).slice(0, 200)], use }); }
 }
