@@ -1,0 +1,63 @@
+{
+ "u0": {
+  "at": 1798677316848,
+  "list": [
+   {
+    "t": "5 Atomic structure (chapter opener, Think about, Prior knowledge)",
+    "k": "other",
+    "s": 0,
+    "e": 1388
+   },
+   {
+    "t": "5.1 Elements, atoms and symbols",
+    "k": "teach",
+    "s": 1388,
+    "e": 4899
+   },
+   {
+    "t": "5.2 Structure of an atom",
+    "k": "teach",
+    "s": 4899,
+    "e": 8065
+   },
+   {
+    "t": "5.3 Atomic number and mass number",
+    "k": "teach",
+    "s": 8065,
+    "e": 10280
+   },
+   {
+    "t": "5.4 Isotopes",
+    "k": "teach",
+    "s": 10280,
+    "e": 12733
+   },
+   {
+    "t": "Chemistry in daily life: Uses of isotopes",
+    "k": "other",
+    "s": 12733,
+    "e": 13662
+   },
+   {
+    "t": "5.5 Relative isotopic mass and relative atomic mass",
+    "k": "teach",
+    "s": 13662,
+    "e": 18046
+   },
+   {
+    "t": "5.6 Electronic arrangement of atoms",
+    "k": "teach",
+    "s": 18046,
+    "e": 22745
+   },
+   {
+    "t": "Reading to learn: History of the atom",
+    "k": "other",
+    "s": 22745,
+    "e": 27494
+   }
+  ],
+  "checked": 1798677323413,
+  "auto": true
+ }
+}

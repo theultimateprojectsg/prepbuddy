@@ -1,0 +1,189 @@
+{
+ "at": 1798678745918,
+ "items": [
+  {
+   "q": "Fill in the blanks: An ___ is the smallest unit of an element which has the chemical properties of that element.",
+   "type": "other",
+   "marks": 0,
+   "u": "u0",
+   "sec": "5.1 Elements, atoms and symbols",
+   "src": "Chapter exercise"
+  },
+  {
+   "q": "Fill in the blanks: Atoms of different elements have ___ different numbers of protons.",
+   "type": "other",
+   "marks": 0,
+   "u": "u0",
+   "sec": "5.1 Elements, atoms and symbols",
+   "src": "Chapter exercise"
+  },
+  {
+   "q": "Fill in the blanks: The central part of an atom is a very tiny and extremely dense region called the nucleus. This region contains protons and neutrons, and electrons are moving around these particles at a very high speed.",
+   "type": "other",
+   "marks": 0,
+   "u": "u0",
+   "sec": "5.2 Structure of an atom",
+   "src": "Chapter exercise"
+  },
+  {
+   "q": "Fill in the blanks: Inside an atom, the nucleus is positively charged, the electrons are negatively charged, while the atom is neutral.",
+   "type": "other",
+   "marks": 0,
+   "u": "u0",
+   "sec": "5.2 Structure of an atom",
+   "src": "Chapter exercise"
+  },
+  {
+   "q": "Fill in the blanks: The atomic number of an element is the number of protons in the atom of that element. This number is unique to every element.",
+   "type": "other",
+   "marks": 0,
+   "u": "u0",
+   "sec": "5.3 Atomic number and mass number",
+   "src": "Chapter exercise"
+  },
+  {
+   "q": "Fill in the blanks: The mass number of an atom is the sum of the number of protons and number of neutrons in that atom.",
+   "type": "other",
+   "marks": 0,
+   "u": "u0",
+   "sec": "5.3 Atomic number and mass number",
+   "src": "Chapter exercise"
+  },
+  {
+   "q": "Fill in the blanks: ___ are atoms of the same element, with the same number of protons but different numbers of neutrons.",
+   "type": "other",
+   "marks": 0,
+   "u": "u0",
+   "sec": "5.4 Isotopes",
+   "src": "Chapter exercise"
+  },
+  {
+   "q": "Fill in the blanks: ___ isotope is chosen as a standard atom. By comparing the mass of one isotope of an element with the reference standard, we obtain the relative isotopic mass of that isotope of the element.",
+   "type": "other",
+   "marks": 0,
+   "u": "u0",
+   "sec": "5.5 Relative isotopic mass and relative atomic mass",
+   "src": "Chapter exercise"
+  },
+  {
+   "q": "Fill in the blanks: The relative atomic mass of an element is the weighted average of the relative isotopic masses of all the naturally occurring isotopes of that element on the 12C = 12.00 scale.",
+   "type": "other",
+   "marks": 0,
+   "u": "u0",
+   "sec": "5.5 Relative isotopic mass and relative atomic mass",
+   "src": "Chapter exercise"
+  },
+  {
+   "q": "Fill in the blanks: Electrons in an atom move in orbits surrounding the nucleus of the atom. These orbits are called the electron shells.",
+   "type": "other",
+   "marks": 0,
+   "u": "u0",
+   "sec": "5.6 Electronic arrangement of atoms",
+   "src": "Chapter exercise"
+  },
+  {
+   "q": "Fill in the blank: The way in which electrons are arranged in different electron shells is called electronic arrangement.",
+   "type": "other",
+   "marks": 0,
+   "u": "u0",
+   "sec": "5.6 Electronic arrangement of atoms",
+   "src": "Chapter exercise"
+  },
+  {
+   "q": "Complete the following table: for helium, nitrogen, fluorine, chlorine, potassium and other elements, fill in the symbol, atomic number, mass number, and the numbers of protons, neutrons and electrons.",
+   "type": "other",
+   "marks": 0,
+   "u": "u0",
+   "sec": "5.3 Atomic number and mass number",
+   "src": "Chapter exercise"
+  },
+  {
+   "q": "Write the symbol for each of the following elements: (a) Oxygen (b) Aluminium (c) Silicon (d) Neon",
+   "type": "short",
+   "marks": 0,
+   "u": "u0",
+   "sec": "5.1 Elements, atoms and symbols",
+   "src": "Chapter exercise"
+  },
+  {
+   "q": "Draw the electron diagram for an atom of each of the following elements: (a) Lithium (b) Boron (c) Magnesium (d) Sulphur",
+   "type": "diagram",
+   "marks": 0,
+   "u": "u0",
+   "sec": "5.6 Electronic arrangement of atoms",
+   "src": "Chapter exercise"
+  },
+  {
+   "q": "The following electron diagrams of (a) helium, (b) fluorine and (c) calcium are incorrectly drawn. Draw the correct one for each of them.",
+   "type": "diagram",
+   "marks": 0,
+   "u": "u0",
+   "sec": "5.6 Electronic arrangement of atoms",
+   "src": "Chapter exercise"
+  },
+  {
+   "q": "Which of the following statements about atoms are correct? (1) Atoms do not carry any net charges. (2) Electrons are found outside the nucleus of an atom. (3) All atoms contain protons, neutrons and electrons. A. (1) and (2) only B. (1) and (3) only C. (2) and (3) only D. (1), (2) and (3)",
+   "type": "mcq",
+   "marks": 0,
+   "u": "u0",
+   "sec": "5.2 Structure of an atom",
+   "src": "Chapter exercise"
+  },
+  {
+   "q": "Which of the following combinations about an atom with a mass number of 20 is correct? A. 9 protons, 10 neutrons, 9 electrons B. 10, 10, 10 C. 10, 11, 10 D. 11, 10, 10 (number of protons, neutrons, electrons)",
+   "type": "mcq",
+   "marks": 0,
+   "u": "u0",
+   "sec": "5.3 Atomic number and mass number",
+   "src": "Chapter exercise"
+  },
+  {
+   "q": "Consider two atoms of oxygen: 16O and 18O. These A. have different numbers of electrons. B. have different atomic numbers. C. have different numbers of neutrons. D. react differently with hydrogen under the same conditions.",
+   "type": "mcq",
+   "marks": 0,
+   "u": "u0",
+   "sec": "5.4 Isotopes",
+   "src": "Chapter exercise"
+  },
+  {
+   "q": "A sample of element X is known to have two isotopes with mass numbers 35 and 37. Which statement best explains why the two isotopes are of the same element? A. Both have the same number of shells. B. Both have two less neutrons than the other. C. Both have the same number of protons. D. Both have seven outermost shell electrons.",
+   "type": "mcq",
+   "marks": 0,
+   "u": "u0",
+   "sec": "5.4 Isotopes",
+   "src": "Chapter exercise"
+  },
+  {
+   "q": "Element X has two isotopes 35X and 37X in nature, with relative abundances 98.9% and 1.1%. What is the relative atomic mass of element X? A. 11.8 B. 12.0 C. 12.2 D. 12.4",
+   "type": "mcq",
+   "marks": 0,
+   "u": "u0",
+   "sec": "5.5 Relative isotopic mass and relative atomic mass",
+   "src": "Chapter exercise"
+  },
+  {
+   "q": "The following simplified diagram shows the structure of the atom of a certain element with an atomic number greater than one. (a) Does the atom carry any net charges? Suggest why. (b) What type of subatomic particles can be found in the charge cloud? (c) Name TWO types of subatomic particles that can be found in the nucleus. (d) Explain why most of the mass of the atom is in the nucleus.",
+   "type": "structured",
+   "marks": 6,
+   "u": "u0",
+   "sec": "5.2 Structure of an atom",
+   "src": "Chapter exercise"
+  },
+  {
+   "q": "The diagram shows the nuclei of four atoms P, Q, R and S. n = number of neutrons; p = number of protons. (a) State and explain which two atoms belong to the same element. (2 marks) (b) What is the element in (a)? (1 mark) (c) Write the full atomic symbol for each of these atoms. (4 marks)",
+   "type": "structured",
+   "marks": 7,
+   "u": "u0",
+   "sec": "5.4 Isotopes",
+   "src": "Chapter exercise"
+  },
+  {
+   "q": "Silicon has three naturally occurring isotopes. (a) What is the meaning of the term 'isotope'? (b) The abundances of the isotopes are shown in the table. (i) How many protons are there in 28Si? (ii) What is the number of neutrons in 29Si? (iii) What is the abundance of 30Si? (iv) Calculate the relative atomic mass of silicon. (v) Draw the electron diagram of an atom of 28Si. (7 marks)",
+   "type": "structured",
+   "marks": 7,
+   "u": "u0",
+   "sec": "5.5 Relative isotopic mass and relative atomic mass",
+   "src": "Chapter exercise"
+  }
+ ]
+}

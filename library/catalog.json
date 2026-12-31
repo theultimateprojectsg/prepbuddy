@@ -800,5 +800,53 @@
   "isbn": [
    "BIO4"
   ]
+ },
+ {
+  "id": "chapter-5-atomic-structu-d29r",
+  "code": "BK-XKZU",
+  "title": "Chapter 5 Atomic structure",
+  "subject": "",
+  "level": "S1–S3",
+  "country": "hk",
+  "kind": "science",
+  "publisher": "",
+  "licence": "My own material",
+  "credit": "",
+  "lang": "en",
+  "pageCount": 32,
+  "addedAt": "2026-12-31",
+  "questionCount": 64,
+  "upload": "gmtx8brgcp6d",
+  "units": [
+   {
+    "id": "u0",
+    "title": "5 Atomic structure",
+    "chapter": null,
+    "startPage": 1,
+    "endPage": 22
+   }
+  ],
+  "practice": [
+   {
+    "id": "p0",
+    "title": "Chapter review",
+    "startPage": 23,
+    "endPage": 26
+   },
+   {
+    "id": "p1",
+    "title": "Chapter exercise",
+    "startPage": 27,
+    "endPage": 30
+   },
+   {
+    "id": "p2",
+    "title": "Exam practice",
+    "startPage": 31,
+    "endPage": 32,
+    "from": "u1"
+   }
+  ],
+  "rev": 34
  }
 ]

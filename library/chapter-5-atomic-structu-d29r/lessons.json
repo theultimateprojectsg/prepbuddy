@@ -1,0 +1,218 @@
+{
+ "u0": {
+  "intro": "",
+  "steps": [
+   {
+    "heading": "Atoms and elements",
+    "examples": [
+     "Gold atom",
+     "Ag",
+     "Na, Fe"
+    ],
+    "explain": "An **element** is a substance made of only one kind of atom. Every atom of the same element is alike, and atoms of different elements are different. Chemists write each element with a **symbol** of one or two letters: the first letter is a capital, and any second letter is small. For example, sodium is **Na** (from its Latin name natrium), and iron is **Fe** (from ferrum). Ag is silver, and Ca is calcium.",
+    "example": "Gold is an element, so every gold atom is the same kind.\nSodium → Na (first letter capital, no second letter)\nIron → Fe (capital F, small e)\nCopper → Cu (from its Latin name cuprum)",
+    "check": {
+     "question": "Which symbol is correct for iron?",
+     "options": [
+      "Ir",
+      "In",
+      "Fe",
+      "I"
+     ],
+     "answer": 2,
+     "why": "Iron's symbol is Fe, from its Latin name ferrum."
+    },
+    "again": "Think of a symbol as a short nickname for an element.\n**Capital letter first**, then a small letter if there is one.\nSome nicknames come from Latin, not English, so learn the tricky ones like **Fe** (iron), **Na** (sodium) and **Pb** (lead).",
+    "check2": {
+     "question": "Which symbol is correct for sodium?",
+     "options": [
+      "So",
+      "Sd",
+      "Na",
+      "S"
+     ],
+     "answer": 2,
+     "why": "Sodium's symbol is Na, from the Latin name natrium."
+    },
+    "again2": "Remember **Na** as the 'NA' in 'NAtrium' – the Latin word gives the nickname.\nSo an element's symbol does not always start with its English first letter.\nKeep the symbol table handy and match each one to its element."
+   },
+   {
+    "heading": "Subatomic particles",
+    "examples": [
+     "Proton: +1",
+     "Neutron: 0",
+     "Electron: −1"
+    ],
+    "explain": "An atom is made of three **subatomic particles**. **Protons** (positive charge, relative charge +1) and **neutrons** (no charge) are packed in the very small, dense **nucleus** at the centre. **Electrons** (relative charge −1) move very fast around the nucleus. Protons and neutrons have almost the same mass, while an electron is about 1837 times lighter than a proton. Because the numbers of protons and electrons are equal, the positive and negative charges cancel out, so the atom has **no overall charge** (it is electrically neutral).",
+    "example": "A typical atom has:\nProtons: +1 each, in the nucleus\nNeutrons: 0 charge, in the nucleus\nElectrons: −1 each, moving around the nucleus\nIf an atom has 6 protons and 6 electrons: +6 + (−6) = 0, so the atom is neutral.",
+    "check": {
+     "question": "Where are the protons found in an atom?",
+     "options": [
+      "Moving around the nucleus",
+      "In the nucleus",
+      "In the empty space outside the atom",
+      "Only in the electron shells"
+     ],
+     "answer": 1,
+     "why": "Protons are in the dense nucleus at the centre; electrons move around it."
+    },
+    "again": "Think of an atom as a football stadium.\n**Nucleus** = the tiny, heavy centre spot where protons and neutrons sit.\n**Electrons** = fast, light fans whizzing around the outside.",
+    "check2": {
+     "question": "Why is an atom with 8 protons and 8 electrons electrically neutral?",
+     "options": [
+      "The neutrons cancel the protons",
+      "Its positive and negative charges are equal and cancel out",
+      "Electrons have no charge",
+      "Protons have no charge"
+     ],
+     "answer": 1,
+     "why": "Equal numbers of +1 protons and −1 electrons give a total charge of zero."
+    },
+    "again2": "Think of a see-saw with equal weight on both sides: it stays level.\nPositive protons on one side, negative electrons on the other.\nWhen the numbers are equal, the total is **zero**, so the atom is neutral."
+   },
+   {
+    "heading": "Atomic and mass numbers",
+    "examples": [
+     "Z = 17",
+     "A = 35",
+     "³⁵Cl"
+    ],
+    "explain": "The **atomic number (Z)** is the number of protons in an atom, and it is unique to each element. The **mass number (A)** is the number of protons plus neutrons. In a neutral atom, the number of electrons equals the number of protons. So: electrons = Z, and neutrons = A − Z. The **full atomic symbol** puts A at the top left and Z at the bottom left of the element symbol.",
+    "example": "Chlorine: Z = 17, A = 35\nProtons = Z = 17\nElectrons = protons = 17\nNeutrons = A − Z = 35 − 17 = 18\nFull symbol: $\\ce{^{35}_{17}Cl}$",
+    "check": {
+     "question": "An atom has atomic number 11 and mass number 23. How many neutrons does it have?",
+     "options": [
+      "11",
+      "12",
+      "23",
+      "34"
+     ],
+     "answer": 1,
+     "why": "Neutrons = mass number − atomic number = 23 − 11 = 12."
+    },
+    "again": "Think of the mass number as the total number of 'residents' in the nucleus.\n**Protons** = atomic number (Z).\n**Neutrons** = total − protons, so **A − Z**.",
+    "check2": {
+     "question": "An atom has atomic number 8 and mass number 16. How many electrons does it have?",
+     "options": [
+      "8",
+      "16",
+      "24",
+      "8 + 16"
+     ],
+     "answer": 0,
+     "why": "In a neutral atom, electrons equal protons, and protons = Z = 8."
+    },
+    "again2": "Count it like a class register: the **atomic number** tells you how many protons (and so how many electrons in a neutral atom).\nThe **mass number** is protons plus neutrons added together.\nSo neutrons = total minus protons."
+   },
+   {
+    "heading": "Isotopes and abundance",
+    "examples": [
+     "¹H, ²H, ³H",
+     "¹²C, ¹³C",
+     "isotope"
+    ],
+    "explain": "**Isotopes** are atoms of the same element that have the same number of protons but different numbers of neutrons. So they have the same atomic number but different mass numbers. Isotopes have the same chemical properties, but slightly different physical properties such as mass. The **relative abundance** tells you what percentage of a naturally occurring element is each isotope. Read it from a table: the isotope with the largest percentage is the **most abundant**.",
+    "example": "Oxygen isotopes (from Table 5.5):\n¹⁶O: 99.76%\n¹⁷O: 0.04%\n¹⁸O: 0.20%\nMost abundant isotope: ¹⁶O (99.76%)\nNatural isotopes of oxygen: 3",
+    "check": {
+     "question": "Which statement about isotopes is correct?",
+     "options": [
+      "They have different numbers of protons",
+      "They have the same number of protons but different numbers of neutrons",
+      "They have different chemical properties",
+      "They have the same mass number"
+     ],
+     "answer": 1,
+     "why": "Isotopes share the same protons but differ in neutrons, which changes the mass number."
+    },
+    "again": "Think of twins from the same family: they share the same **protons** (the family name), but one may have a different number of **neutrons** (extra weight).\nSame element = same protons.\nDifferent isotopes = different neutrons.",
+    "check2": {
+     "question": "Chlorine has isotopes ³⁵Cl (75.4%) and ³⁷Cl (24.6%). Which is the most abundant isotope?",
+     "options": [
+      "³⁷Cl",
+      "³⁵Cl",
+      "Both are equal",
+      "Neither"
+     ],
+     "answer": 1,
+     "why": "³⁵Cl has the larger percentage, 75.4%, so it is the most abundant."
+    },
+    "again2": "Think of a bag of sweets: the biggest pile is the most common sweet.\nFor isotopes, the **biggest percentage** is the most abundant isotope.\nSo just compare the percentages in the table."
+   },
+   {
+    "heading": "Relative atomic mass",
+    "examples": [
+     "35 × 75.4%",
+     "37 × 24.6%",
+     "Ar = 35.5"
+    ],
+    "explain": "The **relative atomic mass (Ar)** of an element is a **weighted average** of the relative isotopic masses of its naturally occurring isotopes. Each isotope's mass is multiplied by its abundance (as a decimal or percentage). Relative masses carry no unit. For chlorine, the isotopes are ³⁵Cl and ³⁷Cl, so the isotopic masses are 35 and 37.",
+    "example": "Chlorine: ³⁵Cl 75.4%, ³⁷Cl 24.6%\n35 × 75.4% = 26.39 (multiply by the first abundance)\n37 × 24.6% = 9.102 (multiply by the second abundance)\n26.39 + 9.102 = 35.49 ≈ 35.5 (add the two parts)",
+    "check": {
+     "question": "Why is the relative atomic mass of chlorine not a whole number like 35 or 37?",
+     "options": [
+      "It is a weighted average of its isotopes",
+      "It has an error in measurement",
+      "It contains a unit",
+      "It only has one isotope"
+     ],
+     "answer": 0,
+     "why": "Ar is a weighted average, so it lies between the isotopic masses, closer to the more abundant one."
+    },
+    "again": "Think of a class test with two groups: group A has 3 students with mark 35 and group B has 1 student with mark 37. The average is closer to 35 because more students are there.\nMore abundant isotope = **bigger weight** in the average.\nSo Ar sits between the isotopic masses.",
+    "check2": {
+     "question": "Boron has isotopes ¹⁰B (19.9%) and ¹¹B (80.1%). Which is closer to Ar of boron?",
+     "options": [
+      "10",
+      "11",
+      "10.5",
+      "12"
+     ],
+     "answer": 1,
+     "why": "¹¹B is much more abundant, so the average lies close to 11."
+    },
+    "again2": "Picture a seesaw: the heavier group pulls the middle point towards it.\nThe **larger abundance** pulls the average towards its isotope mass.\nSo the average is nearer 11 than 10."
+   },
+   {
+    "heading": "Electronic arrangement",
+    "examples": [
+     "Shell 1: 2",
+     "Shell 2: 8",
+     "2, 8, 1"
+    ],
+    "explain": "Electrons sit in **electron shells** around the nucleus. Shell number n holds at most **2n²** electrons: shell 1 holds 2, shell 2 holds 8, shell 3 holds 18. Fill the innermost shell first, and move to the next shell only when the one before is full. The **electronic arrangement** is written as numbers, one for each shell, e.g. 2, 8, 1. An **electron diagram** shows the symbol in the centre with circles for shells and dots or crosses for electrons.",
+    "example": "Sodium (Na), 11 electrons:\nShell 1 holds 2 → put 2 (full)\nShell 2 holds 8 → put 8 (full)\nShell 3 gets the rest: 11 − 2 − 8 = 1\nArrangement: 2, 8, 1",
+    "check": {
+     "question": "How many electrons can the second shell hold at most?",
+     "options": [
+      "2",
+      "4",
+      "8",
+      "18"
+     ],
+     "answer": 2,
+     "why": "Shell 2 holds at most 2 × 2² = 8 electrons."
+    },
+    "again": "Think of filling seats in a row: the first row (shell 1) takes only **2** people, then the next row (shell 2) takes **8**.\nFill the inner row first, then the next row.\nSo for shell n, the seats are **2 × n × n**.",
+    "check2": {
+     "question": "Carbon has 6 electrons. What is its electronic arrangement?",
+     "options": [
+      "2, 4",
+      "2, 6",
+      "6",
+      "1, 5"
+     ],
+     "answer": 0,
+     "why": "Shell 1 takes 2 electrons, and the remaining 4 go into shell 2, giving 2, 4."
+    },
+    "again2": "Count electrons like filling cups: the first cup holds 2, then the next cup holds 8.\nFor carbon: put **2** in the first cup, and the **4** left over go in the second cup.\nSo the arrangement is 2, 4."
+   }
+  ],
+  "summary": [],
+  "v": 6,
+  "lang": "en",
+  "at": 1798678180562,
+  "from": "library",
+  "checked": false,
+  "pending": false
+ }
+}

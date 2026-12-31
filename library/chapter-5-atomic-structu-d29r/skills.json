@@ -1,0 +1,92 @@
+{
+ "u0": {
+  "skills": [
+   {
+    "id": "mevr1",
+    "name": "Atoms, elements and symbols",
+    "detail": "Explain that atoms of the same element are alike and differ from other elements, and write the symbols of common elements (e.g. Na for sodium, Fe for iron).",
+    "level": 1,
+    "sec": "5.1 Elements, atoms and symbols",
+    "goal": [
+     "Write the symbol of common elements and state what makes atoms of the same element alike."
+    ]
+   },
+   {
+    "id": "mevr2",
+    "name": "Subatomic particles",
+    "detail": "State where protons, neutrons and electrons are found in an atom and their relative charges and masses, and explain why an atom is electrically neutral.",
+    "level": 2,
+    "sec": "5.2 Structure of an atom",
+    "goal": [
+     "Explain why atoms are electrically neutral and state the relative charge and location of protons, neutrons and electrons."
+    ]
+   },
+   {
+    "id": "mevr3",
+    "name": "Atomic and mass numbers",
+    "detail": "Use atomic number (Z) and mass number (A) to find the protons, electrons and neutrons in an atom, and write its full atomic symbol.",
+    "level": 3,
+    "sec": "5.3 Atomic number and mass number",
+    "goal": [
+     "Deduce the numbers of protons, electrons and neutrons in an atom from its atomic number and mass number."
+    ]
+   },
+   {
+    "id": "mevr4",
+    "name": "Isotopes and their abundance",
+    "detail": "Explain that isotopes have the same protons but different neutrons, and use the table of natural isotopes to read off the isotopes of an element and the most abundant one.",
+    "level": 2,
+    "sec": "5.4 Isotopes"
+   },
+   {
+    "id": "mevr5",
+    "name": "Relative atomic mass calculation",
+    "detail": "Calculate the relative atomic mass of an element from the relative isotopic masses and percentage abundances, and work backwards to find an unknown abundance.",
+    "level": 3,
+    "sec": "5.5 Relative isotopic mass and relative atomic mass",
+    "goal": [
+     "Calculate the relative atomic mass of an element from isotopic masses and abundances."
+    ]
+   },
+   {
+    "id": "mevr6",
+    "name": "Electronic arrangement",
+    "detail": "Work out the electron shell arrangement of the first 20 elements using the rule that shell n holds at most 2n² electrons, and draw or write electron diagrams.",
+    "level": 3,
+    "sec": "5.6 Electronic arrangement of atoms",
+    "goal": [
+     "Deduce the electronic arrangement of the first 20 elements and draw electron diagrams."
+    ]
+   }
+  ],
+  "at": 1798677323413,
+  "linkAt": 1798677316848,
+  "goals": [
+   {
+    "q": "Explain why atoms are electrically neutral and state the relative charge and location of protons, neutrons and electrons.",
+    "a": "",
+    "sec": "5.2 Structure of an atom"
+   },
+   {
+    "q": "Write the symbol of common elements and state what makes atoms of the same element alike.",
+    "a": "",
+    "sec": "5.1 Elements, atoms and symbols"
+   },
+   {
+    "q": "Deduce the numbers of protons, electrons and neutrons in an atom from its atomic number and mass number.",
+    "a": "",
+    "sec": "5.3 Atomic number and mass number"
+   },
+   {
+    "q": "Calculate the relative atomic mass of an element from isotopic masses and abundances.",
+    "a": "",
+    "sec": "5.5 Relative isotopic mass and relative atomic mass"
+   },
+   {
+    "q": "Deduce the electronic arrangement of the first 20 elements and draw electron diagrams.",
+    "a": "",
+    "sec": "5.6 Electronic arrangement of atoms"
+   }
+  ]
+ }
+}

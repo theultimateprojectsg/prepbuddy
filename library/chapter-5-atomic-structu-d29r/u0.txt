@@ -1,0 +1,1456 @@
+5 Atomic structure
+Chapter preview | 區 1
+§.2
+Pr
+‘Atoms the smallest Unit of elements: |
+Elements, atoms and symbols
+Structure of an atom
+Atomic number and mass number
+Relative isotopic mass and relative atomic mass
+Electronic arrangement of atoms
+2) Prior knowledge & Quick review
+“| (For Chapter 5)
+
+Computer hard disks in the future
+Computer
+hard
+disks
+future
+We use computers to work, play games, watch videos, listen to music, view photos and so on. Scientists
+have never stopped developing more powerful computers. To make it happen, scientists keep expanding
+the storage space of computer hard disks.
+Q It requires about 1 million (i.e. 1 000 000) atoms to store a single bit of computer data in existing hard
+disks. (8 bits = 1 byte; 1024 bytes = 1 kilobyte, 1 KB)
+A few years ago, scientists at a technology corporation were able to store a single bit of computer
+data in just an atom. It is expected that the magnetic storage will be at least 1000 times denser than
+existing hard disks. Soon, a hard disk with the size of an identity card can store 35 million songs.
+Think about...
+@
+What
+meaning
+term ‘atom’?
+@
+Are there any
+smaller
+present
+atom?
+3) What
+are the
+size
+atom?After
+studying
+this
+chapter, you should
+able
+answer
+above questions.
+magnetic storage SETA
+
+5.1 Elements, atoms and symbols
+€
+Elements,
+symbols
+Relationship
+between
+Gold is an element. It is made up of gald atoms. A gold atom is the smallest
+particle that has the chemical properties of gold.
+History corner 7 Atoms are very tiny particles. They have diameters of about 10° m
+In 1803, a British scientist, or 0.1 nm (nm = nanometre; | nm = 10” m). If atoms are regarded to beal is . , 圖 ‘fobn Dalton, propased spherical, the volume of an atom is about 107 cm’, Modern technologiesan atomic theory, In this
+theory, the word ‘etom’
+means the smal est See Figure 5.1.
+particle of an element.
+such
+scanning
+tunnelling
+microscopy
+allow
+us
+‘see’
+individual
+atoms,
+— agald atom
+) John Dalton (1766-1844)
+Figure 5.1 A magniication of 100 million times is necessary
+te show the patiern of atoms that make up a gold bar.
+fo
+point
+_
+smallest
+unit
+chemical
+Operties of that element. -
+; eae
+We may get a better idea of the extremely small size of atoms by
+looking at Figure 3.2:
+- . &© 6@Atom Raindrop = Basketball Earth
+10% 10° 10° 10°
+volume!
+(em) 10° 407° jo" Ya
+Figure 5.2 The range of volumes from atoms to Planet Earth. (Note: the above
+diagram is not drawn to scale.)
+dohn akan 4543 + SRS scanning tunnelling mi¢rascopy
+nanamerre 3k ABS OMe
+“ed
+
+*
+yy
+We
+The mass
+extremely
+small,
+around
+g-
+"
+slei
+rietife
+may
+get
+better
+idea
+very
+small
+looking
+at
+Figt
+$3:
+lina
+10°
+10%
+40°
+40"
+{O°
+10°
+10"
+10°
+Raindrop
+Basketball
+Earth
+°
+Figure
+range
+Planet
+Earth.
+(Note:
+above
+diagram is not drawn to scale.)
+. Sate ; of
+Atoms of the same element are of the same kind. Siiver consists ©
+only
+silver
+while
+gold
+consists
+only gold
+(Figure
+5.4).
+silver atom
+silver ring gold ring
+Figure 5.4 Silver consists of only silver atoms while gold consists of only gold atoms.
+sizes
+and masses.
+:
+人
+example,
+gold
+larger
+heavier than
+copper
+Figure
+>.
+shows
+scale
+models
+six
+kinds
+elements.
+Among
+them,
+smallest atom is hydrogen. The largest atom is potassium.
+[02 @0@0@ WY
+hydrogen oxygen carbon
+copper
+gold
+potassiumFigure
+Scale
+models
+hydrogen, oxygen, carbon, copper,
+gold and
+potassium
+fy point em
+ave different sizes and masses.
+
+Table 5.1 Symbols of some
+common elements
+Glass practice 5.1 還 |
+Refer to the following diagrams far Questions 1 and 2.
+nat - 畫 踢
+0 0 全 全 》
+QO 0 © o oe ee ioe,
+» © 5 9
+A B 生
+1 Which of these di
+ams
+representis)
+slament?
+=e
+2. Which of th diagrams | represents the spatial arrangement of
+metal?
+ur gas?
+stom
+4x
+10"
+rm,
+haw
+many ators
+can
+fit
+line
+Chemists
+use
+symboisrnrepresentelements.Thesesymbols
+universally
+accepted. Symbols of some common elements are given in Table 5.1.
+Element Symbol | Element | Symbol | Element | Symbol |
+Aluiiiniuny Al Hydrogen 十 日 | Phosphorus P 圖
+Argon Ar Iron ; Fe | Potassium K |
+Calcium Ca Lead Pb Silicon | Si |
+| Carbon Cc Magnesium Mg Sodium | Na
+Chlorine cl Nitrogen | ON Sulphur S
+Copper Cu Oxygen oO Zine Zn
+Each symbol consists of one or two letters. The first (or the only)
+letter is a capital letter while the second one (if amy) is a small letter.
+Some symbols have letters from their English names, ¢.g. argon is Ar,
+carbon is C, magnesium is Mg and silicon is Si. Other symbols come from
+their Latin names. For example,
+e copper is Cu, which is from its Latin name cuprum
+e iron is Fe, which is from its Latin name ferrum
+e lead is Pb, which is from its Latin name plumbum
+* potassium is K, which is from its Latin name kalium
+¢ sodium is Na, which is trom its Latin name natrium
+totin 拉丁 文
+
+Q: Learning tip--------
+The diameter of an atom
+s around 50 00D times
+reater then the
+meter of its nucleus.
+5.2 Structure of an atom
+: Sees 2 cere: at ati re
+Up to the end of the 19" century, scientists still believed that atoms wel
+: 7 . 2 ar Or ay + as
+very uny ‘solid’ spheres which could never be divided. Since then, it wé@
+found that atoms are in fact made up of even smaller particles.
+icProtons, suubatom
+oy Sas 3
+Atoms are basically made up of three fundamental subatomic particles
+— protons, neutrons and electrons.
+At
+centre
+very
+tiny
+extremely
+dense
+region
+called
+(Figure
+5.6).
+The nucleus contains
+neutrons.
+neutron
+about
+mass. Protons
+positively
+charged
+but
+no
+charge.
+Hence,
+is overall positively charged.
+mostly empty space,
+occupied
+negatively
+charged
+move
+very
+fast
+around
+(Figure
+5.6).
+They are a lot lighter in mass than protons and neutrons,
+positively charged proton
+neutran
+negatively charged electron
+moving around the nucleus
+dense ZEAproton 1 = 人
+subatomic particle XE HS
+
+Table 5.2 summarizes some information about the three fundamental
+oe,
+subatomic particles.
+Subatomic | Symbol | Mass Relative | Electric charge (relative |
+particle | 777" | ass "8 mass to that ona proton) |
+oh oes - : || ee sor ie 還 和
+Proton p 1.6725 » 10" | 1 +1 |
+Neutron n 1.6748 x 10°" ! 0
+negligible
+Electron | oe 9.409 x 10°" ( | \ | -1
+| 1837 |
+Table 5.2 Information about the three fundamental subatomic particles
+Numbers 疙 trons and electrons in the
+atoms 23 verits
+Table 5.3 lists the numbers. of protons, neutrons and electrons in the
+atoms of the first 20 elements.
+ake a nes | z =
+ge: Learning tip----+-+- : Atom _ Symbol , ee
+: In Table 5.3, only the : | “| Protons neutrons electrons
+; number of neutrans in : Hydrogen (i) EH | 1 | 0 1
+: the most. abundant type =. = ——— ae ——
+: of atomofanelementis + Helium (3) He 2 2 2
+: given. Amore detaled Lithium (2) Li | 3 生 3
++ discussion on this is given : spaiecesrie * 7 ; - ; 7
+ionp10 : Beryllium (#8) Be | 4 5 4 |
+和 Boron (#3) B 5 6 5 |
+Carbon (#8) Cc 6 6 6 |
+%€) What's wrong +++, Nitrogen (0) N 7 7 7
+: What is wrong with the :
+} following statement? Oxygen (i) 2) 8 8 8
+: ‘Ail atoms are made up of ¢ Fluorine (i) F 10 9
+: protons, elections and : Neon (7a) Ne 10 10 10
+: neutrons, ; : |
+itHint refer to the : Sodium (#4) Na 11 12 1 |
+informatoninTable 5.3.) : Magnesium (#8) Mg 12 12 12 |
+—— Aluminium (#4) Al 13 14 13
+Silicon (i=) Si 14 14 14
+Phosphorus (t¥) 4 15 16 1S
+Sulphur (#8) S 16 16 16
+Chlorine ( 氮 ) Cl 17 18 17
+Argon (34) Ar 18 22 18 |
+Table 5.3 Number of protons, Potassium (3) K 19 20 19 |
+neutrons and electrons in the : z atoms of the first 20 elements Calcium (#45) Ca 20 20 20 |
+aoundant
+BEF
+
+Microscopic World
+全 Learning tip--+--+-- :
+:
+size
+charge
+tan
+ona
+:
+same,
+:
+though
+:
+Opposite
+charges.
+soos aurmipwr FF
+being
+electrically
+neutral
+’ .
+點
+«tee.
+Although
+contains
+electrically
+charged
+subatomic
+particles,
+ically
+neutra
+itself
+no
+overall
+charge.
+is,
+electr’
+This
+because
+atom,
+(positively
+charg
+equal
+(negatively
+charged).
+ss €
+We should note that the number of neutrons may not be equal to th
+number of protons (look at Table 5.3 again).
+Class practice 5:2
+N ‘ov
+Name
+fundamental
+subatomic
+particle that
+no
+electric
+charge.
+certain
+protons.
+How
+many
+does ithave?
+4|
+won
+Acertain
+particle has
+atom?
+Explain
+briefly.
+N
+品
+clectyenS
+5.3 Atomic number and mass number
+Atomic number
+All atoms of
+hydrogen atoms have one proton in their nucleus. All carbon atoms have
+six protons in their nucleus.
+otons. For example, all
+The number of protons in an atom of an element is called its atomic
+number (symbol: Z). Hence, hydrogen has an atomic number of 1, while
+carbon has an atomic number of 6. Note that each element has a unigue
+atomic number,
+The atomic
+also
+tells
+us
+atom,which
+equal
+congue R—S— 3
+
+Mass number
+(symbol:
+A)
+sum
+example,
+ahelium
+(with
+neutrons)
+24+2=4,
+profes
++
+peitrens
+¢
+asodium
+(with
+neutrons)
+11+
+py point
+p Mass number nurmberof protons number of neutrons
+- =, tt
+of an atom in the atom in the atom
+mic oumber (Z) and mass number (A) of an atom are usually
+shown in a ful! atomic symbol as follows:
+bcs number EXAMPLE
+umber Of proions + number of neutrons
+ex symbol of mass number > 4
+Z the element H e
+atomic number 一 一 > 2
+atomic number
+= number of protons
+23) Problem-solving strategy 5.1 @
+Deducing the number of protons, electrons and neutrons in an atom with given atomic
+number and mass number Try itnow
+Deduce the number of protons, electrons and neutrons in an atom Deduce the number of protons,
+of chlorine, Cl. electrons and neutrons in an
+atom of argon, AL
+@ Identify the atomic number (Z) and mass number (A) of °
+the atom. Write them down.
+atomic number of SCI = 17; mass number of }3Cl = 35
+@ Number of protons in an atom = atomic number of the
+~. number of protons in BCL = 17
+© Asan atom is electrically neutral, number of electrons in
+an atom = number of protons in the atom
+number of electrons in Cl = 17
+@ Number of neutrons in an atom = mass number — atomic
+number of neutrons in :Cl = 35 - 17 = 18
+ve
+ceca standard notation PERIZ 9
+
+Microscopic World
+Class
+practice
+5-3
+Complete
+table
+about
+four
+elements.
+cas
+vi de. | 10 10 NE
+St [ie
+| Gold 上 9 | 118 = 在 ame
+Tho ak
+Asem number
+| Neon | 4
+_ Potassium }4
+f
+Based
+given
+information,
+write the
+full
+symbol
+o
+atoms.
+WN
+(a)
+Anitrogen
+with
+and7electrons
+“A
+IL
+(b)
+potassium atom
+with
+hy
+Both
+X
+end
+8S
+seme
+neutrons,
+but
+X
+one proton
+more
+than
+ec.
+Write
+full
+symbol
+x.
+°F Learning tip ------ ,
+5.4 Isotopes
+hydrogen have different +
+: names — protium (tH),
+: deuterium (JH) and :
+: tritium. (IH). :
+What are isotopes?Atoms
+same element
+always have
+(Le.
+number).
+However, atoms
+element may
+numbers of neutrons (i.e. they have different mass numbers).
+Atoms of the same element which have the same number of protons
+but different numbers of neutrons are called isotopes, For example,
+hydrogen has three isotopes as shown in Table 5.4. They all have the same
+number of protons (and electrons) but different numbers of neutrons. The
+three isotopes of hydrogen are }H, |H and 7H,
+I Number of
+sotope = =
+protons electrons
+pany
+Table 5.4 Number of protons,
+electrons and neutrons in the
+three isotopes of hydrogen
+protinum
+withum ihotape Sth 還
+bo
+OOO
+
+OD rink about it -
+: If there are 10000
+oxygen atoms in a natural +
+sample of oxygen, how
+many atoms of 0; xe)
+and ie) are there in the
+sample?
+Chemical properties and physical properties of
+isotopes 2 ml tlectrows )
+The isotopes of an element have the same chemical properties. For
+example, C, %C and VC all burn with oxygen to give carbon dioxide.
+( Difberert} mass
+However, the isotopes of an element have slightly different physical
+properties (c.g. different masses, melting points and boiling points).
+= ance of isotopes
+In nature, only a few elements have just one isotope. For example, fluorine
+has only ane isotope 'F. Most elements have more than one isotope. Some
+elernents even have a large number of isotopes. For example, xenon has 30
+isotopes.
+For most elements, one of the isotopes is more abundant than the
+others in nature. See Table S.S. The relative abundance of an isotape
+refers to the proportion of that particular isotope of an element in nature.
+El t | Isot Atomic Mass | Relative abundance of
+emen SOfOpeS | number — number isotopes in nature (%)
+1H 1 1 99.984
+Hydrogen iH 1 2 0,016
+tH 1 3 very small
+xe 6 12 98.892
+Carbon Fol 6 13 1.108
+路 6 14 very small
+xe) 8 16 99.76
+Oxygen me) 8 17 0.04
+30 8 18 0.20
+el Pcl 17 35 75.4
+Crome 7 el 17 37 24.6
+Table 5.5 Isotopes of some elements in nature
+relative coundance 38) 8
+n wn ber)
+
+L
+Class practice 5.4 |
+Refer to Table 5.5.
+(a) How many natural isotopes does oxygen have? %
+(6) Which isotope of oxygen is the most abundant? ? 1)
+numbers
+and electrons
+Ato
+Dare
+shown in the following table.
+| Particle protons neutrons electrons
+Sejoe | we || | 11 12 | 1
+D | 7 | 8 | 7L
+above
+isotopes?
+Explain your
+answer.
+Recamhe
+we
+ates
+€
+ae
+eH Chemistry in daily life
+with the
+sete
+jecterb
+eye
+ef
+pretens
+bot
+dijon
+fees
+Uses of isotopes
+oa newton
+The isotopes
+some
+radioactive.
+nuclei
+unstable
+break
+down
+(decay)
+over
+period
+time.
+When
+decay,
+give out very small
+(e.g.
+helium
+nucleus, electron)
+and/or
+radiation
+at
+time.
+Below
+some
+uses
+radiaactive isotopes.
+| vegetabies end meats.
+Food
+preservation
+__
+Treating
+cancer
+(radiotherapy)
+Cobalt-60
+emits
+high-energy
+radiation
+can Cobalt-60,
+iodine-125
+iodinekill
+micro-organisms
+pests
+fresh
+fruits,
+radiation,
+used
+kill
+cancer
+cells
+human
+131 emit high energy
+body.
+Carbon-14
+used
+estimate
+age
+carboncontaining fossils.
+Uranium-235 is used as fuel in nuclear power plants. When
+the nucleus of a uranium-235 atom is hit by a neutron, a
+chain reaction occurs and a large amount of energy is
+released. The energy is used in generating electricity.
+12 chain reaction 36 EB preservation RE radiotherapy Rat R=
+radioactive RATED 2
+
+5.5 Relative isotopic mass and relative atomic mass
+(5.5) Relative isotopic mass and relative atomic
+. Mass
+The mass of a single atom is so small that we cannot measure it using even
+the most accurate balance.
+One hydrogen atom has a mass of
+0,000 000 000 000 000 000 000 001 673 g
+tlard
+Scientists
+fornd
+better
+way
+express
+chose
+carbon-12
+("C) isotope,
+six
+six
+neutrons,
+be the
+standard
+Then
+took
+one
+carbon-12
+exactly
+unit, a.m.t.).
+The masses
+other
+are_ 12.00 units (ato
+compared with this reference standard to give their relative masses.
+ce Figure 5.7.
+|<
+o
+人
+@
+magnesium
+ee@
+ee
+唔
+@ carbon atom
+@ helium atom
+(a) (b)
+Figure 5.7
+(a) One “Mg atom has the same mass as two “C atoms. The rélative mass of a
+magnesium atom is thus 12 < 2 = 24.
+(b) Three "He atoms have the same mass as one “C atom. The relative mass of a
+helium atom is thus 12 x i =4.
+Relative isotopic mass
+By comparing the mass of one isotope of an element with the reference
+standard, we obtain the relative isotopic mass (also known as isotopic
+mass) of that particular isotope of the element.
+13atomic mass unit BSR RET ;
+relative isotopic mass/isotopic mass BEME RR ERAM
+
+i4
+BD rnink about it +--+,
+: What's the relative
+: isotopic mass af an atom
+: having 8 protons and 10
+: neutrons?
+proportion
+(weight)
+data
+set
+will
+:
+considered
+when
+:
+greater
+proportion
+will
+:
+stronger influence
+Math tip ee
+Weighted average
+calculating
+weighted
+average. The
+data with
+on the
+value
+average.
+redative
+atomic mass 4295/8
+F 8M
+s
+satron
+"C
+seale,
+neutro!
+i j
+pay
+生
+both
+very close
+Ne
+arly
+hus,
+equal
+its
+the relative isotopic mass of an isotope is roughly
+Relative isotopic mass is a relative value. It carries no unit.
+Relative atomic mass
+masses:
+However,
+whole,
+there
+only
+one relative
+mass. The
+atomic mass
+of an
+determined
+by:
+‧
+abundance
+its
+naturally
+occurring
+isotope.
+with three
+naturally
+occurring
+A,
+Band
+C:
+M,
+x
+a%
++
+Mp
+x
+b%
++
+Me
+x
+c%
+where
+Mz, Mp, Mc = relative isotopic masses of isotopes A, Band C respectively
+a%, b%,
+abundance
+A,
+B
+C
+respectively
+atomic mass
+also
+value.
+carries
+no
+unit
+eva
+Cconcept check
+£3
+atomic mass
+chlorine
+g.
+ivi Relative atomic mass is a relative value. It carries no unit. Hence.
+the relative atomic mass of chlorine is 35.5.
+weighted average DRT 15B
+
+一 令
+Calculating the relative atomic mass of an element
+Chlorine has two naturally occurring isotopes, “Cl and “Cl, with relative abundances of 75.4% and
+24.6% respectively, Calculate the relative atomic mass of chlorine.
+Solution
+By approximation, relative isotopic mass = mass number
+Relative isotopic mass of the “Cl isotope = 35
+Relative isotopic mass of the "Cl isotope = 37
+Relative atomic mass of an element
+= weighted average of the relative isotopic masses of its naturally occurring isotopes
+For an element with two naturally occurring isotopes, relative atomic mass = A1, x a% + My x b%
+«, relative atomic mass of chiorine
+= 35 x 75.4% + 37 » 24.6%
+= 35.5
+Self-test 5.1 只 qq -/, |! vA
+Be 17% “Bx B34 ZYjo¥
+Boron consists of 19.7% of 'B and 80.3% of B. Calculate the relative atomic mass of boron.
+Ww
+Example:5.2 —@
+Calculating the relative abundance of isciopes of an element
+Naturally occurring bromine (relative atomic mass = 79.9) has two isotopes: “Br and “Br. Calculate
+the relative abundance of each of these isotopes.
+Solution
+Let the relative abundance of Br be y% and that of “'Br be (100 一 功 %-
+Relative atomic mass of an element
+= weighted average of the relative isotopic masses of its naturally occurring isotopes
+Relative atomic mass of bromine = 79.9
+ie. 79.9 =79 x p% +81 x (100 - y)%
+79.9 = 0.799 + 81 -0.81y
+0.02y = 1.1
+yas
+(100 - y) = 100-55 = 45
+the relative abundance of “Br is S5% and that of “Br is 45%.
+Self-test 5.2
+EO
+: 4 . fis 121 123,
+Antimony (relative atomic mass = 121.8) has two naturally occurring isotopes: 3Sb and 3aSb.
+Calculate
+the relative
+abundance
+these isotopes. Let
+yo
+be thet
+生
+5)
+T=K)
+ry
+yelat 23(t-x)
+121-3
+【
+ssh
+157 ta! 史-Le ~ 間 誠 )2 Sb > fof a 、 tof
+iL ?
+
+5.6 Electronic arrangement of atoms
+ClasS practice 5.5
+1. What is the relative isotopic mass of each of the following isotopes?
+fH 60 和 ‘He td) “U
+2. Gallium (Ga) has two naturally occurring isotopes with the foll
+relative abundances:
+lowing
+ee 一 一
+| Isotope | “Ga "Ga
+> | 39.8Relative abundance (%) 60.2
+Calculate
+gallium.
+Es
+d
+“Mg.
+Magnesium
+three
+nature.
+“Mig,
+“Mg
+magnesium
+24.3.
+Calculate
+abundance
+“Mg
+if
+the relative
+abundance
+和
+Mg
+10%.
+)
+shell
+and electronic
+Niels
+Bohr
+(Figure
+5.8),
+Danish
+scientist,
+proposed
+that the
+move
+certain
+fixed
+orbits
+surrounding
+orbits
+are called
+shells.
+way
+arranged
+shells
+GaHedt
+arrangement,
+shell
+assigned
+number1,
+so
+on,
+starting
+one
+closest
+(i.e.
+Figure 5.8 Niels Bohr
+(1885-1962) innermost shell). If m is the shell number, the maximum number of
+shell
+can
+hold
+2n”.
+See
+Table
+Figure
+5.9.
+Shell number (7) | Maximum number of electrons the shell can hold (2n'}
+1 2x1 =2 國 還 還
+2 2x2=8
+Table 5.6 The maximum 3 2x3°=18
+Soe | ee
+first
+shell
+— a
+maximum
+second
+shell
+— a
+maximum
+/ thitd
+shell—a
+maximum
+Figure
+maximum
+fourth
+shell
+maximum
+of 32 el
+jectrons
+first
+four
+electron shells
+electronk arrangement
+FF
+Danish
+BBS
+16 wlecton
+shell
+FM BFR
+Niels Boht
+ZB
++
+RR
+orbit
+FS
+
+Rules for deducing the electronic arrangement of
+The following are the basic rules for deducing the electronic arrangement
+of an atom:
+* Place electrons into the electron shells one by one, starting from the
+innermost shell.
+¢ When a certain shell is full (ie. having the maximum number of
+electrons in that shell), start placing electrons into the next outer shell
+and so on, until all are placed.
+Represanting electronic arrangement using numbers
+and elector Glagrams
+The electronic arrangement of an atom can be represented using
+numbers or electron diagrams. Consider the element sodium. A sodium
+atom has 11 electrons. The electronic arrangement of a sodium atom can
+2, 8, 1
+tf t ft
+Number of 1st 2nd = 3rd
+electrons in: shell shell shell
+be written as:
+Two electrons are placed into the first shell. As the first shell is full,
+eight electrons are placed into the second shell. Then the second shell is
+full too. The last electron is placed into the third shell.
+The electron diagram of a sodium atom can be represented by the
+drawing in Figure 5.10.
+Figure 5.10 Electron diagram of a sodium atom
+In an electron diagram, the nucleus is often represented by the symbol
+of the element. Electron shells are shown by concentric circles around the
+nucleus. Electrons are shown by dots or crosses.
+electron diagram 8+
+B/SFRBH
+concentric
+A}
+
+: : ' e elements.
+Figure 5.11 shows the electron diagrams of the atoms of some
+potassium
+2.8,8,1
+Figure 5.11 Electron diagrams magnesium silicon
+of the atoms of some elements 282 2.8.4
+Electronic arrangements of atoms of the first 20
+arrangements
+first
+(atomic
+number 1-20) are shown in Table 5.7.
+No.
+shells
+Element Symbol
+ber
+electr
+[as
+oun
+Boe
+RE
+SRECECORS!
+a6t
+2nd
+3rd 4th |
+arrangemen"
+Hydrogen
+H
+1 1
+Helium
+He
+Lithium
+Li
+3 3 2
+2,1
+Beryllium
+4 4
+2 2
+2,2
+Boron
+B
+5 5
+2 3
+2,3
+Carbon
+心
+2,4Nitrogen
+N
+7 7
+2 5
+Oxygen
+8 8
+2,6
+Fluorine
+F
+Neon
+Ne
+10 10
+Sodium
+Na
+2 8
+ve
+Magnesium
+Mg
+12 12
+2,82Aluminium
+Al
+2;.8,3
+Silicon
+Si
+8 4
+Phosphorus
+P
+1S 1S
+2 8
+s
+Sulphur
+16 16
+2 8 6
+Chlorine
+cl 17 17
+Argon
+Ar
+18 18
+2 8 8
+ee
+Potassium
+K
+19 19
+8 8
+2.8.8.1
+Calcium
+Ca
+20 20
+8 8 2
+8, 5
+Table 5.7 The electronic arrangements of atoms of the first 20 elements
+
+We should note that for potassium and calcium, the electronic
+arrangements are not presented as expected (i.e. 2,8,9 for K and 2,8,10 for
+Ca). The explanation is not to be discussed at this level of study.
+fey point
+| The way in which electrons are arranged in different electron shells is
+_ called electronic arrangement.
+名 Reading to learn
+Discovery
+Ernest
+Rutherford
+At the beginning of the 190
+Ernest Rutherford, a New Z
+shot a beam of alpha particle
+gold foil at high speed.
+deflection (changing dir
+idea
+about
+presence
+d
+5, which a
+1 foil scattering experiment in 1909. He
+mall, positively charged) at a very thin
+cles passed through the gold foil without
+tion or even bounced back towards
+the source,
+space occupied — nucleus.containing
+| @ few alpha particies by electrons positive charges.
+| deflected at a stall angle \ Fi
+very thin a ee
+gold foil e 一
+. © °
+eam of e— Fy
+pr 4 o
+particles =
++ °
+a few aipha particles o °
+deflected ata very
+large angle \ }
+sourceof alpha particles
+iad gold atoms.
+O Rutherford’s gold foil scattering experiment © Rutherford’s atomic model, which explains
+his observation in the scattering experiment
+Based on the experiméntal results, Rutherford proposed that:
+(1) An atom is mostly empty space, occupied by electrons.
+(2) There is a very small and extremely dense region, with a positive charge, at the centre of the atom.
+He called this region the ‘nucleus’.
+Questions
+1. In Rutherford’s gold foil scattering experiment, most alpha particles passed through the gold foil without
+being deflected. What idea about the structure of a gold atom can be made from the experimental results?
+Can
+you
+suggest why
+some
+alpha particles
+were deflected
+or
+even
+bounced
+back
+after hitting the
+gold
+foil?
+gold
+foil
+scattering
+experiment
+5a
+WE
+bounce
+RR
+Emest Rutherford
+SARS
+MES
+deflection
+BAY
+
+-
+. 5
+still
+idea
+‘atoms’
+basic
+unit
+matter was
+first
+proposed
+by carly
+Greck
+philosophers.
+Today,
+it!
+one
+most
+fundamental
+concepts
+Chemistry.
+C400 B.C. — The idea of atom by early Greek philosophers )
+Democritus
+Leucippus
+thought
+matter
+was
+made
+up
+very
+tiny
+particles.
+called
+‘atoms’.
+Greek word
+atomen,
+meaning
+indivisible,
+did
+not
+test
+their
+ideas
+doing experiments.
+Democritus (460-370
+B.C.)
+@ AD. 1803 — Atomic theory by John Dalton )
+John Dalton, a British scientist. (1766-1844), read investigations of other
+scientists and studied matter through experiments. In 1803, he proposed his
+atomic theary. The main points of Dalton's atomic theory include:
+All matter is made up of atoms that are tiny bard spheres.
+Atoms cannot be divided or split.
+Atoms of the same element have the same mass and size.
+Atoms of different elements have different masses and sizes. © Dalton’s model of an atom
+In chemical reactions, atoms of different elements combine in a simple
+whole number ratio to form compound elements (Le. compounds).
+. 1897 — Discovery of electrons by J.J.Thomson )
+J.J. Thomson, a British scientist, puta very small amount of gas inside a cathode ray
+tube (a sealed glass tube with a fluorescent screen). Then he passed an electric current
+with high voltage through the gas. He noticed that rays coming from the negative
+electrode passed through the gas. However, the rays were deflected (moved towards
+the metal plate carrying a positive charge) as they passed through a pair of charged
+c~)
+metal plates.
+© J.J. Thomson (1856-1940)
+20 cathode ray tube SEAR MFT deflect BH Leucipous BBQ
+Democritus SERA T philosopher #5BS
+Ruorescent screen RHE
+JJ, Thomson 3) B+ SEE
+
+Thomson
+suggested
+the rays
+were
+made
+up
+negatively
+charged
+came
+gas.
+He
+named
+particles ‘electrons’.
+gas at low
+pesitive pressure positive metal plate
+negative slectroda the screen glowed as.it was hit
+electrode 還 by rays coming from the
+~ \ - ~ negative electrode (the rays
+SS } X \ a were streams of alectrons)
+a) )
+選 | fluorescent
+if screen
+rays coming |
+和 ~ from negative negative
+electrode metal platehigh voltage
+Simplified
+diagram
+J.J.
+Thomson's
+apparatus@AD.
+Plum
+pudding
+mocei
+J.J.
+Thomson)
+rivally neutral. JJ.ed on the fact that atoms are cleB
+Thonison further proposed the structure of an atom to
+‘pudding’ of positive
+charge spread over
+the whoie sphere
+be like a ‘plum pudding’. In his model
+electrons (like raisins) stick evenly into a sp
+charges (the pudding). 7
+negatively
+charged particle
+© ‘Plum pudding’ model proposed by J.J. Thomson
+@4.0. 1911 — Discovery of nucleus by Ernest Rutherford)
+At the beginning of the 1900s, scientists had no idea about the presence of nucleus in an
+atom. Ernest Rutherford, a New Zealand scientist, performed the gold foil scattering
+experiment in 1909. Refer to ‘Reading to learn: Discovery of nucleus by Ernest Rutherford’
+on p.19 for details.
+© Ernest Rutherford
+(1871-1937)
+Ernest Rutherford AMF} + BEB“plum pudding’ model * a) E¢2Az4) y BRAY
+raisin RE,gold foil scattering experiment
+
+Cr.
+Discovery
+shells
+Niels
+Bohr
+) = light is
+Niels
+Bohr,
+Danish
+scientist,
+noticed
+light
+was
+given
+out
+i.
+-—_————"
+given
+out
+after
+atoms absorbed
+specific
+amounts
+energy.
+He
+suggested
+move
+orbits
+‘
+\
+{electron
+shells)
+surrounding
+at { {
+fixed distances. Just like the planets revolving around meievs \ \ 人 一 一 一 mbts
+the Sun. He called these orbits ‘electron shells’, \ ; 7 ‘a
+n=
+n=2
+© Bohr's model of an atom. When an atom absorbs a specific te
+of eneray, electron gains energy and excites (i.e. goes to an oa sti
+shell with higher energy). Light will be given out when the & V7 ;
+falls to an eleetron shell with lower energy. For simplicity. OD
+this
+diagraTM
+and two electron
+shells
+discussed
+this
+diagr
+@0. 1919 — Discovery of proton by Ernest Rutherford )
+Later, Ernest Rutherford discovered the existence of ‘protons’ inside the nucleus.
+@0. 1932 — Discovery of neutron by James Chadwick )
+In 1932, James Chadwick, a British scientist, discovered the uncharged particles
+inside the nucleus. He called them ‘neutron’ (because neutrons are electrically
+neutral).
+© James Chadwick (1891-1974)
+Scientists
+have never
+stopped
+studying
+structure
+atoms.
+1953, two
+scientists
+proved
+neutrinos
+(together
+with
+electrons)
+produced
+nuclear
+explosion
+uranium
+fission
+reactor.
+Besides,
+scientists
+now
+think
+neutrons themselves
+made
+up
+even
+smaller
+particlescalled
+‘quarks’.
+Class practice 5.6 圖
+Write
+atoms.
+(a)
+Helium
+(b)
+Nitrogen
+(c)
+Chlorine
+(d)
+Potassium
+2. Draw the electron diagram for each of the following atoms.
+(a) Beryllium (b) Carbon
+(c) Sulphur (d) Calcium
+\
+22 electron shell si | orbit 軌道 Oanish FER James Chadwick fi aii + #5238,
+neutrino RAF quark 2%, excite RE Niels Bohr FEHEHG - HY
+fission reactor
+Me
+4 revolve
