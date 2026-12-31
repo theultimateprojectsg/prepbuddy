@@ -308,9 +308,9 @@
    "parts": [],
    "auto": "myb78h0otgv",
    "id": "j0otgv06",
-   "spot": 1,
    "qc": 1,
-   "skill": "atzq8"
+   "skill": "atzq8",
+   "ok": 1798719366918
   },
   {
    "type": "mcq",
@@ -1276,12 +1276,11 @@
    "parts": [
     {
      "label": "(a)",
-     "prompt": "Describe the function of the large central vacuole in this cell.",
+     "prompt": "This cell takes in a lot of water from the soil. Describe how its large central vacuole helps the plant to stay upright.",
      "marks": 2,
      "mark_scheme": [
-      "The vacuole contains cell sap (a liquid containing water).",
-      "When the vacuole is full of water, the cell becomes turgid.",
-      "A turgid cell gives support to the plant."
+      "Water enters the cell sap in the vacuole, so the vacuole swells and presses the cytoplasm against the cell wall.",
+      "The cell becomes turgid, and turgid cells give support to the plant."
      ]
     },
     {
@@ -1299,7 +1298,8 @@
    "id": "jt96sl033",
    "restyled": 3,
    "rewritten": 1,
-   "qc": 1
+   "qc": 1,
+   "marks": 4
   },
   {
    "type": "mcq",
@@ -2903,19 +2903,20 @@
     },
     {
      "label": "(b)",
-     "prompt": "Describe the function of this type of endoplasmic reticulum in the salivary gland cells.",
+     "prompt": "Explain why the salivary gland cells have a lot of this type of endoplasmic reticulum.",
      "marks": 2,
      "mark_scheme": [
-      "It is a site for the synthesis of proteins",
-      "The proteins made are enzymes, such as those in saliva"
+      "Ribosomes on the rough ER are the site of protein synthesis.",
+      "Enzymes are proteins, so cells that secrete large amounts of enzymes need a lot of rough ER."
      ]
     },
     {
      "label": "(c)",
-     "prompt": "State the function of the smooth endoplasmic reticulum in the testis cells.",
-     "marks": 1,
+     "prompt": "The testis cells have a lot of smooth endoplasmic reticulum. Suggest why.",
+     "marks": 2,
      "mark_scheme": [
-      "It is a site for the synthesis of lipids"
+      "Smooth ER is the site of lipid synthesis.",
+      "Male sex hormones are lipids, so cells that make large amounts of them need a lot of smooth ER."
      ]
     }
    ],
@@ -2924,7 +2925,8 @@
    "source_passage": "5 Endoplasmic reticulum (ER): It is a network of interconnected membrane-bounded sacs. There are two types of ER, rough ER and smooth ER. Rough ER: with ribosomes attached, a site for the synthesis of proteins, abundant in saliva-secreting cells. Smooth ER: no ribosomes attached, a site for the synthesis of lipids, abundant in the cells in testes that secrete male sex hormones.",
    "id": "jii81z033",
    "qc": 1,
-   "rc": 1
+   "rc": 1,
+   "marks": 5
   },
   {
    "type": "mcq",
@@ -3695,10 +3697,11 @@
     },
     {
      "label": "(b)",
-     "prompt": "State the function of the ribosomes in Cell P.",
-     "marks": 1,
+     "prompt": "Suggest what Cell P makes in large amounts, and explain how its ribosomes are involved.",
+     "marks": 2,
      "mark_scheme": [
-      "Synthesis of proteins"
+      "Proteins (e.g. enzymes).",
+      "Ribosomes are the site of protein synthesis, and Cell P has many ribosomes on its ER."
      ]
     },
     {
@@ -3713,7 +3716,8 @@
    ],
    "id": "jm9ai2020",
    "qc": 1,
-   "rc": 1
+   "rc": 1,
+   "marks": 5
   },
   {
    "type": "mcq",
