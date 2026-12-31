@@ -1,0 +1,452 @@
+{
+ "at": 1798699481151,
+ "items": [
+  {
+   "q": "Which of the following is/are function(s) of proteins? (1) making body tissues (2) regulating chemical reactions in organisms (3) protecting body against pathogens. A (1) only B (2) only C (3) only D (1), (2) and (3)",
+   "type": "mcq",
+   "marks": 0,
+   "u": "u0",
+   "sec": "Inorganic chemical constituents of organisms",
+   "src": "Exercise"
+  },
+  {
+   "q": "Which of the following have a main function that is similar to starch in organisms? (1) triglycerides (2) phospholipids (3) glycogen. A (1) and (2) only B (1) and (3) only C (2) and (3) only D (1), (2) and (3)",
+   "type": "mcq",
+   "marks": 0,
+   "u": "u0",
+   "sec": "Organic chemical constituents of organisms",
+   "src": "Exercise"
+  },
+  {
+   "q": "When using a microscope for high-power observation, we should focus on the specimen with a low-power objective before using the high-power objective. It is because under lower-power magnification, (1) the field of view is larger. (2) the light intensity is higher (3) is easier to focus on the specimen. Which is correct? A (1) and (2) only B (1) and (3) only C (2) and (4) only D (1), (2) and (3)",
+   "type": "mcq",
+   "marks": 0,
+   "u": "u0",
+   "sec": "Light microscopes",
+   "src": "Exercise"
+  },
+  {
+   "q": "A student used a light microscope with a 40X objective and a 10X eyepiece to observe a plant tissue. If he used a 10X objective instead, which of the following combinations correctly describes the newly formed image? (Area observed / magnification: Total magnification 100X larger, 20X smaller, 20X larger, 100X smaller)",
+   "type": "mcq",
+   "marks": 1,
+   "u": "u0",
+   "sec": "Magnification and calculating actual size",
+   "src": "Self test"
+  },
+  {
+   "q": "Which of the comparisons between a catabolic reaction and an anabolic reaction is correct? (A: catabolic has lower activation energy, anabolic higher; B: catabolic involves breaking down of molecules, anabolic involves building up of molecules; C: catabolic catalysed by an enzyme, anabolic not catalysed by an enzyme; D: catabolic absorbs energy, anabolic releases energy)",
+   "type": "mcq",
+   "marks": 0,
+   "u": "u1",
+   "sec": "4 Enzymes and metabolism (opening: Metabolism, catabolism, anabolism)",
+   "src": "Exercise"
+  },
+  {
+   "q": "The graph shows energy levels of a biochemical reaction with its enzyme. Which statement is correct? (A anabolic because energy is absorbed; B anabolic because energy is released; C catabolic because energy is absorbed; D catabolic because energy is released)",
+   "type": "mcq",
+   "marks": 0,
+   "u": "u1",
+   "sec": "4 Enzymes and metabolism (opening: Metabolism, catabolism, anabolism)",
+   "src": "Exercise"
+  },
+  {
+   "q": "Which graph correctly shows the change in the energy level of the reaction if the enzyme involved is absent?",
+   "type": "mcq",
+   "marks": 0,
+   "u": "u1",
+   "sec": "Role of enzymes in metabolism (activation energy)",
+   "src": "Exercise"
+  },
+  {
+   "q": "The schematic diagram shows a reaction mixture of an anabolic reaction catalysed by an enzyme. (a) Which drawing represents the substrate in this anabolic reaction? Explain your answer. (2 marks) (b) Which drawing represents the enzyme? Explain your answer. (2 marks)",
+   "type": "structured",
+   "marks": 4,
+   "u": "u1",
+   "sec": "4.2 Actions and properties of enzymes",
+   "src": "Exercise"
+  },
+  {
+   "q": "Pig liver, beef, potato and apple cubes were added to hydrogen peroxide; the rate of bubbles and glowing splint test are shown. Which statement is a valid conclusion from these observations? (A: these tissues contained catalase; B and others about gas release and catalase in animal vs plant tissues)",
+   "type": "mcq",
+   "marks": 0,
+   "u": "u1",
+   "sec": "4.2 Actions and properties of enzymes",
+   "src": "Exercise"
+  },
+  {
+   "q": "After gas bubbles had stopped, John added more hydrogen peroxide to the boiling tubes. Which combination of expected result and explanation is correct? (A gas bubbles released, catalase is specific; B gas bubbles released, catalase is reusable; C no gas bubbles, catalase has been used up; D no gas bubbles, catalase is denatured)",
+   "type": "mcq",
+   "marks": 0,
+   "u": "u1",
+   "sec": "4.2 Actions and properties of enzymes",
+   "src": "Exercise"
+  },
+  {
+   "q": "In order to prove that hydrogen peroxide is the substrate of this enzymatic reaction, which step should be used as a control? (A water and tissues; B water and boiled tissues; C hydrogen peroxide but no tissues; D hydrogen peroxide and boiled tissues)",
+   "type": "mcq",
+   "marks": 0,
+   "u": "u1",
+   "sec": "4.2 Actions and properties of enzymes",
+   "src": "Exercise"
+  },
+  {
+   "q": "Describe the functions of proteins with specific shape in our body and explain why their shape is important in relation to their functions.",
+   "type": "other",
+   "marks": 0,
+   "u": "u1",
+   "sec": "4.2 Actions and properties of enzymes",
+   "src": "Exercise"
+  },
+  {
+   "q": "Which of the following reactions catalysed by a human enzyme at different temperatures shows the correct changes in the amount of products over time? (graphs at 25 °C, 35 °C, 95 °C)",
+   "type": "mcq",
+   "marks": 0,
+   "u": "u1",
+   "sec": "4.3 Factors affecting enzyme activity: Temperature (part 1 of 2)",
+   "src": "Exercise"
+  },
+  {
+   "q": "The graph shows the effect of temperature on enzyme activity. Which statement correctly describes the enzyme reaction? (A enzyme denatured at 0 °C and 60 °C; B reaction at 0 °C faster than at 20 °C; C more collisions at 40 °C than 60 °C; D amount of product greatest at 40 °C)",
+   "type": "mcq",
+   "marks": 0,
+   "u": "u1",
+   "sec": "4.3 Factors affecting enzyme activity: Temperature (part 1 of 2)",
+   "src": "Exercise"
+  },
+  {
+   "q": "Which of the following statements about enzymes is incorrect? (Options include: enzymes produced by cells; enzymes denatured at extreme temperatures; one enzyme can catalyse the same reaction as another; an enzyme always produces the same products from the same substrates.)",
+   "type": "mcq",
+   "marks": 0,
+   "u": "u1",
+   "sec": "4.3 Factors affecting enzyme activity: Temperature (part 1 of 2)",
+   "src": "Exercise"
+  },
+  {
+   "q": "Polyphenol oxidase in apples causes browning. (a) Explain why after dropping an apple, part of the fruit would become brown. (3 marks) (b) For each method, explain the biological principle: i boil lettuce for one minute after cutting (2 marks); ii put apple in refrigerator after cutting (2 marks); iii vacuum pack banana products (2 marks)",
+   "type": "structured",
+   "marks": 9,
+   "u": "u1",
+   "sec": "4.3 Factors affecting enzyme activity: Temperature (part 2 of 2)",
+   "src": "Exercise"
+  },
+  {
+   "q": "A student investigates the effect of temperature on catalase activity using an experimental set-up. Which set-up modification is needed to collect valid data? (1) use larger syringe (2) use larger conical flask (3) reduce volume of hydrogen peroxide added. Which options are correct?",
+   "type": "mcq",
+   "marks": 0,
+   "u": "u1",
+   "sec": "4.3 Factors affecting enzyme activity: Temperature (part 2 of 2)",
+   "src": "Exercise"
+  },
+  {
+   "q": "Which time period measurement is most suitable for the student's investigation of the effect of temperature on catalase activity? (A 0-W; B 0-X; C 0-Y; D 0-Z)",
+   "type": "mcq",
+   "marks": 0,
+   "u": "u1",
+   "sec": "4.3 Factors affecting enzyme activity: Temperature (part 2 of 2)",
+   "src": "Exercise"
+  },
+  {
+   "q": "Student's drafted procedure for investigating the effect of temperature on catalase: suggest an animal organ with great abundance of catalase, explain why; identify the important missing step and explain its importance; choose apparatus and draw a set-up for measuring the rate of oxygen production.",
+   "type": "structured",
+   "marks": 0,
+   "u": "u1",
+   "sec": "4.3 Factors affecting enzyme activity: Temperature (part 2 of 2)",
+   "src": "Exercise"
+  },
+  {
+   "q": "Test tubes W, X and Y show concentration of substrate P or product Q over time. (a) Compare the rate of reaction between 2nd minute and 20th minute in tube W and explain the difference. (b) Identify the one test tube with a different experimental condition, give one piece of evidence from graph. (c) Suggest one possible difference in experimental condition between that test tube and the others.",
+   "type": "structured",
+   "marks": 0,
+   "u": "u1",
+   "sec": "4.3 Factors affecting enzyme activity: Temperature (part 2 of 2)",
+   "src": "Exercise"
+  },
+  {
+   "q": "A student investigated the effect of pH on protease using jelly blocks in Petri dishes with buffer solutions at pH 4, 6, 8, 10. (a) Plot a graph of the results (4 marks). (b) i Estimate the optimum pH using the graph (1 mark); ii Briefly describe and explain the effect of pH on protease activity (3 marks). (c) Suggest two ways to improve the accuracy of the results (2 marks).",
+   "type": "structured",
+   "marks": 10,
+   "u": "u1",
+   "sec": "4.3 Factors affecting enzyme activity: Temperature (part 2 of 2)",
+   "src": "Exercise"
+  },
+  {
+   "q": "A student investigated how pH affects an enzyme used in fruit juice extraction. (a) Explain why enzyme was added instead of water in some beakers. (b) State two variables that should be controlled. (c) Based on the results, what can you conclude about which pH the enzyme works better? (d) Explain how an unsuitable pH affects the enzyme.",
+   "type": "structured",
+   "marks": 0,
+   "u": "u1",
+   "sec": "4.4 Applications of enzymes",
+   "src": "Exercise"
+  },
+  {
+   "q": "Biological washing powder removed fat stains from skirts washed at 10 °C, 30 °C and 50 °C; with no washing powder, stains remained unchanged. Suggest an explanation why fat stain is removed using biological washing powder. What conclusion can be drawn from the results?",
+   "type": "short",
+   "marks": 0,
+   "u": "u1",
+   "sec": "4.4 Applications of enzymes",
+   "src": "Exercise"
+  },
+  {
+   "q": "Describe how you would carry out an investigation to find out whether biological washing powder is more effective than ordinary (non-biological) washing powder in removing fat stains. (5 marks)",
+   "type": "long",
+   "marks": 5,
+   "u": "u1",
+   "sec": "4.4 Applications of enzymes",
+   "src": "Exercise"
+  },
+  {
+   "q": "A graph shows the activity of three proteases (enzyme X for blood stains, enzyme Z for egg stains) against temperature. (a) Based on the graph, suggest the best temperature for the washing powder to work best. (b) Explain why the packaging states that the powder is not recommended for use above a certain temperature. (c) Explain with reference to protein structure how higher temperature affects the removal of egg stains.",
+   "type": "structured",
+   "marks": 0,
+   "u": "u1",
+   "sec": "4.4 Applications of enzymes",
+   "src": "Exercise"
+  },
+  {
+   "q": "A glucose test strip contains glucose oxidase and peroxidase. (a) The manufacturer claims the strip is specific for glucose; with reference to properties of enzymes, explain why. (2 marks) (b) Suggest the role of peroxidase in the test strip. (2 marks) (c) If urine has been refrigerated, it must return to room temperature before testing. Explain why. (2 marks)",
+   "type": "structured",
+   "marks": 6,
+   "u": "u1",
+   "sec": "4.4 Applications of enzymes",
+   "src": "Exercise"
+  },
+  {
+   "q": "Reading to learn: Fighting alcohol abuse with an enzyme inhibitor. (1) Explain why people become extremely sensitive to alcohol after taking an ALDH inhibitor. (2) Scientists found most Chinese people have a less active form of ALDH; suggest one possible structural difference and explain. (2 marks)",
+   "type": "structured",
+   "marks": 2,
+   "u": "u1",
+   "sec": "4.4 Applications of enzymes",
+   "src": "Exercise"
+  },
+  {
+   "q": "Self test, Section A: An enzymatic reaction was carried out and the time taken for the reaction to complete at different temperatures was shown in a graph. Which of the following can be concluded? (1) The enzyme's optimum temperature is 30 °C. (2) Its activity decreases with temperature. (3) Its activity at 30 °C is higher than that at 10 °C. Options: (1) only, (2) and (3) only, (1), (2) and (3), etc.",
+   "type": "mcq",
+   "marks": 1,
+   "u": "u1",
+   "sec": "4.3 Factors affecting enzyme activity: Temperature (part 2 of 2)",
+   "src": "Self test"
+  },
+  {
+   "q": "Section B, question 2: A student prepared two tubes of hydrogen peroxide. In each tube he put either fresh or boiled animal tissue. Oxygen was given out only by fresh tissue. In order to show that the tissue contains catalase, the student should set up a control which contains: A water only; B hydrogen peroxide only; C water and fresh animal tissue; D water and boiled animal tissue.",
+   "type": "mcq",
+   "marks": 1,
+   "u": "u1",
+   "sec": "4.2 Actions and properties of enzymes",
+   "src": "Self test"
+  },
+  {
+   "q": "A student investigated enzyme action using a milk agar plate. Milk agar contains protein and is white; if the protein is broken down, the agar becomes clear. Three wells of the same size were made and filled: well 1 with 5 cm3 distilled water, well 2 with 5 cm3 solution X, well 3 with 5 cm3 boiled solution X. After incubation at 30 °C for 1 hour, a clear zone was seen around well 2 but not around well 3. (i) Suggest how the student's set-up is used to check that the clear zone is caused by an enzyme.",
+   "type": "short",
+   "marks": 1,
+   "u": "u1",
+   "sec": "4.2 Actions and properties of enzymes",
+   "src": "Self test"
+  },
+  {
+   "q": "Explain how the results support that solution X contains an enzyme, and how the clear zone around well 2 forms on the milk agar plate.",
+   "type": "short",
+   "marks": 4,
+   "u": "u1",
+   "sec": "4.2 Actions and properties of enzymes",
+   "src": "Self test"
+  },
+  {
+   "q": "Suggest how the student can modify the above set-up to investigate the effect of pH on the action of enzyme X.",
+   "type": "short",
+   "marks": 3,
+   "u": "u1",
+   "sec": "4.3 Factors affecting enzyme activity: Temperature (part 1 of 2)",
+   "src": "Self test"
+  },
+  {
+   "q": "Which of the following statements about pepsin are correct? (1) It is a protein. (2) Its production involves the rough endoplasmic reticulum. (3) It catalyses an anabolic reaction.",
+   "type": "mcq",
+   "marks": 0,
+   "u": "u1",
+   "src": "Cross-topic exercise 1 (Chapters 1 to 4)"
+  },
+  {
+   "q": "Tom investigated the effect of temperature on rennin. Which of the following are the controlled variables in this investigation?",
+   "type": "mcq",
+   "marks": 0,
+   "u": "u1",
+   "src": "Cross-topic exercise 1 (Chapters 1 to 4)"
+  },
+  {
+   "q": "A scientist prepared a blood smear slide and used a microscope. Which of the following actions are necessary when he switched from low-power to high-power objective? (1) Turn fine adjustment knob. (2) Turn coarse adjustment knob. (3) Rotate nosepiece.",
+   "type": "mcq",
+   "marks": 0,
+   "u": "u1",
+   "src": "Cross-topic exercise 1 (Chapters 1 to 4)"
+  },
+  {
+   "q": "A drop of distilled water was added to a blood smear slide. Which of the following would be the most likely observation?",
+   "type": "mcq",
+   "marks": 0,
+   "u": "u1",
+   "src": "Cross-topic exercise 1 (Chapters 1 to 4)"
+  },
+  {
+   "q": "John wants to observe this process in an Amoeba under a microscope. Which of the following microscopes can he use? (1) Light microscope (2) Transmission electron microscope (3) Scanning electron microscope",
+   "type": "mcq",
+   "marks": 0,
+   "u": "u1",
+   "src": "Cross-topic exercise 1 (Chapters 1 to 4)"
+  },
+  {
+   "q": "Which of the following properties of membranes enables the cell to carry out the above process?",
+   "type": "mcq",
+   "marks": 0,
+   "u": "u1",
+   "src": "Cross-topic exercise 1 (Chapters 1 to 4)"
+  },
+  {
+   "q": "Prokaryotic cells, subcellular structures, osmosis. An electron micrograph of a prokaryotic cell is shown. Which of the following would most likely result if the cell was immersed in distilled water? (A) It would burst. (B) It would become flaccid. (C) It would become plasmolysed. (D) It would become turgid.",
+   "type": "mcq",
+   "marks": 0,
+   "u": "u1",
+   "src": "Cross-topic exercise 1 (Chapters 1 to 4)"
+  },
+  {
+   "q": "A student set up dialysis tubing containing starch solution and amylase solution, placed in distilled water at 37 °C. The water level in the capillary tube rose after some time. Which of the following is/are the explanation(s) for this? (1) The breakdown of starch in the dialysis tubing increased the water potential inside. (2) Sugars produced in the dialysis tubing lowered the water potential inside. (3) Starch diffused out of the dialysis tubing.",
+   "type": "mcq",
+   "marks": 0,
+   "u": "u0",
+   "src": "Cross-topic exercise 1 (Chapters 1 to 4)"
+  },
+  {
+   "q": "To show the rise of the water level is due to the presence of amylase in the dialysis tubing, which of the following should he set up?",
+   "type": "mcq",
+   "marks": 0,
+   "u": "u0",
+   "src": "Cross-topic exercise 1 (Chapters 1 to 4)"
+  },
+  {
+   "q": "Magnesium and nitrate are inorganic ions essential for plants. (a) State one function for each ion. (2 marks)",
+   "type": "short",
+   "marks": 2,
+   "u": "u1",
+   "src": "Cross-topic exercise 1 (Chapters 1 to 4)"
+  },
+  {
+   "q": "(b) State one piece of evidence from the table which supports that the two inorganic ions are absorbed by root hair cells by active transport. Explain briefly. (2 marks)",
+   "type": "short",
+   "marks": 2,
+   "u": "u1",
+   "src": "Cross-topic exercise 1 (Chapters 1 to 4)"
+  },
+  {
+   "q": "(c) Plants absorb inorganic ions from the soil through root hair cells by osmosis. Based on your understanding of osmosis, explain why adding large amounts of chemical fertilizers, rich in inorganic ions, into the soil may affect absorption by root hair cells.",
+   "type": "short",
+   "marks": 0,
+   "u": "u0",
+   "sec": "Inorganic chemical constituents of organisms",
+   "src": "Cross-topic exercise 1 (Chapters 1 to 4)"
+  },
+  {
+   "q": "The photomicrograph shows some cells of Hydrilla. (a) State two subcellular structures shown in the photomicrograph that are present in plant cells but not in animal cells. (2 marks)",
+   "type": "short",
+   "marks": 2,
+   "u": "u1",
+   "src": "Cross-topic exercise 1 (Chapters 1 to 4)"
+  },
+  {
+   "q": "Hydrilla is an aquatic plant living in ponds. The solute concentration of the water in the pond can be very low. (i) Explain why water of low solute concentration may be harmful for some organisms like Amoeba. (3 marks)",
+   "type": "short",
+   "marks": 3,
+   "u": "u0",
+   "sec": "Prokaryotic cells and eukaryotic cells",
+   "src": "Cross-topic exercise 1 (Chapters 1 to 4)"
+  },
+  {
+   "q": "Hydrilla is an aquatic plant living in ponds. The solute concentration of the water in the pond can be very low. (ii) Suggest how the presence of a cell wall in Hydrilla cells enables Hydrilla to survive in ponds. (2 marks)",
+   "type": "short",
+   "marks": 2,
+   "u": "u0",
+   "sec": "Prokaryotic cells and eukaryotic cells",
+   "src": "Cross-topic exercise 1 (Chapters 1 to 4)"
+  },
+  {
+   "q": "A student studied the effect of sucrose solution on red pigment in plant cells by mounting a piece of lower epidermis in sucrose solution and observing under a microscope. Describe and explain the change in appearance of the epidermis 30 minutes after mounting. Suggest a reason why the upper epidermis did not show the same change. (1 mark each part)",
+   "type": "structured",
+   "marks": 0,
+   "u": "u0",
+   "sec": "Sub-cellular structures (nucleus, cytoplasm, membranes, ER, ribosome, mitochondr (part 2 of 2)",
+   "src": "Cross-topic exercise 1 (Chapters 1 to 4)"
+  },
+  {
+   "q": "The student wanted to examine the sample under a high power microscope. (i) State one action he might need to take before turning to the high power objective. (1 mark) (ii) State two actions he might need to take after turning to the high power objective. (2 marks)",
+   "type": "short",
+   "marks": 3,
+   "u": "u1",
+   "src": "Cross-topic exercise 1 (Chapters 1 to 4)"
+  },
+  {
+   "q": "The diagram shows the small intestine and food molecules absorbed from its inner wall by diffusion and active transport. (a) State two ways in which a bacterial cell differs from a eukaryotic cell. (b) (i) State one observable feature in the diagram and explain how it aids absorption. (ii) Explain how absorption by active transport and diffusion respectively work. (Mind 'Active transport, diffusion' in the header)",
+   "type": "structured",
+   "marks": 0,
+   "u": "u1",
+   "src": "Cross-topic exercise 1 (Chapters 1 to 4)"
+  },
+  {
+   "q": "A cholera bacterium produces a chemical which causes the inner wall of the human small intestine to actively secrete chloride ions into the lumen. (i) Suggest how this would affect the water potential of the contents of the lumen. (ii) Hence, explain why water will move out of the cells into the lumen, resulting in the formation of watery faeces.",
+   "type": "structured",
+   "marks": 0,
+   "u": "u0",
+   "sec": "Prokaryotic cells and eukaryotic cells",
+   "src": "Cross-topic exercise 1 (Chapters 1 to 4)"
+  },
+  {
+   "q": "Fig P shows an experiment investigating water movement into potato tuber tissue: discs were placed in boiling tubes containing different sucrose solution concentrations for four hours. (i) State two details of the procedure that must be followed to obtain valid results. (ii) Explain how the student could use the data in Table Q to determine the water potential of potato tuber tissue.",
+   "type": "structured",
+   "marks": 0,
+   "u": "u0",
+   "src": "Cross-topic exercise 1 (Chapters 1 to 4)"
+  },
+  {
+   "q": "Fig R shows a diagram of a potato tuber disc placed in sucrose solution. (i) Identify the parts labelled X, Y and Z. (ii) What will be found in the cell W immersed in the solution? (1 mark)",
+   "type": "short",
+   "marks": 0,
+   "u": "u1",
+   "src": "Cross-topic exercise 1 (Chapters 1 to 4)"
+  },
+  {
+   "q": "Halophytes are plants that have the ability to live in soils with very low water potential. In the UK, these plants form part of salt marsh communities. Suggest and explain the adaptation of the root hairs of halophytes that enables them to absorb water by osmosis from the soil in a salt marsh. (2 marks)",
+   "type": "short",
+   "marks": 2,
+   "u": "u0",
+   "sec": "Prokaryotic cells and eukaryotic cells",
+   "src": "Cross-topic exercise 1 (Chapters 1 to 4)"
+  },
+  {
+   "q": "Compare animal and plant cells in terms of size, shape and structure. Discuss differences in their responses when they are placed in a hypotonic solution.",
+   "type": "essay",
+   "marks": 0,
+   "u": "u1",
+   "src": "Cross-topic exercise 1 (Chapters 1 to 4)"
+  },
+  {
+   "q": "True or false: An enzyme denatured by high temperature will become active again.",
+   "type": "mcq",
+   "marks": 0,
+   "u": "u1",
+   "sec": "4.3 Factors affecting enzyme activity: Temperature (part 1 of 2)",
+   "src": "4 Enzymes and Metabolism · exercises"
+  },
+  {
+   "q": "The graph shows total volume of oxygen collected against time (min) for an enzyme-catalysed reaction. Which statements are correct? (1) The reaction rate reached its maximum after 3 minutes. (2) No more oxygen was released after 3 minutes. (3) The catalase was used up after 3 minutes. Options: A (1) only, B (2) only, C (3) only, D (2) and (3) only.",
+   "type": "mcq",
+   "marks": 0,
+   "u": "u1",
+   "sec": "4.2 Actions and properties of enzymes",
+   "src": "4 Enzymes and Metabolism · exercises"
+  },
+  {
+   "q": "The graph shows time for completion of reaction against temperature (°C). Which statements are correct? (1) The activity of the enzyme decreases because the enzyme denatures at high temperatures. (2) The activity of the enzyme increases because the chance of forming enzyme-substrate complexes increases. (3) The amount of product collected at the end of the reaction increases. Options: A (1) only, B (2) only, C (3) only, D (2) and (3) only.",
+   "type": "mcq",
+   "marks": 0,
+   "u": "u1",
+   "sec": "4.3 Factors affecting enzyme activity: Temperature (part 2 of 2)",
+   "src": "4 Enzymes and Metabolism · exercises"
+  }
+ ]
+}

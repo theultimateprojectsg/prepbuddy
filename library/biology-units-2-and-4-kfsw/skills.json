@@ -1,0 +1,308 @@
+{
+ "u0": {
+  "skills": [
+   {
+    "id": "atzq1",
+    "name": "Inorganic constituents and functions",
+    "detail": "Name the main inorganic constituents (water and inorganic ions such as nitrate, magnesium, iron, calcium, phosphate) and state the function of each in organisms.",
+    "level": 2,
+    "sec": "2.1 Chemical constituents of organisms",
+    "also": [
+     "Inorganic chemical constituents of organisms"
+    ],
+    "goal": [
+     "What are the inorganic chemical constituents of organisms? What are their functions?"
+    ]
+   },
+   {
+    "id": "atzq2",
+    "name": "Water functions in organisms",
+    "detail": "Explain how water acts as a reactant, a medium for reactions, a medium of transport, a cooling agent, a lubricant and a source of support in organisms.",
+    "level": 2,
+    "sec": "Inorganic chemical constituents of organisms",
+    "goal": [
+     "What are the inorganic chemical constituents of organisms? What are their functions?"
+    ]
+   },
+   {
+    "id": "atzq3",
+    "name": "Organic constituents and functions",
+    "detail": "Match carbohydrates, lipids, proteins and nucleic acids to their functions, e.g. glucose as energy source, triglycerides as energy reserve, proteins as enzymes or antibodies, DNA as genetic material.",
+    "level": 2,
+    "sec": "Organic chemical constituents of organisms",
+    "goal": [
+     "What are the organic chemical constituents of organisms? What are their functions?"
+    ]
+   },
+   {
+    "id": "atzq4",
+    "name": "Discovery of cells and Cell Theory",
+    "detail": "Describe how Hooke, Leeuwenhoek, Schleiden and Schwann contributed to the discovery of cells and state the three statements of the Cell Theory.",
+    "level": 2,
+    "sec": "2.2 Discovery and early studies of cells",
+    "goal": [
+     "What is the Cell Theory?"
+    ]
+   },
+   {
+    "id": "atzq5",
+    "name": "Development of microscopes and cell biology",
+    "detail": "Relate improvements in microscopes to new discoveries in cell biology, e.g. the nucleus, mitochondria and ribosomes, and explain that scientific knowledge advances with technology.",
+    "level": 2,
+    "sec": "Microscopes: tools for studying cells",
+    "goal": [
+     "How did the development of microscopes contribute to our understanding of cells?"
+    ]
+   },
+   {
+    "id": "atzq6",
+    "name": "Light and electron microscope comparison",
+    "detail": "Compare light and electron microscopes in working principle, maximum magnification, and appearance of the image, and state their advantages.",
+    "level": 2,
+    "sec": "Microscopes: tools for studying cells",
+    "goal": [
+     "What are the types of microscopes commonly used today? What are the differences in the magnifications and resolution of their images?"
+    ]
+   },
+   {
+    "id": "atzq7",
+    "name": "Resolution of images",
+    "detail": "Explain why electron microscopes and super-resolution microscopes give images with higher resolution and clearer details than light microscopes at the same magnification.",
+    "level": 2,
+    "sec": "Resolution of images",
+    "goal": [
+     "What are the types of microscopes commonly used today? What are the differences in the magnifications and resolution of their images?"
+    ]
+   },
+   {
+    "id": "atzq8",
+    "name": "Light microscope use and parts",
+    "detail": "Name the parts of a compound light microscope and their functions, and use the coarse and fine adjustment knobs, nosepiece and diaphragm to focus and adjust the view at low and high power.",
+    "level": 3,
+    "sec": "Light microscopes",
+    "also": [
+     "Practicals (temporary mounts, observation at low and high power, biological draw"
+    ]
+   },
+   {
+    "id": "atzq9",
+    "name": "Total magnification and actual size",
+    "detail": "Calculate the total magnification (eyepiece × objective), and calculate the actual size of an object from the size of its image using magnification = size of image ÷ size of object, giving the answer in a suitable unit.",
+    "level": 3,
+    "sec": "Magnification and calculating actual size",
+    "goal": [
+     "How can we calculate the total magnification of a compound microscope?"
+    ]
+   },
+   {
+    "id": "atzq10",
+    "name": "Cell structures and their functions",
+    "detail": "Identify the sub-cellular structures of animal and plant cells (nucleus, cytoplasm, cell membrane, cell wall, ER, ribosomes, mitochondria, chloroplasts, vacuole) and state their functions, including which are absent from animal cells.",
+    "level": 3,
+    "sec": "Sub-cellular structures (nucleus, cytoplasm, membranes, ER, ribosome, mitochondr (part 1 of 2)",
+    "also": [
+     "Sub-cellular structures (nucleus, cytoplasm, membranes, ER, ribosome, mitochondr (part 2 of 2)",
+     "Key learning and Checkpoint (animal and plant cells)",
+     "2.4 Structure of cells"
+    ],
+    "goal": [
+     "What are the sub-cellular structures found in animal cells and plant cells? What are their functions?"
+    ]
+   },
+   {
+    "id": "atzq11",
+    "name": "Prokaryotic and eukaryotic cells",
+    "detail": "Compare prokaryotic and eukaryotic cells in size, nucleus, DNA location, membrane-bound organelles, ribosomes and cell wall, and give examples of each.",
+    "level": 3,
+    "sec": "Prokaryotic cells and eukaryotic cells",
+    "also": [
+     "Key learning and Checkpoint (prokaryotic and eukaryotic)",
+     "2.4 Structure of cells"
+    ],
+    "goal": [
+     "What are the similarities and differences between prokaryotic and eukaryotic cells?"
+    ]
+   },
+   {
+    "id": "atzq12",
+    "name": "Levels of body organization",
+    "detail": "Order the levels of body organization (cell, tissue, organ, organ system, organism) and give examples such as epithelial tissue, stomach and the digestive system.",
+    "level": 2,
+    "sec": "Levels of body organization"
+   }
+  ],
+  "at": 1798699450147,
+  "linkAt": 1798699443202,
+  "goals": [
+   {
+    "q": "What are the inorganic chemical constituents of organisms? What are their functions?",
+    "a": "Inorganic constituents include inorganic ions (e.g. nitrate, magnesium, iron, calcium, phosphate) and water, each with its own function.",
+    "sec": "2.1 Chemical constituents of organisms"
+   },
+   {
+    "q": "What are the organic chemical constituents of organisms? What are their functions?",
+    "a": "Carbohydrates (energy source, energy reserve, cell wall), lipids (energy reserve, insulation, membranes), proteins (tissues, enzymes, hormones, antibodies, haemoglobin) and nucleic acids (genetic material, protein synthesis).",
+    "sec": "Organic chemical constituents of organisms"
+   },
+   {
+    "q": "What is the Cell Theory?",
+    "a": "All organisms are made up of one or more cells; the cell is the basic unit of life; all cells come from pre-existing cells.",
+    "sec": "2.2 Discovery and early studies of cells"
+   },
+   {
+    "q": "How did the development of microscopes contribute to our understanding of cells?",
+    "a": "Improved microscopes revealed more details, leading to the discovery of the nucleus, mitochondria, ribosomes and the formulation of the Cell Theory.",
+    "sec": "Microscopes: tools for studying cells"
+   },
+   {
+    "q": "What are the types of microscopes commonly used today? What are the differences in the magnifications and resolution of their images?",
+    "a": "Light and electron microscopes; electron microscopes give much higher magnification and resolution.",
+    "sec": "Resolution of images"
+   },
+   {
+    "q": "How can we calculate the total magnification of a compound microscope?",
+    "a": "Total magnification = magnification of eyepiece × magnification of objective.",
+    "sec": "Magnification and calculating actual size"
+   },
+   {
+    "q": "What are the sub-cellular structures found in animal cells and plant cells? What are their functions?",
+    "a": "Table of nucleus, cytoplasm, cell membrane, cell wall, ER, ribosome, mitochondrion, chloroplast, vacuole with their presence and functions.",
+    "sec": "Sub-cellular structures (nucleus, cytoplasm, membranes, ER, ribosome, mitochondr (part 1 of 2)"
+   },
+   {
+    "q": "What are the similarities and differences between prokaryotic and eukaryotic cells?",
+    "a": "Both have cell membrane and DNA; prokaryotes are smaller, lack a true nucleus and membrane-bound organelles; eukaryotes have them.",
+    "sec": "Prokaryotic cells and eukaryotic cells"
+   }
+  ]
+ },
+ "u1": {
+  "skills": [
+   {
+    "id": "t2481",
+    "name": "Metabolism, catabolism and anabolism",
+    "detail": "Explain that metabolism is the sum of all chemical reactions in an organism, and classify a given reaction as catabolic (breaking down, releases energy) or anabolic (building up, needs energy).",
+    "level": 2,
+    "sec": "4 Enzymes and metabolism (opening: Metabolism, catabolism, anabolism)",
+    "goal": [
+     "What are metabolism, catabolism and anabolism?"
+    ]
+   },
+   {
+    "id": "t2482",
+    "name": "Role of enzymes and activation energy",
+    "detail": "Explain that enzymes are biological catalysts that lower the activation energy of reactions so they proceed quickly at body temperature, and interpret an energy profile with and without an enzyme.",
+    "level": 2,
+    "sec": "Role of enzymes in metabolism (activation energy)",
+    "goal": [
+     "What is the role of metabolism's enzymes (biological catalysts)?"
+    ]
+   },
+   {
+    "id": "t2483",
+    "name": "Enzyme action and active site",
+    "detail": "Describe how an enzyme works step by step: substrate binds to the active site, forms an enzyme-substrate complex, is converted to products, and the enzyme is released unchanged.",
+    "level": 2,
+    "sec": "4.2 Actions and properties of enzymes",
+    "goal": [
+     "How does an enzyme work?"
+    ]
+   },
+   {
+    "id": "t2484",
+    "name": "Specificity and lock-and-key hypothesis",
+    "detail": "Explain why each enzyme acts on only one type of substrate, using the shape of the active site and the lock-and-key hypothesis.",
+    "level": 3,
+    "sec": "4.2 Actions and properties of enzymes",
+    "goal": [
+     "Why are enzyme actions specific?"
+    ]
+   },
+   {
+    "id": "t2485",
+    "name": "Properties of enzymes",
+    "detail": "State and apply the five properties of enzymes: biological catalysts, specific in action, proteins sensitive to temperature and pH, reusable, and needed in small amounts.",
+    "level": 2,
+    "sec": "4.2 Actions and properties of enzymes",
+    "goal": [
+     "What are the properties of enzymes?"
+    ]
+   },
+   {
+    "id": "t2486",
+    "name": "Temperature and enzyme activity",
+    "detail": "Explain the effect of temperature on enzyme activity: low activity at low temperature, maximum at the optimum temperature, and denaturation (permanent loss of activity) at high temperature, and interpret a temperature-activity graph.",
+    "level": 3,
+    "sec": "4.3 Factors affecting enzyme activity: Temperature (part 1 of 2)",
+    "also": [
+     "4.3 Factors affecting enzyme activity: Temperature (part 2 of 2)"
+    ],
+    "goal": [
+     "How does temperature affect enzyme activity?"
+    ]
+   },
+   {
+    "id": "t2487",
+    "name": "Effect of pH and inhibitors on enzymes",
+    "detail": "Explain how unsuitable pH causes denaturation of enzymes and how inhibitors decrease enzyme activity, and link optimum pH to the enzyme involved.",
+    "level": 3,
+    "sec": "4.3 Factors affecting enzyme activity: Temperature (part 2 of 2)",
+    "goal": [
+     "How does pH affect enzyme activity?",
+     "How do inhibitors affect enzyme activity?"
+    ]
+   },
+   {
+    "id": "t2488",
+    "name": "Applications of enzymes in industry",
+    "detail": "Match an enzyme to its use in industry or daily life (e.g. protease in cheese making, pectinase in juice, cellulase in biofuel) and explain why enzymes suit these processes and what limits them.",
+    "level": 3,
+    "sec": "4.4 Applications of enzymes"
+   }
+  ],
+  "at": 1798699450147,
+  "linkAt": 1798699443202,
+  "goals": [
+   {
+    "q": "What are metabolism, catabolism and anabolism?",
+    "a": "Metabolism is the sum of the chemical reactions in an organism. Catabolism is the breaking-down reactions; anabolism is the building-up reactions.",
+    "sec": "4 Enzymes and metabolism (opening: Metabolism, catabolism, anabolism)"
+   },
+   {
+    "q": "What is the role of metabolism's enzymes (biological catalysts)?",
+    "a": "Enzymes are biological catalysts. They speed up chemical reactions in organisms by lowering the activation energy of the reactions.",
+    "sec": "Role of enzymes in metabolism (activation energy)"
+   },
+   {
+    "q": "How does an enzyme work?",
+    "a": "Each enzyme has an active site. The substrate binds to it to form an enzyme-substrate complex, is converted to products which leave the active site, and the enzyme is released unchanged.",
+    "sec": "4.2 Actions and properties of enzymes"
+   },
+   {
+    "q": "Why are enzyme actions specific?",
+    "a": "Each enzyme has an active site with a unique, specific shape that only fits certain substrates (lock-and-key hypothesis).",
+    "sec": "4.2 Actions and properties of enzymes"
+   },
+   {
+    "q": "What are the properties of enzymes?",
+    "a": "Biological catalysts; specific in action; proteins affected by temperature and pH; reusable; needed in relatively small amounts.",
+    "sec": "4.2 Actions and properties of enzymes"
+   },
+   {
+    "q": "How does temperature affect enzyme activity?",
+    "a": "Most enzymes are inactive at low temperatures, work best at the optimum temperature, and are denatured at high temperatures, losing catalytic ability permanently.",
+    "sec": "4.3 Factors affecting enzyme activity: Temperature (part 2 of 2)"
+   },
+   {
+    "q": "How does pH affect enzyme activity?",
+    "a": "Enzymes work best at their optimum pH; unsuitable pH may cause denaturation of enzymes.",
+    "sec": "4.3 Factors affecting enzyme activity: Temperature (part 2 of 2)"
+   },
+   {
+    "q": "How do inhibitors affect enzyme activity?",
+    "a": "Inhibitors decrease the activity of enzymes.",
+    "sec": "4.3 Factors affecting enzyme activity: Temperature (part 2 of 2)"
+   }
+  ]
+ }
+}

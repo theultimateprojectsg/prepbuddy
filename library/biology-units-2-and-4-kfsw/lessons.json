@@ -1,0 +1,582 @@
+{
+ "u0": {
+  "intro": "",
+  "steps": [
+   {
+    "heading": "Inorganic constituents",
+    "examples": [
+     "Water",
+     "Nitrate",
+     "Iron"
+    ],
+    "explain": "Living things are made of **inorganic chemical constituents** and **organic chemical constituents**. The two main inorganic constituents are **water** and **inorganic ions**. Ions are also called **minerals** in biology. Each ion has its own job: nitrate is a source of nitrogen for making proteins, magnesium is a component of chlorophyll, iron is a component of haemoglobin in red blood cells, calcium is a component of bones and teeth, and phosphate is a component of bones, teeth, phospholipids and nucleic acids.",
+    "example": "Iron → haemoglobin in red blood cells (carries oxygen)\nCalcium → bones and teeth\nMagnesium → chlorophyll (green pigment in plants)",
+    "check": {
+     "question": "Which inorganic ion is a component of bones and teeth?",
+     "options": [
+      "Nitrate",
+      "Magnesium",
+      "Calcium",
+      "Iron"
+     ],
+     "answer": 2,
+     "why": "Calcium is a component of bones and teeth; iron is in haemoglobin and magnesium is in chlorophyll."
+    },
+    "again": "Think of the ions as **building materials** for the body.\nAsk: what does the ion *make*?\n**Bones and teeth** are built from **calcium**.\nThen match each ion to the part it builds.",
+    "check2": {
+     "question": "Which ion is a component of chlorophyll in plants?",
+     "options": [
+      "Calcium",
+      "Phosphate",
+      "Magnesium",
+      "Nitrate"
+     ],
+     "answer": 2,
+     "why": "Magnesium is a component of chlorophyll, the green pigment that captures light energy."
+    },
+    "again2": "Use a **memory trick**: **M**agnesium makes plants **M**ostly **G**reen, so magnesium is in **c**hlorophyll.\nIron makes **red** blood, so iron is in **haemoglobin**.\nRepeat these pairs out loud until they feel automatic."
+   },
+   {
+    "heading": "Water and its functions",
+    "examples": [
+     "Reactant",
+     "Coolant",
+     "Support"
+    ],
+    "explain": "Water is the most common inorganic constituent. It makes up about 60% of our body weight. Water has several **functions** in organisms. It is a **reactant** in some reactions, such as photosynthesis. It is a **medium** for chemical reactions because it dissolves many substances, and a **medium of transport** because substances are carried in it. Evaporation of water is a **cooling agent**, which is why sweat cools the body. Water is also a **lubricant** (e.g. pleural fluid around the lungs) and gives **support** when cells are full of water and turgid.",
+    "example": "Photosynthesis: carbon dioxide + water → food + oxygen\n(water is a reactant)\nSweat evaporates → body cools down\n(water acts as a cooling agent)",
+    "check": {
+     "question": "In photosynthesis, water is used as a …",
+     "options": [
+      "cooling agent",
+      "lubricant",
+      "reactant",
+      "source of support"
+     ],
+     "answer": 2,
+     "why": "In carbon dioxide + water → food + oxygen, water is a reactant that is used up in the reaction."
+    },
+    "again": "Think of water as a **raw ingredient** in a recipe.\nIn photosynthesis, the plant **uses up** water and carbon dioxide to make food.\nAn ingredient that is used up is a **reactant**.",
+    "check2": {
+     "question": "Pleural fluid around the lungs reduces friction during breathing. Which function of water is this?",
+     "options": [
+      "Medium of transport",
+      "Lubricant",
+      "Reactant",
+      "Cooling agent"
+     ],
+     "answer": 1,
+     "why": "Water is the major component of lubricating fluids, which reduce friction during movement."
+    },
+    "again2": "Think of **oil in a door hinge**: it stops parts rubbing and sticking.\nPleural fluid is water-based oil for the lungs, so water acting as a **lubricant** reduces friction."
+   },
+   {
+    "heading": "Organic constituents",
+    "examples": [
+     "Glucose",
+     "Triglyceride",
+     "Enzyme"
+    ],
+    "explain": "**Organic constituents** are complex molecules that all contain carbon. The four main groups are **carbohydrates**, **lipids**, **proteins** and **nucleic acids**. Each group has its own job. Carbohydrates such as **glucose** are the main energy source for cells. Lipids such as **triglycerides** (fats and oils) are an energy reserve. Proteins can act as **enzymes**, which regulate chemical reactions. Nucleic acids such as **DNA** carry genetic information.",
+    "example": "Glucose → main energy source for cells\nTriglycerides → energy reserve (fats and oils)\nDNA → genetic material",
+    "check": {
+     "question": "Which organic constituent carries genetic information?",
+     "options": [
+      "Proteins",
+      "Lipids",
+      "Nucleic acids",
+      "Carbohydrates"
+     ],
+     "answer": 2,
+     "why": "DNA is a nucleic acid and is the genetic material that carries genetic information."
+    },
+    "again": "Think of the four groups as **four jobs in a workshop**:\n**Carbohydrates** and **lipids** store and supply energy.\n**Proteins** do the building and the working (enzymes).\n**Nucleic acids** hold the instructions (DNA).",
+    "check2": {
+     "question": "Which organic constituent is an energy reserve in animals as well as fats and oils?",
+     "options": [
+      "Glycogen",
+      "DNA",
+      "Haemoglobin",
+      "Cellulose"
+     ],
+     "answer": 0,
+     "why": "Glycogen is a carbohydrate that acts as an energy reserve in animals; cellulose is a component of plant cell walls."
+    },
+    "again2": "Use a **sorting trick**: the first word of each group tells its job.\n**Carbohydrate = Carry energy**, **Lipid = Long-term store**, **Protein = Parts that build and work**, **Nucleic acid = Notes of inheritance (DNA)**."
+   },
+   {
+    "heading": "Discovery of cells",
+    "examples": [
+     "Hooke",
+     "Leeuwenhoek",
+     "Cell Theory"
+    ],
+    "explain": "Cells were discovered gradually. **Robert Hooke** looked at a thin slice of cork and named the small boxes he saw **cells**. **Antoni van Leeuwenhoek** was the first to observe living cells, using his simple microscope to see microorganisms in pond water. **Matthias Schleiden** found that plant parts are made of cells, and **Theodor Schwann** found that animal parts are made of cells. From these findings Schwann proposed the **Cell Theory**, which says: all organisms are made up of one or more cells; the cell is the basic unit of life; and all cells come from pre-existing cells.",
+    "example": "Hooke: cork → named 'cells'\nSchleiden: plants made of cells\nSchwann: animals made of cells → Cell Theory (1839)",
+    "check": {
+     "question": "Which scientist observed living microorganisms in pond water?",
+     "options": [
+      "Robert Hooke",
+      "Matthias Schleiden",
+      "Theodor Schwann",
+      "Antoni van Leeuwenhoek"
+     ],
+     "answer": 3,
+     "why": "Leeuwenhoek used his simple microscope to observe microorganisms in pond water."
+    },
+    "again": "Put the scientists in **time order** and link each to one clue:\n**Hooke**: looked at cork, named 'cells'.\n**Leeuwenhoek**: saw living things in pond water.\n**Schleiden and Schwann**: plants and animals are made of cells.",
+    "check2": {
+     "question": "Which statement is part of the Cell Theory?",
+     "options": [
+      "Cells can be seen with the naked eye.",
+      "All cells come from pre-existing cells.",
+      "All cells contain haemoglobin.",
+      "Cork is made of living cells only."
+     ],
+     "answer": 1,
+     "why": "One statement of the Cell Theory is that all cells come from pre-existing cells."
+    },
+    "again2": "Remember the **three statements** with the word **'ONE'**:\n**O**rganisms are made of one or more cells.\n**N**ew cells come only from pre-existing cells.\n**E**ach cell is the basic unit of life."
+   },
+   {
+    "heading": "Microscopes and discoveries",
+    "examples": [
+     "Nucleus",
+     "Mitochondria",
+     "Ribosomes"
+    ],
+    "explain": "Discoveries in cell biology depended on better **microscopes**. Robert Brown found the **nucleus** with an improved microscope. Scientists discovered **mitochondria** in muscle cells, and later used the **electron microscope** to discover **ribosomes**, which are much smaller. Better tools reveal more detail, so new discoveries follow. This shows that **scientific knowledge advances with technology**.",
+    "example": "Light microscope → nucleus, mitochondria\nElectron microscope → ribosomes (smaller)\nBetter tools → more details seen → new discoveries",
+    "check": {
+     "question": "Which tool was needed to discover ribosomes?",
+     "options": [
+      "Hand lens",
+      "Electron microscope",
+      "Simple microscope of Leeuwenhoek",
+      "Cork slice"
+     ],
+     "answer": 1,
+     "why": "Ribosomes are very small and were discovered using the electron microscope."
+    },
+    "again": "Think of it like **zooming in on a map**.\nA weak zoom shows only the big roads (nucleus, mitochondria).\nA **much stronger zoom**, the electron microscope, shows tiny dots like ribosomes.",
+    "check2": {
+     "question": "What does the history of cell biology show about science?",
+     "options": [
+      "Scientific knowledge stays the same over time.",
+      "Scientific knowledge advances with improvements in technology.",
+      "Only electron microscopes can find cell parts.",
+      "Scientists stopped studying cells after 1839."
+     ],
+     "answer": 1,
+     "why": "Each new microscope revealed more details, so knowledge advanced with technology."
+    },
+    "again2": "Use a **chain**: **better tool → more detail seen → new discovery**.\nFor example, better microscopes → nucleus seen → more knowledge of the cell."
+   },
+   {
+    "heading": "Light and electron microscopes",
+    "examples": [
+     "Light microscope",
+     "Electron microscope",
+     "Resolution"
+    ],
+    "explain": "A **light microscope** passes light through the specimen to form a coloured, two-dimensional image, with a maximum magnification of about 1600 times. An **electron microscope** uses electron beams instead; it gives a black and white image with a magnification of up to about 1 500 000 times. A **scanning electron microscope** scans the surface to give a three-dimensional image. Light microscopes have the advantage that living specimens can be observed, while electron microscopes give higher magnification and **resolution**.",
+    "example": "Light microscope: light → coloured 2D image, up to about 1600 times\nElectron microscope: electron beams → black and white image, up to about 1 500 000 times",
+    "check": {
+     "question": "Which microscope can observe living specimens?",
+     "options": [
+      "Electron microscope",
+      "Light microscope",
+      "Scanning electron microscope",
+      "Super-resolution microscope"
+     ],
+     "answer": 1,
+     "why": "A light microscope can observe living specimens, which is one of its advantages."
+    },
+    "again": "Compare the two **by what they use**:\n**Light microscope** → uses **light**, so living cells can be seen.\n**Electron microscope** → uses **electron beams**, which need a prepared specimen.",
+    "check2": {
+     "question": "Which microscope gives a black and white image with the highest maximum magnification?",
+     "options": [
+      "Light microscope",
+      "Electron microscope",
+      "Hand lens",
+      "Eyepiece"
+     ],
+     "answer": 1,
+     "why": "The electron microscope has a maximum magnification of about 1 500 000 times, much higher than the light microscope's 1600 times."
+    },
+    "again2": "Remember: **L**ight = **L**ower magnification, **C**oloured, **L**iving specimens.\n**E**lectron = **E**xtremely high magnification, **B**lack and white."
+   },
+   {
+    "heading": "Resolution of images",
+    "examples": [
+     "Resolution",
+     "Clearer details",
+     "Same magnification"
+    ],
+    "explain": "**Resolution** is how clearly an image shows two separate points as separate. At the **same magnification**, an electron microscope gives an image with higher resolution than a light microscope, so the **details are clearer**. Super-resolution microscopes are even more powerful and can show individual molecules in cells.",
+    "example": "Same magnification (e.g. ×70)\nLight microscope → blurry details\nElectron microscope → clearer details",
+    "check": {
+     "question": "At the same magnification, which image shows clearer details?",
+     "options": [
+      "Image from a light microscope",
+      "Image from an electron microscope",
+      "Both are equally clear",
+      "Neither can show details"
+     ],
+     "answer": 1,
+     "why": "An electron microscope has higher resolution, so details are clearer at the same magnification."
+    },
+    "again": "Think of **two cameras** taking a photo of the same scene at the same zoom.\nThe camera with **more pixels** gives a sharper picture.\nAn electron microscope has **higher resolution**, like more pixels.",
+    "check2": {
+     "question": "Why can a super-resolution microscope show individual molecules?",
+     "options": [
+      "It uses a lower magnification.",
+      "It has higher resolution than a light microscope.",
+      "It only works on dead cells.",
+      "It uses no light at all."
+     ],
+     "answer": 1,
+     "why": "Super-resolution microscopes have very high resolution, so they show structures at molecular level."
+    },
+    "again2": "Use a **simple rule**: more **resolution** = more **clearness**.\nHigher resolution lets you tell two close points apart, so more detail is seen."
+   },
+   {
+    "heading": "Parts of a light microscope",
+    "examples": [
+     "Coarse knob",
+     "Fine knob",
+     "Nosepiece"
+    ],
+    "explain": "A compound light microscope has an **eyepiece** you look through and an **objective** near the specimen. The **nosepiece** holds the objectives, and you rotate it to choose the one you need. The **coarse adjustment knob** moves the stage a large amount to get a rough focus. The **fine adjustment knob** moves it a small amount for a sharp focus. The **diaphragm** controls how much light reaches the specimen. Always start at low power, then rotate to high power, and use only the fine knob at high power.",
+    "example": "Low power → focus with coarse knob, then fine knob\nHigh power → rotate nosepiece, then turn the fine knob only\nDiaphragm → adjust to brighten or dim the view",
+    "check": {
+     "question": "Which knob should you use to get a sharp focus at high power?",
+     "options": [
+      "Coarse adjustment knob",
+      "Fine adjustment knob",
+      "Nosepiece",
+      "Diaphragm"
+     ],
+     "answer": 1,
+     "why": "Only the fine adjustment knob should be used at high power, because the coarse knob could make the objective touch the slide."
+    },
+    "again": "Think of focusing a **camera lens**.\nThe **coarse knob** is a big turn for a rough focus.\nThe **fine knob** is a tiny turn for a sharp focus.",
+    "check2": {
+     "question": "Which part is used to choose the objective you need?",
+     "options": [
+      "Diaphragm",
+      "Nosepiece",
+      "Eyepiece",
+      "Stage"
+     ],
+     "answer": 1,
+     "why": "The nosepiece holds the objectives and is rotated to select the one required."
+    },
+    "again2": "Picture a **revolving door**: the **nosepiece** turns to bring the right **objective** into place.\nDo not use the coarse knob at high power, so the lens does not hit the slide."
+   }
+  ],
+  "summary": [
+   "Water (about 60% of body weight) and inorganic ions such as nitrate, magnesium, iron, calcium and phosphate are the main inorganic constituents, and each ion has its own function.",
+   "Carbohydrates store and supply energy (glucose is the main energy source), lipids such as triglycerides are energy reserves, proteins act as enzymes, antibodies and haemoglobin, and nucleic acids such as DNA carry genetic information.",
+   "The Cell Theory states that all organisms are made of one or more cells, the cell is the basic unit of life, and all cells come from pre-existing cells.",
+   "Total magnification = eyepiece × objective, and actual size = size of image ÷ magnification, so always check the unit of your final answer.",
+   "Cell walls and chloroplasts are found only in plant cells, while the nucleus, cell membrane, mitochondria, ribosomes and ER are found in both animal and plant cells."
+  ],
+  "v": 6,
+  "lang": "en",
+  "at": 1798699900885,
+  "from": "library",
+  "checked": false,
+  "pending": false
+ },
+ "u1": {
+  "intro": "You will learn what metabolism is and how enzymes speed up reactions in your body and in industry. This matters because enzymes control almost every reaction that keeps you alive, and they are used in foods, fuels and medicines.",
+  "steps": [
+   {
+    "heading": "Metabolism: catabolism and anabolism",
+    "examples": [
+     "Glucose → CO₂ + H₂O",
+     "Starch → glucose",
+     "Respiration"
+    ],
+    "explain": "**Metabolism** is the sum of all the chemical reactions that take place in an organism to keep it alive. **Catabolism** is the breaking-down reactions: complex molecules are split into simpler ones and **energy is released**. **Anabolism** is the building-up reactions: simple molecules are joined into complex ones and **energy is absorbed**.",
+    "example": "Respiration: glucose is broken down and energy is released, so it is catabolic.\nPhotosynthesis: carbon dioxide and water are built into glucose using energy from sunlight, so it is anabolic.",
+    "check": {
+     "question": "Which reaction is catabolic?",
+     "options": [
+      "Glucose is built into starch and energy is absorbed",
+      "Glucose is broken down and energy is released",
+      "Amino acids are joined into a protein",
+      "Carbon dioxide and water form glucose"
+     ],
+     "answer": 1,
+     "why": "Catabolism breaks molecules down and releases energy."
+    },
+    "again": "Think of it like **a house**: building it (anabolism) needs materials and energy, and **demolishing it** (catabolism) releases energy and breaks it into pieces.\nAsk yourself: is the big molecule being **split** or **made**?\nSplit into smaller parts and energy comes out = catabolic.",
+    "check2": {
+     "question": "Which reaction is anabolic?",
+     "options": [
+      "Starch is broken down into glucose",
+      "Simple amino acids are joined to form a protein, using energy",
+      "Fat is burned in respiration",
+      "Protein is digested into amino acids"
+     ],
+     "answer": 1,
+     "why": "Building a complex molecule from simpler ones is anabolic, and it needs energy."
+    },
+    "again2": "Remember **ANA = build up**: anabolism **adds** parts together and **absorbs** energy. **CATA = break down** (like a cat knocking things apart), so catabolism **releases** energy."
+   },
+   {
+    "heading": "Enzymes and activation energy",
+    "examples": [
+     "activation energy",
+     "biological catalyst",
+     "lower energy"
+    ],
+    "explain": "Before a reaction can start, the reactants need a push of energy called the **activation energy**, like pushing a rock up a hill before it rolls down. **Enzymes** are **biological catalysts**: they lower the activation energy so reactions happen quickly at body temperature. The energy profile with an enzyme has a lower peak than without it, but the start and end energy levels stay the same.",
+    "example": "Without enzyme: high activation energy, slow reaction.\nWith enzyme: lower activation energy, reaction is fast at body temperature.\nThe products' energy level is the same either way.",
+    "check": {
+     "question": "What does an enzyme do to the activation energy of a reaction?",
+     "options": [
+      "It raises it",
+      "It lowers it",
+      "It makes products have more energy",
+      "It is used up in the reaction"
+     ],
+     "answer": 1,
+     "why": "Enzymes are biological catalysts that lower the activation energy."
+    },
+    "again": "Think of it like **a hill**: the rock needs a big push to get over the top.\nAn enzyme is like **a tunnel** through the hill, so less push is needed.\nLess push (lower activation energy) means the rock rolls down faster.",
+    "check2": {
+     "question": "On an energy profile, what does adding an enzyme change?",
+     "options": [
+      "The energy level of the products",
+      "The height of the peak (activation energy)",
+      "The energy level of the reactants",
+      "Whether the reaction releases energy"
+     ],
+     "answer": 1,
+     "why": "An enzyme lowers the peak; the start and end energy levels do not change."
+    },
+    "again2": "Picture a **mountain pass**: a shortcut over a lower hill.\nThe climbers still start and finish at the same places.\nOnly **the hill height** (activation energy) is lower with the enzyme."
+   },
+   {
+    "heading": "How an enzyme works",
+    "examples": [
+     "active site",
+     "enzyme-substrate complex",
+     "released unchanged"
+    ],
+    "explain": "Each enzyme has an **active site**, a part with a specific shape. The **substrate** binds to the active site to form an **enzyme-substrate complex**. The substrate is then converted into **products**, which leave the active site. The enzyme is **released unchanged**, so it can be reused on another substrate.",
+    "example": "1 Substrate binds to the active site\n2 Enzyme-substrate complex forms\n3 Substrate is converted into products\n4 Products leave; enzyme is released unchanged",
+    "check": {
+     "question": "What happens to the enzyme after the products leave its active site?",
+     "options": [
+      "It is used up",
+      "It is changed into a product",
+      "It is released in its original form",
+      "It becomes a substrate"
+     ],
+     "answer": 2,
+     "why": "The enzyme is released unchanged and can bind to another substrate."
+    },
+    "again": "Think of it like **a key in a lock**: the substrate goes in, the lock opens it, and the parts come out.\nThen **the key is still whole** and can be used again.\nThe enzyme works the same way.",
+    "check2": {
+     "question": "Which order is correct for an enzyme reaction?",
+     "options": [
+      "Products form, then substrate binds, then enzyme-substrate complex forms",
+      "Substrate binds, enzyme-substrate complex forms, substrate converted to products",
+      "Enzyme-substrate complex forms, enzyme is used up, products form",
+      "Products bind to the active site, then the substrate leaves"
+     ],
+     "answer": 1,
+     "why": "The substrate binds first, then the complex forms, then the products form and leave."
+    },
+    "again2": "Use the steps **B-C-P-R**: **B**ind the substrate, form the **C**omplex, make **P**roducts, **R**elease the enzyme.\nThe enzyme is never used up."
+   },
+   {
+    "heading": "Specificity and lock-and-key",
+    "examples": [
+     "specific shape",
+     "lock-and-key",
+     "one substrate"
+    ],
+    "explain": "Each enzyme's active site has a **specific shape**, so only substrates that fit can bind. This is called **specificity**, and the **lock-and-key hypothesis** explains it: the substrate is the key and the active site is the lock. A key fits only one lock, so each enzyme catalyses only one type of reaction.",
+    "example": "Substrate A fits the active site → reaction happens.\nSubstrate B has the wrong shape → no enzyme-substrate complex, no reaction.",
+    "check": {
+     "question": "Why does an enzyme act on only one type of substrate?",
+     "options": [
+      "It has a shape that fits only certain substrates",
+      "It is used up by other substrates",
+      "It works only at high temperatures",
+      "It changes its shape for every substrate"
+     ],
+     "answer": 0,
+     "why": "Only substrates that fit the specific shape of the active site can bind."
+    },
+    "again": "Think of it like **a key and a lock**: a key of the wrong shape simply will not go in.\nThe **active site** is the lock.\nThe **substrate** must match its shape to fit.",
+    "check2": {
+     "question": "A molecule cannot fit into an enzyme's active site. What happens?",
+     "options": [
+      "The molecule is converted into products faster",
+      "No enzyme-substrate complex forms, so no reaction",
+      "The enzyme is denatured",
+      "The molecule becomes the enzyme"
+     ],
+     "answer": 1,
+     "why": "If the substrate cannot fit, no enzyme-substrate complex forms and no reaction takes place."
+    },
+    "again2": "Picture a **square peg** and a **round hole**: the peg will not go in.\nNo fit means **no reaction**."
+   },
+   {
+    "heading": "Properties of enzymes",
+    "examples": [
+     "biological catalyst",
+     "reusable",
+     "small amounts"
+    ],
+    "explain": "Enzymes have five properties. They are **biological catalysts**, their actions are **specific**, and they are **proteins**, so their activity is easily affected by **temperature and pH**. They are **reusable**, so they are needed in **small amounts** only.",
+    "example": "A student says: 'Enzymes are used up in a reaction.' This is wrong, because enzymes are reusable and released unchanged.",
+    "check": {
+     "question": "Which property means a small amount of enzyme can do a lot of work?",
+     "options": [
+      "Enzymes are proteins",
+      "Enzymes are reusable",
+      "Enzymes are specific",
+      "Enzymes are biological catalysts"
+     ],
+     "answer": 1,
+     "why": "Because enzymes are released unchanged, they can catalyse many reactions, so only small amounts are needed."
+    },
+    "again": "Think of it like **a worker who is never used up**: one helper can do many jobs.\nAn enzyme **goes back** to its start after each reaction.\nSo it is **reusable**.",
+    "check2": {
+     "question": "Why are enzymes sensitive to temperature and pH?",
+     "options": [
+      "They are made of fats",
+      "They are proteins, whose shape can change",
+      "They are catalysts",
+      "They are reusable"
+     ],
+     "answer": 1,
+     "why": "Enzymes are proteins; high temperature or unsuitable pH can change their shape."
+    },
+    "again2": "Think of an **egg white**: heat changes it permanently.\nEnzymes are **proteins too**, so heat or extreme pH can change their shape."
+   },
+   {
+    "heading": "Temperature and enzyme activity",
+    "examples": [
+     "optimum temperature",
+     "denatured",
+     "low activity"
+    ],
+    "explain": "At **low temperatures**, enzyme activity is low because molecules move slowly and collide less. As temperature rises, activity increases until it reaches a maximum at the **optimum temperature**. At **high temperatures**, the enzyme is **denatured**: its shape changes permanently and it loses its catalytic ability.",
+    "example": "Graph: activity rises from 10 °C, peaks at about 40 °C (the optimum), then falls sharply at higher temperatures because the enzyme is denatured.",
+    "check": {
+     "question": "At which temperature is the enzyme's activity at its maximum?",
+     "options": [
+      "Low temperature",
+      "Optimum temperature",
+      "High temperature",
+      "Temperature of 0 °C"
+     ],
+     "answer": 1,
+     "why": "Maximum activity occurs at the optimum temperature."
+    },
+    "again": "Think of it like **a dance party**: at low temperature molecules move slowly and rarely meet.\nAt the **optimum**, they move fast and meet often, so activity peaks.\nToo hot, and the dancers' **shape breaks**, so they cannot dance again.",
+    "check2": {
+     "question": "After an enzyme is denatured by high temperature and then cooled, what happens?",
+     "options": [
+      "It becomes active again",
+      "It stays inactive, because the loss is permanent",
+      "It becomes a substrate",
+      "Its optimum temperature rises"
+     ],
+     "answer": 1,
+     "why": "Denaturation is permanent, so the enzyme does not regain its activity after cooling."
+    },
+    "again2": "Remember **boiled egg**: once heated, it cannot go back to liquid.\nA **denatured enzyme** stays broken."
+   },
+   {
+    "heading": "Effect of pH and inhibitors",
+    "examples": [
+     "unsuitable pH",
+     "inhibitor",
+     "optimum pH"
+    ],
+    "explain": "Each enzyme has its own **optimum pH**. Enzymes like salivary amylase work best at about pH 7, pepsin at about pH 2, and pancreatic lipase at about pH 9. An **unsuitable pH** causes denaturation, so the substrate cannot fit the active site. **Inhibitors** are substances that decrease enzyme activity, for example cyanide and heavy metal ions.",
+    "example": "Pepsin works in the stomach (acidic, pH about 2).\nSalivary amylase works in the mouth (pH about 7).\nCyanide is an inhibitor of an enzyme in respiration.",
+    "check": {
+     "question": "Which enzyme has an optimum pH of about 2?",
+     "options": [
+      "Salivary amylase",
+      "Pepsin",
+      "Pancreatic lipase",
+      "Catalase"
+     ],
+     "answer": 1,
+     "why": "Pepsin has an optimum pH of about 2, matching the acidic stomach."
+    },
+    "again": "Think of it like **a key that only fits in one shape**: the enzyme's active site works best at one pH.\nToo acidic or too alkaline, and the **shape changes**.\nThe enzyme then cannot grip its substrate.",
+    "check2": {
+     "question": "Which statement about inhibitors is correct?",
+     "options": [
+      "Inhibitors increase enzyme activity",
+      "Inhibitors decrease enzyme activity",
+      "Inhibitors are enzymes",
+      "Inhibitors are products"
+     ],
+     "answer": 1,
+     "why": "Inhibitors are substances that decrease enzyme activity."
+    },
+    "again2": "Think of an **inhibitor** as a **brake**: it slows the enzyme down.\nAn enzyme can be stopped by a brake, but a pH change is a different problem: it **denatures** the enzyme."
+   },
+   {
+    "heading": "Enzymes in industry",
+    "examples": [
+     "protease: cheese",
+     "pectinase: juice",
+     "cellulase: biofuel"
+    ],
+    "explain": "Enzymes are used in industry and daily life. **Protease** helps make cheese, **pectinase** helps extract and clear fruit juice, and **cellulase** helps break down cellulose in crops for **biofuel** and in stonewashed jeans. Enzymes suit these processes because they work at moderate conditions, are specific, and are reusable. Their limits are that they are sensitive to temperature, pH and inhibitors.",
+    "example": "Pectinase in fruit juice: breaks down pectin in plant cell walls, so more juice is released and the juice looks clear.",
+    "check": {
+     "question": "Which enzyme is used in making cheese?",
+     "options": [
+      "Pectinase",
+      "Cellulase",
+      "Protease",
+      "Invertase"
+     ],
+     "answer": 2,
+     "why": "Proteases from young cows' stomachs coagulate milk to make cheese."
+    },
+    "again": "Think of it like **matching tools to jobs**: pectin is in fruit, so pectinase works on juice.\nProteins are in milk, so **protease** is the tool for cheese.\nCellulose is in crops, so **cellulase** makes biofuel.",
+    "check2": {
+     "question": "Why do manufacturers prefer enzymes over harsh conditions in production?",
+     "options": [
+      "Enzymes need very high temperatures",
+      "Enzymes work at moderate conditions, which lowers cost",
+      "Enzymes are used up quickly",
+      "Enzymes make unwanted products"
+     ],
+     "answer": 1,
+     "why": "Enzymes work under moderate conditions, so high temperatures and pressures are not needed, lowering cost."
+    },
+    "again2": "Think of **a gentle helper**: enzymes do the job at room-like conditions, so you save energy and money.\nBut remember the limit: a wrong **temperature or pH** stops them working."
+   }
+  ],
+  "summary": [
+   "Metabolism is the sum of all chemical reactions in an organism; catabolism breaks molecules down and releases energy, while anabolism builds molecules up and absorbs energy.",
+   "Enzymes are biological catalysts that lower the activation energy, so reactions happen quickly at body temperature.",
+   "Each enzyme has an active site with a specific shape, so it acts on only one type of substrate (lock-and-key hypothesis).",
+   "Enzymes are proteins, so high temperature or unsuitable pH denatures them permanently, and inhibitors decrease their activity.",
+   "Enzymes are reusable and needed in small amounts, which makes them useful in industry, such as protease in cheese making and pectinase in fruit juice."
+  ],
+  "v": 6,
+  "lang": "en",
+  "at": 1798699897086,
+  "from": "library",
+  "checked": false,
+  "pending": false
+ }
+}

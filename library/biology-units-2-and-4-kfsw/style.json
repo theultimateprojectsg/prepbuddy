@@ -1,0 +1,45 @@
+{
+ "layouts": [
+  {
+   "name": "Key terms list with Chinese equivalents",
+   "use": "At the end of each chapter section, listing the important terms in bold-style list order with a one-line meaning and a Chinese translation beside them.",
+   "example": "| Term | Meaning |\n|---|---|\n| Catalyst | A substance that speeds up a reaction without being used up |\n| Catalyst (中文) | 催化劑 |"
+  },
+  {
+   "name": "Key learning question and answer box",
+   "use": "At the end of each teaching part, as a box of questions, each followed by a short answer in bullet form.",
+   "example": "Key learning\n1. What is a mixture?\n- A mixture contains two or more substances that are not chemically joined.\n2. How can a mixture be separated?\n- By filtration, evaporation or distillation, based on differences in properties."
+  },
+  {
+   "name": "Comparison table (two kinds side by side)",
+   "use": "Whenever the book contrasts two kinds of things, such as two types of cells, microscopes or reactions. Rows are features; columns are the two kinds in the same ",
+   "example": "| Feature | Type X | Type Y |\n|---|---|---|\n| Size | Usually small | Usually large |\n| Nucleus | Absent | Present |"
+  },
+  {
+   "name": "Yes / no tick table of features",
+   "use": "When the book asks which structures or features each kind has, with a tick or cross for each.",
+   "example": "| Structure | Kind P | Kind Q |\n|---|---|---|\n| Cell wall | ✓ | ✗ |\n| Chloroplast | ✗ | ✓ |"
+  },
+  {
+   "name": "Function table (part and its role)",
+   "use": "When a set of parts or substances are each matched to what they do, in two columns.",
+   "example": "| Substance | Role |\n|---|---|\n| Iodine | Turns blue-black with starch |\n| Salt | Helps carry heat in the body |"
+  },
+  {
+   "name": "Worked calculation with steps and workings columns",
+   "use": "For each calculation in a skill builder: numbered steps down the left, the working for each step on the right, then the final answer with its unit.",
+   "example": "| Steps | Workings |\n|---|---|\n| 1 Measure the length of the object | Length = 4 cm |\n| 2 Write the formula | Magnification = size of image ÷ size of object |\n| 3 Substitute the values | 200 = 4 ÷ size of object |\n| 4 Give the answer with a unit | size of object = 0.02 cm = 200 μm |"
+  }
+ ],
+ "rules": [
+  "Use the book's own sequence: a short opening question or case, then the explanation in bold-headed parts, then the Key learning box and checkpoint questions.",
+  "Write each question as a direct, short ask (e.g. 'Which of the following is correct?', 'State whether the statement is true or false.') and keep the stem short, under about 25 words.",
+  "Use multiple choice with four options labelled A to D, where each option is a short, plausible statement and only one is correct; for multi-part correct answers, offer lettered combinations such as '(1) and (2) only'.",
+  "Ask for a full-sentence answer in two or three lines where the book says 'Describe' or 'Explain', and give the number of marks in brackets after the question.",
+  "Show data as a table or graph with a title, labelled axes with units, and the same column order as the book's table; give graph or drawing questions as tasks with a clear instruction such as 'Draw a labelled diagram' or 'Plot a graph'.",
+  "Set calculations out with a steps column and a workings column, put the formula first, substitute with units, and give the answer with a unit, using standard powers of ten (e.g. micrometres, nanometres) and a brief reminder of the conversion.",
+  "Use everyday, science-lab or biology-body examples drawn from the chapter's context, such as foods, organisms, lab equipment and simple reactions, with a note on safety where a practical uses hazardous chemicals.",
+  "Keep the tone neutral and plain, with no slang and no jokes, and use the same key terms in English as the book, with a Chinese equivalent given beside each term where useful."
+ ],
+ "at": 1798699436645
+}
