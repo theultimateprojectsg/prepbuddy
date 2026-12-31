@@ -2258,8 +2258,8 @@ async function renderReview(book, o = {}) { // o.one {u, id}: just that question
   const [bank, sk] = await Promise.all([get('questions.json'), get('skills.json')]);
   const SKN = {}; Object.values(sk || {}).forEach((e) => (e.skills || []).forEach((k) => (SKN[k.id] = k.name)));
   const us = book.units || [], CH = Object.fromEntries(us.map((u) => [u.id, u.title]));
-  const queue = us.flatMap((u) => (Array.isArray(bank[u.id]) ? bank[u.id] : []).filter((q) => (o.one ? u.id === o.one.u && String(q.id) === String(o.one.id) : o.all ? (!o.ch || u.id === o.ch) && (!o.live || (!q.pending && q.auto && !q.ok)) : o.job ? String(q.id).startsWith(`j${String(o.job).slice(-5)}`) || q.auto === o.job : o.spot ? q.spot && !q.pending : q.pending)).map((q) => ({ u: u.id, q })));
-  const LS = o.one ? `pbRev1:${book.id}` : o.all ? `pbRevA:${book.id}:${o.ch || ''}:${o.live ? 1 : 0}` : o.job ? `pbRevJ:${o.job}` : o.spot ? `pbSpot:${book.id}` : `pbRev:${book.id}`, dec = new Map(); // key -> 'ok' | 'del'
+  const queue = us.flatMap((u) => (Array.isArray(bank[u.id]) ? bank[u.id] : []).filter((q) => (o.one ? u.id === o.one.u && String(q.id) === String(o.one.id) : o.all ? (!o.ch || u.id === o.ch) && (!o.f || blMatch(q, o.f)) && (!o.live || (!q.pending && q.auto && !q.ok)) : o.job ? String(q.id).startsWith(`j${String(o.job).slice(-5)}`) || q.auto === o.job : o.spot ? q.spot && !q.pending : q.pending)).map((q) => ({ u: u.id, q })));
+  const LS = o.one ? `pbRev1:${book.id}` : o.all ? `pbRevA:${book.id}:${o.ch || ''}:${o.live ? 1 : 0}:${o.f ? `${o.f.lv}${o.f.ty}` : ''}` : o.job ? `pbRevJ:${o.job}` : o.spot ? `pbSpot:${book.id}` : `pbRev:${book.id}`, dec = new Map(); // key -> 'ok' | 'del'
   let unsaved = []; try { unsaved = JSON.parse(localStorage.getItem(LS) || '[]'); } catch (e) {}
   if (o.one) unsaved = [];
   unsaved.forEach((d) => dec.set(`${d.u}|${d.id}`, d.d));
@@ -2369,6 +2369,10 @@ async function renderReview(book, o = {}) { // o.one {u, id}: just that question
   };
   draw();
 }
+// 31 Dec 2026 (Philip: "I don't have a way to view all the different levels or types"): tappable filters on the questions list
+let BLF = { lv: 'all', ty: 'all' };
+const qKind = (q) => (q.type === 'mcq' ? 'mcq' : 'written');
+const blMatch = (q, f = BLF) => (f.lv === 'all' || String(q.level || 2) === f.lv) && (f.ty === 'all' || (f.ty === 'draw' ? !!(q.diagram || q.option_diagrams || q.figure) : f.ty === 'tap' ? !!(q.blanks || (q.parts || []).some((p) => p.options)) : f.ty === 'book' ? q.src === 'book' : qKind(q) === f.ty));
 async function renderBankList(book, note, only) {
   app.innerHTML = `<header class="adm-hd"><button class="adm-back" id="back" aria-label="Back">‹</button><h1>Questions</h1></header><div class="card"><p class="hint">Loading…</p></div>`;
   $('back').onclick = () => renderBank(book);
@@ -2391,7 +2395,12 @@ async function renderBankList(book, note, only) {
   <div class="card">
     <h2>${esc(book.title)}</h2>
     <p class="hint" style="margin:0">${total} shared questions, with answers. Tick any that are wrong or unclear and press Delete. Families who already have the book lose them at their next library check; questions each child's app writes later aren't listed here (bad ones show under Reports).</p>
-    ${total ? `<button class="adm-big" id="cview" style="justify-content:center;margin:10px 0"><b>See ${only ? 'this chapter’s' : 'all'} questions on the child’s screen →</b></button>` : ''}
+    ${(() => { const all = book.units.filter((u) => !only || u.id === only).flatMap((u) => bank[u.id] || []), cnt = (f) => all.filter((q) => blMatch(q, { ...BLF, ...f })).length;
+      const chip = (k, v, lab) => `<button class="chip blf${BLF[k] === v ? ' on' : ''}" data-blf="${k}:${v}">${lab} <small>${cnt({ [k]: v })}</small></button>`;
+      return `<div class="blf-box"><p class="blf-h">Level</p><div class="blf-row">${chip('lv', 'all', 'All')}${chip('lv', '1', 'Easy')}${chip('lv', '2', 'Medium')}${chip('lv', '3', 'Harder')}${chip('lv', '4', 'Hardest')}</div>
+        <p class="blf-h">Type</p><div class="blf-row">${chip('ty', 'all', 'All')}${chip('ty', 'mcq', 'Multiple choice')}${chip('ty', 'written', 'Written')}${chip('ty', 'tap', 'Tap answers')}${chip('ty', 'draw', 'With a drawing')}${chip('ty', 'book', 'From the book')}</div>
+        ${BLF.lv !== 'all' || BLF.ty !== 'all' ? `<p class="hint" style="margin:6px 0 0">Showing ${cnt({})} of ${all.length}. <button class="linkbtn" data-blf="reset:1">Show all</button></p>` : ''}</div>`; })()}
+    ${total ? `<button class="adm-big" id="cview" style="justify-content:center;margin:10px 0"><b>${BLF.lv !== 'all' || BLF.ty !== 'all' ? 'See these' : `See ${only ? 'this chapter’s' : 'all'}`} questions on the child’s screen →</b></button>` : ''}
     ${waiting ? `<div class="ok" style="margin:10px 0;background:#FFF6E6;border-color:#F2C27F;color:#7A4A00"><b>${waiting} new question${waiting === 1 ? '' : 's'} to review.</b> Children don’t get these until you approve them. Tick Approve on the good ones (or Delete on the bad ones). <button class="btn small" id="okall" style="margin-left:6px">Approve all ${waiting}</button></div>` : ''}
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
       <button class="btn ghost small" data-pick="all">Select all</button>
@@ -2399,7 +2408,7 @@ async function renderBankList(book, note, only) {
       ${Object.entries(bank).some(([k, l]) => !k.startsWith('_') && Array.isArray(l) && l.some((q) => q.repeat)) ? `<button class="btn ghost small" data-pick="repeat" style="color:#B3261E">Select all ${Object.entries(bank).filter(([k]) => !k.startsWith('_')).reduce((a, [, l]) => a + l.filter((q) => q.repeat).length, 0)} repeats</button>` : ''}
       <button class="btn ghost small" data-pick="none">Clear selection</button>
     </div>
-    ${book.units.filter((u) => !only || u.id === only).map((u, i) => { const l = bank[u.id] || []; return `<details ${i === 0 ? 'open' : ''}><summary><b>${i + 1}. ${esc(u.title)}</b> <span class="hint" style="margin:0">${l.length} question${l.length === 1 ? '' : 's'}</span></summary>${l.length ? `<button class="btn ghost small" data-pick="unit:${esc(u.id)}" style="margin:6px 0">Select all ${l.length} in this chapter</button>` : ''}${(u.mix || []).length ? `<p class="hint" style="margin:6px 0">Formats for this chapter (from the textbook): ${esc(u.mix.map((x) => `${TYPE_NAME[x.type] || x.type} – ${x.format}`).join(' · '))}</p>` : (book.match ? '<p class="hint" style="margin:6px 0">No formats saved for this chapter (made before formats were captured).</p>' : '')}${l.map((q) => qHTML(q, u.id)).join('') || '<p class="hint">None yet.</p>'}</details>`; }).join('')}
+    ${book.units.filter((u) => !only || u.id === only).map((u, i) => { const l = (bank[u.id] || []).filter((q) => blMatch(q)); return `<details ${i === 0 ? 'open' : ''}><summary><b>${i + 1}. ${esc(u.title)}</b> <span class="hint" style="margin:0">${l.length} question${l.length === 1 ? '' : 's'}</span></summary>${l.length ? `<button class="btn ghost small" data-pick="unit:${esc(u.id)}" style="margin:6px 0">Select all ${l.length} in this chapter</button>` : ''}${(u.mix || []).length ? `<p class="hint" style="margin:6px 0">Formats for this chapter (from the textbook): ${esc(u.mix.map((x) => `${TYPE_NAME[x.type] || x.type} – ${x.format}`).join(' · '))}</p>` : (book.match ? '<p class="hint" style="margin:6px 0">No formats saved for this chapter (made before formats were captured).</p>' : '')}${l.map((q) => qHTML(q, u.id)).join('') || '<p class="hint">None yet.</p>'}</details>`; }).join('')}
     <div id="msg"></div>
     <div class="bank-bar" style="position:static;bottom:0;background:#fff;padding:10px 0;border-top:1px solid #DCE2EE;display:flex;gap:8px;flex-wrap:wrap">
 ${waiting ? '<button class="btn" id="okgo" disabled style="background:#1E7A50">Approve 0 questions</button>' : ''}
@@ -2408,7 +2417,8 @@ ${waiting ? '<button class="btn" id="okgo" disabled style="background:#1E7A50">A
     </div>
   </div>`;
   $('back').onclick = () => renderBank(book);
-  if ($('cview')) $('cview').onclick = () => renderReview(book, { all: true, ch: only || null, back: (n) => renderBankList(book, n, only) });
+  if ($('cview')) $('cview').onclick = () => renderReview(book, { all: true, ch: only || null, f: { ...BLF }, back: (n) => renderBankList(book, n, only) });
+  app.querySelectorAll('[data-blf]').forEach((b) => (b.onclick = () => { const [k, v] = b.dataset.blf.split(':'); BLF = k === 'reset' ? { lv: 'all', ty: 'all' } : { ...BLF, [k]: v }; const y = window.scrollY; renderBankList(book, note, only).then(() => window.scrollTo(0, y)); }));
   app.querySelectorAll('[data-fix]').forEach((b) => (b.onclick = () => { const [u, id] = b.dataset.fix.split('|'); renderReview(book, { one: { u, id }, back: (n) => renderBankList(book, n, only) }); }));
   // 28 Dec 2026: the buttons stay at the bottom of the screen only while something is ticked (on a phone they took half the screen)
   const barPin = () => { const b = app.querySelector('.bank-bar'); if (b) b.style.position = del.size || ok.size ? 'sticky' : 'static'; };
