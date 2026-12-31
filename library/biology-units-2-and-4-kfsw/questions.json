@@ -3862,12 +3862,12 @@
   {
    "type": "mcq",
    "level": 4,
-   "stem": "A student wants to view a specimen more clearly under a light microscope. Which statements about the microscope are correct?",
+   "stem": "A student wants to view a specimen more clearly under a light microscope. Which statements about the microscope are correct?\n\n(1) The nosepiece is rotated to choose the objective required.\n(2) The fine adjustment knob moves the stage a larger distance than the coarse adjustment knob.\n(3) The diaphragm controls the amount of light shone onto the specimen.",
    "options": [
-    "(1) The nosepiece is rotated to choose the objective required. (2) The fine adjustment knob moves the stage a larger distance than the coarse adjustment knob.",
-    "(1) The nosepiece is rotated to choose the objective required. (3) The diaphragm controls the amount of light shone onto the specimen.",
-    "(2) The fine adjustment knob moves the stage a larger distance than the coarse adjustment knob. (3) The diaphragm controls the amount of light shone onto the specimen.",
-    "(1) The nosepiece is rotated to choose the objective required. (2) The fine adjustment knob moves the stage a larger distance than the coarse adjustment knob. (3) The diaphragm controls the amount of light shone onto the specimen."
+    "(1) and (2) only",
+    "(1) and (3) only",
+    "(2) and (3) only",
+    "(1), (2) and (3)"
    ],
    "correct_option": "B",
    "explanation": "Statement (1) is true: the nosepiece is rotated to choose the objective. Statement (3) is true: the diaphragm adjusts the amount of light reaching the specimen. Statement (2) is false: the coarse adjustment knob causes the larger movement of the stage, and the fine knob causes the smaller movement, so the student would be wrong to use the fine knob for a large change.",
