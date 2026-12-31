@@ -239,9 +239,9 @@ const jobPath = (job, f) => `jobs/${pilot.safe(job)}/${f}.json`;
 async function bookProfile(id, book) { const R = (await ghJson(REFS_FILE(id), {}).catch(() => ({}))).items || []; return require('../lib/stylefit').profileFrom(R, book); }
 // the book's table layouts come from its notes; they only steer questions when its exercises use tables too
 const layoutsFor = (layouts, P) => (P && P.table < 10 ? null : layouts);
-// at most 6 writing requests at once on this server (31 Dec 2026)
+// at most 16 writing requests at once on this server (31 Dec 2026; Philip's limits: 5K requests and 1M output tokens a minute, peak use under 30%)
 let writeBusy = 0; const writeWait = [];
-async function writeGate(fn) { while (writeBusy >= 6) await new Promise((res) => writeWait.push(res)); writeBusy++; try { return await fn(); } finally { writeBusy--; const n = writeWait.shift(); if (n) n(); } }
+async function writeGate(fn) { while (writeBusy >= 16) await new Promise((res) => writeWait.push(res)); writeBusy++; try { return await fn(); } finally { writeBusy--; const n = writeWait.shift(); if (n) n(); } }
 async function jobChapter(job, book, unit, have, rounds = 1, mix = null, skills = null, style = null, layouts = null, full = null, drawings = null, want = 0, figs = [], secs = null, refs = []) {
   const PROF = await bookProfile(book.id, book).catch(() => null); layouts = layoutsFor(layouts, PROF);
   const save = (st) => pilot.writeFile(jobPath(job, unit.id), { id: unit.id, title: unit.title, t: Date.now(), ...st }, `Job ${job}: ${unit.id} ${st.state}`).catch(() => {});
@@ -324,7 +324,7 @@ async function jobChapter(job, book, unit, have, rounds = 1, mix = null, skills 
     // 5-minute limit, which left the chapter stuck on "writing" with nothing kept.
     const t0 = Date.now(), PIECE = 3;
     // 31 Dec 2026 (Philip: "why does each round keep so few"): a 48-question round sent 16-18 writing requests at once;
-    // most hit the AI's rate limit and were lost. Now at most 6 run at once (the rest wait their turn).
+    // most hit the AI's rate limit and were lost. Now at most 16 run at once (the rest wait their turn).
     const piece = async (its) => {
       try { return await writeGate(() => write(its)); } catch (e) { errs.push(String(e.message).slice(0, 200)); }
       if (Date.now() - t0 > 150e3) return null; // not enough time for another try
