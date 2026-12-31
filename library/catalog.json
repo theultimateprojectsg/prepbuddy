@@ -725,7 +725,7 @@
   "pageCount": 44,
   "pagePics": 44,
   "addedAt": "2026-12-30",
-  "questionCount": 192,
+  "questionCount": 225,
   "units": [
    {
     "id": "u0",
@@ -743,11 +743,12 @@
     "endPage": 42
    }
   ],
-  "rev": 134,
+  "rev": 138,
   "families": true,
   "isbn": [
    "BIO2"
-  ]
+  ],
+  "trashed": 1798734966988
  },
  {
   "id": "biology-unit-4-enzymes-a-q8jv",
@@ -799,7 +800,8 @@
   "families": true,
   "isbn": [
    "BIO4"
-  ]
+  ],
+  "trashed": 1798734951509
  },
  {
   "id": "chapter-5-atomic-structu-d29r",
