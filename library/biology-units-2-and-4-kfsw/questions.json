@@ -4112,48 +4112,6 @@
    "qc": 1
   },
   {
-   "type": "structured",
-   "level": 2,
-   "stem": "A student compares a bacterium with an Amoeba. Both are unicellular organisms.\n\nThe passage below is from the textbook.\n\nPlant cells and animal cells have a similar basic structure. They have a true nucleus (i.e. a nucleus surrounded by nuclear membrane) and membrane-bound organelles. These kinds of cells are called eukaryotic cells. There is another kind of cells that are generally smaller than eukaryotic cells and have no true nucleus. They are called prokaryotic cells. In prokaryotic cells, DNA is lying free in the cytoplasm. Amoeba is an example of a unicellular eukaryote.",
-   "explanation": "The bacterium is a prokaryote, so its DNA lies free in the cytoplasm with no nucleus around it. The Amoeba is a eukaryote with a true nucleus. The Greek 'eu' means 'true', which is why eukaryotes are named for their true nucleus.",
-   "source_quote": "These kinds of cells are called eukaryotic cells",
-   "source_passage": "Plant cells and animal cells have a similar basic structure. They have a true nucleus (i.e. a nucleus surrounded by nuclear membrane) and various membrane-bound organelles. These kinds of cells are called eukaryotic cells. There is another kind of cells that are generally smaller than eukaryotic cells and have no true nucleus. They are called prokaryotic cells. DNA is lying free in the cytoplasm. Amoeba is an example of a unicellular eukaryote.",
-   "parts": [
-    {
-     "label": "(a)",
-     "prompt": "Explain why the DNA of the bacterium is not enclosed in a nucleus, but the DNA of the Amoeba is.",
-     "marks": 2,
-     "mark_scheme": [
-      "The bacterium is a prokaryote and has no true nucleus (no nuclear membrane).",
-      "The bacterium's DNA lies free in its cytoplasm, while the Amoeba's DNA is inside a nucleus surrounded by a nuclear membrane."
-     ]
-    },
-    {
-     "label": "(b)",
-     "prompt": "Name two structures that both the bacterium and the Amoeba have.",
-     "marks": 2,
-     "mark_scheme": [
-      "Cell membrane",
-      "Cytoplasm",
-      "DNA (genetic material)"
-     ]
-    },
-    {
-     "label": "(c)",
-     "prompt": "Explain why the Amoeba is called a eukaryote, using the meaning of the Greek word 'eu'.",
-     "marks": 2,
-     "mark_scheme": [
-      "'eu' means 'true'.",
-      "The Amoeba's cell has a true nucleus, surrounded by a nuclear membrane."
-     ]
-    }
-   ],
-   "id": "jm9ai2037",
-   "rc": 1,
-   "qnote": "Checked again: Part (b) asks for two structures both have, but the mark scheme lists three; answers are open-ended and 'DNA' is not a structure, so the question is loosely wor",
-   "ok": 1798701862606
-  },
-  {
    "type": "mcq",
    "level": 3,
    "stem": "Three statements about prokaryotic and eukaryotic cells are given.\n\n(1) Prokaryotic cells are generally smaller than eukaryotic cells.\n(2) Prokaryotic cells have their DNA enclosed in a nuclear membrane.\n(3) All prokaryotes are unicellular.\n\nWhich of the following combinations is correct?",
