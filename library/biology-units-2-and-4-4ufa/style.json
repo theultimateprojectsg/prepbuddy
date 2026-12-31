@@ -1,0 +1,40 @@
+{
+ "layouts": [
+  {
+   "name": "Key terms list",
+   "use": "At the end of each chapter, to list the subject words with their meanings and sometimes a translation; also used as a term sheet in the text.",
+   "example": "| Term | Meaning |\n|---|---|\n| Catalyst | A substance that speeds up a reaction and is not used up |\n| Substrate | The molecule an enzyme acts on |"
+  },
+  {
+   "name": "Key learning summary table",
+   "use": "At the end of each section, to answer its Key learning question in a table of items and their features or functions.",
+   "example": "| Item | Feature |\n|---|---|\n| Lens | Bends light to form an image |\n| Mirror | Reflects light to form an image |"
+  },
+  {
+   "name": "Comparison table",
+   "use": "When two or more kinds of things are compared on the same features, with the features down the left and each kind in its own column.",
+   "example": "| Feature | Type X | Type Y |\n|---|---|---|\n| Speed | Fast | Slow |\n| Size | Large | Small |"
+  },
+  {
+   "name": "Worked calculation in steps",
+   "use": "For every worked example that uses a formula: the question first, then a Steps and Workings table, with the working written in full.",
+   "example": "| Steps | Workings |\n|---|---|\n| 1 Measure the length of the object | Length = 3 cm |\n| 2 Find the magnification | Magnification = 50 |\n| 3 Substitute and rearrange | 50 = 3 ÷ actual size |\n| 4 Give the answer with a suitable unit | Actual size = 0.06 mm |"
+  },
+  {
+   "name": "Skill builder box",
+   "use": "A boxed how-to panel after a skill, with numbered steps or a bulleted checklist of what to do.",
+   "example": "Skill builder: Drawing a bar graph\n1 Give the graph a title.\n2 Put the categories on the x-axis and the values on the y-axis.\n3 Use equal widths and gaps between the bars."
+  }
+ ],
+ "rules": [
+  "Lead each question with a short, plain context of one or two sentences, such as a lab set-up or a single observation, and then ask directly what the child must decide or calculate.",
+  "Use the book's usual units and number styles: SI units with a space before them, metric units, magnifications written as a number with \"times\" or \"x\", and answers given to a sensible number of significant figures.",
+  "Keep every question tied to one idea from the section. Test recall of the named terms, then ask the learner to apply the same idea to a new example.",
+  "Give multiple-choice options as short, parallel phrases of similar length. Use one correct answer and three plausible distractors that carry a common misconception, such as a reversed cause and effect or a mixed-up term.",
+  "Ask for working in a fixed order: write the formula, substitute the values with units, then give the final answer with its unit. Show the steps in a two-column table when a calculation is worked through.",
+  "Use a neutral, textbook tone: state facts in the present tense, define terms in one line, and avoid jokes, dialogue or addressing the reader as a friend.",
+  "Include a small labelled diagram, table or graph only when the learner must read or draw it, and give every label a clear name or letter that the question refers to.",
+  "Pair each higher-level question with a short hint about the key term it depends on, and keep terms bilingual only where the book prints them in both languages (e.g. the English term followed by its Chinese equivalent in the key terms list)."
+ ],
+ "at": 1798692517345
+}
