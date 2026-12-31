@@ -7226,10 +7226,9 @@
    "source_passage": "As the temperature continues to rise, the activity eventually reaches a maximum. The temperature at which maximum activity occurs is known as the optimum temperature. At low temperatures, enzymes are inactive because kinetic energy of enzyme and substrate molecules is low. At high temperatures, the enzyme is denatured: high temperatures cause a change in shape of the active site. The substrate can no longer fit into the active site. The enzyme loses its catalytic ability permanently.",
    "format": "Name structures labelled on a drawing (give it in \"diagram\") and state their functions, as the book does",
    "skill": "t2486",
-   "pending": true,
    "id": "jii81z119",
    "rc": 1,
-   "qnote": "Checked again: Part (a) answer 40 °C is read from the table; the graph description implies a smooth curve but the table gives the peak at 40 °C only as a tested value, so the "
+   "ok": 1
   },
   {
    "type": "mcq",
@@ -7935,10 +7934,9 @@
    ],
    "format": "Name structures labelled on a drawing (give it in \"diagram\") and state their functions, as the book does",
    "skill": "t2488",
-   "pending": true,
    "id": "jm9ai211",
    "rc": 1,
-   "qnote": "Checked again: Part (b) answer relies on pectin breakdown causing cells to break apart; chapter says pectinase breaks down pectin in cell walls to increase juice yield, not th"
+   "ok": 1
   },
   {
    "type": "structured",
@@ -9949,7 +9947,7 @@
    "type": "structured",
    "level": 2,
    "stem": "Amylase catalyses the breakdown of starch at body temperature. The energy profile below shows this reaction with the enzyme present.",
-   "explanation": "The energy level of the products (lower) is below that of the reactants, so energy is released and the reaction is catabolic. The enzyme lowers the activation energy, so more starch molecules have enough energy to react at body temperature and the reaction is faster.",
+   "explanation": "The products are at a lower energy level than the reactants, so energy is released and the reaction is catabolic. The enzyme lowers the activation energy, so less energy needs to be supplied and the reaction takes place faster at body temperature.",
    "source_quote": "help lower the activation energy so that chemical reactions can take place at body temperature at a faster rate",
    "source_passage": "In our body, enzymes are present which function as biological catalysts. They help lower the activation energy so that chemical reactions can take place at body temperature at a faster rate. The energy you need to supply to reactants to start a reaction is called the activation energy. Energy profiles of catabolic and anabolic reactions: Catabolic reaction: the energy level of the products is lower than that of the reactants. Energy is released.",
    "diagram": {
@@ -9984,15 +9982,14 @@
      "marks": 2,
      "mark_scheme": [
       "The enzyme lowers the activation energy of the reaction.",
-      "More starch molecules have enough energy to react at body temperature, so the reaction is faster."
+      "So less energy needs to be supplied to start the reaction, and it takes place at a faster rate at body temperature."
      ]
     }
    ],
    "skill": "t2482",
-   "pending": true,
    "id": "js1jqz138",
    "rc": 1,
-   "qnote": "Checked again: Part (c) explanation 'more starch molecules have enough energy to react at body temperature' is not what the chapter says; the chapter explains enzymes lower ac"
+   "ok": 1
   },
   {
    "type": "mcq",
