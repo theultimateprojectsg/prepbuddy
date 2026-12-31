@@ -1649,6 +1649,7 @@ async function autoFinishIfDone(book, st) {
 async function autoNext(body) {
   if (!safeId(body.id)) throw err(400, 'Bad book id.');
   const book = (await ghJson(CATALOG, [])).find((x) => x.id === body.id); if (!book) throw err(404, 'That book is not in the library.');
+  if (book.trashed) return { ok: true, idle: true, trashed: true }; // 31 Dec 2026: a book in the Trash gets no more work
   const st = await autoGet(book.id); if (!st) return { ok: true, idle: true };
   if (body.step === 'restyle') { await autoRestyle(book, st); return { ok: true }; }
   if (body.step === 'quality') { st.qualityRun = null; await autoQuality(book, st); return { ok: true }; }
@@ -1811,7 +1812,7 @@ module.exports = async (req, res) => {
     // 31 Dec 2026: Buddy's own wake-up check, every few minutes from GitHub (.github/workflows/buddy-tick.yml): every book
     // still being set up gets the same nudge as an open book page, so nothing waits for someone to open it
     else if (body.action === 'auto_tick') { const host = CUR_HOST; const w = (async () => { const C = await ghJson(CATALOG, []), done = [];
-        for (const b of C) { const st = await autoGet(b.id).catch(() => null); if (!st || st.paused) continue;
+        for (const b of C) { if (b.trashed) continue; const st = await autoGet(b.id).catch(() => null); if (!st || st.paused) continue;
           const busy = st.stage !== 'done' || (st.restyle && st.restyle.queue && st.restyle.queue.length) || (st.topup && !st.topup.done) || (st.trial && !st.trial.done) || st.qualityRun;
           if (!busy || Date.now() - (st.touched || st.t0 || 0) < 4 * 60e3) continue; if (!st.host) { st.host = host; }
           await autoStatus({ id: b.id }).catch((e) => console.error('tick', b.id, e)); done.push(b.id); }
