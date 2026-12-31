@@ -752,7 +752,7 @@ const approvedLayouts = (m) => (m && !m.pending && Array.isArray(m.layouts) && m
 const cleanLayouts = (l) => (Array.isArray(l) ? l : []).filter((x) => x && x.name && x.example).slice(0, 8).map((x) => ({ name: String(x.name).slice(0, 60), use: String(x.use || '').slice(0, 160), example: String(x.example).slice(0, 1500) }));
 // 30 Dec 2026 (Philip: an ordering question listed the steps already in the right order, so the answer was (1)-(5)):
 // when the right option is the listed order, the steps are jumbled and every option renumbered to match
-const cfix = (q) => { const f = q && require('../lib/stylefit').combofix(q); if (f) { q.stem = f.stem; q.options = f.options; } return q; }; // 31 Dec 2026: (1)(2)(3) statements back in the question
+const cfix = (q) => { const f = q && require('../lib/stylefit').combofix(q); if (f) { q.stem = f.stem; q.options = f.options; } if (q) require('../lib/stylefit').choicefix(q); return q; }; // 31 Dec 2026: (1)(2)(3) statements back in the question
 function unorder(q) {
   if (!q || !Array.isArray(q.options) || typeof q.correct_option !== 'string') return q;
   const lines = String(q.stem || '').split('\n'), at = [], re = /^(\s*[-•*]?\s*)\((\d)\)\s*(.*)$/;
@@ -1598,7 +1598,7 @@ async function autoQuality(book, st) {
     if (f.kind === 'doubtful') { if (!l[i].pending) { l[i].pending = true; l[i].qnote = `Quality check: ${f.why}`; rv++; } }
     else { l.splice(i, 1); removed.add(f.id); rm++; } }
   let dd = 0; for (const u of book.units || []) { const r = dedupe(bank[u.id] || []); if (r.gone.length) { bank[u.id] = r.out; r.gone.forEach((q) => removed.add(String(q.id))); dd += r.gone.length; } } rm += dd;
-  let relev = 0; for (const u of book.units || []) for (const q of bank[u.id] || []) { const nl = q && !q.pending ? SF.relevel(q) : null; if (nl) { q.level = nl; relev++; } const cf = q && SF.combofix(q); if (cf) { q.stem = cf.stem; q.options = cf.options; relev++; } } // 31 Dec 2026: the step follows how it is written
+  let relev = 0; for (const u of book.units || []) for (const q of bank[u.id] || []) { const nl = q && !q.pending ? SF.relevel(q) : null; if (nl) { q.level = nl; relev++; } const cf = q && SF.combofix(q); if (cf) { q.stem = cf.stem; q.options = cf.options; relev++; } if (q && !q.pending) relev += SF.choicefix(q); } // 31 Dec 2026: the step follows how it is written
   let blk = 0; try { const B = (book.units || []).flatMap((u) => (bank[u.id] || []).filter(isBlankQ)).slice(0, 60); for (let i = 0; i < B.length; i += 30) blk += await blankify(B.slice(i, i + 30)); } catch (e) {} relev += blk; // 31 Dec 2026: tap-a-word
   if (blk) st.log.push(`${blk} fill-in-the-blank question${blk === 1 ? '' : 's'} turned into tap-a-word`);
   let marked = 0; for (const [k, l] of Object.entries(bank)) { if (k.startsWith('_') || !Array.isArray(l)) continue; for (const q of l) if (q && !q.pending && !q.qc && seen.has(String(q.id))) { q.qc = 1; marked++; } }
