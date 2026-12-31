@@ -1623,6 +1623,8 @@ async function autoQuality(book, st) {
   else if (st.stage === 'done' && (rm || (sc.cov != null && sc.cov < 90)) && !(st.topup && !st.topup.done)) {
     const R = (st.refills || []).filter((t) => Date.now() - t < 6 * 3600e3);
     if (R.length < 2) { st.refills = [...R, Date.now()]; st.topup = { round: 0, t0: Date.now() }; st.log.push('Writing more where questions were removed'); await autoPut(st); await autoKick(st, { step: 'topup' }); } }
+  // 31 Dec 2026 (Philip's Chemistry stopped after fill-up round 1): a fill-up that found the check running waited for nobody; it goes on now
+  else if (st.stage === 'done' && st.topup && !st.topup.done) { await autoPut(st); await autoKick(st, { step: 'topup' }); }
   await autoPut(st);
   return st.quality;
 }
