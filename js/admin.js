@@ -304,7 +304,10 @@ async function renderBook(book, note) {
       : fixing ? [2, 'Reading the parts it wasn’t sure about', 'About a minute left.']
       : a.topup && !a.topup.done ? [2, 'Writing more practice questions', 'About 20 minutes left.']
       : a.restyle && a.restyle.left ? [3, `Rewriting ${a.restyle.total} questions to read like the book`, 'About 10 minutes left.']
-      : qRun ? [3, 'Checking every question against the book', 'A few minutes left.'] : [4, null, null];
+      : qRun ? [3, 'Checking every question against the book', 'A few minutes left.']
+      // 31 Dec 2026 (Philip: "it said step 5, then jumped back to writing"): between two of Buddy's steps nothing runs for a
+      // moment; a step in the last 3 minutes means more is coming, so it isn't "your turn" yet
+      : Date.now() - Math.max(a.touched || 0, ...(a.log || []).map((x) => (x && x.t) || 0)) < 3 * 60e3 ? [3, 'Finishing up: checking and filling gaps', 'A few minutes left.'] : [4, null, null];
     const bars = `<div class="st-bars">${[0, 1, 2, 3, 4].map((i) => `<i class="${i < S[0] ? 'd' : i === S[0] ? 'n' : ''}"></i>`).join('')}</div><div class="st-lab"><span>Read</span><span>Plan</span><span>Write</span><span>Check</span><span>You</span></div>`;
     // 30 Dec 2026 (Philip: "I don't know if it's working or stuck"): Buddy's steps with their times
     const hm = (t) => new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }), L = (a.log || []).filter((x) => x && x.m);
