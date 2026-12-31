@@ -5472,35 +5472,6 @@
    "qc": 1
   },
   {
-   "type": "mcq",
-   "level": 2,
-   "stem": "A student prepared two tubes of hydrogen peroxide. In each tube he put either fresh or boiled animal tissue. Oxygen was given out only by fresh tissue. In order to show that the tissue contains catalase, the student should set up a control which contains:",
-   "options": [
-    "water only",
-    "hydrogen peroxide only",
-    "water and fresh animal tissue",
-    "water and boiled animal tissue"
-   ],
-   "correct_option": "D",
-   "explanation": "Boiling denatures the enzyme catalase, so boiled tissue has no working catalase. If water and boiled tissue gives no oxygen, while fresh tissue does, the oxygen comes from the active catalase. Water only and hydrogen peroxide only contain no tissue, so they cannot test the tissue. Water and fresh tissue is the test set-up itself, not a control.",
-   "source_quote": "Enzymes speed up metabolic reactions in organisms by lowering the activation energy of the reactions.",
-   "source_passage": "Enzymes are biological catalysts. Enzymes speed up metabolic reactions in organisms by lowering the activation energy of the reactions. Their structure and hence their activity are easily affected by temperature and pH. Most enzymes are denatured by high temperatures and extreme pH.",
-   "marks": 1,
-   "mark_scheme": [
-    "Correct answer: D, water and boiled animal tissue"
-   ],
-   "answer_note": "D",
-   "parts": [],
-   "src": "book",
-   "skill": "t2482",
-   "auto": "myb7j221rgq",
-   "id": "j21rgq011",
-   "spot": 1,
-   "qc": 1,
-   "pending": true,
-   "qnote": "Held back by Claude in a read-through: it is not clear which control the book means (water + fresh tissue, or hydrogen peroxide only, could both be argued). Please check the book’s answer before approving, or delete it."
-  },
-  {
    "type": "short",
    "level": 2,
    "stem": "A student investigated enzyme action using a milk agar plate. Milk agar contains protein and is white. If the protein is broken down, the agar becomes clear.\n\nThree wells of the same size were made and filled as follows:\n\n| Well | Contents |\n|---|---|\n| well 1 | 5 cm3 distilled water |\n| well 2 | 5 cm3 solution X |\n| well 3 | 5 cm3 boiled solution X |\n\nAfter incubation at 30 °C for 1 hour, a clear zone was seen around well 2 but not around well 3.\n\nSuggest how the student's set-up is used to check that the clear zone is caused by an enzyme.",
