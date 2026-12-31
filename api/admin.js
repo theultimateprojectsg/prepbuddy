@@ -1136,7 +1136,7 @@ const AUTO_FILE = (id, f = '') => `jobs/autopilot/${pilot.safe(id)}${f ? `-${f}`
 let CUR_HOST = '';
 async function autoGet(id) { return (await pilot.readFile(AUTO_FILE(id))).data; }
 // 30 Dec 2026 (Philip: "I don't know if it's working"): every step in the log gets its time
-async function autoPut(st) { st.touched = Date.now(); if (Array.isArray(st.log)) st.log = st.log.map((x) => (typeof x === 'string' ? { t: st.touched, m: x } : x)).slice(-80); await pilot.writeFile(AUTO_FILE(st.id), st, `Autopilot ${st.id}: ${st.stage}`); }
+async function autoPut(st) { st.touched = Date.now(); { const c = require('../lib/bookcost').take(st.id); if (c) st.cost = Math.round(((st.cost || 0) + c) * 10000) / 10000; } if (Array.isArray(st.log)) st.log = st.log.map((x) => (typeof x === 'string' ? { t: st.touched, m: x } : x)).slice(-80); await pilot.writeFile(AUTO_FILE(st.id), st, `Autopilot ${st.id}: ${st.stage}`); }
 // jobs of the autopilot still running (not merged)
 async function autoBusy(st) { const out = []; for (const j of st.jobs || []) { const m = (await pilot.readFile(jobPath(j, 'job')).catch(() => ({}))).data; if (m && !m.merged) out.push(j); } return out; }
 async function autoKick(st, extra) {
@@ -1693,7 +1693,7 @@ async function autoStatus(body) {
   const bank = await ghJson(`library/${body.id}/questions.json`, {}).catch(() => ({}));
   const waiting = Object.entries(bank).filter(([k]) => !k.startsWith('_')).reduce((a, [, l]) => a + (Array.isArray(l) ? l.filter((q) => q.pending).length : 0), 0);
   const ls = await ghJson(`library/${body.id}/lessons.json`, {}).catch(() => ({})), sy = await ghJson(STYLE_FILE(body.id), null).catch(() => null);
-  return { st: { stage: st.stage, t0: st.t0, plansAt: st.plansAt || null, questionsAt: st.questionsAt || null, doneAt: st.doneAt || null, opened: st.opened || null, round: st.round || 0, needs: st.needs || [], short: st.short || [], decided: st.decided || [], fixedAt: st.fixedAt || null, quality: st.quality || null, qualityRun: st.qualityRun || null, trial: st.trial || null, paused: st.paused || null, restyle: st.restyle && st.restyle.queue ? { left: st.restyle.queue.length, total: st.restyle.total } : null, log: (st.log || []).slice(-30).map((x) => (typeof x === 'string' ? { m: x } : x)), touched: st.touched || null, topup: st.topup ? { round: st.topup.round, done: st.topup.done || null, left: st.topup.left || 0 } : null },
+  return { st: { stage: st.stage, t0: st.t0, plansAt: st.plansAt || null, questionsAt: st.questionsAt || null, doneAt: st.doneAt || null, opened: st.opened || null, round: st.round || 0, needs: st.needs || [], short: st.short || [], decided: st.decided || [], fixedAt: st.fixedAt || null, quality: st.quality || null, qualityRun: st.qualityRun || null, trial: st.trial || null, paused: st.paused || null, restyle: st.restyle && st.restyle.queue ? { left: st.restyle.queue.length, total: st.restyle.total } : null, cost: st.cost || 0, log: (st.log || []).slice(-30).map((x) => (typeof x === 'string' ? { m: x } : x)), touched: st.touched || null, topup: st.topup ? { round: st.topup.round, done: st.topup.done || null, left: st.topup.left || 0 } : null },
     waiting, lessons: Object.values(ls).filter((l) => l && l.steps).length, style: !!(sy && (sy.rules || []).length) };
 }
 
@@ -1730,7 +1730,7 @@ module.exports = async (req, res) => {
     if ((req.headers['x-admin-password'] || '') !== pw) { await new Promise((r) => setTimeout(r, 1200)); throw err(401, 'Wrong admin password.'); } // slows down guessing
     let body = req.body;
     if (!body || typeof body !== 'object') { const chunks = []; for await (const c of req) chunks.push(c); body = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}'); }
-    let out;
+    let out; require('../lib/bookcost').enter(typeof body.id === 'string' && /^[a-z0-9-]{3,80}$/.test(body.id) ? body.id : '');
     CUR_HOST = String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim();
     const REFS = require('../lib/refs');
     if (body.action === 'ref_list') out = { refs: await REFS.list() };
