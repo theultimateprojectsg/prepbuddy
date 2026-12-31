@@ -1,0 +1,24 @@
+# Buddy's wake-up check (31 Dec 2026). Every 5 minutes, GitHub asks the live site to nudge any library book that is
+# still being set up and has gone quiet for 4+ minutes, exactly as an open book page would. Nothing happens for books
+# that are finished or paused, so it costs no AI credit by itself.
+# Needs the repo secret ADMIN_PASSWORD (already set for build-bank.yml). It is never printed.
+name: Buddy wake-up check
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: buddy-tick
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Nudge books that went quiet
+        env:
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+        run: |
+          curl -sS -m 60 -o /dev/null -w "%{http_code}\n" -X POST https://prepbuddy.givingtree.sg/api/admin \
+            -H 'content-type: application/json' -H "x-admin-password: $ADMIN_PASSWORD" \
+            --data '{"action":"auto_tick"}'
