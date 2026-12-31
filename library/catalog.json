@@ -864,7 +864,7 @@
   "lang": "en",
   "pageCount": 84,
   "addedAt": "2026-12-31",
-  "questionCount": 0,
+  "questionCount": 33,
   "upload": "x68wwvavzdxs",
   "units": [
    {
@@ -913,6 +913,7 @@
     "startPage": 80,
     "endPage": 84
    }
-  ]
+  ],
+  "rev": 2
  }
 ]
