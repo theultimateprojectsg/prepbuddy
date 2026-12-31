@@ -2267,7 +2267,8 @@ function childFit() {
   if (!ph || !document.body.classList.contains('rev-on')) { f.style.display = 'none'; return; }
   const H = Number(f.dataset.h) || 560, act = app.querySelector('.rv-act'), r = ph.getBoundingClientRect(), top = r.top + window.scrollY;
   const avail = window.innerHeight - top - (act ? act.offsetHeight : 0) - 8, ww = ph.clientWidth;
-  const sc = Math.max(0.5, Math.min(1, ww / 393, avail / H));
+  // 1 Jan 2027 (Philip: "it's so small"): fit the width only; the page scrolls for the rest (the buttons stay at the bottom)
+  const sc = Math.min(1, ww / 393);
   ph.style.height = `${Math.ceil(H * sc)}px`;
   const r2 = ph.getBoundingClientRect();
   Object.assign(f.style, { display: 'block', position: 'absolute', zIndex: 2, width: '393px', height: `${H}px`, transform: `scale(${sc})`, transformOrigin: '0 0',
