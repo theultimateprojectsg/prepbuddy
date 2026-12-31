@@ -473,7 +473,8 @@ async function jobStatus(job, force) {
   if (finished && !meta.merged) {
     meta.added = meta.what === 'lessons' ? await jobMergeLessons(job, meta, chs) : meta.what === 'skills' ? await jobMergeSkills(job, meta, chs) : meta.what === 'tag' ? await jobMergeTags(job, meta, chs) : meta.what === 'style' ? await jobMergeStyle(job, meta, chs) : meta.what === 'sections' ? await jobMergeSections(job, meta, chs) : meta.what === 'plan' ? await jobMergePlan(job, meta, chs) : meta.what === 'refs' ? await jobMergeRefs(job, meta, chs) : meta.what === 'variants' ? await jobMergeVariants(job, meta, chs) : await jobMerge(job, meta, chs); meta.merged = Date.now();
     await pilot.writeFile(jobPath(job, 'job'), meta, `Job ${job}: merged`);
-    if (meta.autopilot) { const st = await autoGet(meta.id).catch(() => null); if (st) { if ((meta.what || 'questions') === 'questions' && typeof meta.added === 'number') { { const wr = chs.reduce((a, c) => a + (Number(c.wrote) || 0), 0), Wh = {}; for (const c of chs) for (const [k, v] of Object.entries(c.why || {})) Wh[k] = (Wh[k] || 0) + v;
+    if (meta.autopilot) { const st = await autoGet(meta.id).catch(() => null); if (st) { { const usd = chs.reduce((a, c) => a + (Number((c.use || {}).usd) || 0), 0); if (usd > 0) { st.cost = Math.round(((st.cost || 0) + usd) * 10000) / 10000; if ((meta.what || 'questions') !== 'questions') await autoPut(st); } } // 31 Dec 2026: a writing job's cost, from its own report
+      if ((meta.what || 'questions') === 'questions' && typeof meta.added === 'number') { { const wr = chs.reduce((a, c) => a + (Number(c.wrote) || 0), 0), Wh = {}; for (const c of chs) for (const [k, v] of Object.entries(c.why || {})) Wh[k] = (Wh[k] || 0) + v;
         const top = Object.entries(Wh).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, v]) => `${v} ${k}`).join(', '); // 31 Dec 2026: why the rest were dropped, so it can be seen
         st.log.push(`${meta.added} new question${meta.added === 1 ? '' : 's'} kept${wr ? ` of ${wr} written` : ''}${top ? ` (dropped: ${top})` : ''}`); } await autoPut(st); } await autoKick(st, { after: meta.what || 'questions', job }); } }
   }
@@ -496,7 +497,7 @@ async function lessonStart(body) {
   const meta = { job, what: 'lessons', id: book.id, title: book.title, t0: Date.now(), ...(body.autopilot === true ? { autopilot: true } : {}), units: units.map((u) => ({ id: u.id, title: u.title })) };
   await pilot.writeFile(jobPath(job, 'job'), meta, `Job ${job}: lessons for ${book.id}`);
   // 6 chapters at a time
-  const queue = [...units], work = Promise.all(Array.from({ length: Math.min(6, units.length) }, async () => { while (queue.length) await jobLesson(job, book, queue.shift()); }))
+  const queue = [...units], work = require('../lib/bookcost').none(() => Promise.all(Array.from({ length: Math.min(6, units.length) }, async () => { while (queue.length) await jobLesson(job, book, queue.shift()); })))
     .then(() => jobStatus(job)).catch(() => {});
   if (!later(work, () => jobStatus(job, true))) await work;
   return { job };
@@ -505,7 +506,7 @@ async function lessonStart(body) {
 const newJobId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
 async function runUnits(meta, units, fn, at = 6) {
   await pilot.writeFile(jobPath(meta.job, 'job'), meta, `Job ${meta.job}: ${meta.what} for ${meta.id}`);
-  const queue = [...units], work = Promise.all(Array.from({ length: Math.min(at, units.length) }, async () => { while (queue.length) await fn(queue.shift()); }))
+  const queue = [...units], work = require('../lib/bookcost').none(() => Promise.all(Array.from({ length: Math.min(at, units.length) }, async () => { while (queue.length) await fn(queue.shift()); })))
     .then(() => jobStatus(meta.job)).catch(() => {});
   if (!later(work, () => jobStatus(meta.job, true))) await work;
   return { job: meta.job };
@@ -1090,7 +1091,7 @@ async function jobStart(body) {
   const scf = await ghJson(SEC_FILE(book.id), {}).catch(() => ({})); // 29 Dec 2026: the chapters' sections
   const rfs = ((await ghJson(REFS_FILE(book.id), {}).catch(() => ({}))).items || []); // 29 Dec 2026: the book's own questions
   const cnt = (u) => (body.counts && Number(body.counts[u.id]) > 0 ? Math.min(48, Math.round(Number(body.counts[u.id]))) : 0); // 28 Dec 2026: questions wanted for this chapter
-  const work = Promise.all(units.map((u) => jobChapter(job, book, u, body.replace ? [] : (bank[u.id] || []), (cnt(u) ? Math.max(1, Math.min(9, Math.ceil(cnt(u) / roundSize(book, u)))) : Math.max(1, Math.min(4, Math.round((Number(body.per) || 0) / roundSize(book, u)) || 1))), mix, thinSkills(wSkills(approvedSkills(sk, u.id), scf[u.id], rfs.filter((r) => r.u === u.id)), bank, u.id), styleQ, layouts, body.replace ? null : trimFull(fullSet(bank, u.id), thinSkills(wSkills(approvedSkills(sk, u.id), scf[u.id], rfs.filter((r) => r.u === u.id)), bank, u.id), bank[u.id]), (dr && dr[u.id]) || null, cnt(u), (fg && fg[u.id]) || [], (scf && scf[u.id] && scf[u.id].list) || null, rfs.filter((r) => r.u === u.id))))
+  const work = require('../lib/bookcost').none(() => Promise.all(units.map((u) => jobChapter(job, book, u, body.replace ? [] : (bank[u.id] || []), (cnt(u) ? Math.max(1, Math.min(9, Math.ceil(cnt(u) / roundSize(book, u)))) : Math.max(1, Math.min(4, Math.round((Number(body.per) || 0) / roundSize(book, u)) || 1))), mix, thinSkills(wSkills(approvedSkills(sk, u.id), scf[u.id], rfs.filter((r) => r.u === u.id)), bank, u.id), styleQ, layouts, body.replace ? null : trimFull(fullSet(bank, u.id), thinSkills(wSkills(approvedSkills(sk, u.id), scf[u.id], rfs.filter((r) => r.u === u.id)), bank, u.id), bank[u.id]), (dr && dr[u.id]) || null, cnt(u), (fg && fg[u.id]) || [], (scf && scf[u.id] && scf[u.id].list) || null, rfs.filter((r) => r.u === u.id)))))
     .then(() => jobStatus(job)).catch(() => {}); // merge as soon as everything is done
   if (!later(work, () => jobStatus(job, true))) await work; // without waitUntil (local), finish before replying
   return { job };
