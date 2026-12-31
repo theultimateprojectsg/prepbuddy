@@ -196,12 +196,15 @@ async function renderLibrary(note) {
   const COL = ['#2F6BDE', '#1E7A50', '#8A4FD1', '#C2701A', '#55607E', '#B3261E', '#0E7C86'];
   const col = (b) => COL[[...String(b.subject || b.id)].reduce((a, c) => a + c.charCodeAt(0), 0) % COL.length];
   const fam = (b) => (b.starter ? '<span class="c g">All families</span>' : b.families === true ? '<span class="c g">All families</span>' : Array.isArray(b.families) ? `<span class="c">${b.families.length} famil${b.families.length === 1 ? 'y' : 'ies'}</span>` : '<span class="c">Hidden</span>');
+  // 1 Jan 2027 (Philip): books in groups by school stage
+  const grp = (b) => (/^\s*P\s*\d|primary/i.test(b.level || '') ? 'p' : /^\s*S\s*\d|secondary|DSE|IGCSE|GCSE|O.?level|A.?level/i.test(b.level || '') ? 's' : 'a');
+  const LG = [['s', 'Secondary'], ['p', 'Primary'], ['a', 'Adult and other']];
   shell('library', `<header class="adm-hd"><h1>Library</h1><button class="btn" id="add">＋ Add a book</button></header>
   ${note ? `<div class="ok">${esc(note)}</div>` : ''}
   <div id="jobs"></div><div id="ingests"></div>
-  <div class="adm-books">${cat.map((b) => `<button class="adm-bk" data-open="${esc(b.id)}"><span class="cov" style="background:${col(b)}">${esc(AB(b))}</span>
+  ${LG.filter((g) => cat.some((b) => grp(b) === g[0])).map((g) => `<div class="adm-sec">${g[1]}</div><div class="adm-books">${cat.filter((b) => grp(b) === g[0]).map((b) => `<button class="adm-bk" data-open="${esc(b.id)}"><span class="cov" style="background:${col(b)}">${esc(AB(b))}</span>
     <span class="tx"><b>${esc(b.title)}</b><span class="m">${esc([b.level, `${(b.units || []).length} chapter${(b.units || []).length === 1 ? '' : 's'}`, b.starter ? 'starter' : ''].filter(Boolean).join(' · '))}</span>
-    <span class="chips"><span class="c">${b.questionCount || 0} questions</span>${fam(b)}<span class="wait" data-wait="${esc(b.id)}"></span></span></span><span class="chev">›</span></button>`).join('') || '<p class="muted">No books yet.</p>'}</div>
+    <span class="chips"><span class="c">${b.questionCount || 0} questions</span>${fam(b)}<span class="wait" data-wait="${esc(b.id)}"></span></span></span><span class="chev">›</span></button>`).join('')}</div>`).join('') || '<p class="muted">No books yet.</p>'}
   <button class="adm-bk adm-row1" id="supply"><span class="cov" style="background:#EEF1F6;color:#3A4566">📦</span><span class="tx"><b>Question supply</b><span class="m" id="supm">Which books are running low</span></span><span class="chev">›</span></button>
   <button class="adm-bk adm-row1" id="trash"><span class="cov" style="background:#EEF1F6;color:#3A4566">🗑️</span><span class="tx"><b>Trash</b><span class="m">Books you removed: restore or delete for good</span></span><span class="chev">›</span></button>
   <p class="hint">Changes go live in about 1–2 minutes. Families only find PrepBuddy’s starter books plus books set to “All families”, or to a list that includes theirs.</p>`);
@@ -220,13 +223,14 @@ async function renderLibrary(note) {
 // label and go to the top of the list; it looks again every 30 seconds while the library is open
 async function libBusy() {
   const r = await adminApi({ action: 'auto_summary' }).catch(() => null), list = app.querySelector('.adm-books'); if (!r || !list || location.hash !== '#library') return;
+  const all = app.querySelectorAll('.adm-books');
   let any = false;
-  for (const [id, x] of Object.entries(r.books || {})) { const btn = list.querySelector(`[data-open="${CSS.escape(id)}"]`); if (!btn) continue;
+  for (const [id, x] of Object.entries(r.books || {})) { const btn = app.querySelector(`.adm-books [data-open="${CSS.escape(id)}"]`); if (!btn) continue;
     btn.querySelectorAll('.c.bz').forEach((e) => e.remove());
     const t = x.paused ? 'Paused: needs you' : x.busy ? (x.setup ? 'Buddy is setting this up' : 'Buddy is improving the questions') : '';
-    if (t) { const c = document.createElement('span'); c.className = `c bz${x.paused ? ' pz' : ''}`; c.textContent = t; btn.querySelector('.chips').prepend(c); list.prepend(btn); }
+    if (t) { const c = document.createElement('span'); c.className = `c bz${x.paused ? ' pz' : ''}`; c.textContent = t; btn.querySelector('.chips').prepend(c); btn.parentNode.prepend(btn); }
     if (x.busy) any = true; }
-  if (any && !list.dataset.t) { list.dataset.t = '1'; setTimeout(() => { if (app.querySelector('.adm-books') === list) { list.dataset.t = ''; libBusy(); } }, 30000); }
+  if (any && !list.dataset.t) { list.dataset.t = '1'; setTimeout(() => { if (app.querySelector('.adm-books') === list && all.length) { list.dataset.t = ''; libBusy(); } }, 30000); }
 }
 async function ingestCards(cat) {
   const r = await adminApi({ action: 'ingest_list' }).catch(() => null), box = $('ingests'); if (!r || !box) return;
@@ -400,11 +404,20 @@ async function renderBook(book, note) {
       ${apLoaded && (!ap || !ap.st) && now >= 0 ? `<div class="bk-work" style="background:#EEF2FB;color:#1C2551"><b>Let Buddy do the rest:</b> it approves the plans, writes the questions and lessons and fills the gaps; you check it and open it to families at the end. <button class="btn small" id="apgo" style="margin-top:6px">Set it up for me</button></div>` : ''}
       ${L.map((x, i) => `<div class="bk-st ${i === now ? 'now' : ''}" ${x.btn ? `${x.btn[0]}="${esc(b.id)}"` : ''} role="button" tabindex="0"><span class="bk-n ${x.d ? 'dn' : i === now ? 'nw' : ''}">${x.d ? '✓' : i + 1}</span><div style="flex:1;min-width:0"><b>${x.t}</b><small>${esc(x.sub)}</small>${i === now ? `<small style="margin-top:4px">${x.why}</small>${x.btn ? `<span class="btn" style="margin-top:8px;display:inline-block">${x.btn[1]}</span>` : ''}` : ''}</div>${i === now ? '' : '<b class="bk-go">›</b>'}</div>`).join('')}
     </div>`; };
+  // 1 Jan 2027 (Philip: "once I click in, things are hard to find"): a finished book's page is one menu; Questions comes first
+  const mrow = (attr, ic, t, sub, warn) => `<button class="adm-srow" ${attr}><span aria-hidden="true">${ic}</span><span style="flex:1;width:auto;text-align:left;font-size:inherit"><b>${t}</b><br><small style="color:${warn ? '#A1520A' : '#5A6380'}">${sub}</small></span><b>›</b></button>`;
+  const bookMenu = (st) => `<div class="adm-list">
+      ${mrow(`data-review="${esc(b.id)}"`, '❓', 'Questions', st ? `${st.approved} · pick by level or type, fix or delete${st.pending ? ` · <b>${st.pending} to review</b>` : ''}` : '…', st && st.pending)}
+      ${mrow('id="bmtry"', '📱', 'Try it as a child', 'See the questions on the child’s screen')}
+      ${mrow(`data-lessons="${esc(b.id)}"`, '📖', 'Lessons', !st ? '…' : `${st.lsOk} of ${st.units} approved${st.lsReview ? ' · <b>to read</b>' : ''}`, st && st.lsReview)}
+      ${b.starter ? '' : mrow(`data-fam="${esc(b.id)}"`, '👀', 'Who can find it', esc(who))}
+    </div>
+    <div class="adm-list">${mrow('id="bmore"', '⚙️', 'Settings', 'Chapter plans, coverage, style, drawings, chapters, title, Trash')}</div>`;
   const draw = (st) => {
     shell('library', `<header class="adm-hd"><button class="adm-back" id="back" aria-label="Back">‹</button><h1>Book</h1></header>
     ${note ? `<div class="ok">${esc(note)}</div>` : ''}
     <div class="card adm-hero"><h2>${esc(b.title)}</h2><p class="hint" style="margin:4px 0 0">${esc([b.subject, b.level, `${(b.units || []).length} chapter${(b.units || []).length === 1 ? '' : 's'}`, `code ${b.code}`].filter(Boolean).join(' · '))}</p></div>
-    ${ap && ap.st ? statusCard(st) : ''}${ap && ap.st && !showAll ? '<div class="adm-list"><button class="adm-srow" id="bmore"><span aria-hidden="true">⚙️</span>Book details and settings<b>›</b></button></div>' : `${steps(st)}
+    ${ap && ap.st ? statusCard(st) : ''}${ap && ap.st && !showAll ? bookMenu(st) : `${steps(st)}
     <div class="adm-tiles">
       ${tile(`data-review="${esc(b.id)}"`, '❓', 'Questions', st ? `${st.approved} approved` : '…', st && st.pending ? `${st.pending} to review` : '')}
       ${tile(`data-skills="${esc(b.id)}"`, '🎯', 'Chapter plan', !st ? '…' : st.skOk ? `${st.skN} key ideas${st.skEmpty ? ` · ${st.skEmpty} with no questions` : ''}` : st.skReview ? 'Written, not checked' : 'Not written yet', st && st.skReview ? 'To check' : '')}
@@ -423,6 +436,7 @@ async function renderBook(book, note) {
     <div class="adm-list"><button class="adm-srow red" data-remove="${esc(b.id)}"><span aria-hidden="true">🗑️</span>Move to Trash</button></div>`}`);
     $('back').onclick = () => renderLibrary();
     if ($('bmore')) $('bmore').onclick = () => { showAll = true; draw(st); };
+    if ($('bmtry')) $('bmtry').onclick = () => renderReview(b, { all: true });
     if ($('apcont')) $('apcont').onclick = async (e) => { e.target.disabled = true; e.target.textContent = 'Starting…'; try { await adminApi({ action: 'auto_continue', id: b.id }); ap.st.paused = null; if (ap.st.trial) ap.st.trial.done = Date.now(); draw(st); } catch (er) { alert(er.message); e.target.disabled = false; e.target.textContent = 'Carry on with the other chapters'; } };
     if ($('apwake')) $('apwake').onclick = async (e) => { e.target.disabled = true; e.target.textContent = 'Waking Buddy…'; const a2 = await adminApi({ action: 'auto_status', id: b.id, wake: 1 }).catch(() => null); if (a2 && a2.st) ap = a2; ap.st.touched = Date.now(); draw(st); };
     if ($('stneeds')) $('stneeds').onclick = () => { showAll = true; draw(st); const h = [...app.querySelectorAll('h2')].find((x) => /^Needs you/.test(x.textContent)); if (h) h.scrollIntoView({ block: 'start' }); };
