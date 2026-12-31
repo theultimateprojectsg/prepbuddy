@@ -318,7 +318,7 @@ async function renderBook(book, note) {
       [/^Trial chapter written/, 'The trial chapter is written; now its questions are checked against the book.'],
       [/^Trial chapter passed/, 'The trial chapter scored well, so the other chapters are written the same way.'],
       [/^Trial chapter scored/, 'The trial chapter scored too low, so Buddy stopped. It needs you.'],
-      [/new questions? written/, 'Questions added to the book. Each one was checked against the textbook first.'],
+      [/new questions? (written|kept)/, 'Questions added to the book. Each one was checked against the textbook first; “dropped” says why the others were thrown away.'],
       [/^Filling gaps/, 'More questions for key ideas that are still short.'],
       [/^Questions done/, 'Every chapter has its questions; next come the lessons.'],
       [/^Checking the questions/, 'Every question is checked against the textbook: right answers, coverage, balance and exam style.'],

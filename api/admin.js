@@ -239,6 +239,9 @@ const jobPath = (job, f) => `jobs/${pilot.safe(job)}/${f}.json`;
 async function bookProfile(id, book) { const R = (await ghJson(REFS_FILE(id), {}).catch(() => ({}))).items || []; return require('../lib/stylefit').profileFrom(R, book); }
 // the book's table layouts come from its notes; they only steer questions when its exercises use tables too
 const layoutsFor = (layouts, P) => (P && P.table < 10 ? null : layouts);
+// at most 6 writing requests at once on this server (31 Dec 2026)
+let writeBusy = 0; const writeWait = [];
+async function writeGate(fn) { while (writeBusy >= 6) await new Promise((res) => writeWait.push(res)); writeBusy++; try { return await fn(); } finally { writeBusy--; const n = writeWait.shift(); if (n) n(); } }
 async function jobChapter(job, book, unit, have, rounds = 1, mix = null, skills = null, style = null, layouts = null, full = null, drawings = null, want = 0, figs = [], secs = null, refs = []) {
   const PROF = await bookProfile(book.id, book).catch(() => null); layouts = layoutsFor(layouts, PROF);
   const save = (st) => pilot.writeFile(jobPath(job, unit.id), { id: unit.id, title: unit.title, t: Date.now(), ...st }, `Job ${job}: ${unit.id} ${st.state}`).catch(() => {});
@@ -320,10 +323,12 @@ async function jobChapter(job, book, unit, have, rounds = 1, mix = null, skills 
     // only if there's time left: one big reply for 6-8 long questions (tables, price paths) could outlast the server's
     // 5-minute limit, which left the chapter stuck on "writing" with nothing kept.
     const t0 = Date.now(), PIECE = 3;
+    // 31 Dec 2026 (Philip: "why does each round keep so few"): a 48-question round sent 16-18 writing requests at once;
+    // most hit the AI's rate limit and were lost. Now at most 6 run at once (the rest wait their turn).
     const piece = async (its) => {
-      try { return await write(its); } catch (e) { errs.push(String(e.message).slice(0, 200)); }
-      if (Date.now() - t0 > 120e3) return null; // not enough time for another try
-      try { return await write(its); } catch (e) { errs.push(String(e.message).slice(0, 200)); return null; }
+      try { return await writeGate(() => write(its)); } catch (e) { errs.push(String(e.message).slice(0, 200)); }
+      if (Date.now() - t0 > 150e3) return null; // not enough time for another try
+      try { return await writeGate(() => write(its)); } catch (e) { errs.push(String(e.message).slice(0, 200)); return null; }
     };
     const round = async (items) => {
       const parts = []; for (let i = 0; i < items.length; i += PIECE) parts.push(items.slice(i, i + PIECE));
@@ -468,7 +473,9 @@ async function jobStatus(job, force) {
   if (finished && !meta.merged) {
     meta.added = meta.what === 'lessons' ? await jobMergeLessons(job, meta, chs) : meta.what === 'skills' ? await jobMergeSkills(job, meta, chs) : meta.what === 'tag' ? await jobMergeTags(job, meta, chs) : meta.what === 'style' ? await jobMergeStyle(job, meta, chs) : meta.what === 'sections' ? await jobMergeSections(job, meta, chs) : meta.what === 'plan' ? await jobMergePlan(job, meta, chs) : meta.what === 'refs' ? await jobMergeRefs(job, meta, chs) : meta.what === 'variants' ? await jobMergeVariants(job, meta, chs) : await jobMerge(job, meta, chs); meta.merged = Date.now();
     await pilot.writeFile(jobPath(job, 'job'), meta, `Job ${job}: merged`);
-    if (meta.autopilot) { const st = await autoGet(meta.id).catch(() => null); if (st) { if ((meta.what || 'questions') === 'questions' && typeof meta.added === 'number') { st.log.push(`${meta.added} new question${meta.added === 1 ? '' : 's'} written`); await autoPut(st); } await autoKick(st, { after: meta.what || 'questions', job }); } }
+    if (meta.autopilot) { const st = await autoGet(meta.id).catch(() => null); if (st) { if ((meta.what || 'questions') === 'questions' && typeof meta.added === 'number') { { const wr = chs.reduce((a, c) => a + (Number(c.wrote) || 0), 0), Wh = {}; for (const c of chs) for (const [k, v] of Object.entries(c.why || {})) Wh[k] = (Wh[k] || 0) + v;
+        const top = Object.entries(Wh).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, v]) => `${v} ${k}`).join(', '); // 31 Dec 2026: why the rest were dropped, so it can be seen
+        st.log.push(`${meta.added} new question${meta.added === 1 ? '' : 's'} kept${wr ? ` of ${wr} written` : ''}${top ? ` (dropped: ${top})` : ''}`); } await autoPut(st); } await autoKick(st, { after: meta.what || 'questions', job }); } }
   }
   const use = chs.reduce((a, c) => { for (const k of Object.keys(a)) a[k] += (c.use || {})[k] || 0; return a; }, newUse());
   return { job, what: meta.what || 'questions', id: meta.id, title: meta.title, t0: meta.t0, merged: meta.merged || null, added: meta.added || 0, pending: !!meta.pending, auto_n: meta.auto_n || 0, spot_n: meta.spot_n || 0, replace: !!meta.replace, use,
