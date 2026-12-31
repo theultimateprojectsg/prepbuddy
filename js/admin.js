@@ -2250,7 +2250,51 @@ function cvFrame() {
   f.dataset.h = '560';
   document.body.appendChild(f); CV.f = f; CV.ready = false; return f;
 }
-const childView = (x) => `<div class="rv-phone" id="rvph"></div>${rvAnswer(x.q)}`;
+// 1 Jan 2027 (Philip: "I can't tell whether the answer is valid; the Why and the textbook aren't clear"): a Quick check box.
+// It finds the textbook sentence that backs the answer and highlights the matching words, says plainly whether the book backs
+// it, and gives one short line on why each wrong option is wrong (taken from the explanation). No AI: words are matched here.
+const QC_STOP = new Set('which what when where that this these those with from into than then they their there have been were will would could should about other some most more only also each both does used make made makes uses called because between during after before under over such very many much true false correct statement statements following answer question shows shown below above part parts give state name explain describe suggest'.split(' '));
+const qcWords = (t) => [...new Set(String(t || '').toLowerCase().replace(/<[^>]+>|\$[^$]*\$/g, ' ').match(/[a-z][a-z-]{3,}/g) || [])].filter((w) => !QC_STOP.has(w));
+const qcStem = (w) => w.replace(/(ies|es|s|ed|ing|um|a)$/, '');
+const qcSent = (t) => String(t || '').replace(/\s+/g, ' ').split(/(?<=[.;!?])\s+(?=[A-Z(])/).map((x) => x.trim()).filter((x) => x.length > 3);
+function qcBest(text, keys, must) {
+  const K = keys.map(qcStem), M = must.map(qcStem); let best = null;
+  for (const sn of qcSent(text)) { const W = qcWords(sn).map(qcStem), hit = K.filter((k) => W.includes(k)).length, mh = M.filter((k) => W.includes(k)).length;
+    const sc = hit + 3 * mh; if ((!best || sc > best.sc) && (M.length ? mh : hit)) best = { sn, sc, mh, hit }; }
+  return best;
+}
+const qcMark = (sn, keys) => { const K = keys.map(qcStem).filter((k) => k.length > 3); let h = esc(sn.length > 260 ? sn.slice(0, 257) + '…' : sn);
+  return h.replace(/[A-Za-z][A-Za-z-]{3,}/g, (w) => (K.includes(qcStem(w.toLowerCase())) ? `<mark>${w}</mark>` : w)); };
+function quickCheck(q) {
+  const pass = q.src === 'book' ? '' : !/^\s*none\.?\s*$/i.test(q.source_passage || q.source_quote || '') ? String(q.source_passage || q.source_quote || '') : '';
+  const stemK = qcWords([q.stem, ...(q.parts || []).map((p) => p.prompt)].join(' '));
+  const out = ['<div class="qc-box"><div class="qc-h">Quick check</div>'];
+  const say = (ok, t) => out.push(`<div class="qc-v ${ok ? 'ok' : 'warn'}">${ok ? '✓' : '!'} ${t}</div>`);
+  const quote = (b, keys) => out.push(`<div class="qc-q"><small>The textbook says</small>“${qcMark(b.sn, keys)}”</div>`);
+  const mcq = Array.isArray(q.options) && q.options.length && q.correct_option;
+  if (mcq) { const i = 'ABCD'.indexOf(q.correct_option), at = String(q.options[i] || '');
+    out.push(`<div class="qc-a">Answer: ${esc(q.correct_option)}${/\$|\\\(/.test(at) ? '' : ` · ${mdText(at)}`}</div>`);
+    const aK = qcWords(at), combo = /^\(?\d\)?[\s,()\dand]*only$|^\(\d\),? .*\(\d\)$/i.test(at.trim()) || !aK.length;
+    if (q.src === 'book') say(true, 'This is one of the book’s own exercise questions, with the book’s answer.');
+    else if (!pass) say(false, 'Buddy didn’t note the textbook passage. Check this one yourself.');
+    else if (combo) { const b = qcBest(pass, stemK, []); if (b) quote(b, stemK); out.push('<div class="qc-n">This answer is a choice of statements, so compare each statement with the textbook.</div>'); }
+    else { const b = qcBest(pass, [...aK, ...stemK], aK); if (b && b.mh) { quote(b, [...aK, ...stemK]); say(true, 'The book backs this answer.'); } else if (Number(q.level) >= 3) out.push('<div class="qc-n">This answer is worked out from the question, not copied from the book. Check that the reasoning makes sense.</div>'); else say(false, 'Couldn’t find this answer in the textbook passage. Check this one.'); }
+    const wrong = q.options.map((t, k) => ({ t: String(t), k })).filter((o) => o.k !== i && qcWords(o.t).length && !/^\(?\d\)?/.test(o.t.trim()));
+    const lines = wrong.map((o) => { const w = qcWords(o.t), b = qcBest(q.explanation, w, w.slice(0, 1)); return b && b.mh ? `<li><b>${'ABCD'[o.k]} ${esc(o.t.length > 40 ? o.t.slice(0, 38) + '…' : o.t)}</b>: ${esc(b.sn.length > 140 ? b.sn.slice(0, 137) + '…' : b.sn)}</li>` : ''; }).filter(Boolean);
+    if (lines.length) out.push(`<div class="qc-s">Why the others are wrong</div><ul class="qc-l">${lines.join('')}</ul>`);
+  } else if ((q.parts || []).length) {
+    let found = 0, tot = 0; const quotes = [];
+    for (const p of q.parts) { const ms = Array.isArray(p.options) && Number.isInteger(p.answer) ? String(p.options[p.answer]) : (p.mark_scheme || []).join(' ');
+      out.push(`<div class="qc-a">${p.label ? `${esc(p.label)} ` : ''}${esc(ms.length > 220 ? ms.slice(0, 217) + '…' : ms)} <span class="hint">(${esc(p.marks)})</span></div>`);
+      if (!pass) continue; const k = qcWords(ms); if (!k.length) continue; tot++; const b = qcBest(pass, k, []); if (b && b.hit >= Math.min(2, k.length)) { found++; if (!quotes.some((x) => x.sn === b.sn)) quotes.push({ ...b, k }); } }
+    if (q.src === 'book') say(true, 'This is one of the book’s own exercise questions, with the book’s answers.');
+    else if (!pass) say(false, 'Buddy didn’t note the textbook passage. Check this one yourself.');
+    else { quotes.slice(0, 2).forEach((b) => quote(b, b.k)); if (tot && found === tot) say(true, 'The book backs these answers.'); else if (found) say(false, `The book backs ${found} of ${tot} answers. Check the others.`); else if (Number(q.level) >= 3) out.push('<div class="qc-n">These answers are worked out from the question, not copied from the book. Check that the reasoning makes sense.</div>'); else say(false, 'Couldn’t find these answers in the textbook passage. Check this one.'); }
+  }
+  if (q.pending && q.qnote) out.push(`<div class="qc-v warn">! Buddy held it back: ${esc(String(q.qnote).replace(/^(Quality check|Checked again|Automatic check): /, ''))}</div>`);
+  out.push('</div>'); return latexPlain(out.join(''));
+}
+const childView = (x) => `<div class="rv-phone" id="rvph"></div>${quickCheck(x.q)}<details class="rv-full"><summary>Full explanation and textbook passage</summary>${rvAnswer(x.q)}</details>`;
 function childFeed(book, x) {
   cvFrame();
   const unit = (book.units || []).find((u) => u.id === x.u) || { id: x.u, title: '' };
