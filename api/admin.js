@@ -1802,10 +1802,20 @@ module.exports = async (req, res) => {
     else if (body.action === 'auto_start') out = await autoStart(body);
     else if (body.action === 'refs_start') out = await refsStart(body);
     else if (body.action === 'to_practice') out = await toPractice(body);
-    else if (body.action === 'auto_next') { const w = autoNext(body).catch((e) => console.error('autopilot', e)); const tries = Number(body.retry) || 0;
+    else if (body.action === 'auto_next') { const tries = Number(body.retry) || 0, host = CUR_HOST;
+      // 31 Dec 2026 (Philip: "why does it always go to sleep"): a step that failed (for example a save that clashed with another one) used to end the chain silently; it is tried again (twice at most)
+      const w = autoNext(body).catch(async (e) => { console.error('autopilot', e); if (tries < 2) { await new Promise((res) => setTimeout(res, 5000)); await autoKick({ host, id: body.id }, { step: body.step, after: body.after, retry: tries + 1 }); } });
       // a step cut off by the time limit starts again (twice at most; its progress so far is kept), then Buddy carries on with what is next
       if (!later(w, () => autoKick({ host: CUR_HOST, id: body.id }, tries < 2 ? { step: body.step, after: body.after, retry: tries + 1 } : { after: body.after }))) await w; out = { ok: true }; } // answer at once; the work goes on
     else if (body.action === 'auto_status') out = await autoStatus(body);
+    // 31 Dec 2026: Buddy's own wake-up check, every few minutes from GitHub (.github/workflows/buddy-tick.yml): every book
+    // still being set up gets the same nudge as an open book page, so nothing waits for someone to open it
+    else if (body.action === 'auto_tick') { const host = CUR_HOST; const w = (async () => { const C = await ghJson(CATALOG, []), done = [];
+        for (const b of C) { const st = await autoGet(b.id).catch(() => null); if (!st || st.paused) continue;
+          const busy = st.stage !== 'done' || (st.restyle && st.restyle.queue && st.restyle.queue.length) || (st.topup && !st.topup.done) || (st.trial && !st.trial.done) || st.qualityRun;
+          if (!busy || Date.now() - (st.touched || st.t0 || 0) < 4 * 60e3) continue; if (!st.host) { st.host = host; }
+          await autoStatus({ id: b.id }).catch((e) => console.error('tick', b.id, e)); done.push(b.id); }
+        return done; })(); if (!later(w)) await w; out = { ok: true }; }
     // 30 Dec 2026 (Philip: "when I go to the library I don't see it, I'm not sure if it's working"): which books Buddy is still working on
     else if (body.action === 'auto_summary') { const files = (await pilot.listDir('jobs/autopilot').catch(() => [])).filter((f) => /\.json$/.test(f.name) && !/-(lessons|lessonsjob)\.json$/.test(f.name)).slice(0, 120), now = Date.now(), books = {};
       await Promise.all(files.map(async (f) => { const st = (await pilot.readFile(`jobs/autopilot/${f.name}`).catch(() => ({}))).data; if (!st || !st.id || `${pilot.safe(st.id)}.json` !== f.name) return;
