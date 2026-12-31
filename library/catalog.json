@@ -795,7 +795,7 @@
     "from": "u1"
    }
   ],
-  "rev": 68,
+  "rev": 72,
   "families": true,
   "isbn": [
    "BIO4"
@@ -815,7 +815,7 @@
   "lang": "en",
   "pageCount": 32,
   "addedAt": "2026-12-31",
-  "questionCount": 167,
+  "questionCount": 221,
   "upload": "gmtx8brgcp6d",
   "units": [
    {
@@ -847,6 +847,73 @@
     "from": "u1"
    }
   ],
-  "rev": 81
+  "rev": 88,
+  "trashed": 1798691259933
+ },
+ {
+  "id": "biology-units-2-and-4-4ufa",
+  "code": "BIO-M96Q",
+  "title": "Biology Units 2 and 4",
+  "subject": "Biology",
+  "level": "S4–S6 (HKDSE)",
+  "country": "hk",
+  "kind": "science",
+  "publisher": "",
+  "licence": "My own material",
+  "credit": "",
+  "lang": "en",
+  "pageCount": 84,
+  "addedAt": "2026-12-31",
+  "questionCount": 73,
+  "upload": "x68wwvavzdxs",
+  "units": [
+   {
+    "id": "u0",
+    "title": "2 Cells and Molecules of Life",
+    "chapter": null,
+    "startPage": 1,
+    "endPage": 37
+   },
+   {
+    "id": "u1",
+    "title": "4 Enzymes and Metabolism",
+    "chapter": null,
+    "startPage": 46,
+    "endPage": 70
+   }
+  ],
+  "practice": [
+   {
+    "id": "p0",
+    "title": "Exercise",
+    "startPage": 38,
+    "endPage": 43
+   },
+   {
+    "id": "p1",
+    "title": "Self test",
+    "startPage": 44,
+    "endPage": 45
+   },
+   {
+    "id": "p2",
+    "title": "Exercise",
+    "startPage": 71,
+    "endPage": 78
+   },
+   {
+    "id": "p3",
+    "title": "Self test",
+    "startPage": 79,
+    "endPage": 79
+   },
+   {
+    "id": "p4",
+    "title": "Cross-topic exercise 1 (Chapters 1 to 4)",
+    "startPage": 80,
+    "endPage": 84
+   }
+  ],
+  "rev": 7
  }
 ]
