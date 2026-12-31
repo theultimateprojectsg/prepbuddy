@@ -559,8 +559,8 @@
     "y_label": "Maximum magnification (times)",
     "categories": [
      "Light microscope",
-     "Transmission electro",
-     "Scanning electron mi"
+     "Transmission electron microscope",
+     "Scanning electron microscope"
     ],
     "values": [
      1600,
@@ -3214,8 +3214,8 @@
     "y_label": "Maximum magnification (times)",
     "categories": [
      "Light microscope",
-     "Scanning electron mi",
-     "Transmission electro"
+     "Scanning electron microscope",
+     "Transmission electron microscope"
     ],
     "values": [
      1600,
@@ -3386,7 +3386,7 @@
     "y_label": "Magnification (times)",
     "categories": [
      "Hooke's microscope",
-     "Leeuwenhoek's micros",
+     "Leeuwenhoek's microscope",
      "Electron microscope"
     ],
     "values": [
