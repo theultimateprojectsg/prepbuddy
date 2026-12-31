@@ -752,7 +752,7 @@ const approvedLayouts = (m) => (m && !m.pending && Array.isArray(m.layouts) && m
 const cleanLayouts = (l) => (Array.isArray(l) ? l : []).filter((x) => x && x.name && x.example).slice(0, 8).map((x) => ({ name: String(x.name).slice(0, 60), use: String(x.use || '').slice(0, 160), example: String(x.example).slice(0, 1500) }));
 // 30 Dec 2026 (Philip: an ordering question listed the steps already in the right order, so the answer was (1)-(5)):
 // when the right option is the listed order, the steps are jumbled and every option renumbered to match
-const cfix = (q) => { const f = q && require('../lib/stylefit').combofix(q); if (f) { q.stem = f.stem; q.options = f.options; } if (q) require('../lib/stylefit').choicefix(q); return q; }; // 31 Dec 2026: (1)(2)(3) statements back in the question
+const cfix = (q) => { const f = q && require('../lib/stylefit').combofix(q); if (f) { q.stem = f.stem; q.options = f.options; } if (q) require('../lib/stylefit').choicefix(q); if (q && q.type === 'mcq' && q.stem && !/\?|\b(which|what|why|how|choose|select|identify|true or false)\b/i.test(q.stem)) q.stem = `${String(q.stem).trim()} Which statement is correct?`; /* 31 Dec 2026: an MCQ that never asked anything */ return q; }; // 31 Dec 2026: (1)(2)(3) statements back in the question
 function unorder(q) {
   if (!q || !Array.isArray(q.options) || typeof q.correct_option !== 'string') return q;
   const lines = String(q.stem || '').split('\n'), at = [], re = /^(\s*[-•*]?\s*)\((\d)\)\s*(.*)$/;
