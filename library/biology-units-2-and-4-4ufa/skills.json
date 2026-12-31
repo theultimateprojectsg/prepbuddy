@@ -159,10 +159,16 @@
     "goal": [
      "What are the similarities and differences between prokaryotic and eukaryotic cells?"
     ]
+   },
+   {
+    "id": "szmh16",
+    "name": "Levels of body organization",
+    "detail": "Describe the levels of body organisation from cell to tissue, organ and system, using an example such as the digestive system.",
+    "level": 2,
+    "sec": "Levels of body organization"
    }
   ],
-  "pending": true,
-  "at": 1798692534495,
+  "at": 1798692540870,
   "linkAt": 1798692534495,
   "goals": [
    {
@@ -224,15 +230,6 @@
     "q": "Draw a labelled biological diagram of a micrograph and identify the structures in the micrograph.",
     "a": "Draw with sharp HB pencil, proportions, labels, title and magnification; name organelles such as rough ER or mitochondrion.",
     "sec": "Drawing high-power biological diagrams and Learning through examples"
-   }
-  ],
-  "secSuggest": [
-   {
-    "sec": "Levels of body organization",
-    "name": "Levels of body organization",
-    "detail": "Describe the levels of body organisation from cell to tissue, organ and system, using an example such as the digestive system.",
-    "level": 2,
-    "not_tested": ""
    }
   ]
  },
@@ -360,8 +357,7 @@
     ]
    }
   ],
-  "pending": true,
-  "at": 1798692534495,
+  "at": 1798692540870,
   "linkAt": 1798692534495,
   "goals": [
    {
