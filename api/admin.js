@@ -160,7 +160,7 @@ function fullSet(bank, uid) {
   const F = ((bank && bank._full) || {})[uid] || {}, L = Array.isArray(bank && bank[uid]) ? bank[uid] : [], c = {};
   for (const q of L) { const k = q && q.skill ? String(q.skill) : ''; if (k) c[k] = (c[k] || 0) + 1; }
   // 29 Dec 2026 (Philip: "I never get 100% coverage"): a key idea is never full below 3 questions (coverage needs 3)
-  return new Set(Object.keys(F).filter((k) => (k === '*' || F[k] >= 3) && (k === '*' ? L.length : c[k] || 0) >= F[k]));
+  return new Set(Object.keys(F).filter((k) => (k === '*' || F[k] >= 20) && /* 31 Dec 2026 (Philip: "you can always come up with more questions"): never full below 20 */ (k === '*' ? L.length : c[k] || 0) >= F[k]));
 }
 function planSkills(skills, have, n, mix, bookLevel) {
   const lv = (mix && mix.level) || 'balanced', share = lv === 'balanced' && !SEC_LV(bookLevel) ? SHARE.primary : SHARE[lv] || SHARE.balanced;
@@ -1178,7 +1178,7 @@ function skillWeights(ks, L, refs) {
   t = Object.values(w).reduce((a, b) => a + b, 0); for (const k of ks) w[k.id] /= t; return w;
 }
 // a key idea Buddy said it had no new questions for while it had under 3 (bank._full)
-function thinSkills(ks, bank, uid) { const F = ((bank && bank._full) || {})[uid] || {}; return (ks || []).map((k) => (F[k.id] != null && F[k.id] < 3 ? { ...k, thin: true } : k)).map((k, i, a) => (k.w ? { ...k, aim: Math.max(3, Math.round(Math.max(TOPUP_PER * a.length, CH_AIM) * k.w)) } : k)); }
+function thinSkills(ks, bank, uid) { const F = ((bank && bank._full) || {})[uid] || {}; return (ks || []).map((k) => (F[k.id] != null && F[k.id] < 3 ? { ...k, thin: true } : k)).map((k, i, a) => ({ ...k, aim: Math.max(3, Math.round(k.w ? Math.max(TOPUP_PER * a.length, CH_AIM) * k.w : CH_AIM / a.length)) })); } // 31 Dec 2026: every key idea gets its aim (without one the writer could say "nothing new" at 12)
 // 30 Dec 2026 (Philip: "I thought we fixed this"): a key idea is never 'full' before it has its share of the book's questions
 function trimFull(full, ks, list) { if (!full) return full; const c = (id) => (list || []).filter((q) => !q.pending && String(q.skill) === String(id)).length;
   for (const k of ks || []) if (k.aim && full.has(String(k.id)) && c(k.id) < k.aim) full.delete(String(k.id)); return full; }
@@ -1433,13 +1433,13 @@ async function autoStart(body) {
 }
 // 29 Dec 2026 (Philip: yes to 6 per key idea): once the book is set up, Buddy keeps writing in the background until each key
 // idea has 6 approved questions (3 are enough to open it). Rounds go on while they help, up to 4.
-const TOPUP_PER = 12, CH_AIM = 170; // 31 Dec 2026 (Philip: "why did it stop at 90"): the aim was 12 per key idea, so a chapter with 6 key ideas stopped near 90; now each chapter aims for ~170 however many key ideas it has
+const TOPUP_PER = 12, CH_AIM = 170, TOP_V = '170b'; // 31 Dec 2026 (Philip: "why did it stop at 90"): the aim was 12 per key idea, so a chapter with 6 key ideas stopped near 90; now each chapter aims for ~170 however many key ideas it has
  // 31 Dec 2026: ~170 a chapter (45 easy, 55 medium, 70 exam-style) so even a struggling child doesn't meet repeats; // 30 Dec 2026 (Philip): ~150 questions a chapter, enough for practice, 3 chapter tests and 2 mocks without repeats
 async function autoTopStep(book, st) {
   const t = st.topup || (st.topup = { round: 0, t0: Date.now() }); if (t.done) return;
   // 30 Dec 2026 (Philip: "I don't want it to keep on looping"): writing more for short key ideas is tried at most twice per
   // book (counted again only when its chapters change); after that Buddy stops, whatever is still short
-  const nU = (book.units || []).length; if (st.topUnits !== nU || st.topAim !== CH_AIM) { st.topUnits = nU; st.topAim = CH_AIM; st.topTries = 0; } // a new aim gets its own 2 tries
+  const nU = (book.units || []).length; if (st.topUnits !== nU || st.topAim !== TOP_V) { st.topUnits = nU; st.topAim = TOP_V; st.topTries = 0; } // a new aim gets its own 2 tries
   if (!t.counted) { if ((st.topTries || 0) >= 2) { t.done = Date.now(); t.left = 0; st.log.push('More practice: tried twice already, so Buddy stops here'); await autoPut(st); return; }
     st.topTries = (st.topTries || 0) + 1; t.counted = 1; }
   if ((await autoBusy(st)).length || (t.round && t.evalRound === t.round)) { await autoPut(st); return; }
@@ -1996,7 +1996,7 @@ module.exports = async (req, res) => {
       const book = (await ghJson(CATALOG, [])).find((x) => x.id === body.id); if (!book) throw err(404, 'That book is not in the library.');
       const st = await autoGet(book.id).catch(() => null);
       // more practice that stopped while a key idea is still under its share starts again (at most every 3 h; 30 Dec 2026)
-      if (st && st.stage === 'done' && st.topup && st.topup.done && (Date.now() - (st.rearmAt || 0) > 3 * 3600e3 || st.topAim !== CH_AIM) && Object.keys(await autoShort(book, TOPUP_PER)).length) { st.rearmAt = Date.now(); st.topup = null; }
+      if (st && st.stage === 'done' && st.topup && st.topup.done && (Date.now() - (st.rearmAt || 0) > 3 * 3600e3 || st.topAim !== TOP_V) && Object.keys(await autoShort(book, TOPUP_PER)).length) { st.rearmAt = Date.now(); st.topup = null; }
       if (!st || st.stage !== 'done' || st.topup) out = { ok: true, idle: true }; else { await autoTopStep(book, st); out = { ok: true }; }
     } else if (body.action === 'pages_save') { // 29 Dec 2026: pictures of a book's pages, uploaded as blobs first
       if (!safeId(body.id) || !Array.isArray(body.files) || !body.files.length) throw err(400, 'No pages.');
