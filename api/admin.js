@@ -1729,7 +1729,7 @@ async function autoStatus(body) {
   const bank = await ghJson(`library/${body.id}/questions.json`, {}).catch(() => ({}));
   const waiting = Object.entries(bank).filter(([k]) => !k.startsWith('_')).reduce((a, [, l]) => a + (Array.isArray(l) ? l.filter((q) => q.pending).length : 0), 0);
   const ls = await ghJson(`library/${body.id}/lessons.json`, {}).catch(() => ({})), sy = await ghJson(STYLE_FILE(body.id), null).catch(() => null);
-  return { st: { stage: st.stage, t0: st.t0, plansAt: st.plansAt || null, questionsAt: st.questionsAt || null, doneAt: st.doneAt || null, opened: st.opened || null, round: st.round || 0, needs: st.needs || [], short: st.short || [], decided: st.decided || [], fixedAt: st.fixedAt || null, quality: st.quality || null, qualityRun: st.qualityRun || null, trial: st.trial || null, paused: st.paused || null, restyle: st.restyle && st.restyle.queue ? { left: st.restyle.queue.length, total: st.restyle.total } : null, cost: st.cost || 0, log: (st.log || []).slice(-30).map((x) => (typeof x === 'string' ? { m: x } : x)), touched: st.touched || null, topup: st.topup ? { round: st.topup.round, done: st.topup.done || null, left: st.topup.left || 0 } : null },
+  return { st: { topAim: st.topAim || 0, stage: st.stage, t0: st.t0, plansAt: st.plansAt || null, questionsAt: st.questionsAt || null, doneAt: st.doneAt || null, opened: st.opened || null, round: st.round || 0, needs: st.needs || [], short: st.short || [], decided: st.decided || [], fixedAt: st.fixedAt || null, quality: st.quality || null, qualityRun: st.qualityRun || null, trial: st.trial || null, paused: st.paused || null, restyle: st.restyle && st.restyle.queue ? { left: st.restyle.queue.length, total: st.restyle.total } : null, cost: st.cost || 0, log: (st.log || []).slice(-30).map((x) => (typeof x === 'string' ? { m: x } : x)), touched: st.touched || null, topup: st.topup ? { round: st.topup.round, done: st.topup.done || null, left: st.topup.left || 0 } : null },
     waiting, lessons: Object.values(ls).filter((l) => l && l.steps).length, style: !!(sy && (sy.rules || []).length) };
 }
 
@@ -1996,7 +1996,7 @@ module.exports = async (req, res) => {
       const book = (await ghJson(CATALOG, [])).find((x) => x.id === body.id); if (!book) throw err(404, 'That book is not in the library.');
       const st = await autoGet(book.id).catch(() => null);
       // more practice that stopped while a key idea is still under its share starts again (at most every 3 h; 30 Dec 2026)
-      if (st && st.stage === 'done' && st.topup && st.topup.done && Date.now() - (st.rearmAt || 0) > 3 * 3600e3 && Object.keys(await autoShort(book, TOPUP_PER)).length) { st.rearmAt = Date.now(); st.topup = null; }
+      if (st && st.stage === 'done' && st.topup && st.topup.done && (Date.now() - (st.rearmAt || 0) > 3 * 3600e3 || st.topAim !== CH_AIM) && Object.keys(await autoShort(book, TOPUP_PER)).length) { st.rearmAt = Date.now(); st.topup = null; }
       if (!st || st.stage !== 'done' || st.topup) out = { ok: true, idle: true }; else { await autoTopStep(book, st); out = { ok: true }; }
     } else if (body.action === 'pages_save') { // 29 Dec 2026: pictures of a book's pages, uploaded as blobs first
       if (!safeId(body.id) || !Array.isArray(body.files) || !body.files.length) throw err(400, 'No pages.');
