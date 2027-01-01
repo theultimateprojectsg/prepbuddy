@@ -132,7 +132,9 @@ function levelShift(bookId, unitId) {
   const pre = `${bookId}:${unitId}:`;
   const recent = [];
   for (let i = local.log.length - 1; i >= 0 && recent.length < 15; i--) { const e = local.log[i]; if (e.q && e.q.startsWith(pre) && e.k !== 'mistakes') recent.push(e); }
-  if (recent.length < 5) return 0; // not enough practice yet: start at the middle level
+  // 1 Jan 2027 (Philip: "everything seems a little difficult… I lose my confidence early"): a new chapter starts at the
+  // easy level and climbs one level at a time on 80%+ (it used to start at the middle level and wait for 5 answers)
+  if (recent.length < 3) return -1;
   const m = recent.reduce((t, e) => t + e.m, 0), g = recent.reduce((t, e) => t + e.g, 0);
   const acc = m ? g / m : 0, avgL = recent.reduce((t, e) => t + (e.l || 2), 0) / recent.length;
   const target = avgL + (acc >= 0.8 ? 1 : acc < 0.5 ? -1 : 0);
@@ -12936,7 +12938,9 @@ async function startUnits(book, units, count = sessionSize(), opts = {}) {
     olds.push(all_.filter((q) => local.stats[q.id]).sort((a, b) => { const x = local.stats[a.id], y = local.stats[b.id]; return ((x.last >= 1) - (y.last >= 1)) || ((x.at || 0) - (y.at || 0)); }));
     const pool = shuffle(all_.filter((q) => !local.stats[q.id]));
     // closest to the student's level first, with some variety
-    pools.push(pool.map((q) => [q, Math.abs((q.level || 2) - want) + Math.random() * 1.5]).sort((a, b) => a[1] - b[1]).map((x) => x[0]));
+    // the first set of a chapter: (1)(2)(3) statement questions and long-story questions wait for later sets (1 Jan 2027)
+    const fresh1 = want <= 1 && !all_.some((q) => local.stats[q.id]), heavy = (q) => /\(1\)[\s\S]*\(2\)/.test(String(q.stem || '')) || String(q.stem || '').split(/\s+/).length > 60 ? 3 : 0;
+    pools.push(pool.map((q) => [q, Math.abs((q.level || 2) - want) + Math.random() * 1.2 + (fresh1 ? heavy(q) : 0)]).sort((a, b) => a[1] - b[1]).map((x) => x[0]));
   }
   let qs = [];
   pools.forEach((p) => { const sp = storyTools(p).spread(p); p.splice(0, p.length, ...sp); }); // at most 2 on one story (1 Jan 2027)
