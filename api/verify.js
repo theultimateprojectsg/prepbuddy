@@ -15,7 +15,7 @@ function verdict(q, check, problems, fig, adult, sec) {
   if (!check.key_correct) problems.push('answer key disputed');
   if (!check.unambiguous) problems.push('ambiguous');
   if (check.makes_sense === false) problems.push(`doesn't make sense as a question${check.sense_problem ? `: ${String(check.sense_problem).slice(0, 200)}` : ''}`);
-  if (check.choices_ok === false && Array.isArray(q.options) && q.options.length) problems.push(`weak wrong choices${check.choices_problem ? `: ${String(check.choices_problem).slice(0, 200)}` : ''}`); // 1 Jan 2027
+  if (check.choices_ok === false && ((Array.isArray(q.options) && q.options.length) || (q.parts || []).some((p) => p && Array.isArray(p.options)))) problems.push(`weak wrong choices${check.choices_problem ? `: ${String(check.choices_problem).slice(0, 200)}` : ''}`); // 1 Jan 2027
   // a wrong level label is not a reason to throw a good question away: it is relabelled instead (3 Dec 2026)
   const lv = Math.round(Number(check.actual_level));
   const level = !check.level_ok && lv >= 1 && lv <= 4 && lv !== q.level ? lv : undefined;
@@ -66,7 +66,7 @@ async function batch(body, usage) {
       instruction: list.map((r) => { const b = blind[r.n] || (r.q.type === 'essay' ? { answer: '(writing task: no single answer)' } : null);
         return `<question n="${r.n}">\n${questionForChecker(r.q, true, body.learner)}\n</question>\n<independent_answer n="${r.n}">\n${b.answer}\n</independent_answer>` +
           (b.assumptions ? `\n<assumptions_the_answerer_had_to_make n="${r.n}">\n${b.assumptions}\n</assumptions_the_answerer_had_to_make>` : ''); }).join('\n\n') +
-        (existing.length ? `\n\n<existing_questions>\n- ${existing.join('\n- ')}\n</existing_questions>\nFor same_task: true only when a question is an existing question (or an earlier one in this batch) asked again: the same example (the same element, substance, organism, case or data) and the same ask, reworded or with only the numbers or a person's name changed. A different example the book's ideas apply to (another element, isotope, substance, organism or set of data) or a different kind of task is NOT the same task (31 Dec 2026).` : '') +
+        (existing.length ? `\n\n<existing_questions>\n- ${existing.join('\n- ')}\n</existing_questions>\nFor same_task: true only when a question is an existing question (or an earlier one in this batch) asked again: the same example (the same element, substance, organism, case or data) and the same ask, reworded or with only the numbers, a person's or company's name, or the story around it changed; the same key fact asked at the same level in the same kind of setting (e.g. "which enzyme is added to crushed apples" again for another juice company) IS the same task (1 Jan 2027). A different example the book's ideas apply to (another element, isotope, substance, organism or set of data) or a different kind of task is NOT the same task (31 Dec 2026).` : '') +
         '\n\nJudge EACH question on its own and give its number n. Judge the answer key: where the independent answer and the key disagree, decide which the section supports. ' +
         'If an assumption the answerer had to make could change the answer, the question is not fully specified. ' +
         'For a writing task: key_correct = the task is clear, fits what the section teaches, and the rubric suits it; unambiguous = the student knows exactly what to write.' + reader,
