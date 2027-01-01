@@ -1856,7 +1856,7 @@ module.exports = async (req, res) => {
       const from = Math.max(0, Number(body.from) || 0), list = all.slice(from, from + Math.min(16, Number(body.n) || 8));
       const text = (await ghFile(`library/${book.id}/${unit.id}.txt`).catch(() => '')).slice(0, 160000), use = newUse(), V = require('./verify').run;
       const results = await Promise.all(list.map(async (q) => { const u = newUse();
-        try { const v = await V({ title: unit.title, text, question: q, bookLevel: book.level || '', deep: true }, u); for (const k of USE_KEYS) use[k] += u[k] || 0;
+        try { const v = await V({ title: unit.title, text, question: q, bookLevel: book.level || '', deep: true, cheap: !!body.cheap }, u); for (const k of USE_KEYS) use[k] += u[k] || 0;
           return { id: q.id, level: q.level, passed: v.passed, problems: v.problems, notes: v.notes, actual: v.actual, raw: v.raw }; }
         catch (e) { for (const k of USE_KEYS) use[k] += u[k] || 0; return { id: q.id, error: String(e.message).slice(0, 200) }; } }));
       // 1 Jan 2027 (Philip: "give me the confidence level of each question"): with save, each result is kept on the question
