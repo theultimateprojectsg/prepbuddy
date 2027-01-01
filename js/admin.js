@@ -2410,14 +2410,14 @@ async function renderReview(book, o = {}) { // o.one {u, id}: just that question
       ${done ? `<div class="card" style="margin-top:12px;text-align:center"><div style="font-size:44px">🎉</div><h2>All ${n} reviewed</h2>
           <p class="hint">${[...dec.values()].filter((d) => d === 'ok').length} approved · ${[...dec.values()].filter((d) => d === 'del').length} deleted${pend ? ` · saving ${pend}…` : ' · all saved'}</p>
           <button class="adm-big" id="fin" style="justify-content:center;margin-top:8px"><b>Back to the questions</b></button>${n ? '<p style="margin:10px 0 0"><button class="btn ghost small" id="prev2">‹ Look at the last one again</button></p>' : ''}</div>`
-      : `<div class="rv-tags">${x.q.conf ? `<span class="tag qc-cf ${confBand(x.q)}" style="margin:0;padding:2px 7px;font-weight:700">${CONF_LAB[confBand(x.q)]} ${x.q.conf.s}</span>` : ''}<span class="tag">${esc(CH[x.u] || '')}</span>${o.spot || ((o.job || o.all) && !x.q.pending) ? (dec.get(`${x.u}|${x.q.id}`) === 'ok' || byYou(x.q) ? '<span class="tag" style="background:#E3F4EA;color:#137A4B;font-weight:700">✓ Approved by you</span>' : `<span class="tag" style="background:#FDF1DC;color:#7A4A00">Live${x.q.auto ? ' · Buddy approved, not checked by you' : ' · not checked by you'}</span>`) : o.job || o.all ? '<span class="tag warn">Waiting for you</span>' : ''}${SKN[x.q.skill] ? `<span class="tag" style="background:#EAF1FF;color:#1F4FB0">🎯 ${esc(SKN[x.q.skill])}</span>` : ''}<span class="tag">${esc(TYPE_NAME[x.q.layout || x.q.type] || x.q.type)} · level ${esc(x.q.level || '?')}</span>${x.q.correct_option && Array.isArray(x.q.options) ? `<span class="tag" style="background:#E3F4EA;color:#137A4B;font-weight:700">Answer ${esc(x.q.correct_option)}</span>` : ''}${x.q.rewritten ? '<span class="tag" style="background:#F1E8FF;color:#6B3FB0">✨ rewritten</span>' : ''}${dec.has(`${x.u}|${x.q.id}`) ? `<span class="tag warn">You chose: ${dec.get(`${x.u}|${x.q.id}`) === 'ok' ? 'approve' : 'delete'}</span>` : ''}</div>
+      : `<div class="rv-tags">${x.q.anote ? `<span class="tag" style="background:#FFF4C2;color:#6B5300;font-weight:700">📝 ${esc(String(x.q.anote).slice(0, 60))}</span>` : ''}${x.q.conf ? `<span class="tag qc-cf ${confBand(x.q)}" style="margin:0;padding:2px 7px;font-weight:700">${CONF_LAB[confBand(x.q)]} ${x.q.conf.s}</span>` : ''}<span class="tag">${esc(CH[x.u] || '')}</span>${o.spot || ((o.job || o.all) && !x.q.pending) ? (dec.get(`${x.u}|${x.q.id}`) === 'ok' || byYou(x.q) ? '<span class="tag" style="background:#E3F4EA;color:#137A4B;font-weight:700">✓ Approved by you</span>' : `<span class="tag" style="background:#FDF1DC;color:#7A4A00">Live${x.q.auto ? ' · Buddy approved, not checked by you' : ' · not checked by you'}</span>`) : o.job || o.all ? '<span class="tag warn">Waiting for you</span>' : ''}${SKN[x.q.skill] ? `<span class="tag" style="background:#EAF1FF;color:#1F4FB0">🎯 ${esc(SKN[x.q.skill])}</span>` : ''}<span class="tag">${esc(TYPE_NAME[x.q.layout || x.q.type] || x.q.type)} · level ${esc(x.q.level || '?')}</span>${x.q.correct_option && Array.isArray(x.q.options) ? `<span class="tag" style="background:#E3F4EA;color:#137A4B;font-weight:700">Answer ${esc(x.q.correct_option)}</span>` : ''}${x.q.rewritten ? '<span class="tag" style="background:#F1E8FF;color:#6B3FB0">✨ rewritten</span>' : ''}${dec.has(`${x.u}|${x.q.id}`) ? `<span class="tag warn">You chose: ${dec.get(`${x.u}|${x.q.id}`) === 'ok' ? 'approve' : 'delete'}</span>` : ''}</div>
         <div class="rv-card">${childView(x)}${canVaryC(x.q) ? (() => { const key = `${x.u}|${x.q.id}`, on = !noVary.has(key), pv = preview[key];
           return `<div class="rv-var"><b>🔁 New numbers each time</b><div class="rv-vhint">When a child meets this again, the prices, amounts and names change, and the checker works out the new answer first.</div>
           <button class="rv-sw ${on ? 'on' : ''}" id="vsw" aria-pressed="${on}"><i></i><span>${on ? 'On' : 'Off: always the same numbers'}</span></button>
           ${on ? (pv === 'wait' ? '<div class="rv-vhint" style="margin-top:8px">✨ Making a version with new numbers and checking it… (about 30–60 s)</div>' : pv && pv.q ? `<div class="rv-vprev"><div class="rv-vhint" style="margin:0 0 6px"><b>A version with new numbers</b> (checked)</div>${card(pv.q)}</div>` : pv && pv.msg ? `<div class="rv-vhint" style="margin-top:8px">${esc(pv.msg)}</div>` : '<button class="rv-vbtn" id="vprev">👀 Show me a version with new numbers</button>') : ''}</div>`; })() : ''}</div>${fixHTML || ''}
         <div class="rv-peeksheet" id="peeksheet" hidden>${quickCheck(x.q)}<details class="rv-full"><summary>Full explanation and textbook passage</summary>${rvAnswer(x.q)}</details></div>
         <div class="rv-act"><button class="rv-peek" id="peek">🔍 Answer and why <small>· hold, or tap</small></button><div class="rv-row"><button class="rv-bt rv-del" id="del">🗑️ ${o.spot || ((o.job || o.all) && !x.q.pending) ? 'Take it off' : 'Delete'}</button><button class="rv-bt rv-ok" id="ok">✓ ${o.spot || ((o.job || o.all) && !x.q.pending) ? 'Looks good' : 'Approve'}</button></div>
-          <div class="rv-sub"><button id="prev" ${idx ? '' : 'disabled'}>‹ Previous</button><button id="fix">✏️ Fix it</button><button id="skip">Skip ›</button></div></div>`}`;
+          <div class="rv-sub"><button id="prev" ${idx ? '' : 'disabled'}>‹ Back</button><button id="ask">💬 Ask</button><button id="note">📝 Note${x.q.anote ? ' ●' : ''}</button><button id="fix">✏️ Fix</button><button id="skip">Skip ›</button></div></div>`}`;
     $('back').onclick = leave;
     // 1 Jan 2027 (Philip: "somewhere I can tap or hold to double check"): hold the button to peek at the answer and the
     // textbook line (let go to hide), or tap it to keep it open until tapped again
@@ -2433,6 +2433,8 @@ async function renderReview(book, o = {}) { // o.one {u, id}: just that question
     $('prev').onclick = () => { if (idx) { idx--; draw(); } };
     $('skip').onclick = () => { idx++; draw(); };
     $('fix').onclick = () => fixSheet(x);
+    if ($('ask')) $('ask').onclick = () => askSheet(x);
+    if ($('note')) $('note').onclick = () => noteSheet(x);
     childFeed(book, x); childFit();
     if ($('vsw')) $('vsw').onclick = () => { const key = `${x.u}|${x.q.id}`; noVary.has(key) ? noVary.delete(key) : noVary.add(key); const y = window.scrollY; draw(); window.scrollTo(0, y); };
     if ($('vprev')) $('vprev').onclick = async () => { const key = `${x.u}|${x.q.id}`; preview[key] = 'wait'; let y = window.scrollY; draw(); window.scrollTo(0, y);
@@ -2444,6 +2446,49 @@ async function renderReview(book, o = {}) { // o.one {u, id}: just that question
   };
   // Fix it: why (tap any), an optional note, then Buddy rewrites it, or you edit it yourself
   const REASONS = ['Too wordy', 'Unclear', 'Too easy', 'Too hard', 'Answer is wrong', 'Not useful', 'Doesn’t match the book’s style'];
+  // 1 Jan 2027 (Philip: "if I have a question about this question… no way to do it"): Ask Buddy about it, or keep a note
+  const ASKS = ['Is the answer right?', 'Is it too hard for this level?', 'Is the wording clear?', 'Does it give the answer away?', 'Is it in the textbook?'];
+  const askSheet = (x) => {
+    const w = document.createElement('div'); w.id = 'admSheet';
+    w.innerHTML = `<div class="adm-dim"></div><div class="adm-sheet rv-sheet" role="dialog" aria-label="Ask about this question"><div class="adm-grab"></div>
+      <h2 style="margin:0 4px 4px">Ask about this question</h2><p class="hint" style="margin:0 4px 10px">Buddy answers using the textbook. About 1 US cent.</p>
+      <div class="rv-chips">${ASKS.map((a) => `<button data-a="${esc(a)}">${esc(a)}</button>`).join('')}</div>
+      <textarea id="asktx" rows="2" placeholder="Or type your own question"></textarea>
+      <div id="askout"></div>
+      <div class="rv-row" style="margin-top:10px;grid-template-columns:1fr 1.4fr"><button class="rv-bt" id="askx" style="background:#EEF1F6;color:#26337A">Close</button><button class="rv-bt rv-ok" id="askgo" style="background:#1F4FA8">💬 Ask</button></div></div>`;
+    document.body.appendChild(w);
+    w.querySelector('.adm-dim').onclick = closeSheet; $('askx').onclick = closeSheet;
+    w.querySelectorAll('[data-a]').forEach((b) => (b.onclick = () => { $('asktx').value = b.dataset.a; }));
+    $('askgo').onclick = async () => {
+      const t = $('asktx').value.trim(); if (!t) return alert('Tap a question or type your own.');
+      const out = $('askout'), go = $('askgo'); go.disabled = true; out.innerHTML = '<p class="hint" style="margin:10px 4px">Buddy is reading the question and the textbook…</p>';
+      try {
+        const r = await adminApi({ action: 'q_ask', id: book.id, u: x.u, qid: x.q.id, text: t });
+        out.innerHTML = `<div class="ask-ans">${esc(r.answer).replace(/\n+/g, '<br>')}</div>${r.fix ? `<div class="ask-fix"><b>Suggested change:</b> ${esc(r.fix)}<button class="rv-bt rv-ok" id="askfix" style="background:#6B3FB0;margin-top:8px;width:100%">✨ Rewrite it this way</button></div>` : ''}<p class="hint" style="margin:6px 4px 0;font-size:12px">Cost: US$${(r.usd || 0).toFixed(3)}</p>`;
+        if ($('askfix')) $('askfix').onclick = async () => {
+          closeSheet(); draw(`<div class="rv-wait">✨ Buddy is rewriting this and checking it… about 30–60 seconds.</div>`);
+          app.querySelectorAll('.rv-act button').forEach((b) => (b.disabled = true));
+          try { const r2 = await adminApi({ action: 'q_rewrite', id: book.id, u: x.u, qid: x.q.id, reasons: [], note: r.fix });
+            if (r2.failed) { draw(`<div class="err">Buddy’s new version didn’t pass the check (${esc((r2.problems || []).join('; '))}). Try Fix it, or edit it yourself.</div>`); return; }
+            x.q = r2.q; draw(`<div class="ok">✨ Here’s the new version. Approve it, or Fix it again.</div>`); } catch (e) { draw(`<div class="err">${esc(e.message)}</div>`); } };
+      } catch (e) { out.innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+      go.disabled = false;
+    };
+  };
+  const noteSheet = (x) => {
+    const w = document.createElement('div'); w.id = 'admSheet';
+    w.innerHTML = `<div class="adm-dim"></div><div class="adm-sheet rv-sheet" role="dialog" aria-label="Note for later"><div class="adm-grab"></div>
+      <h2 style="margin:0 4px 4px">Note for later</h2><p class="hint" style="margin:0 4px 10px">Saved on this question. Find them all under Find questions → 📝 With a note, or ask Claude to go through your notes.</p>
+      <textarea id="notetx" rows="3" placeholder="e.g. not sure about option C">${esc(x.q.anote || '')}</textarea>
+      <div class="rv-row" style="margin-top:10px;grid-template-columns:1fr 1.4fr"><button class="rv-bt" id="notedel" style="background:#EEF1F6;color:#26337A">${x.q.anote ? 'Remove note' : 'Cancel'}</button><button class="rv-bt rv-ok" id="notego">📝 Save note</button></div></div>`;
+    document.body.appendChild(w);
+    w.querySelector('.adm-dim').onclick = closeSheet;
+    const save = async (note) => { const b = $('notego'); b.disabled = true;
+      try { await adminApi({ action: 'q_note', id: book.id, u: x.u, qid: x.q.id, note }); if (note) x.q.anote = note; else delete x.q.anote; closeSheet(); draw(note ? '<div class="ok">📝 Note saved.</div>' : ''); }
+      catch (e) { b.disabled = false; alert(e.message); } };
+    $('notego').onclick = () => save($('notetx').value.trim());
+    $('notedel').onclick = () => (x.q.anote ? save('') : closeSheet());
+  };
   const fixSheet = (x) => {
     const pick = new Set();
     const w = document.createElement('div'); w.id = 'admSheet';
@@ -2502,7 +2547,7 @@ const byYou = (q) => !!q.ok && !q.pending;
 const confBand = (q) => (!q.conf ? 'none' : q.conf.s >= 85 ? 'high' : q.conf.s >= 60 ? 'mid' : 'low');
 const CONF_LAB = { high: 'High confidence', mid: 'Medium confidence', low: 'Low confidence', none: 'Confidence not checked' };
 const qKind = (q) => (q.type === 'mcq' ? 'mcq' : 'written');
-const blMatch = (q, f = BLF) => (!f.by || f.by === 'all' || (f.by === 'you' ? byYou(q) : !byYou(q) && !q.pending)) && (!f.cf || f.cf === 'all' || confBand(q) === f.cf) && (f.lv === 'all' || String(q.level || 2) === f.lv) && (f.ty === 'all' || (f.ty === 'draw' ? !!(q.diagram || q.option_diagrams || q.figure) : f.ty === 'tap' ? !!(q.blanks || (q.parts || []).some((p) => p.options)) : f.ty === 'book' ? q.src === 'book' : qKind(q) === f.ty));
+const blMatch = (q, f = BLF) => (!f.by || f.by === 'all' || (f.by === 'note' ? !!q.anote : f.by === 'you' ? byYou(q) : !byYou(q) && !q.pending)) && (!f.cf || f.cf === 'all' || confBand(q) === f.cf) && (f.lv === 'all' || String(q.level || 2) === f.lv) && (f.ty === 'all' || (f.ty === 'draw' ? !!(q.diagram || q.option_diagrams || q.figure) : f.ty === 'tap' ? !!(q.blanks || (q.parts || []).some((p) => p.options)) : f.ty === 'book' ? q.src === 'book' : qKind(q) === f.ty));
 async function renderBankList(book, note, only) {
   app.innerHTML = `<header class="adm-hd"><button class="adm-back" id="back" aria-label="Back">‹</button><h1>Questions</h1></header><div class="card"><p class="hint">Loading…</p></div>`;
   $('back').onclick = () => renderBank(book);
@@ -2513,7 +2558,7 @@ async function renderBankList(book, note, only) {
   const qHTML = (q, uid) => {
     const key = `${uid}|${q.id}`;
     const pv = String(q.stem || (q.parts && q.parts[0] && q.parts[0].prompt) || '').replace(/[*_#|>]/g, ' ').replace(/\s+/g, ' ').trim();
-    return `<details class="qrev bl-q bl-d"><summary class="bl-sum"><span class="bl-pv">${esc(pv.length > 140 ? pv.slice(0, 139) + '…' : pv)}</span><span class="bl-mt">${byYou(q) ? '<b style="color:#137A4B">✓ You</b> · ' : ''}${q.pending ? '<b class="w">To review</b> · ' : ''}${q.repeat ? '<b class="r">Repeat</b> · ' : ''}${SKN[q.skill] ? `🎯 ${esc(SKN[q.skill])} · ` : ''}level ${esc(q.level || '?')}${(q.variants || []).length ? ' · 🔁' : ''}</span></summary>
+    return `<details class="qrev bl-q bl-d"><summary class="bl-sum"><span class="bl-pv">${esc(pv.length > 140 ? pv.slice(0, 139) + '…' : pv)}</span><span class="bl-mt">${q.anote ? '<b style="color:#6B5300">📝 Note</b> · ' : ''}${byYou(q) ? '<b style="color:#137A4B">✓ You</b> · ' : ''}${q.pending ? '<b class="w">To review</b> · ' : ''}${q.repeat ? '<b class="r">Repeat</b> · ' : ''}${SKN[q.skill] ? `🎯 ${esc(SKN[q.skill])} · ` : ''}level ${esc(q.level || '?')}${(q.variants || []).length ? ' · 🔁' : ''}</span></summary>
       <div class="bl-top"><div class="bl-tags">${byYou(q) ? `<span class="tag" style="background:#E3F4EA;color:#137A4B">✓ Approved by you${typeof q.ok === 'number' && q.ok > 1e12 ? ` · ${new Date(q.ok).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}` : ''}</span>` : ''}${q.pending ? '<span class="tag warn">To review</span>' : ''}${q.repeat ? `<span class="tag warn" style="background:#FDE8E8;color:#B3261E">Repeat: ${esc(q.repeat)}</span>` : ''}${SKN[q.skill] ? `<span class="tag" style="background:#EAF1FF;color:#1F4FB0">🎯 ${esc(SKN[q.skill])}</span>` : ''}<span class="tag">${esc(TYPE_NAME[q.layout || q.type] || q.type)} · level ${esc(q.level || '?')}</span>${(q.variants || []).length ? `<span class="tag" style="background:#F1E8FF;color:#4B2A85">🔁 ${q.variants.length} versions</span>` : ''}</div>
         <div class="bl-acts">${q.pending ? `<label class="check" style="color:#137A4B"><input type="checkbox" data-ok="${esc(key)}"> Approve</label>` : ''}<label class="check" style="color:#B3261E"><input type="checkbox" data-del="${esc(key)}" data-unit="${esc(uid)}" data-repeat="${q.repeat ? 1 : 0}" data-written="${q.type === 'mcq' || q.type === 'graph' || q.layout ? 0 : 1}"> Delete</label></div></div>
       <div class="rv-card">${rvCard(q)}</div><div class="bl-fix"><button class="btn ghost small" data-fix="${esc(key)}">✏️ Fix it</button></div></details>`;
@@ -2529,7 +2574,7 @@ async function renderBankList(book, note, only) {
       const chip = (k, v, lab) => `<button class="chip blf${BLF[k] === v ? ' on' : ''}" data-blf="${k}:${v}">${lab} <small>${cnt({ [k]: v })}</small></button>`;
       return `<div class="blf-box"><p class="blf-h">Level</p><div class="blf-row">${chip('lv', 'all', 'All')}${chip('lv', '1', 'Easy')}${chip('lv', '2', 'Medium')}${chip('lv', '3', 'Harder')}${chip('lv', '4', 'Hardest')}</div>
         <p class="blf-h">Type</p><div class="blf-row">${chip('ty', 'all', 'All')}${chip('ty', 'mcq', 'Multiple choice')}${chip('ty', 'written', 'Written')}${chip('ty', 'tap', 'Tap answers')}${chip('ty', 'draw', 'With a drawing')}${chip('ty', 'book', 'From the book')}</div>
-        <p class="blf-h">Checked by</p><div class="blf-row">${chip('by', 'all', 'All')}${chip('by', 'you', '✓ You')}${chip('by', 'buddy', 'Buddy only')}</div>
+        <p class="blf-h">Checked by</p><div class="blf-row">${chip('by', 'all', 'All')}${chip('by', 'you', '✓ You')}${chip('by', 'buddy', 'Buddy only')}${chip('by', 'note', '📝 With a note')}</div>
         <p class="blf-h">Confidence</p><div class="blf-row">${chip('cf', 'all', 'All')}${chip('cf', 'low', 'Low')}${chip('cf', 'mid', 'Medium')}${chip('cf', 'high', 'High')}${chip('cf', 'none', 'Not checked')}</div>
         ${BLF.lv !== 'all' || BLF.ty !== 'all' || BLF.cf !== 'all' || BLF.by !== 'all' ? `<p class="hint" style="margin:6px 0 0">Showing ${cnt({})} of ${all.length}. <button class="linkbtn" data-blf="reset:1">Show all</button></p>` : ''}</div>`; })()}
     ${total ? `<button class="adm-big" id="cview" style="justify-content:center;margin:10px 0"><b>${BLF.lv !== 'all' || BLF.ty !== 'all' || BLF.cf !== 'all' || BLF.by !== 'all' ? 'See these' : `See ${only ? 'this chapter’s' : 'all'}`} questions on the child’s screen →</b></button>` : ''}
