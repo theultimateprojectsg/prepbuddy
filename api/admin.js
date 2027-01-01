@@ -80,6 +80,13 @@ const starterItems = (e) => require('../lib/claude').isAdult(e.level) ? STARTER_
 // 1 Jan 2027 (Philip: textbook text pasted in as a "question"): 25+ words in a row from the chapter in the stem, or a stem that says its passage is from the textbook
 function pasted(q, runs) { const st = String(q.stem || ''); if (/\b(passage|extract|text|paragraph)\b[^.]{0,30}\b(is )?(taken )?from (the|your) (text)?book\b/i.test(st)) return true;
   const w = st.toLowerCase().match(/[a-z0-9']+/g) || []; let hit = 0; for (let i = 0; i + 10 <= w.length; i++) if (runs.has(w.slice(i, i + 10).join(' ')) && ++hit >= 12) return true; return false; } // 12+ ten-word runs from the book
+// 1 Jan 2027 (Philip): the kind of question each level may be. L1 tap only; L2 multiple choice or a very short answer;
+// L3 multiple choice or a short answer (longer application); L4 long structured questions (multiple choice with data allowed)
+const TAP_T = new Set(['mcq', 'graph', 'drawchoice', 'select', 'order', 'match', 'sort']), LONG_T = new Set(['structured', 'essay']);
+function fitLevelType(it) { if (!it) return it; const lv = Number(it.level) || 2, t = it.type; let nt = t;
+  if (lv <= 1 && !TAP_T.has(t)) nt = 'mcq'; else if (lv <= 3 && LONG_T.has(t)) nt = 'short'; else if (lv >= 4 && t === 'short') nt = 'structured';
+  if (nt === t) return it; const { format, layout, ...rest } = it; return { ...rest, type: nt }; } // the written format belonged to the old type
+const levelTypeOK = (q) => { const lv = Number(q && q.level) || 2; return !(lv <= 1 && !TAP_T.has(q.type) && !(q.parts || []).every((p) => p && p.options)) && !(lv <= 3 && LONG_T.has(q.type)); };
 const okQ = (q) => q && (q.type === 'mcq' ? Array.isArray(q.options) && q.options.length === 4 && 'ABCD'.includes(q.correct_option || '?')
   : Array.isArray(q.parts) && q.parts.length > 0 && q.parts.every((p) => p && p.prompt && Array.isArray(p.mark_scheme) && p.marks > 0));
 // 18 Dec 2026: more kinds of question for finance books, used when the chapter's own types are already well covered
@@ -103,7 +110,7 @@ const KIND_OF = (q) => (['structured', 'essay'].includes(q && q.type) ? 'long' :
 const SEC_LV = (lv) => /\b(S[1-6]|F\.?[1-6]|form|secondary|hkdse|dse|igcse|gcse|o level|a level|sec(ondary)? ?[1-5])\b/i.test(String(lv || '')) && !/\b(P[1-6]|primary)\b/i.test(String(lv || ''));
 // 29 Dec 2026 (Philip: "too many long questions"): every book 60% multiple choice, 20% short, 20% long
 const AIMS = { primary: { kind: { choice: 0.6, short: 0.2, long: 0.2 }, level: { 1: 0.25, 2: 0.4, 3: 0.25, 4: 0.1 } },
-  secondary: { kind: { choice: 0.6, short: 0.2, long: 0.2 }, level: { 1: 0.26, 2: 0.32, 3: 0.25, 4: 0.17 } } }; // 31 Dec 2026: the ladder per chapter: ~45 easy, ~55 medium, ~70 exam-style
+  secondary: { kind: { choice: 0.65, short: 0.2, long: 0.15 }, /* 1 Jan 2027: long structured only at level 4 (17% of questions) */ level: { 1: 0.26, 2: 0.32, 3: 0.25, 4: 0.17 } } }; // 31 Dec 2026: the ladder per chapter: ~45 easy, ~55 medium, ~70 exam-style
 const KIND_TYPE = { choice: 'mcq', short: 'short', long: 'structured' };
 function fillGaps(sets, have, levels, bookLevel) {
   const A = AIMS[SEC_LV(bookLevel) ? 'secondary' : 'primary'], KIND_AIM = A.kind, LEVEL_AIM = A.level;
@@ -114,6 +121,7 @@ function fillGaps(sets, have, levels, bookLevel) {
     const k = most(kc, KIND_AIM), lv = levels ? Number(most(lc, LEVEL_AIM)) : it.level, cur = KIND_OF(it);
     const out = cur === k ? { ...it } : { type: KIND_TYPE[k], level: it.level, ...(it.skill ? { skill: it.skill } : {}) }; // a written format doesn't fit another kind: dropped
     if (levels) out.level = lv;
+    if (!out.adopt) { const f = fitLevelType(out); if (f !== out) { for (const k of Object.keys(out)) delete out[k]; Object.assign(out, f); } } // 1 Jan 2027: counted as the kind it will really be
     kc[KIND_OF(out)]++; lc[Math.min(4, Math.max(1, Number(out.level) || 2))]++; return out;
   }));
 }
@@ -267,6 +275,7 @@ async function jobChapter(job, book, unit, have, rounds = 1, mix = null, skills 
     const plan = open && open.length ? pickSkillItems(book, unit, have, rounds, mix, open) : null; // 18 Dec 2026: aimed at the skills with the fewest questions
     let sets = plan ? plan.sets : pickItems(book, unit, have, rounds, mix); const taken = takenList(have);
     if (!mix || ((mix.level || 'balanced') === 'balanced' && mix.type !== 'mcq')) sets = fillGaps(sets, have, !plan, book.level); // 28 Dec 2026: aim at what the chapter is short of
+    sets = sets.map((its) => its.map((it) => (it && it.adopt ? it : fitLevelType(it)))); // 1 Jan 2027: each level its own kinds of question (the book's own questions keep theirs)
     { const RF = refFormats(refs, book); let rn = 0; if (RF.length) sets = sets.map((its) => its.map((it, k) => { if (k % 4 !== 1 || it.format || it.layout || it.adopt) return it; const f = RF.filter((x) => x.type === it.type); return f.length ? { ...it, format: f[rn++ % f.length].format } : it; })); }
     if (want > 0) { let left = want; sets = sets.map((x) => { const k = Math.max(0, Math.min(x.length, left)); left -= k; return x.slice(0, k); }).filter((x) => x.length); } // 28 Dec 2026: the last round cut to the count asked for
     // 30 Dec 2026 (Philip): the book's own exercise questions go into the bank, once, on top of the count asked for (with answers Buddy writes)
@@ -365,7 +374,7 @@ async function jobChapter(job, book, unit, have, rounds = 1, mix = null, skills 
     const qs = outs.flatMap((o) => o.qs);
     if (!qs.length && outs.every((o) => !o.qs.length) && errs.length) return save({ state: 'failed', kept: [], wrote: 0, why, errs, use });
     let kept = [];
-    outs.forEach((o) => o.res.forEach((v, k) => { if (v && v.passed) kept.push({ ...o.qs[k], ...(v.level ? { level: v.level } : {}) }); else { W(v && v.problems); if (v && (v.problems || []).some((x) => /same task/.test(x))) tal(skOf(o.qs[k])).rep++; } }));
+    outs.forEach((o) => o.res.forEach((v, k) => { if (v && v.passed) { const q2 = { ...o.qs[k], ...(v.level ? { level: v.level } : {}) }; if (q2.src !== 'book' && !levelTypeOK(q2)) { q2.pending = true; q2.qnote = `Automatic check: a level ${q2.level} question shouldn't be ${q2.type === 'structured' ? 'a long structured question' : 'typed'} (the checker changed its level)`; } kept.push(q2); } else { W(v && v.problems); if (v && (v.problems || []).some((x) => /same task/.test(x))) tal(skOf(o.qs[k])).rep++; } }));
     // same-run check: rounds written side by side can't see each other, so compare this run's kept questions once
     if (sets.length > 1 && kept.length > 1) {
       const C = require('../lib/claude'), u = newUse();
@@ -420,7 +429,7 @@ async function jobMergeLessons(job, meta, chs) {
 // questions, drawings to make, and anything on a picture from the book still come to the admin.
 const AUTO_TYPES = new Set(['mcq', 'graph', 'drawchoice', 'select', 'order', 'match', 'sort', 'short']);
 const SPOT_N = 5;
-const autoOK = (q) => !!q && AUTO_TYPES.has(q.type) && !q.figure && !q.rewritten;
+const autoOK = (q) => !!q && !q.pending && AUTO_TYPES.has(q.type) && !q.figure && !q.rewritten; // 1 Jan 2027: one held by an automatic check stays in review
 // Adds every finished chapter's questions to the book's bank in one commit. Safe to run twice (ids are checked).
 async function jobMerge(job, meta, chs) {
   const bank = await ghJson(`library/${meta.id}/questions.json`, {});
