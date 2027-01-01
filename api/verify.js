@@ -39,6 +39,8 @@ async function batch(body, usage) {
   const adult = isAdult(body.bookLevel) && !body.learner;
   const existing = (Array.isArray(body.existing) ? body.existing : []).slice(-200).map((x) => String(x).slice(0, 260)); // the chapter's whole history
   const reader = !adult && isSecondary(body.bookLevel) ? SEC_NOTE : adult ? '\n\nREADER: these questions are for an ADULT learner (professional / own study), not a school student: judge them as a professional exam would. Ignore phone and school-grade concerns.' : '';
+  // 1 Jan 2027 (Philip's English plan): in a language book the levels mean the language ladder, not the science one (a TV guide with questions is level 3, not 2)
+  const langLv = body.kind === 'language' ? '\n\nLEVELS IN THIS LANGUAGE BOOK (use these for level_ok and actual_level): 1 = tap one word or form (vocabulary, one grammar choice); 2 = one grammar or vocabulary item in a sentence, tapped or a typed word, or a one-sentence context; 3 = a short text (notice, post, TV guide, menu, short play or dialogue) with 2-4 questions, or a sentence task (join, rewrite, make a question, correct a mistake); 4 = a longer text with 4-5 questions including why/how and an opinion, or a writing task.' : '';
   const res = qs.map((q, i) => ({ q, n: i + 1, problems: q && typeof q === 'object' && !q.figure ? formatProblems(q, body.text, { lang: body.kind === 'language' }) : ['not checkable here'] }));
   const live = res.filter((r) => !r.problems.length);
   const blind = {};
@@ -70,7 +72,7 @@ async function batch(body, usage) {
         (existing.length ? `\n\n<existing_questions>\n- ${existing.join('\n- ')}\n</existing_questions>\nFor same_task: true only when a question is an existing question (or an earlier one in this batch) asked again: the same example (the same element, substance, organism, case or data) and the same ask, reworded or with only the numbers, a person's or company's name, or the story around it changed; the same key fact asked at the same level in the same kind of setting (e.g. "which enzyme is added to crushed apples" again for another juice company) IS the same task (1 Jan 2027). A different example the book's ideas apply to (another element, isotope, substance, organism or set of data) or a different kind of task is NOT the same task (31 Dec 2026).` : '') +
         '\n\nJudge EACH question on its own and give its number n. Judge the answer key: where the independent answer and the key disagree, decide which the section supports. ' +
         'If an assumption the answerer had to make could change the answer, the question is not fully specified. ' +
-        'For a writing task: key_correct = the task is clear, fits what the section teaches, and the rubric suits it; unambiguous = the student knows exactly what to write.' + reader,
+        'For a writing task: key_correct = the task is clear, fits what the section teaches, and the rubric suits it; unambiguous = the student knows exactly what to write.' + reader + langLv,
     }).catch(() => ({}));
     const rep = {}; for (const x of (out.reports || [])) if (x && x.n) rep[x.n] = x;
     return rep;
