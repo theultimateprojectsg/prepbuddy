@@ -24,7 +24,12 @@
    "auto": "myb78h0otgv",
    "id": "j0otgv00",
    "qc": 1,
-   "ok": 1798702259786
+   "ok": 1798702259786,
+   "chg": {
+    "at": 1798718400000,
+    "by": "Claude",
+    "what": "(1)(2)(3) statements put back in exam format"
+   }
   },
   {
    "type": "mcq",
@@ -125,7 +130,12 @@
    "id": "j0otgv02",
    "qc": 1,
    "skill": "atzq2",
-   "ok": 1798702259786
+   "ok": 1798702259786,
+   "chg": {
+    "at": 1798718400000,
+    "by": "Claude",
+    "what": "set-up of the dialysis experiment added; now level 3"
+   }
   },
   {
    "type": "short",
@@ -150,7 +160,12 @@
    "auto": "myb78h0otgv",
    "id": "j0otgv03",
    "qc": 1,
-   "ok": 1798702259786
+   "ok": 1798702259786,
+   "chg": {
+    "at": 1798718400000,
+    "by": "Claude",
+    "what": "a label cleared"
+   }
   },
   {
    "type": "mcq",
@@ -442,7 +457,12 @@
    ],
    "correct_option": "C",
    "marks": 1,
-   "ok": 1798785137838
+   "ok": 1798785137838,
+   "chg": {
+    "at": 1798783200000,
+    "by": "Claude",
+    "what": "now multiple choice (four orders)"
+   }
   },
   {
    "type": "mcq",
@@ -543,7 +563,12 @@
    "skill": "atzq3",
    "id": "jt96sl01",
    "qc": 1,
-   "rc": 1
+   "rc": 1,
+   "chg": {
+    "at": 1798732800000,
+    "by": "Claude",
+    "what": "(b) now asks to state the function of antibodies (1 mark)"
+   }
   },
   {
    "type": "short",
@@ -585,7 +610,12 @@
    "auto": "myb7gkt96sl",
    "id": "jt96sl02",
    "qc": 1,
-   "ok": 1798785137838
+   "ok": 1798785137838,
+   "chg": {
+    "at": 1798718400000,
+    "by": "Claude",
+    "what": "bar names written in full (microscopes)"
+   }
   },
   {
    "type": "structured",
@@ -619,7 +649,12 @@
    "id": "jt96sl03",
    "restyled": 3,
    "rewritten": 1,
-   "qc": 1
+   "qc": 1,
+   "chg": {
+    "at": 1798736400000,
+    "by": "Claude",
+    "what": "level changed from 4 to 3 (it was easier than its label)"
+   }
   },
   {
    "type": "mcq",
@@ -662,7 +697,12 @@
    "id": "jt96sl05",
    "restyled": 4,
    "rewritten": 2,
-   "qc": 1
+   "qc": 1,
+   "chg": {
+    "at": 1798736400000,
+    "by": "Claude",
+    "what": "level changed from 4 to 3 (it was easier than its label)"
+   }
   },
   {
    "type": "short",
@@ -711,7 +751,12 @@
    "id": "jt96sl07",
    "restyled": 3,
    "rewritten": 1,
-   "qc": 1
+   "qc": 1,
+   "chg": {
+    "at": 1798732800000,
+    "by": "Claude",
+    "what": "part (b) about super-resolution microscopes removed; level 4 → 3"
+   }
   },
   {
    "type": "mcq",
@@ -734,7 +779,12 @@
    "id": "jt96sl08",
    "restyled": 4,
    "rewritten": 2,
-   "qc": 1
+   "qc": 1,
+   "chg": {
+    "at": 1798736400000,
+    "by": "Claude",
+    "what": "level changed from 4 to 3 (it was easier than its label)"
+   }
   },
   {
    "type": "short",
@@ -779,7 +829,12 @@
    "id": "jt96sl012",
    "restyled": 4,
    "rewritten": 2,
-   "qc": 1
+   "qc": 1,
+   "chg": {
+    "at": 1798736400000,
+    "by": "Claude",
+    "what": "level changed from 4 to 3 (it was easier than its label)"
+   }
   },
   {
    "type": "mcq",
@@ -800,7 +855,12 @@
    "id": "jt96sl013",
    "restyled": 4,
    "rewritten": 2,
-   "qc": 1
+   "qc": 1,
+   "chg": {
+    "at": 1798736400000,
+    "by": "Claude",
+    "what": "level changed from 4 to 2 (it was easier than its label)"
+   }
   },
   {
    "type": "short",
@@ -823,7 +883,12 @@
    "id": "jt96sl014",
    "restyled": 4,
    "rewritten": 2,
-   "qc": 1
+   "qc": 1,
+   "chg": {
+    "at": 1798732800000,
+    "by": "Claude",
+    "what": "now asks only for the first statement of the Cell Theory (1 mark); level 3 → 2"
+   }
   },
   {
    "type": "mcq",
@@ -848,7 +913,12 @@
    "vary": false,
    "qc": 1,
    "skill": "atzq2",
-   "ok": 1798785234923
+   "ok": 1798785234923,
+   "chg": {
+    "at": 1798736400000,
+    "by": "Claude",
+    "what": "level changed from 3 to 2 (it was easier than its label)"
+   }
   },
   {
    "type": "short",
@@ -934,7 +1004,12 @@
    "id": "jt96sl019",
    "qc": 1,
    "skill": "atzq10",
-   "ok": 1798785234923
+   "ok": 1798785234923,
+   "chg": {
+    "at": 1798736400000,
+    "by": "Claude",
+    "what": "level changed from 3 to 2 (it was easier than its label)"
+   }
   },
   {
    "type": "short",
@@ -1043,7 +1118,12 @@
    "id": "jt96sl023",
    "restyled": 2,
    "rewritten": 1,
-   "qc": 1
+   "qc": 1,
+   "chg": {
+    "at": 1798732800000,
+    "by": "Claude",
+    "what": "(b) now asks to state the role of ribosomes (1 mark); level 2 → 1"
+   }
   },
   {
    "type": "mcq",
@@ -1066,7 +1146,12 @@
    "id": "jt96sl024",
    "vary": false,
    "qc": 1,
-   "skill": "atzq10"
+   "skill": "atzq10",
+   "chg": {
+    "at": 1798736400000,
+    "by": "Claude",
+    "what": "level changed from 3 to 1 (it was easier than its label)"
+   }
   },
   {
    "type": "mcq",
@@ -1113,7 +1198,12 @@
    "id": "jt96sl026",
    "restyled": 4,
    "rewritten": 2,
-   "qc": 1
+   "qc": 1,
+   "chg": {
+    "at": 1798736400000,
+    "by": "Claude",
+    "what": "level changed from 3 to 2 (it was easier than its label)"
+   }
   },
   {
    "type": "structured",
@@ -1176,7 +1266,12 @@
    "id": "jt96sl029",
    "restyled": 4,
    "rewritten": 2,
-   "qc": 1
+   "qc": 1,
+   "chg": {
+    "at": 1798736400000,
+    "by": "Claude",
+    "what": "level changed from 2 to 1 (it was easier than its label)"
+   }
   },
   {
    "type": "mcq",
@@ -1221,7 +1316,12 @@
    "id": "jt96sl031",
    "restyled": 4,
    "rewritten": 2,
-   "qc": 1
+   "qc": 1,
+   "chg": {
+    "at": 1798736400000,
+    "by": "Claude",
+    "what": "level changed from 3 to 2 (it was easier than its label)"
+   }
   },
   {
    "type": "structured",
@@ -1256,7 +1356,12 @@
    "restyled": 3,
    "rewritten": 1,
    "qc": 1,
-   "marks": 4
+   "marks": 4,
+   "chg": {
+    "at": 1798732800000,
+    "by": "Claude",
+    "what": "added \"It absorbs minerals from the soil\""
+   }
   },
   {
    "type": "mcq",
@@ -1276,7 +1381,12 @@
    "auto": "myb7gkt96sl",
    "id": "jt96sl034",
    "qc": 1,
-   "skill": "atzq3"
+   "skill": "atzq3",
+   "chg": {
+    "at": 1798736400000,
+    "by": "Claude",
+    "what": "level changed from 4 to 3 (it was easier than its label)"
+   }
   },
   {
    "type": "short",
@@ -1380,7 +1490,12 @@
    "id": "jt96sl038",
    "restyled": 3,
    "rewritten": 2,
-   "qc": 1
+   "qc": 1,
+   "chg": {
+    "at": 1798736400000,
+    "by": "Claude",
+    "what": "level changed from 3 to 2 (it was easier than its label)"
+   }
   },
   {
    "type": "mcq",
@@ -1422,7 +1537,12 @@
    "auto": "myb7gkt96sl",
    "id": "jt96sl040",
    "vary": false,
-   "qc": 1
+   "qc": 1,
+   "chg": {
+    "at": 1798736400000,
+    "by": "Claude",
+    "what": "level changed from 3 to 2 (it was easier than its label)"
+   }
   },
   {
    "type": "short",
@@ -1510,7 +1630,12 @@
    "id": "j5nsoh01",
    "spot": 1,
    "vary": false,
-   "qc": 1
+   "qc": 1,
+   "chg": {
+    "at": 1798736400000,
+    "by": "Claude",
+    "what": "level changed from 3 to 1 (it was easier than its label)"
+   }
   },
   {
    "type": "mcq",
@@ -1531,7 +1656,12 @@
    "auto": "myb7m55nsoh",
    "id": "j5nsoh02",
    "spot": 1,
-   "qc": 1
+   "qc": 1,
+   "chg": {
+    "at": 1798718400000,
+    "by": "Claude",
+    "what": "new question: which substances a plant takes in for photosynthesis; drawing removed"
+   }
   },
   {
    "type": "structured",
@@ -1564,7 +1694,12 @@
    "id": "j5nsoh03",
    "restyled": 2,
    "rewritten": 1,
-   "qc": 1
+   "qc": 1,
+   "chg": {
+    "at": 1798732800000,
+    "by": "Claude",
+    "what": "(a) mark scheme: the limit is resolution, not magnification; level 3 → 2"
+   }
   },
   {
    "type": "mcq",
@@ -1587,7 +1722,12 @@
    "id": "j5nsoh04",
    "spot": 1,
    "vary": false,
-   "qc": 1
+   "qc": 1,
+   "chg": {
+    "at": 1798736400000,
+    "by": "Claude",
+    "what": "level changed from 3 to 2 (it was easier than its label)"
+   }
   },
   {
    "type": "structured",
@@ -1622,7 +1762,12 @@
    "id": "j5nsoh05",
    "restyled": 3,
    "rewritten": 1,
-   "qc": 1
+   "qc": 1,
+   "chg": {
+    "at": 1798736400000,
+    "by": "Claude",
+    "what": "level changed from 3 to 2 (it was easier than its label)"
+   }
   },
   {
    "type": "mcq",
@@ -1758,7 +1903,12 @@
    "auto": "myb7o1btall",
    "id": "jbtall01",
    "spot": 1,
-   "qc": 1
+   "qc": 1,
+   "chg": {
+    "at": 1798736400000,
+    "by": "Claude",
+    "what": "level changed from 3 to 2 (it was easier than its label)"
+   }
   },
   {
    "type": "mcq",
@@ -1803,7 +1953,12 @@
    "id": "jbtall03",
    "restyled": 3,
    "rewritten": 2,
-   "qc": 1
+   "qc": 1,
+   "chg": {
+    "at": 1798732800000,
+    "by": "Claude",
+    "what": "rewritten: how a higher-resolution image looks different"
+   }
   },
   {
    "type": "short",
@@ -1848,7 +2003,12 @@
    "auto": "myb7pnuwkyx",
    "id": "juwkyx00",
    "spot": 1,
-   "qc": 1
+   "qc": 1,
+   "chg": {
+    "at": 1798736400000,
+    "by": "Claude",
+    "what": "level changed from 3 to 2 (it was easier than its label)"
+   }
   },
   {
    "type": "mcq",
@@ -1956,7 +2116,12 @@
    "id": "juwkyx03",
    "spot": 1,
    "qc": 1,
-   "skill": "atzq3"
+   "skill": "atzq3",
+   "chg": {
+    "at": 1798736400000,
+    "by": "Claude",
+    "what": "level changed from 2 to 1 (it was easier than its label)"
+   }
   },
   {
    "type": "short",
@@ -2023,7 +2188,12 @@
    "auto": "myb7w0ii81z",
    "id": "jii81z01",
    "vary": false,
-   "qc": 1
+   "qc": 1,
+   "chg": {
+    "at": 1798736400000,
+    "by": "Claude",
+    "what": "level changed from 3 to 2 (it was easier than its label)"
+   }
   },
   {
    "type": "mcq",
@@ -2060,7 +2230,12 @@
    "skill": "atzq5",
    "auto": "myb7w0ii81z",
    "id": "jii81z02",
-   "qc": 1
+   "qc": 1,
+   "chg": {
+    "at": 1798732800000,
+    "by": "Claude",
+    "what": "rewritten: which microscope is the light microscope; level 3 → 1"
+   }
   },
   {
    "type": "mcq",
@@ -2101,7 +2276,12 @@
    "auto": "myb7w0ii81z",
    "id": "jii81z04",
    "vary": false,
-   "qc": 1
+   "qc": 1,
+   "chg": {
+    "at": 1798732800000,
+    "by": "Claude",
+    "what": "distances added (0.01 µm vs 0.2 µm); 2000X typo fixed"
+   }
   },
   {
    "type": "mcq",
@@ -2123,7 +2303,12 @@
    "auto": "myb7w0ii81z",
    "id": "jii81z05",
    "vary": false,
-   "qc": 1
+   "qc": 1,
+   "chg": {
+    "at": 1798736400000,
+    "by": "Claude",
+    "what": "level changed from 3 to 2 (it was easier than its label)"
+   }
   },
   {
    "type": "mcq",
@@ -2207,7 +2392,12 @@
    "skill": "atzq1",
    "auto": "myb7w0ii81z",
    "id": "jii81z08",
-   "qc": 1
+   "qc": 1,
+   "chg": {
+    "at": 1798736400000,
+    "by": "Claude",
+    "what": "level changed from 4 to 3 (it was easier than its label)"
+   }
   },
   {
    "type": "structured",
@@ -2255,7 +2445,12 @@
    ],
    "id": "jii81z09",
    "qc": 1,
-   "rc": 1
+   "rc": 1,
+   "chg": {
+    "at": 1798783200000,
+    "by": "Claude",
+    "what": "(c) now asks what the name says these cells lack (rewritten twice); level 3 → 2"
+   }
   },
   {
    "type": "mcq",
@@ -2438,7 +2633,12 @@
    "skill": "atzq11",
    "auto": "myb7w0ii81z",
    "id": "jii81z016",
-   "qc": 1
+   "qc": 1,
+   "chg": {
+    "at": 1798736400000,
+    "by": "Claude",
+    "what": "level changed from 4 to 3 (it was easier than its label)"
+   }
   },
   {
    "type": "mcq",
@@ -2943,6 +3143,11 @@
     "c": 1,
     "l": 1,
     "t": "2027-01-01"
+   },
+   "chg": {
+    "at": 1798718400000,
+    "by": "Claude",
+    "what": "(b) and (c) rewritten so they use the question"
    }
   },
   {
@@ -3065,6 +3270,11 @@
     "l": 0,
     "n": "The claim \"more water\" is ambiguous (percentage or mass). Key says \"not correct\" though claim is right by proportion. The mass reasoning (jellyfish total weight) is not in the section. Mostly reading a graph, so level 2-3, not 4.",
     "t": "2027-01-01"
+   },
+   "chg": {
+    "at": 1798718400000,
+    "by": "Claude",
+    "what": "text in brackets removed"
    }
   },
   {
@@ -3242,7 +3452,12 @@
    ],
    "id": "jii81z043",
    "qc": 1,
-   "rc": 1
+   "rc": 1,
+   "chg": {
+    "at": 1798783200000,
+    "by": "Claude",
+    "what": "\"vacuole\" accepted in (c)"
+   }
   },
   {
    "type": "mcq",
@@ -3344,7 +3559,12 @@
    "skill": "atzq5",
    "auto": "myb7x8m9ai2",
    "id": "jm9ai202",
-   "qc": 1
+   "qc": 1,
+   "chg": {
+    "at": 1798718400000,
+    "by": "Claude",
+    "what": "bar names written in full (microscopes)"
+   }
   },
   {
    "type": "mcq",
@@ -3530,7 +3750,12 @@
    "skill": "atzq4",
    "auto": "myb7x8m9ai2",
    "id": "jm9ai209",
-   "qc": 1
+   "qc": 1,
+   "chg": {
+    "at": 1798718400000,
+    "by": "Claude",
+    "what": "bar names written in full (microscopes)"
+   }
   },
   {
    "type": "mcq",
@@ -3788,7 +4013,12 @@
    "id": "jm9ai2020",
    "qc": 1,
    "rc": 1,
-   "marks": 5
+   "marks": 5,
+   "chg": {
+    "at": 1798718400000,
+    "by": "Claude",
+    "what": "(b) rewritten so it uses Cell P"
+   }
   },
   {
    "type": "mcq",
@@ -4134,7 +4364,12 @@
    "skill": "atzq2",
    "auto": "myb7x8m9ai2",
    "id": "jm9ai2034",
-   "qc": 1
+   "qc": 1,
+   "chg": {
+    "at": 1798718400000,
+    "by": "Claude",
+    "what": "option A replaced"
+   }
   },
   {
    "type": "short",
@@ -4572,7 +4807,12 @@
    "auto": "myb81xs1jqz",
    "id": "js1jqz010",
    "spot": 1,
-   "qc": 1
+   "qc": 1,
+   "chg": {
+    "at": 1798718400000,
+    "by": "Claude",
+    "what": "wording: \"the student\""
+   }
   },
   {
    "type": "short",
@@ -5629,7 +5869,12 @@
    "parts": [],
    "skill": "atzq11",
    "auto": "myclonlfcnq",
-   "id": "jlfcnq020"
+   "id": "jlfcnq020",
+   "chg": {
+    "at": 1798783200000,
+    "by": "Claude",
+    "what": "unused plant cell drawing removed"
+   }
   }
  ],
  "_full": {
@@ -5861,7 +6106,12 @@
    "skill": "t2486",
    "id": "j21rgq05",
    "qc": 1,
-   "rc": 1
+   "rc": 1,
+   "chg": {
+    "at": 1798718400000,
+    "by": "Claude",
+    "what": "table headers fixed"
+   }
   },
   {
    "type": "structured",
@@ -5994,7 +6244,12 @@
    "skill": "t2485",
    "auto": "myb7j221rgq",
    "id": "j21rgq08",
-   "qc": 1
+   "qc": 1,
+   "chg": {
+    "at": 1798783200000,
+    "by": "Claude",
+    "what": "\"fat stains\" changed to \"egg stains\""
+   }
   },
   {
    "type": "mcq",
@@ -6090,7 +6345,12 @@
    "id": "j21rgq012",
    "spot": 1,
    "vary": false,
-   "qc": 1
+   "qc": 1,
+   "chg": {
+    "at": 1798718400000,
+    "by": "Claude",
+    "what": "table headers fixed"
+   }
   },
   {
    "type": "short",
@@ -6949,7 +7209,12 @@
    "id": "j5nsoh13",
    "spot": 1,
    "vary": false,
-   "qc": 1
+   "qc": 1,
+   "chg": {
+    "at": 1798718400000,
+    "by": "Claude",
+    "what": "practical number removed"
+   }
   },
   {
    "type": "mcq",
@@ -7174,7 +7439,12 @@
    "skill": "t2481",
    "id": "jii81z10",
    "qc": 1,
-   "rc": 1
+   "rc": 1,
+   "chg": {
+    "at": 1798718400000,
+    "by": "Claude",
+    "what": "table headers fixed"
+   }
   },
   {
    "type": "mcq",
@@ -7855,7 +8125,12 @@
    "skill": "t2483",
    "auto": "myb7w0ii81z",
    "id": "jii81z120",
-   "qc": 1
+   "qc": 1,
+   "chg": {
+    "at": 1798718400000,
+    "by": "Claude",
+    "what": "question line added"
+   }
   },
   {
    "type": "mcq",
@@ -8347,7 +8622,12 @@
    "auto": "myb7w0ii81z",
    "id": "jii81z137",
    "spot": 1,
-   "qc": 1
+   "qc": 1,
+   "chg": {
+    "at": 1798718400000,
+    "by": "Claude",
+    "what": "question line added"
+   }
   },
   {
    "type": "mcq",
@@ -8449,7 +8729,12 @@
    "skill": "t2481",
    "id": "jm9ai210",
    "qc": 1,
-   "rc": 1
+   "rc": 1,
+   "chg": {
+    "at": 1798718400000,
+    "by": "Claude",
+    "what": "table headers fixed"
+   }
   },
   {
    "type": "structured",
@@ -8782,7 +9067,12 @@
    "id": "jm9ai2114",
    "spot": 1,
    "vary": false,
-   "qc": 1
+   "qc": 1,
+   "chg": {
+    "at": 1798718400000,
+    "by": "Claude",
+    "what": "table headers fixed"
+   }
   },
   {
    "type": "structured",
@@ -9045,7 +9335,12 @@
    "skill": "t2483",
    "auto": "myb7x8m9ai2",
    "id": "jm9ai2121",
-   "qc": 1
+   "qc": 1,
+   "chg": {
+    "at": 1798718400000,
+    "by": "Claude",
+    "what": "one key for all four drawings; question wording rewritten"
+   }
   },
   {
    "type": "short",
@@ -9229,7 +9524,12 @@
    "skill": "t2488",
    "id": "jm9ai2130",
    "qc": 1,
-   "rc": 1
+   "rc": 1,
+   "chg": {
+    "at": 1798783200000,
+    "by": "Claude",
+    "what": "line that gave away (a) changed"
+   }
   },
   {
    "type": "mcq",
@@ -9410,7 +9710,12 @@
    "source_passage": "Limitations: Enzymes are sensitive to temperature and pH changes. Enzymes are easily affected by inhibitors. All containers used in the production processes have to be clean. This prevents the containers from being contaminated with inhibitors. Some heavy metals such as mercuric ions, lead(II) ions and copper(II) ions are inhibitors of some enzymes in our body. Inhibitors decrease enzymes activity. Pectinase can help break down pectin in plant cell walls. This helps increase the yield of juice extracted.",
    "auto": "myb7x8m9ai2",
    "id": "jm9ai2137",
-   "qc": 1
+   "qc": 1,
+   "chg": {
+    "at": 1798783200000,
+    "by": "Claude",
+    "what": "states that copper(II) ions inhibit pectinase"
+   }
   },
   {
    "type": "mcq",
@@ -9846,7 +10151,12 @@
    "skill": "t2487",
    "id": "js1jqz111",
    "qc": 1,
-   "rc": 1
+   "rc": 1,
+   "chg": {
+    "at": 1798783200000,
+    "by": "Claude",
+    "what": "part (c) about heavy metals removed"
+   }
   },
   {
    "type": "mcq",
@@ -10310,7 +10620,12 @@
    "skill": "t2488",
    "auto": "myb81xs1jqz",
    "id": "js1jqz130",
-   "qc": 1
+   "qc": 1,
+   "chg": {
+    "at": 1798718400000,
+    "by": "Claude",
+    "what": "question line added"
+   }
   },
   {
    "type": "short",
@@ -10373,7 +10688,12 @@
    "skill": "t2481",
    "id": "js1jqz133",
    "qc": 1,
-   "rc": 1
+   "rc": 1,
+   "chg": {
+    "at": 1798718400000,
+    "by": "Claude",
+    "what": "wording: \"in organisms\""
+   }
   },
   {
    "type": "mcq",
@@ -10718,7 +11038,12 @@
    "skill": "t2487",
    "auto": "myb87oju3g1",
    "id": "jju3g1114",
-   "qc": 1
+   "qc": 1,
+   "chg": {
+    "at": 1798783200000,
+    "by": "Claude",
+    "what": "statement (3) now about the graph (pH 8)"
+   }
   },
   {
    "type": "mcq",
@@ -11243,7 +11568,12 @@
    "skill": "t2485",
    "auto": "mycl7twuswn",
    "id": "jwuswn01",
-   "vary": false
+   "vary": false,
+   "chg": {
+    "at": 1798783200000,
+    "by": "Claude",
+    "what": "level changed from 1 to 2 (statement questions are not easy)"
+   }
   },
   {
    "type": "mcq",
@@ -11374,7 +11704,12 @@
    "skill": "t2486",
    "auto": "mycl7twuswn",
    "id": "jwuswn05",
-   "vary": false
+   "vary": false,
+   "chg": {
+    "at": 1798783200000,
+    "by": "Claude",
+    "what": "level changed from 1 to 2 (statement questions are not easy)"
+   }
   },
   {
    "type": "mcq",
@@ -11501,7 +11836,12 @@
    "parts": [],
    "auto": "mycl7twuswn",
    "id": "jwuswn09",
-   "vary": false
+   "vary": false,
+   "chg": {
+    "at": 1798783200000,
+    "by": "Claude",
+    "what": "level changed from 1 to 2 (statement questions are not easy)"
+   }
   },
   {
    "type": "mcq",
@@ -11625,7 +11965,12 @@
    "skill": "t2488",
    "auto": "mycl7twuswn",
    "id": "jwuswn013",
-   "vary": false
+   "vary": false,
+   "chg": {
+    "at": 1798783200000,
+    "by": "Claude",
+    "what": "level changed from 1 to 2 (statement questions are not easy)"
+   }
   },
   {
    "type": "mcq",
@@ -11765,7 +12110,12 @@
    "parts": [],
    "skill": "t2482",
    "auto": "mycl7twuswn",
-   "id": "jwuswn017"
+   "id": "jwuswn017",
+   "chg": {
+    "at": 1798783200000,
+    "by": "Claude",
+    "what": "level changed from 1 to 2 (statement questions are not easy)"
+   }
   },
   {
    "type": "mcq",
@@ -11805,7 +12155,12 @@
    "skill": "t2483",
    "auto": "mycl7twuswn",
    "id": "jwuswn021",
-   "vary": false
+   "vary": false,
+   "chg": {
+    "at": 1798783200000,
+    "by": "Claude",
+    "what": "level changed from 1 to 2 (statement questions are not easy)"
+   }
   },
   {
    "type": "mcq",
@@ -11934,7 +12289,12 @@
    "parts": [],
    "auto": "mycl7twuswn",
    "id": "jwuswn029",
-   "vary": false
+   "vary": false,
+   "chg": {
+    "at": 1798783200000,
+    "by": "Claude",
+    "what": "level changed from 1 to 2 (statement questions are not easy)"
+   }
   },
   {
    "type": "mcq",
@@ -12587,5 +12947,72 @@
   "jwuswn026",
   "jt96sl032",
   "jm9ai2119"
- ]
+ ],
+ "_removedWhy": {
+  "jm9ai2037": {
+   "at": 1798718400000,
+   "stem": "Bacterium and Amoeba (pasted from the textbook)",
+   "why": "copied text from the textbook, not a question"
+  },
+  "js1jqz016": {
+   "at": 1798718400000,
+   "stem": "Leeuwenhoek microscope",
+   "why": "repeat of another question"
+  },
+  "j21rgq011": {
+   "at": 1798718400000,
+   "stem": "Catalase control experiment",
+   "why": "unclear control; you chose Delete"
+  },
+  "jm9ai2127": {
+   "at": 1798779600000,
+   "stem": "Invertase: how it is used in chocolate fillings",
+   "why": "same fact and level as \"What does invertase do?\""
+  },
+  "jii81z126": {
+   "at": 1798779600000,
+   "stem": "Match an enzyme with its use (invertase)",
+   "why": "same fact and level as \"What does invertase do?\""
+  },
+  "jwuswn018": {
+   "at": 1798783200000,
+   "stem": "Optimum temperature of most enzymes",
+   "why": "repeat within the new easy questions"
+  },
+  "jwuswn020": {
+   "at": 1798783200000,
+   "stem": "Optimum temperature of most enzymes",
+   "why": "repeat within the new easy questions"
+  },
+  "jwuswn026": {
+   "at": 1798783200000,
+   "stem": "Optimum temperature of most enzymes",
+   "why": "repeat within the new easy questions"
+  },
+  "jwuswn023": {
+   "at": 1798783200000,
+   "stem": "NOT a property of enzymes",
+   "why": "repeat within the new easy questions"
+  },
+  "jwuswn024": {
+   "at": 1798783200000,
+   "stem": "Units of enzyme activity",
+   "why": "repeat within the new easy questions"
+  },
+  "jwuswn025": {
+   "at": 1798783200000,
+   "stem": "Temperature statements (0 °C)",
+   "why": "repeat within the new easy questions"
+  },
+  "jt96sl032": {
+   "at": 1798783200000,
+   "stem": "Jellyfish and human water bar graph",
+   "why": "did not make sense (you said take it off)"
+  },
+  "jm9ai2119": {
+   "at": 1798783200000,
+   "stem": "Copper left in a pectinase tank (cleaning)",
+   "why": "near copy of jm9ai2137"
+  }
+ }
 }
