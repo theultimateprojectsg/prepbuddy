@@ -2106,6 +2106,31 @@ async function renderStyle(book, note) {
   draw();
 }
 // 18 Dec 2026 (Philip): the Questions page on a phone: how many wait, one big "Review one by one", then the chapters.
+// 1 Jan 2027 (Ka Ho's test run: 5 questions on invertase in chocolate fillings came up in one test): a free check for
+// topics tested far more than the textbook covers them. Per chapter: a fairly rare word shared by 6+ questions that are
+// also alike overall, where the questions outnumber the textbook's own mentions of it at least 2 to 1.
+const TG_STOP = new Set('which what when where that this these those with from into than then they their there have been were will would could should about other some most more only also each both does used make made makes uses called because between during after before under over such very many much true false correct statement statements following answer question shows shown below above part parts give state name explain describe suggest student students table graph diagram figure option options reason based using explains correctly cannot higher lower added needed gives three likely claim states compares feature features examined'.split(' '));
+function topicGroups(qs, text) {
+  const N = qs.length; if (N < 12) return [];
+  const W = qs.map((q) => { const co = 'ABCD'.indexOf(q.correct_option), ans = co >= 0 && Array.isArray(q.options) ? String(q.options[co] || '') : '';
+    const t = [q.stem, ans, ...(q.parts || []).map((p) => `${p.prompt || ''} ${(p.mark_scheme || []).join(' ')}`)].join(' ').toLowerCase();
+    return new Set((t.match(/[a-z][a-z-]{3,}/g) || []).filter((w) => !TG_STOP.has(w)).map((w) => w.replace(/s$/, ''))); });
+  const df = {}; W.forEach((s) => s.forEach((w) => (df[w] = (df[w] || 0) + 1)));
+  const idf = (w) => Math.log(N / df[w]), tot = (a) => [...a].reduce((x, w) => x + idf(w), 0);
+  const sim = (a, b) => { let i = 0; a.forEach((w) => { if (b.has(w)) i += idf(w); }); return i / (Math.min(tot(a), tot(b)) || 1); };
+  const T = String(text || '').toLowerCase(), out = [];
+  for (const [w, n] of Object.entries(df)) {
+    if (n < 6 || n > 0.12 * N || w.length < 5) continue;
+    const mem = W.map((s, k) => (s.has(w) ? k : -1)).filter((k) => k >= 0); let ps = 0, c = 0;
+    for (let i = 0; i < mem.length; i++) for (let j = i + 1; j < mem.length; j++) { ps += sim(W[mem[i]], W[mem[j]]); c++; }
+    if (ps / c < 0.45) continue;
+    const tc = (T.match(new RegExp(`\\b${w.replace(/[-]/g, '\\-')}`, 'g')) || []).length;
+    if (n < 2 * Math.max(1, tc)) continue;
+    const g = out.find((x) => x.mem.filter((k) => mem.includes(k)).length >= 0.5 * Math.min(x.mem.length, mem.length));
+    if (g) { g.words.push(w); if (mem.length > g.mem.length) { g.mem = mem; g.tc = tc; } } else out.push({ words: [w], mem, tc });
+  }
+  return out.sort((a, b) => b.mem.length - a.mem.length);
+}
 async function renderBank(book, note) {
   document.body.classList.remove('rev-on');
   app.innerHTML = `<header class="adm-hd"><button class="adm-back" id="back" aria-label="Back">‹</button><h1>Questions</h1></header><div class="card"><p class="hint">Loading…</p></div>`;
@@ -2128,6 +2153,7 @@ async function renderBank(book, note) {
     ${spots ? qrow('spot1', '👀', 'Quick sample', `${spots} picked at random, if you’re short of time`) : ''}
     ${qrow('allq', '🔎', 'Find questions', 'By level or type')}
   </div>
+  <div id="tgbox"></div>
   <button class="card qp-mix" id="mixopen"><div style="display:flex;justify-content:space-between;align-items:baseline"><b>Mix</b><span class="hint">tap for details ›</span></div>
     <div class="qp-l">Kind</div>${bar([[nK('choice'), '#5B8DEF', '#fff'], [nK('short'), '#5DBB7A', '#fff'], [nK('long'), '#9B6FD6', '#fff']])}<div class="qp-k">Multiple choice · Short · Long</div>
     <div class="qp-l">Level</div>${bar([[nL(1), '#CFE0FA', '#1F2A5A'], [nL(2), '#8FB4F0', '#fff'], [nL(3), '#4E7FD6', '#fff'], [nL(4), '#26337A', '#fff']])}<div class="qp-k">Easy · Medium · Harder · Hardest</div></button>
@@ -2147,6 +2173,14 @@ async function renderBank(book, note) {
   app.querySelectorAll('[data-ch]').forEach((b) => (b.onclick = () => renderBankList(book, null, b.dataset.ch)));
   // 1 Jan 2027 (Philip couldn't find the level/type filters, which were only inside a chapter): one row for the whole book
   if ($('allq')) $('allq').onclick = () => renderBankList(book, null, null);
+  // repeated topics (needs each chapter's text, so it fills in a moment later)
+  Promise.all(us.map((u) => libFetch(`library/${book.id}/${u.id}.txt`).then((r) => (r.ok ? r.text() : '')).catch(() => ''))).then((TX) => {
+    const G = us.flatMap((u, i) => topicGroups(L(u).filter((q) => !q.pending), TX[i]).map((g) => ({ ...g, u, qs: L(u).filter((q) => !q.pending) })));
+    const box = $('tgbox'); if (!box || !G.length) return;
+    box.innerHTML = `<details class="card"><summary style="cursor:pointer"><b>🔁 Repeated topics: ${G.length}</b> <span class="hint">tap to see</span></summary><p class="hint" style="margin:4px 0 8px">Many questions test the same idea, more than the textbook covers it. A child may meet several in one set.</p>
+      ${G.map((g, i) => `<button class="adm-srow" data-tg="${i}"><span aria-hidden="true">🔁</span><span style="flex:1;width:auto;text-align:left;font-size:inherit"><b>${g.mem.length} questions on “${esc(g.words.slice(0, 3).join(', '))}”</b><br><small style="color:#5A6380">e.g. “${esc(String(g.qs[g.mem[0]].stem || '').replace(/\s+/g, ' ').slice(0, 70))}…”<br>${esc(g.u.title)} · the textbook mentions “${esc(g.words[0])}” ${g.tc} time${g.tc === 1 ? '' : 's'}</small></span><b>›</b></button>`).join('')}</details>`;
+    box.querySelectorAll('[data-tg]').forEach((b) => (b.onclick = () => { const g = G[+b.dataset.tg]; renderReview(book, { ids: g.mem.map((k) => `${g.u.id}:${g.qs[k].id}`), all: true, back: () => renderBank(book) }); }));
+  });
   $('mixopen').onclick = () => { $('mixfull').hidden = !$('mixfull').hidden; $('mixopen').querySelector('.hint').textContent = $('mixfull').hidden ? 'tap for details ›' : 'hide details ‹'; };
   $('mkvar').onclick = async (e) => { const b = e.currentTarget; b.disabled = true;
     try { const r = await adminApi({ action: 'variants_start', id: book.id }); saveJobs([...myJobs(), { job: r.job, id: book.id, title: `${book.title} · new-number versions`, t: Date.now() }]); renderJob(r.job); }
@@ -2340,7 +2374,7 @@ async function renderReview(book, o = {}) { // o.one {u, id}: just that question
   const [bank, sk] = await Promise.all([get('questions.json'), get('skills.json')]);
   const SKN = {}; Object.values(sk || {}).forEach((e) => (e.skills || []).forEach((k) => (SKN[k.id] = k.name)));
   const us = book.units || [], CH = Object.fromEntries(us.map((u) => [u.id, u.title]));
-  const queue = us.flatMap((u) => (Array.isArray(bank[u.id]) ? bank[u.id] : []).filter((q) => (o.one ? u.id === o.one.u && String(q.id) === String(o.one.id) : o.all ? (!o.ch || u.id === o.ch) && (!o.f || blMatch(q, o.f)) && (!o.live || (!q.pending && q.auto && !q.ok)) : o.job ? String(q.id).startsWith(`j${String(o.job).slice(-5)}`) || q.auto === o.job : o.spot ? q.spot && !q.pending : q.pending)).map((q) => ({ u: u.id, q })));
+  const queue = us.flatMap((u) => (Array.isArray(bank[u.id]) ? bank[u.id] : []).filter((q) => (o.ids ? o.ids.includes(`${u.id}:${q.id}`) : o.one ? u.id === o.one.u && String(q.id) === String(o.one.id) : o.all ? (!o.ch || u.id === o.ch) && (!o.f || blMatch(q, o.f)) && (!o.live || (!q.pending && q.auto && !q.ok)) : o.job ? String(q.id).startsWith(`j${String(o.job).slice(-5)}`) || q.auto === o.job : o.spot ? q.spot && !q.pending : q.pending)).map((q) => ({ u: u.id, q })));
   const LS = o.one ? `pbRev1:${book.id}` : o.all ? `pbRevA:${book.id}:${o.ch || ''}:${o.live ? 1 : 0}:${o.f ? `${o.f.lv}${o.f.ty}` : ''}` : o.job ? `pbRevJ:${o.job}` : o.spot ? `pbSpot:${book.id}` : `pbRev:${book.id}`, dec = new Map(); // key -> 'ok' | 'del'
   let unsaved = []; try { unsaved = JSON.parse(localStorage.getItem(LS) || '[]'); } catch (e) {}
   if (o.one) unsaved = [];
