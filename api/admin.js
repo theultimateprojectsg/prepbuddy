@@ -869,7 +869,7 @@ async function qAsk(body) {
   const text = (await ghFile(`library/${book.id}/${unit.id}.txt`).catch(() => '')).slice(0, 60000);
   const C = require('../lib/claude'), use = C.newUsage ? C.newUsage() : {};
   const qtxt = JSON.stringify({ stem: q.stem, options: q.options, correct_option: q.correct_option, parts: q.parts, explanation: q.explanation, level: q.level, textbook_passage: q.source_passage || q.source_quote }).slice(0, 8000);
-  const out = await C.callText({ step: 'mark', maxTokens: 700, usage: use, messages: {
+  const out = await C.callText({ bare: true, step: 'mark', maxTokens: 700, usage: use, messages: {
     system: [{ type: 'text', text: `You help the owner of a tutoring app review practice questions written for ${book.level || 'school'} students from their textbook (${book.title}). Answer the owner's question about ONE question, plainly and briefly (under 130 words, short sentences, no jargon). Base facts on the textbook section below; say so when the textbook doesn't cover something. Be honest: if the question is fine, say so; if it has a real problem, say what. If you recommend changing it, end with one line starting "FIX:" followed by a short instruction for rewriting it (under 30 words). Otherwise no FIX line.\n\nTEXTBOOK SECTION (${unit.title}):\n${text}` }],
     list: [{ role: 'user', content: `THE QUESTION (as stored):\n${qtxt}\n\nTHE OWNER ASKS: ${ask}` }] } });
   const m = String(out).match(/\n?FIX:\s*(.+)\s*$/i);
@@ -1881,7 +1881,7 @@ module.exports = async (req, res) => {
       const Q = await ghJson(`library/${book.id}/questions.json`, {}), all = (Q[unit.id] || []).filter((q) => q && !q.pending && Array.isArray(q.options) && q.options.length >= 3 && 'ABCD'.includes(q.correct_option || '?'));
       const from = Math.max(0, Number(body.from) || 0), list = all.slice(from, from + 20), CL = require('../lib/claude'), use = CL.newUsage();
       const txt = list.map((q) => `ID ${q.id} (level ${q.level || 2})\n${String(q.stem || '').replace(/\n{2,}/g, '\n').slice(0, 700)}\n${q.options.map((o, i) => `${'ABCD'[i]}. ${o}`).join('\n')}\nRight answer: ${q.correct_option}`).join('\n\n');
-      const reply = await CL.callText({ step: 'mark', maxTokens: 2500, usage: use, messages: {
+      const reply = await CL.callText({ bare: true, step: 'mark', maxTokens: 2500, usage: use, messages: {
         system: [{ type: 'text', text: `You review multiple-choice questions for ${book.level || 'school'} students (${book.title}, chapter "${unit.title}"). For each question, look ONLY at the WRONG choices. Flag a wrong choice if a student who knows a little would never pick it (silly, obviously false, a joke, impossible numbers), or if it is about something unrelated to the question (off-topic), or if it doesn't answer the question asked (wrong kind of answer). Good wrong choices are believable mistakes on the same topic. Do NOT flag choices that are simply wrong in a believable way. Reply with JSON only: {"flags":[{"id":"…","choice":"B","why":"under 15 words","better":"a believable wrong choice on the same topic, same style and length"}]}. Usually most questions have no flags.` }],
         list: [{ role: 'user', content: txt }] } });
       let flags = []; try { flags = (JSON.parse(String(reply).replace(/^[^{]*/, '').replace(/[^}]*$/, '')).flags || []); } catch (e) { flags = []; }
@@ -1891,7 +1891,7 @@ module.exports = async (req, res) => {
       const ids = new Set((Array.isArray(body.ids) ? body.ids : []).map(String).slice(0, 12)), CL = require('../lib/claude'), use = CL.newUsage(), bank0 = await ghJson(`library/${book.id}/questions.json`, {}), got = {};
       const todo = Object.entries(bank0).filter(([k, l]) => !k.startsWith('_') && Array.isArray(l)).flatMap(([k, l]) => l.filter((q) => ids.has(String(q.id))).map((q) => ({ u: k, q })));
       await Promise.all(todo.map(async ({ q }) => { if (!Array.isArray(q.options)) return;
-        const t = await CL.callText({ step: 'mark', maxTokens: 500, usage: use, messages: { system: [{ type: 'text', text: `Write the explanation shown to a ${book.level || 'school'} student after a multiple-choice question: first why the right answer is right (step by step, plain words), then one short clause for each wrong option saying what it gets wrong, naming options by their letter ("Option B is wrong because…"). Under 110 words. Plain text only, no heading.` }],
+        const t = await CL.callText({ bare: true, step: 'mark', maxTokens: 500, usage: use, messages: { system: [{ type: 'text', text: `Write the explanation shown to a ${book.level || 'school'} student after a multiple-choice question: first why the right answer is right (step by step, plain words), then one short clause for each wrong option saying what it gets wrong, naming options by their letter ("Option B is wrong because…"). Under 110 words. Plain text only, no heading.` }],
           list: [{ role: 'user', content: `${q.stem}\n${q.options.map((o, i) => `${'ABCD'[i]}. ${o}`).join('\n')}\nRight answer: ${q.correct_option}\n\nThe old explanation (its wrong-option part may be out of date): ${q.explanation || ''}` }] } });
         if (String(t).trim().length > 40) got[q.id] = String(t).trim(); }));
       for (let tr = 0; tr < 3; tr++) { const bank = await ghJson(`library/${book.id}/questions.json`, {}); let n = 0;
