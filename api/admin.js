@@ -372,9 +372,9 @@ async function jobChapter(job, book, unit, have, rounds = 1, mix = null, skills 
           const vt = longCh ? (secText(items) || text) : text;
           const ksk = new Set(items.map((it) => (it.skill && it.skill.id != null ? String(it.skill.id) : null)).filter(Boolean)); // 1 Jan 2027: the chapter's questions on these key ideas first
           const exR = ksk.size ? [...have.filter((q) => ksk.has(String(q.skill))), ...have.filter((q) => !ksk.has(String(q.skill)))].map(gist).slice(0, 200) : existing;
-          if (plain.length) (await V({ title: unit.title, text: vt, questions: plain.map(([q]) => q), bookLevel: book.level || '', existing: exR }, u)).results.forEach((r, j) => { res[plain[j][1]] = r; });
+          if (plain.length) (await V({ title: unit.title, text: vt, questions: plain.map(([q]) => q), bookLevel: book.level || '', kind: book.kind, existing: exR }, u)).results.forEach((r, j) => { res[plain[j][1]] = r; });
           await Promise.all(withFig.map(async ([q, k]) => { const f = FG.find((x) => q.figure.src.endsWith('/' + x.file)), img = f && (await figImg(f));
-            try { res[k] = img ? await V({ title: unit.title, text, question: q, figure: img.split(',')[1], bookLevel: book.level || '' }, u) : { passed: false, problems: ['figure image missing'] }; }
+            try { res[k] = img ? await V({ title: unit.title, text, question: q, figure: img.split(',')[1], bookLevel: book.level || '', kind: book.kind }, u) : { passed: false, problems: ['figure image missing'] }; }
             catch (e) { res[k] = { passed: false, problems: ['check failed'] }; } }));
         } catch (e) { errs.push(String(e.message).slice(0, 200)); res = null; } finally { add(u); } }
       return { qs, res: res || qs.map(() => ({ passed: false, problems: ['check failed'] })) };
@@ -967,7 +967,7 @@ async function qRewrite(body) {
       if (!nq || nq.figure || !okQ(nq)) { last = ['the question came back incomplete']; continue; }
       if (bk && CC.copied(CC.qText(nq), bk)) { last = ['it repeated the book word for word']; continue; }
       if (ignoresTable(nq, layouts)) { last = ['it listed the terms instead of using the book\'s table']; continue; }
-      const v = (await require('./verify').run({ title: unit.title, text, questions: [nq], bookLevel: book.level || '', existing: list.filter((y) => y !== q).map(gist).slice(-200) }, u2)).results[0] || {};
+      const v = (await require('./verify').run({ title: unit.title, text, questions: [nq], bookLevel: book.level || '', kind: book.kind, existing: list.filter((y) => y !== q).map(gist).slice(-200) }, u2)).results[0] || {};
       if (!v.passed) { last = (v.problems || ['the checker found a problem']).map(String).slice(0, 3); continue; }
       if (body.fit && !levelTypeOK({ ...nq, level: v.level || level }, book.kind === 'language')) { last = [`a level ${v.level || level} question must be ${(v.level || level) <= 1 ? 'tap choices' : 'multiple choice or a short answer, not a long structured question'}`]; continue; }
       const fresh = { ...nq, ...(v.level || reasons.some((x) => /easy/i.test(x)) ? { level: reasons.some((x) => /easy/i.test(x)) ? Math.max(level, Number(v.level) || 0) : v.level } : {}), id: q.id, ...(body.keepLive ? { restyled: true, ...(q.src ? { src: q.src } : {}) } : { pending: true, afix: [...reasons, note].filter(Boolean).join('; ').slice(0, 200) }), /* 1 Jan 2027: the admin's reason, for the writer's mistakes list */ ...(skill ? { skill: skill.id } : q.skill ? { skill: q.skill } : {}), rewritten: (q.rewritten || 0) + 1 };
