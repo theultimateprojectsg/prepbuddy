@@ -2203,8 +2203,8 @@ const SEC_LV = (lv) => /\b(S[1-6]|F\.?[1-6]|form|secondary|hkdse|dse|igcse|gcse|
 const MIXES = {
   primary: { name: 'Primary', aim: 'about 60% multiple choice, 20% short, 20% long; levels 1-4 about 25 / 40 / 25 / 10%',
     min: 30, choiceMax: 0.7, shortMin: 0.12, longMin: 0.12, hardMin: 0.25, easyMax: 0.4 },
-  secondary: { name: 'Secondary', aim: 'about 60% multiple choice, 20% short, 20% long; levels 1-4 about 15 / 35 / 30 / 20%',
-    min: 30, choiceMax: 0.7, shortMin: 0.12, longMin: 0.12, hardMin: 0.35, easyMax: 0.25 },
+  secondary: { name: 'Secondary', aim: 'about 65% multiple choice & tap, 20% short, 15% long (long only at level 4); levels 1-4 about 26 / 32 / 25 / 17%', // 1 Jan 2027: matches api/admin.js AIMS and SHARE
+    min: 30, choiceMax: 0.75, shortMin: 0.12, longMin: 0.1, hardMin: 0.35, easyMax: 0.35 },
 };
 const MIX = { kinds: [['choice', 'Multiple choice & tap', '#5B8DEF'], ['short', 'Short answer', '#5DBB7A'], ['long', 'Long answer', '#9B6FD6']],
   levels: [[1, 'Level 1', '#CFE0FA'], [2, 'Level 2', '#8FB4F0'], [3, 'Level 3', '#4E7FD6'], [4, 'Level 4', '#26337A']] };
