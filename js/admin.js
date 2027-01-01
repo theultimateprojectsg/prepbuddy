@@ -2324,7 +2324,9 @@ function childFit() {
   const sc = Math.min(1, ww / 393);
   ph.style.height = `${Math.ceil(H * sc)}px`;
   const r2 = ph.getBoundingClientRect();
-  Object.assign(f.style, { display: 'block', position: 'absolute', zIndex: 2, width: '393px', height: `${H}px`, transform: `scale(${sc})`, transformOrigin: '0 0',
+  // 1 Jan 2027 (Philip: "when I scroll down I get stuck at the question"): a finger on the frame scrolled the frame, not the
+  // page. The frame is a picture of the child's screen here, so touches pass through it to the page.
+  Object.assign(f.style, { pointerEvents: 'none', display: 'block', position: 'absolute', zIndex: 2, width: '393px', height: `${H}px`, transform: `scale(${sc})`, transformOrigin: '0 0',
     left: `${r2.left + window.scrollX + Math.max(0, (ww - 393 * sc) / 2)}px`, top: `${r2.top + window.scrollY}px` });
 }
 addEventListener('resize', () => { try { childFit(); } catch (e) {} });
