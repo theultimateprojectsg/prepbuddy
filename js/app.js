@@ -12478,6 +12478,20 @@ function blueprintW(n) { return Array.from({ length: n }, (_, i) => [3, 4, 2, 3,
 function fillLevels(book, units, short) {
   for (const [kind, arr] of [['mcq', short.mcq], ['written', short.w]]) arr.forEach((k, L) => { if (k > 0) units.forEach((u) => ensureFill(book, u, Math.ceil(k / units.length) + 1, kind, 1, false, 'l' + L)); });
 }
+// 1 Jan 2027 (Ka Ho's test run: 6 of 31 chapter-test questions were about invertase in chocolate): a set or paper uses the
+// same story (the same rare words, e.g. invertase + chocolate + filling) at most twice, while other questions are left
+function storyTools(pool) {
+  const STOPW = new Set('which following statement statements correct correctly explain describe suggest answer question student students option options diagram graph figure table because during between reaction reactions'.split(' '));
+  const words = (q) => { const co = 'ABCD'.indexOf(q.correct_option), a = co >= 0 && Array.isArray(q.options) ? String(q.options[co] || '') : '';
+    return new Set((`${q.stem || ''} ${a} ${(q.parts || []).map((p) => p.prompt || '').join(' ')}`.toLowerCase().match(/[a-z][a-z-]{5,}/g) || []).filter((w) => !STOPW.has(w)).map((w) => w.replace(/s$/, ''))); };
+  const W = new Map(pool.map((q) => [q.id, words(q)])), df = {};
+  W.forEach((set) => set.forEach((w) => (df[w] = (df[w] || 0) + 1)));
+  const lim = Math.max(3, 0.06 * pool.length), rare = new Map([...W].map(([id, set]) => [id, new Set([...set].filter((w) => df[w] <= lim))]));
+  const sig = (q) => rare.get(q.id) || new Set(), same = (a, b) => { let n = 0; for (const w of sig(a)) if (sig(b).has(w) && ++n >= 2) return true; return false; };
+  const ok = (q, chosen, max = 2) => chosen.filter((c) => c !== q && same(q, c)).length < max;
+  const spread = (list, max = 2) => { const keep = [], over = []; for (const q of list) (ok(q, keep, max) ? keep : over).push(q); return keep.concat(over); };
+  return { ok, spread };
+}
 async function preparePaper(book, units, nA, nB, purpose, focus = null, fit = null) {
   const token = {}; paperJob = token;
   const total = nA + nB;
@@ -12510,12 +12524,15 @@ async function preparePaper(book, units, nA, nB, purpose, focus = null, fit = nu
      a third Understand, a quarter Apply and the rest Analyse; written answers Apply, Analyse, then Understand. When a
      level has run out, the nearest level stands in, and new questions are written at the missing level for next time. */
   const short = { mcq: [0, 0, 0, 0, 0], w: [0, 0, 0, 0, 0] };
+  let ST = null, chosenAll = [];
+  const one = (arr) => { if (!ST) return arr.shift(); const i = arr.findIndex((q) => ST.ok(q, chosenAll)); const q = i >= 0 ? arr.splice(i, 1)[0] : arr.shift(); if (q) chosenAll.push(q); return q; };
   const take = (all, mcq, n) => {
+    if (!ST) ST = storyTools(all);
     const levels = mcq ? blueprintMcq(n) : blueprintW(n), byL = [[], [], [], [], []];
     for (const q of shuffle(all.filter((q) => isMcqLike(q) === mcq && fresh(q)))) byL[Math.max(1, Math.min(4, q.level || 2))].push(q);
     const out = []; (mcq ? short.mcq : short.w).fill(0);
-    for (const L of levels) { if (byL[L].length) { out.push(byL[L].shift()); continue; } (mcq ? short.mcq : short.w)[L]++;
-      const alt = [L + 1, L - 1, L + 2, L - 2, L + 3, L - 3].find((x) => x >= 1 && x <= 4 && byL[x].length); if (alt) out.push(byL[alt].shift()); }
+    for (const L of levels) { if (byL[L].length) { out.push(one(byL[L])); continue; } (mcq ? short.mcq : short.w)[L]++;
+      const alt = [L + 1, L - 1, L + 2, L - 2, L + 3, L - 3].find((x) => x >= 1 && x <= 4 && byL[x].length); if (alt) out.push(one(byL[alt])); }
     // not enough new questions (and new ones may not be ready yet): the ones seen longest ago stand in, so the paper
     // still starts; the missing new ones are written in the background for next time (fillLevels, below)
     if (purpose === 'sit' && out.length < n) { const used = new Set(out.map((q) => q.id));
@@ -12922,6 +12939,7 @@ async function startUnits(book, units, count = sessionSize(), opts = {}) {
     pools.push(pool.map((q) => [q, Math.abs((q.level || 2) - want) + Math.random() * 1.5]).sort((a, b) => a[1] - b[1]).map((x) => x[0]));
   }
   let qs = [];
+  pools.forEach((p) => { const sp = storyTools(p).spread(p); p.splice(0, p.length, ...sp); }); // at most 2 on one story (1 Jan 2027)
   pools.forEach((p) => qs.push(...p.slice(0, quota)));
   if (qs.length < count) pools.forEach((p) => qs.push(...p.slice(quota)));   // top up from chapters that have more
   if (qs.length < count && !opts.only) { const per = Math.ceil((count - qs.length) / k); olds.forEach((o) => qs.push(...o.slice(0, per).map((q) => Object.assign(q, { _again: true })))); }
