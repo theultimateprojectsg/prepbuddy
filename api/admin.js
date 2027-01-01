@@ -208,7 +208,7 @@ function pickSkillItems(book, unit, have, rounds, mix, skills) {
     // to a skill, so parts of the chapter the skills list misses still get questions
     if (k % 5 === 4) return { ...base, level: diffOf(base) === p.d ? base.level : DIFF_LV[p.d], skill: { free: true, names: skills.map((x) => x.name).slice(0, 12) } };
     if (p.sk.thin && mine.length < 3 && k % 5 !== 4) return { type: base.type === 'structured' ? 'short' : base.type, level: 1, skill: { id: p.sk.id, name: p.sk.name, detail: p.sk.detail, thin: true, n: mine.length, have: mine.slice(-3).map(gist) } }; // 30 Dec 2026 (Philip): only a key idea where Buddy already ran out of ideas below 3 gets simple recall questions
-    return { ...base, level: diffOf(base) === p.d ? base.level : DIFF_LV[p.d], skill: { id: p.sk.id, name: p.sk.name, detail: p.sk.detail, ...(Array.isArray(p.sk.goal) && p.sk.goal.length ? { goal: p.sk.goal.slice(0, 3) } : {}), n: mine.length, ...(p.sk.aim && mine.length < p.sk.aim ? { aim: p.sk.aim } : {}), have: mine.slice(-8).map(gist) } };
+    return { ...base, level: diffOf(base) === p.d ? base.level : DIFF_LV[p.d], skill: { id: p.sk.id, name: p.sk.name, detail: p.sk.detail, ...(Array.isArray(p.sk.ex) && p.sk.ex.length ? { ex: p.sk.ex.slice(0, 3) } : {}), ...(Array.isArray(p.sk.goal) && p.sk.goal.length ? { goal: p.sk.goal.slice(0, 3) } : {}), n: mine.length, ...(p.sk.aim && mine.length < p.sk.aim ? { aim: p.sk.aim } : {}), have: mine.slice(-8).map(gist) } };
   });
   const f = {}; plan.forEach((p, k) => { const nm = k % 5 === 4 ? 'Anything the skills miss' : p.sk.name; f[nm] = (f[nm] || 0) + 1; });
   return { sets: Array.from({ length: r }, (_, i) => items.slice(i * size, (i + 1) * size)), focus: Object.entries(f).map(([name, n]) => ({ name, n })) };
@@ -591,14 +591,16 @@ async function jobSkill(job, book, unit, coverOnly, opts = {}) {
           instruction: `List the skills ${adult ? 'an adult learner' : `a ${book.level || 'school'} student`} must have after this chapter: ${R.lo}-${R.hi} skills (the chapter is about ${R.pages} pages) that together cover EVERYTHING the chapter teaches, in the order it teaches them. One skill = one idea a test question could check; a longer chapter needs more skills, not broader ones.\n` +
             '- Each skill is something the learner can DO and a question could test (not just a topic name).\n- Keep unrelated ideas apart and don\'t split one idea into several skills.\n' +
             '- Leave out the book\'s introductions, contents pages, publisher information and exercises themselves.\n' +
-            '- If the chapter has its own learning-goal boxes (Key learning, Learning objectives, You should be able to, Checkpoint and the like), every goal in them must be covered by the skills.\n' +
+            '- Start from what the book itself says the chapter teaches: its learning-goal boxes (You will learn to, Key learning, Learning objectives, You should be able to, Checkpoint, Language focus and the like) and its chapter summary. Every goal in them must be covered by the skills. (1 Jan 2027)\n' +
+            '- Only skills a question in a phone app can test (typing, tapping, choosing, writing). Leave out listening, speaking, pair or group work, games, presentations, research projects, and pronunciation by sound (a spelling pattern is fine). A book page may also carry a previous student\'s handwriting: that is not the book.\n' +
+            '- For each skill give 2-3 short examples copied from the chapter (sentences, words or cases that show it): the question writer uses them as a guide.\n' +
             (CC.ownWords(book.id) ? `- ${CC.RULE}\n` : '') + `- Write in ${book.lang && book.lang !== 'en' ? 'the chapter\'s language' : 'English'}.` +
             (Array.isArray(opts.parts) && opts.parts.length ? `\n- The chapter's parts are below. Every part marked teach must be covered by at least one skill:\n${opts.parts.map((x, i) => `${i + 1}. [${x.k}] ${x.t}`).join('\n')}` : '') });
       } catch (e) { e1 = String(e.message).slice(0, 200); } finally { for (const k of USE_KEYS) use[k] += u[k] || 0; }
     }
     const tag = Math.random().toString(36).slice(2, 6);
     const skills = ((out && out.skills) || []).filter((x) => x && x.name && x.detail).slice(0, R.hi)
-      .map((x, i) => ({ id: `${tag}${i + 1}`, name: String(x.name).slice(0, 60), detail: String(x.detail).slice(0, 240), level: [1, 2, 3, 4].includes(x.level) ? x.level : 2 }));
+      .map((x, i) => ({ id: `${tag}${i + 1}`, name: String(x.name).slice(0, 60), detail: String(x.detail).slice(0, 240), level: [1, 2, 3, 4].includes(x.level) ? x.level : 2, ...(Array.isArray(x.examples) && x.examples.length ? { ex: x.examples.slice(0, 3).map((e) => String(e).slice(0, 160)) } : {}) }));
     if (skills.length < 2) return save({ state: 'failed', errs: [e1 || 'no skills came back'], use });
     if (opts.returnOnly) return { skills, use };
     const suggest = await coverCheck(C, book, unit, text, skills, use);
@@ -1757,8 +1759,17 @@ async function autoNext(body) {
   const after = String(body.after || body.step || '');
   if (after === 'plan') {
     if (st.plansAt) return { ok: true, seen: true };
-    await autoApprovePlans(book, st); st.plansAt = Date.now(); st.stage = 'refs'; st.log.push('Chapter plans approved');
-    await autoPut(st);
+    // 1 Jan 2027 (Philip): a chapter whose key ideas didn't come back is planned once more (Unit 6 of English Leap 4A had none)
+    { const sk0 = await ghJson(SK_FILE(book.id), {}).catch(() => ({})), miss = (book.units || []).filter((u) => !(sk0[u.id] && (sk0[u.id].skills || []).length));
+      if (miss.length && !st.planRetry) { st.planRetry = Date.now(); st.log.push(`No key ideas came back for ${miss.map((u) => u.title).join(', ')}: planning ${miss.length === 1 ? 'it' : 'them'} again`); await autoPut(st);
+        try { const r = await planStart({ id: book.id, units: miss.map((u) => u.id), autopilot: true }); st.jobs = [...(st.jobs || []), r.job]; await autoPut(st); return { ok: true }; } catch (e) { st.log.push(`Planning again failed: ${e.message}`); } } }
+    await autoApprovePlans(book, st); st.plansAt = Date.now(); st.stage = 'refs'; st.log.push('Chapter plans ready');
+    // 1 Jan 2027 (Philip: "a 2-minute check"): the admin sees the key ideas before any question is written
+    st.paused = Date.now(); st.needs = [...(st.needs || []).filter((n) => n.kind !== 'plans'), { kind: 'plans' }]; st.log.push('Paused: check the key ideas, then carry on');
+    await autoPut(st); return { ok: true, paused: true };
+  }
+  if (after === 'plans-ok') {
+    st.paused = null; st.needs = (st.needs || []).filter((n) => n.kind !== 'plans'); st.log.push('Key ideas checked by the admin'); await autoPut(st);
     try { const r = await refsStart({ id: book.id, autopilot: true }); st.jobs = [...(st.jobs || []), r.job]; await autoPut(st); return { ok: true }; } catch (e) { st.log.push(`No book questions: ${e.message}`); }
     return autoNext({ id: book.id, after: 'refs' });
   }
@@ -2192,7 +2203,7 @@ module.exports = async (req, res) => {
     } else if (body.action === 'auto_continue') { // the admin carries on after the trial chapter paused the autopilot
       if (!safeId(body.id)) throw err(400, 'Bad book id.');
       const book = (await ghJson(CATALOG, [])).find((x) => x.id === body.id); if (!book) throw err(404, 'That book is not in the library.');
-      const st = await autoGet(book.id); if (!st || !st.trial || st.trial.done) out = { ok: true, idle: true }; else { if (!st.host) st.host = CUR_HOST; await autoTrialGo(book, st); out = { ok: true }; }
+      const st = await autoGet(book.id); if (st && (st.needs || []).some((n) => n.kind === 'plans')) { if (!st.host) st.host = CUR_HOST; out = await autoNext({ id: book.id, step: 'plans-ok' }); } else if (!st || !st.trial || st.trial.done) out = { ok: true, idle: true }; else { if (!st.host) st.host = CUR_HOST; await autoTrialGo(book, st); out = { ok: true }; }
     } else if (body.action === 'ingest_hide') { if (!ingOk(body.uid)) throw err(400, 'Bad upload.'); const st = await ingGet(body.uid); if (st) { st.hidden = true; await ingPut(st); } out = { ok: true };
     } else if (body.action === 'auto_fix') { out = await autoFix(body);
     } else if (body.action === 'auto_quality') { // a book set up before the quality check: check it now, then rebalance
