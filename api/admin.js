@@ -919,7 +919,7 @@ async function qRewrite(body) {
   const FGS = (((await ghJson(`library/${book.id}/figures.json`, {}).catch(() => ({})))[unit.id]) || []).filter((f) => f && f.redraw && !f.table).slice(0, 14);
   const reasons = (Array.isArray(body.reasons) ? body.reasons : []).map(String).slice(0, 8), note = String(body.note || '').slice(0, 500);
   let level = Number(q.level) || 2; if (reasons.some((x) => /easy/i.test(x))) level = Math.min(4, level + 1); if (reasons.some((x) => /hard/i.test(x))) level = Math.max(1, level - 1);
-  const T = require('./generate'), type = (q.layout && q.layout !== 'order' ? q.layout : '') || (q.rubric ? 'essay' : ['mcq', 'short', 'structured', 'graph'].includes(q.type) ? q.type : 'mcq');
+  const T = require('./generate'), type = body.fit ? fitLevelType({ type: q.type, level }).type : (q.layout && q.layout !== 'order' ? q.layout : '') || (q.rubric ? 'essay' : ['mcq', 'short', 'structured', 'graph'].includes(q.type) ? q.type : 'mcq'); // 1 Jan 2027: fit = rewrite into the kind its level allows
   const CC = require('../lib/copycheck'), own = CC.ownWords(book.id), bk = own ? CC.bookRuns(text) : null, use = newUse(), add = (u) => { for (const k of USE_KEYS) use[k] += u[k] || 0; };
   let last = [];
   for (let t = 0; t < 2; t++) {
@@ -927,7 +927,7 @@ async function qRewrite(body) {
     try {
       const r = await T.run({ title: unit.title, text, kind: book.kind, bookLevel: book.level || '', lang: book.lang || 'en', ownWords: own, style, layouts, profile: PROF || undefined,
         bookFigures: FGS.length ? FGS.map((f) => ({ number: f.number, what: f.what, kind: f.kind, redraw: f.redraw, labels: f.labels })) : undefined,
-        items: [{ type, level, ...(q.format ? { format: q.format } : {}), ...(skill ? { skill: { id: skill.id, name: skill.name, detail: skill.detail } } : {}) }],
+        items: [{ type, level, ...(q.format && !body.fit ? { format: q.format } : {}), ...(skill ? { skill: { id: skill.id, name: skill.name, detail: skill.detail } } : {}) }],
         avoid: list.filter((y) => y !== q).map(gist).slice(-200), rewrite: { old: qFull(q), reasons, note: [note, ...last].filter(Boolean).join(' Also fix: ') } }, u);
       const nq0 = (r.questions || [])[0], nq = nq0 ? cfix(unorder(toTable(nq0, layouts))) : nq0;
       if (!nq || nq.figure || !okQ(nq)) { last = ['the question came back incomplete']; continue; }
@@ -935,6 +935,7 @@ async function qRewrite(body) {
       if (ignoresTable(nq, layouts)) { last = ['it listed the terms instead of using the book\'s table']; continue; }
       const v = (await require('./verify').run({ title: unit.title, text, questions: [nq], bookLevel: book.level || '', existing: list.filter((y) => y !== q).map(gist).slice(-200) }, u2)).results[0] || {};
       if (!v.passed) { last = (v.problems || ['the checker found a problem']).map(String).slice(0, 3); continue; }
+      if (body.fit && !levelTypeOK({ ...nq, level: v.level || level })) { last = [`a level ${v.level || level} question must be ${(v.level || level) <= 1 ? 'tap choices' : 'multiple choice or a short answer, not a long structured question'}`]; continue; }
       const fresh = { ...nq, ...(v.level || reasons.some((x) => /easy/i.test(x)) ? { level: reasons.some((x) => /easy/i.test(x)) ? Math.max(level, Number(v.level) || 0) : v.level } : {}), id: q.id, ...(body.keepLive ? { restyled: true, ...(q.src ? { src: q.src } : {}) } : { pending: true }), ...(skill ? { skill: skill.id } : q.skill ? { skill: q.skill } : {}), rewritten: (q.rewritten || 0) + 1 };
       // the bank may have changed while Buddy worked: replace this one question in the latest copy
       const now = await ghJson(`library/${book.id}/questions.json`, {}), l2 = now[unit.id] || [], i = l2.findIndex((y) => String(y.id) === String(q.id));
@@ -1926,6 +1927,16 @@ module.exports = async (req, res) => {
           if (did.length) { q.chg = { at: Date.now(), by: 'Claude', what: `Typed part${did.length > 1 ? 's' : ''} ${did.join(', ')} turned into four tap choices (saves AI marking; recall is better tested this way)` }; delete q.conf; n++; } }); });
         try { if (n) await saveBank(book.id, bank, `${n} questions: State/Name parts turned into tap choices (${book.id})`); break; } catch (e) { if (!/422|fast forward|cannot be updated/i.test(String(e.message)) || tr === 2) throw e; await new Promise((ok) => setTimeout(ok, 2000)); } }
       out = { ok: true, done: Object.keys(got), n, got, use }; }
+    else if (body.action === 'level_fit') { // 1 Jan 2027 (Philip): rewrite questions whose type doesn't fit their level (the full write + check, Haiku)
+      if (!safeId(body.id)) throw err(400, 'Bad book id.'); const bank0 = await ghJson(`library/${body.id}/questions.json`, {}), ids = new Set((Array.isArray(body.ids) ? body.ids : []).map(String).slice(0, 8)), use = newUse(), got = [], fail = {};
+      const todo = Object.entries(bank0).filter(([k, l]) => !k.startsWith('_') && Array.isArray(l)).flatMap(([k, l]) => l.filter((q) => ids.has(String(q.id))).map((q) => ({ u: k, q })));
+      await Promise.all(todo.map(async ({ u, q }) => { try { const r = await qRewrite({ id: body.id, u, qid: q.id, reasons: [`make it the kind of question level ${q.level} allows`], note: `Level ${q.level} must be ${Number(q.level) <= 1 ? 'a tap choice (multiple choice)' : Number(q.level) === 2 ? 'multiple choice or a very short answer (one part, 1-2 marks)' : 'multiple choice or a short answer (1-2 parts, up to 4 marks), a longer application of the idea'}. Keep the same idea and level.`, keepLive: true, noSave: true, fit: true });
+          for (const k of USE_KEYS) use[k] += (r.use && r.use[k]) || 0; if (r && r.q) got.push({ u, id: String(q.id), q: r.q, was: `L${q.level} ${q.type}` }); else fail[q.id] = (r && r.problems) || ['failed']; } catch (e) { fail[q.id] = [String(e.message).slice(0, 120)]; } }));
+      for (let tr = 0; tr < 3 && got.length; tr++) { const bank = await ghJson(`library/${body.id}/questions.json`, {}); let n = 0;
+        for (const g of got) { const l = bank[g.u] || [], i = l.findIndex((y) => String(y.id) === g.id); if (i < 0) continue; const old = l[i];
+          l[i] = { ...g.q, ...(old.skill != null && g.q.skill == null ? { skill: old.skill } : {}), chg: { at: Date.now(), by: 'Claude', what: `Rewritten to fit its level (was ${g.was}, now L${g.q.level} ${g.q.type})` } }; delete l[i].conf; delete l[i].pending; n++; }
+        try { if (n) await saveBank(body.id, bank, `${n} questions rewritten to fit their level (${body.id})`); break; } catch (e) { if (!/422|fast forward|cannot be updated/i.test(String(e.message)) || tr === 2) throw e; await new Promise((ok) => setTimeout(ok, 2000)); } }
+      out = { ok: true, done: got.map((g) => ({ id: g.id, was: g.was, now: `L${g.q.level} ${g.q.type}`, stem: String(g.q.stem || '').slice(0, 200), parts: (g.q.parts || []).map((p) => `${p.prompt} [${(p.options || []).join(' / ') || (p.mark_scheme || []).join(' | ')}]`).slice(0, 3), options: g.q.options, key: g.q.correct_option })), fail, use }; }
     else if (body.action === 'explain_fix') { const C = await ghJson(CATALOG, []), book = C.find((b) => b.id === body.id); if (!book) throw err(404, 'No such book.');
       const ids = new Set((Array.isArray(body.ids) ? body.ids : []).map(String).slice(0, 12)), CL = require('../lib/claude'), use = CL.newUsage(), bank0 = await ghJson(`library/${book.id}/questions.json`, {}), got = {};
       const todo = Object.entries(bank0).filter(([k, l]) => !k.startsWith('_') && Array.isArray(l)).flatMap(([k, l]) => l.filter((q) => ids.has(String(q.id))).map((q) => ({ u: k, q })));
