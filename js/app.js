@@ -517,10 +517,11 @@ async function purgeUnapproved() {
   } catch (e) {}
 }
 let libSynced = false, libSyncAt = 0;
-// 30 Dec 2026 (Philip): a tab left open still gets the library's updates: coming back to the app after an hour or more
+// 30 Dec 2026 (Philip): a tab left open still gets the library's updates: coming back to the app after 5 minutes or more
 // looks for changed books again (new, rewritten or removed questions)
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState !== 'visible' || !libSynced || Date.now() - libSyncAt < 3600e3) return;
+  // 1 Jan 2027 (Philip): every 5 minutes, not every hour, so a fixed question reaches children quickly (a ~4 KB check)
+  if (document.visibilityState !== 'visible' || !libSynced || Date.now() - libSyncAt < 300e3) return;
   libSyncAt = Date.now(); catalog = null; refreshLibBooks().catch(() => {}).then(() => purgeUnapproved()).catch(() => {}); });
 async function refreshLibBooks() {
   const cat = await getCatalog();
