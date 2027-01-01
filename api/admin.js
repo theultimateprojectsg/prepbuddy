@@ -1827,9 +1827,16 @@ module.exports = async (req, res) => {
       const text = (await ghFile(`library/${book.id}/${unit.id}.txt`).catch(() => '')).slice(0, 160000), use = newUse(), V = require('./verify').run;
       const results = await Promise.all(list.map(async (q) => { const u = newUse();
         try { const v = await V({ title: unit.title, text, question: q, bookLevel: book.level || '', deep: true }, u); for (const k of USE_KEYS) use[k] += u[k] || 0;
-          return { id: q.id, level: q.level, passed: v.passed, problems: v.problems, notes: v.notes, actual: v.actual }; }
+          return { id: q.id, level: q.level, passed: v.passed, problems: v.problems, notes: v.notes, actual: v.actual, raw: v.raw }; }
         catch (e) { for (const k of USE_KEYS) use[k] += u[k] || 0; return { id: q.id, error: String(e.message).slice(0, 200) }; } }));
-      out = { ok: true, unit: unit.id, total: all.length, from, next: from + list.length < all.length ? from + list.length : null, results, use }; }
+      // 1 Jan 2027 (Philip: "give me the confidence level of each question"): with save, each result is kept on the question
+      // as q.conf { s score 0-100, a answer right, c clear and complete, l level right, al level it really is, n notes, t when }
+      if (body.save) { const bank = await ghJson(`library/${book.id}/questions.json`, {}); let n = 0;
+        for (const r of results) { if (r.error || !r.raw) continue; const q = (bank[unit.id] || []).find((y) => String(y.id) === String(r.id)); if (!q) continue;
+          const s = Math.max(0, 100 - (r.raw.key ? 0 : 60) - (r.raw.clear ? 0 : 25) - (r.raw.level ? 0 : 10) - (r.passed || r.raw.key && r.raw.clear ? 0 : 10));
+          q.conf = { s, a: r.raw.key ? 1 : 0, c: r.raw.clear ? 1 : 0, l: r.raw.level ? 1 : 0, ...(r.actual ? { al: r.actual } : {}), ...(r.notes ? { n: String(r.notes).slice(0, 300) } : {}), t: new Date().toISOString().slice(0, 10) }; n++; }
+        if (n) await saveBank(book.id, bank, `Confidence scores for ${n} questions (${book.id} ${unit.id})`); }
+      out = { ok: true, unit: unit.id, total: all.length, from, next: from + list.length < all.length ? from + list.length : null, results: results.map(({ raw, ...r }) => r), use }; }
     else if (body.action === 'auto_tick') { const host = CUR_HOST; const w = (async () => { const C = await ghJson(CATALOG, []), done = [];
         for (const b of C) { if (b.trashed) continue; const st = await autoGet(b.id).catch(() => null); if (!st || st.paused) continue;
           const busy = st.stage !== 'done' || (st.restyle && st.restyle.queue && st.restyle.queue.length) || (st.topup && !st.topup.done) || (st.trial && !st.trial.done) || st.qualityRun;

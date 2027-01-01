@@ -2278,6 +2278,9 @@ function quickCheck(q) {
   const pass = q.src === 'book' ? '' : !/^\s*none\.?\s*$/i.test(q.source_passage || q.source_quote || '') ? String(q.source_passage || q.source_quote || '') : '';
   const stemK = qcWords([q.stem, ...(q.parts || []).map((p) => p.prompt)].join(' '));
   const out = ['<div class="qc-box"><div class="qc-h">Quick check</div>'];
+  { const c = q.conf, b = confBand(q);
+    if (c) out.push(`<div class="qc-cf ${b}"><b>${CONF_LAB[b]} · ${c.s}/100</b><div>${c.a ? '✓' : '✗'} Answer right · ${c.c ? '✓' : '✗'} Clear and complete · ${c.l ? '✓ Right level' : `✗ Level${c.al ? `: feels like ${['', 'Easy', 'Medium', 'Harder', 'Hardest'][c.al] || c.al}` : ' looks wrong'}`}</div>${c.n && c.s < 100 ? `<div class="qc-cn">${esc(c.n)}</div>` : ''}</div>`);
+    else out.push('<div class="qc-cf none">Confidence not checked yet</div>'); }
   const say = (ok, t) => out.push(`<div class="qc-v ${ok ? 'ok' : 'warn'}">${ok ? '✓' : '!'} ${t}</div>`);
   const quote = (b, keys) => out.push(`<div class="qc-q"><small>The textbook says</small>“${qcMark(b.sn, keys)}”</div>`);
   const mcq = Array.isArray(q.options) && q.options.length && q.correct_option;
@@ -2373,7 +2376,7 @@ async function renderReview(book, o = {}) { // o.one {u, id}: just that question
       ${done ? `<div class="card" style="margin-top:12px;text-align:center"><div style="font-size:44px">🎉</div><h2>All ${n} reviewed</h2>
           <p class="hint">${[...dec.values()].filter((d) => d === 'ok').length} approved · ${[...dec.values()].filter((d) => d === 'del').length} deleted${pend ? ` · saving ${pend}…` : ' · all saved'}</p>
           <button class="adm-big" id="fin" style="justify-content:center;margin-top:8px"><b>Back to the questions</b></button>${n ? '<p style="margin:10px 0 0"><button class="btn ghost small" id="prev2">‹ Look at the last one again</button></p>' : ''}</div>`
-      : `<div class="rv-tags"><span class="tag">${esc(CH[x.u] || '')}</span>${o.spot || ((o.job || o.all) && !x.q.pending) ? `<span class="tag" style="background:#E3F4EA;color:#137A4B">Live${x.q.auto ? ' · Buddy approved' : ''}</span>` : o.job || o.all ? '<span class="tag warn">Waiting for you</span>' : ''}${SKN[x.q.skill] ? `<span class="tag" style="background:#EAF1FF;color:#1F4FB0">🎯 ${esc(SKN[x.q.skill])}</span>` : ''}<span class="tag">${esc(TYPE_NAME[x.q.layout || x.q.type] || x.q.type)} · level ${esc(x.q.level || '?')}</span>${x.q.correct_option && Array.isArray(x.q.options) ? `<span class="tag" style="background:#E3F4EA;color:#137A4B;font-weight:700">Answer ${esc(x.q.correct_option)}</span>` : ''}${x.q.rewritten ? '<span class="tag" style="background:#F1E8FF;color:#6B3FB0">✨ rewritten</span>' : ''}${dec.has(`${x.u}|${x.q.id}`) ? `<span class="tag warn">You chose: ${dec.get(`${x.u}|${x.q.id}`) === 'ok' ? 'approve' : 'delete'}</span>` : ''}</div>
+      : `<div class="rv-tags">${x.q.conf ? `<span class="tag qc-cf ${confBand(x.q)}" style="margin:0;padding:2px 7px;font-weight:700">${CONF_LAB[confBand(x.q)]} ${x.q.conf.s}</span>` : ''}<span class="tag">${esc(CH[x.u] || '')}</span>${o.spot || ((o.job || o.all) && !x.q.pending) ? `<span class="tag" style="background:#E3F4EA;color:#137A4B">Live${x.q.auto ? ' · Buddy approved' : ''}</span>` : o.job || o.all ? '<span class="tag warn">Waiting for you</span>' : ''}${SKN[x.q.skill] ? `<span class="tag" style="background:#EAF1FF;color:#1F4FB0">🎯 ${esc(SKN[x.q.skill])}</span>` : ''}<span class="tag">${esc(TYPE_NAME[x.q.layout || x.q.type] || x.q.type)} · level ${esc(x.q.level || '?')}</span>${x.q.correct_option && Array.isArray(x.q.options) ? `<span class="tag" style="background:#E3F4EA;color:#137A4B;font-weight:700">Answer ${esc(x.q.correct_option)}</span>` : ''}${x.q.rewritten ? '<span class="tag" style="background:#F1E8FF;color:#6B3FB0">✨ rewritten</span>' : ''}${dec.has(`${x.u}|${x.q.id}`) ? `<span class="tag warn">You chose: ${dec.get(`${x.u}|${x.q.id}`) === 'ok' ? 'approve' : 'delete'}</span>` : ''}</div>
         <div class="rv-card">${childView(x)}${canVaryC(x.q) ? (() => { const key = `${x.u}|${x.q.id}`, on = !noVary.has(key), pv = preview[key];
           return `<div class="rv-var"><b>🔁 New numbers each time</b><div class="rv-vhint">When a child meets this again, the prices, amounts and names change, and the checker works out the new answer first.</div>
           <button class="rv-sw ${on ? 'on' : ''}" id="vsw" aria-pressed="${on}"><i></i><span>${on ? 'On' : 'Off: always the same numbers'}</span></button>
@@ -2458,9 +2461,12 @@ async function renderReview(book, o = {}) { // o.one {u, id}: just that question
   draw();
 }
 // 31 Dec 2026 (Philip: "I don't have a way to view all the different levels or types"): tappable filters on the questions list
-let BLF = { lv: 'all', ty: 'all' };
+let BLF = { lv: 'all', ty: 'all', cf: 'all' };
+// 1 Jan 2027 (Philip: "give me the confidence level of each question"): from the stronger check, kept as q.conf
+const confBand = (q) => (!q.conf ? 'none' : q.conf.s >= 85 ? 'high' : q.conf.s >= 60 ? 'mid' : 'low');
+const CONF_LAB = { high: 'High confidence', mid: 'Medium confidence', low: 'Low confidence', none: 'Confidence not checked' };
 const qKind = (q) => (q.type === 'mcq' ? 'mcq' : 'written');
-const blMatch = (q, f = BLF) => (f.lv === 'all' || String(q.level || 2) === f.lv) && (f.ty === 'all' || (f.ty === 'draw' ? !!(q.diagram || q.option_diagrams || q.figure) : f.ty === 'tap' ? !!(q.blanks || (q.parts || []).some((p) => p.options)) : f.ty === 'book' ? q.src === 'book' : qKind(q) === f.ty));
+const blMatch = (q, f = BLF) => (!f.cf || f.cf === 'all' || confBand(q) === f.cf) && (f.lv === 'all' || String(q.level || 2) === f.lv) && (f.ty === 'all' || (f.ty === 'draw' ? !!(q.diagram || q.option_diagrams || q.figure) : f.ty === 'tap' ? !!(q.blanks || (q.parts || []).some((p) => p.options)) : f.ty === 'book' ? q.src === 'book' : qKind(q) === f.ty));
 async function renderBankList(book, note, only) {
   app.innerHTML = `<header class="adm-hd"><button class="adm-back" id="back" aria-label="Back">‹</button><h1>Questions</h1></header><div class="card"><p class="hint">Loading…</p></div>`;
   $('back').onclick = () => renderBank(book);
@@ -2487,8 +2493,9 @@ async function renderBankList(book, note, only) {
       const chip = (k, v, lab) => `<button class="chip blf${BLF[k] === v ? ' on' : ''}" data-blf="${k}:${v}">${lab} <small>${cnt({ [k]: v })}</small></button>`;
       return `<div class="blf-box"><p class="blf-h">Level</p><div class="blf-row">${chip('lv', 'all', 'All')}${chip('lv', '1', 'Easy')}${chip('lv', '2', 'Medium')}${chip('lv', '3', 'Harder')}${chip('lv', '4', 'Hardest')}</div>
         <p class="blf-h">Type</p><div class="blf-row">${chip('ty', 'all', 'All')}${chip('ty', 'mcq', 'Multiple choice')}${chip('ty', 'written', 'Written')}${chip('ty', 'tap', 'Tap answers')}${chip('ty', 'draw', 'With a drawing')}${chip('ty', 'book', 'From the book')}</div>
-        ${BLF.lv !== 'all' || BLF.ty !== 'all' ? `<p class="hint" style="margin:6px 0 0">Showing ${cnt({})} of ${all.length}. <button class="linkbtn" data-blf="reset:1">Show all</button></p>` : ''}</div>`; })()}
-    ${total ? `<button class="adm-big" id="cview" style="justify-content:center;margin:10px 0"><b>${BLF.lv !== 'all' || BLF.ty !== 'all' ? 'See these' : `See ${only ? 'this chapter’s' : 'all'}`} questions on the child’s screen →</b></button>` : ''}
+        <p class="blf-h">Confidence</p><div class="blf-row">${chip('cf', 'all', 'All')}${chip('cf', 'low', 'Low')}${chip('cf', 'mid', 'Medium')}${chip('cf', 'high', 'High')}${chip('cf', 'none', 'Not checked')}</div>
+        ${BLF.lv !== 'all' || BLF.ty !== 'all' || BLF.cf !== 'all' ? `<p class="hint" style="margin:6px 0 0">Showing ${cnt({})} of ${all.length}. <button class="linkbtn" data-blf="reset:1">Show all</button></p>` : ''}</div>`; })()}
+    ${total ? `<button class="adm-big" id="cview" style="justify-content:center;margin:10px 0"><b>${BLF.lv !== 'all' || BLF.ty !== 'all' || BLF.cf !== 'all' ? 'See these' : `See ${only ? 'this chapter’s' : 'all'}`} questions on the child’s screen →</b></button>` : ''}
     ${waiting ? `<div class="ok" style="margin:10px 0;background:#FFF6E6;border-color:#F2C27F;color:#7A4A00"><b>${waiting} new question${waiting === 1 ? '' : 's'} to review.</b> Children don’t get these until you approve them. Tick Approve on the good ones (or Delete on the bad ones). <button class="btn small" id="okall" style="margin-left:6px">Approve all ${waiting}</button></div>` : ''}
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
       <button class="btn ghost small" data-pick="all">Select all</button>
@@ -2506,7 +2513,7 @@ ${waiting ? '<button class="btn" id="okgo" disabled style="background:#1E7A50">A
   </div>`;
   $('back').onclick = () => renderBank(book);
   if ($('cview')) $('cview').onclick = () => renderReview(book, { all: true, ch: only || null, f: { ...BLF }, back: (n) => renderBankList(book, n, only) });
-  app.querySelectorAll('[data-blf]').forEach((b) => (b.onclick = () => { const [k, v] = b.dataset.blf.split(':'); BLF = k === 'reset' ? { lv: 'all', ty: 'all' } : { ...BLF, [k]: v }; const y = window.scrollY; renderBankList(book, note, only).then(() => window.scrollTo(0, y)); }));
+  app.querySelectorAll('[data-blf]').forEach((b) => (b.onclick = () => { const [k, v] = b.dataset.blf.split(':'); BLF = k === 'reset' ? { lv: 'all', ty: 'all', cf: 'all' } : { ...BLF, [k]: v }; const y = window.scrollY; renderBankList(book, note, only).then(() => window.scrollTo(0, y)); }));
   app.querySelectorAll('[data-fix]').forEach((b) => (b.onclick = () => { const [u, id] = b.dataset.fix.split('|'); renderReview(book, { one: { u, id }, back: (n) => renderBankList(book, n, only) }); }));
   // 28 Dec 2026: the buttons stay at the bottom of the screen only while something is ticked (on a phone they took half the screen)
   const barPin = () => { const b = app.querySelector('.bank-bar'); if (b) b.style.position = del.size || ok.size ? 'sticky' : 'static'; };
