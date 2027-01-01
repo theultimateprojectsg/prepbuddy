@@ -308,7 +308,7 @@ function leaveText(kind, viaMenu) {
 function saveOpenAnswer() {
   if (!S || !S.qs) return;
   const q = S.qs[S.i];
-  if (q && S.phase === 'revealed' && !choiceType(q) && (S.got[S.i] === undefined || S.got[S.i] === null) && !((S.marks || {})[S.i] || {}).pending) {
+  if (q && S.phase === 'revealed' && !choiceType(q) && (S.got[S.i] === undefined || S.got[S.i] === null) && !((S.marks || {})[S.i] || {}).pending && !unmarkedAt(S.i)) {
     S.got[S.i] = partsGot(q); record(q, S.got[S.i]);
   }
 }
@@ -15737,6 +15737,9 @@ function mcqBody(q, revealed) {
   } };
 }
 
+// 1 Jan 2027 (Ka Ho's test run): when the AI marker is down, the answer is "not marked", not 0 marks: it isn't counted in
+// the score, the chapter %, the mistake book or "careless" misses
+const unmarkedAt = (k) => { const m = ((S && S.marks) || {})[k]; return !!(m && m.error && !m.parts && !m.essay); };
 function partsGot(q) {
   if (q.type === 'essay') { const m = (S.marks || {})[S.i]; return m && m.essay ? m.total : 0; }
   const ticks = S.ticks[S.i];
@@ -16227,7 +16230,8 @@ function bindCommon(q) {
   };
   const n = document.getElementById('next');
   if (n) n.onclick = () => {
-    if (!choiceType(q) && S.phase === 'revealed') {
+    if (!choiceType(q) && S.phase === 'revealed' && unmarkedAt(S.i)) S.got[S.i] = null;
+    else if (!choiceType(q) && S.phase === 'revealed') {
       const first = S.got[S.i] === undefined || S.got[S.i] === null;
       S.got[S.i] = partsGot(q);
       if (first) record(q, S.got[S.i]);
@@ -16287,7 +16291,7 @@ function starMomentLines(won) {
 async function resultMoment(sess, qs, pct, got, total) {
   document.querySelectorAll('.cheer-bub').forEach((x) => x.remove());
   if (!document.querySelector('main.results')) return;
-  const Z = PT, bars = await sessionBars(sess, qs).catch(() => []), missed = qs.filter((q, k) => (sess.got[k] || 0) < marksOf(q)).length, right = qs.length - missed;
+  const Z = PT, bars = await sessionBars(sess, qs).catch(() => []), unm = (k) => { const m = (sess.marks || {})[k]; return !!(m && m.error && !m.parts && !m.essay) && (sess.got[k] === undefined || sess.got[k] === null); }, missed = qs.filter((q, k) => !unm(k) && (sess.got[k] || 0) < marksOf(q)).length, right = qs.length - missed - qs.filter((q, k) => unm(k)).length;
   // the main button: the next step of Buddy's plan when this set was one of its steps; back to the chapters when it
   // was started from a book page; otherwise back to Today
   let home = { label: missionNextLabel(), run: () => go({ name: 'home' }) };
@@ -16314,7 +16318,7 @@ async function resultMoment(sess, qs, pct, got, total) {
   // tomorrow, when getting it right shows it stuck. They wait in the mistake book and tomorrow's plan.
   // 15 Dec 2026 (Alicia): "Go through it": the missed questions again, one at a time, on the question screen
   // (their answer, the right one, how to get it, Ask Buddy), instead of scrolling the answer list. Nothing is re-marked.
-  const walkIdx = qs.map((q, k) => k).filter((k) => (sess.got[k] || 0) < marksOf(qs[k]));
+  const walkIdx = qs.map((q, k) => k).filter((k) => !unm(k) && (sess.got[k] || 0) < marksOf(qs[k]));
   const startWalk = () => { if (!walkIdx.length) return toAnswers0(); const pick = (o) => Object.fromEntries(walkIdx.map((k, j) => [j, (o || {})[k]]).filter(([, v]) => v !== undefined));
     S = { ...sess, qs: walkIdx.map((k) => qs[k]), answers: walkIdx.map((k) => (sess.answers || [])[k]), got: walkIdx.map((k) => sess.got[k]), marks: pick(sess.marks), ticks: pick(sess.ticks),
       i: 0, target: walkIdx.length, phase: 'revealed', review: true, view: null, deadline: null, units: null, fill: null, generating: false, times: [], walk: { next: fwdHome ? home : null, out } };
@@ -16418,12 +16422,13 @@ function renderSummary() {
     const bid = S.book.id, uid = S.unit.id; S = null; return go({ name: 'learn', bookId: bid, unitId: uid, done: right }); }
   setTimeout(() => pilotSync(), 3000);
   stopTimer();
-  const qs = S.qs.slice(0, Math.max(S.i + 1, 0));
-  let total = qs.reduce((s, q) => s + marksOf(q), 0), got = qs.reduce((s, q, k) => s + (S.got[k] || 0), 0);
+  const qs = S.qs.slice(0, Math.max(S.i + 1, 0)), un = (k) => unmarkedAt(k) && (S.got[k] === undefined || S.got[k] === null);
+  const nUn = qs.filter((q, k) => un(k)).length;
+  let total = qs.reduce((s, q, k) => s + (un(k) ? 0 : marksOf(q)), 0), got = qs.reduce((s, q, k) => s + (S.got[k] || 0), 0);
   { const ex = examScore(S, qs); if (ex) { got = ex.got; total = ex.total; S.examScored = ex.name; } }
   const pct = total ? Math.round(100 * got / total) : 0;
   const list = qs.map((q, k) => {
-    const g = S.got[k] || 0, m = marksOf(q), full = g === m;
+    const g = S.got[k] || 0, m = marksOf(q), full = g === m, notMarked = un(k);
     const plain = (t) => String(t || '').replace(/^\|.*$/gm, ' ').replace(/\\[dt]?frac\{([^}]*)\}\{([^}]*)\}/g, '$1/$2').replace(/\\times/g, '×').replace(/\\div/g, '÷').replace(/[$\\]/g, '').replace(/\s+/g, ' ').trim();
     const label = plain(q.stem) || plain(q.parts && q.parts[0] && q.parts[0].prompt);
     const st = full ? 'right' : g ? 'half' : 'miss';
@@ -16479,10 +16484,10 @@ function renderSummary() {
     // folded right ones show a short line and the full question when opened
     const fullQ = q.stem && (String(label).length > 110 || /\|/.test(q.stem) || !full) ? `<div class="rfx-q">${renderStem(q.stem)}</div>` : '';
     if (fix && fullQ && full) fix = fix.replace('<div class="rfix">', `<div class="rfix">${fullQ}`);
-    return `<div class="rrow ${st}${tog}"><span class="rnum">Q${k + 1}</span>${!full && fullQ ? `<span class="rtext rtext-full">${fullQ}</span>` : `<span class="rtext" data-raw>${esc(String(label).slice(0, 110))}${String(label).length > 110 ? '…' : ''}</span>`}<span class="rmark">${g}/${m}</span>${tog ? '<span class="rchev" aria-hidden="true">›</span>' : ''}${fix}</div>`;
+    return `<div class="rrow ${st}${tog}"><span class="rnum">Q${k + 1}</span>${!full && fullQ ? `<span class="rtext rtext-full">${fullQ}</span>` : `<span class="rtext" data-raw>${esc(String(label).slice(0, 110))}${String(label).length > 110 ? '…' : ''}</span>`}<span class="rmark">${notMarked ? PT('Not marked', '未批改') : `${g}/${m}`}</span>${tog ? '<span class="rchev" aria-hidden="true">›</span>' : ''}${fix}</div>`;
   }).join('');
-  const missed = qs.filter((q, k) => (S.got[k] || 0) < marksOf(q));
-  const missedIdx = qs.map((q, k) => k).filter((k) => (S.got[k] || 0) < marksOf(qs[k]));
+  const missed = qs.filter((q, k) => !un(k) && (S.got[k] || 0) < marksOf(q));
+  const missedIdx = qs.map((q, k) => k).filter((k) => !un(k) && (S.got[k] || 0) < marksOf(qs[k]));
   const drillable = missedIdx.filter((k) => canDrill(qs[k])).slice(0, 10); // drill up to 10 missed ideas
   const unitRef = S.units ? { book: S.book, units: S.units } : null;
   // Timed tests and mock exams count towards mastery (per chapter, only when finished).
@@ -16490,7 +16495,7 @@ function renderSummary() {
   if (((S.mode === 'dse' && !S.ws) || S.mode === 'mock') && !S.endedEarly && !S.recorded) {
     S.recorded = true;
     const per = {};
-    qs.forEach((q, k) => { const key = qUnit(q.id).join(':'); const r = per[key] || (per[key] = [0, 0, 0, 0]); r[0] += S.got[k] || 0; r[1] += marksOf(q); r[2] += q.level || 2; r[3] += 1; }); // [got, marks, level total, questions]
+    qs.forEach((q, k) => { if (un(k)) return; const key = qUnit(q.id).join(':'); const r = per[key] || (per[key] = [0, 0, 0, 0]); r[0] += S.got[k] || 0; r[1] += marksOf(q); r[2] += q.level || 2; r[3] += 1; }); // [got, marks, level total, questions]
     local.tests = [...(local.tests || []), { t: Date.now(), ...(S.dev ? { dev: 1 } : {}), per, kind: S.mode === 'mock' ? 'mini' : S.test ? 'test' : 'paper', title: S.title, b: S.book ? S.book.id : '', g: got, m: total, nt: S.deadline ? 0 : 1, x: S.extra || 0, min: Math.max(1, Math.round(((S.examEnd || Date.now()) - S.at) / 60000)) }].slice(-300); saveLocal();
   }
   if (S.ws && !S.endedEarly) saveWorksheetScore(S.ws, `${got} / ${total}`);
@@ -16552,7 +16557,7 @@ function renderSummary() {
       const byMk = total !== qs.length, cells = byMk ? secCells : (nPart || secCells.length) ? [[`${got}/${total}`, PT('marks', '分')], ...secCells] : [];
       return `<section class="rcard"><div class="rc-strip">${pill}<span data-raw>${esc(us)}</span>${String(us).includes(sessKind(S)) ? '' : `<small class="rc-kind2">${esc(sessKind(S))}</small>`}</div>
         <div class="rc-body">
-          <p class="rc-score">${byMk ? `<b>${got}</b><span>${PT(`of ${total} marks`, `／${total} 分`)}</span>` : `<b>${nRight}</b><span>${PT(`of ${qs.length} right`, `／${qs.length} 答對`)}</span>`}</p>${S.examScored ? `<small class="rc-exam">${esc(S.examScored)}</small>` : ''}${S.pauses && (S.deadline || S.mode === 'dse' || S.mode === 'mock') ? `<small class="rc-exam rc-pz">${PT(`Paused ${S.pauses} time${S.pauses === 1 ? '' : 's'} (the timer stopped)`, `暫停了 ${S.pauses} 次（期間停止計時）`)}</small>` : ''}${dots}
+          <p class="rc-score">${byMk ? `<b>${got}</b><span>${PT(`of ${total} marks`, `／${total} 分`)}</span>` : `<b>${nRight}</b><span>${PT(`of ${qs.length} right`, `／${qs.length} 答對`)}</span>`}</p>${nUn ? `<small class="rc-exam">${PT(`${nUn} written answer${nUn === 1 ? '' : 's'} couldn’t be marked just now, so ${nUn === 1 ? 'it isn’t' : 'they aren’t'} in this score.`, `有 ${nUn} 題文字答案暫時未能批改，未計入分數。`)}</small>` : ''}${S.examScored ? `<small class="rc-exam">${esc(S.examScored)}</small>` : ''}${S.pauses && (S.deadline || S.mode === 'dse' || S.mode === 'mock') ? `<small class="rc-exam rc-pz">${PT(`Paused ${S.pauses} time${S.pauses === 1 ? '' : 's'} (the timer stopped)`, `暫停了 ${S.pauses} 次（期間停止計時）`)}</small>` : ''}${dots}
           ${S.endedEarly ? `<small class="rc-early">${PT(`Stopped after ${qs.length} question${qs.length === 1 ? '' : 's'}`, `做了 ${qs.length} 題後停止`)}</small>` : ''}
           ${willMoment ? '' : `<div class="un3-say rc-say"><span class="un3-b" aria-hidden="true">${buddySVG(pct >= 70 ? 'happy' : 'think', 42)}</span><div class="un3-bub"><b>${esc(head)}</b><span>${esc(sub)}</span></div></div>`}
           ${cells.length > 1 ? `<div class="un3-stats rc-stats">${cells.map(([v, l]) => `<div><b>${v}</b><small>${l}</small></div>`).join('')}</div>` : cells.length ? `<small class="rc-marks">${PT(`${got} of ${total} mark${total === 1 ? '' : 's'}${nPart ? ` · ${nPart} partly right` : ''}`, `${total} 分中得 ${got} 分`)}</small>` : ''}${starsOn() && S.starNote ? `<p class="starnote">${starSVG(16)} ${esc(S.starNote)}</p>` : ''}</div></section>`;
@@ -16646,10 +16651,21 @@ async function fillSuggestion({ unitRef, qs, pct, missed, drillable, drill, agai
 }
 
 // Same question, MCQ options in a new order (so a redo tests the idea, not the letter).
+// 1 Jan 2027 (Ka Ho's test run): the explanation said "Option A is wrong…" about the answer he picked, because the
+// choices had been shuffled and the letters in the explanation had not. Letters named as options now follow the new order,
+// and drawn options move with their text.
+function relabelOptions(t, nl) {
+  if (!t) return t;
+  return String(t).replace(/\b((?:[Oo]ptions?|[Cc]hoices?|[Aa]nswers?)\s+)([A-D])((?:\s*(?:,|and|or|&)\s*[A-D]\b)*)/g, (m, w, a, rest) => w + nl(a) + rest.replace(/[A-D]/g, nl))
+    .replace(/(^|[\s(])\(([A-D])\)(?=[\s.,;:])/g, (m, pre, a) => `${pre}(${nl(a)})`);
+}
 function shuffleOptions(q) {
   if (!choiceType(q) || !Array.isArray(q.options)) return q;
-  const order = shuffle(q.options.map((_, i) => i));
-  return { ...q, options: order.map((i) => q.options[i]), graphs: q.graphs ? order.map((i) => q.graphs[i]) : undefined, correct_option: 'ABCD'[order.indexOf('ABCD'.indexOf(q.correct_option))] };
+  const order = shuffle(q.options.map((_, i) => i)), nl = (L) => 'ABCD'[order.indexOf('ABCD'.indexOf(L))] || L;
+  return { ...q, options: order.map((i) => q.options[i]), graphs: q.graphs ? order.map((i) => q.graphs[i]) : undefined,
+    ...(Array.isArray(q.option_diagrams) && q.option_diagrams.length === q.options.length ? { option_diagrams: order.map((i) => q.option_diagrams[i]) } : {}),
+    ...(q.explanation ? { explanation: relabelOptions(q.explanation, nl) } : {}), ...(q.explanation_short ? { explanation_short: relabelOptions(q.explanation_short, nl) } : {}),
+    correct_option: nl(q.correct_option) };
 }
 
 /* ---------- mock timer ---------- */
