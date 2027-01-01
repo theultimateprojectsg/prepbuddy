@@ -1,0 +1,24 @@
+# 1 Jan 2027: ask Buddy to write more questions for one chapter (run by hand: Actions > Write questions > Run workflow).
+# Buddy checks them as usual; the ones that pass go live. The job report shows the exact cost (admin#job/<id>).
+name: Write questions
+on:
+  workflow_dispatch:
+    inputs:
+      book: { description: 'Book id', required: true }
+      unit: { description: 'Chapter id (u0, u1, ...)', required: true }
+      count: { description: 'How many questions (up to 48)', required: true, default: '30' }
+      level: { description: 'easy, medium, harder, balanced', required: true, default: 'easy' }
+jobs:
+  write:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Start the writing job
+        env:
+          PW: ${{ secrets.ADMIN_PASSWORD }}
+          BOOK: ${{ inputs.book }}
+          UNIT: ${{ inputs.unit }}
+          COUNT: ${{ inputs.count }}
+          LEVEL: ${{ inputs.level }}
+        run: |
+          body=$(jq -nc --arg id "$BOOK" --arg u "$UNIT" --argjson n "$COUNT" --arg lv "$LEVEL" '{action:"job_start",id:$id,units:[$u],pending:true,auto:true,mix:{level:$lv,type:"all"},counts:{($u):$n}}')
+          curl -sS -m 290 -X POST https://prepbuddy.givingtree.sg/api/admin -H 'content-type: application/json' -H "x-admin-password: $PW" -d "$body"
