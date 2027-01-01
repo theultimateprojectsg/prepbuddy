@@ -2,174 +2,178 @@
  "u0": {
   "skills": [
    {
-    "id": "masy1",
-    "name": "Simple present questions and answers",
-    "detail": "Write a question with 'What do you usually do in your spare time?' and the matching answer for I/you/we/they, and for he/she/it use 'does' and the -s verb form.",
-    "level": 3,
+    "id": "pl11",
+    "name": "Simple present for routines",
+    "detail": "Ask and answer what someone usually does in their spare time, adding -s / -es for he, she and it (plays, goes, does, watches).",
+    "level": 2,
     "ex": [
      "What do you usually do in your spare time?",
      "What does your brother usually do in his spare time?",
-     "He sometimes goes shopping on Saturdays."
+     "My mum often does yoga in the gym on Fridays."
     ]
    },
    {
-    "id": "masy2",
-    "name": "Frequency adverbs and their position",
-    "detail": "Choose the correct adverb of frequency (always, often, sometimes, seldom, never) to match a meaning, and place it correctly before the main verb in a sentence.",
-    "level": 3,
-    "ex": [
-     "She always goes jogging on Sundays.",
-     "He seldom reads.",
-     "I never play volleyball."
-    ]
-   },
-   {
-    "id": "masy3",
-    "name": "Collocations for activities: do, play, go",
-    "detail": "Choose the correct verb (do, play or go) to go with an activity, such as do yoga, play basketball or go cycling.",
-    "level": 3,
-    "ex": [
-     "do boxing, do gymnastics, do ballet",
-     "play basketball, play the piano, play mini golf",
-     "go cycling, go fishing, go iceskating"
-    ]
-   },
-   {
-    "id": "masy4",
-    "name": "Talking about TV and hobbies vocabulary",
-    "detail": "Match spare-time activity and hobby words, such as ice-skating, cycling or tennis, to their meanings or to the correct syllable count.",
+    "id": "pl12",
+    "name": "Adverbs of frequency",
+    "detail": "Know what always, often, sometimes, seldom and never mean and put them in the right place: before the main verb, after am / is / are.",
     "level": 2,
     "ex": [
-     "ice-skating, cycling, tennis",
-     "watch TV programmes",
-     "play musical instruments"
+     "I always go jogging at weekends.",
+     "Now I seldom fall over when I go ice-skating.",
+     "I never read magazines or play board games."
     ]
    },
    {
-    "id": "masy5",
-    "name": "Reading comprehension of webpage posts",
-    "detail": "Decide whether a statement about a writer's spare-time activities is true or false from the text, and correct the false statements by rewriting them.",
-    "level": 4,
+    "id": "pl13",
+    "name": "do, play and go",
+    "detail": "Choose do, play or go for an activity: go + -ing, do + activity, play + game or instrument.",
+    "level": 1,
     "ex": [
-     "James always plays basketball at weekends. (F: he plays basketball after school and does fencing on Saturday mornings)",
-     "Emily goes ice-skating outdoors in winter.",
-     "Macy plays the drums in her band. (F: he plays the guitar)"
+     "go cycling / go horse riding",
+     "do fencing / do yoga",
+     "play basketball / play the guitar"
     ]
    },
    {
-    "id": "masy6",
-    "name": "Matching speakers to quotes",
-    "detail": "Match a quotation from the webpage to the writer who said it, and identify who likes indoor or outdoor activities.",
-    "level": 2,
+    "id": "pl14",
+    "name": "Activities and instruments vocabulary",
+    "detail": "Sort activities into indoor and outdoor, and say how instruments are played (plucking strings, using a bow, blowing air).",
+    "level": 1,
     "ex": [
-     "'I can't wait for winter!' - Emily",
-     "'I never fall off.' - Emily",
-     "'We sound great.' - Macy"
+     "I like outdoor activities best.",
+     "a guitar: plucking the strings",
+     "a violin: using a bow; a flute: blowing air"
     ]
    },
    {
-    "id": "masy7",
+    "id": "pl15",
+    "name": "Reading personal posts",
+    "detail": "Read short posts about hobbies: find details, say who said what, decide true or false and correct it, explain why someone feels something.",
+    "level": 3,
+    "ex": [
+     "James always does fencing on Saturday mornings.",
+     "Beth: 'When I am on a horse, nobody knows that my legs don't work.'",
+     "Macy plays the guitar in a band called The Black Cats."
+    ]
+   },
+   {
+    "id": "pl16",
+    "name": "Reading a notice",
+    "detail": "Find the time, fee, what to bring and remarks in a notice, and say what information the notice does not give.",
+    "level": 3,
+    "ex": [
+     "Time: 5-6 p.m. Tue and Fri",
+     "Bring your own flute.",
+     "Remarks: All classes in groups of 2-4."
+    ]
+   },
+   {
+    "id": "pl17",
     "name": "Word meaning in context",
-    "detail": "Pick the dictionary definition (verb, noun, or its part of speech) that fits the meaning of a word as it is used in a sentence.",
-    "level": 3,
+    "detail": "Choose the dictionary meaning of a word that fits how it is used in a sentence.",
+    "level": 2,
     "ex": [
-     "'my legs don't work' means 'operate correctly' (verb B)",
-     "Thank you for all your hard work. (noun, effort)",
-     "She works in a hospital. (verb, to do a job)"
-    ]
-   },
-   {
-    "id": "masy8",
-    "name": "Reading notices for information",
-    "detail": "Find specific information in a notice, such as times, fees, or remarks, and say which information is not given (for example, who teaches the classes).",
-    "level": 4,
-    "ex": [
-     "Fee: $150 per hour (HKD 150 per hour)",
-     "Time: 4-5 p.m. Sat or Sun",
-     "Information not given: who teaches the classes"
+     "my legs don't work = operate correctly",
+     "My pen isn't working.",
+     "practise = do again and again to get better"
     ]
    }
   ],
-  "pending": true,
-  "at": 1798813037706
+  "at": 1798814469192,
+  "checked": 1798814469192,
+  "by": "plan agreed with Philip 1 Jan 2027 (longman-4a-units-1-2-plan.md)"
  },
  "u1": {
   "skills": [
    {
-    "id": "b5yl1",
-    "name": "Simple present for likes and dislikes",
-    "detail": "Write positive and negative sentences in the simple present to say what you like or don't like, using the correct form after I, you, we, they and he, she, it.",
-    "level": 3,
-    "ex": [
-     "I like documentaries.",
-     "I don't like dramas.",
-     "They don't like game shows."
-    ]
-   },
-   {
-    "id": "b5yl2",
-    "name": "Using too and either",
-    "detail": "Choose 'too' to end a positive sentence and 'either' to end a negative sentence when agreeing with someone's likes or dislikes.",
-    "level": 3,
+    "id": "pl21",
+    "name": "Likes and dislikes with too and either",
+    "detail": "Say what you like and don't like, and agree using too in positive sentences and either in negative sentences.",
+    "level": 2,
     "ex": [
      "I like documentaries. I like cartoons too.",
      "I don't like dramas. I don't like game shows either."
     ]
    },
    {
-    "id": "b5yl3",
-    "name": "Using both...and in positive sentences",
-    "detail": "Complete a positive sentence that links two choices with 'both ... and' to show you want to watch or like both things.",
-    "level": 3,
-    "ex": [
-     "I want to watch both Who will win? and Games for fun.",
-     "I like both cartoons and pop music shows."
-    ]
-   },
-   {
-    "id": "b5yl4",
-    "name": "Using or in negative sentences",
-    "detail": "Complete a negative sentence that links two choices with 'or' to show you don't want or like either one.",
-    "level": 3,
-    "ex": [
-     "I don't want to watch Who will win? or Games for fun.",
-     "I don't want to watch a cartoon or a pop music show."
-    ]
-   },
-   {
-    "id": "b5yl5",
-    "name": "Identifying TV programme types",
-    "detail": "Match a TV programme name or a description to its type (cookery, travel, game show, pop music show, news and weather report, drama, documentary, cartoon) and read a TV guide to find the programme you want.",
+    "id": "pl22",
+    "name": "both ... and / or",
+    "detail": "Join two things with both ... and in a positive sentence and with or in a negative sentence.",
     "level": 2,
     "ex": [
-     "Cook with Ken: cookery programme",
-     "Travel time: travel programme",
-     "Holiday in Japan: travel programme"
+     "I want to watch both Who will win? and Games for fun.",
+     "I don't want to watch Who will win? or Games for fun."
     ]
    },
    {
-    "id": "b5yl6",
-    "name": "Reading comprehension of a play",
-    "detail": "Read a play or dialogue and answer questions about the characters, events, feelings and reasons, including putting events in the correct order.",
-    "level": 4,
+    "id": "pl23",
+    "name": "Opinions with adjectives",
+    "detail": "Give an opinion about TV programmes with I think they're ... and an adjective such as interesting, informative, boring, silly or exciting.",
+    "level": 2,
     "ex": [
-     "Arrange the events: Emma and Alex get up early; Their parents tell them that they can only watch TV at weekends.",
-     "Why does Alex say there are more important things in life than TV?"
+     "I like documentaries. I think they're interesting.",
+     "I don't like cartoons. They're silly!"
     ]
    },
    {
-    "id": "b5yl7",
-    "name": "Writing a play with stage directions",
-    "detail": "Write or complete a short play by adding stage directions that show the setting, actions and feelings, and dialogue that uses likes, dislikes, both...and and or.",
+    "id": "pl24",
+    "name": "TV programme types",
+    "detail": "Name and recognise TV programme types from a description: the news, weather report, drama, documentary, cartoon, game show, pop music show, cookery, travel and sports programmes.",
+    "level": 1,
+    "ex": [
+     "a cookery programme",
+     "a travel programme",
+     "the news and weather reports"
+    ]
+   },
+   {
+    "id": "pl25",
+    "name": "Reading a TV guide",
+    "detail": "Read a TV guide to find times and channels and choose a programme that suits what someone likes.",
     "level": 3,
     "ex": [
-     "(excited) I want to watch both Fall and Science.",
-     "Act 2: Two hours later, at a basketball court"
+     "Gold TV 2:00 Who will win?",
+     "Rainbow Cable 3:30 Travel time",
+     "5:00 News today"
+    ]
+   },
+   {
+    "id": "pl26",
+    "name": "Reading a play",
+    "detail": "Read a short play: who the characters are, what the stage directions in brackets show, how characters feel, the order of events and why a character says a line.",
+    "level": 3,
+    "ex": [
+     "(sad) I got a D in my Maths test.",
+     "(groaning) Oh, Mum!",
+     "There are more important things in life than TV."
+    ]
+   },
+   {
+    "id": "pl27",
+    "name": "Writing a play",
+    "detail": "Finish or write a short play with a character list, a setting, stage directions in brackets showing actions and feelings, dialogue and an ending.",
+    "level": 4,
+    "ex": [
+     "Act 1: A sunny Sunday morning, in the Chans' house",
+     "(pressing the buttons on the remote control)",
+     "Mum: (in an angry voice) No TV today!"
+    ]
+   },
+   {
+    "id": "pl28",
+    "name": "Long u spelling ew / ue",
+    "detail": "Spell words with the long u sound written ew or ue.",
+    "level": 1,
+    "ex": [
+     "news",
+     "knew",
+     "blue"
     ]
    }
   ],
-  "pending": true,
-  "at": 1798813037706
+  "at": 1798814469192,
+  "checked": 1798814469192,
+  "by": "plan agreed with Philip 1 Jan 2027 (longman-4a-units-1-2-plan.md)"
  },
  "u2": {
   "skills": [
