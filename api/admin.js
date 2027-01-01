@@ -2154,6 +2154,18 @@ module.exports = async (req, res) => {
       // a step that went quiet for 6 minutes (the server was stopped) starts again
       for (const x of all) if (!['done', 'failed'].includes(x.stage) && Date.now() - (x.touched || x.t0) > 6 * 60e3) { x.touched = Date.now(); await ingPut(x).catch(() => {}); await ingKick(x); }
       out = { list: all.sort((a, b) => b.t0 - a.t0).slice(0, 10).map((x) => ({ uid: x.uid, fileName: x.fileName, stage: x.stage, err: x.err || null, bookId: x.bookId || null, title: x.title || null, t0: x.t0, pages: x.pages || null })) };
+    } else if (body.action === 'reread_text') { // 1 Jan 2027: read an uploaded book's text again from its PDF (after the reader lost common words) and save each chapter's text
+      if (!safeId(body.id)) throw err(400, 'Bad book id.');
+      const book = (await ghJson(CATALOG, [])).find((x) => x.id === body.id); if (!book || !ingOk(book.upload)) throw err(404, 'No upload for that book.');
+      const st = await ingGet(book.upload); if (!st || !Array.isArray(st.shas) || !st.shas.length) throw err(404, 'The upload is gone.');
+      const b64 = (await Promise.all(st.shas.map((s) => pilot.blobGet(s)))).join(''), data = new Uint8Array(Buffer.from(b64, 'base64'));
+      const { readBook } = await ingPdf(), rb = await readBook(data), files = [], sizes = [];
+      for (let i = 0; i < (book.units || []).length; i++) { const u = book.units[i]; if (!u.startPage || !u.endPage) continue;
+        const text = rb.pageTexts.slice(u.startPage - 1, u.endPage).join('\n\n'); if (text.length < 200) continue;
+        const old = await ghFile(`library/${book.id}/u${i}.txt`).catch(() => ''); sizes.push({ u: `u${i}`, was: old.length, now: text.length });
+        files.push({ path: `library/${book.id}/u${i}.txt`, sha: (await gh('/git/blobs', { method: 'POST', body: { content: Buffer.from(text).toString('base64'), encoding: 'base64' } })).sha }); }
+      if (files.length && body.save) await commitWith({ files, message: `Library: chapter text of ${book.id} read again from the PDF (common words were lost before)`, change: (c) => c.map((x) => (x.id === book.id ? { ...x, rev: (x.rev || 1) + 1 } : x)) });
+      out = { ok: true, saved: !!body.save, sizes, sample: rb.pageTexts[(book.units[0] && book.units[0].startPage || 1) - 1].slice(0, 300) };
     } else if (body.action === 'ingest_draw') { // a book uploaded before drawings were read from the PDF
       if (!safeId(body.id)) throw err(400, 'Bad book id.');
       const book = (await ghJson(CATALOG, [])).find((x) => x.id === body.id); if (!book || !ingOk(book.upload)) throw err(404, 'No upload for that book.');
