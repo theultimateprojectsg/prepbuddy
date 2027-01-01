@@ -25,26 +25,33 @@ Interjections are words or phrases used to express a strong feeling.
 Ouch! It hurts!
 Prepositions come
 before nouns, pronouns
+or
 gerunds
+to
 show
 place, time, etc.
 My family eat out on Sundays. We
+like
 eating
 at the
 Japanese restaurant near our home.
 
 Revision
+of
 comparisons
 Regular
 adjectives
 Short adjectives
 Adjectives Comparatives
 Superlatives
+|
 Example
 most
 short
 adjectives
+|
 +er
+|
 +est
 long
 >
@@ -52,7 +59,9 @@ longer
 > longest
 adjectives
 ending
+in
 y
+|
 -ytier -ytiest
 ugly
 >
@@ -61,8 +70,11 @@ uglier
 ugliest
 adjectives
 ending
+in
 e
+|
 +r
+|
 +st
 large
 >
@@ -70,6 +82,7 @@ larger
 >
 largest
 ‘ecti
+i
 | |
 big
 >
@@ -77,6 +90,7 @@ bigger
 >
 biggest
 toe
+|
 fe
 ceived
 Sa
@@ -95,6 +109,7 @@ thinnest
 Long adjectives
 Adjectives
 Comparatives
+|
 Superlatives
 Example
 most
@@ -108,16 +123,20 @@ polite
 >ending
 iny,
 oworle)
+|
 most
 polite
+|
 e
 >
 adjectives
 with
+or
 CXPENSIVE
 2.
 more
 syllables
+|
 +more +most
 more
 expensive
@@ -127,21 +146,28 @@ expensive
 Irregular adjectives
 Adjectives
 Comparatives
+|
 Superlatives
 good
+|
 better
 best
 bad
+|
 worse worst
+|
 
 Revision of modals
 Bs
 Usage
 Example
 can
+/
 cannot
 (can’t)
+to
 talk
+about
 ability
 (simple
 lean/cannot
@@ -149,18 +175,26 @@ skate.
 present
 tense)
 could
+/
 could
 not
 (couldn't)
+to
 talk
+about
 ability
 (simple
+|
+I
 could
+/
 could
 not skate
 past
 tense)
 when
+I
+was
 six.
 would
 to ask others what they
@@ -170,6 +204,7 @@ Which would you like,
 salad or soup?
 I'd like salad, please.
 Don’t change the verb after modal verbs.
+a
 Revision of linking words
 Usage
 to link ideas after a
@@ -178,31 +213,45 @@ Linking word(s)
 pe SS
 spaghetti?
 Which would
+you
 like,
 soup noodles
+or
 Example
+|
+I
 want
+to
 watch both
 Amazing
 animals’
+and
+|
 ‘Sunday
 sports’.
 to give reasons
 bes
 to show rest
 game shows.
+I
 want
+to
 watch
 both
 ‘Who
 will
 win?’
+and
 ‘Games
+for
 fun’
 because
+I
+like
 watching
 
 Revision
+of
 pronouns
 and possessive adjectives
 || Subject pronouns
@@ -210,28 +259,42 @@ and possessive adjectives
 _used
 before
 verbs
+to
 —zs
 replace
 people
+or
 things
+in
+|
 This
+is
 Alex.
 He
+is
 my
 neighbour.
 subject positions
+—
 an
 used
 after
 verbs
+or
 _—-———~_,
+|
 prepositions
+to
 replace
 “>
 .
+A
 people
+or
 things
+in
 object
+|
 Alexis
 triendly.
 Ilike
@@ -242,32 +305,45 @@ positions
 +
 reflexive
 pronouns
+|
 means
 alone
+or
 without
 help
 from
 anyone
 else
+i
 Alex could get dressed by himself
 when he was five.
 Subject pronouns Possessiveadjectives Reflexive pronounsObject pronouns
 oy
 E
 we
+a
 m
 “us
+|
 ourselves
+|
 you (plural)
+you
+|
 your
+|
 yourselves
+they
 ia
 them
+|
 their
+i
 themsel
 
 Revision of tenses
 oe
+|
 pelo
 oriie
 with
@@ -276,35 +352,54 @@ words:
 Simple
 present
 tense
+to
 talk
+about
 1/
+You
+/
 We/
+They
 He/She/It
+|
 every
 day
 every
 night
+©
 facts,
 habits,
+or
+|
 Gi
+/
+are
 (be)
 «sig
 every
 Friday
 every
 year
+|
 present
 states
+of
+do
+—
 does
+on
 Sundays
 usually
+i
 people
+or
 objects
 have + has.
 help
 +
 helps
 Adverbs
+of
 frequency
 teach
 =»
@@ -312,6 +407,7 @@ teach
 ————
 oe
 wash
+—
 washes
 always
 often
@@ -319,14 +415,17 @@ sometimes
 seldarti
 never
 tidy
+—
 tidies
 e.g. He goes jogging every morning.
 She lives in Mong Kok.
 You can use this tense
 Present continuous tense
+|
 e.g.
 He
 watched
+a
 documentary
 yesterday.
 They were short last year.
@@ -349,25 +448,44 @@ have —_ had
 cut = cut
 
 Revision
+of
 question words
 Question
 word(s)
+|
 Ask about...
 Example
+|
 objects
+/
 ideas
+/
+|
 Q:
+What
+do
+you
 usually
+do
+in
 your
 spare
+What
+|
 actions
+/
 activities,
+|
 time?
 etc.
+|
 A:
 Tike
 playing
+the
 piano.
+|
+|
 _
 .
 ‘@
@@ -375,82 +493,132 @@ When’s
 Parents’
 Day?
 }
+|
 When
 date
+/
 time
+|
 A:
 It's
 on the
 eleventh
+of
 November.
+:
+|
 Q:
 Where
 did
 she
 go
 yesterday?
+|
 Where
 place
+/
 location
 A:
 She
 went
+to
+the
 beach.
+|
 Q@:
 Which
 would
+you
 like,
+the
 green
 one
+or
+|
+|
 Which
+|
 choice
+/
 preference
 __the
 pink
 one?
+|
+|
+|
 A:
 I'd
+like
+the
 pink one,
 please.
 ]
+|
 Q:
 Who
 went
+to
+the
 cinema
 with
 you?
 pube
+|
 poopie
 A:
 Aunt Susan.
+|
+|
 Q:
 Why
+do
+you
+like
 th
 ?
+|
+:
 y
+do
+you
+like
+the
 drama?
+|
 Why
+|
 reason
 A:
+I
+like
+the
 drama
 because
 it’s
 touching.
 Q:
 How
+do
+you
 come
+to
 school?
 peo. joy
 A:
 Icome
+to
 school
 by
 train.
+|
 ] |
 jo.
 Q:
 How
 heavy
+is
+the
 panda?
 How
 heavy
@@ -463,6 +631,8 @@ kilograms.
 Q:
 How
 high
+is
+the
 mountain?
 How
 high
@@ -477,6 +647,8 @@ metres
 Q:
 How
 long
+is
+the
 river?
 How
 lon
@@ -495,16 +667,22 @@ Benny
 have?
 y
 Genny
+|
 A:
 He has
 five
 footballs.
+|
 Q:
 How much
+is
 an
 apple pie?
 How much
 i :
+:
+i
+|
 price _A:
 It’s
 nine dollars
@@ -516,6 +694,8 @@ Q:
 How
 old are
 you?
+|
+|
 A: Tam
 nine years
 old.
@@ -526,6 +706,8 @@ height
 Q:
 How
 tall
+is
+the
 building?
 L | A: It's 230 metres (tall).
 
@@ -557,3 +739,5 @@ Other prepositions
 by bus / train / ferry
 by myself / himself / yourselves
 on foot
+—
+a
