@@ -298,6 +298,10 @@ async function renderBook(book, note) {
   let showAll = false, showQ = false, compact = null;
   const statusCard = (st) => { const a = ap.st, Q = a.quality, signed = b.starter || b.families === true || (Array.isArray(b.families) && b.families.length);
     const qRun = a.qualityRun && Date.now() - a.qualityRun < 15 * 60e3, fixing = a.stage === 'done' && !a.fixedAt && (a.needs || []).some((n) => (n.kind === 'gap' || n.kind === 'nottaught') && live(n));
+    if (a.paused && (a.needs || []).some((x) => x.kind === 'plans')) // 1 Jan 2027 (Philip: "a 2-minute check" before any question is written)
+      return `<div class="card" style="border:2px solid #F2B84B"><span class="st-pill">Paused · needs you</span><h2 style="font-size:19px;margin:8px 0 0">Check the key ideas</h2>
+        <p class="hint" style="margin:6px 0 0">Buddy has listed what each chapter teaches. Every question will be aimed at these, so take 2 minutes: remove anything that can't be tested in the app (listening, speaking) and add anything missing.</p>
+        <button class="btn ghost" id="apkeys" style="width:100%;margin-top:12px">Open the key ideas</button><button class="btn" id="apcont" style="width:100%;margin-top:8px">Looks right, carry on</button></div>`;
     if (a.paused) { const n = (a.needs || []).find((x) => x.kind === 'trial') || {};
       return `<div class="card" style="border:2px solid #F2B84B"><span class="st-pill">Paused · needs you</span><h2 style="font-size:19px;margin:8px 0 0">The trial chapter scored ${n.score ?? '–'}%</h2>
         <p class="hint" style="margin:6px 0 0">Buddy wrote “${esc(n.t || a.trial && a.trial.t || '')}” first and stopped before the other chapters, so the same problems aren’t repeated in all of them.${(n.why || []).length ? ` What it found: ${(n.why || []).map((w) => esc(w)).join('; ')}.` : ''}</p>
@@ -445,7 +449,8 @@ async function renderBook(book, note) {
       const el = e.currentTarget; el.disabled = true; const r = await adminApi({ action: 'auto_topup', id: b.id, force: true }).catch((x) => ({ error: x.message }));
       el.querySelector('small').textContent = r && r.error ? `Couldn’t start: ${r.error}` : r && r.idle ? 'Nothing to add: every key idea has its share.' : 'Started: new questions will appear for review.'; };
     if ($('bmtry')) $('bmtry').onclick = () => renderReview(b, { all: true });
-    if ($('apcont')) $('apcont').onclick = async (e) => { e.target.disabled = true; e.target.textContent = 'Starting…'; try { await adminApi({ action: 'auto_continue', id: b.id }); ap.st.paused = null; if (ap.st.trial) ap.st.trial.done = Date.now(); draw(st); } catch (er) { alert(er.message); e.target.disabled = false; e.target.textContent = 'Carry on with the other chapters'; } };
+    if ($('apkeys')) $('apkeys').onclick = () => renderSkills(b);
+    if ($('apcont')) $('apcont').onclick = async (e) => { e.target.disabled = true; e.target.textContent = 'Starting…'; try { const wasPlans = (ap.st.needs || []).some((n) => n.kind === 'plans'); await adminApi({ action: 'auto_continue', id: b.id }); ap.st.paused = null; ap.st.needs = (ap.st.needs || []).filter((n) => n.kind !== 'plans'); if (ap.st.trial && !wasPlans) ap.st.trial.done = Date.now(); draw(st); } catch (er) { alert(er.message); e.target.disabled = false; e.target.textContent = 'Carry on with the other chapters'; } };
     if ($('apwake')) $('apwake').onclick = async (e) => { e.target.disabled = true; e.target.textContent = 'Waking Buddy…'; const a2 = await adminApi({ action: 'auto_status', id: b.id, wake: 1 }).catch(() => null); if (a2 && a2.st) ap = a2; ap.st.touched = Date.now(); draw(st); };
     if ($('stneeds')) $('stneeds').onclick = () => { showAll = true; draw(st); const h = [...app.querySelectorAll('h2')].find((x) => /^Needs you/.test(x.textContent)); if (h) h.scrollIntoView({ block: 'start' }); };
     wireBookActs(cat, (n) => renderBook(b, n));
