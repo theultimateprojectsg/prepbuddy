@@ -2546,7 +2546,7 @@ async function renderReview(book, o = {}) { // o.one {u, id}: just that question
 // 31 Dec 2026 (Philip: "I don't have a way to view all the different levels or types"): tappable filters on the questions list
 let BLF = { lv: 'all', ty: 'all', cf: 'all', by: 'all' };
 // 1 Jan 2027 (Philip: "I can't tell which ones I've approved before"): q.ok = checked by you (set when you approve)
-const byYou = (q) => !!q.ok && !q.pending;
+const byYou = (q) => !!q.ok && !q.pending && !(q.chg && typeof q.ok === 'number' && q.ok < (q.chg.at || 0)); // approved again after any change by Claude
 // 1 Jan 2027 (Philip: "how do I go back and review the stuff that you fixed?"): q.chg = { at, by, what } is kept on every
 // question Claude changes; it waits for your final approval until you approve it after that change
 const chgDue = (q) => !!(q.chg && !q.pending && !(typeof q.ok === 'number' && q.ok > (q.chg.at || 0)));
