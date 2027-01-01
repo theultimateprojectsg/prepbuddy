@@ -116,7 +116,8 @@ const run = async (body, usage) => {
     images: fig,
   });
   const v = verdict(q, check, problems, fig.length, isAdult(body.bookLevel) && !body.learner, isSecondary(body.bookLevel));
-  if (body.deep) { v.notes = String(check.problems || '').slice(0, 400); v.actual = Number(check.actual_level) || 0; }
+  if (body.deep) { v.notes = String(check.problems || '').slice(0, 400); v.actual = Number(check.actual_level) || 0;
+    v.raw = { key: check.key_correct !== false, clear: check.unambiguous !== false && check.self_contained !== false && check.fully_specified !== false, level: check.level_ok !== false }; }
   return v;
 };
 module.exports = handler(run);
