@@ -83,10 +83,11 @@ function pasted(q, runs) { const st = String(q.stem || ''); if (/\b(passage|extr
 // 1 Jan 2027 (Philip): the kind of question each level may be. L1 tap only; L2 multiple choice or a very short answer;
 // L3 multiple choice or a short answer (longer application); L4 long structured questions (multiple choice with data allowed)
 const TAP_T = new Set(['mcq', 'graph', 'drawchoice', 'select', 'order', 'match', 'sort']), LONG_T = new Set(['structured', 'essay']);
-function fitLevelType(it) { if (!it) return it; const lv = Number(it.level) || 2, t = it.type; let nt = t;
-  if (lv <= 1 && !TAP_T.has(t)) nt = 'mcq'; else if (lv <= 3 && LONG_T.has(t)) nt = 'short'; else if (lv >= 4 && t === 'short') nt = 'structured';
+// language books (1 Jan 2027, Philip): a level 3 question may be a short reading passage with several questions (structured)
+function fitLevelType(it, lang) { if (!it) return it; const lv = Number(it.level) || 2, t = it.type; let nt = t;
+  if (lv <= 1 && !TAP_T.has(t)) nt = 'mcq'; else if (lv <= 3 && LONG_T.has(t) && !(lang && lv === 3)) nt = 'short'; else if (lv >= 4 && t === 'short') nt = 'structured';
   if (nt === t) return it; const { format, layout, ...rest } = it; return { ...rest, type: nt }; } // the written format belonged to the old type
-const levelTypeOK = (q) => { const lv = Number(q && q.level) || 2; return !(lv <= 1 && !TAP_T.has(q.type) && !(q.parts || []).every((p) => p && p.options)) && !(lv <= 3 && LONG_T.has(q.type)); };
+const levelTypeOK = (q, lang) => { const lv = Number(q && q.level) || 2; return !(lv <= 1 && !TAP_T.has(q.type) && !(q.parts || []).every((p) => p && p.options)) && !(lv <= 3 && LONG_T.has(q.type) && !(lang && lv === 3)); };
 const okQ = (q) => q && (q.type === 'mcq' ? Array.isArray(q.options) && q.options.length === 4 && 'ABCD'.includes(q.correct_option || '?')
   : Array.isArray(q.parts) && q.parts.length > 0 && q.parts.every((p) => p && p.prompt && Array.isArray(p.mark_scheme) && p.marks > 0));
 // 18 Dec 2026: more kinds of question for finance books, used when the chapter's own types are already well covered
@@ -112,7 +113,7 @@ const SEC_LV = (lv) => /\b(S[1-6]|F\.?[1-6]|form|secondary|hkdse|dse|igcse|gcse|
 const AIMS = { primary: { kind: { choice: 0.6, short: 0.2, long: 0.2 }, level: { 1: 0.25, 2: 0.4, 3: 0.25, 4: 0.1 } },
   secondary: { kind: { choice: 0.65, short: 0.2, long: 0.15 }, /* 1 Jan 2027: long structured only at level 4 (17% of questions) */ level: { 1: 0.26, 2: 0.32, 3: 0.25, 4: 0.17 } } }; // 31 Dec 2026: the ladder per chapter: ~45 easy, ~55 medium, ~70 exam-style
 const KIND_TYPE = { choice: 'mcq', short: 'short', long: 'structured' };
-function fillGaps(sets, have, levels, bookLevel) {
+function fillGaps(sets, have, levels, bookLevel, lang) {
   const A = AIMS[SEC_LV(bookLevel) ? 'secondary' : 'primary'], KIND_AIM = A.kind, LEVEL_AIM = A.level;
   const kc = { choice: 0, short: 0, long: 0 }, lc = { 1: 0, 2: 0, 3: 0, 4: 0 };
   for (const q of have || []) { kc[KIND_OF(q)]++; lc[Math.min(4, Math.max(1, Number(q && q.level) || 2))]++; }
@@ -121,7 +122,7 @@ function fillGaps(sets, have, levels, bookLevel) {
     const k = most(kc, KIND_AIM), lv = levels ? Number(most(lc, LEVEL_AIM)) : it.level, cur = KIND_OF(it);
     const out = cur === k ? { ...it } : { type: KIND_TYPE[k], level: it.level, ...(it.skill ? { skill: it.skill } : {}) }; // a written format doesn't fit another kind: dropped
     if (levels) out.level = lv;
-    if (!out.adopt) { const f = fitLevelType(out); if (f !== out) { for (const k of Object.keys(out)) delete out[k]; Object.assign(out, f); } } // 1 Jan 2027: counted as the kind it will really be
+    if (!out.adopt) { const f = fitLevelType(out, lang); if (f !== out) { for (const k of Object.keys(out)) delete out[k]; Object.assign(out, f); } } // 1 Jan 2027: counted as the kind it will really be
     kc[KIND_OF(out)]++; lc[Math.min(4, Math.max(1, Number(out.level) || 2))]++; return out;
   }));
 }
@@ -277,8 +278,8 @@ async function jobChapter(job, book, unit, have, rounds = 1, mix = null, skills 
     if ((skills && skills.length && !open.length) || (!skills && full && full.has('*'))) return save({ state: 'done', kept: [], wrote: 0, full: true, why: {}, use });
     const plan = open && open.length ? pickSkillItems(book, unit, have, rounds, mix, open) : null; // 18 Dec 2026: aimed at the skills with the fewest questions
     let sets = plan ? plan.sets : pickItems(book, unit, have, rounds, mix); const taken = takenList(have);
-    if (!mix || ((mix.level || 'balanced') === 'balanced' && mix.type !== 'mcq')) sets = fillGaps(sets, have, !plan, book.level); // 28 Dec 2026: aim at what the chapter is short of
-    sets = sets.map((its) => its.map((it) => (it && it.adopt ? it : fitLevelType(it)))); // 1 Jan 2027: each level its own kinds of question (the book's own questions keep theirs)
+    if (!mix || ((mix.level || 'balanced') === 'balanced' && mix.type !== 'mcq')) sets = fillGaps(sets, have, !plan, book.level, book.kind === 'language'); // 28 Dec 2026: aim at what the chapter is short of
+    sets = sets.map((its) => its.map((it) => (it && it.adopt ? it : fitLevelType(it, book.kind === 'language')))); // 1 Jan 2027: each level its own kinds of question (the book's own questions keep theirs)
     { const RF = refFormats(refs, book); let rn = 0; if (RF.length) sets = sets.map((its) => its.map((it, k) => { if (k % 4 !== 1 || it.format || it.layout || it.adopt) return it; const f = RF.filter((x) => x.type === it.type); return f.length ? { ...it, format: f[rn++ % f.length].format } : it; })); }
     if (want > 0) { let left = want; sets = sets.map((x) => { const k = Math.max(0, Math.min(x.length, left)); left -= k; return x.slice(0, k); }).filter((x) => x.length); } // 28 Dec 2026: the last round cut to the count asked for
     // 30 Dec 2026 (Philip): the book's own exercise questions go into the bank, once, on top of the count asked for (with answers Buddy writes)
@@ -361,8 +362,8 @@ async function jobChapter(job, book, unit, have, rounds = 1, mix = null, skills 
       if (!got) return { qs: [], res: [] };
       const qs = got.map((q) => (q ? cfix(unorder(toTable(q, layouts))) : q)).map((q) => { if (!q || q.src === 'book') return q;
         // 1 Jan 2027 (Philip: instructions into guarantees): the quoted textbook line must be in the chapter; a level 1-2 question must look like one
-        if (SRC.found(q.source_quote, srcIx) !== true) { q.pending = true; q.qnote = `${q.qnote ? q.qnote + '; ' : 'Automatic check: '}its textbook line wasn't found in the chapter (the fact may not be from the book)`; }
-        const nl = SFx.relevel(q); if (nl && fitLevelType({ type: q.type, level: nl }).type === q.type) q.level = nl; return q; }).filter((q) => { const ok = (!q.figure || !!q.figure.src) && okQ(q); if (!ok) W(['badly formed']); else if (bk && CC.copied(CC.qText(q), bk)) { W(["copied the book's wording"]); return false; } else if (ignoresTable(q, layouts)) { W(["didn't use the book's table layout"]); return false; } else if (ok && book.kind !== 'language' && q.src !== 'book' && pasted(q, runsAll)) { W(['pasted a passage from the textbook']); return false; } return ok; });
+        if (book.kind !== 'language' && SRC.found(q.source_quote, srcIx) !== true) { /* language books: grammar questions use new sentences (1 Jan 2027) */ q.pending = true; q.qnote = `${q.qnote ? q.qnote + '; ' : 'Automatic check: '}its textbook line wasn't found in the chapter (the fact may not be from the book)`; }
+        const nl = SFx.relevel(q); if (nl && fitLevelType({ type: q.type, level: nl }, book.kind === 'language').type === q.type) q.level = nl; return q; }).filter((q) => { const ok = (!q.figure || !!q.figure.src) && okQ(q); if (!ok) W(['badly formed']); else if (bk && CC.copied(CC.qText(q), bk)) { W(["copied the book's wording"]); return false; } else if (ignoresTable(q, layouts)) { W(["didn't use the book's table layout"]); return false; } else if (ok && book.kind !== 'language' && q.src !== 'book' && pasted(q, runsAll)) { W(['pasted a passage from the textbook']); return false; } return ok; });
       let res = null;
       if (qs.length) { const u = newUse(); try {
           // 28 Dec 2026: questions on a figure are checked one by one with the figure (the batch check is text only)
@@ -385,7 +386,7 @@ async function jobChapter(job, book, unit, have, rounds = 1, mix = null, skills 
     const qs = outs.flatMap((o) => o.qs);
     if (!qs.length && outs.every((o) => !o.qs.length) && errs.length) return save({ state: 'failed', kept: [], wrote: 0, why, errs, use });
     let kept = [];
-    outs.forEach((o) => o.res.forEach((v, k) => { if (v && v.passed) { const q2 = { ...o.qs[k], ...(v.level ? { level: v.level } : {}) }; if (q2.src !== 'book' && !levelTypeOK(q2)) { q2.pending = true; q2.qnote = `Automatic check: a level ${q2.level} question shouldn't be ${q2.type === 'structured' ? 'a long structured question' : 'typed'} (the checker changed its level)`; } kept.push(q2); } else { W(v && v.problems); if (v && (v.problems || []).some((x) => /same task/.test(x))) tal(skOf(o.qs[k])).rep++; } }));
+    outs.forEach((o) => o.res.forEach((v, k) => { if (v && v.passed) { const q2 = { ...o.qs[k], ...(v.level ? { level: v.level } : {}) }; if (q2.src !== 'book' && !levelTypeOK(q2, book.kind === 'language')) { q2.pending = true; q2.qnote = `Automatic check: a level ${q2.level} question shouldn't be ${q2.type === 'structured' ? 'a long structured question' : 'typed'} (the checker changed its level)`; } kept.push(q2); } else { W(v && v.problems); if (v && (v.problems || []).some((x) => /same task/.test(x))) tal(skOf(o.qs[k])).rep++; } }));
     // same-run check: rounds written side by side can't see each other, so compare this run's kept questions once
     if (sets.length > 1 && kept.length > 1) {
       const C = require('../lib/claude'), u = newUse();
@@ -945,7 +946,7 @@ async function qRewrite(body) {
   const FGS = (((await ghJson(`library/${book.id}/figures.json`, {}).catch(() => ({})))[unit.id]) || []).filter((f) => f && f.redraw && !f.table).slice(0, 14);
   const reasons = (Array.isArray(body.reasons) ? body.reasons : []).map(String).slice(0, 8), note = String(body.note || '').slice(0, 500);
   let level = Number(q.level) || 2; if (reasons.some((x) => /easy/i.test(x))) level = Math.min(4, level + 1); if (reasons.some((x) => /hard/i.test(x))) level = Math.max(1, level - 1);
-  const T = require('./generate'), type = body.fit ? fitLevelType({ type: q.type, level }).type : (q.layout && q.layout !== 'order' ? q.layout : '') || (q.rubric ? 'essay' : ['mcq', 'short', 'structured', 'graph'].includes(q.type) ? q.type : 'mcq'); // 1 Jan 2027: fit = rewrite into the kind its level allows
+  const T = require('./generate'), type = body.fit ? fitLevelType({ type: q.type, level }, book.kind === 'language').type : (q.layout && q.layout !== 'order' ? q.layout : '') || (q.rubric ? 'essay' : ['mcq', 'short', 'structured', 'graph'].includes(q.type) ? q.type : 'mcq'); // 1 Jan 2027: fit = rewrite into the kind its level allows
   const CC = require('../lib/copycheck'), own = CC.ownWords(book.id), bk = own ? CC.bookRuns(text) : null, use = newUse(), add = (u) => { for (const k of USE_KEYS) use[k] += u[k] || 0; };
   let last = [];
   for (let t = 0; t < 2; t++) {
@@ -961,7 +962,7 @@ async function qRewrite(body) {
       if (ignoresTable(nq, layouts)) { last = ['it listed the terms instead of using the book\'s table']; continue; }
       const v = (await require('./verify').run({ title: unit.title, text, questions: [nq], bookLevel: book.level || '', existing: list.filter((y) => y !== q).map(gist).slice(-200) }, u2)).results[0] || {};
       if (!v.passed) { last = (v.problems || ['the checker found a problem']).map(String).slice(0, 3); continue; }
-      if (body.fit && !levelTypeOK({ ...nq, level: v.level || level })) { last = [`a level ${v.level || level} question must be ${(v.level || level) <= 1 ? 'tap choices' : 'multiple choice or a short answer, not a long structured question'}`]; continue; }
+      if (body.fit && !levelTypeOK({ ...nq, level: v.level || level }, book.kind === 'language')) { last = [`a level ${v.level || level} question must be ${(v.level || level) <= 1 ? 'tap choices' : 'multiple choice or a short answer, not a long structured question'}`]; continue; }
       const fresh = { ...nq, ...(v.level || reasons.some((x) => /easy/i.test(x)) ? { level: reasons.some((x) => /easy/i.test(x)) ? Math.max(level, Number(v.level) || 0) : v.level } : {}), id: q.id, ...(body.keepLive ? { restyled: true, ...(q.src ? { src: q.src } : {}) } : { pending: true }), ...(skill ? { skill: skill.id } : q.skill ? { skill: q.skill } : {}), rewritten: (q.rewritten || 0) + 1 };
       // the bank may have changed while Buddy worked: replace this one question in the latest copy
       const now = await ghJson(`library/${book.id}/questions.json`, {}), l2 = now[unit.id] || [], i = l2.findIndex((y) => String(y.id) === String(q.id));
@@ -1683,7 +1684,7 @@ async function autoQuality(book, st) {
   // 31 Dec 2026 (Philip: "a proper checking procedure"): plain-code checks on every question (lib/qcheck.js); what they can't fix goes back to Review with the reason
   { const QC = require('../lib/qcheck'); let qf = 0, qh = 0; for (const u of book.units || []) for (const q of bank[u.id] || []) { if (!q || q.pending) continue; const r = QC.check(q); if (r.fixed.length) { qf++; relev++; } if (r.flags.length) { q.pending = true; q.qnote = `Automatic check: ${r.flags.join('; ')}`; delete q.qc; delete q.ok; qh++; relev++; } }
     if (qf || qh) st.log.push(`Automatic checks: ${qf} fixed${qh ? `, ${qh} held back for you to look at` : ''}`); }
-  let blk = 0; try { const B = (book.units || []).flatMap((u) => (bank[u.id] || []).filter(isBlankQ)).slice(0, 60); for (let i = 0; i < B.length; i += 30) blk += await blankify(B.slice(i, i + 30)); } catch (e) {} relev += blk; // 31 Dec 2026: tap-a-word
+  let blk = 0; try { const B = (book.units || []).flatMap((u) => (bank[u.id] || []).filter((q) => isBlankQ(q) && (book.kind !== 'language' || (Number(q.level) || 2) <= 1))).slice(0, 60); /* 1 Jan 2027: in English, typing the word is the skill (spelling) from level 2 */ for (let i = 0; i < B.length; i += 30) blk += await blankify(B.slice(i, i + 30)); } catch (e) {} relev += blk; // 31 Dec 2026: tap-a-word
   if (blk) st.log.push(`${blk} fill-in-the-blank question${blk === 1 ? '' : 's'} turned into tap-a-word`);
   let marked = 0; for (const [k, l] of Object.entries(bank)) { if (k.startsWith('_') || !Array.isArray(l)) continue; for (const q of l) if (q && !q.pending && !q.qc && seen.has(String(q.id))) { q.qc = 1; marked++; } }
   if (rm || rv || marked || relev) { bank._removed = [...removed].slice(-2000); await saveBank(book.id, bank, `Library: quality check of ${book.id}: ${rm} removed, ${rv} to review, ${marked} passed`); }
