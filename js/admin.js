@@ -2307,7 +2307,7 @@ const childView = (x) => `<div class="rv-phone" id="rvph"></div>${quickCheck(x.q
 function childFeed(book, x) {
   cvFrame();
   const unit = (book.units || []).find((u) => u.id === x.u) || { id: x.u, title: '' };
-  CV.msg = { pbqpv: 1, book: { id: book.id, library: book.id, title: book.title, subject: book.subject, level: book.level, kind: book.kind, units: (book.units || []).map((u) => ({ id: u.id, title: u.title })) }, unit: { id: unit.id, title: unit.title }, q: x.q };
+  CV.msg = { pbqpv: 1, reveal: 1, book: { id: book.id, library: book.id, title: book.title, subject: book.subject, level: book.level, kind: book.kind, units: (book.units || []).map((u) => ({ id: u.id, title: u.title })) }, unit: { id: unit.id, title: unit.title }, q: x.q };
   if (CV.ready) try { CV.f.contentWindow.postMessage(CV.msg, location.origin); } catch (e) {}
 }
 addEventListener('message', (e) => { if (e.origin !== location.origin || !e.data || !CV.f || e.source !== CV.f.contentWindow) return;
@@ -2378,9 +2378,18 @@ async function renderReview(book, o = {}) { // o.one {u, id}: just that question
           return `<div class="rv-var"><b>🔁 New numbers each time</b><div class="rv-vhint">When a child meets this again, the prices, amounts and names change, and the checker works out the new answer first.</div>
           <button class="rv-sw ${on ? 'on' : ''}" id="vsw" aria-pressed="${on}"><i></i><span>${on ? 'On' : 'Off: always the same numbers'}</span></button>
           ${on ? (pv === 'wait' ? '<div class="rv-vhint" style="margin-top:8px">✨ Making a version with new numbers and checking it… (about 30–60 s)</div>' : pv && pv.q ? `<div class="rv-vprev"><div class="rv-vhint" style="margin:0 0 6px"><b>A version with new numbers</b> (checked)</div>${card(pv.q)}</div>` : pv && pv.msg ? `<div class="rv-vhint" style="margin-top:8px">${esc(pv.msg)}</div>` : '<button class="rv-vbtn" id="vprev">👀 Show me a version with new numbers</button>') : ''}</div>`; })() : ''}</div>${fixHTML || ''}
-        <div class="rv-act"><div class="rv-row"><button class="rv-bt rv-del" id="del">🗑️ ${o.spot || ((o.job || o.all) && !x.q.pending) ? 'Take it off' : 'Delete'}</button><button class="rv-bt rv-ok" id="ok">✓ ${o.spot || ((o.job || o.all) && !x.q.pending) ? 'Looks good' : 'Approve'}</button></div>
+        <div class="rv-peeksheet" id="peeksheet" hidden>${quickCheck(x.q)}<details class="rv-full"><summary>Full explanation and textbook passage</summary>${rvAnswer(x.q)}</details></div>
+        <div class="rv-act"><button class="rv-peek" id="peek">🔍 Answer and why <small>· hold, or tap</small></button><div class="rv-row"><button class="rv-bt rv-del" id="del">🗑️ ${o.spot || ((o.job || o.all) && !x.q.pending) ? 'Take it off' : 'Delete'}</button><button class="rv-bt rv-ok" id="ok">✓ ${o.spot || ((o.job || o.all) && !x.q.pending) ? 'Looks good' : 'Approve'}</button></div>
           <div class="rv-sub"><button id="prev" ${idx ? '' : 'disabled'}>‹ Previous</button><button id="fix">✏️ Fix it</button><button id="skip">Skip ›</button></div></div>`}`;
     $('back').onclick = leave;
+    // 1 Jan 2027 (Philip: "somewhere I can tap or hold to double check"): hold the button to peek at the answer and the
+    // textbook line (let go to hide), or tap it to keep it open until tapped again
+    if ($('peek')) { const pk = $('peek'), sh = $('peeksheet'); let t = 0, held = false;
+      const show = (v) => { sh.hidden = !v; pk.classList.toggle('on', v); if (v) sh.style.bottom = `${app.querySelector('.rv-act').offsetHeight}px`; };
+      pk.addEventListener('pointerdown', () => { held = false; t = setTimeout(() => { held = true; show(true); }, 250); });
+      pk.addEventListener('pointerup', () => { clearTimeout(t); if (held) show(false); else show(sh.hidden); held = false; });
+      pk.addEventListener('pointercancel', () => { clearTimeout(t); if (held) show(false); held = false; });
+      pk.addEventListener('contextmenu', (e) => e.preventDefault()); }
     if ($('retry')) $('retry').onclick = () => flush(true);
     if (done) { childFit(); $('fin').onclick = leave; if ($('prev2')) $('prev2').onclick = () => { idx = n - 1; draw(); }; return; }
     $('ok').onclick = () => decide('ok'); $('del').onclick = () => decide('del');
