@@ -423,28 +423,25 @@
    "ok": 1798782992427
   },
   {
-   "type": "short",
+   "type": "mcq",
    "level": 1,
-   "stem": "The following levels of body organization are listed in jumbled order: organism, smooth muscle tissue, cell, digestive system, stomach.",
-   "explanation": "Cells are the basic unit. Cells group into tissues, such as smooth muscle tissue. Tissues form an organ, the stomach. Organs work together in an organ system, the digestive system. The organ system is part of the whole organism. So the order is cell, smooth muscle tissue, stomach, digestive system, organism. Students who put the organ system before the organ, or the organism before the organ system, have mixed up the levels.",
+   "stem": "The following levels of body organization are listed in jumbled order: organism, smooth muscle tissue, cell, digestive system, stomach.\n\nWhich shows the correct order, from the basic unit of the body up to the whole organism?",
+   "explanation": "The cell is the basic unit of the body. Similar cells form a tissue (smooth muscle tissue). Different tissues form an organ (the stomach). Organs working together form a system (the digestive system), and systems make up the organism. A puts the organ before the tissue, B puts the tissue before the cell, and D puts the system before the organ.",
    "source_quote": "These cells work together in a coordinated way to serve different functions in an organism.",
    "source_passage": "Most eukaryotes are multicellular organisms. Multicellular organisms like humans and plants consist of many different types of cells. These cells work together in a coordinated way to serve different functions in an organism. Cells usually work together at different levels of organization as shown below.",
-   "parts": [
-    {
-     "label": "",
-     "prompt": "Arrange the five levels from the basic unit of the body up to the whole organism.",
-     "marks": 3,
-     "mark_scheme": [
-      "Cell is first, as the basic unit of the body",
-      "Smooth muscle tissue comes next, then stomach (tissue before organ)",
-      "Digestive system comes before organism, which is last"
-     ]
-    }
-   ],
+   "parts": [],
    "skill": "atzq12",
    "auto": "myb78h0otgv",
    "id": "j0otgv012",
-   "qc": 1
+   "qc": 1,
+   "options": [
+    "cell → stomach → smooth muscle tissue → digestive system → organism",
+    "smooth muscle tissue → cell → stomach → digestive system → organism",
+    "cell → smooth muscle tissue → stomach → digestive system → organism",
+    "cell → smooth muscle tissue → digestive system → stomach → organism"
+   ],
+   "correct_option": "C",
+   "marks": 1
   },
   {
    "type": "mcq",
@@ -5189,12 +5186,508 @@
    "auto": "myb87qc7oo7",
    "id": "jc7oo7018",
    "qc": 1
+  },
+  {
+   "type": "mcq",
+   "level": 4,
+   "stem": "A mouse is kept without food for three days. Its liver glycogen is used up, but its body still releases energy from its stored fat.\n\nA student claims: \"The fat is used first because fat is the main energy source that is directly broken down in respiration.\"\n\nWhich statement best evaluates the student's claim?",
+   "options": [
+    "The claim is correct, because fat is directly broken down in respiration as the main energy source of cells.",
+    "The claim is wrong, because glucose is the energy source directly broken down in respiration, and fat is an energy reserve used when needed.",
+    "The claim is wrong, because fat is used only for insulation and as a shock absorber, never for energy.",
+    "The claim is correct, because fat is the main component of cell membranes, which are broken down to release energy."
+   ],
+   "correct_option": "B",
+   "explanation": "Glucose is the main energy source for cells and is directly broken down in respiration. Fat (triglycerides) is an energy reserve, so it is stored and used when needed, and glycogen is broken down to glucose when needed. So the student's claim is wrong and option B gives the correct reason. Option A wrongly makes fat the direct energy source. Option C denies that fat gives energy at all. Option D confuses the membrane component phospholipid with the energy reserve.",
+   "source_quote": "Glucose is the main energy source for cells",
+   "source_passage": "Glucose is the main energy source for cells. It is directly broken down in respiration to release energy for chemical reactions in cells and various activities of organisms. Glycogen acts as an energy reserve in animals. Triglycerides (fats and oil) act as an energy reserve in organisms. Triglycerides also act as an insulator in animals. Phospholipids are a major component of membranes.",
+   "options_note": "",
+   "parts": [],
+   "skill": "atzq3",
+   "auto": "myclonlfcnq",
+   "id": "jlfcnq00"
+  },
+  {
+   "type": "mcq",
+   "level": 1,
+   "stem": "Which combination of statements about cell biology is correct?\n\n(1) The nucleus was first observed in cells of an orchid leaf.\n(2) All cells come from pre-existing cells.\n(3) The nucleus is the basic unit of life.",
+   "options": [
+    "(1) and (2) only",
+    "(1) and (3) only",
+    "(2) and (3) only",
+    "(1), (2) and (3)"
+   ],
+   "correct_option": "A",
+   "explanation": "Statement (1) is correct: Robert Brown discovered nuclei in cells of an orchid leaf. Statement (2) is a statement of the Cell Theory. Statement (3) is wrong, because the cell, not the nucleus, is the basic unit of life. So the answer is (1) and (2) only.",
+   "source_quote": "all cells come from pre-existing cells",
+   "source_passage": "The Cell Theory (with subsequent modifications by other scientists) states that: all organisms are made up of one or more cells. the cell is the basic unit of life; it is the smallest unit that shows all the characteristics of life. all cells come from pre-existing cells. Robert Brown discovered nuclei in cells of an orchid leaf.",
+   "format": "Three numbered statements (1), (2), (3) about the section; the four options are combinations such as \"(1) and (2) only\", \"(1) and (3) only\", \"(2) and (3) only\",",
+   "parts": [],
+   "skill": "atzq4",
+   "auto": "myclonlfcnq",
+   "id": "jlfcnq01",
+   "vary": false
+  },
+  {
+   "type": "mcq",
+   "level": 1,
+   "stem": "The bar graph shows the mass of four organic substances in a 100 g sample of animal tissue.\n\nWhich substance has the largest mass, and what is its main function?",
+   "options": [
+    "Triglycerides: energy reserve",
+    "Glycogen: energy reserve",
+    "Protein: making body tissues",
+    "DNA: genetic material"
+   ],
+   "correct_option": "C",
+   "explanation": "The tallest bar is protein, at 20 g. Proteins make body tissues, such as hair, muscles and skin. Triglycerides and glycogen are energy reserves, but their bars are shorter. DNA is genetic material, but it has the smallest bar.",
+   "source_quote": "Hair, muscles and skin are mainly made up of proteins",
+   "source_passage": "Proteins make body tissues. Hair, muscles and skin are mainly made up of proteins. Some proteins act as enzymes. Some proteins act as antibodies. DNA is the genetic material of organisms; it carries genetic information which controls activities of cells.",
+   "diagram": {
+    "kind": "bar",
+    "title": "Mass of organic substances in a 100 g sample of animal tissue",
+    "x_label": "",
+    "y_label": "Mass (g)",
+    "categories": [
+     "Glycogen",
+     "Triglycerides",
+     "Protein",
+     "DNA"
+    ],
+    "values": [
+     8,
+     15,
+     20,
+     1
+    ],
+    "hidden": []
+   },
+   "parts": [],
+   "skill": "atzq3",
+   "auto": "myclonlfcnq",
+   "id": "jlfcnq02",
+   "spot": 1
+  },
+  {
+   "type": "mcq",
+   "level": 1,
+   "stem": "Which sub-cellular structure is a network of interconnected membrane-bounded sacs that is continuous with the outer nuclear membrane?",
+   "options": [
+    "Mitochondrion",
+    "Vacuole",
+    "Endoplasmic reticulum (ER)",
+    "Cell membrane"
+   ],
+   "correct_option": "C",
+   "explanation": "The endoplasmic reticulum is a network of interconnected membrane-bounded sacs. It is continuous with the outer nuclear membrane and extends throughout the cytoplasm. The mitochondrion is bounded by a double membrane and is not a network. The vacuole is a single fluid-filled sac. The cell membrane is a thin, flexible layer that encloses the cell.",
+   "source_quote": "It is a network of interconnected membrane-bounded sacs.",
+   "source_passage": "5 Endoplasmic reticulum (ER) It is a network of interconnected membrane-bounded sacs. It is continuous with the outer nuclear membrane and extends throughout the cytoplasm. There are two types of ER, rough ER and smooth ER.",
+   "parts": [],
+   "skill": "atzq10",
+   "auto": "myclonlfcnq",
+   "id": "jlfcnq03"
+  },
+  {
+   "type": "mcq",
+   "level": 1,
+   "stem": "Which part of the nucleus is involved in making ribosomes?",
+   "options": [
+    "Nuclear membrane",
+    "Nuclear pore",
+    "DNA",
+    "Nucleolus"
+   ],
+   "correct_option": "D",
+   "explanation": "The nucleolus is a structure inside the nucleus. The section says it is involved in the making of ribosomes. The nuclear membrane surrounds the nucleus, the nuclear pores let materials pass between the nucleus and cytoplasm, and DNA carries genetic information. None of these three makes ribosomes.",
+   "source_quote": "Nucleolus is involved in the making of ribosomes.",
+   "source_passage": "1 Nucleus: It is a spherical structure bounded by a double membrane, called the nuclear membrane. There are pores in the nuclear membrane, which allow the exchange of materials between the nucleus and the cytoplasm. It contains DNA, the genetic material of the cell. DNA carries genetic information, which controls the activities of the cell. Nucleolus is involved in the making of ribosomes.",
+   "parts": [],
+   "auto": "myclonlfcnq",
+   "id": "jlfcnq04"
+  },
+  {
+   "type": "mcq",
+   "level": 1,
+   "stem": "Consider these statements about sub-cellular structures.\n(1) Rough ER has ribosomes attached to it.\n(2) The cell wall of an animal cell is made mainly of cellulose.\n(3) Plant cells often have a large central vacuole.\nWhich combination of statements is correct?",
+   "options": [
+    "(1) and (2) only",
+    "(1) and (3) only",
+    "(2) and (3) only",
+    "(1), (2) and (3)"
+   ],
+   "correct_option": "B",
+   "explanation": "Statement (1) is true: rough ER has ribosomes attached, and smooth ER has none. Statement (2) is false: animal cells have no cell wall, and the wall of a plant cell is the cellulose layer. Statement (3) is true: plant cells often have a large central vacuole. So only (1) and (3) are correct.",
+   "source_quote": "Plant cells often have a large central vacuole.",
+   "source_passage": "Rough ER has ribosomes attached, and is the site for the synthesis of proteins. Smooth ER has no ribosomes attached, and is the site for the synthesis of lipids. Cell wall: It is present in all plant cells, but not in animal cells. It is a thick, rigid outermost layer mainly made up of cellulose. Plant cells often have a large central vacuole. Most animal cells have only a small vacuole, or some do not have any.",
+   "format": "Three numbered statements (1), (2), (3) about the section; the four options are combinations such as \"(1) and (2) only\", \"(1) and (3) only\", \"(2) and (3) only\",",
+   "parts": [],
+   "skill": "atzq10",
+   "auto": "myclonlfcnq",
+   "id": "jlfcnq05",
+   "vary": false
+  },
+  {
+   "type": "mcq",
+   "level": 2,
+   "stem": "Both prokaryotic cells and eukaryotic cells have a cell membrane. Which of the following is the main role of the cell membrane?",
+   "options": [
+    "It supports and gives shape to the cell.",
+    "It stores the genetic information of the cell.",
+    "It controls the movement of substances into and out of the cell.",
+    "It is the site where proteins are made."
+   ],
+   "correct_option": "C",
+   "explanation": "The cell membrane is thin and flexible and encloses the cell, separating the cell contents from the outside environment. It controls the movement of substances into and out of the cell. Support comes from the cell wall in plant cells, genetic information is carried by DNA, and proteins are made on ribosomes, so those options describe other structures.",
+   "source_quote": "It controls the movement of substances into and out of the cell.",
+   "source_passage": "Cell membrane: It is a thin and flexible membrane mainly made up of phospholipids and proteins. It encloses the cell and separates the cell contents from the outside environment. It is differentially permeable, i.e. it only allows certain substances to pass through. It controls the movement of substances into and out of the cell. Prokaryotic cells: Cell membrane: Present in all prokaryotic cells. Both are bounded by a cell membrane.",
+   "parts": [],
+   "skill": "atzq11",
+   "auto": "myclonlfcnq",
+   "id": "jlfcnq06"
+  },
+  {
+   "type": "mcq",
+   "level": 2,
+   "stem": "A student says: \"Haemoglobin is a carbohydrate that stores energy in red blood cells.\" Which statement correctly describes haemoglobin?",
+   "options": [
+    "Haemoglobin is a lipid that stores energy in red blood cells.",
+    "Haemoglobin is a carbohydrate that stores energy as glycogen.",
+    "Haemoglobin is a protein that carries oxygen in red blood cells.",
+    "Haemoglobin is a nucleic acid that carries genetic information."
+   ],
+   "correct_option": "C",
+   "explanation": "Haemoglobin is a protein. The section says it is an oxygen-carrying protein in red blood cells, so its function is carrying oxygen, not storing energy. The student mixed up the class of the molecule and its function. Option A wrongly names lipids, which are energy reserves in fats. Option B confuses haemoglobin with glycogen, an energy reserve in animals. Option D confuses haemoglobin with DNA, which carries genetic information.",
+   "source_quote": "haemoglobin is an oxygen-carrying protein in red blood cells",
+   "source_passage": "Some proteins are involved in the transport of substances, e.g. haemoglobin is an oxygen-carrying protein in red blood cells. Nucleic acids contain elements carbon, hydrogen, oxygen, nitrogen and phosphorus. DNA carries genetic information which controls activities of cells. Glycogen acts as an energy reserve in animals.",
+   "parts": [],
+   "skill": "atzq3",
+   "auto": "myclonlfcnq",
+   "id": "jlfcnq07",
+   "spot": 1
+  },
+  {
+   "type": "mcq",
+   "level": 1,
+   "stem": "Which of the following statements about the elements in organic chemical constituents are correct?\n\n(1) Lipids have a higher hydrogen-to-oxygen ratio than carbohydrates.\n(2) Some proteins also contain sulphur.\n(3) Carbohydrates contain nitrogen.",
+   "options": [
+    "(1) and (2) only",
+    "(1) and (3) only",
+    "(2) and (3) only",
+    "(1), (2) and (3)"
+   ],
+   "correct_option": "A",
+   "explanation": "Statement (1) is true: lipids contain carbon, hydrogen and oxygen but with a higher hydrogen-to-oxygen ratio. Statement (2) is true: some proteins also contain sulphur. Statement (3) is false: carbohydrates contain only carbon, hydrogen and oxygen. Nitrogen is found in proteins and nucleic acids, which is why students may wrongly add it to carbohydrates.",
+   "source_quote": "Lipids also contain the elements carbon, hydrogen and oxygen, but with a higher hydrogen-to-oxygen ratio.",
+   "source_passage": "Carbohydrates contain elements carbon, hydrogen and oxygen. Lipids also contain the elements carbon, hydrogen and oxygen, but with a higher hydrogen-to-oxygen ratio. Proteins contain the elements carbon, hydrogen, oxygen and nitrogen. Some also contain sulphur. Nucleic acids contain elements carbon, hydrogen, oxygen, nitrogen and phosphorus.",
+   "format": "Three numbered statements (1), (2), (3) about the section; the four options are combinations such as \"(1) and (2) only\", \"(1) and (3) only\", \"(2) and (3) only\",",
+   "parts": [],
+   "auto": "myclonlfcnq",
+   "id": "jlfcnq08",
+   "vary": false
+  },
+  {
+   "type": "mcq",
+   "level": 2,
+   "stem": "A student says: \"Every unicellular organism is a prokaryote.\" Which statement best corrects this idea?",
+   "options": [
+    "Amoeba is a prokaryote, since it has no membrane-bound organelles.",
+    "Amoeba is a unicellular eukaryote, since its genetic material is enclosed within a nucleus.",
+    "Amoeba is multicellular, since most eukaryotes are multicellular.",
+    "Amoeba is a prokaryote, since its DNA lies free in the cytoplasm."
+   ],
+   "correct_option": "B",
+   "explanation": "Amoeba is unicellular, but it is a eukaryote. Eukaryotic cells have a true nucleus, and their genetic material (DNA) is enclosed within it. Prokaryotes are unicellular, but not every unicellular organism is a prokaryote. Option A and D describe prokaryotic features wrongly given to Amoeba. Option C wrongly says a unicellular organism must be multicellular.",
+   "source_quote": "Their genetic material (DNA) is enclosed within the nucleus.",
+   "source_passage": "Plant cells and animal cells have a similar basic structure. They have a true nucleus (i.e. a nucleus surrounded by nuclear membrane) and various membrane-bound organelles. Their genetic material (DNA) is enclosed within the nucleus. These kinds of cells are called eukaryotic cells. Most eukaryotes are multicellular, but some are unicellular (e.g. Amoeba). All prokaryotes are unicellular. Bacteria are examples of prokaryotes.",
+   "parts": [],
+   "skill": "atzq11",
+   "auto": "myclonlfcnq",
+   "id": "jlfcnq09",
+   "spot": 1
+  },
+  {
+   "type": "mcq",
+   "level": 1,
+   "stem": "Which of the following is the correct way to calculate the total magnification of a light microscope?",
+   "options": [
+    "Eyepiece magnification − objective magnification",
+    "Objective magnification ÷ eyepiece magnification",
+    "Eyepiece magnification × objective magnification",
+    "Eyepiece magnification + objective magnification"
+   ],
+   "correct_option": "C",
+   "explanation": "The total magnification is found by multiplying the magnification of the eyepiece by the magnification of the objective. For example, a 10X eyepiece and a 40X objective give 10 × 40 = 400X. Adding the two values gives the wrong total, and dividing or subtracting does not match how the two lenses combine.",
+   "source_quote": "total magnification 400X",
+   "source_passage": "Magnification represents how many times larger the image is than the object. The total magnification depends on the objective and eyepiece used. Total magnification = eyepiece magnification × objective magnification. For example, if a 10X eyepiece and a 40X objective are used, the total magnification is 400X. In a photomicrograph or biological drawing, the magnification is often indicated.",
+   "parts": [],
+   "skill": "atzq9",
+   "auto": "myclonlfcnq",
+   "id": "jlfcnq010",
+   "spot": 1
+  },
+  {
+   "type": "mcq",
+   "level": 1,
+   "stem": "The diagram shows a plant cell with parts labelled P, Q, R and S. Which lettered part is the site of photosynthesis?",
+   "options": [
+    "Part P",
+    "Part Q",
+    "Part R",
+    "Part S"
+   ],
+   "correct_option": "B",
+   "diagram": {
+    "kind": "cell",
+    "cell": "plant",
+    "parts": [
+     {
+      "part": "nucleus",
+      "label": "P"
+     },
+     {
+      "part": "chloroplast",
+      "label": "Q"
+     },
+     {
+      "part": "vacuole",
+      "label": "R"
+     },
+     {
+      "part": "wall",
+      "label": "S"
+     }
+    ]
+   },
+   "explanation": "Photosynthesis takes place in the chloroplasts, which contain chlorophyll that captures light energy. The nucleus (P) controls the cell and holds DNA, the vacuole (R) holds cell sap, and the cell wall (S) protects and supports the cell, so none of these is the site of photosynthesis.",
+   "source_quote": "It contains green pigment called chlorophyll, which captures energy",
+   "source_passage": "8 Chloroplast: It is bounded by a double membrane, with a network of membrane inside. It is present in green plant cells, e.g. palisade mesophyll cells and guard cells in leaves. It is not present in animal cells. It contains green pigment called chlorophyll, which captures energy and converts chemical energy in food in photosynthesis.",
+   "parts": [],
+   "skill": "atzq10",
+   "auto": "myclonlfcnq",
+   "id": "jlfcnq011"
+  },
+  {
+   "type": "mcq",
+   "level": 1,
+   "stem": "Which of the following combinations about prokaryotic cells and eukaryotic cells is correct?\n\n(1) Prokaryotic cells are generally smaller than eukaryotic cells.\n(2) Prokaryotic cells contain mitochondria.\n(3) Ribosomes are found in both prokaryotic cells and eukaryotic cells.",
+   "options": [
+    "(1) and (2) only",
+    "(2) and (3) only",
+    "(1) and (3) only",
+    "(1), (2) and (3)"
+   ],
+   "correct_option": "C",
+   "explanation": "Statement (1) is true: prokaryotic cells are generally smaller than eukaryotic cells. Statement (2) is false: prokaryotic cells have no membrane-bound organelles such as mitochondria. Statement (3) is true: ribosomes lie free in the cytoplasm of prokaryotes and are found in eukaryotes too. So only (1) and (3) are correct. The option with (2) is wrong because mitochondria are absent from prokaryotes.",
+   "source_quote": "There is another kind of cells that are generally smaller than eukaryotic cells and have no true nucleus",
+   "source_passage": "There is another kind of cells that are generally smaller than eukaryotic cells and have no true nucleus. They are called prokaryotic cells. Cytoplasm: Does not contain membrane-bound organelles such as nucleus, endoplasmic reticulum, mitochondria and chloroplasts. Ribosomes: Lying free in the cytoplasm. Eukaryotic cells: ribosomes attached to rough ER, while others lying free in the cytoplasm.",
+   "format": "Three numbered statements (1), (2), (3) about the section; the four options are combinations such as \"(1) and (2) only\", \"(1) and (3) only\", \"(2) and (3) only\",",
+   "parts": [],
+   "skill": "atzq11",
+   "auto": "myclonlfcnq",
+   "id": "jlfcnq012",
+   "vary": false
+  },
+  {
+   "type": "mcq",
+   "level": 1,
+   "stem": "Which of the following statements compares plant cells with animal cells correctly?",
+   "options": [
+    "Animal cells are generally larger and have a more regular shape than plant cells.",
+    "Plant cells are generally smaller than animal cells and have an irregular shape.",
+    "Animal cells have a cell wall, while plant cells do not.",
+    "Plant cells are generally larger than animal cells and have a more regular shape."
+   ],
+   "correct_option": "D",
+   "explanation": "The section states that plant cells are generally larger than animal cells and have a more regular shape. Plant cells have a cell wall, which animal cells do not, so option C reverses this. Options A and B reverse the size and shape comparison.",
+   "source_quote": "Plant cells are generally larger than animal cells and have a more regular shape",
+   "source_passage": "Plant cells are generally larger than animal cells and have a more regular shape. They have a cell wall while animal cells do not. Some plant cells also have a large central vacuole and chloroplasts.",
+   "parts": [],
+   "auto": "myclonlfcnq",
+   "id": "jlfcnq013"
+  },
+  {
+   "type": "mcq",
+   "level": 1,
+   "stem": "Which part of a light microscope should you hold when carrying the microscope from one place to another?",
+   "options": [
+    "Base",
+    "Stage",
+    "Arm",
+    "Body tube"
+   ],
+   "correct_option": "C",
+   "explanation": "The arm is the curved part joined to the base. You hold the arm when carrying the microscope from place to place. The base supports the whole microscope, so it is the part that rests on the bench, not the part you hold. The stage is where the slide is clipped, and the body tube holds the eyepiece and objectives, so neither is held when carrying the microscope.",
+   "source_quote": "We hold it when carrying the microscope from place to place.",
+   "source_passage": "Arm: We hold it when carrying the microscope from place to place. Base: supports whole microscope. Stage: We clip slide here. Body tube: It holds the eyepiece and the objectives.",
+   "parts": [],
+   "skill": "atzq8",
+   "auto": "myclonlfcnq",
+   "id": "jlfcnq014"
+  },
+  {
+   "type": "mcq",
+   "level": 1,
+   "stem": "Which of the following correctly describes the function of the rough endoplasmic reticulum (ER)?",
+   "options": [
+    "It is the main site of respiration in the cell.",
+    "It is the site for the synthesis of lipids.",
+    "It is the site for the synthesis of proteins, because ribosomes are attached to it.",
+    "It is the place where starch is temporarily stored."
+   ],
+   "correct_option": "C",
+   "explanation": "Rough ER has ribosomes attached to its membranes. Ribosomes are involved in protein synthesis, so rough ER is the site for making proteins. Smooth ER, which has no ribosomes, makes lipids; mitochondria carry out respiration; starch grains are stored in chloroplasts.",
+   "source_quote": "With ribosomes attached",
+   "source_passage": "5 Endoplasmic reticulum (ER) It is a network of interconnected membrane-bounded sacs. There are two types of ER, rough ER and smooth ER. With ribosomes attached: site for the synthesis of proteins. No ribosomes attached: a site for the synthesis of lipids. 6 Ribosome It is involved in the synthesis of proteins. 7 Mitochondrion It is the main site of respiration.",
+   "parts": [],
+   "skill": "atzq10",
+   "auto": "myclonlfcnq",
+   "id": "jlfcnq015",
+   "spot": 1
+  },
+  {
+   "type": "mcq",
+   "level": 2,
+   "stem": "The diagram shows a bacterial cell with parts labelled X, Y and Z. Which of the following is correct?\n\n(1) Part X is made of cellulose.\n\n(2) Part Y is the genetic material, which lies free in the cytoplasm.\n\n(3) Part Z is a ribosome, which lies free in the cytoplasm.",
+   "options": [
+    "(1) and (2) only",
+    "(2) and (3) only",
+    "(1) and (3) only",
+    "(1), (2) and (3)"
+   ],
+   "correct_option": "B",
+   "explanation": "Part X is the cell wall of a bacterium, which does not contain cellulose, so statement (1) is wrong. Part Y is the DNA, which lies free in the cytoplasm because a prokaryotic cell has no nucleus, so (2) is correct. Part Z is a ribosome, which lies free in the cytoplasm, so (3) is correct. Students who choose (1) have confused bacterial and plant cell walls.",
+   "source_quote": "Does not contain cellulose as a plant cell wall does",
+   "source_passage": "Structure of a prokaryotic cell: Cell wall: Present in most prokaryotic cells. Does not contain cellulose as a plant cell wall does. Cell membrane: Present in all prokaryotic cells. Cytoplasm: Does not contain membrane-bound organelles. DNA is lying free in the cytoplasm. Ribosomes: Lying free in the cytoplasm.",
+   "diagram": {
+    "kind": "cell",
+    "cell": "bacterium",
+    "parts": [
+     {
+      "part": "wall",
+      "label": "X"
+     },
+     {
+      "part": "dna",
+      "label": "Y"
+     },
+     {
+      "part": "ribosome",
+      "label": "Z"
+     }
+    ]
+   },
+   "format": "Three numbered statements (1), (2), (3) about the section; the four options are combinations such as \"(1) and (2) only\", \"(1) and (3) only\", \"(2) and (3) only\",",
+   "parts": [],
+   "skill": "atzq11",
+   "auto": "myclonlfcnq",
+   "id": "jlfcnq016"
+  },
+  {
+   "type": "mcq",
+   "level": 1,
+   "stem": "Which level of body organization is directly above the organ?",
+   "options": [
+    "Tissue",
+    "Cell",
+    "Organism",
+    "Organ system"
+   ],
+   "correct_option": "D",
+   "explanation": "The levels go cell, tissue, organ, organ system, organism. The level just above the organ is the organ system, for example the digestive system, which contains the stomach.",
+   "source_quote": "Cells usually work together at different levels of organization as shown below.",
+   "source_passage": "Levels of body organization: Most eukaryotes are multicellular organisms. Multicellular organisms like humans and plants consist of many different types of cells. Cells usually work together at different levels of organization as shown below. Basic unit of organisms, digestive system, epithelial tissue, organ, smooth muscle tissue, stomach, system, tissue.",
+   "parts": [],
+   "skill": "atzq12",
+   "auto": "myclonlfcnq",
+   "id": "jlfcnq017"
+  },
+  {
+   "type": "mcq",
+   "level": 1,
+   "stem": "Pleural fluid around the lungs reduces friction during breathing. Which function of water does this show?",
+   "options": [
+    "As a reactant in chemical reactions",
+    "As a medium of transport",
+    "As a component of lubricant",
+    "As a cooling agent"
+   ],
+   "correct_option": "C",
+   "explanation": "Water is the major component of lubricating fluids in organisms, and these fluids reduce friction during movement. Pleural fluid is one such fluid, so it shows water acting as a component of a lubricant. Water as a reactant means it takes part in a chemical reaction, as in photosynthesis. Water as a medium of transport means it carries substances, such as ions in plants. Water as a cooling agent means it removes heat when it evaporates, as in sweating. None of these describes reducing friction.",
+   "source_quote": "Water is the major component of many lubricating fluids in organisms.",
+   "source_passage": "As a component of lubricant: Water is the major component of many lubricating fluids in organisms. These fluids reduce friction during movement. e.g. Pleural fluid around human lungs reduces friction during breathing.",
+   "parts": [],
+   "auto": "myclonlfcnq",
+   "id": "jlfcnq018"
+  },
+  {
+   "type": "mcq",
+   "level": 1,
+   "stem": "Which of the following correctly describes how water acts as a medium of transport in a plant?",
+   "options": [
+    "Water combines with inorganic ions to form food.",
+    "Water dissolves inorganic ions and carries them from the roots to other parts.",
+    "Water is used up to release inorganic ions from the soil.",
+    "Water stores inorganic ions in the leaves until they are needed."
+   ],
+   "correct_option": "B",
+   "explanation": "Water is a medium of transport: inorganic ions dissolve in water and are carried from the roots to other parts of the plant. Option A describes a reactant role, not transport. Option C wrongly says water is used up to release ions. Option D wrongly says water stores ions rather than carrying them.",
+   "source_quote": "In plants, inorganic ions dissolve in water and are carried from the roots to other parts.",
+   "source_passage": "6 As a medium of transport. Many substances are transported in organisms by water. e.g. In plants, inorganic ions dissolve in water and are carried from the roots to other parts.",
+   "explanation_ok": true,
+   "sources_ok": true,
+   "parts": [],
+   "skill": "atzq2",
+   "auto": "myclonlfcnq",
+   "id": "jlfcnq019"
+  },
+  {
+   "type": "mcq",
+   "level": 1,
+   "stem": "Which of the following organisms is unicellular and has its DNA enclosed within a nucleus?",
+   "options": [
+    "A bacterium",
+    "An Amoeba",
+    "A pine tree",
+    "A human"
+   ],
+   "correct_option": "B",
+   "explanation": "Amoeba is a eukaryote: its DNA is enclosed within a nucleus, and it is unicellular. A bacterium is unicellular but a prokaryote with no nucleus. A pine tree and a human have nuclei but are multicellular.",
+   "source_quote": "Their genetic material (DNA) is enclosed within the nucleus.",
+   "source_passage": "Plant cells and animal cells have a similar basic structure. They have a true nucleus (i.e. a nucleus surrounded by nuclear membrane) and various membrane-bound organelles. Their genetic material (DNA) is enclosed within the nucleus. Most eukaryotes are multicellular (e.g. animals and plants), but some are unicellular (e.g. Amoeba).",
+   "correct": [],
+   "options_ok": true,
+   "diagram": {
+    "kind": "cell",
+    "cell": "plant",
+    "parts": [
+     {
+      "part": "wall",
+      "label": "P"
+     },
+     {
+      "part": "chloroplast",
+      "label": "Q"
+     },
+     {
+      "part": "nucleus",
+      "label": "R"
+     },
+     {
+      "part": "vacuole",
+      "label": "S"
+     }
+    ]
+   },
+   "format": "Three numbered statements (1), (2), (3) about the section; the four options are combinations such as \"(1) and (2) only\", \"(1) and (3) only\", \"(2) and (3) only\",",
+   "parts": [],
+   "skill": "atzq11",
+   "auto": "myclonlfcnq",
+   "id": "jlfcnq020"
   }
  ],
  "_full": {
   "u1": {},
   "u0": {
-   "atzq11": 37
+   "atzq9": 12
   }
  },
  "u1": [
@@ -11526,6 +12019,571 @@
    "auto": "mycl7twuswn",
    "id": "jwuswn029",
    "vary": false
+  },
+  {
+   "type": "mcq",
+   "level": 1,
+   "stem": "What is the name of the temperature at which an enzyme has its maximum activity?",
+   "options": [
+    "Activation temperature",
+    "Optimum temperature",
+    "Inhibition temperature",
+    "Minimum temperature"
+   ],
+   "correct_option": "B",
+   "explanation": "The section defines the temperature at which maximum enzyme activity occurs as the optimum temperature. Each enzyme has its own optimum temperature. Activation temperature is a mix-up with activation energy, which is a different idea. Inhibition temperature is not a term in the section. Minimum temperature is the lowest activity, not the highest.",
+   "source_quote": "The temperature at which maximum activity occurs is known as the optimum temperature",
+   "source_passage": "As the temperature continues to rise, the activity of the enzyme will eventually reach a maximum. The temperature at which maximum activity occurs is known as the optimum temperature of the enzyme. Each type of enzyme has its own optimum temperature.",
+   "parts": [],
+   "skill": "t2486",
+   "auto": "myclonlfcnq",
+   "id": "jlfcnq10"
+  },
+  {
+   "type": "mcq",
+   "level": 1,
+   "stem": "Why is the activity of most enzymes low at low temperatures? Consider these statements.\n(1) Enzyme and substrate molecules move slowly.\n(2) Enzyme and substrate molecules collide with each other less often.\n(3) Low temperatures permanently destroy the active site of the enzyme.",
+   "options": [
+    "(1) and (3) only",
+    "(2) and (3) only",
+    "(1) and (2) only",
+    "(1), (2) and (3)"
+   ],
+   "correct_option": "C",
+   "explanation": "At low temperatures the molecules have little kinetic energy, so they move slowly and collide less often. This lowers the chance of enzyme-substrate complexes forming. Statement (3) describes denaturation, which happens at high temperatures, not low ones. So only (1) and (2) are correct.",
+   "source_quote": "molecules move slowly and chance of them colliding with each other low",
+   "source_passage": "At low temperatures, most enzymes are inactive, because the kinetic energy of the enzyme and substrate molecules is low. The molecules move slowly and the chance of them colliding with each other is low. High temperatures cause denaturation of the enzyme.",
+   "format": "Three numbered statements (1), (2), (3) about the section; the four options are combinations such as \"(1) and (2) only\", \"(1) and (3) only\", \"(2) and (3) only\",",
+   "parts": [],
+   "skill": "t2486",
+   "auto": "myclonlfcnq",
+   "id": "jlfcnq11",
+   "vary": false
+  },
+  {
+   "type": "mcq",
+   "level": 1,
+   "stem": "Which enzyme is used to coagulate milk in cheese making?",
+   "options": [
+    "Pectinase",
+    "Invertase",
+    "Protease",
+    "Cellulase"
+   ],
+   "correct_option": "C",
+   "explanation": "Proteases extracted from young cows' stomachs are added to milk. They coagulate the milk, which is the first step in making cheese. Pectinase breaks down pectin in plant cell walls, so it is used for fruit juice, not cheese. Invertase breaks down sugars in chocolate fillings. Cellulase breaks down cellulose in crops and jeans, so it is not used to coagulate milk.",
+   "source_quote": "Proteases extracted from young cows' stomachs coagulate milk to produce cheese.",
+   "source_passage": "Food industry. Cheese making. Proteases extracted from young cows' stomachs coagulate milk to produce cheese. Fruit juice extraction. Pectinase can help break down pectin in plant cell walls. This helps increase the yield of juice extracted. Liquid-centred chocolate production. Invertase is added to the solid sugar fillings of chocolates during the preparation stage.",
+   "parts": [],
+   "skill": "t2488",
+   "auto": "myclonlfcnq",
+   "id": "jlfcnq12"
+  },
+  {
+   "type": "mcq",
+   "level": 1,
+   "stem": "Which term describes the temporary structure formed when a substrate molecule binds to the active site of an enzyme?",
+   "options": [
+    "Enzyme-product complex",
+    "Denatured enzyme",
+    "Enzyme-substrate complex",
+    "Substrate-product complex"
+   ],
+   "correct_option": "C",
+   "explanation": "When a substrate binds to the active site, the two together form an enzyme-substrate complex. The enzyme-substrate complex greatly lowers the activation energy of the reaction. A enzyme-product complex is wrong because the products leave the active site after the reaction. B denatured enzyme is an enzyme whose shape has been changed by heat or extreme pH, not a complex. D substrate-product complex is not a term used for this step.",
+   "source_quote": "The formation of the enzyme-substrate complex greatly lowers the activation energy of the reaction.",
+   "source_passage": "Enzymes are special types of proteins produced in organisms. On each enzyme molecule, there is an active site which binds to substrate molecules during reactions. The active site has a specific shape. Only substrate molecules that fit its shape can bind to it. The substrate molecule binds to the active site of an enzyme molecule to form an enzyme-substrate complex. The formation of the enzyme-substrate complex greatly lowers the activation energy of the reaction. The products leave the active site.",
+   "marks": 1,
+   "options_note": null,
+   "parts": [],
+   "auto": "myclonlfcnq",
+   "id": "jlfcnq13"
+  },
+  {
+   "type": "mcq",
+   "level": 1,
+   "stem": "Which combination of the following statements about enzymes is correct?\n(1) Each enzyme can catalyse only one type of reaction.\n(2) Enzymes speed up reactions by raising the temperature of the reactants.\n(3) Enzymes remain unchanged after a reaction and can bind to other substrate molecules.",
+   "options": [
+    "(1) and (2) only",
+    "(1) and (3) only",
+    "(2) and (3) only",
+    "(1), (2) and (3)"
+   ],
+   "correct_option": "B",
+   "explanation": "Statement (1) is correct because enzymes are specific in action, so each enzyme catalyses one type of reaction only. Statement (3) is correct because enzymes are reusable. Statement (2) is wrong because enzymes speed up reactions by lowering the activation energy, not by raising the temperature. So the answer is (1) and (3) only. The other options each include the wrong statement (2).",
+   "source_quote": "Enzymes remain unchanged after reactions. They can bind to other substrate molecules after a reaction is complete.",
+   "source_passage": "Properties of enzymes. 1 Enzymes are biological catalysts. Enzymes speed up metabolic reactions in organisms by lowering the activation energy of the reactions. 2 The actions of enzymes are specific. Each enzyme has a unique active site, which has a specific shape. Therefore, each enzyme can catalyse one type of reaction only. 4 Enzymes are reusable. Enzymes remain unchanged after reactions. They can bind to other substrate molecules after a reaction is complete.",
+   "marks": 1,
+   "options_note": null,
+   "format": "Three numbered statements (1), (2), (3) about the section; the four options are combinations such as \"(1) and (2) only\", \"(1) and (3) only\", \"(2) and (3) only\",",
+   "parts": [],
+   "skill": "t2485",
+   "auto": "myclonlfcnq",
+   "id": "jlfcnq14",
+   "vary": false
+  },
+  {
+   "type": "mcq",
+   "level": 1,
+   "stem": "A student writes: \"Pectinase is used in bioethanol production to break down the cellulose in crops.\" Which correction is correct?",
+   "options": [
+    "Pectinase is correct, because cellulose is a type of pectin.",
+    "Cellulase, not pectinase, is used to break down the cellulose in crops into sugars.",
+    "Pectinase is correct, but it breaks down the cellulose directly into ethanol.",
+    "Cellulase is correct, but it breaks the sugars in crops into ethanol."
+   ],
+   "correct_option": "B",
+   "explanation": "Cellulase is used in bioethanol production to break down the cellulose in crops into sugars, which helps increase the yield of biofuel. Pectinase breaks down pectin in plant cell walls, not cellulose. Option A confuses cellulose with pectin. Option C wrongly says the enzyme makes ethanol directly. Option D wrongly gives cellulase the job of breaking sugars into ethanol.",
+   "source_quote": "Cellulase is used in bioethanol production to help break down the cellulose in crops into sugars.",
+   "source_passage": "Biofuel (e.g. bioethanol) production: Bioethanol is ethanol produced from crops like corn and sugarcane. In the production of bioethanol, sugars in the crops are converted into ethanol. Cellulase is used in bioethanol production to help break down the cellulose in crops into sugars. This helps increase the yield of biofuel. Pectinase can help break down pectin in plant cell walls.",
+   "marks": 1,
+   "options_note": null,
+   "parts": [],
+   "skill": "t2488",
+   "auto": "myclonlfcnq",
+   "id": "jlfcnq15"
+  },
+  {
+   "type": "mcq",
+   "level": 2,
+   "stem": "The graph shows the activity of an enzyme at different temperatures. Between which temperatures is the enzyme activity falling?",
+   "options": [
+    "0 °C to 40 °C",
+    "0 °C to 80 °C",
+    "40 °C to 70 °C",
+    "10 °C to 30 °C"
+   ],
+   "correct_option": "C",
+   "diagram": {
+    "kind": "coord",
+    "xmin": 0,
+    "xmax": 80,
+    "ymin": 0,
+    "ymax": 100,
+    "xstep": 10,
+    "ystep": 20,
+    "x_label": "Temperature (°C)",
+    "y_label": "Enzyme activity (%)",
+    "lines": [
+     {
+      "points": [
+       [
+        0,
+        10
+       ],
+       [
+        10,
+        25
+       ],
+       [
+        20,
+        45
+       ],
+       [
+        30,
+        70
+       ],
+       [
+        40,
+        95
+       ],
+       [
+        50,
+        80
+       ],
+       [
+        60,
+        50
+       ],
+       [
+        70,
+        15
+       ],
+       [
+        80,
+        0
+       ]
+      ],
+      "smooth": true
+     }
+    ]
+   },
+   "explanation": "Follow the curve from left to right. The activity rises from 0 °C up to its peak at 40 °C, so 0 °C to 40 °C is rising. From 40 °C to 70 °C the curve goes down, so the activity is falling in this range. The range 0 °C to 80 °C includes the rising part, and 10 °C to 30 °C is also rising.",
+   "source_quote": "Each type of enzyme has its own optimum temperature.",
+   "source_passage": "As the temperature rises, the activity of an enzyme increases, because both enzyme and substrate molecules have kinetic energy. The temperature at which maximum activity occurs is known as the optimum temperature. Each type of enzyme has its own optimum temperature. At high temperatures, the activity of the enzyme decreases because high temperatures cause the enzyme to be denatured.",
+   "parts": [],
+   "skill": "t2486",
+   "auto": "myclonlfcnq",
+   "id": "jlfcnq16"
+  },
+  {
+   "type": "mcq",
+   "level": 1,
+   "stem": "The table shows the activity of an enzyme at four temperatures.\n\n| Temperature (°C) | Activity (relative units) |\n|---|---|\n| 10 | 20 |\n| 30 | 60 |\n| 50 | 95 |\n| 70 | 30 |\n\nWhich temperature is the optimum temperature of the enzyme?",
+   "options": [
+    "10 °C",
+    "30 °C",
+    "50 °C",
+    "70 °C"
+   ],
+   "correct_option": "C",
+   "explanation": "The optimum temperature is the temperature at which the enzyme has its maximum activity. The activity is highest (95) at 50 °C. At 10 °C the activity is low because the molecules move slowly, and at 70 °C it has fallen because the enzyme is denatured. 30 °C is not the highest value, so it is not the optimum.",
+   "source_quote": "The temperature at which maximum activity occurs is known as the optimum temperature",
+   "source_passage": "As the temperature continues to rise, the activity eventually reach a maximum. The temperature at which maximum activity occurs is known as the optimum temperature of the enzyme. Each type of enzyme has its own optimum temperature.",
+   "marks": 1,
+   "parts": [],
+   "options_dummy": null,
+   "skill": "t2486",
+   "auto": "myclonlfcnq",
+   "id": "jlfcnq17",
+   "spot": 1,
+   "vary": true,
+   "variants": [
+    {
+     "stem": "The table shows the activity of an enzyme at four temperatures.\n\n| Temperature (°C) | Activity (relative units) |\n|---|---|\n| 10 | 25 |\n| 25 | 70 |\n| 40 | 110 |\n| 60 | 35 |\n\nWhich temperature is the optimum temperature of the enzyme?",
+     "options": [
+      "10 °C",
+      "25 °C",
+      "40 °C",
+      "60 °C"
+     ],
+     "correct_option": "C",
+     "explanation": "The optimum temperature is the temperature at which the enzyme has its maximum activity. The activity is highest (110) at 40 °C. At 10 °C the activity is low because the molecules move slowly, and at 60 °C it has fallen because the enzyme is denatured. 25 °C is not the highest value, so it is not the optimum."
+    },
+    {
+     "stem": "The table shows the activity of an enzyme at four temperatures.\n\n| Temperature (°C) | Activity (relative units) |\n|---|---|\n| 10 | 15 |\n| 35 | 80 |\n| 45 | 60 |\n| 65 | 20 |\n\nWhich temperature is the optimum temperature of the enzyme?",
+     "options": [
+      "10 °C",
+      "35 °C",
+      "45 °C",
+      "65 °C"
+     ],
+     "correct_option": "B",
+     "explanation": "The optimum temperature is the temperature at which the enzyme has its maximum activity. The activity is highest (80) at 35 °C. At 10 °C the activity is low because the molecules move slowly, and at 65 °C it has fallen because the enzyme is denatured. 45 °C is not the highest value, so it is not the optimum."
+    },
+    {
+     "stem": "The table shows the activity of an enzyme at four temperatures.\n\n| Temperature (°C) | Activity (relative units) |\n|---|---|\n| 5 | 12 |\n| 20 | 45 |\n| 37 | 90 |\n| 80 | 25 |\n\nWhich temperature is the optimum temperature of the enzyme?",
+     "options": [
+      "5 °C",
+      "20 °C",
+      "37 °C",
+      "80 °C"
+     ],
+     "correct_option": "C",
+     "explanation": "The optimum temperature is the temperature at which the enzyme has its maximum activity. The activity is highest (90) at 37 °C. At 5 °C the activity is low because the molecules move slowly, and at 80 °C it has fallen because the enzyme is denatured. 20 °C is not the highest value, so it is not the optimum."
+    },
+    {
+     "stem": "The table shows the activity of an enzyme at four temperatures.\n\n| Temperature (°C) | Activity (relative units) |\n|---|---|\n| 15 | 30 |\n| 30 | 55 |\n| 55 | 100 |\n| 75 | 40 |\n\nWhich temperature is the optimum temperature of the enzyme?",
+     "options": [
+      "15 °C",
+      "30 °C",
+      "55 °C",
+      "75 °C"
+     ],
+     "correct_option": "C",
+     "explanation": "The optimum temperature is the temperature at which the enzyme has its maximum activity. The activity is highest (100) at 55 °C. At 15 °C the activity is low because the molecules move slowly, and at 75 °C it has fallen because the enzyme is denatured. 30 °C is not the highest value, so it is not the optimum."
+    }
+   ]
+  },
+  {
+   "type": "mcq",
+   "level": 1,
+   "stem": "Which combination of statements about inhibitors is correct?\n\n(1) Mercuric ions, lead(II) ions and copper(II) ions are inhibitors of some enzymes in our body.\n(2) Taking in too much of these ions may affect our metabolism and cause harm.\n(3) These ions make the enzymes they act on work faster.",
+   "options": [
+    "(1) and (3) only",
+    "(2) and (3) only",
+    "(1) and (2) only",
+    "(3) only"
+   ],
+   "correct_option": "C",
+   "explanation": "Statements (1) and (2) are stated in the section: these metal ions are inhibitors of some enzymes, and taking in too much may affect metabolism. Statement (3) is wrong, because inhibitors decrease the activity of enzymes, not increase it. So the correct combination is (1) and (2) only.",
+   "source_quote": "Taking in too much of these ions may affect our metabolism and cause harm to us.",
+   "source_passage": "Inhibitors are substances that decrease the activity of enzymes. Cyanide is an inhibitor of an enzyme involved in respiration. Some heavy metals such as mercuric ions, lead(II) ions and copper(II) ions are inhibitors of some enzymes in our body. Taking in too much of these ions may affect our metabolism and cause harm to us.",
+   "marks": 1,
+   "parts": [],
+   "options_dummy": null,
+   "format": "Three numbered statements (1), (2), (3) about the section; the four options are combinations such as \"(1) and (2) only\", \"(1) and (3) only\", \"(2) and (3) only\",",
+   "auto": "myclonlfcnq",
+   "id": "jlfcnq18",
+   "vary": false
+  },
+  {
+   "type": "mcq",
+   "level": 1,
+   "stem": "An enzyme has an optimum temperature of 40 °C. What happens to its activity when the temperature is raised from 40 °C to 70 °C?",
+   "options": [
+    "It rises, because the molecules collide more often",
+    "It falls, because the enzyme is denatured",
+    "It stays the same, because enzymes are not living",
+    "It falls, because the substrate molecules stop moving"
+   ],
+   "correct_option": "B",
+   "explanation": "Above the optimum, high temperature changes the shape of the enzyme's active site, so the enzyme is denatured and its activity falls. Higher temperature does not make the collisions more frequent at this point, because the enzyme no longer fits the substrate. The enzyme loses its catalytic ability permanently. Option C is wrong because enzymes are denatured, not unaffected, and option D is wrong because the substrate does not stop moving.",
+   "source_quote": "The enzyme loses its catalytic ability permanently",
+   "source_passage": "At high temperatures, the activity of enzyme decreases because high temperatures cause change in shape of the active site of enzyme molecules. The enzyme is said to be denatured. The substrate can no longer fit into the active site to form enzyme-substrate complex. The enzyme loses its catalytic ability permanently.",
+   "marks": 1,
+   "parts": [],
+   "options_dummy": null,
+   "skill": "t2486",
+   "auto": "myclonlfcnq",
+   "id": "jlfcnq19",
+   "vary": false
+  },
+  {
+   "type": "mcq",
+   "level": 2,
+   "stem": "The bar graph shows the volume of juice obtained from crushed apples treated with pectinase at three temperatures. Which statement about the graph is correct?",
+   "options": [
+    "Juice yield is highest at 80 °C, where the enzyme works fastest.",
+    "Juice yield is about the same at all three temperatures.",
+    "Juice yield is lowest at 40 °C, where the enzyme is denatured.",
+    "Juice yield is highest at 40 °C, the best of the three temperatures tested."
+   ],
+   "correct_option": "D",
+   "diagram": {
+    "kind": "bar",
+    "title": "Juice yield from crushed apples with pectinase",
+    "x_label": "Temperature (°C)",
+    "y_label": "Volume of juice (cm³)",
+    "categories": [
+     "10 °C",
+     "40 °C",
+     "80 °C"
+    ],
+    "values": [
+     42,
+     85,
+     30
+    ],
+    "hidden": []
+   },
+   "explanation": "The bar for 40 °C is the tallest, at 85 cm³, so the yield is highest there. At 80 °C the enzyme is denatured at high temperature, so the yield falls to 30 cm³. Option A is wrong because 80 °C gives a low bar, not the highest. Option B is wrong because the three bars are clearly different. Option C is wrong because 40 °C gives the highest yield, not the lowest.",
+   "source_quote": "Pectinase can help break down pectin in plant cell walls. This helps increase the yield of juice extracted.",
+   "source_passage": "Fruit juice extraction: Pectinase can help break down pectin in plant cell walls. This helps increase the yield of juice extracted. It is also used to break down the pectin in the juice, so that the juice looks clear.",
+   "parts": [],
+   "skill": "t2488",
+   "auto": "myclonlfcnq",
+   "id": "jlfcnq110",
+   "spot": 1
+  },
+  {
+   "type": "mcq",
+   "level": 2,
+   "stem": "The statements below are about the effect of temperature on enzymes.\n\n(1) An enzyme is inactive at 0 °C because it has been denatured.\n(2) Enzymes from organisms in hot springs can have an optimum temperature as high as 90 °C.\n(3) Above its optimum temperature, the enzyme loses its catalytic ability permanently.\n\nWhich of the following is correct?",
+   "options": [
+    "(1) and (2) only",
+    "(2) and (3) only",
+    "(1) and (3) only",
+    "(1), (2) and (3)"
+   ],
+   "correct_option": "B",
+   "explanation": "Statement (1) is wrong: low temperature makes an enzyme inactive, but it is not denatured; only high temperature or extreme pH denatures it. Statement (2) is correct, as the book gives 90 °C as the highest optimum temperature. Statement (3) is correct, because denaturation makes the loss of catalytic ability permanent. So only (2) and (3) are correct. Options A, C and D each include statement (1), which is wrong.",
+   "source_quote": "can have an optimum temperature as low as -10 °C and as high as 90 °C",
+   "source_passage": "Each type of enzyme has its own optimum temperature. While most enzymes have an optimum temperature of about 45-50 °C, enzymes in organisms living in extreme conditions (e.g. in Arctic region and hot springs) can have an optimum temperature as low as -10 °C and as high as 90 °C. At high temperatures, the enzyme is denatured. The enzyme loses its catalytic ability permanently.",
+   "format": "Three numbered statements (1), (2), (3) about the section; the four options are combinations such as \"(1) and (2) only\", \"(1) and (3) only\", \"(2) and (3) only\",",
+   "parts": [],
+   "skill": "t2486",
+   "auto": "myclonlfcnq",
+   "id": "jlfcnq111",
+   "vary": false
+  },
+  {
+   "type": "mcq",
+   "level": 1,
+   "stem": "Which source is used to extract the proteases used in cheese making?",
+   "options": [
+    "Young cows' stomachs",
+    "Papaya fruit",
+    "Sugarcane stalks",
+    "Apple cell walls"
+   ],
+   "correct_option": "A",
+   "explanation": "The book says proteases are extracted from young cows' stomachs, and these proteases coagulate milk to produce cheese. Papaya is the source of papain, used in meat tenderizers and cleansers, not cheese. Sugarcane is a crop used in bioethanol production. Apple cell walls are the substrate that pectinase acts on in juice extraction.",
+   "source_quote": "Proteases extracted from young cows' stomachs",
+   "source_passage": "Food industry: Cheese making. Proteases extracted from young cows' stomachs coagulate milk to produce cheese.",
+   "parts": [],
+   "auto": "myclonlfcnq",
+   "id": "jlfcnq112"
+  },
+  {
+   "type": "mcq",
+   "level": 1,
+   "stem": "Which name is given to the idea that an enzyme's active site fits only one type of substrate?",
+   "options": [
+    "Activation energy",
+    "Denaturation",
+    "Lock-and-key hypothesis",
+    "Enzyme-substrate complex"
+   ],
+   "correct_option": "C",
+   "explanation": "The lock-and-key hypothesis says the active site has a specific shape, like a lock, and only a substrate with the matching shape (the key) can fit into it, so each enzyme acts on one type of substrate. Activation energy is the energy needed to start a reaction. Denaturation is the change in shape of an enzyme at high temperatures or extreme pH. The enzyme-substrate complex is the combined structure formed when a substrate binds to the active site, so it is a result of the fit, not the idea behind it.",
+   "source_quote": "explained by the lock-and-key hypothesis",
+   "source_passage": "Each enzyme has a unique active site, which has a specific shape. It only acts on substrates that can fit into its active site. Therefore, each enzyme can catalyse one type of reaction only. Hence, enzymes are said to be specific in action. The specificity of enzyme actions can be explained by the lock-and-key hypothesis.",
+   "parts": [],
+   "skill": "t2484",
+   "auto": "myclonlfcnq",
+   "id": "jlfcnq113",
+   "spot": 1
+  },
+  {
+   "type": "mcq",
+   "level": 2,
+   "stem": "Why is the activity of an enzyme easily changed when the pH becomes extreme?",
+   "options": [
+    "Enzymes are made of sugars, so extreme pH breaks them into smaller sugars.",
+    "Enzymes are made of lipids, so extreme pH dissolves their active site.",
+    "Enzymes are proteins, so extreme pH can change their shape and active site.",
+    "Enzymes are proteins, so pH changes how many substrate molecules they can bind."
+   ],
+   "correct_option": "C",
+   "explanation": "Enzymes are proteins. Their structure, and hence their activity, is easily affected by pH. An extreme pH changes the enzyme's shape, including the active site, so the substrate can no longer fit and the enzyme is denatured. Option A wrongly says enzymes are sugars. Option B wrongly says they are lipids. Option D gets the cause right only in part: the pH changes the enzyme itself, not just the number of substrate molecules it can bind.",
+   "source_quote": "Their structure and hence their activity are easily affected by temperature and pH.",
+   "source_passage": "Enzymes are special types of proteins produced in organisms. On each enzyme molecule, there is an active site which binds to substrate molecules during reactions. The active site has a specific shape. Enzymes are proteins. Their structure and hence their activity are easily affected by temperature and pH. Most enzymes are denatured by high temperatures and extreme pH.",
+   "parts": [],
+   "skill": "t2485",
+   "auto": "myclonlfcnq",
+   "id": "jlfcnq114",
+   "spot": 1
+  },
+  {
+   "type": "mcq",
+   "level": 1,
+   "stem": "What colour does iodine solution change to when it is added to a reacting mixture that still contains starch?",
+   "options": [
+    "Brown",
+    "Yellow",
+    "Blue-black",
+    "Red"
+   ],
+   "correct_option": "C",
+   "explanation": "Iodine solution is used to test for starch. While starch is still present, the iodine drop changes to blue-black. Once all the starch has been broken down, the iodine drop stays brown. So brown is the colour when starch is absent, not present, and yellow and red are not the starch colour.",
+   "source_quote": "iodine drop that has changed to blue-black",
+   "source_passage": "Transfer a drop of the reacting mixture to an iodine drop on a spot plate at 2-minute intervals. If starch is present, the iodine drop changes to blue-black. If all the starch in the reacting mixture is broken down, the iodine drop remains brown. The time taken for all the starch to disappear is recorded.",
+   "parts": [],
+   "auto": "myclonlfcnq",
+   "id": "jlfcnq115",
+   "spot": 1
+  },
+  {
+   "type": "mcq",
+   "level": 1,
+   "stem": "Which quantity is lower when an enzyme is present, compared with the same reaction without an enzyme?",
+   "options": [
+    "The energy level of the reactants",
+    "The energy released by the reaction",
+    "The activation energy of the reaction",
+    "The energy level of the products"
+   ],
+   "correct_option": "C",
+   "explanation": "An enzyme is a biological catalyst. It lowers the activation energy, which is the energy that must be supplied to the reactants to start the reaction, so the reaction can proceed at body temperature at a faster rate. The energy levels of the reactants and products, and the energy released, stay the same. Students who choose the products' energy level confuse the energy profile with the energy change of the reaction.",
+   "source_quote": "They help lower the activation energy so that chemical reactions can take place at body temperature at a faster rate",
+   "source_passage": "In our body, enzymes are present which function as biological catalysts. They help lower the activation energy so that chemical reactions can take place at body temperature at a faster rate (Fig 4.2). The energy you need to supply to reactants to start a reaction is called the activation energy.",
+   "no_new_task": false,
+   "parts": [],
+   "skill": "t2482",
+   "auto": "myclonlfcnq",
+   "id": "jlfcnq116"
+  },
+  {
+   "type": "mcq",
+   "level": 1,
+   "stem": "Enzymes are used in many industrial production processes. Which combination of statements is correct?\n\n(1) Enzymes are sensitive to temperature and pH changes, so production conditions must suit them.\n(2) Enzymes used in production are reusable and are needed in small amounts only.\n(3) Enzymes need very high temperatures and pressures to work in production.",
+   "options": [
+    "(1) only",
+    "(1) and (2) only",
+    "(2) and (3) only",
+    "(1) and (3) only"
+   ],
+   "correct_option": "B",
+   "explanation": "Statement (1) is a limitation given in the book: enzymes are sensitive to temperature and pH changes. Statement (2) is an advantage: enzymes are reusable and are needed in small amounts only, which lowers the cost of production. Statement (3) is wrong because many enzymes work at moderate conditions, and extreme temperatures and pressures are not required, which is why production costs are lower.",
+   "source_quote": "Enzymes are sensitive to temperature and pH changes.",
+   "source_passage": "Enzymes can speed up chemical reactions. Many enzymes work at moderate conditions. Extreme conditions, such as very high temperatures and pressures, are not required in the production process. Enzymes are specific in action. Enzymes are reusable and are needed in small amounts only. However, there are also some limitations: Enzymes are sensitive to temperature and pH changes. Enzymes are easily affected by inhibitors.",
+   "no_new_task": false,
+   "format": "Three numbered statements (1), (2), (3) about the section; the four options are combinations such as \"(1) and (2) only\", \"(1) and (3) only\", \"(2) and (3) only\",",
+   "parts": [],
+   "skill": "t2488",
+   "auto": "myclonlfcnq",
+   "id": "jlfcnq117",
+   "vary": false
+  },
+  {
+   "type": "mcq",
+   "level": 1,
+   "stem": "The graph shows the activity of an enzyme at different pH values. What is the enzyme's activity at pH 5?",
+   "diagram": {
+    "kind": "coord",
+    "xmin": 2,
+    "xmax": 11,
+    "ymin": 0,
+    "ymax": 100,
+    "xstep": 1,
+    "ystep": 20,
+    "x_label": "pH",
+    "y_label": "Enzyme activity (relative units)",
+    "lines": [
+     {
+      "points": [
+       [
+        2,
+        5
+       ],
+       [
+        3,
+        20
+       ],
+       [
+        4,
+        40
+       ],
+       [
+        5,
+        60
+       ],
+       [
+        6,
+        80
+       ],
+       [
+        7,
+        95
+       ],
+       [
+        8,
+        70
+       ],
+       [
+        9,
+        30
+       ],
+       [
+        10,
+        10
+       ],
+       [
+        11,
+        0
+       ]
+      ],
+      "smooth": true
+     }
+    ],
+    "points": []
+   },
+   "options": [
+    "20",
+    "40",
+    "60",
+    "80"
+   ],
+   "correct_option": "C",
+   "explanation": "Find pH 5 on the x-axis, go up to the curve, and read the activity on the y-axis: it is 60 relative units. Students who read the neighbouring points get 40 (pH 4) or 80 (pH 6) instead. Reading the value at the correct pH is the key step.",
+   "source_quote": "Enzymes are sensitive to temperature and pH changes.",
+   "source_passage": "Enzymes are sensitive to temperature and pH changes. Each enzyme has an optimum pH at which its activity is highest. Away from the optimum pH, the activity falls.",
+   "no_new_task": false,
+   "parts": [],
+   "skill": "t2487",
+   "auto": "myclonlfcnq",
+   "id": "jlfcnq118"
   }
  ],
  "_removed": [
