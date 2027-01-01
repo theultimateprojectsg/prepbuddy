@@ -856,6 +856,19 @@ async function autoTrialGo(book, st) {
   if (rest.length) await autoQuestions(book, rest.map((u) => u.id), Object.fromEntries(rest.map((u) => [u.id, autoCount(book, u)])), st);
   await autoPut(st);
 }
+// 1 Jan 2027 (Philip: "did you find the root cause"): rewrites run side by side and each only sees the chapter as it was,
+// so two can turn into the same question (the level fix made 3 pairs). After parallel rewrites, one Haiku call lists the
+// rewritten ones that repeat another question in the chapter (or an earlier rewrite); those keep their old version.
+async function rewriteRepeats(book, list) {
+  const C = require('../lib/claude'), drop = new Set(), byU = {}; for (const r of list) (byU[r.u] = byU[r.u] || []).push(r);
+  const bank = await ghJson(`library/${book.id}/questions.json`, {});
+  await Promise.all(Object.entries(byU).map(async ([u, rs]) => { const ids = new Set(rs.map((r) => String(r.id))), others = (bank[u] || []).filter((q) => q && !ids.has(String(q.id))).slice(-220);
+    const all = [...others, ...rs.map((r) => r.q)], line = (q) => gist(q);
+    try { const out = await C.callTool({ system: C.VERIFY_SYSTEM, sectionBlock: C.sectionBlock(u, ''), toolName: 'mark_repeats', maxTokens: 1500, usage: newUse(), step: 'check',
+        instruction: all.map((q, i) => `<question n="${i + 1}">${line(q)}</question>`).join('\n') + `\n\nQuestions ${others.length + 1} to ${all.length} were just rewritten. List each of THOSE that asks the same thing at the same level as an EARLIER question in this list (only the names, numbers, organism or story changed), with the earlier one. If none, give an empty list.` });
+      for (const r of out.repeats || []) if (r && r.n > others.length && r.n <= all.length && r.same_as < r.n) drop.add(String(rs[r.n - others.length - 1].id)); } catch (e) {} }));
+  return drop;
+}
 async function autoRestyle(book, st) {
   const R = st.restyle; if (!R) return; if (!Array.isArray(R.queue)) R.queue = [];
   // 24 per call, 6 at once: 48 at once ran into the AI's rate limit and every rewrite failed (30 Dec 2026)
@@ -865,7 +878,8 @@ async function autoRestyle(book, st) {
   await Promise.all([0, 1, 2, 3, 4, 5].map(async () => { while (k < take.length && Date.now() - T0 < 180e3) { const x = take[k++];
     try { const r = await qRewrite({ id: book.id, u: x.u, qid: x.id, reasons: ['match the book\'s own exercise questions', ...(/level 4/.test(x.why || '') ? ['too easy'] : [])], note: x.why, keepLive: true, noSave: true }); if (r && r.q && r.q.id) out.push({ x, q: r.q }); else R.failed = (R.failed || 0) + 1; }
     catch (e) { R.failed = (R.failed || 0) + 1; R.err = String(e.message || e).slice(0, 160); } } }));
-  const ok = out; if (k < take.length) R.queue.unshift(...take.slice(k)); // not started in time: next call
+  let ok = out; if (k < take.length) R.queue.unshift(...take.slice(k)); // not started in time: next call
+  if (ok.length > 1) { const rep = await rewriteRepeats(book, ok.map(({ x, q }) => ({ u: x.u, id: x.id, q }))).catch(() => new Set()); if (rep.size) { ok = ok.filter(({ x }) => !rep.has(String(x.id))); R.failed = (R.failed || 0) + rep.size; R.err = 'a rewrite repeated another question'; } }
   { const TT = require('../lib/taptap'), C2 = require('../lib/claude'), u = newUse(); await Promise.all(ok.filter(({ q }) => TT.recallParts(q).length).map(({ q }) => TT.convert(C2, book, q, u, 'check').catch(() => 0))); } // 1 Jan 2027: rewrites get the same recall-to-taps step
   if (ok.length) { const now = await ghJson(`library/${book.id}/questions.json`, {});
     for (const { x, q } of ok) { const l = now[x.u] || [], i = l.findIndex((y) => String(y.id) === x.id); if (i >= 0) l[i] = { ...q, qc: 1, restyled: (Number(l[i].restyled) || (l[i].restyled ? 1 : 0)) + 1, chg: { at: Date.now(), by: 'Claude', what: `Rewritten by Buddy's quality pass${x.why ? `: ${String(x.why).slice(0, 140)}` : ''}` } }; } /* 1 Jan 2027: review trail */
@@ -1932,6 +1946,7 @@ module.exports = async (req, res) => {
       const todo = Object.entries(bank0).filter(([k, l]) => !k.startsWith('_') && Array.isArray(l)).flatMap(([k, l]) => l.filter((q) => ids.has(String(q.id))).map((q) => ({ u: k, q })));
       await Promise.all(todo.map(async ({ u, q }) => { try { const r = await qRewrite({ id: body.id, u, qid: q.id, reasons: [`make it the kind of question level ${q.level} allows`], note: `Level ${q.level} must be ${Number(q.level) <= 1 ? 'a tap choice (multiple choice)' : Number(q.level) === 2 ? 'multiple choice or a very short answer (one part, 1-2 marks)' : 'multiple choice or a short answer (1-2 parts, up to 4 marks), a longer application of the idea'}. Keep the same level. If the old question has several parts or situations, keep ONE idea from it (the part that best fits level ${q.level}) and drop the rest: never merge two parts or two situations into one question. Every mark-scheme point must say only what the chapter says.`, keepLive: true, noSave: true, fit: true });
           for (const k of USE_KEYS) use[k] += (r.use && r.use[k]) || 0; if (r && r.q) got.push({ u, id: String(q.id), q: r.q, was: `L${q.level} ${q.type}` }); else fail[q.id] = (r && r.problems) || ['failed']; } catch (e) { fail[q.id] = [String(e.message).slice(0, 120)]; } }));
+      if (got.length > 1) { const rep = await rewriteRepeats({ id: body.id }, got.map((g) => ({ u: g.u, id: g.id, q: g.q }))).catch(() => new Set()); for (const id of rep) fail[id] = ['the rewrite repeated another question: kept as it was']; if (rep.size) got.splice(0, got.length, ...got.filter((g) => !rep.has(g.id))); }
       for (let tr = 0; tr < 3 && got.length; tr++) { const bank = await ghJson(`library/${body.id}/questions.json`, {}); let n = 0;
         for (const g of got) { const l = bank[g.u] || [], i = l.findIndex((y) => String(y.id) === g.id); if (i < 0) continue; const old = l[i];
           l[i] = { ...g.q, ...(old.skill != null && g.q.skill == null ? { skill: old.skill } : {}), chg: { at: Date.now(), by: 'Claude', what: `Rewritten to fit its level (was ${g.was}, now L${g.q.level} ${g.q.type})` } }; delete l[i].conf; delete l[i].pending; n++; }
