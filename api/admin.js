@@ -1873,6 +1873,19 @@ module.exports = async (req, res) => {
           q.conf = { s, m: body.cheap ? 'haiku' : 'sonnet', a: r.raw.key ? 1 : 0, c: r.raw.clear ? 1 : 0, l: r.raw.level ? 1 : 0, ...(r.actual ? { al: r.actual } : {}), ...(r.notes ? { n: String(r.notes).slice(0, 300) } : {}), t: new Date().toISOString().slice(0, 10) }; n++; }
         try { if (n) await saveBank(book.id, bank, `Confidence scores for ${n} questions (${book.id} ${unit.id})`); break; } catch (e) { if (!/422|fast forward|cannot be updated/i.test(String(e.message)) || tr === 2) throw e; await new Promise((ok) => setTimeout(ok, 1500 + 1500 * tr)); } }
       out = { ok: true, unit: unit.id, total: all.length, from, next: from + list.length < all.length ? from + list.length : null, results: results.map(({ raw, ...r }) => r), use }; }
+    // 1 Jan 2027 (Philip: "some answers are not relevant or don't make sense" → silly or off-topic wrong choices): the
+    // stronger model reads a chapter's multiple-choice questions in groups of 20 and names wrong choices that no student
+    // would pick or that are about something else, with a better wrong choice for each. Report only.
+    else if (body.action === 'options_check') { const C = await ghJson(CATALOG, []), book = C.find((b) => b.id === body.id); if (!book) throw err(404, 'No such book.');
+      const unit = (book.units || []).find((u) => u.id === body.unit); if (!unit) throw err(404, 'No such chapter.');
+      const Q = await ghJson(`library/${book.id}/questions.json`, {}), all = (Q[unit.id] || []).filter((q) => q && !q.pending && Array.isArray(q.options) && q.options.length >= 3 && 'ABCD'.includes(q.correct_option || '?'));
+      const from = Math.max(0, Number(body.from) || 0), list = all.slice(from, from + 20), CL = require('../lib/claude'), use = CL.newUsage();
+      const txt = list.map((q) => `ID ${q.id} (level ${q.level || 2})\n${String(q.stem || '').replace(/\n{2,}/g, '\n').slice(0, 700)}\n${q.options.map((o, i) => `${'ABCD'[i]}. ${o}`).join('\n')}\nRight answer: ${q.correct_option}`).join('\n\n');
+      const reply = await CL.callText({ step: 'mark', maxTokens: 2500, usage: use, messages: {
+        system: [{ type: 'text', text: `You review multiple-choice questions for ${book.level || 'school'} students (${book.title}, chapter "${unit.title}"). For each question, look ONLY at the WRONG choices. Flag a wrong choice if a student who knows a little would never pick it (silly, obviously false, a joke, impossible numbers), or if it is about something unrelated to the question (off-topic), or if it doesn't answer the question asked (wrong kind of answer). Good wrong choices are believable mistakes on the same topic. Do NOT flag choices that are simply wrong in a believable way. Reply with JSON only: {"flags":[{"id":"…","choice":"B","why":"under 15 words","better":"a believable wrong choice on the same topic, same style and length"}]}. Usually most questions have no flags.` }],
+        list: [{ role: 'user', content: txt }] } });
+      let flags = []; try { flags = (JSON.parse(String(reply).replace(/^[^{]*/, '').replace(/[^}]*$/, '')).flags || []); } catch (e) { flags = []; }
+      out = { ok: true, unit: unit.id, total: all.length, from, next: from + list.length < all.length ? from + list.length : null, flags: flags.filter((f) => f && list.some((q) => q.id === f.id)), use }; }
     else if (body.action === 'auto_tick') { const host = CUR_HOST; const w = (async () => { const C = await ghJson(CATALOG, []), done = [];
         for (const b of C) { if (b.trashed) continue; const st = await autoGet(b.id).catch(() => null); if (!st || st.paused) continue;
           const busy = st.stage !== 'done' || (st.restyle && st.restyle.queue && st.restyle.queue.length) || (st.topup && !st.topup.done) || (st.trial && !st.trial.done) || st.qualityRun;

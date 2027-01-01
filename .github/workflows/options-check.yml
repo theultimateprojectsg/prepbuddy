@@ -1,0 +1,25 @@
+# 1 Jan 2027: check a chapter's multiple-choice questions for silly or off-topic wrong choices (report only).
+name: Options check
+on:
+  workflow_dispatch:
+    inputs:
+      book: { description: 'Book id', required: true }
+      unit: { description: 'Chapter id', required: true, default: 'u0' }
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          PW: ${{ secrets.ADMIN_PASSWORD }}
+          BOOK: ${{ inputs.book }}
+          UNIT: ${{ inputs.unit }}
+        run: |
+          from=0; usd=0; echo '=== RESULTS ==='
+          while :; do
+            body=$(jq -nc --arg id "$BOOK" --arg u "$UNIT" --argjson f $from '{action:"options_check",id:$id,unit:$u,from:$f}')
+            curl -sS -m 290 -X POST https://prepbuddy.givingtree.sg/api/admin -H 'content-type: application/json' -H "x-admin-password: $PW" -d "$body" > r.json
+            jq -e .ok r.json >/dev/null || { cat r.json; exit 1; }
+            jq -c '.flags[]' r.json; usd=$(jq -n --argjson a $usd --argjson b "$(jq '.use.usd' r.json)" '$a+$b')
+            nx=$(jq .next r.json); [ "$nx" = "null" ] && break; from=$nx
+          done
+          echo "COST $usd"
