@@ -852,6 +852,36 @@ async function autoRestyle(book, st) {
   await autoQuality(book, st).catch(() => {}); // the score again, with the rewritten questions
   if (st.trial && !st.trial.done && !(st.restyle && st.restyle.queue && st.restyle.queue.length)) await autoKick(st, { step: 'trial' });
 }
+// 1 Jan 2027 (Philip: "if I have a question about this question, there's no way to ask"): Ask answers the admin's
+// question about one question, using the textbook section behind it (Sonnet, a few hundred words at most). If it thinks
+// the question should change, it also gives a one-line instruction that Fix it can use.
+async function qAsk(body) {
+  if (!safeId(body.id)) throw err(400, 'Bad book id.');
+  const book = (await ghJson(CATALOG, [])).find((x) => x.id === body.id); if (!book) throw err(404, 'That book is not in the library.');
+  const unit = (book.units || []).find((u) => u.id === String(body.u)); if (!unit) throw err(404, 'No such chapter.');
+  const bank = await ghJson(`library/${book.id}/questions.json`, {}), q = (bank[unit.id] || []).find((y) => String(y.id) === String(body.qid));
+  if (!q) throw err(404, 'That question is not in the book any more.');
+  const ask = String(body.text || '').trim().slice(0, 600); if (!ask) throw err(400, 'Type your question.');
+  const text = (await ghFile(`library/${book.id}/${unit.id}.txt`).catch(() => '')).slice(0, 60000);
+  const C = require('../lib/claude'), use = C.newUsage ? C.newUsage() : {};
+  const qtxt = JSON.stringify({ stem: q.stem, options: q.options, correct_option: q.correct_option, parts: q.parts, explanation: q.explanation, level: q.level, textbook_passage: q.source_passage || q.source_quote }).slice(0, 8000);
+  const out = await C.callText({ step: 'mark', maxTokens: 700, usage: use, messages: {
+    system: [{ type: 'text', text: `You help the owner of a tutoring app review practice questions written for ${book.level || 'school'} students from their textbook (${book.title}). Answer the owner's question about ONE question, plainly and briefly (under 130 words, short sentences, no jargon). Base facts on the textbook section below; say so when the textbook doesn't cover something. Be honest: if the question is fine, say so; if it has a real problem, say what. If you recommend changing it, end with one line starting "FIX:" followed by a short instruction for rewriting it (under 30 words). Otherwise no FIX line.\n\nTEXTBOOK SECTION (${unit.title}):\n${text}` }],
+    list: [{ role: 'user', content: `THE QUESTION (as stored):\n${qtxt}\n\nTHE OWNER ASKS: ${ask}` }] } });
+  const m = String(out).match(/\n?FIX:\s*(.+)\s*$/i);
+  return { answer: String(out).replace(/\n?FIX:\s*.+\s*$/i, '').trim(), fix: m ? m[1].trim().slice(0, 300) : '', usd: use.usd || 0 };
+}
+// a note on a question, kept for going through later (empty note removes it)
+async function qNote(body) {
+  if (!safeId(body.id)) throw err(400, 'Bad book id.');
+  const book = (await ghJson(CATALOG, [])).find((x) => x.id === body.id); if (!book) throw err(404, 'That book is not in the library.');
+  const bank = await ghJson(`library/${book.id}/questions.json`, {}), q = (bank[String(body.u)] || []).find((y) => String(y.id) === String(body.qid));
+  if (!q) throw err(404, 'That question is not in the book any more.');
+  const note = String(body.note || '').trim().slice(0, 500);
+  if (note) { q.anote = note; q.anoteAt = Date.now(); } else { delete q.anote; delete q.anoteAt; }
+  await saveBank(book.id, bank, `Note on ${body.u}/${body.qid}`);
+  return { ok: true, note };
+}
 async function qRewrite(body) {
   if (!safeId(body.id)) throw err(400, 'Bad book id.');
   const book = (await ghJson(CATALOG, [])).find((x) => x.id === body.id); if (!book) throw err(404, 'That book is not in the library.');
@@ -1866,6 +1896,8 @@ module.exports = async (req, res) => {
       out = r.error ? { failed: true, problems: [r.error] } : r.vary === false ? { vary: false } : r.variants.length ? { variant: r.variants[0], n: r.variants.length } : { failed: true, problems: ['none of the new versions passed the check'] };
     }
     else if (body.action === 'q_rewrite') out = await qRewrite(body);
+    else if (body.action === 'q_ask') out = await qAsk(body);
+    else if (body.action === 'q_note') out = await qNote(body);
     else if (body.action === 'q_edit') out = await qEdit(body);
     else if (body.action === 'style_start') out = await styleStart(body);
     else if (body.action === 'style') { // the admin edited or approved the book's style
