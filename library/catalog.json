@@ -988,5 +988,88 @@
   "isbn": [
    "BIOHEBE"
   ]
+ },
+ {
+  "id": "longman-english-leap-4a-74fw",
+  "code": "BK-LCFG",
+  "title": "Longman English Leap 4A",
+  "subject": "English Language",
+  "level": "P4",
+  "country": "hk",
+  "kind": "language",
+  "publisher": "",
+  "licence": "My own material",
+  "credit": "",
+  "lang": "en",
+  "pageCount": 112,
+  "addedAt": "2027-01-01",
+  "questionCount": 0,
+  "upload": "ep9djy8aeik8",
+  "units": [
+   {
+    "id": "u0",
+    "title": "1 My favourite activities",
+    "chapter": null,
+    "startPage": 7,
+    "endPage": 18
+   },
+   {
+    "id": "u1",
+    "title": "2 Let's watch TV!",
+    "chapter": null,
+    "startPage": 19,
+    "endPage": 30
+   },
+   {
+    "id": "u2",
+    "title": "3 Growing up",
+    "chapter": null,
+    "startPage": 31,
+    "endPage": 42
+   },
+   {
+    "id": "u3",
+    "title": "4 In the old days",
+    "chapter": null,
+    "startPage": 43,
+    "endPage": 54
+   },
+   {
+    "id": "u4",
+    "title": "5 Shopping fun",
+    "chapter": null,
+    "startPage": 55,
+    "endPage": 66
+   },
+   {
+    "id": "u5",
+    "title": "6 Eating out",
+    "chapter": null,
+    "startPage": 67,
+    "endPage": 78
+   },
+   {
+    "id": "u6",
+    "title": "7 Amazing nature",
+    "chapter": null,
+    "startPage": 79,
+    "endPage": 90
+   },
+   {
+    "id": "u7",
+    "title": "Grammar and vocabulary reference (after Unit 7)",
+    "chapter": null,
+    "startPage": 91,
+    "endPage": 101
+   },
+   {
+    "id": "u8",
+    "title": "My revision notes",
+    "chapter": null,
+    "startPage": 102,
+    "endPage": 108
+   }
+  ],
+  "rev": 2
  }
 ]

@@ -1,0 +1,40 @@
+{
+ "layouts": [
+  {
+   "name": "Word-entry table (headword, meaning, example)",
+   "use": "When the book explains vocabulary or terms, e.g. dictionary-style entries and lists of words with their meanings and examples.",
+   "example": "| Headword | Part of speech | Definition | Example |\n|---|---|---|---|\n| orchard | n | a piece of land where fruit trees are grown | The orchard behind our school has many apple trees. |\n| harvest | v | to gather crops when they are ripe | Farmers harvest the rice in October. |"
+  },
+  {
+   "name": "Comparison table of forms",
+   "use": "When the book shows how an adjective or verb changes across forms, e.g. regular, long and irregular forms, or present and past verbs.",
+   "example": "| Adjective | Comparative | Superlative |\n|---|---|---|\n| cool | cooler | the coolest |\n| famous | more famous | the most famous |\n| good | better | the best |"
+  },
+  {
+   "name": "Scenario table (who / what / when)",
+   "use": "When the book presents a set of facts about several items, such as records, restaurants or TV programmes, and asks the learner to compare or complete them.",
+   "example": "| Item | Time | Price | Rating |\n|---|---|---|---|\n| Sunny Cafe | 9 a.m.-5 p.m. | HKD 45 | 4 stars |\n| Blue Bakery | 8 a.m.-4 p.m. | HKD 60 | 3 stars |"
+  },
+  {
+   "name": "Yes / no path",
+   "use": "When the book guides a learner to a decision or answer by checking a condition, e.g. deciding whether a sentence is a soft or hard sound, or whether a rule appl",
+   "example": "Is the word a past tense verb ending in -ed?\nYes → Say the ending as 't', 'd' or 'id' by the final sound.\nNo → Check whether it is a present tense verb instead."
+  },
+  {
+   "name": "Worked calculation layout",
+   "use": "When the book works out a total, a difference or a conversion, e.g. shopping totals, bills or unit conversions.",
+   "example": "Step 1: Cost of 3 notebooks = 3 × HKD 12 = HKD 36\nStep 2: Cost of 2 pens = 2 × HKD 5 = HKD 10\nStep 3: Total = HKD 36 + HKD 10 = HKD 46\nAnswer: HKD 46"
+  }
+ ],
+ "rules": [
+  "Set out every example or scenario as a short labelled list, table or dialogue with the facts given before the question, so the learner can find each detail quickly.",
+  "Choose everyday settings familiar to Hong Kong secondary students, such as school life, family routines, shopping, restaurants, TV, travel, and the natural and man-made features of Hong Kong and the world.",
+  "Show working as numbered steps, each on its own line, with the final answer stated on its own line at the end.",
+  "Write numbers with units in plain words where they are ordinary (e.g. kilograms, metres, years old, HKD), and use a space between the number and the unit; keep large figures in comma-free digit groups with words such as 'thousand' or 'million' where the book does.",
+  "Give comparatives and superlatives as a set of three forms (base, comparative, superlative) in a table, and use the same form order when asking learners to complete one.",
+  "Use a friendly, encouraging tone with short, simple sentences, and address the learner as 'you' in instructions; keep explanations concrete with one example before a general rule.",
+  "Make each question test one clear skill, and when giving options use a labelled list (A, B, C, D) with one correct answer and distractors drawn from the same topic.",
+  "Keep answers in the book's checkable style: give a model answer in a full sentence, and where the learner must justify a choice, ask them to quote or underline the part of the text that proves it."
+ ],
+ "at": 1798809573521
+}
