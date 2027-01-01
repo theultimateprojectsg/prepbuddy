@@ -1853,7 +1853,7 @@ module.exports = async (req, res) => {
     else if (body.action === 'deep_check') { const C = await ghJson(CATALOG, []), book = C.find((b) => b.id === body.id); if (!book) throw err(404, 'No such book.');
       const unit = (book.units || []).find((u) => u.id === body.unit); if (!unit) throw err(404, 'No such chapter.');
       const Q = await ghJson(`library/${book.id}/questions.json`, {}), all = (Q[unit.id] || []).filter((q) => q && !q.pending && !q.figure && (body.only === 'unscored' ? !q.conf : body.only !== 'doubtful' || (q.conf && q.conf.m === 'haiku' && q.conf.s < 85)));
-      const from = Math.max(0, Number(body.from) || 0), list = all.slice(from, from + Math.min(16, Number(body.n) || 8));
+      const from = body.only === 'unscored' ? 0 : Math.max(0, Number(body.from) || 0), list = all.slice(from, from + Math.min(16, Number(body.n) || 8));
       const text = (await ghFile(`library/${book.id}/${unit.id}.txt`).catch(() => '')).slice(0, 160000), use = newUse(), V = require('./verify').run;
       const results = await Promise.all(list.map(async (q) => { const u = newUse();
         try { const v = await V({ title: unit.title, text, question: q, bookLevel: book.level || '', deep: true, cheap: !!body.cheap }, u); for (const k of USE_KEYS) use[k] += u[k] || 0;
