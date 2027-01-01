@@ -1852,7 +1852,7 @@ module.exports = async (req, res) => {
     // each answered blind and judged by the stronger model, with the exact cost of the calls (tokens x price list).
     else if (body.action === 'deep_check') { const C = await ghJson(CATALOG, []), book = C.find((b) => b.id === body.id); if (!book) throw err(404, 'No such book.');
       const unit = (book.units || []).find((u) => u.id === body.unit); if (!unit) throw err(404, 'No such chapter.');
-      const Q = await ghJson(`library/${book.id}/questions.json`, {}), all = (Q[unit.id] || []).filter((q) => q && !q.pending && !q.figure);
+      const Q = await ghJson(`library/${book.id}/questions.json`, {}), all = (Q[unit.id] || []).filter((q) => q && !q.pending && !q.figure && (body.only !== 'doubtful' || (q.conf && q.conf.m === 'haiku' && q.conf.s < 85)));
       const from = Math.max(0, Number(body.from) || 0), list = all.slice(from, from + Math.min(16, Number(body.n) || 8));
       const text = (await ghFile(`library/${book.id}/${unit.id}.txt`).catch(() => '')).slice(0, 160000), use = newUse(), V = require('./verify').run;
       const results = await Promise.all(list.map(async (q) => { const u = newUse();
@@ -1863,8 +1863,9 @@ module.exports = async (req, res) => {
       // as q.conf { s score 0-100, a answer right, c clear and complete, l level right, al level it really is, n notes, t when }
       if (body.save) { const bank = await ghJson(`library/${book.id}/questions.json`, {}); let n = 0;
         for (const r of results) { if (r.error || !r.raw) continue; const q = (bank[unit.id] || []).find((y) => String(y.id) === String(r.id)); if (!q) continue;
+          if (body.cheap && q.conf && q.conf.m !== 'haiku') continue; // a quick (Haiku) score never replaces a stronger (Sonnet) one
           const s = Math.max(0, 100 - (r.raw.key ? 0 : 60) - (r.raw.clear ? 0 : 25) - (r.raw.level ? 0 : 10) - (r.passed || r.raw.key && r.raw.clear ? 0 : 10));
-          q.conf = { s, a: r.raw.key ? 1 : 0, c: r.raw.clear ? 1 : 0, l: r.raw.level ? 1 : 0, ...(r.actual ? { al: r.actual } : {}), ...(r.notes ? { n: String(r.notes).slice(0, 300) } : {}), t: new Date().toISOString().slice(0, 10) }; n++; }
+          q.conf = { s, m: body.cheap ? 'haiku' : 'sonnet', a: r.raw.key ? 1 : 0, c: r.raw.clear ? 1 : 0, l: r.raw.level ? 1 : 0, ...(r.actual ? { al: r.actual } : {}), ...(r.notes ? { n: String(r.notes).slice(0, 300) } : {}), t: new Date().toISOString().slice(0, 10) }; n++; }
         if (n) await saveBank(book.id, bank, `Confidence scores for ${n} questions (${book.id} ${unit.id})`); }
       out = { ok: true, unit: unit.id, total: all.length, from, next: from + list.length < all.length ? from + list.length : null, results: results.map(({ raw, ...r }) => r), use }; }
     else if (body.action === 'auto_tick') { const host = CUR_HOST; const w = (async () => { const C = await ghJson(CATALOG, []), done = [];

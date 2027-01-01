@@ -9,6 +9,7 @@ on:
       limit: { description: 'At most this many questions (0 = all)', required: true, default: '12' }
       from: { description: 'Start at question number (0 = first)', required: false, default: '0' }
       cheap: { description: 'Use the cheaper model (yes/no)', required: false, default: 'no' }
+      only: { description: 'Which questions: all, or doubtful (quick score under 85)', required: false, default: 'all' }
       save: { description: 'Keep the confidence scores on the questions (yes/no)', required: false, default: 'no' }
 jobs:
   check:
@@ -24,12 +25,13 @@ jobs:
           FROM: ${{ inputs.from }}
           SAVE: ${{ inputs.save }}
           CHEAP: ${{ inputs.cheap }}
+          ONLY: ${{ inputs.only }}
         run: |
           from=${FROM:-0}; n=1; done=0; echo '[]' > all.json; echo '{"usd":0,"calls":0,"input":0,"output":0,"cache_write":0,"cache_read":0}' > use.json
           while :; do
             [ "$LIMIT" != "0" ] && left=$((LIMIT - done)) && [ $left -le 0 ] && break
             [ "$LIMIT" != "0" ] && [ $n -gt $left ] && n=$left
-            body=$(jq -nc --arg id "$BOOK" --arg u "$UNIT" --argjson f $from --argjson n $n --arg s "$SAVE" --arg c "$CHEAP" '{action:"deep_check",id:$id,unit:$u,from:$f,n:$n,save:($s=="yes"),cheap:($c=="yes")}')
+            body=$(jq -nc --arg id "$BOOK" --arg u "$UNIT" --argjson f $from --argjson n $n --arg s "$SAVE" --arg c "$CHEAP" --arg o "$ONLY" '{action:"deep_check",id:$id,unit:$u,from:$f,n:$n,save:($s=="yes"),cheap:($c=="yes"),only:$o}')
             curl -sS -m 290 -X POST https://prepbuddy.givingtree.sg/api/admin -H 'content-type: application/json' -H "x-admin-password: $PW" -d "$body" > r.json || { echo "call failed"; sleep 10; continue; }
             jq -e .ok r.json >/dev/null || { cat r.json; exit 1; }
             jq -s '.[0] + .[1].results' all.json r.json > t.json && mv t.json all.json
