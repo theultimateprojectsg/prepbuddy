@@ -441,7 +441,8 @@
     "cell → smooth muscle tissue → digestive system → stomach → organism"
    ],
    "correct_option": "C",
-   "marks": 1
+   "marks": 1,
+   "ok": 1798785137838
   },
   {
    "type": "mcq",
@@ -461,7 +462,8 @@
    "skill": "atzq4",
    "auto": "myb78h0otgv",
    "id": "j0otgv014",
-   "qc": 1
+   "qc": 1,
+   "ok": 1798785137838
   },
   {
    "type": "structured",
@@ -582,7 +584,8 @@
    "skill": "atzq6",
    "auto": "myb7gkt96sl",
    "id": "jt96sl02",
-   "qc": 1
+   "qc": 1,
+   "ok": 1798785137838
   },
   {
    "type": "structured",
@@ -636,7 +639,8 @@
    "auto": "myb7gkt96sl",
    "id": "jt96sl04",
    "qc": 1,
-   "skill": "atzq3"
+   "skill": "atzq3",
+   "ok": 1798785137838
   },
   {
    "type": "mcq",
@@ -681,7 +685,8 @@
    "skill": "atzq6",
    "auto": "myb7gkt96sl",
    "id": "jt96sl06",
-   "qc": 1
+   "qc": 1,
+   "ok": 1798785137838
   },
   {
    "type": "structured",
@@ -752,8 +757,8 @@
    "skill": "atzq10",
    "auto": "myb7gkt96sl",
    "id": "jt96sl010",
-   "spot": 1,
-   "qc": 1
+   "qc": 1,
+   "ok": 1798785234923
   },
   {
    "type": "mcq",
@@ -842,7 +847,8 @@
    "id": "jt96sl015",
    "vary": false,
    "qc": 1,
-   "skill": "atzq2"
+   "skill": "atzq2",
+   "ok": 1798785234923
   },
   {
    "type": "short",
@@ -927,7 +933,8 @@
    "auto": "myb7gkt96sl",
    "id": "jt96sl019",
    "qc": 1,
-   "skill": "atzq10"
+   "skill": "atzq10",
+   "ok": 1798785234923
   },
   {
    "type": "short",
@@ -994,8 +1001,8 @@
    "skill": "atzq11",
    "auto": "myb7gkt96sl",
    "id": "jt96sl022",
-   "spot": 1,
-   "qc": 1
+   "qc": 1,
+   "ok": 1798785234923
   },
   {
    "type": "structured",
@@ -1214,43 +1221,6 @@
    "id": "jt96sl031",
    "restyled": 4,
    "rewritten": 2,
-   "qc": 1
-  },
-  {
-   "type": "mcq",
-   "level": 2,
-   "stem": "The bar graph shows the percentage of water by body weight in two organisms.\n\nWhich of the following statements about the graph and water in organisms is/are correct?\n\n(1) The jellyfish has a higher percentage of water than the human body in the graph.\n(2) Water is a reactant in some chemical reactions in organisms.\n(3) Water makes up less than half of the human body weight.",
-   "options": [
-    "(2) and (3) only",
-    "(1) and (2) only",
-    "(1) and (3) only",
-    "(1), (2) and (3)"
-   ],
-   "correct_option": "B",
-   "diagram": {
-    "kind": "bar",
-    "title": "Water content of two organisms",
-    "x_label": "Organism",
-    "y_label": "Water (% of body weight)",
-    "categories": [
-     "Jellyfish",
-     "Human"
-    ],
-    "values": [
-     98,
-     60
-    ],
-    "hidden": []
-   },
-   "explanation": "Statement (1) is correct: the jellyfish bar (98%) is higher than the human bar (60%). Statement (2) is correct: the book says water is a reactant in some chemical reactions. Statement (3) is wrong: the graph shows water is 60% of the human body weight, which is more than half. So only (1) and (2) are correct, which is option B. Option A misses statement (1). Option C wrongly accepts statement (3). Option D wrongly accepts statement (3).",
-   "source_quote": "Water is a reactant in some chemical reactions.",
-   "source_passage": "Inorganic chemical constituents of organisms: 1 Water. Organisms consist mostly water. It makes about 60% our body weight, even organisms like jellyfish (about 98%). Water is a reactant in some chemical reactions.",
-   "format": "Three numbered statements (1), (2), (3) about the section; the four options are combinations such as \"(1) and (2) only\", \"(1) and (3) only\", \"(2) and (3) only\",",
-   "parts": [],
-   "skill": "atzq2",
-   "auto": "myb7gkt96sl",
-   "id": "jt96sl032",
-   "spot": 1,
    "qc": 1
   },
   {
@@ -12668,6 +12638,7 @@
   "jwuswn023",
   "jwuswn024",
   "jwuswn025",
-  "jwuswn026"
+  "jwuswn026",
+  "jt96sl032"
  ]
 }
