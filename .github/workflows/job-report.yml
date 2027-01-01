@@ -13,4 +13,5 @@ jobs:
           JOB: ${{ inputs.job }}
         run: |
           body=$(jq -nc --arg j "$JOB" '{action:"job_status",job:$j}')
-          curl -sS -m 120 -X POST https://prepbuddy.givingtree.sg/api/admin -H 'content-type: application/json' -H "x-admin-password: $PW" -d "$body" | jq -c '{why: [.chapters[]? | .why], errs: [.chapters[]? | .errs], wrote: [.chapters[]? | .wrote], kept: [.chapters[]? | (.kept|length?)], use: .use, meta: (.meta // {} | {same_n, auto_n})}'
+          curl -sS -m 120 -X POST https://prepbuddy.givingtree.sg/api/admin -H 'content-type: application/json' -H "x-admin-password: $PW" -d "$body" | tee r.json | jq -c '{why: [.chapters[]? | .why], errs: [.chapters[]? | .errs], wrote: [.chapters[]? | .wrote], kept: [.chapters[]? | (.kept|length?)], use: .use, meta: (.meta // {} | {same_n, auto_n})}'
+          jq -c '.chapters[]? | .rejected[]?' r.json
