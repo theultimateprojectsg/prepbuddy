@@ -108,7 +108,7 @@ module.exports = handler(async (body, usage, emit) => {
   for (let i = 1; i < list.length; i++) if (list[i].role === list[i - 1].role) throw httpError(400, 'Bad conversation.');
   const system = systemBlocks(sectionBlock(body.title, body.text));
   const reply = emit
-    ? (await streamText({ body: { model: MODELS.tutor, max_tokens: body.voice ? 500 : 1200, tools: TOOLS, tool_choice: { type: 'none' }, system, messages: list }, usage, onText: emit })).text
+    ? (await streamText({ body: { model: MODELS.tutor, max_tokens: body.voice ? 500 : 1200, system, messages: list }, usage, onText: emit })).text
     : await callText({ messages: { system, list }, usage, step: 'tutor', maxTokens: body.voice ? 500 : 1200 });
   return { reply: reply || 'Sorry, I could not answer that. Please try asking another way.' };
 });
