@@ -16849,6 +16849,10 @@ if (QPV) {
     S = newSession({ mode: 'unit', title: PT(`Practice · ${shortTitle(unit.title)}`, `練習 · ${shortTitle(unit.title)}`), book, units: [unit], qs: [q], target: 1, pending: 0, types: 'mix', count: 1, bankLeft: {} });
     S.metered = new Set([q.id]);
     try { renderQuestion(); } catch (er) { $app.innerHTML = `<p style="padding:20px">Couldn’t show this question: ${esc(er.message)}</p>`; }
+    // 1 Jan 2027 (Philip): in the admin's review the right answer is shown in green
+    if (e.data.reveal) try { const mark = (el) => el && el.classList.add('qpv-ans');
+      if (q.correct_option) mark(document.querySelector(`.opt[data-opt="${q.correct_option}"]`));
+      (q.parts || []).forEach((p, k) => { if (Array.isArray(p.options) && Number.isInteger(p.answer)) mark(document.querySelector(`[data-opt="${k}:${p.answer}"]`)); }); } catch (er) {}
   });
   // 28 Dec 2026: say ready only once the maths typesetter has loaded (it loads after this file), so $…$ is never shown raw
   { let n = 0; const ready = () => { if (window.renderMathInElement || n++ > 40) { try { parent.postMessage({ pbqpvReady: 1 }, location.origin); } catch (e) {} } else setTimeout(ready, 100); }; ready(); }
