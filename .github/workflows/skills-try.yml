@@ -1,0 +1,19 @@
+# 1 Jan 2027: write a book's key ideas again with the current rules (save: yes replaces them, waiting for the admin's check)
+name: Key ideas try
+on:
+  workflow_dispatch:
+    inputs:
+      book: { description: 'Book id', required: true }
+      save: { description: 'yes to save', required: false, default: 'no' }
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          PW: ${{ secrets.ADMIN_PASSWORD }}
+          BOOK: ${{ inputs.book }}
+          SAVE: ${{ inputs.save }}
+        run: |
+          body=$(jq -nc --arg id "$BOOK" --arg s "$SAVE" '{action:"skills_try",id:$id,save:($s=="yes")}')
+          curl -sS -m 290 -X POST https://prepbuddy.givingtree.sg/api/admin -H 'content-type: application/json' -H "x-admin-password: $PW" -d "$body" > r.json
+          jq -c '.units | to_entries[] | {u: .key, ideas: .value}' r.json; jq -c '{saved, usd: .use.usd, error}' r.json

@@ -2165,6 +2165,15 @@ module.exports = async (req, res) => {
       // a step that went quiet for 6 minutes (the server was stopped) starts again
       for (const x of all) if (!['done', 'failed'].includes(x.stage) && Date.now() - (x.touched || x.t0) > 6 * 60e3) { x.touched = Date.now(); await ingPut(x).catch(() => {}); await ingKick(x); }
       out = { list: all.sort((a, b) => b.t0 - a.t0).slice(0, 10).map((x) => ({ uid: x.uid, fileName: x.fileName, stage: x.stage, err: x.err || null, bookId: x.bookId || null, title: x.title || null, t0: x.t0, pages: x.pages || null })) };
+    } else if (body.action === 'skills_try') { // 1 Jan 2027: write a book's key ideas again with the current rules; save only if asked (replaces them, pending for the admin)
+      if (!safeId(body.id)) throw err(400, 'Bad book id.'); const book = (await ghJson(CATALOG, [])).find((x) => x.id === body.id); if (!book) throw err(404, 'No such book.');
+      const sf = await ghJson(SEC_FILE(book.id), {}).catch(() => ({})), use = newUse(), res = {};
+      await Promise.all((book.units || []).map(async (u) => { const r = await jobSkill('try', book, u, null, { returnOnly: true, parts: sf[u.id] && Array.isArray(sf[u.id].list) ? sf[u.id].list : undefined }).catch((e) => ({ err: e.message }));
+        if (r && r.use) for (const k of USE_KEYS) use[k] += r.use[k] || 0; res[u.id] = r && r.skills ? r.skills : { failed: (r && (r.errs || r.err)) || 'nothing came back' }; }));
+      if (body.save) { const sk = await ghJson(SK_FILE(book.id), {}).catch(() => ({})); for (const [k, v] of Object.entries(res)) if (Array.isArray(v)) sk[k] = { skills: v, pending: true, at: Date.now() };
+        const b1 = await gh('/git/blobs', { method: 'POST', body: { content: Buffer.from(JSON.stringify(sk, null, 1)).toString('base64'), encoding: 'base64' } });
+        await commitWith({ files: [{ path: SK_FILE(book.id), sha: b1.sha }], message: `Library: key ideas of ${book.id} written again (to check)`, change: (c) => c }); }
+      out = { ok: true, saved: !!body.save, units: Object.fromEntries(Object.entries(res).map(([k, v]) => [k, Array.isArray(v) ? v.map((x) => `${x.name} — ${x.detail}${x.ex ? ` [e.g. ${x.ex.join(' / ')}]` : ''}`) : v])), use };
     } else if (body.action === 'reread_text') { // 1 Jan 2027: read an uploaded book's text again from its PDF (after the reader lost common words) and save each chapter's text
       if (!safeId(body.id)) throw err(400, 'Bad book id.');
       const book = (await ghJson(CATALOG, [])).find((x) => x.id === body.id); if (!book || !ingOk(book.upload)) throw err(404, 'No upload for that book.');
