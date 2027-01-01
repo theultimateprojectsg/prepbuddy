@@ -421,11 +421,15 @@ async function jobMerge(job, meta, chs) {
     bank._replaced = [...(bank._replaced || []), job].slice(-20);
   }
   const have = new Set(Object.entries(bank).filter(([k]) => !k.startsWith('_')).flatMap(([, l]) => l.map((q) => String(q.id))));
-  let added = 0, auto = 0, spot = 0;
+  let added = 0, auto = 0, spot = 0, sameN = 0; const SC = require('../lib/samecheck'), fresh = {}; // fresh: this job's new questions, per chapter
   chs.forEach((c, ci) => { const autoIds = [];
     (c.kept || []).forEach((q, k) => {
       const id = `j${String(job).slice(-5)}${ci}${k}`;
       if (have.has(id)) return;
+      // 1 Jan 2027: batches written at the same time can't see each other: the same question twice at one level → keep one
+      const w = SC.words(q), F = (fresh[c.id] = fresh[c.id] || []);
+      if (F.some((x) => SC.same(q, x.q, w, x.w))) { sameN++; return; }
+      F.push({ q, w });
       // 28 Dec 2026 (Philip): a question that passed every check, of a kind with one clear answer, goes straight to
       // children; the rest wait in "To review"
       const ok = meta.pending && meta.auto && autoOK(q);
@@ -436,7 +440,7 @@ async function jobMerge(job, meta, chs) {
     const L = bank[c.id] || [];
     for (const id of autoIds.sort(() => Math.random() - 0.5).slice(0, SPOT_N)) { const q = L.find((x) => x.id === id); if (q) { q.spot = 1; spot++; } }
   });
-  meta.auto_n = auto; meta.spot_n = spot;
+  meta.auto_n = auto; meta.spot_n = spot; meta.same_n = sameN;
   // 20 Dec 2026: mostly repeats or "no new task left" and at most 1 kept → that skill is full for now; 2+ kept → not full
   let fullCh = false;
   if (meta.replace && bank._full && !bank._replaced?.includes('full:' + job)) { delete bank._full; fullCh = true; }
@@ -476,7 +480,7 @@ async function jobStatus(job, force) {
     if (meta.autopilot) { const st = await autoGet(meta.id).catch(() => null); if (st && !(st.mergedJobs || []).includes(job)) { st.mergedJobs = [...(st.mergedJobs || []), job].slice(-40); /* 31 Dec 2026: a job merged twice at once ("0 kept of 57" after "38 kept of 57") is reported and costed once */ { const usd = chs.reduce((a, c) => a + (Number((c.use || {}).usd) || 0), 0); if (usd > 0) { st.cost = Math.round(((st.cost || 0) + usd) * 10000) / 10000; if ((meta.what || 'questions') !== 'questions') await autoPut(st); } } // 31 Dec 2026: a writing job's cost, from its own report
       if ((meta.what || 'questions') === 'questions' && typeof meta.added === 'number') { { const wr = chs.reduce((a, c) => a + (Number(c.wrote) || 0), 0), Wh = {}; for (const c of chs) for (const [k, v] of Object.entries(c.why || {})) Wh[k] = (Wh[k] || 0) + v;
         const top = Object.entries(Wh).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, v]) => `${v} ${k}`).join(', '); // 31 Dec 2026: why the rest were dropped, so it can be seen
-        st.log.push(`${meta.added} new question${meta.added === 1 ? '' : 's'} kept${wr ? ` of ${wr} written` : ''}${top ? ` (dropped: ${top})` : ''}`); } await autoPut(st); } await autoKick(st, { after: meta.what || 'questions', job }); } }
+        st.log.push(`${meta.added} new question${meta.added === 1 ? '' : 's'} kept${wr ? ` of ${wr} written` : ''}${top ? ` (dropped: ${top})` : ''}${meta.same_n ? ` · ${meta.same_n} repeat${meta.same_n === 1 ? '' : 's'} of each other dropped` : ''}`); } await autoPut(st); } await autoKick(st, { after: meta.what || 'questions', job }); } }
   }
   const use = chs.reduce((a, c) => { for (const k of Object.keys(a)) a[k] += (c.use || {})[k] || 0; return a; }, newUse());
   return { job, what: meta.what || 'questions', id: meta.id, title: meta.title, t0: meta.t0, merged: meta.merged || null, added: meta.added || 0, pending: !!meta.pending, auto_n: meta.auto_n || 0, spot_n: meta.spot_n || 0, replace: !!meta.replace, use,
