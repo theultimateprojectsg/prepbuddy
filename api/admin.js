@@ -858,6 +858,11 @@ async function autoTrialDecide(book, st) {
   if (sc == null && !st.trial.rechecked) { st.trial.rechecked = Date.now(); st.qualityRun = null; st.log.push("The trial chapter's check didn't come back: checking it once more"); await autoPut(st); await autoQuality(book, st).catch(() => {}); return autoTrialDecide(book, st); }
   if (sc == null) st.log.push("The trial chapter's check didn't come back twice: carrying on (the full check runs after the fill-up)");
   const bad = (Q.acc != null && Q.acc < 90) || (Q.style != null && Q.style < 75);
+  // 1 Jan 2027 (Philip: "generate a few test questions" for the first English book): the first book of its kind stops after
+  // the trial chapter, whatever its score, so the admin sees the questions before the rest are written
+  const firstOfKind = !(await ghJson(CATALOG, []).catch(() => [])).some((b) => b && b.id !== book.id && !b.trashed && (b.kind || 'science') === (book.kind || 'science') && b.upload);
+  if (firstOfKind && !bad) { st.paused = Date.now(); st.needs = [...(st.needs || []).filter((n) => n.kind !== 'trial'), { kind: 'trial', u: st.trial.u, t: st.trial.t, score: sc, why: [`the first ${book.kind || 'science'} book: look at the trial chapter's questions before the rest are written`] }];
+    st.log.push(`Trial chapter done (${sc ?? '–'}%): the first ${book.kind || 'science'} book, so paused for you to look at its questions`); await autoPut(st); return; }
   if (sc != null && bad) { st.paused = Date.now(); st.needs = [...(st.needs || []).filter((n) => n.kind !== 'trial'), { kind: 'trial', u: st.trial.u, t: st.trial.t, score: sc, why: [...(Q.acc != null && Q.acc < 90 ? [`answers right ${Q.acc}%`, ...(Q.notes || []).slice(0, 2)] : []), ...(Q.style != null && Q.style < 75 ? [`exam style ${Q.style}%`, ...(Q.gaps || []).slice(0, 2)] : [])].slice(0, 4) }];
     st.log.push(`Trial chapter scored ${sc}%: paused for the admin`); await autoPut(st); return; }
   await autoTrialGo(book, st);
