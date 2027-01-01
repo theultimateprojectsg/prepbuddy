@@ -39,7 +39,7 @@ async function batch(body, usage) {
   const adult = isAdult(body.bookLevel) && !body.learner;
   const existing = (Array.isArray(body.existing) ? body.existing : []).slice(-200).map((x) => String(x).slice(0, 260)); // the chapter's whole history
   const reader = !adult && isSecondary(body.bookLevel) ? SEC_NOTE : adult ? '\n\nREADER: these questions are for an ADULT learner (professional / own study), not a school student: judge them as a professional exam would. Ignore phone and school-grade concerns.' : '';
-  const res = qs.map((q, i) => ({ q, n: i + 1, problems: q && typeof q === 'object' && !q.figure ? formatProblems(q, body.text) : ['not checkable here'] }));
+  const res = qs.map((q, i) => ({ q, n: i + 1, problems: q && typeof q === 'object' && !q.figure ? formatProblems(q, body.text, { lang: body.kind === 'language' }) : ['not checkable here'] }));
   const live = res.filter((r) => !r.problems.length);
   const blind = {};
   const ask = live.filter((r) => r.q.type !== 'essay');
@@ -90,7 +90,7 @@ const run = async (body, usage) => {
   if (!q || typeof q !== 'object') throw httpError(400, 'No question sent.');
   const block = sectionBlock(body.title, body.text);
 
-  const problems = formatProblems(q, body.text);
+  const problems = formatProblems(q, body.text, { lang: body.kind === 'language' });
   if (problems.length) return { passed: false, problems };
   const fig = q.figure && typeof body.figure === 'string' ? [body.figure] : [];
   if (q.figure && !fig.length) return { passed: false, problems: ['figure image missing'] };
