@@ -14,6 +14,7 @@ const SEC_NOTE = '\n\nREADER: a SECONDARY school student. phone_friendly is fals
 function verdict(q, check, problems, fig, adult, sec) {
   if (!check.key_correct) problems.push('answer key disputed');
   if (!check.unambiguous) problems.push('ambiguous');
+  if (check.makes_sense === false) problems.push(`doesn't make sense as a question${check.sense_problem ? `: ${String(check.sense_problem).slice(0, 200)}` : ''}`);
   // a wrong level label is not a reason to throw a good question away: it is relabelled instead (3 Dec 2026)
   const lv = Math.round(Number(check.actual_level));
   const level = !check.level_ok && lv >= 1 && lv <= 4 && lv !== q.level ? lv : undefined;
@@ -94,7 +95,7 @@ const run = async (body, usage) => {
 
   const essay = q.type === 'essay';
   // 31 Dec 2026 (Philip: "can you not do that part too"): the deep check reads one question at a time with the stronger model
-  const step = body.deep ? 'mark' : 'check';
+  const step = body.deep && !body.cheap ? 'mark' : 'check'; // cheap: a whole-book pass with the checking model (1 Jan 2027)
   const DEEP = body.deep ? ' DEEP CHECK: also decide whether a student would understand exactly what is asked, whether every fact in the question, options and key is scientifically right, and whether the question gives its own answer away. Put every problem you find in problems, in plain words (under 30 words). The "(n marks)" after each part is how the app shows the marks beside it, not part of the question text: do not mention it.' : '';
   const blind = essay ? { answer: '(writing task: no single answer)', option: '' } : await callTool({
     system: VERIFY_SYSTEM, sectionBlock: block, toolName: 'answer', maxTokens: 2000, usage, step,
@@ -117,7 +118,7 @@ const run = async (body, usage) => {
   });
   const v = verdict(q, check, problems, fig.length, isAdult(body.bookLevel) && !body.learner, isSecondary(body.bookLevel));
   if (body.deep) { v.notes = String(check.problems || '').slice(0, 400); v.actual = Number(check.actual_level) || 0;
-    v.raw = { key: check.key_correct !== false, clear: check.unambiguous !== false && check.self_contained !== false && check.fully_specified !== false, level: check.level_ok !== false }; }
+    v.raw = { key: check.key_correct !== false, sense: check.makes_sense !== false, clear: check.makes_sense !== false && check.unambiguous !== false && check.self_contained !== false && check.fully_specified !== false, level: check.level_ok !== false }; }
   return v;
 };
 module.exports = handler(run);
