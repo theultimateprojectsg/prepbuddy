@@ -2245,7 +2245,7 @@
     },
     {
      "label": "(c)",
-     "prompt": "Using the meaning of the name, state one structure that prokaryotic cells do not have, and where their DNA is found instead.",
+     "prompt": "State what the name 'prokaryote' tells you these cells do not have, and where their DNA is found instead.",
      "marks": 2,
      "mark_scheme": [
       "No true nucleus (no nuclear membrane).",
@@ -3235,7 +3235,7 @@
      "prompt": "Name two membrane-bound organelles that a pine tree cell has.",
      "marks": 2,
      "mark_scheme": [
-      "Any one of: nucleus, endoplasmic reticulum, mitochondria, chloroplasts",
+      "Any one of: nucleus, endoplasmic reticulum, mitochondria, chloroplasts, vacuole",
       "A second different one from the same list"
      ]
     }
@@ -5625,28 +5625,6 @@
    "source_passage": "Plant cells and animal cells have a similar basic structure. They have a true nucleus (i.e. a nucleus surrounded by nuclear membrane) and various membrane-bound organelles. Their genetic material (DNA) is enclosed within the nucleus. Most eukaryotes are multicellular (e.g. animals and plants), but some are unicellular (e.g. Amoeba).",
    "correct": [],
    "options_ok": true,
-   "diagram": {
-    "kind": "cell",
-    "cell": "plant",
-    "parts": [
-     {
-      "part": "wall",
-      "label": "P"
-     },
-     {
-      "part": "chloroplast",
-      "label": "Q"
-     },
-     {
-      "part": "nucleus",
-      "label": "R"
-     },
-     {
-      "part": "vacuole",
-      "label": "S"
-     }
-    ]
-   },
    "format": "Three numbered statements (1), (2), (3) about the section; the four options are combinations such as \"(1) and (2) only\", \"(1) and (3) only\", \"(2) and (3) only\",",
    "parts": [],
    "skill": "atzq11",
@@ -5995,17 +5973,17 @@
   {
    "type": "short",
    "level": 3,
-   "stem": "Biological washing powder and ordinary (non-biological) washing powder are both used to remove fat stains.",
+   "stem": "Biological washing powder and ordinary (non-biological) washing powder are both used to remove egg stains.",
    "explanation": "A fair test keeps everything the same except the type of powder. Use a control with no powder to show the stain is removed by the powder. Compare how much of each stain is removed. Repeating the test makes the results more reliable.",
    "source_quote": "Proteases are commonly found in biological washing powders to help remove protein stains.",
    "source_passage": "Proteases are commonly found in biological washing powders to help remove protein stains. In this practical, we will use egg white cubes to study the effectiveness of different brands of biological washing powders in removing protein stains. Biological washing powders contain proteases which catalyse the breakdown of proteins into soluble products. The lighter the egg white cube remaining, the more effective the biological washing powder.",
    "parts": [
     {
      "label": "",
-     "prompt": "Describe how you would carry out an investigation to find out whether biological washing powder is more effective than ordinary (non-biological) washing powder in removing fat stains.",
+     "prompt": "Describe how you would carry out an investigation to find out whether biological washing powder is more effective than ordinary (non-biological) washing powder in removing egg stains.",
      "marks": 3,
      "mark_scheme": [
-      "Use the same fabric with the same fat stain for each powder, with the same size of stain",
+      "Use the same fabric with the same egg stain for each powder, with the same size of stain",
       "Use the same mass of each powder in the same volume of water, at the same temperature and for the same time",
       "Include a control with no washing powder (water only) to show the stain is removed by the powder",
       "Compare how much of each stain is removed, and repeat the test to make the results reliable"
@@ -8944,29 +8922,6 @@
    "qc": 1
   },
   {
-   "type": "short",
-   "level": 4,
-   "stem": "A juice factory uses pectinase to extract apple juice and to make it clear. Before a batch is made, a tank is cleaned with a solution containing copper(II) ions. The tank is not rinsed with water afterwards, so some copper(II) ions remain in it. The batch is otherwise made under the usual conditions.",
-   "explanation": "Copper(II) ions are inhibitors. Inhibitors decrease the activity of enzymes, so the pectinase in this tank works less well. Less pectin is broken down, so less juice is extracted and the juice is less clear. The section says all containers must be clean to prevent contamination with inhibitors.",
-   "source_quote": "All containers used in the production processes have to be clean. This prevents the containers from being contaminated with inhibitors.",
-   "source_passage": "Limitations: Enzymes are sensitive to temperature and pH changes. Enzymes cannot be used if the production process involves a high temperature or an unsuitable pH. Enzymes are easily affected by inhibitors. All containers used in the production processes have to be clean. This prevents the containers from being contaminated with inhibitors. Inhibitors decrease the activity of enzymes. Some heavy metals such as mercuric ions, lead(II) ions and copper(II) ions are inhibitors of some enzymes in our body.",
-   "parts": [
-    {
-     "label": "",
-     "prompt": "Predict the effect of this on the juice made in the tank, and explain why.",
-     "marks": 3,
-     "mark_scheme": [
-      "States that less juice is extracted (or the juice is less clear) because less pectin is broken down.",
-      "Explains that copper(II) ions are inhibitors that decrease the activity of the pectinase.",
-      "Links the lower enzyme activity to less pectin being broken down, so the yield falls or the juice stays cloudy."
-     ]
-    }
-   ],
-   "auto": "myb7x8m9ai2",
-   "id": "jm9ai2119",
-   "qc": 1
-  },
-  {
    "type": "mcq",
    "level": 3,
    "stem": "Each drawing shows particles in a reaction mixture. Use the key under each drawing: the white circle is the enzyme, and the substrate is part B joined to part C. Which drawing shows the mixture after the substrate has been converted into products and the enzyme has been released?",
@@ -9236,7 +9191,7 @@
   {
    "type": "structured",
    "level": 3,
-   "stem": "A jeans factory, Golden Lotus Denim, wants to give jeans a stonewashed look without using stones. The factory plans to add an enzyme to the washing water.\n\nThe factory's engineers note the following:\n- The enzyme must break down the cellulose fibres in the cotton.\n- The factory wants a process that does not need extreme conditions.\n- Some washing water may contain other substances that affect enzymes.",
+   "stem": "A jeans factory, Golden Lotus Denim, wants to give jeans a stonewashed look without using stones. The factory plans to add an enzyme to the washing water.\n\nThe factory's engineers note the following:\n- The enzyme must act on the fibres of the cotton.\n- The factory wants a process that does not need extreme conditions.\n- Some washing water may contain other substances that affect enzymes.",
    "explanation": "(a) Cellulase breaks down cellulose fibres, so the fabric looks faded and worn like stonewashing. (b) Enzymes work at moderate conditions, so no extreme temperature or pressure is needed, which lowers cost; they are also specific, so unwanted reactions are not catalysed. (c) High temperature changes the shape of the active site (the enzyme is denatured), so the substrate no longer fits; a change in pH or an inhibitor would also reduce activity. Wrong ideas: thinking enzymes are used up at the end of each wash, or that heat always speeds up an enzyme with no upper limit.",
    "source_quote": "Now cellulase is used.",
    "parts": [
@@ -9437,7 +9392,7 @@
   {
    "type": "short",
    "level": 4,
-   "stem": "A fruit juice factory uses pectinase to increase the yield of apple juice in a large tank. Before the next batch, the tank is rinsed with water that still contains traces of copper(II) ions. The batch is then made using the same amount of pectinase, at the same temperature and pH as usual.",
+   "stem": "A fruit juice factory uses pectinase to increase the yield of apple juice in a large tank. Before the next batch, the tank is rinsed with water that still contains traces of copper(II) ions. Copper(II) ions are inhibitors of pectinase. The batch is then made using the same amount of pectinase, at the same temperature and pH as usual.",
    "parts": [
     {
      "label": "",
@@ -9866,7 +9821,7 @@
    "type": "structured",
    "level": 3,
    "stem": "Pancreatic lipase has an optimum pH of about 9. A student adds a sample of the enzyme to a solution of pH 4 and leaves it for 30 minutes.",
-   "explanation": "(a) At pH 4, which is far from the optimum pH of 9, the activity is lower than at pH 9. (b) An unsuitable pH denatures the enzyme, so the substrate can no longer fit into the active site and no enzyme-substrate complex forms. (c) Mercuric ions, lead(II) ions and copper(II) ions are heavy metal ions that act as inhibitors; taking in too much of them may affect metabolism and cause harm.",
+   "explanation": "(a) At pH 4, which is far from the optimum pH of 9, the activity is lower than at pH 9. (b) An unsuitable pH denatures the enzyme, so the substrate can no longer fit into the active site and no enzyme-substrate complex forms.",
    "source_quote": "unsuitable pH causes denaturation enzyme",
    "source_passage": "At unsuitable pH, the activity of the enzyme decreases, because unsuitable pH causes denaturation of enzyme. The substrate can no longer fit into the active site of the enzyme to form enzyme-substrate complex. The enzyme loses its catalytic ability permanently. Enzymes like pepsin have an optimum pH of about 2, and pancreatic lipase has an optimum pH of about 9. Some heavy metals such as mercuric ions, lead(II) ions and copper(II) ions are inhibitors of some enzymes in our body. Taking in too much of these ions may affect our metabolism and cause harm to us.",
    "parts": [
@@ -9885,15 +9840,6 @@
      "mark_scheme": [
       "The unsuitable pH denatures the enzyme / changes the shape of its active site.",
       "The substrate can no longer fit into the active site, so no enzyme-substrate complex forms (the enzyme loses its catalytic ability)."
-     ]
-    },
-    {
-     "label": "(c)",
-     "prompt": "Name one heavy metal ion that acts as an inhibitor of some enzymes, and state one harmful effect of taking in too much of it.",
-     "marks": 2,
-     "mark_scheme": [
-      "Names one of: mercuric ion, lead(II) ion or copper(II) ion.",
-      "States that it may affect metabolism or cause harm to the body."
      ]
     }
    ],
@@ -10714,7 +10660,7 @@
   {
    "type": "mcq",
    "level": 3,
-   "stem": "The graph shows the activity of an enzyme at different pH values. Which of the following statements are correct?\n\n(1) The enzyme is most active at pH 2.\n(2) The activity at pH 10 is higher than the activity at pH 12.\n(3) Mercuric ions can act as inhibitors of some enzymes.",
+   "stem": "The graph shows the activity of an enzyme at different pH values. Which of the following statements are correct?\n\n(1) The enzyme is most active at pH 2.\n(2) The activity at pH 10 is higher than the activity at pH 12.\n(3) Of the pH values shown, the enzyme is most active at pH 8.",
    "diagram": {
     "kind": "coord",
     "xmin": 0,
@@ -10764,7 +10710,7 @@
     "(1), (2) and (3)"
    ],
    "correct_option": "B",
-   "explanation": "Statement 1 is wrong: the graph peaks at pH 8, not pH 2. Statement 2 is correct: the activity is about 60% at pH 10 and about 20% at pH 12. Statement 3 is correct: the section says mercuric ions are inhibitors of some enzymes. So only (2) and (3) are correct.",
+   "explanation": "Read the graph: activity is highest at pH 8 (100%), so (1) is wrong and (3) is right. At pH 10 the activity is 60%, higher than 20% at pH 12, so (2) is right. The answer is (2) and (3) only.",
    "source_quote": "mercuric ions, lead(II) ions and copper(II) ions are inhibitors of some enzymes",
    "source_passage": "Each type of enzyme has its own optimum pH. While many enzymes in mammals (e.g. salivary amylase) have an optimum pH of about 7, enzymes like pepsin have an optimum pH of about 2, and pancreatic lipase has an optimum pH of about 9. Some heavy metals such as mercuric ions, lead(II) ions and copper(II) ions are inhibitors of some enzymes in our body.",
    "format": "Three numbered statements (1), (2), (3) about the section; the four options are combinations such as \"(1) and (2) only\", \"(1) and (3) only\", \"(2) and (3) only\",",
@@ -12639,6 +12585,7 @@
   "jwuswn024",
   "jwuswn025",
   "jwuswn026",
-  "jt96sl032"
+  "jt96sl032",
+  "jm9ai2119"
  ]
 }
