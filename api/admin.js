@@ -599,7 +599,7 @@ async function jobSkill(job, book, unit, coverOnly, opts = {}) {
       } catch (e) { e1 = String(e.message).slice(0, 200); } finally { for (const k of USE_KEYS) use[k] += u[k] || 0; }
     }
     const tag = Math.random().toString(36).slice(2, 6);
-    const skills = ((out && out.skills) || []).filter((x) => x && x.name && x.detail).slice(0, R.hi)
+    const skills = ((out && out.skills) || []).filter((x) => x && x.name && x.detail && !/\b(excluded|spoken practice|not tested|cannot be tested)\b/i.test(String(x.detail))).slice(0, R.hi) /* 1 Jan 2027: it sometimes lists a speaking skill and notes it's excluded */
       .map((x, i) => ({ id: `${tag}${i + 1}`, name: String(x.name).slice(0, 60), detail: String(x.detail).slice(0, 240), level: [1, 2, 3, 4].includes(x.level) ? x.level : 2, ...(Array.isArray(x.examples) && x.examples.length ? { ex: x.examples.slice(0, 3).map((e) => String(e).slice(0, 160)) } : {}) }));
     if (skills.length < 2) return save({ state: 'failed', errs: [e1 || 'no skills came back'], use });
     if (opts.returnOnly) return { skills, use };
