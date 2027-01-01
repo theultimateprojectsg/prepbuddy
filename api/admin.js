@@ -1886,6 +1886,18 @@ module.exports = async (req, res) => {
         list: [{ role: 'user', content: txt }] } });
       let flags = []; try { flags = (JSON.parse(String(reply).replace(/^[^{]*/, '').replace(/[^}]*$/, '')).flags || []); } catch (e) { flags = []; }
       out = { ok: true, unit: unit.id, total: all.length, from, next: from + list.length < all.length ? from + list.length : null, flags: flags.filter((f) => f && list.some((q) => q.id === f.id)), use }; }
+    // 1 Jan 2027: after Claude replaces wrong choices by hand, the explanations are rewritten to match (Sonnet, one per question)
+    else if (body.action === 'explain_fix') { const C = await ghJson(CATALOG, []), book = C.find((b) => b.id === body.id); if (!book) throw err(404, 'No such book.');
+      const ids = new Set((Array.isArray(body.ids) ? body.ids : []).map(String).slice(0, 12)), CL = require('../lib/claude'), use = CL.newUsage(), bank0 = await ghJson(`library/${book.id}/questions.json`, {}), got = {};
+      const todo = Object.entries(bank0).filter(([k, l]) => !k.startsWith('_') && Array.isArray(l)).flatMap(([k, l]) => l.filter((q) => ids.has(String(q.id))).map((q) => ({ u: k, q })));
+      await Promise.all(todo.map(async ({ q }) => { if (!Array.isArray(q.options)) return;
+        const t = await CL.callText({ step: 'mark', maxTokens: 500, usage: use, messages: { system: [{ type: 'text', text: `Write the explanation shown to a ${book.level || 'school'} student after a multiple-choice question: first why the right answer is right (step by step, plain words), then one short clause for each wrong option saying what it gets wrong, naming options by their letter ("Option B is wrong because…"). Under 110 words. Plain text only, no heading.` }],
+          list: [{ role: 'user', content: `${q.stem}\n${q.options.map((o, i) => `${'ABCD'[i]}. ${o}`).join('\n')}\nRight answer: ${q.correct_option}\n\nThe old explanation (its wrong-option part may be out of date): ${q.explanation || ''}` }] } });
+        if (String(t).trim().length > 40) got[q.id] = String(t).trim(); }));
+      for (let tr = 0; tr < 3; tr++) { const bank = await ghJson(`library/${book.id}/questions.json`, {}); let n = 0;
+        Object.entries(bank).forEach(([k, l]) => { if (!k.startsWith('_') && Array.isArray(l)) l.forEach((q) => { if (got[q.id]) { q.explanation = got[q.id]; n++; } }); });
+        try { if (n) await saveBank(book.id, bank, `Explanations rewritten for ${n} questions (${book.id})`); break; } catch (e) { if (!/422|fast forward|cannot be updated/i.test(String(e.message)) || tr === 2) throw e; await new Promise((ok) => setTimeout(ok, 2000)); } }
+      out = { ok: true, done: Object.keys(got), use }; }
     else if (body.action === 'auto_tick') { const host = CUR_HOST; const w = (async () => { const C = await ghJson(CATALOG, []), done = [];
         for (const b of C) { if (b.trashed) continue; const st = await autoGet(b.id).catch(() => null); if (!st || st.paused) continue;
           const busy = st.stage !== 'done' || (st.restyle && st.restyle.queue && st.restyle.queue.length) || (st.topup && !st.topup.done) || (st.trial && !st.trial.done) || st.qualityRun;
