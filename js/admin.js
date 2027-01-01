@@ -415,7 +415,7 @@ async function renderBook(book, note) {
       ${mrow(`data-lessons="${esc(b.id)}"`, '📖', 'Lessons', !st ? '…' : `${st.lsOk} of ${st.units} approved${st.lsReview ? ' · <b>to read</b>' : ''}`, st && st.lsReview)}
       ${b.starter ? '' : mrow(`data-fam="${esc(b.id)}"`, '👀', 'Who can find it', esc(who))}
     </div>
-    <div class="adm-list">${compact ? mrow('id="bmq"', '📊', 'Quality and cost', `${esc(compact.sub)}${compact.last ? ` · Buddy’s steps (last ${compact.last})` : ''}`) : ''}${mrow('id="bmore"', '⚙️', 'Settings', 'Chapter plans, coverage, style, drawings, chapters, title, Trash')}</div>`;
+    <div class="adm-list">${compact ? mrow('id="bmq"', '📊', 'Quality and cost', `${esc(compact.sub)}${compact.last ? ` · Buddy’s steps (last ${compact.last})` : ''}`) : ''}${compact ? mrow('id="bmwrite"', '✍️', 'Write more questions', 'Buddy adds practice where a key idea is short. Costs AI credit.') : ''}${mrow('id="bmore"', '⚙️', 'Settings', 'Chapter plans, coverage, style, drawings, chapters, title, Trash')}</div>`;
   const draw = (st) => {
     compact = null; const sc = ap && ap.st ? statusCard(st) : '';
     shell('library', `<header class="adm-hd"><button class="adm-back" id="back" aria-label="Back">‹</button><h1>Book</h1></header>
@@ -441,6 +441,9 @@ async function renderBook(book, note) {
     $('back').onclick = () => renderLibrary();
     if ($('bmore')) $('bmore').onclick = () => { showAll = true; draw(st); };
     if ($('bmq')) $('bmq').onclick = () => { showQ = true; draw(st); };
+    if ($('bmwrite')) $('bmwrite').onclick = async (e) => { if (!confirm(`Ask Buddy to write more questions for “${b.title}” where a key idea is short? This costs AI credit; the new ones wait for your review.`)) return;
+      const el = e.currentTarget; el.disabled = true; const r = await adminApi({ action: 'auto_topup', id: b.id, force: true }).catch((x) => ({ error: x.message }));
+      el.querySelector('small').textContent = r && r.error ? `Couldn’t start: ${r.error}` : r && r.idle ? 'Nothing to add: every key idea has its share.' : 'Started: new questions will appear for review.'; };
     if ($('bmtry')) $('bmtry').onclick = () => renderReview(b, { all: true });
     if ($('apcont')) $('apcont').onclick = async (e) => { e.target.disabled = true; e.target.textContent = 'Starting…'; try { await adminApi({ action: 'auto_continue', id: b.id }); ap.st.paused = null; if (ap.st.trial) ap.st.trial.done = Date.now(); draw(st); } catch (er) { alert(er.message); e.target.disabled = false; e.target.textContent = 'Carry on with the other chapters'; } };
     if ($('apwake')) $('apwake').onclick = async (e) => { e.target.disabled = true; e.target.textContent = 'Waking Buddy…'; const a2 = await adminApi({ action: 'auto_status', id: b.id, wake: 1 }).catch(() => null); if (a2 && a2.st) ap = a2; ap.st.touched = Date.now(); draw(st); };
@@ -476,7 +479,7 @@ async function renderBook(book, note) {
   try { if (b.pagePics && !b.upload && !localStorage.getItem(`pb.fdesc2.${b.id}`)) { localStorage.setItem(`pb.fdesc2.${b.id}`, '1'); adminApi({ action: 'figs_describe', id: b.id }).catch(() => {}); } } catch (e) {}
   try { if (b.upload && !localStorage.getItem(`pb.idraw2.${b.id}`)) { localStorage.setItem(`pb.idraw2.${b.id}`, '1'); adminApi({ action: 'ingest_draw', id: b.id }).catch(() => {}); } } catch (e) {}
   // 29 Dec 2026: a book set up before Buddy decided parts itself: it does so now, once; then more practice (6 per key idea)
-  if (ap && ap.st.stage === 'done' && (!ap.st.topup || (ap.st.topup.done && (ap.st.topAim !== '170d' || (cov && Object.values(cov).some((r) => r && !r.none && !r.done))))) && (ap.st.fixedAt || !(ap.st.needs || []).some((n) => n.kind === 'gap' || n.kind === 'nottaught'))) adminApi({ action: 'auto_topup', id: b.id }).catch(() => null);
+  if (ap && ap.st.stage === 'done' && !ap.st.topup /* 1 Jan 2027 (Philip): a finished book no longer tops itself up when opened; "Write more questions" does it */ && (ap.st.fixedAt || !(ap.st.needs || []).some((n) => n.kind === 'gap' || n.kind === 'nottaught'))) adminApi({ action: 'auto_topup', id: b.id }).catch(() => null);
   if (ap && ap.st.stage === 'done' && (!ap.st.quality || !ap.st.quality.v) /* 30 Dec 2026: a new checker version no longer re-checks every book on opening (it re-ran work and cost credit) */ && !(ap.st.qualityRun && Date.now() - ap.st.qualityRun < 15 * 60e3) && (ap.st.fixedAt || !(ap.st.needs || []).some((n) => n.kind === 'gap' || n.kind === 'nottaught'))) { ap.st.qualityRun = Date.now(); adminApi({ action: 'auto_quality', id: b.id }).catch(() => null); } // 30 Dec 2026
   if (ap && ap.st.stage === 'done' && !ap.st.fixedAt && (ap.st.needs || []).some((n) => n.kind === 'gap' || n.kind === 'nottaught'))
     adminApi({ action: 'auto_fix', id: b.id }).catch(() => null).then((r) => (ap.st.topup ? r : adminApi({ action: 'auto_topup', id: b.id }).catch(() => null))).then(async () => { const a2 = await adminApi({ action: 'auto_status', id: b.id }).catch(() => null); if (a2 && a2.st) { a2.st.fixedAt = a2.st.fixedAt || Date.now(); ap = a2; } const c2 = await coverData(b).catch(() => null); if (c2) { cov = {}; for (const u of c2.units) cov[u.id] = c2.check(u); } redraw(BSTAT[b.id] || st); });
