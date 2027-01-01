@@ -993,10 +993,10 @@
   "id": "longman-english-leap-4a-74fw",
   "code": "BK-LCFG",
   "title": "Longman English Leap 4A",
-  "subject": "",
-  "level": "P3–P4",
+  "subject": "English Language",
+  "level": "P4",
   "country": "hk",
-  "kind": "science",
+  "kind": "language",
   "publisher": "",
   "licence": "My own material",
   "credit": "",
@@ -1069,6 +1069,7 @@
     "startPage": 102,
     "endPage": 108
    }
-  ]
+  ],
+  "rev": 2
  }
 ]
