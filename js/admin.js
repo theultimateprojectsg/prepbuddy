@@ -2115,18 +2115,26 @@ async function renderBank(book, note) {
   const waiting = us.reduce((a, u) => a + L(u).filter((q) => q.pending).length, 0), total = us.reduce((a, u) => a + L(u).length, 0);
   const spots = us.reduce((a, u) => a + L(u).filter((q) => q.spot && !q.pending).length, 0); // 28 Dec 2026: live ones Buddy approved, to glance at
   const unchecked = us.reduce((a, u) => a + L(u).filter((q) => q.auto && !q.ok && !q.pending).length, 0); // live ones Buddy approved that you haven't checked yet
+  // 1 Jan 2027 (Philip: "this page is confusing"): one status line, three clear choices, a short mix chart, then the chapters
+  const live = us.flatMap((u) => L(u).filter((q) => !q.pending)), nK = (k) => live.filter((q) => kindOf(q) === k).length, nL = (l) => live.filter((q) => (Number(q.level) || 2) === l).length;
+  const bar = (parts) => `<div class="qp-bar">${parts.filter((x) => x[0]).map(([n, c, t]) => `<i style="flex:${n};background:${c};color:${t}">${n}</i>`).join('')}</div>`;
+  const qrow = (id, ic, t, sub) => `<button class="adm-srow" id="${id}"><span aria-hidden="true">${ic}</span><span style="flex:1;width:auto;text-align:left;font-size:inherit"><b>${t}</b><br><small style="color:#5A6380">${sub}</small></span><b>›</b></button>`;
   app.innerHTML = `<header class="adm-hd"><button class="adm-back" id="back" aria-label="Back">‹</button><h1>Questions</h1></header>
   ${note ? `<div class="ok">${esc(note)}</div>` : ''}
-  <div class="card adm-hero"><p class="hint" style="margin:0">${esc(book.title)}</p>
-    ${waiting ? `<div style="font-size:44px;font-weight:700;line-height:1.1;margin-top:6px">${waiting}</div><div>new question${waiting === 1 ? '' : 's'} to review</div>
-    <button class="adm-big" id="rev1" style="margin-top:12px;justify-content:center"><b>Review one by one →</b></button>` : `<div style="font-size:17px;margin-top:6px">✅ Nothing to review. ${total} approved question${total === 1 ? '' : 's'}.</div>`}
-    ${unchecked ? `<button class="adm-srow" id="live1" style="margin-top:12px"><span aria-hidden="true">📱</span><span style="flex:1;width:auto;text-align:left;font-size:inherit"><b>Buddy approved, not checked by you: ${unchecked}</b><br><small style="color:#5A6380">One by one, on the child’s screen. Ones you’ve checked don’t come back.</small></span><b>›</b></button>` : total - waiting ? `<div style="margin-top:12px;color:#137A4B;font-size:15px">✅ You’ve checked every approved question.</div>` : ''}
-    ${spots ? `<button class="adm-srow" id="spot1" style="margin-top:12px"><span aria-hidden="true">👀</span><span style="flex:1;width:auto;text-align:left;font-size:inherit"><b>Spot check: ${spots}</b><br><small style="color:#5A6380">Already live: Buddy approved them. Glance at each on the child’s screen.</small></span><b>›</b></button>` : ''}</div>
-  <div class="adm-list"><button class="adm-srow" id="allq"><span aria-hidden="true">🔎</span><span style="flex:1;width:auto;text-align:left;font-size:inherit"><b>All questions: pick a level or type</b><br><small style="color:#5A6380">Easy to Hardest, multiple choice, written, with a drawing…</small></span><b>›</b></button></div>
+  <p class="hint" style="margin:-4px 6px 10px">${esc(book.title)} · ${waiting ? `<b style="color:#A1520A">${waiting} waiting for you</b>` : `<b style="color:#137A4B">${total - waiting} live · nothing waiting for you</b>`}</p>
+  <div class="adm-list">
+    ${waiting ? qrow('rev1', '🆕', `Review new ones: ${waiting}`, 'Not live yet. Approve or take off, one by one') : ''}
+    ${unchecked ? qrow('live1', '📱', 'Check them one by one', `${unchecked} you haven’t looked at yet · on the child’s screen`) : ''}
+    ${spots ? qrow('spot1', '👀', 'Quick sample', `${spots} picked at random, if you’re short of time`) : ''}
+    ${qrow('allq', '🔎', 'Find questions', 'By level or type')}
+  </div>
+  <button class="card qp-mix" id="mixopen"><div style="display:flex;justify-content:space-between;align-items:baseline"><b>Mix</b><span class="hint">tap for details ›</span></div>
+    <div class="qp-l">Kind</div>${bar([[nK('choice'), '#5B8DEF', '#fff'], [nK('short'), '#5DBB7A', '#fff'], [nK('long'), '#9B6FD6', '#fff']])}<div class="qp-k">Multiple choice · Short · Long</div>
+    <div class="qp-l">Level</div>${bar([[nL(1), '#CFE0FA', '#1F2A5A'], [nL(2), '#8FB4F0', '#fff'], [nL(3), '#4E7FD6', '#fff'], [nL(4), '#26337A', '#fff']])}<div class="qp-k">Easy · Medium · Harder · Hardest</div></button>
+  <div id="mixfull" hidden>
+  ${mixCard(us, L, book.level)}</div>
   <div class="adm-list">${us.map((u, i) => { const n = L(u).length, w = L(u).filter((q) => q.pending).length;
     return `<button class="adm-srow" data-ch="${esc(u.id)}"><span aria-hidden="true">${i + 1}.</span><span style="flex:1;width:auto;text-align:left;font-size:inherit">${esc(u.title)}</span><em style="flex:none;max-width:none;margin-left:6px">${w ? `<b style="color:#A1520A;font-weight:600">${w} to review</b> · ` : ''}${n}</em><b>›</b></button>`; }).join('')}</div>
-  <p class="hint" style="margin:0 4px">Tap a chapter to see all its questions and delete any.</p>
-  ${mixCard(us, L, book.level)}
   <div class="adm-list"><button class="adm-srow" id="mkvar"><span aria-hidden="true">🔁</span><span style="flex:1;width:auto;text-align:left;font-size:inherit">New-number versions</span><em style="flex:none;max-width:none;margin-left:6px">${us.reduce((a, u) => a + L(u).filter((q) => !q.pending && (q.variants || []).length).length, 0)} of ${us.reduce((a, u) => a + L(u).filter((q) => !q.pending && q.vary !== false && !q.layout && /\d/.test(String(q.stem || ''))).length, 0)} done</em><b>›</b></button>
   <button class="adm-srow" id="replaceall2"><span aria-hidden="true">♻️</span>Replace all with a fresh set<b>›</b></button></div>`;
   $('back').onclick = () => renderBook(book);
@@ -2139,6 +2147,7 @@ async function renderBank(book, note) {
   app.querySelectorAll('[data-ch]').forEach((b) => (b.onclick = () => renderBankList(book, null, b.dataset.ch)));
   // 1 Jan 2027 (Philip couldn't find the level/type filters, which were only inside a chapter): one row for the whole book
   if ($('allq')) $('allq').onclick = () => renderBankList(book, null, null);
+  $('mixopen').onclick = () => { $('mixfull').hidden = !$('mixfull').hidden; $('mixopen').querySelector('.hint').textContent = $('mixfull').hidden ? 'tap for details ›' : 'hide details ‹'; };
   $('mkvar').onclick = async (e) => { const b = e.currentTarget; b.disabled = true;
     try { const r = await adminApi({ action: 'variants_start', id: book.id }); saveJobs([...myJobs(), { job: r.job, id: book.id, title: `${book.title} · new-number versions`, t: Date.now() }]); renderJob(r.job); }
     catch (er) { b.disabled = false; alert(er.message); } };
