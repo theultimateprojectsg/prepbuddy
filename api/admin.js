@@ -77,6 +77,9 @@ const STARTER = [{ level: 1, type: 'mcq' }, { level: 2, type: 'mcq' }, { level: 
 const STARTER_PEN = [{ level: 1, type: 'mcq' }, { level: 2, type: 'mcq' }, { level: 2, type: 'short' }, { level: 3, type: 'structured' }];
 const STARTER_ADULT = [{ level: 1, type: 'mcq' }, { level: 2, type: 'mcq' }, { level: 3, type: 'mcq' }, { level: 3, type: 'short' }, { level: 4, type: 'mcq' }, { level: 4, type: 'short' }]; // 18 Dec 2026: adult books, half apply/analyse
 const starterItems = (e) => require('../lib/claude').isAdult(e.level) ? STARTER_ADULT : (e.kind === 'language' && (e.lang || 'en') === 'en' && /^P[1-6]$/i.test(String(e.level || '').trim()) ? STARTER_PEN : STARTER);
+// 1 Jan 2027 (Philip: textbook text pasted in as a "question"): 25+ words in a row from the chapter in the stem, or a stem that says its passage is from the textbook
+function pasted(q, runs) { const st = String(q.stem || ''); if (/\b(passage|extract|text|paragraph)\b[^.]{0,30}\b(is )?(taken )?from (the|your) (text)?book\b/i.test(st)) return true;
+  const w = st.toLowerCase().match(/[a-z0-9']+/g) || []; let hit = 0; for (let i = 0; i + 10 <= w.length; i++) if (runs.has(w.slice(i, i + 10).join(' ')) && ++hit >= 12) return true; return false; } // 12+ ten-word runs from the book
 const okQ = (q) => q && (q.type === 'mcq' ? Array.isArray(q.options) && q.options.length === 4 && 'ABCD'.includes(q.correct_option || '?')
   : Array.isArray(q.parts) && q.parts.length > 0 && q.parts.every((p) => p && p.prompt && Array.isArray(p.mark_scheme) && p.marks > 0));
 // 18 Dec 2026: more kinds of question for finance books, used when the chapter's own types are already well covered
@@ -201,7 +204,9 @@ function pickSkillItems(book, unit, have, rounds, mix, skills) {
 // 18 Dec 2026: the WHOLE chapter's history, one short line per question: the end of the stem (where the actual question
 // usually is, after the set-up) and the parts asked, so Buddy and the checker can see every task already used.
 const gist = (q) => { const st = String(q.stem || '').replace(/\s+/g, ' ').trim(), ps = (q.parts || []).map((p) => String(p.prompt || '').replace(/\s+/g, ' ').slice(0, 70)).filter(Boolean).slice(0, 3).join(' / ');
-  return ((st.length > 120 ? '…' + st.slice(-120) : st) + (ps ? ` [${ps}]` : '')).slice(0, 260); };
+  // 1 Jan 2027: the level, both ends of the stem and the right answer (the 5 pectinase questions passed: their summaries cut the apples off)
+  const L = 'ABCD', ri = typeof q.correct_option === 'string' ? L.indexOf(q.correct_option) : -1, ans = ri >= 0 && q.options ? q.options[ri] : (q.parts || []).map((p) => (p && Array.isArray(p.options) ? p.options[p.answer] : (p && p.mark_scheme || [])[0])).filter(Boolean).slice(0, 2).join(' / ');
+  return (`L${q.level || '?'} ` + (st.length > 170 ? st.slice(0, 80) + ' … ' + st.slice(-80) : st) + (ps ? ` [${ps}]` : '') + (ans ? ` → ${String(ans).slice(0, 60)}` : '')).slice(0, 340); };
 // "Tasks already covered" for Buddy and the checker: the question types used so far, with how many of each.
 function takenList(have) {
   const c = {}; for (const q of have) { const f = q.format || String(q.stem || '').slice(0, 100); c[f] = (c[f] || 0) + 1; }
@@ -318,6 +323,7 @@ async function jobChapter(job, book, unit, have, rounds = 1, mix = null, skills 
       if (r.short) errs.push(`asked for ${r.short.asked}, ${r.short.usable} usable (reply ended: ${r.short.stop || 'unknown'})`);
       return qs; } finally { add(u); } };
     const existing = have.map(gist).slice(-200);
+    const runsAll = CC.runs(text); // 1 Jan 2027: every 10-word run of the chapter, to spot a pasted passage
     // one round: write (if all at once fails, two halves), then check the round in one batch
     // 19 Dec 2026: a round is written in small parallel pieces (3 questions each), and a failed piece is tried once more
     // only if there's time left: one big reply for 6-8 long questions (tables, price paths) could outlast the server's
@@ -336,14 +342,16 @@ async function jobChapter(job, book, unit, have, rounds = 1, mix = null, skills 
       outs2.forEach((o) => { if (!o) W(['request failed']); });
       const got = outs2.some(Boolean) ? outs2.flatMap((o) => o || []) : null;
       if (!got) return { qs: [], res: [] };
-      const qs = got.map((q) => (q ? cfix(unorder(toTable(q, layouts))) : q)).filter((q) => { const ok = (!q.figure || !!q.figure.src) && okQ(q); if (!ok) W(['badly formed']); else if (bk && CC.copied(CC.qText(q), bk)) { W(["copied the book's wording"]); return false; } else if (ignoresTable(q, layouts)) { W(["didn't use the book's table layout"]); return false; } return ok; });
+      const qs = got.map((q) => (q ? cfix(unorder(toTable(q, layouts))) : q)).filter((q) => { const ok = (!q.figure || !!q.figure.src) && okQ(q); if (!ok) W(['badly formed']); else if (bk && CC.copied(CC.qText(q), bk)) { W(["copied the book's wording"]); return false; } else if (ignoresTable(q, layouts)) { W(["didn't use the book's table layout"]); return false; } else if (ok && book.kind !== 'language' && q.src !== 'book' && pasted(q, runsAll)) { W(['pasted a passage from the textbook']); return false; } return ok; });
       let res = null;
       if (qs.length) { const u = newUse(); try {
           // 28 Dec 2026: questions on a figure are checked one by one with the figure (the batch check is text only)
           const plain = qs.map((q, k) => [q, k]).filter(([q]) => !q.figure), withFig = qs.map((q, k) => [q, k]).filter(([q]) => q.figure);
           res = new Array(qs.length);
           const vt = longCh ? (secText(items) || text) : text;
-          if (plain.length) (await V({ title: unit.title, text: vt, questions: plain.map(([q]) => q), bookLevel: book.level || '', existing }, u)).results.forEach((r, j) => { res[plain[j][1]] = r; });
+          const ksk = new Set(items.map((it) => (it.skill && it.skill.id != null ? String(it.skill.id) : null)).filter(Boolean)); // 1 Jan 2027: the chapter's questions on these key ideas first
+          const exR = ksk.size ? [...have.filter((q) => ksk.has(String(q.skill))), ...have.filter((q) => !ksk.has(String(q.skill)))].map(gist).slice(0, 200) : existing;
+          if (plain.length) (await V({ title: unit.title, text: vt, questions: plain.map(([q]) => q), bookLevel: book.level || '', existing: exR }, u)).results.forEach((r, j) => { res[plain[j][1]] = r; });
           await Promise.all(withFig.map(async ([q, k]) => { const f = FG.find((x) => q.figure.src.endsWith('/' + x.file)), img = f && (await figImg(f));
             try { res[k] = img ? await V({ title: unit.title, text, question: q, figure: img.split(',')[1], bookLevel: book.level || '' }, u) : { passed: false, problems: ['figure image missing'] }; }
             catch (e) { res[k] = { passed: false, problems: ['check failed'] }; } }));
@@ -370,6 +378,8 @@ async function jobChapter(job, book, unit, have, rounds = 1, mix = null, skills 
         if (drop.size) { drop.forEach((i) => { W(['same task as another new question']); tal(skOf(kept[i])).rep++; }); kept = kept.filter((_, i) => !drop.has(i)); }
       } catch (e) { errs.push('same-run check: ' + String(e.message).slice(0, 160)); } finally { add(u); }
     }
+    // 1 Jan 2027 (Philip): typed State/Name parts become four tap choices before they reach the bank (Haiku)
+    { const TT = require('../lib/taptap'), C2 = require('../lib/claude'), u = newUse(); try { await Promise.all(kept.filter((q) => TT.recallParts(q).length).map((q) => TT.convert(C2, book, q, u, 'check').catch(() => 0))); } finally { add(u); } }
     kept.forEach((q) => tal(skOf(q)).kept++);
     return save({ state: 'done', kept, wrote: qs.length, why, errs, use, focus: focus.length ? focus : null, sk: T, ...(newSecs ? { sections: newSecs } : {}) });
   } catch (e) { return save({ state: 'failed', kept: [], wrote: 0, why: { 'request failed': 1 }, errs: [...errs, String(e.message).slice(0, 200)], use }); }
@@ -1605,7 +1615,7 @@ async function autoQuality(book, st) {
   const gf = !!(st.quality && st.quality.at) && !Object.values(bank0).some((l) => Array.isArray(l) && l.some((q) => q && q.qc));
   const passed = (q) => !!(q && (q.qc || q.ok || q.src === 'book' || gf)), seen = new Set();
   await Promise.all((book.units || []).slice(0, 12).map(async (u) => {
-    const qs = (bank0[u.id] || []).filter((q) => !q.pending); if (qs.length < 5) return;
+    const qs = (bank0[u.id] || []).filter((q) => !q.pending).sort((a, b) => String(a.skill ?? '').localeCompare(String(b.skill ?? '')) || (a.level || 0) - (b.level || 0)); if (qs.length < 5) return; // 1 Jan 2027: same key idea side by side, so repeats sit in the same group of 40
     const text = (await ghFile(`library/${book.id}/${u.id}.txt`).catch(() => '')).slice(0, 150000); if (text.length < 300) return;
     // 30 Dec 2026: the check runs on 40 questions per call, 4 calls at once: one call for the whole chapter ran past the
     // server's 5-minute limit once it had to list every question to restyle (the check kept failing)
@@ -1617,7 +1627,7 @@ async function autoQuality(book, st) {
     await Promise.all([0, 1].map(async () => { while (k < groups.length && Date.now() - T0 < 210e3) { const G = groups[k++];
     try {
       const ask = () => C.callTool({ system: C.VERIFY_SYSTEM, sectionBlock: C.sectionBlock(`${book.title} · ${u.title}`, text), toolName: 'save_quality', maxTokens: 8000, usage: newUse(), step: 'check', force: true,
-        instruction: `<questions>\n${G.lines.join('\n')}\n</questions>\n\nThese are some of the practice questions written for this chapter (${book.level || 'secondary'} students; * marks the right MCQ option). Check them against the chapter like an experienced teacher. problems: each question whose answer is wrong or relies on a fact, name, date or number the chapter does not state (kind "wrong"), that is only trivia such as arithmetic on years, or whose answer can simply be read off a table, text or drawing given in the question without knowing any biology or chemistry, or whose drawing is pointless because the question names what its labels are (kind "trivia"), or that is unclear or debatable (kind "doubtful"), or a written (not multiple-choice) question of level 3 or 4 with a part that can be answered without reading the question, a plain recall of a definition or function dressed up with a cell, person or situation the answer never uses (kind "disguised"), or a multiple-choice question with a wrong choice that is silly, off-topic or so obviously wrong that nobody who read the chapter would pick it (kind "choices"; say which choice). Only real problems: do NOT list a question you find fine or acceptable, and never list one just because a drawing is mentioned (the student sees it; what it shows is given in square brackets). New experiments, data, tables and graphs given IN the question are allowed, as in the real exam: only the subject facts must come from the chapter. Give its number. Then score the style and, in restyle, list every question that keeps the style score down (each one that a teacher would rewrite to match the book's own exercises), say if the level suits ${book.level || 'these'} students, and list what the chapter teaches that the questions barely test.` });
+        instruction: `<questions>\n${G.lines.join('\n')}\n</questions>\n\nThese are some of the practice questions written for this chapter (${book.level || 'secondary'} students; * marks the right MCQ option). Check them against the chapter like an experienced teacher. problems: each question whose answer is wrong or relies on a fact, name, date or number the chapter does not state (kind "wrong"), that is only trivia such as arithmetic on years, or whose answer can simply be read off a table, text or drawing given in the question without knowing any biology or chemistry, or whose drawing is pointless because the question names what its labels are (kind "trivia"), or that is unclear or debatable (kind "doubtful"), or a written (not multiple-choice) question of level 3 or 4 with a part that can be answered without reading the question, a plain recall of a definition or function dressed up with a cell, person or situation the answer never uses (kind "disguised"), or a multiple-choice question with a wrong choice that is silly, off-topic or so obviously wrong that nobody who read the chapter would pick it (kind "choices"; say which choice), or a question that asks the same thing at the same level as an EARLIER question in this list, only with names, companies, numbers or the story changed (kind "repeat"; say which earlier number). Only real problems: do NOT list a question you find fine or acceptable, and never list one just because a drawing is mentioned (the student sees it; what it shows is given in square brackets). New experiments, data, tables and graphs given IN the question are allowed, as in the real exam: only the subject facts must come from the chapter. Give its number. Then score the style and, in restyle, list every question that keeps the style score down (each one that a teacher would rewrite to match the book's own exercises), say if the level suits ${book.level || 'these'} students, and list what the chapter teaches that the questions barely test.` });
       let r = null; const t1 = Date.now(); try { r = await ask(); } catch (e) { if (Date.now() - t1 > 110e3) throw e; r = await ask(); } if (!r || !Array.isArray(r.problems)) throw new Error('the check came back incomplete');
       const at = (x) => qs[G.at + Number(x) - 1];
       checked += G.lines.length; qs.slice(G.at, G.at + G.lines.length).forEach((q) => seen.add(String(q.id)));
