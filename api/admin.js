@@ -173,6 +173,8 @@ function fullSet(bank, uid) {
   // 29 Dec 2026 (Philip: "I never get 100% coverage"): a key idea is never full below 3 questions (coverage needs 3)
   return new Set(Object.keys(F).filter((k) => (k === '*' || F[k] >= 20) && /* 31 Dec 2026 (Philip: "you can always come up with more questions"): never full below 20 */ (k === '*' ? L.length : c[k] || 0) >= F[k]));
 }
+// 1 Jan 2027 (Philip: the 5 pectinase questions): at most this many questions on one key idea at one level
+const IDEA_CAP = 6;
 function planSkills(skills, have, n, mix, bookLevel) {
   const lv = (mix && mix.level) || 'balanced', share = lv === 'balanced' && !SEC_LV(bookLevel) ? SHARE.primary : SHARE[lv] || SHARE.balanced;
   const c = {}; for (const sk of skills) c[sk.id] = [0, 0, 0, 0];
@@ -180,12 +182,13 @@ function planSkills(skills, have, n, mix, bookLevel) {
   const tot = (id) => c[id][0] + c[id][1] + c[id][2] + c[id][3];
   const plan = [], runN = {}, cap = Math.max(3, Math.ceil(n / 2)); // one skill takes at most half a run, so a run isn't 8 near-identical questions
   for (let k = 0; k < n; k++) {
-    const open = skills.filter((x) => (runN[x.id] || 0) < cap), pool0 = open.length ? open : skills;
+    const roomy = skills.filter((x) => c[x.id].some((v) => v < IDEA_CAP)); if (!roomy.length) break; // 1 Jan 2027: every key idea full at every level: write no more
+    const open = roomy.filter((x) => (runN[x.id] || 0) < cap), pool0 = open.length ? open : roomy;
     // 30 Dec 2026 (Philip: balance by the book): key ideas under 3 first; then the one furthest below its share of the chapter (k.w)
     const low = pool0.filter((x) => tot(x.id) < 3), pool = low.length ? low : pool0, sc = (x) => (low.length ? tot(x.id) : tot(x.id) / (x.w || 1 / skills.length));
     const sk = pool.reduce((b, x) => (sc(x) < sc(b) ? x : b), pool[0]); runN[sk.id] = (runN[sk.id] || 0) + 1; // the skill with the fewest (earlier skills win ties)
     const t = tot(sk.id) + 1, gap = (d) => share[d] * t - c[sk.id][d];
-    const d = [0, 1, 2, 3].reduce((b, x) => (gap(x) > gap(b) ? x : b), 0); // the step of the ladder furthest below its share
+    const dOK = [0, 1, 2, 3].filter((x) => c[sk.id][x] < IDEA_CAP), d = dOK.reduce((b, x) => (gap(x) > gap(b) ? x : b), dOK[0]); // the step of the ladder furthest below its share (and under the cap)
     c[sk.id][d]++; plan.push({ sk, d });
   }
   return plan;
@@ -312,7 +315,11 @@ async function jobChapter(job, book, unit, have, rounds = 1, mix = null, skills 
     if (book.kind === 'science') { let k = 0; sets = sets.map((its) => its.map((it) => (it.figure || it.diagram || ['graph', 'drawchoice', 'sketch', 'essay'].includes(it.type) ? it : (k++ % 5 === 2 ? { ...it, diagram: 'read' } : it)))); }
     const CC = require('../lib/copycheck'), own = CC.ownWords(book.id), bk = own ? CC.bookRuns(text) : null; // 18 Dec 2026: no copying from our own books
     const RF2 = (Array.isArray(figs) ? figs : []).filter((f) => f && f.redraw && !f.table).slice(0, 14); // 30 Dec 2026: the book's figures, described for redrawing
-    const base = { profile: PROF || undefined, bookFigures: RF2.length ? RF2.map((f) => ({ number: f.number, what: f.what, kind: f.kind, redraw: f.redraw, labels: f.labels })) : undefined, bookTables: TB.length ? TB.map((f) => ({ what: f.what, table: f.table })) : undefined, ownWords: own, style, layouts, drawings: drawings && Array.isArray(drawings.uses) && drawings.uses.length ? drawings.uses : undefined, title: unit.title, text, kind: book.kind, bookLevel: book.level || '', lang: book.lang || 'en', avoid: have.map(gist).slice(-200), taken };
+    // 1 Jan 2027 (Philip: learn from the review): why questions were taken off this book, and the admin's notes, go to the writer
+    const bk0 = await ghJson(`library/${book.id}/questions.json`, {}).catch(() => ({})), why0 = Object.values(bk0._removedWhy || {}).sort((a, b) => (b.at || 0) - (a.at || 0)).map((x) => String(x.why || '').slice(0, 160));
+    const notes0 = Object.entries(bk0).filter(([k, l]) => !k.startsWith('_') && Array.isArray(l)).flatMap(([, l]) => l.filter((q) => q && q.anote).map((q) => `note on "${String(q.stem || '').slice(0, 60)}": ${String(q.anote).slice(0, 140)}`));
+    const mistakes = [...new Set([...why0, ...notes0])].slice(0, 20);
+    const base = { mistakes, profile: PROF || undefined, bookFigures: RF2.length ? RF2.map((f) => ({ number: f.number, what: f.what, kind: f.kind, redraw: f.redraw, labels: f.labels })) : undefined, bookTables: TB.length ? TB.map((f) => ({ what: f.what, table: f.table })) : undefined, ownWords: own, style, layouts, drawings: drawings && Array.isArray(drawings.uses) && drawings.uses.length ? drawings.uses : undefined, title: unit.title, text, kind: book.kind, bookLevel: book.level || '', lang: book.lang || 'en', avoid: have.map(gist).slice(-200), taken };
     // a reply with no usable questions counts as a failure (so it is retried), and says why
     const T = {}, tal = (k) => (T[k] || (T[k] = { asked: 0, kept: 0, rep: 0, skip: 0 })), skOf = (x) => (x && x.skill ? String(x.skill.id || x.skill) : '*');
     sets.forEach((its) => its.forEach((it) => tal(skOf(it)).asked++));
@@ -333,6 +340,7 @@ async function jobChapter(job, book, unit, have, rounds = 1, mix = null, skills 
       return qs; } finally { add(u); } };
     const existing = have.map(gist).slice(-200);
     const runsAll = CC.runs(text); // 1 Jan 2027: every 10-word run of the chapter, to spot a pasted passage
+    const SRC = require('../lib/sourcecheck'), srcIx = SRC.index(whole), SFx = require('../lib/stylefit'); // 1 Jan 2027: is the quoted textbook line really in the chapter
     // one round: write (if all at once fails, two halves), then check the round in one batch
     // 19 Dec 2026: a round is written in small parallel pieces (3 questions each), and a failed piece is tried once more
     // only if there's time left: one big reply for 6-8 long questions (tables, price paths) could outlast the server's
@@ -351,7 +359,10 @@ async function jobChapter(job, book, unit, have, rounds = 1, mix = null, skills 
       outs2.forEach((o) => { if (!o) W(['request failed']); });
       const got = outs2.some(Boolean) ? outs2.flatMap((o) => o || []) : null;
       if (!got) return { qs: [], res: [] };
-      const qs = got.map((q) => (q ? cfix(unorder(toTable(q, layouts))) : q)).filter((q) => { const ok = (!q.figure || !!q.figure.src) && okQ(q); if (!ok) W(['badly formed']); else if (bk && CC.copied(CC.qText(q), bk)) { W(["copied the book's wording"]); return false; } else if (ignoresTable(q, layouts)) { W(["didn't use the book's table layout"]); return false; } else if (ok && book.kind !== 'language' && q.src !== 'book' && pasted(q, runsAll)) { W(['pasted a passage from the textbook']); return false; } return ok; });
+      const qs = got.map((q) => (q ? cfix(unorder(toTable(q, layouts))) : q)).map((q) => { if (!q || q.src === 'book') return q;
+        // 1 Jan 2027 (Philip: instructions into guarantees): the quoted textbook line must be in the chapter; a level 1-2 question must look like one
+        if (SRC.found(q.source_quote, srcIx) !== true) { q.pending = true; q.qnote = `${q.qnote ? q.qnote + '; ' : 'Automatic check: '}its textbook line wasn't found in the chapter (the fact may not be from the book)`; }
+        const nl = SFx.relevel(q); if (nl && fitLevelType({ type: q.type, level: nl }).type === q.type) q.level = nl; return q; }).filter((q) => { const ok = (!q.figure || !!q.figure.src) && okQ(q); if (!ok) W(['badly formed']); else if (bk && CC.copied(CC.qText(q), bk)) { W(["copied the book's wording"]); return false; } else if (ignoresTable(q, layouts)) { W(["didn't use the book's table layout"]); return false; } else if (ok && book.kind !== 'language' && q.src !== 'book' && pasted(q, runsAll)) { W(['pasted a passage from the textbook']); return false; } return ok; });
       let res = null;
       if (qs.length) { const u = newUse(); try {
           // 28 Dec 2026: questions on a figure are checked one by one with the figure (the batch check is text only)
@@ -446,6 +457,7 @@ async function jobMerge(job, meta, chs) {
       const id = `j${String(job).slice(-5)}${ci}${k}`;
       if (have.has(id)) return;
       // 1 Jan 2027: batches written at the same time can't see each other: the same question twice at one level → keep one
+      if (q.skill != null && q.src !== 'book') { const L0 = bank[c.id] || [], lv = Number(q.level) || 2, n0 = L0.filter((x) => x && String(x.skill) === String(q.skill) && (Number(x.level) || 2) === lv).length; if (n0 >= IDEA_CAP) { sameN++; return; } } // 1 Jan 2027: key idea full at this level
       const w = SC.words(q), F = (fresh[c.id] = fresh[c.id] || []);
       if (F.some((x) => SC.same(q, x.q, w, x.w))) { sameN++; return; }
       F.push({ q, w });

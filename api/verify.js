@@ -16,6 +16,7 @@ function verdict(q, check, problems, fig, adult, sec) {
   if (!check.unambiguous) problems.push('ambiguous');
   if (check.makes_sense === false) problems.push(`doesn't make sense as a question${check.sense_problem ? `: ${String(check.sense_problem).slice(0, 200)}` : ''}`);
   if (check.choices_ok === false && ((Array.isArray(q.options) && q.options.length) || (q.parts || []).some((p) => p && Array.isArray(p.options)))) problems.push(`weak wrong choices${check.choices_problem ? `: ${String(check.choices_problem).slice(0, 200)}` : ''}`); // 1 Jan 2027
+  if (check.explanation_ok === false) problems.push('explanation disagrees with the answer'); // 1 Jan 2027
   // a wrong level label is not a reason to throw a good question away: it is relabelled instead (3 Dec 2026)
   const lv = Math.round(Number(check.actual_level));
   const level = !check.level_ok && lv >= 1 && lv <= 4 && lv !== q.level ? lv : undefined;
