@@ -1,0 +1,19 @@
+# 1 Jan 2027: read an uploaded book's chapter text again from its PDF. save: yes writes it.
+name: Reread text
+on:
+  workflow_dispatch:
+    inputs:
+      book: { description: 'Book id', required: true }
+      save: { description: 'yes to save', required: false, default: 'no' }
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          PW: ${{ secrets.ADMIN_PASSWORD }}
+          BOOK: ${{ inputs.book }}
+          SAVE: ${{ inputs.save }}
+        run: |
+          body=$(jq -nc --arg id "$BOOK" --arg s "$SAVE" '{action:"reread_text",id:$id,save:($s=="yes")}')
+          curl -sS -m 290 -X POST https://prepbuddy.givingtree.sg/api/admin -H 'content-type: application/json' -H "x-admin-password: $PW" -d "$body" > r.json
+          jq -c '{ok,saved,sizes,error}' r.json

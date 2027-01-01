@@ -162,7 +162,11 @@ function stripRepeatedLines(pages) {
   const counts = new Map();
   for (const p of pages) for (const k of new Set(p.map(key))) counts.set(k, (counts.get(k) || 0) + 1);
   const limit = Math.max(4, pages.length * 0.15);
-  return pages.map((p) => p.filter((l) => (counts.get(key(l)) || 0) < limit || l.length > 120));
+  // 1 Jan 2027: scanned books often have ONE WORD PER LINE, so common words ("in", "the", "you") looked like repeated
+  // headers and were deleted from every page (English Leap 4A lost "What do you … in"). Only lines of 2+ words, or a
+  // bare page number, can be a header or footer.
+  const header = (l) => /^\W*\d+\W*$/.test(l) || l.trim().split(/\s+/).length >= 2;
+  return pages.map((p) => p.filter((l) => !header(l) || (counts.get(key(l)) || 0) < limit || l.length > 120));
 }
 
 function joinLines(lines) {
