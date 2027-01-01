@@ -1,0 +1,16 @@
+# 1 Jan 2027: print a writing job's report (why questions were dropped, cost). Read-only.
+name: Job report
+on:
+  workflow_dispatch:
+    inputs:
+      job: { description: 'Job id', required: true }
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          PW: ${{ secrets.ADMIN_PASSWORD }}
+          JOB: ${{ inputs.job }}
+        run: |
+          body=$(jq -nc --arg j "$JOB" '{action:"job_status",job:$j}')
+          curl -sS -m 120 -X POST https://prepbuddy.givingtree.sg/api/admin -H 'content-type: application/json' -H "x-admin-password: $PW" -d "$body" | jq -c '{why: [.chapters[]? | .why], errs: [.chapters[]? | .errs], wrote: [.chapters[]? | .wrote], kept: [.chapters[]? | (.kept|length?)], use: .use, meta: (.meta // {} | {same_n, auto_n})}'
