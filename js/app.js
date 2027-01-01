@@ -4493,7 +4493,7 @@ async function renderHome() {
   if (!books.length) {
     // Free starter books (written by PrepBuddy) for the child's grade: something to try before adding their own textbook.
     let starters = [];
-    try { const cat = await getCatalog(); const g = gradeNow(); const all = cat.filter((b) => b.starter); starters = all.filter((b) => !g || String(b.level).toUpperCase() === g); if (!starters.length) starters = all; starters = starters.slice(0, 3); } catch (e) {}
+    try { const cat = await getCatalog(); const g = gradeNow(); const all = cat.filter((b) => b.starter); starters = all.filter((b) => !g || String(b.level).toUpperCase() === g).slice(0, 3); /* 1 Jan 2027 (Ka Ho's test run): no starter books for the child's grade → none shown (an S4 student was offered P4 books) */ } catch (e) {}
     $app.innerHTML = `<main class="pad stack today" data-view="home" style="flex:1">${head.replaceAll('<!--BUDC-->', buddySVG('happy', 56)).replaceAll('<!--CHEER-->', cheerHTML(cheerFor({ streak: 0 })))}
     ${starters.length && inHK() ? `<section class="starter-card" aria-label="${LANG === 'zh' ? '免費入門書' : 'Free starter books'}"><span class="st-tag">${LANG === 'zh' ? '免費 · PrepBuddy 編寫' : 'Free · written by PrepBuddy'}</span>
       <h2>${LANG === 'zh' ? '先試一本入門書' : 'Try a free starter book'}</h2>
@@ -8217,7 +8217,8 @@ function isbnUI(full, mine, root = document, onAdd = null, onReq = null) {
     // 18 Dec 2026 (Philip): any code is searched as typed (no ISBN check): letters and digits, any case
     const code = normCode(raw), i13 = isbn13(raw);
     if (!code) { out.innerHTML = `<p class="isbn-err">${Z('Type the code first.', '請先輸入號碼。')}</p>`; return; }
-    const hit = full.find((b) => (b.alias || []).map(normCode).includes(code)) || full.find((b) => { const k = isbnOf(b); return k.includes(code) || (i13 && k.includes(i13)); });
+    const hit = full.find((b) => (b.alias || []).map(normCode).includes(code)) || full.find((b) => { const k = isbnOf(b); return k.includes(code) || (i13 && k.includes(i13)); })
+      || full.find((b) => b.code && normCode(b.code) === code); // 1 Jan 2027 (Ka Ho's test run): the book's own code (e.g. BIO-X5QR) finds it too
     const n = i13 || code; inp.value = code;
     if (hit) { const added = mine.has(libBookId(hit));
       out.innerHTML = `<div class="isbn-hit"><span class="isbn-bk sart2" aria-hidden="true">${subjectArt(hit.subject, 44)}</span><span class="isbn-ok">${added ? `${mi('books')} ${Z('Already on your shelf', '已在你的書架上')}` : `✓ ${Z('Found it!', '找到了！')}`}</span><b data-raw>${esc(hit.title)}</b><small>${esc([subj(hit.subject), hit.level].filter(Boolean).join(' · '))} · ${hit.units.length} ${Z('chapters', '章')}</small>
