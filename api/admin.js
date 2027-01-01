@@ -1768,7 +1768,7 @@ async function autoStatus(body) {
     else if (st.qualityRun && quiet(420e3)) { st.log.push('Woke up: checking again'); await autoPut(st); await autoKick(st, { step: 'quality' }).catch(() => {}); st = (await autoGet(body.id).catch(() => null)) || st; } }
   // a job cut off by the time limit only finishes (and moves the autopilot on) when someone asks for it
   // 31 Dec 2026: a new fill-up aim (TOP_V) restarts a finished fill-up from here too, so it doesn't depend on the page's own script being up to date
-  if (st.stage === 'done' && st.topup && st.topup.done && st.topAim !== TOP_V && !st.paused) { const bk = (await ghJson(CATALOG, [])).find((x) => x.id === body.id);
+  if (false && st.stage === 'done' && st.topup && st.topup.done && st.topAim !== TOP_V && !st.paused) { // 1 Jan 2027 (Philip): no automatic re-start; the Write more questions button does it const bk = (await ghJson(CATALOG, [])).find((x) => x.id === body.id);
     if (bk && Object.keys(await autoShort(bk, TOPUP_PER)).length) { st.rearmAt = Date.now(); st.topup = null; await autoTopStep(bk, st).catch((e) => console.error('rearm', e)); st = (await autoGet(body.id).catch(() => null)) || st; } }
   const topOn = st.stage === 'done' && st.topup && !st.topup.done;
   if (topOn) { for (const j of st.jobs || []) { const m = (await pilot.readFile(jobPath(j, 'job')).catch(() => ({}))).data; if (m && !m.merged) await jobStatus(j).catch(() => {}); }
@@ -2132,7 +2132,7 @@ module.exports = async (req, res) => {
       const book = (await ghJson(CATALOG, [])).find((x) => x.id === body.id); if (!book) throw err(404, 'That book is not in the library.');
       const st = await autoGet(book.id).catch(() => null);
       // more practice that stopped while a key idea is still under its share starts again (at most every 3 h; 30 Dec 2026)
-      if (st && st.stage === 'done' && st.topup && st.topup.done && (Date.now() - (st.rearmAt || 0) > 3 * 3600e3 || st.topAim !== TOP_V) && Object.keys(await autoShort(book, TOPUP_PER)).length) { st.rearmAt = Date.now(); st.topup = null; }
+      if (body.force && st && st.stage === 'done' && st.topup && st.topup.done && Object.keys(await autoShort(book, TOPUP_PER)).length) { st.rearmAt = Date.now(); st.topup = null; }
       if (!st || st.stage !== 'done' || st.topup) out = { ok: true, idle: true }; else { await autoTopStep(book, st); out = { ok: true }; }
     } else if (body.action === 'pages_save') { // 29 Dec 2026: pictures of a book's pages, uploaded as blobs first
       if (!safeId(body.id) || !Array.isArray(body.files) || !body.files.length) throw err(400, 'No pages.');
