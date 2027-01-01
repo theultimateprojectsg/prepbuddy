@@ -2,553 +2,792 @@
  "u0": {
   "skills": [
    {
-    "id": "l96c1",
-    "name": "Simple present for routines",
-    "detail": "Write and say sentences about your own and others' spare time routines using the simple present tense, with third-person -s forms such as \"He always goes jogging on Sundays.\"",
+    "id": "masy1",
+    "name": "Simple present questions and answers",
+    "detail": "Write a question with 'What do you usually do in your spare time?' and the matching answer for I/you/we/they, and for he/she/it use 'does' and the -s verb form.",
     "level": 3,
-    "sec": "1 My favourite activities",
-    "also": [
-     "Reading: Favourite activities webpage (comprehension)",
-     "Speaking and board game practice"
+    "ex": [
+     "What do you usually do in your spare time?",
+     "What does your brother usually do in his spare time?",
+     "He sometimes goes shopping on Saturdays."
     ]
    },
    {
-    "id": "l96c2",
-    "name": "Adverbs of frequency",
-    "detail": "Place adverbs of frequency (always, often, sometimes, seldom, never) correctly in a sentence and explain how often each one says an activity happens.",
+    "id": "masy2",
+    "name": "Frequency adverbs and their position",
+    "detail": "Choose the correct adverb of frequency (always, often, sometimes, seldom, never) to match a meaning, and place it correctly before the main verb in a sentence.",
+    "level": 3,
+    "ex": [
+     "She always goes jogging on Sundays.",
+     "He seldom reads.",
+     "I never play volleyball."
+    ]
+   },
+   {
+    "id": "masy3",
+    "name": "Collocations for activities: do, play, go",
+    "detail": "Choose the correct verb (do, play or go) to go with an activity, such as do yoga, play basketball or go cycling.",
+    "level": 3,
+    "ex": [
+     "do boxing, do gymnastics, do ballet",
+     "play basketball, play the piano, play mini golf",
+     "go cycling, go fishing, go iceskating"
+    ]
+   },
+   {
+    "id": "masy4",
+    "name": "Talking about TV and hobbies vocabulary",
+    "detail": "Match spare-time activity and hobby words, such as ice-skating, cycling or tennis, to their meanings or to the correct syllable count.",
     "level": 2,
-    "sec": "1 My favourite activities",
-    "also": [
-     "Speaking and board game practice"
+    "ex": [
+     "ice-skating, cycling, tennis",
+     "watch TV programmes",
+     "play musical instruments"
     ]
    },
    {
-    "id": "l96c3",
-    "name": "Talking about spare time",
-    "detail": "Ask and answer questions about spare time activities, including outdoor and indoor activities, and give a reason for a preference (e.g. Do you prefer indoor or outdoor activities? Why?).",
-    "level": 3,
-    "sec": "1 My favourite activities",
-    "also": [
-     "Speaking and board game practice"
-    ]
-   },
-   {
-    "id": "l96c4",
-    "name": "Do, play and go collocations",
-    "detail": "Choose the correct verb (do, play or go) for an activity, such as do yoga, play basketball or go cycling, and use the sports and activity words with it.",
-    "level": 3,
-    "sec": "1 My favourite activities",
-    "also": [
-     "Speaking and board game practice"
-    ]
-   },
-   {
-    "id": "l96c5",
-    "name": "Reading comprehension of webpage",
-    "detail": "Match speakers to statements, decide whether statements are true or false, correct the false ones, and work out the meaning of a word such as 'work' from its context and dictionary definitions.",
+    "id": "masy5",
+    "name": "Reading comprehension of webpage posts",
+    "detail": "Decide whether a statement about a writer's spare-time activities is true or false from the text, and correct the false statements by rewriting them.",
     "level": 4,
-    "sec": "Reading: Favourite activities webpage (comprehension)"
+    "ex": [
+     "James always plays basketball at weekends. (F: he plays basketball after school and does fencing on Saturday mornings)",
+     "Emily goes ice-skating outdoors in winter.",
+     "Macy plays the drums in her band. (F: he plays the guitar)"
+    ]
    },
    {
-    "id": "l96c6",
-    "name": "Reading a notice for information",
-    "detail": "Read a notice about music lessons and identify which information is given (e.g. time, fee, notes) and which is not given (e.g. who teaches the classes).",
-    "level": 4,
-    "sec": "Speaking and board game practice"
-   },
-   {
-    "id": "l96c7",
-    "name": "Musical instruments vocabulary",
-    "detail": "Name Chinese and Western musical instruments and describe how each is played (plucking strings, using a bow, blowing air), and say where musical instruments can be learned.",
+    "id": "masy6",
+    "name": "Matching speakers to quotes",
+    "detail": "Match a quotation from the webpage to the writer who said it, and identify who likes indoor or outdoor activities.",
     "level": 2,
-    "sec": "Musical instruments: Culture corner"
+    "ex": [
+     "'I can't wait for winter!' - Emily",
+     "'I never fall off.' - Emily",
+     "'We sound great.' - Macy"
+    ]
+   },
+   {
+    "id": "masy7",
+    "name": "Word meaning in context",
+    "detail": "Pick the dictionary definition (verb, noun, or its part of speech) that fits the meaning of a word as it is used in a sentence.",
+    "level": 3,
+    "ex": [
+     "'my legs don't work' means 'operate correctly' (verb B)",
+     "Thank you for all your hard work. (noun, effort)",
+     "She works in a hospital. (verb, to do a job)"
+    ]
+   },
+   {
+    "id": "masy8",
+    "name": "Reading notices for information",
+    "detail": "Find specific information in a notice, such as times, fees, or remarks, and say which information is not given (for example, who teaches the classes).",
+    "level": 4,
+    "ex": [
+     "Fee: $150 per hour (HKD 150 per hour)",
+     "Time: 4-5 p.m. Sat or Sun",
+     "Information not given: who teaches the classes"
+    ]
    }
   ],
-  "at": 1798809966670,
-  "linkAt": 1798809953664,
-  "goals": []
+  "pending": true,
+  "at": 1798813037706
  },
  "u1": {
   "skills": [
    {
-    "id": "th1z1",
-    "name": "Talk about likes and dislikes",
-    "detail": "Use the simple present tense with adverbs such as too and either to say what you like and don't like, for example \"I like documentaries. I like cartoons too.\" and \"I don't like dramas. I don't like game shows either.\"",
+    "id": "b5yl1",
+    "name": "Simple present for likes and dislikes",
+    "detail": "Write positive and negative sentences in the simple present to say what you like or don't like, using the correct form after I, you, we, they and he, she, it.",
     "level": 3,
-    "sec": "Grammar: likes and dislikes (simple present, adverbs, both...and, or)"
-   },
-   {
-    "id": "th1z2",
-    "name": "Link choices with both...and and or",
-    "detail": "Use \"both ... and\" to say you want two things in a positive sentence, and \"or\" to link two things in a negative sentence, for example \"I want to watch both A and B\" and \"I don't want to watch A or B\".",
-    "level": 3,
-    "sec": "Grammar: likes and dislikes (simple present, adverbs, both...and, or)",
-    "also": [
-     "Writing: both...and / or in negative sentences (TV guide)"
+    "ex": [
+     "I like documentaries.",
+     "I don't like dramas.",
+     "They don't like game shows."
     ]
    },
    {
-    "id": "th1z3",
-    "name": "Ask and answer TV preference questions",
-    "detail": "Ask a classmate or interviewer what kinds of TV programmes they like and don't like, and answer in full sentences using the pattern \"I think they're ...\" to give an opinion.",
+    "id": "b5yl2",
+    "name": "Using too and either",
+    "detail": "Choose 'too' to end a positive sentence and 'either' to end a negative sentence when agreeing with someone's likes or dislikes.",
     "level": 3,
-    "sec": "Follow the example and fill in the blanks (interview practice)",
-    "also": [
-     "Talk about the TV programmes you like and don't like with your classmates"
+    "ex": [
+     "I like documentaries. I like cartoons too.",
+     "I don't like dramas. I don't like game shows either."
     ]
    },
    {
-    "id": "th1z4",
-    "name": "Find information in a play",
-    "detail": "Read the play about TV programmes and pick out specific details, such as which programmes the children want to watch, the order of events, and why a character says or feels something.",
-    "level": 2,
-    "sec": "Talk about spare time activities (Reading: the play, comprehension questions)"
-   },
-   {
-    "id": "th1z5",
-    "name": "Identify TV programme types and schedules",
-    "detail": "Match programme names and TV guide listings to programme types (cookery, travel, game show, pop music, drama, documentary, news, cartoon) and choose a programme that fits a person's likes and dislikes.",
-    "level": 2,
-    "sec": "Listening: Mr Ko's interview questionnaire"
-   },
-   {
-    "id": "th1z6",
-    "name": "Negotiate a shared TV programme",
-    "detail": "Agree with a partner on one programme to watch together by stating what you want and don't want to watch, using both...and and or, and then reaching a decision.",
+    "id": "b5yl3",
+    "name": "Using both...and in positive sentences",
+    "detail": "Complete a positive sentence that links two choices with 'both ... and' to show you want to watch or like both things.",
     "level": 3,
-    "sec": "Speaking: Let's watch a TV programme together"
+    "ex": [
+     "I want to watch both Who will win? and Games for fun.",
+     "I like both cartoons and pop music shows."
+    ]
    },
    {
-    "id": "th1z7",
-    "name": "Write and complete a play",
-    "detail": "Write or complete a short play by using stage directions, character speech, and adjectives to describe feelings and actions, and by writing a suitable ending that fits the story.",
+    "id": "b5yl4",
+    "name": "Using or in negative sentences",
+    "detail": "Complete a negative sentence that links two choices with 'or' to show you don't want or like either one.",
     "level": 3,
-    "sec": "Practice: finish Act 2 of the play"
+    "ex": [
+     "I don't want to watch Who will win? or Games for fun.",
+     "I don't want to watch a cartoon or a pop music show."
+    ]
+   },
+   {
+    "id": "b5yl5",
+    "name": "Identifying TV programme types",
+    "detail": "Match a TV programme name or a description to its type (cookery, travel, game show, pop music show, news and weather report, drama, documentary, cartoon) and read a TV guide to find the programme you want.",
+    "level": 2,
+    "ex": [
+     "Cook with Ken: cookery programme",
+     "Travel time: travel programme",
+     "Holiday in Japan: travel programme"
+    ]
+   },
+   {
+    "id": "b5yl6",
+    "name": "Reading comprehension of a play",
+    "detail": "Read a play or dialogue and answer questions about the characters, events, feelings and reasons, including putting events in the correct order.",
+    "level": 4,
+    "ex": [
+     "Arrange the events: Emma and Alex get up early; Their parents tell them that they can only watch TV at weekends.",
+     "Why does Alex say there are more important things in life than TV?"
+    ]
+   },
+   {
+    "id": "b5yl7",
+    "name": "Writing a play with stage directions",
+    "detail": "Write or complete a short play by adding stage directions that show the setting, actions and feelings, and dialogue that uses likes, dislikes, both...and and or.",
+    "level": 3,
+    "ex": [
+     "(excited) I want to watch both Fall and Science.",
+     "Act 2: Two hours later, at a basketball court"
+    ]
    }
   ],
-  "at": 1798809966670,
-  "linkAt": 1798809953664,
-  "goals": []
+  "pending": true,
+  "at": 1798813037706
  },
  "u2": {
   "skills": [
    {
-    "id": "tvfj1",
-    "name": "Could and couldn't for past abilities",
-    "detail": "Say what you could or couldn't do when you were younger, using could or couldn't with a base verb (e.g. I couldn't tie my shoelaces when I was five).",
+    "id": "ecsx1",
+    "name": "Use could and couldn't for past abilities",
+    "detail": "Write or choose the correct past ability form, 'could' or 'couldn't', to say what someone was or was not able to do when younger.",
     "level": 3,
-    "sec": "3 Growing up (chapter opener)",
-    "also": [
-     "Opening question: How old were you when you could do these things"
-    ],
-    "goal": [
-     "You will learn to talk about life in the past"
+    "ex": [
+     "I couldn't put on my socks by myself when I was one.",
+     "My big brothers could tie their shoelaces by themselves.",
+     "He could write music before he could write words."
     ]
    },
    {
-    "id": "tvfj2",
-    "name": "Reflexive pronouns for doing things alone",
-    "detail": "Choose the correct reflexive pronoun (myself, yourself, himself, herself, ourselves, yourselves, themselves) to match the subject and complete 'by + reflexive pronoun' meaning without help.",
+    "id": "ecsx2",
+    "name": "Use when to express time",
+    "detail": "Complete a sentence with 'when' to link an ability or event to a point in time in the past.",
     "level": 3,
-    "sec": "Opening question: How old were you when you could do these things"
-   },
-   {
-    "id": "tvfj3",
-    "name": "Time clauses with when",
-    "detail": "Use 'when' to link a past ability to a time in the past (e.g. He could get dressed by himself when he was three) and say at what age something happened.",
-    "level": 3,
-    "sec": "Listening: Which of the following is not mentioned in the poem?",
-    "goal": [
-     "You will learn to talk about life in the past"
+    "ex": [
+     "I couldn't comb my hair when I was five.",
+     "Janet could tie up her hair by herself when she was five.",
+     "Simon could put on his shoes by himself when he was two."
     ]
    },
    {
-    "id": "tvfj4",
-    "name": "Silent letters and sound patterns",
-    "detail": "Identify words with silent letters (b in comb and climb, t in castle, h in hour, w in write, k in knee) and group words that share the same ending sound.",
-    "level": 2,
-    "sec": "Listening: Which of the following is not mentioned in the poem?"
-   },
-   {
-    "id": "tvfj5",
-    "name": "Reading for details in texts",
-    "detail": "Find specific information in a humorous childhood memory article or a poem and answer questions about who did what, why something happened, and the main idea or best title.",
-    "level": 2,
-    "sec": "Speaking and writing: Children's display captions"
-   },
-   {
-    "id": "tvfj6",
-    "name": "Writing captions about childhood abilities",
-    "detail": "Write short captions or sentences about what people could and couldn't do by themselves when they were younger, such as for a class display.",
+    "id": "ecsx3",
+    "name": "Form reflexive pronouns",
+    "detail": "Choose or write the correct reflexive pronoun (myself, himself, herself, yourself, ourselves, themselves, yourselves) that matches the subject.",
     "level": 3,
-    "sec": "Reading: What could these famous people do when they were little?"
+    "ex": [
+     "He could get dressed by himself when he was three.",
+     "We couldn't get dressed by ourselves when we were two.",
+     "They could get dressed by themselves when they were three."
+    ]
    },
    {
-    "id": "tvfj7",
-    "name": "Reading a brochure's purpose and key details",
-    "detail": "Identify the purpose of a museum brochure and pick out practical details such as dates, times, admission fees and opening hours from it.",
+    "id": "ecsx4",
+    "name": "Explain 'by + reflexive pronoun' meaning",
+    "detail": "Work out that 'by + reflexive pronoun' means 'without help' and pick the sentence that shows someone did something alone.",
     "level": 2,
-    "sec": "Reading: Museum brochure about the exhibition"
+    "ex": [
+     "You can pack your school bag by yourself.",
+     "Amy helped me pack the right things for school.",
+     "The first time I tied my shoelaces by myself."
+    ]
+   },
+   {
+    "id": "ecsx5",
+    "name": "Identify details in a childhood story",
+    "detail": "Read a short text about childhood memories and answer questions on who did what, why something happened, and what is true, by choosing the correct option.",
+    "level": 2,
+    "ex": [
+     "Which pupils asked a big brother or sister for help?",
+     "Why did Sam fall over? Because his shoelaces were tied together.",
+     "Which of the following is true? Amy was nice to Flora in the end."
+    ]
+   },
+   {
+    "id": "ecsx6",
+    "name": "Spell words with silent letters",
+    "detail": "Pick or type the correct spelling of words with silent letters (b, w, k, t, h) by recognising the written pattern.",
+    "level": 2,
+    "ex": [
+     "comb, climb, lamb (silent b)",
+     "write, wrong (silent w)",
+     "knee, knife (silent k)"
+    ]
+   },
+   {
+    "id": "ecsx7",
+    "name": "Identify a brochure's purpose and details",
+    "detail": "Read a museum brochure and choose the purpose of the text, or find a specific detail such as opening hours, admission fee or event time.",
+    "level": 2,
+    "ex": [
+     "The purpose of the brochure is to tell us about an exhibition at the History Museum.",
+     "Opening hours: Tuesday-Sunday: 9 a.m.-5 p.m.",
+     "Admission fee: HKD 20 (half price for students and senior citizens)."
+    ]
+   },
+   {
+    "id": "ecsx8",
+    "name": "Write about childhood achievements",
+    "detail": "Write a short caption or sentence using could, couldn't and when to describe what a famous person or a classmate could do when they were young.",
+    "level": 3,
+    "ex": [
+     "This amazing musician could write music before he could write words.",
+     "Albert Einstein couldn't speak until he was four.",
+     "He began writing music at the age of five."
+    ]
    }
   ],
-  "at": 1798809966670,
-  "linkAt": 1798809953664,
-  "goals": [
-   {
-    "q": "You will learn to talk about life in the past",
-    "a": "Talk about what you could or couldn't do when you were younger, using could/couldn't and when-clauses.",
-    "sec": "3 Growing up (chapter opener)"
-   }
-  ]
+  "pending": true,
+  "at": 1798813037706
  },
  "u3": {
   "skills": [
    {
-    "id": "bqa01",
-    "name": "Past simple yes/no questions",
-    "detail": "Ask and answer whether something existed in the past, using \"Was there / Were there ...?\" with \"Yes, there was / were\" or \"No, there wasn't / weren't\".",
+    "id": "24vp1",
+    "name": "Past tense yes/no questions about existence",
+    "detail": "Ask and answer whether something existed in the past, using \"Was there / Were there\" with short answers \"Yes, there was / No, there wasn't\".",
     "level": 3,
-    "sec": "Ask and answer about the past (Grandma and Mimi)",
-    "goal": [
-     "Ask and answer whether something existed in the past (Was there / Were there...?)"
+    "ex": [
+     "Was there an airport 80 years ago? Yes, there was.",
+     "Were there any buses 80 years ago? Yes, there were. / No, there weren't.",
+     "Was there a university 50 years ago? No, there wasn't."
     ]
    },
    {
-    "id": "bqa02",
-    "name": "Indefinite pronouns in the past",
-    "detail": "Use \"Did anybody / everybody / nobody ...?\" and answers such as \"Everybody used fans\" or \"Nobody had an air-conditioner\" to talk about what people had and did in the past.",
+    "id": "24vp2",
+    "name": "Indefinite pronouns about the past",
+    "detail": "Talk about what people had and did in the past, choosing between everybody, nobody, somebody and anybody in past-tense questions and answers.",
     "level": 3,
-    "sec": "4 In the old days",
-    "goal": [
-     "Talk about what people had and did in the past using indefinite pronouns"
+    "ex": [
+     "Did anybody have an air-conditioner 100 years ago?",
+     "Everybody used fans 100 years ago.",
+     "Nobody had an air-conditioner 100 years ago."
     ]
    },
    {
-    "id": "bqa03",
+    "id": "24vp3",
     "name": "Could and couldn't for past ability",
-    "detail": "Talk about what people could or couldn't do in the past, for example \"Children could take care of themselves\" or \"We couldn't ...\".",
+    "detail": "Say what people could or couldn't do in the past by writing \"could\" or \"couldn't\" with a base verb.",
     "level": 3,
-    "sec": "Talk about what you could / couldn't",
-    "goal": [
-     "Talk about what you could / couldn't do"
+    "ex": [
+     "In those days, children could take care of themselves!",
+     "Talk about what you could / couldn't do in the past.",
+     "People couldn't travel by MTR 100 years ago."
     ]
    },
    {
-    "id": "bqa04",
-    "name": "Pronounce -ed endings",
-    "detail": "Sort regular past simple verbs such as visited, coughed, arrived, needed, passed and stored into the /Id/, /t/ or /d/ sound groups by how the -ed ending sounds.",
-    "level": 3,
-    "sec": "Read the travel journal",
-    "goal": [
-     "Pronounce the -ed ending of past simple verbs"
-    ]
-   },
-   {
-    "id": "bqa05",
-    "name": "Names of appliances and products",
-    "detail": "Name old and modern electrical appliances (for example air-conditioner, washing machine, microwave oven) and electronic products (for example mobile phone, tablet computer, digital camera), and identify which ones did or did not exist in th",
+    "id": "24vp4",
+    "name": "Pronounce-free past verb forms",
+    "detail": "Write the correct past tense form of regular verbs ending in -ed, and recognise the spelling pattern that the -ed ending follows after a verb.",
     "level": 2,
-    "sec": "Electrical appliances and electronic products",
-    "goal": [
-     "Name electrical appliances and electronic products, old and new"
+    "ex": [
+     "visited, coughed, arrived, needed, posted, stored",
+     "I coughed a lot!",
+     "They enjoyed them."
     ]
    },
    {
-    "id": "bqa06",
-    "name": "Read a text for specific details",
-    "detail": "Find and explain specific information in a travel journal or webpage, such as what Alex felt, what a place was like, or whether someone enjoyed a visit, and support the answer with a line from the text.",
-    "level": 4,
-    "sec": "Read the travel journal"
+    "id": "24vp5",
+    "name": "Name electrical appliances and electronic products",
+    "detail": "Match the name of an electrical appliance or electronic product to its picture or description, using words such as air-con, washing machine, microwave, mobile phone, tablet computer and camera.",
+    "level": 1,
+    "ex": [
+     "an air-con, a washing machine, a microwave",
+     "a mobile phone, a tablet computer, a digital camera"
+    ]
    },
    {
-    "id": "bqa07",
+    "id": "24vp6",
+    "name": "Comparing old and new places",
+    "detail": "Use facts from a text to say how a place in the past differed from today, such as size, transport or facilities, and choose the correct statement.",
+    "level": 4,
+    "ex": [
+     "Lai Chi Kok Amusement Park wasn't big like Ocean Park and Disneyland.",
+     "There was an airport 30 years ago but it wasn't on Lantau.",
+     "Steam trains were very slow."
+    ]
+   },
+   {
+    "id": "24vp7",
+    "name": "Reading clues for feelings and facts",
+    "detail": "Read a travel journal and work out a writer's feelings or a fact from the text, for example by explaining why an exclamation mark shows surprise or by underlining sentences that answer a question.",
+    "level": 4,
+    "ex": [
+     "It was in the middle of our busy city! (surprised)",
+     "I enjoyed feeding Tino! / Did Alex enjoy his visit? Why?",
+     "Did Alex like steam trains? Underline the sentences that tell you."
+    ]
+   },
+   {
+    "id": "24vp8",
     "name": "Brainstorm with 5W1H questions",
-    "detail": "Use What, Where, When, Who, Why and How questions to generate and add detail to ideas, then write a past-tense journal entry about a visit to old Hong Kong using those ideas.",
+    "detail": "Use What, Where, When, Who, Why and How questions to generate and add details to ideas for a past-tense journal entry, such as where you went and how you felt.",
     "level": 3,
-    "sec": "Using 5W1H questions to brainstorm ideas",
-    "also": [
-     "Writing: a time machine journal entry"
+    "ex": [
+     "Where did you go? A wet market on the street (dirty, many stalls).",
+     "How did you feel? I felt happy because I enjoyed talking with the children.",
+     "What did people use / wear / eat?"
     ]
    }
   ],
-  "at": 1798809966670,
-  "linkAt": 1798809953664,
-  "goals": [
-   {
-    "q": "Ask and answer whether something existed in the past (Was there / Were there...?)",
-    "a": "Use Was there / Were there ... ? with Yes, there was / were or No, there wasn't / weren't.",
-    "sec": "4 In the old days"
-   },
-   {
-    "q": "Talk about what people had and did in the past using indefinite pronouns",
-    "a": "Use Did anybody / Everybody used / Nobody had ... to describe past life.",
-    "sec": "4 In the old days"
-   },
-   {
-    "q": "Talk about what you could / couldn't do",
-    "a": "Use could / couldn't with a base verb to describe past ability.",
-    "sec": "Talk about what you could / couldn't"
-   },
-   {
-    "q": "Pronounce the -ed ending of past simple verbs",
-    "a": "Sort regular past verbs into /Id/, /t/ or /d/ groups.",
-    "sec": "Read the travel journal"
-   },
-   {
-    "q": "Name electrical appliances and electronic products, old and new",
-    "a": "Name appliances and products and say which existed in the past.",
-    "sec": "Electrical appliances and electronic products"
-   }
-  ]
+  "pending": true,
+  "at": 1798813037706
  },
  "u4": {
   "skills": [
    {
-    "id": "mfy81",
+    "id": "i9xd1",
     "name": "Comparative and superlative adjectives",
-    "detail": "Form comparative and superlative adjectives (e.g. cheaper, the cheapest; thicker, the thickest; thinner, the thinnest) and use them with than to compare clothing items.",
+    "detail": "Write the comparative (with than) and superlative (with the) form of a short or irregular adjective to compare clothing items.",
     "level": 3,
-    "sec": "Language focus: Would you like to try on? / Which would you like"
-   },
-   {
-    "id": "mfy82",
-    "name": "Opposite adjectives",
-    "detail": "Match adjective pairs with opposite meanings (e.g. new and old, full and empty, clean and dirty) to describe items.",
-    "level": 2,
-    "sec": "Language focus: Would you like to try on? / Which would you like"
-   },
-   {
-    "id": "mfy83",
-    "name": "Making offers and choices",
-    "detail": "Use 'Would you like to try on?' to offer a fitting and 'Which would you like, the red one or the blue one?' to ask a choice, and answer with 'I'd like the red one, please.'",
-    "level": 3,
-    "sec": "Language focus: Would you like to try on? / Which would you like"
-   },
-   {
-    "id": "mfy84",
-    "name": "Reading comprehension of a story",
-    "detail": "Work out the meaning of phrases in 'The Emperor's New Clothes' from context and pick the correct answer about the story's characters, coats and events.",
-    "level": 2,
-    "sec": "Making judgements wisely / Read the story again (comprehension)",
-    "also": [
-     "Read the story: The Emperor's New Clothes"
+    "ex": [
+     "The orange coat is cheaper than the purple coat.",
+     "The blue coat is the cheapest.",
+     "The green coat is the thickest coat we have."
     ]
    },
    {
-    "id": "mfy85",
-    "name": "Long 'o' sound spelling",
-    "detail": "Recognise and write the spelling patterns that make the long 'o' sound, such as in 'bone' and 'throat', when listening and writing words.",
+    "id": "i9xd2",
+    "name": "Opposite adjectives",
+    "detail": "Give the opposite of a given adjective, such as new, full, clean or soft, in the correct form.",
     "level": 2,
-    "sec": "Listen and write the words you hear (phonics: long 'o' sound)"
+    "ex": [
+     "new <> old",
+     "full <> empty",
+     "clean <> dirty"
+    ]
    },
    {
-    "id": "mfy86",
-    "name": "Listening to a shopping conversation",
-    "detail": "Listen to a clothes shop conversation and identify which item is too small or too large and which colour the customer finally buys.",
-    "level": 2,
-    "sec": "Listen: joining a clothes shop conversation"
+    "id": "i9xd3",
+    "name": "Making offers with would",
+    "detail": "Complete an offer using Would you like to try it on? and answer it with I'd like... please.",
+    "level": 3,
+    "ex": [
+     "Would you like to try it on?",
+     "Would you like to try it on? Yes, please."
+    ]
    },
    {
-    "id": "mfy87",
-    "name": "Reading online shop features and ads",
-    "detail": "Identify smart features of online shopping (such as virtual fitting rooms and custom T-shirts) and explain how an online advertisement tries to make people buy, such as through discounts, free delivery or a 'shop now' invitation.",
+    "id": "i9xd4",
+    "name": "Choosing between two items",
+    "detail": "Complete a question Which would you like, the red one or the blue one? and answer by naming the choice with I'd like the red one, please.",
+    "level": 3,
+    "ex": [
+     "Which would you like, the red one or the blue one?",
+     "I'd like the red one, please."
+    ]
+   },
+   {
+    "id": "i9xd5",
+    "name": "Reading comprehension of a story",
+    "detail": "Read a short story and answer multiple-choice or fill-in-the-blank questions by finding or inferring details, such as what a word means in context.",
     "level": 4,
-    "sec": "Reading: Online shopping"
+    "ex": [
+     "The Emperor was not impressed. This means he did not like the coat.",
+     "Which coat was the thinnest? The red coat."
+    ]
+   },
+   {
+    "id": "i9xd6",
+    "name": "Reading online shopping adverts",
+    "detail": "Read an online advertisement and identify the sales technique it uses, such as a discount, free delivery or an invitation to shop now.",
+    "level": 4,
+    "ex": [
+     "Free Shipping for orders over $200 and special offers now through to 30/12.",
+     "Shop now while stocks last."
+    ]
    }
   ],
-  "at": 1798809966670,
-  "linkAt": 1798809953664,
-  "goals": []
+  "pending": true,
+  "at": 1798813037706
  },
  "u6": {
   "skills": [
    {
-    "id": "0dun1",
-    "name": "Superlative adjectives",
-    "detail": "Form and use superlative adjectives (e.g. the largest, the highest, the deepest) to describe natural features such as oceans, mountains, deserts and animals.",
+    "id": "cac71",
+    "name": "Superlative adjectives for nature",
+    "detail": "Write the superlative form of an adjective (with \"the\") to describe a natural feature, such as the largest ocean or the highest mountain.",
     "level": 3,
-    "sec": "Words and grammar: superlative adjectives and how high / how tall / how long"
-   },
-   {
-    "id": "0dun2",
-    "name": "Asking how high, tall and long",
-    "detail": "Ask and answer questions about the weight, length, height and size of natural features and animals using How heavy, How long, How high and How tall.",
-    "level": 3,
-    "sec": "Words and grammar: superlative adjectives and how high / how tall / how long",
-    "also": [
-     "Skill practice: speaking with appropriate stress and expression"
+    "ex": [
+     "The Pacific Ocean is the largest ocean in the world.",
+     "Mount Everest is the world's highest mountain.",
+     "Blue whales are the heaviest and largest animals in the world."
     ]
    },
    {
-    "id": "0dun3",
+    "id": "cac72",
+    "name": "Asking how high, tall or long",
+    "detail": "Write questions with \"How tall/high/long/heavy is ...?\" to ask about the height, length or weight of a thing, and choose the correct question word for it.",
+    "level": 3,
+    "ex": [
+     "How heavy is the tiger?",
+     "How tall is the giraffe?",
+     "How long is the river?"
+    ]
+   },
+   {
+    "id": "cac73",
+    "name": "Answering measurement questions",
+    "detail": "Give a full answer to a measurement question using the correct number and unit, such as kg, metres or km.",
+    "level": 3,
+    "ex": [
+     "It's 95 kilograms.",
+     "It's 800 metres long.",
+     "It's about 979 metres high."
+    ]
+   },
+   {
+    "id": "cac74",
     "name": "Choosing tall, high or long",
-    "detail": "Explain which word to use: tall for people, statues, buildings, animals, trees and plants; high for mountains, waterfalls and walls; long for rivers, bridges and whales.",
+    "detail": "Choose between tall, high and long to describe a thing correctly: tall for people, statues, buildings, animals, trees and plants; high for mountains, waterfalls and walls; long for rivers, bridges and similar things.",
     "level": 2,
-    "sec": "Units and big numbers: tall, high, long",
-    "also": [
-     "Words and grammar: superlative adjectives and how high / how tall / how long"
+    "ex": [
+     "Use tall for people, statues, buildings, animals, trees and plants.",
+     "Use high for mountains, waterfalls and walls.",
+     "The Danyang-Kunshan Grand Bridge is about 165 km long."
     ]
    },
    {
-    "id": "0dun4",
-    "name": "Reading numbers and units",
-    "detail": "Read and give big measurements with correct units (kg, m, km, tons) from a magazine text, such as 200,000 kg or 8,850 metres.",
+    "id": "cac75",
+    "name": "Reading big numbers and units",
+    "detail": "Read and write large measurements with units (for example, 8,850 metres or 200,000 kg) and recognise what each unit measures.",
     "level": 2,
-    "sec": "Units and big numbers: tall, high, long"
+    "ex": [
+     "8,850 metres high",
+     "It can weigh up to 200,000 kg.",
+     "The tallest tree on Earth is 116 metres tall."
+    ]
    },
    {
-    "id": "0dun5",
-    "name": "Listening for world records",
-    "detail": "Listen to a radio programme and complete a table of record holders with their length, height or weight.",
-    "level": 2,
-    "sec": "Listening: amazing animals records"
-   },
-   {
-    "id": "0dun6",
-    "name": "Speaking with stress and expression",
-    "detail": "Use stress on important words, slow down for key points, and sound excited when reading exclamation sentences, following a presentation checklist.",
-    "level": 3,
-    "sec": "Skill practice: speaking with appropriate stress and expression"
-   },
-   {
-    "id": "0dun7",
-    "name": "Planning a presentation",
-    "detail": "Plan a short presentation about an amazing thing in nature by making a mind map of topics, then deliver it with eye contact and clear facts.",
+    "id": "cac76",
+    "name": "Comparing facts from a text",
+    "detail": "Read a magazine page or a table of facts about nature and complete the missing information or decide which statement is true.",
     "level": 4,
-    "sec": "Project: mind map and presentation on an amazing thing in nature",
-    "also": [
-     "Giving a presentation about an amazing thing"
+    "ex": [
+     "Which of the following is true? A. The Sahara is larger than Antarctica.",
+     "Angel Falls is the highest waterfall in the world.",
+     "Complete the table: the tallest tree, the heaviest animal."
+    ]
+   },
+   {
+    "id": "cac77",
+    "name": "Using superlatives in sentences about world records",
+    "detail": "Complete a sentence about a world record by choosing the correct superlative form of the given adjective and the right noun phrase, such as the largest desert or the longest river.",
+    "level": 3,
+    "ex": [
+     "The Gobi Desert is the largest desert in China.",
+     "The Pacific Ocean is the largest ocean in the world.",
+     "Qinghai Lake is the biggest lake in China."
     ]
    }
   ],
-  "at": 1798809966670,
-  "linkAt": 1798809953664,
-  "goals": []
+  "pending": true,
+  "at": 1798813037706
  },
  "u7": {
   "skills": [
    {
-    "id": "id891",
-    "name": "Talk about likes and dislikes",
-    "detail": "Say what you like or dislike, using structures such as \"I like ...\", \"I don't like ...\" and \"I love ...\" with a suitable reason.",
+    "id": "zyox1",
+    "name": "Regular past tense -ed sounds",
+    "detail": "Write the past tense of a regular verb by adding -ed correctly, including the spelling changes for verbs ending in e, consonant+y, or a single vowel+consonant.",
     "level": 3,
-    "sec": "Pages 1–2"
+    "ex": [
+     "need → needed",
+     "try → tried",
+     "drop → dropped"
+    ]
    },
    {
-    "id": "id892",
-    "name": "Make and respond to suggestions",
-    "detail": "Make a suggestion with \"Let's ...\", \"Shall we ...?\" or \"Why don't we ...?\" and reply to it by agreeing or politely disagreeing.",
-    "level": 3,
-    "sec": "Pages 1–2"
+    "id": "zyox2",
+    "name": "Irregular past tense verbs",
+    "detail": "Choose or write the correct past form of an irregular verb from its present form, such as be, go, have, or buy.",
+    "level": 2,
+    "ex": [
+     "go → went",
+     "buy → bought",
+     "take → took"
+    ]
    },
    {
-    "id": "id893",
-    "name": "Ask for repetition and clarification",
-    "detail": "Ask someone to repeat or explain something with \"Can you repeat that, please?\", \"Sorry, I don't understand\" or \"What does ... mean?\".",
+    "id": "zyox3",
+    "name": "Past tense in sentences",
+    "detail": "Complete a sentence about a finished past event by choosing the correct past form of the verb given in brackets.",
     "level": 3,
-    "sec": "Pages 1–2"
+    "ex": [
+     "Yesterday, I (play) tennis with my friends. → played",
+     "Last week, she (see) a good film. → saw"
+    ]
    },
    {
-    "id": "id894",
-    "name": "Give opinions and agree or disagree",
-    "detail": "Explain whether you think an idea is good and state agreement or disagreement politely, using phrases such as \"I don't think so\" and \"I agree with you\".",
-    "level": 3,
-    "sec": "Pages 1–2"
-   },
-   {
-    "id": "id895",
-    "name": "Form regular past tense verbs",
-    "detail": "Add the correct -ed ending to regular verbs and pronounce it as /id/, /t/ or /d/ according to the final sound of the verb.",
-    "level": 3,
-    "sec": "Pages 1–2"
-   },
-   {
-    "id": "id896",
-    "name": "Use irregular past tense verbs",
-    "detail": "Change common irregular verbs such as go, see, have, take and buy into their correct past forms in sentences.",
-    "level": 3,
-    "sec": "Pages 1–2"
-   },
-   {
-    "id": "id897",
-    "name": "Name everyday vocabulary by topic",
-    "detail": "Name and use words for sports, hobbies, electrical appliances, TV programmes, food, natural and man-made places, and numbers and units of weight and length.",
+    "id": "zyox4",
+    "name": "Vocabulary: hobbies and free time",
+    "detail": "Match or choose the correct everyday word for a hobby, sport, instrument or leisure activity from the picture word groups.",
     "level": 1,
-    "sec": "Pages 1–2"
+    "ex": [
+     "the guitar, the piano, the violin",
+     "ice-skating, swimming, jogging, cycling",
+     "online games, card games, board games"
+    ]
    },
    {
-    "id": "id898",
-    "name": "Use a dictionary to find words",
-    "detail": "Find an unknown word by alphabetical order using guide words, then choose the correct meaning from several definitions using the example sentences.",
+    "id": "zyox5",
+    "name": "Vocabulary: appliances, TV and daily life",
+    "detail": "Recognise the correct name of an electrical appliance, electronic product, TV programme type or daily routine phrase from the word groups.",
+    "level": 1,
+    "ex": [
+     "a washing machine, a microwave oven, a refrigerator",
+     "a cookery programme, a sports programme",
+     "do up my shoelaces, pack my school bag"
+    ]
+   },
+   {
+    "id": "zyox6",
+    "name": "Adjectives and opposites",
+    "detail": "Choose the opposite of an adjective (for example big and small, heavy and light) or an adjective suitable for describing a TV programme.",
+    "level": 2,
+    "ex": [
+     "expensive ↔ cheap",
+     "thick ↔ thin",
+     "informative, touching, exciting"
+    ]
+   },
+   {
+    "id": "zyox7",
+    "name": "Reading and writing large numbers",
+    "detail": "Write large numbers in figures from words, or in words from figures, including thousands, millions and decimal millions.",
     "level": 3,
-    "sec": "Pages 1–2"
+    "ex": [
+     "3,800,000 = three point eight million",
+     "5,467,269 = five million four hundred sixty-seven thousand two hundred sixty-nine",
+     "100,000 = one hundred thousand"
+    ]
+   },
+   {
+    "id": "zyox8",
+    "name": "Units of weight and length",
+    "detail": "Choose the correct unit (gram, kilogram, centimetre, metre, kilometre) and its abbreviation for a given weight, length or height.",
+    "level": 2,
+    "ex": [
+     "kilogram(s)",
+     "centimetre(s) = cm",
+     "kilometre(s) = km"
+    ]
    }
   ],
-  "at": 1798809966670,
-  "linkAt": 1798809953664,
-  "goals": []
+  "pending": true,
+  "at": 1798813037706
  },
  "u8": {
   "skills": [
    {
-    "id": "rhki1",
-    "name": "Parts of speech",
-    "detail": "Identify nouns, pronouns, verbs, adjectives, adverbs, linking words, interjections and prepositions in a sentence and say what job each word does.",
+    "id": "mn9h1",
+    "name": "Name the parts of speech",
+    "detail": "Identify whether a given word is a noun, pronoun, verb, adjective, adverb, linking word, interjection or preposition in a sentence.",
     "level": 2,
-    "sec": "Pages 1–3"
+    "ex": [
+     "Alan is playing football at Victoria Park. (Alan is a noun)",
+     "Ouch! It hurts! (Ouch is an interjection)",
+     "I don't want to watch Sports World or Music Night. (or is a linking word)"
+    ]
    },
    {
-    "id": "rhki2",
-    "name": "Comparative and superlative forms",
-    "detail": "Form comparatives and superlatives of regular, long, and irregular adjectives (e.g. big, polite, good) and choose the correct form in a sentence.",
-    "level": 2,
-    "sec": "Pages 1–3"
+    "id": "mn9h2",
+    "name": "Choose subject and object pronouns",
+    "detail": "Pick the correct subject pronoun (used before verbs) or object pronoun (used after verbs or prepositions) to replace a noun.",
+    "level": 3,
+    "ex": [
+     "Brenda is my cousin. She loves tennis.",
+     "Alex is friendly. I like him.",
+     "They watch them at weekends. (them replaces the game shows)"
+    ]
    },
    {
-    "id": "rhki3",
-    "name": "Modal verbs for ability and requests",
-    "detail": "Use can, cannot, could and would correctly to talk about ability, past ability, and to ask about or express preferences, keeping the verb unchanged after the modal.",
-    "level": 2,
-    "sec": "Pages 1–3"
+    "id": "mn9h3",
+    "name": "Use possessive adjectives and reflexive pronouns",
+    "detail": "Choose the correct possessive adjective (my, your, their) or reflexive pronoun (myself, yourselves, themselves) and use 'by + reflexive pronoun' to mean alone or without help.",
+    "level": 3,
+    "ex": [
+     "Alex could get dressed by himself when he was five.",
+     "Subject pronoun we, possessive adjective our, reflexive pronoun ourselves",
+     "Subject pronoun they, possessive adjective their, reflexive pronoun themselves"
+    ]
    },
    {
-    "id": "rhki4",
-    "name": "Linking words",
-    "detail": "Join ideas correctly with linking words such as both ... and and because to give reasons or show contrast in a sentence.",
-    "level": 2,
-    "sec": "Pages 1–3"
+    "id": "mn9h4",
+    "name": "Form comparatives and superlatives",
+    "detail": "Write the comparative and superlative forms of short, long and irregular adjectives using the correct spelling rule (+er/+est, +more/+most, or irregular forms).",
+    "level": 3,
+    "ex": [
+     "big > bigger > biggest",
+     "ugly > uglier > ugliest",
+     "polite > more polite > most polite; good > better > best"
+    ]
    },
    {
-    "id": "rhki5",
-    "name": "Subject, object and reflexive pronouns",
-    "detail": "Choose the correct subject pronoun, object pronoun, possessive adjective or reflexive pronoun to replace a noun in a sentence.",
-    "level": 2,
-    "sec": "Pages 1–3"
+    "id": "mn9h5",
+    "name": "Use modal verbs can, could and would",
+    "detail": "Choose can, cannot, could or could not to talk about present or past ability, and use would to ask about or express preferences, keeping the verb in its base form after the modal.",
+    "level": 3,
+    "ex": [
+     "I can skate. / I cannot skate.",
+     "I could not skate when I was six.",
+     "Which would you like, salad or soup? I'd like salad, please."
+    ]
    },
    {
-    "id": "rhki6",
-    "name": "Choosing the correct tense",
-    "detail": "Pick and form the simple present, present continuous or simple past tense based on time signals such as every day, at the moment or yesterday.",
-    "level": 2,
-    "sec": "Pages 1–3"
+    "id": "mn9h6",
+    "name": "Link ideas with linking words",
+    "detail": "Join ideas or reasons in a sentence using linking words such as both...and, and, or, but and because.",
+    "level": 3,
+    "ex": [
+     "I want to watch both 'Amazing Animals' and 'Sunday Sports'.",
+     "I like watching game shows because they are exciting.",
+     "I could crawl when I was one but I couldn't walk."
+    ]
    },
    {
-    "id": "rhki7",
-    "name": "Question words and answers",
-    "detail": "Choose the correct question word (who, where, when, why, how many, how much, how old, etc.) for the information asked and give a matching answer.",
-    "level": 2,
-    "sec": "Pages 1–3"
+    "id": "mn9h7",
+    "name": "Choose the correct tense and time words",
+    "detail": "Use the simple present, present continuous or simple past tense correctly, matching each tense to its time expression (every day, now, yesterday, last year).",
+    "level": 3,
+    "ex": [
+     "He goes jogging every morning. (simple present)",
+     "I am playing basketball now. (present continuous)",
+     "He watched a documentary yesterday. (simple past)"
+    ]
    },
    {
-    "id": "rhki8",
-    "name": "Prepositions of time and place",
-    "detail": "Select the correct preposition (at, in, on, under, by, from ... to) for a given time, place or means of transport in a sentence.",
-    "level": 2,
-    "sec": "Pages 1–3"
+    "id": "mn9h8",
+    "name": "Answer and write question words",
+    "detail": "Choose the correct question word (what, when, where, which, who, why, how, how many, how much, how old, how tall) to ask about an object, time, place, choice, person, reason or quantity, and give a matching answer.",
+    "level": 3,
+    "ex": [
+     "Q: When's Parents' Day? A: It's on the eleventh of November.",
+     "Q: How many footballs does Benny have? A: He has five footballs.",
+     "Q: How tall is the building? A: It's 230 metres (tall)."
+    ]
    }
   ],
-  "at": 1798809966671,
-  "linkAt": 1798809953664,
-  "goals": []
+  "pending": true,
+  "at": 1798813037706
+ },
+ "u5": {
+  "skills": [
+   {
+    "id": "lxrq1",
+    "name": "Comparative adjective forms",
+    "detail": "Write the comparative form of a short adjective by adding -er or -r, and of a longer adjective by using more, so that it fits the sentence.",
+    "level": 3,
+    "ex": [
+     "cheaper / cheapest",
+     "more popular than Spaghetti Hut",
+     "Pizza Place is better than Spaghetti Hut."
+    ]
+   },
+   {
+    "id": "lxrq2",
+    "name": "Superlative adjective forms",
+    "detail": "Write the superlative form of an adjective by adding -est or using the most, and choose the correct form to complete a sentence with the best, the worst or the most.",
+    "level": 3,
+    "ex": [
+     "Spaghetti Hut is the most popular.",
+     "Pizza House is the worst.",
+     "Pasta Paradise is the best."
+    ]
+   },
+   {
+    "id": "lxrq3",
+    "name": "Irregular comparatives and superlatives",
+    "detail": "Recall the irregular forms good, bad, better, worse, best and worst when comparing restaurants.",
+    "level": 2,
+    "ex": [
+     "Pizza Place is better than Spaghetti Hut.",
+     "Pizza House is worse than Pasta Paradise.",
+     "Spaghetti Hut is the best."
+    ]
+   },
+   {
+    "id": "lxrq4",
+    "name": "Choosing more or the most",
+    "detail": "Decide whether an adjective with two or three or more syllables takes more or the most, and apply this rule to complete a comparison.",
+    "level": 3,
+    "ex": [
+     "Use more / the most with all adjectives that have three or more syllables.",
+     "Use more / the most with most adjectives that have two syllables.",
+     "Golden Star is less expensive than Yummy Hut."
+    ]
+   },
+   {
+    "id": "lxrq5",
+    "name": "Ordering food with questions and answers",
+    "detail": "Complete a restaurant ordering exchange by choosing the correct question or answer, such as What would you like? or Which would you like, salad or soup? with I'd like ... please.",
+    "level": 3,
+    "ex": [
+     "What would you like? I'd like Set A, please.",
+     "Which would you like, salad or soup? I'd like salad, please.",
+     "May I take your order now?"
+    ]
+   },
+   {
+    "id": "lxrq6",
+    "name": "Soft and hard c sounds spelling",
+    "detail": "Identify whether the letter c is soft (before e, i, y) or hard (before a, o, u or a consonant) by spelling pattern and choose the correct word.",
+    "level": 2,
+    "ex": [
+     "Soft c: face, city, juicy",
+     "Hard c: card, cat, corn",
+     "The letter c makes the sound s when it is followed by e, i or y."
+    ]
+   },
+   {
+    "id": "lxrq7",
+    "name": "Countable and uncountable nouns",
+    "detail": "Decide whether a noun can be both countable and uncountable and choose the correct form, such as a cake or some cake.",
+    "level": 2,
+    "ex": [
+     "a cake / some cake",
+     "a pudding / some pudding",
+     "blueberry cheesecake"
+    ]
+   },
+   {
+    "id": "lxrq8",
+    "name": "Past tense dialogue in stories",
+    "detail": "Write a short story in the past tense, punctuating dialogue with quotation marks, commas and full stops correctly, and choosing varied reporting verbs such as sighed, asked or replied instead of said.",
+    "level": 3,
+    "ex": [
+     "\"This is very yummy,\" said Daniel.",
+     "Daniel said, \"This looks yummy.\"",
+     "Try to use different verbs, e.g. cried, smiled, sighed, asked, replied."
+    ]
+   }
+  ],
+  "pending": true,
+  "at": 1798813037706
  }
 }
