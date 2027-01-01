@@ -857,6 +857,7 @@ async function autoRestyle(book, st) {
     try { const r = await qRewrite({ id: book.id, u: x.u, qid: x.id, reasons: ['match the book\'s own exercise questions', ...(/level 4/.test(x.why || '') ? ['too easy'] : [])], note: x.why, keepLive: true, noSave: true }); if (r && r.q && r.q.id) out.push({ x, q: r.q }); else R.failed = (R.failed || 0) + 1; }
     catch (e) { R.failed = (R.failed || 0) + 1; R.err = String(e.message || e).slice(0, 160); } } }));
   const ok = out; if (k < take.length) R.queue.unshift(...take.slice(k)); // not started in time: next call
+  { const TT = require('../lib/taptap'), C2 = require('../lib/claude'), u = newUse(); await Promise.all(ok.filter(({ q }) => TT.recallParts(q).length).map(({ q }) => TT.convert(C2, book, q, u, 'check').catch(() => 0))); } // 1 Jan 2027: rewrites get the same recall-to-taps step
   if (ok.length) { const now = await ghJson(`library/${book.id}/questions.json`, {});
     for (const { x, q } of ok) { const l = now[x.u] || [], i = l.findIndex((y) => String(y.id) === x.id); if (i >= 0) l[i] = { ...q, qc: 1, restyled: (Number(l[i].restyled) || (l[i].restyled ? 1 : 0)) + 1, chg: { at: Date.now(), by: 'Claude', what: `Rewritten by Buddy's quality pass${x.why ? `: ${String(x.why).slice(0, 140)}` : ''}` } }; } /* 1 Jan 2027: review trail */
     await saveBank(book.id, now, `Library: restyled ${ok.length} questions in ${book.id} to read like the book`); }
