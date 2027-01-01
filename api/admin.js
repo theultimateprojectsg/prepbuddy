@@ -85,7 +85,8 @@ function pasted(q, runs) { const st = String(q.stem || ''); if (/\b(passage|extr
 const TAP_T = new Set(['mcq', 'graph', 'drawchoice', 'select', 'order', 'match', 'sort']), LONG_T = new Set(['structured', 'essay']);
 // language books (1 Jan 2027, Philip): a level 3 question may be a short reading passage with several questions (structured)
 function fitLevelType(it, lang) { if (!it) return it; const lv = Number(it.level) || 2, t = it.type; let nt = t;
-  if (lv <= 1 && !TAP_T.has(t)) nt = 'mcq'; else if (lv <= 3 && LONG_T.has(t) && !(lang && lv === 3)) nt = 'short'; else if (lv >= 4 && t === 'short') nt = 'structured';
+  if (lv <= 1 && !TAP_T.has(t)) nt = 'mcq'; else if (lv <= 3 && LONG_T.has(t) && !(lang && lv === 3)) nt = 'short';
+  else if (lang && lv >= 3 && t === 'mcq') nt = 'structured'; // 1 Jan 2027: an English level 3-4 item is a text with several questions (one question on a text is level 2) else if (lv >= 4 && t === 'short') nt = 'structured';
   if (nt === t) return it; const { format, layout, ...rest } = it; return { ...rest, type: nt }; } // the written format belonged to the old type
 const levelTypeOK = (q, lang) => { const lv = Number(q && q.level) || 2; return !(lv <= 1 && !TAP_T.has(q.type) && !(q.parts || []).every((p) => p && p.options)) && !(lv <= 3 && LONG_T.has(q.type) && !(lang && lv === 3)); };
 const okQ = (q) => q && (q.type === 'mcq' ? Array.isArray(q.options) && q.options.length === 4 && 'ABCD'.includes(q.correct_option || '?')
