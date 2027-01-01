@@ -387,6 +387,7 @@ async function jobChapter(job, book, unit, have, rounds = 1, mix = null, skills 
     const qs = outs.flatMap((o) => o.qs);
     if (!qs.length && outs.every((o) => !o.qs.length) && errs.length) return save({ state: 'failed', kept: [], wrote: 0, why, errs, use });
     let kept = [];
+    const rejected = []; outs.forEach((o) => o.res.forEach((v, k) => { if (!(v && v.passed) && rejected.length < 12 && o.qs[k]) rejected.push({ why: (v && v.problems || []).slice(0, 2).map((x) => String(x).slice(0, 160)), level: o.qs[k].level, type: o.qs[k].type, stem: String(o.qs[k].stem || '').slice(0, 300), parts: (o.qs[k].parts || []).slice(0, 5).map((p) => String(p.prompt || '').slice(0, 160)) }); })); // 1 Jan 2027: a sample of what the checker threw away, for the job report
     outs.forEach((o) => o.res.forEach((v, k) => { if (v && v.passed) { const q2 = { ...o.qs[k], ...(v.level ? { level: v.level } : {}) }; if (q2.src !== 'book' && !levelTypeOK(q2, book.kind === 'language')) { q2.pending = true; q2.qnote = `Automatic check: a level ${q2.level} question shouldn't be ${q2.type === 'structured' ? 'a long structured question' : 'typed'} (the checker changed its level)`; } kept.push(q2); } else { W(v && v.problems); if (v && (v.problems || []).some((x) => /same task/.test(x))) tal(skOf(o.qs[k])).rep++; } }));
     // same-run check: rounds written side by side can't see each other, so compare this run's kept questions once
     if (sets.length > 1 && kept.length > 1) {
@@ -403,7 +404,7 @@ async function jobChapter(job, book, unit, have, rounds = 1, mix = null, skills 
     // 1 Jan 2027 (Philip): typed State/Name parts become four tap choices before they reach the bank (Haiku)
     { const TT = require('../lib/taptap'), C2 = require('../lib/claude'), u = newUse(); try { await Promise.all(kept.filter((q) => TT.recallParts(q).length).map((q) => TT.convert(C2, book, q, u, 'check').catch(() => 0))); } finally { add(u); } }
     kept.forEach((q) => tal(skOf(q)).kept++);
-    return save({ state: 'done', kept, wrote: qs.length, why, errs, use, focus: focus.length ? focus : null, sk: T, ...(newSecs ? { sections: newSecs } : {}) });
+    return save({ state: 'done', kept, rejected, wrote: qs.length, why, errs, use, focus: focus.length ? focus : null, sk: T, ...(newSecs ? { sections: newSecs } : {}) });
   } catch (e) { return save({ state: 'failed', kept: [], wrote: 0, why: { 'request failed': 1 }, errs: [...errs, String(e.message).slice(0, 200)], use }); }
 }
 
