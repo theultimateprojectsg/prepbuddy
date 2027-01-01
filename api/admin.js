@@ -1887,6 +1887,25 @@ module.exports = async (req, res) => {
       let flags = []; try { flags = (JSON.parse(String(reply).replace(/^[^{]*/, '').replace(/[^}]*$/, '')).flags || []); } catch (e) { flags = []; }
       out = { ok: true, unit: unit.id, total: all.length, from, next: from + list.length < all.length ? from + list.length : null, flags: flags.filter((f) => f && list.some((q) => q.id === f.id)), use }; }
     // 1 Jan 2027: after Claude replaces wrong choices by hand, the explanations are rewritten to match (Sonnet, one per question)
+    else if (body.action === 'parts_tap') { // 1 Jan 2027 (Philip: "a lot of our written questions can be MCQ, that saves marking"): State/Name parts become four tap choices
+      const C = await ghJson(CATALOG, []), book = C.find((b) => b.id === body.id); if (!book) throw err(404, 'No such book.');
+      const ids = new Set((Array.isArray(body.ids) ? body.ids : []).map(String).slice(0, 12)), CL = require('../lib/claude'), use = CL.newUsage(), got = {}, bank0 = await ghJson(`library/${book.id}/questions.json`, {});
+      const RX = /^\s*(State|Name|Identify|Give|List)\b/;
+      const todo = Object.entries(bank0).filter(([k, l]) => !k.startsWith('_') && Array.isArray(l)).flatMap(([, l]) => l.filter((q) => ids.has(String(q.id)) && Array.isArray(q.parts)));
+      await Promise.all(todo.map(async (q) => { const ks = q.parts.map((p, k) => (RX.test(p.prompt || '') && !p.options ? k : -1)).filter((k) => k >= 0); if (!ks.length) return;
+        const t = await CL.callText({ bare: true, step: 'mark', maxTokens: 1500, usage: use, messages: { system: [{ type: 'text', text: `You turn typed "State/Name" parts of a ${book.level || 'school'} ${book.subject || ''} question into four tap choices. For each part give: the right choice first, then three wrong choices. Rules: the right choice says what the mark scheme says, in a few words (if two or three points are asked for, the right choice lists them all, joined with "and"); wrong choices are believable mistakes a student of this level would make about THIS topic (never silly, never off-topic, never "all/none of the above"), the same style and about the same length as the right one, and each clearly wrong by the textbook; no choice over 14 words. Reword the prompt only as much as needed so it asks to choose (e.g. "State the function of X." -> "What is the function of X?"). Reply with JSON only: {"parts":[{"k":<part index>,"prompt":"...","right":"...","wrong":["...","...","..."]}]}` }],
+          list: [{ role: 'user', content: `Question: ${q.stem}\n\n${q.parts.map((p, k) => `Part index ${k} ${p.label || ''}: ${p.prompt}\nMark scheme: ${(p.mark_scheme || []).join(' | ')}`).join('\n\n')}\n\nTurn ONLY these part indexes into choices: ${ks.join(', ')}` }] } });
+        let j; try { j = JSON.parse(String(t).replace(/^[^{]*/, '').replace(/[^}]*$/, '')); } catch { return; }
+        const ok = (j.parts || []).filter((x) => ks.includes(x.k) && x.right && Array.isArray(x.wrong) && x.wrong.length === 3 && x.prompt);
+        if (ok.length) got[q.id] = ok; }));
+      let n = 0;
+      for (let tr = 0; tr < 3; tr++) { const bank = await ghJson(`library/${book.id}/questions.json`, {}); n = 0;
+        Object.entries(bank).forEach(([k, l]) => { if (!k.startsWith('_') && Array.isArray(l)) l.forEach((q) => { const g = got[q.id]; if (!g) return; const did = [];
+          for (const x of g) { const p = q.parts[x.k]; if (!p || p.options) continue; const pos = Math.floor(Math.random() * 4), opts = x.wrong.map(String); opts.splice(pos, 0, String(x.right));
+            did.push(`(${p.label || x.k}) "${String(p.prompt).slice(0, 60)}"`); p.prompt = String(x.prompt); p.options = opts; p.answer = pos; p.marks = 1; p.mark_scheme = [String(x.right)]; }
+          if (did.length) { q.chg = { at: Date.now(), by: 'Claude', what: `Typed part${did.length > 1 ? 's' : ''} ${did.join(', ')} turned into four tap choices (saves AI marking; recall is better tested this way)` }; delete q.conf; n++; } }); });
+        try { if (n) await saveBank(book.id, bank, `${n} questions: State/Name parts turned into tap choices (${book.id})`); break; } catch (e) { if (!/422|fast forward|cannot be updated/i.test(String(e.message)) || tr === 2) throw e; await new Promise((ok) => setTimeout(ok, 2000)); } }
+      out = { ok: true, done: Object.keys(got), n, got, use }; }
     else if (body.action === 'explain_fix') { const C = await ghJson(CATALOG, []), book = C.find((b) => b.id === body.id); if (!book) throw err(404, 'No such book.');
       const ids = new Set((Array.isArray(body.ids) ? body.ids : []).map(String).slice(0, 12)), CL = require('../lib/claude'), use = CL.newUsage(), bank0 = await ghJson(`library/${book.id}/questions.json`, {}), got = {};
       const todo = Object.entries(bank0).filter(([k, l]) => !k.startsWith('_') && Array.isArray(l)).flatMap(([k, l]) => l.filter((q) => ids.has(String(q.id))).map((q) => ({ u: k, q })));

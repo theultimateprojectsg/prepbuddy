@@ -1,0 +1,25 @@
+# 1 Jan 2027: turn State/Name parts into four tap choices. ids: comma-separated.
+name: Parts to tap
+on:
+  workflow_dispatch:
+    inputs:
+      book: { description: 'Book id', required: true }
+      ids: { description: 'Question ids, comma-separated', required: true }
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          PW: ${{ secrets.ADMIN_PASSWORD }}
+          BOOK: ${{ inputs.book }}
+          IDS: ${{ inputs.ids }}
+        run: |
+          usd=0; IFS=',' read -ra A <<< "$IDS"; n=${#A[@]}
+          for ((i=0; i<n; i+=10)); do
+            chunk=$(printf '%s\n' "${A[@]:i:10}" | jq -R . | jq -sc .)
+            body=$(jq -nc --arg id "$BOOK" --argjson ids "$chunk" '{action:"parts_tap",id:$id,ids:$ids}')
+            curl -sS -m 290 -X POST https://prepbuddy.givingtree.sg/api/admin -H 'content-type: application/json' -H "x-admin-password: $PW" -d "$body" > r.json
+            jq -e .ok r.json >/dev/null || { cat r.json; exit 1; }
+            jq -c '.got' r.json; echo "done $(jq '.done|length' r.json)"; usd=$(jq -n --argjson a $usd --argjson b "$(jq '.use.usd' r.json)" '$a+$b')
+          done
+          echo "COST $usd"
