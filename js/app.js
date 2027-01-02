@@ -435,6 +435,7 @@ function wordBank(stem) {
 }
 function renderStem(stem, cls = 'stem') {
   if (!stem) return '';
+  if (!renderStem.inner) PL_CTX = String(stem); // 2 Jan 2027: the whole question, so a play or talk is known even after its instruction line is split off
   // 2 Jan 2027 (Philip: "the instruction needs to be clear it's an instruction, not part of the text"): instruction lines
   // ("Read the posts.", "Choose the best answer.") get their own style, and "Read the sentence from X: '...'" is split into
   // the instruction and the sentence in its own box
@@ -494,13 +495,16 @@ function playBlock(stem) {
   const kind = (l) => (PL_ACT.test(l) && /^\s*(act|scene)\b/i.test(l) ? 'act' : PL_CHARS.test(l) ? 'chars' : PL_EXIT.test(l) ? 'exit' : isSay(l) ? 'say' : !l.trim() ? 'blank' : '');
   const ks = L.map(kind);
   const says = ks.filter((k) => k === 'say').length, dirs = L.filter((l, i) => ks[i] === 'say' && /:\s*\(/.test(l)).length;
-  if (!(ks.includes('act') || ks.includes('exit') || (says >= 2 && dirs >= 1))) return null;
+  // 2 Jan 2027 (Philip: "the convo is just a wall of text"): a short talk between two people ("Read their talk", "the short play") is drawn the same way
+  const talk = says >= 2 && /\b(play|talk|dialogue|conversation|interview|chat)\b/i.test(PL_CTX || stem) && !/\b(posts?|webpage|website|blog|diary|notice|message|email)\b/i.test(PL_CTX || stem);
+  if (!(ks.includes('act') || ks.includes('exit') || (says >= 2 && dirs >= 1) || talk)) return null;
   let a = ks.findIndex((k) => k && k !== 'blank'), b = ks.length - 1; while (b > a && (!ks[b] || ks[b] === 'blank')) b--;
   // a plain line between play lines (e.g. "Sara and Ken are lying on the sofa.") is a stage direction
   const lines = []; for (let i = a; i <= b; i++) { const l = L[i]; if (!l.trim()) continue; const k = ks[i] || 'dir'; lines.push({ k, l: l.trim() }); }
   if (lines.filter((x) => x.k === 'say').length < 1) return null;
   return { before: L.slice(0, a).join('\n'), lines, after: L.slice(b + 1).join('\n') };
 }
+let PL_CTX = '';
 const PL_COL = ['#E0517E', '#2A8FD6', '#E08A00', '#3E9B3A', '#8A5CD6', '#D2552B'];
 function playHTML(lines) {
   const col = {}; let n = 0; const colour = (who) => { const k = who.toLowerCase(); if (!(k in col)) col[k] = PL_COL[n++ % PL_COL.length]; return col[k]; };
