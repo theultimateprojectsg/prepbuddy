@@ -18,6 +18,18 @@ if (/[?&]qpv=1\b/.test(location.search) || location.hash === '#qpv') { (function
 <style>/* 28 Dec 2026: the admin's one-question preview (?qpv=1) shows just the question: no set navigation, Skip or Ask Buddy */
 html.qpv .topbar.qtop, html.qpv #later, html.qpv .tutor-cta, html.qpv main .tutor.pre { display: none !important; }
 html.qpv main.qpaper { padding-top: 8px !important; }  /* 2 Jan 2027: given words in a box (not tappable: the child still types the word) */
+  /* 2 Jan 2027: build a sentence, listen, say your answer */
+  .saybtn, .micbtn { display: inline-flex; align-items: center; gap: 8px; border: 1.5px solid #C9D3F0; background: #F3F6FF; color: #253576; border-radius: 999px; padding: 8px 16px; font: inherit; font-size: 16px; font-weight: 700; min-height: 44px; cursor: pointer; margin: 0 0 10px; }
+  .micbtn { margin: 8px 0 0; }
+  .micbtn.on { background: #FFE9E6; border-color: #E8A39A; color: #A33A2C; }
+  .bprev { font-size: 19px; font-weight: 700; color: #1B2559; background: #FFFDF6; border: 2px dashed #C9B98F; border-radius: 14px; padding: 12px 14px; line-height: 1.45; }
+  .bprev.right { border: 2px solid #1E8A55; background: #EAF7F0; }
+  .bprev.wrong { border: 2px solid #D0574A; background: #FDEEEC; }
+  .bcols { display: flex; flex-direction: column; gap: 10px; }
+  .bcol { display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 10px; border-bottom: 1px solid #EEF1F8; }
+  .bcol:last-child { border-bottom: 0; }
+  .bchip { border: 1.5px solid #DDE3F3; background: #fff; border-radius: 999px; padding: 10px 16px; font: inherit; font-size: 16px; color: #1B2559; min-height: 44px; cursor: pointer; }
+  .bchip.on { background: #253576; border-color: #253576; color: #fff; font-weight: 700; }
   .wordbank { margin: 10px 0 12px; padding: 10px 12px 12px; border: 2px dashed #C9B98F; border-radius: 14px; background: #FFFDF6; }
   .wordbank .wb-l { display: block; font-size: 13px; font-weight: 800; color: #8A7A50; letter-spacing: .02em; margin-bottom: 8px; }
   .wordbank .wb-w { display: flex; flex-wrap: wrap; gap: 8px; }
