@@ -1,0 +1,18 @@
+# 2 Jan 2027: fetch CC0 / public-domain picture candidates into the pics-cand branch (not main)
+name: Pictures fetch
+on:
+  workflow_dispatch:
+    inputs:
+      units: { description: 'units, e.g. u1,u2 (empty = all)', required: false, default: '' }
+permissions:
+  contents: write
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/pics/fetch.py "${{ inputs.units }}"
+      - run: |
+          git config user.name "prepbuddy-bot"; git config user.email "bot@prepbuddy"
+          git checkout --orphan pics-cand-tmp; git rm -rq --cached . ; mkdir -p keep; mv cand keep/
+          git add keep/cand; git commit -qm "picture candidates"; git push -f origin HEAD:pics-cand
