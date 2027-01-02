@@ -454,6 +454,9 @@ const AUTO_TYPES = new Set(['mcq', 'graph', 'drawchoice', 'select', 'order', 'ma
 const SPOT_N = 5;
 const autoOK = (q) => !!q && !q.pending && AUTO_TYPES.has(q.type) && !q.figure && !q.rewritten; // 1 Jan 2027: one held by an automatic check stays in review
 // Adds every finished chapter's questions to the book's bank in one commit. Safe to run twice (ids are checked).
+// the kind of text a language question is built on ("Read the notice…"), or null
+const TTYPES = ['notice', 'poster', 'timetable', 'email', 'message', 'post', 'webpage', 'tv guide', 'menu', 'play', 'journal', 'diary', 'form', 'leaflet', 'advertisement', 'letter', 'conversation', 'interview'];
+const ttypeOf = (q) => { const m = String(q && q.stem || '').toLowerCase().match(/\bread (?:the|this|a|an|[a-z]+'s)\s+(?:short\s+|new\s+)?([a-z ]{3,20}?)(?:\s+(?:about|for|below|from|on|and)\b|[.:,]|$)/); if (!m) return null; return TTYPES.find((t) => m[1].includes(t)) || null; };
 async function jobMerge(job, meta, chs) {
   const bank = await ghJson(`library/${meta.id}/questions.json`, {});
   if (meta.replace && !bank._replaced?.includes(job)) {
@@ -464,12 +467,14 @@ async function jobMerge(job, meta, chs) {
   }
   const have = new Set(Object.entries(bank).filter(([k]) => !k.startsWith('_')).flatMap(([, l]) => l.map((q) => String(q.id))));
   let added = 0, auto = 0, spot = 0, sameN = 0; const SC = require('../lib/samecheck'), fresh = {}; // fresh: this job's new questions, per chapter
+  const bk1 = (await ghJson(CATALOG, []).catch(() => [])).find((b) => b.id === meta.id), TTYPE = bk1 && bk1.kind === 'language' ? ttypeOf : null;
   chs.forEach((c, ci) => { const autoIds = [];
     (c.kept || []).forEach((q, k) => {
       const id = `j${String(job).slice(-5)}${ci}${k}`;
       if (have.has(id)) return;
       // 1 Jan 2027: batches written at the same time can't see each other: the same question twice at one level → keep one
       if (q.skill != null && q.src !== 'book') { const L0 = bank[c.id] || [], lv = Number(q.level) || 2, n0 = L0.filter((x) => x && String(x.skill) === String(q.skill) && (Number(x.level) || 2) === lv).length; if (n0 >= IDEA_CAP) { sameN++; return; } } // 1 Jan 2027: key idea full at this level
+      if (TTYPE && q.src !== 'book') { const tt = TTYPE(q); if (tt) { const all = [...(bank[c.id] || []), ...(fresh[c.id] || [])], n0 = all.filter((x) => x && TTYPE(x) === tt).length; if (n0 >= 2) { sameN++; return; } } } // 2 Jan 2027 (Philip: the notices "all look the same"): at most 2 of one text type per chapter (language books)
       const w = SC.words(q), F = (fresh[c.id] = fresh[c.id] || []);
       if (F.some((x) => SC.same(q, x.q, w, x.w))) { sameN++; return; }
       F.push({ q, w });
