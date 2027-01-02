@@ -59,6 +59,15 @@ const PLANS = {
   written: [[2, 'short'], [3, 'structured'], [2, 'short'], [4, 'structured'], [3, 'short'], [3, 'structured']],
 };
 const choiceType = (q) => q.type === 'mcq' || q.type === 'graph';
+// 2 Jan 2027 (Philip: build Unit 1 from the book's exercises): listening (q.say: words the app reads aloud) and speaking (q.speak:
+// answer by voice) questions, hidden from children until voice is ready (Settings flag local.voiceQs = 'on'; always shown in dev)
+const needsVoice = (q) => !!(q && (q.say || q.speak));
+const voiceQsOn = () => DEV || (typeof local !== 'undefined' && local && local.voiceQs === 'on');
+const SPK_ICON = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>';
+const sayBtnHTML = (q) => (q && q.say ? `<button type="button" class="saybtn" id="sayw">${SPK_ICON}<span>Listen</span></button>` : '');
+// build a sentence: one tap per column; the sentence built is matched against the four options (kept so the rest of the app works)
+const buildText = (q, sel) => ((q.build || {}).cols || []).map((col, c) => (col.length === 1 ? col[0] : sel && sel[c] != null ? col[sel[c]] : '___')).join(' ').replace(/\s+([?.!,])/g, '$1').trim();
+const normS = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim();
 // Young children: mostly multiple choice (typing is hard at P1-P3), small written questions, and no DSE-style essays
 // before secondary. Uses the grade a parent set; otherwise the plan is unchanged.
 const GRADE_MIX = {
@@ -559,7 +568,7 @@ async function refreshLibBooks() {
       if (keep2.length !== ex.length) await setQs(b.id, u.id, keep2);
     }
     for (const u of e.units) {
-      const add = (bank[u.id] || []).filter((q) => !q.pending).map((q) => ({ ...q, id: `${b.id}:${u.id}:${q.id}`, section: u.title, pages: q.pages || (u.startPage ? `${u.startPage}-${u.endPage}` : undefined) }));
+      const add = (bank[u.id] || []).filter((q) => !q.pending && (voiceQsOn() || !needsVoice(q))).map((q) => ({ ...q, id: `${b.id}:${u.id}:${q.id}`, section: u.title, pages: q.pages || (u.startPage ? `${u.startPage}-${u.endPage}` : undefined) }));
       if (!add.length) continue;
       const existing = await getQs(b.id, u.id); const have = new Set(existing.map((q) => q.id));
       const fresh = add.filter((q) => !have.has(q.id));
@@ -8421,7 +8430,7 @@ async function addFromLibrary(entry, btn, opts = {}) {
       }
       const existing = await getQs(id, u.id);
       const have = new Set(existing.map((q) => q.id));
-      const ready = (bank[u.id] || []).filter((q) => !q.pending).map((q) => ({ ...q, id: `${id}:${u.id}:${q.id}`, section: u.title, pages: q.pages || (u.startPage ? `${u.startPage}-${u.endPage}` : undefined) }))
+      const ready = (bank[u.id] || []).filter((q) => !q.pending && (voiceQsOn() || !needsVoice(q))).map((q) => ({ ...q, id: `${id}:${u.id}:${q.id}`, section: u.title, pages: q.pages || (u.startPage ? `${u.startPage}-${u.endPage}` : undefined) }))
         .filter((q) => !have.has(q.id));
       if (ready.length) await setQs(id, u.id, existing.concat(ready));
       done++;
@@ -12891,6 +12900,7 @@ const mkQ = (q, m) => (q && m && m.vq ? { ...q, ...m.vq, mkVi: m.vi } : q); // t
 const varNoteHTML = (q) => (q.varOf === undefined ? '' : `<div class="var-note">↻ ${q.varNote ? (LANG === 'zh' ? '上次答錯了這題，換了新數字再試一次' : 'You missed this one before. Try it again: the numbers are new') : (LANG === 'zh' ? '見過這題？這次數字不同' : 'Seen this before? The numbers are new this time')}</div>`);
 function newSession(props) {
   const sess = Object.assign({ from: view && view.name, sharpen: Date.now() - sharpenAt < 60000, sharpenKey: Date.now() - sharpenAt < 60000 ? sharpenKey : '', boost: Date.now() - boostAt < 60000, boostTest: boostTest && Date.now() - boostTest.at < 60000 ? boostTest.id : null, boostScope: boostScope && Date.now() - boostScope.at < 60000 ? { b: boostScope.b, ids: boostScope.ids || null, ...(boostScope.home ? { home: 1 } : {}) } : null, at: Date.now(), i: 0, answers: [], got: [], ticks: {}, marks: {}, phase: 'answer', review: false, deadline: null, waiting: false, generating: false, error: null }, props);
+  if (Array.isArray(sess.qs) && !voiceQsOn()) { sess.qs = sess.qs.filter((q) => !needsVoice(q)); if (sess.target > sess.qs.length) sess.target = sess.qs.length; } // 2 Jan 2027: voice questions hidden until ready
   if (Array.isArray(sess.qs)) sess.qs = sess.qs.map(withVariant);
   snapPre(sess);
   try { sess.preMk = mistakeCount(); } catch (e) {}
@@ -15755,12 +15765,26 @@ function mcqBody(q, revealed) {
     return `<button class="opt ${cls}" data-opt="${L}" ${revealed ? 'disabled' : ''} aria-pressed="${L === picked}"><span class="dot">${dot}</span><span>${esc(o)}</span></button>`;
   }).join('');
   const right = picked === q.correct_option;
-  const main = `<div class="qcard">${figHTML(q)}${renderStem(q.stem, 'q')}</div><div class="${q.type === 'graph' || (q.option_diagrams || []).length === 4 ? 'ggrid' : 'stack g10'}">${opts}</div>`;
+  const isBuild = q.build && Array.isArray(q.build.cols) && q.build.cols.length >= 2;
+  S.bsel = S.bsel || {}; S.built = S.built || {};
+  const bsel = S.bsel[S.i] || [], bdone = isBuild && q.build.cols.every((col, c) => col.length === 1 || bsel[c] != null);
+  const buildH = !isBuild ? '' : `<div class="bprev ${revealed ? (right ? 'right' : 'wrong') : ''}">${esc(revealed ? (S.built[S.i] || buildText(q, bsel)) : buildText(q, bsel))}</div>
+    <div class="bcols">${q.build.cols.map((col, c) => col.length === 1 ? '' : `<div class="bcol" role="radiogroup">${col.map((w, i) => `<button type="button" role="radio" aria-checked="${bsel[c] === i}" class="bchip ${bsel[c] === i ? 'on' : ''}" data-b="${c}:${i}" ${revealed ? 'disabled' : ''}>${esc(w)}</button>`).join('')}</div>`).join('')}</div>
+    ${revealed ? '' : `<button class="btn" id="bcheck" ${bdone ? '' : 'disabled'}>${isExam() ? 'Save my sentence' : 'Check my sentence'}</button>`}`;
+  const main = `<div class="qcard">${sayBtnHTML(q)}${figHTML(q)}${renderStem(q.stem, 'q')}</div>${isBuild ? buildH : `<div class="${q.type === 'graph' || (q.option_diagrams || []).length === 4 ? 'ggrid' : 'stack g10'}">${opts}</div>`}`;
   let footer = '';
-  if (revealed) footer = `<div class="sheet"><span class="verdict ${right ? 'ok' : 'no'}">${right ? 'Correct' : picked ? `Not quite. The answer is ${q.correct_option}.` : `No answer. The answer is ${q.correct_option}.`}</span>${feedbackBits(q)}<button class="btn" id="next">${nextLabel()}</button></div>`;
+  if (revealed) footer = `<div class="sheet"><span class="verdict ${right ? 'ok' : 'no'}">${right ? 'Correct' : isBuild ? `Not quite. The answer is: ${esc((q.options || [])['ABCD'.indexOf(q.correct_option)] || '')}` : picked ? `Not quite. The answer is ${q.correct_option}.` : `No answer. The answer is ${q.correct_option}.`}</span>${feedbackBits(q)}<button class="btn" id="next">${nextLabel()}</button></div>`;
   else if (isExam()) footer = `<div class="qx-foot"><button class="btn" id="next" ${picked ? '' : 'disabled'}>${nextLabel()}</button></div>`;
   else if (laterShow()) footer = `<div class="pad stack g8" style="padding-top:0">${laterBtn()}</div>`;
   return { main, footer, bind() {
+    { const sw = document.getElementById('sayw'); if (sw) sw.onclick = () => sayAloud(q.say, 'en'); }
+    $app.querySelectorAll('[data-b]').forEach((b) => (b.onclick = () => { const [c, i] = b.dataset.b.split(':').map(Number); const a = (S.bsel[S.i] = (S.bsel[S.i] || []).slice()); a[c] = i; const y = window.scrollY; renderQuestion(); window.scrollTo(0, y); }));
+    { const bc = document.getElementById('bcheck'); if (bc) bc.onclick = () => {
+      const t = buildText(q, S.bsel[S.i]), k = (q.options || []).findIndex((o) => normS(o) === normS(t)), L = k >= 0 ? 'ABCD'[k] : 'W';
+      S.built[S.i] = t; S.answers[S.i] = L;
+      if (!isExam()) { S.phase = 'revealed'; S.got[S.i] = L === q.correct_option ? 1 : 0; record(q, S.got[S.i]); }
+      const y = window.scrollY; renderQuestion(); if (isExam()) window.scrollTo(0, y);
+    }; }
     $app.querySelectorAll('[data-opt]').forEach((b) => (b.onclick = () => {
       if (S.answers[S.i] && S.answers[S.i] !== b.dataset.opt) { S.chg = S.chg || {}; if (!(S.i in S.chg)) S.chg[S.i] = S.answers[S.i]; } // second-guessing: keep the first choice
       S.answers[S.i] = b.dataset.opt;
@@ -15906,7 +15930,7 @@ function writtenBody(q, revealed) {
   const wsel = wbox && S.blkSel && S.blkSel.i === S.i ? S.blkSel.k : -1, wnext = wbox ? (wsel >= 0 ? wsel : ans.findIndex((a) => !a)) : -1;
   const stemT = q.blanks ? String(q.stem || '').replace(/\((\d)\) _{3,}/g, (m, d) => `⟦${d}⟧`) : null;
   const blkFill = (h) => h.replace(/⟦(\d)⟧/g, (m, d) => (ans[d - 1] ? `<b class="blk on${wbox && !revealed && wnext === d - 1 ? ' nx' : ''}"${wbox && !revealed ? ` data-blk="${d - 1}" role="button"` : ''}>${esc(ans[d - 1])}</b>` : `<b class="blk${wbox && !revealed && wnext === d - 1 ? ' nx' : ''}"${wbox && !revealed ? ` data-blk="${d - 1}" role="button"` : ''}>(${d})</b>`));
-  const stem = `<div class="qcard">${passageHTML(q) + figHTML(q) + (q.stem ? (stemT ? blkFill(renderStem(stemT, 'q')) : renderStem(writtenStem(q), 'q')) : '')}</div>`; // the question is the biggest text on the screen, on its own card
+  const stem = `<div class="qcard">${sayBtnHTML(q) + passageHTML(q) + figHTML(q) + (q.stem ? (stemT ? blkFill(renderStem(stemT, 'q')) : renderStem(writtenStem(q), 'q')) : '')}</div>`; // the question is the biggest text on the screen, on its own card
   if (!revealed) {
     // The maths keypad and "show your working" only for questions that involve working something out.
     const maths = kindSync(q.id) === 'maths' && q.type !== 'essay' && /\d|calculat|work out|find|solve|show that|evaluate|simplif|expand|factori|prove|estimate|計算|求/i.test(q.parts.map((p) => `${p.prompt} ${p.mark_scheme.join(' ')}`).join(' ')), essay = q.type === 'essay';
@@ -15939,7 +15963,7 @@ function writtenBody(q, revealed) {
       <div class="ptools"><div class="ansmode" role="radiogroup" aria-label="How to answer"><button role="radio" aria-checked="${!ink.on}" class="${ink.on ? '' : 'on'}" data-hand="${k}:0" title="Type">${ICON.keys}<span>Type</span></button><button role="radio" aria-checked="${ink.on}" class="${ink.on ? 'on' : ''}" data-hand="${k}:1" title="Write by hand">${ICON.pen}<span>Write</span></button></div>${!ink.on && (maths || syms.length) ? mathKeys(`a${k}`, syms, !maths || EXPLAIN.test(p.prompt)) : ''}</div>
       ${ink.on ? `<div class="inkpad"><canvas id="ink${k}" data-k="${k}" aria-label="Writing area: write your answer with your finger or a stylus"></canvas>
           <div class="inktools"><button data-undo="${k}">Undo</button><button data-clear="${k}">Clear</button><button data-more="${k}">More space</button></div></div>`
-        : `<textarea id="a${k}" data-k="${k}" class="${essay ? 'essay' : ''}" placeholder="${essay ? 'Write your answer here' : /^\s*(explain|why|give a reason|describe)/i.test(p.prompt) ? 'Write your answer in a sentence' : maths ? 'Show your working, one step per line' : 'Type, or tap the microphone on your keyboard to speak'}">${esc(ans[k])}</textarea>
+        : `<textarea id="a${k}" data-k="${k}" class="${essay ? 'essay' : ''}" placeholder="${essay ? 'Write your answer here' : /^\s*(explain|why|give a reason|describe)/i.test(p.prompt) ? 'Write your answer in a sentence' : maths ? 'Show your working, one step per line' : 'Type, or tap the microphone on your keyboard to speak'}">${esc(ans[k])}</textarea>${q.speak && SREC && !revealed ? `<button type="button" class="micbtn" data-mic="${k}">${ICON.mic}<span>Say your answer</span></button>` : ''}
       ${essay ? `<span class="hint" id="wc">${wordCount(ans[k])} words</span>` : ''}`}</div>`;
     }).join('');
     const wboxH = wbox ? `<div class="part blkp"><div class="ph"><span>${PT('Tap a word to fill the yellow blank. Tap a blank to choose it. A word can be used more than once.', '點選字詞填入黃色空格。點選空格可選擇它。字詞可重複使用。')}</span><span class="mk">${q.parts.length} marks</span></div><div class="blk-chips">${wbox.map((w) => { const used = ans.includes(w); return `<button type="button" class="blk-chip${used ? ' used' : ''}" data-wb="${esc(w)}">${esc(w)}</button>`; }).join('')}</div></div>` : '';
@@ -15960,6 +15984,15 @@ function writtenBody(q, revealed) {
         const y = window.scrollY; renderQuestion(); window.scrollTo(0, y);
       }));
       $app.querySelectorAll('textarea, input.blank-in').forEach((t) => (t.oninput = grab));
+      { const sw = document.getElementById('sayw'); if (sw) sw.onclick = () => sayAloud(q.say, 'en'); }
+      $app.querySelectorAll('[data-mic]').forEach((b) => (b.onclick = () => { // speaking: the phone turns speech into text in the box
+        const t = document.getElementById(`a${b.dataset.mic}`); if (!t || !SREC) return;
+        if (b._rec) { try { b._rec.stop(); } catch (e) {} return; }
+        const r = new SREC(); r.lang = 'en-GB'; r.interimResults = false; r.continuous = true; b._rec = r; b.classList.add('on');
+        r.onresult = (e) => { let x = ''; for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal) x += e.results[i][0].transcript; if (x) { t.value = (t.value ? t.value.trim() + ' ' : '') + x.trim(); grab(); } };
+        r.onend = r.onerror = () => { b._rec = null; b.classList.remove('on'); };
+        try { r.start(); } catch (e) { b._rec = null; b.classList.remove('on'); }
+      }));
       { const tip = $app.querySelector('.qpaper .ahint'), cards = [...$app.querySelectorAll('.qpaper .part:not(.mrow)')], last = cards[cards.length - 1];
         if (tip && last && !q.layout && !(cards.length > 1 && matchMedia('(min-width:1400px)').matches)) last.appendChild(tip); }
       $app.querySelectorAll('.qpaper .part textarea:not(.essay)').forEach((t) => { const fit = () => { t.style.height = 'auto'; t.style.height = Math.max(t.scrollHeight + 4, 96) + 'px'; }; t.addEventListener('input', fit); fit(); });
