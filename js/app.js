@@ -635,7 +635,8 @@ function funTable(T) {
     return `<div class="gsq"><div class="gsq-n">${esc(g('name'))}</div><div class="gsq-a">${esc(g('activity'))}</div><div class="gsq-d"><span>${esc(g('day'))}</span>${[0, 1, 2, 3].map((k) => `<i class="${k < n ? 'on' : ''}">${k < n ? '✓' : ''}</i>`).join('')}</div></div>`; }
   // people and what they do: one coloured row per person
   if (R.length >= 1 && R.length <= 6 && /^(name|who)$/.test(low[0]) && H.length >= 2 && H.length <= 4)
-    return `<div class="pplt">${R.map((r, k) => `<div class="pplr c${k % 4}"><b>${esc(r[0])}</b>${r.slice(1).map((c, j) => `<span><small>${esc(H[j + 1])}</small>${TICK(c) === 'n' ? '<em class="no">✗ never</em>' : esc(c)}</span>`).join('')}</div>`).join('')}</div>`;
+    { const nw = Math.min(120, 28 + 8 * Math.max(...R.map((r) => String(r[0] || '').length))), cols = [`${nw}px`].concat(H.slice(1).map((h, j) => (R.every((r) => String(r[j + 1] || '').length <= 5) ? `${Math.max(34, 8 * String(h).length)}px` : '1fr'))).join(' '); // 3 Jan 2027 (Philip: "the spacing looks off"): short columns (an age) stay narrow
+    return `<div class="pplt">${R.map((r, k) => `<div class="pplr c${k % 4}" style="grid-template-columns:${cols}"><b>${esc(r[0])}</b>${r.slice(1).map((c, j) => `<span><small>${esc(H[j + 1])}</small>${TICK(c) === 'n' ? '<em class="no">✗ never</em>' : esc(c)}</span>`).join('')}</div>`).join('')}</div>`; }
   return '';
 }
 // "Key: 7 days = always; 5-6 days = often" or "(4 ticks = always, 3 = often, ...)": a row of little signs
