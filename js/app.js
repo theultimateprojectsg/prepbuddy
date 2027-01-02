@@ -562,8 +562,29 @@ function noticeHTML(lines) {
 // 2 Jan 2027 (Philip: "the diagram for the calendar can be done better"): English charts drawn like the book's
 const DAYW = /^(s|m|t|w|th|f|sa|su|mon|tue|tues|wed|thu|thur|thurs|fri|sat|sun)\.?$/i;
 const TICK = (c) => /^[✓✔√]+$/.test(c.trim()) ? 'y' : /^[✗✘x×]$/i.test(c.trim()) ? 'n' : '';
+
+// 2 Jan 2027: a TV guide (a Time column and channel columns) is drawn like the book's: a "TV Guide" badge, each channel
+// with its own coloured header, each programme with its time, its title in bold and its small line underneath.
+const TV_TIME = /^\s*(\d{1,2}([:.]\d{2})?\s*(a\.?m\.?|p\.?m\.?|noon)?(\s*[-–]\s*\d{1,2}([:.]\d{2})?\s*(a\.?m\.?|p\.?m\.?|noon)?)?|\d{1,2}\s*noon)\s*$/i;
+function tvGuide(T) {
+  const H = (T[0] || []).map((h) => String(h).trim()), R = T.slice(1); if (R.length < 2 || H.length < 2) return '';
+  const tcols = H.map((h, i) => (/^time$/i.test(h) && R.every((r) => !r[i] || TV_TIME.test(r[i])) ? i : -1)).filter((i) => i >= 0);
+  if (!tcols.length || H.some((h, i) => !h && !tcols.includes(i))) return '';
+  // channels: each non-time column takes the nearest time column on its left
+  const chans = []; H.forEach((h, i) => { if (tcols.includes(i)) return; const t = Math.max(...tcols.filter((x) => x < i), -1); if (t < 0) return; chans.push({ name: h, col: i, tcol: t }); });
+  if (!chans.length || chans.some((c) => /^(programme|show|channel|kind|type|day)$/i.test(c.name))) return '';
+  const style = (typeof window !== 'undefined' && window.__tvStyle) || 'columns';
+  const item = (t, v) => { let s = String(v || '').trim(); if (!s) return ''; const hasCode = /\(\s*\)\s*$/.test(s); s = s.replace(/\s*\(\s*\)\s*$/, '');
+    let title = s, sub = ''; const m = s.match(/^(.+?)\s*:\s*(.+)$/), p = s.match(/^(.+?)\s*\(([^)]{2,})\)$/);
+    if (m) { title = m[1]; sub = m[2]; } else if (p) { title = p[1]; sub = p[2]; }
+    return `<div class="tv-row"><span class="tv-t">${esc(t || '')}</span><span class="tv-p"><b>${esc(title)}</b>${hasCode ? '<span class="tv-code">(&nbsp;&nbsp;&nbsp;)</span>' : ''}${sub ? `<small>${esc(sub)}</small>` : ''}</span></div>`; };
+  const cols = ['#2A8FD6', '#E0517E', '#3E9B3A', '#E08A00'];
+  const body = chans.map((c, k) => `<div class="tv-ch" style="--tc:${cols[k % cols.length]}"><div class="tv-h">${esc(c.name)}</div>${R.map((r) => item(r[c.tcol], r[c.col])).join('')}</div>`).join('');
+  return `<div class="tvg ${style === 'columns' ? 'tv-cols' : 'tv-cards'}"><div class="tv-badge">TV Guide</div><div class="tv-body">${body}</div></div>`;
+}
 function funTable(T) {
   const H = T[0] || [], R = T.slice(1), low = H.map((h) => String(h).toLowerCase().trim());
+  { const tv = tvGuide(T); if (tv) return tv; } // 2 Jan 2027 (Philip: "is this how the book shows the TV guide?")
   // a week chart: the days across, a tick or a cross under each
   if (R.length === 1 && H.length >= 5 && H.length <= 7 && H.every((h) => DAYW.test(String(h).trim())) && R[0].every((c) => TICK(c)))
     return `<div class="wkchart">${H.map((h, i) => `<div class="wkd ${TICK(R[0][i]) === 'y' ? 'on' : ''}"><span>${esc(h)}</span><b>${TICK(R[0][i]) === 'y' ? '✓' : '✗'}</b></div>`).join('')}</div>`;

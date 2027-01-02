@@ -111,8 +111,26 @@ html.qpv main.qpaper { padding-top: 8px !important; }  /* 2 Jan 2027: given word
   .post .pt { display: block; font-size: 17px; line-height: 1.45; color: #1B2559; }
   /* posts: A = a card per person (name inside, coloured edge); B (.bub) = a speech bubble with its name above */
   .posts.chat { gap: 14px; margin: 14px 0 18px; }
+  /* 2 Jan 2027: TV guides drawn like the book's */
+  .tvg { margin: 4px 0 8px; }
+  .tvg .tv-badge { display: inline-block; background: linear-gradient(90deg,#2A8FD6,#8A5CD6); color: #fff; font-weight: 900; font-size: 18px; letter-spacing: .02em; padding: 4px 14px; border-radius: 12px 12px 12px 4px; margin-bottom: 8px; box-shadow: 0 3px 0 rgba(0,0,0,.12); }
+  .tvg .tv-body { display: flex; flex-direction: column; gap: 10px; }
+  .tvg.tv-cols .tv-body { flex-direction: row; gap: 6px; }
+  .tvg.tv-cols .tv-ch { flex: 1 1 0; min-width: 0; }
+  .tvg .tv-ch { background: #fff; border: 1.5px solid #ECE6D3; border-radius: 14px; overflow: hidden; }
+  .tvg .tv-h { background: var(--tc); color: #fff; font-weight: 800; padding: 6px 12px; font-size: 16px; }
+  .tvg .tv-row { display: grid; grid-template-columns: 5.2em 1fr; gap: 8px; padding: 7px 12px; border-top: 1px solid #F1ECDF; align-items: baseline; }
+  .tvg .tv-row:nth-child(odd) { background: #FAFBFF; }
+  .tvg .tv-t { font-weight: 700; color: var(--tc); font-size: 14.5px; white-space: nowrap; }
+  .tvg .tv-p b { display: inline; font-weight: 800; color: #1F2A55; }
+  .tvg .tv-p small { display: block; color: #6B7395; font-size: 13.5px; font-style: italic; line-height: 1.3; }
+  .tvg .tv-code { margin-left: 6px; border: 1.5px dashed #B9B3A0; border-radius: 6px; padding: 0 4px; color: #B9B3A0; font-size: 13px; }
+  .tvg.tv-cols .tv-row { grid-template-columns: 1fr; gap: 1px; padding: 6px 8px; }
+  .tvg.tv-cols .tv-t { font-size: 13px; }
+  .tvg.tv-cols .tv-p { font-size: 14.5px; line-height: 1.3; }
+
   /* 2 Jan 2027: plays drawn like the book's script */
-  .play { margin: 12px 0 16px; background: #fff; border: 1.5px solid #ECE6D3; border-radius: 16px; padding: 12px 12px 10px; display: flex; flex-direction: column; gap: 9px; font-size: 16.5px; line-height: 1.45; color: var(--ink, #1F2A55); }
+  .play { margin: 4px 0 8px; background: #fff; border: 1.5px solid #ECE6D3; border-radius: 16px; padding: 12px 12px 10px; display: flex; flex-direction: column; gap: 9px; font-size: 16.5px; line-height: 1.45; color: var(--ink, #1F2A55); }
   .play .pl-set { background: linear-gradient(90deg,#8A5CD6,#B48CF0); color: #fff; border-radius: 10px; padding: 7px 11px; font-size: 15px; line-height: 1.35; }
   .play .pl-set b { display: inline-block; background: rgba(255,255,255,.22); border-radius: 7px; padding: 1px 7px; margin-right: 7px; font-weight: 800; }
   .play .pl-cast { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
