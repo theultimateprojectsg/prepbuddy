@@ -2177,7 +2177,7 @@
   {
    "id": "h02",
    "name": "Read a school magazine article",
-   "shape": "A NEW school magazine article like the book's 'Funny childhood memories': the school name and month at the top, a title, one line asking pupils to share, then one pupil's funny memory (70-110 words, first person, with 'could / couldn't ... by myself', 'when I was ...') signed with a name and class (e.g. Kelly, 4D). Typed parts ask about details, feelings and the order of what happened.",
+   "shape": "A NEW school magazine article like the book's 'Funny childhood memories': the school name and month at the top, a title, one line asking pupils to share, then one pupil's funny memory (70-110 words, first person, with 'could / couldn't ... by myself', 'when I was ...') signed with a name and class (e.g. Kelly, 4D). Typed parts ask about details, feelings and the order of what happened. Include at least one part about a feeling and one about the order of events.",
    "page": "p.28-29",
    "kind": "structured",
    "levels": [
@@ -2190,40 +2190,40 @@
    "n": 4,
    "model": {
     "type": "structured",
-    "stem": "Read the article from the school magazine.\n\nGreenhill Primary School — June 20XX\nSilly moments when we were small\nPrimary 4 pupils tell us about the silly things they did.\n\nWhen I was three, I wanted to make breakfast by myself. My mum could make pancakes, so I took some eggs from the fridge. I couldn't crack them into the bowl. I dropped them on the floor! Our dog ran over and ate the eggs. Mum laughed and made pancakes for me and the dog.\n\nTommy, 4B",
+    "stem": "Read the article from the school magazine.\n\nGreenhill Primary School — June 20XX\nSilly moments when we were small\nPrimary 4 pupils tell us about the silly things they did.\n\nWhen I was three, I wanted to make breakfast for my mum. I took some eggs from the fridge, but I couldn't crack them by myself. One egg fell on the floor and the others broke in my hands! Our dog ran over and ate the eggs on the floor. Mum came into the kitchen and saw the mess. She laughed and laughed. Then she made pancakes for me and the dog.\n\nTommy, 4B",
     "parts": [
      {
       "label": "(a)",
-      "prompt": "How old was Tommy when this happened?",
+      "prompt": "What did Tommy want to make for his mum?",
       "marks": 1,
       "mark_scheme": [
-       "three / 3"
+       "breakfast"
       ]
      },
      {
       "label": "(b)",
-      "prompt": "What did Tommy want to make by himself?",
+      "prompt": "What happened to the egg that fell on the floor?",
       "marks": 1,
       "mark_scheme": [
-       "breakfast / pancakes"
+       "the dog ate it"
       ]
      },
      {
       "label": "(c)",
-      "prompt": "What happened to the eggs in the end?",
+      "prompt": "How did Mum feel when she saw the mess? How do you know?",
       "marks": 1,
       "mark_scheme": [
-       "the dog ate them"
+       "happy / she thought it was funny: she laughed and laughed"
       ]
      }
     ],
-    "explanation": "(a) Tommy says 'When I was three'. (b) He wanted to make breakfast by himself. (c) He dropped the eggs and the dog ate them."
+    "explanation": "(a) Tommy wanted to make breakfast for his mum. (b) The dog ate the eggs on the floor. (c) Mum laughed and laughed, so she wasn't angry: she thought it was funny."
    }
   },
   {
    "id": "h03",
    "name": "Complete the diary with one word from the article",
-   "shape": "A short NEW article (or a memory from one) and the same child's diary entry with 3 blanks; each blank needs ONE word taken from the article (like the book's 'Today I ___ a lot. I am very ___ because my hair looks ugly. It is so ___.'). The stem says 'Use one word from the article in each blank.'",
+   "shape": "A short NEW article (or a memory from one) and the same child's diary entry with 3 blanks; each blank needs ONE word taken from the article (like the book's 'Today I ___ a lot. I am very ___ because my hair looks ugly. It is so ___.'). The stem says 'Use one word from the article in each blank.' At least one blank needs a small inference (a word from the article that sums up what happened or how someone felt), like the book's 'It is so ___'.",
    "page": "p.30 Q1",
    "kind": "structured",
    "levels": [
@@ -2235,7 +2235,7 @@
    "n": 3,
    "model": {
     "type": "structured",
-    "stem": "Read Jack's memory.\n\nWhen I was four, I wanted to ride my big brother's bike. I couldn't reach the pedals. I rode it into the garden and fell into the flowers. My knee hurt and I cried. Mum was angry about her flowers, but now we think it is very funny.\n\nComplete Jack's diary. Use one word from the memory in each blank.\n\n12 March (Saturday)\nToday I fell into Mum's ____(a)____. My ____(b)____ hurts. Mum is ____(c)____ with me.",
+    "stem": "Read Jack's memory.\n\nWhen I was four, I wanted to ride my big brother's bike. I sat on it, but I couldn't reach the pedals. The bike fell over and I fell into Mum's flowers. My knee hurt and I cried. Mum was angry about her flowers, but now we all think it is very funny.\n\nComplete Jack's diary from that day. Use one word from the memory in each blank.\n\n12 March (Saturday)\nToday I fell into Mum's ____(a)____. My ____(b)____ hurts, so I ____(c)____ a lot.",
     "parts": [
      {
       "label": "(a)",
@@ -2258,11 +2258,11 @@
       "prompt": "Blank (c)",
       "marks": 1,
       "mark_scheme": [
-       "angry"
+       "cried"
       ]
      }
     ],
-    "explanation": "Find each word in Jack's memory: he fell into the flowers, his knee hurt, and Mum was angry."
+    "explanation": "Jack fell into the flowers and his knee hurt. Because it hurt, he cried a lot."
    }
   },
   {
@@ -2280,18 +2280,18 @@
    "n": 3,
    "model": {
     "type": "structured",
-    "stem": "Read the memories.\n\nLily, 4A: When I was five, I couldn't swim. My big brother taught me in the pool.\n\nKen, 4C: When I was three, I tried to put on my shoes by myself. I put them on the wrong feet!\n\nMay, 4B: When I was six, I asked my big sister to help me make a birthday card for Mum.",
+    "stem": "Read the memories.\n\nLily, 4A: When I was five, I couldn't swim. My big brother saw me and taught me in the pool.\n\nKen, 4C: When I was three, I couldn't tie my shoelaces, so I asked my big brother to help me.\n\nMay, 4B: When I was six, I asked my big sister to help me make a birthday card for Mum.",
     "parts": [
      {
       "label": "",
-      "prompt": "Which pupils got help from a big brother or sister?",
+      "prompt": "Which pupils asked a big brother or sister for help?",
       "marks": 1,
       "mark_scheme": [
-       "Lily and May (any order)"
+       "Ken and May (any order)"
       ]
      }
     ],
-    "explanation": "Lily's big brother taught her to swim, and May asked her big sister for help. Ken did things by himself."
+    "explanation": "Ken asked his big brother and May asked her big sister. Lily's brother taught her, but she didn't ask him."
    }
   },
   {
@@ -2336,7 +2336,7 @@
    "skills": [
     "ecsx5"
    ],
-   "n": 3,
+   "n": 2,
    "model": {
     "type": "mcq",
     "stem": "Read the memories.\n\nAnn: When I was two, I put my shoes in the fridge!\nDan: When I was four, I tried to cut my own hair. It looked terrible!\n\nIn these memories, the pupils write about ________.",
@@ -2367,13 +2367,13 @@
     "type": "mcq",
     "stem": "Read the memories.\n\nGrace, 4A: When I was three, I couldn't climb the stairs by myself. My dad carried me.\nHenry, 4D: When I was five, I packed my school bag by myself. I forgot my books!\n\nWhich of these is true?",
     "options": [
-     "Henry forgot his books.",
+     "Henry didn't take everything he needed to school.",
      "Grace could climb the stairs when she was three.",
      "Grace and Henry are in the same class.",
      "Henry's dad packed his bag."
     ],
     "correct_option": "A",
-    "explanation": "Henry says he forgot his books. Grace couldn't climb the stairs, they are in 4A and 4D, and Henry packed his bag by himself."
+    "explanation": "Henry forgot his books, so he didn't take everything he needed. Grace couldn't climb the stairs, they are in 4A and 4D, and Henry packed his bag by himself."
    }
   },
   {
@@ -2388,7 +2388,7 @@
    "skills": [
     "ecsx5"
    ],
-   "n": 2,
+   "n": 1,
    "model": {
     "type": "short",
     "stem": "What funny childhood memory do you have?",
@@ -2418,28 +2418,27 @@
    "skills": [
     "ecsx5"
    ],
-   "n": 2,
+   "n": 1,
    "model": {
     "type": "short",
     "stem": "Read Mia's post.\n\nMy grandma keeps a box of my baby things: my first shoes, my first drawing and a photo of me on my first birthday. We look at them together and laugh. Grandma says these things help us remember happy times.",
     "parts": [
      {
       "label": "",
-      "prompt": "Why does Grandma keep Mia's baby things?",
-      "marks": 2,
+      "prompt": "Why is the box special to Grandma?",
+      "marks": 1,
       "mark_scheme": [
-       "To remember happy times (from when Mia was little)",
-       "They look at them together / laugh / it makes them happy"
+       "It helps her remember happy times (when Mia was little)"
       ]
      }
     ],
-    "explanation": "Grandma keeps them to remember happy times, and she and Mia enjoy looking at them together."
+    "explanation": "Grandma says the things help them remember happy times, so the box is special."
    }
   },
   {
    "id": "h10",
    "name": "Silent b: same ending sound?",
-   "shape": "The app reads aloud two words (e.g. 'thumb ... from', 'comb ... cub', 'climb ... clam', 'lamb ... Lam'); the child taps whether they have the same ending sound. Words with 'mb' end with an 'm' sound: the b is silent.",
+   "shape": "The app reads aloud two NEW words (not the book's thumb/from, comb/cub, climb/clam, lamb/Lam), one with a silent b (crumb, limb, numb, tomb, bomb, thumb, lamb), e.g. 'crumb ... drum', 'numb ... nut', 'limb ... him'; the child taps whether they have the same ending sound. Words with 'mb' end with an 'm' sound: the b is silent.",
    "page": "p.30 Phonics",
    "kind": "listen",
    "levels": [
@@ -2452,20 +2451,20 @@
    "n": 3,
    "model": {
     "type": "mcq",
-    "say": "comb ... cub",
+    "say": "crumb ... drum",
     "stem": "Listen to the two words. Do they have the same ending sound?",
     "options": [
-     "No, they end with different sounds.",
-     "Yes, they end with the same sound."
+     "Yes, they end with the same sound.",
+     "No, they end with different sounds."
     ],
     "correct_option": "A",
-    "explanation": "In 'comb' the b is silent, so it ends with an 'm' sound. 'Cub' ends with a 'b' sound."
+    "explanation": "In 'crumb' the b is silent, so it ends with an 'm' sound, just like 'drum'."
    }
   },
   {
    "id": "h11",
    "name": "Silent letters",
-   "shape": "Silent letters from the book: silent b (comb, climb, thumb, lamb), silent t (castle, listen), silent h (hour, honest), silent w (write, wrong), silent k (knee, knife). Ask which letter is silent in a word, which word has a silent letter, or the correct spelling of a word in a sentence.",
+   "shape": "Silent letters from the book: silent b (comb, climb, thumb, lamb), silent t (castle, listen), silent h (hour, honest), silent w (write, wrong), silent k (knee, knife). Ask which letter is silent in a word, which word has a silent letter, or the correct spelling of a word in a sentence. Ask 'Which word has a silent <letter>?' or 'Which word is spelt correctly?'. Never ask which letter is silent in a word that also ends in a silent e (knife, castle, write), and never offer such a word as a wrong option for a different silent letter.",
    "page": "p.30 Phonics",
    "kind": "tap",
    "levels": [
@@ -2478,21 +2477,21 @@
    "n": 3,
    "model": {
     "type": "mcq",
-    "stem": "Choose the best answer.\n\nWhich letter is silent in 'knife'?",
+    "stem": "Choose the best answer.\n\nWhich word has a silent k?",
     "options": [
-     "k",
-     "n",
-     "f",
-     "e"
+     "knee",
+     "kite",
+     "cake",
+     "milk"
     ],
     "correct_option": "A",
-    "explanation": "We say 'knife' as 'nife': the k is silent, like in 'knee'."
+    "explanation": "We say 'knee' without the k sound. In 'kite', 'cake' and 'milk' we hear the k."
    }
   },
   {
    "id": "h12",
    "name": "Action words",
-   "shape": "The book's actions: climb the stairs, comb my hair, pack my school bag, carry my school bag, tie my shoelaces, get dressed, do up my buttons (also put on my socks / shoes, brush my teeth, tie up my hair). A short description of what a child is doing; choose the action phrase.",
+   "shape": "The book's actions: climb the stairs, comb my hair, pack my school bag, carry my school bag, tie my shoelaces, get dressed, do up my buttons (also put on my socks / shoes, brush my teeth, tie up my hair, and the baby actions on p.26: drink from a bottle, feed myself, crawl, walk). A short description of what a child is doing; choose the action phrase.",
    "page": "p.31",
    "kind": "tap",
    "levels": [
@@ -2501,7 +2500,7 @@
    "skills": [
     "ecsx9"
    ],
-   "n": 4,
+   "n": 3,
    "model": {
     "type": "mcq",
     "stem": "Choose the best answer.\n\nSue puts her books, pencil case and lunch box into her bag before school. She ________.",
@@ -2534,12 +2533,12 @@
     "stem": "Choose the best answer.\n\nWhen I was five, I couldn't ________ my shoelaces by myself.",
     "options": [
      "tie",
-     "do up",
+     "brush",
      "get",
      "climb"
     ],
     "correct_option": "A",
-    "explanation": "We tie shoelaces. We do up buttons, get dressed and climb the stairs."
+    "explanation": "We tie shoelaces. We brush our hair, get dressed and climb the stairs."
    }
   },
   {
@@ -2561,11 +2560,11 @@
     "options": [
      "Please zip your jacket. It's cold.",
      "The zip on my bag is broken.",
-     "I can't find my zip.",
+     "My jacket has a long zip.",
      "This zip is very small."
     ],
     "correct_option": "A",
-    "explanation": "In 'Please zip your jacket', zip is something you do, so it is a verb. In the other sentences 'the zip' is a thing, so it is a noun."
+    "explanation": "In 'Please zip your jacket', zip is something you do, so it is a verb. In the other sentences 'the zip' or 'a zip' is a thing, so it is a noun."
    }
   },
   {
@@ -2581,7 +2580,7 @@
    "skills": [
     "ecsx1"
    ],
-   "n": 4,
+   "n": 5,
    "model": {
     "type": "mcq",
     "stem": "Look at Amy's photo album.\n\nPhoto 1: Amy is two. Her dad is carrying her up the stairs.\n\nAmy ________ climb the stairs by herself when she was two.",
@@ -2598,7 +2597,7 @@
   {
    "id": "h16",
    "name": "Reflexive pronouns",
-   "shape": "by + reflexive pronoun = without help. The pronoun matches the person: I - myself, you - yourself (one) / yourselves (more than one), he - himself, she - herself, we - ourselves, they - themselves. Choose the right one for a blank.",
+   "shape": "by + reflexive pronoun = without help. The pronoun matches the person: I - myself, you - yourself (one) / yourselves (more than one), he - himself, she - herself, we - ourselves, they - themselves. Choose the right one for a blank. At least a third of them test yourself (one person) vs yourselves (two or more), e.g. a grandparent talking to one child or to twins.",
    "page": "p.32-34",
    "kind": "tap",
    "levels": [
@@ -2609,7 +2608,7 @@
     "ecsx3",
     "ecsx4"
    ],
-   "n": 5,
+   "n": 6,
    "model": {
     "type": "mcq",
     "stem": "Choose the best answer.\n\nKen and Joe could brush their teeth by ________ when they were three.",
@@ -2639,7 +2638,7 @@
    "n": 3,
    "model": {
     "type": "structured",
-    "stem": "Look at the photo album. Finish what Leo says.\n\n| Leo | Photo |\n|---|---|\n| aged one | Dad is doing up his buttons. |\n| now | Leo does up his buttons. |\n\nLeo: I ____(a)____ do up my buttons by ____(b)____ when I was one. Now I ____(c)____ do up my buttons by myself.",
+    "stem": "Look at the photo album. Finish what Leo says.\n\n| Leo | Photo |\n|---|---|\n| aged one | Dad is doing up his buttons. |\n| now | Leo does up his buttons. |\n\nLeo: I ____(a)____ do up my buttons by ____(b)____ when I was one. Now I ____(c)____ do up my buttons.",
     "parts": [
      {
       "label": "(a)",
@@ -2684,7 +2683,7 @@
    "n": 3,
    "model": {
     "type": "mcq",
-    "stem": "Choose the best answer.\n\nMy little brother is four now. He ________ get dressed by himself, but he needs help with his buttons.",
+    "stem": "Choose the best answer.\n\nMy little brother is four now. He ________ put on his socks by himself.",
     "options": [
      "can",
      "could",
@@ -2812,7 +2811,7 @@
   {
    "id": "h22",
    "name": "Tell the class what you could do",
-   "shape": "Say out loud two or three things you (and a friend or family member) could do by yourselves when you were younger, with could, by + reflexive pronoun and when. The asking line may be: 'What could you do by yourself when you were younger?'",
+   "shape": "Say out loud two or three things you (and a friend or family member) could do by yourselves when you were younger, with could, by + reflexive pronoun and when. The asking line may be: 'What could you do by yourself when you were younger?' Or (p.36): choose a famous person and say what they could do when they were young.",
    "page": "p.35 Extension",
    "kind": "speak",
    "levels": [
@@ -2844,7 +2843,7 @@
   {
    "id": "h23",
    "name": "Listen to a poem",
-   "shape": "The app reads aloud a short NEW poem (8-10 lines, rhyming) about a little brother or sister and what they could and couldn't do at different ages. Ask which thing is not mentioned, or the best title (like the book's 'My smart brother'). Options never quote the poem's lines.",
+   "shape": "The app reads aloud a short NEW rhyming poem (8-10 lines) about a little brother or sister and what they could or couldn't do at different ages (past tense: 'When he was one, he couldn't ...', 'At three he could ...'), like the book's 'My smart brother'. Ask which thing is NOT mentioned, or the best title. Options describe things in new words, never quoting the poem's lines.",
    "page": "p.33 B",
    "kind": "listen",
    "levels": [
@@ -2856,16 +2855,16 @@
    "n": 3,
    "model": {
     "type": "mcq",
-    "say": "My little sister Kate is two. She can't yet tie her lace or shoe. When she was one, she couldn't walk, and now she won't stop, she loves to talk! She builds tall towers with her blocks, and she can put on both her socks.",
-    "stem": "Listen to the poem about Kate. Which of these is NOT in the poem?",
+    "say": "When Paul was one, he couldn't walk. When he was two, he learnt to talk. At three he could climb up the stairs, and build a house with Grandma's chairs. Now he is four, and he can read. My little brother is smart indeed!",
+    "stem": "Listen to the poem about Paul. Which of these is NOT in the poem?",
     "options": [
      "riding a bike",
-     "building towers",
-     "talking",
-     "putting on socks"
+     "learning to talk",
+     "going up the stairs",
+     "reading"
     ],
     "correct_option": "A",
-    "explanation": "The poem talks about walking, talking, building towers and putting on socks. It doesn't talk about riding a bike."
+    "explanation": "The poem talks about walking, talking, climbing the stairs, building with chairs and reading. It doesn't talk about riding a bike."
    }
   },
   {
@@ -2880,37 +2879,37 @@
    "skills": [
     "ecsx3"
    ],
-   "n": 3,
+   "n": 4,
    "model": {
     "type": "mcq",
-    "stem": "Build a sentence about Sam. Tap one chunk in each row.",
+    "stem": "Grandma is talking to the twins, Kit and Kay. Build what she says. Tap one chunk in each row.",
     "build_rows": [
      [
-      "Sam"
+      "You"
      ],
      [
       "could"
      ],
      [
-      "get dressed"
+      "climb the stairs"
      ],
      [
-      "by himself",
-      "by herself"
+      "by yourselves",
+      "by yourself"
      ],
      [
-      "when he was three.",
-      "when he were three."
+      "when you were two.",
+      "when you was two."
      ]
     ],
     "options": [
-     "Sam could get dressed by himself when he was three.",
-     "Sam could get dressed by herself when he was three.",
-     "Sam could get dressed by himself when he were three.",
-     "Sam could get dressed by herself when he were three."
+     "You could climb the stairs by yourselves when you were two.",
+     "You could climb the stairs by yourself when you were two.",
+     "You could climb the stairs by yourselves when you was two.",
+     "You could climb the stairs by yourself when you was two."
     ],
     "correct_option": "A",
-    "explanation": "Sam is a boy, so 'by himself' and 'when he was'."
+    "explanation": "Grandma is talking to two children, so 'by yourselves'. With 'you' we say 'you were'."
    }
   },
   {
@@ -2926,24 +2925,24 @@
    "skills": [
     "ecsx7"
    ],
-   "n": 3,
+   "n": 2,
    "model": {
     "type": "mcq",
     "stem": "Read the brochure cover.\n\nThe Science Park\nSpecial Show: Amazing Robots\n1 to 31 August\n\nInside: About the show · Robot notes · Plan your visit\n\nThe purpose of the brochure is to tell us about ________.",
     "options": [
-     "a robot show at the Science Park",
+     "a special event at a park",
      "how to build a robot",
      "one famous robot",
      "science lessons at school"
     ],
     "correct_option": "A",
-    "explanation": "The cover tells us what the event is: a special robot show at the Science Park. The other answers are only a part of it or not in it."
+    "explanation": "The cover tells us what the event is: a special show at the Science Park. The other answers are only a part of it or not in it."
    }
   },
   {
    "id": "h26",
    "name": "Plan your visit (brochure details)",
-   "shape": "A NEW brochure 'Plan your visit' part like the book's: opening hours (which day it is closed), admission fee with half price for students and senior citizens, free talks with dates and times, website, enquiries phone number, address. Typed parts: find a detail or work out a simple fee (one number).",
+   "shape": "A NEW brochure 'Plan your visit' part like the book's: free talks for ticket holders (title, date like 23/5 (Sat), time), opening hours (which day it is closed), admission fee with half price for students and senior citizens, website, enquiries, address. Typed parts: find a detail, or work out a simple fee (one number). Never ask the child to type a phone number.",
    "page": "p.37",
    "kind": "structured",
    "levels": [
@@ -2955,40 +2954,40 @@
    "n": 3,
    "model": {
     "type": "structured",
-    "stem": "Read the 'Plan your visit' part of the brochure.\n\nSea Life Centre\nOpening hours: Monday-Saturday 10 a.m.-6 p.m.\nClosed on Sunday\nAdmission fee: $40 (half price for students & senior citizens)\nEnquiries: 2567 XXXX\nAddress: 8 Harbour Road, Aberdeen, Hong Kong",
+    "stem": "Read the 'Plan your visit' part of the brochure.\n\nSea Life Centre\nFree talks for ticket holders:\nAmazing Sharks — 14/6 (Sat) 11 a.m.-12 noon\nTurtle Tales — 15/6 (Sun) 3-4 p.m.\n\nOpening hours: Monday-Saturday 10 a.m.-6 p.m.\nClosed on Sunday\nAdmission fee: $40 (half price for students & senior citizens)\nEnquiries: 2567 XXXX",
     "parts": [
      {
       "label": "(a)",
-      "prompt": "On which day is the Sea Life Centre closed?",
-      "marks": 1,
-      "mark_scheme": [
-       "Sunday"
-      ]
-     },
-     {
-      "label": "(b)",
-      "prompt": "How much does a student pay?",
+      "prompt": "How much does a student pay to go in?",
       "marks": 1,
       "mark_scheme": [
        "$20 / 20"
       ]
      },
      {
-      "label": "(c)",
-      "prompt": "Which number can you call with questions?",
+      "label": "(b)",
+      "prompt": "Which free talk is on Saturday?",
       "marks": 1,
       "mark_scheme": [
-       "2567 XXXX"
+       "Amazing Sharks"
+      ]
+     },
+     {
+      "label": "(c)",
+      "prompt": "Who can go to the free talks?",
+      "marks": 1,
+      "mark_scheme": [
+       "ticket holders / people with a ticket"
       ]
      }
     ],
-    "explanation": "(a) It says 'Closed on Sunday'. (b) Students pay half price: half of $40 is $20. (c) 'Enquiries' means questions, so call 2567 XXXX."
+    "explanation": "(a) Students pay half price: half of $40 is $20. (b) Amazing Sharks is on 14/6 (Sat). (c) The talks are free for ticket holders, people who bought a ticket."
    }
   },
   {
    "id": "h27",
    "name": "Parts of a brochure",
-   "shape": "The book's notes: a brochure is a thin book that gives information about events, products and services; the cover tells us what the event is about; 'Exhibition notes' tell about the things on show; 'Plan your visit' gives opening hours, fees and contact information; 'Enquiries' means questions. Ask which part gives some information, or what a word means.",
+   "shape": "The book's notes: a brochure is a thin book that gives information about events, products and services; the cover tells us what the event is about; 'About the exhibition' tells what the show is; 'Exhibition notes' tell about the things on show; 'Plan your visit' gives opening hours, fees and contact information; 'Enquiries' means questions. Ask which part gives some information, or what a word means.",
    "page": "p.36-37",
    "kind": "tap",
    "levels": [
@@ -2998,7 +2997,7 @@
    "skills": [
     "ecsx7"
    ],
-   "n": 3,
+   "n": 2,
    "model": {
     "type": "mcq",
     "stem": "Choose the best answer.\n\nIn a brochure, which part tells you the opening hours and the admission fee?",
@@ -3006,16 +3005,16 @@
      "Plan your visit",
      "the cover",
      "Exhibition notes",
-     "Free talks"
+     "About the exhibition"
     ],
     "correct_option": "A",
-    "explanation": "'Plan your visit' gives the opening hours, fees and contact information. The cover tells us what the event is about."
+    "explanation": "'Plan your visit' gives the opening hours, fees and contact information. The cover and 'About the exhibition' tell what the show is; the notes tell about the things on show."
    }
   },
   {
    "id": "h28",
    "name": "Famous people when they were young",
-   "shape": "A short NEW text (50-80 words) like the book's exhibition notes about a famous person's childhood (e.g. what they could do at a young age, what they couldn't do until an age), using could / couldn't ... until / before. Typed parts ask what they could do and when.",
+   "shape": "A short NEW text (50-80 words) like the book's exhibition notes about a real famous person's childhood, with well-known facts only, using could / couldn't ... until ..., ... before ... and 'at the age of ...' (= when he / she was ...). Typed parts ask what they could do and when.",
    "page": "p.36",
    "kind": "structured",
    "levels": [
@@ -3028,32 +3027,32 @@
    "n": 3,
    "model": {
     "type": "structured",
-    "stem": "Read the exhibition notes.\n\nPablo Picasso\nThis famous painter could draw before he could talk! His first word was the Spanish word for 'pencil'. He painted his first picture when he was nine.",
+    "stem": "Read the exhibition notes.\n\nLudwig van Beethoven\nThis great musician could play the piano very well when he was a small boy. He gave his first concert at the age of seven. Later in his life he couldn't hear, but he still wrote beautiful music.",
     "parts": [
      {
       "label": "(a)",
-      "prompt": "What could Picasso do before he could talk?",
+      "prompt": "What could Beethoven do very well when he was a small boy?",
       "marks": 1,
       "mark_scheme": [
-       "draw"
+       "play the piano"
       ]
      },
      {
       "label": "(b)",
-      "prompt": "How old was he when he painted his first picture?",
+      "prompt": "How old was he when he gave his first concert?",
       "marks": 1,
       "mark_scheme": [
-       "nine / 9"
+       "seven / 7"
       ]
      }
     ],
-    "explanation": "(a) He could draw before he could talk. (b) He painted his first picture when he was nine."
+    "explanation": "(a) He could play the piano very well. (b) 'At the age of seven' means when he was seven."
    }
   },
   {
    "id": "h29",
    "name": "Words from the texts",
-   "shape": "Words and phrases used in the unit's texts: untidy, unfortunately, humorous, even (the same on both sides), kept (doing), told (someone) off, in the end, the first time, memories. Give a NEW sentence and ask what the word or phrase means.",
+   "shape": "Words and phrases used in the unit's texts: untidy, unfortunately, humorous, even (the same on both sides), kept (doing), told (someone) off, couldn't stop laughing, asked / told someone to ..., in the end, the last time, the first time, fell over, tied them together, longer than, kindergarten, pyjamas, memories, exhibition, musician, scientist, ticket holders, senior citizens. Give a NEW sentence and ask what the word or phrase means.",
    "page": "p.28-29",
    "kind": "tap",
    "levels": [
@@ -3062,18 +3061,18 @@
    "skills": [
     "ecsx5"
    ],
-   "n": 3,
+   "n": 4,
    "model": {
     "type": "mcq",
-    "stem": "Choose the best answer.\n\nMum told my brother off because he drew on the wall.\n\nWhat does 'told ... off' mean?",
+    "stem": "Choose the best answer.\n\nThe clown's hat was so funny that we couldn't stop laughing.\n\nWhat does 'couldn't stop laughing' mean?",
     "options": [
-     "spoke angrily to him",
-     "said goodbye to him",
-     "read him a story",
-     "gave him a present"
+     "laughed for a long time",
+     "didn't laugh at all",
+     "laughed once",
+     "wanted to stop the clown"
     ],
     "correct_option": "A",
-    "explanation": "To tell someone off means to speak angrily to them because they did something wrong."
+    "explanation": "If you couldn't stop laughing, you kept on laughing for a long time."
    }
   },
   {
@@ -3126,7 +3125,7 @@
       "marks": 2,
       "mark_scheme": [
        "I could brush my teeth by myself when I was four.",
-       "My cousin and I could pack our school bags by ourselves when we were six."
+       "My cousin and I could pack our school bags by ourselves when we were six. (Accept 'We could ...'; either order of captions.)"
       ]
      }
     ],
@@ -3172,7 +3171,7 @@
    "skills": [
     "ecsx5"
    ],
-   "n": 2,
+   "n": 1,
    "model": {
     "type": "mcq",
     "stem": "Read the top of the article.\n\nSunshine Primary School — May 20XX\nOur first day at school\nThis month, Primary 4 pupils tell us about their first day at school.\n\nWhat does 'Our first day at school' tell us?",
@@ -3184,6 +3183,52 @@
     ],
     "correct_option": "A",
     "explanation": "'Our first day at school' is the title. The school name and the month are on the top line."
+   }
+  },
+  {
+   "id": "h34",
+   "name": "You couldn't ... Now you can ... (a grandparent talking)",
+   "shape": "Like p.33 A3-A4: a grandparent looks at a photo album with one grandchild or with twins and talks to them: 'You couldn't ... by yourself / yourselves when you were one. Now you can ... by yourself / yourselves.' A small table shows the age, what they couldn't do then and what they can do now. The child writes the missing words (couldn't, yourself / yourselves, were, can).",
+   "page": "p.33 A3-A4",
+   "kind": "structured",
+   "levels": [
+    3
+   ],
+   "skills": [
+    "ecsx1",
+    "ecsx3"
+   ],
+   "n": 3,
+   "model": {
+    "type": "structured",
+    "stem": "Grandpa is looking at a photo album with the twins, Sam and Sue.\n\n| | Photo |\n|---|---|\n| aged one | Mum is putting on their shoes. |\n| now | Sam and Sue put on their shoes. |\n\nGrandpa: You ____(a)____ put on your shoes by ____(b)____ when you ____(c)____ one. Now you can!",
+    "parts": [
+     {
+      "label": "(a)",
+      "prompt": "Blank (a)",
+      "marks": 1,
+      "mark_scheme": [
+       "couldn't / could not"
+      ]
+     },
+     {
+      "label": "(b)",
+      "prompt": "Blank (b)",
+      "marks": 1,
+      "mark_scheme": [
+       "yourselves"
+      ]
+     },
+     {
+      "label": "(c)",
+      "prompt": "Blank (c)",
+      "marks": 1,
+      "mark_scheme": [
+       "were"
+      ]
+     }
+    ],
+    "explanation": "Mum put on their shoes, so they couldn't do it by themselves. Grandpa talks to two children, so 'yourselves'. With 'you' we say 'you were'."
    }
   }
  ]
