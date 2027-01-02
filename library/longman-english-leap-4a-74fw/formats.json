@@ -2473,7 +2473,7 @@
   {
    "id": "h11",
    "name": "Silent letters",
-   "shape": "Silent letters from the book: silent b (comb, climb, thumb, lamb), silent t (castle, listen), silent h (hour, honest), silent w (write, wrong), silent k (knee, knife). Ask which letter is silent in a word, which word has a silent letter, or the correct spelling of a word in a sentence. Ask 'Which word has a silent <letter>?' or 'Which word is spelt correctly?'. Never ask which letter is silent in a word that also ends in a silent e (knife, castle, write), and never offer such a word as a wrong option for a different silent letter. For 'Which word has a silent ___?' always name the letter. Every wrong option must have NO silent letter at all: never what, when, white, who, two, answer, walk, talk, half, often, night, light, or any word ending in a silent e. No wrong option with 'ck' or a double letter (kick, ball). Avoid wrong options with a vowel + r (park, car). For spelling items, wrong spellings drop or change only the silent letter (nife / knife, thum / thumb) and are clearly not real words. Also never use as wrong options words children often think have silent letters: friend, build, said, island, listen, guess. Never use a wrong spelling that is a real word (our, rite, no, night, nit, nee, lam).",
+   "shape": "Silent letters from the book: silent b (comb, climb, thumb, lamb), silent t (castle, listen), silent h (hour, honest), silent w (write, wrong), silent k (knee, knife). Ask which letter is silent in a word, which word has a silent letter, or the correct spelling of a word in a sentence. Ask 'Which word has a silent <letter>?' or 'Which word is spelt correctly?'. Never ask which letter is silent in a word that also ends in a silent e (knife, castle, write), and never offer such a word as a wrong option for a different silent letter. For 'Which word has a silent ___?' always name the letter. Every wrong option must have NO silent letter at all: never what, when, white, who, two, answer, walk, talk, half, often, night, light, or any word ending in a silent e. No wrong option with 'ck' or a double letter (kick, ball). Avoid wrong options with a vowel + r (park, car). For spelling items, wrong spellings drop or change only the silent letter (nife / knife, thum / thumb) and are clearly not real words. Also never use as wrong options words children often think have silent letters: friend, build, said, island, listen, guess. Never use a wrong spelling that is a real word (our, rite, no, night, nit, nee, lam). Wrong options are real, everyday words of similar length and look, with the same letter clearly sounded (for silent k: kind, keep, kid; for silent t: lesson, sister; for silent b: robot, table, number). Never make the answer the only long word.",
    "page": "p.30 Phonics",
    "kind": "tap",
    "levels": [
@@ -2489,12 +2489,12 @@
     "stem": "Choose the best answer.\n\nWhich word has a silent k?",
     "options": [
      "knee",
-     "kid",
-     "milk",
-     "ask"
+     "kind",
+     "keep",
+     "milk"
     ],
     "correct_option": "A",
-    "explanation": "We say 'knee' without the k sound. In 'kid', 'milk' and 'ask' we hear the k."
+    "explanation": "We say 'knee' without the k sound. In 'kind', 'keep' and 'milk' we hear the k."
    }
   },
   {
@@ -2579,7 +2579,7 @@
   {
    "id": "h15",
    "name": "could or couldn't?",
-   "shape": "A short NEW situation from a photo album: what a child could or couldn't do at an age (the photo is described in words, e.g. 'In the photo, Tom is one. His mum is putting on his socks.'); choose could or couldn't for the blank (can / can't may be wrong options). Don't state the answer in the stem; the photo description is the clue.",
+   "shape": "A short NEW situation from a photo album: what a child could or couldn't do at an age (the photo is described in words, e.g. 'In the photo, Tom is one. His mum is putting on his socks.'); choose could or couldn't for the blank (can / can't may be wrong options). Don't state the answer in the stem; the photo description is the clue. Describe the photo in words ('In a photo from Amy's album, Amy is two ...'); never write 'Photo 1', because the child cannot see a photo.",
    "page": "p.32",
    "kind": "tap",
    "levels": [
@@ -2592,7 +2592,7 @@
    "n": 4,
    "model": {
     "type": "mcq",
-    "stem": "Look at Amy's photo album.\n\nPhoto 1: Amy is two. Her dad is carrying her up the stairs.\n\nAmy ________ climb the stairs by herself when she was two.",
+    "stem": "In a photo from Amy's album, Amy is two. Her dad is carrying her up the stairs.\n\nAmy ________ climb the stairs by herself when she was two.",
     "options": [
      "couldn't",
      "could",
@@ -2634,7 +2634,7 @@
   {
    "id": "h17",
    "name": "Finish what they say (photo album)",
-   "shape": "Like the book's photo albums: a small table for one child or two children: an age and what they couldn't do then, and 'now' what they can do. The child fills in blanks in the sentence: 'I couldn't ... by myself when I was ... Now I can ... by myself.' (or We ... ourselves). The stem says to use could / couldn't / can / can't, so 'didn't' is not an answer.",
+   "shape": "Like the book's photo albums: a small table for one child or two children: an age and what they couldn't do then, and 'now' what they can do. The child fills in blanks in the sentence: 'I couldn't ... by myself when I was ... Now I can ... by myself.' (or We ... ourselves). The stem says to use could / couldn't / can / can't, so 'didn't' is not an answer. The table column is headed 'In the photo' (described in words), never 'Photo'.",
    "page": "p.32-33 A",
    "kind": "structured",
    "levels": [
@@ -2647,7 +2647,7 @@
    "n": 3,
    "model": {
     "type": "structured",
-    "stem": "Look at the photo album. Finish what Leo says.\nUse could, couldn't, can or can't where you need them.\n\n| Leo | Photo |\n|---|---|\n| aged one | Dad is doing up Leo's buttons. |\n| now | Leo does up his buttons. |\n\nLeo: I ____(a)____ do up my buttons by ____(b)____ when I was one. Now I ____(c)____ do up my buttons.",
+    "stem": "Look at the photo album. Finish what Leo says.\nUse could, couldn't, can or can't where you need them.\n\n| Leo | In the photo |\n|---|---|\n| aged one | Dad is doing up Leo's buttons. |\n| now | Leo does up his buttons. |\n\nLeo: I ____(a)____ do up my buttons by ____(b)____ when I was one. Now I ____(c)____ do up my buttons.",
     "parts": [
      {
       "label": "(a)",
@@ -3130,7 +3130,7 @@
   {
    "id": "h31",
    "name": "Captions for the class display (pp.34-35)",
-   "shape": "Display captions: a caption for a childhood photo (described in words), like the display captions: who, what they could do by themselves, and when. Give two photos; the child writes one caption for each (full sentences). Mark schemes accept the age as a number or a word (3 / three), the 'when' part first or last, with or without the comma, 'aged' for 'when ... was', and any answer that means the same. The prompt always asks for the age if the mark scheme needs it. The prompt never contains a reflexive pronoun the answer doesn't use. Every example in a mark scheme uses the same age and person as the stem. If the mark scheme needs my / our, the prompt says so.",
+   "shape": "Display captions: a caption for a childhood photo (described in words), like the display captions: who, what they could do by themselves, and when. Give two photos; the child writes one caption for each (full sentences). Mark schemes accept the age as a number or a word (3 / three), the 'when' part first or last, with or without the comma, 'aged' for 'when ... was', and any answer that means the same. The prompt always asks for the age if the mark scheme needs it. The prompt never contains a reflexive pronoun the answer doesn't use. Every example in a mark scheme uses the same age and person as the stem. If the mark scheme needs my / our, the prompt says so. Describe each photo in words ('In your first photo, ...'); never 'Photo 1'.",
    "page": "p.34-35",
    "kind": "short",
    "levels": [
@@ -3143,7 +3143,7 @@
    "n": 4,
    "model": {
     "type": "short",
-    "stem": "Write captions for your class display.\n\nPhoto 1: You, aged four, brushing your teeth.\nPhoto 2: You and your cousin, aged six, packing your school bags.",
+    "stem": "Write captions for your class display.\n\nIn your first photo, you are four and you are brushing your teeth.\nIn your second photo, you and your cousin are six and you are packing your school bags.",
     "parts": [
      {
       "label": "",
@@ -3214,7 +3214,7 @@
   {
    "id": "h34",
    "name": "You couldn't ... Now you can ... (a grandparent talking)",
-   "shape": "Like p.33 A3-A4: a grandparent looks at a photo album with one grandchild or with twins and talks to them: 'You couldn't ... by yourself / yourselves when you were one. Now you can ... by yourself / yourselves.' A small table shows the age, what they couldn't do then and what they can do now. The child writes the missing words (couldn't, yourself / yourselves, were, can). The stem says to use could or couldn't, so 'didn't' is not an answer.",
+   "shape": "Like p.33 A3-A4: a grandparent looks at a photo album with one grandchild or with twins and talks to them: 'You couldn't ... by yourself / yourselves when you were one. Now you can ... by yourself / yourselves.' A small table shows the age, what they couldn't do then and what they can do now. The child writes the missing words (couldn't, yourself / yourselves, were, can). The stem says to use could or couldn't, so 'didn't' is not an answer. The table column is headed 'In the photo' (described in words), never 'Photo'.",
    "page": "p.33 A3-A4",
    "kind": "structured",
    "levels": [
@@ -3227,7 +3227,7 @@
    "n": 3,
    "model": {
     "type": "structured",
-    "stem": "Grandpa is looking at a photo album with the twins, Sam and Sue.\n\n| | Photo |\n|---|---|\n| aged one | Mum is putting on their shoes. |\n| now | Sam and Sue put on their shoes. |\n\nUse could or couldn't in blank (a).\n\nGrandpa says to both twins: You ____(a)____ put on your shoes by ____(b)____ when you ____(c)____ one. Now you can!",
+    "stem": "Grandpa is looking at a photo album with the twins, Sam and Sue.\n\n| | In the photo |\n|---|---|\n| aged one | Mum is putting on their shoes. |\n| now | Sam and Sue put on their shoes. |\n\nUse could or couldn't in blank (a).\n\nGrandpa says to both twins: You ____(a)____ put on your shoes by ____(b)____ when you ____(c)____ one. Now you can!",
     "parts": [
      {
       "label": "(a)",
