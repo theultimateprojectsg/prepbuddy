@@ -62,7 +62,7 @@ const choiceType = (q) => q.type === 'mcq' || q.type === 'graph';
 // 2 Jan 2027 (Philip: build Unit 1 from the book's exercises): listening (q.say: words the app reads aloud) and speaking (q.speak:
 // answer by voice) questions, hidden from children until voice is ready (Settings flag local.voiceQs = 'on'; always shown in dev)
 const needsVoice = (q) => !!(q && (q.say || q.speak));
-const voiceQsOn = () => DEV || (typeof local !== 'undefined' && local && local.voiceQs === 'on');
+const voiceQsOn = () => DEV || (typeof QPV !== 'undefined' && QPV) || (typeof local !== 'undefined' && local && local.voiceQs === 'on');
 const SPK_ICON = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>';
 const sayBtnHTML = (q) => (q && q.say ? `<button type="button" class="saybtn" id="sayw">${SPK_ICON}<span>Listen</span></button>` : '');
 // build a sentence: one tap per column; the sentence built is matched against the four options (kept so the rest of the app works)
