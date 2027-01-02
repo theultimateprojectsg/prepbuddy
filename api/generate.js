@@ -202,7 +202,7 @@ const run = async (body, usage) => {
       level: items[i].level,
       type,
       format: items[i].format ? String(items[i].format).slice(0, 160) : undefined, // the textbook format it was written to
-      fmt: items[i].fmt || undefined, // 2 Jan 2027: the book exercise format id (library/<book>/formats.json)
+      fmt: items[i].fmt || undefined, fmtKind: items[i].fmt ? items[i].kind : undefined, fmtHow: items[i].fmt && items[i].how ? String(items[i].how).slice(0, 700) : undefined, // for the checker only (removed before saving) // 2 Jan 2027: the book exercise format id (library/<book>/formats.json)
       build: items[i].kind === 'build' && Array.isArray(q.build_rows) && q.build_rows.length >= 2 && q.build_rows.length <= 10 && q.build_rows.every((r) => Array.isArray(r) && r.length >= 1 && r.length <= 3 && r.every((w) => typeof w === 'string' && w.trim()))
         ? { cols: q.build_rows.map((r) => r.map((w) => String(w).trim().slice(0, 40))) } : undefined,
       build_rows: undefined,
