@@ -8323,6 +8323,8 @@ async function getCatalog() {
   const r = await fetch('library/catalog.json', { cache: 'no-cache' });
   if (!r.ok) throw new Error('The library could not be loaded.');
   catalog = (await r.json()).filter((b) => !b.trashed); // 29 Dec 2026: a book in the admin's Trash can't be found
+  // 2 Jan 2027 (Philip): chapters not built and checked yet (unit.soon in the catalog) are not shown to children
+  catalog = catalog.map((b) => (Array.isArray(b.units) && b.units.some((u) => u && u.soon) ? { ...b, units: b.units.filter((u) => !(u && u.soon)) } : b));
   return catalog;
 }
 const libBookId = (entry) => 'lib-' + entry.id;
@@ -16163,7 +16165,8 @@ function writtenBody(q, revealed) {
   const ptShort = (s) => { let x = String(s).replace(/\s*\(1\)\s*$/, '').replace(/^\s*[MABS]\d+\s*[:：.]\s*/, '').replace(/\s*\(\s*\d+\s*marks?\s*\)\s*/i, ''); const f = x.split(/(?<=[.;])\s+(?=Accept|Allow|Award|Give|Ignore|Do not|Don’t|Also)/i)[0]; return f.replace(/[.;]\s*$/, ''); };
   const why = ai ? ((m.parts || []).filter((pm) => pm && pm.feedback && !(pm.awarded || []).length).map((pm) => pm.feedback)[0] || (m.parts || []).map((pm) => pm && pm.feedback).filter(Boolean)[0]) : ''; // 31 Dec 2026: the feedback of a part that lost marks first
   const mlist = marksOf(q) >= 2 && !m.skipped && !blank && !m.error ? `<div class="mkl"><small>${PT('Your marks', '你的分數')}</small>${q.parts.map((p, k) => p.mark_scheme.map((pt, j) => `<div class="mkl-r ${ticks[k][j] ? 'ok' : 'no'}"><span class="mkl-i" aria-hidden="true">${ticks[k][j] ? ICON.check : '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'}</span><span class="mkl-t" data-raw>${esc(ptShort(pt))}</span><b class="mkl-m">${ticks[k][j] ? '+1' : '0'}</b></div>`).join('')).join('')}${why && got < marksOf(q) ? `<p class="mkl-why" data-raw>${esc(why)}</p>` : ''}</div>` : '';
-  const footer = `<div class="sheet"><span class="verdict ${got === marksOf(q) ? 'ok' : 'no'}">${got} / ${marksOf(q)} mark${marksOf(q) === 1 ? '' : 's'}</span>
+  // 2 Jan 2027 (Philip's kid run): when the marker could not be reached, say so instead of showing 0 marks
+  const footer = `<div class="sheet">${m.error && !blank && !m.skipped && !(m.parts || []).length ? `<span class="verdict" style="color:var(--ink-2,#5B6690)">${PT('Not marked yet', '未批改')}</span>` : `<span class="verdict ${got === marksOf(q) ? 'ok' : 'no'}">${got} / ${marksOf(q)} mark${marksOf(q) === 1 ? '' : 's'}</span>`}
     ${mlist}${m.tip ? `<p class="tipline"><b>Tip:</b> <span data-raw>${esc(m.tip)}</span></p>` : ''}${feedbackBits(q)}<button class="btn" id="next">${nextLabel()}</button></div>`;
   return { main: `${stem}${partHtml}${note}`, footer, bind() {
     bindPassage(q);
