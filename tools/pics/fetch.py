@@ -24,7 +24,7 @@ def openverse(q):
   res = json.loads(get('https://api.openverse.org/v1/images/?' + urllib.parse.urlencode({'q': q, 'license': 'cc0,pdm', 'page_size': 10, 'mature': 'false'}))).get('results', [])
   for r in res:
     if r.get('source') == 'wikimedia': continue
-    yield f"https://api.openverse.org/v1/images/{r['id']}/thumb/", {'title': r.get('title'), 'creator': r.get('creator'), 'license': r.get('license'), 'source': r.get('source'), 'page': r.get('foreign_landing_url')}
+    yield r.get('url'), {'title': r.get('title'), 'creator': r.get('creator'), 'license': r.get('license'), 'source': r.get('source'), 'page': r.get('foreign_landing_url')}
 for unit, words in W.items():
   if only and unit not in only: continue
   for name, q in words.items():
@@ -36,10 +36,14 @@ for unit, words in W.items():
           if k >= per: break
           try: img = get(url)
           except Exception: continue
+          try: # make it small (the original may be large)
+            from PIL import Image; import io
+            im = Image.open(io.BytesIO(img)).convert('RGB'); im.thumbnail((640, 640)); b = io.BytesIO(); im.save(b, 'JPEG', quality=82); img = b.getvalue()
+          except Exception: continue
           if len(img) < 4000: continue
           fn = f"{unit}__{name.replace(' ', '_')}__{n}.jpg"; open(os.path.join(out, fn), 'wb').write(img)
           meta[fn] = dict(word=name, unit=unit, **m); n += 1; k += 1
       except Exception as e: print('search fail', src.__name__, name, e)
-      time.sleep(2.5 if src is openverse else 0.5)
+      time.sleep(9 if src is openverse else 0.5)
     print(name, n)
 json.dump(meta, open(mp, 'w'), indent=1)
