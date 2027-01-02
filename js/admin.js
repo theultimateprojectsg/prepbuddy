@@ -76,6 +76,33 @@ function renderLogin(msg) {
 // Admin sections, each with its own address (admin.html#families etc.), so Back and bookmarks work.
 const NAV = [['overview', 'Overview'], ['families', 'Families'], ['updates', 'Weekly updates'], ['numbers', 'Numbers'], ['feedback', 'Feedback'], ['library', 'Library'], ['refs', 'References'], ['reports', 'Reports']];
 const route = () => { const h = (location.hash || '').slice(1); if (h.startsWith('book/')) return 'library'; return h === 'pilot' ? 'overview' : NAV.some(([k]) => k === h) ? h : 'overview'; };
+// 2 Jan 2027 (Philip: "when I load the questions in the admin side it's still the old version"): the admin page keeps what
+// it loaded. When you come back to the tab (and every minute while it's open) it checks whether the book's questions or the
+// app have changed; on a book page it reloads itself, and anywhere you might be mid-task it offers a one-tap refresh.
+const FRESH = { v: null, busy: false };
+async function freshVer() {
+  const h = (location.hash || '').slice(1), id = h.startsWith('book/') ? decodeURIComponent(h.slice(5)) : '';
+  let rev = '';
+  if (id) { try { const r = await adminApi({ action: 'lib_read', path: 'library/catalog.json' }); const c = JSON.parse(r.text || '[]'); const b = c.find((x) => x.id === id); rev = b ? String(b.rev || '') : ''; } catch (e) { return null; } }
+  let code = ''; try { const r = await fetch(`js/app.js?t=${Date.now()}`, { method: 'HEAD', cache: 'no-store' }); code = r.headers.get('etag') || r.headers.get('last-modified') || ''; } catch (e) {}
+  return `${id}|${rev}|${code}`;
+}
+async function freshCheck() {
+  if (FRESH.busy || document.hidden) return; FRESH.busy = true;
+  try { const v = await freshVer(); if (!v) return;
+    if (FRESH.v == null || FRESH.v.split('|')[0] !== v.split('|')[0]) { FRESH.v = v; return; } // first look, or another book
+    if (v === FRESH.v) return;
+    const typing = document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) && String(document.activeElement.value || '').trim();
+    const onBookPage = (location.hash || '').startsWith('#book/') && !!document.querySelector('.adm-hero');
+    if (onBookPage && !typing) { location.reload(); return; }
+    if (!document.getElementById('freshbar')) { const d = document.createElement('div'); d.id = 'freshbar';
+      d.style.cssText = 'position:fixed;left:12px;right:12px;bottom:14px;z-index:9999;background:#1F2A55;color:#fff;border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 6px 20px rgba(0,0,0,.25);font-size:15px';
+      d.innerHTML = '<span>This book has changed. Load the latest version?</span><button style="background:#FFD23F;color:#1F2A55;border:0;border-radius:10px;padding:8px 14px;font-weight:800">Refresh</button>';
+      d.querySelector('button').onclick = () => location.reload(); document.body.appendChild(d); }
+  } finally { FRESH.busy = false; }
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) freshCheck(); });
+setInterval(freshCheck, 60000); window.addEventListener('hashchange', () => { FRESH.v = null; setTimeout(freshCheck, 1500); }); setTimeout(freshCheck, 3000);
 function home() { const h = (location.hash || '').slice(1); if (h.startsWith('fam/')) return renderFamily(decodeURIComponent(h.slice(4)));
   // 30 Dec 2026 (Philip: pulling down on a book threw him back to the library): a book page has its own address
   if (h.startsWith('job/')) return renderJob(decodeURIComponent(h.slice(4))); // 31 Dec 2026: a writing run's report by its address
