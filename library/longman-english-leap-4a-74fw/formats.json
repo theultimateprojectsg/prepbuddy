@@ -196,7 +196,7 @@
    "skills": [
     "pl17"
    ],
-   "n": 7,
+   "n": 9,
    "model": {
     "type": "mcq",
     "stem": "Read the sentence from Kelly's post: 'I keep my paintbrushes in a box under my bed.'\n\nWhich dictionary meaning of 'keep' fits this sentence?",
@@ -208,6 +208,35 @@
     ],
     "correct_option": "A",
     "explanation": "Kelly stores her paintbrushes in a box, so 'keep' means to put or store something in a place."
+   }
+  },
+  {
+   "id": "f06b",
+   "name": "Explain a word's meaning in your own words",
+   "shape": "One sentence from a short new post with a common word that has several meanings; the child says what the word means in this sentence in their own words. 1 mark; the mark scheme lists accepted meanings.",
+   "page": "p.6 Q9",
+   "kind": "short",
+   "levels": [
+    3
+   ],
+   "skills": [
+    "pl17"
+   ],
+   "n": 2,
+   "model": {
+    "type": "short",
+    "stem": "Read the sentence from Jo's post: 'I train hard for the swimming race, so I never miss a practice.'",
+    "parts": [
+     {
+      "label": "",
+      "prompt": "What does 'miss' mean in this sentence? Use your own words.",
+      "marks": 1,
+      "mark_scheme": [
+       "not go to / not be at (a practice) / be absent from it"
+      ]
+     }
+    ],
+    "explanation": "Here 'miss' means not going to something. Jo always goes to practice."
    }
   },
   {
@@ -312,7 +341,7 @@
    "skills": [
     "pl13"
    ],
-   "n": 7,
+   "n": 8,
    "model": {
     "type": "mcq",
     "stem": "Choose the best answer.\n\nMy cousin ________ judo at the sports centre on Fridays.",
@@ -329,6 +358,37 @@
     "fly a kite (fly is its own verb, not play, go or do)",
     "do for a fighting sport, a sport done alone or something done on your own (e.g. judo, gymnastics, puzzles)"
    ]
+  },
+  {
+   "id": "f10b",
+   "name": "Write sentences with play, go or do",
+   "shape": "A small table of children and their weekend activities (a ball game or game, an instrument, a -ing activity, a fighting sport or something done alone). The child writes one sentence about each child, choosing play, go or do themselves and the right verb form (plays / goes / does); instruments take 'the'. 3 marks, one per sentence.",
+   "page": "p.7",
+   "kind": "short",
+   "levels": [
+    3
+   ],
+   "skills": [
+    "pl13"
+   ],
+   "n": 2,
+   "model": {
+    "type": "short",
+    "stem": "Look at what the children do at the weekend.\n\n| Name | Activity |\n|---|---|\n| Tom | judo |\n| Amy | cycling |\n| Sam | the drums |",
+    "parts": [
+     {
+      "label": "",
+      "prompt": "Write one sentence about each child. Use play, go or do.",
+      "marks": 3,
+      "mark_scheme": [
+       "Tom does judo (at the weekend).",
+       "Amy goes cycling (at the weekend).",
+       "Sam plays the drums (at the weekend)."
+      ]
+     }
+    ],
+    "explanation": "We do fighting sports like judo, go + -ing activities like cycling, and play instruments (with 'the'). Each child is one person, so add -s or -es: does, goes, plays."
+   }
   },
   {
    "id": "f11",
