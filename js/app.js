@@ -459,6 +459,10 @@ function renderStem(stem, cls = 'stem') {
   // 2 Jan 2027 (Philip: "this is not how the book designs brochures"): a brochure cover, a 'Plan your visit' page, a page
   // of parts, or exhibition notes is drawn like the book's brochure
   { const bb = /brochure|exhibition notes|notes from the/i.test(PL_CTX || String(stem)) ? brochureBlock(String(stem)) : null; if (bb) { const af = bb.after.trim(); return (bb.before.trim() ? renderStem(bb.before, cls) : '') + bb.html + (af ? (cls === 'q' && !af.includes('\n') && /\?$/.test(af) ? `<div class="stemblock big"><p class="q ask">${nums(esc(af))}</p></div>` : renderStem(af, cls)) : ''); } }
+  // 3 Jan 2027 (Philip: "kind of a wall of text", "the formatting could be better"): a magazine article is drawn as a
+  // magazine page (school and date on a band, the title big, the byline at the end) and a diary page as a diary
+  { const ab = /\barticle\b|magazine|newsletter/i.test(PL_CTX || '') ? articleBlock(String(stem)) : null; if (ab) { const af = ab.after.trim(); return ab.html + (af ? (cls === 'q' && !af.includes('\n') && /\?$/.test(af) ? `<div class="stemblock big"><p class="q ask">${nums(esc(af))}</p></div>` : renderStem(af, cls)) : ''); } }
+  { const db = /diary|journal/i.test(PL_CTX || '') ? diaryBlock(String(stem)) : null; if (db) return (db.before.trim() ? renderStem(db.before, cls) : '') + db.html + (db.after.trim() ? renderStem(db.after, cls) : ''); }
   { const nb = noticeBlock(String(stem)); if (nb) { const af = nb.after.trim(); return (nb.before.trim() ? renderStem(nb.before, cls) : '') + noticeHTML(nb.lines) + (af ? (cls === 'q' && !af.includes('\n') && /\?$/.test(af) ? `<div class="stemblock big"><p class="q ask">${nums(esc(af))}</p></div>` : renderStem(af, cls)) : ''); } }
   // 2 Jan 2027 (Philip: "just a wall of text"): posts and quotes in English questions look like the book's: one card per
   // person ("Sam: I collect stamps..."), and a quote to think about in its own bubble
@@ -535,6 +539,35 @@ const NF_RE = /^\s*(?:[-•*]\s*)?(time|times|fee|fees|date|dates|day|days|bring
 // 2 Jan 2027: brochures like the book's (Longman 4A pp.36-37): a cover with side tabs, a green 'Plan your visit' page with
 // white cards, a page of parts with a tab each, and exhibition notes
 const pBr = (t) => esc(t).replace(/\n/g, '<br>'); // 2 Jan 2027: a task's lines (e.g. a short list) keep their breaks
+// a magazine article: [school — date / title / invitation lines] + paragraphs + [byline "Ella, 4C"]; the rest (questions) follows
+const BYLINE_RE = /^\s*(?:[-—–]\s*)?([A-Z][a-z]+(?: [A-Z][a-z]+)?)(?:,\s*(?:Class\s*)?(\d[A-Z]))?\s*$/;
+function articleBlock(t) {
+  if (/\|/.test(t) || String(t).split('\n').filter((l) => POST_RE.test(l)).length >= 2) return null; // several people's memories stay as their own cards
+  const ps = t.trim().split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean); if (!ps.length) return null;
+  let i = 0, mast = '', title = '', sub = [];
+  const head = ps[0].split('\n');
+  if (ps.length > 1 && head.every((l) => l.trim().length <= 80) && !/[.]$/.test(head[0].trim()) || head.length > 1 && head.every((l) => l.trim().length <= 80)) {
+    if (head.length > 1 || (ps[1] && ps[1].split(/\s+/).length > 25)) { i = 1;
+      for (const l of head.map((x) => x.trim())) { if (!mast && /\s[—–-]\s|Primary School|\b20XX\b|\b20\d\d\b/.test(l)) mast = l; else if (!title && !/[.?]$/.test(l)) title = l; else sub.push(l); } } }
+  const body = []; let j = i;
+  while (j < ps.length && !/\?\s*$|_{3,}/.test(ps[j]) && !(body.length && BYLINE_RE.test(ps[j]))) { body.push(ps[j]); j++; }
+  let by = '', cl = ''; if (j < ps.length && BYLINE_RE.test(ps[j])) { const m = ps[j].match(BYLINE_RE); by = m[1]; cl = m[2] || ''; j++; }
+  if (!by) { const m = String(PL_CTX || '').match(/\bRead ([A-Z][a-z]+)['’]s article/); if (m) by = m[1]; }
+  if (body.join(' ').split(/\s+/).length < 30 && !(mast && title)) return null;
+  const [school, date] = mast.split(/\s[—–-]\s/);
+  const html = `<div class="art"><div class="art-mast"><span>${esc(school || 'School magazine')}</span>${date ? `<span>${esc(date)}</span>` : ''}</div><div class="art-b">${title ? `<h4 class="art-t">${esc(title)}</h4>` : ''}${sub.map((x) => `<p class="art-s">${esc(x)}</p>`).join('')}${body.map((x) => `<p>${esc(x).replace(/\n/g, '<br>')}</p>`).join('')}${by ? `<p class="art-by">by ${esc(by)}${cl ? ` <span>Class ${esc(cl)}</span>` : ''}</p>` : ''}</div></div>`;
+  return { html, after: ps.slice(j).join('\n\n') };
+}
+// a diary page: a date line ("9 June (Sunday)", "Sunday, 9 June") then the entry; blanks ____(a)____ become labelled gaps
+const DIARY_DATE = /^\s*(?:(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day,?\s+)?(?:\d{1,2}(?:st|nd|rd|th)?\s+[A-Z][a-z]+|[A-Z][a-z]+\s+\d{1,2}(?:st|nd|rd|th)?)(?:,?\s+\d{4})?(?:\s*\((?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day\))?\s*$/;
+function diaryBlock(t) {
+  const L = String(t).split('\n'), k = L.findIndex((l) => DIARY_DATE.test(l)); if (k < 0) return null;
+  let e = k + 1; while (e < L.length && !/\?\s*$/.test(L[e].trim())) e++;
+  const entry = L.slice(k + 1, e).join('\n').trim(); if (entry.split(/\s+/).length < 8) return null;
+  const gap = (x) => esc(x).replace(/_{2,}\s*\(([a-z0-9])\)\s*_{2,}|\(([a-z0-9])\)\s*_{3,}|_{3,}/g, (m, a, b) => `<span class="gap">${a || b ? `(${a || b})` : ''}</span>`);
+  const html = `<div class="diary"><div class="diary-d">${esc(L[k].trim())}</div>${entry.split(/\n\s*\n/).map((x) => `<p>${gap(x.trim()).replace(/\n/g, '<br>')}</p>`).join('')}</div>`;
+  return { before: L.slice(0, k).join('\n'), html, after: L.slice(e).join('\n') };
+}
 function brochureBlock(t) {
   const P = t.split(/\n\s*\n/); let a = 0, b = P.length;
   while (a < P.length && /^(read|look at|choose|answer)\b/i.test(P[a].trim()) && P[a].trim().split('\n').length === 1) a++;
