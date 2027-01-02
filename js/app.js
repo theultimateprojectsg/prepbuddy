@@ -490,7 +490,7 @@ const PL_EXIT = /^\s*\(\s*(exit|exeunt|enter)\b[^)]*\)\s*$/i;
 const PL_CHARS = /^\s*characters?\s*:\s*(.+)$/i;
 const PL_NOT = /^(time|fee|fees|bring|remarks?|notes?|key|codes?|date|day|answer|question|hint|special offer|interviewee|age|likes?|doesn't like|comments?)$/i;
 function playBlock(stem) {
-  const L = stem.split('\n'); const isSay = (l) => { const m = l.match(PL_SAY); return !!m && !PL_NOT.test(m[1].trim()) && !/\|/.test(l) && !/^(what|which|who|whom|why|how|when|where|does|do|is|are|can|read|look|choose)\b/i.test(m[1].trim()) && !/['‘’"“]/.test(m[1]) && !(/\?\s*$/.test(l) && /['‘"“]/.test(l)); };
+  const L = stem.split('\n'); const isSay = (l) => { const m = l.match(PL_SAY); return !!m && !PL_NOT.test(m[1].trim()) && !/\|/.test(l) && !/^(what|which|who|whom|why|how|when|where|does|do|is|are|can|read|look|choose)\b/i.test(m[1].trim()) && !/['‘’"“]/.test(m[1]); }; // 2 Jan 2027: a line ending in a question that has "I'm" in it is still a character speaking (Philip's note on Leo)
   const kind = (l) => (PL_ACT.test(l) && /^\s*(act|scene)\b/i.test(l) ? 'act' : PL_CHARS.test(l) ? 'chars' : PL_EXIT.test(l) ? 'exit' : isSay(l) ? 'say' : !l.trim() ? 'blank' : '');
   const ks = L.map(kind);
   const says = ks.filter((k) => k === 'say').length, dirs = L.filter((l, i) => ks[i] === 'say' && /:\s*\(/.test(l)).length;
