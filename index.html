@@ -18,6 +18,17 @@ if (/[?&]qpv=1\b/.test(location.search) || location.hash === '#qpv') { (function
 <style>/* 28 Dec 2026: the admin's one-question preview (?qpv=1) shows just the question: no set navigation, Skip or Ask Buddy */
 html.qpv .topbar.qtop, html.qpv #later, html.qpv .tutor-cta, html.qpv main .tutor.pre { display: none !important; }
 html.qpv main.qpaper { padding-top: 8px !important; }  /* 2 Jan 2027: given words in a box (not tappable: the child still types the word) */
+  /* 2 Jan 2027: dictionary entries and webpages like the book's */
+  .dent { display: flex; flex-direction: column; gap: 3px; }
+  .dent .dpos { align-self: flex-start; font-size: 12px; font-weight: 900; color: #fff; background: #7A5AF8; border-radius: 6px; padding: 1px 7px; font-style: italic; }
+  .dent .dmean { font-weight: 700; color: #1B2559; }
+  .dent .dex { font-size: 14px; font-style: italic; color: #6B6B80; }
+  .webf { margin: 8px 0 12px; border: 2px solid #C9D3F0; border-radius: 14px; overflow: hidden; background: #F7F9FF; }
+  .webbar { display: flex; align-items: center; gap: 5px; background: #E4E9F8; padding: 7px 10px; }
+  .webbar i { width: 9px; height: 9px; border-radius: 50%; background: #F26B5B; } .webbar i:nth-child(2) { background: #F5BD4F; } .webbar i:nth-child(3) { background: #61C554; }
+  .webbar span { flex: 1; margin-left: 6px; background: #fff; border-radius: 999px; padding: 3px 10px; font-size: 12px; color: #6B6B80; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .webh { padding: 10px 12px 0; font-size: 20px; font-weight: 900; background: linear-gradient(90deg, #E8453C, #F5A623, #2AA84A, #2A7BD6); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .webf .posts { margin: 10px 10px 12px; }
   /* 2 Jan 2027: charts drawn like the book's (week chart, board game square, people rows, key) */
   .wkchart { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 8px 0 12px; }
   .wkd { display: flex; flex-direction: column; align-items: center; gap: 5px; background: #fff; border: 2px solid #E8E2CF; border-radius: 14px; padding: 7px 0 8px; }

@@ -456,7 +456,8 @@ function renderStem(stem, cls = 'stem') {
       const run = L.slice(i, j).filter((l) => l.trim());
       if (run.length >= 2) { found = true; if (txt.length) parts.push([0, txt.join('\n')]); txt = []; parts.push([1, run]); i = j; } else { txt.push(L[i]); i++; } }
     if (found) { if (txt.length) parts.push([0, txt.join('\n')]);
-      return parts.map(([k, v]) => (k ? `<div class="posts chat">${v.map((l) => { const m = l.match(POST_RE); return `<div class="post"><b class="pn">${esc(m[1].trim())}${m[2] ? `<span>${esc(m[2].trim())}</span>` : ''}</b><span class="pt">${esc(m[3].trim())}</span></div>`; }).join('')}</div>` : quoteStem(v, cls))).join(''); } }
+      const web = WEB_RE.test(stem), sm = web ? String(stem).match(SITE_RE) : null, site = sm ? sm[1] : '';
+      return parts.map(([k, v]) => (k ? `${web ? `<div class="webf"><div class="webbar"><i></i><i></i><i></i><span>${esc(site ? `www.${site.toLowerCase().replace(/[^a-z]/g, '')}.com` : 'www.kidsclub.com')}</span></div>${site ? `<div class="webh">${esc(site)}</div>` : ''}` : ''}<div class="posts chat">${v.map((l) => { const m = l.match(POST_RE); return `<div class="post"><b class="pn">${esc(m[1].trim())}${m[2] ? `<span>${esc(m[2].trim())}</span>` : ''}</b><span class="pt">${esc(m[3].trim())}</span></div>`; }).join('')}</div>${web ? '</div>' : ''}` : quoteStem(v, cls))).join(''); } }
   { const wb = wordBank(stem); if (wb) return (wb.before ? renderStem(wb.before, cls) : '') + `<div class="wordbank"><span class="wb-l">${LANG === 'zh' ? '可用的字' : 'Use these words'}</span><div class="wb-w">${wb.words.map((x) => `<span>${esc(x)}</span>`).join('')}</div></div>` + renderStem(wb.rest, cls); }
   { const L = String(stem).split('\n'); let i = 0, out = [], txt = [], found = false;
     while (i < L.length) {
@@ -533,6 +534,13 @@ function keyLegend(t) { const m = String(t).match(/^\(?\s*(?:key\s*:\s*)?((?:[^=
   const pairs = m[1].split(/[;,]\s*/).map((x) => x.split('=').map((y) => y.trim())).filter((x) => x.length === 2 && x[0] && x[1]);
   if (pairs.length < 3) return null;
   return `<div class="keyl"><span class="keyl-t">Key</span>${pairs.map(([a, b]) => `<span class="keyc"><b>${esc(a)}</b>${esc(b)}</span>`).join('')}</div>`; }
+// 2 Jan 2027: a dictionary entry as an answer, "(v) to go well with something, e.g. This scarf matches my coat.", looks like one
+const DICT_RE = /^\s*\((n|v|adj|adv|prep|conj|pron)\.?\)\s*(.+?)[,;]?\s+e\.g\.\s*(.+)$/i;
+const DPOS = { n: 'noun', v: 'verb', adj: 'adjective', adv: 'adverb', prep: 'preposition', conj: 'connective', pron: 'pronoun' };
+function dictOpt(o) { const m = String(o).match(DICT_RE); if (!m) return esc(o);
+  return `<span class="dent"><span class="dpos" title="${DPOS[m[1].toLowerCase()] || ''}">${esc(m[1].toLowerCase())}</span><span class="dmean">${esc(m[2])}</span><span class="dex">e.g. ${esc(m[3])}</span></span>`; }
+const WEB_RE = /\bweb ?page|\bwebsite|\bforum\b/i;
+const SITE_RE = /(?:webpage|website)\s+(?:called\s+)?['"]?([A-Z][A-Za-z ]{2,30}?)['"]?(?:[.,:]|\s+(?:shares|has|asks|is))/;
 const POST_RE = /^\s*(?:-\s*)?([A-Z][A-Za-z' ]{0,24}?)(?:,\s*([A-Z][A-Za-z ]{1,24}))?\s*:\s+(\S.{6,})$/;
 // a line that is only a quote ('...' or "...") right after a "who says" / "says" line is shown as a quote bubble
 function quoteStem(t, cls) { const L = String(t).split('\n'); const k = L.findIndex((l, i) => i > 0 && /^\s*['‘"“].{4,}['’"”]\s*$/.test(l) && /\bsays?\b|\bsaid\b/i.test(L.slice(0, i).join(' ')));
@@ -15870,7 +15878,7 @@ function mcqBody(q, revealed) {
     if (q.type === 'graph') {
       return `<button class="opt gopt ${cls}" data-opt="${L}" ${revealed ? 'disabled' : ''} aria-pressed="${L === picked}" aria-label="Graph ${L}: ${esc(o)}"><span class="dot">${dot}</span>${graphSVG((q.graphs || [])[k] || {}, sc, `Graph ${L}: ${o}`)}${revealed ? `<span class="gcap">${esc(o)}</span>` : ''}</button>`;
     }
-    return `<button class="opt ${cls}" data-opt="${L}" ${revealed ? 'disabled' : ''} aria-pressed="${L === picked}"><span class="dot">${dot}</span><span>${esc(o)}</span></button>`;
+    return `<button class="opt ${cls}" data-opt="${L}" ${revealed ? 'disabled' : ''} aria-pressed="${L === picked}"><span class="dot">${dot}</span><span>${dictOpt(o)}</span></button>`;
   }).join('');
   const right = picked === q.correct_option;
   const isBuild = q.build && Array.isArray(q.build.cols) && q.build.cols.length >= 2;
