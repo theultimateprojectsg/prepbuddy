@@ -558,7 +558,8 @@ function freeSVG(d) {
   if (!root.getAttribute('viewBox')) { const w = parseFloat(root.getAttribute('width')) || 400, h = parseFloat(root.getAttribute('height')) || 300; root.setAttribute('viewBox', `0 0 ${w} ${h}`); }
   root.removeAttribute('width'); root.removeAttribute('height');
   root.setAttribute('class', 'qdiag'); root.setAttribute('width', '100%'); root.setAttribute('role', 'img'); root.setAttribute('aria-label', String(d.alt || 'Drawing').slice(0, 200));
-  root.setAttribute('style', 'max-width:400px;display:block;margin:0 auto');
+  { const vb = String(root.getAttribute('viewBox') || '').split(/[\s,]+/).map(Number); const small = vb.length === 4 && vb[2] <= 140 && vb[3] <= 140; // 2 Jan 2027: a small drawing (a face) is shown small
+    root.setAttribute('style', `max-width:${small ? 150 : 400}px;display:block;margin:0 auto`); }
   return new XMLSerializer().serializeToString(root);
 }
 
