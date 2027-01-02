@@ -264,6 +264,17 @@
      "Albert Einstein couldn't speak until he was four.",
      "He began writing music at the age of five."
     ]
+   },
+   {
+    "id": "ecsx9",
+    "name": "Action words",
+    "detail": "Name everyday actions (climb the stairs, comb my hair, pack / carry my school bag, tie my shoelaces, get dressed, do up my buttons) and know words that are both verbs and nouns (a brush / brush my hair, a zip / zip my jacket).",
+    "level": 1,
+    "ex": [
+     "tie my shoelaces",
+     "do up my buttons",
+     "zip my jacket"
+    ]
    }
   ],
   "pending": true,
