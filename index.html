@@ -18,6 +18,34 @@ if (/[?&]qpv=1\b/.test(location.search) || location.hash === '#qpv') { (function
 <style>/* 28 Dec 2026: the admin's one-question preview (?qpv=1) shows just the question: no set navigation, Skip or Ask Buddy */
 html.qpv .topbar.qtop, html.qpv #later, html.qpv .tutor-cta, html.qpv main .tutor.pre { display: none !important; }
 html.qpv main.qpaper { padding-top: 8px !important; }  /* 2 Jan 2027: given words in a box (not tappable: the child still types the word) */
+  /* 2 Jan 2027: charts drawn like the book's (week chart, board game square, people rows, key) */
+  .wkchart { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 8px 0 12px; }
+  .wkd { display: flex; flex-direction: column; align-items: center; gap: 5px; background: #fff; border: 2px solid #E8E2CF; border-radius: 14px; padding: 7px 0 8px; }
+  .wkd span { font-size: 14px; font-weight: 800; color: #6B6450; }
+  .wkd b { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #EFEDE6; color: #B9B3A2; font-size: 16px; }
+  .wkd.on { border-color: #7ED3A4; background: #F0FBF4; }
+  .wkd.on b { background: #22A45D; color: #fff; }
+  .gsq { margin: 8px auto 12px; max-width: 250px; background: linear-gradient(160deg, #FFF3C4, #FFE08A); border: 3px solid #F2B705; border-radius: 20px; padding: 14px 16px; text-align: center; box-shadow: 0 5px 0 #E0A800; transform: rotate(-1deg); }
+  .gsq-n { display: inline-block; background: #fff; color: #B5541F; font-weight: 900; font-size: 18px; border-radius: 999px; padding: 3px 14px; }
+  .gsq-a { font-size: 20px; font-weight: 800; color: #1B2559; margin: 8px 0; }
+  .gsq-d { display: flex; align-items: center; justify-content: center; gap: 5px; }
+  .gsq-d span { font-weight: 800; color: #6B4E00; margin-right: 4px; }
+  .gsq-d i { display: grid; place-items: center; width: 26px; height: 26px; background: #fff; border: 2px solid #E0A800; border-radius: 6px; font-style: normal; font-weight: 900; color: #22A45D; }
+  .pplt { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 12px; }
+  .pplr { display: grid; grid-template-columns: 84px 1fr 1fr; gap: 8px; align-items: center; background: #fff; border-radius: 14px; padding: 8px 10px; border: 2px solid; }
+  .pplr b { display: grid; place-items: center; text-align: center; border-radius: 999px; padding: 6px 6px; font-size: 14px; font-weight: 900; color: #fff; }
+  .pplr span { font-size: 15px; line-height: 1.3; color: #1B2559; }
+  .pplr small { display: block; font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: #8A8370; margin-bottom: 1px; }
+  .pplr em.no { font-style: normal; font-weight: 800; color: #C0392B; }
+  .pplr.c0 { border-color: #FFD66B; } .pplr.c0 b { background: #F2A900; }
+  .pplr.c1 { border-color: #8FD3F5; } .pplr.c1 b { background: #2A9FD6; }
+  .pplr.c2 { border-color: #F5A3C7; } .pplr.c2 b { background: #D94E8F; }
+  .pplr.c3 { border-color: #9ED98C; } .pplr.c3 b { background: #4AA33A; }
+  .keyl { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 4px 0 12px; }
+  .keyl-t { font-size: 12px; font-weight: 900; letter-spacing: .06em; color: #fff; background: #6B6450; border-radius: 6px; padding: 3px 8px; }
+  .keyc { display: inline-flex; gap: 5px; align-items: baseline; background: #fff; border: 1.5px solid #E6DFC9; border-radius: 999px; padding: 4px 10px; font-size: 14px; color: #1B2559; }
+  .keyc b { color: #B5541F; font-weight: 800; }
+  .keyc b::after { content: ' →'; color: #B9B3A2; font-weight: 600; }
   /* 2 Jan 2027: notices drawn as posters (Philip: "more colourful, it's for a young child") */
   .notice { --n1: #FF7A59; --n2: #FFB547; --n3: #FFF3E6; margin: 8px 2px 16px; border-radius: 20px; overflow: hidden; background: var(--n3); border: 3px solid var(--n1); box-shadow: 0 5px 0 var(--n1); position: relative; }
   .notice .ntitle { position: relative; padding: 16px 16px 14px; color: #fff; background: linear-gradient(120deg, var(--n1), var(--n2)); overflow: hidden; }

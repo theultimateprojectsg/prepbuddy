@@ -510,6 +510,29 @@ function noticeHTML(lines) {
     <div class="nbody">${secs.map((c) => `<div class="nsec">${c.h ? `<div class="nh">${esc(c.h)}</div>` : ''}${c.rows.map(row).join('')}</div>`).join('')}
     ${offer.map((o) => `<div class="noffer">${esc(o)}</div>`).join('')}${foot.map(row).map((x) => x.replace('class="nrow"', 'class="nrow nfoot"')).join('')}</div></div>`;
 }
+// 2 Jan 2027 (Philip: "the diagram for the calendar can be done better"): English charts drawn like the book's
+const DAYW = /^(s|m|t|w|th|f|sa|su|mon|tue|tues|wed|thu|thur|thurs|fri|sat|sun)\.?$/i;
+const TICK = (c) => /^[✓✔√]+$/.test(c.trim()) ? 'y' : /^[✗✘x×]$/i.test(c.trim()) ? 'n' : '';
+function funTable(T) {
+  const H = T[0] || [], R = T.slice(1), low = H.map((h) => String(h).toLowerCase().trim());
+  // a week chart: the days across, a tick or a cross under each
+  if (R.length === 1 && H.length >= 5 && H.length <= 7 && H.every((h) => DAYW.test(String(h).trim())) && R[0].every((c) => TICK(c)))
+    return `<div class="wkchart">${H.map((h, i) => `<div class="wkd ${TICK(R[0][i]) === 'y' ? 'on' : ''}"><span>${esc(h)}</span><b>${TICK(R[0][i]) === 'y' ? '✓' : '✗'}</b></div>`).join('')}</div>`;
+  // a board game square: name, activity, day, ticks
+  if (R.length === 1 && low.includes('ticks') && low.includes('name')) { const g = (k) => R[0][low.indexOf(k)] || '';
+    const n = (g('ticks').match(/[✓✔√]/g) || []).length;
+    return `<div class="gsq"><div class="gsq-n">${esc(g('name'))}</div><div class="gsq-a">${esc(g('activity'))}</div><div class="gsq-d"><span>${esc(g('day'))}</span>${[0, 1, 2, 3].map((k) => `<i class="${k < n ? 'on' : ''}">${k < n ? '✓' : ''}</i>`).join('')}</div></div>`; }
+  // people and what they do: one coloured row per person
+  if (R.length >= 1 && R.length <= 6 && /^(name|who)$/.test(low[0]) && H.length >= 2 && H.length <= 4)
+    return `<div class="pplt">${R.map((r, k) => `<div class="pplr c${k % 4}"><b>${esc(r[0])}</b>${r.slice(1).map((c, j) => `<span><small>${esc(H[j + 1])}</small>${TICK(c) === 'n' ? '<em class="no">✗ never</em>' : esc(c)}</span>`).join('')}</div>`).join('')}</div>`;
+  return '';
+}
+// "Key: 7 days = always; 5-6 days = often" or "(4 ticks = always, 3 = often, ...)": a row of little signs
+function keyLegend(t) { const m = String(t).match(/^\(?\s*(?:key\s*:\s*)?((?:[^=;,()]{1,40}=\s*[^=;,()]{1,30}[;,]\s*){2,}[^=;,()]{1,40}=\s*[^=;,()]{1,30}?)\.?\s*\)?$/i);
+  if (!m || t.includes('\n')) return null;
+  const pairs = m[1].split(/[;,]\s*/).map((x) => x.split('=').map((y) => y.trim())).filter((x) => x.length === 2 && x[0] && x[1]);
+  if (pairs.length < 3) return null;
+  return `<div class="keyl"><span class="keyl-t">Key</span>${pairs.map(([a, b]) => `<span class="keyc"><b>${esc(a)}</b>${esc(b)}</span>`).join('')}</div>`; }
 const POST_RE = /^\s*(?:-\s*)?([A-Z][A-Za-z' ]{0,24}?)(?:,\s*([A-Z][A-Za-z ]{1,24}))?\s*:\s+(\S.{6,})$/;
 // a line that is only a quote ('...' or "...") right after a "who says" / "says" line is shown as a quote bubble
 function quoteStem(t, cls) { const L = String(t).split('\n'); const k = L.findIndex((l, i) => i > 0 && /^\s*['‘"“].{4,}['’"”]\s*$/.test(l) && /\bsays?\b|\bsaid\b/i.test(L.slice(0, i).join(' ')));
@@ -529,8 +552,10 @@ function renderStem0(stem, cls = 'stem') {
     }
   }
   const lines = stem.split('\n'); let html = ''; let buf = []; let tbl = [];
-  const flushText = () => { if (buf.join('').trim()) html += `<p class="${cls}">${esc(buf.join('\n').trim())}</p>`; buf = []; };
-  const flushTbl = () => { if (tbl.length) html += '<div style="overflow-x:auto"><table class="data">' + tbl.map((r, i) => '<tr>' + r.map((c) => (i === 0 ? `<th>${esc(c)}</th>` : `<td>${esc(c)}</td>`)).join('') + '</tr>').join('') + '</table></div>'; tbl = []; };
+  const flushText = () => { const t = buf.join('\n').trim(); if (t) { const ps = t.split(/\n\s*\n/);
+    if (ps.some((x) => keyLegend(x.trim()) != null)) ps.forEach((x) => { x = x.trim(); if (!x) return; const k = keyLegend(x); html += k != null ? k : `<p class="${cls}">${esc(x)}</p>`; });
+    else html += `<p class="${cls}">${esc(t)}</p>`; } buf = []; };
+  const flushTbl = () => { const fun = tbl.length && funTable(tbl); if (fun) { html += fun; tbl = []; return; } if (tbl.length) html += '<div style="overflow-x:auto"><table class="data">' + tbl.map((r, i) => '<tr>' + r.map((c) => (i === 0 ? `<th>${esc(c)}</th>` : `<td>${esc(c)}</td>`)).join('') + '</tr>').join('') + '</table></div>'; tbl = []; };
   // A run of lines with "|" is a table only if it has a |---| row, or every line starts and ends with "|".
   // (A question may use "|" as a tally mark or a symbol: "Tom writes 27 as ∩∩|||||||" is text, not a table.)
   const piped = (l) => l.includes('|') && l.split('|').length >= 3;
