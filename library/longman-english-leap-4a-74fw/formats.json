@@ -137,7 +137,7 @@
    "skills": [
     "pl15"
    ],
-   "n": 5,
+   "n": 6,
    "model": {
     "type": "structured",
     "stem": "Read Ben's post.\n\nHi, I'm Ben from Tuen Mun. I like outdoor activities. I often go hiking with my uncle on Sundays. I play football with my classmates after school on Tuesdays. I never go swimming because I don't like cold water.",
@@ -178,7 +178,10 @@
      }
     ],
     "explanation": "Ben plays football on Tuesdays, not Thursdays."
-   }
+   },
+   "focus": [
+    "a post that compares then and now, e.g. 'When I was little, I fell over a lot. Now I seldom fall over.'"
+   ]
   },
   {
    "id": "f06",
@@ -193,7 +196,7 @@
    "skills": [
     "pl17"
    ],
-   "n": 5,
+   "n": 7,
    "model": {
     "type": "mcq",
     "stem": "Read the sentence from Kelly's post: 'I keep my paintbrushes in a box under my bed.'\n\nWhich dictionary meaning of 'keep' fits this sentence?",
@@ -309,7 +312,7 @@
    "skills": [
     "pl13"
    ],
-   "n": 5,
+   "n": 7,
    "model": {
     "type": "mcq",
     "stem": "Choose the best answer.\n\nMy cousin ________ judo at the sports centre on Fridays.",
@@ -321,7 +324,11 @@
     ],
     "correct_option": "A",
     "explanation": "We use 'do' for fighting sports like judo, karate and boxing."
-   }
+   },
+   "focus": [
+    "fly a kite (fly is its own verb, not play, go or do)",
+    "do for a fighting sport, a sport done alone or something done on your own (e.g. judo, gymnastics, puzzles)"
+   ]
   },
   {
    "id": "f11",
@@ -575,7 +582,7 @@
   {
    "id": "f18",
    "name": "How instruments are played",
-   "shape": "Plucking the strings (guitar, pipa), using a bow (violin, erhu), blowing air (flute, dizi, recorder): which instrument is played this way, or how is this instrument played. Chinese and Western instruments.",
+   "shape": "Plucking the strings (guitar, pipa), using a bow (violin, erhu), blowing air (flute, dizi, recorder): which instrument is played this way, or how is this instrument played. Chinese and Western instruments. The book says (these are correct, use them as the answer key): guitar and pipa are played by plucking the strings; violin and erhu are played by using a bow; flute, dizi and recorder are played by blowing air. Ask about ONE instrument or ONE way of playing, so only one option is right.",
    "page": "p.12",
    "kind": "tap",
    "levels": [
@@ -585,7 +592,7 @@
    "skills": [
     "pl14"
    ],
-   "n": 5,
+   "n": 6,
    "model": {
     "type": "mcq",
     "stem": "Choose the best answer.\n\nWe play the erhu by ________.",
@@ -597,7 +604,10 @@
     ],
     "correct_option": "A",
     "explanation": "The erhu is a Chinese string instrument. Like the violin, we play it by using a bow."
-   }
+   },
+   "focus": [
+    "a Chinese instrument (pipa, erhu or dizi) and how it is played"
+   ]
   },
   {
    "id": "f19",
