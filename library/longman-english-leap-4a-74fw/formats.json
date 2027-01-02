@@ -1420,7 +1420,18 @@
     "correct_option": "A",
     "explanation": "It is a cartoon: the characters are drawn, not real people."
    },
-   "pic": true
+   "pic": true,
+   "draws": [
+    "news and weather report",
+    "drama",
+    "cartoon",
+    "documentary",
+    "game show",
+    "pop music show",
+    "sports programme",
+    "cookery programme",
+    "travel programme"
+   ]
   },
   {
    "id": "g14",
@@ -1475,7 +1486,15 @@
     "correct_option": "A",
     "explanation": "The yawning face means the programme is boring."
    },
-   "pic": true
+   "pic": true,
+   "draws": [
+    "exciting",
+    "informative",
+    "interesting",
+    "touching",
+    "boring",
+    "silly"
+   ]
   },
   {
    "id": "g16",
