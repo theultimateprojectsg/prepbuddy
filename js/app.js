@@ -16148,6 +16148,8 @@ function writtenBody(q, revealed) {
       <div class="blk-chips" role="radiogroup">${p.options.map((o, i) => `<button type="button" role="radio" aria-checked="${ans[k] === o}" class="blk-chip ${ans[k] === o ? 'on' : ''}" data-opt="${k}:${i}">${esc(o)}</button>`).join('')}</div></div>`;
       if (p.options) return `<div class="part"><div class="ph"><span>${p.label ? `<b class="plab">${esc(p.label)}</b> ` : ''}${esc(p.prompt)}</span><span class="mk">${p.marks} mark${p.marks > 1 ? 's' : ''}</span></div>
       <div class="ropts ${p.options.length === 2 && p.options.every((o) => String(o).length <= 14) ? 'two' : ''} ${isTF(p.options) ? 'tf' : ''}" role="radiogroup">${p.options.map((o, i) => `<button type="button" role="radio" aria-checked="${ans[k] === o}" class="ropt ${ans[k] === o ? 'on' : ''} ${isTF(p.options) ? (i === 0 ? 'tft' : 'tff') : ''}" data-opt="${k}:${i}">${p.options.length > 2 ? `<b>${'ABCD'[i]}</b> ` : ''}${isTF(p.options) ? `<i class="tfi">${i === 0 ? TF_T : TF_F}</i>` : ''}<span>${esc(o)}</span></button>`).join('')}</div></div>`;
+      // 2 Jan 2027 (Philip): long written answers (3+ marks) can be written on paper and sent as a photo; the child checks what was read
+      const photoOK = !maths && !q.speak && (p.marks || 1) >= 3;
       // 17 Dec 2026 (Alicia): quick maths answers can be handwritten too (a Type / Write switch); typing stays the default
       const mswitch = maths ? `<div class="ptools"><div class="ansmode" role="radiogroup" aria-label="How to answer"><button role="radio" aria-checked="${!ink.on}" class="${ink.on ? '' : 'on'}" data-hand="${k}:0" title="Type">${ICON.keys}<span>Type</span></button><button role="radio" aria-checked="${ink.on}" class="${ink.on ? 'on' : ''}" data-hand="${k}:1" title="Write by hand">${ICON.pen}<span>Write</span></button></div></div>` : '';
       if (oneLine(p) && maths && ink.on && !ink.sized) { ink.sized = true; if (!ink.strokes.length) ink.h = 150; } // a short answer needs a short pad
@@ -16155,8 +16157,8 @@ function writtenBody(q, revealed) {
       <div class="ansbox"><svg class="ans-ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><input id="a${k}" data-k="${k}" class="blank-in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${/frac|\d\/\d/.test((p.mark_scheme || []).join(' ')) ? 'e.g. 3/4 or 2 1/4' : 'Your answer'}" value="${esc(ans[k])}"></div></div>`;
       return `<div class="part">
       <label class="ph${GENERIC_ASK.test(p.prompt) ? ' generic' : ''}" for="a${k}"><span>${p.label ? `<b class="plab">${esc(p.label)}</b> ` : ''}${esc(p.prompt)}</span><span class="mk">${p.marks} mark${p.marks > 1 ? 's' : ''}</span></label>
-      <div class="ptools"><div class="ansmode" role="radiogroup" aria-label="How to answer"><button role="radio" aria-checked="${!ink.on}" class="${ink.on ? '' : 'on'}" data-hand="${k}:0" title="Type">${ICON.keys}<span>Type</span></button><button role="radio" aria-checked="${ink.on}" class="${ink.on ? 'on' : ''}" data-hand="${k}:1" title="Write by hand">${ICON.pen}<span>Write</span></button></div>${!ink.on && (maths || syms.length) ? mathKeys(`a${k}`, syms, !maths || EXPLAIN.test(p.prompt)) : ''}</div>
-      ${ink.on ? `<div class="inkpad"><canvas id="ink${k}" data-k="${k}" aria-label="Writing area: write your answer with your finger or a stylus"></canvas>
+      <div class="ptools"><div class="ansmode${photoOK ? ' three' : ''}" role="radiogroup" aria-label="How to answer"><button role="radio" aria-checked="${!ink.on && !ink.photo}" class="${ink.on || ink.photo ? '' : 'on'}" data-hand="${k}:0" title="Type">${ICON.keys}<span>Type</span></button><button role="radio" aria-checked="${ink.on}" class="${ink.on ? 'on' : ''}" data-hand="${k}:1" title="Write by hand">${ICON.pen}<span>Write</span></button>${photoOK ? `<button role="radio" aria-checked="${!!ink.photo}" class="${ink.photo ? 'on' : ''}" data-hand="${k}:2" title="Photo of your writing on paper">${ICON_CAM}<span>Photo</span></button>` : ''}</div>${!ink.on && !ink.photo && (maths || syms.length) ? mathKeys(`a${k}`, syms, !maths || EXPLAIN.test(p.prompt)) : ''}</div>
+      ${ink.photo && !ink.read ? photoCard(k, ink) : ink.photo ? `<div class="phread"><div class="phread-h"><div><b>This is what we read</b><small>Fix any word we got wrong, then tap Mark.</small></div><button type="button" data-photo="${k}:cam">Retake</button></div><textarea id="a${k}" data-k="${k}" placeholder="Your writing">${esc(ans[k])}</textarea></div>` : ink.on ? `<div class="inkpad"><canvas id="ink${k}" data-k="${k}" aria-label="Writing area: write your answer with your finger or a stylus"></canvas>
           <div class="inktools"><button data-undo="${k}">Undo</button><button data-clear="${k}">Clear</button><button data-more="${k}">More space</button></div></div>`
         : `<textarea id="a${k}" data-k="${k}" class="${essay ? 'essay' : ''}" placeholder="${essay ? 'Write your answer here' : /^\s*(explain|why|give a reason|describe)/i.test(p.prompt) ? 'Write your answer in a sentence' : maths ? 'Show your working, one step per line' : 'Type, or tap the microphone on your keyboard to speak'}">${esc(ans[k])}</textarea>${q.speak && SREC && !revealed ? `<button type="button" class="micbtn" data-mic="${k}">${ICON.mic}<span>Say your answer</span></button>` : ''}
       ${essay ? `<span class="hint" id="wc">${wordCount(ans[k])} words</span>` : ''}`}</div>`;
@@ -16174,11 +16176,21 @@ function writtenBody(q, revealed) {
       bindInk(q); bindGrid(q);
       $app.querySelectorAll('[data-hand]').forEach((b) => (b.onclick = () => {
         grab();
-        const [k, on] = b.dataset.hand.split(':'); inkOf(S.i, +k, true).on = on === '1';
-        local.hand = on === '1'; saveLocal();
+        const [k, on] = b.dataset.hand.split(':'), ik = inkOf(S.i, +k, true); ik.on = on === '1'; ik.photo = on === '2';
+        if (on !== '2') { local.hand = on === '1'; saveLocal(); }
         const y = window.scrollY; renderQuestion(); window.scrollTo(0, y);
       }));
       $app.querySelectorAll('textarea, input.blank-in').forEach((t) => (t.oninput = grab));
+      $app.querySelectorAll('[data-photo]').forEach((b) => (b.onclick = () => { // 2 Jan 2027: a photo of the answer on paper, read into the box
+        const [k, how] = b.dataset.photo.split(':'), ik = inkOf(S.i, +k, true), i0 = S.i;
+        const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; if (how === 'cam') inp.setAttribute('capture', 'environment');
+        inp.onchange = async () => { const f = inp.files && inp.files[0]; if (!f) return; grab();
+          ik.busy = true; ik.err = ''; const y = window.scrollY; renderQuestion(); window.scrollTo(0, y);
+          try { const ph = await shrinkPhoto(f, 2000); const r = await api('writing', { step: 'read', what: 'essay', images: [ph] });
+            (S.answers[i0] = S.answers[i0] || [])[+k] = String(r.text || '').trim(); ik.read = true; }
+          catch (e) { ik.err = (e && e.message) || 'We couldn’t read that photo. Try again in good light.'; }
+          ik.busy = false; if (S.i === i0) { const y2 = window.scrollY; renderQuestion(); window.scrollTo(0, y2); } };
+        inp.click(); }));
       { const sw = document.getElementById('sayw'); if (sw) sw.onclick = () => sayAloud(q.say, 'en'); }
       $app.querySelectorAll('[data-mic]').forEach((b) => (b.onclick = () => { // speaking: the phone turns speech into text in the box
         const t = document.getElementById(`a${b.dataset.mic}`); if (!t || !SREC) return;
@@ -16329,6 +16341,11 @@ function bindGrid(q) {
 function gridYoursHTML(p, a, ok) {
   const ex = ok ? null : gridExample(p.grid);
   return `<div class="yours gyours">${gridSVG(p.grid, { answer: a, label: 'Your drawing' })}${ex ? `<div class="gd-ex"><small>${PT('A correct drawing', '正確的畫法')}</small>${gridSVG(p.grid, { example: ex, label: 'A correct drawing' })}</div>` : ''}</div>`;
+}
+const ICON_CAM = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+function photoCard(k, ik) {
+  if (ik.busy) return `<div class="phcard"><div class="spinner" aria-hidden="true"></div><b>Reading your writing…</b></div>`;
+  return `<div class="phcard"><span class="phcam" aria-hidden="true">${ICON_CAM.replace(/16/g, '30')}</span><b>Take a photo of your writing</b><small>Write on paper first. Make sure the whole page is in the photo.</small>${ik.err ? `<p class="pherr">${esc(ik.err)}</p>` : ''}<div class="phbtns"><button type="button" class="phgo" data-photo="${k}:cam">Take a photo</button><button type="button" class="phpick" data-photo="${k}:pick">Choose a photo</button></div></div>`;
 }
 function inkOf(i, k, create) {
   S.ink = S.ink || {};
