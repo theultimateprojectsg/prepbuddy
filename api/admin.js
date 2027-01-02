@@ -85,6 +85,9 @@ const FMT_TYPE = { tap: 'mcq', build: 'mcq', listen: 'mcq', tf: 'structured', sp
 const fmtNorm = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim();
 function fmtOK(q) { // a build question whose right answer can really be built; listening and speaking with what they need
   if (!q || !q.fmt) return true;
+  if (q.fmtKind === 'listen' && !q.say) return false;
+  if (q.fmtKind === 'build' && !q.build) return false;
+  if (q.fmtKind === 'tf' && !(q.parts || []).some((p) => Array.isArray(p.options) && p.options.length === 2)) return false;
   if (q.build) { const rows = q.build.cols, right = fmtNorm((q.options || [])['ABCD'.indexOf(q.correct_option)]); if (!right) return false;
     let opts = ['']; for (const r of rows) { opts = opts.flatMap((x) => r.map((w) => `${x} ${w}`)); if (opts.length > 400) return false; }
     if (!opts.some((x) => fmtNorm(x) === right)) return false; }
@@ -415,7 +418,7 @@ async function jobChapter(job, book, unit, have, rounds = 1, mix = null, skills 
     if (!qs.length && outs.every((o) => !o.qs.length) && errs.length) return save({ state: 'failed', kept: [], wrote: 0, why, errs, use });
     let kept = [];
     const rejected = []; outs.forEach((o) => o.res.forEach((v, k) => { if (!(v && v.passed) && rejected.length < 12 && o.qs[k]) rejected.push({ why: (v && v.problems || []).slice(0, 2).map((x) => String(x).slice(0, 160)), level: o.qs[k].level, type: o.qs[k].type, stem: String(o.qs[k].stem || '').slice(0, 300), parts: (o.qs[k].parts || []).slice(0, 5).map((p) => String(p.prompt || '').slice(0, 160)) }); })); // 1 Jan 2027: a sample of what the checker threw away, for the job report
-    outs.forEach((o) => o.res.forEach((v, k) => { if (v && v.passed) { const q2 = { ...o.qs[k], ...(v.level ? { level: v.level } : {}) }; if (q2.src !== 'book' && !q2.fmt && !levelTypeOK(q2, book.kind === 'language')) { q2.pending = true; q2.qnote = `Automatic check: a level ${q2.level} question shouldn't be ${q2.type === 'structured' ? 'a long structured question' : 'typed'} (the checker changed its level)`; } kept.push(q2); } else { W(v && v.problems); if (v && (v.problems || []).some((x) => /same task/.test(x))) tal(skOf(o.qs[k])).rep++; } }));
+    outs.forEach((o) => o.res.forEach((v, k) => { if (v && v.passed) { const q2 = { ...o.qs[k], ...(v.level ? { level: v.level } : {}) }; delete q2.fmtHow; delete q2.fmtKind; if (q2.src !== 'book' && !q2.fmt && !levelTypeOK(q2, book.kind === 'language')) { q2.pending = true; q2.qnote = `Automatic check: a level ${q2.level} question shouldn't be ${q2.type === 'structured' ? 'a long structured question' : 'typed'} (the checker changed its level)`; } kept.push(q2); } else { W(v && v.problems); if (v && (v.problems || []).some((x) => /same task/.test(x))) tal(skOf(o.qs[k])).rep++; } }));
     // same-run check: rounds written side by side can't see each other, so compare this run's kept questions once
     if (sets.length > 1 && kept.length > 1) {
       const C = require('../lib/claude'), u = newUse();
