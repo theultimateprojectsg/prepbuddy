@@ -18,6 +18,47 @@ if (/[?&]qpv=1\b/.test(location.search) || location.hash === '#qpv') { (function
 <style>/* 28 Dec 2026: the admin's one-question preview (?qpv=1) shows just the question: no set navigation, Skip or Ask Buddy */
 html.qpv .topbar.qtop, html.qpv #later, html.qpv .tutor-cta, html.qpv main .tutor.pre { display: none !important; }
 html.qpv main.qpaper { padding-top: 8px !important; }  /* 2 Jan 2027: given words in a box (not tappable: the child still types the word) */
+  /* 2 Jan 2027: notices drawn as posters (Philip: "more colourful, it's for a young child") */
+  .notice { --n1: #FF7A59; --n2: #FFB547; --n3: #FFF3E6; margin: 8px 2px 16px; border-radius: 20px; overflow: hidden; background: var(--n3); border: 3px solid var(--n1); box-shadow: 0 5px 0 var(--n1); position: relative; }
+  .notice .ntitle { position: relative; padding: 16px 16px 14px; color: #fff; background: linear-gradient(120deg, var(--n1), var(--n2)); overflow: hidden; }
+  .notice .ntitle::before, .notice .ntitle::after { content: ''; position: absolute; border-radius: 50%; background: rgba(255,255,255,.22); }
+  .notice .ntitle::before { width: 90px; height: 90px; right: -22px; top: -30px; }
+  .notice .ntitle::after { width: 38px; height: 38px; right: 62px; bottom: -14px; background: rgba(255,255,255,.18); }
+  .notice .nt { position: relative; display: block; font-size: 21px; font-weight: 900; line-height: 1.2; letter-spacing: .01em; text-shadow: 0 2px 0 rgba(0,0,0,.12); }
+  .notice .ntitle small { position: relative; display: block; font-size: 14px; font-weight: 700; opacity: .95; margin-top: 4px; }
+  .notice .nbody { padding: 12px 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+  .notice .nsec { background: #fff; border-radius: 14px; padding: 8px 12px; border: 2px solid color-mix(in srgb, var(--n2) 45%, white); }
+  .notice .nsec:nth-child(2) { border-color: color-mix(in srgb, var(--n1) 40%, white); }
+  .notice .nh { display: inline-block; font-weight: 900; color: #fff; background: var(--n1); font-size: 15px; padding: 3px 10px; border-radius: 999px; margin: 2px 0 6px; }
+  .notice .nsec:nth-child(2) .nh { background: var(--n2); color: #3A2A1A; }
+  .notice .nrow { display: grid; grid-template-columns: 86px 1fr; gap: 8px; padding: 6px 0; font-size: 16px; line-height: 1.4; color: #1B2559; border-bottom: 2px dotted color-mix(in srgb, var(--n2) 35%, white); }
+  .notice .nsec .nrow:last-child { border-bottom: 0; }
+  .notice .nrow > b { display: flex; align-items: center; gap: 5px; color: var(--n1); font-weight: 900; font-size: 14px; }
+  .notice .nrow > b i { display: grid; place-items: center; width: 22px; height: 22px; flex: none; border-radius: 50%; background: color-mix(in srgb, var(--n1) 15%, white); font-style: normal; }
+  .notice .noffer { position: relative; align-self: flex-end; max-width: 88%; background: #FFE14D; border-radius: 16px; padding: 10px 14px; font-weight: 800; color: #4A3500; font-size: 15px; transform: rotate(-2deg); box-shadow: 0 4px 0 #E3B800; }
+  .notice .noffer::before { content: 'SPECIAL OFFER'; display: block; font-size: 11px; font-weight: 900; letter-spacing: .08em; color: #D0462E; }
+  .notice .nfoot { border: 0; background: color-mix(in srgb, var(--n2) 22%, white); border-radius: 12px; padding: 8px 12px; font-size: 14px; }
+  /* like the book's Melody Music Centre notice: each class in its own colour, the offer as a burst */
+  .notice .nsec:nth-child(4n+1) { background: #FFF6D6; border-color: #FFD66B; }
+  .notice .nsec:nth-child(4n+2) { background: #E6F6FF; border-color: #8FD3F5; }
+  .notice .nsec:nth-child(4n+3) { background: #FDEBF3; border-color: #F5A3C7; }
+  .notice .nsec:nth-child(4n+4) { background: #EAF8E6; border-color: #9ED98C; }
+  .notice .nsec:nth-child(4n+1) .nh { background: #F2A900; color: #fff; }
+  .notice .nsec:nth-child(4n+2) .nh { background: #2A9FD6; color: #fff; }
+  .notice .nsec:nth-child(4n+3) .nh { background: #D94E8F; color: #fff; }
+  .notice .nsec:nth-child(4n+4) .nh { background: #4AA33A; color: #fff; }
+  .notice .nsec .nrow { border-bottom-color: rgba(0,0,0,.08); }
+  .notice .nt::before { content: '★ '; color: #FFE14D; }
+  .notice .nt::after { content: ' ★'; color: #FFE14D; }
+  .notice .noffer { align-self: center; text-align: center; padding: 22px 26px; border-radius: 0; background: #FFE14D; box-shadow: none; transform: rotate(-4deg);
+    clip-path: polygon(50% 0%, 61% 9%, 75% 4%, 79% 18%, 94% 20%, 90% 35%, 100% 46%, 90% 56%, 95% 71%, 80% 74%, 76% 89%, 62% 85%, 50% 96%, 38% 85%, 24% 89%, 20% 74%, 5% 71%, 10% 56%, 0% 46%, 10% 35%, 6% 20%, 21% 18%, 25% 4%, 39% 9%); max-width: 92%; }
+  .notice.board { border: 0; border-radius: 6px; background: var(--n3); box-shadow: 0 10px 20px rgba(80,60,0,.14); transform: rotate(-1deg); padding-top: 10px; }
+  .notice.board::before { content: ''; position: absolute; z-index: 2; top: 6px; left: 50%; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff 0 18%, var(--n1) 20%); box-shadow: 0 3px 0 rgba(0,0,0,.2); }
+  .notice.board .ntitle { background: transparent; color: var(--n1); text-align: center; padding-top: 18px; }
+  .notice.board .ntitle::before, .notice.board .ntitle::after { display: none; }
+  .notice.board .nt { font-size: 23px; text-shadow: none; }
+  .notice.board .ntitle small { color: #5E5235; }
+  .notice.board .nbody { background: repeating-linear-gradient(transparent 0 30px, rgba(0,0,0,.035) 30px 31px); }
   /* 2 Jan 2027: instructions look like instructions */
   .qinstr { margin: 0 0 8px; font-size: 15px; font-weight: 700; color: #6B6450; letter-spacing: .01em; }
   .qinstr.tag { display: inline-block; background: #EFE8D6; color: #5E5235; border-radius: 8px; padding: 5px 10px; font-size: 14px; }

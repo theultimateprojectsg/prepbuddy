@@ -445,6 +445,9 @@ function renderStem(stem, cls = 'stem') {
       const flush = () => { const t = buf.join('\n').trim(); if (t) html.push(html.length && cls === 'q' && !t.includes('\n') && /\?$/.test(t) ? `<div class="stemblock big"><p class="q ask">${nums(esc(t))}</p></div>` : renderStem(t, cls)); buf = []; };
       for (const l of out) { if (l[0] === '\u0001') { flush(); const [ins, txt] = l.slice(1).split('\u0002'); html.push(`<p class="qinstr tag">${esc(ins)}</p>`); if (txt) html.push(`<div class="qtext">${esc(txt)}</div>`); } else buf.push(l); }
       flush(); return html.join(''); } finally { renderStem.inner = false; } } }
+  // 2 Jan 2027 (Philip: "can't you draw it like the textbook"): a notice (a title, then Time: / Fee: / Bring: / Remarks: lines,
+  // maybe in sections) is drawn as a poster
+  { const nb = noticeBlock(String(stem)); if (nb) { const af = nb.after.trim(); return (nb.before.trim() ? renderStem(nb.before, cls) : '') + noticeHTML(nb.lines) + (af ? (cls === 'q' && !af.includes('\n') && /\?$/.test(af) ? `<div class="stemblock big"><p class="q ask">${nums(esc(af))}</p></div>` : renderStem(af, cls)) : ''); } }
   // 2 Jan 2027 (Philip: "just a wall of text"): posts and quotes in English questions look like the book's: one card per
   // person ("Sam: I collect stamps..."), and a quote to think about in its own bubble
   { const L = String(stem).split('\n'), isPost = (l) => POST_RE.test(l) && !/\|/.test(l) && !/^\s*(words|note|remarks|time|fee|bring|answer|date|place|venue|price|cost|special offer|age|contact|phone|tel|email|day|class|teacher|coach|address)\s*:/i.test(l) && /\b(I|I'm|I've|we|my|me|our|you|your)\b/i.test((l.match(POST_RE) || [])[3] || ''); // people speaking, not a notice's fields
@@ -471,6 +474,42 @@ function renderStem(stem, cls = 'stem') {
 }
 const INSTR_LINE = /^(choose the (best|correct) answers?|read the [a-z' ]{2,40}|look at the [a-z' ]{2,40}|listen (to|and) [a-z ]{2,40}|fill in the blanks?[a-z ,']{0,60}|build a [a-z ]{2,60}|tap one [a-z ]{2,40}|write the [a-z ]{2,40} in the boxes|blacken the circle)\.?$/i;
 const INSTR_SPLIT = /^\s*((?:read|look at) the (?:sentence|line|lines|words?|extract|part)[^:]{0,60}:)\s*(['‘"“].{6,}['’"”])\s*$/i;
+const NF_RE = /^\s*(?:[-•*]\s*)?(time|times|fee|fees|date|dates|day|days|bring|what to bring|remarks?|notes?|special offer|venue|place|where|age|ages|price|cost|contact|enrol|how to join|teacher|coach|for)\s*:\s*(.+)$/i;
+function noticeBlock(t) {
+  const L = t.split('\n'), f = L.map((l) => NF_RE.test(l)); if (f.filter(Boolean).length < 2) return null;
+  let a = f.indexOf(true), b = f.lastIndexOf(true);
+  const head = (l) => l.trim() && !NF_RE.test(l) && l.trim().length <= 60 && !/[?]$/.test(l.trim()) && !/^read |^look at |^choose /i.test(l.trim());
+  for (let k = a + 1; k < b; k++) if (!f[k] && L[k].trim() && !head(L[k])) return null; // something else in the middle: not a notice
+  let s0 = a, nh = 0; while (s0 > 0 && (head(L[s0 - 1]) || (!L[s0 - 1].trim() && nh)) && nh < 3) { s0--; if (L[s0].trim()) nh++; }
+  while (s0 < a && !L[s0].trim()) s0++;
+  if (!nh) return null; // a notice has a title
+  return { before: L.slice(0, s0).join('\n'), lines: L.slice(s0, b + 1).filter((l) => l.trim()), after: L.slice(b + 1).join('\n') };
+}
+// colours for notices (title band, accent, soft background), picked from the title so each notice keeps its own
+const NTHEMES = [['#FF7A59', '#FFB547', '#FFF3E6'], ['#5B6CFF', '#3EC6E0', '#EEF2FF'], ['#1FAE8C', '#A3D94A', '#E9FAF3'], ['#E0559B', '#FF9A8B', '#FFEFF5'], ['#8A5CF6', '#F472B6', '#F4EEFF']];
+const NSVG = (d) => `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const NICON = (k) => { k = k.toLowerCase();
+  if (/time/.test(k)) return NSVG('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>');
+  if (/date|day/.test(k)) return NSVG('<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>');
+  if (/fee|price|cost/.test(k)) return NSVG('<circle cx="12" cy="12" r="9"/><path d="M14.5 9.5c-.5-1-1.5-1.5-2.5-1.5-1.4 0-2.5.8-2.5 2s1.1 1.7 2.5 2 2.5.8 2.5 2-1.1 2-2.5 2c-1 0-2-.5-2.5-1.5M12 6.5v11"/>');
+  if (/bring/.test(k)) return NSVG('<path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/>');
+  if (/venue|place|where/.test(k)) return NSVG('<path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/>');
+  if (/age|for|teacher|coach/.test(k)) return NSVG('<circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/>');
+  return NSVG('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/>'); };
+function noticeHTML(lines) {
+  const secs = []; let title = '', sub = [], offer = [], foot = [], cur = null;
+  lines.forEach((l, i) => { const m = l.match(NF_RE);
+    if (!m) { const nextField = i + 1 < lines.length && NF_RE.test(lines[i + 1]); if (!title) title = l.trim(); else if (!nextField && !secs.length) sub.push(l.trim()); else { cur = { h: l.trim(), rows: [] }; secs.push(cur); } return; }
+    const k = m[1].trim(), v = m[2].trim();
+    if (/^special offer$/i.test(k)) return offer.push(v);
+    if (/^remarks?$/i.test(k) && (cur ? secs.length > 1 || i === lines.length - 1 : true)) return foot.push([k, v]);
+    if (!cur) { cur = { h: '', rows: [] }; secs.push(cur); } cur.rows.push([k, v]); });
+  const row = ([k, v]) => `<div class="nrow"><b><i>${NICON(k)}</i>${esc(k.replace(/^\w/, (c) => c.toUpperCase()))}</b><span>${nums(esc(v))}</span></div>`;
+  const th = NTHEMES[[...title].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % NTHEMES.length];
+  return `<div class="notice" style="--n1:${th[0]};--n2:${th[1]};--n3:${th[2]}"><div class="ntitle"><span class="nt">${esc(title)}</span>${sub.map((x) => `<small>${esc(x)}</small>`).join('')}</div>
+    <div class="nbody">${secs.map((c) => `<div class="nsec">${c.h ? `<div class="nh">${esc(c.h)}</div>` : ''}${c.rows.map(row).join('')}</div>`).join('')}
+    ${offer.map((o) => `<div class="noffer">${esc(o)}</div>`).join('')}${foot.map(row).map((x) => x.replace('class="nrow"', 'class="nrow nfoot"')).join('')}</div></div>`;
+}
 const POST_RE = /^\s*(?:-\s*)?([A-Z][A-Za-z' ]{0,24}?)(?:,\s*([A-Z][A-Za-z ]{1,24}))?\s*:\s+(\S.{6,})$/;
 // a line that is only a quote ('...' or "...") right after a "who says" / "says" line is shown as a quote bubble
 function quoteStem(t, cls) { const L = String(t).split('\n'); const k = L.findIndex((l, i) => i > 0 && /^\s*['‘"“].{4,}['’"”]\s*$/.test(l) && /\bsays?\b|\bsaid\b/i.test(L.slice(0, i).join(' ')));
