@@ -1070,6 +1070,10 @@
     "endPage": 108
    }
   ],
-  "rev": 83
+  "rev": 84,
+  "families": true,
+  "isbn": [
+   "test123"
+  ]
  }
 ]
