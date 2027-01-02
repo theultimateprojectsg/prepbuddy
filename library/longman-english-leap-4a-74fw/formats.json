@@ -582,7 +582,7 @@
   {
    "id": "f18",
    "name": "How instruments are played",
-   "shape": "Plucking the strings (guitar, pipa), using a bow (violin, erhu), blowing air (flute, dizi, recorder): which instrument is played this way, or how is this instrument played. Chinese and Western instruments.",
+   "shape": "Plucking the strings (guitar, pipa), using a bow (violin, erhu), blowing air (flute, dizi, recorder): which instrument is played this way, or how is this instrument played. Chinese and Western instruments. The book says (these are correct, use them as the answer key): guitar and pipa are played by plucking the strings; violin and erhu are played by using a bow; flute, dizi and recorder are played by blowing air. Ask about ONE instrument or ONE way of playing, so only one option is right.",
    "page": "p.12",
    "kind": "tap",
    "levels": [
