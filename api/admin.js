@@ -78,6 +78,13 @@ const STARTER_PEN = [{ level: 1, type: 'mcq' }, { level: 2, type: 'mcq' }, { lev
 const STARTER_ADULT = [{ level: 1, type: 'mcq' }, { level: 2, type: 'mcq' }, { level: 3, type: 'mcq' }, { level: 3, type: 'short' }, { level: 4, type: 'mcq' }, { level: 4, type: 'short' }]; // 18 Dec 2026: adult books, half apply/analyse
 const starterItems = (e) => require('../lib/claude').isAdult(e.level) ? STARTER_ADULT : (e.kind === 'language' && (e.lang || 'en') === 'en' && /^P[1-6]$/i.test(String(e.level || '').trim()) ? STARTER_PEN : STARTER);
 // 1 Jan 2027 (Philip: textbook text pasted in as a "question"): 25+ words in a row from the chapter in the stem, or a stem that says its passage is from the textbook
+// 2 Jan 2027 (Philip took off the copied "dictionary definitions of 'work'" question; the writer wrote it again): choices or
+// parts copied from the book's own exercise. 3+ seven-word runs from the chapter in the choices and part prompts.
+function copiedExercise(q, runs7) { // the asking sentences (ending in ?) and the choices: 7+ words in a row from the book's text
+  const asks = [q.stem, ...(q.parts || []).map((p) => p && p.prompt)].join(' \n ').match(/[^.!?\n]*\?/g) || [];
+  const w7 = (t) => { const w = (String(t).toLowerCase().match(/[a-z0-9']+/g) || []).map((x) => x.replace(/^'+|'+$/g, '')).filter(Boolean); let hit = 0; for (let i = 0; i + 7 <= w.length; i++) if (runs7.has(w.slice(i, i + 7).join(' '))) hit++; return hit; };
+  if (asks.some((a) => w7(a) >= 2)) return true;
+  return w7([...(q.options || []), ...(q.parts || []).flatMap((p) => (p && p.options) || [])].join(' . ')) >= 3; }
 function pasted(q, runs) { const st = String(q.stem || ''); if (/\b(passage|extract|text|paragraph)\b[^.]{0,30}\b(is )?(taken )?from (the|your) (text)?book\b/i.test(st)) return true;
   const w = st.toLowerCase().match(/[a-z0-9']+/g) || []; let hit = 0; for (let i = 0; i + 10 <= w.length; i++) if (runs.has(w.slice(i, i + 10).join(' ')) && ++hit >= 12) return true; return false; } // 12+ ten-word runs from the book
 // 1 Jan 2027 (Philip): the kind of question each level may be. L1 tap only; L2 multiple choice or a very short answer;
@@ -342,7 +349,8 @@ async function jobChapter(job, book, unit, have, rounds = 1, mix = null, skills 
       return qs; } finally { add(u); } };
     const existing = have.map(gist).slice(-200);
     const runsAll = CC.runs(text); // 1 Jan 2027: every 10-word run of the chapter, to spot a pasted passage
-    const SRC = require('../lib/sourcecheck'), srcIx = SRC.index(whole), SFx = require('../lib/stylefit'); // 1 Jan 2027: is the quoted textbook line really in the chapter
+    const SRC = require('../lib/sourcecheck'), srcIx = SRC.index(whole), SFx = require('../lib/stylefit');
+    const runs7 = (() => { const w = (String(whole).toLowerCase().match(/[a-z0-9']+/g) || []).map((x) => x.replace(/^'+|'+$/g, '')).filter(Boolean), r = new Set(); for (let i = 0; i + 7 <= w.length; i++) r.add(w.slice(i, i + 7).join(' ')); return r; })(); // 1 Jan 2027: is the quoted textbook line really in the chapter
     // one round: write (if all at once fails, two halves), then check the round in one batch
     // 19 Dec 2026: a round is written in small parallel pieces (3 questions each), and a failed piece is tried once more
     // only if there's time left: one big reply for 6-8 long questions (tables, price paths) could outlast the server's
@@ -364,7 +372,7 @@ async function jobChapter(job, book, unit, have, rounds = 1, mix = null, skills 
       const qs = got.map((q) => (q ? cfix(unorder(toTable(q, layouts))) : q)).map((q) => { if (!q || q.src === 'book') return q;
         // 1 Jan 2027 (Philip: instructions into guarantees): the quoted textbook line must be in the chapter; a level 1-2 question must look like one
         if (book.kind !== 'language' && SRC.found(q.source_quote, srcIx) !== true) { /* language books: grammar questions use new sentences (1 Jan 2027) */ q.pending = true; q.qnote = `${q.qnote ? q.qnote + '; ' : 'Automatic check: '}its textbook line wasn't found in the chapter (the fact may not be from the book)`; }
-        const nl = SFx.relevel(q); if (nl && fitLevelType({ type: q.type, level: nl }, book.kind === 'language').type === q.type) q.level = nl; return q; }).filter((q) => { const ok = (!q.figure || !!q.figure.src) && okQ(q); if (!ok) W(['badly formed']); else if (bk && CC.copied(CC.qText(q), bk)) { W(["copied the book's wording"]); return false; } else if (ignoresTable(q, layouts)) { W(["didn't use the book's table layout"]); return false; } else if (ok && book.kind !== 'language' && q.src !== 'book' && pasted(q, runsAll)) { W(['pasted a passage from the textbook']); return false; } return ok; });
+        const nl = SFx.relevel(q); if (nl && fitLevelType({ type: q.type, level: nl }, book.kind === 'language').type === q.type) q.level = nl; return q; }).filter((q) => { const ok = (!q.figure || !!q.figure.src) && okQ(q); if (!ok) W(['badly formed']); else if (bk && CC.copied(CC.qText(q), bk)) { W(["copied the book's wording"]); return false; } else if (ignoresTable(q, layouts)) { W(["didn't use the book's table layout"]); return false; } else if (ok && book.kind !== 'language' && q.src !== 'book' && pasted(q, runsAll)) { W(['pasted a passage from the textbook']); return false; } else if (ok && book.kind === 'language' && q.src !== 'book' && copiedExercise(q, runs7)) { /* science questions rightly reuse the book's wording for facts */ W(["copied the book's own exercise"]); return false; } return ok; });
       let res = null;
       if (qs.length) { const u = newUse(); try {
           // 28 Dec 2026: questions on a figure are checked one by one with the figure (the batch check is text only)
