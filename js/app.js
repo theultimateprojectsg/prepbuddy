@@ -446,7 +446,7 @@ function renderStem(stem, cls = 'stem') {
     if (changed) { renderStem.inner = true; try { const html = []; let buf = [], who = '';
       const flush = () => { let t = buf.join('\n').trim();
         if (t && who && !POST_RE.test(t.split('\n')[0])) { const ps = t.split(/\n\s*\n/); // "Read Mei's post." then the post: one bubble with Mei's name
-          html.push(`<div class="posts chat"><div class="post"><b class="pn">${esc(who)}</b><span class="pt">${esc(ps[0].trim())}</span></div></div>`); t = ps.slice(1).join('\n\n').trim(); }
+          html.push(`<div class="posts chat"><div class="post"><b class="pn" data-i="${esc(who[0])}">${esc(who)}</b><span class="pt">${esc(ps[0].trim())}</span></div></div>`); t = ps.slice(1).join('\n\n').trim(); }
         who = ''; if (t) html.push(html.length && cls === 'q' && !t.includes('\n') && /\?$/.test(t) ? `<div class="stemblock big"><p class="q ask">${nums(esc(t))}</p></div>` : renderStem(t, cls)); buf = []; };
       for (const l of out) { if (l[0] === '\u0001') { flush(); const [ins, txt] = l.slice(1).split('\u0002'); html.push(`<p class="qinstr tag">${esc(ins)}</p>`); { const wm = ins.match(/^read ([A-Z][A-Za-z ]{1,20}?)['’]s (?:post|message|email|diary|note|blog|letter|journal)\b/i); if (wm && !txt) who = wm[1]; } if (txt) html.push(`<div class="qtext">${esc(txt)}</div>`); } else buf.push(l); }
       flush(); return html.join(''); } finally { renderStem.inner = false; } } }
@@ -462,7 +462,7 @@ function renderStem(stem, cls = 'stem') {
       if (run.length >= 2) { found = true; if (txt.length) parts.push([0, txt.join('\n')]); txt = []; parts.push([1, run]); i = j; } else { txt.push(L[i]); i++; } }
     if (found) { if (txt.length) parts.push([0, txt.join('\n')]);
       const web = WEB_RE.test(stem), sm = web ? String(stem).match(SITE_RE) : null, site = sm ? sm[1] : '';
-      return parts.map(([k, v]) => (k ? `${web ? `<div class="webf"><div class="webbar"><i></i><i></i><i></i><span>${esc(site ? `www.${site.toLowerCase().replace(/[^a-z]/g, '')}.com` : 'www.kidsclub.com')}</span></div>${site ? `<div class="webh">${esc(site)}</div>` : ''}` : ''}<div class="posts chat">${v.map((l) => { const m = l.match(POST_RE); return `<div class="post"><b class="pn">${esc(m[1].trim())}${m[2] ? `<span>${esc(m[2].trim())}</span>` : ''}</b><span class="pt">${esc(m[3].trim())}</span></div>`; }).join('')}</div>${web ? '</div>' : ''}` : quoteStem(v, cls))).join(''); } }
+      return parts.map(([k, v]) => (k ? `${web ? `<div class="webf"><div class="webbar"><i></i><i></i><i></i><span>${esc(site ? `www.${site.toLowerCase().replace(/[^a-z]/g, '')}.com` : 'www.kidsclub.com')}</span></div>${site ? `<div class="webh">${esc(site)}</div>` : ''}` : ''}<div class="posts chat">${v.map((l) => { const m = l.match(POST_RE); return `<div class="post"><b class="pn" data-i="${esc(m[1].trim()[0])}">${esc(m[1].trim())}${m[2] ? `<span>${esc(m[2].trim())}</span>` : ''}</b><span class="pt">${esc(m[3].trim())}</span></div>`; }).join('')}</div>${web ? '</div>' : ''}` : quoteStem(v, cls))).join(''); } }
   { const wb = wordBank(stem); if (wb) return (wb.before ? renderStem(wb.before, cls) : '') + `<div class="wordbank"><span class="wb-l">${LANG === 'zh' ? '可用的字' : 'Use these words'}</span><div class="wb-w">${wb.words.map((x) => `<span>${esc(x)}</span>`).join('')}</div></div>` + renderStem(wb.rest, cls); }
   { const L = String(stem).split('\n'); let i = 0, out = [], txt = [], found = false;
     while (i < L.length) {
