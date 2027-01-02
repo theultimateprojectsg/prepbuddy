@@ -302,12 +302,12 @@ async function jobChapter(job, book, unit, have, rounds = 1, mix = null, skills 
     if (!mix || ((mix.level || 'balanced') === 'balanced' && mix.type !== 'mcq')) sets = fillGaps(sets, have, !plan, book.level, book.kind === 'language'); // 28 Dec 2026: aim at what the chapter is short of
     sets = sets.map((its) => its.map((it) => (it && it.adopt ? it : fitLevelType(it, book.kind === 'language')))); // 1 Jan 2027: each level its own kinds of question (the book's own questions keep theirs)
     // 2 Jan 2027 (Philip: "build our Unit 1 around those exercises"): the unit's agreed exercise formats decide every question
-    if (mix && mix.formats) { const FM = ((await ghJson(`library/${book.id}/formats.json`, {}).catch(() => ({})))[unit.id] || []).filter((f) => f && f.id && !f.off);
+    if (mix && mix.formats) { const FM = ((await ghJson(`library/${book.id}/formats.json`, {}).catch(() => ({})))[unit.id] || []).filter((f) => f && f.id && !f.off && (!Array.isArray(mix.fmts) || mix.fmts.includes(f.id)));
       if (FM.length) { const items = [], have0 = have || [], skAll = skills || [];
         for (const f of FM) { const n0 = have0.filter((q) => q && q.fmt === f.id).length, need = Math.max(0, (Number(f.n) || 2) - n0), L = (f.levels && f.levels.length ? f.levels : [2]);
           for (let j = 0; j < need; j++) { const lv = L[(n0 + j) % L.length], sid = (f.skills || [])[(n0 + j) % Math.max(1, (f.skills || []).length)], sk = skAll.find((x) => String(x.id) === String(sid));
-            items.push({ type: FMT_TYPE[f.kind] || 'short', level: lv, kind: f.kind, fmt: f.id, how: f.shape, page: f.page, format: f.name, ...(f.pic ? { } : {}), ...(sk ? { skill: { id: sk.id, name: sk.name, detail: sk.detail, ex: sk.ex, n: 0 } } : {}) }); } }
-        sets = []; for (let i = 0; i < items.length; i += 4) sets.push(items.slice(i, i + 4));
+            items.push({ type: FMT_TYPE[f.kind] || 'short', level: lv, kind: f.kind, fmt: f.id, how: f.shape, page: f.page, format: f.name, model: f.model ? JSON.stringify(f.model) : undefined, ...(f.pic ? { } : {}), ...(sk ? { skill: { id: sk.id, name: sk.name, detail: sk.detail, ex: sk.ex, n: 0 } } : {}) }); } }
+        sets = []; for (const f of FM) { const its = items.filter((x) => x.fmt === f.id); if (its.length) sets.push(its); } // one exercise per call
         if (!sets.length) return save({ state: 'done', kept: [], wrote: 0, full: true, why: { 'every format has its questions': 1 }, use }); } }
     else     { const RF = refFormats(refs, book); let rn = 0; if (RF.length) sets = sets.map((its) => its.map((it, k) => { if (k % 4 !== 1 || it.format || it.layout || it.adopt) return it; const f = RF.filter((x) => x.type === it.type); return f.length ? { ...it, format: f[rn++ % f.length].format } : it; })); }
     if (want > 0) { let left = want; sets = sets.map((x) => { const k = Math.max(0, Math.min(x.length, left)); left -= k; return x.slice(0, k); }).filter((x) => x.length); } // 28 Dec 2026: the last round cut to the count asked for
@@ -1209,7 +1209,7 @@ async function jobStart(body) {
   const only = Array.isArray(body.units) && body.units.length ? new Set(body.units.map(String)) : null;
   const units = (book.units || []).filter((u) => !only || only.has(u.id)).slice(0, 12);
   if (!units.length) throw err(400, 'No chapters chosen.');
-  const mix = { level: ['easier', 'balanced', 'harder', 'ladder', 'easy', 'medium'].includes(body.mix && body.mix.level) ? body.mix.level : 'balanced', type: body.mix && body.mix.type === 'mcq' ? 'mcq' : 'all', ...(body.mix && body.mix.formats ? { formats: true } : {}) };
+  const mix = { level: ['easier', 'balanced', 'harder', 'ladder', 'easy', 'medium'].includes(body.mix && body.mix.level) ? body.mix.level : 'balanced', type: body.mix && body.mix.type === 'mcq' ? 'mcq' : 'all', ...(body.mix && body.mix.formats ? { formats: true } : {}), ...(body.mix && Array.isArray(body.mix.fmts) && body.mix.fmts.length ? { fmts: body.mix.fmts.map(String).slice(0, 40) } : {}) };
   const job = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
   const meta = { job, id: book.id, title: book.title, t0: Date.now(), per: Number(body.per) || 0, mix, pending: body.pending !== false, auto: body.auto === true, ...(body.autopilot === true ? { autopilot: true } : {}), replace: !!body.replace, units: units.map((u) => ({ id: u.id, title: u.title })) };
   await pilot.writeFile(jobPath(job, 'job'), meta, `Job ${job}: ${book.id}`);
