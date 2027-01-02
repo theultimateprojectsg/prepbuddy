@@ -618,7 +618,7 @@ const SITE_RE = /(?:webpage|website)\s+(?:called\s+)?['"]?([A-Z][A-Za-z ]{2,30}?
 const isTF = (o) => Array.isArray(o) && o.length === 2 && /^(true|yes)$/i.test(String(o[0]).trim()) && /^(false|no)$/i.test(String(o[1]).trim());
 const TF_T = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const TF_F = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>';
-const POST_RE = /^\s*(?:-\s*)?([A-Z][A-Za-z' ]{0,24}?)(?:,\s*([A-Z][A-Za-z ]{1,24}))?\s*:\s+(\S.{6,})$/;
+const POST_RE = /^\s*(?:-\s*)?([A-Z][A-Za-z' ]{0,24}?)(?:,\s*([A-Z0-9][A-Za-z0-9 ]{1,24}))?\s*:\s+(\S.{6,})$/; // 2 Jan 2027: 'Zoe, 4B:' (a class) is a post too
 // a line that is only a quote ('...' or "...") right after a "who says" / "says" line is shown as a quote bubble
 function quoteStem(t, cls) { const L = String(t).split('\n'); const k = L.findIndex((l, i) => i > 0 && /^\s*['‘"“].{4,}['’"”]\s*$/.test(l) && /\bsays?\b|\bsaid\b/i.test(L.slice(0, i).join(' ')));
   if (k < 0 || !t.trim()) return t.trim() ? renderStem0(t, cls) : '';
