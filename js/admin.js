@@ -2615,6 +2615,12 @@ async function renderBankList(book, note, only) {
   const waiting = Object.entries(bank).filter(([k]) => !k.startsWith('_')).reduce((a, [, l]) => a + l.filter((q) => q.pending).length, 0);
   app.innerHTML = `<header class="adm-hd"><button class="adm-back" id="back" aria-label="Back">‹</button><h1>Questions</h1></header>
   ${note ? `<div class="ok">${esc(note)}</div>` : ''}
+  ${(() => { // 2 Jan 2027 (Philip: "I don't get it"): your check for this chapter first, one tap each, in the order to do them
+    const live = book.units.filter((u) => !only || u.id === only).flatMap((u) => bank[u.id] || []).filter((q) => !q.pending); if (!live.length) return '';
+    const n = (by) => live.filter((q) => blMatch(q, { lv: 'all', ty: 'all', cf: 'all', by })).length, nt = n('todo'), nc = n('chg'), nn = n('note'), ny = n('you');
+    const row = (by, ic, t, sub, num) => num ? `<button class="adm-srow" data-mychk="${by}"><span aria-hidden="true">${ic}</span><span style="flex:1;width:auto;text-align:left;font-size:inherit"><b>${t}: ${num}</b><br><small style="color:#5A6380">${sub}</small></span><b>›</b></button>` : '';
+    return `<div class="card" style="padding-bottom:6px"><h2 style="margin-bottom:2px">Your check${only ? ' of this chapter' : ''}</h2><p class="hint" style="margin:0 0 6px">${ny} of ${live.length} approved by you${nt + nc + nn ? '. Tap a row to go through those questions one by one: tap Looks good, Note or Take it off on each.' : '. All done!'}</p>
+      <div class="adm-list" style="margin:0">${row('todo', '1️⃣', 'Not looked at yet', 'Start here', nt)}${row('chg', '2️⃣', 'Changed by Claude', 'Including fixes for your notes. Look again and approve', nc)}${row('note', '📝', 'Your notes waiting for Claude', 'Tell Claude to fix these', nn)}${row('you', '✅', 'Approved by you', 'Done. Tap to look again', ny)}</div></div>`; })()}
   <div class="card">
     <h2>${esc(book.title)}</h2>
     <p class="hint" style="margin:0">${total} shared questions, with answers. Tick any that are wrong or unclear and press Delete. Families who already have the book lose them at their next library check; questions each child's app writes later aren't listed here (bad ones show under Reports).</p>
@@ -2622,7 +2628,7 @@ async function renderBankList(book, note, only) {
       const chip = (k, v, lab) => `<button class="chip blf${BLF[k] === v ? ' on' : ''}" data-blf="${k}:${v}">${lab} <small>${cnt({ [k]: v })}</small></button>`;
       return `<div class="blf-box"><p class="blf-h">Level</p><div class="blf-row">${chip('lv', 'all', 'All')}${chip('lv', '1', 'Easy')}${chip('lv', '2', 'Medium')}${chip('lv', '3', 'Harder')}${chip('lv', '4', 'Hardest')}</div>
         <p class="blf-h">Type</p><div class="blf-row">${chip('ty', 'all', 'All')}${chip('ty', 'mcq', 'Multiple choice')}${chip('ty', 'written', 'Written')}${chip('ty', 'tap', 'Tap answers')}${chip('ty', 'draw', 'With a drawing')}${chip('ty', 'book', 'From the book')}</div>
-        <p class="blf-h">Checked by</p><div class="blf-row">${chip('by', 'all', 'All')}${chip('by', 'you', '✓ You')}${chip('by', 'buddy', 'Buddy only')}${chip('by', 'note', '📝 With a note')}${chip('by', 'chg', '✏️ Changed by Claude')}</div>
+        <p class="blf-h">Checked by</p><div class="blf-row">${chip('by', 'all', 'All')}${chip('by', 'you', '✓ Approved by you')}${chip('by', 'todo', 'Not looked at yet')}${chip('by', 'chg', '✏️ Changed by Claude')}${chip('by', 'note', '📝 With your note')}</div>
         <p class="blf-h">Confidence</p><div class="blf-row">${chip('cf', 'all', 'All')}${chip('cf', 'low', 'Low')}${chip('cf', 'mid', 'Medium')}${chip('cf', 'high', 'High')}${chip('cf', 'none', 'Not checked')}</div>
         ${BLF.lv !== 'all' || BLF.ty !== 'all' || BLF.cf !== 'all' || BLF.by !== 'all' ? `<p class="hint" style="margin:6px 0 0">Showing ${cnt({})} of ${all.length}. <button class="linkbtn" data-blf="reset:1">Show all</button></p>` : ''}</div>`; })()}
     ${total ? `<button class="adm-big" id="cview" style="justify-content:center;margin:10px 0"><b>${BLF.lv !== 'all' || BLF.ty !== 'all' || BLF.cf !== 'all' || BLF.by !== 'all' ? 'See these' : `See ${only ? 'this chapter’s' : 'all'}`} questions on the child’s screen →</b></button>` : ''}
@@ -2642,6 +2648,7 @@ ${waiting ? '<button class="btn" id="okgo" disabled style="background:#1E7A50">A
     </div>
   </div>`;
   $('back').onclick = () => renderBank(book);
+  app.querySelectorAll('[data-mychk]').forEach((b) => (b.onclick = () => renderReview(book, { all: true, ch: only || null, f: { lv: 'all', ty: 'all', cf: 'all', by: b.dataset.mychk }, back: (n) => renderBankList(book, n, only) })));
   if ($('cview')) $('cview').onclick = () => renderReview(book, { all: true, ch: only || null, f: { ...BLF }, back: (n) => renderBankList(book, n, only) });
   app.querySelectorAll('[data-blf]').forEach((b) => (b.onclick = () => { const [k, v] = b.dataset.blf.split(':'); BLF = k === 'reset' ? { lv: 'all', ty: 'all', cf: 'all', by: 'all' } : { ...BLF, [k]: v }; const y = window.scrollY; renderBankList(book, note, only).then(() => window.scrollTo(0, y)); }));
   app.querySelectorAll('[data-fix]').forEach((b) => (b.onclick = () => { const [u, id] = b.dataset.fix.split('|'); renderReview(book, { one: { u, id }, back: (n) => renderBankList(book, n, only) }); }));
