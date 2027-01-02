@@ -2596,12 +2596,46 @@ const confBand = (q) => (!q.conf ? 'none' : q.conf.s >= 85 ? 'high' : q.conf.s >
 const CONF_LAB = { high: 'High confidence', mid: 'Medium confidence', low: 'Low confidence', none: 'Confidence not checked' };
 const qKind = (q) => (q.type === 'mcq' ? 'mcq' : 'written');
 const blMatch = (q, f = BLF) => (!f.by || f.by === 'all' || (f.by === 'chg' ? chgDue(q) : f.by === 'note' ? !!q.anote : f.by === 'you' ? byYou(q) : f.by === 'todo' ? !byYou(q) && !chgDue(q) && !q.pending : !byYou(q) && !q.pending)) && (!f.cf || f.cf === 'all' || confBand(q) === f.cf) && (f.lv === 'all' || String(q.level || 2) === f.lv) && (f.ty === 'all' || (f.ty === 'draw' ? !!(q.diagram || q.option_diagrams || q.figure) : f.ty === 'tap' ? !!(q.blanks || (q.parts || []).some((p) => p.options)) : f.ty === 'book' ? q.src === 'book' : qKind(q) === f.ty));
+// 3 Jan 2027 (Philip: "a very high level summary so gaps are identified" + the full breakdown): a chapter's cover against its
+// plan: how many questions at each level, the gaps first, then every key idea and every format with its count and levels
+const LVN = { 1: 'Easy', 2: 'Medium', 3: 'Harder', 4: 'Hardest' }, LVC = { 1: '#8FD3A8', 2: '#6FB6F2', 3: '#F2B35A', 4: '#E8626A' };
+function coverHTML(qs, fmts, skills) {
+  if (!qs.length) return '';
+  const lc = (l) => l.reduce((m, q) => ((m[q.level] = (m[q.level] || 0) + 1), m), {});
+  const bar = (l) => { const c = lc(l); return `<span class="cv-bar">${[1, 2, 3, 4].filter((k) => c[k]).map((k) => `<i style="flex:${c[k]};background:${LVC[k]}"></i>`).join('')}</span>`; };
+  const pills = (l) => { const c = lc(l); return [1, 2, 3, 4].filter((k) => c[k]).map((k) => `<span class="cv-lv" style="background:${LVC[k]}" title="${LVN[k]}">${c[k]}</span>`).join(''); };
+  const byF = {}; qs.forEach((q) => (byF[q.fmt] = byF[q.fmt] || []).push(q));
+  const all = lc(qs), gaps = [], n = qs.length, aim = Math.max(5, Math.round(n * 0.1));
+  if ((all[4] || 0) < aim) gaps.push(['Hardest questions', `Only ${all[4] || 0} of ${n}. Aim for about ${aim}.`]);
+  if ((all[1] || 0) < aim) gaps.push(['Easy questions', `Only ${all[1] || 0} of ${n}. Aim for about ${aim}.`]);
+  const sk = skills.map((k) => ({ k, l: fmts.filter((f) => (f.skills || []).includes(k.id)).flatMap((f) => byF[f.id] || []), w: '' }));
+  sk.forEach((s) => { const c = lc(s.l), hi = (c[3] || 0) + (c[4] || 0), lo = (c[1] || 0) + (c[2] || 0), m = s.l.length;
+    s.w = !m ? 'No questions yet' : m < 8 ? `Only ${m} questions${!hi ? ', none harder' : !lo ? ', none easier' : ''}` : !hi ? `${m} questions, none harder` : '';
+    if (s.w) gaps.push([s.k.name, s.w]); });
+  const short = fmts.filter((f) => (byF[f.id] || []).length < (f.n || 0));
+  if (short.length) gaps.push([`${short.length} format${short.length === 1 ? '' : 's'} short of the plan`, short.slice(0, 4).map((f) => `${f.name} (${(byF[f.id] || []).length}/${f.n})`).join(', ') + (short.length > 4 ? ' …' : '')]);
+  const stray = fmts.length ? qs.filter((q) => !fmts.some((f) => f.id === q.fmt)).length : 0;
+  if (stray) gaps.push(['Not in the plan', `${stray} question${stray === 1 ? '' : 's'} with a format the plan doesn't have`]);
+  const row = (ic, t, d) => `<div class="cv-gap"><b class="${ic === '!' ? 'cv-x' : 'cv-ok'}">${ic}</b><div>${t ? `<b>${esc(t)}</b><br>` : ''}${esc(d)}</div></div>`;
+  const allHave = sk.length && sk.every((s) => s.l.length) && fmts.every((f) => (byF[f.id] || []).length);
+  const gapH = gaps.map(([t, d]) => row('!', t, d)).join('') + (gaps.length ? (allHave ? row('✓', '', `All ${sk.length} key ideas and all ${fmts.length} formats have questions.`) : '') : row('✓', '', 'No gaps: every key idea and format has enough questions at a spread of levels.'));
+  const sum = `<div class="cv-sum"><span class="cv-chip">${n} questions</span>${[1, 2, 3, 4].map((k) => `<span class="cv-chip" style="background:${all[k] ? LVC[k] : '#F6E3E3'};${all[k] ? '' : 'color:#B3261E'}">${LVN[k]} ${all[k] || 0}</span>`).join('')}</div>`;
+  const skRows = sk.map((s) => `<div class="cv-row"><div class="cv-nm">${esc(s.k.name)}${s.w ? `<small class="cv-w">${esc(s.w)}</small>` : ''}</div>${bar(s.l)}<b class="cv-n">${s.l.length}</b></div>`).join('');
+  const fRows = fmts.map((f) => { const l = byF[f.id] || []; return `<div class="cv-row"><div class="cv-nm">${esc(f.name)}<small class="cv-k">${esc(f.kind || '')}${f.page ? ` · ${esc(f.page)}` : ''}</small></div><span class="cv-pills">${pills(l)}</span><b class="cv-n" style="color:${l.length < (f.n || 0) ? '#B3261E' : '#137A4B'}">${l.length}/${f.n || 0}</b></div>`; }).join('');
+  const key = `<p class="cv-key">${[1, 2, 3, 4].map((k) => `<span class="cv-lv" style="background:${LVC[k]}">${LVN[k]}</span>`).join('')}</p>`;
+  return `<div class="card"><h2 style="margin-bottom:6px">How well this chapter is covered</h2>${sum}<p class="cv-h">Gaps</p>${gapH}
+    <p class="cv-h" style="margin-top:14px">Full breakdown</p>${sk.length || fmts.length ? `<div class="cv-tabs"><button class="cv-tab on" data-cvt="sk">Key ideas (${sk.length})</button><button class="cv-tab" data-cvt="fm">Formats (${fmts.length})</button></div>
+    <div data-cvp="sk">${skRows || '<p class="hint">No key ideas saved for this chapter yet.</p>'}</div><div data-cvp="fm" hidden>${fRows || '<p class="hint">No format plan saved for this chapter yet.</p>'}</div>${key}` : '<p class="hint">No plan of key ideas and formats saved for this chapter yet.</p>'}</div>`;
+}
 async function renderBankList(book, note, only) {
   app.innerHTML = `<header class="adm-hd"><button class="adm-back" id="back" aria-label="Back">‹</button><h1>Questions</h1></header><div class="card"><p class="hint">Loading…</p></div>`;
   $('back').onclick = () => renderBank(book);
   const r = await libFetch(`library/${book.id}/questions.json?t=${Date.now()}`, { cache: 'no-store' });
   const bank = r.ok ? await r.json().catch(() => ({})) : {};
   const SKN = {}; await libFetch(`library/${book.id}/skills.json?t=${Date.now()}`, { cache: 'no-store' }).then((x) => (x.ok ? x.json() : {})).then((m) => Object.values(m || {}).forEach((e) => (e.skills || []).forEach((k) => (SKN[k.id] = k.name)))).catch(() => {}); // 18 Dec 2026
+  // 3 Jan 2027 (Philip: "I cannot see how adequate we are per skill and format"): the chapter's plan (formats and key ideas)
+  const FMT = await libFetch(`library/${book.id}/formats.json?t=${Date.now()}`, { cache: 'no-store' }).then((x) => (x.ok ? x.json() : {})).catch(() => ({}));
+  const SKL = await libFetch(`library/${book.id}/skills.json?t=${Date.now()}`, { cache: 'no-store' }).then((x) => (x.ok ? x.json() : {})).catch(() => ({}));
   const del = new Set(), ok = new Set();
   const qHTML = (q, uid) => {
     const key = `${uid}|${q.id}`;
@@ -2621,6 +2655,7 @@ async function renderBankList(book, note, only) {
     const row = (by, ic, t, sub, num) => num ? `<button class="adm-srow" data-mychk="${by}"><span aria-hidden="true">${ic}</span><span style="flex:1;width:auto;text-align:left;font-size:inherit"><b>${t}: ${num}</b><br><small style="color:#5A6380">${sub}</small></span><b>›</b></button>` : '';
     return `<div class="card" style="padding-bottom:6px"><h2 style="margin-bottom:2px">Your check${only ? ' of this chapter' : ''}</h2><p class="hint" style="margin:0 0 6px">${ny} of ${live.length} approved by you${nt + nc + nn ? '. Tap a row to go through those questions one by one: tap Looks good, Note or Take it off on each.' : '. All done!'}</p>
       <div class="adm-list" style="margin:0">${row('todo', '1️⃣', 'Not looked at yet', 'Start here', nt)}${row('chg', '2️⃣', 'Changed by Claude', 'Including fixes for your notes. Look again and approve', nc)}${row('note', '📝', 'Your notes waiting for Claude', 'Tell Claude to fix these', nn)}${row('you', '✅', 'Approved by you', 'Done. Tap to look again', ny)}</div></div>`; })()}
+  ${only ? coverHTML(bank[only] || [], (FMT && FMT[only]) || [], ((SKL && SKL[only]) || {}).skills || []) : ''}
   <div class="card">
     <h2>${esc(book.title)}</h2>
     <p class="hint" style="margin:0">${total} shared questions, with answers. Tick any that are wrong or unclear and press Delete. Families who already have the book lose them at their next library check; questions each child's app writes later aren't listed here (bad ones show under Reports).</p>
@@ -2648,6 +2683,7 @@ ${waiting ? '<button class="btn" id="okgo" disabled style="background:#1E7A50">A
     </div>
   </div>`;
   $('back').onclick = () => renderBank(book);
+  app.querySelectorAll('[data-cvt]').forEach((b) => (b.onclick = () => { app.querySelectorAll('[data-cvt]').forEach((x) => x.classList.toggle('on', x === b)); app.querySelectorAll('[data-cvp]').forEach((x) => (x.hidden = x.dataset.cvp !== b.dataset.cvt)); }));
   app.querySelectorAll('[data-mychk]').forEach((b) => (b.onclick = () => renderReview(book, { all: true, ch: only || null, f: { lv: 'all', ty: 'all', cf: 'all', by: b.dataset.mychk }, back: (n) => renderBankList(book, n, only) })));
   if ($('cview')) $('cview').onclick = () => renderReview(book, { all: true, ch: only || null, f: { ...BLF }, back: (n) => renderBankList(book, n, only) });
   app.querySelectorAll('[data-blf]').forEach((b) => (b.onclick = () => { const [k, v] = b.dataset.blf.split(':'); BLF = k === 'reset' ? { lv: 'all', ty: 'all', cf: 'all', by: 'all' } : { ...BLF, [k]: v }; const y = window.scrollY; renderBankList(book, note, only).then(() => window.scrollTo(0, y)); }));
