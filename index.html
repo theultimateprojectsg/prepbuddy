@@ -18,6 +18,10 @@ if (/[?&]qpv=1\b/.test(location.search) || location.hash === '#qpv') { (function
 <style>/* 28 Dec 2026: the admin's one-question preview (?qpv=1) shows just the question: no set navigation, Skip or Ask Buddy */
 html.qpv .topbar.qtop, html.qpv #later, html.qpv .tutor-cta, html.qpv main .tutor.pre { display: none !important; }
 html.qpv main.qpaper { padding-top: 8px !important; }  /* 2 Jan 2027: given words in a box (not tappable: the child still types the word) */
+  /* 2 Jan 2027: instructions look like instructions */
+  .qinstr { margin: 0 0 8px; font-size: 15px; font-weight: 700; color: #6B6450; letter-spacing: .01em; }
+  .qinstr.tag { display: inline-block; background: #EFE8D6; color: #5E5235; border-radius: 8px; padding: 5px 10px; font-size: 14px; }
+  .qtext { margin: 4px 0 12px; padding: 12px 14px; background: #fff; border: 1.5px solid #E6DFC9; border-radius: 12px; font-size: 18px; line-height: 1.45; color: #1B2559; }
   /* 2 Jan 2027: posts as cards, quotes as bubbles */
   .posts { display: flex; flex-direction: column; gap: 10px; margin: 10px 0 14px; }
   .post { background: #fff; border: 1.5px solid #E6DFC9; border-radius: 14px; padding: 10px 14px 12px; }
