@@ -447,7 +447,8 @@ function renderStem(stem, cls = 'stem') {
     if (changed) { renderStem.inner = true; try { const html = []; let buf = [], who = '';
       const flush = () => { let t = buf.join('\n').trim();
         if (t && who && !POST_RE.test(t.split('\n')[0])) { const ps = t.split(/\n\s*\n/); // "Read Mei's post." then the post: one bubble with Mei's name
-          html.push(`<div class="posts chat"><div class="post"><b class="pn" data-i="${esc(who[0])}">${esc(who)}</b><span class="pt">${esc(ps[0].trim())}</span></div></div>`); t = ps.slice(1).join('\n\n').trim(); }
+          let k = ps.length; while (k > 1 && (/\?\s*$|_{3,}/.test(ps[k - 1].trim()))) k--; // 2 Jan 2027 (Philip: "why is one part outside"): every paragraph of the post stays in its bubble
+          html.push(`<div class="posts chat"><div class="post"><b class="pn" data-i="${esc(who[0])}">${esc(who)}</b><span class="pt">${ps.slice(0, k).map((x) => esc(x.trim())).join('<br><br>')}</span></div></div>`); t = ps.slice(k).join('\n\n').trim(); }
         who = ''; if (t) html.push(html.length && cls === 'q' && !t.includes('\n') && /\?$/.test(t) ? `<div class="stemblock big"><p class="q ask">${nums(esc(t))}</p></div>` : renderStem(t, cls)); buf = []; };
       for (const l of out) { if (l[0] === '\u0001') { flush(); const [ins, txt] = l.slice(1).split('\u0002'); html.push(`<p class="qinstr tag">${esc(ins)}</p>`); { const wm = ins.match(/^read ([A-Z][A-Za-z ]{1,20}?)['’]s (?:post|message|email|diary|note|blog|letter|journal)\b/i); if (wm && !txt) who = wm[1]; } if (txt) html.push(`<div class="qtext">${esc(txt)}</div>`); } else buf.push(l); }
       flush(); return html.join(''); } finally { renderStem.inner = false; } } }
@@ -455,6 +456,9 @@ function renderStem(stem, cls = 'stem') {
   { const pb = playBlock(String(stem)); if (pb) { const af = pb.after.trim(); return (pb.before.trim() ? renderStem(pb.before, cls) : '') + playHTML(pb.lines) + (af ? (cls === 'q' && !af.includes('\n') && /\?$/.test(af) ? `<div class="stemblock big"><p class="q ask">${nums(esc(af))}</p></div>` : renderStem(af, cls)) : ''); } }
   // 2 Jan 2027 (Philip: "can't you draw it like the textbook"): a notice (a title, then Time: / Fee: / Bring: / Remarks: lines,
   // maybe in sections) is drawn as a poster
+  // 2 Jan 2027 (Philip: "this is not how the book designs brochures"): a brochure cover, a 'Plan your visit' page, a page
+  // of parts, or exhibition notes is drawn like the book's brochure
+  { const bb = /brochure|exhibition notes|notes from the/i.test(PL_CTX || String(stem)) ? brochureBlock(String(stem)) : null; if (bb) { const af = bb.after.trim(); return (bb.before.trim() ? renderStem(bb.before, cls) : '') + bb.html + (af ? (cls === 'q' && !af.includes('\n') && /\?$/.test(af) ? `<div class="stemblock big"><p class="q ask">${nums(esc(af))}</p></div>` : renderStem(af, cls)) : ''); } }
   { const nb = noticeBlock(String(stem)); if (nb) { const af = nb.after.trim(); return (nb.before.trim() ? renderStem(nb.before, cls) : '') + noticeHTML(nb.lines) + (af ? (cls === 'q' && !af.includes('\n') && /\?$/.test(af) ? `<div class="stemblock big"><p class="q ask">${nums(esc(af))}</p></div>` : renderStem(af, cls)) : ''); } }
   // 2 Jan 2027 (Philip: "just a wall of text"): posts and quotes in English questions look like the book's: one card per
   // person ("Sam: I collect stamps..."), and a quote to think about in its own bubble
@@ -465,7 +469,7 @@ function renderStem(stem, cls = 'stem') {
       if (run.length >= 2) { found = true; if (txt.length) parts.push([0, txt.join('\n')]); txt = []; parts.push([1, run]); i = j; } else { txt.push(L[i]); i++; } }
     if (found) { if (txt.length) parts.push([0, txt.join('\n')]);
       const web = WEB_RE.test(stem), sm = web ? String(stem).match(SITE_RE) : null, site = sm ? sm[1] : '';
-      return parts.map(([k, v]) => (k ? `${web ? `<div class="webf"><div class="webbar"><i></i><i></i><i></i><span>${esc(site ? `www.${site.toLowerCase().replace(/[^a-z]/g, '')}.com` : 'www.kidsclub.com')}</span></div>${site ? `<div class="webh">${esc(site)}</div>` : ''}` : ''}<div class="posts chat">${v.map((l) => { const m = l.match(POST_RE); return `<div class="post"><b class="pn" data-i="${esc(m[1].trim()[0])}">${esc(m[1].trim())}${m[2] ? `<span>${esc(m[2].trim())}</span>` : ''}</b><span class="pt">${esc(m[3].trim())}</span></div>`; }).join('')}</div>${web ? '</div>' : ''}` : quoteStem(v, cls))).join(''); } }
+      return parts.map(([k, v]) => (k ? `${web ? `<div class="webf"><div class="webbar"><i></i><i></i><i></i><span>${esc(site ? `www.${site.toLowerCase().replace(/[^a-z]/g, '')}.com` : 'www.kidsclub.com')}</span></div>${site ? `<div class="webh">${esc(site)}</div>` : ''}` : ''}<div class="posts chat">${v.map((l) => { const m = l.match(POST_RE); return `<div class="post"><b class="pn" data-i="${esc(m[1].trim()[0])}">${esc(m[1].trim())}${m[2] ? `<span>${esc(/^\d[A-Z]$/.test(m[2].trim()) ? `Class ${m[2].trim()}` : m[2].trim())}</span>` : ''}</b><span class="pt">${esc(m[3].trim())}</span></div>`; }).join('')}</div>${web ? '</div>' : ''}` : quoteStem(v, cls))).join(''); } }
   { const wb = wordBank(stem); if (wb) return (wb.before ? renderStem(wb.before, cls) : '') + `<div class="wordbank"><span class="wb-l">${LANG === 'zh' ? '可用的字' : 'Use these words'}</span><div class="wb-w">${wb.words.map((x) => `<span>${esc(x)}</span>`).join('')}</div></div>` + renderStem(wb.rest, cls); }
   { const L = String(stem).split('\n'); let i = 0, out = [], txt = [], found = false;
     while (i < L.length) {
@@ -528,6 +532,39 @@ const INSTR_LINE = /^(choose the (best|correct) answers?|read the [a-z' ]{2,40}|
 const INSTR_LEAD = /^((?:(?:read|look at|listen (?:to|and)|choose the (?:best|correct) answers?|fill in|build|tap|complete)\b[^?.!]{0,80}\.\s*){1,2})/i;
 const INSTR_SPLIT = /^\s*((?:read|look at) the (?:sentence|line|lines|words?|extract|part)[^:]{0,60}:)\s*(['‘"“].{6,}['’"”])\s*$/i;
 const NF_RE = /^\s*(?:[-•*]\s*)?(time|times|fee|fees|date|dates|day|days|bring|what to bring|remarks?|notes?|special offer|venue|place|where|age|ages|price|cost|contact|enrol|how to join|teacher|coach|for)\s*:\s*(.+)$/i;
+// 2 Jan 2027: brochures like the book's (Longman 4A pp.36-37): a cover with side tabs, a green 'Plan your visit' page with
+// white cards, a page of parts with a tab each, and exhibition notes
+const pBr = (t) => esc(t).replace(/\n/g, '<br>'); // 2 Jan 2027: a task's lines (e.g. a short list) keep their breaks
+function brochureBlock(t) {
+  const P = t.split(/\n\s*\n/); let a = 0, b = P.length;
+  while (a < P.length && /^(read|look at|choose|answer)\b/i.test(P[a].trim()) && P[a].trim().split('\n').length === 1) a++;
+  while (b > a + 1 && (/\?\s*$|_{3,}/.test(P[b - 1].trim()) || /^(which|what|why|how|who|when|where|kate|the purpose|the cover)\b/i.test(P[b - 1].trim()))) b--;
+  const L = P.slice(a, b).join('\n').split('\n').map((l) => l.trim()).filter(Boolean); if (L.length < 2) return null;
+  const out = { before: P.slice(0, a).join('\n\n'), after: P.slice(b).join('\n\n') }, e = (x) => nums(esc(x));
+  const inside = L.find((l) => /^inside\s*:/i.test(l));
+  if (inside) { // the cover
+    const tabs = inside.replace(/^inside\s*:\s*/i, '').split(/\s*[·•|,]\s*/).filter(Boolean).slice(0, 4), rest = L.filter((l) => l !== inside);
+    const place = rest[0] || '', title = rest[1] || '', more = rest.slice(2);
+    out.html = `<div class="bro"><div class="bro-cover"><div class="bro-lab">Special event</div><div class="bro-title">${e(title)}</div>${more.map((m) => `<div class="bro-date">${e(m)}</div>`).join('')}<div class="bro-place">${e(place)}</div></div><div class="bro-tabs">${tabs.map((x, i) => `<span class="bt${i}">${esc(x)}</span>`).join('')}</div></div>`;
+    return out; }
+  if (L.some((l) => /^(opening hours|admission|free talks|ticket holders)/i.test(l) || /free talks/i.test(l))) { // 'Plan your visit'
+    let place = '', i = 0; if (!/free talks|opening|admission|ticket/i.test(L[0])) { place = L[0]; i = 1; }
+    const talks = [], info = []; let head = '';
+    for (; i < L.length; i++) { const l = L[i];
+      if (/free talks|ticket holders can/i.test(l)) { head = l.replace(/:\s*$/, ''); continue; }
+      if (head && !/^(opening|closed|admission|enquir|website|address|tickets?\b)/i.test(l) && /—|–|-\s*\d|\d{1,2}\/\d{1,2}/.test(l)) { const m = l.replace(/^[-•]\s*/, '').split(/\s+[—–]\s+/); talks.push(m); continue; }
+      info.push(l); }
+    out.html = `<div class="bro bro-page"><div class="bro-green">${place ? `<div class="bro-ph">${e(place)}</div>` : ''}${talks.length ? `<div class="bro-card"><div class="bro-ch">${e(head || 'Free talks for ticket holders')}</div>${talks.map((x) => `<div class="bro-talk"><b>${e(x[0])}</b>${x[1] ? `<span>${e(x.slice(1).join(' — '))}</span>` : ''}</div>`).join('')}</div>` : ''}${info.length ? `<div class="bro-card bro-info">${info.map((l) => { const m = l.match(/^([A-Za-z ]{3,20}):\s*(.+)$/); return m ? `<p><b>${esc(m[1])}:</b> ${e(m[2])}</p>` : `<p>${e(l)}</p>`; }).join('')}</div>` : ''}</div><div class="bro-tabs"><span class="bt2">Plan your visit</span></div></div>`;
+    return out; }
+  // a page of parts (a heading, then its text) or exhibition notes (a name, then the notes)
+  const isHead = (l, n) => l.length <= 40 && !/[.!?:]$/.test(l) && n && /[.!?]$/.test(n);
+  const secs = []; let title = '';
+  L.forEach((l, i) => { if (isHead(l, L[i + 1]) && !(secs.length && !secs[secs.length - 1].t.length)) secs.push({ h: l, t: [] }); else if (secs.length) secs[secs.length - 1].t.push(l); else if (!title) title = l; else secs.push({ h: '', t: [l] }); });
+  if (!secs.length) return null;
+  const notes = secs.length === 1 && !title;
+  out.html = `<div class="bro bro-page"><div class="bro-blue">${title ? `<div class="bro-ph">${e(title)}</div>` : ''}${secs.map((c) => `<div class="bro-card bro-note">${c.h ? `<div class="bro-nh">${e(c.h)}</div>` : ''}${c.t.map((x) => `<p>${e(x)}</p>`).join('')}</div>`).join('')}</div><div class="bro-tabs">${notes ? '<span class="bt1">Exhibition notes</span>' : secs.filter((c) => c.h).slice(0, 4).map((c, i) => `<span class="bt${i % 3}">${esc(c.h)}</span>`).join('')}</div></div>`;
+  return out;
+}
 function noticeBlock(t) {
   const L = t.split('\n'), f = L.map((l) => NF_RE.test(l)); if (f.filter(Boolean).length < 2) return null;
   let a = f.indexOf(true), b = f.lastIndexOf(true);
@@ -16137,7 +16174,7 @@ function writtenBody(q, revealed) {
       // 4 Dec 2026: drawing on a dot grid. Tap-the-dots (marked exactly here) or freehand on the grid (marked by the AI)
       if (p.grid && gridOK(p.grid)) return gridPartHTML(p, k, ans[k]);
       if (p.sketch && gridOK(p.sketch)) { ink.on = true; ink.grid = p.sketch; ink.h = gridH(p.sketch);
-        return `<div class="part gpart"><div class="ph"><span>${p.label ? `<b class="plab">${esc(p.label)}</b> ` : ''}${esc(p.prompt)}</span><span class="mk">${p.marks} mark${p.marks > 1 ? 's' : ''}</span></div>
+        return `<div class="part gpart"><div class="ph"><span>${p.label ? `<b class="plab">${esc(p.label)}</b> ` : ''}${pBr(p.prompt)}</span><span class="mk">${p.marks} mark${p.marks > 1 ? 's' : ''}</span></div>
         <div class="inkpad sketchpad"><canvas id="ink${k}" data-k="${k}" aria-label="Drawing grid: draw with your finger or a stylus"></canvas>
         <div class="inktools"><button data-undo="${k}">Undo</button><button data-clear="${k}">Clear</button></div></div><p class="hint gd-hint">✏️ ${PT('Draw on the dots with your finger. Use the dots to keep lines straight.', '用手指沿着點畫。用點幫你畫直線。')}</p></div>`; }
       if (q.layout === 'select') return `<button type="button" class="selchip ${ans[k] === 'Yes' ? 'on' : ''}" data-sel="${k}" aria-pressed="${ans[k] === 'Yes'}">${esc(p.prompt)}</button>`;
@@ -16146,17 +16183,17 @@ function writtenBody(q, revealed) {
       if (p.options && q.blanks && wbox) return '';
       if (p.options && q.blanks) return `<div class="part blkp"><div class="ph"><span><b class="plab">${esc(p.label || '')}</b> ${PT('Tap the missing word', '點選缺少的字詞')}</span></div>
       <div class="blk-chips" role="radiogroup">${p.options.map((o, i) => `<button type="button" role="radio" aria-checked="${ans[k] === o}" class="blk-chip ${ans[k] === o ? 'on' : ''}" data-opt="${k}:${i}">${esc(o)}</button>`).join('')}</div></div>`;
-      if (p.options) return `<div class="part"><div class="ph"><span>${p.label ? `<b class="plab">${esc(p.label)}</b> ` : ''}${esc(p.prompt)}</span><span class="mk">${p.marks} mark${p.marks > 1 ? 's' : ''}</span></div>
+      if (p.options) return `<div class="part"><div class="ph"><span>${p.label ? `<b class="plab">${esc(p.label)}</b> ` : ''}${pBr(p.prompt)}</span><span class="mk">${p.marks} mark${p.marks > 1 ? 's' : ''}</span></div>
       <div class="ropts ${p.options.length === 2 && p.options.every((o) => String(o).length <= 14) ? 'two' : ''} ${isTF(p.options) ? 'tf' : ''}" role="radiogroup">${p.options.map((o, i) => `<button type="button" role="radio" aria-checked="${ans[k] === o}" class="ropt ${ans[k] === o ? 'on' : ''} ${isTF(p.options) ? (i === 0 ? 'tft' : 'tff') : ''}" data-opt="${k}:${i}">${p.options.length > 2 ? `<b>${'ABCD'[i]}</b> ` : ''}${isTF(p.options) ? `<i class="tfi">${i === 0 ? TF_T : TF_F}</i>` : ''}<span>${esc(o)}</span></button>`).join('')}</div></div>`;
       // 2 Jan 2027 (Philip): long written answers (3+ marks) can be written on paper and sent as a photo; the child checks what was read
       const photoOK = !maths && !q.speak && (p.marks || 1) >= 3;
       // 17 Dec 2026 (Alicia): quick maths answers can be handwritten too (a Type / Write switch); typing stays the default
       const mswitch = maths ? `<div class="ptools"><div class="ansmode" role="radiogroup" aria-label="How to answer"><button role="radio" aria-checked="${!ink.on}" class="${ink.on ? '' : 'on'}" data-hand="${k}:0" title="Type">${ICON.keys}<span>Type</span></button><button role="radio" aria-checked="${ink.on}" class="${ink.on ? 'on' : ''}" data-hand="${k}:1" title="Write by hand">${ICON.pen}<span>Write</span></button></div></div>` : '';
       if (oneLine(p) && maths && ink.on && !ink.sized) { ink.sized = true; if (!ink.strokes.length) ink.h = 150; } // a short answer needs a short pad
-      if (oneLine(p) && !essay && !(maths && ink.on)) return `<div class="part"><label class="ph${GENERIC_ASK.test(p.prompt) ? ' generic' : ''}" for="a${k}"><span>${p.label ? `<b class="plab">${esc(p.label)}</b> ` : ''}${esc(p.prompt)}</span><span class="mk">${p.marks} mark${p.marks > 1 ? 's' : ''}</span></label>${mswitch}
+      if (oneLine(p) && !essay && !(maths && ink.on)) return `<div class="part"><label class="ph${GENERIC_ASK.test(p.prompt) ? ' generic' : ''}" for="a${k}"><span>${p.label ? `<b class="plab">${esc(p.label)}</b> ` : ''}${pBr(p.prompt)}</span><span class="mk">${p.marks} mark${p.marks > 1 ? 's' : ''}</span></label>${mswitch}
       <div class="ansbox"><svg class="ans-ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><input id="a${k}" data-k="${k}" class="blank-in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${/frac|\d\/\d/.test((p.mark_scheme || []).join(' ')) ? 'e.g. 3/4 or 2 1/4' : 'Your answer'}" value="${esc(ans[k])}"></div></div>`;
       return `<div class="part">
-      <label class="ph${GENERIC_ASK.test(p.prompt) ? ' generic' : ''}" for="a${k}"><span>${p.label ? `<b class="plab">${esc(p.label)}</b> ` : ''}${esc(p.prompt)}</span><span class="mk">${p.marks} mark${p.marks > 1 ? 's' : ''}</span></label>
+      <label class="ph${GENERIC_ASK.test(p.prompt) ? ' generic' : ''}" for="a${k}"><span>${p.label ? `<b class="plab">${esc(p.label)}</b> ` : ''}${pBr(p.prompt)}</span><span class="mk">${p.marks} mark${p.marks > 1 ? 's' : ''}</span></label>
       <div class="ptools"><div class="ansmode${photoOK ? ' three' : ''}" role="radiogroup" aria-label="How to answer"><button role="radio" aria-checked="${!ink.on && !ink.photo}" class="${ink.on || ink.photo ? '' : 'on'}" data-hand="${k}:0" title="Type">${ICON.keys}<span>Type</span></button><button role="radio" aria-checked="${ink.on}" class="${ink.on ? 'on' : ''}" data-hand="${k}:1" title="Write by hand">${ICON.pen}<span>Write</span></button>${photoOK ? `<button role="radio" aria-checked="${!!ink.photo}" class="${ink.photo ? 'on' : ''}" data-hand="${k}:2" title="Photo of your writing on paper">${ICON_CAM}<span>Photo</span></button>` : ''}</div>${!ink.on && !ink.photo && (maths || syms.length) ? mathKeys(`a${k}`, syms, !maths || EXPLAIN.test(p.prompt)) : ''}</div>
       ${ink.photo && !ink.read ? photoCard(k, ink) : ink.photo ? `<div class="phread"><div class="phread-h"><div><b>This is what we read</b><small>Fix any word we got wrong, then tap Mark.</small></div><button type="button" data-photo="${k}:cam">Retake</button></div><textarea id="a${k}" data-k="${k}" placeholder="Your writing">${esc(ans[k])}</textarea></div>` : ink.on ? `<div class="inkpad"><canvas id="ink${k}" data-k="${k}" aria-label="Writing area: write your answer with your finger or a stylus"></canvas>
           <div class="inktools"><button data-undo="${k}">Undo</button><button data-clear="${k}">Clear</button><button data-more="${k}">More space</button></div></div>`
@@ -16225,7 +16262,7 @@ function writtenBody(q, revealed) {
   const m = S.marks[S.i] || { pending: true };
   if (m.pending) {
     return {
-      main: `${stem}${q.parts.map((p, k) => `<div class="part"><div class="ph"><span>${p.label ? `<b class="plab">${esc(p.label)}</b> ` : ''}${esc(p.prompt)}</span><span class="mk">${p.marks} mark${p.marks > 1 ? 's' : ''}</span></div>
+      main: `${stem}${q.parts.map((p, k) => `<div class="part"><div class="ph"><span>${p.label ? `<b class="plab">${esc(p.label)}</b> ` : ''}${pBr(p.prompt)}</span><span class="mk">${p.marks} mark${p.marks > 1 ? 's' : ''}</span></div>
         ${yoursHTML(k, ans[k], null)}</div>`).join('')}`,
       footer: `<div class="sheet" style="align-items:center;text-align:center"><div class="spinner" aria-hidden="true"></div><span class="verdict" style="color:var(--ink)">Marking your answer…</span><span class="hint">Checking it against the mark scheme, point by point.</span></div>`,
     };
@@ -16242,7 +16279,7 @@ function writtenBody(q, revealed) {
     const pm = ai ? m.parts[k] || {} : null;
     const got = Math.min(p.marks, ticks[k].filter(Boolean).length);
     return `<div class="part ${m.pending || m.error ? '' : got >= p.marks ? 'pfull' : got > 0 ? 'ppart' : 'pmiss'}">
-      <div class="ph"><span>${p.label ? `<b class="plab">${esc(p.label)}</b> ` : ''}${esc(p.prompt)}</span><span class="mk">${p.marks} mark${p.marks > 1 ? 's' : ''}</span></div>
+      <div class="ph"><span>${p.label ? `<b class="plab">${esc(p.label)}</b> ` : ''}${pBr(p.prompt)}</span><span class="mk">${p.marks} mark${p.marks > 1 ? 's' : ''}</span></div>
       ${p.grid ? gridYoursHTML(p, ans[k], got >= p.marks) : yoursHTML(k, ans[k], pm)}
       ${(() => { // blank or skipped with a one-point answer: one line, "0 / 1 · The answer: 5" (no "No answer written" twice, no empty tick box)
         const one = (m.skipped || blank) && p.mark_scheme.length === 1, A = String(p.mark_scheme[0] || '').replace(/\s*\(1\)\s*$/, '').replace(/^\s*[MABS]\d+\s*[:：.]\s*/, '');
@@ -16301,7 +16338,7 @@ const gridH = (g) => g.rows * GSP + 2 * GPAD;
 let gridPick = null; // the first dot tapped, waiting for the second
 function gridPartHTML(p, k, a) {
   const g = p.grid, mode = g.mode === 'cells' ? 'cells' : 'lines';
-  return `<div class="part gpart"><div class="ph"><span>${p.label ? `<b class="plab">${esc(p.label)}</b> ` : ''}${esc(p.prompt)}</span><span class="mk">${p.marks} mark${p.marks > 1 ? 's' : ''}</span></div>
+  return `<div class="part gpart"><div class="ph"><span>${p.label ? `<b class="plab">${esc(p.label)}</b> ` : ''}${pBr(p.prompt)}</span><span class="mk">${p.marks} mark${p.marks > 1 ? 's' : ''}</span></div>
     <div class="gdwrap" data-gk="${k}">${gridSVG(g, { answer: a, tap: mode, pick: gridPick && gridPick.k === k ? gridPick.pt : null, label: p.prompt })}</div>
     <input type="hidden" id="a${k}" data-k="${k}" value="${esc(a || '')}">
     <div class="gdtools"><span class="hint gd-hint">${mode === 'cells' ? PT('👆 Tap a square to shade it. Tap again to clear it.', '👆 按方格塗色，再按一次清除。') : PT('👆 Tap a dot, then another dot, to draw a line. Tap a line’s two dots again to rub it out.', '👆 按一點，再按另一點，畫一條線。再按同一條線的兩點可擦去。')}</span>
