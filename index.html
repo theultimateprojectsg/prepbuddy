@@ -127,6 +127,18 @@ html.qpv main.qpaper { padding-top: 8px !important; }  /* 2 Jan 2027: given word
   /* 2 Jan 2027 (Philip: "save some space, left and right options"): two short choices side by side */
   .ropts.two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .ropts.two .ropt { text-align: center; justify-content: center; }
+  /* True / False: a green tick and a red cross */
+  .ropts.tf .ropt { gap: 8px; font-weight: 800; font-size: 17px; border: 2px solid; border-radius: 16px; min-height: 52px; transition: transform .1s; }
+  .ropts.tf .ropt:active { transform: scale(.97); }
+  .ropts.tf .tfi { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; font-style: normal; }
+  .ropts.tf .tft { border-color: #A8E2C0; background: #F1FBF5; color: #1E8A55; }
+  .ropts.tf .tft .tfi { background: #D6F3E2; color: #1E8A55; }
+  .ropts.tf .tff { border-color: #F4B9B1; background: #FFF4F2; color: #C0392B; }
+  .ropts.tf .tff .tfi { background: #FCDCD7; color: #C0392B; }
+  .ropts.tf .tft.on { background: #22A45D; border-color: #22A45D; color: #fff; box-shadow: 0 4px 0 #17803F; }
+  .ropts.tf .tff.on { background: #E0533F; border-color: #E0533F; color: #fff; box-shadow: 0 4px 0 #B23A29; }
+  .ropts.tf .ropt.on .tfi { background: rgba(255,255,255,.25); color: #fff; }
+  .ropts.tf .ropt.qpv-ans .tfi { background: #1E8A55 !important; color: #fff !important; } /* the review's right answer stays clearly green */
   /* 2 Jan 2027: build a sentence, listen, say your answer */
   .saybtn, .micbtn { display: inline-flex; align-items: center; gap: 8px; border: 1.5px solid #C9D3F0; background: #F3F6FF; color: #253576; border-radius: 999px; padding: 8px 16px; font: inherit; font-size: 16px; font-weight: 700; min-height: 44px; cursor: pointer; margin: 0 0 10px; }
   .micbtn { margin: 8px 0 0; }
