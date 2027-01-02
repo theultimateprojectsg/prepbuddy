@@ -999,5 +999,1125 @@
     "explanation": "Comic Corner is for children who love drawing funny stories, and it is on Sunday mornings, when Tina is free."
    }
   }
+ ],
+ "u1": [
+  {
+   "id": "g01",
+   "name": "Talk about the TV you watch",
+   "shape": "Answer out loud: do you like watching TV, and what is your favourite TV programme and why. The asking line may be: 'Do you like watching TV? What is your favourite TV programme?'",
+   "page": "p.15",
+   "kind": "speak",
+   "levels": [
+    2,
+    3
+   ],
+   "skills": [
+    "pl21",
+    "pl23"
+   ],
+   "n": 2,
+   "model": {
+    "type": "short",
+    "speak": true,
+    "stem": "Do you like watching TV? What is your favourite TV programme?",
+    "parts": [
+     {
+      "label": "",
+      "prompt": "Say your answer out loud.",
+      "marks": 2,
+      "mark_scheme": [
+       "Says if they like watching TV, e.g. 'Yes, I like watching TV.'",
+       "Names a favourite programme or type with a reason, e.g. 'My favourite programme is a travel programme. I think it's interesting.'"
+      ]
+     }
+    ],
+    "explanation": "Say if you like watching TV, then name your favourite programme and say why with 'I think it's ...'."
+   }
+  },
+  {
+   "id": "g02",
+   "name": "Read a short play",
+   "shape": "A NEW short play (8-12 lines) about a family and TV or weekend fun, set out like the book: 'Act 1 Scene 1' with the setting (when, where), character names before a colon, stage directions in brackets in italics style, e.g. (sad), (pointing to ...), and an (exit ...) line. Parts ask about details, who says what, and where or when the scene takes place.",
+   "page": "p.16-17",
+   "kind": "structured",
+   "levels": [
+    3,
+    4
+   ],
+   "skills": [
+    "pl26"
+   ],
+   "n": 5,
+   "model": {
+    "type": "structured",
+    "stem": "Read the play.\n\nAct 1 Scene 1: Sunday afternoon, in the Wongs' living room\n\nGrandma: What are you watching, Ben?\nBen: (happy) A cartoon about a talking dog!\nGrandma: (laughing) You watch cartoons every day.\nMia: (pointing to the window) Look, the sun is out! Let's play in the park.\nBen: (groaning) But my cartoon isn't finished.\nGrandma: You can watch the end tonight.\n(exit Ben and Mia)",
+    "parts": [
+     {
+      "label": "(a)",
+      "prompt": "Where does the scene take place?",
+      "marks": 1,
+      "mark_scheme": [
+       "in the Wongs' living room"
+      ]
+     },
+     {
+      "label": "(b)",
+      "prompt": "What is Ben watching?",
+      "marks": 1,
+      "mark_scheme": [
+       "a cartoon (about a talking dog)"
+      ]
+     },
+     {
+      "label": "(c)",
+      "prompt": "Who wants to play in the park?",
+      "marks": 1,
+      "mark_scheme": [
+       "Mia"
+      ]
+     }
+    ],
+    "explanation": "The setting line tells us where and when. The words after each name tell us what each character says."
+   }
+  },
+  {
+   "id": "g03",
+   "name": "Read a TV guide",
+   "shape": "A NEW TV guide with two channels, each with 5-7 programmes: a time (use a.m., p.m. and noon like the book, e.g. 12:00 noon, 3:15 pm), a title, and sometimes a small line under the title (e.g. 'This week - Singapore', 'Japanese cartoon', 'Find out about new technology'). Ask when or on which channel a programme is on, how long it is, or what kind of programme it is.",
+   "page": "p.16",
+   "kind": "structured",
+   "levels": [
+    3
+   ],
+   "skills": [
+    "pl25"
+   ],
+   "n": 4,
+   "model": {
+    "type": "structured",
+    "stem": "Read the TV guide.\n\n| Time | Sunny TV | Time | Kids Plus |\n|---|---|---|---|\n| 12:00 noon | Lunchtime news | 11:30 am | Pop party |\n| 12:30 pm | Around the world: This week - Egypt | 12:45 pm | Puzzle kingdom |\n| 2:00 pm | Super pets | 2:15 pm | Robo Kid: Korean cartoon |\n| 4:00 pm | Bake with Bella | 3:00 pm | Weekend football |",
+    "parts": [
+     {
+      "label": "(a)",
+      "prompt": "Which channel shows Robo Kid?",
+      "marks": 1,
+      "mark_scheme": [
+       "Kids Plus"
+      ]
+     },
+     {
+      "label": "(b)",
+      "prompt": "What time does Bake with Bella start?",
+      "marks": 1,
+      "mark_scheme": [
+       "4:00 pm / 4 o'clock in the afternoon"
+      ]
+     },
+     {
+      "label": "(c)",
+      "prompt": "Which country is on Around the world this week?",
+      "marks": 1,
+      "mark_scheme": [
+       "Egypt"
+      ]
+     }
+    ],
+    "explanation": "Look along the row: the time is on the left of each programme and the channel name is at the top."
+   }
+  },
+  {
+   "id": "g04",
+   "name": "Complete the table: programme, channel, time",
+   "shape": "A short NEW play extract where two children choose what to watch, plus a small TV guide. The child completes a table with 2 rows: Programme | Channel | Time, like the book's post-reading table. One cell in each row may be given.",
+   "page": "p.18 Skill",
+   "kind": "structured",
+   "levels": [
+    3
+   ],
+   "skills": [
+    "pl25",
+    "pl26"
+   ],
+   "n": 3,
+   "model": {
+    "type": "structured",
+    "stem": "Read the play and the TV guide.\n\nLily: I like travel programmes. What about Around the world?\nTom: OK! Let's watch Bake with Bella too. I like cookery programmes.\n\n| Time | Sunny TV | Time | Star Kids |\n|---|---|---|---|\n| 3:00 pm | Around the world | 3:30 pm | Funny farm |\n| 4:00 pm | Top ten hits | 5:00 pm | Bake with Bella |\n\nComplete the table.\n\n| | Programme | Channel | Time |\n|---|---|---|---|\n| 1 | Around the world | (a) | (b) |\n| 2 | (c) | Star Kids | 5:00 pm |",
+    "parts": [
+     {
+      "label": "(a)",
+      "prompt": "Channel for Around the world",
+      "marks": 1,
+      "mark_scheme": [
+       "Sunny TV"
+      ]
+     },
+     {
+      "label": "(b)",
+      "prompt": "Time for Around the world",
+      "marks": 1,
+      "mark_scheme": [
+       "3:00 pm"
+      ]
+     },
+     {
+      "label": "(c)",
+      "prompt": "The second programme",
+      "marks": 1,
+      "mark_scheme": [
+       "Bake with Bella"
+      ]
+     }
+    ],
+    "explanation": "Find each programme the children name in the TV guide, then read its channel and time."
+   }
+  },
+  {
+   "id": "g05",
+   "name": "Put the events of a play in order",
+   "shape": "A NEW short play (two short scenes); 4 events of the play in a mixed list; ask which event happens first, second or last, or which order is correct (options are orders such as '2, 1, 4, 3').",
+   "page": "p.18 Q3",
+   "kind": "tap",
+   "levels": [
+    3
+   ],
+   "skills": [
+    "pl26"
+   ],
+   "n": 3,
+   "model": {
+    "type": "mcq",
+    "stem": "Read the play.\n\nAct 1 Scene 1: Saturday morning, at home\nMum: (looking at the clock) Time for your piano lesson, Kit!\nKit: (groaning) But I'm watching a game show.\n(exit Kit)\n\nAct 1 Scene 2: That evening, at home\nKit: (happy) My teacher said I played well today.\nDad: Great! Now you can watch TV.\n\nWhich event happens last?",
+    "options": [
+     "Dad tells Kit she can watch TV.",
+     "Kit watches a game show.",
+     "Mum tells Kit it is time for her lesson.",
+     "Kit groans."
+    ],
+    "correct_option": "A",
+    "explanation": "Scene 2 happens in the evening, after the lesson. Dad says she can watch TV at the end."
+   }
+  },
+  {
+   "id": "g06",
+   "name": "Feelings in a stage direction",
+   "shape": "One or two lines of a NEW play with a stage direction that shows a feeling, e.g. (groaning), (smiling), (in an angry voice), (making a face), (shocked). Ask why the character does it or how the character feels: 'Read line 3. Sam groans because he is ___.' Options are feelings or states.",
+   "page": "p.18 Q4",
+   "kind": "tap",
+   "levels": [
+    2
+   ],
+   "skills": [
+    "pl26"
+   ],
+   "n": 4,
+   "model": {
+    "type": "mcq",
+    "stem": "Read the lines from a play.\n\nDad: No TV tonight. Finish your homework first.\nJoe: (groaning) Oh, Dad!\n\nJoe groans because he is ________.",
+    "options": [
+     "upset",
+     "excited",
+     "hungry",
+     "sleepy"
+    ],
+    "correct_option": "A",
+    "explanation": "People groan when they are unhappy about something. Joe can't watch TV, so he is upset."
+   }
+  },
+  {
+   "id": "g07",
+   "name": "Why does the character say this?",
+   "shape": "A NEW short play; quote one line, e.g. 'Let's watch TV another time.', and ask 'Why does X say this?'. The right option needs the reader to think about the whole scene (like 'There are better ways to spend his time'); the wrong options are near-misses that are not quite what the play shows.",
+   "page": "p.18 Q5",
+   "kind": "tap",
+   "levels": [
+    3,
+    4
+   ],
+   "skills": [
+    "pl26"
+   ],
+   "n": 3,
+   "model": {
+    "type": "mcq",
+    "stem": "Read the play.\n\nAct 2: Sunday afternoon, at the beach\nAmy: (excited) Look at the big waves!\nLeo: (building a sandcastle) This is more fun than our game show!\nMum: (looking at her watch) Your game show starts in ten minutes.\nAmy: We can watch it another time.\n\nWhy does Amy say 'We can watch it another time'?",
+    "options": [
+     "She wants to stay and have fun at the beach.",
+     "She thinks game shows are boring.",
+     "She doesn't know when the show starts.",
+     "Her mum doesn't let her watch TV."
+    ],
+    "correct_option": "A",
+    "explanation": "Amy and Leo are having fun at the beach, so they want to stay. Amy never says game shows are boring."
+   }
+  },
+  {
+   "id": "g08",
+   "name": "Opinion: Is there anything more important than TV?",
+   "shape": "'Do you agree that there are more important things in life than TV? Why / Why not?' or a similar opinion question about TV and spare time: the child gives a view and a reason in one or two sentences.",
+   "page": "p.17 HOT",
+   "kind": "short",
+   "levels": [
+    3
+   ],
+   "skills": [
+    "pl21",
+    "pl23"
+   ],
+   "n": 2,
+   "model": {
+    "type": "short",
+    "stem": "Some people say: 'Watching TV is a waste of time.'",
+    "parts": [
+     {
+      "label": "",
+      "prompt": "Do you agree? Why or why not? Write one or two sentences.",
+      "marks": 2,
+      "mark_scheme": [
+       "A clear view, e.g. 'I don't agree.'",
+       "A reason, e.g. 'because documentaries can teach us about animals.'"
+      ]
+     }
+    ],
+    "explanation": "Say if you agree or not, then give a reason with 'because'."
+   }
+  },
+  {
+   "id": "g09",
+   "name": "Values: Spending your time wisely",
+   "shape": "A short NEW situation or post about a child who watches a lot of TV or balances TV with homework and exercise; ask how the child spends time wisely (or could), in one or two sentences.",
+   "page": "p.17 Values",
+   "kind": "short",
+   "levels": [
+    3
+   ],
+   "skills": [
+    "pl26"
+   ],
+   "n": 2,
+   "model": {
+    "type": "short",
+    "stem": "Read Kelly's post.\n\nI used to watch TV for four hours every day. Now I do my homework first. Then I go cycling with my brother. I watch one programme after dinner.",
+    "parts": [
+     {
+      "label": "",
+      "prompt": "How does Kelly spend her time wisely now?",
+      "marks": 2,
+      "mark_scheme": [
+       "She does her homework first.",
+       "She goes cycling / does exercise and watches only one programme."
+      ]
+     }
+    ],
+    "explanation": "Kelly does her homework and exercise first, and watches less TV."
+   }
+  },
+  {
+   "id": "g10",
+   "name": "Listen and write the ew word",
+   "shape": "The app reads aloud a sentence with one long-u 'ew' word (news, knew, new, view, few, stew, drew, chew, flew, grew); the sentence is shown with a blank; the child types the word they hear.",
+   "page": "p.18 Phonics",
+   "kind": "listen",
+   "levels": [
+    2
+   ],
+   "skills": [
+    "pl28"
+   ],
+   "n": 3,
+   "model": {
+    "type": "short",
+    "say": "We watched the news after dinner.",
+    "stem": "Listen and write the word you hear.\n\nWe watched the ________ after dinner.",
+    "parts": [
+     {
+      "label": "",
+      "prompt": "Write the word.",
+      "marks": 1,
+      "mark_scheme": [
+       "news"
+      ]
+     }
+    ],
+    "explanation": "'News' has the long 'u' sound, spelt 'ew'."
+   }
+  },
+  {
+   "id": "g11",
+   "name": "Long 'u': ew or u_e?",
+   "shape": "The long 'u' sound can be spelt 'ew' (news, few, view, stew) or 'u' + consonant + 'e' (cute, tune, huge, use, June). Pick the correctly spelt word for a sentence, or the word that fills a blank with the right letters.",
+   "page": "p.18 Phonics",
+   "kind": "tap",
+   "levels": [
+    1,
+    2
+   ],
+   "skills": [
+    "pl28"
+   ],
+   "n": 3,
+   "model": {
+    "type": "mcq",
+    "stem": "Choose the correct spelling.\n\nThe puppy in the cartoon is very ________.",
+    "options": [
+     "cute",
+     "cewt",
+     "cuet",
+     "kute"
+    ],
+    "correct_option": "A",
+    "explanation": "'Cute' spells the long 'u' sound with u + t + e."
+   }
+  },
+  {
+   "id": "g12",
+   "name": "Which kind of TV programme?",
+   "shape": "A short description of a programme, or a new programme title with a line about it; choose the type: the news and weather report, a drama, a cartoon, a documentary, a game show, a pop music show, a sports programme, a cookery programme, a travel programme.",
+   "page": "p.19",
+   "kind": "tap",
+   "levels": [
+    1
+   ],
+   "skills": [
+    "pl24"
+   ],
+   "n": 5,
+   "model": {
+    "type": "mcq",
+    "stem": "Choose the best answer.\n\nIn this programme, a chef shows you how to make noodles. It is ________.",
+    "options": [
+     "a cookery programme",
+     "a travel programme",
+     "a game show",
+     "a drama"
+    ],
+    "correct_option": "A",
+    "explanation": "A cookery programme shows you how to cook food."
+   }
+  },
+  {
+   "id": "g13",
+   "name": "Name the programme in the picture",
+   "shape": "A drawing made by the app of one TV programme type (draw key), and the child taps the programme type.",
+   "page": "p.19",
+   "kind": "tap",
+   "levels": [
+    1
+   ],
+   "skills": [
+    "pl24"
+   ],
+   "n": 4,
+   "model": {
+    "type": "mcq",
+    "draw": "cartoon",
+    "stem": "Look at the picture. What kind of TV programme is it?",
+    "options": [
+     "a cartoon",
+     "a documentary",
+     "the news",
+     "a game show"
+    ],
+    "correct_option": "A",
+    "explanation": "It is a cartoon: the characters are drawn, not real people."
+   },
+   "pic": true
+  },
+  {
+   "id": "g14",
+   "name": "Adjectives about TV programmes",
+   "shape": "The book's adjectives: exciting, informative, interesting, touching (good) and boring, silly (not good). Match a meaning or a situation to the adjective, e.g. 'It gives you lots of useful facts' = informative; 'It makes you want to cry' = touching.",
+   "page": "p.19",
+   "kind": "tap",
+   "levels": [
+    1,
+    2
+   ],
+   "skills": [
+    "pl23"
+   ],
+   "n": 3,
+   "model": {
+    "type": "mcq",
+    "stem": "Choose the best answer.\n\nMy dad watches a programme about space. He learns lots of new facts. He thinks it is ________.",
+    "options": [
+     "informative",
+     "silly",
+     "boring",
+     "touching"
+    ],
+    "correct_option": "A",
+    "explanation": "'Informative' means it gives you useful facts."
+   }
+  },
+  {
+   "id": "g15",
+   "name": "Face pictures to adjectives",
+   "shape": "A face drawing made by the app (draw key: exciting, informative, interesting, touching, boring, silly); the child writes or taps the adjective it shows, like the book's 'What do these pictures mean?' (the first letter may be given).",
+   "page": "p.20 A",
+   "kind": "tap",
+   "levels": [
+    1
+   ],
+   "skills": [
+    "pl23"
+   ],
+   "n": 4,
+   "model": {
+    "type": "mcq",
+    "draw": "boring",
+    "stem": "What does this face mean?",
+    "options": [
+     "boring",
+     "exciting",
+     "touching",
+     "informative"
+    ],
+    "correct_option": "A",
+    "explanation": "The yawning face means the programme is boring."
+   },
+   "pic": true
+  },
+  {
+   "id": "g16",
+   "name": "too or either?",
+   "shape": "Two sentences about likes or dislikes: agree with 'too' after two positive sentences and 'either' after two negative ones (✓ + ✓ = too, ✗ + ✗ = either). Any topic: TV, food, sports, books.",
+   "page": "p.20",
+   "kind": "tap",
+   "levels": [
+    1,
+    2
+   ],
+   "skills": [
+    "pl21"
+   ],
+   "n": 5,
+   "model": {
+    "type": "mcq",
+    "stem": "Choose the best answer.\n\nI don't like game shows. I don't like pop music shows ________.",
+    "options": [
+     "either",
+     "too",
+     "both",
+     "and"
+    ],
+    "correct_option": "A",
+    "explanation": "Two negative sentences: use 'either'. ✗ + ✗ = either."
+   }
+  },
+  {
+   "id": "g17",
+   "name": "Finish the interview",
+   "shape": "Mr Ko from a TV station asks a child about the programmes they like and don't like. A small table shows the child's likes (thumbs up) and dislikes (thumbs down) with an adjective for each. The child writes the answers: 'I like ... I think they're ... I like ... too. I think they're ...' and 'I don't like ... I think they're ... I don't like ... either.'",
+   "page": "p.20 B",
+   "kind": "structured",
+   "levels": [
+    3
+   ],
+   "skills": [
+    "pl21",
+    "pl23"
+   ],
+   "n": 3,
+   "model": {
+    "type": "structured",
+    "stem": "Mr Ko from Star TV is asking Nina about the programmes she likes and doesn't like.\n\n| | Programme | Nina thinks they are |\n|---|---|---|\n| Likes | travel programmes | interesting |\n| Likes | documentaries | informative |\n| Doesn't like | game shows | silly |\n| Doesn't like | cookery programmes | boring |\n\nMr Ko: What kinds of programmes do you like?",
+    "parts": [
+     {
+      "label": "(a)",
+      "prompt": "Write Nina's answer about the programmes she likes.",
+      "marks": 2,
+      "mark_scheme": [
+       "I like travel programmes. I think they're interesting.",
+       "I like documentaries too. I think they're informative."
+      ]
+     },
+     {
+      "label": "(b)",
+      "prompt": "Mr Ko: What kinds of programmes don't you like? Write Nina's answer.",
+      "marks": 2,
+      "mark_scheme": [
+       "I don't like game shows. I think they're silly.",
+       "I don't like cookery programmes either. I think they're boring."
+      ]
+     }
+    ],
+    "explanation": "Use 'too' for the second thing you like and 'either' for the second thing you don't like."
+   }
+  },
+  {
+   "id": "g18",
+   "name": "Polite words in an interview",
+   "shape": "The interview lines in the book: 'Excuse me, may I ask you some questions?' - 'Yes, of course.'; 'I see. Thanks for your time.' - 'You're welcome.'. Choose the polite line that fits the gap in a short NEW interview.",
+   "page": "p.20 B",
+   "kind": "tap",
+   "levels": [
+    1,
+    2
+   ],
+   "skills": [
+    "pl21"
+   ],
+   "n": 2,
+   "model": {
+    "type": "mcq",
+    "stem": "Choose the best answer.\n\nReporter: That's all. Thanks for your time.\nGirl: ________",
+    "options": [
+     "You're welcome.",
+     "Yes, of course.",
+     "Excuse me.",
+     "I think they're boring."
+    ],
+    "correct_option": "A",
+    "explanation": "When someone thanks you, you say 'You're welcome.'"
+   }
+  },
+  {
+   "id": "g19",
+   "name": "Listen and finish the interview form",
+   "shape": "The app reads aloud a short NEW interview (Mr Ko and a child: name, age, two programmes liked and two not liked, with a word about each). A form is shown: Interviewee, Age, Likes 1-2, Doesn't like 1-2. The child types the missing words.",
+   "page": "p.21 C",
+   "kind": "listen",
+   "levels": [
+    3
+   ],
+   "skills": [
+    "pl21",
+    "pl23"
+   ],
+   "n": 2,
+   "model": {
+    "type": "structured",
+    "say": "Mr Ko: What's your name? Girl: I'm Joyce. I'm ten. Mr Ko: What kinds of programmes do you like? Joyce: I like cartoons. I think they're exciting. I like sports programmes too. Mr Ko: What don't you like? Joyce: I don't like dramas. I think they're boring.",
+    "stem": "Listen and finish the interview form.\n\nQuestionnaire about TV programmes\nInterviewee: Joyce    Age: (a)\nLikes: 1. (b)   2. sports programmes\nDoesn't like: 1. (c)",
+    "parts": [
+     {
+      "label": "(a)",
+      "prompt": "Age",
+      "marks": 1,
+      "mark_scheme": [
+       "10 / ten"
+      ]
+     },
+     {
+      "label": "(b)",
+      "prompt": "Likes 1",
+      "marks": 1,
+      "mark_scheme": [
+       "cartoons"
+      ]
+     },
+     {
+      "label": "(c)",
+      "prompt": "Doesn't like 1",
+      "marks": 1,
+      "mark_scheme": [
+       "dramas"
+      ]
+     }
+    ],
+    "explanation": "Listen for 'I like' and 'I don't like' to fill in the form."
+   }
+  },
+  {
+   "id": "g20",
+   "name": "Talk about TV you like and don't like",
+   "shape": "Say out loud two programmes you like and two you don't like, with 'too', 'either' and 'I think they're ...'. The asking line may be: 'Tell me about the TV programmes you like and don't like.'",
+   "page": "p.21 Extension",
+   "kind": "speak",
+   "levels": [
+    3
+   ],
+   "skills": [
+    "pl21",
+    "pl23"
+   ],
+   "n": 2,
+   "model": {
+    "type": "short",
+    "speak": true,
+    "stem": "Tell me about the TV programmes you like and don't like.",
+    "parts": [
+     {
+      "label": "",
+      "prompt": "Say your answer out loud.",
+      "marks": 3,
+      "mark_scheme": [
+       "Two likes joined with 'too'",
+       "Two dislikes joined with 'either'",
+       "An opinion with 'I think they're ...'"
+      ]
+     }
+    ],
+    "explanation": "I like ... I like ... too. I don't like ... I don't like ... either. I think they're ..."
+   }
+  },
+  {
+   "id": "g21",
+   "name": "both ... and / or",
+   "shape": "One sentence about wanting or not wanting two things: 'both ... and' in positive sentences, 'or' in negative sentences (both ✓ and ✓, ✗ or ✗). TV programmes and other topics.",
+   "page": "p.22",
+   "kind": "tap",
+   "levels": [
+    1,
+    2
+   ],
+   "skills": [
+    "pl22"
+   ],
+   "n": 5,
+   "model": {
+    "type": "mcq",
+    "stem": "Choose the best answer.\n\nI don't want to watch Kitchen kings ________ Cake wars.",
+    "options": [
+     "or",
+     "and",
+     "both",
+     "too"
+    ],
+    "correct_option": "A",
+    "explanation": "In a negative sentence, use 'or' to join two things: ✗ or ✗."
+   }
+  },
+  {
+   "id": "g22",
+   "name": "Sort programmes in a TV guide",
+   "shape": "A NEW TV guide with two channels and 4-6 rows; each programme title has a blank bracket. The key: C = cookery programmes, T = travel programmes, G = game shows, P = pop music shows, N = the news and weather reports, D = dramas. Ask which letter goes with a programme (the title and its small line make the kind clear).",
+   "page": "p.22 A",
+   "kind": "tap",
+   "levels": [
+    2
+   ],
+   "skills": [
+    "pl24",
+    "pl25"
+   ],
+   "n": 3,
+   "model": {
+    "type": "mcq",
+    "stem": "Read the TV guide.\n\n| Time | Blue TV | Sky Cable |\n|---|---|---|\n| 4:00 | Win a bike! ( ) | Top chef kids ( ) |\n| 4:30 | Walking in Korea ( ) | Evening news ( ) |\n\nKey: C = cookery programmes, T = travel programmes, G = game shows, P = pop music shows, N = the news and weather reports, D = dramas\n\nWhich letter goes in the bracket after 'Walking in Korea'?",
+    "options": [
+     "T",
+     "C",
+     "G",
+     "N"
+    ],
+    "correct_option": "A",
+    "explanation": "'Walking in Korea' shows a trip to another country, so it is a travel programme: T."
+   }
+  },
+  {
+   "id": "g23",
+   "name": "Finish the dialogue: both, and, or",
+   "shape": "Two children choose a programme. Each has a thumbs-up box (two programmes), a thumbs-down box, and an OK box. Following the book's model ('I want to watch both X and Y because I like watching game shows.' / 'Sorry, I don't want to watch X or Y because I don't like watching game shows.'), the child writes one or two lines.",
+   "page": "p.23 B",
+   "kind": "structured",
+   "levels": [
+    3
+   ],
+   "skills": [
+    "pl22"
+   ],
+   "n": 3,
+   "model": {
+    "type": "structured",
+    "stem": "Read about what Sam and Ivy want to watch.\n\n| | Sam | Ivy |\n|---|---|---|\n| Likes | Sports today, Goal! (sports programmes) | Pop stars, Music party (pop music shows) |\n| Doesn't like | Pop stars, Music party | Sports today, Goal! |\n\nIvy: Let's watch a TV programme together.",
+    "parts": [
+     {
+      "label": "(a)",
+      "prompt": "Write what Sam says about the programmes he wants to watch.",
+      "marks": 1,
+      "mark_scheme": [
+       "I want to watch both Sports today and Goal! because I like watching sports programmes."
+      ]
+     },
+     {
+      "label": "(b)",
+      "prompt": "Write what Ivy says back.",
+      "marks": 1,
+      "mark_scheme": [
+       "Sorry, I don't want to watch Sports today or Goal! because I don't like watching sports programmes."
+      ]
+     }
+    ],
+    "explanation": "Use 'both ... and' for two things you want, and 'or' for two things you don't want."
+   }
+  },
+  {
+   "id": "g24",
+   "name": "like watching + programmes",
+   "shape": "After 'like watching' / 'don't like watching' we use the plural programme type (like watching game shows, dramas, cartoons). Choose the correct sentence or the word that fits.",
+   "page": "p.23",
+   "kind": "tap",
+   "levels": [
+    2
+   ],
+   "skills": [
+    "pl21"
+   ],
+   "n": 2,
+   "model": {
+    "type": "mcq",
+    "stem": "Choose the correct sentence.",
+    "options": [
+     "I like watching dramas.",
+     "I like watch dramas.",
+     "I like watching drama show.",
+     "I likes watching dramas."
+    ],
+    "correct_option": "A",
+    "explanation": "We say 'like watching' + the programme type in the plural: dramas."
+   }
+  },
+  {
+   "id": "g25",
+   "name": "Half an hour: choose a programme together",
+   "shape": "A NEW TV guide with times (some programmes are half an hour, some longer) and two children's likes and dislikes. The children have half an hour. Which programme can they watch together?",
+   "page": "p.23 C",
+   "kind": "tap",
+   "levels": [
+    3
+   ],
+   "skills": [
+    "pl25",
+    "pl22"
+   ],
+   "n": 2,
+   "model": {
+    "type": "mcq",
+    "stem": "Read the TV guide.\n\n| Time | Fun TV |\n|---|---|\n| 4:00-4:30 | Animal friends (documentary) |\n| 4:30-5:30 | Super quiz (game show) |\n| 5:30-6:00 | Chef Tom (cookery programme) |\n\nTim likes documentaries and cookery programmes. Rose likes documentaries but doesn't like cookery programmes. They have half an hour after school at 4:00.\n\nWhich programme can they watch together?",
+    "options": [
+     "Animal friends",
+     "Super quiz",
+     "Chef Tom",
+     "none of them"
+    ],
+    "correct_option": "A",
+    "explanation": "Both children like documentaries, and Animal friends is half an hour long, from 4:00 to 4:30."
+   }
+  },
+  {
+   "id": "g26",
+   "name": "Parts of a play",
+   "shape": "The parts of a play from the book's example: the character list (a list of people in the play), the setting (where and when the scene takes place), a stage direction (what characters are doing or how they feel, in brackets), the narrator (tells the story), 'exit' (the characters leave). Show a short NEW play opening and ask which part a line is, or what a part tells us.",
+   "page": "p.24",
+   "kind": "tap",
+   "levels": [
+    1,
+    2
+   ],
+   "skills": [
+    "pl26",
+    "pl27"
+   ],
+   "n": 2,
+   "model": {
+    "type": "mcq",
+    "stem": "Read the start of a play.\n\nCharacters: Grandpa, Lucy, Max\nAct 1: A rainy Saturday afternoon, in Grandpa's flat\nLucy: (yawning) There's nothing good on TV.\n\nWhat does 'A rainy Saturday afternoon, in Grandpa's flat' tell us?",
+    "options": [
+     "where and when the scene takes place",
+     "who is in the play",
+     "how Lucy feels",
+     "what Lucy says"
+    ],
+    "correct_option": "A",
+    "explanation": "This is the setting. It tells us when (a rainy Saturday afternoon) and where (in Grandpa's flat)."
+   }
+  },
+  {
+   "id": "g27",
+   "name": "Write a stage direction",
+   "shape": "Stage directions use an -ing form for what the character is doing (pressing the buttons, pointing to a stall, looking at her watch) or an adjective for how they feel (excited, sad, angry). Pick the stage direction that fits a line of a NEW play, or the one written correctly.",
+   "page": "p.24",
+   "kind": "tap",
+   "levels": [
+    2
+   ],
+   "skills": [
+    "pl27"
+   ],
+   "n": 2,
+   "model": {
+    "type": "mcq",
+    "stem": "Choose the best stage direction.\n\nKen: (________) Yeah! I won the game!",
+    "options": [
+     "excited",
+     "bored",
+     "sleepy",
+     "sad"
+    ],
+    "correct_option": "A",
+    "explanation": "Ken is happy because he won, so he is excited."
+   }
+  },
+  {
+   "id": "g28",
+   "name": "Finish Act 2: stage directions and lines",
+   "shape": "A NEW short Act 2 scene with 3-4 lines; some stage directions are blank (the setting or story shows what the character is doing or feeling), and one line has a blank for an activity. The child writes a stage direction (an -ing form or an adjective) for each blank and the missing words.",
+   "page": "p.25 Skill practice",
+   "kind": "structured",
+   "levels": [
+    3
+   ],
+   "skills": [
+    "pl27"
+   ],
+   "n": 2,
+   "model": {
+    "type": "structured",
+    "stem": "Read Act 2 of the play.\n\nAct 2: One hour later, at the swimming pool\nMay: (____(a)____) Look! I can swim to the end now!\nDan: (____(b)____) Well done! Let's ____(c)____ every Saturday.\nMum: You don't want to watch TV anymore?",
+    "parts": [
+     {
+      "label": "(a)",
+      "prompt": "Write a stage direction for May.",
+      "marks": 1,
+      "mark_scheme": [
+       "excited / happy / swimming / waving"
+      ]
+     },
+     {
+      "label": "(b)",
+      "prompt": "Write a stage direction for Dan.",
+      "marks": 1,
+      "mark_scheme": [
+       "clapping / smiling / happy / excited"
+      ]
+     },
+     {
+      "label": "(c)",
+      "prompt": "Write the missing words.",
+      "marks": 1,
+      "mark_scheme": [
+       "go swimming"
+      ]
+     }
+    ],
+    "explanation": "A stage direction says what a character is doing (-ing) or how they feel (an adjective)."
+   }
+  },
+  {
+   "id": "g29",
+   "name": "Narrator's ending from a table",
+   "shape": "A table of 4 Sundays (Sunday am / Sunday pm) with pictures shown as words (basketball, TV, or empty); the child finishes the narrator's lines with an adverb of frequency from Unit 1: 'Now Sara and Ken ___ on Sunday mornings. They ___ in the afternoon.' (4 of 4 = always, 2 of 4 = sometimes).",
+   "page": "p.25 Skill practice",
+   "kind": "structured",
+   "levels": [
+    3
+   ],
+   "skills": [
+    "pl27"
+   ],
+   "n": 2,
+   "model": {
+    "type": "structured",
+    "stem": "Look at what Ben and Jo did on four Sundays.\n\n| | Sunday am | Sunday pm |\n|---|---|---|\n| Week 1 | swimming | TV |\n| Week 2 | swimming | |\n| Week 3 | swimming | TV |\n| Week 4 | swimming | |\n\nNarrator: Now Ben and Jo ____(a)____ on Sunday mornings. They ____(b)____ in the afternoon.",
+    "parts": [
+     {
+      "label": "(a)",
+      "prompt": "Finish the first line.",
+      "marks": 1,
+      "mark_scheme": [
+       "always go swimming"
+      ]
+     },
+     {
+      "label": "(b)",
+      "prompt": "Finish the second line.",
+      "marks": 1,
+      "mark_scheme": [
+       "sometimes watch TV"
+      ]
+     }
+    ],
+    "explanation": "They swim every Sunday morning (always) and watch TV on two of four afternoons (sometimes)."
+   }
+  },
+  {
+   "id": "g30",
+   "name": "Write your own short play",
+   "shape": "The book's task: write a short play about weekend fun with a character list, a setting, stage directions (an -ing form and a feeling), lines with too / either / both ... and / or, and an ending. Give a situation; ask for 4-6 lines. Marks for each feature.",
+   "page": "p.25 Your turn",
+   "kind": "short",
+   "levels": [
+    4
+   ],
+   "skills": [
+    "pl27"
+   ],
+   "n": 1,
+   "model": {
+    "type": "short",
+    "stem": "Write a short play about a family's weekend. The children want to watch TV all day, but something better happens.",
+    "parts": [
+     {
+      "label": "",
+      "prompt": "Write a character list, a setting and 4-6 lines with stage directions and an ending.",
+      "marks": 5,
+      "mark_scheme": [
+       "A character list",
+       "A setting (where and when)",
+       "At least two stage directions in brackets (an -ing form or a feeling)",
+       "Uses too / either / both ... and / or correctly at least once",
+       "An ending that fits"
+      ]
+     }
+    ],
+    "explanation": "A good play has characters, a setting, stage directions, lines and an ending."
+   }
+  },
+  {
+   "id": "g31",
+   "name": "What does 'couch potato' mean?",
+   "shape": "Words and phrases in the texts: 'couch potato' (someone who sits and watches TV a lot), 'exit' (leave the stage), 'storms in' (comes in angrily), 'another time', 'It sounds interesting'. Use a line from a NEW play and ask what the phrase means.",
+   "page": "p.24",
+   "kind": "tap",
+   "levels": [
+    2
+   ],
+   "skills": [
+    "pl26"
+   ],
+   "n": 2,
+   "model": {
+    "type": "mcq",
+    "stem": "Read the line from a play.\n\nGrandma: Turn off the TV and come to the park. Don't be couch potatoes!\n\nWhat is a 'couch potato'?",
+    "options": [
+     "someone who sits and watches TV a lot",
+     "someone who likes eating potatoes",
+     "someone who works in a garden",
+     "someone who plays sport every day"
+    ],
+    "correct_option": "A",
+    "explanation": "A couch potato sits on the sofa (couch) and watches a lot of TV."
+   }
+  },
+  {
+   "id": "g32",
+   "name": "Build a sentence from the structure table",
+   "shape": "Build a sentence from the book's structure table: I like / I don't like + programmes + too / either; I want to watch both X and Y; I don't want to watch X or Y. Tap one chunk in each row.",
+   "page": "p.19",
+   "kind": "build",
+   "levels": [
+    2
+   ],
+   "skills": [
+    "pl21",
+    "pl22"
+   ],
+   "n": 3,
+   "model": {
+    "type": "mcq",
+    "stem": "Build a sentence. Tap one chunk in each row.",
+    "build_rows": [
+     [
+      "I don't want"
+     ],
+     [
+      "to watch"
+     ],
+     [
+      "Cook it!"
+     ],
+     [
+      "and",
+      "or"
+     ],
+     [
+      "Chef Mia."
+     ]
+    ],
+    "options": [
+     "I don't want to watch Cook it! or Chef Mia.",
+     "I don't want to watch Cook it! and Chef Mia.",
+     "I don't want to watch both Cook it! or Chef Mia.",
+     "I don't want to watch Cook it! too Chef Mia."
+    ],
+    "correct_option": "A",
+    "explanation": "In a negative sentence, join two things with 'or'."
+   }
+  },
+  {
+   "id": "g33",
+   "name": "Join the sentences",
+   "shape": "Two short sentences about likes or what someone wants to watch; join or rewrite them with the word given: too, either, both ... and, or. 1 mark.",
+   "page": "p.20-22",
+   "kind": "short",
+   "levels": [
+    3
+   ],
+   "skills": [
+    "pl21",
+    "pl22"
+   ],
+   "n": 3,
+   "model": {
+    "type": "short",
+    "stem": "Join the two sentences with 'both ... and'.\n\nI want to watch Super quiz. I want to watch Win a bike!",
+    "parts": [
+     {
+      "label": "",
+      "prompt": "Write one sentence.",
+      "marks": 1,
+      "mark_scheme": [
+       "I want to watch both Super quiz and Win a bike!"
+      ]
+     }
+    ],
+    "explanation": "'Both ... and' joins two things you want."
+   }
+  },
+  {
+   "id": "g34",
+   "name": "Make a suggestion: Let's ... / What about ...?",
+   "shape": "The play's language for choosing together: 'Let's watch ...', 'What about this documentary? It sounds interesting.', 'OK, let's watch it.', 'We can watch TV another time.' Choose the reply or suggestion that fits a short NEW exchange.",
+   "page": "p.17, p.23",
+   "kind": "tap",
+   "levels": [
+    2
+   ],
+   "skills": [
+    "pl21",
+    "pl26"
+   ],
+   "n": 2,
+   "model": {
+    "type": "mcq",
+    "stem": "Choose the best answer.\n\nPat: I don't like cartoons. I don't like game shows either.\nKim: ________ It sounds interesting.",
+    "options": [
+     "What about this travel programme?",
+     "Let's watch a cartoon.",
+     "I like game shows too.",
+     "Thanks for your time."
+    ],
+    "correct_option": "A",
+    "explanation": "Kim suggests something Pat might like with 'What about ...?'. Pat doesn't like cartoons or game shows."
+   }
+  },
+  {
+   "id": "g35",
+   "name": "How long is the programme?",
+   "shape": "A NEW TV guide for one channel with times (12:00 noon, 12:25 pm, 1:00 pm ...); one programme runs until the next one starts. Ask how long a programme is, or which programme is on at a given time.",
+   "page": "p.16",
+   "kind": "tap",
+   "levels": [
+    2,
+    3
+   ],
+   "skills": [
+    "pl25"
+   ],
+   "n": 2,
+   "model": {
+    "type": "mcq",
+    "stem": "Read the TV guide.\n\n| Time | Kids Zone |\n|---|---|\n| 3:00 pm | Cartoon time |\n| 3:30 pm | Wild animals |\n| 4:30 pm | Kitchen fun |\n\nHow long is Wild animals?",
+    "options": [
+     "one hour",
+     "half an hour",
+     "two hours",
+     "ten minutes"
+    ],
+    "correct_option": "A",
+    "explanation": "Wild animals starts at 3:30 pm and the next programme starts at 4:30 pm, so it is one hour long."
+   }
+  }
  ]
 }
