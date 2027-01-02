@@ -450,7 +450,7 @@ function renderStem(stem, cls = 'stem') {
           let k = ps.length; while (k > 1 && (/\?\s*$|_{3,}/.test(ps[k - 1].trim()))) k--; // 2 Jan 2027 (Philip: "why is one part outside"): every paragraph of the post stays in its bubble
           html.push(`<div class="posts chat"><div class="post"><b class="pn" data-i="${esc(who[0])}">${esc(who)}</b><span class="pt">${ps.slice(0, k).map((x) => esc(x.trim())).join('<br><br>')}</span></div></div>`); t = ps.slice(k).join('\n\n').trim(); }
         who = ''; if (t) html.push(html.length && cls === 'q' && !t.includes('\n') && /\?$/.test(t) ? `<div class="stemblock big"><p class="q ask">${nums(esc(t))}</p></div>` : renderStem(t, cls)); buf = []; };
-      for (const l of out) { if (l[0] === '\u0001') { flush(); const [ins, txt] = l.slice(1).split('\u0002'); html.push(`<p class="qinstr tag">${esc(ins)}</p>`); { const wm = ins.match(/^read ([A-Z][A-Za-z ]{1,20}?)['’]s (?:post|message|email|diary|note|blog|letter|journal)\b/i); if (wm && !txt) who = wm[1]; } if (txt) html.push(`<div class="qtext">${esc(txt)}</div>`); } else buf.push(l); }
+      for (const l of out) { if (l[0] === '\u0001') { flush(); const [ins, txt] = l.slice(1).split('\u0002'); html.push(`<p class="qinstr tag">${esc(ins)}</p>`); { const wm = ins.match(/^read ([A-Z][A-Za-z ]{1,20}?)['’]s (?:post|message|email|note|blog|letter)\b/i); if (wm && !txt) who = wm[1]; } if (txt) html.push(`<div class="qtext">${esc(txt)}</div>`); } else buf.push(l); }
       flush(); return html.join(''); } finally { renderStem.inner = false; } } }
   // 2 Jan 2027 (Philip: "the plays are just a wall of text"): a play is drawn like the book's script
   { const pb = playBlock(String(stem)); if (pb) { const af = pb.after.trim(); return (pb.before.trim() ? renderStem(pb.before, cls) : '') + playHTML(pb.lines) + (af ? (cls === 'q' && !af.includes('\n') && /\?$/.test(af) ? `<div class="stemblock big"><p class="q ask">${nums(esc(af))}</p></div>` : renderStem(af, cls)) : ''); } }
@@ -463,6 +463,9 @@ function renderStem(stem, cls = 'stem') {
   // magazine page (school and date on a band, the title big, the byline at the end) and a diary page as a diary
   { const ab = /\barticle\b|magazine|newsletter/i.test(PL_CTX || '') ? articleBlock(String(stem)) : null; if (ab) { const af = ab.after.trim(); return ab.html + (af ? (cls === 'q' && !af.includes('\n') && /\?$/.test(af) ? `<div class="stemblock big"><p class="q ask">${nums(esc(af))}</p></div>` : renderStem(af, cls)) : ''); } }
   { const db = /diary|journal/i.test(PL_CTX || '') ? diaryBlock(String(stem)) : null; if (db) return (db.before.trim() ? renderStem(db.before, cls) : '') + db.html + (db.after.trim() ? renderStem(db.after, cls) : ''); }
+  // 3 Jan 2027 (Philip: "is this how they show journal"): a journal is drawn like the book's travel journal: ruled paper, the
+  // mission in a yellow box, the writer's name on top
+  { const jb = /journal|diary/i.test(PL_CTX || '') ? journalBlock(String(stem)) : null; if (jb) { const af = jb.after.trim(); return (jb.before.trim() ? renderStem(jb.before, cls) : '') + jb.html + (af ? (cls === 'q' && !af.includes('\n') && /\?$/.test(af) ? `<div class="stemblock big"><p class="q ask">${nums(esc(af))}</p></div>` : renderStem(af, cls)) : ''); } }
   { const nb = noticeBlock(String(stem)); if (nb) { const af = nb.after.trim(); return (nb.before.trim() ? renderStem(nb.before, cls) : '') + noticeHTML(nb.lines) + (af ? (cls === 'q' && !af.includes('\n') && /\?$/.test(af) ? `<div class="stemblock big"><p class="q ask">${nums(esc(af))}</p></div>` : renderStem(af, cls)) : ''); } }
   // 2 Jan 2027 (Philip: "just a wall of text"): posts and quotes in English questions look like the book's: one card per
   // person ("Sam: I collect stamps..."), and a quote to think about in its own bubble
@@ -567,6 +570,18 @@ function diaryBlock(t) {
   const gap = (x) => esc(x).replace(/_{2,}\s*\(([a-z0-9])\)\s*_{2,}|\(([a-z0-9])\)\s*_{3,}|_{3,}/g, (m, a, b) => `<span class="gap">${a || b ? `(${a || b})` : ''}</span>`);
   const html = `<div class="diary"><div class="diary-d">${esc(L[k].trim())}</div>${entry.split(/\n\s*\n/).map((x) => `<p>${gap(x.trim()).replace(/\n/g, '<br>')}</p>`).join('')}</div>`;
   return { before: L.slice(0, k).join('\n'), html, after: L.slice(e).join('\n') };
+}
+function journalBlock(t) {
+  if (/\|/.test(t)) return null;
+  const ps = String(t).trim().split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean);
+  const NOT = /\?\s*$|_{3,}|\b(blank|Use one|Use the|Complete|Choose|Which|Tick|Read|Look at|Imagine|writes? (?:an? )?e-?mail|Hi [A-Z]|Dear [A-Z])\b/;
+  let m = ps.findIndex((x) => /^Mission\b/i.test(x)), b = ps.findIndex((x, i) => i > m && !NOT.test(x) && x.split(/\s+/).length >= 20);
+  if (b < 0 && m >= 0) return { before: ps.slice(0, m).join('\n\n'), html: `<div class="jrn-m solo">${esc(ps[m])}</div>`, after: ps.slice(m + 1).join('\n\n') }; // a writing task's mission on its own
+  if (b < 0) return null; if (m >= 0 && m < b - 1 && ps.slice(m + 1, b).some((x) => !/^\s*$/.test(x))) m = -1;
+  let e = b + 1; while (e < ps.length && !NOT.test(ps[e]) && ps[e].split(/\s+/).length >= 4) e++;
+  const start = m >= 0 ? m : b, wm = String(PL_CTX || '').match(/\b([A-Z][a-z]+)(?:['’]s (?:time[- ]travel |travel |trip )?(?:journal|diary)| wrote (?:this|a) (?:journal|diary))/);
+  const html = `<div class="jrn">${wm ? `<div class="jrn-who">${esc(wm[1])}'s journal</div>` : ''}${m >= 0 ? `<div class="jrn-m">${esc(ps[m])}</div>` : ''}${ps.slice(b, e).map((x) => `<p>${esc(x).replace(/\n/g, '<br>')}</p>`).join('')}</div>`;
+  return { before: ps.slice(0, start).join('\n\n'), html, after: ps.slice(e).join('\n\n') };
 }
 function brochureBlock(t) {
   const P = t.split(/\n\s*\n/); let a = 0, b = P.length;
