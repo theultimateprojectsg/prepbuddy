@@ -404,7 +404,7 @@
     "pl11",
     "pl12"
    ],
-   "n": 5,
+   "n": 6,
    "model": {
     "type": "mcq",
     "stem": "Build a question to ask Tina about her sister. Tap one chunk in each row.",
@@ -438,7 +438,10 @@
     ],
     "correct_option": "A",
     "explanation": "'Your sister' is one person, so we ask with 'does'. After 'does', the verb stays 'do'."
-   }
+   },
+   "focus": [
+    "the child must choose his or her (or your) to match the person, e.g. rows 'What | does | your sister | usually | do | in | his/her | spare time?'"
+   ]
   },
   {
    "id": "f12",
@@ -536,7 +539,7 @@
   {
    "id": "f15",
    "name": "Talk about a family's spare time",
-   "shape": "From a small table of a family's activities and how often (mum, dad, brother...), say two or three sentences out loud, e.g. 'My mum often does yoga on Fridays. My dad sometimes goes fishing on Saturdays.' The task line may be: 'Talk about your family's spare time.'",
+   "shape": "From a small table of a family's activities and how often (mum, dad, brother...), say two or three sentences out loud, e.g. 'My mum often does yoga on Fridays. My dad sometimes goes fishing on Saturdays.' The task line may be: 'Talk about your family's spare time.' The task may include asking about others with 'How about your parents?'",
    "page": "p.9",
    "kind": "speak",
    "levels": [
@@ -736,7 +739,7 @@
   {
    "id": "f20",
    "name": "Read a notice",
-   "shape": "A new notice for classes or an event (music, sports or art centre): a title, 3-4 short sections each with time, fee and a note, a special offer (e.g. early-bird discount) and remarks. Typed parts: find details, compare two sections, or work out a cost or a day.",
+   "shape": "A new notice for classes or an event (music, sports or art centre): a title, 3-4 short sections each with time, fee and a note, a special offer (e.g. early-bird discount) and remarks. Typed parts: find details, compare two sections, or work out a cost or a day. Each class may have a short slogan line, like the book's ('Dreaming of being a drummer? Take our drum lessons.').",
    "page": "p.13",
    "kind": "structured",
    "levels": [
@@ -783,7 +786,7 @@
   {
    "id": "f21",
    "name": "What can't you find in the notice?",
-   "shape": "A short new notice; 'What information can't you find in the notice?' with 4 options, three that are in the notice and one that is not (e.g. who teaches the classes).",
+   "shape": "A short new notice; 'What information can't you find in the notice?' with 4 options, three that are in the notice and one that is not (e.g. who teaches the classes). Each class may have a short slogan line, like the book's ('Dreaming of being a drummer? Take our drum lessons.').",
    "page": "p.13",
    "kind": "tap",
    "levels": [
@@ -810,7 +813,7 @@
   {
    "id": "f22",
    "name": "What each part of a notice is for",
-   "shape": "From a short new notice: what the remarks, the special offer or the details tell us, or which part gives a certain piece of information.",
+   "shape": "From a short new notice: what the remarks, the special offer or the details tell us, or which part gives a certain piece of information. Each class may have a short slogan line, like the book's ('Dreaming of being a drummer? Take our drum lessons.').",
    "page": "p.13",
    "kind": "tap",
    "levels": [
@@ -832,6 +835,168 @@
     ],
     "correct_option": "A",
     "explanation": "A special offer tells us how to get something cheaper: enrol early and get $80 off."
+   }
+  },
+  {
+   "id": "f23",
+   "name": "because or so?",
+   "shape": "One sentence about a child's hobby with a blank joining two ideas; choose 'because' (gives the reason) or 'so' (gives the result), like James's 'we never get hurt because we wear special clothes' and Emily's 'it freezes so it is great for ice-skating'. Options: because, so, but, and.",
+   "page": "p.4",
+   "kind": "tap",
+   "levels": [
+    2
+   ],
+   "skills": [
+    "pl15"
+   ],
+   "n": 2,
+   "model": {
+    "type": "mcq",
+    "stem": "Choose the best answer.\n\nIt rains a lot in June, ________ we play board games at home.",
+    "options": [
+     "so",
+     "because",
+     "but",
+     "or"
+    ],
+    "correct_option": "A",
+    "explanation": "'So' tells us the result: it rains, so they stay at home. 'Because' would give a reason instead."
+   }
+  },
+  {
+   "id": "f23b",
+   "name": "Join two sentences with because or so",
+   "shape": "Two short sentences about a child's hobby; the child joins them into one sentence with 'because' or 'so' (the stem says which). 1 mark; the mark scheme gives the joined sentence.",
+   "page": "p.4",
+   "kind": "short",
+   "levels": [
+    3
+   ],
+   "skills": [
+    "pl15"
+   ],
+   "n": 1,
+   "model": {
+    "type": "short",
+    "stem": "Join the two sentences with 'because'.\n\nPeter wears a helmet. He goes skateboarding in the park.",
+    "parts": [
+     {
+      "label": "",
+      "prompt": "Write one sentence.",
+      "marks": 1,
+      "mark_scheme": [
+       "Peter wears a helmet because he goes skateboarding in the park."
+      ]
+     }
+    ],
+    "explanation": "'Because' joins the two ideas and gives the reason: he wears a helmet because he skateboards."
+   }
+  },
+  {
+   "id": "f24",
+   "name": "Time phrases: in, on or at",
+   "shape": "A sentence about when a child does a hobby with a blank before a time phrase: in (summer, winter, the afternoon, the evening), on (Sundays, Saturday mornings), at (weekends, bedtime, night). Options: in, on, at, and one wrong word (e.g. for).",
+   "page": "p.4, p.7-11",
+   "kind": "tap",
+   "levels": [
+    1,
+    2
+   ],
+   "skills": [
+    "pl11"
+   ],
+   "n": 2,
+   "model": {
+    "type": "mcq",
+    "stem": "Choose the best answer.\n\nMy cousin goes swimming in the sea ________ summer.",
+    "options": [
+     "in",
+     "on",
+     "at",
+     "for"
+    ],
+    "correct_option": "A",
+    "explanation": "We use 'in' with seasons (in summer), 'on' with days (on Sundays) and 'at' with weekends and bedtime (at weekends)."
+   }
+  },
+  {
+   "id": "f25",
+   "name": "Indoor or outdoor activity?",
+   "shape": "Which activity is an indoor activity (or an outdoor one)? Use activities from the unit (e.g. board games, card games, reading, the piano, online games; cycling, hiking, ice-skating on a lake, horse-riding, football). Only one option fits.",
+   "page": "p.5, p.7",
+   "kind": "tap",
+   "levels": [
+    1
+   ],
+   "skills": [
+    "pl14"
+   ],
+   "n": 2,
+   "model": {
+    "type": "mcq",
+    "stem": "Choose the best answer.\n\nWhich one is an outdoor activity?",
+    "options": [
+     "playing card games",
+     "reading storybooks",
+     "going hiking",
+     "playing the piano"
+    ],
+    "correct_option": "C",
+    "explanation": "We go hiking outside, on hills and in the countryside. Card games, reading and the piano are usually done indoors."
+   }
+  },
+  {
+   "id": "f26",
+   "name": "Chinese or Western instrument?",
+   "shape": "The book's Chinese instruments are the pipa, erhu and dizi; its Western ones are the guitar, violin, flute and recorder (also piano, drums). Ask which one is a Chinese (or Western) instrument, or sort one instrument. Only one option fits.",
+   "page": "p.12",
+   "kind": "tap",
+   "levels": [
+    1,
+    2
+   ],
+   "skills": [
+    "pl14"
+   ],
+   "n": 2,
+   "model": {
+    "type": "mcq",
+    "stem": "Choose the best answer.\n\nWhich one is a Chinese instrument?",
+    "options": [
+     "the erhu",
+     "the violin",
+     "the flute",
+     "the guitar"
+    ],
+    "correct_option": "A",
+    "explanation": "The erhu is a Chinese instrument played with a bow. The violin, flute and guitar are Western instruments."
+   }
+  },
+  {
+   "id": "f27",
+   "name": "Which class suits whom? (notice slogans)",
+   "shape": "A new notice for 3-4 classes; each class has a short slogan line like the book's ('Dreaming of being a drummer? Take our drum lessons.', 'For rock music lovers!'), a time and a fee. Ask which class suits a child described in the stem (what they love, when they are free).",
+   "page": "p.13",
+   "kind": "tap",
+   "levels": [
+    2,
+    3
+   ],
+   "skills": [
+    "pl16"
+   ],
+   "n": 2,
+   "model": {
+    "type": "mcq",
+    "stem": "Read the notice.\n\nSunny Hill Arts Centre: Summer classes\n\nPaint Party\nLove bright colours? Come and paint with us!\nTime: 2-3 p.m. Sat\nFee: $400 for 4 lessons\n\nClay Club\nMake your own cups and bowls!\nTime: 4-5 p.m. Wed\nFee: $120 per lesson\n\nComic Corner\nFor children who love drawing funny stories!\nTime: 10-11 a.m. Sun\nFee: $350 for 4 lessons\n\nTina loves drawing funny stories. She is free on Sunday mornings. Which class suits her?",
+    "options": [
+     "Comic Corner",
+     "Paint Party",
+     "Clay Club",
+     "None of them"
+    ],
+    "correct_option": "A",
+    "explanation": "Comic Corner is for children who love drawing funny stories, and it is on Sunday mornings, when Tina is free."
    }
   }
  ]
