@@ -547,6 +547,10 @@ function dictOpt(o) { const m = String(o).match(DICT_RE); if (!m) return esc(o);
   return `<span class="dent"><span class="dpos" title="${DPOS[m[1].toLowerCase()] || ''}">${esc(m[1].toLowerCase())}</span><span class="dmean">${esc(m[2])}</span><span class="dex">e.g. ${esc(m[3])}</span></span>`; }
 const WEB_RE = /\bweb ?page|\bwebsite|\bforum\b/i;
 const SITE_RE = /(?:webpage|website)\s+(?:called\s+)?['"]?([A-Z][A-Za-z ]{2,30}?)['"]?(?:[.,:]|\s+(?:shares|has|asks|is))/;
+// 2 Jan 2027 (Philip: "make True and False more creative"): a True / False part gets a tick and a cross in their colours
+const isTF = (o) => Array.isArray(o) && o.length === 2 && /^(true|yes)$/i.test(String(o[0]).trim()) && /^(false|no)$/i.test(String(o[1]).trim());
+const TF_T = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const TF_F = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>';
 const POST_RE = /^\s*(?:-\s*)?([A-Z][A-Za-z' ]{0,24}?)(?:,\s*([A-Z][A-Za-z ]{1,24}))?\s*:\s+(\S.{6,})$/;
 // a line that is only a quote ('...' or "...") right after a "who says" / "says" line is shown as a quote bubble
 function quoteStem(t, cls) { const L = String(t).split('\n'); const k = L.findIndex((l, i) => i > 0 && /^\s*['‘"“].{4,}['’"”]\s*$/.test(l) && /\bsays?\b|\bsaid\b/i.test(L.slice(0, i).join(' ')));
@@ -16057,7 +16061,7 @@ function writtenBody(q, revealed) {
       if (p.options && q.blanks) return `<div class="part blkp"><div class="ph"><span><b class="plab">${esc(p.label || '')}</b> ${PT('Tap the missing word', '點選缺少的字詞')}</span></div>
       <div class="blk-chips" role="radiogroup">${p.options.map((o, i) => `<button type="button" role="radio" aria-checked="${ans[k] === o}" class="blk-chip ${ans[k] === o ? 'on' : ''}" data-opt="${k}:${i}">${esc(o)}</button>`).join('')}</div></div>`;
       if (p.options) return `<div class="part"><div class="ph"><span>${p.label ? `<b class="plab">${esc(p.label)}</b> ` : ''}${esc(p.prompt)}</span><span class="mk">${p.marks} mark${p.marks > 1 ? 's' : ''}</span></div>
-      <div class="ropts ${p.options.length === 2 && p.options.every((o) => String(o).length <= 14) ? 'two' : ''}" role="radiogroup">${p.options.map((o, i) => `<button type="button" role="radio" aria-checked="${ans[k] === o}" class="ropt ${ans[k] === o ? 'on' : ''}" data-opt="${k}:${i}">${p.options.length > 2 ? `<b>${'ABCD'[i]}</b> ` : ''}${esc(o)}</button>`).join('')}</div></div>`;
+      <div class="ropts ${p.options.length === 2 && p.options.every((o) => String(o).length <= 14) ? 'two' : ''} ${isTF(p.options) ? 'tf' : ''}" role="radiogroup">${p.options.map((o, i) => `<button type="button" role="radio" aria-checked="${ans[k] === o}" class="ropt ${ans[k] === o ? 'on' : ''} ${isTF(p.options) ? (i === 0 ? 'tft' : 'tff') : ''}" data-opt="${k}:${i}">${p.options.length > 2 ? `<b>${'ABCD'[i]}</b> ` : ''}${isTF(p.options) ? `<i class="tfi">${i === 0 ? TF_T : TF_F}</i>` : ''}<span>${esc(o)}</span></button>`).join('')}</div></div>`;
       // 17 Dec 2026 (Alicia): quick maths answers can be handwritten too (a Type / Write switch); typing stays the default
       const mswitch = maths ? `<div class="ptools"><div class="ansmode" role="radiogroup" aria-label="How to answer"><button role="radio" aria-checked="${!ink.on}" class="${ink.on ? '' : 'on'}" data-hand="${k}:0" title="Type">${ICON.keys}<span>Type</span></button><button role="radio" aria-checked="${ink.on}" class="${ink.on ? 'on' : ''}" data-hand="${k}:1" title="Write by hand">${ICON.pen}<span>Write</span></button></div></div>` : '';
       if (oneLine(p) && maths && ink.on && !ink.sized) { ink.sized = true; if (!ink.strokes.length) ink.h = 150; } // a short answer needs a short pad
