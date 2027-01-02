@@ -42,6 +42,12 @@ const run = async (body, usage) => {
   const wanted = items.map((it, i) =>
     `${i + 1}. A level ${it.level} ${TYPES[it.type]} ${it.figure && figures.length && it.type !== 'graph' ? 'FIGURE ' : ''}question. Level ${it.level} means: ${levelText(it.level, body.learner || (g ? { grade: g } : null)) || LEVELS[it.level]}` +
     (it.format ? ` Follow this format (shape only; all content must be new): ${String(it.format).slice(0, 160)}.` : '') +
+    // 2 Jan 2027 (Philip: build each unit from the book's own exercises): the book's exercise format, in full, and what the app needs for it
+    (it.how ? ` THE BOOK'S EXERCISE (page ${String(it.page || '?').slice(0, 12)}): ${String(it.how).slice(0, 700)} Use its shape with NEW content (new names, text, sentences and situations), never the book's own.` : '') +
+    (it.kind === 'build' ? ' BUILD-A-SENTENCE: give "build_rows" (the sentence in rows; only the rows that test the point have 2-3 chunks, the rest have 1) and 4 options that are full sentences made from those rows, one correct. The stem says what sentence to build and about whom.' : '') +
+    (it.kind === 'tf' ? ' TRUE/FALSE THEN CORRECT: a structured question. The stem is a short new text. Give 2-3 parts that are each one statement about the text with options ["True", "False"] and answer 0 or 1 (at least one statement false, a near-miss); then a last typed part "Correct the false sentence(s)." whose mark scheme gives the corrected sentence(s).' : '') +
+    (it.kind === 'listen' ? ' LISTENING: give "say" (what the app reads aloud). The stem tells the child to listen and never shows what is said; the options must not give it away either.' : '') +
+    (it.kind === 'speak' ? ' SPEAKING: set "speak": true. The child answers out loud; the mark scheme lists the ideas to say (one per mark) and accepts any clear English.' : '') +
     (it.section && it.section.title ? ` Write it about the section "${String(it.section.title).slice(0, 80)}" (its text is given below the outline); quote its own line as the source.` : '') +
     (it.skill && it.skill.free ? ` It is NOT tied to the chapter's planned skills (${(it.skill.names || []).map((n) => `"${String(n).slice(0, 60)}"`).join(', ')}): test something the chapter teaches that these skills miss, or the part of the chapter the existing questions cover least.` : '') +
     (it.skill && it.skill.name ? ` It must test this skill: "${String(it.skill.name).slice(0, 60)}": ${String(it.skill.detail || '').slice(0, 240)}` : '') +
@@ -196,6 +202,12 @@ const run = async (body, usage) => {
       level: items[i].level,
       type,
       format: items[i].format ? String(items[i].format).slice(0, 160) : undefined, // the textbook format it was written to
+      fmt: items[i].fmt || undefined, // 2 Jan 2027: the book exercise format id (library/<book>/formats.json)
+      build: items[i].kind === 'build' && Array.isArray(q.build_rows) && q.build_rows.length >= 2 && q.build_rows.length <= 10 && q.build_rows.every((r) => Array.isArray(r) && r.length >= 1 && r.length <= 3 && r.every((w) => typeof w === 'string' && w.trim()))
+        ? { cols: q.build_rows.map((r) => r.map((w) => String(w).trim().slice(0, 40))) } : undefined,
+      build_rows: undefined,
+      say: items[i].kind === 'listen' && q.say ? String(q.say).slice(0, 200) : undefined,
+      speak: items[i].kind === 'speak' ? true : undefined,
       diagram: type !== 'graph' ? cleanDiagram(q.diagram) || undefined : undefined, // drawn by the app (js/diagram.js)
       // 28 Dec 2026: four drawings as the answers (e.g. "Which diagram shows…"), kept only when all four can be drawn
       option_diagrams: type === 'mcq' && Array.isArray(q.option_diagrams) && q.option_diagrams.length === 4 && q.option_diagrams.map(cleanDiagram).every(Boolean) ? q.option_diagrams.map(cleanDiagram) : undefined,

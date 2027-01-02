@@ -8,6 +8,7 @@ on:
       unit: { description: 'Chapter id (u0, u1, ...)', required: true }
       count: { description: 'How many questions (up to 48)', required: true, default: '30' }
       level: { description: 'easy, medium, harder, balanced', required: true, default: 'easy' }
+      formats: { description: 'yes = write to the unit exercise formats (formats.json)', required: false, default: 'no' }
 jobs:
   write:
     runs-on: ubuntu-latest
@@ -19,6 +20,7 @@ jobs:
           UNIT: ${{ inputs.unit }}
           COUNT: ${{ inputs.count }}
           LEVEL: ${{ inputs.level }}
+          FMT: ${{ inputs.formats }}
         run: |
-          body=$(jq -nc --arg id "$BOOK" --arg u "$UNIT" --argjson n "$COUNT" --arg lv "$LEVEL" '{action:"job_start",id:$id,units:[$u],pending:true,auto:true,mix:{level:$lv,type:"all"},counts:{($u):$n}}')
+          body=$(jq -nc --arg id "$BOOK" --arg u "$UNIT" --argjson n "$COUNT" --arg lv "$LEVEL" --arg fm "$FMT" '{action:"job_start",id:$id,units:[$u],pending:true,auto:true,mix:{level:$lv,type:"all",formats:($fm=="yes")},counts:{($u):$n}}')
           curl -sS -m 290 -X POST https://prepbuddy.givingtree.sg/api/admin -H 'content-type: application/json' -H "x-admin-password: $PW" -d "$body"
