@@ -402,7 +402,7 @@
   {
    "id": "f13",
    "name": "Week chart to adverb",
-   "shape": "A week row for one child's activity, as a small table (S M T W T F S with a tick or a cross for each day). Which adverb fits: always (every day), often (most days), sometimes (some days), seldom, never?",
+   "shape": "A week row for one child's activity, as a small table (S M T W T F S with a tick or a cross for each day). Which adverb fits: always (every day), often (most days), sometimes (some days), seldom, never? Print the key under the chart: 7 days = always, 5-6 days = often, 2-3 days = sometimes, 1 day = seldom, 0 days = never.",
    "page": "p.8",
    "kind": "tap",
    "levels": [
@@ -429,7 +429,7 @@
   {
    "id": "f14",
    "name": "Board game: ask and answer",
-   "shape": "A small table like the board game square: a child's name, an activity, a day and ticks (4 ticks = always, 3 = often, 2 = sometimes, 1 = seldom, 0 = never). Write the question ('What does ... usually do in his/her spare time?') and the answer with the right adverb, verb form and day ('She sometimes goes shopping on Saturdays').",
+   "shape": "A small table like the board game square: a child's name, an activity, a day and ticks (4 ticks = always, 3 = often, 2 = sometimes, 1 = seldom, 0 = never). Write the question ('What does ... usually do in his/her spare time?') and the answer with the right adverb, verb form and day ('She sometimes goes shopping on Saturdays'). The answer may use any adverb from the ticks, even though the question says 'usually' (the book does this).",
    "page": "p.8-9",
    "kind": "structured",
    "levels": [
@@ -528,7 +528,7 @@
   {
    "id": "f17",
    "name": "Day clouds: write the adverb, then finish the sentence",
-   "shape": "Two children, A and B, each with a small table: an activity and when they do it (Mon-Sun, Mon-Fri, twice a year, once a year, or a cross for never). A: 'I like music. I ___ play the piano in the afternoon.' B: 'I like music too but I ___ play the piano. I ___ play the guitar in the evening.' Type the adverbs (and the missing activity where the table shows it). Uses 'too' and 'but'.",
+   "shape": "Two children, A and B, each with a small table: an activity and when they do it (Mon-Sun, Mon-Fri, twice a year, once a year, or a cross for never). A: 'I like music. I ___ play the piano in the afternoon.' B: 'I like music too but I ___ play the piano. I ___ play the guitar in the evening.' Type the adverbs (and the missing activity where the table shows it). Uses 'too' and 'but'. The book's meanings (print this key under the table): Mon-Sun = always, Mon-Fri = often, two or three days a week = sometimes, once or twice a year = seldom, a cross = never.",
    "page": "p.10-11",
    "kind": "structured",
    "levels": [
