@@ -218,7 +218,7 @@ const run = async (body, usage) => {
       build: items[i].kind === 'build' && Array.isArray(q.build_rows) && q.build_rows.length >= 2 && q.build_rows.length <= 10 && q.build_rows.every((r) => Array.isArray(r) && r.length >= 1 && r.length <= 3 && r.every((w) => typeof w === 'string' && w.trim()))
         ? { cols: q.build_rows.map((r) => r.map((w) => String(w).trim().slice(0, 40))) } : undefined,
       build_rows: undefined,
-      say: items[i].kind === 'listen' && q.say ? String(q.say).slice(0, 200) : undefined,
+      say: items[i].kind === 'listen' && q.say ? String(q.say).slice(0, 700) : undefined, // 2 Jan 2027: an interview to listen to is longer than one sentence
       speak: items[i].kind === 'speak' ? true : undefined,
       draw: Array.isArray(items[i].pics) && items[i].pics.includes(q.draw) ? q.draw : undefined, // 2 Jan 2027: one of the book's app drawings (library/<book>/draw.json); admin swaps it for the drawing
       diagram: type !== 'graph' ? cleanDiagram(q.diagram) || undefined : undefined, // drawn by the app (js/diagram.js)
