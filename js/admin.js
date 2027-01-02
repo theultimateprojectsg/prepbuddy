@@ -2198,11 +2198,15 @@ async function renderBank(book, note) {
   <div id="mixfull" hidden>
   ${mixCard(us, L, book.level)}</div>
   <div class="adm-list">${us.map((u, i) => { const n = L(u).length, w = L(u).filter((q) => q.pending).length;
-    return `<button class="adm-srow" data-ch="${esc(u.id)}"><span aria-hidden="true">${i + 1}.</span><span style="flex:1;width:auto;text-align:left;font-size:inherit">${esc(u.title)}</span><em style="flex:none;max-width:none;margin-left:6px">${w ? `<b style="color:#A1520A;font-weight:600">${w} to review</b> · ` : ''}${n}</em><b>›</b></button>`; }).join('')}</div>
+    // 2 Jan 2027 (Philip: "I can't see how many I've approved vs not, which have my notes, and which you corrected"): your check, per chapter
+    const live = L(u).filter((q) => !q.pending), nYou = live.filter(byYou).length, nChgU = live.filter(chgDue).length, nNote = live.filter((q) => q.anote).length, nTodo = live.filter((q) => !byYou(q) && !chgDue(q)).length;
+    const chip = (by, ic, t, c) => `<button class="rvchip" data-chf="${esc(u.id)}:${by}" style="--cc:${c}">${ic} ${t}</button>`;
+    return `<div class="adm-chbox"><button class="adm-srow" data-ch="${esc(u.id)}"><span aria-hidden="true">${i + 1}.</span><span style="flex:1;width:auto;text-align:left;font-size:inherit">${esc(u.title)}</span><em style="flex:none;max-width:none;margin-left:6px">${w ? `<b style="color:#A1520A;font-weight:600">${w} to review</b> · ` : ''}${n}</em><b>›</b></button>${live.length ? `<div class="rvchips">${chip('you', '✅', `${nYou} approved`, '#137A4B')}${nTodo ? chip('todo', '⬜', `${nTodo} not yet`, '#5A6380') : ''}${nChgU ? chip('chg', '✏️', `${nChgU} changed by Claude`, '#A1520A') : ''}${nNote ? chip('note', '📝', `${nNote} with your note`, '#2A6FD6') : ''}</div>` : ''}</div>`; }).join('')}</div>
   <div class="adm-list"><button class="adm-srow" id="mkvar"><span aria-hidden="true">🔁</span><span style="flex:1;width:auto;text-align:left;font-size:inherit">New-number versions</span><em style="flex:none;max-width:none;margin-left:6px">${us.reduce((a, u) => a + L(u).filter((q) => !q.pending && (q.variants || []).length).length, 0)} of ${us.reduce((a, u) => a + L(u).filter((q) => !q.pending && q.vary !== false && !q.layout && /\d/.test(String(q.stem || ''))).length, 0)} done</em><b>›</b></button>
   <button class="adm-srow" id="replaceall2"><span aria-hidden="true">♻️</span>Replace all with a fresh set<b>›</b></button></div>`;
   $('back').onclick = () => renderBook(book);
   if ($('rev1')) $('rev1').onclick = () => renderReview(book);
+  app.querySelectorAll('[data-chf]').forEach((b) => (b.onclick = () => { const [ch, by] = b.dataset.chf.split(':'); renderReview(book, { all: true, ch, f: { lv: 'all', ty: 'all', cf: 'all', by }, back: (n) => renderBank(book, n) }); }));
   if ($('spot1')) $('spot1').onclick = () => renderReview(book, { spot: true });
   fillMaps(book, us, L).catch(() => {});
   // 28 Dec 2026: write more for one chapter, aimed at what it lacks (Fill the gaps is the default kind)
@@ -2582,16 +2586,16 @@ async function renderReview(book, o = {}) { // o.one {u, id}: just that question
 // 31 Dec 2026 (Philip: "I don't have a way to view all the different levels or types"): tappable filters on the questions list
 let BLF = { lv: 'all', ty: 'all', cf: 'all', by: 'all' };
 // 1 Jan 2027 (Philip: "I can't tell which ones I've approved before"): q.ok = checked by you (set when you approve)
-const byYou = (q) => !!q.ok && !q.pending && !(q.chg && typeof q.ok === 'number' && q.ok < (q.chg.at || 0)); // approved again after any change by Claude
+const byYou = (q) => !!q.ok && !q.pending && q.okBy !== 'Claude' && !(q.chg && typeof q.ok === 'number' && q.ok < (q.chg.at || 0)); // 2 Jan 2027: Claude's own sign-off (okBy) doesn't count as yours // approved again after any change by Claude
 // 1 Jan 2027 (Philip: "how do I go back and review the stuff that you fixed?"): q.chg = { at, by, what } is kept on every
 // question Claude changes; it waits for your final approval until you approve it after that change
-const chgDue = (q) => !!(q.chg && !q.pending && !(typeof q.ok === 'number' && q.ok > (q.chg.at || 0)));
+const chgDue = (q) => !!(q.chg && !q.pending && !byYou(q));
 const chgTag = (q) => (q.chg ? `<span class="tag" style="background:#EDE7FF;color:#4B2A85;font-weight:700">✏️ Changed by ${esc(q.chg.by || 'Claude')}, ${esc(new Date(q.chg.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }))}: ${esc(String(q.chg.what || '').slice(0, 140))}</span>` : '');
 // 1 Jan 2027 (Philip: "give me the confidence level of each question"): from the stronger check, kept as q.conf
 const confBand = (q) => (!q.conf ? 'none' : q.conf.s >= 85 ? 'high' : q.conf.s >= 60 ? 'mid' : 'low');
 const CONF_LAB = { high: 'High confidence', mid: 'Medium confidence', low: 'Low confidence', none: 'Confidence not checked' };
 const qKind = (q) => (q.type === 'mcq' ? 'mcq' : 'written');
-const blMatch = (q, f = BLF) => (!f.by || f.by === 'all' || (f.by === 'chg' ? chgDue(q) : f.by === 'note' ? !!q.anote : f.by === 'you' ? byYou(q) : !byYou(q) && !q.pending)) && (!f.cf || f.cf === 'all' || confBand(q) === f.cf) && (f.lv === 'all' || String(q.level || 2) === f.lv) && (f.ty === 'all' || (f.ty === 'draw' ? !!(q.diagram || q.option_diagrams || q.figure) : f.ty === 'tap' ? !!(q.blanks || (q.parts || []).some((p) => p.options)) : f.ty === 'book' ? q.src === 'book' : qKind(q) === f.ty));
+const blMatch = (q, f = BLF) => (!f.by || f.by === 'all' || (f.by === 'chg' ? chgDue(q) : f.by === 'note' ? !!q.anote : f.by === 'you' ? byYou(q) : f.by === 'todo' ? !byYou(q) && !chgDue(q) && !q.pending : !byYou(q) && !q.pending)) && (!f.cf || f.cf === 'all' || confBand(q) === f.cf) && (f.lv === 'all' || String(q.level || 2) === f.lv) && (f.ty === 'all' || (f.ty === 'draw' ? !!(q.diagram || q.option_diagrams || q.figure) : f.ty === 'tap' ? !!(q.blanks || (q.parts || []).some((p) => p.options)) : f.ty === 'book' ? q.src === 'book' : qKind(q) === f.ty));
 async function renderBankList(book, note, only) {
   app.innerHTML = `<header class="adm-hd"><button class="adm-back" id="back" aria-label="Back">‹</button><h1>Questions</h1></header><div class="card"><p class="hint">Loading…</p></div>`;
   $('back').onclick = () => renderBank(book);
