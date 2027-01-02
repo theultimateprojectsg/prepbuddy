@@ -13,7 +13,24 @@
    "skills": [
     "pl11"
    ],
-   "n": 2
+   "n": 2,
+   "model": {
+    "type": "short",
+    "speak": true,
+    "stem": "Tell me about your spare time. Say what you usually do and where you usually do it.",
+    "parts": [
+     {
+      "label": "",
+      "prompt": "Say your answer out loud.",
+      "marks": 2,
+      "mark_scheme": [
+       "Says an activity with the simple present, e.g. 'I usually play badminton'",
+       "Says where, e.g. 'in the sports centre near my home'"
+      ]
+     }
+    ],
+    "explanation": "Use the simple present for things you usually do: I usually play... I often go... Say where with 'in', 'at' or 'on'."
+   }
   },
   {
    "id": "f02",
@@ -46,7 +63,39 @@
    "skills": [
     "pl15"
    ],
-   "n": 2
+   "n": 2,
+   "model": {
+    "type": "structured",
+    "stem": "Read the webpage.\n\nFun Time Kids: What do you do after school? Write and tell us!\n\nLok, Sha Tin: I love ball games. I play table tennis with my dad on Mondays and Wednesdays. I never miss a game!\n\nCarmen, Macau: I prefer quiet activities. I often read storybooks in the library after school. On Fridays I do puzzles with my grandma.",
+    "parts": [
+     {
+      "label": "(a)",
+      "prompt": "Who does Lok play table tennis with?",
+      "marks": 1,
+      "mark_scheme": [
+       "his dad / Lok's dad"
+      ]
+     },
+     {
+      "label": "(b)",
+      "prompt": "Lok and Carmen want to meet after school. Which day is best if Carmen is busy on Fridays?",
+      "marks": 1,
+      "mark_scheme": [
+       "Tuesday or Thursday (accept either)"
+      ]
+     },
+     {
+      "label": "(c)",
+      "prompt": "How does Lok feel about table tennis? Give a reason from his post.",
+      "marks": 2,
+      "mark_scheme": [
+       "He loves it / likes it very much",
+       "He never misses a game"
+      ]
+     }
+    ],
+    "explanation": "(a) and (c) come from Lok's post. For (b), Lok plays on Mondays and Wednesdays and Carmen is busy on Fridays, so Tuesday or Thursday."
+   }
   },
   {
    "id": "f04",
@@ -61,7 +110,19 @@
    "skills": [
     "pl15"
    ],
-   "n": 2
+   "n": 2,
+   "model": {
+    "type": "mcq",
+    "stem": "Read the posts.\n\nAnnie: I love swimming. I go to the beach every weekend in summer.\nRaj: I play the piano. I practise for an hour every evening.\nMing: I like board games. I play them with my cousins at home.\nZoe: I do karate. I go to classes on Tuesdays and Saturdays.\n\nWho do you think says this?\n'My fingers are tired, but the song sounds great now!'",
+    "options": [
+     "Annie",
+     "Raj",
+     "Ming",
+     "Zoe"
+    ],
+    "correct_option": "B",
+    "explanation": "Raj practises the piano every evening. Playing the piano uses your fingers, and he is talking about a song."
+   }
   },
   {
    "id": "f05",
@@ -76,7 +137,48 @@
    "skills": [
     "pl15"
    ],
-   "n": 2
+   "n": 2,
+   "model": {
+    "type": "structured",
+    "stem": "Read Ben's post.\n\nHi, I'm Ben from Tuen Mun. I like outdoor activities. I often go hiking with my uncle on Sundays. I play football with my classmates after school on Tuesdays. I never go swimming because I don't like cold water.",
+    "parts": [
+     {
+      "label": "(a)",
+      "prompt": "Ben goes hiking with his uncle on Sundays.",
+      "options": [
+       "True",
+       "False"
+      ],
+      "answer": 0,
+      "marks": 1,
+      "mark_scheme": [
+       "True"
+      ]
+     },
+     {
+      "label": "(b)",
+      "prompt": "Ben plays football with his classmates on Thursdays.",
+      "options": [
+       "True",
+       "False"
+      ],
+      "answer": 1,
+      "marks": 1,
+      "mark_scheme": [
+       "False"
+      ]
+     },
+     {
+      "label": "(c)",
+      "prompt": "Correct the false sentence.",
+      "marks": 1,
+      "mark_scheme": [
+       "Ben plays football with his classmates (after school) on Tuesdays."
+      ]
+     }
+    ],
+    "explanation": "Ben plays football on Tuesdays, not Thursdays."
+   }
   },
   {
    "id": "f06",
@@ -91,7 +193,19 @@
    "skills": [
     "pl17"
    ],
-   "n": 2
+   "n": 2,
+   "model": {
+    "type": "mcq",
+    "stem": "Read the sentence from Kelly's post: 'I keep my paintbrushes in a box under my bed.'\n\nWhich dictionary meaning of 'keep' fits this sentence?",
+    "options": [
+     "(v) to put or store something in a place, e.g. We keep the milk in the fridge.",
+     "(v) to continue doing something, e.g. Keep walking until you see the park.",
+     "(v) to do what you promised, e.g. He always keeps his promises.",
+     "(v) to have an animal, e.g. My aunt keeps two rabbits."
+    ],
+    "correct_option": "A",
+    "explanation": "Kelly stores her paintbrushes in a box, so 'keep' means to put or store something in a place."
+   }
   },
   {
    "id": "f07",
@@ -106,7 +220,23 @@
     "pl11",
     "pl15"
    ],
-   "n": 2
+   "n": 2,
+   "model": {
+    "type": "short",
+    "stem": "Some children like playing board games at home. Others like flying kites in the park.",
+    "parts": [
+     {
+      "label": "",
+      "prompt": "Which do you prefer? Why? Write one or two sentences.",
+      "marks": 2,
+      "mark_scheme": [
+       "A clear choice, e.g. 'I prefer flying kites.'",
+       "A reason, e.g. 'because I like being outdoors with my friends.'"
+      ]
+     }
+    ],
+    "explanation": "Say what you prefer, then give a reason with 'because'."
+   }
   },
   {
    "id": "f08",
@@ -120,7 +250,23 @@
    "skills": [
     "pl15"
    ],
-   "n": 2
+   "n": 2,
+   "model": {
+    "type": "short",
+    "stem": "Read Tim's post.\n\nI am in the school swimming team. I train hard three times a week, and I always do my homework first. At weekends I relax and play games with my friends. I think both are important.",
+    "parts": [
+     {
+      "label": "",
+      "prompt": "How does Tim show 'Work hard, play hard'?",
+      "marks": 2,
+      "mark_scheme": [
+       "He trains hard / does his homework first (works hard)",
+       "He relaxes and plays games with his friends at weekends (plays hard)"
+      ]
+     }
+    ],
+    "explanation": "'Work hard, play hard' means doing your work well and also enjoying your free time. Tim trains and does homework, and he has fun at weekends."
+   }
   },
   {
    "id": "f09",
@@ -135,7 +281,20 @@
    "skills": [
     "pl14"
    ],
-   "n": 2
+   "n": 2,
+   "model": {
+    "type": "mcq",
+    "say": "badminton",
+    "stem": "Listen to the word. How many syllables does it have?",
+    "options": [
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "correct_option": "C",
+    "explanation": "bad-min-ton has 3 syllables."
+   }
   },
   {
    "id": "f10",
@@ -150,7 +309,19 @@
    "skills": [
     "pl13"
    ],
-   "n": 2
+   "n": 2,
+   "model": {
+    "type": "mcq",
+    "stem": "Choose the best answer.\n\nMy cousin ________ judo at the sports centre on Fridays.",
+    "options": [
+     "does",
+     "plays",
+     "goes",
+     "reads"
+    ],
+    "correct_option": "A",
+    "explanation": "We use 'do' for fighting sports like judo, karate and boxing."
+   }
   },
   {
    "id": "f11",
@@ -166,7 +337,41 @@
     "pl11",
     "pl12"
    ],
-   "n": 2
+   "n": 2,
+   "model": {
+    "type": "mcq",
+    "stem": "Build a question to ask Tina about her sister. Tap one chunk in each row.",
+    "build_rows": [
+     [
+      "What"
+     ],
+     [
+      "do",
+      "does"
+     ],
+     [
+      "your sister"
+     ],
+     [
+      "usually"
+     ],
+     [
+      "do",
+      "does"
+     ],
+     [
+      "in her spare time?"
+     ]
+    ],
+    "options": [
+     "What does your sister usually do in her spare time?",
+     "What do your sister usually do in her spare time?",
+     "What does your sister usually does in her spare time?",
+     "What do your sister usually does in her spare time?"
+    ],
+    "correct_option": "A",
+    "explanation": "'Your sister' is one person, so we ask with 'does'. After 'does', the verb stays 'do'."
+   }
   },
   {
    "id": "f12",
@@ -180,12 +385,24 @@
    "skills": [
     "pl12"
    ],
-   "n": 2
+   "n": 2,
+   "model": {
+    "type": "mcq",
+    "stem": "Choose the best answer. Which sentence is correct?",
+    "options": [
+     "Sam often plays chess after lunch.",
+     "Sam plays often chess after lunch.",
+     "Often Sam chess plays after lunch.",
+     "Sam plays chess often after lunch often."
+    ],
+    "correct_option": "A",
+    "explanation": "The adverb of frequency goes before the main verb: Sam often plays chess."
+   }
   },
   {
    "id": "f13",
    "name": "Week chart to adverb",
-   "shape": "A week row for one child's activity, as a small table (S M T W T F S with a tick or a cross for each day). Which adverb fits: always (every day), often (most days), sometimes (some days), seldom, never?",
+   "shape": "A week row for one child's activity, as a small table (S M T W T F S with a tick or a cross for each day). Which adverb fits: always (every day), often (most days), sometimes (some days), seldom, never? Print the key under the chart: 7 days = always, 5-6 days = often, 2-3 days = sometimes, 1 day = seldom, 0 days = never.",
    "page": "p.8",
    "kind": "tap",
    "levels": [
@@ -195,12 +412,24 @@
    "skills": [
     "pl12"
    ],
-   "n": 2
+   "n": 2,
+   "model": {
+    "type": "mcq",
+    "stem": "The chart shows the days Jason goes cycling this week.\n\n| S | M | T | W | T | F | S |\n|---|---|---|---|---|---|---|\n| ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |\n\nJason ________ goes cycling.",
+    "options": [
+     "always",
+     "often",
+     "sometimes",
+     "never"
+    ],
+    "correct_option": "A",
+    "explanation": "Jason goes cycling every day of the week, so he always goes cycling."
+   }
   },
   {
    "id": "f14",
    "name": "Board game: ask and answer",
-   "shape": "A small table like the board game square: a child's name, an activity, a day and ticks (4 ticks = always, 3 = often, 2 = sometimes, 1 = seldom, 0 = never). Write the question ('What does ... usually do in his/her spare time?') and the answer with the right adverb, verb form and day ('She sometimes goes shopping on Saturdays').",
+   "shape": "A small table like the board game square: a child's name, an activity, a day and ticks (4 ticks = always, 3 = often, 2 = sometimes, 1 = seldom, 0 = never). Write the question ('What does ... usually do in his/her spare time?') and the answer with the right adverb, verb form and day ('She sometimes goes shopping on Saturdays'). The answer may use any adverb from the ticks, even though the question says 'usually' (the book does this).",
    "page": "p.8-9",
    "kind": "structured",
    "levels": [
@@ -211,7 +440,31 @@
     "pl11",
     "pl12"
    ],
-   "n": 2
+   "n": 2,
+   "model": {
+    "type": "structured",
+    "stem": "Look at the board game square.\n\n| Name | Activity | Day | Ticks |\n|---|---|---|---|\n| Nora | go skateboarding | Sunday | ✓✓✓ |\n\n(4 ticks = always, 3 = often, 2 = sometimes, 1 = seldom, 0 = never)",
+    "parts": [
+     {
+      "label": "(a)",
+      "prompt": "Write the question to ask about Nora's spare time.",
+      "marks": 1,
+      "mark_scheme": [
+       "What does Nora usually do in her spare time?"
+      ]
+     },
+     {
+      "label": "(b)",
+      "prompt": "Write the answer.",
+      "marks": 2,
+      "mark_scheme": [
+       "She often goes skateboarding",
+       "on Sundays"
+      ]
+     }
+    ],
+    "explanation": "Three ticks means 'often'. Nora is one person, so we write 'goes'."
+   }
   },
   {
    "id": "f15",
@@ -226,7 +479,25 @@
     "pl11",
     "pl12"
    ],
-   "n": 2
+   "n": 2,
+   "model": {
+    "type": "short",
+    "speak": true,
+    "stem": "Look at what Wing's family does in their spare time.\n\n| Who | Activity | How often |\n|---|---|---|\n| Mum | go jogging | often, Saturdays |\n| Dad | play chess | sometimes, evenings |\n| Brother | read comics | always, bedtime |\n\nYou are Wing. Talk about your family's spare time.",
+    "parts": [
+     {
+      "label": "",
+      "prompt": "Say two or three sentences out loud.",
+      "marks": 3,
+      "mark_scheme": [
+       "My mum often goes jogging on Saturdays.",
+       "My dad sometimes plays chess in the evening(s).",
+       "My brother always reads comics at bedtime."
+      ]
+     }
+    ],
+    "explanation": "Use the adverb before the verb and add -s / -es for he and she: goes, plays, reads."
+   }
   },
   {
    "id": "f16",
@@ -240,12 +511,24 @@
    "skills": [
     "pl12"
    ],
-   "n": 2
+   "n": 2,
+   "model": {
+    "type": "mcq",
+    "stem": "Choose the best answer.\n\nWhich word means more often than 'sometimes' but less often than 'always'?",
+    "options": [
+     "often",
+     "seldom",
+     "never",
+     "usually never"
+    ],
+    "correct_option": "A",
+    "explanation": "From 100% to 0%: always, often, sometimes, seldom, never. 'Often' sits between 'always' and 'sometimes'."
+   }
   },
   {
    "id": "f17",
    "name": "Day clouds: write the adverb, then finish the sentence",
-   "shape": "Two children, A and B, each with a small table: an activity and when they do it (Mon-Sun, Mon-Fri, twice a year, once a year, or a cross for never). A: 'I like music. I ___ play the piano in the afternoon.' B: 'I like music too but I ___ play the piano. I ___ play the guitar in the evening.' Type the adverbs (and the missing activity where the table shows it). Uses 'too' and 'but'.",
+   "shape": "Two children, A and B, each with a small table: an activity and when they do it (Mon-Sun, Mon-Fri, twice a year, once a year, or a cross for never). A: 'I like music. I ___ play the piano in the afternoon.' B: 'I like music too but I ___ play the piano. I ___ play the guitar in the evening.' Type the adverbs (and the missing activity where the table shows it). Uses 'too' and 'but'. The book's meanings (print this key under the table): Mon-Sun = always, Mon-Fri = often, two or three days a week = sometimes, once or twice a year = seldom, a cross = never.",
    "page": "p.10-11",
    "kind": "structured",
    "levels": [
@@ -256,7 +539,38 @@
     "pl12",
     "pl11"
    ],
-   "n": 2
+   "n": 2,
+   "model": {
+    "type": "structured",
+    "stem": "Read what the children say. Look at their tables.\n\n| | Activity | When |\n|---|---|---|\n| Pat | draw pictures | Mon-Sun |\n| Sid | draw pictures | ✗ |\n| Sid | make models | Mon-Fri |\n\nPat: I like art. I ___(1)___ draw pictures after school.\nSid: I like art too but I ___(2)___ draw pictures. I ___(3)___ make models after school.",
+    "parts": [
+     {
+      "label": "(1)",
+      "prompt": "Write the adverb for blank (1).",
+      "marks": 1,
+      "mark_scheme": [
+       "always"
+      ]
+     },
+     {
+      "label": "(2)",
+      "prompt": "Write the adverb for blank (2).",
+      "marks": 1,
+      "mark_scheme": [
+       "never"
+      ]
+     },
+     {
+      "label": "(3)",
+      "prompt": "Write the adverb for blank (3).",
+      "marks": 1,
+      "mark_scheme": [
+       "often"
+      ]
+     }
+    ],
+    "explanation": "Mon-Sun is every day: always. A cross means never. Mon-Fri is most days: often."
+   }
   },
   {
    "id": "f18",
@@ -271,7 +585,19 @@
    "skills": [
     "pl14"
    ],
-   "n": 2
+   "n": 2,
+   "model": {
+    "type": "mcq",
+    "stem": "Choose the best answer.\n\nWe play the erhu by ________.",
+    "options": [
+     "using a bow",
+     "blowing air",
+     "plucking the strings",
+     "hitting it with sticks"
+    ],
+    "correct_option": "A",
+    "explanation": "The erhu is a Chinese string instrument. Like the violin, we play it by using a bow."
+   }
   },
   {
    "id": "f19",
@@ -286,7 +612,24 @@
    "skills": [
     "pl14"
    ],
-   "n": 2
+   "n": 2,
+   "model": {
+    "type": "short",
+    "stem": "Your class is making a page about musical instruments.",
+    "parts": [
+     {
+      "label": "",
+      "prompt": "Write 3-4 sentences about one instrument: what it is, how we play it, and one more thing about it.",
+      "marks": 3,
+      "mark_scheme": [
+       "Names an instrument, e.g. 'The pipa is a Chinese instrument.'",
+       "Says how it is played, e.g. 'We play it by plucking the strings.'",
+       "One more fact or opinion, e.g. 'It has a beautiful sound.'"
+      ]
+     }
+    ],
+    "explanation": "A good answer names the instrument, says how we play it (plucking, using a bow or blowing air) and adds one more idea."
+   }
   },
   {
    "id": "f19s",
@@ -300,7 +643,25 @@
    "skills": [
     "pl14"
    ],
-   "n": 1
+   "n": 1,
+   "model": {
+    "type": "short",
+    "speak": true,
+    "stem": "Tell me about a musical instrument.",
+    "parts": [
+     {
+      "label": "",
+      "prompt": "Say 3-4 sentences out loud: what it is, how we play it, and one more thing about it.",
+      "marks": 3,
+      "mark_scheme": [
+       "Names an instrument",
+       "Says how it is played",
+       "One more fact or opinion"
+      ]
+     }
+    ],
+    "explanation": "Name the instrument, say how we play it, and add one more idea."
+   }
   },
   {
    "id": "f20",
@@ -315,7 +676,39 @@
    "skills": [
     "pl16"
    ],
-   "n": 2
+   "n": 2,
+   "model": {
+    "type": "structured",
+    "stem": "Read the notice.\n\nStar Sports Centre: Summer Classes\n\nBadminton Fun\nTime: 2-3 p.m. Mon and Wed\nFee: $600 for 8 lessons\nNote: Rackets are provided.\n\nJunior Tennis\nTime: 10-11 a.m. Sat\nFee: $120 per lesson\nNote: Bring your own racket.\n\nSpecial offer: Join two classes and get $50 off!\nRemarks: All classes are for children aged 8-12.",
+    "parts": [
+     {
+      "label": "(a)",
+      "prompt": "Which class is on Saturdays?",
+      "marks": 1,
+      "mark_scheme": [
+       "Junior Tennis"
+      ]
+     },
+     {
+      "label": "(b)",
+      "prompt": "Ella has no racket. Which class is better for her? Why?",
+      "marks": 2,
+      "mark_scheme": [
+       "Badminton Fun",
+       "Rackets are provided"
+      ]
+     },
+     {
+      "label": "(c)",
+      "prompt": "How much does Junior Tennis cost for 3 lessons?",
+      "marks": 1,
+      "mark_scheme": [
+       "$360"
+      ]
+     }
+    ],
+    "explanation": "(b) Only Badminton Fun gives rackets. (c) 3 x $120 = $360."
+   }
   },
   {
    "id": "f21",
@@ -330,7 +723,19 @@
    "skills": [
     "pl16"
    ],
-   "n": 2
+   "n": 2,
+   "model": {
+    "type": "mcq",
+    "stem": "Read the notice.\n\nHappy Art Club\nTime: 4-5 p.m. Thursdays\nFee: $90 per lesson\nBring: an apron\nRemarks: Call 2345 67XX to join.\n\nWhat information can't you find in the notice?",
+    "options": [
+     "where the club meets",
+     "when the lessons are",
+     "how much a lesson is",
+     "what to bring"
+    ],
+    "correct_option": "A",
+    "explanation": "The notice gives the time, the fee and what to bring, but not where the club meets."
+   }
   },
   {
    "id": "f22",
@@ -345,7 +750,19 @@
    "skills": [
     "pl16"
    ],
-   "n": 2
+   "n": 2,
+   "model": {
+    "type": "mcq",
+    "stem": "Read the notice.\n\nCool Kids Dance Class\nTime: 3-4 p.m. Sat\nFee: $800 for 10 lessons\nSpecial offer: Enrol before 1 May to get $80 off!\nRemarks: Wear comfortable shoes.\n\nWhat does the special offer tell us?",
+    "options": [
+     "how to pay less",
+     "what to wear",
+     "when the class is",
+     "how many lessons there are"
+    ],
+    "correct_option": "A",
+    "explanation": "A special offer tells us how to get something cheaper: enrol early and get $80 off."
+   }
   }
  ]
 }
