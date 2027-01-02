@@ -416,8 +416,17 @@ function columnSumHTML(rows, byLast, res, who) {
   const row = (r, cls) => `<div class="cs-row ${cls}"><span class="cs-op">${r.op || ''}</span>${cells(r)}</div>`;
   return `<figure class="colsum-wrap">${who ? `<figcaption>${esc(who)}</figcaption>` : ''}<div class="colsum" role="img" aria-label="${esc(all.map((r) => `${r.op} ${r.n}`).join(' '))}">${p.map((r) => row(r, '')).join('')}<div class="cs-line"></div>${res ? row({ op: '', n: res }, 'cs-res') : ''}</div></figure>`;
 }
+// 2 Jan 2027 (Philip: the given words were "a wall of text"): a "Words: bow, blowing, plucking" line shows as a word box
+const WORDBANK_RE = /^\s*(?:words?|word bank|given words|use these words|choose from)\s*:\s*(.+?)\s*$/im;
+function wordBank(stem) {
+  const m = String(stem).match(WORDBANK_RE); if (!m) return null;
+  const w = m[1].split(/\s*[,/;]\s*|\s{2,}/).map((x) => x.replace(/^['"‘“]|['"’”.]$/g, '').trim()).filter(Boolean);
+  if (w.length < 2 || w.length > 10 || w.some((x) => x.split(/\s+/).length > 4)) return null;
+  const i = String(stem).indexOf(m[0]); return { words: w, before: String(stem).slice(0, i).trim(), rest: String(stem).slice(i + m[0].length).trim() };
+}
 function renderStem(stem, cls = 'stem') {
   if (!stem) return '';
+  { const wb = wordBank(stem); if (wb) return (wb.before ? renderStem(wb.before, cls) : '') + `<div class="wordbank"><span class="wb-l">${LANG === 'zh' ? '可用的字' : 'Use these words'}</span><div class="wb-w">${wb.words.map((x) => `<span>${esc(x)}</span>`).join('')}</div></div>` + renderStem(wb.rest, cls); }
   { const L = String(stem).split('\n'); let i = 0, out = [], txt = [], found = false;
     while (i < L.length) {
       let j = i; while (j < L.length && SUM_LINE.test(L[j])) j++;
