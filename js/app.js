@@ -435,6 +435,16 @@ function wordBank(stem) {
 }
 function renderStem(stem, cls = 'stem') {
   if (!stem) return '';
+  // 2 Jan 2027 (Philip: "the instruction needs to be clear it's an instruction, not part of the text"): instruction lines
+  // ("Read the posts.", "Choose the best answer.") get their own style, and "Read the sentence from X: '...'" is split into
+  // the instruction and the sentence in its own box
+  if (LANG !== 'zh' && !renderStem.inner) { const L = String(stem).split('\n'); let changed = false;
+    const out = L.map((l) => { const m = l.match(INSTR_SPLIT); if (m) { changed = true; return `\u0001${m[1].replace(/[:,]\s*$/, '')}.\u0002${m[2].replace(/^['‘"“]|['’"”]$/g, '')}`; }
+      if (INSTR_LINE.test(l.trim())) { changed = true; return `\u0001${l.trim()}`; } return l; });
+    if (changed) { renderStem.inner = true; try { const html = []; let buf = [];
+      const flush = () => { const t = buf.join('\n').trim(); if (t) html.push(html.length && cls === 'q' && !t.includes('\n') && /\?$/.test(t) ? `<div class="stemblock big"><p class="q ask">${nums(esc(t))}</p></div>` : renderStem(t, cls)); buf = []; };
+      for (const l of out) { if (l[0] === '\u0001') { flush(); const [ins, txt] = l.slice(1).split('\u0002'); html.push(`<p class="qinstr tag">${esc(ins)}</p>`); if (txt) html.push(`<div class="qtext">${esc(txt)}</div>`); } else buf.push(l); }
+      flush(); return html.join(''); } finally { renderStem.inner = false; } } }
   // 2 Jan 2027 (Philip: "just a wall of text"): posts and quotes in English questions look like the book's: one card per
   // person ("Sam: I collect stamps..."), and a quote to think about in its own bubble
   { const L = String(stem).split('\n'), isPost = (l) => POST_RE.test(l) && !/\|/.test(l) && !/^\s*(words|note|remarks|time|fee|bring|answer|date|place|venue|price|cost|special offer|age|contact|phone|tel|email|day|class|teacher|coach|address)\s*:/i.test(l) && /\b(I|I'm|I've|we|my|me|our|you|your)\b/i.test((l.match(POST_RE) || [])[3] || ''); // people speaking, not a notice's fields
@@ -459,6 +469,8 @@ function renderStem(stem, cls = 'stem') {
       return out.map(([k, v]) => (k ? columnSumHTML(v, byLast, rm ? rm[1] : '', who) : v.trim() ? renderStem0(v, cls) : '')).join(''); } }
   return renderStem0(stem, cls);
 }
+const INSTR_LINE = /^(choose the (best|correct) answers?|read the [a-z' ]{2,40}|look at the [a-z' ]{2,40}|listen (to|and) [a-z ]{2,40}|fill in the blanks?[a-z ,']{0,60}|build a [a-z ]{2,60}|tap one [a-z ]{2,40}|write the [a-z ]{2,40} in the boxes|blacken the circle)\.?$/i;
+const INSTR_SPLIT = /^\s*((?:read|look at) the (?:sentence|line|lines|words?|extract|part)[^:]{0,60}:)\s*(['‘"“].{6,}['’"”])\s*$/i;
 const POST_RE = /^\s*(?:-\s*)?([A-Z][A-Za-z' ]{0,24}?)(?:,\s*([A-Z][A-Za-z ]{1,24}))?\s*:\s+(\S.{6,})$/;
 // a line that is only a quote ('...' or "...") right after a "who says" / "says" line is shown as a quote bubble
 function quoteStem(t, cls) { const L = String(t).split('\n'); const k = L.findIndex((l, i) => i > 0 && /^\s*['‘"“].{4,}['’"”]\s*$/.test(l) && /\bsays?\b|\bsaid\b/i.test(L.slice(0, i).join(' ')));
