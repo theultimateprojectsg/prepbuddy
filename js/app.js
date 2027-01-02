@@ -440,10 +440,15 @@ function renderStem(stem, cls = 'stem') {
   // the instruction and the sentence in its own box
   if (LANG !== 'zh' && !renderStem.inner) { const L = String(stem).split('\n'); let changed = false;
     const out = L.map((l) => { const m = l.match(INSTR_SPLIT); if (m) { changed = true; return `\u0001${m[1].replace(/[:,]\s*$/, '')}.\u0002${m[2].replace(/^['‘"“]|['’"”]$/g, '')}`; }
-      if (INSTR_LINE.test(l.trim())) { changed = true; return `\u0001${l.trim()}`; } return l; });
-    if (changed) { renderStem.inner = true; try { const html = []; let buf = [];
-      const flush = () => { const t = buf.join('\n').trim(); if (t) html.push(html.length && cls === 'q' && !t.includes('\n') && /\?$/.test(t) ? `<div class="stemblock big"><p class="q ask">${nums(esc(t))}</p></div>` : renderStem(t, cls)); buf = []; };
-      for (const l of out) { if (l[0] === '\u0001') { flush(); const [ins, txt] = l.slice(1).split('\u0002'); html.push(`<p class="qinstr tag">${esc(ins)}</p>`); if (txt) html.push(`<div class="qtext">${esc(txt)}</div>`); } else buf.push(l); }
+      if (INSTR_LINE.test(l.trim())) { changed = true; return `\u0001${l.trim()}`; }
+      { const sm = l.trim().match(INSTR_LEAD); if (sm && sm[1].length <= 90) { changed = true; const rest = l.trim().slice(sm[0].length).trim(); return `\u0001${sm[1].trim()}` + (rest ? `\u0003${rest}` : ''); } } // 2 Jan 2027: "Read Mei's post.", "Look at…", "Choose the best answer. Which…?"
+      return l; }).flatMap((l) => (l.includes('\u0003') ? l.split('\u0003') : [l]));
+    if (changed) { renderStem.inner = true; try { const html = []; let buf = [], who = '';
+      const flush = () => { let t = buf.join('\n').trim();
+        if (t && who && !POST_RE.test(t.split('\n')[0])) { const ps = t.split(/\n\s*\n/); // "Read Mei's post." then the post: one bubble with Mei's name
+          html.push(`<div class="posts chat"><div class="post"><b class="pn">${esc(who)}</b><span class="pt">${esc(ps[0].trim())}</span></div></div>`); t = ps.slice(1).join('\n\n').trim(); }
+        who = ''; if (t) html.push(html.length && cls === 'q' && !t.includes('\n') && /\?$/.test(t) ? `<div class="stemblock big"><p class="q ask">${nums(esc(t))}</p></div>` : renderStem(t, cls)); buf = []; };
+      for (const l of out) { if (l[0] === '\u0001') { flush(); const [ins, txt] = l.slice(1).split('\u0002'); html.push(`<p class="qinstr tag">${esc(ins)}</p>`); { const wm = ins.match(/^read ([A-Z][A-Za-z ]{1,20}?)['’]s (?:post|message|email|diary|note|blog|letter|journal)\b/i); if (wm && !txt) who = wm[1]; } if (txt) html.push(`<div class="qtext">${esc(txt)}</div>`); } else buf.push(l); }
       flush(); return html.join(''); } finally { renderStem.inner = false; } } }
   // 2 Jan 2027 (Philip: "can't you draw it like the textbook"): a notice (a title, then Time: / Fee: / Bring: / Remarks: lines,
   // maybe in sections) is drawn as a poster
@@ -474,6 +479,7 @@ function renderStem(stem, cls = 'stem') {
   return renderStem0(stem, cls);
 }
 const INSTR_LINE = /^(choose the (best|correct) answers?|read the [a-z' ]{2,40}|look at the [a-z' ]{2,40}|listen (to|and) [a-z ]{2,40}|fill in the blanks?[a-z ,']{0,60}|build a [a-z ]{2,60}|tap one [a-z ]{2,40}|write the [a-z ]{2,40} in the boxes|blacken the circle)\.?$/i;
+const INSTR_LEAD = /^((?:(?:read|look at|listen (?:to|and)|choose the (?:best|correct) answers?|fill in|build|tap|complete)\b[^?.!]{0,80}\.\s*){1,2})/i;
 const INSTR_SPLIT = /^\s*((?:read|look at) the (?:sentence|line|lines|words?|extract|part)[^:]{0,60}:)\s*(['‘"“].{6,}['’"”])\s*$/i;
 const NF_RE = /^\s*(?:[-•*]\s*)?(time|times|fee|fees|date|dates|day|days|bring|what to bring|remarks?|notes?|special offer|venue|place|where|age|ages|price|cost|contact|enrol|how to join|teacher|coach|for)\s*:\s*(.+)$/i;
 function noticeBlock(t) {
