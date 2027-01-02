@@ -3284,5 +3284,1081 @@
     "explanation": "'Couldn't ... until she was eight' means she wasn't able to swim before eight. She learnt when she was eight."
    }
   }
+ ],
+ "u3": [
+  {
+   "id": "i01",
+   "name": "Old things and what people used them for",
+   "page": "p.38-39",
+   "kind": "tap",
+   "levels": [
+    1,
+    2
+   ],
+   "skills": [
+    "24vp5"
+   ],
+   "n": 3,
+   "shape": "The book's old things: records, a cassette player, a floppy disk, a roll of film, a typewriter, a radio cassette recorder, a cassette, a video cassette recorder, an old mobile phone. Describe the thing in words (never 'in the picture'); ask what people used it for, or which old thing did a job. Only one option fits. Use common English first names (Tom, Amy, Ben), never Chinese names. Classes are Primary 4 (4A-4E). One mark-scheme line = one mark, and the prompt names everything the mark scheme needs. Never refer to a picture the child cannot see: describe it in words. Every wrong option is checked against the text so it is clearly wrong. Never offer two music or tape items (record, cassette, cassette player, radio cassette recorder, video cassette recorder) in one set of options. Don't let the stem give the answer away. If the key is about videos, say 'to watch films at home' and never put a roll of film beside a video cassette recorder. FACTS: use only the book's facts about old Hong Kong: 80 years ago ✓ a university (in Pokfulam), an airport (in Kowloon City), cinemas; ✗ a TV station, a theme park, public swimming pools (people swam in the sea), shopping centres (people bought things from shops on the streets), supermarkets (people bought food from markets); 100 years ago nobody had a vacuum cleaner, air-conditioner, washing machine, microwave oven, fridge or mobile phone (people used brooms, used fans, washed clothes by hand, cooked food on stoves, stored food in cupboards, wrote letters); there were steam trains and no MTR; the clock tower in Tsim Sha Tsui was part of the train station; Lai Chi Kok Amusement Park (rides, a zoo, game stalls) in 1968, so ✓ a theme park in 1968; the old airport in Kowloon City in 1988; the government built the first housing estate in 1954 (Shek Kip Mei). Also: Lai Chi Kok Amusement Park wasn't big like Ocean Park and Disneyland; the old airport was smaller than the one on Lantau now; Central in 1958 had no supermarkets; Alex went to a wet market on the street. When the key is a use, describe the thing in the stem by its look (e.g. 'a floppy disk (a small, flat, square thing)'); when the key is a thing, the stem names the job and the options are bare names. For the typewriter, the key is 'to write letters' and no other writing option is offered. When the key is the roll of film, never offer 'to watch films at home'.",
+   "model": {
+    "type": "mcq",
+    "stem": "Choose the best answer.\n\nIn the old days, people bought rolls of film (long, thin, brown strips rolled up in small round cases). What did they use them for?",
+    "options": [
+     "to take photos",
+     "to listen to music",
+     "to type letters",
+     "to save computer files"
+    ],
+    "correct_option": "A",
+    "explanation": "A roll of film went into a camera to take photos. People listened to music on records, typed letters on a typewriter and saved computer files on floppy disks."
+   }
+  },
+  {
+   "id": "i02",
+   "name": "Read a time travel journal",
+   "page": "p.40-41",
+   "kind": "structured",
+   "levels": [
+    3,
+    4
+   ],
+   "skills": [
+    "24vp7"
+   ],
+   "n": 4,
+   "shape": "A NEW journal entry like Alex's: 'Mission: Was there / Were there any ... in <the place the book gives> in <year>?' (or '... in Grandma's village when she was young?') then 'Today the time machine took me back to <year> / to Grandma's village. I visited ...' (70-110 words, simple past, a feeling with an exclamation mark, 'There was / There were'). Use only real, well-known facts about old Hong Kong from the book (Lai Chi Kok Amusement Park in 1968 with rides, a zoo and game stalls; the clock tower in Tsim Sha Tsui was part of the train station and there were steam trains in 1918; the old airport was in Kowloon City in 1988; the government built the first housing estate in 1954) or a made-up everyday scene with no checkable facts (a market, a street, a school). Typed parts ask about details, feelings and why. If a part asks two things, give it 2 marks. Use common English first names (Tom, Amy, Ben), never Chinese names. Classes are Primary 4 (4A-4E). One mark-scheme line = one mark, and the prompt names everything the mark scheme needs. Never refer to a picture the child cannot see: describe it in words. Every wrong option is checked against the text so it is clearly wrong. FACTS: use only the book's facts about old Hong Kong: 80 years ago ✓ a university (in Pokfulam), an airport (in Kowloon City), cinemas; ✗ a TV station, a theme park, public swimming pools (people swam in the sea), shopping centres (people bought things from shops on the streets), supermarkets (people bought food from markets); 100 years ago nobody had a vacuum cleaner, air-conditioner, washing machine, microwave oven, fridge or mobile phone (people used brooms, used fans, washed clothes by hand, cooked food on stoves, stored food in cupboards, wrote letters); there were steam trains and no MTR; the clock tower in Tsim Sha Tsui was part of the train station; Lai Chi Kok Amusement Park (rides, a zoo, game stalls) in 1968, so ✓ a theme park in 1968; the old airport in Kowloon City in 1988; the government built the first housing estate in 1954 (Shek Kip Mei). Also: Lai Chi Kok Amusement Park wasn't big like Ocean Park and Disneyland; the old airport was smaller than the one on Lantau now; Central in 1958 had no supermarkets; Alex went to a wet market on the street. Anything else happens 'in a grandparent's village' or in a made-up everyday scene with no real place or checkable claim. 'N years ago' only as 80 or 100 years ago; the other facts only with their year. Never put both a year and 'N years ago' in one question (the book counts from 2018, so the sums don't work now). Use a year only with the facts the book dates (1918, 1954, 1958 Central, 1968, 1988). 1958 facts are about Central only.",
+   "model": {
+    "type": "structured",
+    "stem": "Read Amy's travel journal.\n\nMission: Were there any supermarkets in Grandma's village when she was young?\n\nToday the time machine took me to Grandma's village when she was eight. There weren't any supermarkets. People bought vegetables and fish from a small market on the street. It was noisy and busy. Some people sold chickens in cages, and children played near the stalls. I saw Grandma! She was carrying a bamboo basket. I helped her carry it home. I felt happy because I met Grandma when she was young!",
+    "parts": [
+     {
+      "label": "(a)",
+      "prompt": "What was Grandma carrying?",
+      "marks": 1,
+      "mark_scheme": [
+       "a bamboo basket (Accept 'a basket'.)"
+      ]
+     },
+     {
+      "label": "(b)",
+      "prompt": "Where did people buy vegetables and fish?",
+      "marks": 1,
+      "mark_scheme": [
+       "from a small market on the street (Accept 'at / from a market' or 'on the street'.)"
+      ]
+     },
+     {
+      "label": "(c)",
+      "prompt": "Why did Amy feel happy?",
+      "marks": 1,
+      "mark_scheme": [
+       "because she met Grandma when she was young (Accept 'because she met Grandma'.)"
+      ]
+     }
+    ],
+    "explanation": "(a) Grandma was carrying a bamboo basket. (b) People bought food from a small market on the street. (c) Amy felt happy because she met Grandma when Grandma was young."
+   }
+  },
+  {
+   "id": "i03",
+   "name": "Complete the e-mail with one word from the journal",
+   "page": "p.42 Q1",
+   "kind": "structured",
+   "levels": [
+    3
+   ],
+   "skills": [
+    "24vp7"
+   ],
+   "n": 3,
+   "shape": "A short NEW journal (or one from i02's style) and the writer's e-mail to a friend with 2-3 blanks; each blank needs ONE word from the journal, in a new sentence (like the book's 'Did you know that the ___ was in Kowloon City 30 years ago? It was much smaller than the one on ___ now.'). The stem says 'Use one word from the journal in each blank.' Each blank has only one word from the text that fits; a blank's answer never appears elsewhere in the e-mail. Use common English first names (Tom, Amy, Ben), never Chinese names. Classes are Primary 4 (4A-4E). One mark-scheme line = one mark, and the prompt names everything the mark scheme needs. Never refer to a picture the child cannot see: describe it in words. Every wrong option is checked against the text so it is clearly wrong. FACTS: use only the book's facts about old Hong Kong: 80 years ago ✓ a university (in Pokfulam), an airport (in Kowloon City), cinemas; ✗ a TV station, a theme park, public swimming pools (people swam in the sea), shopping centres (people bought things from shops on the streets), supermarkets (people bought food from markets); 100 years ago nobody had a vacuum cleaner, air-conditioner, washing machine, microwave oven, fridge or mobile phone (people used brooms, used fans, washed clothes by hand, cooked food on stoves, stored food in cupboards, wrote letters); there were steam trains and no MTR; the clock tower in Tsim Sha Tsui was part of the train station; Lai Chi Kok Amusement Park (rides, a zoo, game stalls) in 1968, so ✓ a theme park in 1968; the old airport in Kowloon City in 1988; the government built the first housing estate in 1954 (Shek Kip Mei). Also: Lai Chi Kok Amusement Park wasn't big like Ocean Park and Disneyland; the old airport was smaller than the one on Lantau now; Central in 1958 had no supermarkets; Alex went to a wet market on the street. Use a year only with the facts the book dates (1918, 1954, 1958 Central, 1968, 1988). 'N years ago' only as 80 or 100 years ago; never a year and 'N years ago' together.",
+   "model": {
+    "type": "structured",
+    "stem": "Read Ben's journal.\n\nToday the time machine took me back to 1918. I visited the clock tower in Tsim Sha Tsui. In those days, it was part of the train station. The steam trains were very slow.\n\nComplete Ben's e-mail. Use one word from the journal in each blank.\n\nHi Kate,\nDid you know that the clock tower was part of a train ____(a)____ in 1918? The trains were steam trains. They were very ____(b)____!",
+    "parts": [
+     {
+      "label": "(a)",
+      "prompt": "Blank (a)",
+      "marks": 1,
+      "mark_scheme": [
+       "station"
+      ]
+     },
+     {
+      "label": "(b)",
+      "prompt": "Blank (b)",
+      "marks": 1,
+      "mark_scheme": [
+       "slow"
+      ]
+     }
+    ],
+    "explanation": "(a) The clock tower was part of the train station. (b) The journal says the steam trains were very slow."
+   }
+  },
+  {
+   "id": "i04",
+   "name": "What does the exclamation mark show?",
+   "page": "p.42 Q2",
+   "kind": "tap",
+   "levels": [
+    2
+   ],
+   "skills": [
+    "24vp7"
+   ],
+   "n": 3,
+   "shape": "A line from a NEW journal that ends in '!' (e.g. 'It was in the middle of our busy city!'). Ask what feeling the '!' shows. Only one feeling fits the words around it (surprised, excited, happy, scared); the wrong options clearly don't fit. Use common English first names (Tom, Amy, Ben), never Chinese names. Classes are Primary 4 (4A-4E). One mark-scheme line = one mark, and the prompt names everything the mark scheme needs. Never refer to a picture the child cannot see: describe it in words. Every wrong option is checked against the text so it is clearly wrong. Wrong options are feelings that clearly don't fit (angry, bored, sad, worried); never put two of surprised / excited / happy in one question. If the key is scared, never offer worried; if the key is surprised, never offer excited or happy. When the line describes danger or something big and loud, don't offer worried. FACTS: use only the book's facts about old Hong Kong: 80 years ago ✓ a university (in Pokfulam), an airport (in Kowloon City), cinemas; ✗ a TV station, a theme park, public swimming pools (people swam in the sea), shopping centres (people bought things from shops on the streets), supermarkets (people bought food from markets); 100 years ago nobody had a vacuum cleaner, air-conditioner, washing machine, microwave oven, fridge or mobile phone (people used brooms, used fans, washed clothes by hand, cooked food on stoves, stored food in cupboards, wrote letters); there were steam trains and no MTR; the clock tower in Tsim Sha Tsui was part of the train station; Lai Chi Kok Amusement Park (rides, a zoo, game stalls) in 1968, so ✓ a theme park in 1968; the old airport in Kowloon City in 1988; the government built the first housing estate in 1954 (Shek Kip Mei). Also: Lai Chi Kok Amusement Park wasn't big like Ocean Park and Disneyland; the old airport was smaller than the one on Lantau now; Central in 1958 had no supermarkets; Alex went to a wet market on the street. Never offer scared and surprised together. Use a year only with the facts the book dates (1918, 1954, 1958 Central, 1968, 1988).",
+   "model": {
+    "type": "mcq",
+    "stem": "Read this line from Tom's journal.\n\n'A man at the market carried ten boxes of fish on his head at the same time!'\n\nTom uses an exclamation mark to show that he is ________.",
+    "options": [
+     "surprised",
+     "angry",
+     "bored",
+     "sad"
+    ],
+    "correct_option": "A",
+    "explanation": "Carrying ten boxes on your head at once is amazing, so the exclamation mark shows Tom is surprised. Nothing in the line makes him angry, bored or sad."
+   }
+  },
+  {
+   "id": "i05",
+   "name": "Which of these is true?",
+   "page": "p.42 Q3",
+   "kind": "tap",
+   "levels": [
+    2,
+    3
+   ],
+   "skills": [
+    "24vp7"
+   ],
+   "n": 3,
+   "shape": "A NEW short journal (50-80 words). Four statements; exactly one is true; each false one changes a clear detail (a year, a place, bigger/smaller, there was / there wasn't). No false statement is only 'not mentioned'. Use common English first names (Tom, Amy, Ben), never Chinese names. Classes are Primary 4 (4A-4E). One mark-scheme line = one mark, and the prompt names everything the mark scheme needs. Never refer to a picture the child cannot see: describe it in words. Every wrong option is checked against the text so it is clearly wrong. FACTS: use only the book's facts about old Hong Kong: 80 years ago ✓ a university (in Pokfulam), an airport (in Kowloon City), cinemas; ✗ a TV station, a theme park, public swimming pools (people swam in the sea), shopping centres (people bought things from shops on the streets), supermarkets (people bought food from markets); 100 years ago nobody had a vacuum cleaner, air-conditioner, washing machine, microwave oven, fridge or mobile phone (people used brooms, used fans, washed clothes by hand, cooked food on stoves, stored food in cupboards, wrote letters); there were steam trains and no MTR; the clock tower in Tsim Sha Tsui was part of the train station; Lai Chi Kok Amusement Park (rides, a zoo, game stalls) in 1968, so ✓ a theme park in 1968; the old airport in Kowloon City in 1988; the government built the first housing estate in 1954 (Shek Kip Mei). Also: Lai Chi Kok Amusement Park wasn't big like Ocean Park and Disneyland; the old airport was smaller than the one on Lantau now; Central in 1958 had no supermarkets; Alex went to a wet market on the street. Anything else happens 'in a grandparent's village' or in a made-up everyday scene with no real place or checkable claim. 'N years ago' only as 80 or 100 years ago; the other facts only with their year. Never put both a year and 'N years ago' in one question (the book counts from 2018, so the sums don't work now). Statements may use comparisons like the book's (smaller than, bigger than, wasn't big like ...). Use a year only with the facts the book dates (1918, 1954, 1958 Central, 1968, 1988). A false statement may change a year only for the writer's own trip (e.g. 'Tom travelled to 1988'), never for whether a place existed in a year.",
+   "model": {
+    "type": "mcq",
+    "stem": "Read Kate's journal.\n\nToday the time machine took me to Grandma's village when she was young. There was a small school near the river. The children walked to school, and they carried their books in cloth bags. There were no cars, but there was one old bus. It was very noisy!\n\nWhich of these is true?",
+    "options": [
+     "The children carried their books in cloth bags.",
+     "The children went to school by bus.",
+     "There were lots of cars in the village.",
+     "The old bus was very quiet."
+    ],
+    "correct_option": "A",
+    "explanation": "The journal says the children carried their books in cloth bags. They walked to school, there were no cars, and the bus was very noisy."
+   }
+  },
+  {
+   "id": "i06",
+   "name": "Did they enjoy it? Why?",
+   "page": "p.42 Q4",
+   "kind": "short",
+   "levels": [
+    3
+   ],
+   "skills": [
+    "24vp7"
+   ],
+   "n": 2,
+   "shape": "A NEW short journal; ask 'Did <name> enjoy ...? Why?' The text makes the answer clear. 2 marks: one for yes / no, one for the reason from the text. Use common English first names (Tom, Amy, Ben), never Chinese names. Classes are Primary 4 (4A-4E). One mark-scheme line = one mark, and the prompt names everything the mark scheme needs. Never refer to a picture the child cannot see: describe it in words. Every wrong option is checked against the text so it is clearly wrong. FACTS: use only the book's facts about old Hong Kong: 80 years ago ✓ a university (in Pokfulam), an airport (in Kowloon City), cinemas; ✗ a TV station, a theme park, public swimming pools (people swam in the sea), shopping centres (people bought things from shops on the streets), supermarkets (people bought food from markets); 100 years ago nobody had a vacuum cleaner, air-conditioner, washing machine, microwave oven, fridge or mobile phone (people used brooms, used fans, washed clothes by hand, cooked food on stoves, stored food in cupboards, wrote letters); there were steam trains and no MTR; the clock tower in Tsim Sha Tsui was part of the train station; Lai Chi Kok Amusement Park (rides, a zoo, game stalls) in 1968, so ✓ a theme park in 1968; the old airport in Kowloon City in 1988; the government built the first housing estate in 1954 (Shek Kip Mei). Also: Lai Chi Kok Amusement Park wasn't big like Ocean Park and Disneyland; the old airport was smaller than the one on Lantau now; Central in 1958 had no supermarkets; Alex went to a wet market on the street. Anything else happens 'in a grandparent's village' or in a made-up everyday scene with no real place or checkable claim. 'N years ago' only as 80 or 100 years ago; the other facts only with their year. Never put both a year and 'N years ago' in one question (the book counts from 2018, so the sums don't work now). Use a year only with the facts the book dates (1918, 1954, 1958 Central, 1968, 1988).",
+   "model": {
+    "type": "structured",
+    "stem": "Read Leo's journal.\n\nToday the time machine took me to a fair in Grandpa's village when he was young. There was a big wheel! I could see the whole village from the top. I played a game at a stall and I won a toy bear. It was a great day!",
+    "parts": [
+     {
+      "label": "",
+      "prompt": "Did Leo enjoy his visit to the fair? Why?",
+      "marks": 2,
+      "mark_scheme": [
+       "Yes, he did. (Accept 'Yes'.)",
+       "Because he could see the whole village from the big wheel / he won a toy bear / it was a great day (any one) Accept any detail from the journal that shows Leo enjoyed it."
+      ]
+     }
+    ],
+    "explanation": "Leo enjoyed it: he saw the whole village from the big wheel, won a toy bear and says it was a great day."
+   }
+  },
+  {
+   "id": "i07",
+   "name": "Which sentence tells you the answer?",
+   "page": "p.42 Q5",
+   "kind": "tap",
+   "levels": [
+    3
+   ],
+   "skills": [
+    "24vp7"
+   ],
+   "n": 2,
+   "shape": "Like the book's 'Underline the sentences that tell you the answer': a NEW short journal and a question (e.g. 'Did Amy like the steam train?'); options are four sentences copied from the journal; only one tells the answer. Use common English first names (Tom, Amy, Ben), never Chinese names. Classes are Primary 4 (4A-4E). One mark-scheme line = one mark, and the prompt names everything the mark scheme needs. Never refer to a picture the child cannot see: describe it in words. Every wrong option is checked against the text so it is clearly wrong. Wrong options are neutral facts that say nothing about good or bad feelings or effects. Other sentences that also tell the answer are never options. FACTS: use only the book's facts about old Hong Kong: 80 years ago ✓ a university (in Pokfulam), an airport (in Kowloon City), cinemas; ✗ a TV station, a theme park, public swimming pools (people swam in the sea), shopping centres (people bought things from shops on the streets), supermarkets (people bought food from markets); 100 years ago nobody had a vacuum cleaner, air-conditioner, washing machine, microwave oven, fridge or mobile phone (people used brooms, used fans, washed clothes by hand, cooked food on stoves, stored food in cupboards, wrote letters); there were steam trains and no MTR; the clock tower in Tsim Sha Tsui was part of the train station; Lai Chi Kok Amusement Park (rides, a zoo, game stalls) in 1968, so ✓ a theme park in 1968; the old airport in Kowloon City in 1988; the government built the first housing estate in 1954 (Shek Kip Mei). Also: Lai Chi Kok Amusement Park wasn't big like Ocean Park and Disneyland; the old airport was smaller than the one on Lantau now; Central in 1958 had no supermarkets; Alex went to a wet market on the street. Use a year only with the facts the book dates (1918, 1954, 1958 Central, 1968, 1988).",
+   "model": {
+    "type": "mcq",
+    "stem": "Read Emma's journal.\n\nToday the time machine took me to the train station in Grandma's village when she was young. The steam train arrived at ten o'clock. The train had six carriages. The air was full of thick black smoke. I coughed a lot. I didn't want to go near the train again!\n\nDid Emma like the steam train? Which sentence tells you the answer?",
+    "options": [
+     "I didn't want to go near the train again!",
+     "The steam train arrived at ten o'clock.",
+     "The train had six carriages.",
+     "Today the time machine took me to the train station in Grandma's village when she was young."
+    ],
+    "correct_option": "A",
+    "explanation": "'I didn't want to go near the train again!' shows Emma did not like the train. The other sentences only tell us facts about the trip."
+   }
+  },
+  {
+   "id": "i08",
+   "name": "What does the word refer to?",
+   "page": "p.40-41 (it, he, they, them)",
+   "kind": "tap",
+   "levels": [
+    2,
+    3
+   ],
+   "skills": [
+    "24vp7"
+   ],
+   "n": 4,
+   "shape": "Like the words the book marks in the journal (it = the pirate ship, he / him = Tino, they = the steam trains, they / them = the game stalls, it = the airport, it = the plane). A NEW sentence or two; ask 'What does <it / he / they / them> refer to?' Only one option can be meant; wrong options are other nouns in the text that don't fit. Use common English first names (Tom, Amy, Ben), never Chinese names. Classes are Primary 4 (4A-4E). One mark-scheme line = one mark, and the prompt names everything the mark scheme needs. Never refer to a picture the child cannot see: describe it in words. Every wrong option is checked against the text so it is clearly wrong. Also 'them / their / themselves' = the children (like p.48). FACTS: use only the book's facts about old Hong Kong: 80 years ago ✓ a university (in Pokfulam), an airport (in Kowloon City), cinemas; ✗ a TV station, a theme park, public swimming pools (people swam in the sea), shopping centres (people bought things from shops on the streets), supermarkets (people bought food from markets); 100 years ago nobody had a vacuum cleaner, air-conditioner, washing machine, microwave oven, fridge or mobile phone (people used brooms, used fans, washed clothes by hand, cooked food on stoves, stored food in cupboards, wrote letters); there were steam trains and no MTR; the clock tower in Tsim Sha Tsui was part of the train station; Lai Chi Kok Amusement Park (rides, a zoo, game stalls) in 1968, so ✓ a theme park in 1968; the old airport in Kowloon City in 1988; the government built the first housing estate in 1954 (Shek Kip Mei). Also: Lai Chi Kok Amusement Park wasn't big like Ocean Park and Disneyland; the old airport was smaller than the one on Lantau now; Central in 1958 had no supermarkets; Alex went to a wet market on the street.",
+   "model": {
+    "type": "mcq",
+    "stem": "Read the lines from Ben's journal.\n\n'I saw some children playing with stones on the street. They didn't have any toys from shops, but they were very happy.'\n\nWhat does 'They' refer to?",
+    "options": [
+     "the children",
+     "the stones",
+     "the toys",
+     "the shops"
+    ],
+    "correct_option": "A",
+    "explanation": "'They didn't have any toys ... they were very happy' is about the children in the sentence before. Stones, toys and shops can't be happy."
+   }
+  },
+  {
+   "id": "i09",
+   "name": "Opinion: then or now?",
+   "page": "p.41 HOT",
+   "kind": "short",
+   "levels": [
+    3
+   ],
+   "skills": [
+    "24vp6"
+   ],
+   "n": 2,
+   "shape": "Like the HOT question: 'Do you like the <theme parks / trains / airport / shops> of today or those in the old days? Why?' (only things the unit describes). Any side is fine. 2 marks: one for the choice, one for a reason. Use common English first names (Tom, Amy, Ben), never Chinese names. Classes are Primary 4 (4A-4E). One mark-scheme line = one mark, and the prompt names everything the mark scheme needs. Never refer to a picture the child cannot see: describe it in words. Every wrong option is checked against the text so it is clearly wrong. FACTS: use only the book's facts about old Hong Kong: 80 years ago ✓ a university (in Pokfulam), an airport (in Kowloon City), cinemas; ✗ a TV station, a theme park, public swimming pools (people swam in the sea), shopping centres (people bought things from shops on the streets), supermarkets (people bought food from markets); 100 years ago nobody had a vacuum cleaner, air-conditioner, washing machine, microwave oven, fridge or mobile phone (people used brooms, used fans, washed clothes by hand, cooked food on stoves, stored food in cupboards, wrote letters); there were steam trains and no MTR; the clock tower in Tsim Sha Tsui was part of the train station; Lai Chi Kok Amusement Park (rides, a zoo, game stalls) in 1968, so ✓ a theme park in 1968; the old airport in Kowloon City in 1988; the government built the first housing estate in 1954 (Shek Kip Mei). Also: Lai Chi Kok Amusement Park wasn't big like Ocean Park and Disneyland; the old airport was smaller than the one on Lantau now; Central in 1958 had no supermarkets; Alex went to a wet market on the street.",
+   "model": {
+    "type": "structured",
+    "stem": "Do you like the trains of today or the trains in the old days? Why?",
+    "parts": [
+     {
+      "label": "",
+      "prompt": "Write one or two sentences. Say which you like and give a reason.",
+      "marks": 2,
+      "mark_scheme": [
+       "Says which trains they like (today / old days) (Accept 'both' with a reason.)",
+       "Gives a reason, e.g. 'because the MTR is fast and clean' / 'because steam trains look interesting'"
+      ]
+     }
+    ],
+    "explanation": "Say which you like, then give a reason: 'I like the trains of today because the MTR is fast and there is no black smoke.'"
+   }
+  },
+  {
+   "id": "i10",
+   "name": "Values: an interest in history",
+   "page": "p.41 Values",
+   "kind": "short",
+   "levels": [
+    3
+   ],
+   "skills": [
+    "24vp6"
+   ],
+   "n": 1,
+   "shape": "A NEW short post about learning old things from a grandparent, a museum or old photos; ask why it is good to learn about the past, in one sentence. Use common English first names (Tom, Amy, Ben), never Chinese names. Classes are Primary 4 (4A-4E). One mark-scheme line = one mark, and the prompt names everything the mark scheme needs. Never refer to a picture the child cannot see: describe it in words. Every wrong option is checked against the text so it is clearly wrong. FACTS: use only the book's facts about old Hong Kong: 80 years ago ✓ a university (in Pokfulam), an airport (in Kowloon City), cinemas; ✗ a TV station, a theme park, public swimming pools (people swam in the sea), shopping centres (people bought things from shops on the streets), supermarkets (people bought food from markets); 100 years ago nobody had a vacuum cleaner, air-conditioner, washing machine, microwave oven, fridge or mobile phone (people used brooms, used fans, washed clothes by hand, cooked food on stoves, stored food in cupboards, wrote letters); there were steam trains and no MTR; the clock tower in Tsim Sha Tsui was part of the train station; Lai Chi Kok Amusement Park (rides, a zoo, game stalls) in 1968, so ✓ a theme park in 1968; the old airport in Kowloon City in 1988; the government built the first housing estate in 1954 (Shek Kip Mei). Also: Lai Chi Kok Amusement Park wasn't big like Ocean Park and Disneyland; the old airport was smaller than the one on Lantau now; Central in 1958 had no supermarkets; Alex went to a wet market on the street.",
+   "model": {
+    "type": "structured",
+    "stem": "Read Sam's post.\n\nMy grandpa showed me old photos of Hong Kong 80 years ago. There were no shopping centres, and people bought food from markets.",
+    "parts": [
+     {
+      "label": "",
+      "prompt": "Sam learnt about the old days from his grandpa. Why is it good to learn about the past? Answer in one sentence.",
+      "marks": 1,
+      "mark_scheme": [
+       "Any sensible reason, e.g. we learn how people lived / it is interesting / we know we are lucky today / we see how things changed."
+      ]
+     }
+    ],
+    "explanation": "Learning about the old days helps us understand how people lived in the past."
+   }
+  },
+  {
+   "id": "i11",
+   "name": "Different -ed endings (listen)",
+   "page": "p.42 Phonics",
+   "kind": "listen",
+   "levels": [
+    1,
+    2
+   ],
+   "skills": [
+    "24vp4"
+   ],
+   "n": 4,
+   "shape": "The app reads aloud ONE past tense word; the child taps how the -ed sounds: like 'id' (waited, wanted, painted, landed), like 't' (walked, cooked, washed, jumped, kicked) or like 'd' (played, cleaned, opened). Never the book's six words (visited, coughed, arrived, needed, passed, stored). Only clear, common words. Use common English first names (Tom, Amy, Ben), never Chinese names. Classes are Primary 4 (4A-4E). One mark-scheme line = one mark, and the prompt names everything the mark scheme needs. Never refer to a picture the child cannot see: describe it in words. Every wrong option is checked against the text so it is clearly wrong. FACTS: use only the book's facts about old Hong Kong: 80 years ago ✓ a university (in Pokfulam), an airport (in Kowloon City), cinemas; ✗ a TV station, a theme park, public swimming pools (people swam in the sea), shopping centres (people bought things from shops on the streets), supermarkets (people bought food from markets); 100 years ago nobody had a vacuum cleaner, air-conditioner, washing machine, microwave oven, fridge or mobile phone (people used brooms, used fans, washed clothes by hand, cooked food on stoves, stored food in cupboards, wrote letters); there were steam trains and no MTR; the clock tower in Tsim Sha Tsui was part of the train station; Lai Chi Kok Amusement Park (rides, a zoo, game stalls) in 1968, so ✓ a theme park in 1968; the old airport in Kowloon City in 1988; the government built the first housing estate in 1954 (Shek Kip Mei). Also: Lai Chi Kok Amusement Park wasn't big like Ocean Park and Disneyland; the old airport was smaller than the one on Lantau now; Central in 1958 had no supermarkets; Alex went to a wet market on the street. No words ending in -se, -ce or -x (used, danced, fixed).",
+   "model": {
+    "type": "mcq",
+    "stem": "Listen to the word. What does the '-ed' ending sound like?",
+    "options": [
+     "like 't'",
+     "like 'id'",
+     "like 'd'"
+    ],
+    "correct_option": "A",
+    "explanation": "In 'walked' the -ed sounds like 't'.",
+    "say": "walked"
+   }
+  },
+  {
+   "id": "i12",
+   "name": "Which -ed sounds like ...?",
+   "page": "p.42 Phonics",
+   "kind": "tap",
+   "levels": [
+    2
+   ],
+   "skills": [
+    "24vp4"
+   ],
+   "n": 2,
+   "shape": "Without sound: 'In which word does the -ed sound like <id / t / d>?' Four common past tense words; only one has that sound. Use only clear cases: 'id' after a t or d sound (wanted, painted); 't' after a k, p, s, sh, ch or f sound (cooked, stopped, kissed, washed, watched); 'd' after other sounds (played, cleaned, opened, lived). No words ending in -se (used, closed). Use common English first names (Tom, Amy, Ben), never Chinese names. Classes are Primary 4 (4A-4E). One mark-scheme line = one mark, and the prompt names everything the mark scheme needs. Never refer to a picture the child cannot see: describe it in words. Every wrong option is checked against the text so it is clearly wrong. FACTS: use only the book's facts about old Hong Kong: 80 years ago ✓ a university (in Pokfulam), an airport (in Kowloon City), cinemas; ✗ a TV station, a theme park, public swimming pools (people swam in the sea), shopping centres (people bought things from shops on the streets), supermarkets (people bought food from markets); 100 years ago nobody had a vacuum cleaner, air-conditioner, washing machine, microwave oven, fridge or mobile phone (people used brooms, used fans, washed clothes by hand, cooked food on stoves, stored food in cupboards, wrote letters); there were steam trains and no MTR; the clock tower in Tsim Sha Tsui was part of the train station; Lai Chi Kok Amusement Park (rides, a zoo, game stalls) in 1968, so ✓ a theme park in 1968; the old airport in Kowloon City in 1988; the government built the first housing estate in 1954 (Shek Kip Mei). Also: Lai Chi Kok Amusement Park wasn't big like Ocean Park and Disneyland; the old airport was smaller than the one on Lantau now; Central in 1958 had no supermarkets; Alex went to a wet market on the street. Also no words ending in -ce or -x (danced, fixed).",
+   "model": {
+    "type": "mcq",
+    "stem": "Choose the best answer.\n\nIn which word does the '-ed' sound like 'id'?",
+    "options": [
+     "wanted",
+     "cooked",
+     "played",
+     "washed"
+    ],
+    "correct_option": "A",
+    "explanation": "After a 't' sound, -ed sounds like 'id': want-id. 'Cooked' and 'washed' end like 't', and 'played' ends like 'd'."
+   }
+  },
+  {
+   "id": "i13",
+   "name": "Spell the past tense (regular verbs)",
+   "page": "p.40-42",
+   "kind": "tap",
+   "levels": [
+    1,
+    2
+   ],
+   "skills": [
+    "24vp4"
+   ],
+   "n": 2,
+   "shape": "Regular past tense spelling: add -ed (visit → visited), add -d (use → used), double the last letter (stop → stopped), y → ied (carry → carried). A NEW sentence about the past with a blank and the base verb in brackets; tap the right spelling. Wrong options are common misspellings (stoped, carryed, useed). Use common English first names (Tom, Amy, Ben), never Chinese names. Classes are Primary 4 (4A-4E). One mark-scheme line = one mark, and the prompt names everything the mark scheme needs. Never refer to a picture the child cannot see: describe it in words. Every wrong option is checked against the text so it is clearly wrong. No verbs with UK/US spelling differences (travel, cancel, label). FACTS: use only the book's facts about old Hong Kong: 80 years ago ✓ a university (in Pokfulam), an airport (in Kowloon City), cinemas; ✗ a TV station, a theme park, public swimming pools (people swam in the sea), shopping centres (people bought things from shops on the streets), supermarkets (people bought food from markets); 100 years ago nobody had a vacuum cleaner, air-conditioner, washing machine, microwave oven, fridge or mobile phone (people used brooms, used fans, washed clothes by hand, cooked food on stoves, stored food in cupboards, wrote letters); there were steam trains and no MTR; the clock tower in Tsim Sha Tsui was part of the train station; Lai Chi Kok Amusement Park (rides, a zoo, game stalls) in 1968, so ✓ a theme park in 1968; the old airport in Kowloon City in 1988; the government built the first housing estate in 1954 (Shek Kip Mei). Also: Lai Chi Kok Amusement Park wasn't big like Ocean Park and Disneyland; the old airport was smaller than the one on Lantau now; Central in 1958 had no supermarkets; Alex went to a wet market on the street.",
+   "model": {
+    "type": "mcq",
+    "stem": "Choose the best answer.\n\nYesterday the bus ________ (stop) near the old clock tower.",
+    "options": [
+     "stopped",
+     "stoped",
+     "stopd",
+     "stopping"
+    ],
+    "correct_option": "A",
+    "explanation": "'Stop' ends in one vowel and one consonant, so we double the p: stopped. 'Stopping' is not the past tense."
+   }
+  },
+  {
+   "id": "i14",
+   "name": "Past tense of irregular verbs",
+   "page": "p.40-41, 48",
+   "kind": "tap",
+   "levels": [
+    2
+   ],
+   "skills": [
+    "24vp4"
+   ],
+   "n": 3,
+   "shape": "Irregular verbs from the unit's texts: take → took, go → went, win → won, give → gave, eat → ate, fly → flew, see → saw, feel → felt, buy → bought, build → built, keep → kept, have → had, make → made. A NEW past sentence with the base verb in brackets; tap the past form. Wrong options are -ed forms (taked) and other forms (taken, takes). Use common English first names (Tom, Amy, Ben), never Chinese names. Classes are Primary 4 (4A-4E). One mark-scheme line = one mark, and the prompt names everything the mark scheme needs. Never refer to a picture the child cannot see: describe it in words. Every wrong option is checked against the text so it is clearly wrong. Only use a past-participle wrong option when it differs from the past form (take, go, give, eat, fly, see); otherwise use the -ing or present form (builds, building). FACTS: use only the book's facts about old Hong Kong: 80 years ago ✓ a university (in Pokfulam), an airport (in Kowloon City), cinemas; ✗ a TV station, a theme park, public swimming pools (people swam in the sea), shopping centres (people bought things from shops on the streets), supermarkets (people bought food from markets); 100 years ago nobody had a vacuum cleaner, air-conditioner, washing machine, microwave oven, fridge or mobile phone (people used brooms, used fans, washed clothes by hand, cooked food on stoves, stored food in cupboards, wrote letters); there were steam trains and no MTR; the clock tower in Tsim Sha Tsui was part of the train station; Lai Chi Kok Amusement Park (rides, a zoo, game stalls) in 1968, so ✓ a theme park in 1968; the old airport in Kowloon City in 1988; the government built the first housing estate in 1954 (Shek Kip Mei). Also: Lai Chi Kok Amusement Park wasn't big like Ocean Park and Disneyland; the old airport was smaller than the one on Lantau now; Central in 1958 had no supermarkets; Alex went to a wet market on the street. Every sentence has a past time word (yesterday, last Sunday, in 1968).",
+   "model": {
+    "type": "mcq",
+    "stem": "Choose the best answer.\n\nLast Sunday my grandma ________ (take) me to an old market.",
+    "options": [
+     "took",
+     "taked",
+     "taken",
+     "takes"
+    ],
+    "correct_option": "A",
+    "explanation": "'Take' is irregular: the past tense is 'took'. 'Taked' is not a word, 'taken' needs 'has' or 'have', and 'takes' is the present."
+   }
+  },
+  {
+   "id": "i15",
+   "name": "Places: then and now",
+   "page": "p.43 Vocabulary",
+   "kind": "tap",
+   "levels": [
+    1
+   ],
+   "skills": [
+    "24vp5"
+   ],
+   "n": 3,
+   "shape": "The book's places: an airport, a shopping centre, a supermarket, a theme park (also a university, a TV station, a cinema, a public swimming pool, a housing estate). A short description; tap the place. Only one place fits (don't mix shopping centre and supermarket unless the description clearly fits one: a supermarket sells food and things for the home; a shopping centre has many shops). Use common English first names (Tom, Amy, Ben), never Chinese names. Classes are Primary 4 (4A-4E). One mark-scheme line = one mark, and the prompt names everything the mark scheme needs. Never refer to a picture the child cannot see: describe it in words. Every wrong option is checked against the text so it is clearly wrong. FACTS: use only the book's facts about old Hong Kong: 80 years ago ✓ a university (in Pokfulam), an airport (in Kowloon City), cinemas; ✗ a TV station, a theme park, public swimming pools (people swam in the sea), shopping centres (people bought things from shops on the streets), supermarkets (people bought food from markets); 100 years ago nobody had a vacuum cleaner, air-conditioner, washing machine, microwave oven, fridge or mobile phone (people used brooms, used fans, washed clothes by hand, cooked food on stoves, stored food in cupboards, wrote letters); there were steam trains and no MTR; the clock tower in Tsim Sha Tsui was part of the train station; Lai Chi Kok Amusement Park (rides, a zoo, game stalls) in 1968, so ✓ a theme park in 1968; the old airport in Kowloon City in 1988; the government built the first housing estate in 1954 (Shek Kip Mei). Also: Lai Chi Kok Amusement Park wasn't big like Ocean Park and Disneyland; the old airport was smaller than the one on Lantau now; Central in 1958 had no supermarkets; Alex went to a wet market on the street.",
+   "model": {
+    "type": "mcq",
+    "stem": "Choose the best answer.\n\nYou go here to take a plane to another country. What is it?",
+    "options": [
+     "an airport",
+     "a theme park",
+     "a supermarket",
+     "a shopping centre"
+    ],
+    "correct_option": "A",
+    "explanation": "Planes take off and land at an airport."
+   }
+  },
+  {
+   "id": "i16",
+   "name": "Electrical appliances and electronic products",
+   "page": "p.43 Vocabulary",
+   "kind": "tap",
+   "levels": [
+    1,
+    2
+   ],
+   "skills": [
+    "24vp5"
+   ],
+   "n": 3,
+   "shape": "The book's words and short forms: an air-conditioner (an air-con), a washing machine, a microwave oven (a microwave), a refrigerator (a fridge); a mobile phone (a mobile), a digital camera, a tablet computer (a tablet). Ask what a thing does, its short form, or which group (electrical appliance / electronic product) it is in. Only one option fits. Use common English first names (Tom, Amy, Ben), never Chinese names. Classes are Primary 4 (4A-4E). One mark-scheme line = one mark, and the prompt names everything the mark scheme needs. Never refer to a picture the child cannot see: describe it in words. Every wrong option is checked against the text so it is clearly wrong. A group question says 'In your book, ... is an electrical appliance / electronic product' and uses only the book's 7 items. FACTS: use only the book's facts about old Hong Kong: 80 years ago ✓ a university (in Pokfulam), an airport (in Kowloon City), cinemas; ✗ a TV station, a theme park, public swimming pools (people swam in the sea), shopping centres (people bought things from shops on the streets), supermarkets (people bought food from markets); 100 years ago nobody had a vacuum cleaner, air-conditioner, washing machine, microwave oven, fridge or mobile phone (people used brooms, used fans, washed clothes by hand, cooked food on stoves, stored food in cupboards, wrote letters); there were steam trains and no MTR; the clock tower in Tsim Sha Tsui was part of the train station; Lai Chi Kok Amusement Park (rides, a zoo, game stalls) in 1968, so ✓ a theme park in 1968; the old airport in Kowloon City in 1988; the government built the first housing estate in 1954 (Shek Kip Mei). Also: Lai Chi Kok Amusement Park wasn't big like Ocean Park and Disneyland; the old airport was smaller than the one on Lantau now; Central in 1958 had no supermarkets; Alex went to a wet market on the street. For 'what does it do', say 'keeps food cold' (fridge) and 'keeps a room cool' (air-conditioner). For 'what does it do' questions on an electronic product, the wrong options are electrical appliances only (a phone and a tablet can both take photos). Never offer a fan beside an air-conditioner.",
+   "model": {
+    "type": "mcq",
+    "stem": "Choose the best answer.\n\nWhat is the short word for 'a refrigerator'?",
+    "options": [
+     "a fridge",
+     "a fan",
+     "a fork",
+     "a frying pan"
+    ],
+    "correct_option": "A",
+    "explanation": "The book gives 'a refrigerator (a fridge)'. A fan, a fork and a frying pan are different things."
+   }
+  },
+  {
+   "id": "i17",
+   "name": "Life then and life now",
+   "page": "p.46-47",
+   "kind": "tap",
+   "levels": [
+    2
+   ],
+   "skills": [
+    "24vp2"
+   ],
+   "n": 3,
+   "shape": "The book's webpages: life now (vacuum cleaner, air-conditioner, washing machine, microwave oven, fridge, mobile phone) and life then (use brooms, use fans, wash clothes by hand, cook food on stoves, store food in cupboards, write letters). Ask what people used or did 100 years ago instead of a modern thing. Only one fits. Use common English first names (Tom, Amy, Ben), never Chinese names. Classes are Primary 4 (4A-4E). One mark-scheme line = one mark, and the prompt names everything the mark scheme needs. Never refer to a picture the child cannot see: describe it in words. Every wrong option is checked against the text so it is clearly wrong. FACTS: use only the book's facts about old Hong Kong: 80 years ago ✓ a university (in Pokfulam), an airport (in Kowloon City), cinemas; ✗ a TV station, a theme park, public swimming pools (people swam in the sea), shopping centres (people bought things from shops on the streets), supermarkets (people bought food from markets); 100 years ago nobody had a vacuum cleaner, air-conditioner, washing machine, microwave oven, fridge or mobile phone (people used brooms, used fans, washed clothes by hand, cooked food on stoves, stored food in cupboards, wrote letters); there were steam trains and no MTR; the clock tower in Tsim Sha Tsui was part of the train station; Lai Chi Kok Amusement Park (rides, a zoo, game stalls) in 1968, so ✓ a theme park in 1968; the old airport in Kowloon City in 1988; the government built the first housing estate in 1954 (Shek Kip Mei). Also: Lai Chi Kok Amusement Park wasn't big like Ocean Park and Disneyland; the old airport was smaller than the one on Lantau now; Central in 1958 had no supermarkets; Alex went to a wet market on the street. The stem names the job the modern thing does.",
+   "model": {
+    "type": "mcq",
+    "stem": "Choose the best answer.\n\nNobody had a washing machine 100 years ago. What did people do to get their clothes clean?",
+    "options": [
+     "They washed clothes by hand.",
+     "They used brooms.",
+     "They wrote letters.",
+     "They used fans."
+    ],
+    "correct_option": "A",
+    "explanation": "Without a washing machine, people washed their clothes by hand. Brooms were for cleaning the floor, letters were for sending news, and fans kept people cool."
+   }
+  },
+  {
+   "id": "i18",
+   "name": "Was there or Were there?",
+   "page": "p.43-44",
+   "kind": "tap",
+   "levels": [
+    1,
+    2
+   ],
+   "skills": [
+    "24vp1"
+   ],
+   "n": 4,
+   "shape": "A question about the past with a blank: 'Was there a / an + one thing' or 'Were there any + things (-s)'. Tap Was / Were, or a / an / any. Only one option fits. Use common English first names (Tom, Amy, Ben), never Chinese names. Classes are Primary 4 (4A-4E). One mark-scheme line = one mark, and the prompt names everything the mark scheme needs. Never refer to a picture the child cannot see: describe it in words. Every wrong option is checked against the text so it is clearly wrong. Never use 'some' as a wrong option. Before a singular noun offer only a / an (never 'any' as a wrong option). FACTS: use only the book's facts about old Hong Kong: 80 years ago ✓ a university (in Pokfulam), an airport (in Kowloon City), cinemas; ✗ a TV station, a theme park, public swimming pools (people swam in the sea), shopping centres (people bought things from shops on the streets), supermarkets (people bought food from markets); 100 years ago nobody had a vacuum cleaner, air-conditioner, washing machine, microwave oven, fridge or mobile phone (people used brooms, used fans, washed clothes by hand, cooked food on stoves, stored food in cupboards, wrote letters); there were steam trains and no MTR; the clock tower in Tsim Sha Tsui was part of the train station; Lai Chi Kok Amusement Park (rides, a zoo, game stalls) in 1968, so ✓ a theme park in 1968; the old airport in Kowloon City in 1988; the government built the first housing estate in 1954 (Shek Kip Mei). Also: Lai Chi Kok Amusement Park wasn't big like Ocean Park and Disneyland; the old airport was smaller than the one on Lantau now; Central in 1958 had no supermarkets; Alex went to a wet market on the street. No uncountable nouns (water, rice).",
+   "model": {
+    "type": "mcq",
+    "stem": "Choose the best answer.\n\n________ there any cinemas in Hong Kong 80 years ago?",
+    "options": [
+     "Were",
+     "Was",
+     "Did",
+     "Are"
+    ],
+    "correct_option": "A",
+    "explanation": "'Cinemas' is more than one, so we use 'Were there any ...?' It is about the past, so not 'Are'."
+   }
+  },
+  {
+   "id": "i19",
+   "name": "Yes, there was / No, there weren't",
+   "page": "p.44-45",
+   "kind": "tap",
+   "levels": [
+    2
+   ],
+   "skills": [
+    "24vp1"
+   ],
+   "n": 4,
+   "shape": "Like the book's thought clouds: a short list with ✓ / ✗ for one time (e.g. 80 years ago: ✓ a university, ✗ a TV station, ✗ shopping centres, ✓ cinemas). A question about one item; tap the right short answer (Yes, there was. / No, there wasn't. / Yes, there were. / No, there weren't.). Use common English first names (Tom, Amy, Ben), never Chinese names. Classes are Primary 4 (4A-4E). One mark-scheme line = one mark, and the prompt names everything the mark scheme needs. Never refer to a picture the child cannot see: describe it in words. Every wrong option is checked against the text so it is clearly wrong. FACTS: use only the book's facts about old Hong Kong: 80 years ago ✓ a university (in Pokfulam), an airport (in Kowloon City), cinemas; ✗ a TV station, a theme park, public swimming pools (people swam in the sea), shopping centres (people bought things from shops on the streets), supermarkets (people bought food from markets); 100 years ago nobody had a vacuum cleaner, air-conditioner, washing machine, microwave oven, fridge or mobile phone (people used brooms, used fans, washed clothes by hand, cooked food on stoves, stored food in cupboards, wrote letters); there were steam trains and no MTR; the clock tower in Tsim Sha Tsui was part of the train station; Lai Chi Kok Amusement Park (rides, a zoo, game stalls) in 1968, so ✓ a theme park in 1968; the old airport in Kowloon City in 1988; the government built the first housing estate in 1954 (Shek Kip Mei). Also: Lai Chi Kok Amusement Park wasn't big like Ocean Park and Disneyland; the old airport was smaller than the one on Lantau now; Central in 1958 had no supermarkets; Alex went to a wet market on the street. Anything else happens 'in a grandparent's village' or in a made-up everyday scene with no real place or checkable claim. 'N years ago' only as 80 or 100 years ago; the other facts only with their year. Never put both a year and 'N years ago' in one question (the book counts from 2018, so the sums don't work now).",
+   "model": {
+    "type": "mcq",
+    "stem": "Grandma's notes about Hong Kong 80 years ago:\n✓ a university\n✗ a TV station\n✗ shopping centres\n✓ cinemas\n\nMimi: Were there any shopping centres in Hong Kong 80 years ago?\nGrandma: ________",
+    "options": [
+     "No, there weren't.",
+     "No, there wasn't.",
+     "Yes, there were.",
+     "Yes, there was."
+    ],
+    "correct_option": "A",
+    "explanation": "There is a ✗ for shopping centres, so the answer is no. 'Shopping centres' is more than one, so 'there weren't'."
+   }
+  },
+  {
+   "id": "i20",
+   "name": "Finish what they say (Mimi and Grandma)",
+   "page": "p.44-45",
+   "kind": "structured",
+   "levels": [
+    3
+   ],
+   "skills": [
+    "24vp1"
+   ],
+   "n": 4,
+   "shape": "Like Language focus 1: ✓ / ✗ notes with a detail (✓ an airport: in Kowloon City; ✗ public swimming pools: people went swimming in the sea). The child writes the question and / or Grandma's answer with the detail. Each blank is one mark; the prompt says what to write. Use common English first names (Tom, Amy, Ben), never Chinese names. Classes are Primary 4 (4A-4E). One mark-scheme line = one mark, and the prompt names everything the mark scheme needs. Never refer to a picture the child cannot see: describe it in words. Every wrong option is checked against the text so it is clearly wrong. FACTS: use only the book's facts about old Hong Kong: 80 years ago ✓ a university (in Pokfulam), an airport (in Kowloon City), cinemas; ✗ a TV station, a theme park, public swimming pools (people swam in the sea), shopping centres (people bought things from shops on the streets), supermarkets (people bought food from markets); 100 years ago nobody had a vacuum cleaner, air-conditioner, washing machine, microwave oven, fridge or mobile phone (people used brooms, used fans, washed clothes by hand, cooked food on stoves, stored food in cupboards, wrote letters); there were steam trains and no MTR; the clock tower in Tsim Sha Tsui was part of the train station; Lai Chi Kok Amusement Park (rides, a zoo, game stalls) in 1968, so ✓ a theme park in 1968; the old airport in Kowloon City in 1988; the government built the first housing estate in 1954 (Shek Kip Mei). Also: Lai Chi Kok Amusement Park wasn't big like Ocean Park and Disneyland; the old airport was smaller than the one on Lantau now; Central in 1958 had no supermarkets; Alex went to a wet market on the street. Anything else happens 'in a grandparent's village' or in a made-up everyday scene with no real place or checkable claim. 'N years ago' only as 80 or 100 years ago; the other facts only with their year. Never put both a year and 'N years ago' in one question (the book counts from 2018, so the sums don't work now). When the child writes the question, the mark scheme accepts it with or without 'in Hong Kong' (unless the prompt asks for it) and, for plural things, with or without 'any'.",
+   "model": {
+    "type": "structured",
+    "stem": "Grandma's notes about Hong Kong 80 years ago:\n✓ an airport (in Kowloon City)\n✗ supermarkets (people bought food from markets)\n✗ public swimming pools (people went swimming in the sea)\n\nMimi: ____(a)____ there an airport in Hong Kong 80 years ago?\nGrandma: Yes, there ____(b)____. It was in Kowloon City.\nMimi: Were there any supermarkets?\nGrandma: No, there ____(c)____. People bought food from markets.\n\nMimi: Were there any public swimming pools?\nGrandma: ____(d)____",
+    "parts": [
+     {
+      "label": "(a)",
+      "prompt": "Blank (a)",
+      "marks": 1,
+      "mark_scheme": [
+       "Was (any case)"
+      ]
+     },
+     {
+      "label": "(b)",
+      "prompt": "Blank (b)",
+      "marks": 1,
+      "mark_scheme": [
+       "was (any case)"
+      ]
+     },
+     {
+      "label": "(c)",
+      "prompt": "Blank (c)",
+      "marks": 1,
+      "mark_scheme": [
+       "weren't / were not (accept 'weren't any')"
+      ]
+     },
+     {
+      "label": "(d)",
+      "prompt": "Write Grandma's short answer with 'there'.",
+      "marks": 1,
+      "mark_scheme": [
+       "No, there weren't. (Accept 'No, there were not.' or an answer that adds 'any public swimming pools'.) Accept extra detail, e.g. 'People went swimming in the sea.'"
+      ]
+     }
+    ],
+    "explanation": "(a) 'An airport' is one thing: Was there ...? (b) ✓ so 'Yes, there was'. (c) ✗ and 'supermarkets' is more than one: 'No, there weren't'. (d) ✗ and 'public swimming pools' is more than one: 'No, there weren't.'"
+   }
+  },
+  {
+   "id": "i21",
+   "name": "Write the question",
+   "page": "p.44-45",
+   "kind": "short",
+   "levels": [
+    3
+   ],
+   "skills": [
+    "24vp1"
+   ],
+   "n": 3,
+   "shape": "Give a thing and a time (e.g. 'a theme park / 80 years ago'); the child writes the question 'Was there a / an ... in Hong Kong ... years ago?' or 'Were there any ... ?'. Say in the prompt whether 'in Hong Kong' is needed; accept it either way if not asked. Use common English first names (Tom, Amy, Ben), never Chinese names. Classes are Primary 4 (4A-4E). One mark-scheme line = one mark, and the prompt names everything the mark scheme needs. Never refer to a picture the child cannot see: describe it in words. Every wrong option is checked against the text so it is clearly wrong. FACTS: use only the book's facts about old Hong Kong: 80 years ago ✓ a university (in Pokfulam), an airport (in Kowloon City), cinemas; ✗ a TV station, a theme park, public swimming pools (people swam in the sea), shopping centres (people bought things from shops on the streets), supermarkets (people bought food from markets); 100 years ago nobody had a vacuum cleaner, air-conditioner, washing machine, microwave oven, fridge or mobile phone (people used brooms, used fans, washed clothes by hand, cooked food on stoves, stored food in cupboards, wrote letters); there were steam trains and no MTR; the clock tower in Tsim Sha Tsui was part of the train station; Lai Chi Kok Amusement Park (rides, a zoo, game stalls) in 1968, so ✓ a theme park in 1968; the old airport in Kowloon City in 1988; the government built the first housing estate in 1954 (Shek Kip Mei). Also: Lai Chi Kok Amusement Park wasn't big like Ocean Park and Disneyland; the old airport was smaller than the one on Lantau now; Central in 1958 had no supermarkets; Alex went to a wet market on the street. Anything else happens 'in a grandparent's village' or in a made-up everyday scene with no real place or checkable claim. 'N years ago' only as 80 or 100 years ago; the other facts only with their year. Never put both a year and 'N years ago' in one question (the book counts from 2018, so the sums don't work now). For plural things the mark scheme also accepts the question without 'any' ('Were there cinemas ...?'). The prompt says 'Use Was there or Were there'.",
+   "model": {
+    "type": "structured",
+    "stem": "Write Mimi's question. Use the words in brackets.\n\n(a TV station / 80 years ago)",
+    "parts": [
+     {
+      "label": "",
+      "prompt": "Write the question. Use 'Was there' or 'Were there'.",
+      "marks": 1,
+      "mark_scheme": [
+       "Was there a TV station (in Hong Kong) 80 years ago? (Must begin 'Was there a'; 'Were there', 'Is there' or 'Did ... have' = 0.)"
+      ]
+     }
+    ],
+    "explanation": "'A TV station' is one thing, so the question starts 'Was there ...?'"
+   }
+  },
+  {
+   "id": "i22",
+   "name": "anybody, everybody or nobody?",
+   "page": "p.46-47",
+   "kind": "tap",
+   "levels": [
+    2
+   ],
+   "skills": [
+    "24vp2"
+   ],
+   "n": 4,
+   "shape": "A statement about the past with a blank: 'Everybody + past verb' (all people), 'Nobody + past verb' (no people; never 'nobody didn't'). A clue in the sentence or a short context decides. Only one fits. Use common English first names (Tom, Amy, Ben), never Chinese names. Classes are Primary 4 (4A-4E). One mark-scheme line = one mark, and the prompt names everything the mark scheme needs. Never refer to a picture the child cannot see: describe it in words. Every wrong option is checked against the text so it is clearly wrong. FACTS: use only the book's facts about old Hong Kong: 80 years ago ✓ a university (in Pokfulam), an airport (in Kowloon City), cinemas; ✗ a TV station, a theme park, public swimming pools (people swam in the sea), shopping centres (people bought things from shops on the streets), supermarkets (people bought food from markets); 100 years ago nobody had a vacuum cleaner, air-conditioner, washing machine, microwave oven, fridge or mobile phone (people used brooms, used fans, washed clothes by hand, cooked food on stoves, stored food in cupboards, wrote letters); there were steam trains and no MTR; the clock tower in Tsim Sha Tsui was part of the train station; Lai Chi Kok Amusement Park (rides, a zoo, game stalls) in 1968, so ✓ a theme park in 1968; the old airport in Kowloon City in 1988; the government built the first housing estate in 1954 (Shek Kip Mei). Also: Lai Chi Kok Amusement Park wasn't big like Ocean Park and Disneyland; the old airport was smaller than the one on Lantau now; Central in 1958 had no supermarkets; Alex went to a wet market on the street. Anything else happens 'in a grandparent's village' or in a made-up everyday scene with no real place or checkable claim. 'N years ago' only as 80 or 100 years ago; the other facts only with their year. Never put both a year and 'N years ago' in one question (the book counts from 2018, so the sums don't work now). Never offer Somebody when the key is Everybody (it is also true). i22 tests only statements with an Everybody / Nobody blank ('Did anybody' is tested in i23 and i24). Wrong options: Anybody, Every, and whichever of Everybody / Nobody is not the key (never Somebody). Every i22 sentence ends with '100 years ago', or 'when Grandma was young' only for a digital camera or a tablet computer (appliances and mobile phones: '100 years ago'). Keep could / can out of i22 sentences.",
+   "model": {
+    "type": "mcq",
+    "stem": "Choose the best answer.\n\nThere were no mobile phones then. ________ had a mobile phone 100 years ago.",
+    "options": [
+     "Nobody",
+     "Everybody",
+     "Anybody",
+     "Every"
+    ],
+    "correct_option": "A",
+    "explanation": "There were no mobile phones, so no people had one: 'Nobody had a mobile phone.' 'Everybody' would mean all people had one, 'Anybody' goes in questions like 'Did anybody ...?', and 'Every' needs a word after it."
+   }
+  },
+  {
+   "id": "i23",
+   "name": "Did anybody have ...? (life now and then)",
+   "page": "p.46-47",
+   "kind": "structured",
+   "levels": [
+    3
+   ],
+   "skills": [
+    "24vp2"
+   ],
+   "n": 4,
+   "shape": "Like Eric and Grandpa: a thing from 'life now' and what people did 'then'. The child finishes the question and answer: 'Did anybody have a <thing> 100 years ago?' 'Nobody had a <thing> 100 years ago. Everybody <past verb> ...'. One mark per blank; give a word bank ('Use anybody, nobody and everybody. Use each word once.') and, for a verb blank, the verb in brackets. Use common English first names (Tom, Amy, Ben), never Chinese names. Classes are Primary 4 (4A-4E). One mark-scheme line = one mark, and the prompt names everything the mark scheme needs. Never refer to a picture the child cannot see: describe it in words. Every wrong option is checked against the text so it is clearly wrong. FACTS: use only the book's facts about old Hong Kong: 80 years ago ✓ a university (in Pokfulam), an airport (in Kowloon City), cinemas; ✗ a TV station, a theme park, public swimming pools (people swam in the sea), shopping centres (people bought things from shops on the streets), supermarkets (people bought food from markets); 100 years ago nobody had a vacuum cleaner, air-conditioner, washing machine, microwave oven, fridge or mobile phone (people used brooms, used fans, washed clothes by hand, cooked food on stoves, stored food in cupboards, wrote letters); there were steam trains and no MTR; the clock tower in Tsim Sha Tsui was part of the train station; Lai Chi Kok Amusement Park (rides, a zoo, game stalls) in 1968, so ✓ a theme park in 1968; the old airport in Kowloon City in 1988; the government built the first housing estate in 1954 (Shek Kip Mei). Also: Lai Chi Kok Amusement Park wasn't big like Ocean Park and Disneyland; the old airport was smaller than the one on Lantau now; Central in 1958 had no supermarkets; Alex went to a wet market on the street. Anything else happens 'in a grandparent's village' or in a made-up everyday scene with no real place or checkable claim. 'N years ago' only as 80 or 100 years ago; the other facts only with their year. Never put both a year and 'N years ago' in one question (the book counts from 2018, so the sums don't work now). Never use anyone / someone / everyone / no one as wrong options (they are also correct). Other verbs are fine too (Did anybody travel / use / swim ...?). With other verbs, the Everybody line uses only the book's life-then actions.",
+   "model": {
+    "type": "structured",
+    "stem": "Life now: a microwave oven\nLife then: cook food on stoves\n\nUse anybody, nobody and everybody. Use each word once.\n\nEric: Did ____(a)____ have a microwave oven 100 years ago?\nGrandpa: ____(b)____ had a microwave oven 100 years ago. ____(c)____ cooked food on stoves.",
+    "parts": [
+     {
+      "label": "(a)",
+      "prompt": "Blank (a)",
+      "marks": 1,
+      "mark_scheme": [
+       "anybody"
+      ]
+     },
+     {
+      "label": "(b)",
+      "prompt": "Blank (b)",
+      "marks": 1,
+      "mark_scheme": [
+       "Nobody (any case)"
+      ]
+     },
+     {
+      "label": "(c)",
+      "prompt": "Blank (c)",
+      "marks": 1,
+      "mark_scheme": [
+       "Everybody (any case)"
+      ]
+     }
+    ],
+    "explanation": "(a) In a question we say 'anybody'. (b) No people had one: 'Nobody'. (c) All people cooked on stoves: 'Everybody'."
+   }
+  },
+  {
+   "id": "i24",
+   "name": "Build a sentence from the structure table",
+   "page": "p.43",
+   "kind": "build",
+   "levels": [
+    2
+   ],
+   "skills": [
+    "24vp1",
+    "24vp2"
+   ],
+   "n": 4,
+   "shape": "Build from the book's tables: Was / Were + there + a / an / any + thing + time ago? or Did anybody / Everybody / Nobody + past verb. Tap one part in each row; only the rows that test the point have 2-3 choices; every wrong sentence is wrong English. Use common English first names (Tom, Amy, Ben), never Chinese names. Classes are Primary 4 (4A-4E). One mark-scheme line = one mark, and the prompt names everything the mark scheme needs. Never refer to a picture the child cannot see: describe it in words. Every wrong option is checked against the text so it is clearly wrong. A 'Did ___' row never offers everybody / somebody / nobody. Never use anyone / someone / everyone / no one as wrong options (they are also correct). Never put 'any' before a singular noun. FACTS: use only the book's facts about old Hong Kong: 80 years ago ✓ a university (in Pokfulam), an airport (in Kowloon City), cinemas; ✗ a TV station, a theme park, public swimming pools (people swam in the sea), shopping centres (people bought things from shops on the streets), supermarkets (people bought food from markets); 100 years ago nobody had a vacuum cleaner, air-conditioner, washing machine, microwave oven, fridge or mobile phone (people used brooms, used fans, washed clothes by hand, cooked food on stoves, stored food in cupboards, wrote letters); there were steam trains and no MTR; the clock tower in Tsim Sha Tsui was part of the train station; Lai Chi Kok Amusement Park (rides, a zoo, game stalls) in 1968, so ✓ a theme park in 1968; the old airport in Kowloon City in 1988; the government built the first housing estate in 1954 (Shek Kip Mei). Also: Lai Chi Kok Amusement Park wasn't big like Ocean Park and Disneyland; the old airport was smaller than the one on Lantau now; Central in 1958 had no supermarkets; Alex went to a wet market on the street. Never put Everybody and Nobody in the same row. Other verbs are fine too (Did anybody travel / use / swim ...?).",
+   "model": {
+    "type": "mcq",
+    "stem": "Build a question about Hong Kong 80 years ago. Tap one part in each row.",
+    "build_rows": [
+     [
+      "Were",
+      "Was"
+     ],
+     [
+      "there"
+     ],
+     [
+      "any buses",
+      "a buses"
+     ],
+     [
+      "80 years ago?"
+     ]
+    ],
+    "options": [
+     "Were there any buses 80 years ago?",
+     "Was there any buses 80 years ago?",
+     "Were there a buses 80 years ago?",
+     "Was there a buses 80 years ago?"
+    ],
+    "correct_option": "A",
+    "explanation": "'Buses' is more than one, so 'Were there any buses ...?'"
+   }
+  },
+  {
+   "id": "i25",
+   "name": "Which sentence is correct?",
+   "page": "p.43-47",
+   "kind": "tap",
+   "levels": [
+    2,
+    3
+   ],
+   "skills": [
+    "24vp1",
+    "24vp2"
+   ],
+   "n": 3,
+   "shape": "Four sentences; exactly one is correct. Wrong ones: 'Was there any buses', 'Were there a ...', 'Nobody didn't have', 'Everybody use fans 100 years ago' (present verb), 'Did anybody had'. Use common English first names (Tom, Amy, Ben), never Chinese names. Classes are Primary 4 (4A-4E). One mark-scheme line = one mark, and the prompt names everything the mark scheme needs. Never refer to a picture the child cannot see: describe it in words. Every wrong option is checked against the text so it is clearly wrong. FACTS: use only the book's facts about old Hong Kong: 80 years ago ✓ a university (in Pokfulam), an airport (in Kowloon City), cinemas; ✗ a TV station, a theme park, public swimming pools (people swam in the sea), shopping centres (people bought things from shops on the streets), supermarkets (people bought food from markets); 100 years ago nobody had a vacuum cleaner, air-conditioner, washing machine, microwave oven, fridge or mobile phone (people used brooms, used fans, washed clothes by hand, cooked food on stoves, stored food in cupboards, wrote letters); there were steam trains and no MTR; the clock tower in Tsim Sha Tsui was part of the train station; Lai Chi Kok Amusement Park (rides, a zoo, game stalls) in 1968, so ✓ a theme park in 1968; the old airport in Kowloon City in 1988; the government built the first housing estate in 1954 (Shek Kip Mei). Also: Lai Chi Kok Amusement Park wasn't big like Ocean Park and Disneyland; the old airport was smaller than the one on Lantau now; Central in 1958 had no supermarkets; Alex went to a wet market on the street. Anything else happens 'in a grandparent's village' or in a made-up everyday scene with no real place or checkable claim. 'N years ago' only as 80 or 100 years ago; the other facts only with their year. Never put both a year and 'N years ago' in one question (the book counts from 2018, so the sums don't work now). Also plain sentences 'There was no MTR 100 years ago.' / 'There weren't any supermarkets.' Every sentence is true to the FACTS; the wrong ones are wrong only in grammar. Some items test the book's comparisons and 'It was + adjective + to ...' (e.g. 'It was much smaller than the one on Lantau.', 'It wasn't big like Ocean Park.', 'It was interesting to visit a theme park.').",
+   "model": {
+    "type": "mcq",
+    "stem": "Choose the best answer. Which sentence is correct?",
+    "options": [
+     "Nobody had a mobile phone 100 years ago.",
+     "Nobody didn't have a mobile phone 100 years ago.",
+     "Nobody have a mobile phone 100 years ago.",
+     "Nobody has a mobile phone 100 years ago."
+    ],
+    "correct_option": "A",
+    "explanation": "'Nobody' already means 'no people', so we don't add 'didn't'. It is the past, so 'had'."
+   }
+  },
+  {
+   "id": "i26",
+   "name": "Old Hong Kong quiz",
+   "page": "p.45 Extension",
+   "kind": "tap",
+   "levels": [
+    3
+   ],
+   "skills": [
+    "24vp6"
+   ],
+   "n": 2,
+   "shape": "Like the Extension quiz (a classmate gives an answer and is corrected). Use only these facts (plus the FACTS list): the government built the first housing estate in 1954; the old airport was in Kowloon City; the clock tower in Tsim Sha Tsui was part of the train station and there were steam trains 100 years ago; Lai Chi Kok Amusement Park had rides, a zoo and game stalls in 1968; there was a university in Pokfulam 80 years ago. Ask what the right answer is. Use common English first names (Tom, Amy, Ben), never Chinese names. Classes are Primary 4 (4A-4E). One mark-scheme line = one mark, and the prompt names everything the mark scheme needs. Never refer to a picture the child cannot see: describe it in words. Every wrong option is checked against the text so it is clearly wrong. FACTS: use only the book's facts about old Hong Kong: 80 years ago ✓ a university (in Pokfulam), an airport (in Kowloon City), cinemas; ✗ a TV station, a theme park, public swimming pools (people swam in the sea), shopping centres (people bought things from shops on the streets), supermarkets (people bought food from markets); 100 years ago nobody had a vacuum cleaner, air-conditioner, washing machine, microwave oven, fridge or mobile phone (people used brooms, used fans, washed clothes by hand, cooked food on stoves, stored food in cupboards, wrote letters); there were steam trains and no MTR; the clock tower in Tsim Sha Tsui was part of the train station; Lai Chi Kok Amusement Park (rides, a zoo, game stalls) in 1968, so ✓ a theme park in 1968; the old airport in Kowloon City in 1988; the government built the first housing estate in 1954 (Shek Kip Mei). Also: Lai Chi Kok Amusement Park wasn't big like Ocean Park and Disneyland; the old airport was smaller than the one on Lantau now; Central in 1958 had no supermarkets; Alex went to a wet market on the street. Anything else happens 'in a grandparent's village' or in a made-up everyday scene with no real place or checkable claim. 'N years ago' only as 80 or 100 years ago; the other facts only with their year. Never put both a year and 'N years ago' in one question (the book counts from 2018, so the sums don't work now). Don't say in the stem who is right. Ask only for the right answer; never ask 'Is X right?' above Yes/No options. Sometimes the classmate is right. Use a year only with the facts the book dates. For housing estates, ask only about the government's first housing estate in 1954; never whether any housing estate existed in another year.",
+   "model": {
+    "type": "mcq",
+    "stem": "Read the quiz.\n\nAmy: Was there an airport in Kowloon City in 1988?\nBen: No, there wasn't.\n\nWhat is the right answer to Amy's question?",
+    "options": [
+     "Yes, there was.",
+     "No, there wasn't.",
+     "Yes, there were.",
+     "No, there weren't."
+    ],
+    "correct_option": "A",
+    "explanation": "The old airport was in Kowloon City, so the answer is yes. 'An airport' is one thing: 'Yes, there was.'"
+   }
+  },
+  {
+   "id": "i27",
+   "name": "Ask a grandparent (speaking)",
+   "page": "p.47 Extension",
+   "kind": "speak",
+   "levels": [
+    3
+   ],
+   "skills": [
+    "24vp2"
+   ],
+   "n": 2,
+   "shape": "Say out loud: ask a grandparent 'Did anybody have a <thing> when you were young?' and give the answer with Nobody / Everybody. The prompt says exactly what to say. Use common English first names (Tom, Amy, Ben), never Chinese names. Classes are Primary 4 (4A-4E). One mark-scheme line = one mark, and the prompt names everything the mark scheme needs. Never refer to a picture the child cannot see: describe it in words. Every wrong option is checked against the text so it is clearly wrong. The prompt names the thing to ask about (from the book's lists). 'When you were young' only with a digital camera or a tablet computer; for appliances use '100 years ago'. FACTS: use only the book's facts about old Hong Kong: 80 years ago ✓ a university (in Pokfulam), an airport (in Kowloon City), cinemas; ✗ a TV station, a theme park, public swimming pools (people swam in the sea), shopping centres (people bought things from shops on the streets), supermarkets (people bought food from markets); 100 years ago nobody had a vacuum cleaner, air-conditioner, washing machine, microwave oven, fridge or mobile phone (people used brooms, used fans, washed clothes by hand, cooked food on stoves, stored food in cupboards, wrote letters); there were steam trains and no MTR; the clock tower in Tsim Sha Tsui was part of the train station; Lai Chi Kok Amusement Park (rides, a zoo, game stalls) in 1968, so ✓ a theme park in 1968; the old airport in Kowloon City in 1988; the government built the first housing estate in 1954 (Shek Kip Mei). Also: Lai Chi Kok Amusement Park wasn't big like Ocean Park and Disneyland; the old airport was smaller than the one on Lantau now; Central in 1958 had no supermarkets; Alex went to a wet market on the street.",
+   "model": {
+    "type": "short",
+    "stem": "You are asking Grandma about the old days. Ask about a digital camera.",
+    "parts": [
+     {
+      "label": "",
+      "prompt": "Ask Grandma about a digital camera with 'Did anybody ... when you were young?'. Then say her answer with 'Nobody ...'.",
+      "marks": 2,
+      "mark_scheme": [
+       "A question: Did anybody have a digital camera (when you were young)?",
+       "An answer: Nobody had a digital camera (when I was young). Accept 'when you were young' too."
+      ]
+     }
+    ],
+    "explanation": "Did anybody have a digital camera when you were young? Nobody had a digital camera when I was young.",
+    "speak": true
+   }
+  },
+  {
+   "id": "i28",
+   "name": "Listen: Grandpa talks about the old days",
+   "page": "p.44-47",
+   "kind": "listen",
+   "levels": [
+    2,
+    3
+   ],
+   "skills": [
+    "24vp1",
+    "24vp2"
+   ],
+   "n": 3,
+   "shape": "The app reads aloud a NEW short talk (60-90 words) by a grandparent about life in their village when they were young (made-up), or using only the FACTS at their stated time, using There was / There were and Everybody / Nobody. Ask a detail question; options are in new words; only one fits the talk. Use common English first names (Tom, Amy, Ben), never Chinese names. Classes are Primary 4 (4A-4E). One mark-scheme line = one mark, and the prompt names everything the mark scheme needs. Never refer to a picture the child cannot see: describe it in words. Every wrong option is checked against the text so it is clearly wrong. FACTS: use only the book's facts about old Hong Kong: 80 years ago ✓ a university (in Pokfulam), an airport (in Kowloon City), cinemas; ✗ a TV station, a theme park, public swimming pools (people swam in the sea), shopping centres (people bought things from shops on the streets), supermarkets (people bought food from markets); 100 years ago nobody had a vacuum cleaner, air-conditioner, washing machine, microwave oven, fridge or mobile phone (people used brooms, used fans, washed clothes by hand, cooked food on stoves, stored food in cupboards, wrote letters); there were steam trains and no MTR; the clock tower in Tsim Sha Tsui was part of the train station; Lai Chi Kok Amusement Park (rides, a zoo, game stalls) in 1968, so ✓ a theme park in 1968; the old airport in Kowloon City in 1988; the government built the first housing estate in 1954 (Shek Kip Mei). Also: Lai Chi Kok Amusement Park wasn't big like Ocean Park and Disneyland; the old airport was smaller than the one on Lantau now; Central in 1958 had no supermarkets; Alex went to a wet market on the street. Anything else happens 'in a grandparent's village' or in a made-up everyday scene with no real place or checkable claim. 'N years ago' only as 80 or 100 years ago; the other facts only with their year. Never put both a year and 'N years ago' in one question (the book counts from 2018, so the sums don't work now). A 'when I was young' talk happens only 'in my village' and never claims facts about Hong Kong. A first-person talk covers only the speaker's village, or the 1954 / 1958 / 1968 / 1988 facts; never the 80 / 100 years ago facts in 'I'.",
+   "model": {
+    "type": "mcq",
+    "stem": "Listen to Grandpa. How did people keep cool when he was young?",
+    "options": [
+     "They cooled down with fans.",
+     "They used air-conditioners.",
+     "They went to the cinema.",
+     "They swam in a pool."
+    ],
+    "correct_option": "A",
+    "explanation": "Grandpa says nobody in his village had an air-conditioner and everybody used fans.",
+    "say": "When I was young, I lived in a small village. Nobody in my village had an air-conditioner, so everybody used fans on hot days. There wasn't a swimming pool in my village, so we went swimming in the sea. There was a small cinema near my home, and I went there every Saturday with my brother. The tickets were very cheap!"
+   }
+  },
+  {
+   "id": "i29",
+   "name": "5W1H: find the answer in the journal",
+   "page": "p.49 Skill practice",
+   "kind": "tap",
+   "levels": [
+    2,
+    3
+   ],
+   "skills": [
+    "24vp8"
+   ],
+   "n": 3,
+   "shape": "Like the Skill practice: a NEW short journal entry and one 5W1H question (Where did you go? What year did you travel to? What did you see / smell / hear? What did people use / wear / eat? Who did you talk to? How did you feel? Why?). Tap the part of the journal that answers it; only one fits. Use common English first names (Tom, Amy, Ben), never Chinese names. Classes are Primary 4 (4A-4E). One mark-scheme line = one mark, and the prompt names everything the mark scheme needs. Never refer to a picture the child cannot see: describe it in words. Every wrong option is checked against the text so it is clearly wrong. FACTS: use only the book's facts about old Hong Kong: 80 years ago ✓ a university (in Pokfulam), an airport (in Kowloon City), cinemas; ✗ a TV station, a theme park, public swimming pools (people swam in the sea), shopping centres (people bought things from shops on the streets), supermarkets (people bought food from markets); 100 years ago nobody had a vacuum cleaner, air-conditioner, washing machine, microwave oven, fridge or mobile phone (people used brooms, used fans, washed clothes by hand, cooked food on stoves, stored food in cupboards, wrote letters); there were steam trains and no MTR; the clock tower in Tsim Sha Tsui was part of the train station; Lai Chi Kok Amusement Park (rides, a zoo, game stalls) in 1968, so ✓ a theme park in 1968; the old airport in Kowloon City in 1988; the government built the first housing estate in 1954 (Shek Kip Mei). Also: Lai Chi Kok Amusement Park wasn't big like Ocean Park and Disneyland; the old airport was smaller than the one on Lantau now; Central in 1958 had no supermarkets; Alex went to a wet market on the street. Anything else happens 'in a grandparent's village' or in a made-up everyday scene with no real place or checkable claim. 'N years ago' only as 80 or 100 years ago; the other facts only with their year. Never put both a year and 'N years ago' in one question (the book counts from 2018, so the sums don't work now). Also ask 'What are your thoughts about this mission?' and about details that add colour (e.g. 'a wet market on the street (dirty, many stalls)'). For 'What did you see / hear / smell?', the journal has only one thing for that sense, or the question is narrowed ('What did you see in the sky?'). Use a year only with the facts the book dates (1918, 1954, 1958 Central, 1968, 1988). The same one-thing limit applies to 'What did people use / wear / eat?' and 'Who did you talk to?'.",
+   "model": {
+    "type": "mcq",
+    "stem": "Read Lucy's journal.\n\nToday the time machine took me to a market in Grandma's village. I could smell fresh fish everywhere. Everybody used bamboo baskets. I talked to an old man who sold vegetables. I felt happy because he gave me an apple.\n\nWhat did people use?",
+    "options": [
+     "bamboo baskets",
+     "fresh fish",
+     "an apple",
+     "vegetables"
+    ],
+    "correct_option": "A",
+    "explanation": "The journal says 'Everybody used bamboo baskets.' The fish was what Lucy smelled, the apple was a present, and the old man sold vegetables."
+   }
+  },
+  {
+   "id": "i30",
+   "name": "Which question word?",
+   "page": "p.49 Tips",
+   "kind": "tap",
+   "levels": [
+    1,
+    2
+   ],
+   "skills": [
+    "24vp8"
+   ],
+   "n": 3,
+   "shape": "A 5W1H question with the question word missing and its answer: '___ did you go? To a wet market.' Tap What / Where / When / Who / Why / How. Only one fits. Use common English first names (Tom, Amy, Ben), never Chinese names. Classes are Primary 4 (4A-4E). One mark-scheme line = one mark, and the prompt names everything the mark scheme needs. Never refer to a picture the child cannot see: describe it in words. Every wrong option is checked against the text so it is clearly wrong. For 'Who', use only 'talk to' or 'play with', never 'see'. For 'see / hear / smell' questions the answer is a thing, never a person or an animal; never offer both What and Who when the answer is a person. FACTS: use only the book's facts about old Hong Kong: 80 years ago ✓ a university (in Pokfulam), an airport (in Kowloon City), cinemas; ✗ a TV station, a theme park, public swimming pools (people swam in the sea), shopping centres (people bought things from shops on the streets), supermarkets (people bought food from markets); 100 years ago nobody had a vacuum cleaner, air-conditioner, washing machine, microwave oven, fridge or mobile phone (people used brooms, used fans, washed clothes by hand, cooked food on stoves, stored food in cupboards, wrote letters); there were steam trains and no MTR; the clock tower in Tsim Sha Tsui was part of the train station; Lai Chi Kok Amusement Park (rides, a zoo, game stalls) in 1968, so ✓ a theme park in 1968; the old airport in Kowloon City in 1988; the government built the first housing estate in 1954 (Shek Kip Mei). Also: Lai Chi Kok Amusement Park wasn't big like Ocean Park and Disneyland; the old airport was smaller than the one on Lantau now; Central in 1958 had no supermarkets; Alex went to a wet market on the street. Never offer What when the key is How (feel). For a year answer, always write '___ year did you travel to?' with What as the key and never offer When; never ask for a year without 'year' in the question.",
+   "model": {
+    "type": "mcq",
+    "stem": "Choose the best answer.\n\n________ did you feel? I felt surprised.",
+    "options": [
+     "How",
+     "Where",
+     "Who",
+     "When"
+    ],
+    "correct_option": "A",
+    "explanation": "We ask 'How did you feel?' to find out a feeling."
+   }
+  },
+  {
+   "id": "i31",
+   "name": "Write a time travel journal entry",
+   "page": "p.48-49 Task",
+   "kind": "short",
+   "levels": [
+    4
+   ],
+   "skills": [
+    "24vp8",
+    "24vp6"
+   ],
+   "n": 4,
+   "shape": "The unit's writing: imagine you are Alex and write a short journal entry for a mission (given in the stem) in the past tense. The stem gives the mission. 3 marks: (1) where and when, (2) something seen / heard / smelled in the past tense, (3) how you felt and why; the prompt lists these three. Use only the FACTS or everyday scenes. Use common English first names (Tom, Amy, Ben), never Chinese names. Classes are Primary 4 (4A-4E). One mark-scheme line = one mark, and the prompt names everything the mark scheme needs. Never refer to a picture the child cannot see: describe it in words. Every wrong option is checked against the text so it is clearly wrong. FACTS: use only the book's facts about old Hong Kong: 80 years ago ✓ a university (in Pokfulam), an airport (in Kowloon City), cinemas; ✗ a TV station, a theme park, public swimming pools (people swam in the sea), shopping centres (people bought things from shops on the streets), supermarkets (people bought food from markets); 100 years ago nobody had a vacuum cleaner, air-conditioner, washing machine, microwave oven, fridge or mobile phone (people used brooms, used fans, washed clothes by hand, cooked food on stoves, stored food in cupboards, wrote letters); there were steam trains and no MTR; the clock tower in Tsim Sha Tsui was part of the train station; Lai Chi Kok Amusement Park (rides, a zoo, game stalls) in 1968, so ✓ a theme park in 1968; the old airport in Kowloon City in 1988; the government built the first housing estate in 1954 (Shek Kip Mei). Also: Lai Chi Kok Amusement Park wasn't big like Ocean Park and Disneyland; the old airport was smaller than the one on Lantau now; Central in 1958 had no supermarkets; Alex went to a wet market on the street. Anything else happens 'in a grandparent's village' or in a made-up everyday scene with no real place or checkable claim. 'N years ago' only as 80 or 100 years ago; the other facts only with their year. Never put both a year and 'N years ago' in one question (the book counts from 2018, so the sums don't work now). Use a year only with the facts the book dates (1918, 1954, 1958 Central, 1968, 1988). For writing tasks, a feeling with its reason together earns 1 mark.",
+   "model": {
+    "type": "structured",
+    "stem": "Mission: Were there any cinemas in Grandma's village when she was young?\n\nImagine you are Alex. Write a short journal entry about this mission.",
+    "parts": [
+     {
+      "label": "",
+      "prompt": "Write 4-6 sentences in the past tense. Say where you went and what time in the past you visited (a year, or when Grandma was young), what you saw, heard or smelled that answers the mission, and how you felt and why.",
+      "marks": 3,
+      "mark_scheme": [
+       "Where and when: a place and a time in the past (e.g. to Grandma's village when she was ten); 'today' alone doesn't count",
+       "Something you saw, heard or smelled that answers the mission, in the past tense (e.g. There was a small cinema. People queued outside.) A yes or no answer to the mission both count (e.g. There wasn't a cinema.)",
+       "How you felt and why (e.g. I was excited because the film was funny.)"
+      ]
+     }
+    ],
+    "explanation": "A good entry says where and when you went, what you saw, and how you felt, all in the past tense: 'Today the time machine took me to Grandma's village when she was ten. There was a small cinema. I was excited because the film was funny!'"
+   }
+  },
+  {
+   "id": "i32",
+   "name": "Words from the texts",
+   "page": "p.40-48",
+   "kind": "tap",
+   "levels": [
+    2
+   ],
+   "skills": [
+    "24vp7"
+   ],
+   "n": 2,
+   "shape": "Words and phrases the unit's texts use: invented, explore, mission, rides, game stalls, huge, coughed, paid attention, kept walking, in those days, stalls, wet market, bamboo baskets, a piece of straw, take care of, research, housing estate. A NEW sentence; ask what the word or phrase means. Wrong options are believable near-misses, not silly. Use common English first names (Tom, Amy, Ben), never Chinese names. Classes are Primary 4 (4A-4E). One mark-scheme line = one mark, and the prompt names everything the mark scheme needs. Never refer to a picture the child cannot see: describe it in words. Every wrong option is checked against the text so it is clearly wrong. FACTS: use only the book's facts about old Hong Kong: 80 years ago ✓ a university (in Pokfulam), an airport (in Kowloon City), cinemas; ✗ a TV station, a theme park, public swimming pools (people swam in the sea), shopping centres (people bought things from shops on the streets), supermarkets (people bought food from markets); 100 years ago nobody had a vacuum cleaner, air-conditioner, washing machine, microwave oven, fridge or mobile phone (people used brooms, used fans, washed clothes by hand, cooked food on stoves, stored food in cupboards, wrote letters); there were steam trains and no MTR; the clock tower in Tsim Sha Tsui was part of the train station; Lai Chi Kok Amusement Park (rides, a zoo, game stalls) in 1968, so ✓ a theme park in 1968; the old airport in Kowloon City in 1988; the government built the first housing estate in 1954 (Shek Kip Mei). Also: Lai Chi Kok Amusement Park wasn't big like Ocean Park and Disneyland; the old airport was smaller than the one on Lantau now; Central in 1958 had no supermarkets; Alex went to a wet market on the street. Only one option can mean the word in that sentence; no synonym or part-synonym as a wrong option.",
+   "model": {
+    "type": "mcq",
+    "stem": "Choose the best answer.\n\nTom didn't pay attention in class, so he didn't hear the question.\n\nWhat does 'pay attention' mean here?",
+    "options": [
+     "look and listen carefully",
+     "give money",
+     "talk quietly",
+     "ask a question"
+    ],
+    "correct_option": "A",
+    "explanation": "To pay attention is to look and listen carefully. Tom didn't, so he missed the question. It has nothing to do with money, talking quietly or asking a question."
+   }
+  },
+  {
+   "id": "i33",
+   "name": "Parts of a journal entry",
+   "page": "p.40, 48",
+   "kind": "tap",
+   "levels": [
+    1,
+    2
+   ],
+   "skills": [
+    "24vp8"
+   ],
+   "n": 1,
+   "shape": "The parts of the book's journals: the mission at the top (a question), the year and place, what happened, drawings or photos with captions, how the writer felt at the end. A NEW short journal; ask what one part is for. Use common English first names (Tom, Amy, Ben), never Chinese names. Classes are Primary 4 (4A-4E). One mark-scheme line = one mark, and the prompt names everything the mark scheme needs. Never refer to a picture the child cannot see: describe it in words. Every wrong option is checked against the text so it is clearly wrong. FACTS: use only the book's facts about old Hong Kong: 80 years ago ✓ a university (in Pokfulam), an airport (in Kowloon City), cinemas; ✗ a TV station, a theme park, public swimming pools (people swam in the sea), shopping centres (people bought things from shops on the streets), supermarkets (people bought food from markets); 100 years ago nobody had a vacuum cleaner, air-conditioner, washing machine, microwave oven, fridge or mobile phone (people used brooms, used fans, washed clothes by hand, cooked food on stoves, stored food in cupboards, wrote letters); there were steam trains and no MTR; the clock tower in Tsim Sha Tsui was part of the train station; Lai Chi Kok Amusement Park (rides, a zoo, game stalls) in 1968, so ✓ a theme park in 1968; the old airport in Kowloon City in 1988; the government built the first housing estate in 1954 (Shek Kip Mei). Also: Lai Chi Kok Amusement Park wasn't big like Ocean Park and Disneyland; the old airport was smaller than the one on Lantau now; Central in 1958 had no supermarkets; Alex went to a wet market on the street.",
+   "model": {
+    "type": "mcq",
+    "stem": "Read the top of Sam's journal.\n\nMission: Were there any cinemas in Hong Kong 80 years ago?\n\nWhat does the mission tell us?",
+    "options": [
+     "the question Sam wants to find the answer to",
+     "what Sam saw on the trip",
+     "how Sam felt at the end",
+     "the name of Sam's friend"
+    ],
+    "correct_option": "A",
+    "explanation": "The mission is the question the time traveller wants to answer on the trip."
+   }
+  },
+  {
+   "id": "i34",
+   "name": "Which year would you visit? (speaking)",
+   "page": "p.49 Your turn",
+   "kind": "speak",
+   "levels": [
+    3
+   ],
+   "skills": [
+    "24vp8"
+   ],
+   "n": 1,
+   "shape": "Say out loud: which year you would like to visit in old Hong Kong and what was there, using the past tense for what was there. The prompt says exactly what to say. Use common English first names (Tom, Amy, Ben), never Chinese names. Classes are Primary 4 (4A-4E). One mark-scheme line = one mark, and the prompt names everything the mark scheme needs. Never refer to a picture the child cannot see: describe it in words. Every wrong option is checked against the text so it is clearly wrong. The prompt lists the book's years with their facts; the mark scheme accepts any of them. FACTS: use only the book's facts about old Hong Kong: 80 years ago ✓ a university (in Pokfulam), an airport (in Kowloon City), cinemas; ✗ a TV station, a theme park, public swimming pools (people swam in the sea), shopping centres (people bought things from shops on the streets), supermarkets (people bought food from markets); 100 years ago nobody had a vacuum cleaner, air-conditioner, washing machine, microwave oven, fridge or mobile phone (people used brooms, used fans, washed clothes by hand, cooked food on stoves, stored food in cupboards, wrote letters); there were steam trains and no MTR; the clock tower in Tsim Sha Tsui was part of the train station; Lai Chi Kok Amusement Park (rides, a zoo, game stalls) in 1968, so ✓ a theme park in 1968; the old airport in Kowloon City in 1988; the government built the first housing estate in 1954 (Shek Kip Mei). Also: Lai Chi Kok Amusement Park wasn't big like Ocean Park and Disneyland; the old airport was smaller than the one on Lantau now; Central in 1958 had no supermarkets; Alex went to a wet market on the street.",
+   "model": {
+    "type": "short",
+    "stem": "Your class is planning time travel missions.",
+    "parts": [
+     {
+      "label": "",
+      "prompt": "Say which year you would like to visit and what was there. Use 'There was / There were / There wasn't / There weren't' and a fact from your book: 1918 (the clock tower was part of the train station), 1954 (the government built the first housing estate), 1958 (a wet market on the street in Central), 1968 (Lai Chi Kok Amusement Park) or 1988 (the airport in Kowloon City).",
+      "marks": 1,
+      "mark_scheme": [
+       "One of these years with any fact the book gives for it, using There was / were / wasn't / weren't: 1918 steam trains, no MTR, thick black smoke, the clock tower was part of the train station; 1954 the government built the first housing estate (Shek Kip Mei); 1958 no supermarkets in Central, a wet market on the street, stalls, the smell of meat and fish, bamboo baskets; 1968 Lai Chi Kok Amusement Park, rides, a pirate ship, a zoo, an elephant called Tino, game stalls; 1988 an airport in Kowloon City, planes flew over Kowloon City."
+      ]
+     }
+    ],
+    "explanation": "I would like to visit Hong Kong in 1968. There was an amusement park in Lai Chi Kok.",
+    "speak": true
+   }
+  },
+  {
+   "id": "i35",
+   "name": "could / couldn't in the old days",
+   "page": "p.39, 48",
+   "kind": "tap",
+   "levels": [
+    2
+   ],
+   "skills": [
+    "24vp3"
+   ],
+   "n": 1,
+   "shape": "Recall from Unit 3, used on p.48: 'In those days, children could take care of themselves.' A NEW sentence about the old days (in Grandma's village or the book's facts); choose could / couldn't. The sentence makes the answer clear. Use common English first names (Tom, Amy, Ben), never Chinese names. Classes are Primary 4 (4A-4E). One mark-scheme line = one mark, and the prompt names everything the mark scheme needs. Never refer to a picture the child cannot see: describe it in words. Every wrong option is checked against the text so it is clearly wrong. FACTS: use only the book's facts about old Hong Kong: 80 years ago ✓ a university (in Pokfulam), an airport (in Kowloon City), cinemas; ✗ a TV station, a theme park, public swimming pools (people swam in the sea), shopping centres (people bought things from shops on the streets), supermarkets (people bought food from markets); 100 years ago nobody had a vacuum cleaner, air-conditioner, washing machine, microwave oven, fridge or mobile phone (people used brooms, used fans, washed clothes by hand, cooked food on stoves, stored food in cupboards, wrote letters); there were steam trains and no MTR; the clock tower in Tsim Sha Tsui was part of the train station; Lai Chi Kok Amusement Park (rides, a zoo, game stalls) in 1968, so ✓ a theme park in 1968; the old airport in Kowloon City in 1988; the government built the first housing estate in 1954 (Shek Kip Mei). Also: Lai Chi Kok Amusement Park wasn't big like Ocean Park and Disneyland; the old airport was smaller than the one on Lantau now; Central in 1958 had no supermarkets; Alex went to a wet market on the street.",
+   "model": {
+    "type": "mcq",
+    "stem": "Choose the best answer.\n\nThere was no MTR 100 years ago, so people ________ travel by MTR.",
+    "options": [
+     "couldn't",
+     "could",
+     "can",
+     "can't"
+    ],
+    "correct_option": "A",
+    "explanation": "There was no MTR, so people were not able to travel by it: 'couldn't'. It is about the past, so not 'can' or 'can't'."
+   }
+  },
+  {
+   "id": "i36",
+   "name": "kept / enjoyed + -ing",
+   "page": "p.40-41",
+   "kind": "tap",
+   "levels": [
+    2
+   ],
+   "skills": [
+    "24vp4"
+   ],
+   "n": 1,
+   "shape": "Like the journal's 'I also enjoyed feeding Tino' and 'Everybody just kept walking': a NEW sentence with a blank after kept / enjoyed and the verb in brackets; the key is the -ing form; wrong options are walked / walk / walks. The stem never says 'past tense'. Use common English first names (Tom, Amy, Ben), never Chinese names. Classes are Primary 4 (4A-4E). One mark-scheme line = one mark, and the prompt names everything the mark scheme needs. Never refer to a picture the child cannot see: describe it in words. Every wrong option is checked against the text so it is clearly wrong. FACTS: use only the book's facts about old Hong Kong: 80 years ago ✓ a university (in Pokfulam), an airport (in Kowloon City), cinemas; ✗ a TV station, a theme park, public swimming pools (people swam in the sea), shopping centres (people bought things from shops on the streets), supermarkets (people bought food from markets); 100 years ago nobody had a vacuum cleaner, air-conditioner, washing machine, microwave oven, fridge or mobile phone (people used brooms, used fans, washed clothes by hand, cooked food on stoves, stored food in cupboards, wrote letters); there were steam trains and no MTR; the clock tower in Tsim Sha Tsui was part of the train station; Lai Chi Kok Amusement Park (rides, a zoo, game stalls) in 1968, so ✓ a theme park in 1968; the old airport in Kowloon City in 1988; the government built the first housing estate in 1954 (Shek Kip Mei). Also: Lai Chi Kok Amusement Park wasn't big like Ocean Park and Disneyland; the old airport was smaller than the one on Lantau now; Central in 1958 had no supermarkets; Alex went to a wet market on the street.",
+   "model": {
+    "type": "mcq",
+    "stem": "Choose the best answer.\n\nThe film was long, but the children enjoyed ________ (watch) it.",
+    "options": [
+     "watching",
+     "watched",
+     "watch",
+     "watches"
+    ],
+    "correct_option": "A",
+    "explanation": "After 'enjoyed' we use the -ing form: enjoyed watching."
+   }
+  }
  ]
 }
