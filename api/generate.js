@@ -44,7 +44,7 @@ const run = async (body, usage) => {
   const fmtLine = (it, i) => `${i + 1}. EXERCISE "${String(it.format || '').slice(0, 80)}" (the book's page ${String(it.page || '?').slice(0, 12)}), level ${it.level}. What the book does: ${String(it.how).slice(0, 700)}` +
     (it.model ? ` WRITE ONE LIKE THIS MODEL: the same shape (same kind of text or table, same task, same way of answering, same fields), but ALL content new (names, activities, days, sentences, text): ${String(it.model).slice(0, 1500)}` : '') +
     (it.kind === 'build' ? ' Give "build_rows" and 4 options made from the rows, one correct.' : '') +
-    (it.kind === 'tf' ? ' Statement parts have options ["True", "False"] and answer 0 or 1; the last part is typed: "Correct the false sentence(s)."' : '') +
+    (it.kind === 'tf' ? ' Exactly 3 statement parts with options ["True", "False"] and answer 0 or 1, exactly ONE of them false; the last part is typed: "Correct the false sentence." and must never say which statement is false.' : '') +
     (it.kind === 'listen' ? ' Give "say" (what the app reads aloud); never show it in the stem or the options.' : '') +
     (it.kind === 'speak' ? ' Set "speak": true; the child answers out loud; one mark per idea in the mark scheme.' : '') +
     (it.skill && it.skill.name ? ` It tests "${String(it.skill.name).slice(0, 60)}": ${String(it.skill.detail || '').slice(0, 200)}` : '') +
@@ -56,7 +56,7 @@ const run = async (body, usage) => {
     // 2 Jan 2027 (Philip: build each unit from the book's own exercises): the book's exercise format, in full, and what the app needs for it
     (it.how ? ` THE BOOK'S EXERCISE (page ${String(it.page || '?').slice(0, 12)}): ${String(it.how).slice(0, 700)} Use its shape with NEW content (new names, text, sentences and situations), never the book's own.` : '') +
     (it.kind === 'build' ? ' BUILD-A-SENTENCE: give "build_rows" (the sentence in rows; only the rows that test the point have 2-3 chunks, the rest have 1) and 4 options that are full sentences made from those rows, one correct. The stem says what sentence to build and about whom.' : '') +
-    (it.kind === 'tf' ? ' TRUE/FALSE THEN CORRECT: a structured question. The stem is a short new text. Give 2-3 parts that are each one statement about the text with options ["True", "False"] and answer 0 or 1 (at least one statement false, a near-miss); then a last typed part "Correct the false sentence(s)." whose mark scheme gives the corrected sentence(s).' : '') +
+    (it.kind === 'tf' ? ' TRUE/FALSE THEN CORRECT: a structured question. The stem is a short new text. Give exactly 3 parts that are each one statement about the text with options ["True", "False"] and answer 0 or 1 (exactly one false, a near-miss); then a last typed part "Correct the false sentence." (never saying which one) whose mark scheme gives the corrected sentence.' : '') +
     (it.kind === 'listen' ? ' LISTENING: give "say" (what the app reads aloud). The stem tells the child to listen and never shows what is said; the options must not give it away either.' : '') +
     (it.kind === 'speak' ? ' SPEAKING: set "speak": true. The child answers out loud; the mark scheme lists the ideas to say (one per mark) and accepts any clear English.' : '') +
     (it.section && it.section.title ? ` Write it about the section "${String(it.section.title).slice(0, 80)}" (its text is given below the outline); quote its own line as the source.` : '') +
