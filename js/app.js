@@ -435,6 +435,15 @@ function wordBank(stem) {
 }
 function renderStem(stem, cls = 'stem') {
   if (!stem) return '';
+  // 2 Jan 2027 (Philip: "just a wall of text"): posts and quotes in English questions look like the book's: one card per
+  // person ("Sam: I collect stamps..."), and a quote to think about in its own bubble
+  { const L = String(stem).split('\n'), isPost = (l) => POST_RE.test(l) && !/\|/.test(l) && !/^\s*(words|note|remarks|time|fee|bring|answer|date|place|venue|price|cost|special offer|age|contact|phone|tel|email|day|class|teacher|coach|address)\s*:/i.test(l) && /\b(I|I'm|I've|we|my|me|our|you|your)\b/i.test((l.match(POST_RE) || [])[3] || ''); // people speaking, not a notice's fields
+    let i = 0, parts = [], txt = [], found = false;
+    while (i < L.length) { let j = i; while (j < L.length && (isPost(L[j]) || (!L[j].trim() && j + 1 < L.length && isPost(L[j + 1]) && j > i))) j++;
+      const run = L.slice(i, j).filter((l) => l.trim());
+      if (run.length >= 2) { found = true; if (txt.length) parts.push([0, txt.join('\n')]); txt = []; parts.push([1, run]); i = j; } else { txt.push(L[i]); i++; } }
+    if (found) { if (txt.length) parts.push([0, txt.join('\n')]);
+      return parts.map(([k, v]) => (k ? `<div class="posts chat">${v.map((l) => { const m = l.match(POST_RE); return `<div class="post"><b class="pn">${esc(m[1].trim())}${m[2] ? `<span>${esc(m[2].trim())}</span>` : ''}</b><span class="pt">${esc(m[3].trim())}</span></div>`; }).join('')}</div>` : quoteStem(v, cls))).join(''); } }
   { const wb = wordBank(stem); if (wb) return (wb.before ? renderStem(wb.before, cls) : '') + `<div class="wordbank"><span class="wb-l">${LANG === 'zh' ? '可用的字' : 'Use these words'}</span><div class="wb-w">${wb.words.map((x) => `<span>${esc(x)}</span>`).join('')}</div></div>` + renderStem(wb.rest, cls); }
   { const L = String(stem).split('\n'); let i = 0, out = [], txt = [], found = false;
     while (i < L.length) {
@@ -450,6 +459,12 @@ function renderStem(stem, cls = 'stem') {
       return out.map(([k, v]) => (k ? columnSumHTML(v, byLast, rm ? rm[1] : '', who) : v.trim() ? renderStem0(v, cls) : '')).join(''); } }
   return renderStem0(stem, cls);
 }
+const POST_RE = /^\s*(?:-\s*)?([A-Z][A-Za-z' ]{0,24}?)(?:,\s*([A-Z][A-Za-z ]{1,24}))?\s*:\s+(\S.{6,})$/;
+// a line that is only a quote ('...' or "...") right after a "who says" / "says" line is shown as a quote bubble
+function quoteStem(t, cls) { const L = String(t).split('\n'); const k = L.findIndex((l, i) => i > 0 && /^\s*['‘"“].{4,}['’"”]\s*$/.test(l) && /\bsays?\b|\bsaid\b/i.test(L.slice(0, i).join(' ')));
+  if (k < 0 || !t.trim()) return t.trim() ? renderStem0(t, cls) : '';
+  const before = L.slice(0, k).join('\n'), after = L.slice(k + 1).join('\n');
+  return (before.trim() ? renderStem0(before, cls) : '') + `<div class="qquote">${esc(L[k].trim().replace(/^['‘"“]|['’"”]$/g, ''))}</div>` + (after.trim() ? renderStem0(after, cls) : ''); }
 function renderStem0(stem, cls = 'stem') {
   if (!stem) return '';
   // Tables (pipe rows) keep the old handling.

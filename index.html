@@ -18,6 +18,18 @@ if (/[?&]qpv=1\b/.test(location.search) || location.hash === '#qpv') { (function
 <style>/* 28 Dec 2026: the admin's one-question preview (?qpv=1) shows just the question: no set navigation, Skip or Ask Buddy */
 html.qpv .topbar.qtop, html.qpv #later, html.qpv .tutor-cta, html.qpv main .tutor.pre { display: none !important; }
 html.qpv main.qpaper { padding-top: 8px !important; }  /* 2 Jan 2027: given words in a box (not tappable: the child still types the word) */
+  /* 2 Jan 2027: posts as cards, quotes as bubbles */
+  .posts { display: flex; flex-direction: column; gap: 10px; margin: 10px 0 14px; }
+  .post { background: #fff; border: 1.5px solid #E6DFC9; border-radius: 14px; padding: 10px 14px 12px; }
+  .post .pn { display: block; font-size: 15px; font-weight: 800; color: #B5541F; margin-bottom: 4px; }
+  .post .pn span { font-weight: 600; color: #8A7A50; margin-left: 6px; }
+  .post .pn span::before { content: '· '; }
+  .post .pt { display: block; font-size: 17px; line-height: 1.45; color: #1B2559; }
+  .posts.chat .post { display: flex; gap: 10px; align-items: flex-start; border: 0; background: transparent; padding: 0; }
+  .posts.chat .pn { flex: none; width: 72px; min-height: 44px; padding: 4px 8px; border-radius: 22px; background: #F6E3D3; color: #B5541F; display: grid; place-items: center; text-align: center; font-size: 13px; line-height: 1.15; margin: 0; word-break: break-word; }
+  .posts.chat .pn span { display: none; }
+  .posts.chat .pt { background: #fff; border: 1.5px solid #E6DFC9; border-radius: 4px 14px 14px 14px; padding: 9px 12px; }
+  .qquote { margin: 8px 0 4px; padding: 12px 16px; background: #EEF1FC; border-left: 4px solid #2F3C8A; border-radius: 10px; font-size: 18px; font-weight: 700; color: #1B2559; font-style: italic; }
   /* 2 Jan 2027: build a sentence, listen, say your answer */
   .saybtn, .micbtn { display: inline-flex; align-items: center; gap: 8px; border: 1.5px solid #C9D3F0; background: #F3F6FF; color: #253576; border-radius: 999px; padding: 8px 16px; font: inherit; font-size: 16px; font-weight: 700; min-height: 44px; cursor: pointer; margin: 0 0 10px; }
   .micbtn { margin: 8px 0 0; }
