@@ -100,7 +100,7 @@
   {
    "id": "f04",
    "name": "Who says it?",
-   "shape": "3-4 short signed posts about hobbies, then: 'Who do you think says this?' with a NEW quote that is not in any post (e.g. 'I can't wait for winter!') and must be worked out from what each child does. The options are the children's names.",
+   "shape": "3-4 short signed posts about hobbies, then: 'Who do you think says this?' with a NEW quote that is not in any post (e.g. 'I can't wait for winter!') and must be worked out from what each child does. The options are the children's names. The quote must NOT repeat the post's key words (no 'wall' for a climber): the child works it out, like the book's 'I can't wait for winter!'.",
    "page": "p.6 Q1-4",
    "kind": "tap",
    "levels": [
@@ -539,7 +539,7 @@
   {
    "id": "f15",
    "name": "Talk about a family's spare time",
-   "shape": "From a small table of a family's activities and how often (mum, dad, brother...), say two or three sentences out loud, e.g. 'My mum often does yoga on Fridays. My dad sometimes goes fishing on Saturdays.' The task line may be: 'Talk about your family's spare time.' The task may include asking about others with 'How about your parents?'",
+   "shape": "From a small table of a family's activities and how often (mum, dad, brother...), say three sentences (one per person) out loud, e.g. 'My mum often does yoga on Fridays. My dad sometimes goes fishing on Saturdays.' The task line may be: 'Talk about your family's spare time.' The task may include asking about others with 'How about your parents?'",
    "page": "p.9",
    "kind": "speak",
    "levels": [
@@ -1873,7 +1873,7 @@
   {
    "id": "g28",
    "name": "Finish Act 2: stage directions and lines",
-   "shape": "A NEW short Act 2 scene with 3-4 lines; some stage directions are blank (the setting or story shows what the character is doing or feeling), and one line has a blank for an activity. The child writes a stage direction (an -ing form or an adjective) for each blank and the missing words.",
+   "shape": "A NEW short Act 2 scene with 3-4 lines; some stage directions are blank (the setting or story shows what the character is doing or feeling), and one line has a blank for an activity. The child writes a stage direction (an -ing form or an adjective) for each blank and the missing words. Use 'in' for rooms and gardens (in the school garden).",
    "page": "p.25 Skill practice",
    "kind": "structured",
    "levels": [
