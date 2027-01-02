@@ -2662,11 +2662,10 @@ ${waiting ? '<button class="btn" id="okgo" disabled style="background:#1E7A50">A
   const approve = async (keys, btn) => {
     btn.disabled = true; btn.textContent = 'Approving…';
     try {
-      const next = JSON.parse(JSON.stringify(bank));
-      for (const [uid, l] of Object.entries(next)) if (!uid.startsWith('_') && Array.isArray(l)) l.forEach((q) => { if (q.pending && (!keys || keys.has(`${uid}|${q.id}`))) delete q.pending; });
-      const n = Object.entries(next).filter(([k]) => !k.startsWith('_')).reduce((a, [, l]) => a + l.length, 0);
-      const { sha } = await adminApi({ action: 'blob', content: b64(JSON.stringify(next)) });
-      await adminApi({ action: 'bank', id: book.id, sha, count: n, bump: true });
+      // 3 Jan 2027 (Philip's approval undid Claude's fixes made after the page opened): the server applies the approval to the
+      // questions as they are NOW, instead of saving this page's older copy of the whole chapter over them
+      const list = []; for (const [uid, l] of Object.entries(bank)) if (!uid.startsWith('_') && Array.isArray(l)) l.forEach((q) => { if (q.pending && (!keys || keys.has(`${uid}|${q.id}`))) list.push({ u: uid, id: q.id }); });
+      for (let i = 0; i < list.length; i += 400) await adminApi({ action: 'q_decide', id: book.id, approve: list.slice(i, i + 400) });
       renderBankList(book, `Approved ${keys ? keys.size : waiting}. Families get them at their next library check (in about 1–2 minutes).`);
     } catch (err) { $('msg').innerHTML = `<div class="err">${esc(err.message)}</div>`; btn.disabled = false; btn.textContent = 'Approve'; }
   };
@@ -2687,12 +2686,8 @@ ${waiting ? '<button class="btn" id="okgo" disabled style="background:#1E7A50">A
     if (!confirm(`Delete ${del.size} question${del.size === 1 ? '' : 's'} from “${book.title}”?`)) return;
     $('delgo').disabled = true; $('delgo').textContent = 'Deleting…';
     try {
-      const next = { ...bank }, removed = new Set(Array.isArray(bank._removed) ? bank._removed : []);
-      for (const key of del) { const [uid, qid] = key.split('|'); next[uid] = (next[uid] || []).filter((q) => String(q.id) !== qid); removed.add(qid); }
-      next._removed = [...removed].slice(-2000);
-      const n = Object.entries(next).filter(([k]) => !k.startsWith('_')).reduce((a, [, l]) => a + l.length, 0);
-      const { sha } = await adminApi({ action: 'blob', content: b64(JSON.stringify(next)) });
-      await adminApi({ action: 'bank', id: book.id, sha, count: n, bump: true });
+      const list = [...del].map((key) => { const [u, id] = key.split('|'); return { u, id }; }); let n = book.questionCount;
+      for (let i = 0; i < list.length; i += 400) { const r = await adminApi({ action: 'q_decide', id: book.id, remove: list.slice(i, i + 400) }); if (r.total != null) n = r.total; }
       renderBankList({ ...book, questionCount: n }, `Deleted ${del.size}. The library updates in about 1–2 minutes.`);
     } catch (err) { $('msg').innerHTML = `<div class="err">${esc(err.message)}</div>`; $('delgo').disabled = false; $('delgo').textContent = `Delete ${del.size} questions`; }
   };
