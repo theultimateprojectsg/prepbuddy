@@ -42,7 +42,7 @@ const run = async (body, usage) => {
   // 2 Jan 2027 (Philip: "why so many off-format questions?"): a question ordered to a book exercise format gets a short order
   // built around that exercise and a model question, and none of the generic lines that pulled it towards other tasks
   const fmtLine = (it, i) => `${i + 1}. EXERCISE "${String(it.format || '').slice(0, 80)}" (the book's page ${String(it.page || '?').slice(0, 12)}), level ${it.level}. What the book does: ${String(it.how).slice(0, 700)}` +
-    (it.model ? ` WRITE ONE LIKE THIS MODEL: the same shape (same kind of text or table, same task, same way of answering, same fields), but ALL content new (names, activities, days, sentences, text): ${String(it.model).slice(0, 1500)}` : '') +
+    (it.model ? ` WRITE ONE LIKE THIS MODEL: copy ONLY its structure (same kind of text or table, same task, same way of answering, same fields). Everything else must be new and in your own words: a different opening line, title, site or club name, situation, people, places, activities and sentences. Never reuse any name, title, place or phrase of 4 or more words from the model: ${String(it.model).slice(0, 1500)}` : '') +
     (it.kind === 'build' ? ' Give "build_rows" and 4 options made from the rows, one correct.' : '') +
     (it.kind === 'tf' ? ' Exactly 3 statement parts with options ["True", "False"] and answer 0 or 1, exactly ONE of them false; the last part is typed: "Correct the false sentence." and must never say which statement is false.' : '') +
     (it.kind === 'listen' ? ' Give "say" (what the app reads aloud); never show it in the stem or the options.' : '') +
@@ -213,7 +213,7 @@ const run = async (body, usage) => {
       level: items[i].level,
       type,
       format: items[i].format ? String(items[i].format).slice(0, 160) : undefined, // the textbook format it was written to
-      fmt: items[i].fmt || undefined, fmtKind: items[i].fmt ? items[i].kind : undefined, fmtHow: items[i].fmt && items[i].how ? String(items[i].how).slice(0, 700) : undefined, // for the checker only (removed before saving) // 2 Jan 2027: the book exercise format id (library/<book>/formats.json)
+      fmt: items[i].fmt || undefined, fmtKind: items[i].fmt ? items[i].kind : undefined, fmtModel: items[i].fmt && items[i].model ? String(items[i].model).slice(0, 3000) : undefined, fmtHow: items[i].fmt && items[i].how ? String(items[i].how).slice(0, 700) : undefined, // for the checker only (removed before saving) // 2 Jan 2027: the book exercise format id (library/<book>/formats.json)
       build: items[i].kind === 'build' && Array.isArray(q.build_rows) && q.build_rows.length >= 2 && q.build_rows.length <= 10 && q.build_rows.every((r) => Array.isArray(r) && r.length >= 1 && r.length <= 3 && r.every((w) => typeof w === 'string' && w.trim()))
         ? { cols: q.build_rows.map((r) => r.map((w) => String(w).trim().slice(0, 40))) } : undefined,
       build_rows: undefined,

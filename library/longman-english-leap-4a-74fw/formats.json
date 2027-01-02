@@ -3,7 +3,7 @@
   {
    "id": "f01",
    "name": "Talk about your spare time",
-   "shape": "Answer out loud: what you usually do in your spare time, and where you usually do it. A new child or situation may be given (e.g. 'Tell me about your weekend hobbies').",
+   "shape": "Answer out loud: what you usually do in your spare time, and where you usually do it. A new child or situation may be given (e.g. 'Tell me about your weekend hobbies'). The asking line may be: 'Say what you usually do and where you usually do it.'",
    "page": "p.2",
    "kind": "speak",
    "levels": [
@@ -402,7 +402,7 @@
   {
    "id": "f13",
    "name": "Week chart to adverb",
-   "shape": "A week row for one child's activity, as a small table (S M T W T F S with a tick or a cross for each day). Which adverb fits: always (every day), often (most days), sometimes (some days), seldom, never? Print the key under the chart: 7 days = always, 5-6 days = often, 2-3 days = sometimes, 1 day = seldom, 0 days = never.",
+   "shape": "A week row for one child's activity, as a small table (S M T W T F S with a tick or a cross for each day). Which adverb fits: always (every day), often (most days), sometimes (some days), seldom, never? Print the key under the chart: 7 days = always, 5-6 days = often, 2-3 days = sometimes, 1 day = seldom, 0 days = never. The set-up line may be: 'The chart shows the days … this week.'",
    "page": "p.8",
    "kind": "tap",
    "levels": [
@@ -469,7 +469,7 @@
   {
    "id": "f15",
    "name": "Talk about a family's spare time",
-   "shape": "From a small table of a family's activities and how often (mum, dad, brother...), say two or three sentences out loud, e.g. 'My mum often does yoga on Fridays. My dad sometimes goes fishing on Saturdays.'",
+   "shape": "From a small table of a family's activities and how often (mum, dad, brother...), say two or three sentences out loud, e.g. 'My mum often does yoga on Fridays. My dad sometimes goes fishing on Saturdays.' The task line may be: 'Talk about your family's spare time.'",
    "page": "p.9",
    "kind": "speak",
    "levels": [
@@ -634,7 +634,7 @@
   {
    "id": "f19s",
    "name": "Tell me about an instrument (spoken)",
-   "shape": "Say 3-4 sentences about an instrument: what it is, how we play it, and one more thing. 3 marks, one per idea.",
+   "shape": "Say 3-4 sentences about an instrument: what it is, how we play it, and one more thing. 3 marks, one per idea. The asking line may be: 'Tell me about a musical instrument.'",
    "page": "p.12",
    "kind": "speak",
    "levels": [
