@@ -127,7 +127,7 @@
   {
    "id": "f05",
    "name": "True or false, then correct it",
-   "shape": "A short new post or posts; statements about it to mark True or False, at least one a near-miss (wrong day, wrong person, wrong instrument); then correct the false sentence(s).",
+   "shape": "A short new post; exactly 3 statements about it to mark True or False, with exactly ONE false (a near-miss: wrong day, wrong person, wrong instrument); then one last typed part 'Correct the false sentence.' that never says which statement is false. 4 parts, 4 marks in all.",
    "page": "p.6 Q5-8",
    "kind": "tf",
    "levels": [
