@@ -1025,52 +1025,59 @@
     "title": "3 Growing up",
     "chapter": null,
     "startPage": 31,
-    "endPage": 42
+    "endPage": 42,
+    "soon": true
    },
    {
     "id": "u3",
     "title": "4 In the old days",
     "chapter": null,
     "startPage": 43,
-    "endPage": 54
+    "endPage": 54,
+    "soon": true
    },
    {
     "id": "u4",
     "title": "5 Shopping fun",
     "chapter": null,
     "startPage": 55,
-    "endPage": 66
+    "endPage": 66,
+    "soon": true
    },
    {
     "id": "u5",
     "title": "6 Eating out",
     "chapter": null,
     "startPage": 67,
-    "endPage": 78
+    "endPage": 78,
+    "soon": true
    },
    {
     "id": "u6",
     "title": "7 Amazing nature",
     "chapter": null,
     "startPage": 79,
-    "endPage": 90
+    "endPage": 90,
+    "soon": true
    },
    {
     "id": "u7",
     "title": "Grammar and vocabulary reference (after Unit 7)",
     "chapter": null,
     "startPage": 91,
-    "endPage": 101
+    "endPage": 101,
+    "soon": true
    },
    {
     "id": "u8",
     "title": "My revision notes",
     "chapter": null,
     "startPage": 102,
-    "endPage": 108
+    "endPage": 108,
+    "soon": true
    }
   ],
-  "rev": 118,
+  "rev": 119,
   "families": true,
   "isbn": [
    "test123"
