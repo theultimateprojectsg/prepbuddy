@@ -407,7 +407,7 @@
    "n": 6,
    "model": {
     "type": "mcq",
-    "stem": "Build a question to ask Tina about her sister. Tap one chunk in each row.",
+    "stem": "Build a question to ask Tina about her sister. Tap one part in each row.",
     "build_rows": [
      [
       "What"
@@ -2014,7 +2014,7 @@
   {
    "id": "g32",
    "name": "Build a sentence from the structure table",
-   "shape": "Build a sentence from the book's structure table: I like / I don't like + programmes + too / either; I want to watch both X and Y; I don't want to watch X or Y. Tap one chunk in each row.",
+   "shape": "Build a sentence from the book's structure table: I like / I don't like + programmes + too / either; I want to watch both X and Y; I don't want to watch X or Y. Tap one part in each row.",
    "page": "p.19",
    "kind": "build",
    "levels": [
@@ -2027,7 +2027,7 @@
    "n": 3,
    "model": {
     "type": "mcq",
-    "stem": "Build a sentence. Tap one chunk in each row.",
+    "stem": "Build a sentence. Tap one part in each row.",
     "build_rows": [
      [
       "I don't want"
@@ -2888,7 +2888,7 @@
   {
    "id": "h24",
    "name": "Build a sentence from the structure table",
-   "shape": "Build a sentence from the book's structure table: I / He / She / You / We / They + could / couldn't + action + by + myself / himself / herself / yourself / yourselves / ourselves / themselves + when + age. Tap one chunk in each row; every wrong sentence is wrong English or wrong for the stated situation (e.g. 'by yourself' when Grandma talks to twins).",
+   "shape": "Build a sentence from the book's structure table: I / He / She / You / We / They + could / couldn't + action + by + myself / himself / herself / yourself / yourselves / ourselves / themselves + when + age. Tap one part in each row; every wrong sentence is wrong English or wrong for the stated situation (e.g. 'by yourself' when Grandma talks to twins).",
    "page": "p.31",
    "kind": "build",
    "levels": [
@@ -2900,7 +2900,7 @@
    "n": 4,
    "model": {
     "type": "mcq",
-    "stem": "Grandma is talking to the twins, Kit and Kay. Build what she says. Tap one chunk in each row.",
+    "stem": "Grandma is talking to the twins, Kit and Kay. Build what she says. Tap one part in each row.",
     "build_rows": [
      [
       "You"
