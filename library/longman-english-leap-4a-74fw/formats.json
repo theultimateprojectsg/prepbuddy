@@ -1339,7 +1339,8 @@
      }
     ],
     "explanation": "'News' has the long 'u' sound, spelt 'ew'."
-   }
+   },
+   "type": "short"
   },
   {
    "id": "g11",
@@ -1635,7 +1636,8 @@
      }
     ],
     "explanation": "Listen for 'I like' and 'I don't like' to fill in the form."
-   }
+   },
+   "type": "structured"
   },
   {
    "id": "g20",
@@ -1673,7 +1675,7 @@
   {
    "id": "g21",
    "name": "both ... and / or",
-   "shape": "One sentence about wanting or not wanting two things: 'both ... and' in positive sentences, 'or' in negative sentences (both ✓ and ✓, ✗ or ✗). TV programmes and other topics.",
+   "shape": "One sentence about wanting or not wanting two things: 'both ... and' in positive sentences, 'or' in negative sentences (both ✓ and ✓, ✗ or ✗). TV programmes and other topics. In a negative sentence the right answer is 'or'; never offer 'and' as a wrong option there (it can also be read as correct); use wrong options like both, too, either, so. In a positive sentence the pair is 'both ... and'.",
    "page": "p.22",
    "kind": "tap",
    "levels": [
