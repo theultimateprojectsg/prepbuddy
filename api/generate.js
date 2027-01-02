@@ -47,6 +47,7 @@ const run = async (body, usage) => {
     (it.kind === 'tf' ? ' Exactly 3 statement parts with options ["True", "False"] and answer 0 or 1, exactly ONE of them false; the last part is typed: "Correct the false sentence." and must never say which statement is false.' : '') +
     (it.kind === 'listen' ? ' Give "say" (what the app reads aloud); never show it in the stem or the options.' : '') +
     (it.kind === 'speak' ? ' Set "speak": true; the child answers out loud; one mark per idea in the mark scheme.' : '') +
+    (Array.isArray(it.pics) && it.pics.length ? ` PICTURE: set "draw" to ONE of these drawings made by the app: ${it.pics.map((x) => `"${String(x).slice(0, 40)}"`).join(', ')}. The app shows that drawing with the question; the answer must come from the drawing, and the stem must never name or describe it. Choose a different drawing each time.` : '') +
     (it.skill && it.skill.name ? ` It tests "${String(it.skill.name).slice(0, 60)}": ${String(it.skill.detail || '').slice(0, 200)}` : '') +
     ` Give "type": "${it.type}". If two items share this exercise, make them clearly different (other people, activities and wording).`;
   const allFmt = items.length && items.every((it) => it.how);
@@ -213,12 +214,13 @@ const run = async (body, usage) => {
       level: items[i].level,
       type,
       format: items[i].format ? String(items[i].format).slice(0, 160) : undefined, // the textbook format it was written to
-      fmt: items[i].fmt || undefined, fmtKind: items[i].fmt ? items[i].kind : undefined, fmtModel: items[i].fmt && items[i].model ? String(items[i].model).slice(0, 3000) : undefined, fmtHow: items[i].fmt && items[i].how ? String(items[i].how).slice(0, 700) : undefined, // for the checker only (removed before saving) // 2 Jan 2027: the book exercise format id (library/<book>/formats.json)
+      fmt: items[i].fmt || undefined, fmtKind: items[i].fmt ? items[i].kind : undefined, fmtPic: Array.isArray(items[i].pics) && items[i].pics.length ? true : undefined, fmtModel: items[i].fmt && items[i].model ? String(items[i].model).slice(0, 3000) : undefined, fmtHow: items[i].fmt && items[i].how ? String(items[i].how).slice(0, 700) : undefined, // for the checker only (removed before saving) // 2 Jan 2027: the book exercise format id (library/<book>/formats.json)
       build: items[i].kind === 'build' && Array.isArray(q.build_rows) && q.build_rows.length >= 2 && q.build_rows.length <= 10 && q.build_rows.every((r) => Array.isArray(r) && r.length >= 1 && r.length <= 3 && r.every((w) => typeof w === 'string' && w.trim()))
         ? { cols: q.build_rows.map((r) => r.map((w) => String(w).trim().slice(0, 40))) } : undefined,
       build_rows: undefined,
       say: items[i].kind === 'listen' && q.say ? String(q.say).slice(0, 200) : undefined,
       speak: items[i].kind === 'speak' ? true : undefined,
+      draw: Array.isArray(items[i].pics) && items[i].pics.includes(q.draw) ? q.draw : undefined, // 2 Jan 2027: one of the book's app drawings (library/<book>/draw.json); admin swaps it for the drawing
       diagram: type !== 'graph' ? cleanDiagram(q.diagram) || undefined : undefined, // drawn by the app (js/diagram.js)
       // 28 Dec 2026: four drawings as the answers (e.g. "Which diagram shows…"), kept only when all four can be drawn
       option_diagrams: type === 'mcq' && Array.isArray(q.option_diagrams) && q.option_diagrams.length === 4 && q.option_diagrams.map(cleanDiagram).every(Boolean) ? q.option_diagrams.map(cleanDiagram) : undefined,
