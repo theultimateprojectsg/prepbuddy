@@ -13,7 +13,7 @@
    "skills": [
     "pl11"
    ],
-   "n": 2,
+   "n": 3,
    "model": {
     "type": "short",
     "speak": true,
@@ -45,7 +45,7 @@
     "pl13",
     "pl14"
    ],
-   "n": 2,
+   "n": 6,
    "pic": true,
    "off": true,
    "offWhy": "waits for the approved photos"
@@ -63,7 +63,7 @@
    "skills": [
     "pl15"
    ],
-   "n": 2,
+   "n": 4,
    "model": {
     "type": "structured",
     "stem": "Read the webpage.\n\nFun Time Kids: What do you do after school? Write and tell us!\n\nLok, Sha Tin: I love ball games. I play table tennis with my dad on Mondays and Wednesdays. I never miss a game!\n\nCarmen, Macau: I prefer quiet activities. I often read storybooks in the library after school. On Fridays I do puzzles with my grandma.",
@@ -110,7 +110,7 @@
    "skills": [
     "pl15"
    ],
-   "n": 2,
+   "n": 5,
    "model": {
     "type": "mcq",
     "stem": "Read the posts.\n\nAnnie: I love swimming. I go to the beach every weekend in summer.\nRaj: I play the piano. I practise for an hour every evening.\nMing: I like board games. I play them with my cousins at home.\nZoe: I do karate. I go to classes on Tuesdays and Saturdays.\n\nWho do you think says this?\n'My fingers are tired, but the song sounds great now!'",
@@ -137,7 +137,7 @@
    "skills": [
     "pl15"
    ],
-   "n": 2,
+   "n": 5,
    "model": {
     "type": "structured",
     "stem": "Read Ben's post.\n\nHi, I'm Ben from Tuen Mun. I like outdoor activities. I often go hiking with my uncle on Sundays. I play football with my classmates after school on Tuesdays. I never go swimming because I don't like cold water.",
@@ -193,7 +193,7 @@
    "skills": [
     "pl17"
    ],
-   "n": 2,
+   "n": 5,
    "model": {
     "type": "mcq",
     "stem": "Read the sentence from Kelly's post: 'I keep my paintbrushes in a box under my bed.'\n\nWhich dictionary meaning of 'keep' fits this sentence?",
@@ -220,7 +220,7 @@
     "pl11",
     "pl15"
    ],
-   "n": 2,
+   "n": 4,
    "model": {
     "type": "short",
     "stem": "Some children like playing board games at home. Others like flying kites in the park.",
@@ -250,7 +250,7 @@
    "skills": [
     "pl15"
    ],
-   "n": 2,
+   "n": 3,
    "model": {
     "type": "short",
     "stem": "Read Tim's post.\n\nI am in the school swimming team. I train hard three times a week, and I always do my homework first. At weekends I relax and play games with my friends. I think both are important.",
@@ -281,7 +281,7 @@
    "skills": [
     "pl14"
    ],
-   "n": 2,
+   "n": 5,
    "model": {
     "type": "mcq",
     "say": "badminton",
@@ -309,7 +309,7 @@
    "skills": [
     "pl13"
    ],
-   "n": 2,
+   "n": 5,
    "model": {
     "type": "mcq",
     "stem": "Choose the best answer.\n\nMy cousin ________ judo at the sports centre on Fridays.",
@@ -337,7 +337,7 @@
     "pl11",
     "pl12"
    ],
-   "n": 2,
+   "n": 5,
    "model": {
     "type": "mcq",
     "stem": "Build a question to ask Tina about her sister. Tap one chunk in each row.",
@@ -385,7 +385,7 @@
    "skills": [
     "pl12"
    ],
-   "n": 2,
+   "n": 5,
    "model": {
     "type": "mcq",
     "stem": "Choose the best answer. Which sentence is correct?",
@@ -412,7 +412,7 @@
    "skills": [
     "pl12"
    ],
-   "n": 2,
+   "n": 5,
    "model": {
     "type": "mcq",
     "stem": "The chart shows the days Jason goes cycling this week.\n\n| S | M | T | W | T | F | S |\n|---|---|---|---|---|---|---|\n| ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |\n\nJason ________ goes cycling.",
@@ -440,7 +440,7 @@
     "pl11",
     "pl12"
    ],
-   "n": 2,
+   "n": 4,
    "model": {
     "type": "structured",
     "stem": "Look at the board game square.\n\n| Name | Activity | Day | Ticks |\n|---|---|---|---|\n| Nora | go skateboarding | Sunday | ✓✓✓ |\n\n(4 ticks = always, 3 = often, 2 = sometimes, 1 = seldom, 0 = never)",
@@ -479,7 +479,7 @@
     "pl11",
     "pl12"
    ],
-   "n": 2,
+   "n": 3,
    "model": {
     "type": "short",
     "speak": true,
@@ -511,7 +511,7 @@
    "skills": [
     "pl12"
    ],
-   "n": 2,
+   "n": 5,
    "model": {
     "type": "mcq",
     "stem": "Choose the best answer.\n\nWhich word means more often than 'sometimes' but less often than 'always'?",
@@ -539,7 +539,7 @@
     "pl12",
     "pl11"
    ],
-   "n": 2,
+   "n": 4,
    "model": {
     "type": "structured",
     "stem": "Read what the children say. Look at their tables.\n\n| | Activity | When |\n|---|---|---|\n| Pat | draw pictures | Mon-Sun |\n| Sid | draw pictures | ✗ |\n| Sid | make models | Mon-Fri |\n\nPat: I like art. I ___(1)___ draw pictures after school.\nSid: I like art too but I ___(2)___ draw pictures. I ___(3)___ make models after school.",
@@ -585,7 +585,7 @@
    "skills": [
     "pl14"
    ],
-   "n": 2,
+   "n": 5,
    "model": {
     "type": "mcq",
     "stem": "Choose the best answer.\n\nWe play the erhu by ________.",
@@ -612,7 +612,7 @@
    "skills": [
     "pl14"
    ],
-   "n": 2,
+   "n": 3,
    "model": {
     "type": "short",
     "stem": "Your class is making a page about musical instruments.",
@@ -643,7 +643,7 @@
    "skills": [
     "pl14"
    ],
-   "n": 1,
+   "n": 2,
    "model": {
     "type": "short",
     "speak": true,
@@ -676,7 +676,7 @@
    "skills": [
     "pl16"
    ],
-   "n": 2,
+   "n": 4,
    "model": {
     "type": "structured",
     "stem": "Read the notice.\n\nStar Sports Centre: Summer Classes\n\nBadminton Fun\nTime: 2-3 p.m. Mon and Wed\nFee: $600 for 8 lessons\nNote: Rackets are provided.\n\nJunior Tennis\nTime: 10-11 a.m. Sat\nFee: $120 per lesson\nNote: Bring your own racket.\n\nSpecial offer: Join two classes and get $50 off!\nRemarks: All classes are for children aged 8-12.",
@@ -723,7 +723,7 @@
    "skills": [
     "pl16"
    ],
-   "n": 2,
+   "n": 5,
    "model": {
     "type": "mcq",
     "stem": "Read the notice.\n\nHappy Art Club\nTime: 4-5 p.m. Thursdays\nFee: $90 per lesson\nBring: an apron\nRemarks: Call 2345 67XX to join.\n\nWhat information can't you find in the notice?",
@@ -750,7 +750,7 @@
    "skills": [
     "pl16"
    ],
-   "n": 2,
+   "n": 5,
    "model": {
     "type": "mcq",
     "stem": "Read the notice.\n\nCool Kids Dance Class\nTime: 3-4 p.m. Sat\nFee: $800 for 10 lessons\nSpecial offer: Enrol before 1 May to get $80 off!\nRemarks: Wear comfortable shoes.\n\nWhat does the special offer tell us?",
