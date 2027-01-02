@@ -845,7 +845,7 @@ const cleanLayouts = (l) => (Array.isArray(l) ? l : []).filter((x) => x && x.nam
 // when the right option is the listed order, the steps are jumbled and every option renumbered to match
 // 2 Jan 2027 (Philip's Unit 1 review): the app shuffles the options, so "Option B" in an explanation points at the wrong one: quote the option's words instead
 function letterfix(q) { if (!q || !Array.isArray(q.options) || q.options.length < 2 || !q.explanation) return q;
-  const T = (L) => { const o = q.options['ABCDEF'.indexOf(L)]; return o == null ? null : `'${String(o).replace(/[.!?]+$/, '').slice(0, 80)}'`; };
+  const T = (L) => { const o = q.options['ABCDEF'.indexOf(L)]; if (o == null) return null; let t = String(o).split(/,\s*e\.g\./)[0].replace(/[.!?]+$/, ''); if (t.length > 70) t = t.slice(0, 70).replace(/\s+\S*$/, '') + ' ...'; return `'${t}'`; };
   let e = String(q.explanation);
   e = e.replace(/\b[Oo]ptions?\s+([A-F])((?:\s*(?:,|and|or)\s*(?:option\s+)?[A-F])*)\b/g, (m, a, rest) => { const Ls = [a, ...(rest.match(/[A-F]/g) || [])], ts = Ls.map(T); if (ts.some((x) => !x)) return m; return ts.length === 1 ? ts[0] : `${ts.slice(0, -1).join(', ')} and ${ts[ts.length - 1]}`; });
   e = e.replace(/\b(the (?:correct )?answer is|so the answer is|answer)\s+\(?([A-F])\)?(?=[\s.,;:]|$)/gi, (m, w, L) => (T(L) ? `${w} ${T(L)}` : m));
