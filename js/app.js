@@ -62,7 +62,7 @@ const choiceType = (q) => q.type === 'mcq' || q.type === 'graph';
 // 2 Jan 2027 (Philip: build Unit 1 from the book's exercises): listening (q.say: words the app reads aloud) and speaking (q.speak:
 // answer by voice) questions, hidden from children until voice is ready (Settings flag local.voiceQs = 'on'; always shown in dev)
 const needsVoice = (q) => !!(q && (q.say || q.speak));
-const voiceQsOn = () => DEV || (typeof QPV !== 'undefined' && QPV) || (typeof local !== 'undefined' && local && local.voiceQs === 'on');
+const voiceQsOn = () => DEV || /[?&]tour=/.test(location.search) || (typeof QPV !== 'undefined' && QPV) || (typeof local !== 'undefined' && local && local.voiceQs === 'on');
 const SPK_ICON = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>';
 const sayBtnHTML = (q) => (q && q.say ? `<button type="button" class="saybtn" id="sayw">${SPK_ICON}<span>Listen</span></button>` : '');
 // build a sentence: one tap per column; the sentence built is matched against the four options (kept so the rest of the app works)
@@ -17132,6 +17132,18 @@ if (DEV) window.__pbMoment = (o) => moment(o);
 if (DEV) window.__pbAskTime = (...a) => askTime(...a);
 if (DEV) window.__pbStart = (bid, uids, n) => getBooks().then((bs) => { const b = bs.find((x) => x.id === bid); return startUnits(b, b.units.filter((u) => uids.includes(u.id)), n); });
 if (DEV) window.__pbQs = async (b, u) => { const bs = await store.get('books', []); return { lib: (bs.find((x) => x.id === b) || {}).library, n: (await getQs(b, u)).length, ids: (await getQs(b, u)).map((q) => q.id).slice(0, 30), purged: local.aiPurged }; };
+// 2 Jan 2027 (Philip: "a link that cycles me through the questions like in the app"): ?tour=<book id>:<unit id> walks through one
+// question of each of the unit's exercise formats (formats.json), in order, as a normal practice set that is not saved to any book
+(async () => { try { const m = location.search.match(/[?&]tour=([a-z0-9-]+)(?::([a-z0-9]+))?/i); if (!m) return;
+  const uid = m[2] || 'u0', nc = { cache: 'no-store' };
+  const [bank, fm, cat] = await Promise.all([fetch(`library/${m[1]}/questions.json?t=${Date.now()}`, nc).then((r) => r.json()), fetch(`library/${m[1]}/formats.json?t=${Date.now()}`, nc).then((r) => (r.ok ? r.json() : {})).catch(() => ({})), fetch('library/catalog.json', nc).then((r) => r.json())]);
+  const bk = (cat || []).find((b) => b.id === m[1]); if (!bk) return; const un = (bk.units || []).find((u) => u.id === uid) || { id: uid, title: uid };
+  const by = {}; (bank[uid] || []).forEach((q) => { if (q.fmt && !by[q.fmt]) by[q.fmt] = q; });
+  const qs = ((fm[uid] || []).map((f) => f.id).concat(Object.keys(by))).filter((id, i, a) => a.indexOf(id) === i).map((id) => by[id]).filter(Boolean);
+  if (!qs.length) return;
+  for (let k = 0; k < 40 && !($app && $app.innerHTML.trim()); k++) await new Promise((r) => setTimeout(r, 150)); await new Promise((r) => setTimeout(r, 500));
+  S = newSession({ mode: 'unit', title: 'All formats', book: { ...bk, id: `tour-${bk.id}` }, units: [un], qs, target: qs.length }); renderQuestion();
+} catch (e) { console.warn('tour', e); } })();
 if (DEV) window.__pbTry = async (qs) => { const book = (await getBooks())[0]; S = newSession({ mode: 'unit', title: 'Try', book, units: (book.units || []).slice(0, 1), qs, target: qs.length }); renderQuestion(); };
 if (DEV) window.__pbS = () => S && { target: S.target, n: S.qs.length, uniq: new Set(S.qs.map((q) => q.id)).size, i: S.i, mode: S.mode, gen: S.generating };
 if (DEV) window.__pbPreview = async (bid, uid, kind) => { const b = (await getBooks()).find((x) => x.id === bid); const c = (await bookMastery(b)).chapters.find((x) => x.unit.id === uid); return stepPreview(b, c, { kind, unit: c.unit, text: '' }); };
