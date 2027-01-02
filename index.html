@@ -111,6 +111,29 @@ html.qpv main.qpaper { padding-top: 8px !important; }  /* 2 Jan 2027: given word
   .post .pt { display: block; font-size: 17px; line-height: 1.45; color: #1B2559; }
   /* posts: A = a card per person (name inside, coloured edge); B (.bub) = a speech bubble with its name above */
   .posts.chat { gap: 14px; margin: 14px 0 18px; }
+  /* 2 Jan 2027: plays drawn like the book's script */
+  .play { margin: 12px 0 16px; background: #fff; border: 1.5px solid #ECE6D3; border-radius: 16px; padding: 12px 12px 10px; display: flex; flex-direction: column; gap: 9px; font-size: 16.5px; line-height: 1.45; color: var(--ink, #1F2A55); }
+  .play .pl-set { background: linear-gradient(90deg,#8A5CD6,#B48CF0); color: #fff; border-radius: 10px; padding: 7px 11px; font-size: 15px; line-height: 1.35; }
+  .play .pl-set b { display: inline-block; background: rgba(255,255,255,.22); border-radius: 7px; padding: 1px 7px; margin-right: 7px; font-weight: 800; }
+  .play .pl-cast { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .play .pl-castl { font-size: 12.5px; font-weight: 800; color: #7A6FA0; text-transform: uppercase; letter-spacing: .04em; margin-right: 2px; }
+  .play .pl-chip { display: inline-flex; align-items: center; gap: 5px; border: 1.5px solid var(--pc); color: var(--pc); border-radius: 999px; padding: 2px 9px 2px 3px; font-weight: 700; font-size: 14px; }
+  .play .pl-chip i, .play .pl-bub .pl-who i { font-style: normal; background: var(--pc); color: #fff; width: 20px; height: 20px; border-radius: 50%; display: inline-grid; place-items: center; font-size: 12px; }
+  .play .pl-dir { color: #7B5BB8; font-style: italic; }
+  .play.pl-script { display: grid; grid-template-columns: max-content 1fr; column-gap: 10px; row-gap: 0; }
+  .play.pl-script > .pl-set, .play.pl-script > .pl-cast, .play.pl-script > .pl-nar, .play.pl-script > .pl-stage, .play.pl-script > .pl-exit { grid-column: 1 / -1; margin: 5px 0; }
+  .play .pl-line { display: contents; }
+  .play .pl-line .pl-who, .play .pl-line .pl-say { padding: 6px 0; border-bottom: 1px dashed #EFE9DA; }
+  .play .pl-line .pl-who { color: var(--pc); font-weight: 800; max-width: 5em; overflow-wrap: break-word; }
+  .play .pl-nar { background: #F6F2FF; border-radius: 10px; padding: 7px 10px; font-style: italic; color: #4B3D78; }
+  .play .pl-narl { display: block; font-style: normal; font-size: 12px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: #8A5CD6; }
+  .play .pl-stage, .play .pl-exit { font-style: italic; color: #7B5BB8; }
+  .play .pl-exit { text-align: center; font-size: 14.5px; }
+  .play.pl-bubbles { background: transparent; border: 0; padding: 0; }
+  .play .pl-bub { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
+  .play .pl-bub .pl-who { display: inline-flex; align-items: center; gap: 5px; color: var(--pc); font-weight: 800; font-size: 14px; }
+  .play .pl-bub .pl-say { background: #fff; border: 1.5px solid #ECE6D3; border-left: 5px solid var(--pc); border-radius: 4px 14px 14px 14px; padding: 7px 11px; max-width: 92%; }
+
   .posts.chat .post { --pc: #F2A900; display: block; background: #fff; border: 1.5px solid #ECE6D3; border-left: 6px solid var(--pc); border-radius: 16px; padding: 12px 14px 13px; }
   .posts.chat .post:nth-child(4n+2) { --pc: #2A9FD6; }
   .posts.chat .post:nth-child(4n+3) { --pc: #D94E8F; }

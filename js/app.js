@@ -450,6 +450,8 @@ function renderStem(stem, cls = 'stem') {
         who = ''; if (t) html.push(html.length && cls === 'q' && !t.includes('\n') && /\?$/.test(t) ? `<div class="stemblock big"><p class="q ask">${nums(esc(t))}</p></div>` : renderStem(t, cls)); buf = []; };
       for (const l of out) { if (l[0] === '\u0001') { flush(); const [ins, txt] = l.slice(1).split('\u0002'); html.push(`<p class="qinstr tag">${esc(ins)}</p>`); { const wm = ins.match(/^read ([A-Z][A-Za-z ]{1,20}?)['’]s (?:post|message|email|diary|note|blog|letter|journal)\b/i); if (wm && !txt) who = wm[1]; } if (txt) html.push(`<div class="qtext">${esc(txt)}</div>`); } else buf.push(l); }
       flush(); return html.join(''); } finally { renderStem.inner = false; } } }
+  // 2 Jan 2027 (Philip: "the plays are just a wall of text"): a play is drawn like the book's script
+  { const pb = playBlock(String(stem)); if (pb) { const af = pb.after.trim(); return (pb.before.trim() ? renderStem(pb.before, cls) : '') + playHTML(pb.lines) + (af ? (cls === 'q' && !af.includes('\n') && /\?$/.test(af) ? `<div class="stemblock big"><p class="q ask">${nums(esc(af))}</p></div>` : renderStem(af, cls)) : ''); } }
   // 2 Jan 2027 (Philip: "can't you draw it like the textbook"): a notice (a title, then Time: / Fee: / Bring: / Remarks: lines,
   // maybe in sections) is drawn as a poster
   { const nb = noticeBlock(String(stem)); if (nb) { const af = nb.after.trim(); return (nb.before.trim() ? renderStem(nb.before, cls) : '') + noticeHTML(nb.lines) + (af ? (cls === 'q' && !af.includes('\n') && /\?$/.test(af) ? `<div class="stemblock big"><p class="q ask">${nums(esc(af))}</p></div>` : renderStem(af, cls)) : ''); } }
@@ -477,6 +479,46 @@ function renderStem(stem, cls = 'stem') {
       const who = rm && wm ? (LANG === 'zh' ? `${wm[1]} 的算式` : `${wm[1]}’s working`) : '';
       return out.map(([k, v]) => (k ? columnSumHTML(v, byLast, rm ? rm[1] : '', who) : v.trim() ? renderStem0(v, cls) : '')).join(''); } }
   return renderStem0(stem, cls);
+}
+
+// 2 Jan 2027 (Philip: "the way you show the plays is just a wall of text… not how the textbook does it"): a play in a
+// question (Act / Scene line, "Name: (stage direction) words", (exit ...)) is drawn like the book's script: the setting in a
+// coloured band, each speaker's name in its own colour on the left, stage directions in italics, exits on their own line.
+const PL_ACT = /^\s*((?:Act\s+\d+\s*(?:Scene\s+\d+)?)|(?:Scene\s+\d+))\s*[:.\-–]?\s*(.*)$/i;
+const PL_SAY = /^\s*([A-Z][A-Za-z'’&. ]{0,22}?)\s*:\s*(.+)$/;
+const PL_EXIT = /^\s*\(\s*(exit|exeunt|enter)\b[^)]*\)\s*$/i;
+const PL_CHARS = /^\s*characters?\s*:\s*(.+)$/i;
+const PL_NOT = /^(time|fee|fees|bring|remarks?|notes?|key|codes?|date|day|answer|question|hint|special offer|interviewee|age|likes?|doesn't like|comments?)$/i;
+function playBlock(stem) {
+  const L = stem.split('\n'); const isSay = (l) => { const m = l.match(PL_SAY); return !!m && !PL_NOT.test(m[1].trim()) && !/\|/.test(l) && !/^(what|which|who|whom|why|how|when|where|does|do|is|are|can|read|look|choose)\b/i.test(m[1].trim()) && !/['‘’"“]/.test(m[1]) && !(/\?\s*$/.test(l) && /['‘"“]/.test(l)); };
+  const kind = (l) => (PL_ACT.test(l) && /^\s*(act|scene)\b/i.test(l) ? 'act' : PL_CHARS.test(l) ? 'chars' : PL_EXIT.test(l) ? 'exit' : isSay(l) ? 'say' : !l.trim() ? 'blank' : '');
+  const ks = L.map(kind);
+  const says = ks.filter((k) => k === 'say').length, dirs = L.filter((l, i) => ks[i] === 'say' && /:\s*\(/.test(l)).length;
+  if (!(ks.includes('act') || ks.includes('exit') || (says >= 2 && dirs >= 1))) return null;
+  let a = ks.findIndex((k) => k && k !== 'blank'), b = ks.length - 1; while (b > a && (!ks[b] || ks[b] === 'blank')) b--;
+  // a plain line between play lines (e.g. "Sara and Ken are lying on the sofa.") is a stage direction
+  const lines = []; for (let i = a; i <= b; i++) { const l = L[i]; if (!l.trim()) continue; const k = ks[i] || 'dir'; lines.push({ k, l: l.trim() }); }
+  if (lines.filter((x) => x.k === 'say').length < 1) return null;
+  return { before: L.slice(0, a).join('\n'), lines, after: L.slice(b + 1).join('\n') };
+}
+const PL_COL = ['#E0517E', '#2A8FD6', '#E08A00', '#3E9B3A', '#8A5CD6', '#D2552B'];
+function playHTML(lines) {
+  const col = {}; let n = 0; const colour = (who) => { const k = who.toLowerCase(); if (!(k in col)) col[k] = PL_COL[n++ % PL_COL.length]; return col[k]; };
+  const dir = (t) => esc(t).replace(/\(([^)]*)\)/g, '<i class="pl-dir">($1)</i>');
+  const style = (typeof window !== 'undefined' && window.__playStyle) || 'script';
+  const out = lines.map(({ k, l }) => {
+    if (k === 'act') { const m = l.match(PL_ACT); return `<div class="pl-set"><b>${esc(m[1])}</b>${m[2] ? `<span>${esc(m[2])}</span>` : ''}</div>`; }
+    if (k === 'chars') { const names = l.match(PL_CHARS)[1].split(/,|\band\b/).map((x) => x.trim()).filter(Boolean); return `<div class="pl-cast"><span class="pl-castl">Characters</span>${names.map((x) => `<span class="pl-chip" style="--pc:${colour(x)}"><i>${esc(x[0])}</i>${esc(x)}</span>`).join('')}</div>`; }
+    if (k === 'exit') return `<div class="pl-exit">${esc(l)}</div>`;
+    if (k === 'dir') return `<div class="pl-stage">${dir(l)}</div>`;
+    const m = l.match(PL_SAY), who = m[1].trim(), words = m[2].trim();
+    if (/^narrator$/i.test(who)) return `<div class="pl-nar"><span class="pl-narl">Narrator</span>${dir(words)}</div>`;
+    const c = colour(who);
+    return style === 'bubble'
+      ? `<div class="pl-bub" style="--pc:${c}"><span class="pl-who"><i>${esc(who[0])}</i>${esc(who)}</span><div class="pl-say">${dir(words)}</div></div>`
+      : `<div class="pl-line" style="--pc:${c}"><span class="pl-who">${esc(who)}</span><span class="pl-say">${dir(words)}</span></div>`;
+  });
+  return `<div class="play ${style === 'bubble' ? 'pl-bubbles' : 'pl-script'}">${out.join('')}</div>`;
 }
 const INSTR_LINE = /^(choose the (best|correct) answers?|read the [a-z' ]{2,40}|look at the [a-z' ]{2,40}|listen (to|and) [a-z ]{2,40}|fill in the blanks?[a-z ,']{0,60}|build a [a-z ]{2,60}|tap one [a-z ]{2,40}|write the [a-z ]{2,40} in the boxes|blacken the circle)\.?$/i;
 const INSTR_LEAD = /^((?:(?:read|look at|listen (?:to|and)|choose the (?:best|correct) answers?|fill in|build|tap|complete)\b[^?.!]{0,80}\.\s*){1,2})/i;
