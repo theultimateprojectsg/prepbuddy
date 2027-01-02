@@ -83,10 +83,19 @@ const starterItems = (e) => require('../lib/claude').isAdult(e.level) ? STARTER_
 // 2 Jan 2027: the exercise kinds of a unit's formats (library/<book>/formats.json) and the question types they are written as
 const FMT_TYPE = { tap: 'mcq', build: 'mcq', listen: 'mcq', tf: 'structured', speak: 'short', short: 'short', structured: 'structured', essay: 'essay' };
 const fmtNorm = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim();
+// 2 Jan 2027: the runs of 5 words a question shares with its format's model question, leaving out the asking lines and
+// instructions that every question of the format shares ("Who do you think says this?", "Correct the false sentence.")
+const MWORDS = (t) => String(t || '').toLowerCase().replace(/[’‘]/g, "'").replace(/[^a-z0-9' ]+/g, ' ').split(/\s+/).filter(Boolean);
+function modelText(o) { const lines = []; const add = (t) => String(t || '').split('\n').forEach((l) => { l = l.trim(); if (l && !/\?\s*$/.test(l) && !/^(read|look at|listen|choose|build|tap|say|write|correct|fill|complete)\b/i.test(l) && !/\||=/.test(l) && !/^\s*(?:[-•*]\s*)?(time|fee|fees|date|dates|day|bring|note|remarks?|venue|price)\s*:/i.test(l)) lines.push(l); }); // not tables, keys or a notice's fields
+  add(o.stem); (o.options || []).forEach((x) => { if (MWORDS(x).length >= 5) add(x); }); return lines.join('\n'); }
+function modelCopy(q, model, shape) { let m; try { m = typeof model === 'string' ? JSON.parse(model) : model; } catch (e) { return []; }
+  const grams = (t) => { const out = new Set(); String(t).split('\n').forEach((l) => { const w = MWORDS(l); for (let i = 0; i + 5 <= w.length; i++) out.add(w.slice(i, i + 5).join(' ')); }); return out; };
+  const a = grams(modelText(m)), b = grams(modelText(q)), sh = grams(MWORDS(shape || q.fmtHow || '').join(' ')); const hit = [...b].filter((g) => a.has(g) && !sh.has(g)); return hit.length >= 2 ? hit : []; } // words the book's exercise itself uses are fine; one shared 5-word phrase is allowed (everyday words)
 function fmtOK(q) { // a build question whose right answer can really be built; listening and speaking with what they need
   if (!q) return true;
   if ((q.parts || []).some((p) => /correct the false sentences?\s+(in|of|for)\s*\(?[a-z0-9]\)?/i.test(String(p.prompt || '')))) return false; // 2 Jan 2027: a correction part must not say which one is false
   if (!q.fmt) return true;
+  if (q.fmtModel && modelCopy(q, q.fmtModel).length) return false; // 2 Jan 2027 (Philip: "Fun Time Kids"): wording copied from the model question
   if (q.type === 'structured' && (q.parts || []).length > 4) return false; // 2 Jan 2027 (Philip: "6 marks, is it too long"): at most 4 parts
   if (q.fmtKind === 'listen' && !q.say) return false;
   if (q.fmtKind === 'build' && !q.build) return false;
@@ -421,7 +430,7 @@ async function jobChapter(job, book, unit, have, rounds = 1, mix = null, skills 
     if (!qs.length && outs.every((o) => !o.qs.length) && errs.length) return save({ state: 'failed', kept: [], wrote: 0, why, errs, use });
     let kept = [];
     const rejected = []; outs.forEach((o) => o.res.forEach((v, k) => { if (!(v && v.passed) && rejected.length < 12 && o.qs[k]) rejected.push({ why: (v && v.problems || []).slice(0, 2).map((x) => String(x).slice(0, 160)), level: o.qs[k].level, type: o.qs[k].type, stem: String(o.qs[k].stem || '').slice(0, 300), parts: (o.qs[k].parts || []).slice(0, 5).map((p) => String(p.prompt || '').slice(0, 160)) }); })); // 1 Jan 2027: a sample of what the checker threw away, for the job report
-    outs.forEach((o) => o.res.forEach((v, k) => { if (v && v.passed) { const q2 = { ...o.qs[k], ...(v.level ? { level: v.level } : {}) }; delete q2.fmtHow; delete q2.fmtKind; if (q2.src !== 'book' && !q2.fmt && !levelTypeOK(q2, book.kind === 'language')) { q2.pending = true; q2.qnote = `Automatic check: a level ${q2.level} question shouldn't be ${q2.type === 'structured' ? 'a long structured question' : 'typed'} (the checker changed its level)`; } kept.push(q2); } else { W(v && v.problems); if (v && (v.problems || []).some((x) => /same task/.test(x))) tal(skOf(o.qs[k])).rep++; } }));
+    outs.forEach((o) => o.res.forEach((v, k) => { if (v && v.passed) { const q2 = { ...o.qs[k], ...(v.level ? { level: v.level } : {}) }; delete q2.fmtHow; delete q2.fmtKind; delete q2.fmtModel; if (q2.src !== 'book' && !q2.fmt && !levelTypeOK(q2, book.kind === 'language')) { q2.pending = true; q2.qnote = `Automatic check: a level ${q2.level} question shouldn't be ${q2.type === 'structured' ? 'a long structured question' : 'typed'} (the checker changed its level)`; } kept.push(q2); } else { W(v && v.problems); if (v && (v.problems || []).some((x) => /same task/.test(x))) tal(skOf(o.qs[k])).rep++; } }));
     // same-run check: rounds written side by side can't see each other, so compare this run's kept questions once
     if (sets.length > 1 && kept.length > 1) {
       const C = require('../lib/claude'), u = newUse();
