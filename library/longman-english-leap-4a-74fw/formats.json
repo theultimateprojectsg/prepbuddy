@@ -1,0 +1,351 @@
+{
+ "u0": [
+  {
+   "id": "f01",
+   "name": "Talk about your spare time",
+   "shape": "Answer out loud: what you usually do in your spare time, and where you usually do it. A new child or situation may be given (e.g. 'Tell me about your weekend hobbies').",
+   "page": "p.2",
+   "kind": "speak",
+   "levels": [
+    2,
+    3
+   ],
+   "skills": [
+    "pl11"
+   ],
+   "n": 2
+  },
+  {
+   "id": "f02",
+   "name": "Name the hobby in a photo",
+   "shape": "A photo of a child doing a hobby; the child names the activity with its verb (play the piano, go hiking, fly a kite).",
+   "page": "p.2-3",
+   "kind": "tap",
+   "levels": [
+    1
+   ],
+   "skills": [
+    "pl13",
+    "pl14"
+   ],
+   "n": 2,
+   "pic": true,
+   "off": true,
+   "offWhy": "waits for the approved photos"
+  },
+  {
+   "id": "f03",
+   "name": "Read a kids' webpage of posts",
+   "shape": "A children's webpage: site name, a short intro asking readers to write in, then 3-4 short signed posts (first name, city or country) about hobbies, using the simple present and adverbs. Typed parts: one detail, one that combines two posts or works something out, one about a writer's feeling or opinion that the post shows.",
+   "page": "p.4-5",
+   "kind": "structured",
+   "levels": [
+    3,
+    4
+   ],
+   "skills": [
+    "pl15"
+   ],
+   "n": 2
+  },
+  {
+   "id": "f04",
+   "name": "Who says it?",
+   "shape": "3-4 short signed posts about hobbies, then: 'Who do you think says this?' with a NEW quote that is not in any post (e.g. 'I can't wait for winter!') and must be worked out from what each child does. The options are the children's names.",
+   "page": "p.6 Q1-4",
+   "kind": "tap",
+   "levels": [
+    2,
+    3
+   ],
+   "skills": [
+    "pl15"
+   ],
+   "n": 2
+  },
+  {
+   "id": "f05",
+   "name": "True or false, then correct it",
+   "shape": "A short new post or posts; statements about it to mark True or False, at least one a near-miss (wrong day, wrong person, wrong instrument); then correct the false sentence(s).",
+   "page": "p.6 Q5-8",
+   "kind": "tf",
+   "levels": [
+    2,
+    3
+   ],
+   "skills": [
+    "pl15"
+   ],
+   "n": 2
+  },
+  {
+   "id": "f06",
+   "name": "Dictionary meaning",
+   "shape": "A sentence from a short new post with one word in it asked about; 4 dictionary entries for that word, each with its part of speech in brackets, a meaning and an example sentence, e.g. 'A. (v) to ..., e.g. ...'. Only one meaning fits the sentence. Use a common word with several meanings (not 'work').",
+   "page": "p.6 Q9",
+   "kind": "tap",
+   "levels": [
+    2,
+    3
+   ],
+   "skills": [
+    "pl17"
+   ],
+   "n": 2
+  },
+  {
+   "id": "f07",
+   "name": "Opinion: which do you prefer, and why?",
+   "shape": "'Do you prefer indoor or outdoor activities? Why?' or a similar choice about hobbies: the child gives a choice and a reason in a sentence or two (simple present).",
+   "page": "p.5 HOT",
+   "kind": "short",
+   "levels": [
+    3
+   ],
+   "skills": [
+    "pl11",
+    "pl15"
+   ],
+   "n": 2
+  },
+  {
+   "id": "f08",
+   "name": "Values: Work hard, play hard",
+   "shape": "A short new post where a child practises a hobby hard and also has fun; ask what 'Work hard, play hard' means, or how the child in the post shows it, in one or two sentences.",
+   "page": "p.5 Values",
+   "kind": "short",
+   "levels": [
+    3
+   ],
+   "skills": [
+    "pl15"
+   ],
+   "n": 2
+  },
+  {
+   "id": "f09",
+   "name": "Count the syllables",
+   "shape": "The app reads a hobby or instrument word aloud (e.g. gymnastics, recorder); the child taps how many syllables it has (1, 2, 3 or 4).",
+   "page": "p.6 Phonics",
+   "kind": "listen",
+   "levels": [
+    1,
+    2
+   ],
+   "skills": [
+    "pl14"
+   ],
+   "n": 2
+  },
+  {
+   "id": "f10",
+   "name": "Sort activities: play, go, do or read",
+   "shape": "Choose the verb or the group for an activity: play + ball games, games and instruments (instruments take 'the': play the violin), go + -ing, read + newspaper / magazines / storybooks, do for fighting sports, sports done alone and things done on your own (boxing, gymnastics, puzzles); also fly a kite.",
+   "page": "p.7",
+   "kind": "tap",
+   "levels": [
+    1,
+    2
+   ],
+   "skills": [
+    "pl13"
+   ],
+   "n": 2
+  },
+  {
+   "id": "f11",
+   "name": "Build a sentence from the structure table",
+   "shape": "Build a question or answer from the structure table: What do/does + you/your brother/sister + usually do in + your/his/her spare time?; I like/He likes + sports/music/reading; I/He + always/often/sometimes/seldom/never + go/goes + activity + on + day. Also 'Where do/does ... usually ...?'.",
+   "page": "p.7-8",
+   "kind": "build",
+   "levels": [
+    1,
+    2
+   ],
+   "skills": [
+    "pl11",
+    "pl12"
+   ],
+   "n": 2
+  },
+  {
+   "id": "f12",
+   "name": "Where the adverb goes",
+   "shape": "The adverb of frequency goes before the main verb (after am/is/are). Pick the sentence with the adverb in the right place, or the one that is wrong.",
+   "page": "p.8",
+   "kind": "tap",
+   "levels": [
+    2
+   ],
+   "skills": [
+    "pl12"
+   ],
+   "n": 2
+  },
+  {
+   "id": "f13",
+   "name": "Week chart to adverb",
+   "shape": "A week row for one child's activity, as a small table (S M T W T F S with a tick or a cross for each day). Which adverb fits: always (every day), often (most days), sometimes (some days), seldom, never?",
+   "page": "p.8",
+   "kind": "tap",
+   "levels": [
+    1,
+    2
+   ],
+   "skills": [
+    "pl12"
+   ],
+   "n": 2
+  },
+  {
+   "id": "f14",
+   "name": "Board game: ask and answer",
+   "shape": "A small table like the board game square: a child's name, an activity, a day and ticks (4 ticks = always, 3 = often, 2 = sometimes, 1 = seldom, 0 = never). Write the question ('What does ... usually do in his/her spare time?') and the answer with the right adverb, verb form and day ('She sometimes goes shopping on Saturdays').",
+   "page": "p.8-9",
+   "kind": "structured",
+   "levels": [
+    2,
+    3
+   ],
+   "skills": [
+    "pl11",
+    "pl12"
+   ],
+   "n": 2
+  },
+  {
+   "id": "f15",
+   "name": "Talk about a family's spare time",
+   "shape": "From a small table of a family's activities and how often (mum, dad, brother...), say two or three sentences out loud, e.g. 'My mum often does yoga on Fridays. My dad sometimes goes fishing on Saturdays.'",
+   "page": "p.9",
+   "kind": "speak",
+   "levels": [
+    3
+   ],
+   "skills": [
+    "pl11",
+    "pl12"
+   ],
+   "n": 2
+  },
+  {
+   "id": "f16",
+   "name": "The adverb scale: 100% to 0%",
+   "shape": "always, often, sometimes, seldom, never in order from 100% to 0%: which means most often, which is between two others, or which word fits a number of times.",
+   "page": "p.10",
+   "kind": "tap",
+   "levels": [
+    1
+   ],
+   "skills": [
+    "pl12"
+   ],
+   "n": 2
+  },
+  {
+   "id": "f17",
+   "name": "Day clouds: write the adverb, then finish the sentence",
+   "shape": "Two children, A and B, each with a small table: an activity and when they do it (Mon-Sun, Mon-Fri, twice a year, once a year, or a cross for never). A: 'I like music. I ___ play the piano in the afternoon.' B: 'I like music too but I ___ play the piano. I ___ play the guitar in the evening.' Type the adverbs (and the missing activity where the table shows it). Uses 'too' and 'but'.",
+   "page": "p.10-11",
+   "kind": "structured",
+   "levels": [
+    2,
+    3
+   ],
+   "skills": [
+    "pl12",
+    "pl11"
+   ],
+   "n": 2
+  },
+  {
+   "id": "f18",
+   "name": "How instruments are played",
+   "shape": "Plucking the strings (guitar, pipa), using a bow (violin, erhu), blowing air (flute, dizi, recorder): which instrument is played this way, or how is this instrument played. Chinese and Western instruments.",
+   "page": "p.12",
+   "kind": "tap",
+   "levels": [
+    1,
+    2
+   ],
+   "skills": [
+    "pl14"
+   ],
+   "n": 2
+  },
+  {
+   "id": "f19",
+   "name": "Tell me about an instrument (written)",
+   "shape": "Write a short paragraph of 3-4 sentences about an instrument: what it is, how we play it, and one more thing (e.g. who plays it or why you like it). 3 marks, one per idea.",
+   "page": "p.12",
+   "kind": "short",
+   "levels": [
+    3,
+    4
+   ],
+   "skills": [
+    "pl14"
+   ],
+   "n": 2
+  },
+  {
+   "id": "f19s",
+   "name": "Tell me about an instrument (spoken)",
+   "shape": "Say 3-4 sentences about an instrument: what it is, how we play it, and one more thing. 3 marks, one per idea.",
+   "page": "p.12",
+   "kind": "speak",
+   "levels": [
+    3
+   ],
+   "skills": [
+    "pl14"
+   ],
+   "n": 1
+  },
+  {
+   "id": "f20",
+   "name": "Read a notice",
+   "shape": "A new notice for classes or an event (music, sports or art centre): a title, 3-4 short sections each with time, fee and a note, a special offer (e.g. early-bird discount) and remarks. Typed parts: find details, compare two sections, or work out a cost or a day.",
+   "page": "p.13",
+   "kind": "structured",
+   "levels": [
+    3,
+    4
+   ],
+   "skills": [
+    "pl16"
+   ],
+   "n": 2
+  },
+  {
+   "id": "f21",
+   "name": "What can't you find in the notice?",
+   "shape": "A short new notice; 'What information can't you find in the notice?' with 4 options, three that are in the notice and one that is not (e.g. who teaches the classes).",
+   "page": "p.13",
+   "kind": "tap",
+   "levels": [
+    2,
+    3
+   ],
+   "skills": [
+    "pl16"
+   ],
+   "n": 2
+  },
+  {
+   "id": "f22",
+   "name": "What each part of a notice is for",
+   "shape": "From a short new notice: what the remarks, the special offer or the details tell us, or which part gives a certain piece of information.",
+   "page": "p.13",
+   "kind": "tap",
+   "levels": [
+    1,
+    2
+   ],
+   "skills": [
+    "pl16"
+   ],
+   "n": 2
+  }
+ ]
+}
